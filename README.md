@@ -2,7 +2,7 @@
 
 > **面向《钢铁雄心 IV》`1.20.*`（Operation Postern）打造的独立大型 1933 历史与架空历史总转化模组——内置完整简体中文/英文双语本地化、全新 1930s Art Deco 原创前端与选国界面、十二大核心国高密度重做、五位一体闭环自动化与全维度 AI 革新，玩家仅需订阅这一个独立模组即可开箱即玩！**
 
-[English README](./README_EN.md) · [更新日志](./CHANGELOG.md) · [文档维基](./docs/wiki/Home.md) · [Steam 工坊简介（中文）](./docs/workshop/STEAM_WORKSHOP_CN.bbcode) · [v1.0.0 发布说明草案](./docs/release/GITHUB_RELEASE_v1.0.0.md)
+[English README](./README_EN.md) · [更新日志](./CHANGELOG.md) · [文档维基](./docs/wiki/Home.md) · [Steam 工坊简介（中文）](./docs/workshop/STEAM_WORKSHOP_CN.bbcode) · [v1.0.0 发布说明](./docs/release/GITHUB_RELEASE_v1.0.0.md) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## 安装与启动（仅需订阅一个模组）
 
-1. 在 Steam 创意工坊订阅 **`Darkest Hour: Shattered Dawn`（至暗时刻：破碎黎明）**。
+1. 在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516) 订阅 **`Darkest Hour: Shattered Dawn`（至暗时刻：破碎黎明）**。
 2. 打开《钢铁雄心 IV》启动器（游戏版本 **`1.20.*`**），在干净的播放集（Playset）中**仅勾选这一个模组**（请勿同时挂载旧版底座或其他汉化包）。
 3. 中文界面与英文界面均原生内置，直接在启动器中切换语言即可开始 1933 年剧本。
 

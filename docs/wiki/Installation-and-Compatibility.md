@@ -2,7 +2,7 @@
 
 ## 玩家安装步骤（仅需 1 个模组）
 
-1. 在 Steam 创意工坊订阅 **`Darkest Hour: Shattered Dawn`（至暗时刻：破碎黎明）**。
+1. 在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516) 订阅 **`Darkest Hour: Shattered Dawn`（至暗时刻：破碎黎明）**。
 2. 确认《钢铁雄心 IV》版本为 **`1.20.*`**（Operation Postern）。
 3. 在启动器新建干净的播放集（Playset），**仅启用本模组一个条目**——无需再订阅或挂载任何前置大包或外部汉化包。
 4. 直接在启动器语言栏选择 **简体中文** 或 **English** 即可进入游戏。

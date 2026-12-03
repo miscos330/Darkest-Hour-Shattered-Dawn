@@ -2,7 +2,7 @@
 
 > **A standalone, single-subscription 1933 Historical & Alternate-History Total Conversion for Hearts of Iron IV `1.20.*` (Operation Postern), featuring native English & Simplified Chinese localization, a bespoke 1930s Art Deco frontend & 16-nation selection experience, 12 flagship major-power overhauls, a 5-way closed-loop player automation suite, and a comprehensive AI overhaul out of the box.**
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v1.0.0 Release Notes Draft](./docs/release/GITHUB_RELEASE_v1.0.0.md)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v1.0.0 Release Notes](./docs/release/GITHUB_RELEASE_v1.0.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## Installation (One Mod Only)
 
-1. Subscribe to **`Darkest Hour: Shattered Dawn`** on Steam Workshop.
+1. Subscribe to **`Darkest Hour: Shattered Dawn`** on [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516).
 2. Open the Hearts of Iron IV Launcher (**`1.20.*`**) and enable **only this mod** in a clean playset—no secondary base mods or translation patches required.
 3. Choose English or Simplified Chinese in the launcher and start a 1933 campaign.
 

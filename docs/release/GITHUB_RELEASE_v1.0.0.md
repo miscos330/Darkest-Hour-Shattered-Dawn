@@ -63,7 +63,7 @@
 
 ## Download / 获取
 
-- Steam Workshop: subscribe to **Darkest Hour: Shattered Dawn** (the standalone package is 3.66 GB, too large for a GitHub Release asset).
+- Steam Workshop: subscribe to [**Darkest Hour: Shattered Dawn**](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516) (the standalone package is 3.66 GB, too large for a GitHub Release asset).
 - The `mod/` folder in this repository is the Shattered Dawn content layer only; it needs the Darkest Hour base and Darkest Hour CN to run.
 
 ## Credits / 致谢
