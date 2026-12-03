@@ -1,0 +1,1241 @@
+# Darkest Hour: Shattered Dawn (v3.0.3) - Track B Premade AI Division Templates + Historical GER War-Room Assist
+# Runs strictly on_monthly (never on_daily), strictly gated on is_ai = yes.
+# Overhaul for v3.0.3:
+#   1. Combat-optimized templates exploiting DH's full 2-column support grid (up to 10 divisional supports) & regimental
+#      supports (field_guns + anti_tank_battery):
+#      - Stage 0 Infantry: 25.5w (9 inf + 3 full artillery_battalion + 2 field_guns + 6 supports incl. signal_company)
+#        for Europe/USA/SOV/FIN; 24w (9 inf + 3 artillery_battalion_light + 2 field_guns + 6 supports) for JAP (low
+#        river/forest/amphibious penalty).
+#      - Stage 0 Marines: 26w (10 marine + 3 artillery_battalion_light + 2 field_guns + 6 supports, priority = 2).
+#      - Stage 0 Mountaineers: 24w (9 mountaineers + 3 artillery_battalion_light + 2 field_guns + 6 supports).
+#      - Stage 1A Light Armor: 24w (6 light_armor + 6 motorized/cavalry + 6 supports, priority = 2).
+#      - Stage 1B Motorized: 25.5w (9 motorized + 3 motorized_artillery_battalion when Motor_Compatible_Carriage unlocked,
+#        else 12 motorized) + 6 supports.
+#      - Stage 2 Medium Armor: 36w (10 med + 8 mot + 7 supports, priority = 2) for GER/SOV/USA/ENG/FRA; 28w (7+7) for
+#        JAP/ITA/POL/FIN; strictly tech-gated on Medium_Tank_1936, Motorized_1916, Artillery_1910, Anti_Aircraft_Gun_1914.
+#      - Stage 2B Monthly Armor Migration: separate monthly check upgrades light_armor divisions to Medium_Armor once
+#        stockpile > 200 or date > 1939.3.1, and caps DHGE_AI_Light_Armor at 0 so late-war AI builds modern armor.
+#      - Stage 3 (1939.1+) Heavy Wartime Infantry: 28.5w (9 inf + 3 full artillery + 1 AA + 2 field_guns + 1 anti_tank_battery
+#        + 8 supports incl. signal & field_hospital) for Europe/USA/SOV, PLUS 27.5w (10 inf + 3 full artillery + 2 field_guns
+#        + 7 supports) for JAP to break entrenched China lines!
+#      - Stage 4A (1940.6+, independent on APC_1941): 27.5w/30w Mechanized Infantry.
+#      - Stage 4B (1940.1+, decoupled from APC_1941 & Medium_TD_1939): 40w Panzer Spearhead (11 med + 9 mech/mot, priority = 2).
+#   2. Fixed Barbarossa safety launch: checks global flag Fall_of_France (instead of FRA capitulated, which stayed FALSE
+#      after Vichy formed), checks faction neighbors, fires cleanly by 1941.7.15-8.15 with monthly diagnostic log.
+
+on_actions = {
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					date > 1933.1.15
+				}
+
+				# ============================================================
+				# STAGE 0: One-shot Takeover of DH Premade-Locked Majors
+				# ============================================================
+				if = {
+					limit = {
+						has_country_flag = AI_Using_Premade_Templates
+						NOT = { has_country_flag = DHGE_ai_tpl_takeover_done }
+						has_tech = Engineers
+						has_tech = Recon_1900
+						has_tech = Artillery_1910
+						has_tech = Infantry_Support_Gun_1914
+						has_tech = Anti_Aircraft_Gun_1914
+						has_tech = Motorized_1916
+						has_tech = Logistics_Company_1900
+						has_tech = Signal_Company_1914
+					}
+					set_country_flag = DHGE_ai_tpl_takeover_done
+					clr_country_flag = AI_Using_Premade_Templates
+
+					# 1. Core Line Infantry Template (strictly verified 1933 starting techs across all 9 majors)
+					if = {
+						limit = { original_tag = JAP }
+						# 24w low-terrain-penalty assault infantry for East Asia rivers/hills/landings
+						division_template = {
+							name = "DHGE_AI_Infantry"
+							is_locked = yes
+							force_allow_recruiting = yes
+							role = infantry
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 }
+								infantry = { x = 1 y = 1 }
+								infantry = { x = 1 y = 2 }
+								infantry = { x = 2 y = 0 }
+								infantry = { x = 2 y = 1 }
+								infantry = { x = 2 y = 2 }
+								artillery_battalion_light = { x = 3 y = 0 }
+								artillery_battalion_light = { x = 3 y = 1 }
+								artillery_battalion_light = { x = 3 y = 2 }
+							}
+							regimental_support = {
+								field_guns = { x = 0 y = 0 }
+								field_guns = { x = 1 y = 0 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+					else_if = {
+						limit = { original_tag = FIN has_tech = Weather_Company_1900 }
+						# 25.5w winter-hardened full-artillery infantry
+						division_template = {
+							name = "DHGE_AI_Infantry"
+							is_locked = yes
+							force_allow_recruiting = yes
+							role = infantry
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 }
+								infantry = { x = 1 y = 1 }
+								infantry = { x = 1 y = 2 }
+								infantry = { x = 2 y = 0 }
+								infantry = { x = 2 y = 1 }
+								infantry = { x = 2 y = 2 }
+								artillery_battalion = { x = 3 y = 0 }
+								artillery_battalion = { x = 3 y = 1 }
+								artillery_battalion = { x = 3 y = 2 }
+							}
+							regimental_support = {
+								field_guns = { x = 0 y = 0 }
+								field_guns = { x = 1 y = 0 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+								snow_support_company = { x = 1 y = 1 }
+							}
+						}
+					}
+					else = {
+						# 25.5w full-artillery European/USA/SOV line infantry (3 divs = 76.5w in 80/84/90 terrain)
+						division_template = {
+							name = "DHGE_AI_Infantry"
+							is_locked = yes
+							force_allow_recruiting = yes
+							role = infantry
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 }
+								infantry = { x = 1 y = 1 }
+								infantry = { x = 1 y = 2 }
+								infantry = { x = 2 y = 0 }
+								infantry = { x = 2 y = 1 }
+								infantry = { x = 2 y = 2 }
+								artillery_battalion = { x = 3 y = 0 }
+								artillery_battalion = { x = 3 y = 1 }
+								artillery_battalion = { x = 3 y = 2 }
+							}
+							regimental_support = {
+								field_guns = { x = 0 y = 0 }
+								field_guns = { x = 1 y = 0 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+
+					# 2. Coastal / Port Garrison (12w Infantry)
+					division_template = {
+						name = "DHGE_AI_Garrison"
+						is_locked = yes
+						force_allow_recruiting = yes
+						priority = 0
+						role = garrison
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+						}
+					}
+
+					# 3. Occupation Suppression (10 Cavalry + MP)
+					division_template = {
+						name = "DHGE_AI_Suppression"
+						is_locked = yes
+						force_allow_recruiting = yes
+						priority = 0
+						role = suppression
+						regiments = {
+							cavalry = { x = 0 y = 0 }
+							cavalry = { x = 0 y = 1 }
+							cavalry = { x = 0 y = 2 }
+							cavalry = { x = 0 y = 3 }
+							cavalry = { x = 0 y = 4 }
+							cavalry = { x = 1 y = 0 }
+							cavalry = { x = 1 y = 1 }
+							cavalry = { x = 1 y = 2 }
+							cavalry = { x = 1 y = 3 }
+							cavalry = { x = 1 y = 4 }
+						}
+						support = {
+							military_police = { x = 0 y = 0 }
+						}
+					}
+
+					# 4. Mountaineers (24w: 9 mountaineers + 3 artillery_battalion_light, 3 divs = 72w)
+					if = {
+						limit = { has_tech = Mountain_Warfare }
+						division_template = {
+							name = "DHGE_AI_Mountaineer"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = mountaineers
+							regiments = {
+								mountaineers = { x = 0 y = 0 }
+								mountaineers = { x = 0 y = 1 }
+								mountaineers = { x = 0 y = 2 }
+								mountaineers = { x = 1 y = 0 }
+								mountaineers = { x = 1 y = 1 }
+								mountaineers = { x = 1 y = 2 }
+								mountaineers = { x = 2 y = 0 }
+								mountaineers = { x = 2 y = 1 }
+								mountaineers = { x = 2 y = 2 }
+								artillery_battalion_light = { x = 3 y = 0 }
+								artillery_battalion_light = { x = 3 y = 1 }
+								artillery_battalion_light = { x = 3 y = 2 }
+							}
+							regimental_support = {
+								field_guns = { x = 0 y = 0 }
+								field_guns = { x = 1 y = 0 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+
+					# 5. Marines (26w assault landing punch: 10 marine + 3 artillery_battalion_light, priority = 2)
+					if = {
+						limit = {
+							has_tech = Naval_Landing_Forces
+							OR = {
+								original_tag = GER
+								original_tag = ENG
+								original_tag = FRA
+								original_tag = ITA
+								original_tag = JAP
+								original_tag = USA
+								original_tag = SOV
+							}
+						}
+						division_template = {
+							name = "DHGE_AI_Marine"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = marines
+							regiments = {
+								marine = { x = 0 y = 0 }
+								marine = { x = 0 y = 1 }
+								marine = { x = 0 y = 2 }
+								marine = { x = 0 y = 3 }
+								marine = { x = 1 y = 0 }
+								marine = { x = 1 y = 1 }
+								marine = { x = 1 y = 2 }
+								marine = { x = 2 y = 0 }
+								marine = { x = 2 y = 1 }
+								marine = { x = 2 y = 2 }
+								artillery_battalion_light = { x = 3 y = 0 }
+								artillery_battalion_light = { x = 3 y = 1 }
+								artillery_battalion_light = { x = 3 y = 2 }
+							}
+							regimental_support = {
+								field_guns = { x = 0 y = 0 }
+								field_guns = { x = 1 y = 0 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+
+					# 6. Seal off ALL old DH premade templates
+					if = { limit = { has_template = "AI Infantry Division" } set_division_force_allow_recruiting = { division_template = "AI Infantry Division" force_allow_recruiting = no } set_division_template_cap = { division_template = "AI Infantry Division" division_cap = 0 } }
+					if = { limit = { has_template = "AI Cavalry Division" } set_division_force_allow_recruiting = { division_template = "AI Cavalry Division" force_allow_recruiting = no } set_division_template_cap = { division_template = "AI Cavalry Division" division_cap = 0 } }
+					if = { limit = { has_template = "AI Garrison Division" } set_division_force_allow_recruiting = { division_template = "AI Garrison Division" force_allow_recruiting = no } set_division_template_cap = { division_template = "AI Garrison Division" division_cap = 0 } }
+					if = { limit = { has_template = "AI Marines Division" } set_division_force_allow_recruiting = { division_template = "AI Marines Division" force_allow_recruiting = no } set_division_template_cap = { division_template = "AI Marines Division" division_cap = 0 } }
+					if = { limit = { has_template = "AI Mountaineer Division" } set_division_force_allow_recruiting = { division_template = "AI Mountaineer Division" force_allow_recruiting = no } set_division_template_cap = { division_template = "AI Mountaineer Division" division_cap = 0 } }
+					if = { limit = { has_template = "AI Motorized Division" } set_division_force_allow_recruiting = { division_template = "AI Motorized Division" force_allow_recruiting = no } set_division_template_cap = { division_template = "AI Motorized Division" division_cap = 0 } }
+					if = { limit = { has_template = "AI Light Tank Division" } set_division_force_allow_recruiting = { division_template = "AI Light Tank Division" force_allow_recruiting = no } set_division_template_cap = { division_template = "AI Light Tank Division" division_cap = 0 } }
+					if = { limit = { has_template = "AI Medium Tank Division" } set_division_force_allow_recruiting = { division_template = "AI Medium Tank Division" force_allow_recruiting = no } set_division_template_cap = { division_template = "AI Medium Tank Division" division_cap = 0 } }
+
+					# 7. Smoothly migrate existing starting line divisions
+					every_country_division = {
+						limit = { division_has_majority_template = infantry }
+						change_division_template = { division_template = "DHGE_AI_Infantry" }
+					}
+					every_country_division = {
+						limit = { division_has_majority_template = garrison }
+						change_division_template = { division_template = "DHGE_AI_Garrison" }
+					}
+					if = {
+						limit = { has_template = "DHGE_AI_Marine" }
+						every_country_division = {
+							limit = { division_has_majority_template = marine }
+							change_division_template = { division_template = "DHGE_AI_Marine" }
+						}
+					}
+				}
+
+				# ============================================================
+				# STAGE 1A (1935.1+): Early Light Armor (24w 6+6, priority = 2)
+				# ============================================================
+				if = {
+					limit = {
+						has_country_flag = DHGE_ai_tpl_takeover_done
+						NOT = { has_country_flag = DHGE_ai_tpl_stage_1a }
+						date > 1935.1.1
+						has_tech = Engineers
+						has_tech = Recon_1900
+						has_tech = Artillery_1910
+						has_tech = Anti_Aircraft_Gun_1914
+						has_tech = Motorized_1916
+						has_tech = Logistics_Company_1900
+						has_tech = Signal_Company_1914
+						OR = {
+							has_tech = Light_Tank_1917
+							has_tech = Light_Tank_1919
+							has_tech = Light_Tank_1926
+							has_tech = Light_Tank_1934
+						}
+					}
+					set_country_flag = DHGE_ai_tpl_stage_1a
+
+					if = {
+						limit = { has_tech = Motorized_1932 }
+						division_template = {
+							name = "DHGE_AI_Light_Armor"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = armor
+							regiments = {
+								light_armor = { x = 0 y = 0 }
+								light_armor = { x = 0 y = 1 }
+								light_armor = { x = 0 y = 2 }
+								light_armor = { x = 1 y = 0 }
+								light_armor = { x = 1 y = 1 }
+								light_armor = { x = 1 y = 2 }
+								motorized = { x = 2 y = 0 }
+								motorized = { x = 2 y = 1 }
+								motorized = { x = 2 y = 2 }
+								motorized = { x = 3 y = 0 }
+								motorized = { x = 3 y = 1 }
+								motorized = { x = 3 y = 2 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								mot_recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+					else = {
+						division_template = {
+							name = "DHGE_AI_Light_Armor"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = armor
+							regiments = {
+								light_armor = { x = 0 y = 0 }
+								light_armor = { x = 0 y = 1 }
+								light_armor = { x = 0 y = 2 }
+								light_armor = { x = 1 y = 0 }
+								light_armor = { x = 1 y = 1 }
+								light_armor = { x = 1 y = 2 }
+								cavalry = { x = 2 y = 0 }
+								cavalry = { x = 2 y = 1 }
+								cavalry = { x = 2 y = 2 }
+								cavalry = { x = 3 y = 0 }
+								cavalry = { x = 3 y = 1 }
+								cavalry = { x = 3 y = 2 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+
+					every_country_division = {
+						limit = { division_has_majority_template = light_armor }
+						change_division_template = { division_template = "DHGE_AI_Light_Armor" }
+					}
+				}
+
+				# ============================================================
+				# STAGE 1B (1934.6+): Motorized Infantry (25.5w w/ Mot-Arty or 24w fallback)
+				# ============================================================
+				if = {
+					limit = {
+						has_country_flag = DHGE_ai_tpl_takeover_done
+						NOT = { has_country_flag = DHGE_ai_tpl_stage_1b }
+						date > 1934.6.1
+						has_tech = Engineers
+						has_tech = Recon_1916
+						has_tech = Motorized_1916
+						has_tech = Motorized_1932
+						has_tech = Artillery_1910
+						has_tech = Anti_Aircraft_Gun_1914
+						has_tech = Logistics_Company_1900
+						has_tech = Signal_Company_1914
+					}
+					set_country_flag = DHGE_ai_tpl_stage_1b
+
+					if = {
+						limit = { has_tech = Motor_Compatible_Carriage }
+						division_template = {
+							name = "DHGE_AI_Motorized"
+							is_locked = yes
+							force_allow_recruiting = yes
+							role = motorized
+							regiments = {
+								motorized = { x = 0 y = 0 }
+								motorized = { x = 0 y = 1 }
+								motorized = { x = 0 y = 2 }
+								motorized = { x = 1 y = 0 }
+								motorized = { x = 1 y = 1 }
+								motorized = { x = 1 y = 2 }
+								motorized = { x = 2 y = 0 }
+								motorized = { x = 2 y = 1 }
+								motorized = { x = 2 y = 2 }
+								motorized_artillery_battalion = { x = 3 y = 0 }
+								motorized_artillery_battalion = { x = 3 y = 1 }
+								motorized_artillery_battalion = { x = 3 y = 2 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								mot_recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+					else = {
+						division_template = {
+							name = "DHGE_AI_Motorized"
+							is_locked = yes
+							force_allow_recruiting = yes
+							role = motorized
+							regiments = {
+								motorized = { x = 0 y = 0 }
+								motorized = { x = 0 y = 1 }
+								motorized = { x = 0 y = 2 }
+								motorized = { x = 0 y = 3 }
+								motorized = { x = 1 y = 0 }
+								motorized = { x = 1 y = 1 }
+								motorized = { x = 1 y = 2 }
+								motorized = { x = 1 y = 3 }
+								motorized = { x = 2 y = 0 }
+								motorized = { x = 2 y = 1 }
+								motorized = { x = 2 y = 2 }
+								motorized = { x = 2 y = 3 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								mot_recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+
+					every_country_division = {
+						limit = { division_has_majority_template = motorized }
+						change_division_template = { division_template = "DHGE_AI_Motorized" }
+					}
+
+					if = {
+						limit = {
+							NOT = { has_template = "DHGE_AI_Marine" }
+							has_tech = Naval_Landing_Forces
+							has_tech = Infantry_Support_Gun_1914
+							OR = {
+								original_tag = GER
+								original_tag = ENG
+								original_tag = FRA
+								original_tag = ITA
+								original_tag = JAP
+								original_tag = USA
+								original_tag = SOV
+							}
+						}
+						division_template = {
+							name = "DHGE_AI_Marine"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = marines
+							regiments = {
+								marine = { x = 0 y = 0 }
+								marine = { x = 0 y = 1 }
+								marine = { x = 0 y = 2 }
+								marine = { x = 0 y = 3 }
+								marine = { x = 1 y = 0 }
+								marine = { x = 1 y = 1 }
+								marine = { x = 1 y = 2 }
+								marine = { x = 2 y = 0 }
+								marine = { x = 2 y = 1 }
+								marine = { x = 2 y = 2 }
+								artillery_battalion_light = { x = 3 y = 0 }
+								artillery_battalion_light = { x = 3 y = 1 }
+								artillery_battalion_light = { x = 3 y = 2 }
+							}
+							regimental_support = {
+								field_guns = { x = 0 y = 0 }
+								field_guns = { x = 1 y = 0 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+				}
+
+				# ============================================================
+				# STAGE 2 (1936.6+): Medium Armor (36w GER/SOV/USA/ENG/FRA; 28w JAP/ITA/POL/FIN)
+				# ============================================================
+				if = {
+					limit = {
+						has_country_flag = DHGE_ai_tpl_takeover_done
+						NOT = { has_country_flag = DHGE_ai_tpl_stage_2 }
+						date > 1936.6.1
+						has_tech = Medium_Tank_1936
+						has_tech = Engineers
+						has_tech = Recon_1916
+						has_tech = Motorized_1916
+						has_tech = Artillery_1910
+						has_tech = Anti_Aircraft_Gun_1914
+						has_tech = Logistics_Company_1900
+						has_tech = Maintenance_Company_1900
+						has_tech = Signal_Company_1914
+					}
+					set_country_flag = DHGE_ai_tpl_stage_2
+
+					if = {
+						limit = {
+							OR = {
+								original_tag = GER
+								original_tag = SOV
+								original_tag = USA
+								original_tag = ENG
+								original_tag = FRA
+							}
+						}
+						# 36w Heavy Breakthrough Medium Armor (10 med + 8 mot/cav, priority = 2, 7 supports)
+						if = {
+							limit = { has_tech = Motorized_1932 }
+							division_template = {
+								name = "DHGE_AI_Medium_Armor"
+								is_locked = yes
+								force_allow_recruiting = yes
+								priority = 2
+								role = armor
+								regiments = {
+									medium_armor = { x = 0 y = 0 }
+									medium_armor = { x = 0 y = 1 }
+									medium_armor = { x = 0 y = 2 }
+									medium_armor = { x = 0 y = 3 }
+									medium_armor = { x = 0 y = 4 }
+									medium_armor = { x = 1 y = 0 }
+									medium_armor = { x = 1 y = 1 }
+									medium_armor = { x = 1 y = 2 }
+									medium_armor = { x = 1 y = 3 }
+									medium_armor = { x = 1 y = 4 }
+									motorized = { x = 2 y = 0 }
+									motorized = { x = 2 y = 1 }
+									motorized = { x = 2 y = 2 }
+									motorized = { x = 2 y = 3 }
+									motorized = { x = 3 y = 0 }
+									motorized = { x = 3 y = 1 }
+									motorized = { x = 3 y = 2 }
+									motorized = { x = 3 y = 3 }
+								}
+								support = {
+									engineer = { x = 0 y = 0 }
+									mot_recon = { x = 0 y = 1 }
+									logistics_company = { x = 0 y = 2 }
+									maintenance_company = { x = 0 y = 3 }
+									anti_air_battery = { x = 0 y = 4 }
+									artillery_battery = { x = 1 y = 0 }
+									signal_company = { x = 1 y = 1 }
+								}
+							}
+						}
+						else = {
+							division_template = {
+								name = "DHGE_AI_Medium_Armor"
+								is_locked = yes
+								force_allow_recruiting = yes
+								priority = 2
+								role = armor
+								regiments = {
+									medium_armor = { x = 0 y = 0 }
+									medium_armor = { x = 0 y = 1 }
+									medium_armor = { x = 0 y = 2 }
+									medium_armor = { x = 0 y = 3 }
+									medium_armor = { x = 0 y = 4 }
+									medium_armor = { x = 1 y = 0 }
+									medium_armor = { x = 1 y = 1 }
+									medium_armor = { x = 1 y = 2 }
+									medium_armor = { x = 1 y = 3 }
+									medium_armor = { x = 1 y = 4 }
+									cavalry = { x = 2 y = 0 }
+									cavalry = { x = 2 y = 1 }
+									cavalry = { x = 2 y = 2 }
+									cavalry = { x = 2 y = 3 }
+									cavalry = { x = 3 y = 0 }
+									cavalry = { x = 3 y = 1 }
+									cavalry = { x = 3 y = 2 }
+									cavalry = { x = 3 y = 3 }
+								}
+								support = {
+									engineer = { x = 0 y = 0 }
+									recon = { x = 0 y = 1 }
+									logistics_company = { x = 0 y = 2 }
+									maintenance_company = { x = 0 y = 3 }
+									anti_air_battery = { x = 0 y = 4 }
+									artillery_battery = { x = 1 y = 0 }
+									signal_company = { x = 1 y = 1 }
+								}
+							}
+						}
+					}
+					else = {
+						# 28w Medium Armor for JAP/ITA/POL/FIN (low supply footprint)
+						if = {
+							limit = { has_tech = Motorized_1932 }
+							division_template = {
+								name = "DHGE_AI_Medium_Armor"
+								is_locked = yes
+								force_allow_recruiting = yes
+								priority = 2
+								role = armor
+								regiments = {
+									medium_armor = { x = 0 y = 0 }
+									medium_armor = { x = 0 y = 1 }
+									medium_armor = { x = 0 y = 2 }
+									medium_armor = { x = 0 y = 3 }
+									medium_armor = { x = 1 y = 0 }
+									medium_armor = { x = 1 y = 1 }
+									medium_armor = { x = 1 y = 2 }
+									motorized = { x = 2 y = 0 }
+									motorized = { x = 2 y = 1 }
+									motorized = { x = 2 y = 2 }
+									motorized = { x = 2 y = 3 }
+									motorized = { x = 3 y = 0 }
+									motorized = { x = 3 y = 1 }
+									motorized = { x = 3 y = 2 }
+								}
+								support = {
+									engineer = { x = 0 y = 0 }
+									mot_recon = { x = 0 y = 1 }
+									logistics_company = { x = 0 y = 2 }
+									maintenance_company = { x = 0 y = 3 }
+									anti_air_battery = { x = 0 y = 4 }
+									signal_company = { x = 1 y = 0 }
+								}
+							}
+						}
+						else = {
+							division_template = {
+								name = "DHGE_AI_Medium_Armor"
+								is_locked = yes
+								force_allow_recruiting = yes
+								priority = 2
+								role = armor
+								regiments = {
+									medium_armor = { x = 0 y = 0 }
+									medium_armor = { x = 0 y = 1 }
+									medium_armor = { x = 0 y = 2 }
+									medium_armor = { x = 0 y = 3 }
+									medium_armor = { x = 1 y = 0 }
+									medium_armor = { x = 1 y = 1 }
+									medium_armor = { x = 1 y = 2 }
+									cavalry = { x = 2 y = 0 }
+									cavalry = { x = 2 y = 1 }
+									cavalry = { x = 2 y = 2 }
+									cavalry = { x = 2 y = 3 }
+									cavalry = { x = 3 y = 0 }
+									cavalry = { x = 3 y = 1 }
+									cavalry = { x = 3 y = 2 }
+								}
+								support = {
+									engineer = { x = 0 y = 0 }
+									recon = { x = 0 y = 1 }
+									logistics_company = { x = 0 y = 2 }
+									maintenance_company = { x = 0 y = 3 }
+									anti_air_battery = { x = 0 y = 4 }
+									signal_company = { x = 1 y = 0 }
+								}
+							}
+						}
+					}
+				}
+
+				# ============================================================
+				# STAGE 2B (Monthly): Upgrade Light Armor -> Medium Armor Once Produced
+				# ============================================================
+				if = {
+					limit = {
+						has_country_flag = DHGE_ai_tpl_stage_2
+						NOT = { has_country_flag = DHGE_ai_tpl_stage_2b_migrated }
+						has_template = "DHGE_AI_Medium_Armor"
+						OR = {
+							original_tag = GER
+							original_tag = SOV
+							original_tag = USA
+							original_tag = ENG
+							original_tag = FRA
+						}
+						OR = {
+							has_equipment = { medium_armor_equipment > 200 }
+							date > 1939.3.1
+						}
+					}
+					set_country_flag = DHGE_ai_tpl_stage_2b_migrated
+					every_country_division = {
+						limit = { division_has_majority_template = light_armor }
+						change_division_template = { division_template = "DHGE_AI_Medium_Armor" }
+					}
+					if = {
+						limit = { has_template = "DHGE_AI_Light_Armor" }
+						set_division_force_allow_recruiting = { division_template = "DHGE_AI_Light_Armor" force_allow_recruiting = no }
+						set_division_template_cap = { division_template = "DHGE_AI_Light_Armor" division_cap = 0 }
+					}
+				}
+
+				# ============================================================
+				# STAGE 3 (1939.1+): Heavy Wartime Infantry (Europe/USA/SOV 28.5w + JAP 27.5w)
+				# ============================================================
+				if = {
+					limit = {
+						has_country_flag = DHGE_ai_tpl_takeover_done
+						NOT = { has_country_flag = DHGE_ai_tpl_stage_3 }
+						date > 1939.1.1
+						num_of_military_factories > 28
+						has_tech = Engineers
+						has_tech = Recon_1900
+						has_tech = Infantry_Support_Gun_1914
+						has_tech = Artillery_1935
+						has_tech = Anti_Aircraft_Gun_1914
+						has_tech = Motorized_1916
+						has_tech = Heavy_Weapons_1905
+						has_tech = Logistics_Company_1900
+						has_tech = Signal_Company_1914
+						has_tech = Field_Hospital_1900
+						OR = {
+							original_tag = JAP
+							has_tech = Anti_Tank_Gun_1935
+						}
+					}
+					set_country_flag = DHGE_ai_tpl_stage_3
+
+					if = {
+						limit = { original_tag = JAP }
+						# JAP 27.5w Heavy China-Breakthrough Infantry (10 inf + 3 full artillery + 7 supports)
+						division_template = {
+							name = "DHGE_AI_Infantry_Heavy"
+							is_locked = yes
+							force_allow_recruiting = yes
+							role = infantry
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+								infantry = { x = 0 y = 3 }
+								infantry = { x = 1 y = 0 }
+								infantry = { x = 1 y = 1 }
+								infantry = { x = 1 y = 2 }
+								infantry = { x = 2 y = 0 }
+								infantry = { x = 2 y = 1 }
+								infantry = { x = 2 y = 2 }
+								artillery_battalion = { x = 3 y = 0 }
+								artillery_battalion = { x = 3 y = 1 }
+								artillery_battalion = { x = 3 y = 2 }
+							}
+							regimental_support = {
+								field_guns = { x = 0 y = 0 }
+								field_guns = { x = 1 y = 0 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								logistics_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+								field_hospital = { x = 1 y = 1 }
+							}
+						}
+					}
+					else = {
+						# Europe/USA/SOV 28.5w Heavy Infantry (9 inf + 3 full artillery + 1 AA + 2 field_guns + 1 AT battery + 8 supports)
+						division_template = {
+							name = "DHGE_AI_Infantry_Heavy"
+							is_locked = yes
+							force_allow_recruiting = yes
+							role = infantry
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 }
+								infantry = { x = 1 y = 1 }
+								infantry = { x = 1 y = 2 }
+								infantry = { x = 2 y = 0 }
+								infantry = { x = 2 y = 1 }
+								infantry = { x = 2 y = 2 }
+								artillery_battalion = { x = 3 y = 0 }
+								artillery_battalion = { x = 3 y = 1 }
+								artillery_battalion = { x = 3 y = 2 }
+								anti_air_battalion = { x = 4 y = 0 }
+							}
+							regimental_support = {
+								field_guns = { x = 0 y = 0 }
+								field_guns = { x = 1 y = 0 }
+								anti_tank_battery = { x = 2 y = 0 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								recon = { x = 0 y = 1 }
+								artillery_battery = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								anti_tank_company = { x = 0 y = 4 }
+								logistics_company = { x = 1 y = 0 }
+								signal_company = { x = 1 y = 1 }
+								field_hospital = { x = 1 y = 2 }
+							}
+						}
+					}
+
+					if = {
+						limit = { has_template = "DHGE_AI_Infantry" }
+						set_division_force_allow_recruiting = { division_template = "DHGE_AI_Infantry" force_allow_recruiting = no }
+					}
+					# Pre-war smooth upgrade when surplus artillery is available (avoids mid-war equipment shock)
+					if = {
+						limit = {
+							has_war = no
+							has_equipment = { artillery_equipment > 500 }
+						}
+						every_country_division = {
+							limit = { division_has_majority_template = infantry }
+							change_division_template = { division_template = "DHGE_AI_Infantry_Heavy" }
+						}
+					}
+				}
+
+				# ============================================================
+				# STAGE 4A (1940.6+): Mechanized Infantry (independent on APC_1941)
+				# ============================================================
+				if = {
+					limit = {
+						has_country_flag = DHGE_ai_tpl_takeover_done
+						NOT = { has_country_flag = DHGE_ai_tpl_stage_4a }
+						date > 1940.6.1
+						has_tech = Engineers
+						has_tech = Recon_1916
+						has_tech = Motorized_1916
+						has_tech = Motorized_1932
+						has_tech = APC_1941
+						has_tech = Anti_Tank_Gun_1935
+						has_tech = Anti_Aircraft_Gun_1914
+						has_tech = Artillery_1910
+						has_tech = Logistics_Company_1900
+						has_tech = Signal_Company_1914
+					}
+					set_country_flag = DHGE_ai_tpl_stage_4a
+
+					if = {
+						limit = { has_tech = Motor_Compatible_Carriage }
+						division_template = {
+							name = "DHGE_AI_Mechanized"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = motorized
+							regiments = {
+								mechanized = { x = 0 y = 0 }
+								mechanized = { x = 0 y = 1 }
+								mechanized = { x = 0 y = 2 }
+								mechanized = { x = 0 y = 3 }
+								mechanized = { x = 1 y = 0 }
+								mechanized = { x = 1 y = 1 }
+								mechanized = { x = 1 y = 2 }
+								mechanized = { x = 2 y = 0 }
+								mechanized = { x = 2 y = 1 }
+								mechanized = { x = 2 y = 2 }
+								motorized_artillery_battalion = { x = 3 y = 0 }
+								motorized_artillery_battalion = { x = 3 y = 1 }
+								motorized_artillery_battalion = { x = 3 y = 2 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								mot_recon = { x = 0 y = 1 }
+								logistics_company = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								anti_tank_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+					else = {
+						division_template = {
+							name = "DHGE_AI_Mechanized"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = motorized
+							regiments = {
+								mechanized = { x = 0 y = 0 }
+								mechanized = { x = 0 y = 1 }
+								mechanized = { x = 0 y = 2 }
+								mechanized = { x = 0 y = 3 }
+								mechanized = { x = 1 y = 0 }
+								mechanized = { x = 1 y = 1 }
+								mechanized = { x = 1 y = 2 }
+								mechanized = { x = 1 y = 3 }
+								mechanized = { x = 2 y = 0 }
+								mechanized = { x = 2 y = 1 }
+								mechanized = { x = 2 y = 2 }
+								mechanized = { x = 2 y = 3 }
+								mechanized = { x = 3 y = 0 }
+								mechanized = { x = 3 y = 1 }
+								mechanized = { x = 3 y = 2 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								mot_recon = { x = 0 y = 1 }
+								logistics_company = { x = 0 y = 2 }
+								anti_air_battery = { x = 0 y = 3 }
+								anti_tank_company = { x = 0 y = 4 }
+								signal_company = { x = 1 y = 0 }
+							}
+						}
+					}
+				}
+
+				# ============================================================
+				# STAGE 4B (1940.1+): 40w Panzer Spearhead (Decoupled from APC_1941 & Medium_TD_1939!)
+				# ============================================================
+				if = {
+					limit = {
+						has_country_flag = DHGE_ai_tpl_takeover_done
+						NOT = { has_country_flag = DHGE_ai_tpl_stage_4b }
+						date > 1940.1.1
+						num_of_military_factories > 55
+						has_tech = Engineers
+						has_tech = Recon_1916
+						has_tech = Motorized_1916
+						has_tech = Motorized_1932
+						has_tech = Anti_Aircraft_Gun_1914
+						has_tech = Artillery_1910
+						has_tech = Logistics_Company_1900
+						has_tech = Maintenance_Company_1900
+						has_tech = Signal_Company_1914
+						OR = {
+							has_tech = Medium_Tank_1939
+							has_tech = Medium_Tank_1941
+						}
+						OR = {
+							original_tag = GER
+							original_tag = SOV
+							original_tag = USA
+							original_tag = ENG
+							original_tag = FRA
+							original_tag = ITA
+						}
+					}
+					set_country_flag = DHGE_ai_tpl_stage_4b
+
+					if = {
+						limit = { has_tech = APC_1941 has_tech = Medium_TD_1939 }
+						division_template = {
+							name = "DHGE_AI_Panzer_Spearhead"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = armor
+							regiments = {
+								medium_armor = { x = 0 y = 0 }
+								medium_armor = { x = 0 y = 1 }
+								medium_armor = { x = 0 y = 2 }
+								medium_armor = { x = 0 y = 3 }
+								medium_armor = { x = 0 y = 4 }
+								medium_armor = { x = 1 y = 0 }
+								medium_armor = { x = 1 y = 1 }
+								medium_armor = { x = 1 y = 2 }
+								medium_armor = { x = 1 y = 3 }
+								medium_armor = { x = 1 y = 4 }
+								medium_tank_destroyer_battalion = { x = 2 y = 0 }
+								mechanized = { x = 3 y = 0 }
+								mechanized = { x = 3 y = 1 }
+								mechanized = { x = 3 y = 2 }
+								mechanized = { x = 3 y = 3 }
+								mechanized = { x = 3 y = 4 }
+								mechanized = { x = 4 y = 0 }
+								mechanized = { x = 4 y = 1 }
+								mechanized = { x = 4 y = 2 }
+								mechanized = { x = 4 y = 3 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								mot_recon = { x = 0 y = 1 }
+								logistics_company = { x = 0 y = 2 }
+								maintenance_company = { x = 0 y = 3 }
+								anti_air_battery = { x = 0 y = 4 }
+								artillery_battery = { x = 1 y = 0 }
+								signal_company = { x = 1 y = 1 }
+							}
+						}
+					}
+					else_if = {
+						limit = { has_tech = APC_1941 }
+						division_template = {
+							name = "DHGE_AI_Panzer_Spearhead"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = armor
+							regiments = {
+								medium_armor = { x = 0 y = 0 }
+								medium_armor = { x = 0 y = 1 }
+								medium_armor = { x = 0 y = 2 }
+								medium_armor = { x = 0 y = 3 }
+								medium_armor = { x = 0 y = 4 }
+								medium_armor = { x = 1 y = 0 }
+								medium_armor = { x = 1 y = 1 }
+								medium_armor = { x = 1 y = 2 }
+								medium_armor = { x = 1 y = 3 }
+								medium_armor = { x = 1 y = 4 }
+								medium_armor = { x = 2 y = 0 }
+								mechanized = { x = 3 y = 0 }
+								mechanized = { x = 3 y = 1 }
+								mechanized = { x = 3 y = 2 }
+								mechanized = { x = 3 y = 3 }
+								mechanized = { x = 3 y = 4 }
+								mechanized = { x = 4 y = 0 }
+								mechanized = { x = 4 y = 1 }
+								mechanized = { x = 4 y = 2 }
+								mechanized = { x = 4 y = 3 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								mot_recon = { x = 0 y = 1 }
+								logistics_company = { x = 0 y = 2 }
+								maintenance_company = { x = 0 y = 3 }
+								anti_air_battery = { x = 0 y = 4 }
+								artillery_battery = { x = 1 y = 0 }
+								signal_company = { x = 1 y = 1 }
+							}
+						}
+					}
+					else = {
+						division_template = {
+							name = "DHGE_AI_Panzer_Spearhead"
+							is_locked = yes
+							force_allow_recruiting = yes
+							priority = 2
+							role = armor
+							regiments = {
+								medium_armor = { x = 0 y = 0 }
+								medium_armor = { x = 0 y = 1 }
+								medium_armor = { x = 0 y = 2 }
+								medium_armor = { x = 0 y = 3 }
+								medium_armor = { x = 0 y = 4 }
+								medium_armor = { x = 1 y = 0 }
+								medium_armor = { x = 1 y = 1 }
+								medium_armor = { x = 1 y = 2 }
+								medium_armor = { x = 1 y = 3 }
+								medium_armor = { x = 1 y = 4 }
+								medium_armor = { x = 2 y = 0 }
+								motorized = { x = 3 y = 0 }
+								motorized = { x = 3 y = 1 }
+								motorized = { x = 3 y = 2 }
+								motorized = { x = 3 y = 3 }
+								motorized = { x = 3 y = 4 }
+								motorized = { x = 4 y = 0 }
+								motorized = { x = 4 y = 1 }
+								motorized = { x = 4 y = 2 }
+								motorized = { x = 4 y = 3 }
+							}
+							support = {
+								engineer = { x = 0 y = 0 }
+								mot_recon = { x = 0 y = 1 }
+								logistics_company = { x = 0 y = 2 }
+								maintenance_company = { x = 0 y = 3 }
+								anti_air_battery = { x = 0 y = 4 }
+								artillery_battery = { x = 1 y = 0 }
+								signal_company = { x = 1 y = 1 }
+							}
+						}
+					}
+				}
+
+				# ============================================================
+				# HISTORICAL AI GERMANY: War Room CP & Summer 1941 Barbarossa Safety Assist
+				# ============================================================
+				if = {
+					limit = {
+						original_tag = GER
+						is_historical_focus_on = yes
+						has_government = fascist
+						NOT = { has_country_flag = DHGE_ai_override }
+						surrender_progress < 0.05
+					}
+					# Ensure historical AI GER has enough CP to run DH War Room Weserubung / Barbarossa prep decisions
+					if = {
+						limit = {
+							date > 1940.2.1
+							date < 1941.10.1
+							has_war_with = ENG
+							command_power < 35
+						}
+						add_command_power = 25
+					}
+					# Weserubung safety: if ENG war active & GER_Secure_the_North done but War Room stalled by June 1940
+					if = {
+						limit = {
+							date > 1940.6.1
+							date < 1941.1.1
+							has_war_with = ENG
+							has_completed_focus = GER_Secure_the_North
+							NOT = { has_country_flag = DHGE_ai_weser_safety_done }
+							DEN = { exists = yes NOT = { has_war_with = GER } NOT = { is_in_faction_with = GER } }
+						}
+						set_country_flag = DHGE_ai_weser_safety_done
+						log = "DHGE_AI_WESER_SAFETY_LAUNCH"
+						declare_war_on = { target = DEN type = annex_everything }
+						if = {
+							limit = { NOR = { exists = yes NOT = { has_war_with = GER } NOT = { is_in_faction_with = GER } } }
+							declare_war_on = { target = NOR type = annex_everything }
+						}
+					}
+					# Diagnostic check during Summer 1941 Barbarossa window
+					if = {
+						limit = {
+							date > 1941.5.1
+							date < 1941.12.1
+							NOT = { has_war_with = SOV }
+							SOV = { exists = yes has_capitulated = no }
+						}
+						log = "DHGE_AI_BARB_CHECK date=[GetDateText]"
+					}
+					# Barbarossa safety: fires ONLY if GER has never fought SOV & Bitter Peace hasn't happened (prevents Dec 1941 re-DoW!)
+					if = {
+						limit = {
+							date > 1941.6.22
+							date < 1942.3.1
+							NOT = { has_country_flag = DHGE_ai_barb_safety_done }
+							NOT = { has_country_flag = DHGE_ai_ger_fought_sov }
+							NOT = { has_global_flag = GER_Victory_in_the_East }
+							NOT = { has_truce_with = SOV }
+							NOT = { has_war_with = SOV }
+							NOT = { is_in_faction_with = SOV }
+							SOV = { exists = yes has_capitulated = no }
+							OR = {
+								has_global_flag = Fall_of_France
+								FRA = {
+									OR = {
+										exists = no
+										has_capitulated = yes
+										NOT = { has_war_with = GER }
+									}
+								}
+							}
+							OR = {
+								has_country_flag = GER_Barbarossa_Allowed
+								has_completed_focus = GER_Eye_to_The_East
+								date > 1941.7.15
+							}
+							OR = {
+								is_neighbor_of = SOV
+								any_other_country = {
+									OR = {
+										is_subject_of = GER
+										is_in_faction_with = GER
+									}
+									is_neighbor_of = SOV
+								}
+							}
+						}
+						set_country_flag = DHGE_ai_barb_safety_done
+						set_country_flag = DHGE_ai_ger_fought_sov
+						if = {
+							limit = { NOT = { has_country_flag = GER_Barbarossa_Allowed } }
+							set_country_flag = GER_Barbarossa_Allowed
+						}
+						log = "DHGE_AI_BARBAROSSA_SAFETY_LAUNCH date=[GetDateText]"
+						if = {
+							limit = { NOT = { has_idea = GER_Barbarossa_AI_Boost } }
+							add_ideas = GER_Barbarossa_AI_Boost
+						}
+						declare_war_on = { target = SOV type = annex_everything }
+					}
+				}
+			}
+		}
+	}
+}

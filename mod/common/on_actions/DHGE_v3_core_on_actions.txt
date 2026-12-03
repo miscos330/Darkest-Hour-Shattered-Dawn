@@ -1,0 +1,68 @@
+# Shattered Dawn — Core Four Monthly Council Drift & Wartime Key-City BoP Shocks (Zero on_daily)
+on_actions = {
+	on_monthly = {
+		effect = {
+			# GER Fiscal Bills drift & >75 crunch trigger
+			if = {
+				limit = { original_tag = GER }
+				if = {
+					limit = { date > 1934.1.1 has_war = no }
+					add_to_variable = { DHGE_ger_mefo_debt = 1 }
+					clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+				}
+				if = {
+					limit = { check_variable = { DHGE_ger_mefo_debt > 75 } NOT = { has_country_flag = DHGE_ger_fc_crunch_fired } }
+					set_country_flag = { flag = DHGE_ger_fc_crunch_fired days = 365 value = 1 }
+					country_event = { id = DHGE_v3_core.386 days = 3 }
+				}
+				if = {
+					limit = { has_war = yes NOT = { controls_state = 1057 } NOT = { has_country_flag = DHGE_ger_berlin_shock } }
+					set_country_flag = { flag = DHGE_ger_berlin_shock days = 365 value = 1 }
+					add_power_balance_value = { id = DHGE_bop_GER value = 0.18 }
+				}
+			}
+			# SOV Kremlin Suspicion drift & city-loss BoP shocks
+			if = {
+				limit = { original_tag = SOV }
+				if = {
+					limit = { date > 1934.6.1 date < 1939.1.1 }
+					add_to_variable = { DHGE_sov_suspicion = 1 }
+					clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+				}
+				if = {
+					limit = { OR = { check_variable = { DHGE_sov_suspicion > 79 } check_variable = { DHGE_sov_army_loyalty < 25 } } NOT = { has_country_flag = DHGE_sov_kc_crisis_fired } }
+					set_country_flag = { flag = DHGE_sov_kc_crisis_fired days = 365 value = 1 }
+					country_event = { id = DHGE_v3_core.387 days = 3 }
+				}
+				if = {
+					limit = { has_war = yes NOT = { controls_state = 202 } NOT = { has_country_flag = DHGE_sov_kiev_shock } }
+					set_country_flag = { flag = DHGE_sov_kiev_shock days = 365 value = 1 }
+					add_power_balance_value = { id = DHGE_bop_SOV value = 0.14 }
+				}
+			}
+			# CHI Wartime Fabi inflation drift & Nanjing/Wuhan fall BoP shock
+			if = {
+				limit = { original_tag = CHI }
+				if = {
+					limit = { has_war_with = JAP }
+					add_to_variable = { DHGE_chi_fabi_inflation = 2 }
+					clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+				}
+				if = {
+					limit = { has_war_with = JAP NOT = { controls_state = 613 } NOT = { has_country_flag = DHGE_chi_nanjing_shock } }
+					set_country_flag = { flag = DHGE_chi_nanjing_shock days = 365 value = 1 }
+					add_power_balance_value = { id = DHGE_bop_CHI value = 0.15 }
+				}
+			}
+			# PRC wartime BoP shift if Ruijin (862) is lost early
+			if = {
+				limit = { original_tag = PRC }
+				if = {
+					limit = { NOT = { controls_state = 862 } NOT = { has_country_flag = DHGE_prc_ruijin_shift } }
+					set_country_flag = DHGE_prc_ruijin_shift
+					add_power_balance_value = { id = DHGE_bop_PRC value = -0.12 }
+				}
+			}
+		}
+	}
+}

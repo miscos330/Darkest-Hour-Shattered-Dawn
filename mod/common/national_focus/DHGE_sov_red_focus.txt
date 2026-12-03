@@ -1,0 +1,4254 @@
+focus_tree = {
+	id = DHGE_SOV_red_tree
+	country = {
+		factor = 0
+	}
+	default = no
+	continuous_focus_position = { x = 4500 y = 900 }
+	# DHGE_V3_SHARED_REF_START
+	shared_focus = DHGE_SOV_shared_ind_01
+	shared_focus = DHGE_SOV_shared_def_01
+	# DHGE_V3_SHARED_REF_END
+
+	focus = {
+		id = DHGE_SOV_moscow_reckoning
+		icon = GFX_SOV_Direct_Rule_from_Moscow
+		x = 9
+		y = 0
+		cost = 21
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_political_power = 120
+			add_stability = -0.05
+			country_event = { id = DHGE_sov.1 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.105 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_trotsky_return
+		icon = GFX_SOV_Breadbasket_of_the_Union
+		x = 2
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_SOV_moscow_reckoning }
+		mutually_exclusive = { focus = DHGE_SOV_bukharin_nep }
+		mutually_exclusive = { focus = DHGE_SOV_redarmy_coup }
+		mutually_exclusive = { focus = DHGE_SOV_hardline_state }
+		available = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = DHGE_unlock_SOV_trotsky_tt
+					has_country_flag = DHGE_unlock_SOV_trotsky
+				}
+				AND = {
+					check_variable = { DHGE_sov_suspicion > 50 }
+					power_balance_value = { id = DHGE_bop_SOV value > 0.25 }
+				}
+				hidden_trigger = {
+					is_ai = yes
+					OR = {
+						has_game_rule = { rule = DHGE_SOV_PATH option = TROTSKY }
+						AND = { is_historical_focus_on = no date > 1933.9.1 }
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 12
+			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_SOV_PATH option = TROTSKY } } }
+			modifier = { factor = 25 has_game_rule = { rule = DHGE_SOV_PATH option = TROTSKY } }
+			modifier = { factor = 5 has_country_flag = DHGE_unlock_SOV_trotsky }
+		}
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_SOV_trotsky_active
+			set_cosmetic_tag = SOV_TROTSKY
+			set_politics = { ruling_party = communist elections_allowed = no }
+			add_country_leader_role = { character = DHGE_SOV_Leon_Trotsky promote_leader = yes country_leader = { ideology = trotskyism traits = { DHGE_trait_world_revolutionary } expire = "1965.1.1.1" } }
+			set_variable = { global.DHGE_se_pending = 6 }
+			DHGE_fire_super_event_effect = yes
+			news_event = { id = DHGE_sov_news.1 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			set_variable = { DHGE_content_recommended_profile = 2 }
+			set_variable = { DHGE_content_recommended_war_year = 1939 }
+			set_variable = { DHGE_content_war_urgency_bias = 15 }
+			set_country_flag = DHGE_ai_stance_SOV_deep_offense
+			country_event = { id = DHGE_v3_core.108 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_smash_bureaucracy
+		icon = GFX_SOV_Expand_the_Cult_of_Personality
+		x = 0
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_trotsky_return }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_workers_democracy
+			add_political_power = 75
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_fourth_international
+		icon = GFX_SOV_The_Fourth_Five_Year_Plan
+		x = 2
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_trotsky_return }
+		available = {
+			is_subject = no
+			is_in_faction = no
+			OR = { date > 1937.1.1 threat > 0.25 }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			create_faction = DHGE_SOV_fourth_int_faction
+			add_war_support = 0.10
+			country_event = { id = DHGE_sov.2 days = 5 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.111 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_left_industrialization
+		icon = GFX_SOV_A_Second_Power_Struggle
+		x = 4
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_trotsky_return }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_international_brigades
+		icon = GFX_SOV_Red_Guard
+		x = 0
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_smash_bureaucracy }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_intl_brigades
+			DHGE_SOV_spawn_red_guards_effect = yes
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_permanent_revolution
+		icon = GFX_SOV_Permanent_Revolution
+		x = 2
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_fourth_international }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_permanent_rev_idea
+			add_war_support = 0.12
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.114 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_export_europe_rev
+		icon = GFX_SOV_Portray_A_Global_Soviet_Image
+		x = 4
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_left_industrialization }
+		available = {
+			is_subject = no
+			OR = { date > 1938.6.1 threat > 0.40 }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { country_exists = POL NOT = { is_in_faction_with = POL } } create_wargoal = { type = annex_everything target = POL } }
+			if = { limit = { country_exists = GER NOT = { is_in_faction_with = GER } } create_wargoal = { type = annex_everything target = GER } }
+			if = { limit = { country_exists = ROM NOT = { is_in_faction_with = ROM } } create_wargoal = { type = annex_everything target = ROM } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_export_asia_rev
+		icon = GFX_SOV_Defense_of_the_Union
+		x = 1
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_international_brigades }
+		prerequisite = { focus = DHGE_SOV_permanent_revolution }
+		available = {
+			is_subject = no
+			OR = { date > 1939.6.1 threat > 0.45 }
+		}
+		ai_will_do = { factor = 20 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_political_power = 80
+			if = { limit = { country_exists = PRC } PRC = { add_offsite_building = { type = arms_factory level = 2 } } }
+			if = { limit = { country_exists = JAP NOT = { is_in_faction_with = JAP } } create_wargoal = { type = annex_everything target = JAP } }
+			if = { limit = { country_exists = PER NOT = { is_in_faction_with = PER } } create_wargoal = { type = annex_everything target = PER } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_world_soviet_union
+		icon = GFX_SOV_For_the_Soviet_Union
+		x = 2
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_export_asia_rev }
+		prerequisite = { focus = DHGE_SOV_export_europe_rev }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_stability = 0.10
+			add_political_power = 150
+			add_ideas = DHGE_SOV_world_commune_idea
+			country_event = { id = DHGE_sov.3 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.117 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_bukharin_nep
+		icon = GFX_SOV_Lenin_Cult
+		x = 7
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_SOV_moscow_reckoning }
+		mutually_exclusive = { focus = DHGE_SOV_trotsky_return }
+		mutually_exclusive = { focus = DHGE_SOV_redarmy_coup }
+		mutually_exclusive = { focus = DHGE_SOV_hardline_state }
+		available = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = DHGE_unlock_SOV_bukharin_tt
+					has_country_flag = DHGE_unlock_SOV_bukharin
+				}
+				AND = {
+					power_balance_value = { id = DHGE_bop_SOV value < -0.25 }
+					has_stability > 0.50
+				}
+				hidden_trigger = {
+					is_ai = yes
+					OR = {
+						has_game_rule = { rule = DHGE_SOV_PATH option = BUKHARIN_NEP }
+						AND = { is_historical_focus_on = no date > 1933.9.1 }
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 12
+			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_SOV_PATH option = BUKHARIN_NEP } } }
+			modifier = { factor = 25 has_game_rule = { rule = DHGE_SOV_PATH option = BUKHARIN_NEP } }
+			modifier = { factor = 5 has_country_flag = DHGE_unlock_SOV_bukharin }
+		}
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_SOV_bukharin_active
+			add_country_leader_role = { character = SOV_Nikolai_Bukharin promote_leader = yes country_leader = { ideology = marxism_leninism traits = { DHGE_trait_nep_architect } expire = "1965.1.1.1" } }
+			add_stability = 0.12
+			news_event = { id = DHGE_sov_news.2 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			set_variable = { DHGE_content_recommended_profile = 1 }
+			set_variable = { DHGE_content_recommended_war_year = 1939 }
+			set_variable = { DHGE_content_war_urgency_bias = -5 }
+			set_country_flag = DHGE_ai_stance_SOV_defense_in_depth
+			country_event = { id = DHGE_v3_core.120 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_end_collectivization
+		icon = GFX_SOV_For_the_Motherland
+		x = 6
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_bukharin_nep }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_nep_cooperatives
+			add_stability = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_kirov_party_reform
+		icon = GFX_SOV_Constitution
+		x = 8
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_bukharin_nep }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_political_power = 100
+			add_ideas = DHGE_SOV_party_democracy
+			country_event = { id = DHGE_sov.4 days = 5 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.123 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_golden_ruble
+		icon = GFX_SOV_Expand_The_Aviation_Industry
+		x = 6
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_end_collectivization }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 3 add_building_construction = { type = industrial_complex level = 3 instant_build = yes } }
+			add_ideas = DHGE_SOV_golden_ruble_idea
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_academy_sciences
+		icon = GFX_SOV_Reduce_Power_of_the_Politburo
+		x = 8
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_kirov_party_reform }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_research_slot = 1
+			add_tech_bonus = { name = DHGE_SOV_sci bonus = 1.0 uses = 2 category = electronics }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_eurasian_detente
+		icon = GFX_SOV_Great_Purge
+		x = 7
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_golden_ruble }
+		prerequisite = { focus = DHGE_SOV_academy_sciences }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_political_power = 100
+			add_stability = 0.08
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.126 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_prosperous_union
+		icon = GFX_SOV_Socialist_Justice
+		x = 7
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_eurasian_detente }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_prosperous_union_idea
+			add_stability = 0.10
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_redarmy_coup
+		icon = GFX_SOV_March_on_the_Kremlin
+		x = 12
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_SOV_moscow_reckoning }
+		mutually_exclusive = { focus = DHGE_SOV_trotsky_return }
+		mutually_exclusive = { focus = DHGE_SOV_bukharin_nep }
+		mutually_exclusive = { focus = DHGE_SOV_hardline_state }
+		available = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = DHGE_unlock_SOV_redarmy_tt
+					has_country_flag = DHGE_unlock_SOV_redarmy
+				}
+				AND = {
+					check_variable = { DHGE_sov_army_loyalty < 45 }
+					has_war_support > 0.50
+				}
+				hidden_trigger = {
+					is_ai = yes
+					OR = {
+						has_game_rule = { rule = DHGE_SOV_PATH option = RED_ARMY }
+						AND = { is_historical_focus_on = no date > 1933.9.1 }
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 12
+			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_SOV_PATH option = RED_ARMY } } }
+			modifier = { factor = 25 has_game_rule = { rule = DHGE_SOV_PATH option = RED_ARMY } }
+			modifier = { factor = 5 has_country_flag = DHGE_unlock_SOV_redarmy }
+		}
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_SOV_redarmy_active
+			set_cosmetic_tag = SOV_REDARMY
+			add_country_leader_role = { character = SOV_Mikhail_Tukhachevsky promote_leader = yes country_leader = { ideology = national_communism traits = { DHGE_trait_red_bonaparte } expire = "1965.1.1.1" } }
+			set_variable = { global.DHGE_se_pending = 7 }
+			DHGE_fire_super_event_effect = yes
+			news_event = { id = DHGE_sov_news.3 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			set_variable = { DHGE_content_recommended_profile = 2 }
+			set_variable = { DHGE_content_recommended_war_year = 1939 }
+			set_variable = { DHGE_content_war_urgency_bias = 15 }
+			set_country_flag = DHGE_ai_stance_SOV_deep_offense
+			country_event = { id = DHGE_v3_core.129 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_dissolve_nkvd
+		icon = GFX_SOV_Form_Mass_NKVD_Troikas
+		x = 11
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_redarmy_coup }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_professional_stavka
+			army_experience = 50
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.132 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_stavka_state
+		icon = GFX_SOV_Bolster_the_People
+		x = 13
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_redarmy_coup }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_political_power = 80
+			add_war_support = 0.12
+			country_event = { id = DHGE_sov.5 days = 5 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_deep_battle_state
+		icon = GFX_SOV_BT_Cavalry_Tanks
+		x = 11
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_dissolve_nkvd }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_deep_battle_idea
+			add_tech_bonus = { name = DHGE_SOV_arm bonus = 1.0 uses = 2 category = armor }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_marshal_arsenal
+		icon = GFX_SOV_Kolkhoz_Farms
+		x = 13
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_stavka_state }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 3 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.135 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_zhukov_shock_armies
+		icon = GFX_SOV_Multi_Turreted_Tanks
+		x = 12
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_deep_battle_state }
+		prerequisite = { focus = DHGE_SOV_marshal_arsenal }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			DHGE_SOV_spawn_tank_guards_effect = yes
+			army_experience = 60
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_red_bonaparte_hegemony
+		icon = GFX_SOV_The_Final_Victory
+		x = 12
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_zhukov_shock_armies }
+		available = {
+			is_subject = no
+			OR = { date > 1940.1.1 threat > 0.55 }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_iron_legions
+			if = { limit = { country_exists = GER NOT = { is_in_faction_with = GER } } create_wargoal = { type = annex_everything target = GER } }
+			if = { limit = { country_exists = JAP NOT = { is_in_faction_with = JAP } } create_wargoal = { type = annex_everything target = JAP } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_hardline_state
+		icon = GFX_SOV_Beria_Flight
+		x = 17
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_SOV_moscow_reckoning }
+		mutually_exclusive = { focus = DHGE_SOV_trotsky_return }
+		mutually_exclusive = { focus = DHGE_SOV_bukharin_nep }
+		mutually_exclusive = { focus = DHGE_SOV_redarmy_coup }
+		available = {
+			has_government = communist
+		}
+		ai_will_do = {
+			factor = 25
+			modifier = { factor = 25 is_historical_focus_on = yes }
+			modifier = { factor = 0 OR = { has_game_rule = { rule = DHGE_SOV_PATH option = TROTSKY } has_game_rule = { rule = DHGE_SOV_PATH option = BUKHARIN_NEP } has_game_rule = { rule = DHGE_SOV_PATH option = RED_ARMY } } }
+		}
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_SOV_hardline_active
+			add_country_leader_role = { character = SOV_Lavrentiy_Beria promote_leader = yes country_leader = { ideology = stalinism traits = { DHGE_trait_security_commissar } expire = "1965.1.1.1" } }
+			add_political_power = 100
+			news_event = { id = DHGE_sov_news.4 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			set_variable = { DHGE_content_recommended_profile = 4 }
+			set_variable = { DHGE_content_recommended_war_year = 1939 }
+			set_variable = { DHGE_content_war_urgency_bias = 10 }
+			set_country_flag = DHGE_ai_stance_SOV_defense_in_depth
+			country_event = { id = DHGE_v3_core.138 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_mvd_directorate
+		icon = GFX_SOV_Btr60
+		x = 16
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_hardline_state }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_mvd_state
+			add_stability = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_zhdanovshchina
+		icon = GFX_SOV_The_Triumph_of_Zhdanov_Doctrine
+		x = 18
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_hardline_state }
+		ai_will_do = { factor = 20 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_war_support = 0.12
+			add_political_power = 80
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_closed_science_cities
+		icon = GFX_SOV_Red_Rockets
+		x = 16
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_mvd_directorate }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_research_slot = 1
+			add_tech_bonus = { name = DHGE_SOV_elec bonus = 1.0 uses = 2 category = electronics }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.141 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_heavy_command_plan
+		icon = GFX_SOV_NKVD_Internal_Troops
+		x = 18
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_zhdanovshchina }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_iron_curtain_fortress
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 17
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_closed_science_cities }
+		prerequisite = { focus = DHGE_SOV_heavy_command_plan }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_iron_fortress
+			add_stability = 0.10
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_third_five_year_plan
+		icon = GFX_SOV_Five_Year_Plan
+		x = 23
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.144 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_ural_relocation
+		icon = GFX_SOV_Introduce_Childcare
+		x = 21
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_third_five_year_plan }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_magnitogorsk_steel
+		icon = GFX_SOV_The_Power_of_the_Sun_in_Our_Hands
+		x = 23
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_third_five_year_plan }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_resource = { type = steel amount = 32 state = 573 }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_trans_siberian_elec
+		icon = GFX_SOV_Transformation_of_Nature
+		x = 25
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_third_five_year_plan }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 3 instant_build = yes } }
+			add_ideas = DHGE_SOV_siberian_rails
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.147 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_baku_oil_expansion
+		icon = GFX_SOV_Expansion_of_the_Soviet_Sphere
+		x = 21
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_ural_relocation }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_resource = { type = oil amount = 28 state = 229 }
+			add_tech_bonus = { name = DHGE_SOV_ind bonus = 0.75 uses = 2 category = industry }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_synthetic_rubber_plan
+		icon = GFX_SOV_Increase_Synthetic_Rubber_Production
+		x = 23
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_magnitogorsk_steel }
+		ai_will_do = { factor = 20 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = synthetic_refinery level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_arctic_sea_route
+		icon = GFX_SOV_Leningrad_Circle
+		x = 25
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_trans_siberian_elec }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 3 add_building_construction = { type = dockyard level = 3 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.150 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_soviet_atomic_project
+		icon = GFX_SOV_Arise_for_Sacred_War
+		x = 23
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_baku_oil_expansion }
+		prerequisite = { focus = DHGE_SOV_synthetic_rubber_plan }
+		prerequisite = { focus = DHGE_SOV_arctic_sea_route }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_SOV_elec2 bonus = 1.0 uses = 2 category = computing_tech }
+			add_political_power = 80
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_red_army_modernization
+		icon = GFX_SOV_Peoples_Army
+		x = 30
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			army_experience = 40
+			add_tech_bonus = { name = DHGE_SOV_inf bonus = 0.75 uses = 2 category = infantry_weapons }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_t34_program
+		icon = GFX_SOV_Tankograd
+		x = 28
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_army_modernization }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_SOV_t34 bonus = 1.0 uses = 2 category = cat_medium_armor }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.153 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_katyusha_artillery
+		icon = GFX_GENERIC_Rocket_Artillery
+		x = 30
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_army_modernization }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_SOV_art bonus = 1.0 uses = 2 category = artillery }
+			add_ideas = DHGE_SOV_god_of_war
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_vvs_stormovik
+		icon = GFX_SOV_Expand_Air_Testing
+		x = 32
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_army_modernization }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			air_experience = 40
+			add_tech_bonus = { name = DHGE_SOV_air bonus = 1.0 uses = 2 category = air_equipment }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_guards_corps
+		icon = GFX_SOV_Stalin_and_the_Role_of_Lenin
+		x = 29
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_t34_program }
+		prerequisite = { focus = DHGE_SOV_katyusha_artillery }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			DHGE_SOV_spawn_red_guards_effect = yes
+			army_experience = 35
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.156 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_red_banner_fleet
+		icon = GFX_SOV_Red_Fleet
+		x = 32
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_vvs_stormovik }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			navy_experience = 40
+			add_tech_bonus = { name = DHGE_SOV_nav bonus = 1.0 uses = 2 category = naval_equipment }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_invincible_red_army
+		icon = GFX_SOV_Purges_in_the_Red_Army
+		x = 30
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_guards_corps }
+		prerequisite = { focus = DHGE_SOV_red_banner_fleet }
+		ai_will_do = { factor = 20 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_ideas = DHGE_SOV_invincible_army
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_red_geopolitics
+		icon = GFX_UN_Redrawing_the_Maps
+		x = 37
+		y = 0
+		cost = 28
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_political_power = 80
+			add_war_support = 0.05
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.159 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_western_buffer
+		icon = GFX_SOV_Arise_Our_Mighty_Land
+		x = 35
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_geopolitics }
+		available = {
+			is_subject = no
+			OR = { date > 1939.1.1 threat > 0.40 }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { country_exists = POL NOT = { is_in_faction_with = POL } } create_wargoal = { type = annex_everything target = POL } }
+			if = { limit = { country_exists = FIN NOT = { is_in_faction_with = FIN } } create_wargoal = { type = annex_everything target = FIN } }
+			if = { limit = { country_exists = EST NOT = { is_in_faction_with = EST } } create_wargoal = { type = annex_everything target = EST } }
+			if = { limit = { country_exists = LAT NOT = { is_in_faction_with = LAT } } create_wargoal = { type = annex_everything target = LAT } }
+			if = { limit = { country_exists = LIT NOT = { is_in_faction_with = LIT } } create_wargoal = { type = annex_everything target = LIT } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_balkan_socialist_front
+		icon = GFX_SOV_Peoples_Front_Theory
+		x = 37
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_geopolitics }
+		available = {
+			is_subject = no
+			OR = { date > 1939.6.1 threat > 0.45 }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { country_exists = ROM NOT = { is_in_faction_with = ROM } } create_wargoal = { type = annex_everything target = ROM } }
+			if = { limit = { country_exists = BUL NOT = { is_in_faction_with = BUL } } create_wargoal = { type = annex_everything target = BUL } }
+			if = { limit = { country_exists = HUN NOT = { is_in_faction_with = HUN } } create_wargoal = { type = annex_everything target = HUN } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_southern_corridor
+		icon = GFX_SOV_Support_Zveno_and_Brigadir_Structrures
+		x = 39
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_geopolitics }
+		available = {
+			is_subject = no
+			OR = { date > 1940.1.1 threat > 0.50 }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { country_exists = TUR NOT = { is_in_faction_with = TUR } } create_wargoal = { type = annex_everything target = TUR } }
+			if = { limit = { country_exists = PER NOT = { is_in_faction_with = PER } } create_wargoal = { type = annex_everything target = PER } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.162 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_far_east_shield
+		icon = GFX_SOV_Secure_the_Far_East
+		x = 35
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_western_buffer }
+		available = {
+			is_subject = no
+			OR = { date > 1939.6.1 has_war_with = JAP }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { country_exists = MAN NOT = { is_in_faction_with = MAN } } create_wargoal = { type = annex_everything target = MAN } }
+			if = { limit = { country_exists = JAP NOT = { is_in_faction_with = JAP } } create_wargoal = { type = annex_everything target = JAP } }
+			add_war_support = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_sister_republics_charter
+		icon = GFX_SOV_Stalin_Constitution
+		x = 37
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_balkan_socialist_front }
+		prerequisite = { focus = DHGE_SOV_southern_corridor }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			set_country_flag = DHGE_SOV_sister_republics_unlocked
+			add_political_power = 100
+			add_ideas = DHGE_SOV_comintern_integration
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_march_to_atlantic
+		icon = GFX_SOV_the_Red_Curtain_over_Europe
+		x = 37
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_far_east_shield }
+		prerequisite = { focus = DHGE_SOV_sister_republics_charter }
+		available = {
+			is_subject = no
+			OR = { date > 1941.1.1 has_war_with = GER }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { country_exists = GER NOT = { is_in_faction_with = GER } } create_wargoal = { type = annex_everything target = GER } }
+			if = { limit = { country_exists = FRA NOT = { is_in_faction_with = FRA } } create_wargoal = { type = annex_everything target = FRA } }
+			if = { limit = { country_exists = ENG NOT = { is_in_faction_with = ENG } } create_wargoal = { type = annex_everything target = ENG } }
+			add_war_support = 0.10
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.165 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_komsomol_volunteers
+		icon = GFX_SOV_Replace_Litvinov
+		x = 21
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_SOV_baku_oil_expansion }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_manpower = 150000
+			add_war_support = 0.05
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_partisan_network
+		icon = GFX_SOV_A_Meeting_in_Yalta
+		x = 25
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_SOV_arctic_sea_route }
+		ai_will_do = { factor = 20 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_ideas = DHGE_SOV_partisan_warfare
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_winter_warfare
+		icon = GFX_SOV_General_Winter
+		x = 28
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_guards_corps }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_SOV_winter_masters
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.168 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_airborne_vdv
+		icon = GFX_SOV_VDV
+		x = 32
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_banner_fleet }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_SOV_sup bonus = 1.0 uses = 2 category = support_tech }
+			air_experience = 25
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_sino_soviet_bridge
+		icon = GFX_SOV_Intervene_in_China
+		x = 35
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_far_east_shield }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { country_exists = PRC } give_guarantee = PRC PRC = { add_political_power = 75 } }
+			add_political_power = 50
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_arctic_bastion
+		icon = GFX_SOV_COMECON
+		x = 39
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_SOV_southern_corridor }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.171 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_caucasus_bastion
+		icon = GFX_SOV_Red_Marines
+		x = 39
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_SOV_arctic_bastion }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_war_support = 0.05
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_people_commissariats
+		icon = GFX_SOV_The_Armies_Of_The_People
+		x = 23
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_soviet_atomic_project }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_political_power = 100
+			add_ideas = DHGE_SOV_streamlined_gosplan
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_rocket_corps
+		icon = GFX_SOV_Voroshilovs_Old_Guard
+		x = 30
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_invincible_red_army }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_SOV_jet bonus = 1.0 uses = 2 category = jet_technology }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.174 days = 3 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_red_eurasia_summit
+		icon = GFX_SOV_XVIII_Congress
+		x = 37
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_march_to_atlantic }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_political_power = 150
+			add_stability = 0.10
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_cultural_palace
+		icon = GFX_SOV_Palace_of_the_Soviets
+		x = 17
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_iron_curtain_fortress }
+		ai_will_do = { factor = 20 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_stability = 0.10
+			add_political_power = 120
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_lenins_testament_legacy
+		icon = GFX_SOV_The_Revolution_Marches_West
+		x = 2
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_world_soviet_union }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			set_cosmetic_tag = DHGE_SOV_FOURTH_INT
+			add_ideas = DHGE_sov_fourth_int_spirit
+			country_event = { id = DHGE_deep.1 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.177 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_nep_cooperative_federation
+		icon = GFX_SOV_Stability_in_the_State_Change_in_the_Party
+		x = 7
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_prosperous_union }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			set_cosmetic_tag = DHGE_SOV_NEP_UNION
+			add_ideas = DHGE_sov_nep_federation_spirit
+			add_political_power = 80
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_tukhachevsky_deep_doctrine
+		icon = GFX_SOV_Soviet_Democracy
+		x = 12
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_bonaparte_hegemony }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			set_cosmetic_tag = DHGE_SOV_REDARMY_STATE
+			add_ideas = DHGE_sov_deep_battle_apex_spirit
+			army_experience = 40
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_third_period_vigilance
+		icon = GFX_SOV_Reinforce_the_Third_Periodist_Theory
+		x = 17
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_cultural_palace }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			set_cosmetic_tag = DHGE_SOV_HARDLINE_STATE
+			add_ideas = DHGE_sov_hardline_state_spirit
+			country_event = { id = DHGE_deep.2 }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.180 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_novosibirsk_science_hub
+		icon = GFX_SOV_Socialist_Science
+		x = 21
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_komsomol_volunteers }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 570 }
+				570 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_SOV_novosibirsk_tech bonus = 0.75 uses = 1 category = electronics }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_sverdlovsk_tankograd
+		icon = GFX_SOV_Mechanized_Wave
+		x = 23
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_people_commissariats }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 653 }
+				653 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_SOV_tankograd_tech bonus = 0.75 uses = 1 category = armor }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_ural_evacuation_grid
+		icon = GFX_SOV_Aeroflot
+		x = 25
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_partisan_network }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			add_stability = 0.05
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.183 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_eurasian_comintern_pact
+		icon = GFX_SOV_Ignore_the_Kellog_Briand_Pact
+		x = 37
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_red_eurasia_summit }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			country_event = { id = DHGE_deep.3 }
+			add_political_power = 75
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_fourth_int_war_council
+		icon = GFX_SOV_Prepare_For_The_Next_War
+		x = 2
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_lenins_testament_legacy }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			country_event = { id = DHGE_pd.1 }
+			add_ideas = DHGE_sov_perm_revolution
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_red_vanguard_europe
+		icon = GFX_SOV_RCW_Red_Army
+		x = 2
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_fourth_int_war_council }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 30
+			add_manpower = 80000
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.188 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_world_soviet_economy
+		icon = GFX_SOV_Reach_out_to_Western_Communists
+		x = 2
+		y = 9
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_red_vanguard_europe }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_revolutionary_commissars
+		icon = GFX_SOV_NKVD_Order_No_00447
+		x = 2
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_world_soviet_economy }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 25
+			add_war_support = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_liberate_eurasia_trotsky
+		icon = GFX_UN_Plant_New_Victory_Gardens
+		x = 2
+		y = 11
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_revolutionary_commissars }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 110
+			add_war_support = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_nep_prosperity_congress
+		icon = GFX_SOV_Navigating_the_Storm
+		x = 7
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_nep_cooperative_federation }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			country_event = { id = DHGE_pd.2 }
+			add_ideas = DHGE_sov_d_workers_democracy
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_kirov_leningrad_hub
+		icon = GFX_SOV_Paint_Dover_Red
+		x = 7
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_nep_prosperity_congress }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_kirov_sci bonus = 0.75 uses = 2 category = electronics }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_volga_grain_mechanize
+		icon = GFX_SOV_Sovkhoz_Farms
+		x = 7
+		y = 9
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_kirov_leningrad_hub }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_stability = 0.07
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_pragmatic_eurasian_trade
+		icon = GFX_SOV_Malenkovs_Pragmatic_Faction
+		x = 7
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_volga_grain_mechanize }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 85
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_free_soviet_century
+		icon = GFX_SOV_The_Workers_Economies
+		x = 7
+		y = 11
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_pragmatic_eurasian_trade }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_research_slot = 1
+			add_stability = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_red_square_armor_review
+		icon = GFX_SOV_Red_Army
+		x = 12
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_tukhachevsky_deep_doctrine }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			country_event = { id = DHGE_pd.3 }
+			add_ideas = DHGE_sov_red_bonaparte
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_shock_army_artillery
+		icon = GFX_SOV_The_Aerial_Army
+		x = 12
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_red_square_armor_review }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_shk_art bonus = 0.75 uses = 2 category = artillery }
+			army_experience = 30
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_zhukov_mobile_staff
+		icon = GFX_GENERIC_Mobile_Artillery
+		x = 12
+		y = 9
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_shock_army_artillery }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 40
+			add_command_power = 45
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_heavy_is_tank_program
+		icon = GFX_GENERIC_Tank_Destroyers
+		x = 12
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_zhukov_mobile_staff }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_hv_arm bonus = 0.75 uses = 2 category = cat_heavy_armor }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_eurasian_red_marshal
+		icon = GFX_SOV_The_Red_Army_Airforce
+		x = 12
+		y = 11
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_heavy_is_tank_program }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 100
+			army_experience = 40
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_kremlin_showdown
+		icon = GFX_SOV_Promote_the_Young_Pioneers
+		x = 17
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_third_period_vigilance }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			country_event = { id = DHGE_pd.4 }
+			add_ideas = DHGE_sov_iron_state
+			if = { limit = { NOT = { has_global_flag = DHGE_se_fired_23 } } set_global_flag = DHGE_se_fired_23 set_variable = { global.DHGE_se_pending = 23 } DHGE_fire_super_event_effect = yes }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_command_steel_quotas
+		icon = GFX_SOV_The_Iron_Curtain_Falls
+		x = 17
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_kremlin_showdown }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_war_support = 0.06
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_smersh_counterintel
+		icon = GFX_SOV_Kurchatovs_Bomb
+		x = 17
+		y = 9
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_command_steel_quotas }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_enc bonus = 0.75 uses = 2 category = electronics }
+			add_political_power = 65
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_monolith_garrisons
+		icon = GFX_SOV_The_Red_Army_Marches_Again
+		x = 17
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_smersh_counterintel }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_manpower = 90000
+			army_experience = 25
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_fortress_soviet_monolith
+		icon = GFX_SOV_Soviet_Air_Defence_Forces
+		x = 17
+		y = 11
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_monolith_garrisons }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 110
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_siberian_miracle
+		icon = GFX_GENERIC_Military_Industrial_Complexes
+		x = 21
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_novosibirsk_science_hub }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			country_event = { id = DHGE_pd.5 }
+			add_ideas = DHGE_sov_siberian_heartland
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_kuzbass_coal_steel
+		icon = GFX_SOV_the_Fate_of_the_Fascists
+		x = 21
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_siberian_miracle }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_kurchatov_atomic_city
+		icon = GFX_SOV_Closed_Cities
+		x = 21
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_kuzbass_coal_steel }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_atom2 bonus = 1.0 uses = 2 category = nuclear }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_siberian_hydropower
+		icon = GFX_SOV_Begin_Ethnic_Operations
+		x = 21
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_kurchatov_atomic_city }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_trans_ural_logistics
+		icon = GFX_SOV_Vocational_Training_Refrom
+		x = 21
+		y = 9
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_siberian_hydropower }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 3 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_chelyabinsk_tractor_tanks
+		icon = GFX_SOV_Female_Tractor_Operators
+		x = 23
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_sverdlovsk_tankograd }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_omsk_ordnance_lines
+		icon = GFX_GENERIC_Superior_Firepower
+		x = 23
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_chelyabinsk_tractor_tanks }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 250 producer = SOV }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_volga_synthetic_rubber
+		icon = GFX_SOV_Compulsory_Government_Loans
+		x = 23
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_omsk_ordnance_lines }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = synthetic_refinery level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_standardized_war_parts
+		icon = GFX_SOV_Preparing_for_War
+		x = 23
+		y = 9
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_volga_synthetic_rubber }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_std_ind bonus = 0.75 uses = 2 category = industry }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_arsenal_of_eurasia
+		icon = GFX_UN_Together_for_Victory
+		x = 23
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_standardized_war_parts }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+			add_political_power = 60
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_partisan_sabotage_schools
+		icon = GFX_SOV_Mass_Arrest_Political_Enemies
+		x = 25
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_ural_evacuation_grid }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 25
+			add_command_power = 35
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_murmansk_arctic_convoys
+		icon = GFX_SOV_Proletariat_Dictatorship
+		x = 25
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_partisan_sabotage_schools }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
+			navy_experience = 20
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_baltic_black_subs
+		icon = GFX_SOV_Red_Dawn_Over_Europe
+		x = 25
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_murmansk_arctic_convoys }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_ss bonus = 0.75 uses = 2 category = ss_tech }
+			navy_experience = 25
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_sovetsky_soyuz_yards
+		icon = GFX_SOV_Premier_Trotsky
+		x = 25
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_baltic_black_subs }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_sov_bb bonus = 0.75 uses = 1 category = bb_tech }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_general_winter_masters
+		icon = GFX_SOV_Drive_them_to_their_Tombs
+		x = 28
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_winter_warfare }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			country_event = { id = DHGE_pd.6 }
+			add_ideas = DHGE_sov_d_winter_masters
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_guards_shock_divisions
+		icon = GFX_SOV_Enemy_of_My_Enemy
+		x = 28
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_general_winter_masters }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 35
+			add_war_support = 0.06
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_anti_tank_fortresses
+		icon = GFX_GENERIC_Coastal_Defense
+		x = 28
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_guards_shock_divisions }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_at2 bonus = 0.75 uses = 2 category = cat_anti_tank }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_deep_logistics_trucks
+		icon = GFX_SOV_Fighting_on_Familiar_Ground
+		x = 28
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_anti_tank_fortresses }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 450 producer = SOV }
+			add_tech_bonus = { name = DHGE_sov_log bonus = 0.75 uses = 1 category = logistics_tech }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_red_army_doctrine_apex
+		icon = GFX_SOV_Return_to_Lenins_Traditions
+		x = 28
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_deep_logistics_trucks }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 45
+			add_tech_bonus = { name = DHGE_sov_doc2 bonus = 0.75 uses = 2 category = land_doctrine }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_katyusha_salvo_brigades
+		icon = GFX_SOV_Fighting_on_Their_Ground
+		x = 30
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_rocket_corps }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_ideas = DHGE_sov_rocket_vanguard
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_korolev_ballistic_bureau
+		icon = GFX_SOV_Foster_Interest_in_Flight
+		x = 30
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_katyusha_salvo_brigades }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_rock2 bonus = 1.0 uses = 2 category = rocketry }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_il2_flying_tank
+		icon = GFX_SOV_Stalin_Cult
+		x = 30
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_korolev_ballistic_bureau }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			air_experience = 35
+			add_tech_bonus = { name = DHGE_sov_il2 bonus = 0.75 uses = 2 category = cas_bomber }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_mig_jet_interceptors
+		icon = GFX_SOV_Jet_Program
+		x = 30
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_il2_flying_tank }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_jet bonus = 1.0 uses = 1 category = jet_technology }
+			air_experience = 30
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_vdv_shock_doctrine
+		icon = GFX_SOV_Positive_Heroism_In_Aviation
+		x = 32
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_airborne_vdv }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_ideas = DHGE_sov_vdv_shock
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_vvs_air_armies
+		icon = GFX_SOV_Stalin_Outmaneuvered
+		x = 32
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_vdv_shock_doctrine }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			air_experience = 35
+			add_tech_bonus = { name = DHGE_sov_air_doc bonus = 0.75 uses = 2 category = air_doctrine }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_radar_air_defense_ring
+		icon = GFX_SOV_Red_Airforce
+		x = 32
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_vvs_air_armies }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_aa2 bonus = 0.75 uses = 1 category = anti_air }
+			add_stability = 0.05
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_far_east_red_banner
+		icon = GFX_SOV_Masters_Of_The_East
+		x = 35
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_sino_soviet_bridge }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 30
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_central_asia_cotton_oil
+		icon = GFX_SOV_Giga_Agrotowns
+		x = 35
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_far_east_red_banner }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_iran_warm_water_push
+		icon = GFX_SOV_Soften_AP_Leagues
+		x = 35
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_central_asia_cotton_oil }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 85
+			add_war_support = 0.06
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_warsaw_socialist_shield
+		icon = GFX_SOV_the_Shield_of_Communism_1
+		x = 37
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_eurasian_comintern_pact }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 30
+			add_political_power = 80
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_comecon_industrial_pool
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		x = 37
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_warsaw_socialist_shield }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
+			add_stability = 0.06
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_red_superpower_apex
+		icon = GFX_SOV_Stalin_Protegee
+		x = 37
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_comecon_industrial_pool }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 120
+			add_war_support = 0.10
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_baku_fortress_fields
+		icon = GFX_SOV_State_Defense_Committee
+		x = 39
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_caucasus_bastion }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_command_power = 35
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_black_sea_straits_claim
+		icon = GFX_SOV_Shoot_Down_the_Black_Wings
+		x = 39
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_baku_fortress_fields }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			navy_experience = 30
+			add_war_support = 0.06
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_d_caucasus_mountain_corps
+		icon = GFX_GENERIC_Mountain_Warfare
+		x = 39
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_black_sea_straits_claim }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_mtn bonus = 0.75 uses = 2 category = mountaineers_tech }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_world_red_summit
+		icon = GFX_SOV_Stalin_Solidifed
+		x = 2
+		y = 12
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_d_liberate_eurasia_trotsky }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			country_event = { id = DHGE_gb.2 }
+			if = { limit = { NOT = { has_global_flag = DHGE_se_fired_30 } } set_global_flag = DHGE_se_fired_30 set_variable = { global.DHGE_se_pending = 30 } DHGE_fire_super_event_effect = yes }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_trotsky_red_jets
+		icon = GFX_SOV_Stalins_Shooting_List
+		x = 2
+		y = 13
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_world_red_summit }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_tjet bonus = 1.0 uses = 2 category = jet_technology }
+			air_experience = 35
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_atomic_international
+		icon = GFX_SOV_Reaffirm_Role_of_the_Politburo
+		x = 2
+		y = 14
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_trotsky_red_jets }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_tnuc bonus = 1.0 uses = 2 category = nuclear }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_permanent_rev_eternal
+		icon = GFX_GENERIC_Communist_Revolution
+		x = 2
+		y = 15
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_atomic_international }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_ideas = DHGE_late_cold_war_superpower
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_nep_automation_boom
+		icon = GFX_SOV_Gigatomaniac_Agrotowns
+		x = 7
+		y = 12
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_d_free_soviet_century }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_cyb bonus = 1.0 uses = 2 category = electronics }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_free_union_space_race
+		icon = GFX_SOV_Sputnik
+		x = 7
+		y = 13
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_nep_automation_boom }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_spu bonus = 1.0 uses = 2 category = rocketry }
+			add_political_power = 85
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_prosperous_eurasia_rail
+		icon = GFX_SOV_Gulag
+		x = 7
+		y = 14
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_free_union_space_race }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 3 instant_build = yes } }
+			add_stability = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_bukharin_golden_century
+		icon = GFX_SOV_Premier_Bukharin
+		x = 7
+		y = 15
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_prosperous_eurasia_rail }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_ideas = DHGE_late_global_hegemon
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_t54_mbt_revolution
+		icon = GFX_GENERIC_MBT
+		x = 12
+		y = 12
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_d_eurasian_red_marshal }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_t54 bonus = 1.0 uses = 2 category = armor }
+			army_experience = 40
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_red_marshal_missiles
+		icon = GFX_GENERIC_Ideology_Military_Dictatorship
+		x = 12
+		y = 13
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_t54_mbt_revolution }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_srf bonus = 1.0 uses = 2 category = rocketry }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_eurasian_armor_shield
+		icon = GFX_SOV_the_Shield_of_Communism_2
+		x = 12
+		y = 14
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_red_marshal_missiles }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 45
+			add_war_support = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_tukhachevsky_eternal
+		icon = GFX_SOV_Zhdanovs_Party_Supremacy
+		x = 12
+		y = 15
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_eurasian_armor_shield }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 120
+			army_experience = 40
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_hardline_atomic_fortress
+		icon = GFX_SOV_Human_Wave
+		x = 17
+		y = 12
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_d_fortress_soviet_monolith }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_hnuc bonus = 1.0 uses = 2 category = nuclear }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_iron_curtain_radar
+		icon = GFX_SOV_Transpolar_Flight
+		x = 17
+		y = 13
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_hardline_atomic_fortress }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			air_experience = 35
+			add_tech_bonus = { name = DHGE_sov_hjet bonus = 1.0 uses = 2 category = jet_technology }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_total_planned_titan
+		icon = GFX_GENERIC_Military_Production
+		x = 17
+		y = 14
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_iron_curtain_radar }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_iron_union_eternal
+		icon = GFX_SOV_Call_upon_the_Red_Vanguard
+		x = 17
+		y = 15
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_total_planned_titan }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 120
+			add_war_support = 0.10
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_siberian_space_cosmodrome
+		icon = GFX_SOV_Intervene_in_Spain
+		x = 21
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_trans_ural_logistics }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sov_cos bonus = 1.0 uses = 2 category = rocketry }
+			add_research_slot = 1
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_siberian_atomic_reactors
+		icon = GFX_SOV_KGB
+		x = 21
+		y = 11
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_f_siberian_space_cosmodrome }
+		ai_will_do = { factor = 15 }
+		
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_eurasian_industrial_apex
+		icon = GFX_GENERIC_Nationalize_Industry
+		x = 21
+		y = 12
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_siberian_atomic_reactors }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_ideas = DHGE_late_global_hegemon
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			subtract_from_variable = { DHGE_sov_suspicion = 1 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_red_fleet_blue_water
+		icon = GFX_SOV_Total_Party_Censorship
+		x = 23
+		y = 11
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_d_arsenal_of_eurasia }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
+			navy_experience = 40
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 1 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_sino_soviet_asian_shield
+		icon = GFX_SOV_Kiev_Maneuvers
+		x = 23
+		y = 12
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_red_fleet_blue_water }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			country_event = { id = DHGE_gb.7 }
+			add_political_power = 90
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SOV_R_f_red_eurasia_eternal
+		icon = GFX_SOV_Kirov_Assassination
+		x = 23
+		y = 13
+		cost = 42
+		prerequisite = { focus = DHGE_SOV_R_f_sino_soviet_asian_shield }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 120
+			add_war_support = 0.08
+		
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_sov_quota = 1 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		}
+	}
+
+	# DHGE_V3_APPEND_START
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_01
+		icon = GFX_SOV_The_Great_Patriotic_War
+		allow_branch = { OR = { has_war = yes date > 1940.1.1 } }
+		x = 5
+		y = 16
+		cost = 35
+		available = { has_war = yes }
+		ai_will_do = { factor = 22 }
+		select_effect = {
+			add_political_power = -10
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_war_support = 0.06
+			set_variable = { DHGE_content_war_urgency_bias = 25 }
+			set_country_flag = DHGE_ai_stance_SOV_defense_in_depth
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_02
+		icon = GFX_SOV_The_Peoples_Block
+		x = 2
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_manpower = 120000
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_03
+		icon = GFX_SOV_Kulak_Rights
+		x = 5
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_coh_part = -0.04 }
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_04
+		icon = GFX_SOV_The_Peoples_War
+		x = 8
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_coh_sec = 0.04 }
+			add_war_support = 0.03
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_05
+		icon = GFX_SOV_Lavochkin
+		x = 2
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_02 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.04 }
+			add_stability = -0.02
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_06
+		icon = GFX_SOV_Litvinov_Doctrine
+		x = 5
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_03 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_sci = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_cap = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			army_experience = 25
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_07
+		icon = GFX_GENERIC_Road_Construction
+		x = 8
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_04 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_stability = 0.04
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_08
+		icon = GFX_SOV_Maintain_Litvinov
+		x = 2
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_05 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.03 }
+			add_to_variable = { DHGE_dyn_SOV_coh_ws = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_09
+		icon = GFX_GENERIC_Army
+		x = 5
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_06 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_manpower = 150000
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_gpw_10
+		icon = GFX_SOV_Manchurian_Candidate
+		x = 8
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_gpw_07 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 400 }
+			add_to_variable = { DHGE_dyn_SOV_arm_sup = -0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_01
+		icon = GFX_GENERIC_Stimulus_Plan
+		allow_branch = { OR = { has_war = yes date > 1940.6.1 } }
+		x = 15
+		y = 16
+		cost = 35
+		available = { has_war = yes }
+		ai_will_do = { factor = 22 }
+		select_effect = {
+			add_political_power = -10
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_ideas = DHGE_idea_sov_ural_miracle
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_02
+		icon = GFX_GENERIC_Mass_Assault_Soviets
+		x = 12
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.04 }
+			add_to_variable = { DHGE_dyn_SOV_build = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_03
+		icon = GFX_GENERIC_Coal_Mining
+		x = 15
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.05 }
+			add_to_variable = { DHGE_sov_quota = 10 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_04
+		icon = GFX_SOV_Women_In_Aviation
+		x = 18
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_rec = 0.04 }
+			add_to_variable = { DHGE_dyn_SOV_cap = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_05
+		icon = GFX_SOV_MiG15
+		x = 12
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_02 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_sci = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_cap = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_cg = -0.03 }
+			add_stability = 0.03
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_06
+		icon = GFX_SOV_MiG9
+		x = 15
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_03 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 250 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_07
+		icon = GFX_GENERIC_Mass_Arrest_Political_Enemies
+		x = 18
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_04 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			air_experience = 25
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_08
+		icon = GFX_SOV_Molotov_Doctrine
+		x = 12
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_05 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_sup = -0.04 }
+			add_to_variable = { DHGE_dyn_SOV_build = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_09
+		icon = GFX_SOV_Silence_the_Agitators
+		x = 15
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_06 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.04 }
+			add_war_support = 0.05
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_ural_10
+		icon = GFX_SOV_Moscow_Trials
+		x = 18
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_ural_07 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.03 }
+			add_manpower = 80000
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_01
+		icon = GFX_SOV_Operation_Osoaviakhim
+		allow_branch = { OR = { date > 1941.6.1 AND = { has_war = yes has_army_experience > 40 } } }
+		x = 25
+		y = 16
+		cost = 35
+		available = { has_war = yes }
+		ai_will_do = { factor = 22 }
+		select_effect = {
+			add_political_power = -10
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_ideas = DHGE_idea_sov_bagration_doctrine
+			set_country_flag = DHGE_ai_stance_SOV_deep_offense
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_02
+		icon = GFX_SOV_NKVD
+		x = 22
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.04 }
+			army_experience = 25
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_03
+		icon = GFX_SOV_NKVD_Agranov
+		x = 25
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.05 }
+			add_command_power = 25
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_04
+		icon = GFX_GENERIC_Mechanized_Marines
+		x = 28
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_sci = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_cap = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.03 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_05
+		icon = GFX_SOV_The_Bloody_Dwarf
+		x = 22
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_02 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			air_experience = 30
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_06
+		icon = GFX_SOV_Thoughten_AP_Leagues
+		x = 25
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_03 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_war_support = 0.05
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_07
+		icon = GFX_SOV_NKVD_Yagoda
+		x = 28
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_04 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_sup = -0.03 }
+			army_experience = 20
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_08
+		icon = GFX_SOV_The_Enslaved_West_Awaits_us
+		x = 22
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_05 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_political_power = 75
+			add_to_variable = { DHGE_dyn_SOV_coh_ws = 0.05 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_09
+		icon = GFX_SOV_OKBs
+		x = 25
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_06 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			army_experience = 25
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_off_10
+		icon = GFX_SOV_Our_Noble_Anger
+		x = 28
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_off_07 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_sci = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_cap = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_stability = 0.05
+			add_political_power = 60
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_01
+		icon = GFX_SOV_R7
+		allow_branch = { OR = { date > 1942.6.1 num_of_controlled_states > 95 } }
+		x = 35
+		y = 16
+		cost = 35
+		available = { OR = { has_war = no date > 1943.1.1 } }
+		ai_will_do = { factor = 22 }
+		select_effect = {
+			add_political_power = -10
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_ideas = DHGE_idea_sov_eurasian_postwar
+			set_variable = { DHGE_content_war_urgency_bias = -15 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_02
+		icon = GFX_GENERIC_Tax_Cuts_for_Land_Owners
+		x = 32
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_coh_comp = 0.05 }
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_03
+		icon = GFX_SOV_RCW_Russia
+		x = 35
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_sci = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_cap = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_tech_bonus = { name = DHGE_sov_v3_nuke bonus = 0.75 uses = 2 category = nuclear }
+			add_to_variable = { DHGE_dyn_SOV_sci = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_04
+		icon = GFX_SOV_Reverse_Korenizatsiya
+		x = 38
+		y = 17
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_01 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_tech_bonus = { name = DHGE_sov_v3_rkt bonus = 0.75 uses = 1 category = rocketry }
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_05
+		icon = GFX_SOV_Rule_by_Force
+		x = 32
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_02 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.04 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_06
+		icon = GFX_SOV_Russification_Policies
+		x = 35
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_03 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_cg = -0.04 }
+			add_stability = 0.04
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_07
+		icon = GFX_GENERIC_Heavy_Submarine
+		x = 38
+		y = 18
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_04 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			subtract_from_variable = { DHGE_sov_suspicion = 2 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			navy_experience = 35
+			add_to_variable = { DHGE_dyn_SOV_cap = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_08
+		icon = GFX_GENERIC_Housing_Campaign
+		x = 32
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_05 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.05 }
+			add_to_variable = { DHGE_dyn_SOV_build = 0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_09
+		icon = GFX_SOV_Russification_Policies_1
+		x = 35
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_06 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_sci = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_cap = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_tech_bonus = { name = DHGE_sov_v3_comp bonus = 0.75 uses = 1 category = computing_tech }
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_10
+		icon = GFX_SOV_The_Final_War
+		x = 38
+		y = 19
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_07 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+			add_to_variable = { DHGE_sov_quota = 2 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_political_power = 75
+			add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_11
+		icon = GFX_SOV_Russification_Policies_2
+		x = 32
+		y = 20
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_08 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+			add_to_variable = { DHGE_sov_army_loyalty = 2 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_stability = 0.05
+			add_war_support = 0.05
+		}
+	}
+	focus = {
+		id = DHGE_SOV_R_v3_post_12
+		icon = GFX_SOV_SMERSH
+		x = 35
+		y = 20
+		cost = 35
+		prerequisite = { focus = DHGE_SOV_R_v3_post_09 }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+			add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+			add_to_variable = { DHGE_sov_quota = 3 }
+			clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_sci = 0.05 }
+			add_political_power = 60
+		}
+	}
+	# DHGE_V3_APPEND_END
+}
+
+# DHGE_V3_SHARED_DEF_START
+shared_focus = {
+	id = DHGE_SOV_shared_ind_01
+	icon = GFX_SOV_Second_Baku
+	x = 42
+	y = 0
+	cost = 35
+	ai_will_do = { factor = 22 }
+	select_effect = {
+		add_political_power = -10
+		add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+	}
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		add_to_variable = { DHGE_sov_quota = 2 }
+		clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		add_to_variable = { DHGE_dyn_SOV_build = 0.03 }
+		add_to_variable = { DHGE_sov_quota = 8 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_ind_02
+	icon = GFX_SOV_Socialism_Achieved
+	x = 40
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_ind_01 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+		add_to_variable = { DHGE_sov_army_loyalty = 2 }
+		clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		add_to_variable = { DHGE_dyn_SOV_res = 0.04 }
+		add_to_variable = { DHGE_dyn_SOV_ic = 0.02 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_ind_03
+	icon = GFX_SOV_Soldidifying_our_Gains
+	x = 42
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_ind_01 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+		add_to_variable = { DHGE_sov_quota = 3 }
+		clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		add_to_variable = { DHGE_dyn_SOV_arm_sup = -0.03 }
+		add_political_power = 30
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_ind_04
+	icon = GFX_SOV_Stakhanovite_Movement
+	x = 40
+	y = 2
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_ind_02 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		subtract_from_variable = { DHGE_sov_suspicion = 2 }
+		clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		add_to_variable = { DHGE_dyn_SOV_res = 0.04 }
+		add_stability = 0.02
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_ind_05
+	icon = GFX_SOV_Sturmovik
+	x = 42
+	y = 2
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_ind_03 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+		add_to_variable = { DHGE_sov_army_loyalty = 2 }
+		clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		add_to_variable = { DHGE_dyn_SOV_eff = 0.04 }
+		add_to_variable = { DHGE_dyn_SOV_cap = 0.03 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_ind_06
+	icon = GFX_SOV_T55
+	x = 40
+	y = 3
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_ind_04 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_sci = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_cap = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+		add_to_variable = { DHGE_sov_quota = 2 }
+		clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		add_to_variable = { DHGE_dyn_SOV_sci = 0.04 }
+		add_tech_bonus = { name = DHGE_sov_sh_ind bonus = 0.5 uses = 1 category = industry }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_ind_07
+	icon = GFX_SOV_The_Fate_of_Iran
+	x = 42
+	y = 3
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_ind_05 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		add_to_variable = { DHGE_sov_quota = 2 }
+		clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		add_to_variable = { DHGE_dyn_SOV_ic = 0.03 }
+		add_to_variable = { DHGE_dyn_SOV_build = 0.03 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_def_01
+	icon = GFX_SOV_The_Future_of_Yugoslavia
+	x = 46
+	y = 0
+	cost = 35
+	ai_will_do = { factor = 22 }
+	select_effect = {
+		add_political_power = -10
+		add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+	}
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+		add_to_variable = { DHGE_sov_army_loyalty = 2 }
+		clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		army_experience = 20
+		add_to_variable = { DHGE_dyn_SOV_arm_org = 0.03 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_def_02
+	icon = GFX_SOV_The_Slaughteres_of_Men
+	x = 44
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_def_01 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_eff = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_res = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = -0.01 }
+		add_to_variable = { DHGE_sov_quota = 3 }
+		clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 220 }
+		add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.03 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_def_03
+	icon = GFX_SOV_Third_Baku
+	x = 46
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_def_01 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_coh_stab = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_coh_pp = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		subtract_from_variable = { DHGE_sov_suspicion = 2 }
+		clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+		add_to_variable = { DHGE_dyn_SOV_arm_def = 0.03 }
+		add_to_variable = { DHGE_dyn_SOV_arm_sup = -0.02 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_def_04
+	icon = GFX_SOV_Tu16
+	x = 44
+	y = 2
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_def_02 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_arm_def = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+		add_to_variable = { DHGE_sov_army_loyalty = 2 }
+		clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		air_experience = 25
+		add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.03 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_def_05
+	icon = GFX_SOV_Tu4
+	x = 46
+	y = 2
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_def_03 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_sci = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_cap = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = 0.01 }
+		add_to_variable = { DHGE_sov_quota = 2 }
+		clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 320 }
+		add_to_variable = { DHGE_dyn_SOV_arm_sup = -0.03 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_def_06
+	icon = GFX_SOV_Tukhachevskys_Reformists
+	x = 44
+	y = 3
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_def_04 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_build = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_ic = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = -0.02 }
+		add_to_variable = { DHGE_sov_quota = 2 }
+		clamp_variable = { var = DHGE_sov_quota min = 0 max = 100 }
+		army_experience = 25
+		add_to_variable = { DHGE_dyn_SOV_arm_org = 0.03 }
+	}
+}
+shared_focus = {
+	id = DHGE_SOV_shared_def_07
+	icon = GFX_SOV_Tying_Loose_Ends
+	x = 46
+	y = 3
+	cost = 35
+	prerequisite = { focus = DHGE_SOV_shared_def_05 }
+	ai_will_do = { factor = 22 }
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_SOV_arm_org = 0.01 }
+		add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.01 }
+		add_power_balance_value = { id = DHGE_bop_SOV value = 0.02 }
+		add_to_variable = { DHGE_sov_army_loyalty = 2 }
+		clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+		add_manpower = 150000
+		add_to_variable = { DHGE_dyn_SOV_arm_rec = 0.04 }
+	}
+}
+# DHGE_V3_SHARED_DEF_END

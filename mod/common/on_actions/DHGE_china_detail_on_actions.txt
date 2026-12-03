@@ -1,0 +1,209 @@
+# Darkest Hour: Shattered Dawn (v1.0.0 RC3) - China Startup, NEA/NWB Xi'an Guard, Endurance Monitor & JAP Overextension
+on_actions = {
+	on_startup = {
+		effect = {
+			# 1. Setup 17th Route Army (NWB, Yang Hucheng) in Guanzhong/Xi'an (744)
+			if = {
+				limit = {
+					has_start_date < 1936.12.25
+					744 = { is_owned_by = CHI }
+					NOT = { country_exists = NWB }
+				}
+				744 = {
+					add_core_of = NWB
+					transfer_state_to = NWB
+				}
+				NWB = {
+					set_capital = { state = 744 }
+					add_ideas = DHGE_china_inadequate_army_1
+					add_ideas = DHGE_warlord_clique_decay
+					division_template = {
+						name = "17th Route Army Infantry"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+					}
+					744 = {
+						create_unit = { division = "name = \"17th Division\" division_template = \"17th Route Army Infantry\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = NWB }
+						create_unit = { division = "name = \"42nd Division\" division_template = \"17th Route Army Infantry\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = NWB }
+						create_unit = { division = "name = \"169th Division\" division_template = \"17th Route Army Infantry\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NWB }
+						create_unit = { division = "name = \"177th Division\" division_template = \"17th Route Army Infantry\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NWB }
+					}
+				}
+				CHI = { set_autonomy = { target = NWB autonomy_state = DHGE_AUTONOMY_Client_State } }
+				set_global_flag = DHGE_xian_protection_active
+				log = "DHGE_NWB_STARTUP state=744 owner=NWB"
+			}
+
+			# 2. Setup Sichuan Defense-Zone Clique (SCQ, Deng Xihou) in Nanchong (1417) for 1933-1935 Sichuan Wars
+			if = {
+				limit = {
+					has_start_date < 1935.6.1
+					1417 = { is_owned_by = SCP }
+					NOT = { country_exists = SCQ }
+				}
+				1417 = {
+					add_core_of = SCQ
+					transfer_state_to = SCQ
+				}
+				SCQ = {
+					set_capital = { state = 1417 }
+					add_ideas = DHGE_china_inadequate_army_1
+					add_ideas = DHGE_warlord_clique_decay
+					division_template = {
+						name = "Sichuan Garrison Division"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+					}
+					1417 = {
+						create_unit = { division = "name = \"28th Army 1st Div\" division_template = \"Sichuan Garrison Division\" start_experience_factor = 0.10 start_equipment_factor = 0.75" owner = SCQ }
+						create_unit = { division = "name = \"28th Army 2nd Div\" division_template = \"Sichuan Garrison Division\" start_experience_factor = 0.10 start_equipment_factor = 0.75" owner = SCQ }
+						create_unit = { division = "name = \"29th Army Detachment\" division_template = \"Sichuan Garrison Division\" start_experience_factor = 0.10 start_equipment_factor = 0.75" owner = SCQ }
+					}
+				}
+				CHI = { set_autonomy = { target = SCQ autonomy_state = DHGE_AUTONOMY_Client_State } }
+				log = "DHGE_SCQ_STARTUP state=1417 owner=SCQ"
+			}
+
+			# 3. Apply 5 extra structural China debuffs (Historical / Japan-Strong presets) + debuff NEA/YUL/HCP
+			if = {
+				limit = {
+					NOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_CLASSIC_LITE } }
+				}
+				CHI = {
+					add_ideas = DHGE_CHI_writ_limited_provinces
+					add_ideas = DHGE_CHI_pre_fabi_silver_chaos
+					add_ideas = DHGE_CHI_fragmented_arsenals
+					add_ideas = DHGE_CHI_uneven_officer_corps
+					add_ideas = DHGE_CHI_porter_logistics
+				}
+				every_country = {
+					limit = {
+						OR = { original_tag = NEA original_tag = YUL original_tag = HCP }
+					}
+					if = { limit = { NOT = { has_idea = DHGE_china_inadequate_army_1 } } add_ideas = DHGE_china_inadequate_army_1 }
+					if = { limit = { NOT = { has_idea = DHGE_warlord_clique_decay } } add_ideas = DHGE_warlord_clique_decay }
+				}
+			}
+
+			# 4. Ensure 868 Shanghai Songhu Truce DMZ is active at 1933 startup & logged
+			if = {
+				limit = { has_start_date < 1937.7.7 }
+				868 = { set_demilitarized_zone = yes }
+				log = "DHGE_DMZ state=868 on reason=Songhu_Truce_1932"
+			}
+
+			# 5. Mengjiang (MEN) Historical Inner Mongolia / Suiyuan / Chahar / Xingan Claims (NOT Outer Mongolia!)
+			every_state = {
+				limit = {
+					OR = { state = 611 state = 825 state = 610 state = 616 state = 1267 state = 1588 state = 761 }
+				}
+				add_claim_by = MEN
+			}
+		}
+	}
+
+	on_monthly_CHI = {
+		effect = {
+			# Hard Pre-Xi'an Survival Guard: BOTH NEA & NWB MUST survive until 1936-12-25!
+			if = {
+				limit = {
+					has_global_flag = DHGE_xian_protection_active
+					date < 1936.12.25
+				}
+				if = {
+					limit = { NOT = { country_exists = NWB } 744 = { is_controlled_by_ROOT_or_ally = yes } }
+					744 = { add_core_of = NWB transfer_state_to = NWB }
+					NWB = { set_capital = { state = 744 } }
+					CHI = { set_autonomy = { target = NWB autonomy_state = DHGE_AUTONOMY_Client_State } }
+				}
+				if = {
+					limit = { NOT = { country_exists = NEA } 283 = { is_controlled_by_ROOT_or_ally = yes } }
+					283 = { add_core_of = NEA transfer_state_to = NEA }
+					NEA = { set_capital = { state = 283 } set_cosmetic_tag = NBH }
+					CHI = { set_autonomy = { target = NEA autonomy_state = DHGE_AUTONOMY_Client_State } }
+				}
+				if = {
+					limit = { country_exists = NEA NEA = { is_subject_of = CHI } }
+					NEA = { add_autonomy_score = { value = 60 localization = DHGE_xian_autonomy_guard } }
+				}
+				if = {
+					limit = { country_exists = NWB NWB = { is_subject_of = CHI } }
+					NWB = { add_autonomy_score = { value = 60 localization = DHGE_xian_autonomy_guard } }
+				}
+			}
+
+			# Dynamic Chongqing/Chengdu Guard on Trading Space for Time & Interior Mountain Defense
+			if = {
+				limit = {
+					has_war_with = JAP
+					OR = {
+						605 = { is_controlled_by_ROOT_or_ally = yes }
+						863 = { is_controlled_by_ROOT_or_ally = yes }
+					}
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_CHI_mountain_interior_defense } }
+					add_ideas = DHGE_CHI_mountain_interior_defense
+				}
+				every_allied_country = {
+					limit = {
+						has_war_with = JAP
+						OR = { original_tag = SHX original_tag = GXC original_tag = YUN original_tag = SCP original_tag = XIK original_tag = PRC original_tag = YUL original_tag = NXA original_tag = QIH }
+						NOT = { has_idea = DHGE_CHI_mountain_interior_defense }
+					}
+					add_ideas = DHGE_CHI_mountain_interior_defense
+				}
+			}
+			else = {
+				# If BOTH Chongqing (605) AND Chengdu (863) fell, immediately remove surrender-limit & bastion buffs so China can surrender normally!
+				if = {
+					limit = { has_idea = DHGE_CHI_trading_space_for_time }
+					remove_ideas = DHGE_CHI_trading_space_for_time
+					log = "DHGE_CHI_BASTION_LOST removed=trading_space_for_time date=[GetDateText]"
+				}
+				if = {
+					limit = { has_idea = DHGE_CHI_mountain_interior_defense }
+					remove_ideas = DHGE_CHI_mountain_interior_defense
+				}
+			}
+		}
+	}
+
+	on_monthly_JAP = {
+		effect = {
+			# Historical Continental Overextension: once JAP secures Beiping (608) & Nanjing (613) while CHI still fights in the interior
+			if = {
+				limit = {
+					has_war_with = CHI
+					608 = { is_controlled_by_ROOT_or_ally = yes }
+					613 = { is_controlled_by_ROOT_or_ally = yes }
+					NOT = { has_idea = DHGE_JAP_ichi_go_surge }
+					NOT = { has_idea = DHGE_JAP_continental_overextension }
+				}
+				add_ideas = DHGE_JAP_continental_overextension
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_JAP_continental_overextension
+					OR = {
+						NOT = { has_war_with = CHI }
+						has_idea = DHGE_JAP_ichi_go_surge
+					}
+				}
+				remove_ideas = DHGE_JAP_continental_overextension
+			}
+		}
+	}
+}

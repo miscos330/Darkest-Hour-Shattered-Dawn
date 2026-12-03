@@ -1,0 +1,562 @@
+# Shattered Dawn — Core Four Interactive Decisions, Map Operations & Condition-Driven Multi-Stage Crises
+
+DHGE_v3_core_ger_fiscal_cat = {
+	DHGE_ger_emergency_bond_redemption = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = GER }
+		visible = { check_variable = { DHGE_ger_mefo_debt > 55 } }
+		available = { has_political_power > 59 num_of_civilian_factories > 25 }
+		cost = 60
+		days_remove = 90
+		days_re_enable = 240
+		modifier = { consumer_goods_factor = 0.05 }
+		remove_effect = {
+			subtract_from_variable = { DHGE_ger_mefo_debt = 22 }
+			subtract_from_variable = { DHGE_ger_inflation = 10 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+			if = { limit = { has_idea = DHGE_idea_ger_mefo_crunch } remove_ideas = DHGE_idea_ger_mefo_crunch }
+			add_stability = 0.04
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_ger_winter_equipment_drive = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = GER }
+		visible = { has_war_with = SOV NOT = { has_idea = DHGE_idea_ger_winter_improvisation } }
+		available = { has_political_power > 49 has_equipment = { infantry_equipment > 999 } }
+		cost = 50
+		days_remove = 60
+		fire_only_once = yes
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -1000 }
+		}
+		remove_effect = {
+			add_ideas = DHGE_idea_ger_winter_improvisation
+			add_to_variable = { DHGE_dyn_GER_doc_sup = -0.04 }
+			country_event = { id = DHGE_v3_core.85 days = 2 }
+		}
+		ai_will_do = { factor = 25 }
+	}
+	DHGE_ger_total_war_rationalization = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = GER }
+		visible = { has_war = yes date > 1940.1.1 NOT = { has_idea = DHGE_idea_ger_total_war_economy } }
+		available = { has_political_power > 74 has_war_support > 0.65 }
+		cost = 75
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_ideas = DHGE_idea_ger_total_war_economy
+			add_to_variable = { DHGE_dyn_GER_ic = 0.04 }
+			add_to_variable = { DHGE_dyn_GER_eff = 0.04 }
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.08 }
+			country_event = { id = DHGE_v3_core.88 days = 2 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+}
+
+DHGE_v3_core_sov_kremlin_cat = {
+	DHGE_sov_evacuate_to_urals_653 = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = SOV }
+		visible = { has_war = yes controls_state = 653 NOT = { has_country_flag = DHGE_sov_ural_evac_done } }
+		available = { has_political_power > 49 controls_state = 653 }
+		highlight_states = { highlight_state_targets = { state = 653 } }
+		on_map_mode = map_and_decisions_view
+		cost = 50
+		days_remove = 45
+		fire_only_once = yes
+		complete_effect = {
+			add_stability = -0.03
+			set_country_flag = DHGE_sov_ural_evac_done
+		}
+		remove_effect = {
+			653 = {
+				add_extra_state_shared_building_slots = 4
+				add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			add_ideas = DHGE_idea_sov_ural_miracle
+			add_to_variable = { DHGE_dyn_SOV_ic = 0.04 }
+			add_to_variable = { DHGE_dyn_SOV_build = 0.04 }
+			country_event = { id = DHGE_v3_core.185 days = 2 }
+		}
+		ai_will_do = { factor = 35 }
+	}
+	DHGE_sov_rehabilitate_officer_cadres = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = SOV }
+		visible = { has_idea = DHGE_idea_sov_purge_shock }
+		available = { has_political_power > 59 check_variable = { DHGE_sov_suspicion < 65 } }
+		cost = 60
+		days_remove = 75
+		fire_only_once = yes
+		remove_effect = {
+			remove_ideas = DHGE_idea_sov_purge_shock
+			add_to_variable = { DHGE_sov_army_loyalty = 15 }
+			clamp_variable = { var = DHGE_sov_army_loyalty min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.04 }
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.10 }
+		}
+		ai_will_do = { factor = 25 }
+	}
+	DHGE_sov_launch_bagration_prep = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = SOV }
+		visible = { has_war_with = GER date > 1942.1.1 NOT = { has_idea = DHGE_idea_sov_bagration_doctrine } }
+		available = { has_political_power > 69 has_army_experience > 49 controls_state = 219 }
+		cost = 70
+		days_remove = 60
+		fire_only_once = yes
+		complete_effect = { army_experience = -50 }
+		remove_effect = {
+			add_ideas = DHGE_idea_sov_bagration_doctrine
+			add_to_variable = { DHGE_dyn_SOV_arm_atk = 0.04 }
+			add_to_variable = { DHGE_dyn_SOV_arm_plan = 0.05 }
+			country_event = { id = DHGE_v3_core.192 days = 2 }
+		}
+		ai_will_do = { factor = 30 }
+	}
+}
+
+DHGE_v3_core_chi_protracted_cat = {
+	DHGE_chi_stabilize_fabi_grain_tax = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = CHI }
+		visible = { check_variable = { DHGE_chi_fabi_inflation > 35 } }
+		available = { has_political_power > 49 }
+		cost = 50
+		days_remove = 90
+		days_re_enable = 210
+		modifier = { stability_factor = -0.03 }
+		remove_effect = {
+			subtract_from_variable = { DHGE_chi_fabi_inflation = 20 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			subtract_from_variable = { DHGE_dyn_CHI_fabi_cg = 0.03 }
+			add_to_variable = { DHGE_dyn_CHI_fabi_stab = 0.02 }
+			if = { limit = { has_idea = DHGE_idea_chi_fabi_spiral } remove_ideas = DHGE_idea_chi_fabi_spiral }
+		}
+		ai_will_do = { factor = 20 }
+	}
+	DHGE_chi_evacuate_shanghai_arsenals = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = CHI }
+		visible = { has_war_with = JAP NOT = { has_country_flag = DHGE_chi_evac_shanghai } }
+		available = { has_political_power > 39 OR = { controls_state = 620 controls_state = 605 } }
+		highlight_states = { highlight_state_targets = { state = 868 state = 620 } }
+		on_map_mode = map_and_decisions_view
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		complete_effect = { set_country_flag = DHGE_chi_evac_shanghai }
+		remove_effect = {
+			add_to_variable = { DHGE_chi_evac_score = 1 }
+			if = {
+				limit = { controls_state = 620 }
+				620 = { add_extra_state_shared_building_slots = 3 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+			}
+			else = {
+				random_owned_controlled_state = { add_extra_state_shared_building_slots = 3 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+			}
+			add_to_variable = { DHGE_dyn_CHI_ic = 0.03 }
+			country_event = { id = DHGE_v3_core.265 days = 2 }
+		}
+		ai_will_do = { factor = 30 }
+	}
+	DHGE_chi_fortify_chongqing_citadel = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = CHI }
+		visible = { has_war_with = JAP NOT = { has_idea = DHGE_idea_chi_chongqing_citadel } }
+		available = { has_political_power > 49 OR = { controls_state = 605 controls_state = 620 } }
+		highlight_states = { highlight_state_targets = { state = 605 } }
+		on_map_mode = map_and_decisions_view
+		cost = 50
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = { DHGE_chi_evac_score = 1 }
+			add_ideas = DHGE_idea_chi_chongqing_citadel
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.04 }
+			add_to_variable = { DHGE_dyn_CHI_war_ent = 0.05 }
+			country_event = { id = DHGE_v3_core.272 days = 2 }
+		}
+		ai_will_do = { factor = 30 }
+	}
+	DHGE_chi_burma_hump_supply_lift = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = CHI }
+		visible = { has_war_with = JAP date > 1938.6.1 }
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 60
+		days_re_enable = 240
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2200 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 120 }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 }
+			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.02 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+}
+
+DHGE_v3_core_prc_guerrilla_cat = {
+	DHGE_prc_infiltrate_hebei_614 = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { original_tag = PRC }
+		visible = { has_war_with = JAP 614 = { controller = { has_war_with = ROOT } } }
+		available = { has_political_power > 34 has_equipment = { infantry_equipment > 399 } }
+		highlight_states = { highlight_state_targets = { state = 614 } }
+		on_map_mode = map_and_decisions_view
+		cost = 35
+		days_remove = 45
+		days_re_enable = 180
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -400 }
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_prc_guerrilla_nodes = 1 }
+			614 = {
+				if = { limit = { has_resistance = yes } add_resistance = 18 }
+				damage_building = { type = infrastructure damage = 1 }
+			}
+			add_manpower = 18000
+			add_to_variable = { DHGE_dyn_PRC_def = 0.01 }
+			add_power_balance_value = { id = DHGE_bop_PRC value = -0.04 }
+			country_event = { id = DHGE_v3_core.345 days = 2 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+	DHGE_prc_infiltrate_shanxi_615 = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { original_tag = PRC }
+		visible = { has_war_with = JAP 615 = { controller = { has_war_with = ROOT } } }
+		available = { has_political_power > 34 has_equipment = { infantry_equipment > 399 } }
+		highlight_states = { highlight_state_targets = { state = 615 } }
+		on_map_mode = map_and_decisions_view
+		cost = 35
+		days_remove = 45
+		days_re_enable = 180
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -400 }
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_prc_guerrilla_nodes = 1 }
+			615 = {
+				if = { limit = { has_resistance = yes } add_resistance = 18 }
+				damage_building = { type = infrastructure damage = 1 }
+			}
+			add_manpower = 18000
+			add_to_variable = { DHGE_dyn_PRC_sup = -0.02 }
+			add_power_balance_value = { id = DHGE_bop_PRC value = -0.04 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+	DHGE_prc_infiltrate_shandong_1034 = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { original_tag = PRC }
+		visible = { has_war_with = JAP 1034 = { controller = { has_war_with = ROOT } } }
+		available = { has_political_power > 34 has_equipment = { infantry_equipment > 399 } }
+		highlight_states = { highlight_state_targets = { state = 1034 } }
+		on_map_mode = map_and_decisions_view
+		cost = 35
+		days_remove = 45
+		days_re_enable = 180
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -400 }
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_prc_guerrilla_nodes = 1 }
+			1034 = {
+				if = { limit = { has_resistance = yes } add_resistance = 18 }
+				damage_building = { type = infrastructure damage = 1 }
+			}
+			add_manpower = 20000
+			add_to_variable = { DHGE_dyn_PRC_rec = 0.02 }
+			add_power_balance_value = { id = DHGE_bop_PRC value = -0.04 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+	DHGE_prc_hundred_regiments_sabotage = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = PRC }
+		visible = { has_war_with = JAP date > 1939.6.1 NOT = { has_idea = DHGE_idea_prc_guerrilla_web } }
+		available = { has_political_power > 59 check_variable = { DHGE_prc_guerrilla_nodes > 1 } }
+		cost = 60
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_ideas = DHGE_idea_prc_guerrilla_web
+			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.03 }
+			add_to_variable = { DHGE_dyn_PRC_mod_ws = 0.05 }
+			country_event = { id = DHGE_v3_core.352 days = 2 }
+		}
+		ai_will_do = { factor = 25 }
+	}
+}
+
+# 12 Condition-Driven Multi-Stage Crisis Missions (3 per Core Major — Real Gameplay Requirements, Not Pay-PP Clicks!)
+DHGE_v3_core_crises_cat = {
+	# GER Stage 1-3 Crises
+	DHGE_v3_crisis_ger_fiscal_ceiling = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = GER }
+		activation = { date > 1935.1.1 check_variable = { DHGE_ger_mefo_debt > 65 } NOT = { has_country_flag = DHGE_v3_c_ger_1_done } }
+		available = { check_variable = { DHGE_ger_mefo_debt < 50 } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 210
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_ger_1_done
+			add_stability = 0.05
+			add_to_variable = { DHGE_dyn_GER_eff = 0.04 }
+			country_event = { id = DHGE_v3_core.90 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_ger_1_done
+			add_timed_idea = { idea = DHGE_idea_ger_mefo_crunch days = 240 }
+			add_to_variable = { DHGE_dyn_GER_cg = 0.04 }
+			country_event = { id = DHGE_v3_core.91 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_ger_eastern_winter = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = GER }
+		activation = { has_war_with = SOV date > 1941.10.1 NOT = { has_country_flag = DHGE_v3_c_ger_2_done } }
+		available = { OR = { controls_state = 219 has_idea = DHGE_idea_ger_winter_improvisation } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_ger_2_done
+			add_war_support = 0.05
+			add_to_variable = { DHGE_dyn_GER_doc_org = 0.04 }
+			country_event = { id = DHGE_v3_core.92 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_ger_2_done
+			add_stability = -0.06
+			add_to_variable = { DHGE_dyn_GER_doc_org = -0.04 }
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.10 }
+			country_event = { id = DHGE_v3_core.93 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_ger_continental_pacification = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = GER }
+		activation = { has_war = yes num_of_controlled_states > 35 date > 1940.6.1 NOT = { has_country_flag = DHGE_v3_c_ger_3_done } }
+		available = { has_stability > 0.65 num_of_military_factories > 80 }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_ger_3_done
+			add_to_variable = { DHGE_dyn_GER_ord_comp = 0.06 }
+			add_to_variable = { DHGE_dyn_GER_ord_pp = 0.05 }
+			country_event = { id = DHGE_v3_core.94 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_ger_3_done
+			add_to_variable = { DHGE_dyn_GER_ord_resis = 0.08 }
+			add_political_power = -60
+			country_event = { id = DHGE_v3_core.97 days = 1 }
+		}
+	}
+
+	# SOV Stage 1-3 Crises
+	DHGE_v3_crisis_sov_officer_paranoia = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = SOV }
+		activation = { date > 1935.6.1 check_variable = { DHGE_sov_suspicion > 68 } NOT = { has_country_flag = DHGE_v3_c_sov_1_done } }
+		available = { check_variable = { DHGE_sov_suspicion < 52 } check_variable = { DHGE_sov_army_loyalty > 55 } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 210
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_sov_1_done
+			add_stability = 0.05
+			add_to_variable = { DHGE_dyn_SOV_arm_org = 0.04 }
+			country_event = { id = DHGE_v3_core.196 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_sov_1_done
+			add_ideas = DHGE_idea_sov_purge_shock
+			add_to_variable = { DHGE_dyn_SOV_arm_org = -0.04 }
+			country_event = { id = DHGE_v3_core.197 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_sov_ural_relocation = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = SOV }
+		activation = { has_war_with = GER NOT = { has_country_flag = DHGE_v3_c_sov_2_done } }
+		available = { OR = { has_country_flag = DHGE_sov_ural_evac_done has_idea = DHGE_idea_sov_ural_miracle } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_sov_2_done
+			add_war_support = 0.06
+			add_to_variable = { DHGE_dyn_SOV_build = 0.05 }
+			country_event = { id = DHGE_v3_core.198 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_sov_2_done
+			add_to_variable = { DHGE_dyn_SOV_ic = -0.05 }
+			add_stability = -0.05
+			country_event = { id = DHGE_v3_core.199 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_sov_hold_moscow_line = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = SOV }
+		activation = { has_war_with = GER date > 1941.8.1 NOT = { has_country_flag = DHGE_v3_c_sov_3_done } }
+		available = { controls_state = 219 controls_state = 217 date > 1942.5.1 }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 300
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_sov_3_done
+			add_to_variable = { DHGE_dyn_SOV_arm_def = 0.05 }
+			add_to_variable = { DHGE_dyn_SOV_coh_ws = 0.06 }
+			country_event = { id = DHGE_v3_core.200 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_sov_3_done
+			add_stability = -0.05
+			add_power_balance_value = { id = DHGE_bop_SOV value = 0.12 }
+			country_event = { id = DHGE_v3_core.201 days = 1 }
+		}
+	}
+
+	# CHI Stage 1-3 Crises
+	DHGE_v3_crisis_chi_xian_unity = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = CHI }
+		activation = { date > 1936.9.1 NOT = { has_country_flag = DHGE_v3_c_chi_1_done } }
+		available = { OR = { has_idea = DHGE_idea_chi_xian_accord has_war_with = JAP has_stability > 0.72 } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_chi_1_done
+			if = { limit = { NOT = { has_idea = DHGE_idea_chi_xian_accord } } add_ideas = DHGE_idea_chi_xian_accord }
+			add_to_variable = { DHGE_dyn_CHI_war_ws = 0.05 }
+			country_event = { id = DHGE_v3_core.285 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_chi_1_done
+			add_stability = -0.07
+			add_power_balance_value = { id = DHGE_bop_CHI value = 0.12 }
+			country_event = { id = DHGE_v3_core.286 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_chi_fabi_spiral = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = CHI }
+		activation = { has_war_with = JAP check_variable = { DHGE_chi_fabi_inflation > 55 } NOT = { has_country_flag = DHGE_v3_c_chi_2_done } }
+		available = { check_variable = { DHGE_chi_fabi_inflation < 40 } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 210
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_chi_2_done
+			add_to_variable = { DHGE_dyn_CHI_fabi_stab = 0.04 }
+			subtract_from_variable = { DHGE_dyn_CHI_fabi_cg = 0.03 }
+			country_event = { id = DHGE_v3_core.287 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_chi_2_done
+			add_timed_idea = { idea = DHGE_idea_chi_fabi_spiral days = 240 }
+			add_to_variable = { DHGE_dyn_CHI_fabi_cg = 0.04 }
+			country_event = { id = DHGE_v3_core.288 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_chi_interior_bastion = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = CHI }
+		activation = { has_war_with = JAP date > 1938.1.1 NOT = { has_country_flag = DHGE_v3_c_chi_3_done } }
+		available = { check_variable = { DHGE_chi_evac_score > 0 } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_chi_3_done
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.05 }
+			add_to_variable = { DHGE_dyn_CHI_ic = 0.04 }
+			country_event = { id = DHGE_v3_core.289 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_chi_3_done
+			add_to_variable = { DHGE_dyn_CHI_ic = -0.04 }
+			add_war_support = -0.05
+			country_event = { id = DHGE_v3_core.290 days = 1 }
+		}
+	}
+
+	# PRC Stage 1-3 Crises
+	DHGE_v3_crisis_prc_long_march_breakout = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = PRC }
+		activation = { date > 1934.6.1 NOT = { has_country_flag = DHGE_v3_c_prc_1_done } }
+		available = { OR = { has_idea = DHGE_idea_prc_long_march_steel num_divisions > 12 has_war_with = JAP } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_prc_1_done
+			if = { limit = { NOT = { has_idea = DHGE_idea_prc_long_march_steel } } add_ideas = DHGE_idea_prc_long_march_steel }
+			add_to_variable = { DHGE_dyn_PRC_org = 0.05 }
+			country_event = { id = DHGE_v3_core.365 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_prc_1_done
+			add_manpower = -25000
+			add_stability = -0.05
+			country_event = { id = DHGE_v3_core.366 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_prc_anti_mopping_up = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { original_tag = PRC }
+		activation = { has_war_with = JAP date > 1938.6.1 NOT = { has_country_flag = DHGE_v3_c_prc_2_done } }
+		available = { OR = { check_variable = { DHGE_prc_guerrilla_nodes > 1 } has_idea = DHGE_idea_prc_guerrilla_web } }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_prc_2_done
+			add_to_variable = { DHGE_dyn_PRC_def = 0.05 }
+			add_to_variable = { DHGE_dyn_PRC_sup = -0.04 }
+			country_event = { id = DHGE_v3_core.367 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_prc_2_done
+			add_to_variable = { DHGE_dyn_PRC_eco_ic = -0.04 }
+			add_war_support = -0.04
+			country_event = { id = DHGE_v3_core.368 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_prc_liberation_logistics = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = PRC }
+		activation = { date > 1943.1.1 num_of_controlled_states > 8 NOT = { has_country_flag = DHGE_v3_c_prc_3_done } }
+		available = { num_of_military_factories > 20 has_stability > 0.65 }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_v3_c_prc_3_done
+			add_ideas = DHGE_idea_prc_liberation_momentum
+			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.05 }
+			country_event = { id = DHGE_v3_core.369 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_c_prc_3_done
+			add_to_variable = { DHGE_dyn_PRC_mod_org = -0.04 }
+			add_political_power = -50
+			country_event = { id = DHGE_v3_core.370 days = 1 }
+		}
+	}
+}

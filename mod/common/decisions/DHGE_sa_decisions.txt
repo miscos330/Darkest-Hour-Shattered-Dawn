@@ -1,0 +1,385 @@
+# M2+ Brown Revolution Decisions (Stage 3A: 3 categories, 15 decisions)
+# Uses DH native money, unemployment, and faction interfaces.
+
+DHGE_sa_political_cat = {
+	DHGE_sa_trigger_coup_crisis = {
+		icon = GFX_decision_ger_military_buildup
+		allowed = { original_tag = GER }
+		visible = {
+			has_completed_focus = GER_Establish_The_Gestapo
+			NOT = { has_completed_focus = GER_Unternehmen_Kolibri }
+			NOT = { has_completed_focus = GER_The_Brown_Revolution }
+			NOT = { has_country_flag = SA_Coup_Unlocked }
+			NOT = { has_country_flag = DHGE_sa_crisis_decided }
+			NOT = { has_country_flag = DHGE_route_locked }
+		}
+		available = {
+			has_completed_focus = GER_Establish_The_Gestapo
+		}
+		cost = 0
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 200
+				has_game_rule = {
+					rule = DHGE_GER_PATH
+					option = BROWN_REVOLUTION
+				}
+			}
+		}
+		complete_effect = {
+			country_event = { id = DHGE_sa.1 }
+		}
+	}
+
+	DHGE_sa_rally_brownshirts = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = GER }
+		visible = {
+			has_country_flag = DHGE_sa_coup_active
+		}
+		available = {
+			has_completed_focus = DHGE_sa_secure_the_chancellery
+		}
+		cost = 25
+		days_remove = 30
+		days_re_enable = 180
+		ai_will_do = { base = 8 }
+		remove_effect = {
+			add_war_support = 0.05
+			add_popularity = {
+				ideology = fascist
+				popularity = 0.03
+			}
+			set_temp_variable = { faction_id = 16 }
+			set_temp_variable = { loyalty_to_add = 5 }
+			change_faction_loyalty = yes
+		}
+	}
+
+	DHGE_sa_pacify_reichswehr = {
+		icon = GFX_decision_ger_military_buildup
+		allowed = { original_tag = GER }
+		visible = {
+			has_country_flag = DHGE_sa_coup_active
+		}
+		available = {
+			has_completed_focus = DHGE_sa_secure_the_chancellery
+			set_temp_variable = { amount_of_money_to_check = 25 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		cost = 35
+		days_remove = 30
+		days_re_enable = 180
+		ai_will_do = { base = 10 }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -25 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			army_experience = 10
+			set_ger_army_faction_id = yes
+			set_temp_variable = { loyalty_to_add = 10 }
+			change_faction_loyalty = yes
+			add_to_variable = { DHGE_sa_bal_army = 10 }
+			DHGE_sa_clamp_balance_effect = yes
+		}
+	}
+
+	DHGE_sa_revolutionary_tribunal = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = GER }
+		visible = {
+			has_country_flag = DHGE_sa_coup_active
+		}
+		available = {
+			has_completed_focus = DHGE_sa_secure_the_chancellery
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 180
+		ai_will_do = { base = 8 }
+		remove_effect = {
+			add_stability = 0.05
+			set_temp_variable = { faction_id = 30 }
+			set_temp_variable = { loyalty_to_add = 5 }
+			change_faction_loyalty = yes
+		}
+	}
+
+	DHGE_sa_raise_volksheer_corps = {
+		icon = GFX_decision_ger_military_buildup
+		allowed = { original_tag = GER }
+		visible = {
+			has_country_flag = DHGE_sa_coup_active
+			has_completed_focus = DHGE_sa_reestablish_freikorps
+			NOT = { check_variable = { var = DHGE_sa_volksheer_raised value = 2 compare = greater_than_or_equals } }
+		}
+		available = {
+			1057 = { is_owned_and_controlled_by = ROOT }
+			set_temp_variable = { amount_of_money_to_check = 40 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		cost = 50
+		days_remove = 45
+		days_re_enable = 180
+		ai_will_do = { base = 12 }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_sa_volksheer_raised = 1 }
+			DHGE_sa_spawn_storm_divisions_effect = yes
+		}
+	}
+
+	DHGE_sa_raise_freikorps_brigade = {
+		icon = GFX_decision_ger_military_buildup
+		allowed = { original_tag = GER }
+		visible = {
+			has_country_flag = DHGE_sa_coup_active
+			has_completed_focus = DHGE_sa_reestablish_freikorps
+			NOT = { check_variable = { var = DHGE_sa_freikorps_raised value = 2 compare = greater_than_or_equals } }
+		}
+		available = {
+			1057 = { is_owned_and_controlled_by = ROOT }
+			set_temp_variable = { amount_of_money_to_check = 55 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		cost = 60
+		days_remove = 50
+		days_re_enable = 210
+		ai_will_do = { base = 10 }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -55 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_sa_freikorps_raised = 1 }
+			DHGE_sa_spawn_freikorps_brigade_effect = yes
+		}
+	}
+}
+
+DHGE_sa_balance_cat = {
+	DHGE_sa_bal_empower_sa = {
+		icon = GFX_decision_ger_military_buildup
+		allowed = { original_tag = GER }
+		visible = { has_country_flag = DHGE_sa_balance_initialized }
+		cost = 25
+		days_remove = 20
+		days_re_enable = 120
+		ai_will_do = { base = 6 }
+		remove_effect = {
+			add_to_variable = { DHGE_sa_bal_sa = 10 }
+			add_to_variable = { DHGE_sa_bal_army = -5 }
+			DHGE_sa_clamp_balance_effect = yes
+			add_war_support = 0.03
+			add_manpower = 15000
+		}
+	}
+
+	DHGE_sa_bal_concede_army = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = GER }
+		visible = { has_country_flag = DHGE_sa_balance_initialized }
+		cost = 25
+		days_remove = 20
+		days_re_enable = 120
+		ai_will_do = {
+			base = 5
+			modifier = {
+				add = 40
+				check_variable = { var = DHGE_sa_bal_army value = 30 compare = less_than }
+			}
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_sa_bal_army = 15 }
+			add_to_variable = { DHGE_sa_bal_sa = -5 }
+			DHGE_sa_clamp_balance_effect = yes
+			army_experience = 10
+		}
+	}
+
+	DHGE_sa_bal_strengthen_party = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = GER }
+		visible = { has_country_flag = DHGE_sa_balance_initialized }
+		cost = 25
+		days_remove = 20
+		days_re_enable = 120
+		ai_will_do = { base = 6 }
+		remove_effect = {
+			add_to_variable = { DHGE_sa_bal_party = 12 }
+			DHGE_sa_clamp_balance_effect = yes
+			add_stability = 0.03
+		}
+	}
+
+	DHGE_sa_bal_suppress_mutiny = {
+		icon = GFX_decision_ger_military_buildup
+		allowed = { original_tag = GER }
+		visible = {
+			has_country_flag = DHGE_sa_army_unrest_active
+		}
+		cost = 40
+		days_remove = 25
+		fire_only_once = yes
+		ai_will_do = { base = 80 }
+		remove_effect = {
+			clr_country_flag = DHGE_sa_army_unrest_active
+			add_stability = 0.06
+			add_to_variable = { DHGE_sa_bal_army = 20 }
+			DHGE_sa_clamp_balance_effect = yes
+		}
+	}
+}
+
+DHGE_sa_economy_cat = {
+	DHGE_sa_emergency_nationalization_bond = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = GER }
+		visible = {
+			has_completed_focus = DHGE_sa_second_revolution
+		}
+		available = {
+			has_completed_focus = DHGE_sa_socialist_outlook
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 180
+		ai_will_do = { base = 10 }
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 60 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			set_temp_variable = { unemployment_value = -0.02 }
+			add_unemployment_effect = yes
+		}
+	}
+
+	DHGE_sa_workers_housing_drive = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = GER }
+		visible = {
+			has_completed_focus = DHGE_sa_labour_front
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 30 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 180
+		ai_will_do = { base = 10 }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -30 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_stability = 0.03
+			set_temp_variable = { unemployment_value = -0.03 }
+			add_unemployment_effect = yes
+		}
+	}
+
+	DHGE_sa_expand_sutag_works = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = GER }
+		visible = {
+			OR = {
+				has_completed_focus = DHGE_sa_nationalize_heavy_industry
+				has_completed_focus = DHGE_sa_guild_corporatism
+			}
+			NOT = { check_variable = { var = DHGE_sa_sutag_expansions value = 3 compare = greater_than_or_equals } }
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 50 }
+			has_specific_amount_of_money_with_inflation_included = yes
+			any_owned_state = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+			}
+		}
+		cost = 40
+		days_remove = 60
+		days_re_enable = 240
+		ai_will_do = { base = 14 }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -50 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_sa_sutag_expansions = 1 }
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	DHGE_sa_junker_land_redistribution = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = GER }
+		visible = {
+			has_completed_focus = DHGE_sa_break_junker_estates
+		}
+		available = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+			}
+		}
+		cost = 35
+		days_remove = 45
+		fire_only_once = yes
+		ai_will_do = { base = 12 }
+		remove_effect = {
+			set_temp_variable = { unemployment_value = -0.02 }
+			add_unemployment_effect = yes
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+			}
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+			}
+		}
+	}
+
+	DHGE_sa_european_trade_delegation = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = GER }
+		visible = {
+			has_country_flag = DHGE_sa_coup_active
+			has_completed_focus = DHGE_sa_second_revolution
+		}
+		available = {
+			has_war = no
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 180
+		ai_will_do = { base = 8 }
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			if = {
+				limit = { country_exists = ITA NOT = { has_war_with = ITA } }
+				ITA = {
+					add_opinion_modifier = { target = GER modifier = DHGE_sa_confederation_partner }
+				}
+			}
+			if = {
+				limit = { country_exists = HUN NOT = { has_war_with = HUN } }
+				HUN = {
+					add_opinion_modifier = { target = GER modifier = DHGE_sa_confederation_partner }
+				}
+			}
+		}
+	}
+}

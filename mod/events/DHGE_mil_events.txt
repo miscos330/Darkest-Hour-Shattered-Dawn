@@ -1,0 +1,395 @@
+# M3 Military Junta & Imperial Restoration Events
+add_namespace = DHGE_mil
+
+# Entry Crisis (is_triggered_only = yes; fires from decision or hidden AI trigger DHGE_mil.2)
+country_event = {
+	id = DHGE_mil.1
+	title = DHGE_mil.1.t
+	desc = DHGE_mil.1.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_mil.1.a
+		ai_chance = {
+			base = 0
+			modifier = {
+				add = 100
+				OR = {
+					has_game_rule = { rule = DHGE_GER_PATH option = MILITARY_JUNTA }
+					has_game_rule = { rule = DHGE_GER_PATH option = KAISER_RESTORATION }
+					has_game_rule = { rule = DHGE_GER_PATH option = VICTORIA_EMPIRE }
+					has_game_rule = { rule = DHGE_GER_PATH option = WELTPOLITIK }
+				}
+			}
+		}
+		set_country_flag = DHGE_mil_crisis_decided
+		DHGE_mil_enter_tree_effect = yes
+		hidden_effect = {
+			country_event = { id = DHGE_mil.10 days = 1 }
+			news_event = { id = DHGE_mil.20 hours = 6 }
+		}
+	}
+
+	option = {
+		name = DHGE_mil.1.b
+		ai_chance = { base = 0 }
+		set_country_flag = DHGE_mil_crisis_decided
+		set_country_flag = DHGE_mil_putsch_unlocked
+		custom_effect_tooltip = DHGE_mil_unlock_putsch_focus_tt
+	}
+
+	option = {
+		name = DHGE_mil.1.c
+		ai_chance = { base = 10 }
+		set_country_flag = DHGE_mil_crisis_decided
+		add_political_power = 25
+	}
+}
+
+# Hidden AI auto-trigger when game rule selects an M3 path
+country_event = {
+	id = DHGE_mil.2
+	hidden = yes
+	fire_only_once = yes
+	trigger = {
+		original_tag = GER
+		is_ai = yes
+		has_completed_focus = GER_Chancellor_Hitler
+		NOT = { has_country_flag = DHGE_mil_crisis_decided }
+		NOT = { has_country_flag = DHGE_sa_coup_active }
+		OR = {
+			has_game_rule = { rule = DHGE_GER_PATH option = MILITARY_JUNTA }
+			has_game_rule = { rule = DHGE_GER_PATH option = KAISER_RESTORATION }
+			has_game_rule = { rule = DHGE_GER_PATH option = VICTORIA_EMPIRE }
+			has_game_rule = { rule = DHGE_GER_PATH option = WELTPOLITIK }
+		}
+	}
+	mean_time_to_happen = { days = 15 }
+	immediate = {
+		country_event = { id = DHGE_mil.1 }
+	}
+	option = { name = DHGE_mil.2.a }
+}
+
+country_event = {
+	id = DHGE_mil.10
+	title = DHGE_mil.10.t
+	desc = DHGE_mil.10.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = {
+		name = DHGE_mil.10.a
+		add_stability = 0.05
+		add_political_power = 50
+	}
+}
+
+country_event = {
+	id = DHGE_mil.11
+	title = DHGE_mil.11.t
+	desc = DHGE_mil.11.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = {
+		name = DHGE_mil.11.a
+		add_political_power = 40
+	}
+}
+
+# OKH Junta Leadership Choice: Ludwig Beck vs Kurt von Schleicher
+country_event = {
+	id = DHGE_mil.12
+	title = DHGE_mil.12.t
+	desc = DHGE_mil.12.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = {
+		name = DHGE_mil.12.a
+		ai_chance = { base = 60 }
+		add_stability = 0.05
+	}
+	option = {
+		name = DHGE_mil.12.b
+		ai_chance = { base = 40 }
+		if = {
+			limit = { has_character = GER_Kurt_von_Schleicher NOT = { has_country_flag = DHGE_mil_schleicher_leader } }
+			set_country_flag = DHGE_mil_schleicher_leader
+			add_country_leader_role = {
+				character = GER_Kurt_von_Schleicher
+				promote_leader = yes
+				country_leader = {
+					ideology = military_dictatorship
+					traits = { POSITION_Reichskanzler SUBIDEOLOGY_Military_Dictatorship L_Maestro_of_Intrigue }
+				}
+			}
+		}
+	}
+}
+
+# Hohenzollern Return: Wilhelm II vs Wilhelm III
+country_event = {
+	id = DHGE_mil.13
+	title = DHGE_mil.13.t
+	desc = DHGE_mil.13.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = {
+		name = DHGE_mil.13.a
+		ai_chance = { base = 55 }
+		if = {
+			limit = { has_character = GER_Wilhelm_II NOT = { has_country_flag = DHGE_mil_w2_leader } }
+			set_country_flag = DHGE_mil_w2_leader
+			add_country_leader_role = {
+				character = GER_Wilhelm_II
+				promote_leader = yes
+				country_leader = {
+					ideology = monarchism
+					traits = { POSITION_Kaiser SUBIDEOLOGY_Monarchism L_Old_General }
+				}
+			}
+		}
+		news_event = { id = DHGE_mil.19 hours = 6 }
+	}
+	option = {
+		name = DHGE_mil.13.b
+		ai_chance = { base = 45 }
+		if = {
+			limit = { has_character = GER_Wilhelm_III NOT = { has_country_flag = DHGE_mil_w3_leader } }
+			set_country_flag = DHGE_mil_w3_leader
+			add_country_leader_role = {
+				character = GER_Wilhelm_III
+				promote_leader = yes
+				country_leader = {
+					ideology = monarchism
+					traits = { POSITION_Kaiser SUBIDEOLOGY_Monarchism L_Political_Protege }
+				}
+			}
+		}
+		news_event = { id = DHGE_mil.19 hours = 6 }
+	}
+}
+
+# Coronation of Kaiserin Victoria Louise (Shattered Dawn Signature)
+country_event = {
+	id = DHGE_mil.14
+	title = DHGE_mil.14.t
+	desc = DHGE_mil.14.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = {
+		name = DHGE_mil.14.a
+		if = {
+			limit = { has_character = DHGE_mil_victoria_louise NOT = { has_country_flag = DHGE_mil_victoria_leader } }
+			set_country_flag = DHGE_mil_victoria_leader
+			add_country_leader_role = {
+				character = DHGE_mil_victoria_louise
+				promote_leader = yes
+				country_leader = {
+					ideology = monarchism
+					traits = { POSITION_Queen SUBIDEOLOGY_Monarchism L_Political_Protege }
+				}
+			}
+		}
+		news_event = { id = DHGE_mil.19 hours = 6 }
+	}
+}
+
+# Paul von Lettow-Vorbeck Reichsregent (Shattered Dawn Weltpolitik)
+country_event = {
+	id = DHGE_mil.15
+	title = DHGE_mil.15.t
+	desc = DHGE_mil.15.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = {
+		name = DHGE_mil.15.a
+		if = {
+			limit = { has_character = DHGE_mil_lettow_vorbeck NOT = { has_country_flag = DHGE_mil_lettow_leader } }
+			set_country_flag = DHGE_mil_lettow_leader
+			add_country_leader_role = {
+				character = DHGE_mil_lettow_vorbeck
+				promote_leader = yes
+				country_leader = {
+					ideology = authoritarian_conservatism
+					traits = { POSITION_Regent SUBIDEOLOGY_Authoritarian_Conservatism L_Old_General }
+				}
+			}
+		}
+		news_event = { id = DHGE_mil.19 hours = 6 }
+	}
+}
+
+country_event = {
+	id = DHGE_mil.16
+	title = DHGE_mil.16.t
+	desc = DHGE_mil.16.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.16.a add_stability = 0.05 }
+}
+
+country_event = {
+	id = DHGE_mil.17
+	title = DHGE_mil.17.t
+	desc = DHGE_mil.17.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.17.a add_political_power = 50 }
+}
+
+country_event = {
+	id = DHGE_mil.18
+	title = DHGE_mil.18.t
+	desc = DHGE_mil.18.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.18.a add_political_power = 75 add_stability = 0.05 }
+}
+
+news_event = {
+	id = DHGE_mil.19
+	title = DHGE_mil.19.t
+	desc = DHGE_mil.19.d
+	picture = GFX_news_event_german_soldiers
+	major = yes
+	is_triggered_only = yes
+	option = { name = DHGE_mil.19.a }
+}
+
+news_event = {
+	id = DHGE_mil.20
+	title = DHGE_mil.20.t
+	desc = DHGE_mil.20.d
+	picture = GFX_news_event_german_soldiers
+	major = yes
+	is_triggered_only = yes
+	option = { name = DHGE_mil.20.a }
+}
+
+news_event = {
+	id = DHGE_mil.21
+	title = DHGE_mil.21.t
+	desc = DHGE_mil.21.d
+	picture = GFX_news_event_german_soldiers
+	major = yes
+	is_triggered_only = yes
+	option = { name = DHGE_mil.21.a }
+}
+
+country_event = {
+	id = DHGE_mil.22
+	title = DHGE_mil.22.t
+	desc = DHGE_mil.22.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.22.a army_experience = 25 }
+}
+
+news_event = {
+	id = DHGE_mil.23
+	title = DHGE_mil.23.t
+	desc = DHGE_mil.23.d
+	picture = GFX_news_event_german_soldiers
+	major = yes
+	is_triggered_only = yes
+	option = { name = DHGE_mil.23.a }
+}
+
+country_event = {
+	id = DHGE_mil.24
+	title = DHGE_mil.24.t
+	desc = DHGE_mil.24.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.24.a add_war_support = 0.05 }
+}
+
+news_event = {
+	id = DHGE_mil.25
+	title = DHGE_mil.25.t
+	desc = DHGE_mil.25.d
+	picture = GFX_news_event_german_soldiers
+	major = yes
+	is_triggered_only = yes
+	option = { name = DHGE_mil.25.a }
+}
+
+news_event = {
+	id = DHGE_mil.26
+	title = DHGE_mil.26.t
+	desc = DHGE_mil.26.d
+	picture = GFX_news_event_german_soldiers
+	major = yes
+	is_triggered_only = yes
+	option = { name = DHGE_mil.26.a }
+}
+
+news_event = {
+	id = DHGE_mil.27
+	title = DHGE_mil.27.t
+	desc = DHGE_mil.27.d
+	picture = GFX_news_event_german_soldiers
+	major = yes
+	is_triggered_only = yes
+	option = { name = DHGE_mil.27.a }
+}
+
+country_event = {
+	id = DHGE_mil.28
+	title = DHGE_mil.28.t
+	desc = DHGE_mil.28.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.28.a add_political_power = 40 }
+}
+
+country_event = {
+	id = DHGE_mil.29
+	title = DHGE_mil.29.t
+	desc = DHGE_mil.29.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.29.a add_political_power = 40 }
+}
+
+country_event = {
+	id = DHGE_mil.30
+	title = DHGE_mil.30.t
+	desc = DHGE_mil.30.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.30.a add_political_power = 40 }
+}
+
+country_event = {
+	id = DHGE_mil.31
+	title = DHGE_mil.31.t
+	desc = DHGE_mil.31.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = { name = DHGE_mil.31.a add_political_power = 30 }
+}
+
+news_event = {
+	id = DHGE_mil.32
+	title = DHGE_mil.32.t
+	desc = DHGE_mil.32.d
+	picture = GFX_news_event_german_soldiers
+	major = yes
+	is_triggered_only = yes
+	option = { name = DHGE_mil.32.a }
+}
+
+# Balance Unrest event when OKH or Crown loyalty drops too low
+country_event = {
+	id = DHGE_mil.33
+	title = DHGE_mil.33.t
+	desc = DHGE_mil.33.d
+	picture = GFX_report_GER_Blomberg_Fristsch_Affair
+	is_triggered_only = yes
+	option = {
+		name = DHGE_mil.33.a
+		add_ideas = DHGE_mil_crown_unrest
+	}
+}

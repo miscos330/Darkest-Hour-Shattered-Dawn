@@ -1,0 +1,594 @@
+# M2+ Brown Revolution Events (Stage 3A: .1, .2 hidden, .10-.34)
+# All options keep lightweight effects (zero heavy loops in tooltip-evaluated options).
+
+add_namespace = DHGE_sa
+
+# 1. 1934 SA Crisis Choice (triggered immediately by decision or auto-fired in March 1934 by DHGE_sa.2)
+country_event = {
+	id = DHGE_sa.1
+	title = DHGE_sa.1.t
+	desc = DHGE_sa.1.d
+	picture = GFX_report_GER_Hitler_and_Rohm
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.1.a
+		ai_chance = {
+			base = 0
+			modifier = {
+				add = 100
+				has_game_rule = {
+					rule = DHGE_GER_PATH
+					option = BROWN_REVOLUTION
+				}
+			}
+		}
+		add_political_power = -25
+		custom_effect_tooltip = DHGE_sa_unlock_brown_rev_tt
+		hidden_effect = {
+			clr_country_flag = Purge_SA
+			clr_country_flag = Purge_SA_Unlocked
+			set_country_flag = SA_Coup
+			set_country_flag = SA_Coup_Unlocked
+			set_country_flag = DHGE_sa_crisis_decided
+			set_country_flag = DHGE_ai_override
+		}
+	}
+
+	option = {
+		name = DHGE_sa.1.b
+		ai_chance = {
+			base = 100
+			modifier = {
+				factor = 0
+				has_game_rule = {
+					rule = DHGE_GER_PATH
+					option = BROWN_REVOLUTION
+				}
+			}
+		}
+		add_political_power = 15
+		hidden_effect = {
+			set_country_flag = DHGE_sa_crisis_decided
+		}
+	}
+}
+
+# 2. Hidden automatic 1934-03-05 trigger
+country_event = {
+	id = DHGE_sa.2
+	hidden = yes
+	fire_only_once = yes
+
+	trigger = {
+		original_tag = GER
+		date > 1934.3.5
+		has_start_date < 1934.6.15
+		has_completed_focus = GER_Establish_The_Gestapo
+		NOT = { has_completed_focus = GER_Unternehmen_Kolibri }
+		NOT = { has_completed_focus = GER_The_Brown_Revolution }
+		NOT = { has_country_flag = DHGE_sa_crisis_decided }
+	}
+
+	mean_time_to_happen = { days = 3 }
+
+	immediate = {
+		country_event = { id = DHGE_sa.1 }
+	}
+}
+
+# 10. Morning After the Storm
+country_event = {
+	id = DHGE_sa.10
+	title = DHGE_sa.10.t
+	desc = DHGE_sa.10.d
+	picture = GFX_report_GER_Ernst_Rohm
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.10.a
+		add_ideas = {
+			DHGE_sa_revolutionary_turmoil
+			DHGE_sa_brown_tide_vanguard
+		}
+		custom_effect_tooltip = One_Demarcator
+		set_temp_variable = { faction_id = 17 }
+		set_temp_variable = { force_remove_active_faction_tooltip = 1 }
+		remove_active_faction = yes
+		set_temp_variable = { faction_id = 16 }
+		set_temp_variable = { influence_to_add = 20 }
+		change_faction_influence = yes
+		set_temp_variable = { faction_id = 16 }
+		set_temp_variable = { loyalty_to_add = 15 }
+		change_faction_loyalty = yes
+		set_ger_army_faction_id = yes
+		set_temp_variable = { loyalty_to_add = -15 }
+		change_faction_loyalty = yes
+		set_temp_variable = { faction_id = 31 }
+		set_temp_variable = { loyalty_to_add = -20 }
+		change_faction_loyalty = yes
+		hidden_effect = {
+			DHGE_sa_init_power_balance_effect = yes
+			DHGE_sa_ensure_rohm_leader_effect = yes
+			if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_1 } } set_global_flag = DHGE_se_fired_ger_1 set_variable = { global.DHGE_se_pending = 1 } DHGE_fire_super_event_effect = yes }
+				if = { limit = { has_character = GER_Adolf_Hitler has_idea = GER_Adolf_Hitler_Deputy } remove_ideas = GER_Adolf_Hitler_Deputy }
+				if = { limit = { has_character = GER_Kurt_von_Schleicher has_idea = GER_Kurt_von_Schleicher_Deputy } remove_ideas = GER_Kurt_von_Schleicher_Deputy }
+			if = { limit = { has_character = GER_Adolf_Hitler } retire_character = GER_Adolf_Hitler }
+			if = { limit = { has_character = GER_Heinrich_Himmler } retire_character = GER_Heinrich_Himmler }
+			if = { limit = { has_character = GER_Reinhard_Heydrich } retire_character = GER_Reinhard_Heydrich }
+		}
+	}
+}
+
+# 11. Securing the Chancellery: Three Visions for the Second Revolution
+country_event = {
+	id = DHGE_sa.11
+	title = DHGE_sa.11.t
+	desc = DHGE_sa.11.d
+	picture = GFX_report_GER_Brownshirts_March
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.11.a
+		add_war_support = 0.03
+	}
+}
+
+# 12. Death of Hindenburg Under SA Rule
+country_event = {
+	id = DHGE_sa.12
+	title = DHGE_sa.12.t
+	desc = DHGE_sa.12.d
+	picture = GFX_report_GER_Reichswehr
+	fire_only_once = yes
+
+	trigger = {
+		original_tag = GER
+		date > 1934.8.1
+		has_country_flag = DHGE_sa_coup_active
+		OR = {
+			has_character = GER_Paul_von_Hindenburg
+			has_idea = GER_Destroyed_German_Spirit
+			has_idea = GER_Destroyed_German_Spirit_1
+		}
+	}
+
+	mean_time_to_happen = { days = 2 }
+
+	option = {
+		name = DHGE_sa.12.a
+		add_stability = 0.05
+		if = { limit = { has_idea = GER_Destroyed_German_Spirit } remove_ideas = GER_Destroyed_German_Spirit }
+		if = { limit = { has_idea = GER_Destroyed_German_Spirit_1 } remove_ideas = GER_Destroyed_German_Spirit_1 }
+		if = { limit = { NOT = { has_idea = totalitarian_system } } add_ideas = totalitarian_system }
+		hidden_effect = {
+			if = { limit = { has_character = GER_Paul_von_Hindenburg } retire_character = GER_Paul_von_Hindenburg }
+		}
+	}
+}
+
+# 13. Rohm's Supremacy
+country_event = {
+	id = DHGE_sa.13
+	title = DHGE_sa.13.t
+	desc = DHGE_sa.13.d
+	picture = GFX_report_GER_Ernst_Rohm_3
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.13.a
+		add_command_power = 25
+	}
+}
+
+# 14. Gregor Strasser's Ascendancy
+country_event = {
+	id = DHGE_sa.14
+	title = DHGE_sa.14.t
+	desc = DHGE_sa.14.d
+	picture = GFX_report_GER_Gregor_Strasser_SA
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.14.a
+		add_political_power = 40
+	}
+}
+
+# 15. Day of the Rope
+country_event = {
+	id = DHGE_sa.15
+	title = DHGE_sa.15.t
+	desc = DHGE_sa.15.d
+	picture = GFX_report_GER_The_Night_of_the_Long_Knives
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.15.a
+		add_stability = 0.03
+	}
+}
+
+# 16. Fate of the Old Fighters
+country_event = {
+	id = DHGE_sa.16
+	title = DHGE_sa.16.t
+	desc = DHGE_sa.16.d
+	picture = GFX_report_GER_Brownshirts_Brawl
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.16.a
+		add_political_power = 25
+	}
+}
+
+# 17. Rebirth of the Freikorps
+country_event = {
+	id = DHGE_sa.17
+	title = DHGE_sa.17.t
+	desc = DHGE_sa.17.d
+	picture = GFX_report_GER_Brownshirts
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.17.a
+		army_experience = 15
+	}
+}
+
+# 18. Reform of the Oberkommando
+country_event = {
+	id = DHGE_sa.18
+	title = DHGE_sa.18.t
+	desc = DHGE_sa.18.d
+	picture = GFX_report_GER_Ernst_Rohm_2
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.18.a
+		add_command_power = 20
+	}
+}
+
+# 19. Schleicher's Concordat with the SA
+country_event = {
+	id = DHGE_sa.19
+	title = DHGE_sa.19.t
+	desc = DHGE_sa.19.d
+	picture = GFX_report_GER_von_Schleicher_Dismissed
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.19.a
+		add_stability = 0.03
+	}
+}
+
+# 20. Second Revolution Economic Decree
+country_event = {
+	id = DHGE_sa.20
+	title = DHGE_sa.20.t
+	desc = DHGE_sa.20.d
+	picture = GFX_report_GER_Gregor_Strasser
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.20.a
+		add_political_power = 25
+	}
+}
+
+# 21. Heavy Industry Nationalization Shock
+country_event = {
+	id = DHGE_sa.21
+	title = DHGE_sa.21.t
+	desc = DHGE_sa.21.d
+	picture = GFX_report_GER_Otto_Strasser
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.21.a
+		add_war_support = 0.03
+	}
+}
+
+# 22. Guild Socialist Charter
+country_event = {
+	id = DHGE_sa.22
+	title = DHGE_sa.22.t
+	desc = DHGE_sa.22.d
+	picture = GFX_report_GER_Strasser_and_Goebbels
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.22.a
+		add_stability = 0.03
+	}
+}
+
+# 23. Breakup of the Junker Estates
+country_event = {
+	id = DHGE_sa.23
+	title = DHGE_sa.23.t
+	desc = DHGE_sa.23.d
+	picture = GFX_report_GER_Ernst_Rohm_and_Goebbels
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.23.a
+		add_manpower = 15000
+	}
+}
+
+# 24. SA March into the Saar (used in Stage 3B Expansion)
+country_event = {
+	id = DHGE_sa.24
+	title = DHGE_sa.24.t
+	desc = DHGE_sa.24.d
+	picture = GFX_report_GER_German_March_Rhineland
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.24.a
+		add_war_support = 0.03
+	}
+}
+
+# 25. European Confederation Manifesto (used in Stage 3B Diplomacy)
+country_event = {
+	id = DHGE_sa.25
+	title = DHGE_sa.25.t
+	desc = DHGE_sa.25.d
+	picture = GFX_report_GER_Rome_Berlin_Axis
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.25.a
+		add_political_power = 30
+	}
+}
+
+# 26. Pragmatic Eastern Accord (used in Stage 3B Diplomacy)
+country_event = {
+	id = DHGE_sa.26
+	title = DHGE_sa.26.t
+	desc = DHGE_sa.26.d
+	picture = GFX_report_GER_Strasser_and_Goebbels
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.26.a
+		set_temp_variable = { money_to_gain = 40 }
+		add_money_with_inflation_included_with_tooltip_effect = yes
+	}
+}
+
+# 27. Triumph of the Second Revolution (Major News Event with DH [GER.GetNewsIcon])
+news_event = {
+	id = DHGE_sa.27
+	title = DHGE_sa.27.t
+	desc = DHGE_sa.27.d
+	picture = GFX_news_GER_Ernst_Rohm
+	is_triggered_only = yes
+	major = yes
+
+	option = {
+		name = DHGE_sa.27.a
+		trigger = { original_tag = GER }
+		add_political_power = 50
+	}
+
+	option = {
+		name = DHGE_sa.27.b
+		trigger = { NOT = { original_tag = GER } }
+	}
+}
+
+# 28. Otto Strasser & Black Front Takeover
+country_event = {
+	id = DHGE_sa.28
+	title = DHGE_sa.28.t
+	desc = DHGE_sa.28.d
+	picture = GFX_report_GER_Otto_Strasser
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.28.a
+		add_political_power = 30
+	}
+}
+
+# 29. Anti-Reactionary Bureaucracy Purge
+country_event = {
+	id = DHGE_sa.29
+	title = DHGE_sa.29.t
+	desc = DHGE_sa.29.d
+	picture = GFX_report_GER_Brownshirts_Brawl
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.29.a
+		add_stability = 0.02
+	}
+}
+
+# 30. Permanent Constitution of the German Workers' State
+country_event = {
+	id = DHGE_sa.30
+	title = DHGE_sa.30.t
+	desc = DHGE_sa.30.d
+	picture = GFX_report_GER_Ernst_Rohm_and_Goebbels
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.30.a
+		add_stability = 0.05
+	}
+}
+
+# 31. Showdown Over the Reichswehr
+country_event = {
+	id = DHGE_sa.31
+	title = DHGE_sa.31.t
+	desc = DHGE_sa.31.d
+	picture = GFX_report_GER_Reichswehr
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.31.a
+		add_command_power = 15
+	}
+}
+
+# 32. The Great General Purge: Volksheer Triumphs
+country_event = {
+	id = DHGE_sa.32
+	title = DHGE_sa.32.t
+	desc = DHGE_sa.32.d
+	picture = GFX_report_GER_Ernst_Rohm_2
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.32.a
+		add_war_support = 0.04
+	}
+}
+
+# 33. Army Officer Unrest Warning (Power Balance alert if DHGE_sa_bal_army drops below 20 before Constitution)
+country_event = {
+	id = DHGE_sa.33
+	title = DHGE_sa.33.t
+	desc = DHGE_sa.33.d
+	picture = GFX_report_GER_von_Schleicher_Dismissed
+	fire_only_once = yes
+
+	trigger = {
+		original_tag = GER
+		has_country_flag = DHGE_sa_coup_active
+		has_country_flag = DHGE_sa_balance_initialized
+		NOT = { has_country_flag = DHGE_sa_constitution_ratified }
+		check_variable = { var = DHGE_sa_bal_army value = 20 compare = less_than }
+	}
+
+	mean_time_to_happen = { days = 10 }
+
+	option = {
+		name = DHGE_sa.33.a
+		add_stability = -0.05
+		set_country_flag = DHGE_sa_army_unrest_active
+		custom_effect_tooltip = DHGE_sa_army_unrest_tt
+	}
+}
+
+# 35. Tearing Down Versailles
+country_event = {
+	id = DHGE_sa.35
+	title = DHGE_sa.35.t
+	desc = DHGE_sa.35.d
+	picture = GFX_report_GER_German_March_Rhineland
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.35.a
+		add_war_support = 0.03
+	}
+}
+
+# 36. Austrian Workers' Uprising & Anschluss
+country_event = {
+	id = DHGE_sa.36
+	title = DHGE_sa.36.t
+	desc = DHGE_sa.36.d
+	picture = GFX_report_GER_Brownshirts_March
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.36.a
+		add_political_power = 40
+	}
+}
+
+# 37. Sudetenland Workers' Ultimatum
+country_event = {
+	id = DHGE_sa.37
+	title = DHGE_sa.37.t
+	desc = DHGE_sa.37.d
+	picture = GFX_report_GER_Brownshirts
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.37.a
+		add_war_support = 0.03
+	}
+}
+
+# 38. Danzig Corridor Crisis
+country_event = {
+	id = DHGE_sa.38
+	title = DHGE_sa.38.t
+	desc = DHGE_sa.38.d
+	picture = GFX_report_GER_Ernst_Rohm_3
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.38.a
+		add_war_support = 0.04
+	}
+}
+
+# 39. Mastery of the East
+country_event = {
+	id = DHGE_sa.39
+	title = DHGE_sa.39.t
+	desc = DHGE_sa.39.d
+	picture = GFX_report_GER_Ernst_Rohm
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.39.a
+		add_stability = 0.05
+	}
+}
+
+# 40. Charter of the SA Sturmkommissariate
+country_event = {
+	id = DHGE_sa.40
+	title = DHGE_sa.40.t
+	desc = DHGE_sa.40.d
+	picture = GFX_report_GER_Ernst_Rohm_and_Goebbels
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_sa.40.a
+		add_political_power = 30
+	}
+}

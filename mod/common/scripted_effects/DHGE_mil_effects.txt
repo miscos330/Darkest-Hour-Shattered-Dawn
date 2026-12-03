@@ -1,0 +1,122 @@
+# M3 Military Junta & Imperial Restoration Scripted Effects
+
+DHGE_mil_init_balance_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_mil_bal_init } }
+		set_country_flag = DHGE_mil_bal_init
+		set_variable = { DHGE_mil_bal_okh = 55 }
+		set_variable = { DHGE_mil_bal_crown = 45 }
+		set_variable = { DHGE_mil_bal_junker = 50 }
+	}
+}
+
+DHGE_mil_clamp_balance_effect = {
+	if = { limit = { check_variable = { DHGE_mil_bal_okh > 100 } } set_variable = { DHGE_mil_bal_okh = 100 } }
+	if = { limit = { check_variable = { DHGE_mil_bal_okh < 0 } } set_variable = { DHGE_mil_bal_okh = 0 } }
+	if = { limit = { check_variable = { DHGE_mil_bal_crown > 100 } } set_variable = { DHGE_mil_bal_crown = 100 } }
+	if = { limit = { check_variable = { DHGE_mil_bal_crown < 0 } } set_variable = { DHGE_mil_bal_crown = 0 } }
+	if = { limit = { check_variable = { DHGE_mil_bal_junker > 100 } } set_variable = { DHGE_mil_bal_junker = 100 } }
+	if = { limit = { check_variable = { DHGE_mil_bal_junker < 0 } } set_variable = { DHGE_mil_bal_junker = 0 } }
+}
+
+DHGE_mil_recruit_characters_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_mil_chars_recruited } }
+		set_country_flag = DHGE_mil_chars_recruited
+	}
+}
+
+DHGE_mil_purge_ss_officers_effect = {
+	if = { limit = { has_character = GER_Heinrich_Himmler } retire_character = GER_Heinrich_Himmler }
+	if = { limit = { has_character = GER_Reinhard_Heydrich } retire_character = GER_Reinhard_Heydrich }
+	if = { limit = { has_character = GER_Paul_Hausser } retire_character = GER_Paul_Hausser }
+	if = { limit = { has_character = GER_Sepp_Dietrich } retire_character = GER_Sepp_Dietrich }
+	if = { limit = { has_character = GER_Felix_Steiner } retire_character = GER_Felix_Steiner }
+	if = { limit = { has_character = GER_Wilhelm_Keitel } retire_character = GER_Wilhelm_Keitel }
+	if = { limit = { has_character = GER_Alfred_Jodl } retire_character = GER_Alfred_Jodl }
+	if = { limit = { has_character = GER_Ferdinand_Schorner } retire_character = GER_Ferdinand_Schorner }
+	set_temp_variable = { reserve_or_militia_id = 11 }
+	remove_possible_reserve_or_militia_effect = yes
+	set_temp_variable = { reserve_or_militia_id = 10 }
+	remove_possible_reserve_or_militia_effect = yes
+}
+
+DHGE_mil_rehabilitate_officers_effect = {
+	if = {
+		limit = { has_character = GER_Ludwig_Beck NOT = { has_country_flag = DHGE_mil_beck_marshal } }
+		set_country_flag = DHGE_mil_beck_marshal
+		GER_Ludwig_Beck = { promote_leader = yes }
+	}
+	if = {
+		limit = { has_character = GER_Henning_von_Tresckow NOT = { has_country_flag = DHGE_mil_tresckow_cmd } }
+		set_country_flag = DHGE_mil_tresckow_cmd
+		add_corps_commander_role = {
+			character = GER_Henning_von_Tresckow
+			traits = { brilliant_strategist organizer infantry_officer }
+			skill = 4
+			attack_skill = 3
+			defense_skill = 4
+			planning_skill = 4
+			logistics_skill = 3
+		}
+	}
+}
+
+DHGE_mil_spawn_guards_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_mil_guards_template } }
+		set_country_flag = DHGE_mil_guards_template
+		division_template = {
+			name = "Preussische Garde-Division"
+			is_locked = no
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				artillery_battalion = { x = 2 y = 0 }
+				artillery_battalion = { x = 2 y = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { 1057 = { is_owned_and_controlled_by = ROOT } }
+		1057 = {
+			create_unit = { division = "name = \"1. Preussische Garde-Division\" division_template = \"Preussische Garde-Division\" start_experience_factor = 0.45" owner = ROOT }
+			create_unit = { division = "name = \"2. Preussische Garde-Division\" division_template = \"Preussische Garde-Division\" start_experience_factor = 0.45" owner = ROOT }
+		}
+	}
+}
+
+DHGE_mil_enter_tree_effect = {
+	set_country_flag = DHGE_mil_coup_active
+	set_country_flag = DHGE_route_locked
+	if = { limit = { has_character = GER_Adolf_Hitler has_idea = GER_Adolf_Hitler_Deputy } remove_ideas = GER_Adolf_Hitler_Deputy }
+	if = { limit = { has_character = GER_Kurt_von_Schleicher has_idea = GER_Kurt_von_Schleicher_Deputy } remove_ideas = GER_Kurt_von_Schleicher_Deputy }
+	if = { limit = { has_character = GER_Adolf_Hitler } retire_character = GER_Adolf_Hitler }
+	set_country_flag = DHGE_ai_override
+	clr_country_flag = SA_Coup_Unlocked
+	clr_country_flag = Purge_SA_Unlocked
+	set_cosmetic_tag = GER_OKH
+	set_politics = { ruling_party = authoritarian elections_allowed = no }
+	add_popularity = { ideology = authoritarian popularity = 0.35 }
+	add_popularity = { ideology = fascist popularity = -0.30 }
+	if = {
+		limit = { has_character = GER_Ludwig_Beck NOT = { has_country_flag = DHGE_mil_beck_leader_added } }
+		set_country_flag = DHGE_mil_beck_leader_added
+		add_country_leader_role = {
+			character = GER_Ludwig_Beck
+			promote_leader = yes
+			country_leader = {
+				ideology = military_dictatorship
+				traits = { POSITION_Militarbefehlshaber SUBIDEOLOGY_Military_Dictatorship L_Old_General }
+			}
+		}
+	}
+	DHGE_mil_init_balance_effect = yes
+	DHGE_mil_recruit_characters_effect = yes
+	load_focus_tree = { tree = DHGE_GER_military_empire keep_completed = yes }
+	if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_2 } } set_global_flag = DHGE_se_fired_ger_2 set_variable = { global.DHGE_se_pending = 2 } DHGE_fire_super_event_effect = yes }
+}

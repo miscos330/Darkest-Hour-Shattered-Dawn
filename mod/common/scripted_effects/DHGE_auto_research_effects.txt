@@ -1,0 +1,847 @@
+# Automation Hub v3 — Smart Research Scoring Engine (Phase 1)
+# Features:
+#   - 8 domain buckets (B1..B8) with O(1) dynamic country/crisis/profile/doctrine scoring
+#   - 18 verified DH strategic XOR techs unlocked via policy vars (DHGE_ar_xor_ind_eff, DHGE_ar_xor_climate)
+#   - Elastic slot leasing for 1..5 slot nations (keeps >=2 manual slots when possible, degrades to Mode B for <=2 slots)
+#   - Shared DHGE_ar_yr_cap picker (zero duplication between normal Mode A and obsolete Mode B)
+
+DHGE_ar_compute_xor_policy_effect = {
+	# Industry/Efficiency XOR style: 1 = Concentrated/Mass/Centralized/Serial/Bespoke, 2 = Dispersed/Skilled/Distributed/Parallel/Modular
+	if = {
+		limit = { check_variable = { DHGE_ar_ind_style = 1 } }
+		set_temp_variable = { DHGE_ar_xor_ind_eff = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ar_ind_style = 2 } }
+		set_temp_variable = { DHGE_ar_xor_ind_eff = 2 }
+	}
+	else = {
+		# Auto policy: follow existing choice if already researched, else pick Dispersed under air threat/wartime emergency, Concentrated otherwise
+		if = {
+			limit = {
+				OR = {
+					has_tech = Dispersed_Industry
+					has_tech = Distributed_Power_Generation
+					has_tech = Parallel_Production
+				}
+			}
+			set_temp_variable = { DHGE_ar_xor_ind_eff = 2 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_tech = Concentrated_Industry
+					has_tech = Centralized_Power_Grid
+					has_tech = Serial_Production
+				}
+			}
+			set_temp_variable = { DHGE_ar_xor_ind_eff = 1 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					check_variable = { DHGE_sig_air_threat = 1 }
+					check_variable = { DHGE_auto_profile = 5 }
+				}
+			}
+			set_temp_variable = { DHGE_ar_xor_ind_eff = 2 }
+		}
+		else = {
+			set_temp_variable = { DHGE_ar_xor_ind_eff = 1 }
+		}
+	}
+
+	# Climate XOR style: 1 = Cold/Snow (default Europe/Asia), 2 = Hot/Desert (Med/North Africa)
+	if = {
+		limit = {
+			OR = {
+				original_tag = ITA
+				original_tag = SPA
+				has_tech = Study_Hot_Environment
+			}
+		}
+		set_temp_variable = { DHGE_ar_xor_climate = 2 }
+	}
+	else = {
+		set_temp_variable = { DHGE_ar_xor_climate = 1 }
+	}
+}
+
+# Dynamic O(1) scoring across the 8 domain buckets (runs in Phase 1 & on profile change)
+DHGE_ar_refresh_bucket_scores_effect = {
+	# Base scores by global strategy profile (1..5)
+	if = {
+		limit = { check_variable = { DHGE_auto_profile = 2 } }
+		# Land & Armor Blitz
+		set_variable = { DHGE_ar_score_b1 = 42 }
+		set_variable = { DHGE_ar_score_b2 = 34 }
+		set_variable = { DHGE_ar_score_b3 = 44 }
+		set_variable = { DHGE_ar_score_b4 = 46 }
+		set_variable = { DHGE_ar_score_b5 = 56 }
+		set_variable = { DHGE_ar_score_b6 = 34 }
+		set_variable = { DHGE_ar_score_b7 = 36 }
+		set_variable = { DHGE_ar_score_b8 = 10 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_auto_profile = 3 } }
+		# Air & Naval Supremacy
+		set_variable = { DHGE_ar_score_b1 = 42 }
+		set_variable = { DHGE_ar_score_b2 = 44 }
+		set_variable = { DHGE_ar_score_b3 = 32 }
+		set_variable = { DHGE_ar_score_b4 = 30 }
+		set_variable = { DHGE_ar_score_b5 = 24 }
+		set_variable = { DHGE_ar_score_b6 = 28 }
+		set_variable = { DHGE_ar_score_b7 = 56 }
+		set_variable = { DHGE_ar_score_b8 = 50 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_auto_profile = 4 } }
+		# Industrial Snowball
+		set_variable = { DHGE_ar_score_b1 = 64 }
+		set_variable = { DHGE_ar_score_b2 = 54 }
+		set_variable = { DHGE_ar_score_b3 = 32 }
+		set_variable = { DHGE_ar_score_b4 = 30 }
+		set_variable = { DHGE_ar_score_b5 = 24 }
+		set_variable = { DHGE_ar_score_b6 = 26 }
+		set_variable = { DHGE_ar_score_b7 = 22 }
+		set_variable = { DHGE_ar_score_b8 = 12 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_auto_profile = 5 } }
+		# Wartime Emergency
+		set_variable = { DHGE_ar_score_b1 = 44 }
+		set_variable = { DHGE_ar_score_b2 = 36 }
+		set_variable = { DHGE_ar_score_b3 = 58 }
+		set_variable = { DHGE_ar_score_b4 = 56 }
+		set_variable = { DHGE_ar_score_b5 = 38 }
+		set_variable = { DHGE_ar_score_b6 = 40 }
+		set_variable = { DHGE_ar_score_b7 = 42 }
+		set_variable = { DHGE_ar_score_b8 = 8 }
+	}
+	else = {
+		# Profile 1: Balanced Mobilization
+		set_variable = { DHGE_ar_score_b1 = 52 }
+		set_variable = { DHGE_ar_score_b2 = 44 }
+		set_variable = { DHGE_ar_score_b3 = 42 }
+		set_variable = { DHGE_ar_score_b4 = 40 }
+		set_variable = { DHGE_ar_score_b5 = 36 }
+		set_variable = { DHGE_ar_score_b6 = 32 }
+		set_variable = { DHGE_ar_score_b7 = 34 }
+		set_variable = { DHGE_ar_score_b8 = 18 }
+	}
+
+	# Early-peacetime core prioritization (v1.0.0): lock Industry & Electronics ahead of trucks, Marines & support
+	if = {
+		limit = {
+			date < 1937.1.1
+			has_war = no
+			NOT = { check_variable = { DHGE_auto_profile = 3 } }
+		}
+		add_to_variable = { DHGE_ar_score_b1 = 36 }
+		add_to_variable = { DHGE_ar_score_b2 = 32 }
+		subtract_from_variable = { DHGE_ar_score_b5 = 20 }
+		subtract_from_variable = { DHGE_ar_score_b6 = 30 }
+		subtract_from_variable = { DHGE_ar_score_b8 = 26 }
+	}
+
+	# Country scale & coastline modifiers
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_sig_has_coast = 0 }
+				check_variable = { num_of_naval_factories < 4 }
+			}
+			NOT = { check_variable = { DHGE_auto_profile = 3 } }
+		}
+		set_variable = { DHGE_ar_score_b8 = -100 }
+	}
+	if = {
+		limit = { check_variable = { num_of_factories < 25 } }
+		# Small/weak industry nations prioritize infantry/artillery/industry over heavy armor & air
+		add_to_variable = { DHGE_ar_score_b1 = 10 }
+		add_to_variable = { DHGE_ar_score_b3 = 14 }
+		add_to_variable = { DHGE_ar_score_b4 = 12 }
+		subtract_from_variable = { DHGE_ar_score_b5 = 22 }
+		subtract_from_variable = { DHGE_ar_score_b7 = 16 }
+	}
+
+	# War urgency & crisis boosts
+	if = {
+		limit = { check_variable = { var = DHGE_auto_war_urgency value = 50 compare = greater_than_or_equals } }
+		add_to_variable = { DHGE_ar_score_b3 = 16 }
+		add_to_variable = { DHGE_ar_score_b4 = 16 }
+		add_to_variable = { DHGE_ar_score_b5 = 12 }
+		add_to_variable = { DHGE_ar_score_b7 = 12 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_sig_energy_crisis = 1 } }
+		add_to_variable = { DHGE_ar_score_b1 = 35 }
+	}
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_sig_fuel_crisis = 1 }
+				check_variable = { DHGE_sig_rubber_deficit = 1 }
+			}
+		}
+		add_to_variable = { DHGE_ar_score_b1 = 25 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_sig_air_threat = 1 } }
+		add_to_variable = { DHGE_ar_score_b2 = 18 }
+		add_to_variable = { DHGE_ar_score_b4 = 14 }
+		add_to_variable = { DHGE_ar_score_b7 = 22 }
+	}
+
+	# Reverse pull from Auto-Template missing prerequisite bucket (dampened in early peacetime so Industry/Electronics win)
+	if = {
+		limit = { OR = { date > 1936.12.31 has_war = yes } }
+		if = { limit = { check_variable = { DHGE_sig_tpl_want_tech_bucket = 3 } } add_to_variable = { DHGE_ar_score_b3 = 40 } }
+		else_if = { limit = { check_variable = { DHGE_sig_tpl_want_tech_bucket = 4 } } add_to_variable = { DHGE_ar_score_b4 = 40 } }
+		else_if = { limit = { check_variable = { DHGE_sig_tpl_want_tech_bucket = 5 } } add_to_variable = { DHGE_ar_score_b5 = 40 } }
+		else_if = { limit = { check_variable = { DHGE_sig_tpl_want_tech_bucket = 6 } } add_to_variable = { DHGE_ar_score_b6 = 40 } }
+	}
+	else = {
+		if = { limit = { check_variable = { DHGE_sig_tpl_want_tech_bucket = 3 } } add_to_variable = { DHGE_ar_score_b3 = 10 } }
+		else_if = { limit = { check_variable = { DHGE_sig_tpl_want_tech_bucket = 4 } } add_to_variable = { DHGE_ar_score_b4 = 10 } }
+	}
+
+	# Reverse pull from Auto-Production top deficit category
+	if = {
+		limit = { OR = { check_variable = { DHGE_sig_top_deficit_cat = 1 } check_variable = { DHGE_sig_top_deficit_cat = 2 } } }
+		add_to_variable = { DHGE_ar_score_b3 = 18 }
+	}
+	else_if = {
+		limit = { OR = { check_variable = { DHGE_sig_top_deficit_cat = 4 } check_variable = { DHGE_sig_top_deficit_cat = 5 } check_variable = { DHGE_sig_top_deficit_cat = 6 } } }
+		add_to_variable = { DHGE_ar_score_b4 = 18 }
+	}
+	else_if = {
+		limit = { OR = { check_variable = { DHGE_sig_top_deficit_cat = 7 } check_variable = { DHGE_sig_top_deficit_cat = 8 } check_variable = { DHGE_sig_top_deficit_cat = 9 } check_variable = { DHGE_sig_top_deficit_cat = 10 } } }
+		add_to_variable = { DHGE_ar_score_b5 = 18 }
+	}
+	else_if = {
+		limit = { OR = { check_variable = { DHGE_sig_top_deficit_cat = 11 } check_variable = { DHGE_sig_top_deficit_cat = 12 } } }
+		add_to_variable = { DHGE_ar_score_b7 = 18 }
+	}
+
+	# DH 1.1.1.6 Doctrine synergy (common/doctrines/grand_doctrines/)
+	if = { limit = { has_doctrine = new_mobile_warfare } add_to_variable = { DHGE_ar_score_b5 = 14 } }
+	if = { limit = { has_doctrine = superior_firepower } add_to_variable = { DHGE_ar_score_b4 = 14 } add_to_variable = { DHGE_ar_score_b6 = 10 } }
+	if = { limit = { has_doctrine = mass_assault } add_to_variable = { DHGE_ar_score_b3 = 14 } }
+	if = { limit = { has_doctrine = new_battlefield_support } add_to_variable = { DHGE_ar_score_b7 = 10 } }
+
+	# Rank Top-1, Top-2, Top-3 buckets cleanly in O(1)
+	set_variable = { DHGE_ar_top1_bucket = 1 }
+	set_temp_variable = { DHGE_ar_m1 = DHGE_ar_score_b1 }
+	if = { limit = { check_variable = { DHGE_ar_score_b2 > DHGE_ar_m1 } } set_temp_variable = { DHGE_ar_m1 = DHGE_ar_score_b2 } set_variable = { DHGE_ar_top1_bucket = 2 } }
+	if = { limit = { check_variable = { DHGE_ar_score_b3 > DHGE_ar_m1 } } set_temp_variable = { DHGE_ar_m1 = DHGE_ar_score_b3 } set_variable = { DHGE_ar_top1_bucket = 3 } }
+	if = { limit = { check_variable = { DHGE_ar_score_b4 > DHGE_ar_m1 } } set_temp_variable = { DHGE_ar_m1 = DHGE_ar_score_b4 } set_variable = { DHGE_ar_top1_bucket = 4 } }
+	if = { limit = { check_variable = { DHGE_ar_score_b5 > DHGE_ar_m1 } } set_temp_variable = { DHGE_ar_m1 = DHGE_ar_score_b5 } set_variable = { DHGE_ar_top1_bucket = 5 } }
+	if = { limit = { check_variable = { DHGE_ar_score_b6 > DHGE_ar_m1 } } set_temp_variable = { DHGE_ar_m1 = DHGE_ar_score_b6 } set_variable = { DHGE_ar_top1_bucket = 6 } }
+	if = { limit = { check_variable = { DHGE_ar_score_b7 > DHGE_ar_m1 } } set_temp_variable = { DHGE_ar_m1 = DHGE_ar_score_b7 } set_variable = { DHGE_ar_top1_bucket = 7 } }
+	if = { limit = { check_variable = { DHGE_ar_score_b8 > DHGE_ar_m1 } } set_temp_variable = { DHGE_ar_m1 = DHGE_ar_score_b8 } set_variable = { DHGE_ar_top1_bucket = 8 } }
+
+	set_variable = { DHGE_ar_top2_bucket = 0 }
+	set_temp_variable = { DHGE_ar_m2 = -999 }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 1 } } check_variable = { DHGE_ar_score_b1 > DHGE_ar_m2 } } set_temp_variable = { DHGE_ar_m2 = DHGE_ar_score_b1 } set_variable = { DHGE_ar_top2_bucket = 1 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 2 } } check_variable = { DHGE_ar_score_b2 > DHGE_ar_m2 } } set_temp_variable = { DHGE_ar_m2 = DHGE_ar_score_b2 } set_variable = { DHGE_ar_top2_bucket = 2 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 3 } } check_variable = { DHGE_ar_score_b3 > DHGE_ar_m2 } } set_temp_variable = { DHGE_ar_m2 = DHGE_ar_score_b3 } set_variable = { DHGE_ar_top2_bucket = 3 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 4 } } check_variable = { DHGE_ar_score_b4 > DHGE_ar_m2 } } set_temp_variable = { DHGE_ar_m2 = DHGE_ar_score_b4 } set_variable = { DHGE_ar_top2_bucket = 4 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 5 } } check_variable = { DHGE_ar_score_b5 > DHGE_ar_m2 } } set_temp_variable = { DHGE_ar_m2 = DHGE_ar_score_b5 } set_variable = { DHGE_ar_top2_bucket = 5 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 6 } } check_variable = { DHGE_ar_score_b6 > DHGE_ar_m2 } } set_temp_variable = { DHGE_ar_m2 = DHGE_ar_score_b6 } set_variable = { DHGE_ar_top2_bucket = 6 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 7 } } check_variable = { DHGE_ar_score_b7 > DHGE_ar_m2 } } set_temp_variable = { DHGE_ar_m2 = DHGE_ar_score_b7 } set_variable = { DHGE_ar_top2_bucket = 7 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 8 } } check_variable = { DHGE_ar_score_b8 > DHGE_ar_m2 } } set_temp_variable = { DHGE_ar_m2 = DHGE_ar_score_b8 } set_variable = { DHGE_ar_top2_bucket = 8 } }
+
+	set_variable = { DHGE_ar_top3_bucket = 0 }
+	set_temp_variable = { DHGE_ar_m3 = -999 }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 1 } } NOT = { check_variable = { DHGE_ar_top2_bucket = 1 } } check_variable = { DHGE_ar_score_b1 > DHGE_ar_m3 } } set_temp_variable = { DHGE_ar_m3 = DHGE_ar_score_b1 } set_variable = { DHGE_ar_top3_bucket = 1 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 2 } } NOT = { check_variable = { DHGE_ar_top2_bucket = 2 } } check_variable = { DHGE_ar_score_b2 > DHGE_ar_m3 } } set_temp_variable = { DHGE_ar_m3 = DHGE_ar_score_b2 } set_variable = { DHGE_ar_top3_bucket = 2 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 3 } } NOT = { check_variable = { DHGE_ar_top2_bucket = 3 } } check_variable = { DHGE_ar_score_b3 > DHGE_ar_m3 } } set_temp_variable = { DHGE_ar_m3 = DHGE_ar_score_b3 } set_variable = { DHGE_ar_top3_bucket = 3 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 4 } } NOT = { check_variable = { DHGE_ar_top2_bucket = 4 } } check_variable = { DHGE_ar_score_b4 > DHGE_ar_m3 } } set_temp_variable = { DHGE_ar_m3 = DHGE_ar_score_b4 } set_variable = { DHGE_ar_top3_bucket = 4 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 5 } } NOT = { check_variable = { DHGE_ar_top2_bucket = 5 } } check_variable = { DHGE_ar_score_b5 > DHGE_ar_m3 } } set_temp_variable = { DHGE_ar_m3 = DHGE_ar_score_b5 } set_variable = { DHGE_ar_top3_bucket = 5 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 6 } } NOT = { check_variable = { DHGE_ar_top2_bucket = 6 } } check_variable = { DHGE_ar_score_b6 > DHGE_ar_m3 } } set_temp_variable = { DHGE_ar_m3 = DHGE_ar_score_b6 } set_variable = { DHGE_ar_top3_bucket = 6 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 7 } } NOT = { check_variable = { DHGE_ar_top2_bucket = 7 } } check_variable = { DHGE_ar_score_b7 > DHGE_ar_m3 } } set_temp_variable = { DHGE_ar_m3 = DHGE_ar_score_b7 } set_variable = { DHGE_ar_top3_bucket = 7 } }
+	if = { limit = { NOT = { check_variable = { DHGE_ar_top1_bucket = 8 } } NOT = { check_variable = { DHGE_ar_top2_bucket = 8 } } check_variable = { DHGE_ar_score_b8 > DHGE_ar_m3 } } set_temp_variable = { DHGE_ar_m3 = DHGE_ar_score_b8 } set_variable = { DHGE_ar_top3_bucket = 8 } }
+}
+
+# Helper: scan a specific bucket ID (temp DHGE_ar_bnum = 1..8)
+DHGE_ar_scan_bucket_effect = {
+	if = { limit = { check_variable = { DHGE_ar_bnum = 1 } } DHGE_ar_pick_b1_normal = yes }
+	else_if = { limit = { check_variable = { DHGE_ar_bnum = 2 } } DHGE_ar_pick_b2_normal = yes }
+	else_if = { limit = { check_variable = { DHGE_ar_bnum = 3 } } DHGE_ar_pick_b3_normal = yes }
+	else_if = { limit = { check_variable = { DHGE_ar_bnum = 4 } } DHGE_ar_pick_b4_normal = yes }
+	else_if = { limit = { check_variable = { DHGE_ar_bnum = 5 } } DHGE_ar_pick_b5_normal = yes }
+	else_if = { limit = { check_variable = { DHGE_ar_bnum = 6 } } DHGE_ar_pick_b6_normal = yes }
+	else_if = { limit = { check_variable = { DHGE_ar_bnum = 7 } } DHGE_ar_pick_b7_normal = yes }
+	else_if = { limit = { check_variable = { DHGE_ar_bnum = 8 } } DHGE_ar_pick_b8_normal = yes }
+}
+
+# Dynamic picker for Mode A slot (scans only Top-1 -> Top-2 -> Top-3, then safe fallback)
+DHGE_ar_pick_next_for_slot_v3 = {
+	set_temp_variable = { DHGE_ar_pid = 0 }
+	set_temp_variable = { DHGE_ar_pc = 0 }
+	set_temp_variable = { DHGE_ar_yr_cap = DHGE_auto_cur_year }
+	DHGE_ar_compute_xor_policy_effect = yes
+
+	# If player locked a manual focus track (1..5), probe its primary bucket first
+	if = {
+		limit = { check_variable = { DHGE_ar_track = 2 } }
+		DHGE_ar_pick_b1_normal = yes
+		if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b2_normal = yes }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ar_track = 3 } }
+		DHGE_ar_pick_b3_normal = yes
+		if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b4_normal = yes }
+		if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b5_normal = yes }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ar_track = 4 } }
+		DHGE_ar_pick_b7_normal = yes
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ar_track = 5 } }
+		DHGE_ar_pick_b8_normal = yes
+	}
+
+	# Peacetime Economic Core Priority (R1-4 fix): probe Industry (b1) & Electronics (b2) at cur_year AND +2y BEFORE Air/Armor/Support!
+	if = {
+		limit = {
+			check_variable = { DHGE_ar_pid = 0 }
+			check_variable = { DHGE_ar_track = 0 }
+			date < 1937.1.1
+			has_war = no
+			NOT = { check_variable = { DHGE_auto_profile = 3 } }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_ar_slot_idx = 2 } check_variable = { DHGE_ar_slot_idx = 4 } } }
+			DHGE_ar_pick_b2_normal = yes
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b1_normal = yes }
+		}
+		else = {
+			DHGE_ar_pick_b1_normal = yes
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b2_normal = yes }
+		}
+		# Probe +2y Industry/Construction/Electronics immediately before allowing 1933 Air/Bombers!
+		if = {
+			limit = { check_variable = { DHGE_ar_pid = 0 } }
+			add_to_temp_variable = { DHGE_ar_yr_cap = 2 }
+			if = {
+				limit = { OR = { check_variable = { DHGE_ar_slot_idx = 2 } check_variable = { DHGE_ar_slot_idx = 4 } } }
+				DHGE_ar_pick_b2_normal = yes
+				if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b1_normal = yes }
+			}
+			else = {
+				DHGE_ar_pick_b1_normal = yes
+				if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b2_normal = yes }
+			}
+			subtract_from_temp_variable = { DHGE_ar_yr_cap = 2 }
+			if = { limit = { check_variable = { DHGE_ar_pid > 0 } } multiply_temp_variable = { DHGE_ar_pc = 1.35 } round_temp_variable = DHGE_ar_pc }
+		}
+	}
+
+	# Dynamic bucket probe: Slot 1 probes Top-1 -> Top-2 -> Top-3; Slot 2 diversifies Top-2 -> Top-3 -> Top-1
+	if = {
+		limit = {
+			check_variable = { DHGE_ar_slot_idx = 2 }
+			check_variable = { DHGE_ar_track = 0 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_ar_pid = 0 } }
+			set_temp_variable = { DHGE_ar_bnum = DHGE_ar_top2_bucket }
+			DHGE_ar_scan_bucket_effect = yes
+		}
+		if = {
+			limit = { check_variable = { DHGE_ar_pid = 0 } }
+			set_temp_variable = { DHGE_ar_bnum = DHGE_ar_top3_bucket }
+			DHGE_ar_scan_bucket_effect = yes
+		}
+		if = {
+			limit = { check_variable = { DHGE_ar_pid = 0 } }
+			set_temp_variable = { DHGE_ar_bnum = DHGE_ar_top1_bucket }
+			DHGE_ar_scan_bucket_effect = yes
+		}
+	}
+	else = {
+		if = {
+			limit = { check_variable = { DHGE_ar_pid = 0 } }
+			set_temp_variable = { DHGE_ar_bnum = DHGE_ar_top1_bucket }
+			DHGE_ar_scan_bucket_effect = yes
+		}
+		if = {
+			limit = { check_variable = { DHGE_ar_pid = 0 } }
+			set_temp_variable = { DHGE_ar_bnum = DHGE_ar_top2_bucket }
+			DHGE_ar_scan_bucket_effect = yes
+		}
+		if = {
+			limit = { check_variable = { DHGE_ar_pid = 0 } }
+			set_temp_variable = { DHGE_ar_bnum = DHGE_ar_top3_bucket }
+			DHGE_ar_scan_bucket_effect = yes
+		}
+	}
+
+	# Ordered fallbacks across remaining non-negative buckets (peacetime: Industry/Electronics +1y & Infantry/Arty ahead of trucks/support/air)
+	if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b1_normal = yes }
+	if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b2_normal = yes }
+	if = {
+		limit = {
+			check_variable = { DHGE_ar_pid = 0 }
+			date < 1937.1.1
+			has_war = no
+			NOT = { check_variable = { DHGE_auto_profile = 3 } }
+		}
+		add_to_temp_variable = { DHGE_ar_yr_cap = 2 }
+		DHGE_ar_pick_b1_normal = yes
+		if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b2_normal = yes }
+		subtract_from_temp_variable = { DHGE_ar_yr_cap = 2 }
+		if = { limit = { check_variable = { DHGE_ar_pid > 0 } } multiply_temp_variable = { DHGE_ar_pc = 1.4 } round_temp_variable = DHGE_ar_pc }
+	}
+	if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b3_normal = yes }
+	if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b4_normal = yes }
+	if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b5_normal = yes }
+	if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b7_normal = yes }
+	if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b6_normal = yes }
+	if = { limit = { check_variable = { DHGE_ar_pid = 0 } check_variable = { DHGE_ar_score_b8 > 0 } } DHGE_ar_pick_b8_normal = yes }
+
+	# High-ROI ahead-of-time (+1y, 2.8x duration cost) if enabled and no on-time tech found
+	if = {
+		limit = {
+			check_variable = { DHGE_ar_pid = 0 }
+			check_variable = { DHGE_ar_ahead_mode = 1 }
+		}
+		DHGE_ar_pick_ahead1 = yes
+	}
+}
+
+# Full Vanilla Research Slot Takeover (v1.0.0 RC2: up to 4 managed slots s1..s4, 0 idle vanilla slots, exact restore on off!)
+DHGE_ar_sync_leased_slots_effect = {
+	set_temp_variable = { DHGE_ar_want_slots = 0 }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_ar_mode = 1 }
+				check_variable = { DHGE_ar_mode = 3 }
+			}
+		}
+		set_temp_variable = { DHGE_ar_want_slots = DHGE_ar_target_slots }
+		clamp_temp_variable = { var = DHGE_ar_want_slots min = 1 max = 4 }
+	}
+
+	# Return excess leased slots back to vanilla panel immediately
+	while_loop_effect = {
+		limit = {
+			check_variable = { DHGE_ar_leased_slots > DHGE_ar_want_slots }
+			check_variable = { DHGE_ar_leased_slots > 0 }
+		}
+		add_research_slot = 1
+		subtract_from_variable = { DHGE_ar_leased_slots = 1 }
+	}
+
+	# Lease vanilla research slots cleanly (down to 0 wasted empty slots when Full Takeover target = 4!)
+	while_loop_effect = {
+		limit = {
+			check_variable = { DHGE_ar_leased_slots < DHGE_ar_want_slots }
+			check_variable = { DHGE_ar_leased_slots < 4 }
+			amount_research_slots > 0
+		}
+		add_research_slot = -1
+		add_to_variable = { DHGE_ar_leased_slots = 1 }
+	}
+
+	if = {
+		limit = { check_variable = { DHGE_ar_leased_slots < 4 } }
+		set_variable = { DHGE_ar_s4_tech_id = 0 }
+		set_variable = { DHGE_ar_s4_cost = 0 }
+		set_variable = { DHGE_ar_s4_prog = 0 }
+		set_variable = { DHGE_ar_s4_pct = 0 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_ar_leased_slots < 3 } }
+		set_variable = { DHGE_ar_s3_tech_id = 0 }
+		set_variable = { DHGE_ar_s3_cost = 0 }
+		set_variable = { DHGE_ar_s3_prog = 0 }
+		set_variable = { DHGE_ar_s3_pct = 0 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_ar_leased_slots < 2 } }
+		set_variable = { DHGE_ar_s2_tech_id = 0 }
+		set_variable = { DHGE_ar_s2_cost = 0 }
+		set_variable = { DHGE_ar_s2_prog = 0 }
+		set_variable = { DHGE_ar_s2_pct = 0 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_ar_leased_slots < 1 } }
+		set_variable = { DHGE_ar_s1_tech_id = 0 }
+		set_variable = { DHGE_ar_s1_cost = 0 }
+		set_variable = { DHGE_ar_s1_prog = 0 }
+		set_variable = { DHGE_ar_s1_pct = 0 }
+	}
+	if = {
+		limit = {
+			NOT = { check_variable = { DHGE_ar_mode = 2 } }
+			NOT = { check_variable = { DHGE_ar_mode = 3 } }
+		}
+		set_variable = { DHGE_ar_sb_tech_id = 0 }
+		set_variable = { DHGE_ar_sb_cost = 0 }
+		set_variable = { DHGE_ar_sb_prog = 0 }
+		set_variable = { DHGE_ar_sb_pct = 0 }
+	}
+	add_to_variable = { DHGE_auto_ui_dirty = 1 }
+}
+
+DHGE_ar_dispatch_slot1_effect = {
+	if = {
+		limit = {
+			check_variable = { var = DHGE_ar_leased_slots value = 1 compare = greater_than_or_equals }
+			check_variable = { DHGE_ar_s1_tech_id = 0 }
+		}
+		set_temp_variable = { DHGE_ar_slot_idx = 1 }
+		set_temp_variable = { DHGE_ar_x1 = DHGE_ar_s2_tech_id }
+		set_temp_variable = { DHGE_ar_x2 = DHGE_ar_s3_tech_id }
+		set_temp_variable = { DHGE_ar_x3 = DHGE_ar_s4_tech_id }
+		DHGE_ar_pick_next_for_slot_v3 = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_pid > 0 } }
+			set_variable = { DHGE_ar_s1_tech_id = DHGE_ar_pid }
+			set_variable = { DHGE_ar_s1_cost = DHGE_ar_pc }
+			set_variable = { DHGE_ar_s1_prog = 0 }
+			set_variable = { DHGE_ar_s1_pct = 0 }
+			log = "DHGE_AR_S1_START tech_id=[?DHGE_ar_s1_tech_id|0] cost=[?DHGE_ar_s1_cost|0]"
+		}
+	}
+}
+
+DHGE_ar_dispatch_slot2_effect = {
+	if = {
+		limit = {
+			check_variable = { var = DHGE_ar_leased_slots value = 2 compare = greater_than_or_equals }
+			check_variable = { DHGE_ar_s2_tech_id = 0 }
+		}
+		set_temp_variable = { DHGE_ar_slot_idx = 2 }
+		set_temp_variable = { DHGE_ar_x1 = DHGE_ar_s1_tech_id }
+		set_temp_variable = { DHGE_ar_x2 = DHGE_ar_s3_tech_id }
+		set_temp_variable = { DHGE_ar_x3 = DHGE_ar_s4_tech_id }
+		DHGE_ar_pick_next_for_slot_v3 = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_pid > 0 } }
+			set_variable = { DHGE_ar_s2_tech_id = DHGE_ar_pid }
+			set_variable = { DHGE_ar_s2_cost = DHGE_ar_pc }
+			set_variable = { DHGE_ar_s2_prog = 0 }
+			set_variable = { DHGE_ar_s2_pct = 0 }
+			log = "DHGE_AR_S2_START tech_id=[?DHGE_ar_s2_tech_id|0] cost=[?DHGE_ar_s2_cost|0]"
+		}
+	}
+}
+
+DHGE_ar_dispatch_slot3_effect = {
+	if = {
+		limit = {
+			check_variable = { var = DHGE_ar_leased_slots value = 3 compare = greater_than_or_equals }
+			check_variable = { DHGE_ar_s3_tech_id = 0 }
+		}
+		set_temp_variable = { DHGE_ar_slot_idx = 3 }
+		set_temp_variable = { DHGE_ar_x1 = DHGE_ar_s1_tech_id }
+		set_temp_variable = { DHGE_ar_x2 = DHGE_ar_s2_tech_id }
+		set_temp_variable = { DHGE_ar_x3 = DHGE_ar_s4_tech_id }
+		DHGE_ar_pick_next_for_slot_v3 = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_pid > 0 } }
+			set_variable = { DHGE_ar_s3_tech_id = DHGE_ar_pid }
+			set_variable = { DHGE_ar_s3_cost = DHGE_ar_pc }
+			set_variable = { DHGE_ar_s3_prog = 0 }
+			set_variable = { DHGE_ar_s3_pct = 0 }
+			log = "DHGE_AR_S3_START tech_id=[?DHGE_ar_s3_tech_id|0] cost=[?DHGE_ar_s3_cost|0]"
+		}
+	}
+}
+
+DHGE_ar_dispatch_slot4_effect = {
+	if = {
+		limit = {
+			check_variable = { var = DHGE_ar_leased_slots value = 4 compare = greater_than_or_equals }
+			check_variable = { DHGE_ar_s4_tech_id = 0 }
+		}
+		set_temp_variable = { DHGE_ar_slot_idx = 4 }
+		set_temp_variable = { DHGE_ar_x1 = DHGE_ar_s1_tech_id }
+		set_temp_variable = { DHGE_ar_x2 = DHGE_ar_s2_tech_id }
+		set_temp_variable = { DHGE_ar_x3 = DHGE_ar_s3_tech_id }
+		DHGE_ar_pick_next_for_slot_v3 = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_pid > 0 } }
+			set_variable = { DHGE_ar_s4_tech_id = DHGE_ar_pid }
+			set_variable = { DHGE_ar_s4_cost = DHGE_ar_pc }
+			set_variable = { DHGE_ar_s4_prog = 0 }
+			set_variable = { DHGE_ar_s4_pct = 0 }
+			log = "DHGE_AR_S4_START tech_id=[?DHGE_ar_s4_tech_id|0] cost=[?DHGE_ar_s4_cost|0]"
+		}
+	}
+}
+
+DHGE_ar_dispatch_obsolete_effect = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_ar_mode = 2 }
+				check_variable = { DHGE_ar_mode = 3 }
+			}
+			check_variable = { DHGE_ar_sb_tech_id = 0 }
+		}
+		set_temp_variable = { DHGE_ar_can_pay_obs = 0 }
+		if = {
+			limit = { check_variable = { DHGE_auto_free_mode = 1 } }
+			set_temp_variable = { DHGE_ar_can_pay_obs = 1 }
+		}
+		else = {
+			set_temp_variable = { amount_of_money_to_check = 50 }
+			if = {
+				limit = { has_specific_amount_of_money_with_inflation_included = yes }
+				set_temp_variable = { DHGE_ar_can_pay_obs = 1 }
+			}
+		}
+
+		if = {
+			limit = { check_variable = { DHGE_ar_can_pay_obs = 1 } }
+			set_temp_variable = { DHGE_ar_x1 = DHGE_ar_s1_tech_id }
+			set_temp_variable = { DHGE_ar_x2 = DHGE_ar_s2_tech_id }
+			set_temp_variable = { DHGE_ar_x3 = DHGE_ar_s3_tech_id }
+			set_temp_variable = { DHGE_ar_yr_cap = DHGE_auto_cur_year }
+			subtract_from_temp_variable = { DHGE_ar_yr_cap = DHGE_ar_obsolete_gap }
+			set_temp_variable = { DHGE_ar_pid = 0 }
+			set_temp_variable = { DHGE_ar_pc = 0 }
+			DHGE_ar_compute_xor_policy_effect = yes
+
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b1_normal = yes }
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b2_normal = yes }
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b3_normal = yes }
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b4_normal = yes }
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b5_normal = yes }
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b7_normal = yes }
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } } DHGE_ar_pick_b6_normal = yes }
+			if = { limit = { check_variable = { DHGE_ar_pid = 0 } check_variable = { DHGE_ar_score_b8 > 0 } } DHGE_ar_pick_b8_normal = yes }
+
+			if = {
+				limit = {
+					check_variable = { DHGE_ar_pid > 0 }
+					NOT = { check_variable = { DHGE_ar_pid = DHGE_ar_s3_tech_id } }
+					NOT = { check_variable = { DHGE_ar_pid = DHGE_ar_s4_tech_id } }
+				}
+				if = {
+					limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } }
+					set_temp_variable = { money_to_gain = -50 }
+					add_money_with_inflation_included_with_tooltip_effect = yes
+				}
+				set_variable = { DHGE_ar_sb_tech_id = DHGE_ar_pid }
+				set_variable = { DHGE_ar_sb_cost = DHGE_ar_pc }
+				set_variable = { DHGE_ar_sb_prog = 0 }
+				set_variable = { DHGE_ar_sb_pct = 0 }
+				log = "DHGE_AR_OBS_START tech_id=[?DHGE_ar_sb_tech_id] cost=[?DHGE_ar_sb_cost]"
+			}
+		}
+	}
+}
+
+DHGE_ar_dispatch_all_effect = {
+	DHGE_ar_sync_leased_slots_effect = yes
+	DHGE_ar_dispatch_slot1_effect = yes
+	DHGE_ar_dispatch_slot2_effect = yes
+	DHGE_ar_dispatch_slot3_effect = yes
+	DHGE_ar_dispatch_slot4_effect = yes
+	DHGE_ar_dispatch_obsolete_effect = yes
+	add_to_variable = { DHGE_auto_ui_dirty = 1 }
+}
+
+DHGE_ar_stop_all_effect = {
+	set_variable = { DHGE_ar_mode = 0 }
+	DHGE_ar_sync_leased_slots_effect = yes
+}
+
+# Lightweight weekly research progress advancement across Slots 1..4 + Obsolete Catch-up + HUD refresh
+DHGE_ar_weekly_progress_effect = {
+	DHGE_ar_sync_leased_slots_effect = yes
+
+	if = {
+		limit = { check_variable = { DHGE_ar_toast_weeks > 0 } }
+		subtract_from_variable = { DHGE_ar_toast_weeks = 1 }
+	}
+
+	set_temp_variable = { DHGE_ar_spd = modifier@research_speed_factor }
+	clamp_temp_variable = { var = DHGE_ar_spd min = -0.75 max = 4.0 }
+	add_to_temp_variable = { DHGE_ar_spd = 1.0 }
+
+	set_temp_variable = { DHGE_ar_week_pts = 7.0 }
+	multiply_temp_variable = { DHGE_ar_week_pts = DHGE_ar_spd }
+
+	set_temp_variable = { DHGE_ar_obs_pts = 4.2 }
+	multiply_temp_variable = { DHGE_ar_obs_pts = DHGE_ar_spd }
+
+	# Slot 1
+	if = {
+		limit = { check_variable = { var = DHGE_ar_leased_slots value = 1 compare = greater_than_or_equals } check_variable = { DHGE_ar_s1_tech_id > 0 } }
+		set_temp_variable = { DHGE_ar_cid = DHGE_ar_s1_tech_id }
+		DHGE_ar_check_slot_conflict_by_id = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_cf = 1 } }
+			set_variable = { DHGE_ar_s1_tech_id = 0 } set_variable = { DHGE_ar_s1_cost = 0 } set_variable = { DHGE_ar_s1_prog = 0 } set_variable = { DHGE_ar_s1_pct = 0 }
+		}
+		else = {
+			add_to_variable = { DHGE_ar_s1_prog = DHGE_ar_week_pts }
+			if = {
+				limit = { check_variable = { var = DHGE_ar_s1_prog value = DHGE_ar_s1_cost compare = greater_than_or_equals } }
+				set_temp_variable = { DHGE_ar_gid = DHGE_ar_s1_tech_id }
+				set_variable = { DHGE_ar_last_done_id = DHGE_ar_s1_tech_id }
+				set_variable = { DHGE_ar_toast_weeks = 2 }
+				log = "DHGE_AR_S1_DONE tech_id=[?DHGE_ar_gid|0]"
+				DHGE_ar_grant_tech_by_id = yes
+				set_variable = { DHGE_ar_s1_tech_id = 0 } set_variable = { DHGE_ar_s1_cost = 0 } set_variable = { DHGE_ar_s1_prog = 0 } set_variable = { DHGE_ar_s1_pct = 0 }
+				set_variable = { DHGE_auto_last_event_id = 201 }
+				DHGE_ar_dispatch_slot1_effect = yes
+			}
+			else = {
+				set_variable = { DHGE_ar_s1_pct = DHGE_ar_s1_prog }
+				multiply_variable = { DHGE_ar_s1_pct = 100 }
+				divide_variable = { DHGE_ar_s1_pct = DHGE_ar_s1_cost }
+				round_variable = DHGE_ar_s1_pct
+				clamp_variable = { var = DHGE_ar_s1_pct min = 0 max = 99 }
+			}
+		}
+	}
+
+	# Slot 2
+	if = {
+		limit = { check_variable = { var = DHGE_ar_leased_slots value = 2 compare = greater_than_or_equals } check_variable = { DHGE_ar_s2_tech_id > 0 } }
+		set_temp_variable = { DHGE_ar_cid = DHGE_ar_s2_tech_id }
+		DHGE_ar_check_slot_conflict_by_id = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_cf = 1 } }
+			set_variable = { DHGE_ar_s2_tech_id = 0 } set_variable = { DHGE_ar_s2_cost = 0 } set_variable = { DHGE_ar_s2_prog = 0 } set_variable = { DHGE_ar_s2_pct = 0 }
+		}
+		else = {
+			add_to_variable = { DHGE_ar_s2_prog = DHGE_ar_week_pts }
+			if = {
+				limit = { check_variable = { var = DHGE_ar_s2_prog value = DHGE_ar_s2_cost compare = greater_than_or_equals } }
+				set_temp_variable = { DHGE_ar_gid = DHGE_ar_s2_tech_id }
+				set_variable = { DHGE_ar_last_done_id = DHGE_ar_s2_tech_id }
+				set_variable = { DHGE_ar_toast_weeks = 2 }
+				log = "DHGE_AR_S2_DONE tech_id=[?DHGE_ar_gid|0]"
+				DHGE_ar_grant_tech_by_id = yes
+				set_variable = { DHGE_ar_s2_tech_id = 0 } set_variable = { DHGE_ar_s2_cost = 0 } set_variable = { DHGE_ar_s2_prog = 0 } set_variable = { DHGE_ar_s2_pct = 0 }
+				set_variable = { DHGE_auto_last_event_id = 202 }
+				DHGE_ar_dispatch_slot2_effect = yes
+			}
+			else = {
+				set_variable = { DHGE_ar_s2_pct = DHGE_ar_s2_prog }
+				multiply_variable = { DHGE_ar_s2_pct = 100 }
+				divide_variable = { DHGE_ar_s2_pct = DHGE_ar_s2_cost }
+				round_variable = DHGE_ar_s2_pct
+				clamp_variable = { var = DHGE_ar_s2_pct min = 0 max = 99 }
+			}
+		}
+	}
+
+	# Slot 3
+	if = {
+		limit = { check_variable = { var = DHGE_ar_leased_slots value = 3 compare = greater_than_or_equals } check_variable = { DHGE_ar_s3_tech_id > 0 } }
+		set_temp_variable = { DHGE_ar_cid = DHGE_ar_s3_tech_id }
+		DHGE_ar_check_slot_conflict_by_id = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_cf = 1 } }
+			set_variable = { DHGE_ar_s3_tech_id = 0 } set_variable = { DHGE_ar_s3_cost = 0 } set_variable = { DHGE_ar_s3_prog = 0 } set_variable = { DHGE_ar_s3_pct = 0 }
+		}
+		else = {
+			add_to_variable = { DHGE_ar_s3_prog = DHGE_ar_week_pts }
+			if = {
+				limit = { check_variable = { var = DHGE_ar_s3_prog value = DHGE_ar_s3_cost compare = greater_than_or_equals } }
+				set_temp_variable = { DHGE_ar_gid = DHGE_ar_s3_tech_id }
+				set_variable = { DHGE_ar_last_done_id = DHGE_ar_s3_tech_id }
+				set_variable = { DHGE_ar_toast_weeks = 2 }
+				log = "DHGE_AR_S3_DONE tech_id=[?DHGE_ar_gid|0]"
+				DHGE_ar_grant_tech_by_id = yes
+				set_variable = { DHGE_ar_s3_tech_id = 0 } set_variable = { DHGE_ar_s3_cost = 0 } set_variable = { DHGE_ar_s3_prog = 0 } set_variable = { DHGE_ar_s3_pct = 0 }
+				set_variable = { DHGE_auto_last_event_id = 201 }
+				DHGE_ar_dispatch_slot3_effect = yes
+			}
+			else = {
+				set_variable = { DHGE_ar_s3_pct = DHGE_ar_s3_prog }
+				multiply_variable = { DHGE_ar_s3_pct = 100 }
+				divide_variable = { DHGE_ar_s3_pct = DHGE_ar_s3_cost }
+				round_variable = DHGE_ar_s3_pct
+				clamp_variable = { var = DHGE_ar_s3_pct min = 0 max = 99 }
+			}
+		}
+	}
+
+	# Slot 4
+	if = {
+		limit = { check_variable = { var = DHGE_ar_leased_slots value = 4 compare = greater_than_or_equals } check_variable = { DHGE_ar_s4_tech_id > 0 } }
+		set_temp_variable = { DHGE_ar_cid = DHGE_ar_s4_tech_id }
+		DHGE_ar_check_slot_conflict_by_id = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_cf = 1 } }
+			set_variable = { DHGE_ar_s4_tech_id = 0 } set_variable = { DHGE_ar_s4_cost = 0 } set_variable = { DHGE_ar_s4_prog = 0 } set_variable = { DHGE_ar_s4_pct = 0 }
+		}
+		else = {
+			add_to_variable = { DHGE_ar_s4_prog = DHGE_ar_week_pts }
+			if = {
+				limit = { check_variable = { var = DHGE_ar_s4_prog value = DHGE_ar_s4_cost compare = greater_than_or_equals } }
+				set_temp_variable = { DHGE_ar_gid = DHGE_ar_s4_tech_id }
+				set_variable = { DHGE_ar_last_done_id = DHGE_ar_s4_tech_id }
+				set_variable = { DHGE_ar_toast_weeks = 2 }
+				log = "DHGE_AR_S4_DONE tech_id=[?DHGE_ar_gid|0]"
+				DHGE_ar_grant_tech_by_id = yes
+				set_variable = { DHGE_ar_s4_tech_id = 0 } set_variable = { DHGE_ar_s4_cost = 0 } set_variable = { DHGE_ar_s4_prog = 0 } set_variable = { DHGE_ar_s4_pct = 0 }
+				set_variable = { DHGE_auto_last_event_id = 202 }
+				DHGE_ar_dispatch_slot4_effect = yes
+			}
+			else = {
+				set_variable = { DHGE_ar_s4_pct = DHGE_ar_s4_prog }
+				multiply_variable = { DHGE_ar_s4_pct = 100 }
+				divide_variable = { DHGE_ar_s4_pct = DHGE_ar_s4_cost }
+				round_variable = DHGE_ar_s4_pct
+				clamp_variable = { var = DHGE_ar_s4_pct min = 0 max = 99 }
+			}
+		}
+	}
+
+	# Self-heal: immediately refill ANY leased slot sitting at 0 so zero slots ever stall
+	if = { limit = { check_variable = { var = DHGE_ar_leased_slots value = 1 compare = greater_than_or_equals } check_variable = { DHGE_ar_s1_tech_id = 0 } } DHGE_ar_dispatch_slot1_effect = yes }
+	if = { limit = { check_variable = { var = DHGE_ar_leased_slots value = 2 compare = greater_than_or_equals } check_variable = { DHGE_ar_s2_tech_id = 0 } } DHGE_ar_dispatch_slot2_effect = yes }
+	if = { limit = { check_variable = { var = DHGE_ar_leased_slots value = 3 compare = greater_than_or_equals } check_variable = { DHGE_ar_s3_tech_id = 0 } } DHGE_ar_dispatch_slot3_effect = yes }
+	if = { limit = { check_variable = { var = DHGE_ar_leased_slots value = 4 compare = greater_than_or_equals } check_variable = { DHGE_ar_s4_tech_id = 0 } } DHGE_ar_dispatch_slot4_effect = yes }
+
+	# Mode B Obsolete Catch-up
+	if = {
+		limit = {
+			OR = { check_variable = { DHGE_ar_mode = 2 } check_variable = { DHGE_ar_mode = 3 } }
+			check_variable = { DHGE_ar_sb_tech_id > 0 }
+		}
+		set_temp_variable = { DHGE_ar_cid = DHGE_ar_sb_tech_id }
+		DHGE_ar_check_slot_conflict_by_id = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_cf = 1 } }
+			set_variable = { DHGE_ar_sb_tech_id = 0 } set_variable = { DHGE_ar_sb_cost = 0 } set_variable = { DHGE_ar_sb_prog = 0 } set_variable = { DHGE_ar_sb_pct = 0 }
+		}
+		else = {
+			add_to_variable = { DHGE_ar_sb_prog = DHGE_ar_obs_pts }
+			if = {
+				limit = { check_variable = { var = DHGE_ar_sb_prog value = DHGE_ar_sb_cost compare = greater_than_or_equals } }
+				set_temp_variable = { DHGE_ar_gid = DHGE_ar_sb_tech_id }
+				set_variable = { DHGE_ar_last_done_id = DHGE_ar_sb_tech_id }
+				set_variable = { DHGE_ar_toast_weeks = 2 }
+				log = "DHGE_AR_OBS_DONE tech_id=[?DHGE_ar_gid|0]"
+				DHGE_ar_grant_tech_by_id = yes
+				set_variable = { DHGE_ar_sb_tech_id = 0 } set_variable = { DHGE_ar_sb_cost = 0 } set_variable = { DHGE_ar_sb_prog = 0 } set_variable = { DHGE_ar_sb_pct = 0 }
+				set_variable = { DHGE_auto_last_event_id = 203 }
+				DHGE_ar_dispatch_obsolete_effect = yes
+			}
+			else = {
+				set_variable = { DHGE_ar_sb_pct = DHGE_ar_sb_prog }
+				multiply_variable = { DHGE_ar_sb_pct = 100 }
+				divide_variable = { DHGE_ar_sb_pct = DHGE_ar_sb_cost }
+				round_variable = DHGE_ar_sb_pct
+				clamp_variable = { var = DHGE_ar_sb_pct min = 0 max = 99 }
+			}
+		}
+	}
+
+	add_to_variable = { DHGE_auto_ui_dirty = 1 }
+}

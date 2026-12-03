@@ -1,0 +1,446 @@
+# Automation Hub v3 — Phase 0 Global Sensing & Per-Archetype Delta Bus
+# Strictly uses concrete DH archetypes (num_equipment@X + num_equipment_in_armies@X)
+# instead of mixed total_equipment_produced_* categories, with 1:1 train/convoy exception.
+# Strictly honors #13 cross-module contract without overwriting player-locked UI choices.
+
+DHGE_auto_update_cur_year_effect = {
+	if = { limit = { date > 1952.12.31 } set_variable = { DHGE_auto_cur_year = 1953 } }
+	else_if = { limit = { date > 1951.12.31 } set_variable = { DHGE_auto_cur_year = 1952 } }
+	else_if = { limit = { date > 1950.12.31 } set_variable = { DHGE_auto_cur_year = 1951 } }
+	else_if = { limit = { date > 1949.12.31 } set_variable = { DHGE_auto_cur_year = 1950 } }
+	else_if = { limit = { date > 1948.12.31 } set_variable = { DHGE_auto_cur_year = 1949 } }
+	else_if = { limit = { date > 1947.12.31 } set_variable = { DHGE_auto_cur_year = 1948 } }
+	else_if = { limit = { date > 1946.12.31 } set_variable = { DHGE_auto_cur_year = 1947 } }
+	else_if = { limit = { date > 1945.12.31 } set_variable = { DHGE_auto_cur_year = 1946 } }
+	else_if = { limit = { date > 1944.12.31 } set_variable = { DHGE_auto_cur_year = 1945 } }
+	else_if = { limit = { date > 1943.12.31 } set_variable = { DHGE_auto_cur_year = 1944 } }
+	else_if = { limit = { date > 1942.12.31 } set_variable = { DHGE_auto_cur_year = 1943 } }
+	else_if = { limit = { date > 1941.12.31 } set_variable = { DHGE_auto_cur_year = 1942 } }
+	else_if = { limit = { date > 1940.12.31 } set_variable = { DHGE_auto_cur_year = 1941 } }
+	else_if = { limit = { date > 1939.12.31 } set_variable = { DHGE_auto_cur_year = 1940 } }
+	else_if = { limit = { date > 1938.12.31 } set_variable = { DHGE_auto_cur_year = 1939 } }
+	else_if = { limit = { date > 1937.12.31 } set_variable = { DHGE_auto_cur_year = 1938 } }
+	else_if = { limit = { date > 1936.12.31 } set_variable = { DHGE_auto_cur_year = 1937 } }
+	else_if = { limit = { date > 1935.12.31 } set_variable = { DHGE_auto_cur_year = 1936 } }
+	else_if = { limit = { date > 1934.12.31 } set_variable = { DHGE_auto_cur_year = 1935 } }
+	else_if = { limit = { date > 1933.12.31 } set_variable = { DHGE_auto_cur_year = 1934 } }
+	else = { set_variable = { DHGE_auto_cur_year = 1933 } }
+}
+
+# Consume #13 content recommendations ONLY when player has NOT locked the control in UI
+DHGE_auto_sync_content_contract_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_auto_profile_user_locked = 0 }
+			check_variable = { var = DHGE_content_recommended_profile value = 1 compare = greater_than_or_equals }
+			check_variable = { var = DHGE_content_recommended_profile value = 5 compare = less_than_or_equals }
+		}
+		set_variable = { DHGE_auto_profile = DHGE_content_recommended_profile }
+	}
+	if = {
+		limit = {
+			check_variable = { DHGE_auto_war_year_user_locked = 0 }
+			check_variable = { var = DHGE_content_recommended_war_year value = 1936 compare = greater_than_or_equals }
+			check_variable = { var = DHGE_content_recommended_war_year value = 1945 compare = less_than_or_equals }
+		}
+		set_variable = { DHGE_auto_target_war_year = DHGE_content_recommended_war_year }
+	}
+}
+
+# Phase 0 master sensing pass (runs once every 4 weeks for player nation; safe even if ROOT is unset)
+DHGE_auto_sense_phase0_effect = {
+	save_event_target_as = DHGE_sense_self
+	DHGE_auto_update_cur_year_effect = yes
+	DHGE_auto_sync_content_contract_effect = yes
+
+	# 1. War urgency (0..100)
+	set_variable = { DHGE_auto_war_urgency = 0 }
+	if = {
+		limit = { has_war = yes }
+		set_variable = { DHGE_auto_war_urgency = 100 }
+	}
+	else = {
+		# World tension contribution (0..35)
+		set_temp_variable = { DHGE_s_wt = threat }
+		multiply_temp_variable = { DHGE_s_wt = 35 }
+		add_to_variable = { DHGE_auto_war_urgency = DHGE_s_wt }
+
+		# Target war year countdown
+		set_temp_variable = { DHGE_s_yrs = DHGE_auto_target_war_year }
+		subtract_from_temp_variable = { DHGE_s_yrs = DHGE_auto_cur_year }
+		if = {
+			limit = { check_variable = { var = DHGE_s_yrs value = 0 compare = less_than_or_equals } }
+			add_to_variable = { DHGE_auto_war_urgency = 55 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s_yrs = 1 } }
+			add_to_variable = { DHGE_auto_war_urgency = 38 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s_yrs = 2 } }
+			add_to_variable = { DHGE_auto_war_urgency = 22 }
+		}
+
+		# Active justification or wargoal boost (uses event_target:DHGE_sense_self so on_startup ROOT=None never errors)
+		if = {
+			limit = {
+				any_other_country = {
+					OR = {
+						event_target:DHGE_sense_self = { is_justifying_wargoal_against = PREV }
+						event_target:DHGE_sense_self = { has_wargoal_against = PREV }
+						is_justifying_wargoal_against = event_target:DHGE_sense_self
+						has_wargoal_against = event_target:DHGE_sense_self
+					}
+				}
+			}
+			add_to_variable = { DHGE_auto_war_urgency = 35 }
+		}
+	}
+	# Apply #13 content urgency bias (-20..+30)
+	if = {
+		limit = { NOT = { check_variable = { DHGE_content_war_urgency_bias = 0 } } }
+		set_temp_variable = { DHGE_s_bias = DHGE_content_war_urgency_bias }
+		clamp_temp_variable = { var = DHGE_s_bias min = -20 max = 30 }
+		add_to_variable = { DHGE_auto_war_urgency = DHGE_s_bias }
+	}
+	round_variable = DHGE_auto_war_urgency
+	clamp_variable = { var = DHGE_auto_war_urgency min = 0 max = 100 }
+
+	# 2. Energy, fuel, rubber, coastline, strategic bombing threat
+	set_variable = { DHGE_sig_energy_pct = energy_ratio }
+	multiply_variable = { DHGE_sig_energy_pct = 100 }
+	round_variable = DHGE_sig_energy_pct
+	clamp_variable = { var = DHGE_sig_energy_pct min = 0 max = 100 }
+	if = {
+		limit = { check_variable = { energy_ratio < 0.92 } }
+		set_variable = { DHGE_sig_energy_crisis = 1 }
+	}
+	else = {
+		set_variable = { DHGE_sig_energy_crisis = 0 }
+	}
+
+	set_variable = { DHGE_sig_fuel_pct = fuel_ratio }
+	multiply_variable = { DHGE_sig_fuel_pct = 100 }
+	round_variable = DHGE_sig_fuel_pct
+	clamp_variable = { var = DHGE_sig_fuel_pct min = 0 max = 100 }
+	if = {
+		limit = { check_variable = { fuel_ratio < 0.50 } }
+		set_variable = { DHGE_sig_fuel_crisis = 1 }
+	}
+	else = {
+		set_variable = { DHGE_sig_fuel_crisis = 0 }
+	}
+
+	DHGE_atr_sense_resources_effect = yes
+
+	if = {
+		limit = {
+			any_owned_state = {
+				is_controlled_by = event_target:DHGE_sense_self
+				is_core_of = event_target:DHGE_sense_self
+				is_coastal = yes
+			}
+		}
+		set_variable = { DHGE_sig_has_coast = 1 }
+	}
+	else = {
+		set_variable = { DHGE_sig_has_coast = 0 }
+	}
+
+	if = {
+		limit = {
+			any_owned_state = {
+				is_controlled_by = event_target:DHGE_sense_self
+				is_core_of = event_target:DHGE_sense_self
+				days_since_last_strategic_bombing < 14
+			}
+		}
+		set_variable = { DHGE_sig_air_threat = 1 }
+	}
+	else = {
+		set_variable = { DHGE_sig_air_threat = 0 }
+	}
+
+	# 3. Military factory growth delta (for Window B incremental spawning)
+	set_temp_variable = { DHGE_s_cur_mils = num_of_available_military_factories }
+	set_variable = { DHGE_ap_delta_mils = DHGE_s_cur_mils }
+	subtract_from_variable = { DHGE_ap_delta_mils = DHGE_ap_last_known_mils }
+	if = {
+		limit = { check_variable = { DHGE_ap_delta_mils < 0 } }
+		set_variable = { DHGE_ap_last_known_mils = DHGE_s_cur_mils }
+		set_variable = { DHGE_ap_delta_mils = 0 }
+	}
+
+	# 4. Per-Archetype 4-week total delta & deficit sensing (1..10 land, 11..12 air, train, convoy)
+	set_variable = { DHGE_sig_mil_shortage = 0 }
+	set_variable = { DHGE_sig_top_deficit_cat = 0 }
+	set_temp_variable = { DHGE_s_best_sev = 0 }
+
+	# Cat 1: infantry_equipment
+	set_temp_variable = { DHGE_s_tot = num_equipment@infantry_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@infantry_equipment }
+	set_variable = { DHGE_ap_delta_1 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_1 = DHGE_ap_prev_1 }
+	set_variable = { DHGE_ap_prev_1 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_1 = num_target_equipment_in_armies@infantry_equipment }
+	subtract_from_variable = { DHGE_ap_def_1 = num_equipment_in_armies@infantry_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_1 > 0 } } set_variable = { DHGE_ap_known_1 = 1 } }
+	set_variable = { DHGE_ap_sev_1 = 0 }
+	if = {
+		limit = { check_variable = { DHGE_ap_def_1 > 500 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_1 = 80 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_1 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_1 = 100 } }
+	}
+	else_if = {
+		limit = { check_variable = { num_equipment@infantry_equipment < 1500 } }
+		set_variable = { DHGE_ap_sev_1 = 35 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 1 } } add_to_variable = { DHGE_ap_sev_1 = 40 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_1 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_1 } set_variable = { DHGE_sig_top_deficit_cat = 1 } }
+
+	# Cat 2: Heavy_Weapons_equipment (DH infantry mandatory second equipment)
+	set_temp_variable = { DHGE_s_tot = num_equipment@Heavy_Weapons_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@Heavy_Weapons_equipment }
+	set_variable = { DHGE_ap_delta_2 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_2 = DHGE_ap_prev_2 }
+	set_variable = { DHGE_ap_prev_2 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_2 = num_target_equipment_in_armies@Heavy_Weapons_equipment }
+	subtract_from_variable = { DHGE_ap_def_2 = num_equipment_in_armies@Heavy_Weapons_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_2 > 0 } } set_variable = { DHGE_ap_known_2 = 1 } }
+	set_variable = { DHGE_ap_sev_2 = 0 }
+	if = {
+		limit = { check_variable = { DHGE_ap_def_2 > 40 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_2 = 78 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_2 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_2 = 98 } }
+	}
+	else_if = {
+		limit = { check_variable = { num_equipment@Heavy_Weapons_equipment < 120 } }
+		set_variable = { DHGE_ap_sev_2 = 35 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 2 } } add_to_variable = { DHGE_ap_sev_2 = 40 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_2 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_2 } set_variable = { DHGE_sig_top_deficit_cat = 2 } }
+
+	# Cat 3: support_equipment (per #10: DH support_equipment has type={infantry}, must use archetype delta!)
+	set_temp_variable = { DHGE_s_tot = num_equipment@support_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@support_equipment }
+	set_variable = { DHGE_ap_delta_3 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_3 = DHGE_ap_prev_3 }
+	set_variable = { DHGE_ap_prev_3 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_3 = num_target_equipment_in_armies@support_equipment }
+	subtract_from_variable = { DHGE_ap_def_3 = num_equipment_in_armies@support_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_3 > 0 } } set_variable = { DHGE_ap_known_3 = 1 } }
+	set_variable = { DHGE_ap_sev_3 = 0 }
+	if = {
+		limit = { check_variable = { DHGE_ap_def_3 > 100 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_3 = 75 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_3 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_3 = 96 } }
+	}
+	else_if = {
+		limit = { check_variable = { num_equipment@support_equipment < 250 } }
+		set_variable = { DHGE_ap_sev_3 = 36 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 3 } } add_to_variable = { DHGE_ap_sev_3 = 42 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_3 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_3 } set_variable = { DHGE_sig_top_deficit_cat = 3 } }
+
+	# Cat 4: artillery_equipment
+	set_temp_variable = { DHGE_s_tot = num_equipment@artillery_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@artillery_equipment }
+	set_variable = { DHGE_ap_delta_4 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_4 = DHGE_ap_prev_4 }
+	set_variable = { DHGE_ap_prev_4 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_4 = num_target_equipment_in_armies@artillery_equipment }
+	subtract_from_variable = { DHGE_ap_def_4 = num_equipment_in_armies@artillery_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_4 > 0 } } set_variable = { DHGE_ap_known_4 = 1 } }
+	set_variable = { DHGE_ap_sev_4 = 0 }
+	if = {
+		limit = { check_variable = { DHGE_ap_def_4 > 60 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_4 = 74 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_4 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_4 = 95 } }
+	}
+	else_if = {
+		limit = { check_variable = { num_equipment@artillery_equipment < 180 } }
+		set_variable = { DHGE_ap_sev_4 = 34 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 4 } } add_to_variable = { DHGE_ap_sev_4 = 42 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_4 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_4 } set_variable = { DHGE_sig_top_deficit_cat = 4 } }
+
+	# Cat 5: anti_tank_equipment
+	set_temp_variable = { DHGE_s_tot = num_equipment@anti_tank_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@anti_tank_equipment }
+	set_variable = { DHGE_ap_delta_5 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_5 = DHGE_ap_prev_5 }
+	set_variable = { DHGE_ap_prev_5 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_5 = num_target_equipment_in_armies@anti_tank_equipment }
+	subtract_from_variable = { DHGE_ap_def_5 = num_equipment_in_armies@anti_tank_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_5 > 0 } } set_variable = { DHGE_ap_known_5 = 1 } }
+	set_variable = { DHGE_ap_sev_5 = 0 }
+	if = {
+		limit = { check_variable = { DHGE_ap_def_5 > 40 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_5 = 68 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_5 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_5 = 90 } }
+	}
+	else_if = {
+		limit = { has_tech = Anti_Tank_Gun_1935 check_variable = { num_equipment@anti_tank_equipment < 120 } }
+		set_variable = { DHGE_ap_sev_5 = 30 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 5 } } add_to_variable = { DHGE_ap_sev_5 = 42 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_5 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_5 } set_variable = { DHGE_sig_top_deficit_cat = 5 } }
+
+	# Cat 6: anti_air_equipment
+	set_temp_variable = { DHGE_s_tot = num_equipment@anti_air_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@anti_air_equipment }
+	set_variable = { DHGE_ap_delta_6 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_6 = DHGE_ap_prev_6 }
+	set_variable = { DHGE_ap_prev_6 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_6 = num_target_equipment_in_armies@anti_air_equipment }
+	subtract_from_variable = { DHGE_ap_def_6 = num_equipment_in_armies@anti_air_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_6 > 0 } } set_variable = { DHGE_ap_known_6 = 1 } }
+	set_variable = { DHGE_ap_sev_6 = 0 }
+	if = {
+		limit = { check_variable = { DHGE_ap_def_6 > 40 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_6 = 70 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_6 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_6 = 92 } }
+	}
+	else_if = {
+		limit = { has_tech = Anti_Aircraft_Gun_1935 check_variable = { num_equipment@anti_air_equipment < 120 } }
+		set_variable = { DHGE_ap_sev_6 = 32 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 6 } } add_to_variable = { DHGE_ap_sev_6 = 42 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_6 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_6 } set_variable = { DHGE_sig_top_deficit_cat = 6 } }
+
+	# Cat 7: Motorized_equipment
+	set_temp_variable = { DHGE_s_tot = num_equipment@Motorized_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@Motorized_equipment }
+	set_variable = { DHGE_ap_delta_7 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_7 = DHGE_ap_prev_7 }
+	set_variable = { DHGE_ap_prev_7 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_7 = num_target_equipment_in_armies@Motorized_equipment }
+	subtract_from_variable = { DHGE_ap_def_7 = num_equipment_in_armies@Motorized_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_7 > 0 } } set_variable = { DHGE_ap_known_7 = 1 } }
+	set_variable = { DHGE_ap_sev_7 = 0 }
+	if = {
+		limit = { check_variable = { DHGE_ap_def_7 > 150 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_7 = 72 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_7 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_7 = 91 } }
+	}
+	else_if = {
+		limit = { has_tech = Motorized_1932 check_variable = { num_equipment@Motorized_equipment < 400 } }
+		set_variable = { DHGE_ap_sev_7 = 32 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 7 } } add_to_variable = { DHGE_ap_sev_7 = 42 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_7 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_7 } set_variable = { DHGE_sig_top_deficit_cat = 7 } }
+
+	# Cat 8: APC_equipment (mechanized)
+	set_temp_variable = { DHGE_s_tot = num_equipment@APC_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@APC_equipment }
+	set_variable = { DHGE_ap_delta_8 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_8 = DHGE_ap_prev_8 }
+	set_variable = { DHGE_ap_prev_8 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_8 = num_target_equipment_in_armies@APC_equipment }
+	subtract_from_variable = { DHGE_ap_def_8 = num_equipment_in_armies@APC_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_8 > 0 } } set_variable = { DHGE_ap_known_8 = 1 } }
+	set_variable = { DHGE_ap_sev_8 = 0 }
+	if = {
+		limit = { has_tech = APC_1941 check_variable = { DHGE_ap_def_8 > 80 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_8 = 66 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_8 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_8 = 86 } }
+	}
+	else_if = {
+		limit = { has_tech = APC_1941 check_variable = { num_equipment@APC_equipment < 300 } check_variable = { num_of_military_factories > 35 } }
+		set_variable = { DHGE_ap_sev_8 = 30 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 8 } } add_to_variable = { DHGE_ap_sev_8 = 42 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_8 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_8 } set_variable = { DHGE_sig_top_deficit_cat = 8 } }
+
+	# Cat 9: light_armor_equipment
+	set_temp_variable = { DHGE_s_tot = num_equipment@light_armor_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@light_armor_equipment }
+	set_variable = { DHGE_ap_delta_9 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_9 = DHGE_ap_prev_9 }
+	set_variable = { DHGE_ap_prev_9 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_9 = num_target_equipment_in_armies@light_armor_equipment }
+	subtract_from_variable = { DHGE_ap_def_9 = num_equipment_in_armies@light_armor_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_9 > 0 } } set_variable = { DHGE_ap_known_9 = 1 } }
+	set_variable = { DHGE_ap_sev_9 = 0 }
+	if = {
+		limit = { has_tech = Light_Tank_1934 NOT = { has_tech = Medium_Tank_1936 } check_variable = { DHGE_ap_def_9 > 40 } }
+		set_variable = { DHGE_ap_sev_9 = 64 }
+	}
+	else_if = {
+		limit = { has_tech = Light_Tank_1934 NOT = { has_tech = Medium_Tank_1936 } check_variable = { num_equipment@light_armor_equipment < 240 } check_variable = { num_of_military_factories > 18 } }
+		set_variable = { DHGE_ap_sev_9 = 32 }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 9 } } add_to_variable = { DHGE_ap_sev_9 = 40 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_9 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_9 } set_variable = { DHGE_sig_top_deficit_cat = 9 } }
+
+	# Cat 10: medium_armor_equipment
+	set_temp_variable = { DHGE_s_tot = num_equipment@medium_armor_equipment }
+	add_to_temp_variable = { DHGE_s_tot = num_equipment_in_armies@medium_armor_equipment }
+	set_variable = { DHGE_ap_delta_10 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_10 = DHGE_ap_prev_10 }
+	set_variable = { DHGE_ap_prev_10 = DHGE_s_tot }
+	set_variable = { DHGE_ap_def_10 = num_target_equipment_in_armies@medium_armor_equipment }
+	subtract_from_variable = { DHGE_ap_def_10 = num_equipment_in_armies@medium_armor_equipment }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_10 > 0 } } set_variable = { DHGE_ap_known_10 = 1 } }
+	set_variable = { DHGE_ap_sev_10 = 0 }
+	if = {
+		limit = { has_tech = Medium_Tank_1936 check_variable = { DHGE_ap_def_10 > 50 } }
+		add_to_variable = { DHGE_sig_mil_shortage = 1 }
+		set_variable = { DHGE_ap_sev_10 = 76 }
+		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_10 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_10 = 94 } }
+	}
+	else_if = {
+		limit = { has_tech = Medium_Tank_1936 check_variable = { num_equipment@medium_armor_equipment < 360 } check_variable = { num_of_military_factories > 24 } }
+		set_variable = { DHGE_ap_sev_10 = 38 }
+		if = { limit = { check_variable = { DHGE_auto_profile = 2 } } add_to_variable = { DHGE_ap_sev_10 = 15 } }
+	}
+	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 10 } } add_to_variable = { DHGE_ap_sev_10 = 42 } }
+	if = { limit = { check_variable = { DHGE_ap_sev_10 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_10 } set_variable = { DHGE_sig_top_deficit_cat = 10 } }
+
+	# Cat 11: fighter_equipment (deployed fighter trend + has_equipment check; avoids dynamic token OOS)
+	set_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@fighter }
+	set_variable = { DHGE_ap_delta_11 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_11 = DHGE_ap_prev_11 }
+	set_variable = { DHGE_ap_prev_11 = DHGE_s_tot }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_11 > 0 } } set_variable = { DHGE_ap_known_11 = 1 } }
+	set_variable = { DHGE_ap_sev_11 = 0 }
+	if = {
+		limit = { has_tech = Fighter_1933 check_variable = { num_of_military_factories > 18 } has_equipment = { fighter_equipment < 120 } }
+		set_variable = { DHGE_ap_sev_11 = 36 }
+		if = { limit = { OR = { check_variable = { DHGE_auto_profile = 3 } check_variable = { DHGE_sig_air_threat = 1 } } } add_to_variable = { DHGE_ap_sev_11 = 30 } }
+	}
+	if = { limit = { check_variable = { DHGE_ap_sev_11 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_11 } set_variable = { DHGE_sig_top_deficit_cat = 11 } }
+
+	# Cat 12: Attacker_equipment (CAS; deployed cas trend + has_equipment check; avoids dynamic token OOS)
+	set_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@cas }
+	set_variable = { DHGE_ap_delta_12 = DHGE_s_tot }
+	subtract_from_variable = { DHGE_ap_delta_12 = DHGE_ap_prev_12 }
+	set_variable = { DHGE_ap_prev_12 = DHGE_s_tot }
+	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_12 > 0 } } set_variable = { DHGE_ap_known_12 = 1 } }
+	set_variable = { DHGE_ap_sev_12 = 0 }
+	if = {
+		limit = { has_tech = Attacker_1933 check_variable = { num_of_military_factories > 22 } has_equipment = { Attacker_equipment < 100 } }
+		set_variable = { DHGE_ap_sev_12 = 30 }
+		if = { limit = { OR = { check_variable = { DHGE_auto_profile = 2 } check_variable = { DHGE_auto_profile = 3 } } } add_to_variable = { DHGE_ap_sev_12 = 18 } }
+	}
+	if = { limit = { check_variable = { DHGE_ap_sev_12 > DHGE_s_best_sev } } set_temp_variable = { DHGE_s_best_sev = DHGE_ap_sev_12 } set_variable = { DHGE_sig_top_deficit_cat = 12 } }
+
+	# 1:1 clean produced deltas for train & convoy only
+	set_variable = { DHGE_ap_delta_train = total_equipment_produced_train }
+	subtract_from_variable = { DHGE_ap_delta_train = DHGE_ap_prev_train }
+	set_variable = { DHGE_ap_prev_train = total_equipment_produced_train }
+
+	set_variable = { DHGE_ap_delta_convoy = total_equipment_produced_convoy }
+	subtract_from_variable = { DHGE_ap_delta_convoy = DHGE_ap_prev_convoy }
+	set_variable = { DHGE_ap_prev_convoy = total_equipment_produced_convoy }
+
+	set_variable = { DHGE_ap_sense_ready = 1 }
+}

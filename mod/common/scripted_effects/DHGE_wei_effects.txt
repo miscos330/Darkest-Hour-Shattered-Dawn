@@ -1,0 +1,85 @@
+# M4 Weimar Republic Scripted Effects
+
+DHGE_wei_init_coalition_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_wei_coalition_init } }
+		set_country_flag = DHGE_wei_coalition_init
+		set_variable = { DHGE_wei_coalition_support = 62 }
+		set_variable = { DHGE_wei_extremism = 35 }
+	}
+}
+
+DHGE_wei_clamp_coalition_effect = {
+	if = { limit = { check_variable = { DHGE_wei_coalition_support > 100 } } set_variable = { DHGE_wei_coalition_support = 100 } }
+	if = { limit = { check_variable = { DHGE_wei_coalition_support < 0 } } set_variable = { DHGE_wei_coalition_support = 0 } }
+	if = { limit = { check_variable = { DHGE_wei_extremism > 100 } } set_variable = { DHGE_wei_extremism = 100 } }
+	if = { limit = { check_variable = { DHGE_wei_extremism < 0 } } set_variable = { DHGE_wei_extremism = 0 } }
+}
+
+DHGE_wei_recruit_characters_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_wei_chars_recruited } }
+		set_country_flag = DHGE_wei_chars_recruited
+	}
+}
+
+DHGE_wei_purge_nazi_officers_effect = {
+	if = { limit = { has_character = GER_Heinrich_Himmler } retire_character = GER_Heinrich_Himmler }
+	if = { limit = { has_character = GER_Reinhard_Heydrich } retire_character = GER_Reinhard_Heydrich }
+	if = { limit = { has_character = GER_Paul_Hausser } retire_character = GER_Paul_Hausser }
+	if = { limit = { has_character = GER_Sepp_Dietrich } retire_character = GER_Sepp_Dietrich }
+	if = { limit = { has_character = GER_Felix_Steiner } retire_character = GER_Felix_Steiner }
+	if = { limit = { has_character = GER_Wilhelm_Keitel } retire_character = GER_Wilhelm_Keitel }
+	if = { limit = { has_character = GER_Alfred_Jodl } retire_character = GER_Alfred_Jodl }
+	if = { limit = { has_character = GER_Ferdinand_Schorner } retire_character = GER_Ferdinand_Schorner }
+}
+
+DHGE_wei_spawn_reichsbanner_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_wei_rb_template } }
+		set_country_flag = DHGE_wei_rb_template
+		division_template = {
+			name = "Reichsbanner Schutzdivision"
+			is_locked = no
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				artillery_battalion = { x = 2 y = 0 }
+			}
+		}
+	}
+	if = {
+		limit = { 1057 = { is_owned_and_controlled_by = ROOT } }
+		1057 = {
+			create_unit = { division = "name = \"1. Reichsbanner Schutzdivision\" division_template = \"Reichsbanner Schutzdivision\" start_experience_factor = 0.35" owner = ROOT }
+			create_unit = { division = "name = \"2. Reichsbanner Schutzdivision\" division_template = \"Reichsbanner Schutzdivision\" start_experience_factor = 0.35" owner = ROOT }
+		}
+	}
+}
+
+DHGE_wei_enter_tree_effect = {
+	set_country_flag = DHGE_wei_republic_active
+	set_country_flag = DHGE_route_locked
+	if = { limit = { has_character = GER_Adolf_Hitler has_idea = GER_Adolf_Hitler_Deputy } remove_ideas = GER_Adolf_Hitler_Deputy }
+	if = { limit = { has_character = GER_Kurt_von_Schleicher has_idea = GER_Kurt_von_Schleicher_Deputy } remove_ideas = GER_Kurt_von_Schleicher_Deputy }
+	if = { limit = { has_character = GER_Adolf_Hitler } retire_character = GER_Adolf_Hitler }
+	set_country_flag = DHGE_ai_override
+	clr_country_flag = SA_Coup_Unlocked
+	clr_country_flag = Purge_SA_Unlocked
+	set_cosmetic_tag = GER_WEIMAR
+	set_politics = { ruling_party = democratic elections_allowed = yes }
+	add_popularity = { ideology = democratic popularity = 0.40 }
+	add_popularity = { ideology = fascist popularity = -0.30 }
+	if = {
+		limit = { has_character = GER_Otto_Wels }
+		promote_character = { character = GER_Otto_Wels ideology = social_democracy }
+	}
+	DHGE_wei_init_coalition_effect = yes
+	DHGE_wei_recruit_characters_effect = yes
+	load_focus_tree = { tree = DHGE_GER_weimar_republic keep_completed = yes }
+	if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_3 } } set_global_flag = DHGE_se_fired_ger_3 set_variable = { global.DHGE_se_pending = 3 } DHGE_fire_super_event_effect = yes }
+}

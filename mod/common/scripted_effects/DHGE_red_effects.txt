@@ -1,0 +1,88 @@
+# M5 Red Germany Scripted Effects
+
+DHGE_red_init_councils_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_red_councils_init } }
+		set_country_flag = DHGE_red_councils_init
+		set_variable = { DHGE_red_council_power = 65 }
+		set_variable = { DHGE_red_redguard_zeal = 60 }
+	}
+}
+
+DHGE_red_clamp_councils_effect = {
+	if = { limit = { check_variable = { DHGE_red_council_power > 100 } } set_variable = { DHGE_red_council_power = 100 } }
+	if = { limit = { check_variable = { DHGE_red_council_power < 0 } } set_variable = { DHGE_red_council_power = 0 } }
+	if = { limit = { check_variable = { DHGE_red_redguard_zeal > 100 } } set_variable = { DHGE_red_redguard_zeal = 100 } }
+	if = { limit = { check_variable = { DHGE_red_redguard_zeal < 0 } } set_variable = { DHGE_red_redguard_zeal = 0 } }
+}
+
+DHGE_red_recruit_characters_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_red_chars_recruited } }
+		set_country_flag = DHGE_red_chars_recruited
+	}
+}
+
+DHGE_red_purge_officers_effect = {
+	if = { limit = { has_character = GER_Heinrich_Himmler } retire_character = GER_Heinrich_Himmler }
+	if = { limit = { has_character = GER_Reinhard_Heydrich } retire_character = GER_Reinhard_Heydrich }
+	if = { limit = { has_character = GER_Paul_Hausser } retire_character = GER_Paul_Hausser }
+	if = { limit = { has_character = GER_Sepp_Dietrich } retire_character = GER_Sepp_Dietrich }
+	if = { limit = { has_character = GER_Felix_Steiner } retire_character = GER_Felix_Steiner }
+	if = { limit = { has_character = GER_Wilhelm_Keitel } retire_character = GER_Wilhelm_Keitel }
+	if = { limit = { has_character = GER_Alfred_Jodl } retire_character = GER_Alfred_Jodl }
+	if = { limit = { has_character = GER_Werner_von_Blomberg } retire_character = GER_Werner_von_Blomberg }
+	if = { limit = { has_character = GER_Gerd_von_Rundstedt } retire_character = GER_Gerd_von_Rundstedt }
+	if = { limit = { has_character = GER_Wilhelm_Ritter_von_Leeb } retire_character = GER_Wilhelm_Ritter_von_Leeb }
+}
+
+DHGE_red_spawn_red_guards_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_red_rg_template } }
+		set_country_flag = DHGE_red_rg_template
+		division_template = {
+			name = "Rote-Garde Division"
+			is_locked = no
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				artillery_battalion = { x = 2 y = 0 }
+			}
+		}
+	}
+	if = {
+		limit = { 1057 = { is_owned_and_controlled_by = ROOT } }
+		1057 = {
+			create_unit = { division = "name = \"1. Rote-Garde Berlin\" division_template = \"Rote-Garde Division\" start_experience_factor = 0.35" owner = ROOT }
+			create_unit = { division = "name = \"2. Rote-Garde Spartakus\" division_template = \"Rote-Garde Division\" start_experience_factor = 0.35" owner = ROOT }
+		}
+	}
+}
+
+DHGE_red_enter_tree_effect = {
+	set_country_flag = DHGE_red_revolution_active
+	set_country_flag = DHGE_route_locked
+	if = { limit = { has_character = GER_Adolf_Hitler has_idea = GER_Adolf_Hitler_Deputy } remove_ideas = GER_Adolf_Hitler_Deputy }
+	if = { limit = { has_character = GER_Kurt_von_Schleicher has_idea = GER_Kurt_von_Schleicher_Deputy } remove_ideas = GER_Kurt_von_Schleicher_Deputy }
+	if = { limit = { has_character = GER_Adolf_Hitler } retire_character = GER_Adolf_Hitler }
+	set_country_flag = DHGE_ai_override
+	clr_country_flag = SA_Coup_Unlocked
+	clr_country_flag = Purge_SA_Unlocked
+	set_cosmetic_tag = GER_KPD
+	set_politics = { ruling_party = communist elections_allowed = no }
+	add_popularity = { ideology = communist popularity = 0.35 }
+	add_popularity = { ideology = socialist popularity = 0.20 }
+	add_popularity = { ideology = fascist popularity = -0.35 }
+	if = {
+		limit = { has_character = GER_Ernst_Thalmann }
+		promote_character = { character = GER_Ernst_Thalmann ideology = stalinism }
+	}
+	DHGE_red_init_councils_effect = yes
+	DHGE_red_recruit_characters_effect = yes
+	load_focus_tree = { tree = DHGE_GER_red_germany keep_completed = yes }
+	if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_4 } } set_global_flag = DHGE_se_fired_ger_4 set_variable = { global.DHGE_se_pending = 4 } DHGE_fire_super_event_effect = yes }
+}

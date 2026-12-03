@@ -1,0 +1,93 @@
+# DH 外部钩子与非 `DHGE_` 标识登记表
+
+本文件用于集中登记本扩展（`DH Germany Expanded`）为了与 Darkest Hour 本体互操作而**读取、写入或引用的非 `DHGE_` 标识**（如旗标、变量、scripted_effect、scripted_trigger、国策 ID、事件 ID、外观标签、闲置精神与图标）。
+
+规则：
+1. 本扩展新增的一切文件、国策、事件、决议、精神、变量、旗标均以 `DHGE_` 开头。
+2. 任何不以 `DHGE_` 开头但在本扩展脚本中作为**写入目标或桥接钩子**出现的 DH 标识，必须先在此表登记并注明 DH 来源文件与行号，供 `tools/check_mod.py` 校验及 DH 更新后逐项回归。
+3. 下表按 `| 标识 | 类型 | 用途 | DH 来源位置 | 状态 |` 格式维护，`tools/check_mod.py` 会解析第一列作为白名单。
+
+## 已登记的 DH 外部标识
+
+| 标识 | 类型 | 用途 | DH 来源位置 | 状态 |
+|---|---|---|---|---|
+| `GER_fascist` | focus_tree | 德国主国策树（受控补丁挂载 `shared_focus`） | `common/national_focus/GER_focus.txt:3` | 已核实（M0） |
+| `GER_Reichswehr` | focus | 德国解除凡尔赛编制锁前置判断 | `common/national_focus/GER_focus.txt:168` | 已核实（M0） |
+| `GER_The_Brown_Revolution` | focus | 占位国策（M2+ 解锁后调用 `load_focus_tree = DHGE_GER_brown_revolution` 切入独立大树） | `common/national_focus/GER_focus.txt:238` | 已启用（M2+） |
+| `GER_Oberkommando_Putsch` | focus | 占位国策（M3 解锁后切入 `DHGE_GER_military_empire` 81 国策大树） | `common/national_focus/GER_focus.txt:3288` | 已启用（M3） |
+| `GER_Walk_in_the_Backyard` | focus | 与 `GER_Oberkommando_Putsch` 互斥的原版历史国策 | `common/national_focus/GER_focus.txt:3312` | 已核实（M3） |
+| `GER_Chancellor_Hitler` | focus | 1933 开局首国策（M3/M4/M5 危机分歧前置） | `common/national_focus/GER_focus.txt:14` | 已核实（M3） |
+| `GER_The_Final_Struggle` | focus | 占位国策（M6 解锁后切入 `DHGE_GER_final_struggle` 42 国策终局大树） | `common/national_focus/GER_focus.txt:4214` | 已启用（M6） |
+| `GER_Unternehmen_Kolibri` | focus | DH 历史线长刀之夜国策（M6 继任危机前置） | `common/national_focus/GER_focus.txt:273` | 已核实（M6） |
+| `GER_SS` / `GER_GREATER_REICH` / `GER_GREATER_GERMANIC_REICH` / `GER_NSDAP_GCW` | cosmetic_tag | DH 党卫队骑士团国/大德意志/大日耳曼/党国外观标签 | `localisation/english/countries_l_english.yml:24-37` | 已启用（M6） |
+| `GER_Albert_Speer` / `GER_Hermann_Goring` / `GER_Martin_Bormann` / `GER_Joseph_Goebbels` / `GER_Erwin_von_Witzleben` | character | DH 历史线继任巨头与党卫队清洗目标 | `common/characters/GER.txt` | 已核实（M6） |
+| `RTU` / `RUR` / `RSB` | country_tag | DH 原版预留但未启用的远东三专员辖区（突厥斯坦/乌拉尔/西伯利亚，M6 正式启用） | `common/country_tags/00_countries.txt`, `history/countries/{RTU,RUR,RSB}*` | 已启用（M6） |
+| `405` / `653` / `568` | state_id | 塔什干 / 斯维尔德洛夫斯克 / 克拉斯诺亚尔斯克（`RTU`/`RUR`/`RSB` 首府州） | `history/countries/{RTU,RUR,RSB}*` | 已启用（M6） |
+| `GER_Adolf_Hitler` / `GER_Adolf_Hitler_Deputy` | character/idea | DH 希特勒人物与总理顾问精神（M2+/M3/M4/M5/M6 政变/继任清理目标） | `common/characters/GER.txt`, `events/GER_events.txt:250,606` | 已核实（v1.1） |
+| `GER - Germany.txt` | history_override | 受控历史补丁（开局招募全部 52 名 `DHGE_*` 人物，各角色用 `visible` 严格按路线旗标隔离） | `history/countries/GER - Germany.txt:380` | 已启用（v1.1） |
+| `GER_Treaty_of_Versailles` | idea | DH 凡尔赛条约惩罚精神（M3/M4/M5 废除目标） | `common/ideas/GER.txt` | 已核实（M3） |
+| `GER_OKH` / `GER_EMPIRE` / `GER_GREATER_KAISERREICH` | cosmetic_tag | DH 德国军政府 / 帝国 / 大德意志帝国外观标签与旗帜 | `localisation/english/countries_l_english.yml:30-43`, `gfx/flags/` | 已启用（M3） |
+| `GER_Heinrich_Himmler` / `GER_Reinhard_Heydrich` / `GER_Ferdinand_Schorner` | character | DH 党卫队与希特勒死忠（M3/M4/M5 清洗目标） | `common/characters/GER.txt` | 已核实（M3） |
+| `GER_Ludwig_Beck` / `GER_Henning_von_Tresckow` / `GER_Wilhelm_II` / `GER_Wilhelm_III` | character | DH 反纳粹将领与霍亨索伦皇室（M3 晋升/登基目标） | `common/characters/GER.txt` | 已核实（M3） |
+| `28` | state_id | DH 阿尔萨斯-洛林州编号（M3 复辟核心） | `history/states/` | 已启用（M3） |
+| `GER_WEIMAR` | cosmetic_tag | DH 魏玛共和国黑红金旗帜与外观标签 | `gfx/flags/GER_WEIMAR.tga` | 已启用（M4） |
+| `GER_Enabling_Act` | focus | DH 授权法国策（M4 魏玛宪政阻止入口前置条件） | `common/national_focus/GER_focus.txt` | 已核实（M4） |
+| `GER_Otto_Wels` / `GER_Konrad_Adenauer` / `GER_Theodor_Heuss` / `GER_Franz_von_Papen` | character | DH 魏玛民主/保守领导人（M4 四子支执政目标） | `common/characters/GER.txt` | 已核实（M4） |
+| `GER_KPD` | cosmetic_tag | DH 德共红旗与外观标签 | `gfx/flags/GER_KPD_communist.tga` | 已启用（M5） |
+| `GER_Ernst_Thalmann` / `GER_Walter_Ulbricht` / `GER_Otto_Ruhle` / `GER_Ernst_Toller` / `GER_Otto_Grotewohl` | character | DH 德国左翼/共产/社会主义领导人（M5 四子支执政目标） | `common/characters/GER.txt` | 已核实（M5） |
+| `GER_Hitler_Youth` | idea | DH 希特勒青年团精神（M2+ 革命青年团替换目标） | `common/ideas/GER.txt:49` | 已启用（M2+） |
+| `GER_Werner_von_Blomberg` | character | DH 德国将领（M2+ 人民军清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
+| `GER_Wilhelm_Keitel` | character | DH 德国将领（M2+ 将领清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
+| `GER_Alfred_Jodl` | character | DH 德国将领（M2+ 将领清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
+| `GER_Gerd_von_Rundstedt` | character | DH 德国将领（M2+ 人民军清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
+| `GER_Wilhelm_Ritter_von_Leeb` | character | DH 德国将领（M2+ 人民军清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
+| `GER_Paul_Hausser` | character | DH 党卫队将领（M2+ 将领清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
+| `GER_Sepp_Dietrich` | character | DH 党卫队将领（M2+ 将领清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
+| `GER_Felix_Steiner` | character | DH 党卫队将领（M2+ 将领清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
+| `GER_Kurt_von_Schleicher` | character | DH 德国将领（M2+ 折中线晋升元帅目标） | `common/characters/GER.txt:543` | 已核实（M2+） |
+| `SA_Coup` | country_flag | 触发 DH 现成冲锋队政变后续事件链（`.3~.9`） | `events/GER_events.txt:1050` | 已启用（M2） |
+| `SA_Coup_Unlocked` | country_flag | DH 占位国策 `GER_The_Brown_Revolution` 条件旗标 | `common/national_focus/GER_focus.txt:250` | 已启用（M2） |
+| `Purge_SA` | country_flag | DH 历史线清理冲锋队旗标（M2 入口清除） | `events/GER_events.txt:1036` | 已启用（M2） |
+| `Purge_SA_Unlocked` | country_flag | DH 历史线蜂鸟行动条件旗标（M2 入口清除） | `events/GER_events.txt:1133` | 已启用（M2） |
+| `money` | variable | DH 国家资金变量（只读判断阈值） | `history/countries/GER - Germany.txt:13` | 已核实（M0） |
+| `money_to_gain` | temp_variable | DH 货币增减接口入参 | DH 货币 scripted_effects | 已核实（M0） |
+| `add_money_with_inflation_included_with_tooltip_effect` | scripted_effect | DH 含通胀扣款/拨款标准接口 | DH 货币 scripted_effects | 已核实（M0） |
+| `amount_of_money_to_check` | temp_variable | DH 含通胀余额检查入参 | `common/scripted_guis/_Decision_category_scripted_gui.txt:300` | 已核实（M1A） |
+| `has_specific_amount_of_money_with_inflation_included` | scripted_trigger | DH 含通胀余额检查标准接口 | DH 货币 scripted_triggers | 已核实（M0） |
+| `unemployment_value` | temp_variable | DH 失业率变更入参 | DH 失业 scripted_effects | 已核实（M0） |
+| `add_unemployment_effect` | scripted_effect | DH 失业率变更标准接口 | DH 失业 scripted_effects | 已核实（M0） |
+| `reserve_or_militia_id` | temp_variable | DH 预备役/民兵编号入参（10=SA, 11=SS） | `common/national_focus/GER_focus.txt:297` | 已核实（M0/M2） |
+| `add_possible_reserve_or_militia_effect` | scripted_effect | DH 预备役/民兵新增标准接口 | `common/national_focus/GER_focus.txt:30` | 已核实（M0/M2） |
+| `remove_possible_reserve_or_militia_effect` | scripted_effect | DH 预备役/民兵移除标准接口 | `common/national_focus/GER_focus.txt:300` | 已核实（M2） |
+| `faction_id` | temp_variable | DH 派系系统编号入参（16=SA, 17=SS, 29=NSDAP, 30=State, 31=Conglomerates, 36=Church） | `common/scripted_effects/_Factions_scripted_effects.txt` | 已核实（M2） |
+| `influence_to_add` | temp_variable | DH 派系影响力变更入参 | `common/scripted_effects/_Factions_scripted_effects.txt` | 已核实（M2） |
+| `loyalty_to_add` | temp_variable | DH 派系忠诚度变更入参 | `common/scripted_effects/_Factions_scripted_effects.txt` | 已核实（M2） |
+| `force_remove_active_faction_tooltip` | temp_variable | DH 移除活跃派系提示开关 | `common/scripted_effects/_Factions_scripted_effects.txt:349` | 已核实（M2） |
+| `remove_active_faction` | scripted_effect | DH 移除活跃派系标准接口 | `common/scripted_effects/_Factions_scripted_effects.txt:351` | 已核实（M2） |
+| `change_faction_influence` | scripted_effect | DH 修改派系影响力标准接口 | `common/scripted_effects/_Factions_scripted_effects.txt:6` | 已核实（M2） |
+| `change_faction_loyalty` | scripted_effect | DH 修改派系忠诚度标准接口 | `common/scripted_effects/_Factions_scripted_effects.txt:167` | 已核实（M2） |
+| `set_ger_army_faction_id` | scripted_effect | DH 德国陆军派系动态选择接口（18/19） | `common/scripted_effects/_Factions_scripted_effects.txt:571` | 已核实（M2） |
+| `One_Demarcator` | loc_key | DH 国策奖励分隔线提示键 | `common/national_focus/GER_focus.txt:814` | 已核实（M1B） |
+| `1057` | state_id | DH 柏林州编号（日耳曼尼亚工程 / 冲锋队突击师部署目标） | `history/states/1057-Berlin.txt` | 已核实（M1B/M2） |
+| `SPA` | country_tag | DH 西班牙主标签（秃鹰军团内战条件） | `common/country_tags/00_countries.txt:324` | 已核实（M1B） |
+| `GER_Historical` | ai_strategy_plan | DH 德国历史线 AI 计划（受控补丁插入 16 国策并预埋 `DHGE_ai_override` 与 `DHGE_GER_PATH` 退出钩子） | `common/ai_strategy_plans/GER.txt:1` | 已核实（M1B/M2） |
+| `GER_Berlin_Moscow_Alliance` | ai_strategy_plan | DH 德苏联盟 AI 计划（受控补丁同步加入 `DHGE_ai_override` 与 `DHGE_GER_PATH` 退出钩子） | `common/ai_strategy_plans/GER.txt:137` | 已核实（M2） |
+| `GER_SA` | cosmetic_tag | DH 德意志社会主义工人国外观标签与旗帜 | `events/GER_events.txt:1241`, `gfx/flags/GER_SA.tga` | 已核实（M2） |
+| `RULE_GROUP_COUNTRY_PATHS` | game_rule_group | DH 国家路线游戏规则分组 | `common/game_rules/00_game_rules.txt:622` | 已核实（M2） |
+| `RNR` / `RND` / `RBF` / `RKS` / `GGP` / `ROS` / `RUK` / `RMO` / `RKA` | country_tag | DH 原版 9 个德国专员辖区/总督府标签（M2+ 复用并挂载 `DHGE_AUTONOMY_Sturmkommissariat` 与 `DHGE_SA_*` 外观标签） | `common/decisions/_Occupation_GER_decisions.txt` | 已启用（M2+） |
+| `806` / `85` / `9` | state_id | DH 萨尔兰 / 但泽 / 波希米亚州编号（M2+ 扩张国策条件与核心判定） | `history/states/` | 已启用（M2+） |
+| `110` / `7` / `6` / `141` / `88` / `12` / `202` / `219` / `229` / `1027` / `126` | state_id | DH 11 个冲锋队专员辖区首府州编号（奥斯陆/阿姆斯特丹/布鲁塞尔/斯德哥尔摩/克拉科夫/里加/基辅/莫斯科/巴库/巴黎/伦敦） | `history/states/` | 已启用（M2+） |
+| `134` / `135` / `404` | strategic_region | DH 高加索三个战略区编号（外高加索/前高加索/北高加索，M2+ 高加索专员辖区划界） | `map/strategicregions/{134,135,404}-*.txt` | 已启用（M2+） |
+| `AI_Using_Premade_Templates` | country_flag | DH 9 大国预制锁定编制驱动旗标（v3.0 Track B 接管首月清除以阻断 DH 旧坏编持续膨胀） | `events/_System_events.txt:343`, `common/on_actions/DH_AI_Templates_on_actions.txt:7` | 已启用（v3.0） |
+| `GER_Barbarossa_Allowed` | country_flag | DH 德国巴巴罗萨作战许可旗标（v3.0.3 1941 夏末历史 AI 防卡死兜底触发时同步补齐） | `common/national_focus/GER_focus.txt:4055`, `common/ai_strategy/GER.txt:2068` | 已启用（v3.0.3） |
+| `Spanish_Civil_War` | global_flag | DH 1936 西班牙内战爆发全局旗标（v3.0.3 西班牙历史线与国民军分支入口前置） | `events/SPA_events.txt:442` | 已启用（v3.0.3） |
+| `Fall_of_France` | global_flag | DH 法国陷落全局旗标（v3.0.3 日本南进/轴心战时分支入口前置） | `events/FRA_events.txt:3618` | 已启用（v3.0.3） |
+| `SPN` | country_tag | DH 1936 西班牙内战国民军标签（v3.0.3 共享西班牙 210 国策树并锁定历史佛朗哥线） | `events/SPA_events.txt:419` | 已启用（v3.0.3） |
+
+## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
+
+- **右上角点击死区（M1A rc4 Run A/B/C 实测）**：纯 DH+CN 在 2560×1440 分辨率下，屏幕右侧约 550px、上半屏存在原生 HUD 拦截死区。顶栏入口 `DHGE_auto_topbar_entry` 固定位于 `position = { x = -760 y = 8 }`（Run C 10/10 必中）；M2–M4 新增国策优先排在 `x <= 42` 安全区（`DHGE_GER_brown_revolution` 全部 86 国策位于 `x ∈ [0, 40]`）。
+- **有效 scope 迭代器（M1B v0.2 实测）**：`any_owned_controlled_state` 不是 HOI4 有效触发器（已由 `tools/check_mod.py` `[scope]` 规则硬拦），条件检查改用 `any_owned_state = { is_controlled_by = ROOT ... }`；效果侧 `random_owned_controlled_state` 合法。
+- **州变量与运算符（M1A rc1–rc3 实测）**：HOI4 州 ID 存为负定点数，非空判断用 `NOT = { check_variable = { <var> = 0 } }`；禁止 `>=`/`<=` 简写；禁止在 `scripted_guis` 的 `effects` 中写 `log`；`.yml` 非国家 TAG 前禁写裸 `@`。
+- **独立国策树切换与跨模块依赖（M2+ v0.4 核实）**：`load_focus_tree = { tree = DHGE_GER_brown_revolution keep_completed = yes }` 只保留新树中也存在的国策 ID，因此 M1A `DHGE_at_unlocked_trigger` 同时放行 `has_country_flag = DHGE_sa_coup_active`，确保切树后自动编制不回锁。
+- **DH 自定义 UI 文本规范（M2 v0.3/v0.3b 实测）**：所有 `news_event` 正文必须以 `[GER.GetNewsIcon]`（或对应国家）开头避免压图；所有决议分类 `_desc` 必须以 `\n\n` 开头避免压标题；自定义 `autonomy_state` 须配套 `GFX_<ID>_icon` 图标定义（`interface/DHGE_sa_autonomy.gfx`）；国家路线游戏规则须带 `£texticon_german_flag£ ` 图标前缀。

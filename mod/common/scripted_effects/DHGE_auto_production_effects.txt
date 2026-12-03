@@ -1,0 +1,862 @@
+# Automation Hub v3 — Hybrid Closed-Loop Production Engine (Phase 0)
+# Respects HOI4 1.20 engine boundaries:
+#   - add_equipment_production appends lines using concrete DH models (never bare archetypes),
+#     0..100 efficiency scale (efficiency = 15), and discrete integer literals requested_factories = 1..5.
+#   - create_equipment_variant uses verified DH land_upgrades.txt & air_upgrades.txt with mark_older_equipment_obsolete = yes.
+#   - Idempotent version tracking & per-category cooldown prevent duplicate line spam (max 1 line per Phase 0).
+
+# Helper: sync steady-state Industrial Coordination & retooling buffer on DHGE_dyn_auto_economy
+DHGE_ap_sync_economy_modifier_effect = {
+	if = {
+		limit = { check_variable = { DHGE_ap_enabled = 1 } }
+		if = {
+			limit = { check_variable = { DHGE_ap_retool_weeks > 0 } }
+			set_variable = { DHGE_dyn_auto_line_ret = 0.15 }
+			set_variable = { DHGE_dyn_auto_start_eff = 0.08 }
+			set_variable = { DHGE_dyn_auto_eff_gain = 0.12 }
+			set_variable = { DHGE_dyn_auto_max_eff = 0.05 }
+		}
+		else = {
+			set_variable = { DHGE_dyn_auto_line_ret = 0.05 }
+			set_variable = { DHGE_dyn_auto_start_eff = 0.05 }
+			set_variable = { DHGE_dyn_auto_eff_gain = 0.08 }
+			set_variable = { DHGE_dyn_auto_max_eff = 0.05 }
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_auto_economy } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_auto_economy }
+			log = "DHGE_AP_COORD_ACTIVE eff_gain=[?DHGE_dyn_auto_eff_gain|2] max_eff=[?DHGE_dyn_auto_max_eff|2]"
+		}
+		force_update_dynamic_modifier = yes
+	}
+	else = {
+		set_variable = { DHGE_ap_retool_weeks = 0 }
+		set_variable = { DHGE_dyn_auto_line_ret = 0 }
+		set_variable = { DHGE_dyn_auto_start_eff = 0 }
+		set_variable = { DHGE_dyn_auto_eff_gain = 0 }
+		set_variable = { DHGE_dyn_auto_max_eff = 0 }
+		if = {
+			limit = { has_dynamic_modifier = { modifier = DHGE_dyn_auto_economy } }
+			remove_dynamic_modifier = { modifier = DHGE_dyn_auto_economy }
+		}
+	}
+}
+
+# Helper: apply smooth retooling buffer via DHGE_dyn_auto_economy for 12 weeks (~90 days)
+DHGE_ap_trigger_retool_buffer_effect = {
+	set_variable = { DHGE_ap_retool_weeks = 12 }
+	DHGE_ap_sync_economy_modifier_effect = yes
+}
+
+DHGE_ap_weekly_retool_decay_effect = {
+	if = {
+		limit = { check_variable = { DHGE_ap_retool_weeks > 0 } }
+		subtract_from_variable = { DHGE_ap_retool_weeks = 1 }
+		if = {
+			limit = { check_variable = { var = DHGE_ap_retool_weeks value = 0 compare = less_than_or_equals } }
+			set_variable = { DHGE_ap_retool_weeks = 0 }
+			DHGE_ap_sync_economy_modifier_effect = yes
+		}
+	}
+}
+
+# Helper: discrete literal requested_factories = 1..5 dispatch (input temp: DHGE_ap_cat, DHGE_ap_req_fac)
+# Note: omitting creator defaults to current scoped country in HOI4 1.20.
+DHGE_ap_spawn_line_dispatch = {
+	clamp_temp_variable = { var = DHGE_ap_req_fac min = 1 max = 5 }
+
+	# Cat 1: Small Arms
+	if = {
+		limit = { check_variable = { DHGE_ap_cat = 1 } }
+		if = {
+			limit = { has_tech = Small_Arms_1945 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1945 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1945 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1945 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1945 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Small_Arms_equipment_1945 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Small_Arms_1942 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1942 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1942 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1942 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1942 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Small_Arms_equipment_1942 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Small_Arms_1939 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1939 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1939 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1939 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1939 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Small_Arms_equipment_1939 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Small_Arms_1935 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1935 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1935 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1935 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1935 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Small_Arms_equipment_1935 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Small_Arms_1916 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1916 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1916 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1916 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Small_Arms_equipment_1916 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Small_Arms_equipment_1916 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Small_Arms_1900 }
+			add_equipment_production = { equipment = { type = Small_Arms_equipment_1900 } requested_factories = 2 efficiency = 15 }
+		}
+	}
+	# Cat 2: Heavy Weapons
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 2 } }
+		if = {
+			limit = { has_tech = Heavy_Weapons_1945 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1945 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1945 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1945 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1945 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1945 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Heavy_Weapons_1942 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1942 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1942 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1942 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1942 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1942 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Heavy_Weapons_1936 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1936 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1936 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1936 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1936 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1936 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Heavy_Weapons_1916 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1916 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1916 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1916 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1916 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Heavy_Weapons_1905 }
+			add_equipment_production = { equipment = { type = Heavy_Weapons_equipment_1905 } requested_factories = 1 efficiency = 15 }
+		}
+	}
+	# Cat 3: Support Equipment
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 3 } has_tech = Support_Company }
+		if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Support_equipment_1 } requested_factories = 5 efficiency = 15 } }
+		else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Support_equipment_1 } requested_factories = 4 efficiency = 15 } }
+		else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Support_equipment_1 } requested_factories = 3 efficiency = 15 } }
+		else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Support_equipment_1 } requested_factories = 2 efficiency = 15 } }
+		else = { add_equipment_production = { equipment = { type = Support_equipment_1 } requested_factories = 1 efficiency = 15 } }
+	}
+	# Cat 4: Artillery
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 4 } }
+		if = {
+			limit = { has_tech = Artillery_1942 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Artillery_equipment_1942 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Artillery_equipment_1942 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Artillery_equipment_1942 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Artillery_equipment_1942 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Artillery_equipment_1942 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Artillery_1935 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Artillery_equipment_1935 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Artillery_equipment_1935 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Artillery_equipment_1935 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Artillery_equipment_1935 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Artillery_equipment_1935 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Artillery_1916 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Artillery_equipment_1916 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Artillery_equipment_1916 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Artillery_equipment_1916 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Artillery_1910 }
+			add_equipment_production = { equipment = { type = Artillery_equipment_1910 } requested_factories = 1 efficiency = 15 }
+		}
+	}
+	# Cat 5: Anti-Tank
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 5 } }
+		if = {
+			limit = { has_tech = Anti_Tank_Gun_1942 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1942 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1942 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1942 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Anti_Tank_Gun_1940 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1940 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1940 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1940 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Anti_Tank_Gun_1935 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1935 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1935 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Anti_Tank_Gun_equipment_1935 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Infantry_Support_Gun_1914 }
+			add_equipment_production = { equipment = { type = Infantry_Support_Gun_equipment_1914 } requested_factories = 1 efficiency = 15 }
+		}
+	}
+	# Cat 6: Anti-Air
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 6 } }
+		if = {
+			limit = { has_tech = Anti_Aircraft_Gun_1942 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1942 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1942 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1942 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Anti_Aircraft_Gun_1940 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1940 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1940 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1940 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Anti_Aircraft_Gun_1935 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1935 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1935 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1935 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Anti_Aircraft_Gun_1914 }
+			add_equipment_production = { equipment = { type = Anti_Aircraft_Gun_equipment_1914 } requested_factories = 1 efficiency = 15 }
+		}
+	}
+	# Cat 7: Motorized
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 7 } }
+		if = {
+			limit = { has_tech = Motorized_1938 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Motorized_equipment_1938 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Motorized_equipment_1938 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Motorized_equipment_1938 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Motorized_equipment_1938 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Motorized_equipment_1938 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Motorized_1932 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Motorized_equipment_1932 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Motorized_equipment_1932 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Motorized_equipment_1932 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Motorized_equipment_1932 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Motorized_1916 }
+			add_equipment_production = { equipment = { type = Motorized_equipment_1916 } requested_factories = 2 efficiency = 15 }
+		}
+	}
+	# Cat 8: APC (Mechanized)
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 8 } }
+		if = {
+			limit = { has_tech = APC_1943 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = APC_equipment_1943 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = APC_equipment_1943 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = APC_equipment_1943 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = APC_equipment_1943 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = APC_equipment_1943 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = APC_1941 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = APC_equipment_1941 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = APC_equipment_1941 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = APC_equipment_1941 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = APC_equipment_1941 } requested_factories = 1 efficiency = 15 } }
+		}
+	}
+	# Cat 9: Light Tank
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 9 } }
+		if = {
+			limit = { has_tech = Light_Tank_1939 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Light_Tank_equipment_1939 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Light_Tank_equipment_1939 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Light_Tank_equipment_1939 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Light_Tank_equipment_1939 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Light_Tank_1936 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Light_Tank_equipment_1936 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Light_Tank_equipment_1936 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Light_Tank_equipment_1936 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Light_Tank_1934 }
+			add_equipment_production = { equipment = { type = Light_Tank_equipment_1934 } requested_factories = 2 efficiency = 15 }
+		}
+	}
+	# Cat 10: Medium Tank (uses latest DHGE variant name when created)
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 10 } }
+		if = {
+			limit = { has_tech = Medium_Tank_1943 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1943 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1943 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1943 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1943 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Medium_Tank_equipment_1943 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Medium_Tank_1941 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1941 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1941 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1941 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1941 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Medium_Tank_equipment_1941 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Medium_Tank_1939 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1939 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1939 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1939 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1939 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Medium_Tank_equipment_1939 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Medium_Tank_1936 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1936 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1936 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1936 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Medium_Tank_equipment_1936 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Medium_Tank_equipment_1936 } requested_factories = 1 efficiency = 15 } }
+		}
+	}
+	# Cat 11: Fighter
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 11 } }
+		if = {
+			limit = { has_tech = Fighter_1943 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Fighter_equipment_1943 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Fighter_equipment_1943 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Fighter_equipment_1943 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Fighter_equipment_1943 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Fighter_equipment_1943 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Fighter_1940 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 5 } } add_equipment_production = { equipment = { type = Fighter_equipment_1940 } requested_factories = 5 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Fighter_equipment_1940 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Fighter_equipment_1940 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Fighter_equipment_1940 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Fighter_equipment_1940 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Fighter_1936 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Fighter_equipment_1936 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Fighter_equipment_1936 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Fighter_equipment_1936 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Fighter_equipment_1936 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Fighter_1933 }
+			add_equipment_production = { equipment = { type = Fighter_equipment_1933 } requested_factories = 2 efficiency = 15 }
+		}
+	}
+	# Cat 12: CAS Attacker
+	else_if = {
+		limit = { check_variable = { DHGE_ap_cat = 12 } }
+		if = {
+			limit = { has_tech = Attacker_1943 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Attacker_equipment_1943 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Attacker_equipment_1943 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Attacker_equipment_1943 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Attacker_equipment_1943 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Attacker_1940 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 4 } } add_equipment_production = { equipment = { type = Attacker_equipment_1940 } requested_factories = 4 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Attacker_equipment_1940 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Attacker_equipment_1940 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Attacker_equipment_1940 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Attacker_1936 }
+			if = { limit = { check_variable = { DHGE_ap_req_fac = 3 } } add_equipment_production = { equipment = { type = Attacker_equipment_1936 } requested_factories = 3 efficiency = 15 } }
+			else_if = { limit = { check_variable = { DHGE_ap_req_fac = 2 } } add_equipment_production = { equipment = { type = Attacker_equipment_1936 } requested_factories = 2 efficiency = 15 } }
+			else = { add_equipment_production = { equipment = { type = Attacker_equipment_1936 } requested_factories = 1 efficiency = 15 } }
+		}
+		else_if = {
+			limit = { has_tech = Attacker_1933 }
+			add_equipment_production = { equipment = { type = Attacker_equipment_1933 } requested_factories = 2 efficiency = 15 }
+		}
+	}
+}
+
+# Layer 3: Automatic high-value DH equipment variants (uses real XP in Immersive Mode, marks older obsolete)
+DHGE_ap_auto_variants_effect = {
+	# Medium Tank variants (land_upgrades.txt: gun/armor/engine/reliability)
+	if = {
+		limit = {
+			has_tech = Medium_Tank_1943
+			check_variable = { DHGE_ap_var_mt_tier < 4 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_army_experience > 39.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -40 }
+		create_equipment_variant = {
+			name = "DHGE Medium Tank Mk.IV"
+			type = Medium_Tank_equipment_1943
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				tank_gun_upgrade = 3
+				tank_armor_upgrade = 2
+				tank_engine_upgrade = 2
+				tank_reliability_upgrade = 3
+			}
+		}
+		set_variable = { DHGE_ap_var_mt_tier = 4 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		DHGE_ap_trigger_retool_buffer_effect = yes
+		set_variable = { DHGE_auto_last_event_id = 302 }
+	}
+	else_if = {
+		limit = {
+			has_tech = Medium_Tank_1941
+			check_variable = { DHGE_ap_var_mt_tier < 3 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_army_experience > 34.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -35 }
+		create_equipment_variant = {
+			name = "DHGE Medium Tank Mk.III"
+			type = Medium_Tank_equipment_1941
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				tank_gun_upgrade = 3
+				tank_armor_upgrade = 2
+				tank_engine_upgrade = 2
+				tank_reliability_upgrade = 3
+			}
+		}
+		set_variable = { DHGE_ap_var_mt_tier = 3 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		DHGE_ap_trigger_retool_buffer_effect = yes
+		set_variable = { DHGE_auto_last_event_id = 302 }
+	}
+	else_if = {
+		limit = {
+			has_tech = Medium_Tank_1939
+			check_variable = { DHGE_ap_var_mt_tier < 2 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_army_experience > 29.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -30 }
+		create_equipment_variant = {
+			name = "DHGE Medium Tank Mk.II"
+			type = Medium_Tank_equipment_1939
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				tank_gun_upgrade = 3
+				tank_armor_upgrade = 2
+				tank_engine_upgrade = 2
+				tank_reliability_upgrade = 3
+			}
+		}
+		set_variable = { DHGE_ap_var_mt_tier = 2 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		DHGE_ap_trigger_retool_buffer_effect = yes
+		set_variable = { DHGE_auto_last_event_id = 302 }
+	}
+	else_if = {
+		limit = {
+			has_tech = Medium_Tank_1936
+			check_variable = { DHGE_ap_var_mt_tier < 1 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_army_experience > 24.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -25 }
+		create_equipment_variant = {
+			name = "DHGE Medium Tank Mk.I"
+			type = Medium_Tank_equipment_1936
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				tank_gun_upgrade = 2
+				tank_armor_upgrade = 2
+				tank_engine_upgrade = 2
+				tank_reliability_upgrade = 2
+			}
+		}
+		set_variable = { DHGE_ap_var_mt_tier = 1 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		DHGE_ap_trigger_retool_buffer_effect = yes
+		set_variable = { DHGE_auto_last_event_id = 302 }
+	}
+
+	# Fighter variants (air_upgrades.txt: engine/gun/reliability)
+	if = {
+		limit = {
+			has_tech = Fighter_1943
+			check_variable = { DHGE_ap_var_ftr_tier < 3 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_air_experience > 34.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } air_experience = -35 }
+		create_equipment_variant = {
+			name = "DHGE Air Superiority Mk.III"
+			type = Fighter_equipment_1943
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				plane_engine_upgrade = 4
+				plane_gun_upgrade = 2
+				plane_reliability_upgrade = 2
+			}
+		}
+		set_variable = { DHGE_ap_var_ftr_tier = 3 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		set_variable = { DHGE_auto_last_event_id = 303 }
+	}
+	else_if = {
+		limit = {
+			has_tech = Fighter_1940
+			check_variable = { DHGE_ap_var_ftr_tier < 2 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_air_experience > 29.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } air_experience = -30 }
+		create_equipment_variant = {
+			name = "DHGE Air Superiority Mk.II"
+			type = Fighter_equipment_1940
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				plane_engine_upgrade = 4
+				plane_gun_upgrade = 2
+				plane_reliability_upgrade = 2
+			}
+		}
+		set_variable = { DHGE_ap_var_ftr_tier = 2 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		set_variable = { DHGE_auto_last_event_id = 303 }
+	}
+	else_if = {
+		limit = {
+			has_tech = Fighter_1936
+			check_variable = { DHGE_ap_var_ftr_tier < 1 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_air_experience > 24.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } air_experience = -25 }
+		create_equipment_variant = {
+			name = "DHGE Air Superiority Mk.I"
+			type = Fighter_equipment_1936
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				plane_engine_upgrade = 3
+				plane_gun_upgrade = 2
+				plane_reliability_upgrade = 2
+			}
+		}
+		set_variable = { DHGE_ap_var_ftr_tier = 1 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		set_variable = { DHGE_auto_last_event_id = 303 }
+	}
+
+	# CAS Attacker variants
+	if = {
+		limit = {
+			has_tech = Attacker_1940
+			check_variable = { DHGE_ap_var_cas_tier < 2 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_air_experience > 29.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } air_experience = -30 }
+		create_equipment_variant = {
+			name = "DHGE Strike Attacker Mk.II"
+			type = Attacker_equipment_1940
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				plane_cas_upgrade = 3
+				plane_range_upgrade = 2
+				plane_reliability_upgrade = 3
+			}
+		}
+		set_variable = { DHGE_ap_var_cas_tier = 2 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		set_variable = { DHGE_auto_last_event_id = 304 }
+	}
+	else_if = {
+		limit = {
+			has_tech = Attacker_1936
+			check_variable = { DHGE_ap_var_cas_tier < 1 }
+			OR = { check_variable = { DHGE_auto_free_mode = 1 } has_air_experience > 24.99 }
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } air_experience = -25 }
+		create_equipment_variant = {
+			name = "DHGE Strike Attacker Mk.I"
+			type = Attacker_equipment_1936
+			mark_older_equipment_obsolete = yes
+			upgrades = {
+				plane_cas_upgrade = 3
+				plane_range_upgrade = 1
+				plane_reliability_upgrade = 2
+			}
+		}
+		set_variable = { DHGE_ap_var_cas_tier = 1 }
+		add_to_variable = { DHGE_ap_variants_created = 1 }
+		set_variable = { DHGE_auto_last_event_id = 304 }
+	}
+}
+
+# Native-Panel Zero-Idle Military Factory & Naval Dockyard Allocator (v1.0.0 RC2)
+# Guarantees production panel top counters: Military Factories x = y AND Naval Dockyards x = y
+# without duplicating Support Equipment or spamming lines (max 2 lines per equipment category).
+DHGE_ap_spawn_10_line_effect = {
+	# Pick top-priority category with < 2 active lines (NEVER duplicates Support Equipment cat=3!)
+	set_temp_variable = { DHGE_ap_pick = 0 }
+	if = {
+		limit = { check_variable = { DHGE_sig_top_deficit_cat > 0 } NOT = { check_variable = { DHGE_sig_top_deficit_cat = 3 } } }
+		if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 1 } check_variable = { DHGE_ap_ver_1 < 2 } } set_temp_variable = { DHGE_ap_pick = 1 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 2 } check_variable = { DHGE_ap_ver_2 < 2 } } set_temp_variable = { DHGE_ap_pick = 2 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 4 } check_variable = { DHGE_ap_ver_4 < 2 } } set_temp_variable = { DHGE_ap_pick = 4 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 5 } check_variable = { DHGE_ap_ver_5 < 2 } } set_temp_variable = { DHGE_ap_pick = 5 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 6 } check_variable = { DHGE_ap_ver_6 < 2 } } set_temp_variable = { DHGE_ap_pick = 6 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 7 } check_variable = { DHGE_ap_ver_7 < 2 } } set_temp_variable = { DHGE_ap_pick = 7 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 8 } check_variable = { DHGE_ap_ver_8 < 2 } } set_temp_variable = { DHGE_ap_pick = 8 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 9 } check_variable = { DHGE_ap_ver_9 < 2 } } set_temp_variable = { DHGE_ap_pick = 9 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 10 } check_variable = { DHGE_ap_ver_10 < 2 } } set_temp_variable = { DHGE_ap_pick = 10 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 11 } check_variable = { DHGE_ap_ver_11 < 2 } } set_temp_variable = { DHGE_ap_pick = 11 } }
+		else_if = { limit = { check_variable = { DHGE_sig_top_deficit_cat = 12 } check_variable = { DHGE_ap_ver_12 < 2 } } set_temp_variable = { DHGE_ap_pick = 12 } }
+	}
+	# Pass 1: Strictly prefer UNCOVERED researched categories (ver == 0) so starting lines (Rifles/Arty/Support) are NEVER duplicated on Day 1!
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_11 = 0 } OR = { has_tech = Fighter_1933 has_tech = Fighter_1936 has_tech = Fighter_1940 } } set_temp_variable = { DHGE_ap_pick = 11 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_12 = 0 } OR = { has_tech = Attacker_1933 has_tech = Attacker_1936 has_tech = Attacker_1940 } } set_temp_variable = { DHGE_ap_pick = 12 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_9 = 0 } OR = { has_tech = Medium_Tank_1936 has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 } } set_temp_variable = { DHGE_ap_pick = 9 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_8 = 0 } OR = { has_tech = Light_Tank_1934 has_tech = Light_Tank_1936 has_tech = Light_Tank_1939 } } set_temp_variable = { DHGE_ap_pick = 8 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_5 = 0 } OR = { has_tech = Anti_Tank_Gun_1935 has_tech = Infantry_Support_Gun_1914 } } set_temp_variable = { DHGE_ap_pick = 5 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_6 = 0 } OR = { has_tech = Anti_Aircraft_Gun_1914 has_tech = Anti_Aircraft_Gun_1935 } } set_temp_variable = { DHGE_ap_pick = 6 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_7 = 0 } OR = { has_tech = Motorized_1916 has_tech = Motorized_1932 has_tech = Motorized_1938 } } set_temp_variable = { DHGE_ap_pick = 7 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_2 = 0 } OR = { has_tech = Heavy_Weapons_1916 has_tech = Heavy_Weapons_1936 } } set_temp_variable = { DHGE_ap_pick = 2 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_1 = 0 } OR = { has_tech = Small_Arms_1916 has_tech = Small_Arms_1935 has_tech = Small_Arms_1939 } } set_temp_variable = { DHGE_ap_pick = 1 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_4 = 0 } OR = { has_tech = Artillery_1916 has_tech = Artillery_1935 has_tech = Artillery_1942 } } set_temp_variable = { DHGE_ap_pick = 4 } }
+	# Pass 2: If every researched category already has 1 line, expand high-throughput core lines (Fighters -> Rifles -> Tanks -> Trucks -> Arty)
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_11 < 2 } OR = { has_tech = Fighter_1933 has_tech = Fighter_1936 has_tech = Fighter_1940 } } set_temp_variable = { DHGE_ap_pick = 11 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_1 < 2 } OR = { has_tech = Small_Arms_1916 has_tech = Small_Arms_1935 has_tech = Small_Arms_1939 } } set_temp_variable = { DHGE_ap_pick = 1 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_9 < 2 } OR = { has_tech = Medium_Tank_1936 has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 } } set_temp_variable = { DHGE_ap_pick = 9 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_8 < 2 } OR = { has_tech = Light_Tank_1934 has_tech = Light_Tank_1936 has_tech = Light_Tank_1939 } } set_temp_variable = { DHGE_ap_pick = 8 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_7 < 2 } OR = { has_tech = Motorized_1916 has_tech = Motorized_1932 has_tech = Motorized_1938 } } set_temp_variable = { DHGE_ap_pick = 7 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } check_variable = { DHGE_ap_ver_4 < 2 } OR = { has_tech = Artillery_1916 has_tech = Artillery_1935 has_tech = Artillery_1942 } } set_temp_variable = { DHGE_ap_pick = 4 } }
+	if = { limit = { check_variable = { DHGE_ap_pick = 0 } } set_temp_variable = { DHGE_ap_pick = 1 } }
+
+	# Spawn a clean 10-factory open buffer line (HOI4 immediately fills ONLY idle MILs without stealing from higher lines!)
+	if = {
+		limit = { check_variable = { DHGE_ap_pick = 11 } }
+		if = { limit = { has_tech = Fighter_1943 } add_equipment_production = { equipment = { type = Fighter_equipment_1943 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Fighter_1940 } add_equipment_production = { equipment = { type = Fighter_equipment_1940 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Fighter_1936 } add_equipment_production = { equipment = { type = Fighter_equipment_1936 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Fighter_1933 } add_equipment_production = { equipment = { type = Fighter_equipment_1933 } requested_factories = 10 efficiency = 15 } }
+		else = { add_equipment_production = { equipment = { type = Small_Arms_equipment_1916 } requested_factories = 10 efficiency = 15 } }
+		add_to_variable = { DHGE_ap_ver_11 = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ap_pick = 4 } }
+		if = { limit = { has_tech = Artillery_1942 } add_equipment_production = { equipment = { type = Artillery_equipment_1942 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Artillery_1935 } add_equipment_production = { equipment = { type = Artillery_equipment_1935 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Artillery_1916 } add_equipment_production = { equipment = { type = Artillery_equipment_1916 } requested_factories = 10 efficiency = 15 } }
+		else = { add_equipment_production = { equipment = { type = Artillery_equipment_1910 } requested_factories = 10 efficiency = 15 } }
+		add_to_variable = { DHGE_ap_ver_4 = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ap_pick = 1 } }
+		if = { limit = { has_tech = Small_Arms_1945 } add_equipment_production = { equipment = { type = Small_Arms_equipment_1945 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Small_Arms_1942 } add_equipment_production = { equipment = { type = Small_Arms_equipment_1942 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Small_Arms_1939 } add_equipment_production = { equipment = { type = Small_Arms_equipment_1939 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Small_Arms_1935 } add_equipment_production = { equipment = { type = Small_Arms_equipment_1935 } requested_factories = 10 efficiency = 15 } }
+		else_if = { limit = { has_tech = Small_Arms_1916 } add_equipment_production = { equipment = { type = Small_Arms_equipment_1916 } requested_factories = 10 efficiency = 15 } }
+		else = { add_equipment_production = { equipment = { type = Small_Arms_equipment_1900 } requested_factories = 10 efficiency = 15 } }
+		add_to_variable = { DHGE_ap_ver_1 = 1 }
+	}
+	else = {
+		set_temp_variable = { DHGE_ap_cat = DHGE_ap_pick }
+		set_temp_variable = { DHGE_ap_req_fac = 5 }
+		DHGE_ap_spawn_line_dispatch = yes
+		if = { limit = { check_variable = { DHGE_ap_pick = 2 } } add_to_variable = { DHGE_ap_ver_2 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_ap_pick = 5 } } add_to_variable = { DHGE_ap_ver_5 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_ap_pick = 6 } } add_to_variable = { DHGE_ap_ver_6 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_ap_pick = 7 } } add_to_variable = { DHGE_ap_ver_7 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_ap_pick = 8 } } add_to_variable = { DHGE_ap_ver_8 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_ap_pick = 9 } } add_to_variable = { DHGE_ap_ver_9 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_ap_pick = 10 } } add_to_variable = { DHGE_ap_ver_10 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_ap_pick = 12 } } add_to_variable = { DHGE_ap_ver_12 = 1 } }
+	}
+	add_to_variable = { DHGE_ap_lines_spawned_total = 1 }
+	set_variable = { DHGE_auto_last_event_id = 301 }
+	log = "DHGE_AP_SPAWN cat=[?DHGE_ap_pick|0] facs=10"
+}
+
+# Zero-Idle Naval Dockyard Allocator (convoy_1 first in peace / convoy need, then SS -> DD -> CL; guarantees x = y!)
+DHGE_ap_sync_dockyards_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_ap_enabled = 1 }
+			check_variable = { DHGE_ap_auto_lines = 1 }
+			num_of_available_naval_factories > 0
+		}
+		# Step 1: Always guarantee a primary Convoy line (8-10 dockyards) on initial sweep
+		if = {
+			limit = {
+				check_variable = { DHGE_ap_dock_convoy_lines < 1 }
+				has_tech = Cargo_Ship_Transports
+			}
+			if = {
+				limit = { num_of_available_naval_factories > 10 }
+				add_equipment_production = { equipment = { type = convoy_1 } requested_factories = 8 efficiency = 15 }
+				add_to_variable = { DHGE_ap_covered_docks = 8 }
+			}
+			else = {
+				add_equipment_production = { equipment = { type = convoy_1 } requested_factories = 10 efficiency = 15 }
+				add_to_variable = { DHGE_ap_covered_docks = 10 }
+			}
+			add_to_variable = { DHGE_ap_dock_convoy_lines = 1 }
+			add_to_variable = { DHGE_ap_lines_spawned_total = 1 }
+			log = "DHGE_AP_DOCK_SPAWN type=convoy_1 covered=[?DHGE_ap_covered_docks|0] idle_docks=[?num_of_available_naval_factories|0]"
+		}
+
+		# Step 2: Absorb ALL remaining IDLE dockyards immediately (num_of_available_naval_factories > 0 directly!)
+		set_temp_variable = { DHGE_ap_dock_loops = 0 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { DHGE_ap_dock_loops < 3 }
+				num_of_available_naval_factories > 0
+			}
+			add_to_temp_variable = { DHGE_ap_dock_loops = 1 }
+			# Priority: Submarines -> Destroyers -> Light Cruisers -> Second Convoy line
+			if = {
+				limit = {
+					check_variable = { DHGE_ap_dock_ss_lines < 2 }
+					OR = { has_tech = SS_1940 has_tech = SS_1936 has_tech = SS_1933 has_tech = SS_1922 has_tech = SS_1916 }
+				}
+				if = { limit = { has_tech = SS_1940 } add_equipment_production = { equipment = { type = SS_equipment_1940 } requested_factories = 10 efficiency = 15 } }
+				else_if = { limit = { has_tech = SS_1936 } add_equipment_production = { equipment = { type = SS_equipment_1936 } requested_factories = 10 efficiency = 15 } }
+				else_if = { limit = { has_tech = SS_1933 } add_equipment_production = { equipment = { type = SS_equipment_1933 } requested_factories = 10 efficiency = 15 } }
+				else_if = { limit = { has_tech = SS_1922 } add_equipment_production = { equipment = { type = SS_equipment_1922 } requested_factories = 10 efficiency = 15 } }
+				else = { add_equipment_production = { equipment = { type = SS_equipment_1916 } requested_factories = 10 efficiency = 15 } }
+				add_to_variable = { DHGE_ap_dock_ss_lines = 1 }
+				add_to_variable = { DHGE_ap_covered_docks = 10 }
+				add_to_variable = { DHGE_ap_lines_spawned_total = 1 }
+				log = "DHGE_AP_DOCK_SPAWN type=SS covered=[?DHGE_ap_covered_docks|0] idle_docks=[?num_of_available_naval_factories|0]"
+			}
+			else_if = {
+				limit = {
+					check_variable = { DHGE_ap_dock_dd_lines < 2 }
+					OR = { has_tech = DD_1940 has_tech = DD_1936 has_tech = DD_1933 has_tech = DD_1922 has_tech = DD_1916 }
+				}
+				if = { limit = { has_tech = DD_1940 } add_equipment_production = { equipment = { type = DD_equipment_1940 } requested_factories = 10 efficiency = 15 } }
+				else_if = { limit = { has_tech = DD_1936 } add_equipment_production = { equipment = { type = DD_equipment_1936 } requested_factories = 10 efficiency = 15 } }
+				else_if = { limit = { has_tech = DD_1933 } add_equipment_production = { equipment = { type = DD_equipment_1933 } requested_factories = 10 efficiency = 15 } }
+				else_if = { limit = { has_tech = DD_1922 } add_equipment_production = { equipment = { type = DD_equipment_1922 } requested_factories = 10 efficiency = 15 } }
+				else = { add_equipment_production = { equipment = { type = DD_equipment_1916 } requested_factories = 10 efficiency = 15 } }
+				add_to_variable = { DHGE_ap_dock_dd_lines = 1 }
+				add_to_variable = { DHGE_ap_covered_docks = 10 }
+				add_to_variable = { DHGE_ap_lines_spawned_total = 1 }
+				log = "DHGE_AP_DOCK_SPAWN type=DD covered=[?DHGE_ap_covered_docks|0] idle_docks=[?num_of_available_naval_factories|0]"
+			}
+			else_if = {
+				limit = {
+					check_variable = { DHGE_ap_dock_cl_lines < 2 }
+					OR = { has_tech = CL_1936 has_tech = CL_1933 has_tech = CL_1922 }
+				}
+				if = { limit = { has_tech = CL_1936 } add_equipment_production = { equipment = { type = CL_equipment_1936 } requested_factories = 5 efficiency = 15 } }
+				else_if = { limit = { has_tech = CL_1933 } add_equipment_production = { equipment = { type = CL_equipment_1933 } requested_factories = 5 efficiency = 15 } }
+				else = { add_equipment_production = { equipment = { type = CL_equipment_1922 } requested_factories = 5 efficiency = 15 } }
+				add_to_variable = { DHGE_ap_dock_cl_lines = 1 }
+				add_to_variable = { DHGE_ap_covered_docks = 5 }
+				add_to_variable = { DHGE_ap_lines_spawned_total = 1 }
+				log = "DHGE_AP_DOCK_SPAWN type=CL covered=[?DHGE_ap_covered_docks|0] idle_docks=[?num_of_available_naval_factories|0]"
+			}
+			else_if = {
+				limit = {
+					check_variable = { DHGE_ap_dock_convoy_lines < 2 }
+					has_tech = Cargo_Ship_Transports
+				}
+				add_equipment_production = { equipment = { type = convoy_1 } requested_factories = 15 efficiency = 15 }
+				add_to_variable = { DHGE_ap_dock_convoy_lines = 1 }
+				add_to_variable = { DHGE_ap_covered_docks = 15 }
+				add_to_variable = { DHGE_ap_lines_spawned_total = 1 }
+				log = "DHGE_AP_DOCK_SPAWN type=convoy_2 covered=[?DHGE_ap_covered_docks|0] idle_docks=[?num_of_available_naval_factories|0]"
+			}
+			else = {
+				set_temp_variable = { DHGE_ap_dock_loops = 3 }
+			}
+		}
+	}
+}
+
+# Weekly Zero-Idle Factory & Dockyard Sweep (runs EVERY week & immediately on Enable All!)
+DHGE_ap_weekly_idle_sweep_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_ap_enabled = 1 }
+			check_variable = { DHGE_ap_auto_lines = 1 }
+		}
+		# 1. Military Factories: immediate initial sweep absorbs Day-1 idle MIL (e.g. GER 27/28 -> 28/28)
+		#    and leaves a +9 factory buffer in that new line so newly built MILs flow in automatically!
+		if = {
+			limit = {
+				num_of_available_military_factories > 0
+				NOT = { has_country_flag = DHGE_ap_mil_init_swept }
+			}
+			set_country_flag = DHGE_ap_mil_init_swept
+			DHGE_ap_spawn_10_line_effect = yes
+			set_variable = { DHGE_ap_covered_mils = num_of_available_military_factories }
+			add_to_variable = { DHGE_ap_covered_mils = 8 }
+			DHGE_ap_trigger_retool_buffer_effect = yes
+		}
+		# Whenever total MILs surpass covered capacity (from new builds / annexations), spawn fresh buffer line(s)
+		set_temp_variable = { DHGE_ap_mil_loops = 0 }
+		while_loop_effect = {
+			limit = {
+				check_variable = { DHGE_ap_mil_loops < 3 }
+				check_variable = { num_of_available_military_factories > DHGE_ap_covered_mils }
+			}
+			add_to_temp_variable = { DHGE_ap_mil_loops = 1 }
+			DHGE_ap_spawn_10_line_effect = yes
+			add_to_variable = { DHGE_ap_covered_mils = 10 }
+			DHGE_ap_trigger_retool_buffer_effect = yes
+		}
+		# 2. Naval Dockyards: guarantee 0 idle dockyards (e.g. GER 0/13 -> 13/13)
+		DHGE_ap_sync_dockyards_effect = yes
+	}
+}
+
+# Phase 0 Production Tick (steady coordination bonus, XP variants, zero-idle MIL/Dockyard sweep & emergency trains)
+DHGE_ap_phase0_tick_effect = {
+	DHGE_ap_sync_economy_modifier_effect = yes
+
+	if = { limit = { check_variable = { DHGE_ap_cd_global > 0 } } subtract_from_variable = { DHGE_ap_cd_global = 1 } }
+
+	# Layer 3: Auto-design optimal DH variants first
+	if = {
+		limit = { check_variable = { DHGE_ap_auto_variants = 1 } }
+		DHGE_ap_auto_variants_effect = yes
+	}
+
+	# Layer 2: Zero-idle Military Factory & Naval Dockyard sweep
+	DHGE_ap_weekly_idle_sweep_effect = yes
+
+	# Auxiliary 1:1 clean line: emergency Train (1 factory) if stockpile critically low
+	if = {
+		limit = {
+			check_variable = { DHGE_ap_auto_lines = 1 }
+			check_variable = { DHGE_ap_ver_train < 1 }
+			has_tech = Train_1910
+			check_variable = { num_equipment@train_equipment < 15 }
+			check_variable = { var = DHGE_ap_delta_train value = 0 compare = less_than_or_equals }
+		}
+		if = { limit = { has_tech = Train_1939 } add_equipment_production = { equipment = { type = Train_equipment_2 } requested_factories = 1 efficiency = 15 } }
+		else = { add_equipment_production = { equipment = { type = Train_equipment_1 } requested_factories = 1 efficiency = 15 } }
+		set_variable = { DHGE_ap_ver_train = 1 }
+		add_to_variable = { DHGE_ap_lines_spawned_total = 1 }
+	}
+}

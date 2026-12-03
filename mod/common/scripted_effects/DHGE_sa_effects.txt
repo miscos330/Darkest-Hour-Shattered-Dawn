@@ -1,0 +1,159 @@
+# M2+ Brown Revolution Scripted Effects
+# Handles idempotent Rohm/Strasser/Otto leader normalization, Power Balance updates,
+# SA/Freikorps division spawning in Berlin (1057), and general purge rosters.
+
+DHGE_sa_ensure_rohm_leader_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_sa_strasser_leader }
+			NOT = { has_country_flag = DHGE_sa_otto_leader }
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = DHGE_sa_rohm_role_added }
+				NOT = {
+					GER_Ernst_Rohm = {
+						can_be_country_leader = yes
+					}
+				}
+			}
+			set_country_flag = DHGE_sa_rohm_role_added
+			add_country_leader_role = {
+				character = GER_Ernst_Rohm
+				promote_leader = yes
+				country_leader = {
+					ideology = strasserism
+					desc = DHGE_sa_rohm_leader_desc
+					traits = {
+						POSITION_Stabschef
+						SUBIDEOLOGY_Strasserism
+						L_Ruthless_Powermonger
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				NOT = {
+					has_country_leader = {
+						character = GER_Ernst_Rohm
+						ruling_only = yes
+					}
+				}
+			}
+			set_country_flag = DHGE_sa_rohm_role_added
+			promote_character = {
+				character = GER_Ernst_Rohm
+				ideology = strasserism
+			}
+		}
+		if = {
+			limit = {
+				has_cosmetic_tag = GER_SA
+				has_country_leader = {
+					character = GER_Ernst_Rohm
+					ruling_only = yes
+				}
+			}
+			set_country_flag = DHGE_sa_leader_normalized
+		}
+	}
+}
+
+DHGE_sa_init_power_balance_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sa_balance_initialized } }
+		set_country_flag = DHGE_sa_balance_initialized
+		# Scale 0..100: starts tense with SA strong (60), Reichswehr wary (35), Party moderate (50)
+		set_variable = { DHGE_sa_bal_sa = 60 }
+		set_variable = { DHGE_sa_bal_army = 35 }
+		set_variable = { DHGE_sa_bal_party = 50 }
+	}
+}
+
+DHGE_sa_clamp_balance_effect = {
+	clamp_variable = { var = DHGE_sa_bal_sa min = 0 max = 100 }
+	clamp_variable = { var = DHGE_sa_bal_army min = 0 max = 100 }
+	clamp_variable = { var = DHGE_sa_bal_party min = 0 max = 100 }
+}
+
+DHGE_sa_spawn_storm_divisions_effect = {
+	if = {
+		limit = { NOT = { has_template = "SA-Sturmdivision" } }
+		division_template = {
+			name = "SA-Sturmdivision"
+			is_locked = no
+			division_names_group = GER_INF_02
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				infantry = { x = 2 y = 0 }
+				infantry = { x = 2 y = 1 }
+				infantry = { x = 2 y = 2 }
+			}
+			support = {
+				engineer = { x = 0 y = 0 }
+				recon = { x = 0 y = 1 }
+				artillery_battery = { x = 0 y = 2 }
+			}
+		}
+	}
+	if = {
+		limit = { 1057 = { is_owned_and_controlled_by = ROOT } }
+		1057 = {
+			create_unit = {
+				division = "name = \"SA-Sturmdivision Berlin\" division_template = \"SA-Sturmdivision\" start_experience_factor = 0.25"
+				owner = ROOT
+			}
+			create_unit = {
+				division = "name = \"SA-Sturmdivision Brandenburg\" division_template = \"SA-Sturmdivision\" start_experience_factor = 0.25"
+				owner = ROOT
+			}
+		}
+	}
+}
+
+DHGE_sa_spawn_freikorps_brigade_effect = {
+	if = {
+		limit = { NOT = { has_template = "Freikorps-Stossbrigade" } }
+		division_template = {
+			name = "Freikorps-Stossbrigade"
+			is_locked = no
+			division_names_group = GER_INF_02
+			priority = 2
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				artillery_battalion = { x = 2 y = 0 }
+				artillery_battalion = { x = 2 y = 1 }
+			}
+			support = {
+				engineer = { x = 0 y = 0 }
+				recon = { x = 0 y = 1 }
+				artillery_battery = { x = 0 y = 2 }
+				field_hospital = { x = 0 y = 3 }
+			}
+		}
+	}
+	if = {
+		limit = { 1057 = { is_owned_and_controlled_by = ROOT } }
+		1057 = {
+			create_unit = {
+				division = "name = \"1. Freikorps-Stossbrigade\" division_template = \"Freikorps-Stossbrigade\" start_experience_factor = 0.45"
+				owner = ROOT
+			}
+			create_unit = {
+				division = "name = \"2. Freikorps-Stossbrigade\" division_template = \"Freikorps-Stossbrigade\" start_experience_factor = 0.45"
+				owner = ROOT
+			}
+		}
+	}
+}

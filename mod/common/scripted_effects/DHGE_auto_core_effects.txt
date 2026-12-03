@@ -1,0 +1,375 @@
+# Automation Hub v3 — Core initialization, global profile orchestration, 4-phase weekly dispatcher, and emergency stop.
+
+DHGE_auto_init_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_auto_initialized }
+		}
+		set_country_flag = DHGE_auto_initialized
+		set_variable = { DHGE_auto_hub_open = 0 }
+		set_variable = { DHGE_auto_free_mode = 0 }
+		set_variable = { DHGE_auto_last_event_id = 0 }
+
+		# Auto-Template state
+		set_variable = { DHGE_at_auto_evolve = 0 }
+		set_variable = { DHGE_at_inf_stage = 0 }
+		set_variable = { DHGE_at_arm_stage = 0 }
+		set_variable = { DHGE_at_mot_stage = 0 }
+		set_variable = { DHGE_at_mtn_stage = 0 }
+		set_variable = { DHGE_at_par_stage = 0 }
+		set_variable = { DHGE_at_gar_done = 0 }
+	}
+
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_auto_v01_ext_init }
+		}
+		set_country_flag = DHGE_auto_v01_ext_init
+
+		# Auto-Construction state (slots 1..2)
+		set_variable = { DHGE_ac_enabled = 0 }
+		set_variable = { DHGE_ac_preset = 0 }
+		set_variable = { DHGE_ac_reserve_civs = 3 }
+		set_variable = { DHGE_ac_batch_civs = 10 }
+		set_variable = { DHGE_ac_max_slots = 2 }
+		set_variable = { DHGE_ac_money_floor = 0 }
+		set_variable = { DHGE_ac_rot = 0 }
+		set_variable = { DHGE_ac_s1_active = 0 }
+		set_variable = { DHGE_ac_s1_state = 0 }
+		set_variable = { DHGE_ac_s1_btype = 0 }
+		set_variable = { DHGE_ac_s1_cost = 0 }
+		set_variable = { DHGE_ac_s1_prog = 0 }
+		set_variable = { DHGE_ac_s1_pct = 0 }
+		set_variable = { DHGE_ac_s1_civs = 0 }
+		set_variable = { DHGE_ac_s2_active = 0 }
+		set_variable = { DHGE_ac_s2_state = 0 }
+		set_variable = { DHGE_ac_s2_btype = 0 }
+		set_variable = { DHGE_ac_s2_cost = 0 }
+		set_variable = { DHGE_ac_s2_prog = 0 }
+		set_variable = { DHGE_ac_s2_pct = 0 }
+		set_variable = { DHGE_ac_s2_civs = 0 }
+
+		# Auto-Research state
+		set_variable = { DHGE_ar_mode = 0 }
+		set_variable = { DHGE_ar_target_slots = 4 }
+		set_variable = { DHGE_ar_leased_slots = 0 }
+		set_variable = { DHGE_ar_track = 0 }
+		set_variable = { DHGE_ar_ahead_mode = 0 }
+		set_variable = { DHGE_ar_obsolete_gap = 2 }
+		set_variable = { DHGE_ar_s1_tech_id = 0 }
+		set_variable = { DHGE_ar_s1_cost = 0 }
+		set_variable = { DHGE_ar_s1_prog = 0 }
+		set_variable = { DHGE_ar_s1_pct = 0 }
+		set_variable = { DHGE_ar_s2_tech_id = 0 }
+		set_variable = { DHGE_ar_s2_cost = 0 }
+		set_variable = { DHGE_ar_s2_prog = 0 }
+		set_variable = { DHGE_ar_s2_pct = 0 }
+		set_variable = { DHGE_ar_sb_tech_id = 0 }
+		set_variable = { DHGE_ar_sb_cost = 0 }
+		set_variable = { DHGE_ar_sb_prog = 0 }
+		set_variable = { DHGE_ar_sb_pct = 0 }
+	}
+
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_auto_v3_init }
+		}
+		set_country_flag = DHGE_auto_v3_init
+
+		# Global v3 Hub & closed-loop bus
+		set_variable = { DHGE_auto_tab = 1 }
+		set_variable = { DHGE_auto_profile = 1 }
+		set_variable = { DHGE_auto_profile_user_locked = 0 }
+		set_variable = { DHGE_auto_target_war_year = 1939 }
+		set_variable = { DHGE_auto_war_year_user_locked = 0 }
+		set_variable = { DHGE_auto_cur_year = 1933 }
+		set_variable = { DHGE_auto_war_urgency = 10 }
+		set_variable = { DHGE_auto_tick_phase = 0 }
+
+		# Shared sensing bus signals
+		set_variable = { DHGE_sig_energy_crisis = 0 }
+		set_variable = { DHGE_sig_fuel_crisis = 0 }
+		set_variable = { DHGE_sig_rubber_deficit = 0 }
+		set_variable = { DHGE_sig_air_threat = 0 }
+		set_variable = { DHGE_sig_has_coast = 0 }
+		set_variable = { DHGE_sig_mil_shortage = 0 }
+		set_variable = { DHGE_sig_top_deficit_cat = 0 }
+		set_variable = { DHGE_sig_tpl_want_tech_bucket = 0 }
+		set_variable = { DHGE_sig_tpl_want_eq_cat = 0 }
+		set_variable = { DHGE_sig_energy_pct = 100 }
+		set_variable = { DHGE_sig_fuel_pct = 100 }
+
+		# Auto-Research v3 extensions
+		set_variable = { DHGE_ar_ind_style = 0 }
+		set_variable = { DHGE_ar_top1_bucket = 1 }
+		set_variable = { DHGE_ar_top2_bucket = 2 }
+		set_variable = { DHGE_ar_top3_bucket = 3 }
+		set_variable = { DHGE_ar_score_b1 = 50 }
+		set_variable = { DHGE_ar_score_b2 = 40 }
+		set_variable = { DHGE_ar_score_b3 = 35 }
+		set_variable = { DHGE_ar_score_b4 = 30 }
+		set_variable = { DHGE_ar_score_b5 = 25 }
+		set_variable = { DHGE_ar_score_b6 = 20 }
+		set_variable = { DHGE_ar_score_b7 = 20 }
+		set_variable = { DHGE_ar_score_b8 = 0 }
+
+		# Auto-Construction v3 extensions (slot 3, keystone/rail/conversion toggles)
+		set_variable = { DHGE_ac_s3_active = 0 }
+		set_variable = { DHGE_ac_s3_state = 0 }
+		set_variable = { DHGE_ac_s3_btype = 0 }
+		set_variable = { DHGE_ac_s3_cost = 0 }
+		set_variable = { DHGE_ac_s3_prog = 0 }
+		set_variable = { DHGE_ac_s3_pct = 0 }
+		set_variable = { DHGE_ac_s3_civs = 0 }
+		set_variable = { DHGE_ac_keystone_enabled = 1 }
+		set_variable = { DHGE_ac_rail_enabled = 1 }
+		set_variable = { DHGE_ac_conv_enabled = 0 }
+		set_variable = { DHGE_ac_rail_cd = 0 }
+
+		# Auto-Template v3 extensions (Marine, Coast Garrison, blocking code)
+		set_variable = { DHGE_at_mar_stage = 0 }
+		set_variable = { DHGE_at_cst_done = 0 }
+		set_variable = { DHGE_at_blocked_reason = 0 }
+
+		# Auto-Production v3 state (hybrid closed-loop)
+		set_variable = { DHGE_ap_enabled = 0 }
+		set_variable = { DHGE_ap_auto_lines = 1 }
+		set_variable = { DHGE_ap_auto_variants = 1 }
+		set_variable = { DHGE_ap_last_known_mils = num_of_available_military_factories }
+		set_variable = { DHGE_ap_delta_mils = 0 }
+		set_variable = { DHGE_ap_retool_weeks = 0 }
+		set_variable = { DHGE_ap_lines_spawned_total = 0 }
+		set_variable = { DHGE_ap_variants_created = 0 }
+		set_variable = { DHGE_ap_sense_ready = 0 }
+		set_variable = { DHGE_dyn_auto_line_ret = 0 }
+		set_variable = { DHGE_dyn_auto_start_eff = 0 }
+		set_variable = { DHGE_dyn_auto_eff_gain = 0 }
+		set_variable = { DHGE_dyn_auto_max_eff = 0 }
+
+		# Per-archetype baseline snapshots, deltas, cooldowns, spawned versions
+		set_variable = { DHGE_ap_prev_1 = 0 }
+		set_variable = { DHGE_ap_prev_2 = 0 }
+		set_variable = { DHGE_ap_prev_3 = 0 }
+		set_variable = { DHGE_ap_prev_4 = 0 }
+		set_variable = { DHGE_ap_prev_5 = 0 }
+		set_variable = { DHGE_ap_prev_6 = 0 }
+		set_variable = { DHGE_ap_prev_7 = 0 }
+		set_variable = { DHGE_ap_prev_8 = 0 }
+		set_variable = { DHGE_ap_prev_9 = 0 }
+		set_variable = { DHGE_ap_prev_10 = 0 }
+		set_variable = { DHGE_ap_prev_11 = 0 }
+		set_variable = { DHGE_ap_prev_12 = 0 }
+		set_variable = { DHGE_ap_prev_train = total_equipment_produced_train }
+		set_variable = { DHGE_ap_prev_convoy = total_equipment_produced_convoy }
+		set_variable = { DHGE_ap_ver_1 = 0 }
+		set_variable = { DHGE_ap_ver_2 = 0 }
+		set_variable = { DHGE_ap_ver_3 = 0 }
+		set_variable = { DHGE_ap_ver_4 = 0 }
+		set_variable = { DHGE_ap_ver_5 = 0 }
+		set_variable = { DHGE_ap_ver_6 = 0 }
+		set_variable = { DHGE_ap_ver_7 = 0 }
+		set_variable = { DHGE_ap_ver_8 = 0 }
+		set_variable = { DHGE_ap_ver_9 = 0 }
+		set_variable = { DHGE_ap_ver_10 = 0 }
+		set_variable = { DHGE_ap_ver_11 = 0 }
+		set_variable = { DHGE_ap_ver_12 = 0 }
+		set_variable = { DHGE_ap_ver_train = 0 }
+		set_variable = { DHGE_ap_var_mt_tier = 0 }
+		set_variable = { DHGE_ap_var_ftr_tier = 0 }
+		set_variable = { DHGE_ap_var_cas_tier = 0 }
+
+		# Auto-Trade & Construction Counters (v3.0.1)
+		set_variable = { DHGE_atr_enabled = 0 }
+		set_variable = { DHGE_atr_auto_law = 1 }
+		set_variable = { DHGE_atr_reserve_civs = 5 }
+		set_variable = { DHGE_atr_max_step = 2 }
+		set_variable = { DHGE_atr_imports_total = 0 }
+		set_variable = { DHGE_atr_law_changes = 0 }
+		set_variable = { DHGE_sig_res_deficits = 0 }
+		set_variable = { DHGE_sig_res_worst_id = 0 }
+		set_variable = { DHGE_sig_res_worst_amt = 0 }
+		set_variable = { DHGE_sig_steel_deficit = 0 }
+		set_variable = { DHGE_sig_coal_deficit = 0 }
+		set_variable = { DHGE_sig_res_blockade = 0 }
+		set_variable = { DHGE_ac_built_civ = 0 }
+		set_variable = { DHGE_ac_built_mil = 0 }
+		set_variable = { DHGE_ac_built_other = 0 }
+		set_variable = { DHGE_ac_total_built = 0 }
+	}
+
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_auto_v301_init } }
+		set_country_flag = DHGE_auto_v301_init
+		if = { limit = { NOT = { check_variable = { DHGE_atr_max_step > 0 } } } set_variable = { DHGE_atr_max_step = 2 } }
+		if = { limit = { NOT = { has_country_flag = DHGE_atr_law_init_done } } set_country_flag = DHGE_atr_law_init_done set_variable = { DHGE_atr_auto_law = 1 } set_variable = { DHGE_atr_reserve_civs = 5 } }
+		set_variable = { DHGE_atr_facs_steel = 0 }
+		set_variable = { DHGE_atr_facs_coal = 0 }
+		set_variable = { DHGE_atr_facs_aluminium = 0 }
+		set_variable = { DHGE_atr_facs_tungsten = 0 }
+		set_variable = { DHGE_atr_facs_rubber = 0 }
+		set_variable = { DHGE_atr_facs_chromium = 0 }
+		set_variable = { DHGE_atr_facs_oil = 0 }
+		set_variable = { DHGE_atr_buy_steel = 0 }
+		set_variable = { DHGE_atr_buy_coal = 0 }
+		set_variable = { DHGE_atr_buy_aluminium = 0 }
+		set_variable = { DHGE_atr_buy_tungsten = 0 }
+		set_variable = { DHGE_atr_buy_rubber = 0 }
+		set_variable = { DHGE_atr_buy_chromium = 0 }
+		set_variable = { DHGE_atr_buy_oil = 0 }
+		set_variable = { DHGE_atr_civs_used = 0 }
+	}
+
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_auto_v303_init } }
+		set_country_flag = DHGE_auto_v303_init
+		if = { limit = { NOT = { check_variable = { DHGE_atr_cap_civs > 0 } } } set_variable = { DHGE_atr_cap_civs = 2 } }
+		if = { limit = { check_variable = { DHGE_ac_batch_civs = 5 } check_variable = { DHGE_ac_enabled = 0 } } set_variable = { DHGE_ac_batch_civs = 10 } }
+		if = { limit = { check_variable = { DHGE_ar_target_slots = 1 } check_variable = { DHGE_ar_mode = 0 } } set_variable = { DHGE_ar_target_slots = 4 } }
+	}
+
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_auto_v100_init } }
+		set_country_flag = DHGE_auto_v100_init
+		# Seed starting historical OOB production lines so Window A/B never duplicates Day-1 factory lines (R1-1 fix)
+		if = { limit = { num_of_military_factories > 2 } set_variable = { DHGE_ap_ver_1 = 1 } }
+		if = { limit = { num_of_military_factories > 4 has_tech = Support_Company } set_variable = { DHGE_ap_ver_3 = 1 } }
+		if = { limit = { num_of_military_factories > 6 has_tech = Artillery_1916 } set_variable = { DHGE_ap_ver_4 = 1 } }
+		if = { limit = { OR = { original_tag = GER original_tag = FRA } } set_variable = { DHGE_ap_ver_2 = 1 } }
+		if = { limit = { OR = { original_tag = GER original_tag = ENG original_tag = JAP original_tag = ITA } } set_variable = { DHGE_ap_ver_6 = 1 } }
+		if = { limit = { OR = { original_tag = GER original_tag = SOV original_tag = ENG original_tag = FRA } } set_variable = { DHGE_ap_ver_7 = 1 } }
+		if = { limit = { OR = { original_tag = SOV original_tag = ENG original_tag = FRA original_tag = JAP original_tag = ITA } } set_variable = { DHGE_ap_ver_8 = 1 } }
+		if = { limit = { original_tag = FRA } set_variable = { DHGE_ap_ver_5 = 1 } set_variable = { DHGE_ap_ver_9 = 1 } set_variable = { DHGE_ap_ver_train = 1 } }
+		if = { limit = { OR = { original_tag = SOV original_tag = ENG original_tag = FRA original_tag = USA original_tag = JAP original_tag = ITA original_tag = CHI } } set_variable = { DHGE_ap_ver_11 = 1 } }
+		if = { limit = { original_tag = GER } set_variable = { DHGE_ap_ver_12 = 1 } }
+	}
+}
+
+# Sync module defaults when global profile changes (1..5)
+DHGE_auto_apply_profile_effect = {
+	if = {
+		limit = { check_variable = { DHGE_auto_profile = 5 } }
+		# Profile 5: Wartime Emergency enables controlled CIV->MIL conversion
+		set_variable = { DHGE_ac_conv_enabled = 1 }
+	}
+	else = {
+		set_variable = { DHGE_ac_conv_enabled = 0 }
+	}
+	# Refresh research bucket scores immediately so Tab 1/2 reflect new profile
+	DHGE_ar_refresh_bucket_scores_effect = yes
+}
+
+# Restore following content-recommended profile & war year (#13 cross-module contract)
+DHGE_auto_restore_content_follow_effect = {
+	set_variable = { DHGE_auto_profile_user_locked = 0 }
+	set_variable = { DHGE_auto_war_year_user_locked = 0 }
+	DHGE_auto_sync_content_contract_effect = yes
+	DHGE_auto_apply_profile_effect = yes
+	set_variable = { DHGE_auto_last_event_id = 305 }
+}
+
+# Master weekly dispatcher (strictly is_ai = no, zero on_daily)
+DHGE_auto_weekly_master_tick_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_auto_v3_init } }
+		DHGE_auto_init_effect = yes
+	}
+
+	# Lightweight weekly progress ticks (constant-time arithmetic)
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_ac_enabled = 1 }
+				check_variable = { DHGE_ac_s1_active = 1 }
+				check_variable = { DHGE_ac_s2_active = 1 }
+				check_variable = { DHGE_ac_s3_active = 1 }
+			}
+		}
+		DHGE_ac_weekly_progress_effect = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_ar_mode > 0 }
+				check_variable = { DHGE_ar_leased_slots > 0 }
+				check_variable = { DHGE_ar_sb_tech_id > 0 }
+			}
+		}
+		DHGE_ar_weekly_progress_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_ap_retool_weeks > 0 } }
+		DHGE_ap_weekly_retool_decay_effect = yes
+	}
+	# Weekly zero-idle Military Factory & Naval Dockyard sweep (guarantees x = y within <=1 week!)
+	if = {
+		limit = { check_variable = { DHGE_ap_enabled = 1 } }
+		DHGE_ap_weekly_idle_sweep_effect = yes
+	}
+
+	# 4-Phase staggered heavy cycles (only 1 module runs heavy logic per week)
+	if = {
+		limit = { check_variable = { DHGE_auto_tick_phase = 0 } }
+		DHGE_auto_sense_phase0_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_atr_enabled = 1 } }
+			DHGE_atr_weekly_tick_effect = yes
+		}
+		if = {
+			limit = { check_variable = { DHGE_ap_enabled = 1 } }
+			DHGE_ap_phase0_tick_effect = yes
+		}
+		set_variable = { DHGE_auto_tick_phase = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_auto_tick_phase = 1 } }
+		DHGE_ar_refresh_bucket_scores_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_ar_mode > 0 } }
+			DHGE_ar_dispatch_all_effect = yes
+		}
+		set_variable = { DHGE_auto_tick_phase = 2 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_auto_tick_phase = 2 } }
+		if = {
+			limit = { check_variable = { DHGE_atr_enabled = 1 } }
+			DHGE_atr_weekly_tick_effect = yes
+		}
+		if = {
+			limit = { check_variable = { DHGE_ac_rail_cd > 0 } }
+			subtract_from_variable = { DHGE_ac_rail_cd = 1 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_ac_enabled = 1 } }
+			DHGE_ac_dispatch_all_effect = yes
+		}
+		set_variable = { DHGE_auto_tick_phase = 3 }
+	}
+	else = {
+		if = {
+			limit = { check_variable = { DHGE_at_auto_evolve = 1 } }
+			DHGE_at_monthly_evolve_effect = yes
+		}
+		set_variable = { DHGE_auto_tick_phase = 0 }
+	}
+}
+
+DHGE_auto_emergency_stop_effect = {
+	set_variable = { DHGE_at_auto_evolve = 0 }
+	set_variable = { DHGE_ac_enabled = 0 }
+	set_variable = { DHGE_ap_enabled = 0 }
+	set_variable = { DHGE_atr_enabled = 0 }
+	DHGE_ac_cancel_all_effect = yes
+	DHGE_ar_stop_all_effect = yes
+	DHGE_atr_clear_all_effect = yes
+	set_variable = { DHGE_ap_retool_weeks = 0 }
+	set_variable = { DHGE_dyn_auto_line_ret = 0 }
+	set_variable = { DHGE_dyn_auto_start_eff = 0 }
+	set_variable = { DHGE_dyn_auto_eff_gain = 0 }
+	set_variable = { DHGE_dyn_auto_max_eff = 0 }
+	if = {
+		limit = { has_dynamic_modifier = { modifier = DHGE_dyn_auto_economy } }
+		remove_dynamic_modifier = { modifier = DHGE_dyn_auto_economy }
+	}
+	set_variable = { DHGE_auto_last_event_id = 99 }
+}

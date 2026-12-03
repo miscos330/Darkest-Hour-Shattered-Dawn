@@ -1,0 +1,99 @@
+# Lightweight weekly balance feedback for M3, M4, and M5 (no on_daily!)
+
+on_actions = {
+	on_weekly_GER = {
+		effect = {
+			if = { limit = { NOT = { has_global_flag = DHGE_weekly_ger_logged } } set_global_flag = DHGE_weekly_ger_logged log = "DHGE_WEEKLY_GER_TICK" }
+			# Super-Event one-shot safety net for Germany's 5 major routes (fires even if route entered via console/probe)
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active NOT = { has_global_flag = DHGE_se_fired_ger_1 } }
+				set_global_flag = DHGE_se_fired_ger_1
+				set_variable = { global.DHGE_se_pending = 1 }
+				DHGE_fire_super_event_effect = yes
+			}
+			if = {
+				limit = { has_country_flag = DHGE_mil_coup_active NOT = { has_global_flag = DHGE_se_fired_ger_2 } }
+				set_global_flag = DHGE_se_fired_ger_2
+				set_variable = { global.DHGE_se_pending = 2 }
+				DHGE_fire_super_event_effect = yes
+			}
+			if = {
+				limit = { has_country_flag = DHGE_wei_republic_active NOT = { has_global_flag = DHGE_se_fired_ger_3 } }
+				set_global_flag = DHGE_se_fired_ger_3
+				set_variable = { global.DHGE_se_pending = 3 }
+				DHGE_fire_super_event_effect = yes
+			}
+			if = {
+				limit = { has_country_flag = DHGE_red_revolution_active NOT = { has_global_flag = DHGE_se_fired_ger_4 } }
+				set_global_flag = DHGE_se_fired_ger_4
+				set_variable = { global.DHGE_se_pending = 4 }
+				DHGE_fire_super_event_effect = yes
+			}
+			if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active NOT = { has_global_flag = DHGE_se_fired_ger_5 } }
+				set_global_flag = DHGE_se_fired_ger_5
+				set_variable = { global.DHGE_se_pending = 5 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# M3: Trigger Crown-OKH friction if OKH or Crown loyalty drops below 20
+			if = {
+				limit = {
+					has_country_flag = DHGE_mil_coup_active
+					has_country_flag = DHGE_mil_bal_init
+					NOT = { has_idea = DHGE_mil_crown_unrest }
+					NOT = { has_country_flag = DHGE_mil_unrest_fired }
+					OR = {
+						check_variable = { DHGE_mil_bal_okh < 20 }
+						check_variable = { DHGE_mil_bal_crown < 20 }
+					}
+				}
+				set_country_flag = DHGE_mil_unrest_fired
+				country_event = { id = DHGE_mil.33 }
+			}
+			# M4: Weimar Extremism flare-up (>65) or Golden Consensus (support>80 & extremism<15)
+			if = {
+				limit = {
+					has_country_flag = DHGE_wei_republic_active
+					has_country_flag = DHGE_wei_coalition_init
+					NOT = { has_country_flag = DHGE_wei_extremism_crisis_fired }
+					check_variable = { DHGE_wei_extremism > 65 }
+				}
+				set_country_flag = DHGE_wei_extremism_crisis_fired
+				country_event = { id = DHGE_wei.27 }
+			}
+			if = {
+				limit = {
+					has_country_flag = DHGE_wei_republic_active
+					has_country_flag = DHGE_wei_coalition_init
+					NOT = { has_country_flag = DHGE_wei_consensus_fired }
+					check_variable = { DHGE_wei_coalition_support > 80 }
+					check_variable = { DHGE_wei_extremism < 15 }
+				}
+				set_country_flag = DHGE_wei_consensus_fired
+				country_event = { id = DHGE_wei.28 }
+			}
+			# M5: Red Germany Revolutionary Wave (>80/>80) or Bureaucratic Ossification (<25)
+			if = {
+				limit = {
+					has_country_flag = DHGE_red_revolution_active
+					has_country_flag = DHGE_red_councils_init
+					NOT = { has_country_flag = DHGE_red_wave_fired }
+					check_variable = { DHGE_red_council_power > 80 }
+					check_variable = { DHGE_red_redguard_zeal > 80 }
+				}
+				set_country_flag = DHGE_red_wave_fired
+				country_event = { id = DHGE_red.27 }
+			}
+			if = {
+				limit = {
+					has_country_flag = DHGE_red_revolution_active
+					has_country_flag = DHGE_red_councils_init
+					NOT = { has_country_flag = DHGE_red_ossification_fired }
+					check_variable = { DHGE_red_council_power < 25 }
+				}
+				set_country_flag = DHGE_red_ossification_fired
+				country_event = { id = DHGE_red.28 }
+			}
+		}
+	}
+}

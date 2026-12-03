@@ -1,0 +1,467 @@
+# Darkest Hour: Shattered Dawn (v3.0.4) - Surrender Collapse, Eastern Front Balance, GER Manpower & Clamps
+on_actions = {
+	on_startup = {
+		effect = {
+			set_variable = { global.DHGE_tel_month = 0 }
+		}
+	}
+
+	on_capitulation = {
+		effect = {
+			log = "DHGE_CAPITULATION loser=[ROOT.GetTag] winner=[FROM.GetTag] date=[GetDateText]"
+		}
+	}
+
+	on_state_control_changed = {
+		effect = {
+			# France: immediate Third Republic morale collapse if Paris (16) falls to Axis
+			if = {
+				limit = {
+					FROM.FROM = { state = 16 }
+					FRA = {
+						exists = yes
+						has_war_with = GER
+						NOT = { controls_state = 16 }
+						NOT = { has_global_flag = Fall_of_France }
+						NOT = { has_idea = DHGE_FRA_fall_of_paris_collapse }
+					}
+				}
+				FRA = { add_ideas = DHGE_FRA_fall_of_paris_collapse }
+			}
+			# Poland: immediate encirclement collapse if Warsaw (10) falls
+			if = {
+				limit = {
+					FROM.FROM = { state = 10 }
+					POL = {
+						exists = yes
+						has_war_with = GER
+						NOT = { controls_state = 10 }
+						NOT = { has_idea = DHGE_POL_encircled_collapse }
+					}
+				}
+				POL = { add_ideas = DHGE_POL_encircled_collapse }
+			}
+		}
+	}
+
+	on_monthly_POL = {
+		effect = {
+			clamp_variable = { var = DHGE_dyn_POL_deter_surr min = -0.25 max = 0.00 }
+			clamp_variable = { var = DHGE_dyn_POL_deter_def min = -0.10 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_POL_deter_org min = -0.10 max = 0.10 }
+			clamp_variable = { var = DHGE_dyn_POL_cop_build min = -0.15 max = 0.15 }
+			clamp_variable = { var = DHGE_dyn_POL_cop_ic min = -0.15 max = 0.15 }
+			if = {
+				limit = {
+					has_war_with = GER
+					OR = {
+						NOT = { controls_state = 10 }
+						has_war_with = SOV
+						surrender_progress > 0.45
+					}
+					NOT = { has_idea = DHGE_POL_encircled_collapse }
+				}
+				add_ideas = DHGE_POL_encircled_collapse
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_POL_encircled_collapse
+					NOT = { has_war_with = GER }
+				}
+				remove_ideas = DHGE_POL_encircled_collapse
+			}
+		}
+	}
+
+	on_monthly_FRA = {
+		effect = {
+			clamp_variable = { var = DHGE_dyn_FRA_surr min = -0.45 max = -0.05 }
+			clamp_variable = { var = DHGE_dyn_FRA_def min = -0.15 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_FRA_org min = -0.15 max = 0.10 }
+			clamp_variable = { var = DHGE_dyn_FRA_ic min = -0.15 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_FRA_build min = -0.15 max = 0.12 }
+			# AI France pre-war & wartime conscription escalation (fixes 99-div / 0-MP freeze)
+			if = {
+				limit = { is_ai = yes NOT = { has_country_flag = DHGE_FRA_mp_step_cd } }
+				if = {
+					limit = {
+						has_idea = one_year_service
+						OR = { date > 1936.9.1 threat > 0.20 has_war = yes }
+					}
+					swap_ideas = { remove_idea = one_year_service add_idea = two_year_service }
+					set_country_flag = { flag = DHGE_FRA_mp_step_cd days = 90 value = 1 }
+				}
+				else_if = {
+					limit = {
+						has_idea = two_year_service
+						OR = { date > 1938.6.1 has_war = yes }
+					}
+					swap_ideas = { remove_idea = two_year_service add_idea = three_year_service }
+					set_country_flag = { flag = DHGE_FRA_mp_step_cd days = 120 value = 1 }
+				}
+				else_if = {
+					limit = {
+						has_idea = three_year_service
+						has_war = yes
+						has_manpower < 350000
+					}
+					swap_ideas = { remove_idea = three_year_service add_idea = law_service_by_requirement }
+					set_country_flag = { flag = DHGE_FRA_mp_step_cd days = 150 value = 1 }
+				}
+			}
+			if = {
+				limit = {
+					has_war_with = GER
+					NOT = { has_global_flag = Fall_of_France }
+					OR = {
+						NOT = { controls_state = 16 }
+						surrender_progress > 0.35
+					}
+					NOT = { has_idea = DHGE_FRA_fall_of_paris_collapse }
+				}
+				add_ideas = DHGE_FRA_fall_of_paris_collapse
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_FRA_fall_of_paris_collapse
+					OR = {
+						NOT = { has_war_with = GER }
+						has_global_flag = Fall_of_France
+					}
+				}
+				remove_ideas = DHGE_FRA_fall_of_paris_collapse
+			}
+		}
+	}
+
+	on_monthly_SOV = {
+		effect = {
+			# Prevent repeatable BoP / decision snowballing on USSR
+			clamp_variable = { var = DHGE_dyn_SOV_build min = -0.20 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_SOV_ic min = -0.20 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_SOV_eff min = -0.20 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_SOV_cap min = -0.20 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_SOV_arm_org min = -0.25 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_SOV_arm_atk min = -0.20 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_SOV_arm_def min = -0.20 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_SOV_arm_rec min = -0.20 max = 0.10 }
+
+			# 1937-1941 Great Purge Officer Aftermath (expires quickly once Barbarossa deepens)
+			if = {
+				limit = {
+					date > 1937.5.1
+					date < 1941.8.15
+					NOT = { has_country_flag = DHGE_SOV_purge_aftermath_started }
+					NOT = { has_country_flag = DHGE_SOV_white_active }
+				}
+				set_country_flag = DHGE_SOV_purge_aftermath_started
+				add_ideas = DHGE_SOV_great_purge_aftermath
+			}
+			if = {
+				limit = {
+					has_idea = DHGE_SOV_great_purge_aftermath
+					OR = {
+						date > 1941.8.15
+						surrender_progress > 0.18
+					}
+				}
+				remove_ideas = DHGE_SOV_great_purge_aftermath
+			}
+
+			# Summer 1941 Barbarossa Strategic Surprise Shock (strictly short opening shock, <=90d or 22% SP)
+			if = {
+				limit = {
+					has_war_with = GER
+					date < 1941.10.1
+					surrender_progress < 0.22
+					NOT = { has_country_flag = DHGE_SOV_barbarossa_shock_started }
+				}
+				set_country_flag = DHGE_SOV_barbarossa_shock_started
+				add_ideas = DHGE_SOV_barbarossa_opening_shock
+			}
+			if = {
+				limit = {
+					has_idea = DHGE_SOV_barbarossa_opening_shock
+					OR = {
+						NOT = { has_war_with = GER }
+						date > 1941.10.1
+						surrender_progress > 0.22
+					}
+				}
+				remove_ideas = DHGE_SOV_barbarossa_opening_shock
+			}
+
+			# Battle for the Motherland (Moscow/Leningrad Stand & Ural Rear Mobilization)
+			if = {
+				limit = {
+					has_war_with = GER
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					OR = {
+						surrender_progress > 0.18
+						date > 1941.10.15
+						NOT = { controls_state = 202 }
+						NOT = { controls_state = 206 }
+						NOT = { controls_state = 208 }
+					}
+					NOT = { has_idea = DHGE_SOV_great_patriotic_stand }
+				}
+				add_ideas = DHGE_SOV_great_patriotic_stand
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_SOV_great_patriotic_stand
+					OR = {
+						NOT = { has_war_with = GER }
+						has_global_flag = GER_Victory_in_the_East
+					}
+				}
+				remove_ideas = DHGE_SOV_great_patriotic_stand
+			}
+
+			# AI SOV One-Shot Ural Industrial Evacuation & Siberian Reserve Mobilization
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = GER
+					surrender_progress > 0.15
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					NOT = { has_country_flag = DHGE_SOV_ural_evac_done }
+				}
+				set_country_flag = DHGE_SOV_ural_evac_done
+				add_manpower = 350000
+				if = {
+					limit = { 653 = { is_controlled_by = SOV } }
+					653 = {
+						add_extra_state_shared_building_slots = 5
+						add_building_construction = { type = arms_factory level = 5 instant_build = yes }
+					}
+				}
+				if = {
+					limit = { 582 = { is_controlled_by = SOV } }
+					582 = {
+						add_extra_state_shared_building_slots = 5
+						add_building_construction = { type = arms_factory level = 5 instant_build = yes }
+					}
+				}
+				if = {
+					limit = { 570 = { is_controlled_by = SOV } }
+					570 = {
+						add_extra_state_shared_building_slots = 4
+						add_building_construction = { type = arms_factory level = 4 instant_build = yes }
+					}
+				}
+				log = "DHGE_SOV_URAL_EVACUATION date=[GetDateText] sp=[?SOV.surrender_progress|3]"
+			}
+		}
+	}
+
+	on_monthly_GER = {
+		effect = {
+			clamp_variable = { var = DHGE_dyn_GER_ic min = -0.15 max = 0.20 }
+			clamp_variable = { var = DHGE_dyn_GER_doc_org min = -0.15 max = 0.18 }
+			clamp_variable = { var = DHGE_dyn_GER_ord_pp min = -0.15 max = 0.18 }
+
+			# Permanent Annual Major Telemetry (pinned on GER -> never breaks on minor annexation!)
+			add_to_variable = { global.DHGE_tel_month = 1 }
+			set_temp_variable = { DHGE_tel_m12 = global.DHGE_tel_month }
+			modulo_temp_variable = { DHGE_tel_m12 = 12 }
+			set_temp_variable = { DHGE_tel_m3 = global.DHGE_tel_month }
+			modulo_temp_variable = { DHGE_tel_m3 = 3 }
+			# Record first GER-SOV Barbarossa engagement so safety launch NEVER re-declares after Bitter Peace
+			if = {
+				limit = {
+					has_war_with = SOV
+					NOT = { has_country_flag = DHGE_ai_ger_fought_sov }
+				}
+				set_country_flag = DHGE_ai_ger_fought_sov
+				log = "DHGE_BARBAROSSA_STARTED date=[GetDateText]"
+			}
+			if = {
+				limit = { check_variable = { DHGE_tel_m12 = 0 } }
+				# Compute deployed fighter/CAS counts directly on ROOT (GER) via temp vars so @type resolves cleanly
+				set_temp_variable = { DHGE_ger_ftr = num_deployed_planes_with_type@fighter }
+				set_temp_variable = { DHGE_ger_cas = num_deployed_planes_with_type@cas }
+				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] GER divs=[?GER.num_divisions] mil=[?GER.num_of_military_factories] civ=[?GER.num_of_civilian_factories] mp=[?GER.manpower_k] air=[?GER.num_deployed_planes] ftr=[?DHGE_ger_ftr] cas=[?DHGE_ger_cas]"
+				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] SOV divs=[?SOV.num_divisions] mil=[?SOV.num_of_military_factories] civ=[?SOV.num_of_civilian_factories] mp=[?SOV.manpower_k] air=[?SOV.num_deployed_planes] sp=[?SOV.surrender_progress|3]"
+				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] ENG divs=[?ENG.num_divisions] mil=[?ENG.num_of_military_factories] civ=[?ENG.num_of_civilian_factories] mp=[?ENG.manpower_k] air=[?ENG.num_deployed_planes]"
+				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] FRA divs=[?FRA.num_divisions] mil=[?FRA.num_of_military_factories] civ=[?FRA.num_of_civilian_factories] mp=[?FRA.manpower_k] air=[?FRA.num_deployed_planes]"
+				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] ITA divs=[?ITA.num_divisions] mil=[?ITA.num_of_military_factories] civ=[?ITA.num_of_civilian_factories] mp=[?ITA.manpower_k] air=[?ITA.num_deployed_planes]"
+				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] USA divs=[?USA.num_divisions] mil=[?USA.num_of_military_factories] civ=[?USA.num_of_civilian_factories] mp=[?USA.manpower_k] air=[?USA.num_deployed_planes]"
+				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] JAP divs=[?JAP.num_divisions] mil=[?JAP.num_of_military_factories] civ=[?JAP.num_of_civilian_factories] mp=[?JAP.manpower_k] air=[?JAP.num_deployed_planes]"
+				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] CHI divs=[?CHI.num_divisions] mil=[?CHI.num_of_military_factories] civ=[?CHI.num_of_civilian_factories] mp=[?CHI.manpower_k] air=[?CHI.num_deployed_planes] sp=[?CHI.surrender_progress|3]"
+			}
+			if = {
+				limit = { check_variable = { DHGE_tel_m3 = 0 } }
+				log = "DHGE_CHI_SURRENDER date=[GetDateText] sp=[?CHI.surrender_progress|3] divs=[?CHI.num_divisions] mil=[?CHI.num_of_military_factories] wjw_divs=[?WJW.num_divisions]"
+			}
+
+			# 1939-1940 Westfeldzug / Fall Weiss Blitzkrieg Initiative (AI only so player isn't over-buffed)
+			if = {
+				limit = {
+					is_ai = yes
+					date > 1939.7.1
+					date < 1940.10.1
+					NOT = { has_war_with = SOV }
+					OR = { has_war_with = POL has_war_with = FRA has_war_with = BEL has_war_with = HOL }
+					NOT = { has_idea = DHGE_GER_westfeldzug_initiative }
+				}
+				add_ideas = DHGE_GER_westfeldzug_initiative
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_GER_westfeldzug_initiative
+					OR = {
+						is_ai = no
+						date > 1940.10.1
+						has_war_with = SOV
+						AND = { NOT = { has_war_with = POL } NOT = { has_war_with = FRA } NOT = { has_war_with = BEL } NOT = { has_war_with = HOL } }
+					}
+				}
+				remove_ideas = DHGE_GER_westfeldzug_initiative
+			}
+
+			# Summer 1941 Barbarossa Opening Blitz Initiative (expires Autumn 1941 or SOV >28% SP)
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = SOV
+					date < 1941.10.25
+					SOV = { surrender_progress < 0.28 }
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					NOT = { has_idea = DHGE_GER_barbarossa_blitz_initiative }
+				}
+				add_ideas = DHGE_GER_barbarossa_blitz_initiative
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_GER_barbarossa_blitz_initiative
+					OR = {
+						is_ai = no
+						NOT = { has_war_with = SOV }
+						date > 1941.10.25
+						SOV = { surrender_progress > 0.28 }
+						has_global_flag = GER_Victory_in_the_East
+					}
+				}
+				remove_ideas = DHGE_GER_barbarossa_blitz_initiative
+			}
+
+			# AI GER Eastern Overextension & Russian Winter Friction (prevents 1941-42 collapse to Volga)
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = SOV
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					OR = {
+						date > 1941.11.1
+						SOV = { surrender_progress > 0.25 }
+					}
+					NOT = { has_idea = DHGE_GER_eastern_overextension }
+				}
+				add_ideas = DHGE_GER_eastern_overextension
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_GER_eastern_overextension
+					OR = {
+						is_ai = no
+						NOT = { has_war_with = SOV }
+						has_global_flag = GER_Victory_in_the_East
+					}
+				}
+				remove_ideas = DHGE_GER_eastern_overextension
+			}
+
+			# AI Germany wartime manpower safeguard: escalate conscription before bleeding below 200k
+			if = {
+				limit = {
+					is_ai = yes
+					has_war = yes
+					has_manpower < 550000
+					NOT = { has_country_flag = DHGE_GER_mp_step_cd }
+				}
+				if = {
+					limit = { has_idea = two_year_service }
+					swap_ideas = { remove_idea = two_year_service add_idea = three_year_service }
+					set_country_flag = { flag = DHGE_GER_mp_step_cd days = 90 value = 1 }
+				}
+				else_if = {
+					limit = { has_idea = three_year_service }
+					swap_ideas = { remove_idea = three_year_service add_idea = law_service_by_requirement }
+					set_country_flag = { flag = DHGE_GER_mp_step_cd days = 120 value = 1 }
+				}
+				else_if = {
+					limit = { has_idea = law_service_by_requirement has_manpower < 350000 }
+					swap_ideas = { remove_idea = law_service_by_requirement add_idea = law_all_adults_serve }
+					set_country_flag = { flag = DHGE_GER_mp_step_cd days = 180 value = 1 }
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			# AI European minors (HOL/BEL/LUX/DEN/NOR/YUG/GRE): capitulate cleanly once capital falls
+			if = {
+				limit = {
+					is_ai = yes
+					OR = {
+						original_tag = HOL
+						original_tag = BEL
+						original_tag = LUX
+						original_tag = DEN
+						original_tag = NOR
+						original_tag = YUG
+						original_tag = GRE
+					}
+					OR = { has_war_with = GER has_war_with = ITA }
+				}
+				if = {
+					limit = {
+						capital_scope = { NOT = { is_controlled_by = ROOT } }
+						NOT = { has_idea = DHGE_euro_capital_fallen_shock }
+					}
+					add_ideas = DHGE_euro_capital_fallen_shock
+				}
+			}
+			else_if = {
+				limit = { has_idea = DHGE_euro_capital_fallen_shock }
+				remove_ideas = DHGE_euro_capital_fallen_shock
+			}
+
+			# Global dynamic modifier clamps for CHI / PRC / ENG / USA / JAP / ITA / SPA / MAN
+			if = {
+				limit = { original_tag = CHI }
+				clamp_variable = { var = DHGE_dyn_CHI_ic min = -0.25 max = 0.08 }
+				clamp_variable = { var = DHGE_dyn_CHI_build min = -0.25 max = 0.08 }
+				clamp_variable = { var = DHGE_dyn_CHI_org min = -0.20 max = 0.10 }
+				clamp_variable = { var = DHGE_dyn_CHI_war_def min = -0.10 max = 0.12 }
+				clamp_variable = { var = DHGE_dyn_CHI_war_rec min = -0.10 max = 0.10 }
+				clamp_variable = { var = DHGE_dyn_CHI_fabi_cg min = -0.02 max = 0.25 }
+				# Natural wartime Fabi inflation creep during Sino-Japanese War
+				if = {
+					limit = { has_war_with = JAP }
+					add_to_variable = { DHGE_chi_fabi_inflation = 2 }
+					clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+				}
+			}
+			if = {
+				limit = { original_tag = PRC }
+				clamp_variable = { var = DHGE_dyn_PRC_eco_ic min = -0.20 max = 0.12 }
+				clamp_variable = { var = DHGE_dyn_PRC_def min = -0.10 max = 0.12 }
+				clamp_variable = { var = DHGE_dyn_PRC_rec min = -0.10 max = 0.10 }
+			}
+			if = {
+				limit = { original_tag = ENG }
+				clamp_variable = { var = DHGE_dyn_ENG_ic min = -0.15 max = 0.14 }
+				clamp_variable = { var = DHGE_dyn_ENG_dock min = -0.15 max = 0.20 }
+			}
+			if = {
+				limit = { original_tag = USA }
+				clamp_variable = { var = DHGE_dyn_USA_ic min = -0.15 max = 0.14 }
+				clamp_variable = { var = DHGE_dyn_USA_arms min = -0.15 max = 0.14 }
+				clamp_variable = { var = DHGE_dyn_USA_build min = -0.15 max = 0.14 }
+			}
+		}
+	}
+}

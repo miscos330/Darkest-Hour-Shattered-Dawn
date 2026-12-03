@@ -1,0 +1,132 @@
+# Sino-Japanese War Grand Balance Setup & Protracted War Monitor (on_startup + on_monthly)
+on_actions = {
+	on_startup = {
+		effect = {
+			# Default Historical or Japan-Strong presets apply full 5-tier debuff across all Chinese factions
+			if = {
+				limit = {
+					NOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_CLASSIC_LITE } }
+				}
+				CHI = {
+					if = { limit = { has_idea = CHI_Incompetent_NRA } remove_ideas = CHI_Incompetent_NRA }
+					add_ideas = DHGE_china_inadequate_army_1
+					add_ideas = DHGE_CHI_warlord_disobedience
+					add_ideas = DHGE_CHI_unequal_treaties
+					add_ideas = DHGE_CHI_agrarian_backwardness_1
+					add_ideas = DHGE_CHI_bureaucratic_corruption
+				}
+				PRC = {
+					add_ideas = DHGE_china_inadequate_army_1
+					add_ideas = DHGE_PRC_blockade_encirclement
+				}
+				every_country = {
+					limit = {
+						OR = {
+							original_tag = SCP
+							original_tag = SHX
+							original_tag = GND
+							original_tag = GXC
+							original_tag = YUN
+							original_tag = SHD
+							original_tag = HNN
+							original_tag = XIJ
+							original_tag = QIH
+							original_tag = GUZ
+							original_tag = AJC
+						}
+					}
+					add_ideas = DHGE_china_inadequate_army_1
+					add_ideas = DHGE_warlord_clique_decay
+				}
+			}
+			else = {
+				# Classic-Lite starts Chinese factions at lighter Tier 3 debuff
+				CHI = {
+					if = { limit = { has_idea = CHI_Incompetent_NRA } remove_ideas = CHI_Incompetent_NRA }
+					add_ideas = DHGE_china_inadequate_army_3
+					add_ideas = DHGE_CHI_agrarian_backwardness_2
+				}
+				PRC = {
+					add_ideas = DHGE_china_inadequate_army_3
+				}
+				every_country = {
+					limit = {
+						OR = {
+							original_tag = SCP
+							original_tag = SHX
+							original_tag = GND
+							original_tag = GXC
+							original_tag = YUN
+							original_tag = SHD
+							original_tag = HNN
+							original_tag = XIJ
+							original_tag = QIH
+							original_tag = GUZ
+							original_tag = AJC
+						}
+					}
+					add_ideas = DHGE_china_inadequate_army_3
+				}
+			}
+			if = {
+				limit = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG } }
+				JAP = { add_ideas = DHGE_JAP_ai_strong_edge }
+			}
+		}
+	}
+	on_monthly_JAP = {
+		effect = {
+			# Auto-grant Stage 1 Escalation when Japan enters major war against CHI/PRC (AI & player parity)
+			if = {
+				limit = {
+					date > 1936.6.1
+					OR = { has_war_with = CHI has_war_with = PRC }
+					NOT = { has_country_flag = DHGE_JAP_china_war_started }
+				}
+				set_country_flag = DHGE_JAP_china_war_started
+				add_ideas = DHGE_JAP_china_escalation_1
+				if = { limit = { NOT = { has_global_flag = DHGE_se_fired_19 } } set_global_flag = DHGE_se_fired_19 set_variable = { global.DHGE_se_pending = 19 } DHGE_fire_super_event_effect = yes }
+			}
+			# Protracted China Quagmire after 1941 if CHI still fights
+			if = {
+				limit = {
+					date > 1941.6.1
+					has_war_with = CHI
+					NOT = { has_country_flag = DHGE_JAP_quagmire_triggered }
+					NOT = { has_idea = DHGE_JAP_ichi_go_surge }
+				}
+				set_country_flag = DHGE_JAP_quagmire_triggered
+				add_ideas = DHGE_JAP_continental_quagmire
+			}
+		}
+	}
+	on_monthly_CHI = {
+		effect = {
+			# Trigger & escalate wartime Fabi inflation when CHI is at war with JAP
+			if = {
+				limit = {
+					has_war_with = JAP
+					NOT = { has_country_flag = DHGE_CHI_inflation_started }
+				}
+				set_country_flag = DHGE_CHI_inflation_started
+				add_ideas = DHGE_CHI_fabi_inflation_1
+			}
+			if = {
+				limit = {
+					has_war_with = JAP
+					has_idea = DHGE_CHI_fabi_inflation_1
+					check_variable = { DHGE_chi_fabi_inflation > 50 }
+				}
+				swap_ideas = { remove_idea = DHGE_CHI_fabi_inflation_1 add_idea = DHGE_CHI_fabi_inflation_2 }
+			}
+			if = {
+				limit = {
+					has_war_with = JAP
+					has_idea = DHGE_CHI_fabi_inflation_2
+					check_variable = { DHGE_chi_fabi_inflation > 72 }
+				}
+				swap_ideas = { remove_idea = DHGE_CHI_fabi_inflation_2 add_idea = DHGE_CHI_fabi_inflation_3 }
+			}
+		}
+	}
+}

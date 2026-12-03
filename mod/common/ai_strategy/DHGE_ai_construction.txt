@@ -1,0 +1,261 @@
+# Darkest Hour: Shattered Dawn (v3.0) - AI Construction & Industrial Tempo
+# Fixes:
+#   1. Adds missing added_military_to_civilian_factory_ratio for SOV/JAP/ITA/ENG (fixing 1939 SOV 67 mil, JAP 61 mil, ITA 37 mil).
+#   2. Overrides DH's late-war arms_factory target drop from 200 -> 100 for GER (1941+) & ENG (1939+).
+#   3. Adds synthetic_refinery, fuel_silo, anti_air_building, radar_station, and air_base targets for resource/air-starved powers.
+#   4. Caps ahistorical early CHI mil-factory inflation (142 mils in 1939) while in 5-tier Antiquated Army Stages 1-2.
+
+#######################################
+# Soviet Union (Curb 1936-1941 MIL Over-Snowball; scale up only once Barbarossa / 1942 war economy hits)
+#######################################
+DHGE_AI_Construct_SOV_Rearmament = {
+	allowed = { original_tag = SOV }
+	enable = {
+		has_war_with = GER
+		num_of_military_factories < 220
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 80 }
+	ai_strategy = { type = building_target id = arms_factory value = 220 }
+	ai_strategy = { type = building_target id = air_base value = 8 }
+	ai_strategy = { type = building_target id = anti_air_building value = 8 }
+}
+
+DHGE_AI_Construct_SOV_Prewar_Brake = {
+	allowed = { original_tag = SOV }
+	enable = {
+		NOT = { has_war_with = GER }
+		date < 1941.6.1
+		num_of_military_factories > 155
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = -120 }
+	ai_strategy = { type = building_target id = infrastructure value = 80 }
+	ai_strategy = { type = building_target id = supply_node value = 6 }
+}
+
+#######################################
+# Japan (Fix 1939 103-Civ / 61-Mil + Oil/Fuel Starvation)
+#######################################
+DHGE_AI_Construct_JAP_War_Industry = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		num_of_military_factories < 95
+		OR = {
+			date > 1933.6.1
+			has_war = yes
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 95 }
+	ai_strategy = { type = building_target id = arms_factory value = 95 }
+	ai_strategy = { type = building_target id = synthetic_refinery value = 8 }
+	ai_strategy = { type = building_target id = fuel_silo value = 8 }
+	ai_strategy = { type = building_target id = dockyard value = 26 }
+	ai_strategy = { type = build_building id = arms_factory target = 282 value = 40 }
+	ai_strategy = { type = build_building id = arms_factory target = 531 value = 40 }
+	ai_strategy = { type = build_building id = arms_factory target = 528 value = 35 }
+	ai_strategy = { type = build_building id = arms_factory target = 529 value = 35 }
+	ai_strategy = { type = build_building id = arms_factory target = 532 value = 30 }
+	ai_strategy = { type = build_building id = arms_factory target = 533 value = 30 }
+	ai_strategy = { type = build_building id = arms_factory target = 530 value = 25 }
+}
+
+DHGE_AI_Construct_JAP_Mil_Cap = {
+	allowed = { original_tag = JAP }
+	enable = {
+		num_of_military_factories > 95
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = -220 }
+	ai_strategy = { type = building_target id = dockyard value = 75 }
+	ai_strategy = { type = building_target id = fuel_silo value = 18 }
+	ai_strategy = { type = building_target id = synthetic_refinery value = 16 }
+	ai_strategy = { type = building_target id = air_base value = 12 }
+	ai_strategy = { type = building_target id = naval_base value = 12 }
+}
+
+DHGE_AI_Construct_JAP_Post_China_Navy = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		OR = {
+			has_global_flag = SJW_Japanese_Victory
+			has_global_flag = DHGE_jap_post_china_pivot_ready
+			date > 1940.1.1
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = building_target id = dockyard value = 70 }
+	ai_strategy = { type = building_target id = fuel_silo value = 14 }
+	ai_strategy = { type = building_target id = synthetic_refinery value = 12 }
+}
+
+DHGE_AI_Construct_JAP_Peace_Civ = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_country_flag = DHGE_ai_stance_JAP_pacific_peace
+		has_war = no
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = -25 }
+	ai_strategy = { type = building_target id = industrial_complex value = 120 }
+}
+
+#######################################
+# Italy (Fix 1939 37-Mil + Fuel Deficit)
+#######################################
+DHGE_AI_Construct_ITA_War_Industry = {
+	allowed = { original_tag = ITA }
+	enable = {
+		OR = {
+			date > 1936.6.1
+			has_war = yes
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 50 }
+	ai_strategy = { type = building_target id = arms_factory value = 110 }
+	ai_strategy = { type = building_target id = synthetic_refinery value = 6 }
+	ai_strategy = { type = building_target id = fuel_silo value = 10 }
+	ai_strategy = { type = building_target id = anti_air_building value = 8 }
+}
+
+#######################################
+# Germany (Fix 1941+ Arms Target Drop 200 -> 100 & Air Defense)
+#######################################
+DHGE_AI_Construct_GER_Late_War = {
+	allowed = { original_tag = GER }
+	enable = {
+		date > 1940.6.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = building_target id = arms_factory value = 205 }
+	ai_strategy = { type = building_target id = synthetic_refinery value = 36 }
+	ai_strategy = { type = building_target id = anti_air_building value = 30 }
+	ai_strategy = { type = building_target id = radar_station value = 12 }
+}
+
+DHGE_AI_Construct_GER_Mil_Soft_Cap = {
+	allowed = { original_tag = GER }
+	enable = {
+		num_of_military_factories > 195
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = -185 }
+	ai_strategy = { type = building_target id = synthetic_refinery value = 45 }
+	ai_strategy = { type = building_target id = anti_air_building value = 40 }
+	ai_strategy = { type = building_target id = fuel_silo value = 18 }
+	ai_strategy = { type = building_target id = radar_station value = 16 }
+}
+
+DHGE_AI_Construct_GER_Atlantic_Def = {
+	allowed = { original_tag = GER }
+	enable = {
+		has_country_flag = DHGE_ai_stance_GER_atlantic_def
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = building_target id = dockyard value = 50 }
+	ai_strategy = { type = building_target id = radar_station value = 10 }
+	ai_strategy = { type = building_target id = anti_air_building value = 20 }
+}
+
+#######################################
+# United Kingdom (Fix 1939+ Arms Target Drop 200 -> 100 + Air/Radar)
+#######################################
+DHGE_AI_Construct_ENG_War_Industry = {
+	allowed = { original_tag = ENG }
+	enable = {
+		OR = {
+			date > 1938.1.1
+			has_war = yes
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 45 }
+	ai_strategy = { type = building_target id = arms_factory value = 220 }
+	ai_strategy = { type = building_target id = dockyard value = 65 }
+	ai_strategy = { type = building_target id = radar_station value = 10 }
+	ai_strategy = { type = building_target id = anti_air_building value = 15 }
+}
+
+#######################################
+# United States (Arsenal of Democracy + Fortress Americas Stance)
+#######################################
+DHGE_AI_Construct_USA_Arsenal = {
+	allowed = { original_tag = USA }
+	enable = {
+		date > 1939.1.1
+		NOT = { has_country_flag = DHGE_ai_stance_USA_fortress_americas }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = building_target id = arms_factory value = 380 }
+	ai_strategy = { type = building_target id = dockyard value = 120 }
+	ai_strategy = { type = building_target id = air_base value = 12 }
+}
+
+DHGE_AI_Construct_USA_Fortress_Americas = {
+	allowed = { original_tag = USA }
+	enable = {
+		has_country_flag = DHGE_ai_stance_USA_fortress_americas
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = building_target id = industrial_complex value = 350 }
+	ai_strategy = { type = building_target id = dockyard value = 110 }
+	ai_strategy = { type = building_target id = radar_station value = 12 }
+}
+
+#######################################
+# Nationalist China (Hard Brake on 228-MIL / 219-CIV Snowball — NEVER set high industrial_complex target!)
+#######################################
+DHGE_AI_Construct_CHI_Early_Cap = {
+	allowed = { original_tag = CHI }
+	enable = {
+		num_of_military_factories > 25
+		NOT = {
+			has_game_rule = {
+				rule = DHGE_SINO_JAP_BALANCE
+				option = DHGE_SJ_CLASSIC_LITE
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = -160 }
+	ai_strategy = { type = building_target id = infrastructure value = 90 }
+	ai_strategy = { type = building_target id = anti_air_building value = 16 }
+	ai_strategy = { type = building_target id = supply_node value = 8 }
+}
+
+DHGE_AI_Construct_CHI_Mid_Cap = {
+	allowed = { original_tag = CHI }
+	enable = {
+		num_of_military_factories > 42
+		NOT = {
+			has_game_rule = {
+				rule = DHGE_SINO_JAP_BALANCE
+				option = DHGE_SJ_CLASSIC_LITE
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	# Override DH _DH_Default (+70) & EQUIPMENT_PRODUCTION_* (+300) without snowballing CIVs!
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = -500 }
+	ai_strategy = { type = building_target id = infrastructure value = 140 }
+	ai_strategy = { type = building_target id = anti_air_building value = 30 }
+	ai_strategy = { type = building_target id = bunker value = 30 }
+	ai_strategy = { type = building_target id = supply_node value = 12 }
+}
+
+#######################################
+# Universal Wartime Airfield & Anti-Air Resilience
+#######################################
+DHGE_AI_Construct_Wartime_Air_Infra = {
+	enable = {
+		has_war = yes
+		num_of_military_factories > 39
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = building_target id = anti_air_building value = 12 }
+	ai_strategy = { type = building_target id = fuel_silo value = 6 }
+}

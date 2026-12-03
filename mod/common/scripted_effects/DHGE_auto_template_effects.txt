@@ -1,0 +1,837 @@
+# Automation Hub v3 — High-Combat-Power DH 1.1.1.6 Division Template Engine (Phase 3)
+# All subunits verified against DH common/units/*.txt; combat widths optimized for DH common/terrain/00_terrain.txt:
+#   plains=96/+48, farmland/urban/desert=90/+45(+30), forest/jungle=84/+42, hills=80/+40, marsh=78/+26, mountain=70/+20
+# Strictly obeys REGIMENTAL_SUPPORT_REQUIRED_BATTALIONS = { 3 } (00_defines.lua:877) and can_be_parachuted = yes on T4c.
+# Three-Gate Anti-Deficit Protection: Tech Gate + Stockpile Gate + Archetype-Delta Flow Gate.
+# Blocked upgrades emit DHGE_sig_tpl_want_tech_bucket / DHGE_sig_tpl_want_eq_cat to pull Research & Production.
+
+# 1. Infantry Line: T1 (18w Econ) -> T2 (22.5w Main Line) -> T2b (23w Heavy Assault, strictly <=3 reg_sup)
+DHGE_at_sync_infantry_effect = {
+	if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { var = DHGE_at_inf_stage value = 1 compare = greater_than_or_equals } }
+			has_tech = Small_Arms_1900
+			DHGE_at_can_afford_15_xp_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -15 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Standard Infantry" } }
+			division_template = {
+				name = "DHGE Standard Infantry"
+				is_locked = no
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+					infantry = { x = 2 y = 0 }
+					infantry = { x = 2 y = 1 }
+					infantry = { x = 2 y = 2 }
+				}
+				support = {
+					artillery_battery = { x = 0 y = 0 }
+				}
+			}
+			if = {
+				limit = { has_tech = Engineers has_tech = Support_Company }
+				set_division_template_lock = { division_template = "DHGE Standard Infantry" is_locked = yes }
+				add_units_to_division_template = {
+					template_name = "DHGE Standard Infantry"
+					support = { engineer = 0 }
+				}
+				set_division_template_lock = { division_template = "DHGE Standard Infantry" is_locked = no }
+			}
+		}
+		set_variable = { DHGE_at_inf_stage = 1 }
+		set_variable = { DHGE_at_blocked_reason = 0 }
+		set_variable = { DHGE_auto_last_event_id = 11 }
+	}
+	else_if = {
+		# T2 (22.5w): 10 inf (4+3+3 = 3 full cols) + 1 art_bat + 3 reg_sup (2 field_guns + 1 fire_support) + 5 support
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			check_variable = { DHGE_at_inf_stage = 1 }
+			DHGE_at_can_afford_15_xp_trigger = yes
+		}
+		if = {
+			limit = {
+				has_tech = Artillery_1910
+				has_tech = Heavy_Weapons_1916
+				has_tech = Anti_Tank_Gun_1935
+				has_tech = Anti_Aircraft_Gun_1935
+				has_tech = Engineers
+				has_tech = Recon_1900
+				has_tech = Support_Company
+			}
+			if = {
+				limit = {
+					DHGE_at_gate_t2_inf_stock_flow_trigger = yes
+				}
+				if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -15 }
+				if = {
+					limit = { NOT = { has_template = "DHGE Main Infantry" } }
+					division_template = {
+						name = "DHGE Main Infantry"
+						is_locked = no
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 0 y = 3 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+							infantry = { x = 2 y = 0 }
+							infantry = { x = 2 y = 1 }
+							infantry = { x = 2 y = 2 }
+							artillery_battalion = { x = 3 y = 0 }
+						}
+						regimental_support = {
+							field_guns = { x = 0 y = 0 }
+							field_guns = { x = 1 y = 0 }
+							fire_support = { x = 2 y = 0 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							recon = { x = 0 y = 1 }
+							artillery_battery = { x = 0 y = 2 }
+							anti_air_battery = { x = 0 y = 3 }
+							anti_tank_company = { x = 0 y = 4 }
+						}
+					}
+				}
+				set_variable = { DHGE_at_inf_stage = 2 }
+				set_variable = { DHGE_at_blocked_reason = 0 }
+				set_variable = { DHGE_sig_tpl_want_eq_cat = 0 }
+				set_variable = { DHGE_auto_last_event_id = 12 }
+			}
+			else = {
+				# Stockpile/flow blocked -> pull Auto-Production!
+				set_variable = { DHGE_at_blocked_reason = 2 }
+				if = { limit = { check_variable = { num_equipment@artillery_equipment < 150 } } set_variable = { DHGE_sig_tpl_want_eq_cat = 4 } }
+				else_if = { limit = { check_variable = { num_equipment@anti_tank_equipment < 80 } } set_variable = { DHGE_sig_tpl_want_eq_cat = 5 } }
+				else_if = { limit = { check_variable = { num_equipment@anti_air_equipment < 80 } } set_variable = { DHGE_sig_tpl_want_eq_cat = 6 } }
+				else = { set_variable = { DHGE_sig_tpl_want_eq_cat = 3 } }
+			}
+		}
+		else = {
+			# Tech blocked -> pull Smart Research!
+			set_variable = { DHGE_at_blocked_reason = 1 }
+			if = { limit = { OR = { NOT = { has_tech = Anti_Tank_Gun_1935 } NOT = { has_tech = Anti_Aircraft_Gun_1935 } } } set_variable = { DHGE_sig_tpl_want_tech_bucket = 4 } }
+			else_if = { limit = { NOT = { has_tech = Heavy_Weapons_1916 } } set_variable = { DHGE_sig_tpl_want_tech_bucket = 3 } }
+			else = { set_variable = { DHGE_sig_tpl_want_tech_bucket = 6 } }
+		}
+	}
+	else_if = {
+		# T2b (23.0w Heavy Assault): 9 inf (3+3+3 = 3 full cols) + 2 art_bat + STRICTLY 3 reg_sup (2 field_guns + 1 fire_support) + 6 support
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			check_variable = { DHGE_at_inf_stage = 2 }
+			check_variable = { var = num_of_military_factories value = 25 compare = greater_than_or_equals }
+			has_tech = Artillery_1935
+			has_tech = Logistics_Company_1900
+			has_tech = Motorized_1916
+			DHGE_at_can_afford_10_xp_trigger = yes
+			DHGE_at_gate_t2b_inf_stock_flow_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -10 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Assault Infantry" } }
+			division_template = {
+				name = "DHGE Assault Infantry"
+				is_locked = no
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+					infantry = { x = 2 y = 0 }
+					infantry = { x = 2 y = 1 }
+					infantry = { x = 2 y = 2 }
+					artillery_battalion = { x = 3 y = 0 }
+					artillery_battalion = { x = 3 y = 1 }
+				}
+				regimental_support = {
+					field_guns = { x = 0 y = 0 }
+					field_guns = { x = 1 y = 0 }
+					fire_support = { x = 2 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					recon = { x = 0 y = 1 }
+					artillery_battery = { x = 0 y = 2 }
+					anti_air_battery = { x = 0 y = 3 }
+					anti_tank_company = { x = 0 y = 4 }
+					logistics_company = { x = 1 y = 0 }
+				}
+			}
+		}
+		set_variable = { DHGE_at_inf_stage = 3 }
+		set_variable = { DHGE_at_blocked_reason = 0 }
+		set_variable = { DHGE_auto_last_event_id = 13 }
+	}
+}
+
+# 2. Armor Line: T3a (24w Light) -> T3b (30w Medium) -> T3c/T3d (42w Breakthrough)
+DHGE_at_sync_armor_effect = {
+	if = {
+		# T3a (24.0w): 6 light_armor + 6 motorized + 6 support (no towed 3w AA/AT line battalions!)
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { var = DHGE_at_arm_stage value = 1 compare = greater_than_or_equals } }
+			DHGE_at_can_afford_20_xp_trigger = yes
+		}
+		if = {
+			limit = {
+				has_tech = Motorized_1932
+				has_tech = Light_Tank_1934
+				has_tech = Engineers
+				has_tech = Recon_1916
+				has_tech = Logistics_Company_1900
+				has_tech = Maintenance_Company_1900
+				has_tech = Support_Company
+			}
+			if = {
+				limit = { DHGE_at_gate_t3a_arm_stock_flow_trigger = yes }
+				if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -20 }
+				if = {
+					limit = { NOT = { has_template = "DHGE Light Armor" } }
+					division_template = {
+						name = "DHGE Light Armor"
+						is_locked = no
+						regiments = {
+							light_armor = { x = 0 y = 0 }
+							light_armor = { x = 0 y = 1 }
+							light_armor = { x = 0 y = 2 }
+							light_armor = { x = 1 y = 0 }
+							light_armor = { x = 1 y = 1 }
+							light_armor = { x = 1 y = 2 }
+							motorized = { x = 2 y = 0 }
+							motorized = { x = 2 y = 1 }
+							motorized = { x = 2 y = 2 }
+							motorized = { x = 3 y = 0 }
+							motorized = { x = 3 y = 1 }
+							motorized = { x = 3 y = 2 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							mot_recon = { x = 0 y = 1 }
+							artillery_battery = { x = 0 y = 2 }
+							anti_air_battery = { x = 0 y = 3 }
+							logistics_company = { x = 0 y = 4 }
+							maintenance_company = { x = 1 y = 0 }
+						}
+					}
+				}
+				set_variable = { DHGE_at_arm_stage = 1 }
+				set_variable = { DHGE_at_blocked_reason = 0 }
+				set_variable = { DHGE_auto_last_event_id = 21 }
+			}
+			else = {
+				set_variable = { DHGE_at_blocked_reason = 2 }
+				if = { limit = { check_variable = { num_equipment@light_armor_equipment < 200 } } set_variable = { DHGE_sig_tpl_want_eq_cat = 9 } }
+				else = { set_variable = { DHGE_sig_tpl_want_eq_cat = 7 } }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_auto_profile = 2 } }
+			set_variable = { DHGE_sig_tpl_want_tech_bucket = 5 }
+		}
+	}
+	else_if = {
+		# T3b (30.0w Medium Armor): 7 medium_armor (4+3) + 8 motorized (4+4 = 4 full cols) + 6 support (+ optional TD/SPAA reg_sup only when unlocked & stocked)
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			check_variable = { DHGE_at_arm_stage = 1 }
+			DHGE_at_can_afford_25_xp_trigger = yes
+		}
+		if = {
+			limit = {
+				has_tech = Medium_Tank_1936
+				has_tech = Motorized_1932
+				has_tech = Signal_Company_1914
+				has_tech = Engineers
+				has_tech = Recon_1916
+				has_tech = Logistics_Company_1900
+				has_tech = Maintenance_Company_1900
+			}
+			if = {
+				limit = { DHGE_at_gate_t3b_arm_stock_flow_trigger = yes }
+				if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -25 }
+				if = {
+					limit = { NOT = { has_template = "DHGE Medium Armor" } }
+					division_template = {
+						name = "DHGE Medium Armor"
+						is_locked = no
+						regiments = {
+							medium_armor = { x = 0 y = 0 }
+							medium_armor = { x = 0 y = 1 }
+							medium_armor = { x = 0 y = 2 }
+							medium_armor = { x = 0 y = 3 }
+							medium_armor = { x = 1 y = 0 }
+							medium_armor = { x = 1 y = 1 }
+							medium_armor = { x = 1 y = 2 }
+							motorized = { x = 2 y = 0 }
+							motorized = { x = 2 y = 1 }
+							motorized = { x = 2 y = 2 }
+							motorized = { x = 2 y = 3 }
+							motorized = { x = 3 y = 0 }
+							motorized = { x = 3 y = 1 }
+							motorized = { x = 3 y = 2 }
+							motorized = { x = 3 y = 3 }
+						}
+						support = {
+							engineer = { x = 0 y = 0 }
+							mot_recon = { x = 0 y = 1 }
+							logistics_company = { x = 0 y = 2 }
+							maintenance_company = { x = 0 y = 3 }
+							signal_company = { x = 0 y = 4 }
+							anti_air_battery = { x = 1 y = 0 }
+						}
+					}
+					# Only attach TD regimental support if player actually unlocked a TD model & has stock!
+					if = {
+						limit = {
+							has_tech = Anti_Tank_Gun_1940
+							OR = { has_tech = Medium_TD_1939 has_tech = Light_TD_1936 has_tech = Light_TD_1934 }
+							check_variable = { num_equipment@medium_tank_destroyer_equipment > 15 }
+						}
+						set_division_template_lock = { division_template = "DHGE Medium Armor" is_locked = yes }
+						add_units_to_division_template = {
+							template_name = "DHGE Medium Armor"
+							regimental_support = { medium_tank_destroyer_support = 0 }
+						}
+						set_division_template_lock = { division_template = "DHGE Medium Armor" is_locked = no }
+					}
+					if = {
+						limit = {
+							has_tech = Anti_Aircraft_Gun_1935
+							OR = { has_tech = Medium_SPAA_1939 has_tech = Light_SPAA_1936 has_tech = Light_SPAA_1934 }
+							has_equipment = { medium_tank_aa_equipment > 15 }
+						}
+						set_division_template_lock = { division_template = "DHGE Medium Armor" is_locked = yes }
+						add_units_to_division_template = {
+							template_name = "DHGE Medium Armor"
+							regimental_support = { medium_sp_anti_air_support = 1 }
+						}
+						set_division_template_lock = { division_template = "DHGE Medium Armor" is_locked = no }
+					}
+				}
+				set_variable = { DHGE_at_arm_stage = 2 }
+				set_variable = { DHGE_at_blocked_reason = 0 }
+				set_variable = { DHGE_auto_last_event_id = 22 }
+			}
+			else = {
+				set_variable = { DHGE_at_blocked_reason = 2 }
+				if = { limit = { check_variable = { num_equipment@medium_armor_equipment < 240 } } set_variable = { DHGE_sig_tpl_want_eq_cat = 10 } }
+				else = { set_variable = { DHGE_sig_tpl_want_eq_cat = 7 } }
+			}
+		}
+		else = {
+			set_variable = { DHGE_at_blocked_reason = 1 }
+			set_variable = { DHGE_sig_tpl_want_tech_bucket = 5 }
+		}
+	}
+	else_if = {
+		# T3c/T3d (42.0w Breakthrough Armor): 10 medium_armor (5+5) + 11 mechanized/motorized (4+4+3 = 5 full cols)
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			check_variable = { DHGE_at_arm_stage = 2 }
+			has_tech = Medium_Tank_1939
+			check_variable = { var = num_of_military_factories value = 40 compare = greater_than_or_equals }
+			DHGE_at_can_afford_25_xp_trigger = yes
+			DHGE_at_gate_t3c_arm_stock_flow_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -25 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Breakthrough Armor" } }
+			if = {
+				limit = {
+					has_tech = APC_1941
+					check_variable = { num_equipment@APC_equipment > 500 }
+				}
+				division_template = {
+					name = "DHGE Breakthrough Armor"
+					is_locked = no
+					regiments = {
+						medium_armor = { x = 0 y = 0 }
+						medium_armor = { x = 0 y = 1 }
+						medium_armor = { x = 0 y = 2 }
+						medium_armor = { x = 0 y = 3 }
+						medium_armor = { x = 0 y = 4 }
+						medium_armor = { x = 1 y = 0 }
+						medium_armor = { x = 1 y = 1 }
+						medium_armor = { x = 1 y = 2 }
+						medium_armor = { x = 1 y = 3 }
+						medium_armor = { x = 1 y = 4 }
+						mechanized = { x = 2 y = 0 }
+						mechanized = { x = 2 y = 1 }
+						mechanized = { x = 2 y = 2 }
+						mechanized = { x = 2 y = 3 }
+						mechanized = { x = 3 y = 0 }
+						mechanized = { x = 3 y = 1 }
+						mechanized = { x = 3 y = 2 }
+						mechanized = { x = 3 y = 3 }
+						mechanized = { x = 4 y = 0 }
+						mechanized = { x = 4 y = 1 }
+						mechanized = { x = 4 y = 2 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						mot_recon = { x = 0 y = 1 }
+						logistics_company = { x = 0 y = 2 }
+						maintenance_company = { x = 0 y = 3 }
+						signal_company = { x = 0 y = 4 }
+						anti_air_battery = { x = 1 y = 0 }
+					}
+				}
+			}
+			else = {
+				division_template = {
+					name = "DHGE Breakthrough Armor"
+					is_locked = no
+					regiments = {
+						medium_armor = { x = 0 y = 0 }
+						medium_armor = { x = 0 y = 1 }
+						medium_armor = { x = 0 y = 2 }
+						medium_armor = { x = 0 y = 3 }
+						medium_armor = { x = 0 y = 4 }
+						medium_armor = { x = 1 y = 0 }
+						medium_armor = { x = 1 y = 1 }
+						medium_armor = { x = 1 y = 2 }
+						medium_armor = { x = 1 y = 3 }
+						medium_armor = { x = 1 y = 4 }
+						motorized = { x = 2 y = 0 }
+						motorized = { x = 2 y = 1 }
+						motorized = { x = 2 y = 2 }
+						motorized = { x = 2 y = 3 }
+						motorized = { x = 3 y = 0 }
+						motorized = { x = 3 y = 1 }
+						motorized = { x = 3 y = 2 }
+						motorized = { x = 3 y = 3 }
+						motorized = { x = 4 y = 0 }
+						motorized = { x = 4 y = 1 }
+						motorized = { x = 4 y = 2 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						mot_recon = { x = 0 y = 1 }
+						logistics_company = { x = 0 y = 2 }
+						maintenance_company = { x = 0 y = 3 }
+						signal_company = { x = 0 y = 4 }
+						anti_air_battery = { x = 1 y = 0 }
+					}
+				}
+			}
+		}
+		set_variable = { DHGE_at_arm_stage = 3 }
+		set_variable = { DHGE_at_blocked_reason = 0 }
+		set_variable = { DHGE_auto_last_event_id = 23 }
+	}
+}
+
+# 3. Motorized / Mechanized Mobile Infantry (22.5w)
+DHGE_at_sync_motorized_effect = {
+	if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { var = DHGE_at_mot_stage value = 1 compare = greater_than_or_equals } }
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Signal_Company_1914
+			DHGE_at_can_afford_20_xp_trigger = yes
+			DHGE_at_gate_mot_stock_flow_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -20 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Motorized Infantry" } }
+			division_template = {
+				name = "DHGE Motorized Infantry"
+				is_locked = no
+				regiments = {
+					motorized = { x = 0 y = 0 }
+					motorized = { x = 0 y = 1 }
+					motorized = { x = 0 y = 2 }
+					motorized = { x = 0 y = 3 }
+					motorized = { x = 1 y = 0 }
+					motorized = { x = 1 y = 1 }
+					motorized = { x = 1 y = 2 }
+					motorized = { x = 2 y = 0 }
+					motorized = { x = 2 y = 1 }
+					motorized = { x = 2 y = 2 }
+					motorized_artillery_battalion = { x = 3 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					mot_recon = { x = 0 y = 1 }
+					logistics_company = { x = 0 y = 2 }
+					anti_air_battery = { x = 0 y = 3 }
+					signal_company = { x = 0 y = 4 }
+				}
+			}
+		}
+		set_variable = { DHGE_at_mot_stage = 1 }
+		set_variable = { DHGE_auto_last_event_id = 31 }
+	}
+	else_if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			check_variable = { DHGE_at_mot_stage = 1 }
+			has_tech = APC_1941
+			has_tech = Maintenance_Company_1900
+			DHGE_at_can_afford_15_xp_trigger = yes
+			DHGE_at_gate_mech_stock_flow_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -15 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Mechanized Infantry" } }
+			division_template = {
+				name = "DHGE Mechanized Infantry"
+				is_locked = no
+				regiments = {
+					mechanized = { x = 0 y = 0 }
+					mechanized = { x = 0 y = 1 }
+					mechanized = { x = 0 y = 2 }
+					mechanized = { x = 0 y = 3 }
+					mechanized = { x = 1 y = 0 }
+					mechanized = { x = 1 y = 1 }
+					mechanized = { x = 1 y = 2 }
+					mechanized = { x = 2 y = 0 }
+					mechanized = { x = 2 y = 1 }
+					mechanized = { x = 2 y = 2 }
+					motorized_artillery_battalion = { x = 3 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					mot_recon = { x = 0 y = 1 }
+					logistics_company = { x = 0 y = 2 }
+					maintenance_company = { x = 0 y = 3 }
+					signal_company = { x = 0 y = 4 }
+					anti_air_battery = { x = 1 y = 0 }
+				}
+			}
+		}
+		set_variable = { DHGE_at_mot_stage = 2 }
+		set_variable = { DHGE_auto_last_event_id = 32 }
+	}
+}
+
+# 4a. Mountaineer (T4a 23.0w: 3x23=69w exact fit for DH 70w mountains, 3 reg_sup)
+DHGE_at_sync_mountaineer_effect = {
+	if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { var = DHGE_at_mtn_stage value = 1 compare = greater_than_or_equals } }
+			has_tech = Mountain_Warfare
+			has_tech = Artillery_1910
+			has_tech = Heavy_Weapons_1916
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Logistics_Company_1900
+			has_tech = Motorized_1916
+			has_tech = Support_Company
+			DHGE_at_can_afford_15_xp_trigger = yes
+			DHGE_at_gate_sf_stock_flow_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -15 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Mountain Division" } }
+			division_template = {
+				name = "DHGE Mountain Division"
+				is_locked = no
+				regiments = {
+					mountaineers = { x = 0 y = 0 }
+					mountaineers = { x = 0 y = 1 }
+					mountaineers = { x = 0 y = 2 }
+					mountaineers = { x = 1 y = 0 }
+					mountaineers = { x = 1 y = 1 }
+					mountaineers = { x = 1 y = 2 }
+					mountaineers = { x = 2 y = 0 }
+					mountaineers = { x = 2 y = 1 }
+					mountaineers = { x = 2 y = 2 }
+					artillery_battalion = { x = 3 y = 0 }
+					artillery_battalion = { x = 3 y = 1 }
+				}
+				regimental_support = {
+					field_guns = { x = 0 y = 0 }
+					field_guns = { x = 1 y = 0 }
+					fire_support = { x = 2 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					recon = { x = 0 y = 1 }
+					artillery_battery = { x = 0 y = 2 }
+					anti_air_battery = { x = 0 y = 3 }
+					logistics_company = { x = 0 y = 4 }
+				}
+			}
+		}
+		set_variable = { DHGE_at_mtn_stage = 1 }
+		set_variable = { DHGE_auto_last_event_id = 41 }
+	}
+}
+
+# 4b. Marine (T4b 24.0w: 4x24=96w atoll/plains amphibious assault; uses pioneer_support when unlocked)
+DHGE_at_sync_marine_effect = {
+	if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { var = DHGE_at_mar_stage value = 1 compare = greater_than_or_equals } }
+			check_variable = { DHGE_sig_has_coast = 1 }
+			has_tech = Naval_Landing_Forces
+			has_tech = Artillery_1910
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Logistics_Company_1900
+			has_tech = Motorized_1916
+			has_tech = Support_Company
+			DHGE_at_can_afford_15_xp_trigger = yes
+			DHGE_at_gate_sf_stock_flow_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -15 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Marine Division" } }
+			if = {
+				limit = { has_tech = Pioneers }
+				division_template = {
+					name = "DHGE Marine Division"
+					is_locked = no
+					regiments = {
+						marine = { x = 0 y = 0 }
+						marine = { x = 0 y = 1 }
+						marine = { x = 0 y = 2 }
+						marine = { x = 0 y = 3 }
+						marine = { x = 1 y = 0 }
+						marine = { x = 1 y = 1 }
+						marine = { x = 1 y = 2 }
+						marine = { x = 2 y = 0 }
+						marine = { x = 2 y = 1 }
+						marine = { x = 2 y = 2 }
+						artillery_battalion_light = { x = 3 y = 0 }
+						artillery_battalion_light = { x = 3 y = 1 }
+					}
+					support = {
+						pioneer_support = { x = 0 y = 0 }
+						recon = { x = 0 y = 1 }
+						artillery_battery = { x = 0 y = 2 }
+						anti_air_battery = { x = 0 y = 3 }
+						logistics_company = { x = 0 y = 4 }
+					}
+				}
+			}
+			else = {
+				division_template = {
+					name = "DHGE Marine Division"
+					is_locked = no
+					regiments = {
+						marine = { x = 0 y = 0 }
+						marine = { x = 0 y = 1 }
+						marine = { x = 0 y = 2 }
+						marine = { x = 0 y = 3 }
+						marine = { x = 1 y = 0 }
+						marine = { x = 1 y = 1 }
+						marine = { x = 1 y = 2 }
+						marine = { x = 2 y = 0 }
+						marine = { x = 2 y = 1 }
+						marine = { x = 2 y = 2 }
+						artillery_battalion_light = { x = 3 y = 0 }
+						artillery_battalion_light = { x = 3 y = 1 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						recon = { x = 0 y = 1 }
+						artillery_battery = { x = 0 y = 2 }
+						anti_air_battery = { x = 0 y = 3 }
+						logistics_company = { x = 0 y = 4 }
+					}
+				}
+			}
+		}
+		set_variable = { DHGE_at_mar_stage = 1 }
+		set_variable = { DHGE_auto_last_event_id = 45 }
+	}
+}
+
+# 4c. Paratrooper (T4c 16.0w: 100% verified can_be_parachuted = yes across every subunit!)
+DHGE_at_sync_paratrooper_effect = {
+	if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { var = DHGE_at_par_stage value = 1 compare = greater_than_or_equals } }
+			has_tech = Static_Line
+			has_tech = Artillery_1910
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Logistics_Company_1900
+			has_tech = Motorized_1916
+			has_tech = Support_Company
+			DHGE_at_can_afford_15_xp_trigger = yes
+			DHGE_at_gate_sf_stock_flow_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -15 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Airborne Division" } }
+			division_template = {
+				name = "DHGE Airborne Division"
+				is_locked = no
+				regiments = {
+					paratrooper = { x = 0 y = 0 }
+					paratrooper = { x = 0 y = 1 }
+					paratrooper = { x = 0 y = 2 }
+					paratrooper = { x = 0 y = 3 }
+					paratrooper = { x = 1 y = 0 }
+					paratrooper = { x = 1 y = 1 }
+					paratrooper = { x = 1 y = 2 }
+					paratrooper = { x = 1 y = 3 }
+				}
+				regimental_support = {
+					field_guns = { x = 0 y = 0 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					recon = { x = 0 y = 1 }
+					artillery_battery = { x = 0 y = 2 }
+					anti_air_battery = { x = 0 y = 3 }
+					logistics_company = { x = 0 y = 4 }
+				}
+			}
+		}
+		set_variable = { DHGE_at_par_stage = 1 }
+		set_variable = { DHGE_auto_last_event_id = 51 }
+	}
+}
+
+# 5a. Coastal / Fort Defense Garrison (T5a 18.0w: 9 garrison + eng + aa + artS)
+DHGE_at_sync_coast_effect = {
+	if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { DHGE_at_cst_done = 1 } }
+			has_tech = Heavy_Weapons_1905
+			has_tech = Engineers
+			has_tech = Support_Company
+			DHGE_at_can_afford_10_xp_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -10 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Coastal Defense" } }
+			division_template = {
+				name = "DHGE Coastal Defense"
+				is_locked = no
+				regiments = {
+					garrison = { x = 0 y = 0 }
+					garrison = { x = 0 y = 1 }
+					garrison = { x = 0 y = 2 }
+					garrison = { x = 1 y = 0 }
+					garrison = { x = 1 y = 1 }
+					garrison = { x = 1 y = 2 }
+					garrison = { x = 2 y = 0 }
+					garrison = { x = 2 y = 1 }
+					garrison = { x = 2 y = 2 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+					anti_air_battery = { x = 0 y = 1 }
+					artillery_battery = { x = 0 y = 2 }
+				}
+			}
+		}
+		set_variable = { DHGE_at_cst_done = 1 }
+		set_variable = { DHGE_auto_last_event_id = 62 }
+	}
+}
+
+# 5b. Occupation Police (T5b 12.0w: 6 cavalry + military_police, gated by Military_Police_1900)
+DHGE_at_sync_garrison_effect = {
+	if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { DHGE_at_gar_done = 1 } }
+			has_tech = Military_Police_1900
+			has_tech = Support_Company
+			DHGE_at_can_afford_10_xp_trigger = yes
+		}
+		if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -10 }
+		if = {
+			limit = { NOT = { has_template = "DHGE Security Garrison" } }
+			division_template = {
+				name = "DHGE Security Garrison"
+				is_locked = no
+				regiments = {
+					cavalry = { x = 0 y = 0 }
+					cavalry = { x = 0 y = 1 }
+					cavalry = { x = 0 y = 2 }
+					cavalry = { x = 1 y = 0 }
+					cavalry = { x = 1 y = 1 }
+					cavalry = { x = 1 y = 2 }
+				}
+				support = {
+					military_police = { x = 0 y = 0 }
+				}
+			}
+		}
+		set_variable = { DHGE_at_gar_done = 1 }
+		set_variable = { DHGE_auto_last_event_id = 61 }
+	}
+}
+
+# Convert legacy regular infantry divisions to highest ready DHGE Infantry template
+DHGE_at_convert_legacy_infantry_effect = {
+	if = {
+		limit = { DHGE_at_convert_inf_ready_trigger = yes }
+		if = {
+			limit = { has_template = "DHGE Main Infantry" }
+			every_country_division = {
+				limit = {
+					division_has_majority_template = infantry
+					NOT = { division_has_battalion_in_template = field_guns }
+					NOT = { division_has_battalion_in_template = SS_infantry }
+					NOT = { division_has_battalion_in_template = militia }
+					NOT = { division_has_battalion_in_template = garrison }
+				}
+				change_division_template = { division_template = "DHGE Main Infantry" }
+			}
+		}
+		else_if = {
+			limit = { has_template = "DHGE Standard Infantry" }
+			every_country_division = {
+				limit = {
+					division_has_majority_template = infantry
+					NOT = { division_has_battalion_in_template = field_guns }
+					NOT = { division_has_battalion_in_template = SS_infantry }
+					NOT = { division_has_battalion_in_template = militia }
+					NOT = { division_has_battalion_in_template = garrison }
+				}
+				change_division_template = { division_template = "DHGE Standard Infantry" }
+			}
+		}
+		set_variable = { DHGE_auto_last_event_id = 71 }
+	}
+}
+
+# Phase 3 Evolution Patrol (respects Profile 5 emergency lock on high-cost upgrades)
+DHGE_at_monthly_evolve_effect = {
+	if = {
+		limit = { DHGE_at_unlocked_trigger = yes }
+		set_variable = { DHGE_sig_tpl_want_tech_bucket = 0 }
+		DHGE_at_sync_infantry_effect = yes
+		if = {
+			limit = { NOT = { check_variable = { DHGE_auto_profile = 5 } } }
+			DHGE_at_sync_armor_effect = yes
+			DHGE_at_sync_motorized_effect = yes
+			DHGE_at_sync_mountaineer_effect = yes
+			DHGE_at_sync_marine_effect = yes
+			DHGE_at_sync_paratrooper_effect = yes
+		}
+		DHGE_at_sync_coast_effect = yes
+		DHGE_at_sync_garrison_effect = yes
+	}
+}

@@ -1,0 +1,590 @@
+scripted_gui = {
+	DHGE_auto_topbar_entry = {
+		context_type = player_context
+		window_name = "DHGE_auto_topbar_entry"
+		parent_window_token = top_bar
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+		}
+
+		effects = {
+			DHGE_auto_open_button_click = {
+				DHGE_auto_init_effect = yes
+				DHGE_atr_sense_resources_effect = yes
+				set_variable = { DHGE_auto_hub_open = 1 }
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Main Hub Frame (Global Strategy Bar + 6 Tabs + Status Footer)
+	DHGE_auto_hub_window = {
+		context_type = player_context
+		window_name = "DHGE_auto_hub_window"
+		dirty = DHGE_auto_ui_dirty
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_auto_hub_open = 1 }
+		}
+
+		effects = {
+			DHGE_hub_close_btn_click = {
+				set_variable = { DHGE_auto_hub_open = 0 }
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+			DHGE_hub_profile_btn_click = {
+				add_to_variable = { DHGE_auto_profile = 1 }
+				if = {
+					limit = { check_variable = { DHGE_auto_profile > 5 } }
+					set_variable = { DHGE_auto_profile = 1 }
+				}
+				set_variable = { DHGE_auto_profile_user_locked = 1 }
+				DHGE_auto_apply_profile_effect = yes
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+			DHGE_hub_waryear_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_auto_target_war_year < 1937 } }
+					set_variable = { DHGE_auto_target_war_year = 1938 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_auto_target_war_year = 1938 } }
+					set_variable = { DHGE_auto_target_war_year = 1939 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_auto_target_war_year = 1939 } }
+					set_variable = { DHGE_auto_target_war_year = 1941 }
+				}
+				else = {
+					set_variable = { DHGE_auto_target_war_year = 1936 }
+				}
+				set_variable = { DHGE_auto_war_year_user_locked = 1 }
+				DHGE_auto_sense_phase0_effect = yes
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+			DHGE_hub_mode_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_auto_free_mode = 1 } }
+					set_variable = { DHGE_auto_free_mode = 0 }
+				}
+				else = {
+					set_variable = { DHGE_auto_free_mode = 1 }
+				}
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+			DHGE_hub_emergency_stop_btn_click = {
+				DHGE_auto_emergency_stop_effect = yes
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+
+			DHGE_tab_1_btn_click = { set_variable = { DHGE_auto_tab = 1 } add_to_variable = { DHGE_auto_ui_dirty = 1 } }
+			DHGE_tab_2_btn_click = { set_variable = { DHGE_auto_tab = 2 } add_to_variable = { DHGE_auto_ui_dirty = 1 } }
+			DHGE_tab_3_btn_click = { set_variable = { DHGE_auto_tab = 3 } add_to_variable = { DHGE_auto_ui_dirty = 1 } }
+			DHGE_tab_4_btn_click = { set_variable = { DHGE_auto_tab = 4 } add_to_variable = { DHGE_auto_ui_dirty = 1 } }
+			DHGE_tab_5_btn_click = { set_variable = { DHGE_auto_tab = 5 } add_to_variable = { DHGE_auto_ui_dirty = 1 } }
+			DHGE_tab_6_btn_click = {
+				set_variable = { DHGE_auto_tab = 6 }
+				DHGE_atr_sense_resources_effect = yes
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Tab 1: Closed-Loop Overview
+	DHGE_auto_tab1_window = {
+		context_type = player_context
+		window_name = "DHGE_auto_tab1_window"
+		parent_window_name = "DHGE_auto_hub_window"
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_auto_hub_open = 1 }
+			check_variable = { DHGE_auto_tab = 1 }
+		}
+
+		effects = {
+			DHGE_ov_enable_all_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ar_mode = 0 } }
+					set_variable = { DHGE_ar_mode = 3 }
+				}
+				set_variable = { DHGE_ar_target_slots = 4 }
+				set_variable = { DHGE_at_auto_evolve = 1 }
+				set_variable = { DHGE_ap_enabled = 1 }
+				set_variable = { DHGE_ac_enabled = 1 }
+				set_variable = { DHGE_atr_enabled = 1 }
+				DHGE_auto_sense_phase0_effect = yes
+				DHGE_atr_weekly_tick_effect = yes
+				DHGE_ap_sync_economy_modifier_effect = yes
+				DHGE_ap_phase0_tick_effect = yes
+				DHGE_ar_refresh_bucket_scores_effect = yes
+				DHGE_ar_dispatch_all_effect = yes
+				DHGE_ac_dispatch_all_effect = yes
+				set_variable = { DHGE_auto_last_event_id = 306 }
+			}
+			DHGE_ov_restore_content_btn_click = {
+				DHGE_auto_restore_content_follow_effect = yes
+			}
+			DHGE_ov_sense_now_btn_click = {
+				DHGE_auto_sense_phase0_effect = yes
+				DHGE_ar_refresh_bucket_scores_effect = yes
+			}
+		}
+
+		triggers = {
+			DHGE_ov_restore_content_btn_click_enabled = {
+				OR = {
+					check_variable = { DHGE_auto_profile_user_locked = 1 }
+					check_variable = { DHGE_auto_war_year_user_locked = 1 }
+				}
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Tab 2: Smart Research v3
+	DHGE_auto_tab2_window = {
+		context_type = player_context
+		window_name = "DHGE_auto_tab2_window"
+		parent_window_name = "DHGE_auto_hub_window"
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_auto_hub_open = 1 }
+			check_variable = { DHGE_auto_tab = 2 }
+		}
+
+		effects = {
+			DHGE_ar_mode_btn_click = {
+				add_to_variable = { DHGE_ar_mode = 1 }
+				if = {
+					limit = { check_variable = { DHGE_ar_mode > 3 } }
+					set_variable = { DHGE_ar_mode = 0 }
+				}
+				DHGE_ar_refresh_bucket_scores_effect = yes
+				DHGE_ar_dispatch_all_effect = yes
+			}
+			DHGE_ar_ind_style_btn_click = {
+				add_to_variable = { DHGE_ar_ind_style = 1 }
+				if = {
+					limit = { check_variable = { DHGE_ar_ind_style > 2 } }
+					set_variable = { DHGE_ar_ind_style = 0 }
+				}
+			}
+			DHGE_ar_slots_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ar_target_slots = 1 } }
+					set_variable = { DHGE_ar_target_slots = 2 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_ar_target_slots = 2 } }
+					set_variable = { DHGE_ar_target_slots = 4 }
+				}
+				else = {
+					set_variable = { DHGE_ar_target_slots = 1 }
+				}
+				DHGE_ar_dispatch_all_effect = yes
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+			DHGE_ar_track_btn_click = {
+				if = {
+					limit = { check_variable = { var = DHGE_ar_track value = 1 compare = less_than_or_equals } }
+					set_variable = { DHGE_ar_track = 2 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_ar_track = 2 } }
+					set_variable = { DHGE_ar_track = 3 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_ar_track = 3 } }
+					set_variable = { DHGE_ar_track = 4 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_ar_track = 4 } }
+					set_variable = { DHGE_ar_track = 5 }
+				}
+				else = {
+					set_variable = { DHGE_ar_track = 0 }
+				}
+			}
+			DHGE_ar_ahead_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ar_ahead_mode = 1 } }
+					set_variable = { DHGE_ar_ahead_mode = 0 }
+				}
+				else = {
+					set_variable = { DHGE_ar_ahead_mode = 1 }
+				}
+			}
+			DHGE_ar_gap_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ar_obsolete_gap = 2 } }
+					set_variable = { DHGE_ar_obsolete_gap = 3 }
+				}
+				else = {
+					set_variable = { DHGE_ar_obsolete_gap = 2 }
+				}
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Tab 3: High-Combat Templates v3
+	DHGE_auto_tab3_window = {
+		context_type = player_context
+		window_name = "DHGE_auto_tab3_window"
+		parent_window_name = "DHGE_auto_hub_window"
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_auto_hub_open = 1 }
+			check_variable = { DHGE_auto_tab = 3 }
+		}
+
+		effects = {
+			DHGE_at_evolve_toggle_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_at_auto_evolve = 1 } }
+					set_variable = { DHGE_at_auto_evolve = 0 }
+				}
+				else = {
+					set_variable = { DHGE_at_auto_evolve = 1 }
+				}
+			}
+			DHGE_at_convert_inf_btn_click = { DHGE_at_convert_legacy_infantry_effect = yes }
+			DHGE_at_inf_btn_click = { DHGE_at_sync_infantry_effect = yes }
+			DHGE_at_arm_btn_click = { DHGE_at_sync_armor_effect = yes }
+			DHGE_at_mot_btn_click = { DHGE_at_sync_motorized_effect = yes }
+			DHGE_at_mtn_btn_click = { DHGE_at_sync_mountaineer_effect = yes }
+			DHGE_at_mar_btn_click = { DHGE_at_sync_marine_effect = yes }
+			DHGE_at_par_btn_click = { DHGE_at_sync_paratrooper_effect = yes }
+			DHGE_at_cst_btn_click = { DHGE_at_sync_coast_effect = yes }
+			DHGE_at_gar_btn_click = { DHGE_at_sync_garrison_effect = yes }
+		}
+
+		triggers = {
+			DHGE_at_inf_btn_click_enabled = { DHGE_at_inf_action_ready_trigger = yes }
+			DHGE_at_arm_btn_click_enabled = { DHGE_at_arm_action_ready_trigger = yes }
+			DHGE_at_mot_btn_click_enabled = { DHGE_at_mot_action_ready_trigger = yes }
+			DHGE_at_mtn_btn_click_enabled = { DHGE_at_mtn_action_ready_trigger = yes }
+			DHGE_at_mar_btn_click_enabled = { DHGE_at_mar_action_ready_trigger = yes }
+			DHGE_at_par_btn_click_enabled = { DHGE_at_par_action_ready_trigger = yes }
+			DHGE_at_cst_btn_click_enabled = { DHGE_at_cst_action_ready_trigger = yes }
+			DHGE_at_gar_btn_click_enabled = { DHGE_at_gar_action_ready_trigger = yes }
+			DHGE_at_convert_inf_btn_click_enabled = { DHGE_at_convert_inf_ready_trigger = yes }
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Tab 4: Hybrid Closed-Loop Production v3
+	DHGE_auto_tab4_window = {
+		context_type = player_context
+		window_name = "DHGE_auto_tab4_window"
+		parent_window_name = "DHGE_auto_hub_window"
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_auto_hub_open = 1 }
+			check_variable = { DHGE_auto_tab = 4 }
+		}
+
+		effects = {
+			DHGE_ap_toggle_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ap_enabled = 1 } }
+					set_variable = { DHGE_ap_enabled = 0 }
+					DHGE_ap_sync_economy_modifier_effect = yes
+				}
+				else = {
+					set_variable = { DHGE_ap_enabled = 1 }
+					DHGE_auto_sense_phase0_effect = yes
+					DHGE_ap_sync_economy_modifier_effect = yes
+				}
+			}
+			DHGE_ap_lines_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ap_auto_lines = 1 } }
+					set_variable = { DHGE_ap_auto_lines = 0 }
+				}
+				else = {
+					set_variable = { DHGE_ap_auto_lines = 1 }
+				}
+			}
+			DHGE_ap_variants_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ap_auto_variants = 1 } }
+					set_variable = { DHGE_ap_auto_variants = 0 }
+				}
+				else = {
+					set_variable = { DHGE_ap_auto_variants = 1 }
+				}
+			}
+			DHGE_ap_conv_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ac_conv_enabled = 1 } }
+					set_variable = { DHGE_ac_conv_enabled = 0 }
+				}
+				else = {
+					set_variable = { DHGE_ac_conv_enabled = 1 }
+				}
+			}
+			DHGE_ap_run_now_btn_click = {
+				DHGE_auto_sense_phase0_effect = yes
+				if = {
+					limit = { check_variable = { DHGE_ap_enabled = 1 } }
+					DHGE_ap_phase0_tick_effect = yes
+				}
+			}
+		}
+
+		triggers = {
+			DHGE_ap_run_now_btn_click_enabled = {
+				check_variable = { DHGE_ap_enabled = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Tab 5: Auto-Construction Maximizer v3
+	DHGE_auto_tab5_window = {
+		context_type = player_context
+		window_name = "DHGE_auto_tab5_window"
+		parent_window_name = "DHGE_auto_hub_window"
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_auto_hub_open = 1 }
+			check_variable = { DHGE_auto_tab = 5 }
+		}
+
+		effects = {
+			DHGE_ac_toggle_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ac_enabled = 1 } }
+					set_variable = { DHGE_ac_enabled = 0 }
+				}
+				else = {
+					set_variable = { DHGE_ac_enabled = 1 }
+					DHGE_ac_dispatch_all_effect = yes
+				}
+			}
+			DHGE_ac_preset_btn_click = {
+				add_to_variable = { DHGE_ac_preset = 1 }
+				if = {
+					limit = { check_variable = { DHGE_ac_preset > 4 } }
+					set_variable = { DHGE_ac_preset = 0 }
+				}
+			}
+			DHGE_ac_cancel_btn_click = {
+				set_variable = { DHGE_ac_enabled = 0 }
+				DHGE_ac_cancel_all_effect = yes
+				set_variable = { DHGE_auto_last_event_id = 198 }
+			}
+			DHGE_ac_reserve_btn_click = {
+				add_to_variable = { DHGE_ac_reserve_civs = 5 }
+				if = {
+					limit = { check_variable = { DHGE_ac_reserve_civs > 20 } }
+					set_variable = { DHGE_ac_reserve_civs = 0 }
+				}
+			}
+			DHGE_ac_batch_btn_click = {
+				add_to_variable = { DHGE_ac_batch_civs = 5 }
+				if = {
+					limit = { check_variable = { DHGE_ac_batch_civs > 15 } }
+					set_variable = { DHGE_ac_batch_civs = 5 }
+				}
+			}
+			DHGE_ac_slots_btn_click = {
+				add_to_variable = { DHGE_ac_max_slots = 1 }
+				if = {
+					limit = { check_variable = { DHGE_ac_max_slots > 3 } }
+					set_variable = { DHGE_ac_max_slots = 1 }
+				}
+			}
+			DHGE_ac_floor_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ac_money_floor = 0 } }
+					set_variable = { DHGE_ac_money_floor = 200 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_ac_money_floor = 200 } }
+					set_variable = { DHGE_ac_money_floor = 500 }
+				}
+				else = {
+					set_variable = { DHGE_ac_money_floor = 0 }
+				}
+			}
+			DHGE_ac_keystone_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ac_keystone_enabled = 1 } }
+					set_variable = { DHGE_ac_keystone_enabled = 0 }
+				}
+				else = {
+					set_variable = { DHGE_ac_keystone_enabled = 1 }
+				}
+			}
+			DHGE_ac_rail_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ac_rail_enabled = 1 } }
+					set_variable = { DHGE_ac_rail_enabled = 0 }
+				}
+				else = {
+					set_variable = { DHGE_ac_rail_enabled = 1 }
+				}
+			}
+			DHGE_ac_conv_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ac_conv_enabled = 1 } }
+					set_variable = { DHGE_ac_conv_enabled = 0 }
+				}
+				else = {
+					set_variable = { DHGE_ac_conv_enabled = 1 }
+				}
+			}
+		}
+
+		triggers = {
+			DHGE_ac_cancel_btn_click_enabled = { DHGE_ac_has_active_project_trigger = yes }
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Tab 6: Auto-Trade & Resource Balancing (Pillar 5)
+	DHGE_auto_tab6_window = {
+		context_type = player_context
+		window_name = "DHGE_auto_tab6_window"
+		parent_window_name = "DHGE_auto_hub_window"
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_auto_hub_open = 1 }
+			check_variable = { DHGE_auto_tab = 6 }
+		}
+
+		effects = {
+			DHGE_atr_toggle_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_atr_enabled = 1 } }
+					set_variable = { DHGE_atr_enabled = 0 }
+					DHGE_atr_clear_all_effect = yes
+					DHGE_atr_sense_resources_effect = yes
+				}
+				else = {
+					set_variable = { DHGE_atr_enabled = 1 }
+					DHGE_atr_weekly_tick_effect = yes
+				}
+			}
+			DHGE_atr_autolaw_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_atr_auto_law = 1 } }
+					set_variable = { DHGE_atr_auto_law = 0 }
+				}
+				else = {
+					set_variable = { DHGE_atr_auto_law = 1 }
+				}
+			}
+			DHGE_atr_run_now_btn_click = {
+				set_variable = { DHGE_atr_enabled = 1 }
+				DHGE_atr_weekly_tick_effect = yes
+			}
+			DHGE_atr_reserve_btn_click = {
+				add_to_variable = { DHGE_atr_reserve_civs = 5 }
+				if = {
+					limit = { check_variable = { DHGE_atr_reserve_civs > 15 } }
+					set_variable = { DHGE_atr_reserve_civs = 0 }
+				}
+			}
+			DHGE_atr_step_btn_click = {
+				add_to_variable = { DHGE_atr_max_step = 1 }
+				if = {
+					limit = { check_variable = { DHGE_atr_max_step > 3 } }
+					set_variable = { DHGE_atr_max_step = 1 }
+				}
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Topbar Live Auto-Research HUD (docked cleanly under Auto Hub button; shows managed slots, tech names & live %)
+	DHGE_ar_topbar_hud = {
+		context_type = player_context
+		window_name = "DHGE_ar_topbar_hud"
+		parent_window_token = top_bar
+		dirty = DHGE_auto_ui_dirty
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_ar_leased_slots > 0 }
+		}
+
+		effects = {
+			DHGE_ar_hud_open_btn_click = {
+				set_variable = { DHGE_auto_hub_open = 1 }
+				set_variable = { DHGE_auto_tab = 2 }
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+		}
+
+		triggers = {
+			DHGE_ar_hud_s3_visible = { check_variable = { var = DHGE_ar_leased_slots value = 3 compare = greater_than_or_equals } }
+			DHGE_ar_hud_s4_visible = { check_variable = { var = DHGE_ar_leased_slots value = 4 compare = greater_than_or_equals } }
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	# Non-blocking Auto-Research Completion Toast Banner (visible 2 weeks or click to dismiss; Esc-safe)
+	DHGE_ar_toast_window = {
+		context_type = player_context
+		window_name = "DHGE_ar_toast_window"
+		parent_window_token = top_bar
+		dirty = DHGE_auto_ui_dirty
+
+		visible = {
+			DHGE_auto_is_player_ger_trigger = yes
+			check_variable = { DHGE_ar_toast_weeks > 0 }
+			check_variable = { DHGE_ar_last_done_id > 0 }
+		}
+
+		effects = {
+			DHGE_ar_toast_close_btn_click = {
+				set_variable = { DHGE_ar_toast_weeks = 0 }
+				add_to_variable = { DHGE_auto_ui_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+}

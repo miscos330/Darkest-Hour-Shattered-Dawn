@@ -1,0 +1,999 @@
+# Automation Hub v3 — Auto-Construction Maximizer (Phase 2)
+# Building IDs (verified against DH 1.1.1.6 common/buildings/00_buildings.txt):
+#   1 = industrial_complex (4000)         2 = arms_factory (3200)
+#   3 = infrastructure (3000)             4 = energy_infrastructure (12000, keystone)
+#   5 = industrial_infrastructure (12000) 6 = synthetic_refinery (5400)
+#   7 = dockyard (2000, coastal)          8 = fuel_silo (3700)
+#   9 = anti_air_building (1000)         10 = radar_station (3375)
+#  11 = air_base (1800)                  12 = rail_way upgrade (450, via build_railway)
+#  13 = CIV -> MIL conversion (2400 base_cost_conversion)
+#
+# Key v3 upgrades:
+#   - True DH energy speed: 0.8 + 1.2 * energy_ratio (01_DH.lua:95,98)
+#   - Building-specific construction speed modifiers added to global speed
+#   - Deterministic Top-1 best-state scoring (replaces random_owned_controlled_state)
+#   - Strict gates on 12,000 IC keystone buildings (energy_infrastructure >=12 facs; industrial_infrastructure >=25 res)
+#   - Valid capital_scope PREV.id build_railway & ROOT.num_armies_in_state@THIS (per #10)
+#   - 1..3 concurrent slots
+
+DHGE_ac_release_slot1_effect = {
+	if = { limit = { has_decision = DHGE_ac_s1_civ5 } remove_decision = DHGE_ac_s1_civ5 }
+	if = { limit = { has_decision = DHGE_ac_s1_civ10 } remove_decision = DHGE_ac_s1_civ10 }
+	if = { limit = { has_decision = DHGE_ac_s1_civ15 } remove_decision = DHGE_ac_s1_civ15 }
+	clr_country_flag = DHGE_ac_s1_c5_armed
+	clr_country_flag = DHGE_ac_s1_c10_armed
+	clr_country_flag = DHGE_ac_s1_c15_armed
+	set_variable = { DHGE_ac_s1_active = 0 }
+	set_variable = { DHGE_ac_s1_state = 0 }
+	set_variable = { DHGE_ac_s1_btype = 0 }
+	set_variable = { DHGE_ac_s1_cost = 0 }
+	set_variable = { DHGE_ac_s1_prog = 0 }
+	set_variable = { DHGE_ac_s1_pct = 0 }
+	set_variable = { DHGE_ac_s1_civs = 0 }
+}
+
+DHGE_ac_release_slot2_effect = {
+	if = { limit = { has_decision = DHGE_ac_s2_civ5 } remove_decision = DHGE_ac_s2_civ5 }
+	if = { limit = { has_decision = DHGE_ac_s2_civ10 } remove_decision = DHGE_ac_s2_civ10 }
+	if = { limit = { has_decision = DHGE_ac_s2_civ15 } remove_decision = DHGE_ac_s2_civ15 }
+	clr_country_flag = DHGE_ac_s2_c5_armed
+	clr_country_flag = DHGE_ac_s2_c10_armed
+	clr_country_flag = DHGE_ac_s2_c15_armed
+	set_variable = { DHGE_ac_s2_active = 0 }
+	set_variable = { DHGE_ac_s2_state = 0 }
+	set_variable = { DHGE_ac_s2_btype = 0 }
+	set_variable = { DHGE_ac_s2_cost = 0 }
+	set_variable = { DHGE_ac_s2_prog = 0 }
+	set_variable = { DHGE_ac_s2_pct = 0 }
+	set_variable = { DHGE_ac_s2_civs = 0 }
+}
+
+DHGE_ac_release_slot3_effect = {
+	if = { limit = { has_decision = DHGE_ac_s3_civ5 } remove_decision = DHGE_ac_s3_civ5 }
+	if = { limit = { has_decision = DHGE_ac_s3_civ10 } remove_decision = DHGE_ac_s3_civ10 }
+	if = { limit = { has_decision = DHGE_ac_s3_civ15 } remove_decision = DHGE_ac_s3_civ15 }
+	clr_country_flag = DHGE_ac_s3_c5_armed
+	clr_country_flag = DHGE_ac_s3_c10_armed
+	clr_country_flag = DHGE_ac_s3_c15_armed
+	set_variable = { DHGE_ac_s3_active = 0 }
+	set_variable = { DHGE_ac_s3_state = 0 }
+	set_variable = { DHGE_ac_s3_btype = 0 }
+	set_variable = { DHGE_ac_s3_cost = 0 }
+	set_variable = { DHGE_ac_s3_prog = 0 }
+	set_variable = { DHGE_ac_s3_pct = 0 }
+	set_variable = { DHGE_ac_s3_civs = 0 }
+}
+
+DHGE_ac_cancel_all_effect = {
+	DHGE_ac_release_slot1_effect = yes
+	DHGE_ac_release_slot2_effect = yes
+	DHGE_ac_release_slot3_effect = yes
+}
+
+# Deterministic Top-1 best-state scorer for temp DHGE_ac_want_btype (1..13)
+# Excludes DHGE_ac_tmp_other1 & DHGE_ac_tmp_other2. Outputs DHGE_ac_picked_state & DHGE_ac_picked_cost.
+DHGE_ac_pick_best_state_effect = {
+	set_variable = { DHGE_ac_picked_state = 0 }
+	set_variable = { DHGE_ac_picked_cost = 0 }
+	set_temp_variable = { DHGE_ac_best_sc = -9999 }
+
+	# 1: industrial_complex
+	if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 1 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = industrial_complex
+				free_building_slots = { building = industrial_complex size > 0 include_locked = no include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = infrastructure_level }
+			multiply_temp_variable = { DHGE_ac_sc = 25 }
+			if = { limit = { days_since_last_strategic_bombing < 30 } subtract_from_temp_variable = { DHGE_ac_sc = 40 } }
+			if = { limit = { free_building_slots = { building = industrial_complex size > 4 include_locked = no } } add_to_temp_variable = { DHGE_ac_sc = 12 } }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 4000 }
+				}
+			}
+		}
+	}
+	# 2: arms_factory
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 2 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = arms_factory
+				free_building_slots = { building = arms_factory size > 0 include_locked = no include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = infrastructure_level }
+			multiply_temp_variable = { DHGE_ac_sc = 25 }
+			if = { limit = { days_since_last_strategic_bombing < 30 } subtract_from_temp_variable = { DHGE_ac_sc = 40 } }
+			if = { limit = { free_building_slots = { building = arms_factory size > 4 include_locked = no } } add_to_temp_variable = { DHGE_ac_sc = 10 } }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 3200 }
+				}
+			}
+		}
+	}
+	# 3: infrastructure (high free slots or rich strategic/coal resources)
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 3 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = infrastructure
+				free_building_slots = { building = infrastructure size > 0 include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = 0 }
+			if = { limit = { free_building_slots = { building = industrial_complex size > 7 include_locked = no } } add_to_temp_variable = { DHGE_ac_sc = 35 } }
+			else_if = { limit = { free_building_slots = { building = industrial_complex size > 4 include_locked = no } } add_to_temp_variable = { DHGE_ac_sc = 18 } }
+			add_to_temp_variable = { DHGE_ac_sc = resource@steel }
+			add_to_temp_variable = { DHGE_ac_sc = resource@oil }
+			add_to_temp_variable = { DHGE_ac_sc = resource@tungsten }
+			add_to_temp_variable = { DHGE_ac_sc = resource@chromium }
+			add_to_temp_variable = { DHGE_ac_sc = resource@aluminium }
+			if = { limit = { ROOT = { check_variable = { DHGE_sig_energy_crisis = 1 } } } add_to_temp_variable = { DHGE_ac_sc = resource@coal } }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 3000 }
+				}
+			}
+		}
+	}
+	# 4: energy_infrastructure (12,000 IC keystone: strictly >=12 factories & infra >=4)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_ac_want_btype = 4 }
+			check_variable = { DHGE_ac_keystone_enabled = 1 }
+			check_variable = { var = DHGE_ac_batch_civs value = 10 compare = greater_than_or_equals }
+		}
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				check_variable = { var = infrastructure_level value = 4 compare = greater_than_or_equals }
+				can_construct_building = energy_infrastructure
+				free_building_slots = { building = energy_infrastructure size > 0 include_locked = no }
+			}
+			set_temp_variable = { DHGE_ac_sc = industrial_complex_level }
+			add_to_temp_variable = { DHGE_ac_sc = arms_factory_level }
+			if = {
+				limit = {
+					check_variable = { var = DHGE_ac_sc value = 12 compare = greater_than_or_equals }
+					check_variable = { DHGE_ac_sc > DHGE_ac_best_sc }
+				}
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 12000 }
+				}
+			}
+		}
+	}
+	# 5: industrial_infrastructure (12,000 IC keystone: strictly >=25 strategic resources & infra >=4)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_ac_want_btype = 5 }
+			check_variable = { DHGE_ac_keystone_enabled = 1 }
+			check_variable = { var = DHGE_ac_batch_civs value = 10 compare = greater_than_or_equals }
+		}
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				check_variable = { var = infrastructure_level value = 4 compare = greater_than_or_equals }
+				can_construct_building = industrial_infrastructure
+				free_building_slots = { building = industrial_infrastructure size > 0 include_locked = no }
+			}
+			set_temp_variable = { DHGE_ac_sc = resource@steel }
+			add_to_temp_variable = { DHGE_ac_sc = resource@aluminium }
+			add_to_temp_variable = { DHGE_ac_sc = resource@tungsten }
+			add_to_temp_variable = { DHGE_ac_sc = resource@chromium }
+			add_to_temp_variable = { DHGE_ac_sc = resource@oil }
+			if = {
+				limit = {
+					check_variable = { var = DHGE_ac_sc value = 25 compare = greater_than_or_equals }
+					check_variable = { DHGE_ac_sc > DHGE_ac_best_sc }
+				}
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 12000 }
+				}
+			}
+		}
+	}
+	# 6: synthetic_refinery
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 6 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = synthetic_refinery
+				free_building_slots = { building = synthetic_refinery size > 0 include_locked = no include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = infrastructure_level }
+			multiply_temp_variable = { DHGE_ac_sc = 25 }
+			if = { limit = { days_since_last_strategic_bombing < 30 } subtract_from_temp_variable = { DHGE_ac_sc = 45 } }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 5400 }
+				}
+			}
+		}
+	}
+	# 7: dockyard
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 7 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				is_coastal = yes
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = dockyard
+				free_building_slots = { building = dockyard size > 0 include_locked = no include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = infrastructure_level }
+			multiply_temp_variable = { DHGE_ac_sc = 20 }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 2000 }
+				}
+			}
+		}
+	}
+	# 8: fuel_silo
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 8 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = fuel_silo
+				free_building_slots = { building = fuel_silo size > 0 include_locked = no include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = infrastructure_level }
+			multiply_temp_variable = { DHGE_ac_sc = 15 }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 3700 }
+				}
+			}
+		}
+	}
+	# 9: anti_air_building (prioritize bombed industrial states)
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 9 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = anti_air_building
+				free_building_slots = { building = anti_air_building size > 0 include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = arms_factory_level }
+			add_to_temp_variable = { DHGE_ac_sc = industrial_complex_level }
+			if = { limit = { days_since_last_strategic_bombing < 14 } add_to_temp_variable = { DHGE_ac_sc = 80 } }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 1000 }
+				}
+			}
+		}
+	}
+	# 10: radar_station
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 10 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = radar_station
+				free_building_slots = { building = radar_station size > 0 include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = arms_factory_level }
+			if = { limit = { is_coastal = yes } add_to_temp_variable = { DHGE_ac_sc = 25 } }
+			if = { limit = { days_since_last_strategic_bombing < 14 } add_to_temp_variable = { DHGE_ac_sc = 50 } }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 3375 }
+				}
+			}
+		}
+	}
+	# 11: air_base
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 11 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = air_base
+				free_building_slots = { building = air_base size > 0 include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = ROOT.num_armies_in_state@THIS }
+			multiply_temp_variable = { DHGE_ac_sc = 10 }
+			if = { limit = { is_coastal = yes } add_to_temp_variable = { DHGE_ac_sc = 10 } }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 1800 }
+				}
+			}
+		}
+	}
+	# 12: rail_way upgrade toward heavily-garrisoned front state (per #10: uses ROOT.num_armies_in_state@THIS)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_ac_want_btype = 12 }
+			check_variable = { DHGE_ac_rail_enabled = 1 }
+			check_variable = { var = DHGE_ac_rail_cd value = 0 compare = less_than_or_equals }
+		}
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_capital = no
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+			}
+			set_temp_variable = { DHGE_ac_sc = ROOT.num_armies_in_state@THIS }
+			if = {
+				limit = {
+					check_variable = { DHGE_ac_sc > 5 }
+					check_variable = { DHGE_ac_sc > DHGE_ac_best_sc }
+				}
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 450 }
+				}
+			}
+		}
+	}
+	# 13: Controlled wartime CIV -> MIL conversion (2400 IC base_cost_conversion)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_ac_want_btype = 13 }
+			check_variable = { DHGE_ac_conv_enabled = 1 }
+			check_variable = { num_of_civilian_factories > 20 }
+		}
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				check_variable = { industrial_complex_level > 1 }
+			}
+			set_temp_variable = { DHGE_ac_sc = infrastructure_level }
+			multiply_temp_variable = { DHGE_ac_sc = 20 }
+			add_to_temp_variable = { DHGE_ac_sc = industrial_complex_level }
+			if = { limit = { days_since_last_strategic_bombing < 30 } subtract_from_temp_variable = { DHGE_ac_sc = 40 } }
+			if = {
+				limit = { check_variable = { DHGE_ac_sc > DHGE_ac_best_sc } }
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 2400 }
+				}
+			}
+		}
+	}
+}
+
+# Dynamic Closed-Loop Inflection & Manual Preset Project Selector
+DHGE_ac_select_project_effect = {
+	set_temp_variable = { DHGE_ac_picked_btype = 0 }
+	set_variable = { DHGE_ac_picked_state = 0 }
+	set_variable = { DHGE_ac_picked_cost = 0 }
+	set_temp_variable = { DHGE_ac_want_btype = 2 }
+
+	if = {
+		limit = { check_variable = { DHGE_ac_preset = 0 } }
+		# Auto Closed-Loop Mode: Crisis overrides -> War Urgency Inflection -> Profile Mix
+		if = {
+			limit = { check_variable = { DHGE_sig_energy_crisis = 1 } check_variable = { DHGE_ac_rot = 0 } }
+			set_temp_variable = { DHGE_ac_want_btype = 4 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_sig_air_threat = 1 } check_variable = { DHGE_ac_rot = 1 } }
+			set_temp_variable = { DHGE_ac_want_btype = 9 }
+		}
+		else_if = {
+			limit = {
+				OR = { check_variable = { DHGE_sig_rubber_deficit = 1 } check_variable = { DHGE_sig_fuel_crisis = 1 } }
+				has_tech = Rudimentary_Oil_Refining
+				check_variable = { DHGE_ac_rot = 2 }
+			}
+			set_temp_variable = { DHGE_ac_want_btype = 6 }
+		}
+		else_if = {
+			limit = {
+				OR = { check_variable = { DHGE_sig_res_blockade = 1 } check_variable = { DHGE_sig_steel_deficit = 1 } }
+				check_variable = { DHGE_ac_rot = 3 }
+			}
+			set_temp_variable = { DHGE_ac_want_btype = 5 }
+		}
+		else_if = {
+			limit = {
+				has_war = yes
+				check_variable = { DHGE_ac_rail_enabled = 1 }
+				check_variable = { var = DHGE_ac_rail_cd value = 0 compare = less_than_or_equals }
+				check_variable = { DHGE_ac_rot = 4 }
+			}
+			set_temp_variable = { DHGE_ac_want_btype = 12 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { DHGE_ac_conv_enabled = 1 }
+				check_variable = { var = DHGE_sig_mil_shortage value = 2 compare = greater_than_or_equals }
+				check_variable = { num_of_civilian_factories > 20 }
+				check_variable = { DHGE_ac_rot = 3 }
+			}
+			set_temp_variable = { DHGE_ac_want_btype = 13 }
+		}
+		else_if = {
+			# Peace snowball phase (war_urgency < 30 & Profile != 5)
+			limit = {
+				check_variable = { DHGE_auto_war_urgency < 30 }
+				NOT = { check_variable = { DHGE_auto_profile = 5 } }
+				check_variable = { var = num_of_military_factories value = 10 compare = greater_than_or_equals }
+				check_variable = { DHGE_sig_mil_shortage < 2 }
+			}
+			if = { limit = { check_variable = { DHGE_ac_rot = 1 } } set_temp_variable = { DHGE_ac_want_btype = 3 } }
+			else_if = { limit = { check_variable = { DHGE_ac_rot = 3 } } set_temp_variable = { DHGE_ac_want_btype = 5 } }
+			else_if = { limit = { check_variable = { DHGE_ac_rot = 5 } check_variable = { DHGE_auto_profile = 3 } } set_temp_variable = { DHGE_ac_want_btype = 7 } }
+			else_if = { limit = { check_variable = { DHGE_ac_rot = 5 } NOT = { check_variable = { DHGE_auto_profile = 4 } } } set_temp_variable = { DHGE_ac_want_btype = 2 } }
+			else = { set_temp_variable = { DHGE_ac_want_btype = 1 } }
+		}
+		else_if = {
+			# Pre-war inflection (30 <= war_urgency < 65): 60% MIL / 20% CIV / 20% Synth-Dock-AA
+			limit = { check_variable = { DHGE_auto_war_urgency < 65 } NOT = { check_variable = { DHGE_auto_profile = 5 } } }
+			if = { limit = { check_variable = { DHGE_ac_rot = 0 } } set_temp_variable = { DHGE_ac_want_btype = 1 } }
+			else_if = { limit = { check_variable = { DHGE_ac_rot = 3 } check_variable = { DHGE_auto_profile = 3 } check_variable = { DHGE_sig_has_coast = 1 } } set_temp_variable = { DHGE_ac_want_btype = 7 } }
+			else_if = { limit = { check_variable = { DHGE_ac_rot = 5 } has_tech = Rudimentary_Oil_Refining } set_temp_variable = { DHGE_ac_want_btype = 6 } }
+			else = { set_temp_variable = { DHGE_ac_want_btype = 2 } }
+		}
+		else = {
+			# Wartime / High Urgency (>=65): 70% MIL / 20% Crisis / 10% Dockyard/Radar
+			if = { limit = { check_variable = { DHGE_ac_rot = 4 } check_variable = { DHGE_auto_profile = 3 } check_variable = { DHGE_sig_has_coast = 1 } } set_temp_variable = { DHGE_ac_want_btype = 7 } }
+			else_if = { limit = { check_variable = { DHGE_ac_rot = 5 } check_variable = { DHGE_auto_profile = 3 } } set_temp_variable = { DHGE_ac_want_btype = 10 } }
+			else = { set_temp_variable = { DHGE_ac_want_btype = 2 } }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ac_preset = 1 } }
+		if = { limit = { check_variable = { DHGE_ac_rot = 1 } } set_temp_variable = { DHGE_ac_want_btype = 3 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 3 } } set_temp_variable = { DHGE_ac_want_btype = 4 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 4 } } set_temp_variable = { DHGE_ac_want_btype = 5 } }
+		else = { set_temp_variable = { DHGE_ac_want_btype = 1 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ac_preset = 2 } }
+		if = { limit = { check_variable = { DHGE_ac_rot = 2 } } set_temp_variable = { DHGE_ac_want_btype = 6 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 4 } } set_temp_variable = { DHGE_ac_want_btype = 8 } }
+		else = { set_temp_variable = { DHGE_ac_want_btype = 2 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_ac_preset = 3 } }
+		if = { limit = { OR = { check_variable = { DHGE_ac_rot = 1 } check_variable = { DHGE_ac_rot = 5 } } } set_temp_variable = { DHGE_ac_want_btype = 10 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 3 } } set_temp_variable = { DHGE_ac_want_btype = 11 } }
+		else = { set_temp_variable = { DHGE_ac_want_btype = 9 } }
+	}
+	else = {
+		if = { limit = { check_variable = { DHGE_ac_rot = 0 } } set_temp_variable = { DHGE_ac_want_btype = 1 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 1 } } set_temp_variable = { DHGE_ac_want_btype = 2 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 2 } } set_temp_variable = { DHGE_ac_want_btype = 3 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 3 } } set_temp_variable = { DHGE_ac_want_btype = 6 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 4 } } set_temp_variable = { DHGE_ac_want_btype = 7 } }
+		else = { set_temp_variable = { DHGE_ac_want_btype = 9 } }
+	}
+
+	add_to_variable = { DHGE_ac_rot = 1 }
+	if = {
+		limit = { check_variable = { var = DHGE_ac_rot value = 6 compare = greater_than_or_equals } }
+		set_variable = { DHGE_ac_rot = 0 }
+	}
+
+	DHGE_ac_pick_best_state_effect = yes
+	if = {
+		limit = { NOT = { check_variable = { DHGE_ac_picked_state = 0 } } }
+		set_temp_variable = { DHGE_ac_picked_btype = DHGE_ac_want_btype }
+	}
+	else = {
+		# Fallbacks: arms_factory -> industrial_complex -> infrastructure -> anti_air_building
+		set_temp_variable = { DHGE_ac_want_btype = 2 }
+		DHGE_ac_pick_best_state_effect = yes
+		if = {
+			limit = { NOT = { check_variable = { DHGE_ac_picked_state = 0 } } }
+			set_temp_variable = { DHGE_ac_picked_btype = 2 }
+		}
+		else = {
+			set_temp_variable = { DHGE_ac_want_btype = 1 }
+			DHGE_ac_pick_best_state_effect = yes
+			if = {
+				limit = { NOT = { check_variable = { DHGE_ac_picked_state = 0 } } }
+				set_temp_variable = { DHGE_ac_picked_btype = 1 }
+			}
+			else = {
+				set_temp_variable = { DHGE_ac_want_btype = 3 }
+				DHGE_ac_pick_best_state_effect = yes
+				if = {
+					limit = { NOT = { check_variable = { DHGE_ac_picked_state = 0 } } }
+					set_temp_variable = { DHGE_ac_picked_btype = 3 }
+				}
+				else = {
+					set_temp_variable = { DHGE_ac_want_btype = 9 }
+					DHGE_ac_pick_best_state_effect = yes
+					if = {
+						limit = { NOT = { check_variable = { DHGE_ac_picked_state = 0 } } }
+						set_temp_variable = { DHGE_ac_picked_btype = 9 }
+					}
+				}
+			}
+		}
+	}
+}
+
+# Native Construction Queue dispatcher: immediately queues a real building into HOI4's native Construction Panel
+# (instant_build = no, ZERO hidden Civ-locking decisions, 100% visible progress & native Civ assignment!)
+DHGE_ac_queue_native_building_effect = {
+	if = {
+		limit = { check_variable = { DHGE_ac_q_btype = 12 } }
+		capital_scope = {
+			ROOT = { set_temp_variable = { DHGE_ac_cap_st = PREV.id } }
+		}
+		if = {
+			limit = {
+				NOT = { check_variable = { DHGE_ac_cap_st = 0 } }
+				NOT = { check_variable = { DHGE_ac_q_state = 0 } }
+			}
+			build_railway = {
+				level = 1
+				build_only_on_allied = yes
+				fallback = yes
+				start_state = var:DHGE_ac_cap_st
+				target_state = var:DHGE_ac_q_state
+			}
+			set_variable = { DHGE_ac_rail_cd = 6 }
+		}
+	}
+	else = {
+		var:DHGE_ac_q_state = {
+			if = {
+				limit = { is_owned_and_controlled_by = ROOT }
+				if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 1 } } }
+					add_building_construction = { type = industrial_complex level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { OR = { check_variable = { DHGE_ac_q_btype = 2 } check_variable = { DHGE_ac_q_btype = 13 } } } }
+					add_building_construction = { type = arms_factory level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 3 } } }
+					add_building_construction = { type = infrastructure level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 4 } } }
+					add_building_construction = { type = energy_infrastructure level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 5 } } }
+					add_building_construction = { type = industrial_infrastructure level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 6 } } }
+					add_building_construction = { type = synthetic_refinery level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 7 } } }
+					add_building_construction = { type = dockyard level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 8 } } }
+					add_building_construction = { type = fuel_silo level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 9 } } }
+					add_building_construction = { type = anti_air_building level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 10 } } }
+					add_building_construction = { type = radar_station level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 11 } } }
+					add_building_construction = { type = air_base level = 1 instant_build = no }
+				}
+			}
+		}
+	}
+}
+
+# Record completed native-queue building metrics & log (NO instant_build — HOI4 native queue built it!)
+DHGE_ac_record_done_effect = {
+	if = {
+		limit = { check_variable = { DHGE_ac_fin_btype = 1 } }
+		add_to_variable = { DHGE_ac_built_civ = 1 }
+		add_to_variable = { DHGE_ac_total_built = 1 }
+		set_variable = { DHGE_auto_last_event_id = 101 }
+	}
+	else_if = {
+		limit = { OR = { check_variable = { DHGE_ac_fin_btype = 2 } check_variable = { DHGE_ac_fin_btype = 13 } } }
+		add_to_variable = { DHGE_ac_built_mil = 1 }
+		add_to_variable = { DHGE_ac_total_built = 1 }
+		set_variable = { DHGE_auto_last_event_id = 102 }
+	}
+	else = {
+		add_to_variable = { DHGE_ac_built_other = 1 }
+		add_to_variable = { DHGE_ac_total_built = 1 }
+		set_variable = { DHGE_auto_last_event_id = 103 }
+	}
+	var:DHGE_ac_fin_state = {
+		log = "DHGE_AC_DONE btype=[?PREV.DHGE_ac_fin_btype|0] state=[THIS.GetName]"
+	}
+}
+
+# Compute how many native-queue Civilian Factories remain unallocated across our tracked native slots
+DHGE_ac_pick_slot_civs_effect = {
+	set_temp_variable = { DHGE_ac_slot_civs = 0 }
+	if = {
+		limit = {
+			num_of_available_civilian_factories > 0
+			OR = {
+				check_variable = { DHGE_auto_free_mode = 1 }
+				check_variable = { DHGE_ac_money_floor = 0 }
+				check_variable = { var = money value = DHGE_ac_money_floor compare = greater_than_or_equals }
+			}
+		}
+		set_temp_variable = { DHGE_ac_free = num_of_available_civilian_factories }
+		subtract_from_temp_variable = { DHGE_ac_free = DHGE_ac_s1_civs }
+		subtract_from_temp_variable = { DHGE_ac_free = DHGE_ac_s2_civs }
+		subtract_from_temp_variable = { DHGE_ac_free = DHGE_ac_s3_civs }
+		subtract_from_temp_variable = { DHGE_ac_free = DHGE_ac_just_committed_civs }
+		# Guarantee Slot 1 always queues a real native building if player has >= 5 available Civs and Slot 1 is idle
+		if = {
+			limit = {
+				check_variable = { DHGE_ac_free < 1 }
+				check_variable = { DHGE_ac_s1_active = 0 }
+				num_of_available_civilian_factories > 4
+			}
+			set_temp_variable = { DHGE_ac_free = 5 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_ac_free > 0 } }
+			set_temp_variable = { DHGE_ac_slot_civs = DHGE_ac_free }
+			clamp_temp_variable = { var = DHGE_ac_slot_civs min = 1 max = 15 }
+		}
+	}
+}
+
+DHGE_ac_start_slot1_effect = {
+	if = {
+		limit = { check_variable = { DHGE_ac_s1_active = 0 } }
+		DHGE_ac_pick_slot_civs_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_ac_slot_civs > 0 } }
+			set_variable = { DHGE_ac_tmp_other1 = DHGE_ac_s2_state }
+			set_variable = { DHGE_ac_tmp_other2 = DHGE_ac_s3_state }
+			DHGE_ac_select_project_effect = yes
+			if = {
+				limit = { NOT = { check_variable = { DHGE_ac_picked_state = 0 } } }
+				set_variable = { DHGE_ac_s1_active = 1 }
+				set_variable = { DHGE_ac_s1_state = DHGE_ac_picked_state }
+				set_variable = { DHGE_ac_s1_btype = DHGE_ac_picked_btype }
+				set_variable = { DHGE_ac_s1_cost = DHGE_ac_picked_cost }
+				set_variable = { DHGE_ac_s1_prog = 0 }
+				set_variable = { DHGE_ac_s1_pct = 0 }
+				set_variable = { DHGE_ac_s1_civs = DHGE_ac_slot_civs }
+				add_to_temp_variable = { DHGE_ac_just_committed_civs = DHGE_ac_s1_civs }
+				set_variable = { DHGE_ac_q_state = DHGE_ac_s1_state }
+				set_variable = { DHGE_ac_q_btype = DHGE_ac_s1_btype }
+				DHGE_ac_queue_native_building_effect = yes
+				clear_variable = DHGE_ac_q_state
+				clear_variable = DHGE_ac_q_btype
+				var:DHGE_ac_s1_state = { log = "DHGE_AC_START slot=1 btype=[?PREV.DHGE_ac_s1_btype|0] state=[THIS.GetName] civs=[?PREV.DHGE_ac_s1_civs|0] cost=[?PREV.DHGE_ac_s1_cost|0]" }
+			}
+			clear_variable = DHGE_ac_picked_state
+			clear_variable = DHGE_ac_picked_cost
+			clear_variable = DHGE_ac_tmp_other1
+			clear_variable = DHGE_ac_tmp_other2
+		}
+	}
+}
+
+DHGE_ac_start_slot2_effect = {
+	if = {
+		limit = {
+			check_variable = { var = DHGE_ac_max_slots value = 2 compare = greater_than_or_equals }
+			check_variable = { DHGE_ac_s2_active = 0 }
+		}
+		DHGE_ac_pick_slot_civs_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_ac_slot_civs > 0 } }
+			set_variable = { DHGE_ac_tmp_other1 = DHGE_ac_s1_state }
+			set_variable = { DHGE_ac_tmp_other2 = DHGE_ac_s3_state }
+			DHGE_ac_select_project_effect = yes
+			if = {
+				limit = { NOT = { check_variable = { DHGE_ac_picked_state = 0 } } }
+				set_variable = { DHGE_ac_s2_active = 1 }
+				set_variable = { DHGE_ac_s2_state = DHGE_ac_picked_state }
+				set_variable = { DHGE_ac_s2_btype = DHGE_ac_picked_btype }
+				set_variable = { DHGE_ac_s2_cost = DHGE_ac_picked_cost }
+				set_variable = { DHGE_ac_s2_prog = 0 }
+				set_variable = { DHGE_ac_s2_pct = 0 }
+				set_variable = { DHGE_ac_s2_civs = DHGE_ac_slot_civs }
+				add_to_temp_variable = { DHGE_ac_just_committed_civs = DHGE_ac_s2_civs }
+				set_variable = { DHGE_ac_q_state = DHGE_ac_s2_state }
+				set_variable = { DHGE_ac_q_btype = DHGE_ac_s2_btype }
+				DHGE_ac_queue_native_building_effect = yes
+				clear_variable = DHGE_ac_q_state
+				clear_variable = DHGE_ac_q_btype
+				var:DHGE_ac_s2_state = { log = "DHGE_AC_START slot=2 btype=[?PREV.DHGE_ac_s2_btype|0] state=[THIS.GetName] civs=[?PREV.DHGE_ac_s2_civs|0] cost=[?PREV.DHGE_ac_s2_cost|0]" }
+			}
+			clear_variable = DHGE_ac_picked_state
+			clear_variable = DHGE_ac_picked_cost
+			clear_variable = DHGE_ac_tmp_other1
+			clear_variable = DHGE_ac_tmp_other2
+		}
+	}
+}
+
+DHGE_ac_start_slot3_effect = {
+	if = {
+		limit = {
+			check_variable = { var = DHGE_ac_max_slots value = 3 compare = greater_than_or_equals }
+			check_variable = { DHGE_ac_s3_active = 0 }
+		}
+		DHGE_ac_pick_slot_civs_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_ac_slot_civs > 0 } }
+			set_variable = { DHGE_ac_tmp_other1 = DHGE_ac_s1_state }
+			set_variable = { DHGE_ac_tmp_other2 = DHGE_ac_s2_state }
+			DHGE_ac_select_project_effect = yes
+			if = {
+				limit = { NOT = { check_variable = { DHGE_ac_picked_state = 0 } } }
+				set_variable = { DHGE_ac_s3_active = 1 }
+				set_variable = { DHGE_ac_s3_state = DHGE_ac_picked_state }
+				set_variable = { DHGE_ac_s3_btype = DHGE_ac_picked_btype }
+				set_variable = { DHGE_ac_s3_cost = DHGE_ac_picked_cost }
+				set_variable = { DHGE_ac_s3_prog = 0 }
+				set_variable = { DHGE_ac_s3_pct = 0 }
+				set_variable = { DHGE_ac_s3_civs = DHGE_ac_slot_civs }
+				add_to_temp_variable = { DHGE_ac_just_committed_civs = DHGE_ac_s3_civs }
+				set_variable = { DHGE_ac_q_state = DHGE_ac_s3_state }
+				set_variable = { DHGE_ac_q_btype = DHGE_ac_s3_btype }
+				DHGE_ac_queue_native_building_effect = yes
+				clear_variable = DHGE_ac_q_state
+				clear_variable = DHGE_ac_q_btype
+				var:DHGE_ac_s3_state = { log = "DHGE_AC_START slot=3 btype=[?PREV.DHGE_ac_s3_btype|0] state=[THIS.GetName] civs=[?PREV.DHGE_ac_s3_civs|0] cost=[?PREV.DHGE_ac_s3_cost|0]" }
+			}
+			clear_variable = DHGE_ac_picked_state
+			clear_variable = DHGE_ac_picked_cost
+			clear_variable = DHGE_ac_tmp_other1
+			clear_variable = DHGE_ac_tmp_other2
+		}
+	}
+}
+
+DHGE_ac_dispatch_all_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_ac_enabled = 1 }
+			num_of_available_civilian_factories > 0
+		}
+		# Auto-scale max tracked native queue slots up to 3 when nation has > 30 available Civs
+		if = {
+			limit = { num_of_available_civilian_factories > 30 check_variable = { DHGE_ac_max_slots < 3 } }
+			set_variable = { DHGE_ac_max_slots = 3 }
+		}
+		set_temp_variable = { DHGE_ac_just_committed_civs = 0 }
+		DHGE_ac_start_slot1_effect = yes
+		DHGE_ac_start_slot2_effect = yes
+		DHGE_ac_start_slot3_effect = yes
+	}
+}
+
+# Helper: compute building-type speed bonus into temp DHGE_ac_bspd (input temp DHGE_ac_cur_bt)
+DHGE_ac_compute_btype_spd_effect = {
+	set_temp_variable = { DHGE_ac_bspd = modifier@production_speed_buildings_factor }
+	if = { limit = { check_variable = { DHGE_ac_cur_bt = 1 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_industrial_complex_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 2 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_arms_factory_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 3 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_infrastructure_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 6 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_synthetic_refinery_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 7 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_dockyard_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 9 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_anti_air_building_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 10 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_radar_station_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 11 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_air_base_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 12 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_rail_way_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 13 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_arms_factory_factor } }
+	clamp_temp_variable = { var = DHGE_ac_bspd min = -0.6 max = 3.5 }
+	add_to_temp_variable = { DHGE_ac_bspd = 1.0 }
+}
+
+# Lightweight weekly native-queue progress mirror (replenishes HOI4's native Construction Queue right as lines finish)
+DHGE_ac_weekly_progress_effect = {
+	set_temp_variable = { DHGE_ac_pwr_wk = energy_ratio }
+	clamp_temp_variable = { var = DHGE_ac_pwr_wk min = 0.0 max = 1.0 }
+	multiply_temp_variable = { DHGE_ac_pwr_wk = 1.2 }
+	add_to_temp_variable = { DHGE_ac_pwr_wk = 0.8 }
+	multiply_temp_variable = { DHGE_ac_pwr_wk = 7.0 }
+
+	# Slot 1 mirror
+	if = {
+		limit = { check_variable = { DHGE_ac_s1_active = 1 } }
+		if = {
+			limit = { var:DHGE_ac_s1_state = { is_owned_and_controlled_by = ROOT } }
+			set_temp_variable = { DHGE_ac_cur_bt = DHGE_ac_s1_btype }
+			DHGE_ac_compute_btype_spd_effect = yes
+			set_variable = { DHGE_ac_tmp_inf = 0 }
+			var:DHGE_ac_s1_state = { ROOT = { set_variable = { DHGE_ac_tmp_inf = PREV.infrastructure_level } } }
+			set_temp_variable = { DHGE_ac_inf_m = DHGE_ac_tmp_inf }
+			clear_variable = DHGE_ac_tmp_inf
+			multiply_temp_variable = { DHGE_ac_inf_m = 0.2 }
+			add_to_temp_variable = { DHGE_ac_inf_m = 1.0 }
+			set_temp_variable = { DHGE_ac_gain = DHGE_ac_s1_civs }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_pwr_wk }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_bspd }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_inf_m }
+			add_to_variable = { DHGE_ac_s1_prog = DHGE_ac_gain }
+			if = {
+				limit = { check_variable = { var = DHGE_ac_s1_prog value = DHGE_ac_s1_cost compare = greater_than_or_equals } }
+				set_variable = { DHGE_ac_fin_state = DHGE_ac_s1_state }
+				set_variable = { DHGE_ac_fin_btype = DHGE_ac_s1_btype }
+				DHGE_ac_record_done_effect = yes
+				clear_variable = DHGE_ac_fin_state
+				clear_variable = DHGE_ac_fin_btype
+				DHGE_ac_release_slot1_effect = yes
+				if = { limit = { check_variable = { DHGE_ac_enabled = 1 } } DHGE_ac_start_slot1_effect = yes }
+			}
+			else = {
+				set_variable = { DHGE_ac_s1_pct = DHGE_ac_s1_prog }
+				multiply_variable = { DHGE_ac_s1_pct = 100 }
+				divide_variable = { DHGE_ac_s1_pct = DHGE_ac_s1_cost }
+				round_variable = DHGE_ac_s1_pct
+				clamp_variable = { var = DHGE_ac_s1_pct min = 0 max = 99 }
+			}
+		}
+		else = { DHGE_ac_release_slot1_effect = yes set_variable = { DHGE_auto_last_event_id = 199 } }
+	}
+
+	# Slot 2 mirror
+	if = {
+		limit = { check_variable = { DHGE_ac_s2_active = 1 } }
+		if = {
+			limit = { var:DHGE_ac_s2_state = { is_owned_and_controlled_by = ROOT } }
+			set_temp_variable = { DHGE_ac_cur_bt = DHGE_ac_s2_btype }
+			DHGE_ac_compute_btype_spd_effect = yes
+			set_variable = { DHGE_ac_tmp_inf = 0 }
+			var:DHGE_ac_s2_state = { ROOT = { set_variable = { DHGE_ac_tmp_inf = PREV.infrastructure_level } } }
+			set_temp_variable = { DHGE_ac_inf_m = DHGE_ac_tmp_inf }
+			clear_variable = DHGE_ac_tmp_inf
+			multiply_temp_variable = { DHGE_ac_inf_m = 0.2 }
+			add_to_temp_variable = { DHGE_ac_inf_m = 1.0 }
+			set_temp_variable = { DHGE_ac_gain = DHGE_ac_s2_civs }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_pwr_wk }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_bspd }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_inf_m }
+			add_to_variable = { DHGE_ac_s2_prog = DHGE_ac_gain }
+			if = {
+				limit = { check_variable = { var = DHGE_ac_s2_prog value = DHGE_ac_s2_cost compare = greater_than_or_equals } }
+				set_variable = { DHGE_ac_fin_state = DHGE_ac_s2_state }
+				set_variable = { DHGE_ac_fin_btype = DHGE_ac_s2_btype }
+				DHGE_ac_record_done_effect = yes
+				clear_variable = DHGE_ac_fin_state
+				clear_variable = DHGE_ac_fin_btype
+				DHGE_ac_release_slot2_effect = yes
+				if = { limit = { check_variable = { DHGE_ac_enabled = 1 } } DHGE_ac_start_slot2_effect = yes }
+			}
+			else = {
+				set_variable = { DHGE_ac_s2_pct = DHGE_ac_s2_prog }
+				multiply_variable = { DHGE_ac_s2_pct = 100 }
+				divide_variable = { DHGE_ac_s2_pct = DHGE_ac_s2_cost }
+				round_variable = DHGE_ac_s2_pct
+				clamp_variable = { var = DHGE_ac_s2_pct min = 0 max = 99 }
+			}
+		}
+		else = { DHGE_ac_release_slot2_effect = yes set_variable = { DHGE_auto_last_event_id = 199 } }
+	}
+
+	# Slot 3 mirror
+	if = {
+		limit = { check_variable = { DHGE_ac_s3_active = 1 } }
+		if = {
+			limit = { var:DHGE_ac_s3_state = { is_owned_and_controlled_by = ROOT } }
+			set_temp_variable = { DHGE_ac_cur_bt = DHGE_ac_s3_btype }
+			DHGE_ac_compute_btype_spd_effect = yes
+			set_variable = { DHGE_ac_tmp_inf = 0 }
+			var:DHGE_ac_s3_state = { ROOT = { set_variable = { DHGE_ac_tmp_inf = PREV.infrastructure_level } } }
+			set_temp_variable = { DHGE_ac_inf_m = DHGE_ac_tmp_inf }
+			clear_variable = DHGE_ac_tmp_inf
+			multiply_temp_variable = { DHGE_ac_inf_m = 0.2 }
+			add_to_temp_variable = { DHGE_ac_inf_m = 1.0 }
+			set_temp_variable = { DHGE_ac_gain = DHGE_ac_s3_civs }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_pwr_wk }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_bspd }
+			multiply_temp_variable = { DHGE_ac_gain = DHGE_ac_inf_m }
+			add_to_variable = { DHGE_ac_s3_prog = DHGE_ac_gain }
+			if = {
+				limit = { check_variable = { var = DHGE_ac_s3_prog value = DHGE_ac_s3_cost compare = greater_than_or_equals } }
+				set_variable = { DHGE_ac_fin_state = DHGE_ac_s3_state }
+				set_variable = { DHGE_ac_fin_btype = DHGE_ac_s3_btype }
+				DHGE_ac_record_done_effect = yes
+				clear_variable = DHGE_ac_fin_state
+				clear_variable = DHGE_ac_fin_btype
+				DHGE_ac_release_slot3_effect = yes
+				if = { limit = { check_variable = { DHGE_ac_enabled = 1 } } DHGE_ac_start_slot3_effect = yes }
+			}
+			else = {
+				set_variable = { DHGE_ac_s3_pct = DHGE_ac_s3_prog }
+				multiply_variable = { DHGE_ac_s3_pct = 100 }
+				divide_variable = { DHGE_ac_s3_pct = DHGE_ac_s3_cost }
+				round_variable = DHGE_ac_s3_pct
+				clamp_variable = { var = DHGE_ac_s3_pct min = 0 max = 99 }
+			}
+		}
+		else = { DHGE_ac_release_slot3_effect = yes set_variable = { DHGE_auto_last_event_id = 199 } }
+	}
+
+	# Always top up any newly freed Civilian Factories in the native Construction Queue
+	if = {
+		limit = { check_variable = { DHGE_ac_enabled = 1 } }
+		DHGE_ac_dispatch_all_effect = yes
+	}
+}

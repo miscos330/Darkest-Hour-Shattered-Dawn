@@ -1,0 +1,836 @@
+# Automation Hub v3.0.3 — Pillar 5: Crash-Free Auto-Trade & Strategic Resource Balancing (strictly player-only, is_ai = no)
+# Layer 1: Smart DH Trade Law tightening via explicit swap_ideas (law_free_trade -> law_export_focus at >=50 PP / -50 PP,
+#          then -> law_limited_exports -> law_closed_economy at >=155 PP / -150 PP).
+# Layer 2: Crash-free Export-Compensated Strategic Procurement via HOI4 1.20 verified dynamic modifier DHGE_dyn_auto_trade
+#          (country_resource_<res> + civilian_factory_use). Compensates for live modifier@min_export retention so 1 Civ
+#          ALWAYS delivers +8 true net domestic units, capped strictly at <=30% of total available Civs (min 2) while
+#          always honoring DHGE_atr_reserve_civs so Auto-Construction is never starved.
+# Layer 3: Broadcasts DHGE_sig_res_blockade / DHGE_sig_steel_deficit / DHGE_sig_coal_deficit / DHGE_sig_rubber_deficit to Auto-Construction.
+
+DHGE_atr_sync_modifier_effect = {
+	# Export-retention compensation: country_resource_<res> adds domestic supply subject to min_export,
+	# so divide (facs * 8) by clamp(1.0 - modifier@min_export, 0.20, 1.0) to guarantee +8 true net units per Civ.
+	set_temp_variable = { DHGE_atr_retain = 1.0 }
+	subtract_from_temp_variable = { DHGE_atr_retain = modifier@min_export }
+	clamp_temp_variable = { var = DHGE_atr_retain min = 0.20 max = 1.0 }
+
+	set_variable = { DHGE_atr_buy_steel = DHGE_atr_facs_steel }
+	multiply_variable = { DHGE_atr_buy_steel = 8 }
+	if = { limit = { check_variable = { DHGE_atr_buy_steel > 0 } } divide_variable = { DHGE_atr_buy_steel = DHGE_atr_retain } add_to_variable = { DHGE_atr_buy_steel = 0.49 } round_variable = DHGE_atr_buy_steel }
+
+	set_variable = { DHGE_atr_buy_coal = DHGE_atr_facs_coal }
+	multiply_variable = { DHGE_atr_buy_coal = 8 }
+	if = { limit = { check_variable = { DHGE_atr_buy_coal > 0 } } divide_variable = { DHGE_atr_buy_coal = DHGE_atr_retain } add_to_variable = { DHGE_atr_buy_coal = 0.49 } round_variable = DHGE_atr_buy_coal }
+
+	set_variable = { DHGE_atr_buy_aluminium = DHGE_atr_facs_aluminium }
+	multiply_variable = { DHGE_atr_buy_aluminium = 8 }
+	if = { limit = { check_variable = { DHGE_atr_buy_aluminium > 0 } } divide_variable = { DHGE_atr_buy_aluminium = DHGE_atr_retain } add_to_variable = { DHGE_atr_buy_aluminium = 0.49 } round_variable = DHGE_atr_buy_aluminium }
+
+	set_variable = { DHGE_atr_buy_tungsten = DHGE_atr_facs_tungsten }
+	multiply_variable = { DHGE_atr_buy_tungsten = 8 }
+	if = { limit = { check_variable = { DHGE_atr_buy_tungsten > 0 } } divide_variable = { DHGE_atr_buy_tungsten = DHGE_atr_retain } add_to_variable = { DHGE_atr_buy_tungsten = 0.49 } round_variable = DHGE_atr_buy_tungsten }
+
+	set_variable = { DHGE_atr_buy_rubber = DHGE_atr_facs_rubber }
+	multiply_variable = { DHGE_atr_buy_rubber = 8 }
+	if = { limit = { check_variable = { DHGE_atr_buy_rubber > 0 } } divide_variable = { DHGE_atr_buy_rubber = DHGE_atr_retain } add_to_variable = { DHGE_atr_buy_rubber = 0.49 } round_variable = DHGE_atr_buy_rubber }
+
+	set_variable = { DHGE_atr_buy_chromium = DHGE_atr_facs_chromium }
+	multiply_variable = { DHGE_atr_buy_chromium = 8 }
+	if = { limit = { check_variable = { DHGE_atr_buy_chromium > 0 } } divide_variable = { DHGE_atr_buy_chromium = DHGE_atr_retain } add_to_variable = { DHGE_atr_buy_chromium = 0.49 } round_variable = DHGE_atr_buy_chromium }
+
+	set_variable = { DHGE_atr_buy_oil = DHGE_atr_facs_oil }
+	multiply_variable = { DHGE_atr_buy_oil = 8 }
+	if = { limit = { check_variable = { DHGE_atr_buy_oil > 0 } } divide_variable = { DHGE_atr_buy_oil = DHGE_atr_retain } add_to_variable = { DHGE_atr_buy_oil = 0.49 } round_variable = DHGE_atr_buy_oil }
+
+	set_variable = { DHGE_atr_civs_used = DHGE_atr_facs_steel }
+	add_to_variable = { DHGE_atr_civs_used = DHGE_atr_facs_coal }
+	add_to_variable = { DHGE_atr_civs_used = DHGE_atr_facs_aluminium }
+	add_to_variable = { DHGE_atr_civs_used = DHGE_atr_facs_tungsten }
+	add_to_variable = { DHGE_atr_civs_used = DHGE_atr_facs_rubber }
+	add_to_variable = { DHGE_atr_civs_used = DHGE_atr_facs_chromium }
+	add_to_variable = { DHGE_atr_civs_used = DHGE_atr_facs_oil }
+	if = {
+		limit = { check_variable = { DHGE_auto_free_mode = 1 } }
+		set_variable = { DHGE_atr_civs_used = 0 }
+	}
+
+	if = {
+		limit = {
+			check_variable = { DHGE_atr_enabled = 1 }
+			OR = {
+				check_variable = { DHGE_atr_facs_steel > 0 }
+				check_variable = { DHGE_atr_facs_coal > 0 }
+				check_variable = { DHGE_atr_facs_aluminium > 0 }
+				check_variable = { DHGE_atr_facs_tungsten > 0 }
+				check_variable = { DHGE_atr_facs_rubber > 0 }
+				check_variable = { DHGE_atr_facs_chromium > 0 }
+				check_variable = { DHGE_atr_facs_oil > 0 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_auto_trade } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_auto_trade }
+		}
+		force_update_dynamic_modifier = yes
+	}
+	else_if = {
+		limit = { has_dynamic_modifier = { modifier = DHGE_dyn_auto_trade } }
+		remove_dynamic_modifier = { modifier = DHGE_dyn_auto_trade }
+	}
+}
+
+DHGE_atr_clear_all_effect = {
+	set_variable = { DHGE_atr_facs_steel = 0 }
+	set_variable = { DHGE_atr_facs_coal = 0 }
+	set_variable = { DHGE_atr_facs_aluminium = 0 }
+	set_variable = { DHGE_atr_facs_tungsten = 0 }
+	set_variable = { DHGE_atr_facs_rubber = 0 }
+	set_variable = { DHGE_atr_facs_chromium = 0 }
+	set_variable = { DHGE_atr_facs_oil = 0 }
+	set_variable = { DHGE_atr_buy_steel = 0 }
+	set_variable = { DHGE_atr_buy_coal = 0 }
+	set_variable = { DHGE_atr_buy_aluminium = 0 }
+	set_variable = { DHGE_atr_buy_tungsten = 0 }
+	set_variable = { DHGE_atr_buy_rubber = 0 }
+	set_variable = { DHGE_atr_buy_chromium = 0 }
+	set_variable = { DHGE_atr_buy_oil = 0 }
+	set_variable = { DHGE_atr_civs_used = 0 }
+	if = {
+		limit = { has_dynamic_modifier = { modifier = DHGE_dyn_auto_trade } }
+		remove_dynamic_modifier = { modifier = DHGE_dyn_auto_trade }
+	}
+}
+
+DHGE_atr_sense_resources_effect = {
+	set_variable = { DHGE_sig_res_deficits = 0 }
+	set_variable = { DHGE_sig_res_worst_id = 0 }
+	set_variable = { DHGE_sig_res_worst_amt = 0 }
+	set_variable = { DHGE_sig_steel_deficit = 0 }
+	set_variable = { DHGE_sig_coal_deficit = 0 }
+	set_variable = { DHGE_sig_rubber_deficit = 0 }
+
+	set_variable = { DHGE_atr_net_steel = resource@steel }
+	set_variable = { DHGE_atr_net_coal = resource@coal }
+	set_variable = { DHGE_atr_net_aluminium = resource@aluminium }
+	set_variable = { DHGE_atr_net_tungsten = resource@tungsten }
+	set_variable = { DHGE_atr_net_rubber = resource@rubber }
+	set_variable = { DHGE_atr_net_chromium = resource@chromium }
+	set_variable = { DHGE_atr_net_oil = resource@oil }
+
+	# Display true net delivered resource units (native imports + 8 net units per Auto-Trade Civ)
+	set_temp_variable = { DHGE_atr_d = DHGE_atr_facs_steel }
+	multiply_temp_variable = { DHGE_atr_d = 8 }
+	set_variable = { DHGE_atr_imp_steel = resource_imported@steel }
+	add_to_variable = { DHGE_atr_imp_steel = DHGE_atr_d }
+
+	set_temp_variable = { DHGE_atr_d = DHGE_atr_facs_coal }
+	multiply_temp_variable = { DHGE_atr_d = 8 }
+	set_variable = { DHGE_atr_imp_coal = resource_imported@coal }
+	add_to_variable = { DHGE_atr_imp_coal = DHGE_atr_d }
+
+	set_temp_variable = { DHGE_atr_d = DHGE_atr_facs_aluminium }
+	multiply_temp_variable = { DHGE_atr_d = 8 }
+	set_variable = { DHGE_atr_imp_aluminium = resource_imported@aluminium }
+	add_to_variable = { DHGE_atr_imp_aluminium = DHGE_atr_d }
+
+	set_temp_variable = { DHGE_atr_d = DHGE_atr_facs_tungsten }
+	multiply_temp_variable = { DHGE_atr_d = 8 }
+	set_variable = { DHGE_atr_imp_tungsten = resource_imported@tungsten }
+	add_to_variable = { DHGE_atr_imp_tungsten = DHGE_atr_d }
+
+	set_temp_variable = { DHGE_atr_d = DHGE_atr_facs_rubber }
+	multiply_temp_variable = { DHGE_atr_d = 8 }
+	set_variable = { DHGE_atr_imp_rubber = resource_imported@rubber }
+	add_to_variable = { DHGE_atr_imp_rubber = DHGE_atr_d }
+
+	set_temp_variable = { DHGE_atr_d = DHGE_atr_facs_chromium }
+	multiply_temp_variable = { DHGE_atr_d = 8 }
+	set_variable = { DHGE_atr_imp_chromium = resource_imported@chromium }
+	add_to_variable = { DHGE_atr_imp_chromium = DHGE_atr_d }
+
+	# 1. Steel
+	if = {
+		limit = { check_variable = { resource@steel < 0 } }
+		add_to_variable = { DHGE_sig_res_deficits = 1 }
+		set_variable = { DHGE_sig_steel_deficit = 1 }
+		set_temp_variable = { DHGE_atr_mag = 0 }
+		subtract_from_temp_variable = { DHGE_atr_mag = resource@steel }
+		if = {
+			limit = { check_variable = { DHGE_atr_mag > DHGE_sig_res_worst_amt } }
+			set_variable = { DHGE_sig_res_worst_amt = DHGE_atr_mag }
+			set_variable = { DHGE_sig_res_worst_id = 1 }
+		}
+	}
+	# 2. Coal (critical for DH powered factory speed 2.0 vs 0.8)
+	if = {
+		limit = {
+			OR = {
+				check_variable = { resource@coal < 0 }
+				check_variable = { energy_ratio < 0.92 }
+			}
+		}
+		add_to_variable = { DHGE_sig_res_deficits = 1 }
+		set_variable = { DHGE_sig_coal_deficit = 1 }
+		set_temp_variable = { DHGE_atr_mag = 0 }
+		if = {
+			limit = { check_variable = { resource@coal < 0 } }
+			subtract_from_temp_variable = { DHGE_atr_mag = resource@coal }
+		}
+		else = {
+			set_temp_variable = { DHGE_atr_mag = 8 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_atr_mag > DHGE_sig_res_worst_amt } }
+			set_variable = { DHGE_sig_res_worst_amt = DHGE_atr_mag }
+			set_variable = { DHGE_sig_res_worst_id = 2 }
+		}
+	}
+	# 3. Aluminium
+	if = {
+		limit = { check_variable = { resource@aluminium < 0 } }
+		add_to_variable = { DHGE_sig_res_deficits = 1 }
+		set_temp_variable = { DHGE_atr_mag = 0 }
+		subtract_from_temp_variable = { DHGE_atr_mag = resource@aluminium }
+		if = {
+			limit = { check_variable = { DHGE_atr_mag > DHGE_sig_res_worst_amt } }
+			set_variable = { DHGE_sig_res_worst_amt = DHGE_atr_mag }
+			set_variable = { DHGE_sig_res_worst_id = 3 }
+		}
+	}
+	# 4. Tungsten
+	if = {
+		limit = { check_variable = { resource@tungsten < 0 } }
+		add_to_variable = { DHGE_sig_res_deficits = 1 }
+		set_temp_variable = { DHGE_atr_mag = 0 }
+		subtract_from_temp_variable = { DHGE_atr_mag = resource@tungsten }
+		if = {
+			limit = { check_variable = { DHGE_atr_mag > DHGE_sig_res_worst_amt } }
+			set_variable = { DHGE_sig_res_worst_amt = DHGE_atr_mag }
+			set_variable = { DHGE_sig_res_worst_id = 4 }
+		}
+	}
+	# 5. Rubber
+	if = {
+		limit = { check_variable = { resource@rubber < 0 } }
+		add_to_variable = { DHGE_sig_res_deficits = 1 }
+		set_variable = { DHGE_sig_rubber_deficit = 1 }
+		set_temp_variable = { DHGE_atr_mag = 0 }
+		subtract_from_temp_variable = { DHGE_atr_mag = resource@rubber }
+		if = {
+			limit = { check_variable = { DHGE_atr_mag > DHGE_sig_res_worst_amt } }
+			set_variable = { DHGE_sig_res_worst_amt = DHGE_atr_mag }
+			set_variable = { DHGE_sig_res_worst_id = 5 }
+		}
+	}
+	# 6. Chromium
+	if = {
+		limit = { check_variable = { resource@chromium < 0 } }
+		add_to_variable = { DHGE_sig_res_deficits = 1 }
+		set_temp_variable = { DHGE_atr_mag = 0 }
+		subtract_from_temp_variable = { DHGE_atr_mag = resource@chromium }
+		if = {
+			limit = { check_variable = { DHGE_atr_mag > DHGE_sig_res_worst_amt } }
+			set_variable = { DHGE_sig_res_worst_amt = DHGE_atr_mag }
+			set_variable = { DHGE_sig_res_worst_id = 6 }
+		}
+	}
+	# 7. Oil (deficit or declining fuel reserves under export focus)
+	if = {
+		limit = {
+			OR = {
+				check_variable = { resource@oil < 0 }
+				AND = {
+					OR = {
+						check_variable = { DHGE_sig_fuel_crisis = 1 }
+						fuel_ratio < 0.65
+					}
+					check_variable = { resource@oil < 16 }
+				}
+			}
+		}
+		add_to_variable = { DHGE_sig_res_deficits = 1 }
+		set_temp_variable = { DHGE_atr_mag = 8 }
+		if = {
+			limit = { check_variable = { resource@oil < 0 } }
+			set_temp_variable = { DHGE_atr_mag = 0 }
+			subtract_from_temp_variable = { DHGE_atr_mag = resource@oil }
+		}
+		if = {
+			limit = { check_variable = { DHGE_atr_mag > DHGE_sig_res_worst_amt } }
+			set_variable = { DHGE_sig_res_worst_amt = DHGE_atr_mag }
+			set_variable = { DHGE_sig_res_worst_id = 7 }
+		}
+	}
+}
+
+# Layer 1: Smart DH Trade Law tightening using explicit swap_ideas
+DHGE_atr_optimize_trade_law_effect = {
+	set_temp_variable = { DHGE_atr_law_shifted = 0 }
+	if = {
+		limit = {
+			check_variable = { DHGE_atr_auto_law = 1 }
+			NOT = { has_country_flag = DHGE_atr_law_cd }
+			NOT = { has_country_flag = FRA_France_in_Autarky }
+		}
+		# Step 1: Free Trade (80% export) -> Export Focus (50% export) — low 50 PP threshold so 1933 GER stops steel hemorrhage immediately
+		if = {
+			limit = {
+				has_idea = law_free_trade
+				OR = {
+					check_variable = { DHGE_auto_free_mode = 1 }
+					has_political_power > 49
+				}
+				OR = {
+					AND = {
+						check_variable = { resource_produced@steel > 15 }
+						check_variable = { resource@steel < -3 }
+					}
+					AND = {
+						check_variable = { resource_produced@coal > 15 }
+						check_variable = { DHGE_sig_coal_deficit = 1 }
+					}
+					check_variable = { var = DHGE_sig_res_deficits value = 2 compare = greater_than_or_equals }
+					AND = {
+						has_war = yes
+						check_variable = { var = DHGE_sig_res_deficits value = 1 compare = greater_than_or_equals }
+					}
+				}
+			}
+			log = "DHGE_ATR_LAW_SHIFT from=law_free_trade to=law_export_focus"
+			if = {
+				limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } }
+				add_political_power = -50
+			}
+			swap_ideas = {
+				remove_idea = law_free_trade
+				add_idea = law_export_focus
+			}
+			set_country_flag = { flag = DHGE_atr_law_cd days = 90 value = 1 }
+			add_to_variable = { DHGE_atr_law_changes = 1 }
+			set_temp_variable = { DHGE_atr_law_shifted = 1 }
+			set_variable = { DHGE_auto_last_event_id = 311 }
+		}
+		# Step 2: Export Focus (50% export) -> Limited Exports (25% export)
+		else_if = {
+			limit = {
+				has_idea = law_export_focus
+				OR = {
+					check_variable = { DHGE_auto_free_mode = 1 }
+					has_political_power > 154
+				}
+				OR = {
+					has_war = yes
+					check_variable = { var = DHGE_auto_war_urgency value = 45 compare = greater_than_or_equals }
+					AND = {
+						check_variable = { resource_produced@steel > 30 }
+						check_variable = { resource@steel < -10 }
+					}
+					check_variable = { var = DHGE_sig_res_deficits value = 3 compare = greater_than_or_equals }
+				}
+				OR = {
+					check_variable = { resource@steel < -6 }
+					check_variable = { DHGE_sig_coal_deficit = 1 }
+					check_variable = { var = DHGE_sig_res_deficits value = 2 compare = greater_than_or_equals }
+				}
+			}
+			log = "DHGE_ATR_LAW_SHIFT from=law_export_focus to=law_limited_exports"
+			if = {
+				limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } }
+				add_political_power = -150
+			}
+			swap_ideas = {
+				remove_idea = law_export_focus
+				add_idea = law_limited_exports
+			}
+			set_country_flag = { flag = DHGE_atr_law_cd days = 90 value = 1 }
+			add_to_variable = { DHGE_atr_law_changes = 1 }
+			set_temp_variable = { DHGE_atr_law_shifted = 1 }
+			set_variable = { DHGE_auto_last_event_id = 311 }
+		}
+		# Step 3: Limited Exports (25% export) -> Closed Economy (0% export) in severe wartime / blockade crunch
+		else_if = {
+			limit = {
+				has_idea = law_limited_exports
+				has_war = yes
+				OR = {
+					check_variable = { DHGE_auto_free_mode = 1 }
+					has_political_power > 154
+				}
+				check_variable = { var = DHGE_sig_res_deficits value = 2 compare = greater_than_or_equals }
+				OR = {
+					check_variable = { resource@steel < -12 }
+					check_variable = { DHGE_sig_res_blockade = 1 }
+					check_variable = { convoy_threat > 0.35 }
+					check_variable = { num_of_available_civilian_factories < 10 }
+				}
+			}
+			log = "DHGE_ATR_LAW_SHIFT from=law_limited_exports to=law_closed_economy"
+			if = {
+				limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } }
+				add_political_power = -150
+			}
+			swap_ideas = {
+				remove_idea = law_limited_exports
+				add_idea = law_closed_economy
+			}
+			set_country_flag = { flag = DHGE_atr_law_cd days = 120 value = 1 }
+			add_to_variable = { DHGE_atr_law_changes = 1 }
+			set_temp_variable = { DHGE_atr_law_shifted = 1 }
+			set_variable = { DHGE_auto_last_event_id = 311 }
+		}
+	}
+}
+
+# Helper: compute spendable Civ factories enforcing BOTH reserve floor AND 25% total-Civ cap (min 3, max 18)
+DHGE_atr_calc_budget_effect = {
+	set_variable = { DHGE_atr_cap_civs = num_of_civilian_factories }
+	multiply_variable = { DHGE_atr_cap_civs = 0.25 }
+	subtract_from_variable = { DHGE_atr_cap_civs = 0.49 }
+	round_variable = DHGE_atr_cap_civs
+	clamp_variable = { var = DHGE_atr_cap_civs min = 3 max = 18 }
+
+	if = {
+		limit = { check_variable = { DHGE_auto_free_mode = 1 } }
+		set_temp_variable = { DHGE_atr_budget = 6 }
+	}
+	else = {
+		set_temp_variable = { DHGE_atr_budget = num_of_civilian_factories_available_for_projects }
+		subtract_from_temp_variable = { DHGE_atr_budget = DHGE_atr_reserve_civs }
+		set_temp_variable = { DHGE_atr_cap_rem = DHGE_atr_cap_civs }
+		subtract_from_temp_variable = { DHGE_atr_cap_rem = DHGE_atr_civs_used }
+		if = {
+			limit = { check_variable = { DHGE_atr_cap_rem < DHGE_atr_budget } }
+			set_temp_variable = { DHGE_atr_budget = DHGE_atr_cap_rem }
+		}
+		if = {
+			limit = { check_variable = { DHGE_atr_budget < 0 } }
+			set_temp_variable = { DHGE_atr_budget = 0 }
+		}
+	}
+}
+
+# Layer 2a: Trim surplus procurement contracts (and enforce 30% Civ cap) so Civs return to construction
+DHGE_atr_trim_surpluses_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	set_temp_variable = { DHGE_atr_trimmed = 0 }
+	if = {
+		limit = { check_variable = { DHGE_atr_facs_steel > 0 } OR = { check_variable = { resource@steel > 9 } check_variable = { DHGE_atr_civs_used > DHGE_atr_cap_civs } } }
+		subtract_from_variable = { DHGE_atr_facs_steel = 1 }
+		set_temp_variable = { DHGE_atr_trimmed = 1 }
+		log = "DHGE_ATR_TRIM res=steel facs=[?DHGE_atr_facs_steel|0]"
+	}
+	if = {
+		limit = { check_variable = { DHGE_atr_facs_coal > 0 } OR = { AND = { check_variable = { resource@coal > 9 } check_variable = { energy_ratio > 0.96 } } check_variable = { DHGE_atr_civs_used > DHGE_atr_cap_civs } } }
+		subtract_from_variable = { DHGE_atr_facs_coal = 1 }
+		set_temp_variable = { DHGE_atr_trimmed = 1 }
+		log = "DHGE_ATR_TRIM res=coal facs=[?DHGE_atr_facs_coal|0]"
+	}
+	if = {
+		limit = { check_variable = { DHGE_atr_facs_aluminium > 0 } OR = { check_variable = { resource@aluminium > 9 } check_variable = { DHGE_atr_civs_used > DHGE_atr_cap_civs } } }
+		subtract_from_variable = { DHGE_atr_facs_aluminium = 1 }
+		set_temp_variable = { DHGE_atr_trimmed = 1 }
+		log = "DHGE_ATR_TRIM res=aluminium facs=[?DHGE_atr_facs_aluminium|0]"
+	}
+	if = {
+		limit = { check_variable = { DHGE_atr_facs_tungsten > 0 } OR = { check_variable = { resource@tungsten > 9 } check_variable = { DHGE_atr_civs_used > DHGE_atr_cap_civs } } }
+		subtract_from_variable = { DHGE_atr_facs_tungsten = 1 }
+		set_temp_variable = { DHGE_atr_trimmed = 1 }
+		log = "DHGE_ATR_TRIM res=tungsten facs=[?DHGE_atr_facs_tungsten|0]"
+	}
+	if = {
+		limit = { check_variable = { DHGE_atr_facs_rubber > 0 } OR = { check_variable = { resource@rubber > 9 } check_variable = { DHGE_atr_civs_used > DHGE_atr_cap_civs } } }
+		subtract_from_variable = { DHGE_atr_facs_rubber = 1 }
+		set_temp_variable = { DHGE_atr_trimmed = 1 }
+		log = "DHGE_ATR_TRIM res=rubber facs=[?DHGE_atr_facs_rubber|0]"
+	}
+	if = {
+		limit = { check_variable = { DHGE_atr_facs_chromium > 0 } OR = { check_variable = { resource@chromium > 9 } check_variable = { DHGE_atr_civs_used > DHGE_atr_cap_civs } } }
+		subtract_from_variable = { DHGE_atr_facs_chromium = 1 }
+		set_temp_variable = { DHGE_atr_trimmed = 1 }
+		log = "DHGE_ATR_TRIM res=chromium facs=[?DHGE_atr_facs_chromium|0]"
+	}
+	if = {
+		limit = { check_variable = { DHGE_atr_facs_oil > 0 } OR = { AND = { check_variable = { resource@oil > 16 } fuel_ratio > 0.75 check_variable = { DHGE_sig_fuel_crisis = 0 } } check_variable = { DHGE_atr_civs_used > DHGE_atr_cap_civs } } }
+		subtract_from_variable = { DHGE_atr_facs_oil = 1 }
+		set_temp_variable = { DHGE_atr_trimmed = 1 }
+		log = "DHGE_ATR_TRIM res=oil facs=[?DHGE_atr_facs_oil|0]"
+	}
+	if = {
+		limit = { check_variable = { DHGE_atr_trimmed = 1 } }
+		set_variable = { DHGE_auto_last_event_id = 313 }
+	}
+}
+
+# 1. Procure Steel (requires real non-hostile exporter with surplus; sea routes require convoy > 30)
+DHGE_atr_try_import_steel_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	if = {
+		limit = {
+			check_variable = { resource@steel < 0 }
+			check_variable = { DHGE_atr_budget > 0 }
+			check_variable = { DHGE_atr_facs_steel < 12 }
+			NOT = { has_country_flag = DHGE_atr_cd_steel }
+		}
+		save_event_target_as = DHGE_atr_self
+		set_temp_variable = { DHGE_atr_need = 0 }
+		subtract_from_temp_variable = { DHGE_atr_need = resource@steel }
+		add_to_temp_variable = { DHGE_atr_need = 7 }
+		divide_temp_variable = { DHGE_atr_need = 8 }
+		round_temp_variable = DHGE_atr_need
+		clamp_temp_variable = { var = DHGE_atr_need min = 1 max = DHGE_atr_max_step }
+		if = { limit = { check_variable = { DHGE_atr_need > DHGE_atr_budget } } set_temp_variable = { DHGE_atr_need = DHGE_atr_budget } }
+
+		if = {
+			limit = {
+				any_other_country = {
+					exists = yes
+					NOT = { has_war_with = event_target:DHGE_atr_self }
+					NOT = { is_embargoing = event_target:DHGE_atr_self }
+					NOT = { is_embargoed_by = event_target:DHGE_atr_self }
+					check_variable = { resource_exported@steel > 7 }
+					OR = {
+						is_neighbor_of = event_target:DHGE_atr_self
+						event_target:DHGE_atr_self = { has_equipment = { convoy > 30 } }
+					}
+				}
+			}
+			log = "DHGE_ATR_IMPORT res=steel add_facs=[?DHGE_atr_need|0]"
+			add_to_variable = { DHGE_atr_facs_steel = DHGE_atr_need }
+			clamp_variable = { var = DHGE_atr_facs_steel min = 0 max = 12 }
+			set_country_flag = { flag = DHGE_atr_cd_steel days = 14 value = 1 }
+			add_to_variable = { DHGE_atr_imports_total = 1 }
+			add_to_temp_variable = { DHGE_atr_done_this_tick = 1 }
+			set_variable = { DHGE_auto_last_event_id = 312 }
+		}
+		else = {
+			log = "DHGE_ATR_BLOCKADE res=steel"
+			set_variable = { DHGE_sig_res_blockade = 1 }
+		}
+	}
+}
+
+# 2. Procure Coal
+DHGE_atr_try_import_coal_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	if = {
+		limit = {
+			OR = { check_variable = { resource@coal < 0 } check_variable = { energy_ratio < 0.92 } }
+			check_variable = { DHGE_atr_budget > 0 }
+			check_variable = { DHGE_atr_facs_coal < 10 }
+			NOT = { has_country_flag = DHGE_atr_cd_coal }
+		}
+		save_event_target_as = DHGE_atr_self
+		set_temp_variable = { DHGE_atr_need = 1 }
+		if = {
+			limit = { check_variable = { resource@coal < -8 } }
+			set_temp_variable = { DHGE_atr_need = 2 }
+		}
+		clamp_temp_variable = { var = DHGE_atr_need min = 1 max = DHGE_atr_max_step }
+		if = { limit = { check_variable = { DHGE_atr_need > DHGE_atr_budget } } set_temp_variable = { DHGE_atr_need = DHGE_atr_budget } }
+
+		if = {
+			limit = {
+				any_other_country = {
+					exists = yes
+					NOT = { has_war_with = event_target:DHGE_atr_self }
+					NOT = { is_embargoing = event_target:DHGE_atr_self }
+					NOT = { is_embargoed_by = event_target:DHGE_atr_self }
+					check_variable = { resource_exported@coal > 7 }
+					OR = {
+						is_neighbor_of = event_target:DHGE_atr_self
+						event_target:DHGE_atr_self = { has_equipment = { convoy > 30 } }
+					}
+				}
+			}
+			log = "DHGE_ATR_IMPORT res=coal add_facs=[?DHGE_atr_need|0]"
+			add_to_variable = { DHGE_atr_facs_coal = DHGE_atr_need }
+			clamp_variable = { var = DHGE_atr_facs_coal min = 0 max = 10 }
+			set_country_flag = { flag = DHGE_atr_cd_coal days = 14 value = 1 }
+			add_to_variable = { DHGE_atr_imports_total = 1 }
+			add_to_temp_variable = { DHGE_atr_done_this_tick = 1 }
+			set_variable = { DHGE_auto_last_event_id = 312 }
+		}
+		else = {
+			log = "DHGE_ATR_BLOCKADE res=coal"
+			set_variable = { DHGE_sig_res_blockade = 1 }
+		}
+	}
+}
+
+# 3. Procure Aluminium
+DHGE_atr_try_import_aluminium_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	if = {
+		limit = {
+			check_variable = { resource@aluminium < 0 }
+			check_variable = { DHGE_atr_budget > 0 }
+			check_variable = { DHGE_atr_facs_aluminium < 8 }
+			NOT = { has_country_flag = DHGE_atr_cd_aluminium }
+		}
+		save_event_target_as = DHGE_atr_self
+		set_temp_variable = { DHGE_atr_need = 0 }
+		subtract_from_temp_variable = { DHGE_atr_need = resource@aluminium }
+		add_to_temp_variable = { DHGE_atr_need = 7 }
+		divide_temp_variable = { DHGE_atr_need = 8 }
+		round_temp_variable = DHGE_atr_need
+		clamp_temp_variable = { var = DHGE_atr_need min = 1 max = DHGE_atr_max_step }
+		if = { limit = { check_variable = { DHGE_atr_need > DHGE_atr_budget } } set_temp_variable = { DHGE_atr_need = DHGE_atr_budget } }
+
+		if = {
+			limit = {
+				any_other_country = {
+					exists = yes
+					NOT = { has_war_with = event_target:DHGE_atr_self }
+					NOT = { is_embargoing = event_target:DHGE_atr_self }
+					NOT = { is_embargoed_by = event_target:DHGE_atr_self }
+					check_variable = { resource_exported@aluminium > 7 }
+					OR = {
+						is_neighbor_of = event_target:DHGE_atr_self
+						event_target:DHGE_atr_self = { has_equipment = { convoy > 30 } }
+					}
+				}
+			}
+			log = "DHGE_ATR_IMPORT res=aluminium add_facs=[?DHGE_atr_need|0]"
+			add_to_variable = { DHGE_atr_facs_aluminium = DHGE_atr_need }
+			clamp_variable = { var = DHGE_atr_facs_aluminium min = 0 max = 8 }
+			set_country_flag = { flag = DHGE_atr_cd_aluminium days = 14 value = 1 }
+			add_to_variable = { DHGE_atr_imports_total = 1 }
+			add_to_temp_variable = { DHGE_atr_done_this_tick = 1 }
+			set_variable = { DHGE_auto_last_event_id = 312 }
+		}
+		else = {
+			log = "DHGE_ATR_BLOCKADE res=aluminium"
+			set_variable = { DHGE_sig_res_blockade = 1 }
+		}
+	}
+}
+
+# 4. Procure Tungsten
+DHGE_atr_try_import_tungsten_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	if = {
+		limit = {
+			check_variable = { resource@tungsten < 0 }
+			check_variable = { DHGE_atr_budget > 0 }
+			check_variable = { DHGE_atr_facs_tungsten < 8 }
+			NOT = { has_country_flag = DHGE_atr_cd_tungsten }
+		}
+		save_event_target_as = DHGE_atr_self
+		set_temp_variable = { DHGE_atr_need = 0 }
+		subtract_from_temp_variable = { DHGE_atr_need = resource@tungsten }
+		add_to_temp_variable = { DHGE_atr_need = 7 }
+		divide_temp_variable = { DHGE_atr_need = 8 }
+		round_temp_variable = DHGE_atr_need
+		clamp_temp_variable = { var = DHGE_atr_need min = 1 max = DHGE_atr_max_step }
+		if = { limit = { check_variable = { DHGE_atr_need > DHGE_atr_budget } } set_temp_variable = { DHGE_atr_need = DHGE_atr_budget } }
+
+		if = {
+			limit = {
+				any_other_country = {
+					exists = yes
+					NOT = { has_war_with = event_target:DHGE_atr_self }
+					NOT = { is_embargoing = event_target:DHGE_atr_self }
+					NOT = { is_embargoed_by = event_target:DHGE_atr_self }
+					check_variable = { resource_exported@tungsten > 7 }
+					OR = {
+						is_neighbor_of = event_target:DHGE_atr_self
+						event_target:DHGE_atr_self = { has_equipment = { convoy > 30 } }
+					}
+				}
+			}
+			log = "DHGE_ATR_IMPORT res=tungsten add_facs=[?DHGE_atr_need|0]"
+			add_to_variable = { DHGE_atr_facs_tungsten = DHGE_atr_need }
+			clamp_variable = { var = DHGE_atr_facs_tungsten min = 0 max = 8 }
+			set_country_flag = { flag = DHGE_atr_cd_tungsten days = 14 value = 1 }
+			add_to_variable = { DHGE_atr_imports_total = 1 }
+			add_to_temp_variable = { DHGE_atr_done_this_tick = 1 }
+			set_variable = { DHGE_auto_last_event_id = 312 }
+		}
+		else = {
+			log = "DHGE_ATR_BLOCKADE res=tungsten"
+			set_variable = { DHGE_sig_res_blockade = 1 }
+		}
+	}
+}
+
+# 5. Procure Rubber
+DHGE_atr_try_import_rubber_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	if = {
+		limit = {
+			check_variable = { resource@rubber < 0 }
+			check_variable = { DHGE_atr_budget > 0 }
+			check_variable = { DHGE_atr_facs_rubber < 8 }
+			NOT = { has_country_flag = DHGE_atr_cd_rubber }
+		}
+		save_event_target_as = DHGE_atr_self
+		set_temp_variable = { DHGE_atr_need = 0 }
+		subtract_from_temp_variable = { DHGE_atr_need = resource@rubber }
+		add_to_temp_variable = { DHGE_atr_need = 7 }
+		divide_temp_variable = { DHGE_atr_need = 8 }
+		round_temp_variable = DHGE_atr_need
+		clamp_temp_variable = { var = DHGE_atr_need min = 1 max = DHGE_atr_max_step }
+		if = { limit = { check_variable = { DHGE_atr_need > DHGE_atr_budget } } set_temp_variable = { DHGE_atr_need = DHGE_atr_budget } }
+
+		if = {
+			limit = {
+				any_other_country = {
+					exists = yes
+					NOT = { has_war_with = event_target:DHGE_atr_self }
+					NOT = { is_embargoing = event_target:DHGE_atr_self }
+					NOT = { is_embargoed_by = event_target:DHGE_atr_self }
+					check_variable = { resource_exported@rubber > 7 }
+					OR = {
+						is_neighbor_of = event_target:DHGE_atr_self
+						event_target:DHGE_atr_self = { has_equipment = { convoy > 30 } }
+					}
+				}
+			}
+			log = "DHGE_ATR_IMPORT res=rubber add_facs=[?DHGE_atr_need|0]"
+			add_to_variable = { DHGE_atr_facs_rubber = DHGE_atr_need }
+			clamp_variable = { var = DHGE_atr_facs_rubber min = 0 max = 8 }
+			set_country_flag = { flag = DHGE_atr_cd_rubber days = 14 value = 1 }
+			add_to_variable = { DHGE_atr_imports_total = 1 }
+			add_to_temp_variable = { DHGE_atr_done_this_tick = 1 }
+			set_variable = { DHGE_auto_last_event_id = 312 }
+		}
+		else = {
+			log = "DHGE_ATR_BLOCKADE res=rubber"
+			set_variable = { DHGE_sig_res_blockade = 1 }
+		}
+	}
+}
+
+# 6. Procure Chromium
+DHGE_atr_try_import_chromium_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	if = {
+		limit = {
+			check_variable = { resource@chromium < 0 }
+			check_variable = { DHGE_atr_budget > 0 }
+			check_variable = { DHGE_atr_facs_chromium < 6 }
+			NOT = { has_country_flag = DHGE_atr_cd_chromium }
+		}
+		save_event_target_as = DHGE_atr_self
+		set_temp_variable = { DHGE_atr_need = 0 }
+		subtract_from_temp_variable = { DHGE_atr_need = resource@chromium }
+		add_to_temp_variable = { DHGE_atr_need = 7 }
+		divide_temp_variable = { DHGE_atr_need = 8 }
+		round_temp_variable = DHGE_atr_need
+		clamp_temp_variable = { var = DHGE_atr_need min = 1 max = DHGE_atr_max_step }
+		if = { limit = { check_variable = { DHGE_atr_need > DHGE_atr_budget } } set_temp_variable = { DHGE_atr_need = DHGE_atr_budget } }
+
+		if = {
+			limit = {
+				any_other_country = {
+					exists = yes
+					NOT = { has_war_with = event_target:DHGE_atr_self }
+					NOT = { is_embargoing = event_target:DHGE_atr_self }
+					NOT = { is_embargoed_by = event_target:DHGE_atr_self }
+					check_variable = { resource_exported@chromium > 7 }
+					OR = {
+						is_neighbor_of = event_target:DHGE_atr_self
+						event_target:DHGE_atr_self = { has_equipment = { convoy > 30 } }
+					}
+				}
+			}
+			log = "DHGE_ATR_IMPORT res=chromium add_facs=[?DHGE_atr_need|0]"
+			add_to_variable = { DHGE_atr_facs_chromium = DHGE_atr_need }
+			clamp_variable = { var = DHGE_atr_facs_chromium min = 0 max = 6 }
+			set_country_flag = { flag = DHGE_atr_cd_chromium days = 14 value = 1 }
+			add_to_variable = { DHGE_atr_imports_total = 1 }
+			add_to_temp_variable = { DHGE_atr_done_this_tick = 1 }
+			set_variable = { DHGE_auto_last_event_id = 312 }
+		}
+		else = {
+			log = "DHGE_ATR_BLOCKADE res=chromium"
+			set_variable = { DHGE_sig_res_blockade = 1 }
+		}
+	}
+}
+
+# 7. Procure Oil
+DHGE_atr_try_import_oil_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	if = {
+		limit = {
+			OR = {
+				check_variable = { resource@oil < 0 }
+				AND = {
+					OR = { check_variable = { DHGE_sig_fuel_crisis = 1 } fuel_ratio < 0.65 }
+					check_variable = { resource@oil < 16 }
+				}
+			}
+			check_variable = { DHGE_atr_budget > 0 }
+			check_variable = { DHGE_atr_facs_oil < 8 }
+			NOT = { has_country_flag = DHGE_atr_cd_oil }
+		}
+		save_event_target_as = DHGE_atr_self
+		set_temp_variable = { DHGE_atr_need = 1 }
+		if = {
+			limit = { check_variable = { resource@oil < -8 } }
+			set_temp_variable = { DHGE_atr_need = 2 }
+		}
+		clamp_temp_variable = { var = DHGE_atr_need min = 1 max = DHGE_atr_max_step }
+		if = { limit = { check_variable = { DHGE_atr_need > DHGE_atr_budget } } set_temp_variable = { DHGE_atr_need = DHGE_atr_budget } }
+
+		if = {
+			limit = {
+				any_other_country = {
+					exists = yes
+					NOT = { has_war_with = event_target:DHGE_atr_self }
+					NOT = { is_embargoing = event_target:DHGE_atr_self }
+					NOT = { is_embargoed_by = event_target:DHGE_atr_self }
+					check_variable = { resource_exported@oil > 7 }
+					OR = {
+						is_neighbor_of = event_target:DHGE_atr_self
+						event_target:DHGE_atr_self = { has_equipment = { convoy > 30 } }
+					}
+				}
+			}
+			log = "DHGE_ATR_IMPORT res=oil add_facs=[?DHGE_atr_need|0]"
+			add_to_variable = { DHGE_atr_facs_oil = DHGE_atr_need }
+			clamp_variable = { var = DHGE_atr_facs_oil min = 0 max = 8 }
+			set_country_flag = { flag = DHGE_atr_cd_oil days = 14 value = 1 }
+			add_to_variable = { DHGE_atr_imports_total = 1 }
+			add_to_temp_variable = { DHGE_atr_done_this_tick = 1 }
+			set_variable = { DHGE_auto_last_event_id = 312 }
+		}
+		else = {
+			log = "DHGE_ATR_BLOCKADE res=oil"
+			set_variable = { DHGE_sig_res_blockade = 1 }
+		}
+	}
+}
+
+# Master Auto-Trade Tick (crash-free export-compensated procurement + law tightening + 30% Civ cap)
+DHGE_atr_weekly_tick_effect = {
+	DHGE_atr_calc_budget_effect = yes
+	log = "DHGE_ATR_TICK_START tag=[This.GetTag] steel=[?resource@steel|0] coal=[?resource@coal|0] civs_avail=[?num_of_civilian_factories_available_for_projects|0] used=[?DHGE_atr_civs_used|0] cap=[?DHGE_atr_cap_civs|0]"
+	set_variable = { DHGE_sig_res_blockade = 0 }
+	DHGE_atr_sense_resources_effect = yes
+	DHGE_atr_optimize_trade_law_effect = yes
+	DHGE_atr_trim_surpluses_effect = yes
+
+	# If trade law just shifted and domestic steel is large, sync & let 1 week pass before adding new contracts
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_atr_law_shifted = 0 }
+				check_variable = { resource_produced@steel < 10 }
+			}
+		}
+		set_temp_variable = { DHGE_atr_done_this_tick = 0 }
+		if = { limit = { check_variable = { DHGE_atr_done_this_tick < 2 } } DHGE_atr_try_import_steel_effect = yes }
+		if = { limit = { check_variable = { DHGE_atr_done_this_tick < 2 } } DHGE_atr_try_import_coal_effect = yes }
+		if = { limit = { check_variable = { DHGE_atr_done_this_tick < 2 } } DHGE_atr_try_import_aluminium_effect = yes }
+		if = { limit = { check_variable = { DHGE_atr_done_this_tick < 2 } } DHGE_atr_try_import_tungsten_effect = yes }
+		if = { limit = { check_variable = { DHGE_atr_done_this_tick < 2 } } DHGE_atr_try_import_rubber_effect = yes }
+		if = { limit = { check_variable = { DHGE_atr_done_this_tick < 2 } } DHGE_atr_try_import_chromium_effect = yes }
+		if = { limit = { check_variable = { DHGE_atr_done_this_tick < 2 } } DHGE_atr_try_import_oil_effect = yes }
+	}
+
+	DHGE_atr_sync_modifier_effect = yes
+	DHGE_atr_calc_budget_effect = yes
+	DHGE_atr_sense_resources_effect = yes
+}

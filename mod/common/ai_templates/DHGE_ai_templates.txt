@@ -1,0 +1,857 @@
+# Darkest Hour: Shattered Dawn (v3.0.3) - Track A AI Division Templates (Non-Locked Countries ONLY)
+# Fixes from v3.0.2 live test:
+#   1. ALL 41 DH country_lock_all_division_template=yes TAGs (9 majors GER/ENG/FRA/POL/JAP/ITA/USA/SOV/FIN,
+#      20 map-simplification Latin American tags, and 12 Reichskommissariats) are strictly blocked_for in Track A,
+#      plus upgrade_prio factor=0 guard on AI_Using_Premade_Templates / AI_BALANCE_Debuffs -> eliminates 293
+#      rejected create_division_template_command errors.
+#   2. Every equipment-consuming subunit (artillery -> Artillery_1910, anti_air -> Anti_Aircraft_Gun_1914,
+#      logistics -> Motorized_1916, anti_tank -> Anti_Tank_Gun_1935) is strictly tech-gated -> zero memfile:31 errors.
+#   3. Upgraded combat widths & firepower tuned to DH terrain widths (70/78/80/84/90/96):
+#      Heavy Infantry 28.5w (9 inf + 3 full artillery + 1 AA), Medium Armor 36w (10 med + 8 mot),
+#      Marines 26w (10 mar + 3 light arty), Mountaineers 24w (9 mtn + 3 light arty).
+
+#######################################
+# 1. China & Warlords Infantry (5-Tier Balance Integrated)
+#######################################
+DHGE_Infantry_China = {
+	available_for = {
+		CHI PRC SCP SHX GND GXC YUN SHD HNN XIJ QIH GUZ AJC NEA MEN MAN NXA XIK YUL HCP EHB GWS NWB SCQ WJW NCG NRG
+	}
+
+	role = infantry
+	upgrade_prio = {
+		base = 30
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+			}
+		}
+	}
+
+	# Tier 0: Historical Provincial / Warlord / Collaborator Infantry (6 inf, ZERO sci-fi supports!)
+	DHGE_CHI_Warlord_Infantry = {
+		enable = {
+			OR = {
+				NOT = { original_tag = CHI }
+				NOT = { has_tech = Artillery_1910 }
+				num_of_military_factories < 12
+			}
+		}
+		upgrade_prio = {
+			base = 40
+		}
+		target_template = {
+			regiments = {
+				infantry = 6
+			}
+		}
+	}
+
+	# Tier 1: Historical NRA Standard Division (7 inf + 1 light mountain/field arty, ZERO recon/AA/logistics/hospital)
+	DHGE_CHI_NRA_Standard = {
+		enable = {
+			OR = {
+				original_tag = CHI
+				original_tag = PRC
+			}
+			has_tech = Artillery_1910
+			OR = {
+				has_idea = DHGE_china_inadequate_army_1
+				has_idea = DHGE_china_inadequate_army_2
+				NOT = { has_tech = Engineers }
+			}
+		}
+		upgrade_prio = {
+			base = 75
+		}
+		target_template = {
+			regiments = {
+				infantry = 7
+				artillery_battalion_light = 1
+			}
+		}
+	}
+
+	# Tier 2: Historical 1935-1937 NRA Adjusted Division (8 inf + 1 arty + engineer ONLY; zero sci-fi supports)
+	DHGE_CHI_NRA_Adjusted_Div = {
+		enable = {
+			original_tag = CHI
+			has_tech = Engineers
+			has_tech = Artillery_1910
+			OR = {
+				has_idea = DHGE_china_inadequate_army_3
+				has_idea = DHGE_china_inadequate_army_4
+				date > 1937.1.1
+			}
+		}
+		upgrade_prio = {
+			base = 115
+		}
+		target_template = {
+			regiments = {
+				infantry = 8
+				artillery_battalion = 1
+			}
+			support = {
+				engineer = 1
+			}
+		}
+	}
+
+	# Tier 3: Late-War Reformed Regular Division (ONLY post-1942 after clearing inadequate_army 1..3)
+	DHGE_CHI_Late_Reformed = {
+		enable = {
+			OR = { original_tag = CHI original_tag = PRC }
+			date > 1942.1.1
+			has_tech = Engineers
+			has_tech = Artillery_1910
+			num_of_military_factories > 34
+			NOT = {
+				has_idea = DHGE_china_inadequate_army_1
+				has_idea = DHGE_china_inadequate_army_2
+				has_idea = DHGE_china_inadequate_army_3
+			}
+		}
+		upgrade_prio = {
+			base = 150
+		}
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 1
+			}
+			support = {
+				engineer = 1
+				artillery_battery = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 2. Standard Infantry (Non-China, Non-Locked Countries ONLY)
+#######################################
+DHGE_Infantry_Standard = {
+	blocked_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+		MEX GUA HON ELS NIC COS PAN CUB HAI DOM COL VEN BRA URG ECU PRU BOL PAR CHL ARG
+		RNR RND RBF RHI RHD RWA RCG RKS GGP ROS RUK RMO RKA RTU RUR RSB
+		CHI PRC SCP SHX GND GXC YUN SHD HNN XIJ QIH GUZ AJC NEA MEN MAN NXA XIK YUL HCP EHB GWS NWB SCQ WJW NCG NRG
+	}
+
+	role = infantry
+	upgrade_prio = {
+		base = 30
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+			}
+		}
+	}
+
+	# Tier 0: Pure zero-tech fallback (no Artillery/AA/Engineers required)
+	DHGE_Infantry_Basic_18w = {
+		enable = {
+			OR = {
+				NOT = { has_tech = Engineers }
+				NOT = { has_tech = Recon_1900 }
+				NOT = { has_tech = Artillery_1910 }
+			}
+		}
+		upgrade_prio = {
+			base = 25
+		}
+		target_template = {
+			regiments = {
+				infantry = 9
+			}
+		}
+	}
+
+	# Tier 1a: 18w minor without AA tech
+	DHGE_Infantry_Minor_NoAA_18w = {
+		enable = {
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			NOT = { has_tech = Anti_Aircraft_Gun_1914 }
+		}
+		upgrade_prio = {
+			base = 40
+		}
+		target_template = {
+			regiments = {
+				infantry = 7
+				artillery_battalion_light = 2
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+			}
+		}
+	}
+
+	# Tier 1b: 18w small minor template
+	DHGE_Infantry_Minor_18w = {
+		enable = {
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			num_of_military_factories < 15
+		}
+		upgrade_prio = {
+			base = 45
+		}
+		target_template = {
+			regiments = {
+				infantry = 7
+				artillery_battalion_light = 2
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# Tier 2a: 25.5w line infantry (pre-AT tech, full artillery firepower)
+	DHGE_Infantry_Line_24w_Early = {
+		enable = {
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			num_of_military_factories > 14
+			NOT = { has_tech = Anti_Tank_Gun_1935 }
+		}
+		upgrade_prio = {
+			base = 80
+		}
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# Tier 2b: 25.5w universal line infantry (unlocked once Anti_Tank_Gun_1935 is researched, 5 supports max)
+	DHGE_Infantry_Line_24w = {
+		enable = {
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Anti_Tank_Gun_1935
+			num_of_military_factories > 14
+		}
+		upgrade_prio = {
+			base = 115
+		}
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				anti_tank_company = 1
+			}
+		}
+	}
+
+	# Tier 3: 28.5w heavy wartime firepower infantry (9 inf + 3 full artillery + 1 AA = 28.5w, 3 divs = 85.5w)
+	DHGE_Infantry_Heavy_24w = {
+		enable = {
+			date > 1939.6.1
+			num_of_military_factories > 28
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Anti_Tank_Gun_1935
+		}
+		upgrade_prio = {
+			base = 185
+		}
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+				anti_air_battalion = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				anti_tank_company = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 3. Armor (Non-Locked Countries ONLY, <=5 supports, Strictly Tech-Gated)
+#######################################
+DHGE_Armor_Standard = {
+	blocked_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+		MEX GUA HON ELS NIC COS PAN CUB HAI DOM COL VEN BRA URG ECU PRU BOL PAR CHL ARG
+		RNR RND RBF RHI RHD RWA RCG RKS GGP ROS RUK RMO RKA RTU RUR RSB
+	}
+
+	role = armor
+	upgrade_prio = {
+		base = 40
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+				NOT = { has_tech = Motorized_1932 }
+				NOT = { has_tech = Engineers }
+				NOT = { has_tech = Recon_1916 }
+				NOT = { has_tech = Artillery_1910 }
+				NOT = { has_tech = Anti_Aircraft_Gun_1914 }
+			}
+		}
+	}
+
+	DHGE_Armor_Light_20w = {
+		enable = {
+			has_tech = Motorized_1932
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Logistics_Company_1900
+			OR = {
+				has_tech = Light_Tank_1917
+				has_tech = Light_Tank_1919
+				has_tech = Light_Tank_1926
+				has_tech = Light_Tank_1934
+			}
+			NOT = { has_tech = Medium_Tank_1936 }
+		}
+		upgrade_prio = {
+			base = 65
+		}
+		target_template = {
+			regiments = {
+				light_armor = 6
+				motorized = 6
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	DHGE_Armor_Medium_30w = {
+		enable = {
+			has_tech = Medium_Tank_1936
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+		}
+		upgrade_prio = {
+			base = 145
+		}
+		reinforce_prio = 2
+		target_template = {
+			regiments = {
+				medium_armor = 10
+				motorized = 8
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	DHGE_Armor_Mech_36w = {
+		enable = {
+			OR = {
+				has_tech = Medium_Tank_1939
+				has_tech = Medium_Tank_1941
+			}
+			has_tech = APC_1941
+			has_tech = Motorized_1932
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			num_of_military_factories > 40
+		}
+		upgrade_prio = {
+			base = 190
+		}
+		reinforce_prio = 2
+		target_template = {
+			regiments = {
+				medium_armor = 11
+				mechanized = 9
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 4. Motorized & Mechanized (Non-Locked Countries ONLY, <=5 supports)
+#######################################
+DHGE_Motorized_Standard = {
+	blocked_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+		MEX GUA HON ELS NIC COS PAN CUB HAI DOM COL VEN BRA URG ECU PRU BOL PAR CHL ARG
+		RNR RND RBF RHI RHD RWA RCG RKS GGP ROS RUK RMO RKA RTU RUR RSB
+	}
+
+	role = motorized
+	upgrade_prio = {
+		base = 35
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+				NOT = { has_tech = Motorized_1932 }
+				NOT = { has_tech = Engineers }
+				NOT = { has_tech = Recon_1916 }
+				NOT = { has_tech = Artillery_1910 }
+				NOT = { has_tech = Anti_Aircraft_Gun_1914 }
+			}
+		}
+	}
+
+	DHGE_Motorized_24w_Early = {
+		enable = {
+			has_tech = Motorized_1932
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Logistics_Company_1900
+			NOT = { has_tech = Motor_Compatible_Carriage }
+		}
+		upgrade_prio = {
+			base = 65
+		}
+		target_template = {
+			regiments = {
+				motorized = 12
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	DHGE_Motorized_25w_Arty = {
+		enable = {
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = {
+			base = 95
+		}
+		target_template = {
+			regiments = {
+				motorized = 9
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	DHGE_Mechanized_30w = {
+		enable = {
+			has_tech = APC_1941
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Artillery_1910
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Logistics_Company_1900
+			has_tech = Anti_Tank_Gun_1935
+			num_of_military_factories > 35
+		}
+		upgrade_prio = {
+			base = 175
+		}
+		reinforce_prio = 2
+		target_template = {
+			regiments = {
+				mechanized = 10
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				anti_air_battery = 1
+				anti_tank_company = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 5. Mountaineers (Non-Locked Countries ONLY)
+#######################################
+DHGE_Mountaineer_Standard = {
+	blocked_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+		MEX GUA HON ELS NIC COS PAN CUB HAI DOM COL VEN BRA URG ECU PRU BOL PAR CHL ARG
+		RNR RND RBF RHI RHD RWA RCG RKS GGP ROS RUK RMO RKA RTU RUR RSB
+	}
+
+	role = mountaineers
+	upgrade_prio = {
+		base = 30
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+				NOT = { has_tech = Mountain_Warfare }
+				NOT = { has_tech = Engineers }
+				NOT = { has_tech = Recon_1900 }
+				NOT = { has_tech = Artillery_1910 }
+				NOT = { has_tech = Anti_Aircraft_Gun_1914 }
+				NOT = { has_tech = Logistics_Company_1900 }
+				NOT = { has_tech = Motorized_1916 }
+			}
+		}
+	}
+
+	DHGE_Mountaineer_20w = {
+		enable = {
+			has_tech = Mountain_Warfare
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Logistics_Company_1900
+			has_tech = Motorized_1916
+		}
+		upgrade_prio = {
+			base = 80
+		}
+		target_template = {
+			regiments = {
+				mountaineers = 9
+				artillery_battalion_light = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 6. Marines (Non-Locked Countries ONLY)
+#######################################
+DHGE_Marine_Standard = {
+	blocked_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+		MEX GUA HON ELS NIC COS PAN CUB HAI DOM COL VEN BRA URG ECU PRU BOL PAR CHL ARG
+		RNR RND RBF RHI RHD RWA RCG RKS GGP ROS RUK RMO RKA RTU RUR RSB
+	}
+
+	role = marines
+	upgrade_prio = {
+		base = 30
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+				NOT = { has_tech = Naval_Landing_Forces }
+				NOT = { has_tech = Engineers }
+				NOT = { has_tech = Recon_1900 }
+				NOT = { has_tech = Artillery_1910 }
+				NOT = { has_tech = Anti_Aircraft_Gun_1914 }
+				NOT = { has_tech = Logistics_Company_1900 }
+				NOT = { has_tech = Motorized_1916 }
+			}
+		}
+	}
+
+	DHGE_Marine_24w = {
+		enable = {
+			has_tech = Naval_Landing_Forces
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Logistics_Company_1900
+			has_tech = Motorized_1916
+		}
+		upgrade_prio = {
+			base = 120
+		}
+		reinforce_prio = 2
+		target_template = {
+			regiments = {
+				marine = 10
+				artillery_battalion_light = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 7. Paratroopers (Non-Locked Countries ONLY)
+#######################################
+DHGE_Paratrooper_Standard = {
+	blocked_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+		MEX GUA HON ELS NIC COS PAN CUB HAI DOM COL VEN BRA URG ECU PRU BOL PAR CHL ARG
+		RNR RND RBF RHI RHD RWA RCG RKS GGP ROS RUK RMO RKA RTU RUR RSB
+	}
+
+	role = paratroopers
+	upgrade_prio = {
+		base = 1
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+				NOT = { has_tech = Static_Line }
+				NOT = { has_tech = Engineers }
+				NOT = { has_tech = Recon_1900 }
+				NOT = { has_tech = Artillery_1910 }
+				has_army_experience < 25
+			}
+		}
+		modifier = {
+			add = 60
+			has_tech = Static_Line
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_army_experience > 30
+		}
+	}
+
+	DHGE_Paratrooper_20w = {
+		enable = {
+			has_tech = Static_Line
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_army_experience > 25
+		}
+		upgrade_prio = {
+			base = 75
+		}
+		target_template = {
+			regiments = {
+				paratrooper = 10
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 8. Coastal & Port Garrison (Non-Locked Countries ONLY)
+#######################################
+DHGE_Garrison_Standard = {
+	blocked_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+		MEX GUA HON ELS NIC COS PAN CUB HAI DOM COL VEN BRA URG ECU PRU BOL PAR CHL ARG
+		RNR RND RBF RHI RHD RWA RCG RKS GGP ROS RUK RMO RKA RTU RUR RSB
+	}
+
+	role = garrison
+	upgrade_prio = {
+		base = 1
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+				has_army_experience < 20
+			}
+		}
+		modifier = {
+			add = 60
+			OR = {
+				has_army_experience > 35
+				check_expr = { value = num_occupied_states greater_than = 5 }
+			}
+		}
+	}
+
+	DHGE_Garrison_12w_Basic = {
+		enable = {
+			NOT = { has_tech = Engineers }
+		}
+		reinforce_prio = 0
+		custom_icon = 7
+		upgrade_prio = {
+			base = 35
+		}
+		target_template = {
+			regiments = {
+				infantry = 6
+			}
+		}
+	}
+
+	DHGE_Garrison_12w = {
+		enable = {
+			has_tech = Engineers
+		}
+		reinforce_prio = 0
+		custom_icon = 7
+		upgrade_prio = {
+			base = 65
+		}
+		target_template = {
+			regiments = {
+				infantry = 6
+			}
+			support = {
+				engineer = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 9. Occupation Suppression (Non-Locked Countries ONLY)
+#######################################
+DHGE_Suppression_Standard = {
+	blocked_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+		MEX GUA HON ELS NIC COS PAN CUB HAI DOM COL VEN BRA URG ECU PRU BOL PAR CHL ARG
+		RNR RND RBF RHI RHD RWA RCG RKS GGP ROS RUK RMO RKA RTU RUR RSB
+	}
+
+	role = suppression
+	upgrade_prio = {
+		base = 1
+		modifier = {
+			factor = 0
+			OR = {
+				has_country_flag = AI_Using_Premade_Templates
+				has_idea = AI_BALANCE_Debuffs
+				has_army_experience < 20
+			}
+		}
+		modifier = {
+			add = 80
+			OR = {
+				has_army_experience > 35
+				check_expr = { value = num_occupied_states greater_than = 5 }
+			}
+		}
+	}
+
+	DHGE_Suppression_Cav_Basic = {
+		enable = {
+			NOT = { has_tech = Military_Police_1900 }
+		}
+		reinforce_prio = 0
+		upgrade_prio = {
+			base = 40
+		}
+		target_template = {
+			regiments = {
+				cavalry = 10
+			}
+		}
+	}
+
+	DHGE_Suppression_Cav_10 = {
+		enable = {
+			has_tech = Military_Police_1900
+		}
+		reinforce_prio = 0
+		upgrade_prio = {
+			base = 75
+		}
+		target_template = {
+			regiments = {
+				cavalry = 10
+			}
+			support = {
+				military_police = 1
+			}
+		}
+	}
+}

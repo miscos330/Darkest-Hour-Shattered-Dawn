@@ -1,0 +1,913 @@
+# Darkest Hour: Shattered Dawn v3.0 — Conditional 3-Stage Crisis Chains & Map-Mode Operations
+
+DHGE_v3_west_jap_council_cat = {
+	# 3-Stage Conditional Feb 26 Crisis Chain (requires real cabinet cohesion > 64 & moderate BoP!)
+	DHGE_v3_crisis_jap_feb26_s1 = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = JAP }
+		activation = {
+			date > 1935.10.1
+			NOT = { has_country_flag = DHGE_v3_jap_feb26_resolved }
+			NOT = { has_country_flag = DHGE_v3_jap_feb26_s1_done }
+		}
+		available = {
+			check_variable = { DHGE_v3_jap_cabinet_cohesion > 64 }
+			has_stability > 0.55
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_v3_jap_feb26_resolved
+			set_country_flag = DHGE_v3_jap_feb26_s1_done
+			add_stability = 0.05
+			add_to_variable = { DHGE_dyn_JAP_org = 0.03 }
+			add_to_variable = { DHGE_dyn_JAP_stab = 0.03 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_jap_feb26_s1_done
+			set_country_flag = DHGE_v3_jap_feb26_s2_trig
+			add_stability = -0.05
+			country_event = { id = DHGE_v3_west.5 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_jap_feb26_s2 = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = JAP }
+		activation = {
+			has_country_flag = DHGE_v3_jap_feb26_s2_trig
+			NOT = { has_country_flag = DHGE_v3_jap_feb26_resolved }
+			NOT = { has_country_flag = DHGE_v3_jap_feb26_s2_done }
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_v3_jap_cabinet_cohesion > 69 }
+				has_country_flag = DHGE_JAP_kodoha_active
+				has_country_flag = DHGE_JAP_toseiha_active
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 150
+		complete_effect = {
+			set_country_flag = DHGE_v3_jap_feb26_resolved
+			set_country_flag = DHGE_v3_jap_feb26_s2_done
+			add_political_power = 40
+			add_to_variable = { DHGE_dyn_JAP_ic = 0.03 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_jap_feb26_s2_done
+			set_country_flag = DHGE_v3_jap_feb26_s3_trig
+			add_stability = -0.07
+			add_political_power = -60
+			add_to_variable = { DHGE_dyn_JAP_stab = -0.04 }
+		}
+	}
+	DHGE_v3_crisis_jap_feb26_s3 = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = JAP }
+		activation = {
+			has_country_flag = DHGE_v3_jap_feb26_s3_trig
+			NOT = { has_country_flag = DHGE_v3_jap_feb26_resolved }
+			NOT = { has_country_flag = DHGE_v3_jap_feb26_s3_done }
+		}
+		available = {
+			has_stability > 0.45
+			has_political_power > 74
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 120
+		complete_effect = {
+			set_country_flag = DHGE_v3_jap_feb26_resolved
+			set_country_flag = DHGE_v3_jap_feb26_s3_done
+			add_political_power = -50
+			add_stability = 0.06
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_jap_feb26_s3_done
+			add_stability = -0.08
+			add_to_variable = { DHGE_dyn_JAP_org = -0.04 }
+			news_event = { id = DHGE_v3_west.901 days = 2 }
+		}
+	}
+}
+
+DHGE_v3_west_jap_ops_cat = {
+	# Conditional Wartime Oil Blockade Crisis (requires Jakarta 335 / Palembang 672 / Selangor 1009 OR synthetic push!)
+	DHGE_v3_crisis_jap_oil_s1 = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = JAP }
+		activation = {
+			has_war = yes
+			date > 1940.1.1
+			NOT = { has_country_flag = DHGE_v3_jap_oil_resolved }
+			NOT = { has_country_flag = DHGE_v3_jap_oil_s1_done }
+		}
+		available = {
+			OR = {
+				controls_state = 335
+				controls_state = 672
+				controls_state = 1009
+				check_variable = { DHGE_dyn_JAP_synth > 0.14 }
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_v3_jap_oil_resolved
+			set_country_flag = DHGE_v3_jap_oil_s1_done
+			add_to_variable = { DHGE_dyn_JAP_fuel = 0.10 }
+			add_to_variable = { DHGE_dyn_JAP_res = 0.06 }
+			add_war_support = 0.05
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_jap_oil_s1_done
+			set_country_flag = DHGE_v3_jap_oil_s2_trig
+			add_to_variable = { DHGE_dyn_JAP_fuel = -0.08 }
+			country_event = { id = DHGE_v3_west.7 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_jap_oil_s2 = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = JAP }
+		activation = {
+			has_country_flag = DHGE_v3_jap_oil_s2_trig
+			NOT = { has_country_flag = DHGE_v3_jap_oil_resolved }
+			NOT = { has_country_flag = DHGE_v3_jap_oil_s2_done }
+		}
+		available = {
+			OR = {
+				controls_state = 335
+				controls_state = 672
+				check_variable = { DHGE_dyn_JAP_synth > 0.18 }
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 210
+		complete_effect = {
+			set_country_flag = DHGE_v3_jap_oil_resolved
+			set_country_flag = DHGE_v3_jap_oil_s2_done
+			add_to_variable = { DHGE_dyn_JAP_fuel = 0.08 }
+			add_to_variable = { DHGE_dyn_JAP_escort = 0.05 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_jap_oil_s2_done
+			add_to_variable = { DHGE_dyn_JAP_fuel = -0.10 }
+			add_to_variable = { DHGE_dyn_JAP_ic = -0.06 }
+			add_stability = -0.05
+		}
+	}
+	# JAP Map-Mode Operations
+	DHGE_v3_map_jap_fortify_okinawa = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = JAP }
+		highlight_states = { highlight_state_targets = { state = 526 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 526 }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			526 = {
+				add_building_construction = { type = coastal_bunker level = 3 instant_build = yes province = { all_provinces = yes limit_to_coastal = yes } }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_JAP_org = 0.02 }
+		}
+		ai_will_do = { factor = 5 }
+	}
+	DHGE_v3_map_jap_fortify_iwo = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = JAP }
+		highlight_states = { highlight_state_targets = { state = 645 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 645 }
+		available = { has_political_power > 29 }
+		cost = 30
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			645 = {
+				add_building_construction = { type = coastal_bunker level = 3 instant_build = yes province = { all_provinces = yes limit_to_coastal = yes } }
+				add_building_construction = { type = air_base level = 2 instant_build = yes }
+			}
+			air_experience = 10
+		}
+		ai_will_do = { factor = 4 }
+	}
+	DHGE_v3_map_jap_fortify_saipan = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = JAP }
+		highlight_states = { highlight_state_targets = { state = 646 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 646 }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			646 = {
+				add_building_construction = { type = air_base level = 2 instant_build = yes }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_JAP_nav_atk = 0.02 }
+		}
+		ai_will_do = { factor = 4 }
+	}
+	DHGE_v3_map_jap_kanto_airdefense = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = JAP }
+		highlight_states = { highlight_state_targets = { state = 282 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 282 has_war = yes }
+		available = { has_political_power > 39 }
+		cost = 40
+		days_remove = 70
+		fire_only_once = yes
+		remove_effect = {
+			282 = {
+				add_building_construction = { type = anti_air_building level = 3 instant_build = yes }
+				add_building_construction = { type = radar_station level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_JAP_stab = 0.03 }
+		}
+		ai_will_do = { factor = 6 }
+	}
+	DHGE_v3_map_jap_southern_oil = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = JAP }
+		highlight_states = { highlight_state_targets = { state = 672 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 672 }
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 90
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = { DHGE_dyn_JAP_fuel = 0.12 }
+			add_to_variable = { DHGE_dyn_JAP_res = 0.08 }
+			add_equipment_to_stockpile = { type = convoy_1 amount = 40 producer = JAP }
+		}
+		ai_will_do = { factor = 10 }
+	}
+}
+
+DHGE_v3_west_usa_congress_cat = {
+	# 3-Stage Conditional Great Depression Crisis (requires enacting real Congress bills or trust > 64!)
+	DHGE_v3_crisis_usa_dep_s1 = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = USA }
+		activation = {
+			date > 1933.9.1
+			NOT = { has_country_flag = DHGE_v3_usa_dep_resolved }
+			NOT = { has_country_flag = DHGE_v3_usa_dep_s1_done }
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_v3_usa_bills_enacted > 1 }
+				AND = { has_stability > 0.65 num_of_factories > 130 }
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_v3_usa_dep_resolved
+			set_country_flag = DHGE_v3_usa_dep_s1_done
+			add_stability = 0.05
+			add_to_variable = { DHGE_dyn_USA_stab = 0.04 }
+			add_to_variable = { DHGE_dyn_USA_cg = -0.03 }
+			news_event = { id = DHGE_v3_west.904 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_usa_dep_s1_done
+			set_country_flag = DHGE_v3_usa_dep_s2_trig
+			add_stability = -0.05
+			country_event = { id = DHGE_v3_west.105 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_usa_dep_s2 = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = USA }
+		activation = {
+			has_country_flag = DHGE_v3_usa_dep_s2_trig
+			NOT = { has_country_flag = DHGE_v3_usa_dep_resolved }
+			NOT = { has_country_flag = DHGE_v3_usa_dep_s2_done }
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_v3_usa_bills_enacted > 2 }
+				check_variable = { DHGE_v3_usa_public_trust > 64 }
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 210
+		complete_effect = {
+			set_country_flag = DHGE_v3_usa_dep_resolved
+			set_country_flag = DHGE_v3_usa_dep_s2_done
+			add_stability = 0.04
+			add_to_variable = { DHGE_dyn_USA_build = 0.03 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_usa_dep_s2_done
+			set_country_flag = DHGE_v3_usa_dep_s3_trig
+			add_stability = -0.07
+			add_to_variable = { DHGE_dyn_USA_cg = 0.04 }
+			add_to_variable = { DHGE_v3_usa_public_trust = -10 }
+		}
+	}
+	DHGE_v3_crisis_usa_dep_s3 = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = USA }
+		activation = {
+			has_country_flag = DHGE_v3_usa_dep_s3_trig
+			NOT = { has_country_flag = DHGE_v3_usa_dep_resolved }
+			NOT = { has_country_flag = DHGE_v3_usa_dep_s3_done }
+		}
+		available = {
+			has_stability > 0.50
+			has_political_power > 99
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_v3_usa_dep_resolved
+			set_country_flag = DHGE_v3_usa_dep_s3_done
+			add_political_power = -80
+			add_stability = 0.06
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_usa_dep_s3_done
+			add_stability = -0.09
+			add_to_variable = { DHGE_dyn_USA_ic = -0.05 }
+		}
+	}
+}
+
+DHGE_v3_west_usa_ops_cat = {
+	# Conditional Manhattan & Two-Ocean Race Mission
+	DHGE_v3_crisis_usa_two_ocean = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = USA }
+		activation = {
+			OR = { has_war = yes date > 1941.1.1 }
+			NOT = { has_country_flag = DHGE_v3_usa_two_ocean_done }
+		}
+		available = {
+			num_of_military_factories > 79
+			num_of_naval_factories > 34
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 300
+		complete_effect = {
+			set_country_flag = DHGE_v3_usa_two_ocean_done
+			add_to_variable = { DHGE_dyn_USA_arms = 0.05 }
+			add_to_variable = { DHGE_dyn_USA_dock = 0.05 }
+			news_event = { id = DHGE_v3_west.905 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_usa_two_ocean_done
+			add_war_support = -0.05
+			add_to_variable = { DHGE_dyn_USA_eff = -0.03 }
+		}
+	}
+	# Global Lend-Lease Map-Mode Bridge (Concrete DH Equipment!)
+	DHGE_v3_map_usa_ll_eng = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = USA }
+		targets = { ENG }
+		on_map_mode = map_and_decisions_view
+		visible = { ENG = { exists = yes NOT = { has_war_with = ROOT } } OR = { threat > 0.35 has_war = yes } }
+		available = { has_political_power > 34 has_equipment = { infantry_equipment > 1500 } }
+		cost = 35
+		days_re_enable = 180
+		complete_effect = {
+			ENG = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 producer = USA }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 120 producer = USA }
+				add_equipment_to_stockpile = { type = convoy_1 amount = 25 producer = USA }
+			}
+			add_to_variable = { DHGE_dyn_USA_arms = 0.01 }
+			army_experience = 8
+			navy_experience = 8
+		}
+		ai_will_do = { factor = 4 }
+	}
+	DHGE_v3_map_usa_ll_sov = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = USA }
+		targets = { SOV }
+		on_map_mode = map_and_decisions_view
+		visible = { SOV = { exists = yes has_war = yes NOT = { has_war_with = ROOT } } OR = { threat > 0.45 has_war = yes } }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_re_enable = 180
+		complete_effect = {
+			SOV = {
+				add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 350 producer = USA }
+				add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = USA }
+			}
+			add_to_variable = { DHGE_dyn_USA_eff = 0.01 }
+			army_experience = 10
+		}
+		ai_will_do = { factor = 3 }
+	}
+	DHGE_v3_map_usa_ll_chi = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = USA }
+		targets = { CHI }
+		on_map_mode = map_and_decisions_view
+		visible = { CHI = { exists = yes has_war = yes NOT = { has_war_with = ROOT } } OR = { threat > 0.30 has_war = yes } }
+		available = { has_political_power > 29 }
+		cost = 30
+		days_re_enable = 180
+		complete_effect = {
+			CHI = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2000 producer = USA }
+				add_equipment_to_stockpile = { type = Anti_Aircraft_Gun_equipment_1914 amount = 80 producer = USA }
+			}
+			add_war_support = 0.02
+			air_experience = 8
+		}
+		ai_will_do = { factor = 4 }
+	}
+	DHGE_v3_map_usa_fortify_hawaii = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = USA }
+		highlight_states = { highlight_state_targets = { state = 629 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 629 }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			629 = {
+				add_building_construction = { type = coastal_bunker level = 3 instant_build = yes province = { all_provinces = yes limit_to_coastal = yes } }
+				add_building_construction = { type = radar_station level = 2 instant_build = yes }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_USA_amphib = 0.03 }
+		}
+		ai_will_do = { factor = 6 }
+	}
+	DHGE_v3_map_usa_detroit_surge = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = USA }
+		highlight_states = { highlight_state_targets = { state = 393 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 393 OR = { has_war = yes date > 1940.1.1 } }
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 90
+		fire_only_once = yes
+		remove_effect = {
+			393 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_USA_ic = 0.03 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+}
+
+DHGE_v3_west_eng_dominions_cat = {
+	# Conditional 1936 Abdication Crisis
+	DHGE_v3_crisis_eng_abdication_s1 = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = ENG }
+		activation = {
+			date > 1936.1.15
+			NOT = { has_country_flag = DHGE_v3_eng_abd_resolved }
+			NOT = { has_country_flag = DHGE_v3_eng_abd_s1_done }
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_v3_eng_fed_readiness > 63 }
+				has_country_flag = DHGE_ENG_empire_active
+				has_country_flag = DHGE_ENG_edward_active
+				has_country_flag = DHGE_ENG_mosley_active
+				has_country_flag = DHGE_ENG_union_active
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_v3_eng_abd_resolved
+			set_country_flag = DHGE_v3_eng_abd_s1_done
+			add_stability = 0.05
+			add_to_variable = { DHGE_dyn_ENG_trade = 0.04 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_eng_abd_s1_done
+			set_country_flag = DHGE_v3_eng_abd_s2_trig
+			add_stability = -0.05
+			country_event = { id = DHGE_v3_west.215 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_eng_abdication_s2 = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = ENG }
+		activation = {
+			has_country_flag = DHGE_v3_eng_abd_s2_trig
+			NOT = { has_country_flag = DHGE_v3_eng_abd_resolved }
+			NOT = { has_country_flag = DHGE_v3_eng_abd_s2_done }
+		}
+		available = {
+			has_stability > 0.55
+			has_political_power > 74
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 150
+		complete_effect = {
+			set_country_flag = DHGE_v3_eng_abd_resolved
+			set_country_flag = DHGE_v3_eng_abd_s2_done
+			add_political_power = -50
+			add_stability = 0.05
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_eng_abd_s2_done
+			add_stability = -0.07
+			add_to_variable = { DHGE_v3_eng_loy_can = -10 }
+			add_to_variable = { DHGE_v3_eng_loy_ast = -10 }
+		}
+	}
+}
+
+DHGE_v3_west_eng_ops_cat = {
+	# Conditional Wartime Battle of Britain & Atlantic Lifeline Crisis
+	DHGE_v3_crisis_eng_bob_s1 = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = ENG }
+		activation = {
+			has_war = yes
+			date > 1939.9.1
+			NOT = { has_country_flag = DHGE_v3_eng_bob_resolved }
+			NOT = { has_country_flag = DHGE_v3_eng_bob_s1_done }
+		}
+		available = {
+			controls_state = 126
+			check_variable = { DHGE_dyn_ENG_intercept > 0.07 }
+			check_variable = { DHGE_dyn_ENG_escort > 0.07 }
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 210
+		complete_effect = {
+			set_country_flag = DHGE_v3_eng_bob_resolved
+			set_country_flag = DHGE_v3_eng_bob_s1_done
+			add_war_support = 0.08
+			add_to_variable = { DHGE_dyn_ENG_air_sup = 0.05 }
+			add_to_variable = { DHGE_dyn_ENG_ws = 0.05 }
+			news_event = { id = DHGE_v3_west.908 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_eng_bob_s1_done
+			set_country_flag = DHGE_v3_eng_bob_s2_trig
+			add_stability = -0.05
+			country_event = { id = DHGE_v3_west.217 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_eng_bob_s2 = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = ENG }
+		activation = {
+			has_country_flag = DHGE_v3_eng_bob_s2_trig
+			NOT = { has_country_flag = DHGE_v3_eng_bob_resolved }
+			NOT = { has_country_flag = DHGE_v3_eng_bob_s2_done }
+		}
+		available = {
+			controls_state = 126
+			has_equipment = { convoy > 150 }
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_v3_eng_bob_resolved
+			set_country_flag = DHGE_v3_eng_bob_s2_done
+			add_to_variable = { DHGE_dyn_ENG_escort = 0.05 }
+			add_stability = 0.04
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_eng_bob_s2_done
+			add_stability = -0.06
+			add_to_variable = { DHGE_dyn_ENG_ic = -0.05 }
+		}
+	}
+	# ENG Map-Mode Strategic Chokepoints
+	DHGE_v3_map_eng_chain_home = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = ENG }
+		highlight_states = { highlight_state_targets = { state = 127 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 127 }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			127 = {
+				add_building_construction = { type = radar_station level = 2 instant_build = yes }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_ENG_intercept = 0.04 }
+			add_to_variable = { DHGE_dyn_ENG_radar = 0.04 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+	DHGE_v3_map_eng_gibraltar = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = ENG }
+		highlight_states = { highlight_state_targets = { state = 118 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 118 }
+		available = { has_political_power > 29 }
+		cost = 30
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			118 = {
+				add_building_construction = { type = coastal_bunker level = 3 instant_build = yes province = { all_provinces = yes limit_to_coastal = yes } }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_ENG_escort = 0.02 }
+		}
+		ai_will_do = { factor = 5 }
+	}
+	DHGE_v3_map_eng_malta = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = ENG }
+		highlight_states = { highlight_state_targets = { state = 116 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 116 }
+		available = { has_political_power > 29 }
+		cost = 30
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			116 = {
+				add_building_construction = { type = air_base level = 2 instant_build = yes }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			air_experience = 10
+			navy_experience = 10
+		}
+		ai_will_do = { factor = 5 }
+	}
+	DHGE_v3_map_eng_suez = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = ENG }
+		highlight_states = { highlight_state_targets = { state = 773 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 773 }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			773 = {
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_ENG_res = 0.03 }
+		}
+		ai_will_do = { factor = 5 }
+	}
+	DHGE_v3_map_eng_singapore = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = ENG }
+		highlight_states = { highlight_state_targets = { state = 336 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 336 }
+		available = { has_political_power > 39 }
+		cost = 40
+		days_remove = 75
+		fire_only_once = yes
+		remove_effect = {
+			336 = {
+				add_building_construction = { type = bunker level = 3 instant_build = yes province = { all_provinces = yes } }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_ENG_def = 0.03 }
+		}
+		ai_will_do = { factor = 5 }
+	}
+}
+
+DHGE_v3_west_fra_theater_cat = {
+	# Conditional 1934 Feb 6 Republic Survival Crisis
+	DHGE_v3_crisis_fra_feb6_s1 = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = FRA }
+		activation = {
+			date > 1934.1.15
+			NOT = { has_country_flag = DHGE_v3_fra_feb6_resolved }
+			NOT = { has_country_flag = DHGE_v3_fra_feb6_s1_done }
+		}
+		available = {
+			check_variable = { DHGE_dyn_FRA_stab > -0.02 }
+			has_stability > 0.50
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_v3_fra_feb6_resolved
+			set_country_flag = DHGE_v3_fra_feb6_s1_done
+			add_stability = 0.05
+			add_to_variable = { DHGE_dyn_FRA_pp = 0.05 }
+			news_event = { id = DHGE_v3_west.910 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_fra_feb6_s1_done
+			set_country_flag = DHGE_v3_fra_feb6_s2_trig
+			add_stability = -0.05
+			country_event = { id = DHGE_v3_west.305 days = 1 }
+		}
+	}
+	DHGE_v3_crisis_fra_feb6_s2 = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = FRA }
+		activation = {
+			has_country_flag = DHGE_v3_fra_feb6_s2_trig
+			NOT = { has_country_flag = DHGE_v3_fra_feb6_resolved }
+			NOT = { has_country_flag = DHGE_v3_fra_feb6_s2_done }
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_dyn_FRA_stab > 0.00 }
+				has_country_flag = DHGE_FRA_popular_active
+				has_country_flag = DHGE_FRA_commune_active
+				has_country_flag = DHGE_FRA_kingdom_active
+				has_country_flag = DHGE_FRA_marshal_active
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 160
+		complete_effect = {
+			set_country_flag = DHGE_v3_fra_feb6_resolved
+			set_country_flag = DHGE_v3_fra_feb6_s2_done
+			add_political_power = 40
+			add_to_variable = { DHGE_dyn_FRA_stab = 0.04 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_fra_feb6_s2_done
+			add_stability = -0.07
+			add_to_variable = { DHGE_dyn_FRA_pp = -0.05 }
+		}
+	}
+	# Conditional 1936 Rhineland Test Crisis
+	DHGE_v3_crisis_fra_rhineland = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = FRA }
+		activation = {
+			date > 1936.3.1
+			NOT = { has_country_flag = DHGE_v3_fra_rhine_done }
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_dyn_FRA_org > 0.01 }
+				num_of_military_factories > 39
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_v3_fra_rhine_done
+			add_war_support = 0.06
+			add_to_variable = { DHGE_dyn_FRA_ws = 0.05 }
+			add_to_variable = { DHGE_dyn_FRA_org = 0.03 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_v3_fra_rhine_done
+			add_war_support = -0.05
+			country_event = { id = DHGE_v3_west.307 days = 1 }
+		}
+	}
+	# Manual trigger to activate Exile or Vichy wartime doctrine if player wants to prepare early in war
+	DHGE_v3_fra_prepare_exile_hq = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = FRA }
+		visible = { has_war = yes NOT = { has_country_flag = DHGE_v3_fra_exile_active } }
+		available = { OR = { surrender_progress > 0.25 NOT = { controls_state = 1027 } } has_political_power > 24 }
+		cost = 25
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = DHGE_v3_fra_exile_active
+			mark_focus_tree_layout_dirty = yes
+			add_war_support = 0.02
+			news_event = { id = DHGE_v3_west.911 days = 2 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+}
+
+DHGE_v3_west_fra_ops_cat = {
+	DHGE_v3_map_fra_moselle_fort = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = FRA }
+		highlight_states = { highlight_state_targets = { state = 1169 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 1169 }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			1169 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_FRA_def = 0.03 }
+		}
+		ai_will_do = { factor = 6 }
+	}
+	DHGE_v3_map_fra_lyon_evac = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = FRA }
+		highlight_states = { highlight_state_targets = { state = 1029 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 1029 }
+		available = { has_political_power > 39 }
+		cost = 40
+		days_remove = 75
+		fire_only_once = yes
+		remove_effect = {
+			1029 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_FRA_ic = 0.03 }
+		}
+		ai_will_do = { factor = 6 }
+	}
+	DHGE_v3_map_fra_marseilles_port = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = FRA }
+		highlight_states = { highlight_state_targets = { state = 1030 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 1030 }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			1030 = {
+				add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_coastal = yes } }
+				add_building_construction = { type = dockyard level = 1 instant_build = yes }
+			}
+			navy_experience = 12
+		}
+		ai_will_do = { factor = 5 }
+	}
+	DHGE_v3_map_fra_dakar_bastion = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = FRA }
+		highlight_states = { highlight_state_targets = { state = 272 } }
+		on_map_mode = map_and_decisions_view
+		visible = { controls_state = 272 }
+		available = { has_political_power > 29 }
+		cost = 30
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			272 = {
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+				add_building_construction = { type = air_base level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_FRA_rec = 0.03 }
+			add_manpower = 45000
+		}
+		ai_will_do = { factor = 5 }
+	}
+	DHGE_v3_map_fra_maquis_cells = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = FRA }
+		highlight_states = { highlight_state_targets = { state = 1027 } }
+		on_map_mode = map_and_decisions_view
+		visible = { has_war = yes }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_re_enable = 180
+		complete_effect = {
+			add_to_variable = { DHGE_dyn_FRA_atk = 0.02 }
+			add_war_support = 0.02
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 producer = FRA }
+		}
+		ai_will_do = { factor = 4 }
+	}
+}

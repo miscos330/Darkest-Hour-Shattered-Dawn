@@ -1,0 +1,115 @@
+# Darkest Hour: Shattered Dawn (v3.0) - Mediterranean, North Africa & Ethiopia Supply AI
+# Fixes:
+#   1. Replaces DH ITA_Limit_African_Division_Count's broken 7-way implicit AND with proper OR supply-cap logic.
+#   2. Prevents ENG/USA/GER/ITA/SPA from starving 30+ divisions in Libya/Egypt/East Africa supply bottlenecks.
+#   3. Frees excess Italian garrison buffer units for active fronts when at war and homeland is uninvaded.
+#   4. Consumes DHGE_ai_stance_MED_supply_cautious flag.
+
+#######################################
+# 1. Italy & Axis North Africa Supply Cap (Fixes DH 7-Way Implicit AND Bug)
+#######################################
+DHGE_AI_ITA_North_Africa_Supply_Cap = {
+	allowed = {
+		OR = {
+			original_tag = ITA
+			original_tag = GER
+			original_tag = SPA
+		}
+	}
+	enable = {
+		has_war_with = ENG
+		OR = {
+			has_country_flag = DHGE_ai_stance_MED_supply_cautious
+			divisions_in_state = { state = 448 size > 8 }
+			divisions_in_state = { state = 1226 size > 8 }
+			divisions_in_state = { state = 662 size > 8 }
+			divisions_in_state = { state = 450 size > 8 }
+			divisions_in_state = { state = 451 size > 8 }
+			divisions_in_state = { state = 449 size > 8 }
+			divisions_in_state = { state = 452 size > 8 }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = north_africa value = -80 }
+	ai_strategy = { type = front_unit_request tag = EGY value = -100 }
+	ai_strategy = { type = force_concentration_front_factor area = north_africa value = -45 }
+	ai_strategy = { type = area_priority id = north_africa value = -25 }
+}
+
+#######################################
+# 2. Allies North Africa Supply Cap (Prevent ENG/USA Desert Overstack)
+#######################################
+DHGE_AI_Allies_North_Africa_Supply_Cap = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = USA
+			original_tag = FRA
+		}
+	}
+	enable = {
+		OR = {
+			has_war_with = ITA
+			has_war_with = GER
+		}
+		OR = {
+			divisions_in_state = { state = 452 size > 9 }
+			divisions_in_state = { state = 451 size > 9 }
+			divisions_in_state = { state = 450 size > 9 }
+			divisions_in_state = { state = 448 size > 9 }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request area = north_africa value = -60 }
+	ai_strategy = { type = force_concentration_front_factor area = north_africa value = -35 }
+}
+
+#######################################
+# 3. Italy Active-Front Mobilization (Counteracts DH ITA_Protect_Home 80% Buffer Lock)
+#######################################
+DHGE_AI_ITA_Active_Front_Release = {
+	allowed = { original_tag = ITA }
+	enable = {
+		has_war = yes
+		surrender_progress < 0.05
+		NOT = { has_country_flag = DHGE_ai_stance_MED_supply_cautious }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = garrison value = -120 }
+	ai_strategy = { type = front_unit_request area = balkans value = 60 }
+}
+
+#######################################
+# 4. East Africa Supply Restraint (Avoid Over-Investing in Low-Supply Horn of Africa)
+#######################################
+DHGE_AI_East_Africa_Supply_Restraint = {
+	allowed = {
+		OR = {
+			original_tag = ITA
+			original_tag = ENG
+		}
+	}
+	enable = {
+		has_war_with = ETH
+		date < 1938.1.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_concentration_front_factor area = east_africa value = -25 }
+}
+
+DHGE_AI_MED_Stance_Supply_Cautious = {
+	allowed = {
+		OR = {
+			original_tag = ITA
+			original_tag = SPA
+		}
+	}
+	enable = {
+		has_country_flag = DHGE_ai_stance_MED_supply_cautious
+		has_war = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = east_africa value = -60 }
+	ai_strategy = { type = area_priority id = central_africa value = -100 }
+	ai_strategy = { type = naval_mission_threshold id = "MISSION_CONVOY_ESCORT" value = -180 }
+}

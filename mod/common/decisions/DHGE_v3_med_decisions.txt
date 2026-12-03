@@ -1,0 +1,888 @@
+# Darkest Hour: Shattered Dawn v3.0 — Phase 3-4 Interactive Decisions, Map Operations & Condition-Driven Crises
+
+# ==============================================================================
+# 1. ITALY — Abyssinia Sanctions, Mediterranean Chokepoints & 1943 Grand Council
+# ==============================================================================
+DHGE_v3_med_ita_med_cat = {
+	# Condition-driven Crisis Stage 1: Abyssinian Campaign Logistics & League Sanctions
+	DHGE_v3_ita_crisis_abyssinia_s1 = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = ITA }
+		activation = {
+			has_country_flag = DHGE_ITA_v3_abyssinia_act_unlocked
+			NOT = { has_country_flag = DHGE_ITA_v3_abyssinia_resolved }
+			ETH = { exists = yes }
+		}
+		available = {
+			OR = {
+				controls_state = 271
+				NOT = { country_exists = ETH }
+				ETH = { is_subject_of = ITA }
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_ITA_v3_abyssinia_resolved
+			add_stability = 0.05
+			add_war_support = 0.06
+			add_to_variable = { DHGE_dyn_ITA_cmd_org = 0.03 }
+			add_to_variable = { DHGE_dyn_ITA_ind_res = 0.04 }
+			country_event = { id = DHGE_v3_med_ev.6 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_ITA_v3_abyssinia_s2_active
+			add_stability = -0.06
+			add_to_variable = { DHGE_dyn_ITA_ind_cg = 0.03 }
+			add_power_balance_value = { id = DHGE_bop_ITA value = -0.12 }
+			country_event = { id = DHGE_v3_med_ev.7 days = 2 }
+		}
+	}
+
+	# Condition-driven Crisis Stage 2: Sanctions Bite & East African Overextension
+	DHGE_v3_ita_crisis_abyssinia_s2 = {
+		icon = GFX_decision_generic_scorched_earth
+		allowed = { original_tag = ITA }
+		activation = {
+			has_country_flag = DHGE_ITA_v3_abyssinia_s2_active
+			NOT = { has_country_flag = DHGE_ITA_v3_abyssinia_resolved }
+		}
+		available = {
+			OR = {
+				controls_state = 271
+				NOT = { country_exists = ETH }
+				has_country_flag = DHGE_ITA_v3_sanctions_bypassed
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 210
+		complete_effect = {
+			set_country_flag = DHGE_ITA_v3_abyssinia_resolved
+			add_to_variable = { DHGE_dyn_ITA_ind_cg = -0.02 }
+			country_event = { id = DHGE_v3_med_ev.8 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_ITA_v3_abyssinia_resolved
+			add_stability = -0.08
+			add_war_support = -0.08
+			add_power_balance_value = { id = DHGE_bop_ITA value = -0.18 }
+			country_event = { id = DHGE_v3_med_ev.9 days = 2 }
+		}
+	}
+
+	# Condition-driven Crisis Stage 3: 1943 Grand Council Revolt Countdown
+	DHGE_v3_ita_crisis_1943_council = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = ITA }
+		activation = {
+			has_country_flag = DHGE_ITA_v3_council_revolt_unlocked
+			NOT = { has_country_flag = DHGE_ITA_v3_council_revolt_settled }
+		}
+		available = {
+			controls_state = 115
+			controls_state = 2
+			has_stability > 0.55
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_ITA_v3_council_revolt_settled
+			add_stability = 0.06
+			add_to_variable = { DHGE_dyn_ITA_cmd_org = 0.04 }
+			country_event = { id = DHGE_v3_med_ev.58 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_ITA_v3_council_revolt_settled
+			add_stability = -0.10
+			add_war_support = -0.10
+			country_event = { id = DHGE_v3_med_ev.59 days = 2 }
+		}
+	}
+
+	# Sanctions bypass trade accord (real cost)
+	DHGE_v3_ita_autarky_coal_deal = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = ITA }
+		visible = { has_country_flag = DHGE_ITA_v3_abyssinia_act_unlocked NOT = { has_country_flag = DHGE_ITA_v3_sanctions_bypassed } }
+		available = { has_political_power > 59 num_of_civilian_factories > 20 }
+		cost = 60
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = DHGE_ITA_v3_sanctions_bypassed
+			add_to_variable = { DHGE_dyn_ITA_ind_res = 0.06 }
+			add_to_variable = { DHGE_dyn_ITA_ind_cg = -0.02 }
+			country_event = { id = DHGE_v3_med_ev.11 days = 2 }
+		}
+		ai_will_do = { factor = 15 }
+	}
+
+	# Mediterranean Chokepoint Map Decisions (Malta 116, Gibraltar 118, Suez 773, Albania 44, Crete 182, Tunis 458)
+	DHGE_v3_ita_med_malta = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 116 } }
+		visible = { date > 1936.1.1 }
+		available = {
+			has_political_power > 44
+			OR = { controls_state = 116 has_war = yes }
+		}
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_state_claim = 116
+			add_to_variable = { DHGE_dyn_ITA_cmd_nav = 0.04 }
+			add_to_variable = { DHGE_dyn_ITA_cmd_air = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.19 days = 2 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_v3_ita_med_suez = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 773 } }
+		visible = { date > 1937.1.1 }
+		available = {
+			has_political_power > 54
+			OR = { controls_state = 773 controls_state = 449 }
+		}
+		cost = 55
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_state_claim = 773
+			add_to_variable = { DHGE_dyn_ITA_cmd_sup = -0.04 }
+			add_to_variable = { DHGE_dyn_ITA_cmd_heat = -0.04 }
+			country_event = { id = DHGE_v3_med_ev.20 days = 2 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_v3_ita_med_gibraltar = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 118 } }
+		visible = { date > 1938.1.1 }
+		available = { has_political_power > 54 has_navy_size = { size > 60 } }
+		cost = 55
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_state_claim = 118
+			add_to_variable = { DHGE_dyn_ITA_cmd_nav = 0.05 }
+			add_to_variable = { DHGE_dyn_ITA_ind_dock = 0.04 }
+			country_event = { id = DHGE_v3_med_ev.21 days = 2 }
+		}
+		ai_will_do = { factor = 6 }
+	}
+
+	DHGE_v3_ita_med_albania = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 44 } }
+		visible = { date > 1937.1.1 }
+		available = { has_political_power > 49 }
+		cost = 50
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_state_claim = 44
+			add_to_variable = { DHGE_dyn_ITA_ind_res = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.22 days = 2 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_v3_ita_med_tunis = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 458 } }
+		visible = { date > 1938.1.1 }
+		available = { has_political_power > 49 controls_state = 448 }
+		cost = 50
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_state_claim = 458
+			add_to_variable = { DHGE_dyn_ITA_cmd_sup = -0.03 }
+			country_event = { id = DHGE_v3_med_ev.23 days = 2 }
+		}
+		ai_will_do = { factor = 7 }
+	}
+
+	DHGE_v3_ita_med_crete = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 182 } }
+		visible = { date > 1939.1.1 }
+		available = { has_political_power > 49 }
+		cost = 50
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_state_claim = 182
+			add_to_variable = { DHGE_dyn_ITA_cmd_air = 0.04 }
+			country_event = { id = DHGE_v3_med_ev.24 days = 2 }
+		}
+		ai_will_do = { factor = 5 }
+	}
+}
+
+# ==============================================================================
+# 2. SPAIN — 180-Day Provincial Mutiny Crisis, Foreign Aid & Post-War Rubble
+# ==============================================================================
+DHGE_v3_med_spa_board_cat = {
+	# Condition-driven Crisis Stage 1: 180-Day Provincial Mutiny Countdown
+	DHGE_v3_spa_crisis_mutiny_s1 = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = SPA }
+		activation = {
+			has_country_flag = DHGE_SPA_v3_mutiny_countdown_started
+			NOT = { has_country_flag = DHGE_SPA_v3_civil_war_settled }
+		}
+		available = {
+			check_variable = { DHGE_spa_polar < 30 }
+			check_variable = { DHGE_spa_prov_mad > 69 }
+			check_variable = { DHGE_spa_prov_cat > 69 }
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_SPA_v3_civil_war_settled
+			set_country_flag = DHGE_SPA_v3_peaceful_accord
+			add_stability = 0.08
+			add_to_variable = { DHGE_dyn_SPA_frac_stab = 0.08 }
+			country_event = { id = DHGE_v3_med_ev.88 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_SPA_v3_mutiny_s2_active
+			add_stability = -0.08
+			add_to_variable = { DHGE_spa_ruin = 25 }
+			clamp_variable = { var = DHGE_spa_ruin min = 0 max = 100 }
+			country_event = { id = DHGE_v3_med_ev.89 days = 2 }
+		}
+	}
+
+	# Condition-driven Crisis Stage 2: Foreign Intervention & Siege Economy
+	DHGE_v3_spa_crisis_mutiny_s2 = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = SPA }
+		activation = {
+			has_country_flag = DHGE_SPA_v3_mutiny_s2_active
+			NOT = { has_country_flag = DHGE_SPA_v3_civil_war_settled }
+		}
+		available = {
+			has_war = no
+			controls_state = 41
+			controls_state = 165
+			controls_state = 169
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 270
+		complete_effect = {
+			set_country_flag = DHGE_SPA_v3_civil_war_settled
+			set_country_flag = DHGE_SPA_v3_postwar_unlocked
+			add_stability = 0.06
+			country_event = { id = DHGE_v3_med_ev.95 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_SPA_v3_civil_war_settled
+			set_country_flag = DHGE_SPA_v3_postwar_unlocked
+			add_to_variable = { DHGE_spa_ruin = 20 }
+			clamp_variable = { var = DHGE_spa_ruin min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SPA_frac_ic = -0.05 }
+			country_event = { id = DHGE_v3_med_ev.96 days = 2 }
+		}
+	}
+
+	# Condition-driven Crisis Stage 3: Post-War Hunger & Rubble Reconstruction
+	DHGE_v3_spa_crisis_postwar_ruin = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = SPA }
+		activation = {
+			has_country_flag = DHGE_SPA_v3_postwar_unlocked
+			check_variable = { DHGE_spa_ruin > 25 }
+			NOT = { has_country_flag = DHGE_SPA_v3_ruin_cleared }
+		}
+		available = {
+			check_variable = { DHGE_spa_ruin < 15 }
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 365
+		complete_effect = {
+			set_country_flag = DHGE_SPA_v3_ruin_cleared
+			add_stability = 0.08
+			add_to_variable = { DHGE_dyn_SPA_frac_build = 0.08 }
+			add_to_variable = { DHGE_dyn_SPA_frac_ic = 0.06 }
+			country_event = { id = DHGE_v3_med_ev.142 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_SPA_v3_ruin_cleared
+			add_stability = -0.06
+			add_to_variable = { DHGE_dyn_SPA_dep_cg = 0.04 }
+			country_event = { id = DHGE_v3_med_ev.143 days = 2 }
+		}
+	}
+
+	# Provincial Map-Mode Garrison Interventions (Madrid 41, Cataluna 165, Andalusia 169, Pais Vasco 776)
+	DHGE_v3_spa_map_madrid = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = SPA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 41 } }
+		visible = { controls_state = 41 }
+		available = { has_political_power > 39 }
+		cost = 40
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			add_to_variable = { DHGE_spa_prov_mad = 15 }
+			clamp_variable = { var = DHGE_spa_prov_mad min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SPA_frac_pp = 0.02 }
+			country_event = { id = DHGE_v3_med_ev.102 days = 1 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_v3_spa_map_cataluna = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = SPA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 165 } }
+		visible = { controls_state = 165 }
+		available = { has_political_power > 39 }
+		cost = 40
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			add_to_variable = { DHGE_spa_prov_cat = 15 }
+			clamp_variable = { var = DHGE_spa_prov_cat min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SPA_frac_ic = 0.02 }
+			country_event = { id = DHGE_v3_med_ev.103 days = 1 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_v3_spa_map_andalusia = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = SPA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 169 } }
+		visible = { controls_state = 169 }
+		available = { has_political_power > 39 }
+		cost = 40
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			add_to_variable = { DHGE_spa_prov_and = 15 }
+			clamp_variable = { var = DHGE_spa_prov_and min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SPA_frac_rec = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.104 days = 1 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_v3_spa_map_basque = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = SPA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 776 } }
+		visible = { controls_state = 776 }
+		available = { has_political_power > 39 }
+		cost = 40
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			add_to_variable = { DHGE_spa_prov_vas = 15 }
+			clamp_variable = { var = DHGE_spa_prov_vas min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_SPA_dep_res = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.105 days = 1 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	# Four-Power Foreign Aid Diplomacy Decisions (GER, ITA, SOV, FRA)
+	DHGE_v3_spa_aid_ger = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = SPA }
+		targets = { GER }
+		on_map_mode = map_and_decisions_view
+		visible = { GER = { exists = yes NOT = { has_war_with = SPA } } }
+		available = { has_political_power > 44 OR = { has_country_flag = DHGE_SPA_franco_active has_country_flag = DHGE_SPA_falange_active } }
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 120 }
+			add_equipment_to_stockpile = { type = Anti_Aircraft_Gun_equipment_1914 amount = 80 }
+			add_to_variable = { DHGE_dyn_SPA_dep_xp = 0.04 }
+			add_to_variable = { DHGE_dyn_SPA_dep_cg = 0.02 }
+			country_event = { id = DHGE_v3_med_ev.110 days = 2 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_v3_spa_aid_ita = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = SPA }
+		targets = { ITA }
+		on_map_mode = map_and_decisions_view
+		visible = { ITA = { exists = yes NOT = { has_war_with = SPA } } }
+		available = { has_political_power > 44 OR = { has_country_flag = DHGE_SPA_franco_active has_country_flag = DHGE_SPA_falange_active } }
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 }
+			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 160 }
+			add_to_variable = { DHGE_dyn_SPA_dep_dock = 0.04 }
+			add_to_variable = { DHGE_dyn_SPA_dep_cg = 0.02 }
+			country_event = { id = DHGE_v3_med_ev.111 days = 2 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_v3_spa_aid_sov = {
+		icon = GFX_decision_generic_tank
+		allowed = { original_tag = SPA }
+		targets = { SOV }
+		on_map_mode = map_and_decisions_view
+		visible = { SOV = { exists = yes NOT = { has_war_with = SPA } } }
+		available = { has_political_power > 44 OR = { has_country_flag = DHGE_SPA_republic_active has_country_flag = DHGE_SPA_poum_active } }
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 120 }
+			add_to_variable = { DHGE_dyn_SPA_dep_eff = 0.04 }
+			add_to_variable = { DHGE_dyn_SPA_dep_cg = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.112 days = 2 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_v3_spa_aid_fra = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = SPA }
+		targets = { FRA }
+		on_map_mode = map_and_decisions_view
+		visible = { FRA = { exists = yes NOT = { has_war_with = SPA } } }
+		available = { has_political_power > 44 OR = { has_country_flag = DHGE_SPA_republic_active has_country_flag = DHGE_SPA_poum_active } }
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 }
+			add_to_variable = { DHGE_dyn_SPA_dep_sci = 0.04 }
+			add_to_variable = { DHGE_dyn_SPA_dep_trade = 0.10 }
+			country_event = { id = DHGE_v3_med_ev.113 days = 2 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+}
+
+# ==============================================================================
+# 3. POLAND — Pilsudski Succession, Dual-Front Squeeze, Intermarium & Underground
+# ==============================================================================
+DHGE_v3_med_pol_board_cat = {
+	# Condition-driven Crisis Stage 1: Pilsudski Succession & Sanation Cohesion
+	DHGE_v3_pol_crisis_succession = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = POL }
+		activation = {
+			has_country_flag = DHGE_POL_v3_pilsudski_act_unlocked
+			NOT = { has_country_flag = DHGE_POL_v3_succession_resolved }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_POL_path_sanation_active
+				has_country_flag = DHGE_POL_path_morges_active
+				has_country_flag = DHGE_POL_path_endecja_active
+				has_country_flag = DHGE_POL_path_peoples_active
+			}
+			has_stability > 0.45
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 210
+		complete_effect = {
+			set_country_flag = DHGE_POL_v3_succession_resolved
+			add_stability = 0.05
+			add_to_variable = { DHGE_dyn_POL_deter_org = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.166 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_POL_v3_succession_resolved
+			add_stability = -0.07
+			add_to_variable = { DHGE_pol_west_threat = 10 }
+			add_to_variable = { DHGE_pol_east_threat = 10 }
+			clamp_variable = { var = DHGE_pol_west_threat min = 0 max = 100 }
+			clamp_variable = { var = DHGE_pol_east_threat min = 0 max = 100 }
+			country_event = { id = DHGE_v3_med_ev.167 days = 2 }
+		}
+	}
+
+	# Condition-driven Crisis Stage 2: Danzig Corridor Ultimatum Countdown
+	DHGE_v3_pol_crisis_corridor = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = POL }
+		activation = {
+			has_country_flag = DHGE_POL_v3_corridor_crisis_fired
+			NOT = { has_country_flag = DHGE_POL_v3_corridor_resolved }
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_pol_west_threat < 45 }
+				check_variable = { DHGE_pol_allied_trust > 74 }
+				has_war_with = GER
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_POL_v3_corridor_resolved
+			add_war_support = 0.08
+			add_to_variable = { DHGE_dyn_POL_deter_def = 0.05 }
+			country_event = { id = DHGE_v3_med_ev.189 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_POL_v3_corridor_resolved
+			add_stability = -0.06
+			add_to_variable = { DHGE_pol_west_threat = 15 }
+			clamp_variable = { var = DHGE_pol_west_threat min = 0 max = 100 }
+			country_event = { id = DHGE_v3_med_ev.190 days = 2 }
+		}
+	}
+
+	# Condition-driven Crisis Stage 3: Warsaw Underground & Exile Survival
+	DHGE_v3_pol_crisis_underground = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = POL }
+		activation = {
+			has_country_flag = DHGE_POL_v3_exile_unlocked
+			NOT = { has_country_flag = DHGE_POL_v3_uprising_resolved }
+		}
+		available = {
+			OR = {
+				controls_state = 10
+				check_variable = { DHGE_pol_ak_strength > 74 }
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_POL_v3_uprising_resolved
+			add_war_support = 0.10
+			add_to_variable = { DHGE_dyn_POL_deter_resis = 0.12 }
+			country_event = { id = DHGE_v3_med_ev.215 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_POL_v3_uprising_resolved
+			add_stability = -0.06
+			country_event = { id = DHGE_v3_med_ev.216 days = 2 }
+		}
+	}
+
+	# Strategic Map Decisions (COP Triangle 90 Kielce, Gdynia/Corridor 798, Lwow 91, Warsaw AK 10)
+	DHGE_v3_pol_map_cop_kielce = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = POL }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 90 } }
+		visible = { controls_state = 90 }
+		available = { has_political_power > 49 }
+		cost = 50
+		days_remove = 90
+		fire_only_once = yes
+		remove_effect = {
+			90 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_POL_cop_ic = 0.04 }
+			add_to_variable = { DHGE_dyn_POL_cop_build = 0.04 }
+			country_event = { id = DHGE_v3_med_ev.174 days = 2 }
+		}
+		ai_will_do = { factor = 15 }
+	}
+
+	DHGE_v3_pol_map_corridor_forts = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = POL }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 798 } }
+		visible = { controls_state = 798 }
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			798 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_POL_cop_fort = 0.08 }
+			add_to_variable = { DHGE_dyn_POL_deter_def = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.175 days = 2 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_v3_pol_map_lwow_kop = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = POL }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 91 } }
+		visible = { controls_state = 91 }
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			91 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_POL_deter_def = 0.03 }
+			add_to_variable = { DHGE_dyn_POL_deter_plan = 0.04 }
+			country_event = { id = DHGE_v3_med_ev.176 days = 2 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_v3_pol_map_warsaw_uprising = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = POL }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 10 } }
+		visible = { has_country_flag = DHGE_POL_v3_exile_unlocked }
+		available = { has_political_power > 49 check_variable = { DHGE_pol_ak_strength > 59 } }
+		cost = 50
+		days_remove = 30
+		fire_only_once = yes
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2000 }
+			add_manpower = 35000
+			add_to_variable = { DHGE_dyn_POL_deter_resis = 0.15 }
+			country_event = { id = DHGE_v3_med_ev.218 days = 2 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	# Intermarium Diplomatic Outreach (ROM, LIT, HUN)
+	DHGE_v3_pol_intermarium_rom = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = POL }
+		targets = { ROM }
+		on_map_mode = map_and_decisions_view
+		visible = { ROM = { exists = yes NOT = { has_war_with = POL } } }
+		available = { has_political_power > 39 date > 1936.1.1 }
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = { DHGE_pol_intermarium = 15 }
+			clamp_variable = { var = DHGE_pol_intermarium min = 0 max = 100 }
+			ROM = { add_opinion_modifier = { target = POL modifier = medium_increase } }
+			country_event = { id = DHGE_v3_med_ev.198 days = 2 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_v3_pol_intermarium_lit = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = POL }
+		targets = { LIT }
+		on_map_mode = map_and_decisions_view
+		visible = { LIT = { exists = yes NOT = { has_war_with = POL } } }
+		available = { has_political_power > 39 date > 1936.1.1 }
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = { DHGE_pol_intermarium = 15 }
+			clamp_variable = { var = DHGE_pol_intermarium min = 0 max = 100 }
+			LIT = { add_opinion_modifier = { target = POL modifier = medium_increase } }
+			country_event = { id = DHGE_v3_med_ev.199 days = 2 }
+		}
+		ai_will_do = { factor = 8 }
+	}
+}
+
+# ==============================================================================
+# 4. MANCHUKUO — Mantetsu Five-Year Plan, Dongbei Guerrilla Ops & Autonomy Break
+# ==============================================================================
+DHGE_v3_med_man_security_cat = {
+	# Condition-driven Crisis Stage 1: Dongbei Winter-Summer Guerrilla Pacification / Coordination
+	DHGE_v3_man_crisis_guerrilla = {
+		icon = GFX_decision_generic_scorched_earth
+		allowed = { original_tag = MAN }
+		activation = {
+			has_country_flag = DHGE_MAN_v3_guerrilla_surge_fired
+			NOT = { has_country_flag = DHGE_MAN_v3_security_pacified }
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_man_guerrilla_heat < 25 }
+				has_country_flag = DHGE_MAN_red_path
+				has_country_flag = DHGE_MAN_fengtian_path
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			set_country_flag = DHGE_MAN_v3_security_pacified
+			add_stability = 0.06
+			add_to_variable = { DHGE_dyn_MAN_sec_stab = 0.06 }
+			add_to_variable = { DHGE_dyn_MAN_sec_resis = -0.10 }
+			country_event = { id = DHGE_v3_med_ev.258 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_MAN_v3_security_pacified
+			add_stability = -0.07
+			add_to_variable = { DHGE_dyn_MAN_sec_sup = 0.06 }
+			add_to_variable = { DHGE_dyn_MAN_ic = -0.04 }
+			country_event = { id = DHGE_v3_med_ev.259 days = 2 }
+		}
+	}
+
+	# Condition-driven Crisis Stage 2: Mantetsu Five-Year Heavy Industry Quota
+	DHGE_v3_man_crisis_five_year = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = MAN }
+		activation = {
+			date > 1936.6.1
+			NOT = { has_country_flag = DHGE_MAN_v3_five_year_done }
+		}
+		available = {
+			num_of_factories > 28
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 365
+		complete_effect = {
+			set_country_flag = DHGE_MAN_v3_five_year_done
+			add_to_variable = { DHGE_dyn_MAN_ic = 0.06 }
+			add_to_variable = { DHGE_dyn_MAN_res = 0.08 }
+			add_to_variable = { DHGE_dyn_MAN_eff = 0.05 }
+			country_event = { id = DHGE_v3_med_ev.248 days = 2 }
+		}
+		timeout_effect = {
+			set_country_flag = DHGE_MAN_v3_five_year_done
+			add_stability = -0.05
+			add_to_variable = { DHGE_dyn_MAN_cg = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.249 days = 2 }
+		}
+	}
+
+	# Map-Mode Dongbei Security & Industrial Operations (Harbin 919, Jilin 328, Fengtian 1387, Heilongjiang 714)
+	DHGE_v3_man_map_jilin_sweep = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = MAN }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 328 } }
+		visible = { controls_state = 328 }
+		available = { has_political_power > 34 has_manpower > 2000 }
+		cost = 35
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			add_manpower = -2000
+			subtract_from_variable = { DHGE_man_guerrilla_heat = 16 }
+			clamp_variable = { var = DHGE_man_guerrilla_heat min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_MAN_sec_wint = -0.04 }
+			country_event = { id = DHGE_v3_med_ev.260 days = 1 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_v3_man_map_harbin_rail = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = MAN }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 919 } }
+		visible = { controls_state = 919 }
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			919 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_MAN_infra = 0.06 }
+			add_to_variable = { DHGE_dyn_MAN_sec_sup = -0.04 }
+			country_event = { id = DHGE_v3_med_ev.261 days = 2 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_v3_man_map_fengtian_steel = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = MAN }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 1387 } }
+		visible = { controls_state = 1387 }
+		available = { has_political_power > 49 }
+		cost = 50
+		days_remove = 75
+		fire_only_once = yes
+		remove_effect = {
+			1387 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_MAN_ic = 0.04 }
+			add_to_variable = { DHGE_dyn_MAN_res = 0.05 }
+			country_event = { id = DHGE_v3_med_ev.262 days = 2 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_v3_man_map_heilongjiang_frontier = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = MAN }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 714 } }
+		visible = { controls_state = 714 }
+		available = { has_political_power > 39 }
+		cost = 40
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			subtract_from_variable = { DHGE_man_guerrilla_heat = 12 }
+			clamp_variable = { var = DHGE_man_guerrilla_heat min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_MAN_sec_org = 0.04 }
+			add_to_variable = { DHGE_dyn_MAN_sec_atk = 0.03 }
+			country_event = { id = DHGE_v3_med_ev.263 days = 2 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_v3_man_independence_showdown = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { original_tag = MAN }
+		visible = {
+			is_subject = yes
+			OR = {
+				has_country_flag = DHGE_MAN_v3_autonomy_break_ready
+				has_country_flag = DHGE_MAN_fengtian_path
+				has_country_flag = DHGE_MAN_red_path
+			}
+		}
+		available = { has_political_power > 74 date > 1937.1.1 }
+		cost = 75
+		fire_only_once = yes
+		complete_effect = {
+			set_country_flag = DHGE_ai_stance_MAN_anti_japan
+			add_war_support = 0.12
+			add_to_variable = { DHGE_dyn_MAN_sec_atk = 0.08 }
+			country_event = { id = DHGE_v3_med_ev.272 days = 2 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+}

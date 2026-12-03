@@ -1,0 +1,149 @@
+"""Standalone CI-safe offline linter for Darkest Hour: Shattered Dawn.
+
+Runs without requiring local Steam Workshop installations:
+1. Verifies brace balance across all mod/**/*.txt, .gui, .gfx files.
+2. Verifies UTF-8 BOM + 100% EN/CN localisation key parity and zero '@' loc-flag mistakes.
+3. Verifies mod/descriptor.mod and mod/thumbnail.png (600x600, < 1 MB).
+4. Verifies zero forbidden brand/meta/third-party words across public docs, .github/, and mod localisation.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+ROOT = SCRIPT_DIR.parent
+MOD = ROOT / "mod"
+
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from pdx_parser import check_brace_balance
+
+LINE_KEY_RE = re.compile(r'^\s*([A-Za-z0-9_.\-]+)\s*:\d*\s*"((?:[^"\\]|\\.)*)"')
+FORBIDDEN_PUBLIC_RE = re.compile(
+    r"原作者|作者|贡献者|\bauthor\b|\bcontributor\b|\bGemini\b|\bCodex\b|\bClaude\b"
+    r"|Darkest Hour Redux|DH Germany Expanded|至暗时刻[：·]德国扩展"
+    r"|Kaiserredux|\bKaiserreich\b|\bKX\b|\bKR\b|\bTNO\b",
+    re.I,
+)
+LOC_AT_RE = re.compile(r"@(?![A-Z0-9]{3}\b)")
+
+
+def check_mod_braces(errors: list[str]) -> int:
+    checked = 0
+    for ext in ("*.txt", "*.gui", "*.gfx"):
+        for fp in sorted(MOD.rglob(ext)):
+            txt = fp.read_text(encoding="utf-8-sig", errors="ignore")
+            ok, errs = check_brace_balance(txt)
+            checked += 1
+            if not ok:
+                errors.append(f"[brace] {fp.relative_to(ROOT).as_posix()}: {errs[0]}")
+    return checked
+
+
+def check_localisation(errors: list[str]) -> tuple[int, int]:
+    en_keys: set[str] = set()
+    cn_keys: set[str] = set()
+    for lang, expected_hdr, bucket in [
+        ("english", "l_english:", en_keys),
+        ("simp_chinese", "l_simp_chinese:", cn_keys),
+    ]:
+        ldir = MOD / "localisation" / lang
+        for fp in sorted(ldir.rglob("*.yml")):
+            raw = fp.read_bytes()
+            rel = fp.relative_to(ROOT).as_posix()
+            if not raw.startswith(b"\xef\xbb\xbf"):
+                errors.append(f"[loc-bom] {rel}: missing UTF-8 BOM")
+                txt = raw.decode("utf-8", errors="ignore")
+            else:
+                txt = raw[3:].decode("utf-8")
+            lines = txt.splitlines()
+            if not lines or lines[0].strip() != expected_hdr:
+                errors.append(f"[loc-hdr] {rel}: expected first line '{expected_hdr}'")
+            for lno, ln in enumerate(lines, 1):
+                m = LINE_KEY_RE.match(ln)
+                if not m:
+                    continue
+                k, val = m.group(1), m.group(2)
+                bucket.add(k)
+                if LOC_AT_RE.search(val):
+                    errors.append(f"[loc-at] {rel}:{lno} ({k}): stray '@' parsed as flag icon")
+                bm = FORBIDDEN_PUBLIC_RE.search(val)
+                if bm:
+                    errors.append(f"[loc-word] {rel}:{lno} ({k}): forbidden word '{bm.group(0)}'")
+    only_en = sorted(en_keys - cn_keys)
+    only_cn = sorted(cn_keys - en_keys)
+    if only_en:
+        errors.append(f"[loc-parity] {len(only_en)} keys in english missing from simp_chinese: {only_en[:8]}")
+    if only_cn:
+        errors.append(f"[loc-parity] {len(only_cn)} keys in simp_chinese missing from english: {only_cn[:8]}")
+    return len(en_keys), len(cn_keys)
+
+
+def check_descriptor_and_thumb(errors: list[str]) -> None:
+    desc = (MOD / "descriptor.mod").read_text(encoding="utf-8")
+    for req in (
+        'name="Darkest Hour: Shattered Dawn"',
+        'supported_version="1.20.*"',
+        'picture="thumbnail.png"',
+    ):
+        if req not in desc:
+            errors.append(f"[descriptor] missing {req}")
+    thumb = MOD / "thumbnail.png"
+    if not thumb.is_file():
+        errors.append("[thumbnail] missing mod/thumbnail.png")
+    else:
+        if thumb.stat().st_size >= 1024 * 1024:
+            errors.append(f"[thumbnail] exceeds 1 MB ({thumb.stat().st_size} bytes)")
+        try:
+            from PIL import Image
+
+            with Image.open(thumb) as im:
+                if im.size != (600, 600):
+                    errors.append(f"[thumbnail] expected 600x600, got {im.size}")
+        except ImportError:
+            pass
+
+
+def check_public_docs(errors: list[str]) -> int:
+    docs: list[Path] = [
+        ROOT / "README.md",
+        ROOT / "README_EN.md",
+        ROOT / "CHANGELOG.md",
+    ]
+    for sub in ("docs/wiki", "docs/workshop", "docs/release", ".github"):
+        p = ROOT / sub
+        if p.is_dir():
+            docs.extend(sorted(f for f in p.rglob("*") if f.is_file()))
+    checked = 0
+    for fp in docs:
+        if not fp.is_file():
+            continue
+        checked += 1
+        rel = fp.relative_to(ROOT).as_posix()
+        txt = fp.read_text(encoding="utf-8", errors="ignore")
+        for m in FORBIDDEN_PUBLIC_RE.finditer(txt):
+            errors.append(f"[public-doc] {rel}: forbidden word '{m.group(0)}'")
+    return checked
+
+
+def main() -> int:
+    errors: list[str] = []
+    braces = check_mod_braces(errors)
+    en_n, cn_n = check_localisation(errors)
+    check_descriptor_and_thumb(errors)
+    docs_n = check_public_docs(errors)
+    print(
+        f"[CI-LINT] braces={braces}, loc_en={en_n}, loc_cn={cn_n}, "
+        f"public_docs={docs_n}, errors={len(errors)}"
+    )
+    for e in errors[:40]:
+        print("  ERROR:", e)
+    return 0 if not errors else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

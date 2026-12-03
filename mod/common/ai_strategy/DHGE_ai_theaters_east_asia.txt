@@ -1,0 +1,480 @@
+# Darkest Hour: Shattered Dawn (v3.0) - East Asia & Sino-Japanese Theater AI
+# Integrates with DHGE_SINO_JAP_BALANCE (3 rules: HISTORICAL / JAPAN_STRONG / CLASSIC_LITE)
+# and 5-tier Chinese reform (DHGE_china_inadequate_army_1..5) + Japanese escalation/quagmire spirits,
+# plus v3.0 stance flags (DHGE_ai_stance_JAP_*, CHI_*, PRC_*, MAN_*).
+
+#######################################
+# 1. Japan: Sequential Focused Amphibious Doctrine (v1.0.0 RC2)
+# - Removes brittle convoy > 70/100 gates, removes extreme 10k-18k strategic_air_importance spam,
+#   and removes MISSION_PATROL = -100 that broke patrol/dominance logic.
+# - Focuses strictly 1-2 targets at a time so AI executes rather than cancelling half-baked plans.
+#######################################
+DHGE_AI_JAP_East_China_Phase1A_Shanghai = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { 868 = { is_controlled_by_ROOT_or_ally = yes } } # Shanghai
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = invade id = CHI value = 320 }
+	ai_strategy = { type = naval_invasion_focus value = 160 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 140 }
+	ai_strategy = { type = invasion_unit_request state = 868 value = 220 }
+	ai_strategy = { type = invasion_unit_request state = 596 value = 110 }
+	ai_strategy = { type = invade id = GND value = -600 }
+	ai_strategy = { type = invade id = GXC value = -600 }
+	ai_strategy = { type = invasion_unit_request state = 592 value = -700 }
+	ai_strategy = { type = invasion_unit_request state = 593 value = -700 }
+	ai_strategy = { type = invasion_unit_request state = 591 value = -700 }
+	ai_strategy = { type = strike_force_home_base id = 76 value = 150 }
+	ai_strategy = { type = naval_dominance id = 76 value = 240 }
+	ai_strategy = { type = naval_dominance id = 90 value = 150 }
+	ai_strategy = { type = garrison value = -80 }
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 1100
+		ordertype = invasion
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = area_priority id = east_china value = 75 }
+	ai_strategy = { type = area_priority id = north_china value = 45 }
+	ai_strategy = { type = area_priority id = south_china value = -40 }
+}
+
+DHGE_AI_JAP_East_China_Phase1B_Qingdao = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		OR = {
+			has_war_with = SHD
+			743 = { controller = { has_war_with = ROOT } }
+		}
+		NOT = { 743 = { is_controlled_by_ROOT_or_ally = yes } } # Qingdao
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = invade id = SHD value = 280 }
+	ai_strategy = { type = invade id = CHI value = 180 }
+	ai_strategy = { type = naval_invasion_focus value = 140 }
+	ai_strategy = { type = invasion_unit_request state = 743 value = 200 }
+	ai_strategy = { type = strike_force_home_base id = 77 value = 150 }
+	ai_strategy = { type = naval_dominance id = 77 value = 240 }
+	ai_strategy = { type = naval_dominance id = 210 value = 160 }
+	ai_strategy = {
+		type = front_control
+		tag = SHD
+		priority = 1100
+		ordertype = invasion
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+# Phase 2: Focused Guangdong / Hainan Landing ONLY AFTER Shanghai (868) & Nanjing (613) are secured
+DHGE_AI_JAP_South_China_Phase2_Guangdong = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		868 = { is_controlled_by_ROOT_or_ally = yes }
+		613 = { is_controlled_by_ROOT_or_ally = yes }
+		OR = {
+			NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } }
+			NOT = { 591 = { is_controlled_by_ROOT_or_ally = yes } }
+		}
+		OR = {
+			NOT = { has_war_with = USA }
+			has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = invade id = CHI value = 180 }
+	ai_strategy = { type = invade id = GND value = 260 }
+	ai_strategy = { type = invade id = GXC value = 160 }
+	ai_strategy = { type = naval_invasion_focus value = 130 }
+	ai_strategy = { type = invasion_unit_request state = 592 value = 180 }
+	ai_strategy = { type = invasion_unit_request state = 591 value = 150 }
+	ai_strategy = { type = strike_force_home_base id = 75 value = 140 }
+	ai_strategy = { type = naval_dominance id = 75 value = 180 }
+	ai_strategy = { type = naval_dominance id = 409 value = 180 }
+	ai_strategy = {
+		type = front_control
+		tag = GND
+		priority = 1050
+		ordertype = invasion
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 1050
+		ordertype = invasion
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = area_priority id = south_china value = 55 }
+}
+
+# Override DH JAP_Hold_Up_in_China (priority 300) during active 1937-1941 offensive or Ichi-Go surge
+DHGE_AI_JAP_Active_China_Offensive = {
+	allowed = { original_tag = JAP }
+	enable = {
+		OR = {
+			has_war_with = CHI
+			has_war_with = SHD
+			has_war_with = NEA
+		}
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_idea = DHGE_JAP_continental_quagmire }
+		OR = {
+			has_idea = DHGE_JAP_china_escalation_1
+			has_idea = DHGE_JAP_china_escalation_2
+			has_idea = DHGE_JAP_china_escalation_3
+			has_idea = DHGE_JAP_ichi_go_surge
+			NOT = { 613 = { is_controlled_by_ROOT_or_ally = yes } }
+			NOT = { 868 = { is_controlled_by_ROOT_or_ally = yes } }
+		}
+		CHI = { surrender_progress < 0.70 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 650
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = SHD
+		priority = 650
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = NEA
+		priority = 650
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = force_concentration_front_factor tag = CHI value = 55 }
+	ai_strategy = { type = area_priority id = north_china value = 55 }
+	ai_strategy = { type = area_priority id = east_china value = 65 }
+}
+
+# Japan-Strong Game Rule Extra Pressure
+DHGE_AI_JAP_Strong_Rule_Push = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_game_rule = {
+			rule = DHGE_SINO_JAP_BALANCE
+			option = DHGE_SJ_JAPAN_STRONG
+		}
+		has_war_with = CHI
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_concentration_front_factor tag = CHI value = 45 }
+	ai_strategy = { type = consider_weak id = CHI value = 35 }
+}
+
+# Protracted Quagmire + Pacific War Pivot: hold North/East China & shift offensive weight south
+DHGE_AI_JAP_Quagmire_Pacific_Pivot = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		has_war_with = USA
+		has_idea = DHGE_JAP_continental_quagmire
+		NOT = { has_idea = DHGE_JAP_ichi_go_surge }
+		613 = { is_controlled_by = JAP }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 450
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+	ai_strategy = { type = area_priority id = south_east_asia value = 50 }
+	ai_strategy = { type = area_priority id = pacific value = 40 }
+}
+
+#######################################
+# 2. Japan Non-Historical Stances (Strike North / Strike South / Pacific Peace)
+#######################################
+DHGE_AI_JAP_Stance_Strike_South = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_country_flag = DHGE_ai_stance_JAP_strike_south
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = south_east_asia value = 60 }
+	ai_strategy = { type = area_priority id = pacific value = 50 }
+	ai_strategy = { type = naval_invasion_focus value = 80 }
+	ai_strategy = { type = front_unit_request tag = SOV value = -80 }
+}
+
+DHGE_AI_JAP_Stance_Strike_North = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_country_flag = DHGE_ai_stance_JAP_strike_north
+		country_exists = SOV
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = prepare_for_war id = SOV value = 400 }
+	ai_strategy = { type = antagonize id = SOV value = 300 }
+	ai_strategy = { type = front_unit_request tag = SOV value = 250 }
+	ai_strategy = { type = front_armor_score id = SOV value = 500 }
+	ai_strategy = { type = force_concentration_front_factor tag = SOV value = 45 }
+	ai_strategy = { type = invade id = USA value = -200 }
+	ai_strategy = { type = invade id = PHI value = -200 }
+	ai_strategy = { type = area_priority id = pacific value = -60 }
+}
+
+DHGE_AI_JAP_Stance_Pacific_Peace = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_country_flag = DHGE_ai_stance_JAP_pacific_peace
+		NOT = { has_war_with = CHI }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = prepare_for_war id = CHI value = -250 }
+	ai_strategy = { type = declare_war id = CHI value = -500 }
+	ai_strategy = { type = invade id = CHI value = -300 }
+	ai_strategy = { type = antagonize id = USA value = -250 }
+}
+
+#######################################
+# 3. China & PRC: Protracted Defense -> Late Counteroffensive
+#######################################
+DHGE_AI_CHI_Protracted_Defense = {
+	allowed = { original_tag = CHI }
+	enable = {
+		has_war_with = JAP
+		OR = {
+			has_idea = DHGE_china_inadequate_army_1
+			has_idea = DHGE_china_inadequate_army_2
+			has_idea = DHGE_china_inadequate_army_3
+			has_country_flag = DHGE_ai_stance_CHI_protracted_def
+		}
+		NOT = {
+			AND = {
+				NOT = {
+					has_idea = DHGE_china_inadequate_army_1
+					has_idea = DHGE_china_inadequate_army_2
+					has_idea = DHGE_china_inadequate_army_3
+				}
+				JAP = { has_war_with = USA }
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 400
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+	ai_strategy = { type = area_priority id = east_china value = 40 }
+	ai_strategy = { type = area_priority id = south_china value = 35 }
+}
+
+DHGE_AI_CHI_Reformed_Counteroffensive = {
+	allowed = { original_tag = CHI }
+	enable = {
+		has_war_with = JAP
+		NOT = {
+			has_idea = DHGE_china_inadequate_army_1
+			has_idea = DHGE_china_inadequate_army_2
+			has_idea = DHGE_china_inadequate_army_3
+		}
+		OR = {
+			JAP = { has_war_with = USA }
+			JAP = { has_war_with = SOV }
+			date > 1942.6.1
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 550
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = force_concentration_front_factor tag = JAP value = 30 }
+}
+
+DHGE_AI_PRC_Guerrilla_Hold = {
+	allowed = { original_tag = PRC }
+	enable = {
+		OR = {
+			has_country_flag = DHGE_ai_stance_PRC_guerrilla_base
+			has_idea = DHGE_china_inadequate_army_1
+			has_idea = DHGE_china_inadequate_army_2
+		}
+		NOT = { has_country_flag = DHGE_ai_stance_PRC_regular_counter }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 400
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+	ai_strategy = { type = front_unit_request strategic_region = 15 value = 60 }
+	ai_strategy = { type = front_unit_request strategic_region = 367 value = 60 }
+}
+
+DHGE_AI_PRC_Regular_Counter = {
+	allowed = { original_tag = PRC }
+	enable = {
+		has_country_flag = DHGE_ai_stance_PRC_regular_counter
+		OR = {
+			has_war_with = JAP
+			has_war_with = CHI
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 550
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 500
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = force_concentration_front_factor tag = JAP value = 35 }
+}
+
+#######################################
+# 4. Manchukuo Anti-Japan Stance
+#######################################
+DHGE_AI_MAN_Stance_Anti_Japan = {
+	allowed = { original_tag = MAN }
+	enable = {
+		has_country_flag = DHGE_ai_stance_MAN_anti_japan
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = prepare_for_war id = JAP value = 300 }
+	ai_strategy = { type = front_unit_request tag = JAP value = 200 }
+	ai_strategy = { type = front_unit_request tag = MEN value = 80 }
+	ai_strategy = { type = antagonize id = JAP value = 300 }
+	ai_strategy = { type = befriend id = CHI value = 100 }
+}
+
+#######################################
+# 5. Japan Post-China Pivot, Home Port Defense & China Anti-DMZ-Fort Guard
+#######################################
+DHGE_AI_JAP_Post_China_Pivot_South = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		OR = {
+			has_global_flag = SJW_Japanese_Victory
+			has_global_flag = DHGE_jap_post_china_pivot_ready
+			AND = {
+				date > 1941.1.1
+				NOT = { has_war_with = CHI }
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = south_east_asia value = 90 }
+	ai_strategy = { type = area_priority id = pacific value = 80 }
+	ai_strategy = { type = naval_invasion_focus value = 120 }
+	ai_strategy = { type = invade id = PHI value = 220 }
+	ai_strategy = { type = invade id = INS value = 220 }
+	ai_strategy = { type = invade id = MAL value = 200 }
+	ai_strategy = { type = front_unit_request tag = SOV value = -80 }
+}
+
+DHGE_AI_JAP_Post_China_Pivot_North = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_country_flag = DHGE_ai_stance_JAP_strike_north
+		OR = {
+			has_global_flag = SJW_Japanese_Victory
+			has_global_flag = DHGE_jap_post_china_pivot_ready
+		}
+		country_exists = SOV
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = prepare_for_war id = SOV value = 450 }
+	ai_strategy = { type = front_unit_request tag = SOV value = 300 }
+	ai_strategy = { type = front_armor_score id = SOV value = 550 }
+	ai_strategy = { type = area_priority id = pacific value = -80 }
+}
+
+DHGE_AI_JAP_Home_Port_Defense = {
+	allowed = { original_tag = JAP }
+	enable = {
+		OR = { has_war_with = USA has_war_with = ENG }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 282 531 528 529 }
+		ratio = 0.14
+		area = japan
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = yes
+	}
+}
+
+DHGE_AI_CHI_No_Prewar_DMZ_Forts = {
+	allowed = {
+		OR = { original_tag = CHI original_tag = NEA original_tag = HCP }
+	}
+	enable = {
+		has_war = no
+		OR = {
+			868 = { is_demilitarized_zone = yes }
+			608 = { is_demilitarized_zone = yes }
+			609 = { is_demilitarized_zone = yes }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = building_target id = bunker value = 0 }
+	ai_strategy = { type = building_target id = coastal_bunker value = 0 }
+}

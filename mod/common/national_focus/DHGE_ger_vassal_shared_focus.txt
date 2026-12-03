@@ -1,0 +1,378 @@
+# Darkest Hour: Shattered Dawn — Shared Focus Branch for German Puppets, Protectorates, Reichskommissariats & Axis Vassals
+# Automatically unlocks via allow_branch when a country is a subject of GER (or a minor Axis member led by GER).
+
+shared_focus = {
+	id = DHGE_GVAS_berlin_alignment
+	icon = GFX_GENERIC_Economic_Cooperation
+	x = 36
+	y = 0
+	offset = {
+		x = -10
+		y = 0
+		trigger = {
+			OR = {
+				tag = RUK tag = RMO tag = ROS tag = RKA tag = RKS tag = RTU tag = RUR tag = RSB
+				tag = GGP tag = PBM tag = RND tag = RNR tag = RBF tag = RHI tag = RHD tag = RWA tag = RCG
+			}
+		}
+	}
+	offset = {
+		x = 6
+		y = 0
+		trigger = { OR = { tag = CZE tag = HUN tag = ROM tag = FIN } }
+	}
+	offset = {
+		x = 12
+		y = 0
+		trigger = { tag = POL }
+	}
+	allow_branch = {
+		NOT = { original_tag = GER }
+		GER = { exists = yes }
+		OR = {
+			is_subject_of = GER
+			AND = {
+				is_in_faction_with = GER
+				GER = { is_faction_leader = yes }
+				is_major = no
+			}
+		}
+	}
+	cost = 28
+	ai_will_do = {
+		factor = 25
+		modifier = { factor = 4 is_subject_of = GER }
+		modifier = { factor = 2 is_historical_focus_on = yes is_in_faction_with = GER }
+	}
+	completion_reward = {
+		set_country_flag = DHGE_ger_vassal_integrated
+		add_political_power = 60
+		add_opinion_modifier = { target = GER modifier = medium_increase }
+		GER = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+	}
+}
+
+# --- Column 1: Economic, Customs & War-Materiel Integration with Berlin ---
+shared_focus = {
+	id = DHGE_GVAS_reichsmark_customs
+	icon = GFX_GENERIC_Restore_Confidence_in_the_Bank
+	x = -2
+	y = 1
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_berlin_alignment }
+	cost = 35
+	ai_will_do = { factor = 22 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		add_ideas = DHGE_GVAS_reichsmark_clearing_idea
+		random_owned_controlled_state = {
+			limit = { is_core_of = ROOT }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+		}
+		GER = { add_political_power = 25 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_war_materiel_quotas
+	icon = GFX_GENERIC_Military_Production
+	x = -2
+	y = 2
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_reichsmark_customs }
+	cost = 35
+	ai_will_do = { factor = 22 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		random_owned_controlled_state = {
+			limit = { is_core_of = ROOT }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+		}
+		if = {
+			limit = { GER = { exists = yes NOT = { has_war_with = ROOT } } }
+			GER = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2000 producer = ROOT }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 producer = ROOT }
+			}
+		}
+		add_political_power = 40
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_strategic_resource_arteries
+	icon = GFX_GENERIC_Coal_Mining
+	x = -2
+	y = 3
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_war_materiel_quotas }
+	cost = 35
+	ai_will_do = { factor = 20 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		random_owned_controlled_state = {
+			limit = { is_core_of = ROOT }
+			add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			add_resource = { type = steel amount = 8 }
+		}
+		if = {
+			limit = { OR = { tag = ROM tag = RKA tag = HUN tag = AUS tag = RUK tag = UKR } }
+			random_owned_controlled_state = {
+				add_resource = { type = oil amount = 6 }
+			}
+		}
+		if = {
+			limit = { OR = { tag = NOR tag = DEN tag = HOL tag = BEL tag = RNR tag = RND } }
+			random_owned_controlled_state = {
+				add_resource = { type = aluminium amount = 6 }
+			}
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_total_kriegswirtschaft
+	icon = GFX_GENERIC_Military_Industrial_Complexes
+	x = -2
+	y = 4
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_strategic_resource_arteries }
+	available = { OR = { has_war = yes GER = { has_war = yes } } }
+	cost = 35
+	ai_will_do = { factor = 20 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		swap_ideas = {
+			remove_idea = DHGE_GVAS_reichsmark_clearing_idea
+			add_idea = DHGE_GVAS_kriegswirtschaft_idea
+		}
+	}
+}
+
+# --- Column 2: Wehrmacht Standardization & Auxiliary Corps ---
+shared_focus = {
+	id = DHGE_GVAS_wehrmacht_advisors
+	icon = GFX_GENERIC_Lessons_from_the_War_German
+	x = 0
+	y = 1
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_berlin_alignment }
+	cost = 35
+	ai_will_do = { factor = 24 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		army_experience = 25
+		add_ideas = DHGE_GVAS_wehrmacht_staff_idea
+		add_tech_bonus = { name = DHGE_gvas_doc_tb bonus = 0.75 uses = 1 category = land_doctrine }
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_standardized_arsenals
+	icon = GFX_GENERIC_Design_Contemporary_Equipment_Standards
+	x = 0
+	y = 2
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_wehrmacht_advisors }
+	cost = 35
+	ai_will_do = { factor = 22 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_gvas_inf_tb bonus = 0.75 uses = 1 category = infantry_weapons }
+		add_tech_bonus = { name = DHGE_gvas_art_tb bonus = 0.75 uses = 1 category = artillery }
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 producer = GER }
+		add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 120 producer = GER }
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_auxiliary_defense_corps
+	icon = GFX_GENERIC_Professional_Army
+	x = 0
+	y = 3
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_standardized_arsenals }
+	cost = 35
+	ai_will_do = { factor = 22 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		add_manpower = 45000
+		army_experience = 20
+		add_war_support = 0.05
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_joint_armor_air_bases
+	icon = GFX_GENERIC_Militarize_Civilian_Airports
+	x = 0
+	y = 4
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_auxiliary_defense_corps }
+	cost = 35
+	ai_will_do = { factor = 18 modifier = { factor = 2 is_subject_of = GER } }
+	completion_reward = {
+		air_experience = 25
+		add_tech_bonus = { name = DHGE_gvas_air_tb bonus = 0.75 uses = 1 category = light_air }
+		random_owned_controlled_state = {
+			limit = { is_core_of = ROOT }
+			add_building_construction = { type = air_base level = 2 instant_build = yes }
+			add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+		}
+	}
+}
+
+# --- Column 3: Bespoke Regional Theater Roles (West/DEN/NOR/HOL, Danube/AUS/CZE/SLO, East/RKs/UKR/BLR) ---
+shared_focus = {
+	id = DHGE_GVAS_model_protectorate_west
+	icon = GFX_GENERIC_Coastal_Defense
+	x = 2
+	y = 1
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_berlin_alignment }
+	available = {
+		OR = {
+			tag = DEN tag = NOR tag = HOL tag = BEL tag = LUX tag = FLA tag = WAL
+			tag = RNR tag = RND tag = RBF tag = FRA
+			any_owned_state = { is_coastal = yes }
+		}
+	}
+	cost = 35
+	ai_will_do = {
+		factor = 15
+		modifier = { factor = 4 OR = { tag = DEN tag = NOR tag = HOL tag = BEL tag = RNR tag = RND tag = RBF } }
+	}
+	completion_reward = {
+		add_ideas = DHGE_GVAS_atlantic_protectorate_idea
+		random_owned_controlled_state = {
+			limit = { is_coastal = yes }
+			add_building_construction = { type = coastal_bunker level = 3 province = { all_provinces = yes limit_to_coastal = yes } instant_build = yes }
+		}
+		if = {
+			limit = { tag = DEN }
+			GER = { add_stability = 0.02 }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_danube_alpine_bulwark
+	icon = GFX_GENERIC_Mountain_Warfare
+	x = 2
+	y = 2
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_berlin_alignment }
+	available = {
+		OR = {
+			tag = AUS tag = CZE tag = PBM tag = SLO tag = HUN tag = ROM tag = CRO tag = BUL tag = SER tag = GRE
+			is_neighbor_of = GER
+		}
+	}
+	cost = 35
+	ai_will_do = {
+		factor = 15
+		modifier = { factor = 4 OR = { tag = AUS tag = CZE tag = PBM tag = SLO tag = HUN tag = ROM tag = CRO } }
+	}
+	completion_reward = {
+		add_ideas = DHGE_GVAS_alpine_danube_synergy_idea
+		random_owned_controlled_state = {
+			limit = { is_core_of = ROOT }
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_ostwall_supply_corridor
+	icon = GFX_GENERIC_Digging_In
+	x = 2
+	y = 3
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_berlin_alignment }
+	available = {
+		OR = {
+			tag = RUK tag = RMO tag = ROS tag = RKA tag = RKS tag = RTU tag = RUR tag = RSB
+			tag = GGP tag = UKR tag = BLR tag = EST tag = LAT tag = LIT tag = POL tag = FIN
+			is_neighbor_of = SOV
+		}
+	}
+	cost = 35
+	ai_will_do = {
+		factor = 15
+		modifier = { factor = 4 OR = { tag = RUK tag = RMO tag = ROS tag = RKA tag = GGP tag = UKR tag = BLR tag = EST tag = LAT tag = LIT } }
+	}
+	completion_reward = {
+		add_ideas = DHGE_GVAS_ostwall_logistics_idea
+		random_owned_controlled_state = {
+			add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+		}
+		if = {
+			limit = { GER = { exists = yes } }
+			GER = { add_fuel = 15000 }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_unified_axis_high_command
+	icon = GFX_UN_Unified_High_Command
+	x = 1
+	y = 5
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_total_kriegswirtschaft focus = DHGE_GVAS_joint_armor_air_bases }
+	available = {
+		OR = { is_subject_of = GER is_in_faction_with = GER }
+		GER = { exists = yes }
+	}
+	cost = 42
+	ai_will_do = { factor = 25 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		add_ideas = DHGE_GVAS_unified_command_idea
+		army_experience = 30
+		add_command_power = 35
+		GER = { army_experience = 15 }
+	}
+}
+
+# --- Column 4: Administration, Anti-Partisan Security & Scientific Exchange ---
+shared_focus = {
+	id = DHGE_GVAS_civil_administration_pact
+	icon = GFX_GENERIC_Appoint_Loyal_Officials
+	x = 4
+	y = 1
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_berlin_alignment }
+	cost = 35
+	ai_will_do = { factor = 20 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		add_stability = 0.08
+		add_political_power = 75
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_anti_partisan_gendarmerie
+	icon = GFX_GENERIC_Mass_Arrest_Political_Enemies
+	x = 4
+	y = 2
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_civil_administration_pact }
+	cost = 35
+	ai_will_do = { factor = 20 modifier = { factor = 3 is_subject_of = GER } }
+	completion_reward = {
+		add_ideas = DHGE_GVAS_security_gendarmerie_idea
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_GVAS_berlin_technical_exchange
+	icon = GFX_GENERIC_Technocratic_Principles
+	x = 4
+	y = 3
+	relative_position_id = DHGE_GVAS_berlin_alignment
+	prerequisite = { focus = DHGE_GVAS_anti_partisan_gendarmerie }
+	cost = 35
+	ai_will_do = { factor = 18 modifier = { factor = 2 is_subject_of = GER } }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_gvas_ind_tb bonus = 0.75 uses = 2 category = industry }
+		add_tech_bonus = { name = DHGE_gvas_elec_tb bonus = 0.50 uses = 1 category = electronics }
+	}
+}

@@ -1,0 +1,64 @@
+# M6 Final Struggle & Reich Succession Scripted Effects
+
+DHGE_fin_init_succession_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_fin_succ_init } }
+		set_country_flag = DHGE_fin_succ_init
+		set_variable = { DHGE_fin_ss_power = 50 }
+		set_variable = { DHGE_fin_speer_power = 50 }
+	}
+}
+
+DHGE_fin_recruit_characters_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_fin_chars_recruited } }
+		set_country_flag = DHGE_fin_chars_recruited
+	}
+}
+
+DHGE_fin_purge_wehrmacht_for_ss_effect = {
+	if = { limit = { has_character = GER_Ludwig_Beck } retire_character = GER_Ludwig_Beck }
+	if = { limit = { has_character = GER_Erwin_von_Witzleben } retire_character = GER_Erwin_von_Witzleben }
+	if = { limit = { has_character = GER_Gerd_von_Rundstedt } retire_character = GER_Gerd_von_Rundstedt }
+	if = { limit = { has_character = GER_Wilhelm_Ritter_von_Leeb } retire_character = GER_Wilhelm_Ritter_von_Leeb }
+}
+
+DHGE_fin_spawn_ss_ordensgarde_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_fin_ss_template } }
+		set_country_flag = DHGE_fin_ss_template
+		division_template = {
+			name = "SS-Ordensgarde Division"
+			is_locked = no
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				artillery_battalion = { x = 2 y = 0 }
+				artillery_battalion = { x = 2 y = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { 1057 = { is_owned_and_controlled_by = ROOT } }
+		1057 = {
+			create_unit = { division = "name = \"1. SS-Ordensgarde Germania\" division_template = \"SS-Ordensgarde Division\" start_experience_factor = 0.5" owner = ROOT }
+			create_unit = { division = "name = \"2. SS-Ordensgarde Wewelsburg\" division_template = \"SS-Ordensgarde Division\" start_experience_factor = 0.5" owner = ROOT }
+		}
+	}
+}
+
+DHGE_fin_enter_tree_effect = {
+	set_country_flag = DHGE_fin_crisis_active
+	set_country_flag = DHGE_route_locked
+	if = { limit = { has_character = GER_Adolf_Hitler } deactivate_advisor = GER_Adolf_Hitler_Deputy }
+	if = { limit = { has_character = GER_Kurt_von_Schleicher } deactivate_advisor = GER_Kurt_von_Schleicher_Deputy }
+	set_country_flag = DHGE_ai_override
+	DHGE_fin_init_succession_effect = yes
+	DHGE_fin_recruit_characters_effect = yes
+	load_focus_tree = { tree = DHGE_GER_final_struggle keep_completed = yes }
+	if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_5 } } set_global_flag = DHGE_se_fired_ger_5 set_variable = { global.DHGE_se_pending = 5 } DHGE_fire_super_event_effect = yes }
+}
