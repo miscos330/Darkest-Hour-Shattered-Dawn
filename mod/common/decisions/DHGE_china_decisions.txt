@@ -1,3 +1,7 @@
+# Darkest Hour: Shattered Dawn (v1.2) — China Administration, Pre-War Buildup & 18-Warlord Integration Levers
+# Preserves all PRC decisions untouched; expands CHI with Pre-War Fortifications, HAPRO, Fabi, Wartime Evacuation,
+# and 4 Historical Integration Levers covering all 18 regional authorities (GSU/NWB/NEA/HCP/SHX/SHD/GND/GXC/HNN/SCP/SCQ/XIK/YUN/GUZ/QIH/NXA/YUL/XIJ).
+
 DHGE_prc_admin_cat = {
 	DHGE_PRC_mobilize_base_areas = {
 		icon = generic_army_support
@@ -53,7 +57,6 @@ DHGE_prc_admin_cat = {
 	}
 }
 
-
 DHGE_chi_admin_cat = {
 	DHGE_CHI_rally_national_defense = {
 		icon = generic_army_support
@@ -70,5 +73,688 @@ DHGE_chi_admin_cat = {
 		fire_only_once = yes
 		ai_will_do = { factor = 25 }
 		complete_effect = { DHGE_CHI_spawn_whampoa_guards_effect = yes }
+	}
+	# Pre-War Fortifications: Wufu & Xicheng Lines (1620 Sunan)
+	DHGE_CHI_dec_wufu_xicheng_forts = {
+		icon = GFX_decision_generic_fortification
+		visible = {
+			NOT = { has_country_flag = DHGE_CHI_act3_loaded }
+			NOT = { has_country_flag = DHGE_CHI_act4_loaded }
+			1620 = { is_controlled_by = CHI }
+		}
+		available = {
+			has_political_power > 34
+			check_variable = { money > 39 }
+		}
+		highlight_states = { highlight_state_targets = { state = 1620 } }
+		on_map_mode = map_and_decisions_view
+		cost = 35
+		days_remove = 45
+		days_re_enable = 240
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_chi_fort_score = 1 }
+			1620 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = 10034 }
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = 10076 }
+			}
+			army_experience = 8
+		}
+		ai_will_do = {
+			factor = 14
+			modifier = { factor = 0 check_variable = { DHGE_chi_fort_score > 2 } }
+		}
+	}
+	# Pre-War Fortifications: Zhapingjia (596) & Nanjing Perimeter (613)
+	DHGE_CHI_dec_zhapingjia_nanjing_forts = {
+		icon = GFX_decision_generic_fortification
+		visible = {
+			NOT = { has_country_flag = DHGE_CHI_act3_loaded }
+			NOT = { has_country_flag = DHGE_CHI_act4_loaded }
+			OR = { 596 = { is_controlled_by = CHI } 613 = { is_controlled_by = CHI } }
+		}
+		available = {
+			has_political_power > 34
+			check_variable = { money > 39 }
+		}
+		highlight_states = { highlight_state_targets = { state = 596 state = 613 } }
+		on_map_mode = map_and_decisions_view
+		cost = 35
+		days_remove = 45
+		fire_only_once = yes
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_chi_fort_score = 1 }
+			if = { limit = { 596 = { is_controlled_by = CHI } } 596 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 7191 } } }
+			if = { limit = { 613 = { is_controlled_by = CHI } } 613 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 11913 } } }
+			add_to_variable = { DHGE_dyn_CHI_war_ent = 0.03 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+	# Pre-War Southwest Cave-Arsenal Preparation (Chongqing 605 / Chengdu 863 / Kunming 325 / Guiyang 603)
+	DHGE_CHI_dec_southwest_cave_arsenals = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			NOT = { has_country_flag = DHGE_CHI_act3_loaded }
+			NOT = { has_country_flag = DHGE_CHI_act4_loaded }
+			OR = {
+				605 = { is_controlled_by_ROOT_or_ally = yes }
+				863 = { is_controlled_by_ROOT_or_ally = yes }
+				325 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		available = {
+			has_political_power > 39
+			check_variable = { money > 34 }
+		}
+		highlight_states = { highlight_state_targets = { state = 605 state = 863 state = 325 } }
+		on_map_mode = map_and_decisions_view
+		cost = 40
+		days_remove = 60
+		days_re_enable = 270
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -35 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_chi_cave_prep = 1 }
+			if = {
+				limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } }
+				605 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = anti_air_building level = 1 instant_build = yes } }
+			}
+			add_to_variable = { DHGE_dyn_CHI_build = 0.02 }
+		}
+		ai_will_do = {
+			factor = 12
+			modifier = { factor = 0 check_variable = { DHGE_chi_cave_prep > 3 } }
+		}
+	}
+	# Sino-German HAPRO Tungsten & Antimony Barter Shipment
+	DHGE_CHI_dec_hapro_shipment = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			has_country_flag = DHGE_CHI_hapro_active
+			NOT = { has_country_flag = DHGE_CHI_hapro_terminated }
+			country_exists = GER
+			NOT = { has_war_with = GER }
+		}
+		available = {
+			has_political_power > 29
+			OR = {
+				600 = { is_controlled_by_ROOT_or_ally = yes }
+				602 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		cost = 30
+		days_remove = 60
+		days_re_enable = 210
+		remove_effect = {
+			add_to_variable = { DHGE_chi_hapro_level = 1 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1800 producer = GER }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 producer = GER }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 150 producer = GER }
+			GER = {
+				add_opinion_modifier = { target = CHI modifier = small_increase }
+				add_to_variable = { DHGE_chi_hapro_ger_imports = 1 }
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+	# T.V. Soong Exchange Stabilization Reserve Intervention
+	DHGE_CHI_dec_fabi_reserve_defense = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			has_country_flag = DHGE_CHI_fabi_reformed
+			check_variable = { DHGE_chi_fabi_inflation > 24 }
+		}
+		available = {
+			has_political_power > 39
+			check_variable = { money > 49 }
+		}
+		cost = 40
+		days_remove = 60
+		days_re_enable = 180
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -50 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			subtract_from_variable = { DHGE_chi_fabi_inflation = 12 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			subtract_from_variable = { DHGE_dyn_CHI_fabi_cg = 0.02 }
+			add_to_variable = { DHGE_dyn_CHI_fabi_stab = 0.02 }
+			add_stability = 0.03
+		}
+		ai_will_do = {
+			factor = 18
+			modifier = { add = 25 check_variable = { DHGE_chi_fabi_inflation > 49 } }
+		}
+	}
+	# Executive Yuan Fiscal Balance: T.V. Soong Discipline vs H.H. Kung Liquidity
+	DHGE_CHI_dec_cabinet_reshuffle_soong_kung = {
+		icon = GFX_decision_generic_political_discourse
+		visible = { has_country_flag = DHGE_CHI_fabi_reformed }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_re_enable = 240
+		complete_effect = {
+			country_event = { id = DHGE_chi.23 days = 1 }
+		}
+		ai_will_do = { factor = 5 }
+	}
+}
+
+# === 4 HISTORICAL WARLORD INTEGRATION LEVERS (COVERING ALL 18 REGIONAL AUTHORITIES) ===
+# Replaces repetitive gun-gift clicks with Fabi Penetration, Trunk Rail Integration, War-Zone Appointment & Coup/Defection.
+DHGE_chi_warlord_levers_cat = {
+	# LEVER 1: FABI CURRENCY PENETRATION (Requires 1935.11 Fabi Currency Reform)
+	DHGE_CHI_lever_fabi_south = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			has_country_flag = DHGE_CHI_fabi_reformed
+			OR = { country_exists = HNN country_exists = GND country_exists = GXC country_exists = GUZ }
+		}
+		available = { has_political_power > 39 check_variable = { money > 39 } }
+		cost = 40
+		days_remove = 60
+		days_re_enable = 240
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_chi_fabi_inflation = 3 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_gnd = 18 }
+			clamp_variable = { var = global.DHGE_wl_gnd min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_gxc = 18 }
+			clamp_variable = { var = global.DHGE_wl_gxc min = 0 max = 100 }
+			every_subject_country = {
+				limit = { OR = { original_tag = HNN original_tag = GND original_tag = GXC original_tag = GUZ } }
+				add_autonomy_score = { value = -120 localization = DHGE_CHI_lever_fabi_loc }
+				add_opinion_modifier = { target = CHI modifier = small_increase }
+			}
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.05 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_CHI_lever_fabi_west = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			has_country_flag = DHGE_CHI_fabi_reformed
+			OR = { country_exists = SCP country_exists = SCQ country_exists = YUN country_exists = XIK }
+		}
+		available = { has_political_power > 39 check_variable = { money > 39 } }
+		cost = 40
+		days_remove = 60
+		days_re_enable = 240
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_chi_fabi_inflation = 3 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_scp = 18 }
+			clamp_variable = { var = global.DHGE_wl_scp min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_yun = 18 }
+			clamp_variable = { var = global.DHGE_wl_yun min = 0 max = 100 }
+			every_subject_country = {
+				limit = { OR = { original_tag = SCP original_tag = SCQ original_tag = YUN original_tag = XIK } }
+				add_autonomy_score = { value = -120 localization = DHGE_CHI_lever_fabi_loc }
+				add_opinion_modifier = { target = CHI modifier = small_increase }
+			}
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.05 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_CHI_lever_fabi_north = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			has_country_flag = DHGE_CHI_fabi_reformed
+			OR = { country_exists = SHX country_exists = SHD country_exists = HCP country_exists = NEA }
+		}
+		available = { has_political_power > 39 check_variable = { money > 39 } }
+		cost = 40
+		days_remove = 60
+		days_re_enable = 240
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_chi_fabi_inflation = 3 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_shx = 18 }
+			clamp_variable = { var = global.DHGE_wl_shx min = 0 max = 100 }
+			every_subject_country = {
+				limit = { OR = { original_tag = SHX original_tag = SHD original_tag = HCP original_tag = NEA } }
+				add_autonomy_score = { value = -100 localization = DHGE_CHI_lever_fabi_loc }
+				add_opinion_modifier = { target = CHI modifier = small_increase }
+			}
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.04 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+	DHGE_CHI_lever_fabi_nw = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			has_country_flag = DHGE_CHI_fabi_reformed
+			OR = { country_exists = GSU country_exists = NWB country_exists = QIH country_exists = NXA country_exists = YUL country_exists = XIJ }
+		}
+		available = { has_political_power > 39 check_variable = { money > 39 } }
+		cost = 40
+		days_remove = 60
+		days_re_enable = 240
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_chi_fabi_inflation = 3 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_qih = 18 }
+			clamp_variable = { var = global.DHGE_wl_qih min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_nxa = 18 }
+			clamp_variable = { var = global.DHGE_wl_nxa min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_xij = 18 }
+			clamp_variable = { var = global.DHGE_wl_xij min = 0 max = 100 }
+			every_subject_country = {
+				limit = { OR = { original_tag = GSU original_tag = NWB original_tag = QIH original_tag = NXA original_tag = YUL original_tag = XIJ } }
+				add_autonomy_score = { value = -100 localization = DHGE_CHI_lever_fabi_loc }
+				add_opinion_modifier = { target = CHI modifier = small_increase }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	# LEVER 2: TRUNK RAIL & TELEGRAPH INTEGRATION (Requires Railway Spine Progress)
+	DHGE_CHI_lever_rail_canton_hankow = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			has_country_flag = DHGE_CHI_canton_rail_done
+			OR = { country_exists = HNN country_exists = GND country_exists = GXC }
+		}
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = { global.DHGE_wl_gnd = 20 }
+			clamp_variable = { var = global.DHGE_wl_gnd min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_gxc = 15 }
+			clamp_variable = { var = global.DHGE_wl_gxc min = 0 max = 100 }
+			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 592 = { is_controlled_by_ROOT_or_ally = yes } } 592 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			every_subject_country = {
+				limit = { OR = { original_tag = HNN original_tag = GND original_tag = GXC } }
+				add_autonomy_score = { value = -150 localization = DHGE_CHI_lever_rail_loc }
+			}
+			add_to_variable = { DHGE_dyn_CHI_build = 0.03 }
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_CHI_lever_rail_longhai_nw = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			has_country_flag = DHGE_CHI_rail_done
+			OR = { country_exists = NWB country_exists = GSU country_exists = YUL country_exists = NXA country_exists = QIH }
+		}
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = { global.DHGE_wl_qih = 16 }
+			clamp_variable = { var = global.DHGE_wl_qih min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_nxa = 16 }
+			clamp_variable = { var = global.DHGE_wl_nxa min = 0 max = 100 }
+			if = { limit = { 744 = { is_controlled_by_ROOT_or_ally = yes } } 744 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 283 = { is_controlled_by_ROOT_or_ally = yes } } 283 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			every_subject_country = {
+				limit = { OR = { original_tag = NWB original_tag = GSU original_tag = YUL original_tag = NXA original_tag = QIH } }
+				add_autonomy_score = { value = -120 localization = DHGE_CHI_lever_rail_loc }
+			}
+		}
+		ai_will_do = { factor = 14 }
+	}
+	DHGE_CHI_lever_rail_southwest = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			has_country_flag = DHGE_CHI_rail_done
+			OR = { country_exists = GUZ country_exists = SCP country_exists = SCQ country_exists = YUN country_exists = XIK }
+		}
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = { global.DHGE_wl_scp = 20 }
+			clamp_variable = { var = global.DHGE_wl_scp min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_yun = 20 }
+			clamp_variable = { var = global.DHGE_wl_yun min = 0 max = 100 }
+			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			every_subject_country = {
+				limit = { OR = { original_tag = GUZ original_tag = SCP original_tag = SCQ original_tag = YUN original_tag = XIK } }
+				add_autonomy_score = { value = -150 localization = DHGE_CHI_lever_rail_loc }
+			}
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_CHI_lever_rail_north = {
+		icon = GFX_decision_generic_construction
+		visible = {
+			has_country_flag = DHGE_CHI_rail_done
+			OR = { country_exists = SHX country_exists = SHD country_exists = HCP country_exists = NEA country_exists = XIJ }
+		}
+		available = { has_political_power > 44 }
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			add_to_variable = { global.DHGE_wl_shx = 20 }
+			clamp_variable = { var = global.DHGE_wl_shx min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_xij = 18 }
+			clamp_variable = { var = global.DHGE_wl_xij min = 0 max = 100 }
+			every_subject_country = {
+				limit = { OR = { original_tag = SHX original_tag = SHD original_tag = HCP original_tag = NEA original_tag = XIJ } }
+				add_autonomy_score = { value = -130 localization = DHGE_CHI_lever_rail_loc }
+			}
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	# LEVER 3: WARTIME WAR-ZONE APPOINTMENT (1st–10th War Zones Mobilization)
+	DHGE_CHI_lever_theater_sichuan_yunnan = {
+		icon = GFX_decision_generic_army_support
+		visible = {
+			has_war_with = JAP
+			OR = { country_exists = SCP country_exists = SCQ country_exists = YUN country_exists = XIK country_exists = GUZ }
+		}
+		available = { has_political_power > 39 check_variable = { money > 29 } }
+		cost = 40
+		days_remove = 45
+		days_re_enable = 240
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -30 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_manpower = 95000
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.03 }
+			add_to_variable = { global.DHGE_wl_scp = 15 }
+			clamp_variable = { var = global.DHGE_wl_scp min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_yun = 15 }
+			clamp_variable = { var = global.DHGE_wl_yun min = 0 max = 100 }
+			every_country = {
+				limit = { OR = { original_tag = SCP original_tag = SCQ original_tag = YUN original_tag = XIK original_tag = GUZ } is_in_faction_with = CHI }
+				add_war_support = 0.06
+				army_experience = 15
+			}
+		}
+		ai_will_do = { factor = 22 }
+	}
+	DHGE_CHI_lever_theater_guangxi_hunan = {
+		icon = GFX_decision_generic_army_support
+		visible = {
+			has_war_with = JAP
+			OR = { country_exists = GXC country_exists = GND country_exists = HNN }
+		}
+		available = { has_political_power > 39 check_variable = { money > 29 } }
+		cost = 40
+		days_remove = 45
+		days_re_enable = 240
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -30 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_manpower = 80000
+			army_experience = 18
+			add_to_variable = { DHGE_dyn_CHI_war_org = 0.03 }
+			add_to_variable = { global.DHGE_wl_gxc = 15 }
+			clamp_variable = { var = global.DHGE_wl_gxc min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_gnd = 15 }
+			clamp_variable = { var = global.DHGE_wl_gnd min = 0 max = 100 }
+			every_country = {
+				limit = { OR = { original_tag = GXC original_tag = GND original_tag = HNN } is_in_faction_with = CHI }
+				add_war_support = 0.06
+				add_command_power = 25
+			}
+		}
+		ai_will_do = { factor = 22 }
+	}
+	DHGE_CHI_lever_theater_north_nw = {
+		icon = GFX_decision_generic_army_support
+		visible = {
+			has_war_with = JAP
+			OR = { country_exists = SHX country_exists = SHD country_exists = HCP country_exists = NEA country_exists = NWB country_exists = GSU country_exists = YUL country_exists = QIH country_exists = NXA country_exists = XIJ }
+		}
+		available = { has_political_power > 39 check_variable = { money > 29 } }
+		cost = 40
+		days_remove = 45
+		days_re_enable = 240
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -30 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_manpower = 75000
+			add_to_variable = { DHGE_dyn_CHI_war_ws = 0.03 }
+			add_to_variable = { global.DHGE_wl_shx = 15 }
+			clamp_variable = { var = global.DHGE_wl_shx min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_qih = 12 }
+			clamp_variable = { var = global.DHGE_wl_qih min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_nxa = 12 }
+			clamp_variable = { var = global.DHGE_wl_nxa min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	# LEVER 4: FACTIONAL COUP, DEFECTION & CENTRAL ARMY ENTRY (Historical Crisis Operations)
+	DHGE_CHI_lever_coup_guizhou_sichuan = {
+		icon = GFX_decision_infiltrate_state
+		visible = {
+			date > 1934.10.1
+			OR = { country_exists = GUZ country_exists = SCP country_exists = SCQ }
+		}
+		available = { has_political_power > 59 }
+		cost = 60
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			country_event = { id = DHGE_chi.24 days = 1 }
+		}
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes date < 1935.4.1 }
+		}
+	}
+	DHGE_CHI_lever_coup_liangguang_yuhanmou = {
+		icon = GFX_decision_infiltrate_state
+		visible = {
+			date > 1936.5.1
+			OR = { country_exists = GND country_exists = GXC }
+		}
+		available = { has_political_power > 59 }
+		cost = 60
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			country_event = { id = DHGE_chi_exp.9 days = 1 }
+		}
+		ai_will_do = {
+			factor = 18
+			modifier = { factor = 0 is_historical_focus_on = yes date < 1936.6.1 }
+		}
+	}
+	DHGE_CHI_lever_coup_shandong_hunan = {
+		icon = GFX_decision_infiltrate_state
+		visible = {
+			date > 1937.7.1
+			OR = { country_exists = SHD country_exists = HNN country_exists = HCP }
+		}
+		available = { has_political_power > 59 has_war_with = JAP }
+		cost = 60
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			if = { limit = { country_exists = HNN HNN = { is_ai = yes NOT = { has_war_with = CHI } } } annex_country = { target = HNN transfer_troops = yes } }
+			if = { limit = { country_exists = SHD SHD = { is_ai = yes NOT = { has_war_with = CHI } } } annex_country = { target = SHD transfer_troops = yes } }
+			if = { limit = { country_exists = HCP HCP = { is_ai = yes NOT = { has_war_with = CHI } } } annex_country = { target = HCP transfer_troops = yes } }
+			add_stability = 0.04
+			add_command_power = 25
+		}
+		ai_will_do = { factor = 14 }
+	}
+	DHGE_CHI_lever_coup_northwest_frontier = {
+		icon = GFX_decision_infiltrate_state
+		visible = {
+			date > 1941.6.1
+			OR = { country_exists = XIJ country_exists = XIK country_exists = YUL country_exists = NXA country_exists = QIH }
+		}
+		available = { has_political_power > 74 }
+		cost = 75
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			if = { limit = { country_exists = XIJ XIJ = { is_ai = yes NOT = { has_war_with = CHI } } } annex_country = { target = XIJ transfer_troops = yes } }
+			if = { limit = { country_exists = XIK XIK = { is_ai = yes NOT = { has_war_with = CHI } } } annex_country = { target = XIK transfer_troops = yes } }
+			if = { limit = { country_exists = YUL YUL = { is_ai = yes NOT = { has_war_with = CHI } } } annex_country = { target = YUL transfer_troops = yes } }
+			add_to_variable = { global.DHGE_wl_xij = 30 }
+			clamp_variable = { var = global.DHGE_wl_xij min = 0 max = 100 }
+			add_political_power = 35
+		}
+		ai_will_do = { factor = 10 }
+	}
+}
+
+# === WARTIME EVACUATION, JIANGYIN SCUTTLING, SHANGHAI GUDAO & POSTWAR GOLD YUAN BRAKE ===
+DHGE_chi_wartime_evac_cat = {
+	DHGE_CHI_dec_jiangyin_scuttle = {
+		icon = GFX_decision_generic_operation
+		visible = {
+			has_war_with = JAP
+			has_country_flag = DHGE_CHI_jiangyin_plan_ready
+			NOT = { has_country_flag = DHGE_CHI_jiangyin_scuttled }
+		}
+		available = {
+			OR = { 1620 = { is_controlled_by = CHI } 613 = { is_controlled_by = CHI } }
+		}
+		highlight_states = { highlight_state_targets = { state = 1620 } }
+		on_map_mode = map_and_decisions_view
+		cost = 25
+		days_remove = 14
+		fire_only_once = yes
+		complete_effect = { set_country_flag = DHGE_CHI_jiangyin_scuttled }
+		remove_effect = {
+			add_timed_idea = { idea = DHGE_CHI_v12_jiangyin_boom_delay days = 240 }
+			if = {
+				limit = { 1620 = { is_controlled_by = CHI } }
+				1620 = { add_building_construction = { type = coastal_bunker level = 3 instant_build = yes province = 10034 } }
+			}
+			JAP = { add_war_support = -0.02 }
+			navy_experience = 20
+		}
+		ai_will_do = { factor = 80 }
+	}
+	DHGE_CHI_dec_yichang_evac_wave = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			has_war_with = JAP
+			has_country_flag = DHGE_CHI_yichang_evac_unlocked
+			check_variable = { DHGE_chi_evac_waves < 3 }
+		}
+		available = {
+			has_political_power > 34
+			OR = {
+				605 = { is_controlled_by_ROOT_or_ally = yes }
+				863 = { is_controlled_by_ROOT_or_ally = yes }
+				325 = { is_controlled_by_ROOT_or_ally = yes }
+				603 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		highlight_states = { highlight_state_targets = { state = 605 state = 863 state = 325 state = 603 } }
+		on_map_mode = map_and_decisions_view
+		cost = 35
+		days_remove = 35
+		days_re_enable = 120
+		remove_effect = {
+			add_to_variable = { DHGE_chi_evac_waves = 1 }
+			add_to_variable = { DHGE_chi_evac_score = 1 }
+			if = {
+				limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } }
+				605 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { check_variable = { DHGE_chi_cave_prep > 1 } 863 = { is_controlled_by_ROOT_or_ally = yes } }
+				863 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { check_variable = { DHGE_chi_cave_prep > 2 } 325 = { is_controlled_by_ROOT_or_ally = yes } }
+				325 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			add_to_variable = { DHGE_dyn_CHI_ic = 0.02 }
+		}
+		ai_will_do = { factor = 35 }
+	}
+	DHGE_CHI_dec_shanghai_gudao_ops = {
+		icon = GFX_decision_infiltrate_state
+		visible = {
+			has_war_with = JAP
+			868 = { NOT = { is_controlled_by_ROOT_or_ally = yes } }
+			NOT = { USA = { has_war_with = JAP } }
+		}
+		available = { has_political_power > 29 }
+		cost = 30
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 45 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_command_power = 20
+			868 = { if = { limit = { has_resistance = yes } add_resistance = 12 } }
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_CHI_dec_postwar_gold_yuan_brake = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			has_country_flag = DHGE_CHI_act4_loaded
+			OR = {
+				has_idea = DHGE_CHI_v12_gold_yuan_crisis
+				check_variable = { DHGE_chi_fabi_inflation > 34 }
+			}
+		}
+		available = { has_political_power > 49 }
+		cost = 50
+		days_remove = 60
+		days_re_enable = 180
+		remove_effect = {
+			subtract_from_variable = { DHGE_chi_fabi_inflation = 18 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			if = {
+				limit = { has_idea = DHGE_CHI_v12_gold_yuan_crisis check_variable = { DHGE_chi_fabi_inflation < 30 } }
+				swap_ideas = { remove_idea = DHGE_CHI_v12_gold_yuan_crisis add_idea = DHGE_CHI_v12_sound_postwar_currency }
+			}
+			add_stability = 0.04
+		}
+		ai_will_do = { factor = 30 }
 	}
 }

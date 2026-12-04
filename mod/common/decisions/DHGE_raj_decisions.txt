@@ -1,77 +1,220 @@
+# Darkest Hour: Shattered Dawn — British Raj (RAJ) Swaraj, Bengal Famine & CBI Logistics Decisions
+# Verified RAJ States: 439 Delhi, 431 West Bengal, 430 Dacca, 432 Assam, 906 Kachin, 640 Mandalay,
+# 288 Pegu, 435 Bihar, 426 Orissa, 429 Bombay, 423 Madras, 425 Mysore, 440 West Punjab, 443 Sindh.
+
 DHGE_raj_cat = {
 	DHGE_crisis_raj_swaraj = {
-		icon = GFX_decision_generic_political_discourse
+		icon = GFX_decision_GENERIC_Argument
 		allowed = { original_tag = RAJ }
-		activation = { date > 1935.7.1 NOT = { has_country_flag = DHGE_crisis_raj_swaraj_done } }
-		available = { has_country_flag = DHGE_crisis_raj_swaraj_defused }
+		activation = {
+			original_tag = RAJ
+			date > 1936.6.1
+			NOT = { has_country_flag = DHGE_crisis_raj_swaraj_done }
+			NOT = { has_completed_focus = DHGE_RAJ_constituent_assembly_delhi }
+			NOT = { has_completed_focus = DHGE_RAJ_cabinet_mission_three_tier }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_crisis_raj_swaraj_defused
+				has_completed_focus = DHGE_RAJ_cripps_mission_1942
+				has_completed_focus = DHGE_RAJ_quit_india_movement
+				has_completed_focus = DHGE_RAJ_azad_hind_provisional_gov
+				has_completed_focus = DHGE_RAJ_cabinet_mission_three_tier
+			}
+		}
 		is_good = no
 		selectable_mission = no
-		days_mission_timeout = 270
+		days_mission_timeout = 320
 		complete_effect = {
 			set_country_flag = DHGE_crisis_raj_swaraj_done
 			add_stability = 0.05
-			add_political_power = 40
+			add_political_power = 45
 		}
 		timeout_effect = {
 			set_country_flag = DHGE_crisis_raj_swaraj_done
 			add_stability = -0.06
-			add_political_power = -50
+			add_to_variable = { DHGE_RAJ_communal_tension = 12 }
+			clamp_variable = { var = DHGE_RAJ_communal_tension min = 0 max = 100 }
 		}
 	}
+
 	DHGE_defuse_raj_swaraj = {
 		icon = GFX_decision_generic_decision
 		allowed = { original_tag = RAJ }
-		visible = { has_active_mission = DHGE_crisis_raj_swaraj NOT = { has_country_flag = DHGE_crisis_raj_swaraj_defused } }
+		visible = {
+			has_active_mission = DHGE_crisis_raj_swaraj
+			NOT = { has_country_flag = DHGE_crisis_raj_swaraj_defused }
+		}
 		cost = 40
 		days_remove = 30
 		fire_only_once = yes
-		remove_effect = { set_country_flag = DHGE_crisis_raj_swaraj_defused }
-		ai_will_do = { factor = 25 }
-	}
-	DHGE_RAJ_dec_tata_bond = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = RAJ }
-		visible = { always = yes }
-		cost = 40
-		days_re_enable = 270
-		complete_effect = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		remove_effect = {
+			set_country_flag = DHGE_crisis_raj_swaraj_defused
+			add_to_variable = { DHGE_RAJ_communal_tension = -12 }
+			clamp_variable = { var = DHGE_RAJ_communal_tension min = 0 max = 100 }
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 35 }
 	}
+
 	DHGE_RAJ_dec_gurkha_dr = {
-		icon = GFX_decision_generic_operation
+		icon = GFX_decision_generic_army_support
 		allowed = { original_tag = RAJ }
-		visible = { always = yes }
+		visible = { has_completed_focus = DHGE_RAJ_mil_staff }
+		available = { controls_state = 439 controls_state = 438 }
 		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			army_experience = 14
+		days_remove = 30
+		days_re_enable = 210
+		remove_effect = {
+			army_experience = 18
 			add_command_power = 15
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 18 }
 	}
-	DHGE_RAJ_dec_ichapur_r = {
-		icon = GFX_decision_generic_operation
+}
+
+DHGE_raj_v13_cbi_cat = {
+	DHGE_RAJ_dec_hump_sortie_china = {
+		icon = GFX_decision_generic_air
 		allowed = { original_tag = RAJ }
-		visible = { always = yes }
+		visible = {
+			has_completed_focus = DHGE_RAJ_assam_hump_airfields
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		available = { controls_state = 432 }
 		cost = 35
-		days_re_enable = 270
-		complete_effect = {
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1600 }
+		days_remove = 35
+		days_re_enable = 180
+		remove_effect = {
+			air_experience = 15
+			add_to_variable = { DHGE_RAJ_cbi_supply = 10 }
+			clamp_variable = { var = DHGE_RAJ_cbi_supply min = 0 max = 100 }
+			CHI = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1800 }
+				add_equipment_to_stockpile = { type = Support_equipment_1 amount = 150 }
+				add_opinion_modifier = { target = RAJ modifier = medium_increase }
+			}
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 25 }
 	}
-	DHGE_RAJ_dec_monsoon_r = {
-		icon = GFX_decision_generic_operation
+
+	DHGE_RAJ_dec_ledo_convoy_kunming = {
+		icon = GFX_decision_SOV_Supply_the_North
 		allowed = { original_tag = RAJ }
-		visible = { always = yes }
-		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			add_stability = 0.04
-			add_political_power = 20
+		visible = {
+			has_completed_focus = DHGE_RAJ_ledo_stilwell_road
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
 		}
-		ai_will_do = { factor = 5 }
+		available = { controls_state = 432 controls_state = 906 }
+		cost = 40
+		days_remove = 40
+		days_re_enable = 210
+		remove_effect = {
+			army_experience = 12
+			add_to_variable = { DHGE_RAJ_cbi_supply = 12 }
+			clamp_variable = { var = DHGE_RAJ_cbi_supply min = 0 max = 100 }
+			CHI = {
+				add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 120 }
+				add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 150 }
+				if = {
+					limit = { controls_state = 325 }
+					325 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+				}
+			}
+		}
+		ai_will_do = { factor = 22 }
+	}
+
+	DHGE_RAJ_dec_assam_fuel_depot = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { original_tag = RAJ }
+		visible = { has_completed_focus = DHGE_RAJ_digboi_assam_oilfields }
+		available = { controls_state = 432 }
+		cost = 35
+		days_remove = 35
+		fire_only_once = yes
+		remove_effect = {
+			432 = {
+				add_resource = { type = oil amount = 8 }
+				add_building_construction = { type = fuel_silo level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_RAJ_cbi_supply = 12 }
+			clamp_variable = { var = DHGE_RAJ_cbi_supply min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+}
+
+DHGE_raj_v13_communal_cat = {
+	DHGE_RAJ_dec_bengal_grain_relief = {
+		icon = GFX_decision_GENERIC_Improve_Worker_Conditions
+		allowed = { original_tag = RAJ }
+		visible = {
+			controls_state = 431
+			OR = {
+				has_idea = DHGE_RAJ_spirit_bengal_famine_crisis
+				check_variable = { DHGE_RAJ_famine_risk > 15 }
+			}
+		}
+		available = { controls_state = 431 controls_state = 440 }
+		cost = 35
+		days_remove = 30
+		days_re_enable = 150
+		remove_effect = {
+			set_temp_variable = { money_to_gain = -30 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_stability = 0.04
+			add_to_variable = { DHGE_RAJ_famine_risk = -15 }
+			clamp_variable = { var = DHGE_RAJ_famine_risk min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 35 }
+	}
+
+	DHGE_RAJ_dec_communal_peace_committee = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		allowed = { original_tag = RAJ }
+		visible = { controls_state = 439 controls_state = 440 }
+		available = { controls_state = 439 }
+		cost = 35
+		days_remove = 30
+		days_re_enable = 180
+		remove_effect = {
+			add_stability = 0.04
+			add_to_variable = { DHGE_RAJ_communal_tension = -10 }
+			clamp_variable = { var = DHGE_RAJ_communal_tension min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	DHGE_RAJ_dec_tata_bond = {
+		icon = GFX_decision_GENERIC_Open_New_Industrial_Jobs
+		allowed = { original_tag = RAJ }
+		visible = { has_completed_focus = DHGE_RAJ_ec_tata }
+		available = { controls_state = 435 }
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			435 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	DHGE_RAJ_dec_ichapur_r = {
+		icon = GFX_decision_CHI_Buy_Infantry_Weapons
+		allowed = { original_tag = RAJ }
+		visible = { has_completed_focus = DHGE_RAJ_calcutta_ichapur_rifle_works }
+		available = { controls_state = 431 }
+		cost = 35
+		days_remove = 30
+		days_re_enable = 210
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 2200 }
+		}
+		ai_will_do = { factor = 18 }
 	}
 }

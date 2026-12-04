@@ -1,0 +1,202 @@
+# Darkest Hour: Shattered Dawn — Switzerland (SWI) Gotthard Tightrope & Alpine Redoubt Decisions
+
+DHGE_swi_neutrality_cat = {
+	DHGE_SWI_mission_tannenbaum_threat = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = SWI }
+		activation = {
+			original_tag = SWI
+			has_country_flag = DHGE_SWI_neutrality_tightrope_active
+			GER = { has_war_with = ENG }
+			NOT = { has_war_with = GER }
+			NOT = { has_country_flag = DHGE_SWI_tannenbaum_deterred }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_SWI_tannenbaum_deterred
+				has_war = yes
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			add_stability = 0.05
+			add_political_power = 45
+			subtract_from_variable = { DHGE_SWI_tannenbaum_risk = 15 }
+			clamp_variable = { var = DHGE_SWI_tannenbaum_risk min = 0 max = 100 }
+		}
+		timeout_effect = {
+			add_to_variable = { DHGE_SWI_tannenbaum_risk = 15 }
+			clamp_variable = { var = DHGE_SWI_tannenbaum_risk min = 0 max = 100 }
+			add_stability = -0.04
+			country_event = { id = DHGE_swi.39 }
+		}
+	}
+
+	DHGE_SWI_dec_gotthard_coal_transit = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = SWI }
+		visible = {
+			controls_state = 1041
+			controls_state = 767
+			country_exists = GER
+			NOT = { has_war_with = GER }
+			NOT = { has_country_flag = DHGE_SWI_socialist_path }
+		}
+		cost = 25
+		days_remove = 55
+		days_re_enable = 180
+		remove_effect = {
+			set_country_flag = DHGE_SWI_tannenbaum_deterred
+			subtract_from_variable = { DHGE_SWI_tannenbaum_risk = 10 }
+			clamp_variable = { var = DHGE_SWI_tannenbaum_risk min = 0 max = 100 }
+			add_to_variable = { DHGE_SWI_gold_reserves = 12 }
+			clamp_variable = { var = DHGE_SWI_gold_reserves min = 0 max = 100 }
+			set_temp_variable = { money_to_gain = 45 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			GER = { add_opinion_modifier = { target = SWI modifier = small_increase } }
+		}
+		ai_will_do = {
+			factor = 14
+			modifier = { factor = 3 has_active_mission = DHGE_SWI_mission_tannenbaum_threat }
+		}
+	}
+
+	DHGE_SWI_dec_snb_gold_clearing = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = SWI }
+		visible = {
+			has_country_flag = DHGE_SWI_neutrality_tightrope_active
+			NOT = { has_war = yes }
+		}
+		cost = 25
+		days_remove = 60
+		days_re_enable = 180
+		remove_effect = {
+			add_to_variable = { DHGE_SWI_gold_reserves = 15 }
+			clamp_variable = { var = DHGE_SWI_gold_reserves min = 0 max = 100 }
+			set_temp_variable = { money_to_gain = 60 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_SWI_dec_icrc_humanitarian_corridor = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		allowed = { original_tag = SWI }
+		visible = {
+			controls_state = 3
+			has_completed_focus = DHGE_SWI_federal_council_mandate
+		}
+		cost = 30
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			add_stability = 0.04
+			add_political_power = 25
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = SWI modifier = small_increase } }
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = SWI modifier = small_increase } }
+			}
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_SWI_dec_wire_gotthard_demolition = {
+		icon = GFX_decision_GENERIC_Detonate
+		allowed = { original_tag = SWI }
+		visible = {
+			controls_state = 1041
+			controls_state = 767
+			has_country_flag = DHGE_SWI_neutrality_tightrope_active
+		}
+		cost = 35
+		fire_only_once = yes
+		days_remove = 30
+		remove_effect = {
+			set_country_flag = DHGE_SWI_tannenbaum_deterred
+			subtract_from_variable = { DHGE_SWI_tannenbaum_risk = 20 }
+			clamp_variable = { var = DHGE_SWI_tannenbaum_risk min = 0 max = 100 }
+			add_war_support = 0.05
+			1041 = {
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 658 }
+			}
+		}
+		ai_will_do = { factor = 18 }
+	}
+}
+
+DHGE_swi_reduit_cat = {
+	DHGE_SWI_dec_fortify_schweizer_alpen = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = SWI }
+		visible = { controls_state = 1041 }
+		cost = 35
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			1041 = {
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 658 }
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 9587 }
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 3660 }
+			}
+			army_experience = 10
+		}
+		ai_will_do = { factor = 16 }
+	}
+
+	DHGE_SWI_dec_fortify_ticino_passes = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = SWI }
+		visible = { controls_state = 767 }
+		cost = 30
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			767 = {
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 9600 }
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 3641 }
+			}
+			army_experience = 8
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_SWI_dec_oerlikon_aa_and_at_batch = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = SWI }
+		visible = {
+			controls_state = 151
+			has_completed_focus = DHGE_SWI_oerlikon_precision_arsenals
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Anti_Aircraft_Gun_equipment_1935 amount = 70 }
+			add_equipment_to_stockpile = { type = Anti_Tank_Gun_equipment_1935 amount = 60 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 700 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_SWI_dec_militia_refresher_callup = {
+		icon = GFX_decision_generic_military
+		allowed = { original_tag = SWI }
+		visible = { has_completed_focus = DHGE_SWI_citizen_militia_readiness }
+		cost = 30
+		days_remove = 35
+		days_re_enable = 210
+		remove_effect = {
+			army_experience = 15
+			add_manpower = 15000
+			add_war_support = 0.03
+		}
+		ai_will_do = { factor = 12 }
+	}
+}

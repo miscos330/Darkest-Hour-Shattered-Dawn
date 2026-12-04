@@ -1,0 +1,230 @@
+# Darkest Hour: Shattered Dawn — Spain (SPA/SPN/SPR) v1.3 Cortes, Civil War & Tangier DMZ Decisions
+
+DHGE_spa_v13_cortes_cat = {
+	# 1. Broker Cortes Conciliation Vote (de-escalate polarization during Act I)
+	DHGE_SPA_v13_dec_cortes_conciliation = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = SPA }
+		visible = {
+			has_focus_tree = DHGE_SPA_act1_cortes
+			NOT = { has_global_flag = Spanish_Civil_War }
+		}
+		available = {
+			has_political_power > 34
+		}
+		cost = 35
+		days_re_enable = 120
+		ai_will_do = {
+			factor = 4
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		complete_effect = {
+			subtract_from_variable = { DHGE_spa_polar = 8 }
+			clamp_variable = { var = DHGE_spa_polar min = 0 max = 100 }
+			add_stability = 0.03
+		}
+	}
+
+	# 2. Deploy Assault Guards to Asturian & Catalan Hotspots
+	DHGE_SPA_v13_dec_assault_guards = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = SPA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 775 state = 165 } }
+		visible = {
+			has_focus_tree = DHGE_SPA_act1_cortes
+			NOT = { has_global_flag = Spanish_Civil_War }
+		}
+		available = {
+			has_political_power > 29
+			command_power > 9
+		}
+		cost = 30
+		days_re_enable = 150
+		ai_will_do = { factor = 8 }
+		complete_effect = {
+			add_command_power = -10
+			add_to_variable = { DHGE_spa_prov_ast = 8 }
+			add_to_variable = { DHGE_spa_prov_cat = 8 }
+			clamp_variable = { var = DHGE_spa_prov_ast min = 0 max = 100 }
+			clamp_variable = { var = DHGE_spa_prov_cat min = 0 max = 100 }
+			army_experience = 8
+		}
+	}
+
+	# 3. Civil War Act II Safety Transition (ensures SPR/SPN always enter Act II cleanly if DH SCW event fired first!)
+	DHGE_SPA_v13_dec_enter_civil_war_act2 = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = SPA }
+		visible = {
+			has_focus_tree = DHGE_SPA_act1_cortes
+			OR = {
+				has_global_flag = Spanish_Civil_War
+				has_war = yes
+			}
+		}
+		available = {
+			always = yes
+		}
+		cost = 0
+		fire_only_once = yes
+		ai_will_do = { factor = 100 }
+		complete_effect = {
+			if = {
+				limit = { has_cosmetic_tag = SPN }
+				set_country_flag = DHGE_SPA_act2_nat_active
+				load_focus_tree = { tree = DHGE_SPA_act2_nationalist keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				country_event = { id = DHGE_spa_v13.46 days = 1 }
+			}
+			else = {
+				set_country_flag = DHGE_SPA_act2_rep_active
+				load_focus_tree = { tree = DHGE_SPA_act2_republican keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				country_event = { id = DHGE_spa_v13.81 days = 1 }
+			}
+		}
+	}
+
+	# 4. Post-Civil War Transition Safety Net into Act III
+	DHGE_SPA_v13_dec_enter_postwar_act3 = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = SPA }
+		visible = {
+			OR = {
+				has_focus_tree = DHGE_SPA_act2_nationalist
+				has_focus_tree = DHGE_SPA_act2_republican
+			}
+			has_war = no
+			OR = {
+				has_country_flag = DHGE_SPA_v3_civil_war_settled
+				date > 1939.4.1
+			}
+		}
+		available = {
+			controls_state = 41
+			controls_state = 165
+		}
+		cost = 15
+		fire_only_once = yes
+		ai_will_do = { factor = 80 }
+		complete_effect = {
+			set_country_flag = DHGE_SPA_act3_active
+			set_country_flag = DHGE_SPA_v3_civil_war_settled
+			set_country_flag = DHGE_SPA_v3_postwar_unlocked
+			load_focus_tree = { tree = DHGE_SPA_act3_postwar keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			country_event = { id = DHGE_spa_v13.111 days = 1 }
+		}
+	}
+}
+
+DHGE_spa_v13_strait_diplomacy_cat = {
+	# 1. 1940.6.14 Tangier International Zone (1221) Takeover — directly linked with DHGE_dmz!
+	DHGE_SPA_v13_dec_tangier_dmz_takeover = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = SPA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 1221 } }
+		visible = {
+			NOT = { has_global_flag = DHGE_tangier_dmz_abrogated }
+			NOT = { owns_state = 1221 }
+			OR = {
+				has_global_flag = Fall_of_France
+				date > 1940.5.1
+				has_country_flag = DHGE_SPA_act3_active
+			}
+		}
+		available = {
+			has_political_power > 39
+			controls_state = 290
+			has_war = no
+		}
+		cost = 40
+		days_remove = 21
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 35
+			modifier = { factor = 3 has_global_flag = Fall_of_France }
+		}
+		remove_effect = {
+			set_global_flag = DHGE_tangier_dmz_abrogated
+			1221 = {
+				set_demilitarized_zone = no
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+					remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+				}
+			}
+			if = {
+				limit = { country_exists = TIZ }
+				annex_country = { target = TIZ transfer_troops = no }
+			}
+			else = {
+				transfer_state = 1221
+			}
+			add_state_claim = 1221
+			add_war_support = 0.04
+			country_event = { id = DHGE_spa_v13.113 days = 1 }
+			if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_spa_v13.114 days = 2 } } }
+			if = { limit = { country_exists = FRA NOT = { has_war_with = FRA } } FRA = { country_event = { id = DHGE_spa_v13.115 days = 2 } } }
+		}
+	}
+
+	# 2. Request Emergency Foreign Civil War Shipment (Condor/CTV for SPN; Soviet Operation X for SPR)
+	DHGE_SPA_v13_dec_foreign_war_shipment = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = SPA }
+		visible = {
+			OR = {
+				has_focus_tree = DHGE_SPA_act2_nationalist
+				has_focus_tree = DHGE_SPA_act2_republican
+			}
+			has_war = yes
+		}
+		available = {
+			has_political_power > 34
+		}
+		cost = 35
+		days_re_enable = 150
+		ai_will_do = { factor = 20 }
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1800 producer = ROOT }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 producer = ROOT }
+			add_to_variable = { DHGE_spa_aid_count = 1 }
+			if = {
+				limit = { has_focus_tree = DHGE_SPA_act2_nationalist }
+				country_event = { id = DHGE_spa_v13.123 days = 2 }
+			}
+			else = {
+				country_event = { id = DHGE_spa_v13.124 days = 2 }
+			}
+		}
+	}
+
+	# 3. Auction Galician Wolfram Ore (Postwar Neutrality Economic Leverage with GER & ENG)
+	DHGE_SPA_v13_dec_wolfram_bidding = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = SPA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 171 } }
+		visible = {
+			has_focus_tree = DHGE_SPA_act3_postwar
+			controls_state = 171
+			has_war = no
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		days_re_enable = 180
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 140 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			subtract_from_variable = { DHGE_spa_ruin = 5 }
+			clamp_variable = { var = DHGE_spa_ruin min = 0 max = 100 }
+			country_event = { id = DHGE_spa_v13.125 days = 2 }
+		}
+	}
+}

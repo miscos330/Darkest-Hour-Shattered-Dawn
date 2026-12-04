@@ -1,0 +1,709 @@
+# Darkest Hour: Shattered Dawn (v1.2) - KMT-CCP 3-Act Civil War & PRC Operational Decisions
+# Covers:
+#   1. Act I (1933-1936): Dual-Track Six-Soviet Encirclement/Counter-Encirclement Sandbox (protects 868 Shanghai DMZ by default + Full War escalation option)
+#   2. Act II (1937-1945): United Front Cooperation vs Friction Board & 7-State Enemy-Rear Guerrilla Operations
+#   3. Act III/IV (1945-1949+): Race for Manchuria (SOV/NAJ), Land Reform Mobilization, Three Great Campaigns & Frontier Liberation
+
+DHGE_prc_six_soviets_cat = {
+	# --- PRC ACT I DECISIONS ---
+	DHGE_prc_dec_break_salt_blockade = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = PRC }
+		visible = {
+			OR = {
+				862 = { is_controlled_by = ROOT }
+				902 = { is_controlled_by = ROOT }
+			}
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_remove = 35
+		days_re_enable = 120
+		ai_will_do = { factor = 12 }
+		remove_effect = {
+			add_to_variable = { money = 15 }
+			add_to_variable = { DHGE_prc_soviet_morale = 8 }
+			clamp_variable = { var = DHGE_prc_soviet_morale min = 0 max = 100 }
+			add_equipment_to_stockpile = {
+				type = Support_equipment_1
+				amount = 80
+				producer = PRC
+			}
+			custom_effect_tooltip = DHGE_prc_tt_salt_tungsten_smuggling
+		}
+	}
+
+	DHGE_prc_dec_counter_encirclement_border_raid = {
+		icon = GFX_decision_SOV_Soldier_Saluting
+		allowed = { original_tag = PRC }
+		visible = {
+			862 = { is_owned_and_controlled_by = ROOT }
+			600 = { is_owned_and_controlled_by = CHI }
+			NOT = { has_war_with = CHI }
+		}
+		available = {
+			command_power > 19
+			NOT = { has_border_war_between = { attacker = 862 defender = 600 } }
+		}
+		cost = 25
+		days_re_enable = 150
+		ai_will_do = {
+			factor = 8
+			modifier = { factor = 0 is_historical_focus_on = yes date > 1934.8.1 }
+		}
+		complete_effect = {
+			add_command_power = -20
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 862
+					num_provinces = 2
+					on_win = DHGE_prc_cw.24
+					on_lose = DHGE_prc_cw.26
+				}
+				defender = {
+					state = 600
+					num_provinces = 2
+					on_win = DHGE_prc_cw.26
+					on_lose = DHGE_prc_cw.24
+				}
+			}
+			custom_effect_tooltip = DHGE_prc_tt_border_raid_preserves_dmz
+		}
+	}
+
+	DHGE_prc_dec_reinforce_outer_soviets = {
+		icon = GFX_decision_SOV_Red_Forts
+		allowed = { original_tag = PRC }
+		visible = {
+			OR = {
+				902 = { is_controlled_by = ROOT }
+				909 = { is_controlled_by = ROOT }
+				1525 = { is_controlled_by = ROOT }
+				861 = { is_controlled_by = ROOT }
+				901 = { is_controlled_by = ROOT }
+			}
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 140
+		ai_will_do = { factor = 10 }
+		remove_effect = {
+			add_manpower = 12000
+			add_equipment_to_stockpile = {
+				type = Small_Arms_equipment_1916
+				amount = 500
+				producer = PRC
+			}
+			if = {
+				limit = { 901 = { is_controlled_by = ROOT } }
+				901 = {
+					add_building_construction = { type = bunker level = 1 instant_build = yes province = 10144 }
+				}
+			}
+			if = {
+				limit = { 1525 = { is_controlled_by = ROOT } }
+				1525 = {
+					add_building_construction = { type = bunker level = 1 instant_build = yes province = 4158 }
+				}
+			}
+			if = {
+				limit = { 861 = { is_controlled_by = ROOT } }
+				861 = {
+					add_building_construction = { type = bunker level = 1 instant_build = yes province = 7201 }
+				}
+			}
+		}
+	}
+
+	DHGE_prc_dec_guangdong_secret_passage = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = PRC }
+		visible = {
+			country_exists = GND
+			NOT = { has_war_with = GND }
+			NOT = { has_country_flag = DHGE_prc_gnd_passage_signed }
+		}
+		available = {
+			has_political_power > 34
+		}
+		cost = 35
+		days_remove = 21
+		fire_only_once = yes
+		ai_will_do = { factor = 15 }
+		remove_effect = {
+			set_country_flag = DHGE_prc_gnd_passage_signed
+			GND = { country_event = { id = DHGE_prc_cw.16 days = 1 } }
+			custom_effect_tooltip = DHGE_prc_tt_gnd_passage
+		}
+	}
+
+	DHGE_prc_dec_aid_fujian_uprising = {
+		icon = GFX_decision_SOV_Send_Weapons
+		allowed = { original_tag = PRC }
+		visible = {
+			country_exists = FUJ
+			NOT = { has_war_with = FUJ }
+			NOT = { has_country_flag = DHGE_prc_fujian_aid_sent }
+		}
+		available = {
+			has_political_power > 39
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		complete_effect = {
+			set_country_flag = DHGE_prc_fujian_aid_sent
+			country_event = { id = DHGE_prc_cw.12 }
+		}
+	}
+
+	DHGE_prc_dec_declare_total_civil_war = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		allowed = { original_tag = PRC }
+		visible = {
+			NOT = { has_war_with = CHI }
+			date < 1937.7.7
+			NOT = { has_global_flag = DHGE_xian_settled }
+		}
+		available = {
+			has_political_power > 49
+			has_war_support > 0.45
+		}
+		cost = 50
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 0
+			modifier = { add = 2 is_historical_focus_on = no has_country_flag = DHGE_prc_fujian_saved_soviet }
+		}
+		complete_effect = {
+			add_war_support = 0.08
+			add_threat = 4
+			log = "DHGE_WAR_DECL src=DHGE_prc_civilwar_decisions.txt actor=[ROOT.GetTag] target=CHI date=[GetDateText]"
+			declare_war_on = {
+				target = CHI
+				type = annex_everything
+			}
+			custom_effect_tooltip = DHGE_prc_tt_total_war_dmz_warning
+		}
+	}
+
+	# --- CHI ACT I DUAL-TRACK ENCIRCLEMENT SANDBOX DECISIONS ---
+	DHGE_chi_dec_tighten_blockhouse_ring = {
+		icon = GFX_decision_SOV_Emergency_Fortifications
+		allowed = { original_tag = CHI }
+		visible = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+			600 = { is_controlled_by = ROOT }
+			862 = { is_owned_by = PRC }
+		}
+		available = {
+			has_political_power > 29
+			check_variable = { global.DHGE_cw_blockhouse_level < 5 }
+		}
+		cost = 30
+		days_remove = 35
+		days_re_enable = 90
+		ai_will_do = { factor = 15 }
+		remove_effect = {
+			add_to_variable = { global.DHGE_cw_blockhouse_level = 1 }
+			clamp_variable = { var = global.DHGE_cw_blockhouse_level min = 1 max = 5 }
+			600 = {
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 10057 }
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 4038 }
+			}
+			PRC = {
+				subtract_from_variable = { DHGE_prc_soviet_morale = 10 }
+				clamp_variable = { var = DHGE_prc_soviet_morale min = 0 max = 100 }
+				if = {
+					limit = { NOT = { has_idea = DHGE_PRC_blockhouse_stranglehold } }
+					add_ideas = DHGE_PRC_blockhouse_stranglehold
+				}
+			}
+			custom_effect_tooltip = DHGE_chi_tt_tighten_blockhouse
+		}
+	}
+
+	DHGE_chi_dec_yang_yongtai_pacification = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = CHI }
+		visible = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+		}
+		available = {
+			has_political_power > 34
+		}
+		cost = 35
+		days_remove = 45
+		fire_only_once = yes
+		ai_will_do = { factor = 14 }
+		remove_effect = {
+			add_ideas = DHGE_CHI_nanchang_blockhouse_campaign
+			add_stability = 0.03
+			PRC = {
+				subtract_from_variable = { DHGE_prc_soviet_morale = 8 }
+				clamp_variable = { var = DHGE_prc_soviet_morale min = 0 max = 100 }
+			}
+		}
+	}
+
+	DHGE_chi_dec_encirclement_border_assault = {
+		icon = GFX_decision_SOV_Towards_the_Liberation
+		allowed = { original_tag = CHI }
+		visible = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+			600 = { is_owned_and_controlled_by = ROOT }
+			OR = {
+				862 = { is_owned_and_controlled_by = PRC }
+				909 = { is_owned_and_controlled_by = PRC }
+			}
+		}
+		available = {
+			command_power > 19
+			NOT = { has_border_war_between = { attacker = 600 defender = 862 } }
+		}
+		cost = 30
+		days_re_enable = 150
+		ai_will_do = { factor = 10 }
+		complete_effect = {
+			add_command_power = -20
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 600
+					num_provinces = 2
+					on_win = DHGE_prc_cw.26
+					on_lose = DHGE_prc_cw.24
+				}
+				defender = {
+					state = 862
+					num_provinces = 2
+					on_win = DHGE_prc_cw.24
+					on_lose = DHGE_prc_cw.26
+				}
+			}
+			custom_effect_tooltip = DHGE_chi_tt_border_assault_preserves_dmz
+		}
+	}
+
+	DHGE_chi_dec_levy_provincial_encirclement_troops = {
+		icon = GFX_decision_CHI_Recruit_Overseas_Chinese_Volunteers
+		allowed = { original_tag = CHI }
+		visible = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+			OR = {
+				country_exists = HNN
+				country_exists = GND
+				country_exists = SCP
+			}
+		}
+		available = {
+			has_political_power > 39
+		}
+		cost = 40
+		days_remove = 30
+		days_re_enable = 180
+		ai_will_do = { factor = 8 }
+		remove_effect = {
+			add_manpower = 18000
+			army_experience = 10
+			if = {
+				limit = { country_exists = HNN }
+				HNN = { add_opinion_modifier = { target = CHI modifier = medium_decrease } }
+			}
+			if = {
+				limit = { country_exists = GND }
+				GND = { add_opinion_modifier = { target = CHI modifier = medium_decrease } }
+			}
+		}
+	}
+
+	DHGE_chi_dec_full_martial_annihilation = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		allowed = { original_tag = CHI }
+		visible = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+			date < 1937.7.7
+			NOT = { has_global_flag = DHGE_xian_settled }
+		}
+		available = {
+			has_political_power > 74
+			has_war_support > 0.40
+		}
+		cost = 75
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			add_war_support = 0.05
+			add_stability = -0.05
+			log = "DHGE_WAR_DECL src=DHGE_prc_civilwar_decisions.txt actor=[ROOT.GetTag] target=PRC date=[GetDateText]"
+			declare_war_on = {
+				target = PRC
+				type = annex_everything
+			}
+			custom_effect_tooltip = DHGE_chi_tt_full_war_breaks_dmz
+		}
+	}
+}
+
+DHGE_prc_united_front_cat = {
+	# --- CHI ACT II UNITED FRONT STIPEND & FRICTION CONTROLS ---
+	DHGE_chi_dec_stipend_generous = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = CHI }
+		visible = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_remove = 60
+		days_re_enable = 180
+		ai_will_do = {
+			factor = 8
+			modifier = { factor = 0 check_variable = { global.DHGE_uf_cooperation > 70 } }
+		}
+		remove_effect = {
+			add_to_variable = { global.DHGE_uf_cooperation = 12 }
+			subtract_from_variable = { global.DHGE_uf_friction = 8 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			PRC = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 600 producer = CHI }
+				add_to_variable = { money = 15 }
+			}
+			add_war_support = 0.03
+			custom_effect_tooltip = DHGE_uf_tt_coop_up_12
+		}
+	}
+
+	DHGE_chi_dec_stipend_freeze = {
+		icon = GFX_decision_GENERIC_War_Propaganda
+		allowed = { original_tag = CHI }
+		visible = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+		}
+		available = {
+			has_political_power > 19
+		}
+		cost = 20
+		days_remove = 45
+		days_re_enable = 180
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 2 date > 1940.1.1 }
+		}
+		remove_effect = {
+			subtract_from_variable = { global.DHGE_uf_cooperation = 10 }
+			add_to_variable = { global.DHGE_uf_friction = 15 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			add_political_power = 40
+			custom_effect_tooltip = DHGE_uf_tt_friction_up_15
+		}
+	}
+
+	# --- PRC ACT II ENEMY-REAR GUERRILLA OPS (7 VERIFIED STATES: 614/615/597/1034/598/1621/606) ---
+	DHGE_prc_dec_infiltrate_north_china_rear = {
+		icon = GFX_decision_SOV_Red_Forts
+		allowed = { original_tag = PRC }
+		visible = {
+			OR = {
+				614 = { controller = { OR = { original_tag = JAP original_tag = MAN original_tag = NCG original_tag = WJW } } }
+				615 = { controller = { OR = { original_tag = JAP original_tag = MAN original_tag = NCG original_tag = WJW } } }
+				597 = { controller = { OR = { original_tag = JAP original_tag = MAN original_tag = NCG original_tag = WJW } } }
+				1034 = { controller = { OR = { original_tag = JAP original_tag = MAN original_tag = NCG original_tag = WJW } } }
+			}
+		}
+		available = {
+			command_power > 14
+		}
+		cost = 25
+		days_remove = 35
+		days_re_enable = 120
+		ai_will_do = { factor = 14 }
+		complete_effect = { add_command_power = -15 }
+		remove_effect = {
+			add_to_variable = { DHGE_prc_guerrilla_bases = 1 }
+			add_manpower = 15000
+			army_experience = 12
+			every_state = {
+				limit = {
+					OR = { state = 614 state = 615 state = 597 state = 1034 }
+					controller = { OR = { original_tag = JAP original_tag = MAN original_tag = NCG original_tag = WJW } }
+				}
+				if = { limit = { has_resistance = yes } add_resistance = 18 }
+				damage_building = { type = infrastructure damage = 0.5 }
+			}
+			add_to_variable = { global.DHGE_uf_friction = 4 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			custom_effect_tooltip = DHGE_prc_tt_north_guerrilla_raid
+		}
+	}
+
+	DHGE_prc_dec_infiltrate_central_china_rear = {
+		icon = GFX_decision_SOV_Soldier_Saluting
+		allowed = { original_tag = PRC }
+		visible = {
+			OR = {
+				598 = { controller = { OR = { original_tag = JAP original_tag = NRG original_tag = WJW } } }
+				1621 = { controller = { OR = { original_tag = JAP original_tag = NRG original_tag = WJW } } }
+				606 = { controller = { OR = { original_tag = JAP original_tag = NRG original_tag = WJW } } }
+			}
+		}
+		available = {
+			command_power > 14
+		}
+		cost = 25
+		days_remove = 35
+		days_re_enable = 120
+		ai_will_do = { factor = 12 }
+		complete_effect = { add_command_power = -15 }
+		remove_effect = {
+			add_to_variable = { DHGE_prc_guerrilla_bases = 1 }
+			add_manpower = 12000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 400 producer = PRC }
+			every_state = {
+				limit = {
+					OR = { state = 598 state = 1621 state = 606 }
+					controller = { OR = { original_tag = JAP original_tag = NRG original_tag = WJW } }
+				}
+				if = { limit = { has_resistance = yes } add_resistance = 18 }
+				damage_building = { type = infrastructure damage = 0.4 }
+			}
+			add_to_variable = { global.DHGE_uf_friction = 6 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			custom_effect_tooltip = DHGE_prc_tt_central_guerrilla_raid
+		}
+	}
+
+	DHGE_prc_dec_nanniwan_reclamation_drive = {
+		icon = GFX_decision_SOV_Construction
+		allowed = { original_tag = PRC }
+		visible = {
+			622 = { is_controlled_by = ROOT }
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		days_remove = 45
+		days_re_enable = 180
+		ai_will_do = { factor = 10 }
+		remove_effect = {
+			add_to_variable = { money = 20 }
+			add_stability = 0.03
+			622 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	DHGE_prc_dec_chongqing_liaison_reconciliation = {
+		icon = GFX_decision_CHI_Sign_a_Non_Aggression_Pact_with_Soviets
+		allowed = { original_tag = PRC }
+		visible = {
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 150
+		ai_will_do = {
+			factor = 8
+			modifier = { factor = 2 check_variable = { global.DHGE_uf_friction > 55 } }
+		}
+		remove_effect = {
+			add_to_variable = { global.DHGE_uf_cooperation = 10 }
+			subtract_from_variable = { global.DHGE_uf_friction = 12 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			CHI = { add_opinion_modifier = { target = PRC modifier = medium_increase } }
+			custom_effect_tooltip = DHGE_uf_tt_coop_up_10
+		}
+	}
+}
+
+DHGE_prc_liberation_war_cat = {
+	# --- ACT III: RACE FOR MANCHURIA, LAND REFORM & THREE GREAT CAMPAIGNS ---
+	DHGE_prc_dec_link_naj_manchuria = {
+		icon = GFX_decision_SOV_Supply_the_North
+		allowed = { original_tag = PRC }
+		visible = {
+			NOT = { has_country_flag = DHGE_prc_naj_merged }
+			OR = {
+				country_exists = NAJ
+				1387 = { NOT = { is_controlled_by = JAP } }
+				919 = { NOT = { is_controlled_by = JAP } }
+			}
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		fire_only_once = yes
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			set_country_flag = DHGE_prc_naj_merged
+			country_event = { id = DHGE_prc_cw.76 }
+		}
+	}
+
+	DHGE_prc_dec_land_reform_wheelbarrow_surge = {
+		icon = GFX_decision_SOV_Construction
+		allowed = { original_tag = PRC }
+		visible = {
+			check_variable = { DHGE_prc_land_reform_level < 4 }
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		days_remove = 35
+		days_re_enable = 120
+		ai_will_do = { factor = 18 }
+		remove_effect = {
+			add_to_variable = { DHGE_prc_land_reform_level = 1 }
+			clamp_variable = { var = DHGE_prc_land_reform_level min = 0 max = 4 }
+			add_manpower = 45000
+			add_war_support = 0.04
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 producer = PRC }
+			if = {
+				limit = {
+					check_variable = { var = DHGE_prc_land_reform_level value = 2 compare = greater_than_or_equals }
+					NOT = { has_idea = DHGE_PRC_wheelbarrow_land_reform_logistics }
+				}
+				add_ideas = DHGE_PRC_wheelbarrow_land_reform_logistics
+			}
+		}
+	}
+
+	DHGE_prc_dec_directive_liaoshen = {
+		icon = GFX_decision_SOV_Towards_the_Liberation
+		allowed = { original_tag = PRC }
+		visible = {
+			has_war_with = CHI
+			NOT = { has_country_flag = DHGE_prc_liaoshen_directive_fired }
+		}
+		available = {
+			command_power > 24
+			OR = {
+				919 = { is_controlled_by = ROOT }
+				328 = { is_controlled_by = ROOT }
+				716 = { is_controlled_by = ROOT }
+			}
+		}
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		ai_will_do = { factor = 20 }
+		complete_effect = {
+			add_command_power = -25
+			set_country_flag = DHGE_prc_liaoshen_directive_fired
+			country_event = { id = DHGE_prc_cw.93 }
+		}
+		remove_effect = {
+			army_experience = 25
+			add_war_support = 0.05
+		}
+	}
+
+	DHGE_prc_dec_directive_huaihai = {
+		icon = GFX_decision_SOV_Towards_the_Liberation
+		allowed = { original_tag = PRC }
+		visible = {
+			has_war_with = CHI
+			NOT = { has_country_flag = DHGE_prc_huaihai_directive_fired }
+		}
+		available = {
+			command_power > 24
+			OR = {
+				597 = { is_controlled_by = ROOT }
+				1034 = { is_controlled_by = ROOT }
+				607 = { is_controlled_by = ROOT }
+			}
+		}
+		cost = 35
+		days_remove = 60
+		fire_only_once = yes
+		ai_will_do = { factor = 20 }
+		complete_effect = {
+			add_command_power = -25
+			set_country_flag = DHGE_prc_huaihai_directive_fired
+			country_event = { id = DHGE_prc_cw.94 }
+		}
+		remove_effect = {
+			army_experience = 30
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 120 producer = PRC }
+		}
+	}
+
+	DHGE_prc_dec_fu_zuoyi_beiping_emissary = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = PRC }
+		visible = {
+			has_war_with = CHI
+			608 = { is_controlled_by = CHI }
+			NOT = { has_country_flag = DHGE_prc_fu_zuoyi_contacted }
+		}
+		available = {
+			has_political_power > 39
+			OR = {
+				614 = { is_controlled_by = ROOT }
+				1559 = { is_controlled_by = ROOT }
+				1387 = { is_controlled_by = ROOT }
+			}
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			set_country_flag = DHGE_prc_fu_zuoyi_contacted
+			country_event = { id = DHGE_prc_cw.95 }
+		}
+	}
+
+	DHGE_chi_dec_airlift_new_first_army_manchuria = {
+		icon = GFX_decision_CHI_Buy_Infantry_Weapons
+		allowed = { original_tag = CHI }
+		visible = {
+			NOT = { has_war_with = JAP }
+			NOT = { has_country_flag = DHGE_chi_manchuria_airlift_done }
+		}
+		available = {
+			has_political_power > 39
+			USA = { exists = yes NOT = { has_war_with = CHI } }
+		}
+		cost = 40
+		days_remove = 30
+		fire_only_once = yes
+		ai_will_do = { factor = 20 }
+		remove_effect = {
+			set_country_flag = DHGE_chi_manchuria_airlift_done
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = USA }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 producer = USA }
+			add_war_support = 0.04
+		}
+	}
+}

@@ -1,0 +1,224 @@
+# Darkest Hour: Shattered Dawn - NAJ (Northeast Anti-Japanese United Army) Decisions
+# Border-war anti-mopping-up skirmishes (981 <-> 915/916/982), winter survival, 88th Brigade fortress recon, and August Storm uprising.
+
+DHGE_naj_border_war_cat = {
+	DHGE_naj_dec_border_raid_andong = {
+		icon = generic_prepare_civil_war
+		visible = {
+			controls_state = 981
+			915 = { is_owned_and_controlled_by = MAN }
+		}
+		available = {
+			command_power > 19
+			has_war = no
+			divisions_in_border_state = { state = 981 border_state = 915 size > 0 }
+		}
+		custom_cost_trigger = { command_power > 19 }
+		custom_cost_text = DHGE_naj_cost_cp_20
+		days_re_enable = 180
+		ai_will_do = { factor = 10 }
+		complete_effect = {
+			add_command_power = -20
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 981
+					num_provinces = 2
+					on_win = DHGE_naj.61
+					on_lose = DHGE_naj.62
+					on_cancel = DHGE_naj.62
+				}
+				defender = {
+					state = 915
+					num_provinces = 2
+					on_win = DHGE_naj.62
+					on_lose = DHGE_naj.61
+					on_cancel = DHGE_naj.62
+					overlord_fights = no
+				}
+			}
+		}
+	}
+
+	DHGE_naj_dec_border_raid_songjiang = {
+		icon = generic_prepare_civil_war
+		visible = {
+			controls_state = 981
+			916 = { is_owned_and_controlled_by = MAN }
+		}
+		available = {
+			command_power > 19
+			has_war = no
+			divisions_in_border_state = { state = 981 border_state = 916 size > 0 }
+		}
+		custom_cost_trigger = { command_power > 19 }
+		custom_cost_text = DHGE_naj_cost_cp_20
+		days_re_enable = 180
+		ai_will_do = { factor = 10 }
+		complete_effect = {
+			add_command_power = -20
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 981
+					num_provinces = 2
+					on_win = DHGE_naj.61
+					on_lose = DHGE_naj.62
+					on_cancel = DHGE_naj.62
+				}
+				defender = {
+					state = 916
+					num_provinces = 2
+					on_win = DHGE_naj.62
+					on_lose = DHGE_naj.61
+					on_cancel = DHGE_naj.62
+					overlord_fights = no
+				}
+			}
+		}
+	}
+
+	DHGE_naj_dec_pochonbo_raid_korea = {
+		icon = generic_ignite_civil_war
+		visible = {
+			controls_state = 981
+			982 = { is_owned_and_controlled_by = JAP }
+			NOT = { has_country_flag = DHGE_naj_pochonbo_done }
+		}
+		available = {
+			command_power > 24
+			has_war = no
+			divisions_in_border_state = { state = 981 border_state = 982 size > 0 }
+		}
+		custom_cost_trigger = { command_power > 24 }
+		custom_cost_text = DHGE_naj_cost_cp_25
+		fire_only_once = yes
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			add_command_power = -25
+			set_country_flag = DHGE_naj_pochonbo_done
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 981
+					num_provinces = 1
+					on_win = DHGE_naj.31
+					on_lose = DHGE_naj.62
+					on_cancel = DHGE_naj.62
+				}
+				defender = {
+					state = 982
+					num_provinces = 1
+					on_win = DHGE_naj.62
+					on_lose = DHGE_naj.31
+					on_cancel = DHGE_naj.62
+				}
+			}
+		}
+	}
+
+	DHGE_naj_dec_emergency_winter_forage = {
+		icon = generic_supply
+		available = {
+			has_political_power > 19
+		}
+		cost = 20
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 4
+				check_variable = { DHGE_naj_winter_rations < 35 }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { DHGE_naj_winter_rations = 25 }
+			clamp_variable = { var = DHGE_naj_winter_rations min = 0 max = 100 }
+			add_to_variable = { DHGE_naj_gui_dirty = 1 }
+			custom_effect_tooltip = DHGE_naj_tt_rations_plus_25
+		}
+	}
+}
+
+DHGE_naj_88th_brigade_cat = {
+	DHGE_naj_dec_airdrop_hutou_recon = {
+		icon = generic_air
+		available = {
+			command_power > 19
+			NOT = { has_country_flag = DHGE_naj_hutou_mapped }
+		}
+		custom_cost_trigger = { command_power > 19 }
+		custom_cost_text = DHGE_naj_cost_cp_20
+		fire_only_once = yes
+		ai_will_do = { factor = 40 }
+		complete_effect = {
+			add_command_power = -20
+			set_country_flag = DHGE_naj_hutou_mapped
+			add_to_variable = { DHGE_naj_recon_score = 35 }
+			if = {
+				limit = { country_exists = MAN }
+				MAN = {
+					add_to_variable = { DHGE_man_guerrilla_717 = 10 }
+					add_to_variable = { DHGE_man_guerrilla_916 = 8 }
+					clamp_variable = { var = DHGE_man_guerrilla_717 min = 0 max = 100 }
+					clamp_variable = { var = DHGE_man_guerrilla_916 min = 0 max = 100 }
+					add_to_variable = { DHGE_man_gui_dirty = 1 }
+				}
+			}
+			add_to_variable = { DHGE_naj_gui_dirty = 1 }
+			army_experience = 15
+			country_event = { id = DHGE_naj.51 days = 1 }
+		}
+	}
+
+	DHGE_naj_dec_airdrop_heihe_hailar_recon = {
+		icon = generic_air
+		available = {
+			command_power > 19
+			NOT = { has_country_flag = DHGE_naj_heihe_mapped }
+		}
+		custom_cost_trigger = { command_power > 19 }
+		custom_cost_text = DHGE_naj_cost_cp_20
+		fire_only_once = yes
+		ai_will_do = { factor = 40 }
+		complete_effect = {
+			add_command_power = -20
+			set_country_flag = DHGE_naj_heihe_mapped
+			add_to_variable = { DHGE_naj_recon_score = 35 }
+			if = {
+				limit = { country_exists = MAN }
+				MAN = {
+					add_to_variable = { DHGE_man_guerrilla_714 = 12 }
+					add_to_variable = { DHGE_man_guerrilla_1020 = 10 }
+					clamp_variable = { var = DHGE_man_guerrilla_714 min = 0 max = 100 }
+					clamp_variable = { var = DHGE_man_guerrilla_1020 min = 0 max = 100 }
+					add_to_variable = { DHGE_man_gui_dirty = 1 }
+				}
+			}
+			add_to_variable = { DHGE_naj_gui_dirty = 1 }
+			army_experience = 15
+			country_event = { id = DHGE_naj.52 days = 1 }
+		}
+	}
+
+	DHGE_naj_dec_trigger_august_uprising = {
+		icon = generic_ignite_civil_war
+		visible = {
+			NOT = { has_country_flag = DHGE_naj_act4_loaded }
+		}
+		available = {
+			OR = {
+				SOV = { has_war_with = JAP }
+				SOV = { has_war_with = MAN }
+				date > 1945.7.1
+				check_variable = { DHGE_naj_avg_guerrilla > 78 }
+			}
+		}
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = { factor = 100 }
+		complete_effect = {
+			country_event = { id = DHGE_naj.55 days = 1 }
+		}
+	}
+}

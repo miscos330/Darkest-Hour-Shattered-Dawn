@@ -1,3 +1,5 @@
+# Darkest Hour: Shattered Dawn — Soviet Union & White Russia Administrative and Crisis Decisions
+
 DHGE_sov_red_admin_cat = {
 	DHGE_SOV_politburo_rally = {
 		icon = generic_propaganda
@@ -15,6 +17,133 @@ DHGE_sov_red_admin_cat = {
 		ai_will_do = { factor = 20 }
 		complete_effect = { DHGE_SOV_spawn_red_guards_effect = yes }
 	}
+	DHGE_SOV_white_countercoup_switch = {
+		icon = generic_monarchism
+		visible = {
+			has_focus_tree = DHGE_SOV_red_tree
+			NOT = { has_country_flag = DHGE_sov_path_stalin }
+			NOT = { has_country_flag = DHGE_sov_path_kirov }
+			NOT = { has_country_flag = DHGE_sov_path_trotsky }
+			NOT = { has_country_flag = DHGE_sov_path_tukhachevsky }
+		}
+		available = {
+			date < 1936.1.1
+			has_political_power > 24
+		}
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			clr_country_flag = DHGE_SOV_red_active
+			set_country_flag = DHGE_SOV_white_active
+			set_country_flag = DHGE_SOV_route_locked
+			load_focus_tree = { tree = DHGE_SOV_white_tree keep_completed = no }
+		}
+	}
+	DHGE_SOV_nkvd_arrest_quota = {
+		icon = generic_political_actions
+		visible = {
+			OR = {
+				has_idea = DHGE_sov_nkvd_yagoda_apparatus
+				has_idea = DHGE_sov_nkvd_yezhov_terror
+			}
+		}
+		available = { has_political_power > 19 }
+		cost = 20
+		days_re_enable = 180
+		ai_will_do = { factor = 8 }
+		complete_effect = {
+			add_to_variable = { DHGE_sov_suspicion = -12 }
+			clamp_variable = { var = DHGE_sov_suspicion min = 0 max = 100 }
+			add_political_power = 45
+			add_stability = -0.02
+		}
+	}
+	DHGE_SOV_nkvd_officer_amnesty = {
+		icon = generic_army_support
+		visible = {
+			OR = {
+				has_idea = DHGE_sov_nkvd_beria_thaw
+				has_country_flag = DHGE_sov_path_kirov
+				has_country_flag = DHGE_sov_path_tukhachevsky
+			}
+		}
+		available = { has_political_power > 34 }
+		cost = 35
+		days_re_enable = 240
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			army_experience = 20
+			add_command_power = 25
+			add_stability = 0.02
+		}
+	}
+	DHGE_SOV_urals_evac_prep = {
+		icon = generic_construction
+		visible = { has_completed_focus = DHGE_SOV_urals_heavy_backbone }
+		available = {
+			has_political_power > 39
+			controls_state = 653
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = { factor = 20 }
+		complete_effect = {
+			653 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			add_war_support = 0.03
+		}
+	}
+	DHGE_SOV_op_z_air_convoy = {
+		icon = generic_air
+		visible = {
+			has_completed_focus = DHGE_SOV_operation_z_air_volunteers
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		available = { has_political_power > 29 }
+		cost = 30
+		days_re_enable = 210
+		ai_will_do = { factor = 12 }
+		complete_effect = {
+			air_experience = 20
+			add_equipment_to_stockpile = { type = Fighter_equipment_1936 amount = -25 producer = SOV }
+			CHI = {
+				add_equipment_to_stockpile = { type = Fighter_equipment_1936 amount = 25 producer = SOV }
+				air_experience = 10
+			}
+		}
+	}
+	DHGE_SOV_khasan_far_east_alert = {
+		icon = generic_army_support
+		visible = { has_completed_focus = DHGE_SOV_far_east_fortress_belt }
+		available = {
+			has_political_power > 34
+			controls_state = 1786
+		}
+		cost = 35
+		fire_only_once = yes
+		ai_will_do = { factor = 18 }
+		complete_effect = {
+			1786 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			army_experience = 20
+			add_war_support = 0.04
+		}
+	}
+	DHGE_SOV_op_x_spanish_gold_audit = {
+		icon = generic_operation
+		visible = { has_completed_focus = DHGE_SOV_operation_x_spain }
+		available = { has_political_power > 24 }
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			add_to_variable = { DHGE_dyn_SOV_build = 0.02 }
+			add_political_power = 40
+		}
+	}
 	DHGE_SOV_establish_ssr_POL = {
 		icon = generic_political_actions
 		visible = { has_country_flag = DHGE_SOV_sister_republics_unlocked POL = { is_subject_of = ROOT NOT = { has_autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } } }
@@ -22,9 +151,7 @@ DHGE_sov_red_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = POL autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic }
-		}
+		complete_effect = { set_autonomy = { target = POL autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
 	}
 	DHGE_SOV_establish_ssr_FIN = {
 		icon = generic_political_actions
@@ -33,9 +160,7 @@ DHGE_sov_red_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = FIN autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic }
-		}
+		complete_effect = { set_autonomy = { target = FIN autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
 	}
 	DHGE_SOV_establish_ssr_ROM = {
 		icon = generic_political_actions
@@ -44,9 +169,7 @@ DHGE_sov_red_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = ROM autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic }
-		}
+		complete_effect = { set_autonomy = { target = ROM autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
 	}
 	DHGE_SOV_establish_ssr_BUL = {
 		icon = generic_political_actions
@@ -55,9 +178,7 @@ DHGE_sov_red_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = BUL autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic }
-		}
+		complete_effect = { set_autonomy = { target = BUL autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
 	}
 	DHGE_SOV_establish_ssr_HUN = {
 		icon = generic_political_actions
@@ -66,9 +187,7 @@ DHGE_sov_red_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = HUN autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic }
-		}
+		complete_effect = { set_autonomy = { target = HUN autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
 	}
 	DHGE_SOV_establish_ssr_GER = {
 		icon = generic_political_actions
@@ -77,9 +196,7 @@ DHGE_sov_red_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = GER autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic }
-		}
+		complete_effect = { set_autonomy = { target = GER autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
 	}
 	DHGE_SOV_establish_ssr_PER = {
 		icon = generic_political_actions
@@ -88,9 +205,7 @@ DHGE_sov_red_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = PER autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic }
-		}
+		complete_effect = { set_autonomy = { target = PER autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
 	}
 	DHGE_SOV_establish_ssr_MAN = {
 		icon = generic_political_actions
@@ -99,9 +214,7 @@ DHGE_sov_red_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = MAN autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic }
-		}
+		complete_effect = { set_autonomy = { target = MAN autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
 	}
 }
 
@@ -122,6 +235,42 @@ DHGE_sov_white_admin_cat = {
 		ai_will_do = { factor = 20 }
 		complete_effect = { DHGE_SOV_spawn_white_guards_effect = yes }
 	}
+	DHGE_SOV_w_constituent_compromise = {
+		icon = generic_political_actions
+		available = { has_political_power > 24 }
+		cost = 25
+		days_re_enable = 180
+		ai_will_do = { factor = 14 }
+		complete_effect = {
+			add_stability = 0.05
+			add_war_support = 0.03
+		}
+	}
+	DHGE_SOV_w_rovs_cadre_recall = {
+		icon = generic_army_support
+		visible = { has_completed_focus = DHGE_SOV_return_of_white_exiles }
+		available = { has_political_power > 34 }
+		cost = 35
+		days_re_enable = 240
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			army_experience = 25
+			add_command_power = 25
+			add_manpower = 40000
+		}
+	}
+	DHGE_SOV_w_gold_ruble_bond = {
+		icon = generic_construction
+		visible = { has_completed_focus = DHGE_SOV_w_economic_stabilization }
+		available = { has_political_power > 39 }
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = { factor = 18 }
+		complete_effect = {
+			add_to_variable = { DHGE_dyn_SOV_build = 0.02 }
+			add_stability = 0.04
+		}
+	}
 	DHGE_SOV_establish_gov_POL = {
 		icon = generic_monarchism
 		visible = { has_country_flag = DHGE_SOV_governorates_unlocked POL = { is_subject_of = ROOT NOT = { has_autonomy_state = DHGE_AUTONOMY_Imperial_Governorate } } }
@@ -129,9 +278,7 @@ DHGE_sov_white_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = POL autonomy_state = DHGE_AUTONOMY_Imperial_Governorate }
-		}
+		complete_effect = { set_autonomy = { target = POL autonomy_state = DHGE_AUTONOMY_Imperial_Governorate } }
 	}
 	DHGE_SOV_establish_gov_FIN = {
 		icon = generic_monarchism
@@ -140,9 +287,7 @@ DHGE_sov_white_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = FIN autonomy_state = DHGE_AUTONOMY_Imperial_Governorate }
-		}
+		complete_effect = { set_autonomy = { target = FIN autonomy_state = DHGE_AUTONOMY_Imperial_Governorate } }
 	}
 	DHGE_SOV_establish_gov_ROM = {
 		icon = generic_monarchism
@@ -151,9 +296,7 @@ DHGE_sov_white_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = ROM autonomy_state = DHGE_AUTONOMY_Imperial_Governorate }
-		}
+		complete_effect = { set_autonomy = { target = ROM autonomy_state = DHGE_AUTONOMY_Imperial_Governorate } }
 	}
 	DHGE_SOV_establish_gov_TUR = {
 		icon = generic_monarchism
@@ -162,9 +305,7 @@ DHGE_sov_white_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = TUR autonomy_state = DHGE_AUTONOMY_Imperial_Governorate }
-		}
+		complete_effect = { set_autonomy = { target = TUR autonomy_state = DHGE_AUTONOMY_Imperial_Governorate } }
 	}
 	DHGE_SOV_establish_gov_MAN = {
 		icon = generic_monarchism
@@ -173,9 +314,7 @@ DHGE_sov_white_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = MAN autonomy_state = DHGE_AUTONOMY_Imperial_Governorate }
-		}
+		complete_effect = { set_autonomy = { target = MAN autonomy_state = DHGE_AUTONOMY_Imperial_Governorate } }
 	}
 	DHGE_SOV_establish_gov_PER = {
 		icon = generic_monarchism
@@ -184,8 +323,6 @@ DHGE_sov_white_admin_cat = {
 		cost = 25
 		fire_only_once = no
 		ai_will_do = { factor = 30 }
-		complete_effect = {
-			set_autonomy = { target = PER autonomy_state = DHGE_AUTONOMY_Imperial_Governorate }
-		}
+		complete_effect = { set_autonomy = { target = PER autonomy_state = DHGE_AUTONOMY_Imperial_Governorate } }
 	}
 }

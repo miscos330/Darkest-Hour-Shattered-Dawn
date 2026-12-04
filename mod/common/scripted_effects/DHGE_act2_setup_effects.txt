@@ -1,0 +1,1737 @@
+# Darkest Hour: Shattered Dawn - Act II ("Shattered Order", 1945-1962+) Setup & Engine Scripted Effects
+# Zero on_daily loops; strictly O(1) Cold War scoreboard; 100% verified DH 1.1.1.6 state partitions.
+
+# =============================================================================
+# 1. Western Security Order-State of Burgundy (OBG) Setup (9-11 Verified States)
+#    Never touches German cores: 28 (Alsace), 1169 (Moselle), 8 (Luxembourg).
+# =============================================================================
+DHGE_act2_setup_obg_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_act2_obg_formed } }
+		set_global_flag = DHGE_act2_obg_formed
+		# 9 Core Eastern French Security Zone States
+		every_state = {
+			limit = {
+				OR = {
+					state = 17
+					state = 18
+					state = 27
+					state = 763
+					state = 847
+					state = 29
+					state = 1022
+					state = 1023
+					state = 762
+				}
+			}
+			transfer_state_to = OBG
+			add_core_of = OBG
+		}
+		# Optional Belgian-Northern Expansion (+2 states: 6 Brussels, 34 Hainaut -> 11 total)
+		if = {
+			limit = {
+				OR = {
+					has_global_flag = DHGE_act2_obg_annex_rbf
+					6 = { OR = { is_owned_by = GER is_owned_by = RBF } }
+				}
+			}
+			6 = {
+				transfer_state_to = OBG
+				add_core_of = OBG
+			}
+			34 = {
+				transfer_state_to = OBG
+				add_core_of = OBG
+			}
+		}
+		OBG = {
+			set_capital = { state = 17 }
+			set_politics = {
+				ruling_party = fascist
+				elections_allowed = no
+			}
+			add_ideas = DHGE_act2_obg_secrecy_veil
+			set_variable = { DHGE_obg_secrecy = 80 }
+			set_variable = { DHGE_obg_destabilize_ops = 15 }
+			division_template = {
+				name = "Ordens-Sicherheitsdivision"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+				}
+				support = {
+					military_police = { x = 0 y = 0 }
+					recon = { x = 0 y = 1 }
+				}
+			}
+			17 = {
+				create_unit = {
+					division = "name = \"1. Ordens-Sicherheitsdivision\" division_template = \"Ordens-Sicherheitsdivision\" start_equipment_factor = 1.0 start_experience_factor = 0.4"
+					owner = OBG
+					count = 4
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 4500 producer = GER }
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 350 producer = GER }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 300 producer = GER }
+			set_truce = { target = GER days = 1825 }
+		}
+	}
+}
+
+# =============================================================================
+# 2. Russian Warlord Evacuation Industry Floor & Division Soft-Cap Helper
+# =============================================================================
+DHGE_act2_rus_evac_floor_effect = {
+	if = {
+		limit = { exists = yes }
+		set_country_flag = DHGE_act2_rus_warlord
+		add_ideas = DHGE_act2_rus_evac_industry
+		add_ideas = DHGE_act2_rus_warlord_cap_regional
+		add_ideas = DHGE_act2_proxy_truce_guard
+		if = {
+			limit = { num_of_civilian_factories < 3 }
+			capital_scope = {
+				add_extra_state_shared_building_slots = 4
+				add_building_construction = {
+					type = industrial_complex
+					level = 3
+					instant_build = yes
+				}
+			}
+		}
+		if = {
+			limit = { num_of_military_factories < 2 }
+			capital_scope = {
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = {
+					type = arms_factory
+					level = 2
+					instant_build = yes
+				}
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					tag = MGD
+					tag = SOV
+					tag = OMK
+					tag = IRK
+				}
+			}
+			add_manpower = 180000
+		}
+		else = {
+			add_manpower = 75000
+		}
+		division_template = {
+			name = "Regional Rifle Brigade"
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+				artillery_battery = { x = 0 y = 1 }
+			}
+		}
+		capital_scope = {
+			create_unit = {
+				division = "name = \"1st Regional Rifle Brigade\" division_template = \"Regional Rifle Brigade\" start_equipment_factor = 0.85 start_experience_factor = 0.25"
+				owner = PREV
+				count = 4
+			}
+		}
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3200 producer = SOV }
+		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 180 producer = SOV }
+		add_equipment_to_stockpile = { type = Support_equipment_1 amount = 160 producer = SOV }
+		if = {
+			limit = { country_exists = GER }
+			set_truce = { target = GER days = 1825 }
+		}
+	}
+}
+
+# =============================================================================
+# 3. Post-Bitter-Peace Russia Partition: 4 Regions x 14 Warlords (98 States)
+#    + 5 Central Asian Republics (39 States) = Exact 137 States, 0 Overlap.
+#    - Keeps WRRF (SOV) as socialist + truce guard -> prevents Surrender_GER.5 misfire!
+#    - Enforces 657 (Birobidzhan) NAJ/AMR ownership guard!
+# =============================================================================
+DHGE_act2_setup_post_bitter_peace_russia_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_act2_russia_shattered } }
+		set_global_flag = DHGE_act2_russia_shattered
+
+		# -----------------------------------------------------------------
+		# Central Asia 5 Republics (39 verified states, 0 new TAGs)
+		# -----------------------------------------------------------------
+		# KAZ (17 states, capital 589)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = {
+					state = 402 state = 404 state = 406 state = 407 state = 583
+					state = 587 state = 588 state = 589 state = 590 state = 938
+					state = 939 state = 1284 state = 1285 state = 1286 state = 1572
+					state = 1713 state = 1785
+				}
+			}
+			transfer_state_to = KAZ
+			add_core_of = KAZ
+		}
+		if = { limit = { 589 = { is_owned_by = KAZ } } KAZ = { set_capital = { state = 589 } } }
+
+		# UZB incl. KPK (7 states, capital 405)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = {
+					state = 405 state = 585 state = 926 state = 927
+					state = 928 state = 1714 state = 1812
+				}
+			}
+			transfer_state_to = UZB
+			add_core_of = UZB
+		}
+		if = { limit = { 405 = { is_owned_by = UZB } } UZB = { set_capital = { state = 405 } } }
+
+		# TMS (9 states, capital 584)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = {
+					state = 584 state = 922 state = 923 state = 1179 state = 1223
+					state = 1459 state = 1809 state = 1810 state = 1811
+				}
+			}
+			transfer_state_to = TMS
+			add_core_of = TMS
+		}
+		if = { limit = { 584 = { is_owned_by = TMS } } TMS = { set_capital = { state = 584 } } }
+
+		# KYR (3 states, capital 586)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 586 state = 732 state = 1497 }
+			}
+			transfer_state_to = KYR
+			add_core_of = KYR
+		}
+		if = { limit = { 586 = { is_owned_by = KYR } } KYR = { set_capital = { state = 586 } } }
+
+		# TAJ (3 states, capital 742)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 742 state = 924 state = 925 }
+			}
+			transfer_state_to = TAJ
+			add_core_of = TAJ
+		}
+		if = { limit = { 742 = { is_owned_by = TAJ } } TAJ = { set_capital = { state = 742 } } }
+
+		# -----------------------------------------------------------------
+		# Region 1: West Russia (24 verified states -> SOV/VYK/VGC/URM)
+		# -----------------------------------------------------------------
+		# VYK (3 states, capital 400)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 400 state = 399 state = 1265 }
+			}
+			transfer_state_to = VYK
+			add_core_of = VYK
+		}
+		if = { limit = { 400 = { is_owned_by = VYK } } VYK = { set_capital = { state = 400 } } }
+
+		# VGC (3 states, capital 251)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 251 state = 580 state = 1486 }
+			}
+			transfer_state_to = VGC
+			add_core_of = VGC
+		}
+		if = { limit = { 251 = { is_owned_by = VGC } } VGC = { set_capital = { state = 251 } } }
+
+		# URM (4 states, capital 398)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 398 state = 651 state = 652 state = 1587 }
+			}
+			transfer_state_to = URM
+			add_core_of = URM
+		}
+		if = { limit = { 398 = { is_owned_by = URM } } URM = { set_capital = { state = 398 } } }
+
+		# -----------------------------------------------------------------
+		# Region 2: West Siberia & Urals (11 verified states -> SVD/TYU/OMK)
+		# -----------------------------------------------------------------
+		# SVD (2 states, capital 653)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 653 state = 572 }
+			}
+			transfer_state_to = SVD
+			add_core_of = SVD
+		}
+		if = { limit = { 653 = { is_owned_by = SVD } } SVD = { set_capital = { state = 653 } } }
+
+		# TYU (8 states, capital 403)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = {
+					state = 403 state = 582 state = 577 state = 579
+					state = 1781 state = 1782 state = 1783 state = 1784
+				}
+			}
+			transfer_state_to = TYU
+			add_core_of = TYU
+		}
+		if = { limit = { 403 = { is_owned_by = TYU } } TYU = { set_capital = { state = 403 } } }
+
+		# OMK (1 state, capital 571)
+		if = {
+			limit = { 571 = { is_owned_by = SOV } }
+			571 = {
+				transfer_state_to = OMK
+				add_core_of = OMK
+			}
+			OMK = { set_capital = { state = 571 } }
+		}
+
+		# -----------------------------------------------------------------
+		# Region 3: Central Siberia (23 verified states -> NVS/TMK/KRS)
+		# -----------------------------------------------------------------
+		# NVS (5 states, capital 570)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 570 state = 40 state = 654 state = 1793 state = 1794 }
+			}
+			transfer_state_to = NVS
+			add_core_of = NVS
+		}
+		if = { limit = { 570 = { is_owned_by = NVS } } NVS = { set_capital = { state = 570 } } }
+
+		# TMK (4 states, capital 578)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 578 state = 569 state = 1756 state = 1757 }
+			}
+			transfer_state_to = TMK
+			add_core_of = TMK
+		}
+		if = { limit = { 578 = { is_owned_by = TMK } } TMK = { set_capital = { state = 578 } } }
+
+		# KRS (14 states, capital 568)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = {
+					state = 568 state = 565 state = 1792 state = 1800 state = 1801
+					state = 516 state = 576 state = 1578 state = 1668 state = 1702
+					state = 1703 state = 1704 state = 1706 state = 1707
+				}
+			}
+			transfer_state_to = KRS
+			add_core_of = KRS
+		}
+		if = { limit = { 568 = { is_owned_by = KRS } } KRS = { set_capital = { state = 568 } } }
+
+		# -----------------------------------------------------------------
+		# Region 4: Far East (40 verified states -> IRK/FES/AMR/MGD)
+		# -----------------------------------------------------------------
+		# IRK (12 states, capital 566)
+		# Note: On Ural-line Bitter Peace where West Russia (397) was taken by GER,
+		# SOV falls back to Irkutsk; on standard A-A line, IRK takes these 12 states.
+		if = {
+			limit = { 397 = { is_owned_by = SOV } }
+			every_state = {
+				limit = {
+					is_owned_by = SOV
+					OR = {
+						state = 566 state = 564 state = 1787 state = 1788 state = 1789
+						state = 1790 state = 574 state = 1584 state = 1633 state = 1634
+						state = 1659 state = 1660
+					}
+				}
+				transfer_state_to = IRK
+				add_core_of = IRK
+			}
+			if = { limit = { 566 = { is_owned_by = IRK } } IRK = { set_capital = { state = 566 } } }
+		}
+
+		# FES (5 states, reused static TAG, capital 563)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = { state = 563 state = 1631 state = 1632 state = 1795 state = 1796 }
+			}
+			transfer_state_to = FES
+			add_core_of = FES
+		}
+		if = { limit = { 563 = { is_owned_by = FES } } FES = { set_capital = { state = 563 } } }
+
+		# AMR (9 unconditional states + 657 Birobidzhan NAJ ownership guard = 10 states)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = {
+					state = 408 state = 409 state = 560 state = 561 state = 1058
+					state = 1375 state = 1786 state = 1797 state = 655
+				}
+			}
+			transfer_state_to = AMR
+			add_core_of = AMR
+		}
+		# CRITICAL GUARD: 657 (Birobidzhan) NAJ vs AMR conflict guard
+		if = {
+			limit = {
+				657 = {
+					is_owned_by = SOV
+					NOT = { is_owned_by = NAJ }
+				}
+			}
+			657 = {
+				transfer_state_to = AMR
+				add_core_of = AMR
+			}
+		}
+		else_if = {
+			limit = { 657 = { is_owned_by = NAJ } }
+			set_global_flag = DHGE_act2_657_naj_guard_triggered
+			NAJ = { country_event = { id = DHGE_act2.35 days = 1 } }
+		}
+		if = {
+			limit = { 408 = { is_owned_by = AMR } }
+			AMR = { set_capital = { state = 408 } }
+		}
+		else_if = {
+			limit = { 561 = { is_owned_by = AMR } }
+			AMR = { set_capital = { state = 561 } }
+		}
+
+		# MGD (13 states, capital 1697)
+		every_state = {
+			limit = {
+				is_owned_by = SOV
+				OR = {
+					state = 1697 state = 562 state = 575 state = 1698 state = 1699
+					state = 637 state = 1358 state = 1359 state = 644 state = 1585
+					state = 1628 state = 1705 state = 567
+				}
+			}
+			transfer_state_to = MGD
+			add_core_of = MGD
+		}
+		if = { limit = { 1697 = { is_owned_by = MGD } } MGD = { set_capital = { state = 1697 } } }
+
+		# -----------------------------------------------------------------
+		# SOV Retention: Northern Red Army Front (14 states: 397, 1717, 1718,
+		# 1719, 1720, 1490, 1716, 1805, 1806, 262, 1629, 1715, 1804, 1562)
+		# Set to socialist + cosmetic tag + GER truce to block Surrender_GER.5 misfire!
+		# -----------------------------------------------------------------
+		SOV = {
+			if = {
+				limit = { 397 = { is_owned_by = SOV } }
+				set_capital = { state = 397 }
+				set_cosmetic_tag = DHGE_act2_SOV_WRF
+			}
+			else_if = {
+				limit = { 566 = { is_owned_by = SOV } }
+				set_capital = { state = 566 }
+			}
+			set_politics = {
+				ruling_party = socialist
+				elections_allowed = no
+			}
+			set_popularities = {
+				socialist = 58
+				communist = 28
+				authoritarian = 8
+				democratic = 4
+				fascist = 2
+			}
+			set_country_flag = DHGE_act2_sov_surrender5_guarded
+			if = {
+				limit = { country_exists = GER }
+				set_truce = { target = GER days = 1825 }
+			}
+		}
+
+		# Apply Evacuation Industry Baseline + Division Soft-Cap to all 14 Warlords
+		SOV = { DHGE_act2_rus_evac_floor_effect = yes }
+		VYK = { DHGE_act2_rus_evac_floor_effect = yes }
+		VGC = { DHGE_act2_rus_evac_floor_effect = yes }
+		URM = { DHGE_act2_rus_evac_floor_effect = yes }
+		SVD = { DHGE_act2_rus_evac_floor_effect = yes }
+		TYU = { DHGE_act2_rus_evac_floor_effect = yes }
+		OMK = { DHGE_act2_rus_evac_floor_effect = yes }
+		NVS = { DHGE_act2_rus_evac_floor_effect = yes }
+		TMK = { DHGE_act2_rus_evac_floor_effect = yes }
+		KRS = { DHGE_act2_rus_evac_floor_effect = yes }
+		IRK = { DHGE_act2_rus_evac_floor_effect = yes }
+		FES = { DHGE_act2_rus_evac_floor_effect = yes }
+		AMR = { DHGE_act2_rus_evac_floor_effect = yes }
+		MGD = { DHGE_act2_rus_evac_floor_effect = yes }
+	}
+}
+
+# =============================================================================
+# 4. African Reichskommissariats Partition: RZA (30) + ROF (25) + RSW (13) = 68 States, 0 Overlap
+# =============================================================================
+DHGE_act2_setup_african_rks_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_act2_african_rks_formed } }
+		set_global_flag = DHGE_act2_african_rks_formed
+
+		# RZA - Reichskommissariat Zentralafrika (30 verified states, capital 295)
+		every_state = {
+			limit = {
+				OR = {
+					state = 295 state = 297 state = 538 state = 539 state = 660
+					state = 718 state = 789 state = 790 state = 797 state = 1180
+					state = 1185 state = 1186 state = 1187 state = 1196 state = 1199
+					state = 1200 state = 1202 state = 1203 state = 1376 state = 1377
+					state = 1378 state = 1379 state = 1380 state = 1381 state = 1382
+					state = 1749 state = 1750 state = 1751 state = 1752 state = 1753
+				}
+			}
+			transfer_state_to = RZA
+			add_core_of = RZA
+		}
+
+		# ROF - Reichskommissariat Ostafrika (25 verified states, capital 546)
+		every_state = {
+			limit = {
+				OR = {
+					state = 544 state = 545 state = 546 state = 547 state = 548
+					state = 791 state = 792 state = 796 state = 1215 state = 1235
+					state = 1236 state = 1237 state = 1238 state = 1239 state = 1241
+					state = 1242 state = 1243 state = 1257 state = 1259 state = 1260
+					state = 1261 state = 1262 state = 1303 state = 1304 state = 1305
+				}
+			}
+			transfer_state_to = ROF
+			add_core_of = ROF
+		}
+
+		# RSW - Reichskommissariat Sudwestafrika (13 verified states, capital 541)
+		every_state = {
+			limit = {
+				OR = {
+					state = 540 state = 541 state = 952 state = 953 state = 1054
+					state = 1093 state = 1345 state = 1346 state = 1347 state = 1348
+					state = 1349 state = 1350 state = 1558
+				}
+			}
+			transfer_state_to = RSW
+			add_core_of = RSW
+		}
+
+		RZA = {
+			set_capital = { state = 295 }
+			add_ideas = DHGE_act2_proxy_truce_guard
+			division_template = {
+				name = "Kolonial-Schutztruppe"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+				}
+				support = {
+					military_police = { x = 0 y = 0 }
+				}
+			}
+			295 = {
+				create_unit = {
+					division = "name = \"1. Zentralafrika-Schutztruppe\" division_template = \"Kolonial-Schutztruppe\" start_equipment_factor = 0.9 start_experience_factor = 0.25"
+					owner = RZA
+					count = 3
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2400 producer = GER }
+		}
+		ROF = {
+			set_capital = { state = 546 }
+			add_ideas = DHGE_act2_proxy_truce_guard
+			division_template = {
+				name = "Ostafrika-Sicherungstruppe"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+				}
+				support = {
+					military_police = { x = 0 y = 0 }
+					recon = { x = 0 y = 1 }
+				}
+			}
+			546 = {
+				create_unit = {
+					division = "name = \"1. Ostafrika-Sicherungstruppe\" division_template = \"Ostafrika-Sicherungstruppe\" start_equipment_factor = 1.0 start_experience_factor = 0.35"
+					owner = ROF
+					count = 4
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3000 producer = GER }
+		}
+		RSW = {
+			set_capital = { state = 541 }
+			add_ideas = DHGE_act2_proxy_truce_guard
+			division_template = {
+				name = "Sudwest-Wachtruppe"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+				}
+				support = {
+					recon = { x = 0 y = 0 }
+				}
+			}
+			541 = {
+				create_unit = {
+					division = "name = \"1. Sudwest-Wachtruppe\" division_template = \"Sudwest-Wachtruppe\" start_equipment_factor = 0.9 start_experience_factor = 0.25"
+					owner = RSW
+					count = 3
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2200 producer = GER }
+		}
+
+		if = {
+			limit = {
+				GER = {
+					exists = yes
+					has_government = fascist
+				}
+			}
+			GER = {
+				puppet = RZA
+				puppet = ROF
+				puppet = RSW
+			}
+		}
+	}
+}
+
+# =============================================================================
+# 5. DH Upstream RTU / RUR / RSB (owner = RKA) Runtime Garrison Repair Effect
+#    Fixes DH _Occupation_GER_decisions.txt L2272 / L2420 / L2675 owner = RKA typo.
+# =============================================================================
+DHGE_act2_repair_rk_garrisons_effect = {
+	if = {
+		limit = {
+			country_exists = RTU
+			NOT = { has_global_flag = DHGE_act2_repaired_rtu }
+		}
+		set_global_flag = DHGE_act2_repaired_rtu
+		RTU = {
+			division_template = {
+				name = "Turkestan-Sicherungsregiment"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+				}
+				support = {
+					military_police = { x = 0 y = 0 }
+				}
+			}
+			capital_scope = {
+				create_unit = {
+					division = "name = \"Turkestan-Polizei-Regiment\" division_template = \"Turkestan-Sicherungsregiment\" start_equipment_factor = 1.0 start_experience_factor = 0.2"
+					owner = RTU
+					count = 4
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 4000 producer = GER }
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 300 producer = GER }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = GER }
+		}
+	}
+	if = {
+		limit = {
+			country_exists = RUR
+			NOT = { has_global_flag = DHGE_act2_repaired_rur }
+		}
+		set_global_flag = DHGE_act2_repaired_rur
+		RUR = {
+			division_template = {
+				name = "Ural-Sicherungsregiment"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+				}
+				support = {
+					military_police = { x = 0 y = 0 }
+				}
+			}
+			capital_scope = {
+				create_unit = {
+					division = "name = \"Ural-Polizei-Regiment\" division_template = \"Ural-Sicherungsregiment\" start_equipment_factor = 1.0 start_experience_factor = 0.2"
+					owner = RUR
+					count = 4
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 4000 producer = GER }
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 300 producer = GER }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = GER }
+		}
+	}
+	if = {
+		limit = {
+			country_exists = RSB
+			NOT = { has_global_flag = DHGE_act2_repaired_rsb }
+		}
+		set_global_flag = DHGE_act2_repaired_rsb
+		RSB = {
+			division_template = {
+				name = "Sibirien-Sicherungsregiment"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+				}
+				support = {
+					military_police = { x = 0 y = 0 }
+				}
+			}
+			capital_scope = {
+				create_unit = {
+					division = "name = \"Sibirien-Polizei-Regiment\" division_template = \"Sibirien-Sicherungsregiment\" start_equipment_factor = 1.0 start_experience_factor = 0.2"
+					owner = RSB
+					count = 4
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 4000 producer = GER }
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 300 producer = GER }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = GER }
+		}
+	}
+}
+
+# =============================================================================
+# 6. Trans-Oceanic Armistices: Reykjavik Accord (Atlantic) & Honolulu Armistice (Pacific)
+# =============================================================================
+DHGE_act2_reykjavik_armistice_effect = {
+	set_global_flag = DHGE_act2_reykjavik_signed
+	# End Atlantic hostilities cleanly across factions
+	if = {
+		limit = { GER = { has_war_with = USA } }
+		GER = { white_peace = USA }
+	}
+	if = {
+		limit = { GER = { has_war_with = ENG } }
+		GER = { white_peace = ENG }
+	}
+	if = {
+		limit = { GER = { has_war_with = CAN } }
+		GER = { white_peace = CAN }
+	}
+	if = {
+		limit = { GER = { has_war_with = AST } }
+		GER = { white_peace = AST }
+	}
+	if = {
+		limit = { GER = { has_war_with = NZL } }
+		GER = { white_peace = NZL }
+	}
+	GER = {
+		every_enemy_country = {
+			limit = {
+				OR = {
+					is_in_faction_with = USA
+					is_in_faction_with = ENG
+					tag = USA
+					tag = ENG
+					tag = CAN
+					tag = AST
+					tag = NZL
+				}
+			}
+			white_peace = GER
+		}
+		if = {
+			limit = { is_in_faction = yes is_faction_leader = yes }
+			set_faction_name = DHGE_ACT2_FACTION_CONTINENTAL_PACT
+		}
+		else_if = {
+			limit = { is_in_faction = no }
+			create_faction = DHGE_ACT2_FACTION_CONTINENTAL_PACT
+		}
+		add_ideas = DHGE_act2_bloc_continental_pact
+		add_ideas = DHGE_act2_peacetime_demob
+		add_ideas = DHGE_act2_proxy_truce_guard
+		set_truce = { target = USA days = 1825 }
+		if = { limit = { country_exists = ENG } set_truce = { target = ENG days = 1825 } }
+		if = { limit = { country_exists = CAN } set_truce = { target = CAN days = 1825 } }
+	}
+	# USA establishes Trans-Oceanic Freedom Alliance (TOFA) & secures all Greenland states (101/841/1096/1323/1693/1694) & Iceland (100)
+	USA = {
+		every_state = {
+			limit = {
+				OR = { state = 101 state = 841 state = 1096 state = 1323 state = 1693 state = 1694 }
+			}
+			transfer_state_to = USA
+		}
+		if = {
+			limit = { country_exists = ICE NOT = { is_guaranteed_by = USA } }
+			give_guarantee = ICE
+		}
+		if = {
+			limit = { is_in_faction = no }
+			create_faction = DHGE_ACT2_FACTION_TOFA
+		}
+		else_if = {
+			limit = { is_faction_leader = yes }
+			set_faction_name = DHGE_ACT2_FACTION_TOFA
+		}
+		if = {
+			limit = { CAN = { exists = yes is_subject = no NOT = { is_in_faction_with = GER } } }
+			if = { limit = { is_faction_leader = yes country_exists = CAN NOT = { tag = CAN } NOT = { has_war_with = CAN } NOT = { is_in_faction_with = CAN } } add_to_faction = CAN }
+		}
+		if = {
+			limit = { ENG = { exists = yes is_subject = no NOT = { is_in_faction_with = GER } } }
+			if = { limit = { is_faction_leader = yes country_exists = ENG NOT = { tag = ENG } NOT = { has_war_with = ENG } NOT = { is_in_faction_with = ENG } } add_to_faction = ENG }
+		}
+		if = {
+			limit = { AST = { exists = yes is_subject = no NOT = { is_in_faction_with = GER } } }
+			if = { limit = { is_faction_leader = yes country_exists = AST NOT = { tag = AST } NOT = { has_war_with = AST } NOT = { is_in_faction_with = AST } } add_to_faction = AST }
+		}
+		if = {
+			limit = { NZL = { exists = yes is_subject = no NOT = { is_in_faction_with = GER } } }
+			if = { limit = { is_faction_leader = yes country_exists = NZL NOT = { tag = NZL } NOT = { has_war_with = NZL } NOT = { is_in_faction_with = NZL } } add_to_faction = NZL }
+		}
+		add_ideas = DHGE_act2_bloc_tofa
+		add_ideas = DHGE_act2_peacetime_demob
+		add_ideas = DHGE_act2_proxy_truce_guard
+		set_truce = { target = GER days = 1825 }
+	}
+}
+
+DHGE_act2_honolulu_armistice_effect = {
+	set_global_flag = DHGE_act2_honolulu_signed
+	if = {
+		limit = { JAP = { has_war_with = USA } }
+		JAP = { white_peace = USA }
+	}
+	if = {
+		limit = { JAP = { has_war_with = ENG } }
+		JAP = { white_peace = ENG }
+	}
+	if = {
+		limit = { JAP = { has_war_with = AST } }
+		JAP = { white_peace = AST }
+	}
+	if = {
+		limit = { JAP = { has_war_with = NZL } }
+		JAP = { white_peace = NZL }
+	}
+	if = {
+		limit = { JAP = { has_war_with = CAN } }
+		JAP = { white_peace = CAN }
+	}
+	JAP = {
+		every_enemy_country = {
+			limit = {
+				OR = {
+					is_in_faction_with = USA
+					is_in_faction_with = ENG
+					tag = USA
+					tag = ENG
+					tag = AST
+					tag = NZL
+					tag = CAN
+				}
+			}
+			white_peace = JAP
+		}
+		# Pacific Demarcation: JAP holds Marianas/Guam/Wake/Palau/Marshalls/Iwo Jima/Okinawa/Taiwan
+		every_state = {
+			limit = {
+				OR = {
+					state = 646 state = 638 state = 632 state = 647
+					state = 633 state = 645 state = 526 state = 524
+				}
+			}
+			transfer_state_to = JAP
+		}
+		if = {
+			limit = { is_in_faction = yes is_faction_leader = yes }
+			set_faction_name = DHGE_ACT2_FACTION_COPROSPERITY
+		}
+		else_if = {
+			limit = { is_in_faction = no }
+			create_faction = DHGE_ACT2_FACTION_COPROSPERITY
+		}
+		add_ideas = DHGE_act2_bloc_coprosperity
+		add_ideas = DHGE_act2_peacetime_demob
+		add_ideas = DHGE_act2_proxy_truce_guard
+		set_truce = { target = USA days = 1825 }
+		if = { limit = { country_exists = GER } set_truce = { target = GER days = 1825 } }
+	}
+	# USA retains Hawaii (629), Midway (631), Alaska (463)
+	USA = {
+		629 = { transfer_state_to = USA }
+		631 = { transfer_state_to = USA }
+		463 = { transfer_state_to = USA }
+		set_truce = { target = JAP days = 1825 }
+	}
+}
+
+# =============================================================================
+# 7. Cold War Engine Core Initialization & 1945 Jumpstart Tech Pack
+# =============================================================================
+DHGE_act2_grant_1945_tech_pack_effect = {
+	set_technology = {
+		popup = no
+		Small_Arms_1939 = 1
+		Small_Arms_1942 = 1
+		Infantry_Kit_1935 = 1
+		Infantry_Kit_1942 = 1
+		Heavy_Weapons_1936 = 1
+		Heavy_Weapons_1942 = 1
+		Artillery_1935 = 1
+		Artillery_1942 = 1
+		Support_Company = 1
+		Recon_1936 = 1
+		Industrial_Management = 1
+		Mass_Production = 1
+		Train_1939 = 1
+		Experimental_Rocket_Engine = 1
+		Rocket_Engine = 1
+		Atomic_Research_Tech = 1
+		Nuclear_Research_Tech = 1
+		Controlled_Nuclear_Chain_Reaction = 1
+		Nuclear_Reactor_Tech = 1
+		Nuclear_Bomb_Tech = 1
+	}
+}
+
+DHGE_act2_init_coldwar_state_effect = {
+	set_global_flag = DHGE_act2_active
+	set_variable = { global.DHGE_act2_months = 0 }
+	set_variable = { global.DHGE_act2_alert_level = 5 }
+	set_variable = { global.DHGE_act2_active_proxies = 0 }
+	set_variable = { global.DHGE_act2_crisis_heat = 10 }
+	set_variable = { global.DHGE_cw_ger_proxy_pts = 0 }
+	set_variable = { global.DHGE_cw_usa_proxy_pts = 0 }
+	set_variable = { global.DHGE_cw_jap_proxy_pts = 0 }
+	add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
+	DHGE_act2_set_alert_level_effect = yes
+	DHGE_act2_recalc_scoreboard_effect = yes
+	DHGE_act2_repair_rk_garrisons_effect = yes
+}
+
+# =============================================================================
+# 7b. WJW Act II Immediate Initialization Helper (Day-2 Jumpstart & Monthly)
+# =============================================================================
+DHGE_act2_init_wjw_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_act2_wjw_tree_loaded } }
+		set_country_flag = DHGE_act2_wjw_tree_loaded
+		set_variable = { DHGE_wjw_war_readiness = 10 }
+		set_variable = { DHGE_wjw_tokyo_suspicion = 15 }
+		if = { limit = { NOT = { has_idea = DHGE_act2_wjw_unequal_treaty } } add_ideas = DHGE_act2_wjw_unequal_treaty }
+		if = { limit = { NOT = { has_idea = DHGE_act2_wjw_army_restrictions } } add_ideas = DHGE_act2_wjw_army_restrictions }
+		generate_character = {
+			token_base = DHGE_act2_ea_wjw_chen
+			name = DHGE_act2_WJW_Chen_Gongbo
+			portraits = {
+				civilian = { large = "GFX_P_CHI_Chen_Gongbo_0" small = "GFX_idea_Generic_Minister" }
+				army = { large = "GFX_P_CHI_Chen_Gongbo_0" small = "GFX_idea_Generic_Minister" }
+			}
+			country_leader = {
+				ideology = authoritarian_conservatism
+				traits = { POSITION_Acting_President SUBIDEOLOGY_Authoritarian_Conservatism }
+			}
+			advisor = {
+				slot = Foreign_Minister
+				idea_token = adv
+				traits = { FM_Great_Compromiser }
+			}
+		}
+		generate_character = {
+			token_base = DHGE_act2_ea_wjw_gao
+			name = DHGE_act2_WJW_Gao_Zongwu
+			portraits = {
+				civilian = { large = "GFX_P_CHI_Weng_Wenhao_0" small = "GFX_idea_Generic_Minister" }
+				army = { large = "GFX_P_CHI_Weng_Wenhao_0" small = "GFX_idea_Generic_Minister" }
+			}
+			advisor = {
+				slot = Armaments_Minister
+				idea_token = adv
+				traits = { AM_Administrative_Genius }
+			}
+		}
+		generate_character = {
+			token_base = DHGE_act2_ea_wjw_zhou
+			name = DHGE_act2_WJW_Zhou_Fohai
+			portraits = {
+				civilian = { large = "GFX_P_CHI_Zhou_Fohai_0" small = "GFX_idea_Generic_Minister" }
+				army = { large = "GFX_P_CHI_Zhou_Fohai_0" small = "GFX_idea_Generic_Minister" }
+			}
+			advisor = {
+				slot = Minister
+				idea_token = adv
+				traits = { AM_Bank_President }
+			}
+		}
+		generate_character = {
+			token_base = DHGE_act2_ea_wjw_mei
+			name = DHGE_act2_WJW_Mei_Siping
+			portraits = {
+				civilian = { large = "GFX_P_CHI_Hu_Shih_0" small = "GFX_idea_Generic_Minister" }
+				army = { large = "GFX_P_CHI_Hu_Shih_0" small = "GFX_idea_Generic_Minister" }
+			}
+			advisor = {
+				slot = Minister_of_Security
+				idea_token = adv
+				traits = { MoS_Man_Of_The_People }
+			}
+		}
+		generate_character = {
+			token_base = DHGE_act2_ea_wjw_ren
+			name = DHGE_act2_WJW_Ren_Yuandao
+			portraits = {
+				civilian = { large = "GFX_M_CHI_He_Yingqin_0" small = "GFX_idea_Generic_Minister" }
+				army = { large = "GFX_M_CHI_He_Yingqin_0" small = "GFX_idea_Generic_Minister" }
+			}
+			advisor = {
+				slot = Chief_of_Army
+				idea_token = adv
+				traits = { CoArmy_Elastic_Defence_Doctrine }
+			}
+		}
+		load_focus_tree = { tree = DHGE_act2_wjw_liberation keep_completed = no }
+		country_event = { id = DHGE_act2_ea.55 days = 2 }
+	}
+}
+
+# =============================================================================
+# 8. Day-2 Jumpstart Scenarios: DIRECT_TRIPOLAR & DIRECT_BIPOLAR
+# =============================================================================
+DHGE_act2_jumpstart_europe_core_effect = {
+	# Ensure Greater Germanic Reich is ruled by fascist regime on 1933.1.2 jumpstart and clear 1933 Weimar remnants
+	set_global_flag = DHGE_act2_1933_events_suppressed
+	GER = {
+		set_country_flag = DHGE_act2_ger_1933_suppressed
+		remove_ideas = {
+			GER_A_State_Within_a_State
+			GER_The_Weimar_Era
+			GER_Destroyed_German_Spirit
+			GER_Treaty_of_Versailles
+			GER_Sino_German_Cooperation
+		}
+		deactivate_advisor = GER_Kurt_von_Schleicher_Deputy
+		deactivate_advisor = GER_Paul_Von_Hindenburg_Deputy
+		deactivate_advisor = GER_Hermann_Warmbold_AM
+		deactivate_advisor = GER_Franz_Bracht_MoS
+		deactivate_advisor = GER_Konrad_Patzig_HoI
+		deactivate_advisor = GER_Kurt_von_Hammerstein_Equord_CoArmy
+		if = {
+			limit = { has_character = GER_Kurt_von_Schleicher }
+			retire_character = GER_Kurt_von_Schleicher
+		}
+		if = {
+			limit = { has_character = GER_Paul_von_Hindenburg }
+			retire_character = GER_Paul_von_Hindenburg
+		}
+		if = {
+			limit = { has_character = GER_Franz_von_Papen }
+			retire_character = GER_Franz_von_Papen
+		}
+		if = {
+			limit = { NOT = { has_government = fascist } }
+			set_politics = {
+				ruling_party = fascist
+				elections_allowed = no
+			}
+			set_popularities = {
+				fascist = 72
+				authoritarian = 18
+				democratic = 5
+				socialist = 3
+				communist = 2
+			}
+		}
+		if = {
+			limit = { has_character = GER_Adolf_Hitler }
+			promote_character = { character = GER_Adolf_Hitler ideology = national_socialism }
+		}
+		activate_advisor = GER_Martin_Bormann_Deputy
+	}
+	# Contiguous Axis Europe (1945 Greater Germanic Reich core & occupied Western/Central/Baltic Europe)
+	# Strictly filtered by is_on_continent = europe so Caribbean/African/Asian colonies are untouched.
+	every_state = {
+		limit = {
+			is_on_continent = europe
+			OR = {
+				is_owned_by = AUS
+				is_owned_by = CZE
+				is_owned_by = POL
+				is_owned_by = LUX
+				is_owned_by = EST
+				is_owned_by = LAT
+				is_owned_by = LIT
+				is_owned_by = BEL
+				is_owned_by = HOL
+				is_owned_by = NOR
+				AND = {
+					is_owned_by = DEN
+					NOT = { state = 100 state = 101 state = 337 }
+				}
+				state = 28
+				state = 1169
+			}
+		}
+		transfer_state_to = GER
+	}
+	every_state = {
+		limit = {
+			OR = {
+				state = 4 state = 152 state = 153 state = 774 state = 973 state = 974
+				state = 977 state = 1197 state = 1201 state = 1416 state = 1651 state = 1732
+				state = 8 state = 28 state = 1169 state = 69 state = 74 state = 85 state = 86 state = 807
+			}
+		}
+		add_core_of = GER
+	}
+	if = {
+		limit = { 100 = { is_owned_by = DEN } }
+		if = { limit = { country_exists = ICE } 100 = { transfer_state_to = ICE } }
+		else = { 100 = { transfer_state_to = USA } }
+	}
+	if = {
+		limit = { 337 = { is_owned_by = DEN } }
+		337 = { transfer_state_to = ENG }
+	}
+	# Bitter Peace A-A Line: transfer European & Region 134 SOV states to GER
+	every_state = {
+		limit = {
+			is_owned_by = SOV
+			OR = {
+				is_on_continent = europe
+				region = 134
+			}
+			NOT = {
+				state = 397 state = 1717 state = 1718 state = 1719 state = 1720
+				state = 1490 state = 1716 state = 1805 state = 1806 state = 262
+				state = 1629 state = 1715 state = 1804 state = 1562
+				state = 400 state = 399 state = 1265
+				state = 251 state = 580 state = 1486
+				state = 398 state = 651 state = 652 state = 1587
+			}
+		}
+		transfer_state_to = GER
+	}
+	# Partition remaining 137 SOV states into 14 Russian warlords (98) + 5 Central Asian republics (39)
+	DHGE_act2_setup_post_bitter_peace_russia_effect = yes
+	# Western Security Order-State (OBG) & 3 African RKs (RZA/ROF/RSW)
+	DHGE_act2_setup_obg_effect = yes
+	DHGE_act2_setup_african_rks_effect = yes
+	# Align remaining metropolitan France as Vichy French State under Continental Pact
+	if = {
+		limit = { country_exists = FRA }
+		GER = { puppet = FRA }
+		FRA = {
+			set_cosmetic_tag = VIC
+			set_politics = {
+				ruling_party = authoritarian
+				elections_allowed = no
+			}
+			set_popularities = {
+				authoritarian = 62
+				fascist = 22
+				democratic = 10
+				socialist = 4
+				communist = 2
+			}
+			set_country_flag = DHGE_act2_collab_tree_loaded
+			load_focus_tree = { tree = DHGE_axis_collab_tree keep_completed = no }
+		}
+	}
+	# British Exile in Ottawa (1650), Canada capital Toronto (276), Gibraltar (118) to SPA
+	if = {
+		limit = { 1650 = { is_owned_by = CAN } }
+		1650 = { transfer_state_to = ENG add_core_of = ENG }
+		ENG = { set_capital = { state = 1650 } }
+		CAN = { set_capital = { state = 276 } }
+	}
+	if = {
+		limit = { country_exists = SPA }
+		118 = { transfer_state_to = SPA add_core_of = SPA }
+	}
+	# Atlantic Reykjavik Accord & TOFA vs Continental Pact
+	DHGE_act2_reykjavik_armistice_effect = yes
+	# Grant 1945 baseline techs + starting nuclear deterrence stockpiles + immediate Act II focus trees
+	GER = {
+		DHGE_act2_grant_1945_tech_pack_effect = yes
+		add_nuclear_bombs = 4
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_act2_ger_2a_loaded } }
+			set_country_flag = DHGE_act2_ger_2a_loaded
+			load_focus_tree = { tree = DHGE_GER_act2a_hegemony keep_completed = no }
+		}
+		if = {
+			limit = {
+				has_character = GER_Martin_Bormann
+				NOT = { has_idea = GER_Martin_Bormann_Deputy }
+			}
+			activate_advisor = GER_Martin_Bormann_Deputy
+		}
+	}
+	USA = {
+		DHGE_act2_grant_1945_tech_pack_effect = yes
+		add_nuclear_bombs = 6
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_act2_tofa_tree_loaded } }
+			set_country_flag = DHGE_act2_tofa_tree_loaded
+			load_focus_tree = { tree = DHGE_act2_tofa_tree keep_completed = no }
+		}
+	}
+	if = {
+		limit = { country_exists = ITA ITA = { NOT = { has_country_flag = DHGE_act2_med_tree_loaded } } }
+		ITA = {
+			set_country_flag = DHGE_act2_med_tree_loaded
+			load_focus_tree = { tree = DHGE_act2_med_tree keep_completed = no }
+		}
+	}
+}
+
+DHGE_act2_jumpstart_tripolar_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_act2_active } }
+		set_global_flag = DHGE_act2_jumpstart
+		set_global_flag = DHGE_act2_tripolar
+		DHGE_act2_jumpstart_europe_core_effect = yes
+		# Pacific Honolulu Armistice & Co-Prosperity Sphere
+		DHGE_act2_honolulu_armistice_effect = yes
+		# Establish WJW (static TAG, never RNG cosmetic) across Nanjing & eastern coastal core
+		every_state = {
+			limit = {
+				OR = {
+					state = 613 state = 868 state = 608 state = 1559 state = 620
+					state = 597 state = 596 state = 598 state = 606 state = 607
+				}
+			}
+			transfer_state_to = WJW
+			add_core_of = WJW
+		}
+		WJW = { set_capital = { state = 613 } }
+		336 = { transfer_state_to = JAP }
+		JAP = {
+			remove_ideas = {
+				JAP_The_Fading_Ballot_Box
+				JAP_Divided_Command_System
+			}
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+			add_nuclear_bombs = 2
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_act2_jap_sphere_loaded } }
+				set_country_flag = DHGE_act2_jap_sphere_loaded
+				load_focus_tree = { tree = DHGE_act2_jap_sphere keep_completed = no }
+			}
+			puppet = WJW
+		}
+		# Restore WJW fascist Reorganized National Government, Wang Jingwei leader & immediate Act II tree
+		WJW = {
+			set_politics = {
+				ruling_party = fascist
+				elections_allowed = no
+			}
+			set_popularities = {
+				fascist = 72
+				authoritarian = 18
+				democratic = 5
+				socialist = 3
+				communist = 2
+			}
+			if = {
+				limit = { has_character = DHGE_WJW_Wang_Jingwei }
+				promote_character = { character = DHGE_WJW_Wang_Jingwei ideology = fascism }
+			}
+			DHGE_act2_init_wjw_effect = yes
+		}
+		DHGE_act2_init_coldwar_state_effect = yes
+	}
+}
+
+DHGE_act2_jumpstart_bipolar_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_act2_active } }
+		set_global_flag = DHGE_act2_jumpstart
+		set_global_flag = DHGE_act2_bipolar
+		DHGE_act2_jumpstart_europe_core_effect = yes
+		# Pacific Allied Victory: JAP democratized partner of USA, Pacific bases under USA
+		every_state = {
+			limit = {
+				OR = {
+					state = 629 state = 631 state = 632 state = 638
+					state = 646 state = 526 state = 463
+				}
+			}
+			transfer_state_to = USA
+		}
+		JAP = {
+			if = { limit = { has_war_with = USA } white_peace = USA }
+			remove_ideas = {
+				JAP_The_Fading_Ballot_Box
+				JAP_The_Military_Ascendant
+				JAP_Rivalries_Of_War_Neutral
+				JAP_Divided_Command_System
+			}
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+			set_politics = {
+				ruling_party = democratic
+				elections_allowed = yes
+			}
+			set_popularities = {
+				democratic = 68
+				socialist = 16
+				authoritarian = 10
+				communist = 4
+				fascist = 2
+			}
+			if = {
+				limit = { has_character = JAP_Suzuki_Kisaburo }
+				retire_character = JAP_Suzuki_Kisaburo
+			}
+			if = {
+				limit = { has_character = DHGE_JAP_Shigeru_Yoshida }
+				if = {
+					limit = { DHGE_JAP_Shigeru_Yoshida = { NOT = { can_be_country_leader = yes } } }
+					add_country_leader_role = {
+						character = DHGE_JAP_Shigeru_Yoshida
+						promote_leader = yes
+						country_leader = {
+							ideology = social_liberalism
+							traits = { POSITION_Prime_Minister SUBIDEOLOGY_Social_Liberalism }
+						}
+					}
+				}
+				else = {
+					promote_character = { character = DHGE_JAP_Shigeru_Yoshida ideology = social_liberalism }
+				}
+			}
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_act2_jap_bipolar_tree_loaded } }
+				set_country_flag = DHGE_act2_jap_bipolar_tree_loaded
+				load_focus_tree = { tree = DHGE_asia_regional_tree keep_completed = no }
+			}
+			if = {
+				limit = { is_in_faction = yes NOT = { is_in_faction_with = USA } }
+				leave_faction = yes
+			}
+		}
+		USA = {
+			if = {
+				limit = { JAP = { exists = yes is_in_faction = no } }
+				if = { limit = { is_faction_leader = yes country_exists = JAP NOT = { tag = JAP } NOT = { has_war_with = JAP } NOT = { is_in_faction_with = JAP } } add_to_faction = JAP }
+			}
+		}
+		DHGE_act2_init_coldwar_state_effect = yes
+	}
+}
+
+# =============================================================================
+# 9. O(1) Cold War Scoreboard Calculation (GER, USA, JAP + 7 Strategic Chokepoints)
+#    7 Verified Chokepoints: 118 Gibraltar, 773 Suez, 336 Singapore, 341 Istanbul,
+#    685 Panama Canal Zone, 100 Iceland, 629 Hawaii.
+# =============================================================================
+DHGE_act2_calc_single_superpower_score_effect = {
+	# Expects superpower country scope. Outputs DHGE_tmp_mil, DHGE_tmp_eco, DHGE_tmp_dip, DHGE_tmp_tot, DHGE_tmp_nukes.
+	set_temp_variable = { DHGE_tmp_bat = num_battalions }
+	multiply_temp_variable = { DHGE_tmp_bat = 0.2 }
+	clamp_temp_variable = { var = DHGE_tmp_bat min = 0 max = 600 }
+
+	set_temp_variable = { DHGE_tmp_ships = num_ships_with_type@carrier }
+	multiply_temp_variable = { DHGE_tmp_ships = 8 }
+	set_temp_variable = { DHGE_tmp_bb = num_ships_with_type@battleship }
+	multiply_temp_variable = { DHGE_tmp_bb = 5 }
+	add_to_temp_variable = { DHGE_tmp_ships = DHGE_tmp_bb }
+	set_temp_variable = { DHGE_tmp_ca = num_ships_with_type@heavy_cruiser }
+	multiply_temp_variable = { DHGE_tmp_ca = 3 }
+	add_to_temp_variable = { DHGE_tmp_ships = DHGE_tmp_ca }
+	set_temp_variable = { DHGE_tmp_cl = num_ships_with_type@light_cruiser }
+	multiply_temp_variable = { DHGE_tmp_cl = 2 }
+	add_to_temp_variable = { DHGE_tmp_ships = DHGE_tmp_cl }
+	add_to_temp_variable = { DHGE_tmp_ships = num_ships_with_type@destroyer }
+	set_temp_variable = { DHGE_tmp_ss = num_ships_with_type@submarine }
+	multiply_temp_variable = { DHGE_tmp_ss = 0.8 }
+	add_to_temp_variable = { DHGE_tmp_ships = DHGE_tmp_ss }
+
+	set_temp_variable = { DHGE_tmp_nukes = num_of_nukes }
+	set_temp_variable = { DHGE_tmp_nuke_pts = DHGE_tmp_nukes }
+	multiply_temp_variable = { DHGE_tmp_nuke_pts = 12 }
+
+	set_temp_variable = { DHGE_tmp_mil = DHGE_tmp_bat }
+	add_to_temp_variable = { DHGE_tmp_mil = DHGE_tmp_ships }
+	add_to_temp_variable = { DHGE_tmp_mil = DHGE_tmp_nuke_pts }
+	round_temp_variable = DHGE_tmp_mil
+
+	# Economy & Tech Score
+	set_temp_variable = { DHGE_tmp_eco = num_of_factories }
+	multiply_temp_variable = { DHGE_tmp_eco = 2.5 }
+	set_temp_variable = { DHGE_tmp_tech = num_researched_technologies }
+	multiply_temp_variable = { DHGE_tmp_tech = 3 }
+	add_to_temp_variable = { DHGE_tmp_eco = DHGE_tmp_tech }
+	set_temp_variable = { DHGE_tmp_stab = stability }
+	multiply_temp_variable = { DHGE_tmp_stab = 150 }
+	add_to_temp_variable = { DHGE_tmp_eco = DHGE_tmp_stab }
+	round_temp_variable = DHGE_tmp_eco
+
+	# Diplomatic, Alliance & 7 Strategic Chokepoints Score
+	set_temp_variable = { DHGE_tmp_dip = num_faction_members }
+	multiply_temp_variable = { DHGE_tmp_dip = 25 }
+	set_temp_variable = { DHGE_tmp_subj = num_subjects }
+	multiply_temp_variable = { DHGE_tmp_subj = 15 }
+	add_to_temp_variable = { DHGE_tmp_dip = DHGE_tmp_subj }
+
+	# 7 Verified Global Chokepoints (+40 each): Gibraltar, Suez, Singapore, Istanbul, Panama Canal, Iceland, Hawaii
+	if = { limit = { OR = { controls_state = 118 any_allied_country = { controls_state = 118 } any_subject_country = { controls_state = 118 } } } add_to_temp_variable = { DHGE_tmp_dip = 40 } }
+	if = { limit = { OR = { controls_state = 773 any_allied_country = { controls_state = 773 } any_subject_country = { controls_state = 773 } } } add_to_temp_variable = { DHGE_tmp_dip = 40 } }
+	if = { limit = { OR = { controls_state = 336 any_allied_country = { controls_state = 336 } any_subject_country = { controls_state = 336 } } } add_to_temp_variable = { DHGE_tmp_dip = 40 } }
+	if = { limit = { OR = { controls_state = 341 any_allied_country = { controls_state = 341 } any_subject_country = { controls_state = 341 } } } add_to_temp_variable = { DHGE_tmp_dip = 40 } }
+	if = { limit = { OR = { controls_state = 685 any_allied_country = { controls_state = 685 } any_subject_country = { controls_state = 685 } } } add_to_temp_variable = { DHGE_tmp_dip = 40 } }
+	if = { limit = { OR = { controls_state = 100 any_allied_country = { controls_state = 100 } any_subject_country = { controls_state = 100 } } } add_to_temp_variable = { DHGE_tmp_dip = 40 } }
+	if = { limit = { OR = { controls_state = 629 any_allied_country = { controls_state = 629 } any_subject_country = { controls_state = 629 } } } add_to_temp_variable = { DHGE_tmp_dip = 40 } }
+
+	round_temp_variable = DHGE_tmp_dip
+	set_temp_variable = { DHGE_tmp_tot = DHGE_tmp_mil }
+	add_to_temp_variable = { DHGE_tmp_tot = DHGE_tmp_eco }
+	add_to_temp_variable = { DHGE_tmp_tot = DHGE_tmp_dip }
+}
+
+DHGE_act2_recalc_scoreboard_effect = {
+	# Strictly O(1): only evaluates GER, USA, and JAP!
+	if = {
+		limit = { country_exists = GER }
+		GER = {
+			DHGE_act2_calc_single_superpower_score_effect = yes
+			add_to_temp_variable = { DHGE_tmp_dip = global.DHGE_cw_ger_proxy_pts }
+			add_to_temp_variable = { DHGE_tmp_tot = global.DHGE_cw_ger_proxy_pts }
+			set_variable = { global.DHGE_cw_ger_mil = DHGE_tmp_mil }
+			set_variable = { global.DHGE_cw_ger_eco = DHGE_tmp_eco }
+			set_variable = { global.DHGE_cw_ger_dip = DHGE_tmp_dip }
+			set_variable = { global.DHGE_cw_ger_total = DHGE_tmp_tot }
+			set_variable = { global.DHGE_cw_ger_nukes = DHGE_tmp_nukes }
+		}
+	}
+	else = {
+		set_variable = { global.DHGE_cw_ger_mil = 0 }
+		set_variable = { global.DHGE_cw_ger_eco = 0 }
+		set_variable = { global.DHGE_cw_ger_dip = 0 }
+		set_variable = { global.DHGE_cw_ger_total = 0 }
+		set_variable = { global.DHGE_cw_ger_nukes = 0 }
+	}
+
+	if = {
+		limit = { country_exists = USA }
+		USA = {
+			DHGE_act2_calc_single_superpower_score_effect = yes
+			add_to_temp_variable = { DHGE_tmp_dip = global.DHGE_cw_usa_proxy_pts }
+			add_to_temp_variable = { DHGE_tmp_tot = global.DHGE_cw_usa_proxy_pts }
+			set_variable = { global.DHGE_cw_usa_mil = DHGE_tmp_mil }
+			set_variable = { global.DHGE_cw_usa_eco = DHGE_tmp_eco }
+			set_variable = { global.DHGE_cw_usa_dip = DHGE_tmp_dip }
+			set_variable = { global.DHGE_cw_usa_total = DHGE_tmp_tot }
+			set_variable = { global.DHGE_cw_usa_nukes = DHGE_tmp_nukes }
+		}
+	}
+	else = {
+		set_variable = { global.DHGE_cw_usa_mil = 0 }
+		set_variable = { global.DHGE_cw_usa_eco = 0 }
+		set_variable = { global.DHGE_cw_usa_dip = 0 }
+		set_variable = { global.DHGE_cw_usa_total = 0 }
+		set_variable = { global.DHGE_cw_usa_nukes = 0 }
+	}
+
+	if = {
+		limit = {
+			country_exists = JAP
+			NOT = { has_global_flag = DHGE_act2_bipolar }
+		}
+		JAP = {
+			DHGE_act2_calc_single_superpower_score_effect = yes
+			add_to_temp_variable = { DHGE_tmp_dip = global.DHGE_cw_jap_proxy_pts }
+			add_to_temp_variable = { DHGE_tmp_tot = global.DHGE_cw_jap_proxy_pts }
+			set_variable = { global.DHGE_cw_jap_mil = DHGE_tmp_mil }
+			set_variable = { global.DHGE_cw_jap_eco = DHGE_tmp_eco }
+			set_variable = { global.DHGE_cw_jap_dip = DHGE_tmp_dip }
+			set_variable = { global.DHGE_cw_jap_total = DHGE_tmp_tot }
+			set_variable = { global.DHGE_cw_jap_nukes = DHGE_tmp_nukes }
+		}
+	}
+	else = {
+		set_variable = { global.DHGE_cw_jap_mil = 0 }
+		set_variable = { global.DHGE_cw_jap_eco = 0 }
+		set_variable = { global.DHGE_cw_jap_dip = 0 }
+		set_variable = { global.DHGE_cw_jap_total = 0 }
+		set_variable = { global.DHGE_cw_jap_nukes = 0 }
+	}
+
+	add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
+	every_country = {
+		limit = { is_ai = no }
+		add_to_variable = { DHGE_act2_gui_dirty = 1 }
+	}
+}
+
+# =============================================================================
+# 10. Standardized Proxy War Engine (on_capitulation_immediate Interceptor)
+#     Executes faction-wide white_peace + scripted transfer_state to block broken
+#     vanilla peace conferences across multi-member proxy theaters & Russian warlords!
+# =============================================================================
+DHGE_act2_proxy_resolve_capitulation_effect = {
+	# ROOT = capitulating country, FROM = victor country
+	# Case A: Russian Warlord Regional / Super-Regional Consolidation
+	if = {
+		limit = {
+			ROOT = { has_country_flag = DHGE_act2_rus_warlord }
+			FROM = { has_country_flag = DHGE_act2_rus_warlord }
+		}
+		ROOT = {
+			every_enemy_country = {
+				white_peace = ROOT
+			}
+		}
+		FROM = {
+			every_state = {
+				limit = { is_owned_by = ROOT }
+				transfer_state_to = FROM
+				add_core_of = FROM
+			}
+		}
+		# Promote to super-regional cap once holding > 20 states
+		if = {
+			limit = {
+				FROM = {
+					num_of_controlled_states > 20
+					has_idea = DHGE_act2_rus_warlord_cap_regional
+				}
+			}
+			FROM = {
+				swap_ideas = {
+					remove_idea = DHGE_act2_rus_warlord_cap_regional
+					add_idea = DHGE_act2_rus_warlord_cap_superregional
+				}
+			}
+		}
+	}
+
+	# Case B: South African Proxy Theater (SAF vs RZA / ROF / RSW)
+	else_if = {
+		limit = {
+			has_global_flag = DHGE_act2_proxy_saf_active
+			ROOT = { has_country_flag = DHGE_act2_proxy_saf_member }
+			FROM = { has_country_flag = DHGE_act2_proxy_saf_member }
+		}
+		# Clear war across all participating belligerents before peace conference fires
+		ROOT = {
+			every_enemy_country = {
+				white_peace = ROOT
+			}
+		}
+		if = {
+			limit = { ROOT = { tag = SAF } }
+			# African RKs prevailed over South Africa
+			every_state = {
+				limit = { is_owned_by = SAF }
+				transfer_state_to = RSW
+			}
+			RZA = { clr_country_flag = DHGE_act2_proxy_saf_member }
+			ROF = { clr_country_flag = DHGE_act2_proxy_saf_member }
+			RSW = { clr_country_flag = DHGE_act2_proxy_saf_member }
+			SAF = { clr_country_flag = DHGE_act2_proxy_saf_member }
+			clr_global_flag = DHGE_act2_proxy_saf_active
+			subtract_from_variable = { global.DHGE_act2_active_proxies = 1 }
+			clamp_variable = { var = global.DHGE_act2_active_proxies min = 0 max = 4 }
+			add_to_variable = { global.DHGE_cw_ger_proxy_pts = 120 }
+			GER = { country_event = { id = DHGE_act2.40 days = 1 } }
+		}
+		else_if = {
+			limit = {
+				ROOT = {
+					OR = { tag = RZA tag = ROF tag = RSW }
+				}
+			}
+			# Transfer capitulated RK to SAF / TOFA trusteeship cleanly
+			every_state = {
+				limit = { is_owned_by = ROOT }
+				transfer_state_to = SAF
+			}
+			ROOT = { clr_country_flag = DHGE_act2_proxy_saf_member }
+			if = {
+				limit = {
+					RZA = { NOT = { has_country_flag = DHGE_act2_proxy_saf_member } }
+					ROF = { NOT = { has_country_flag = DHGE_act2_proxy_saf_member } }
+					RSW = { NOT = { has_country_flag = DHGE_act2_proxy_saf_member } }
+				}
+				SAF = { clr_country_flag = DHGE_act2_proxy_saf_member }
+				clr_global_flag = DHGE_act2_proxy_saf_active
+				subtract_from_variable = { global.DHGE_act2_active_proxies = 1 }
+				clamp_variable = { var = global.DHGE_act2_active_proxies min = 0 max = 4 }
+				add_to_variable = { global.DHGE_cw_usa_proxy_pts = 120 }
+				USA = { country_event = { id = DHGE_act2.40 days = 1 } }
+			}
+		}
+		DHGE_act2_recalc_scoreboard_effect = yes
+	}
+
+	# Case C: Generic Registered Proxy Belligerent Settlement
+	else_if = {
+		limit = {
+			ROOT = { has_country_flag = DHGE_act2_proxy_belligerent }
+			FROM = { has_country_flag = DHGE_act2_proxy_belligerent }
+		}
+		ROOT = {
+			every_enemy_country = {
+				white_peace = ROOT
+			}
+			clr_country_flag = DHGE_act2_proxy_belligerent
+		}
+		FROM = {
+			every_state = {
+				limit = { is_owned_by = ROOT }
+				transfer_state_to = FROM
+			}
+			clr_country_flag = DHGE_act2_proxy_belligerent
+		}
+		subtract_from_variable = { global.DHGE_act2_active_proxies = 1 }
+		clamp_variable = { var = global.DHGE_act2_active_proxies min = 0 max = 4 }
+		if = {
+			limit = { FROM = { OR = { has_country_flag = DHGE_act2_proxy_backed_usa is_in_faction_with = USA } } }
+			add_to_variable = { global.DHGE_cw_usa_proxy_pts = 100 }
+			USA = { country_event = { id = DHGE_act2.40 days = 1 } }
+		}
+		else_if = {
+			limit = { FROM = { OR = { has_country_flag = DHGE_act2_proxy_backed_jap is_in_faction_with = JAP } } }
+			add_to_variable = { global.DHGE_cw_jap_proxy_pts = 100 }
+			JAP = { country_event = { id = DHGE_act2.40 days = 1 } }
+		}
+		else = {
+			add_to_variable = { global.DHGE_cw_ger_proxy_pts = 100 }
+			GER = { country_event = { id = DHGE_act2.40 days = 1 } }
+		}
+		DHGE_act2_recalc_scoreboard_effect = yes
+	}
+}
+
+# =============================================================================
+# 11. ALERT 5-1 Nuclear Deterrence State Machine & MAD / Sandbox Salvo
+# =============================================================================
+DHGE_act2_apply_alert_idea_to_scope_effect = {
+	remove_ideas = {
+		DHGE_act2_alert_5_idea
+		DHGE_act2_alert_4_idea
+		DHGE_act2_alert_3_idea
+		DHGE_act2_alert_2_idea
+		DHGE_act2_alert_1_idea
+	}
+	if = { limit = { check_variable = { global.DHGE_act2_alert_level = 5 } } add_ideas = DHGE_act2_alert_5_idea }
+	else_if = { limit = { check_variable = { global.DHGE_act2_alert_level = 4 } } add_ideas = DHGE_act2_alert_4_idea }
+	else_if = { limit = { check_variable = { global.DHGE_act2_alert_level = 3 } } add_ideas = DHGE_act2_alert_3_idea }
+	else_if = { limit = { check_variable = { global.DHGE_act2_alert_level = 2 } } add_ideas = DHGE_act2_alert_2_idea }
+	else = { add_ideas = DHGE_act2_alert_1_idea }
+}
+
+DHGE_act2_set_alert_level_effect = {
+	clamp_variable = { var = global.DHGE_act2_alert_level min = 1 max = 5 }
+	if = { limit = { country_exists = GER } GER = { DHGE_act2_apply_alert_idea_to_scope_effect = yes } }
+	if = { limit = { country_exists = USA } USA = { DHGE_act2_apply_alert_idea_to_scope_effect = yes } }
+	if = { limit = { country_exists = JAP } JAP = { DHGE_act2_apply_alert_idea_to_scope_effect = yes } }
+	add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
+	every_country = {
+		limit = { is_ai = no }
+		add_to_variable = { DHGE_act2_gui_dirty = 1 }
+	}
+}
+
+DHGE_act2_escalate_alert_effect = {
+	subtract_from_variable = { global.DHGE_act2_alert_level = 1 }
+	add_to_variable = { global.DHGE_act2_crisis_heat = 20 }
+	clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+	DHGE_act2_set_alert_level_effect = yes
+}
+
+DHGE_act2_deescalate_alert_effect = {
+	add_to_variable = { global.DHGE_act2_alert_level = 1 }
+	subtract_from_variable = { global.DHGE_act2_crisis_heat = 15 }
+	clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+	DHGE_act2_set_alert_level_effect = yes
+}
+
+DHGE_act2_launch_mad_salvo_effect = {
+	if = {
+		limit = {
+			has_game_rule = {
+				rule = DHGE_ACT2_NUCLEAR_MODE
+				option = SANDBOX_TACTICAL
+			}
+		}
+		# Sandbox Tactical Nuclear Mode: lift war guards & allow full conquest
+		set_global_flag = DHGE_act2_sandbox_war_unlocked
+		GER = {
+			remove_ideas = DHGE_act2_proxy_truce_guard
+			add_ideas = DHGE_act2_sandbox_nuclear_unlocked
+		}
+		USA = {
+			remove_ideas = DHGE_act2_proxy_truce_guard
+			add_ideas = DHGE_act2_sandbox_nuclear_unlocked
+		}
+		JAP = {
+			remove_ideas = DHGE_act2_proxy_truce_guard
+			add_ideas = DHGE_act2_sandbox_nuclear_unlocked
+		}
+		every_country = {
+			limit = { is_ai = no }
+			country_event = { id = DHGE_act2.66 days = 1 }
+		}
+	}
+	else = {
+		# Standard DETERRENCE_MAD Mode: Strategic Exchange & Nuclear Winter
+		set_global_flag = DHGE_act2_nuclear_doomsday
+		set_variable = { global.DHGE_act2_alert_level = 1 }
+		DHGE_act2_set_alert_level_effect = yes
+		USA = {
+			launch_nuke = { state = 1057 controller = GER use_nuke = no }
+			launch_nuke = { state = 282 controller = JAP use_nuke = no }
+		}
+		GER = {
+			launch_nuke = { state = 784 controller = USA use_nuke = no }
+			launch_nuke = { state = 358 controller = USA use_nuke = no }
+		}
+		every_country = {
+			limit = { exists = yes }
+			add_ideas = DHGE_act2_nuclear_winter_aftermath
+			every_enemy_country = {
+				white_peace = PREV
+			}
+		}
+		news_event = { id = DHGE_act2.65 days = 1 }
+	}
+}

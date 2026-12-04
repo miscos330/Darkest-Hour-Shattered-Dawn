@@ -18,10 +18,11 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from build_ai_plan_override import build_ai_override
 from build_focus_override import build_override
+from build_standalone_release import build_standalone, collect_live_mod_stats
 from check_mod import check_mod
 from extract_dh_catalog import extract_catalog
 from gen_auto_research import generate_auto_research
-from hash_baseline import collect_hashes, compare_baselines
+from hash_baseline import collect_hashes, compare_baselines, hash_file, verify_against_standalone_fallback
 from pdx_parser import check_brace_balance, parse_text
 
 
@@ -732,7 +733,7 @@ class TestV11GuardrailsAndHistory(unittest.TestCase):
                 "focus_tree = {\n"
                 "\tid = DHGE_test_tree\n"
                 "\tcountry = { factor = 0 }\n"
-                "\tfocus = { id = DHGE_t_a icon = GFX_DHGE_goal_industry_01 x = 0 y = 1 cost = 7 mutually_exclusive = { focus = DHGE_t_b } ai_will_do = { factor = 10 } completion_reward = { } }\n"
+                "\tfocus = { id = DHGE_t_a icon = GFX_DHGE_goal_industry_01 x = 0 y = 1 cost = 5 mutually_exclusive = { focus = DHGE_t_b } ai_will_do = { factor = 10 } completion_reward = { } }\n"
                 "\tfocus = { id = DHGE_t_b icon = GFX_GER_Alpha x = 2 y = 1 cost = 28 mutually_exclusive = { focus = DHGE_t_a } ai_will_do = { factor = 10 } completion_reward = { } }\n"
                 "}\n",
                 encoding="utf-8",
@@ -856,6 +857,700 @@ class TestV11GuardrailsAndHistory(unittest.TestCase):
             self.assertIn("RCG", joined)
             self.assertIn("RNG", joined)
             self.assertIn("NEA", joined)
+
+
+class TestV11GatekeeperGuards(unittest.TestCase):
+    def test_tag_collision_ignores_nested_not_keyword(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(td))
+            (dh / "common" / "country_tags").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "country_tags" / "00_countries.txt").write_text(
+                'CHI = "countries/China.txt"\nNOR = "countries/Norway.txt"\n', encoding="utf-8"
+            )
+            (dh / "common" / "country_tag_aliases").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "country_tag_aliases" / "tag_aliases.txt").write_text(
+                "FFL = {\n"
+                "\toriginal_tag = FRA\n"
+                "\tNOT = { has_government = fascist }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res["ok"], res["errors"])
+            self.assertEqual(res["stats"]["dh_reserved_tags"], 3)
+
+    def test_focus_cost_guard_7_to_14_and_30pct_cap(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(td))
+
+            def write_tree(short_count: int, tiny_cost: int | None = None) -> dict:
+                focuses = []
+                en_lines = ["l_english:"]
+                cn_lines = ["l_simp_chinese:"]
+                for i in range(20):
+                    fid = f"DHGE_cost_f_{i}"
+                    c = tiny_cost if (tiny_cost is not None and i == 0) else (7 if i < short_count else 28)
+                    focuses.append(
+                        f"\tfocus = {{ id = {fid} icon = GFX_GER_Alpha x = {i % 5} y = {i // 5} cost = {c} completion_reward = {{ add_political_power = 5 }} }}"
+                    )
+                    en_lines.append(f' {fid}:0 "Focus {i}"')
+                    en_lines.append(f' {fid}_desc:0 "Description {i}"')
+                    cn_lines.append(f' {fid}:0 "国策{i}"')
+                    cn_lines.append(f' {fid}_desc:0 "描述{i}"')
+                (mod / "common" / "national_focus" / "DHGE_cost_test_focus.txt").write_text(
+                    "focus_tree = {\n\tid = DHGE_cost_test\n\tdefault = no\n\tcountry = { factor = 0 }\n"
+                    + "\n".join(focuses)
+                    + "\n}\n",
+                    encoding="utf-8",
+                )
+                (mod / "localisation" / "english" / "DHGE_cost_test_l_english.yml").write_bytes(
+                    b"\xef\xbb\xbf" + ("\n".join(en_lines) + "\n").encode("utf-8")
+                )
+                (mod / "localisation" / "simp_chinese" / "DHGE_cost_test_l_simp_chinese.yml").write_bytes(
+                    b"\xef\xbb\xbf" + ("\n".join(cn_lines) + "\n").encode("utf-8")
+                )
+                return check_mod(mod, dh, None, hooks, receipt)
+
+            # 6/20 (30%) at cost=7 -> allowed
+            res_ok = write_tree(short_count=6)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # 7/20 (35% > 30%) at cost=7 -> blocked
+            res_ratio = write_tree(short_count=7)
+            self.assertFalse(res_ratio["ok"])
+            self.assertTrue(any("[focus-cost-guard]" in e and "30%" in e for e in res_ratio["errors"]), res_ratio["errors"])
+
+            # cost=6 -> hard blocked even with low ratio
+            res_tiny = write_tree(short_count=1, tiny_cost=6)
+            self.assertFalse(res_tiny["ok"])
+            self.assertTrue(any("[focus-cost-guard]" in e and "cost<=6" in e for e in res_tiny["errors"]), res_tiny["errors"])
+
+    def test_nw_state_whitelist_prc_events_oob_and_colors(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(td))
+            (dh / "history" / "states").mkdir(parents=True, exist_ok=True)
+            (mod / "history" / "states").mkdir(parents=True, exist_ok=True)
+            for fname, sid in [
+                ("283-Lanzhou.txt", 283),
+                ("828-Qingyang.txt", 828),
+                ("920-Gannan.txt", 920),
+                ("744-Guanzhong.txt", 744),
+                ("756-Qinling.txt", 756),
+            ]:
+                body = f"state = {{ id = {sid} history = {{ owner = GSU }} }}\n"
+                (dh / "history" / "states" / fname).write_text(body, encoding="utf-8")
+                (mod / "history" / "states" / fname).write_text(body, encoding="utf-8")
+            (dh / "events" / "PRC_events.txt").write_text("add_namespace = PRC_test\ncountry_event = { id = PRC_test.1 }\n", encoding="utf-8")
+            (mod / "events").mkdir(parents=True, exist_ok=True)
+            (mod / "events" / "PRC_events.txt").write_text("add_namespace = PRC_test\ncountry_event = { id = PRC_test.1 }\n", encoding="utf-8")
+            (mod / "history" / "units").mkdir(parents=True, exist_ok=True)
+            (mod / "history" / "units" / "GSU_1933.txt").write_text("units = { }\n", encoding="utf-8")
+            (dh / "common" / "countries").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "countries" / "colors.txt").write_text(
+                "CHI = { color = rgb { 200 180 60 } }\n", encoding="utf-8"
+            )
+            (mod / "common" / "countries").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "countries" / "colors.txt").write_text(
+                "CHI = { color = rgb { 200 180 60 } }\nGSU = { color = rgb { 165 130 85 } }\n", encoding="utf-8"
+            )
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # Unlisted state + dropped DH color should fail
+            (dh / "history" / "states" / "100-Iceland.txt").write_text("state = { id = 100 }\n", encoding="utf-8")
+            (mod / "history" / "states" / "100-Iceland.txt").write_text("state = { id = 100 }\n", encoding="utf-8")
+            (mod / "common" / "countries" / "colors.txt").write_text(
+                "GSU = { color = rgb { 165 130 85 } }\n", encoding="utf-8"
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            joined = "\n".join(res_bad["errors"])
+            self.assertIn("[state-whitelist]", joined)
+            self.assertIn("[collision]", joined)
+            self.assertIn("[colors-guard]", joined)
+
+    def test_global_focus_dup_write_and_branch_exemption(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(td))
+            (mod / "common" / "national_focus" / "DHGE_dup_ok_focus.txt").write_text(
+                "shared_focus = {\n"
+                "\tid = DHGE_dup_branch_ok\n"
+                "\ticon = GFX_GER_Alpha\n"
+                "\tx = 0\n\ty = 0\n\tcost = 21\n"
+                "\tcompletion_reward = {\n"
+                "\t\tif = { limit = { always = yes } add_power_balance_value = { id = DHGE_bop_ok value = 0.05 } }\n"
+                "\t\telse = { add_power_balance_value = { id = DHGE_bop_ok value = -0.05 } }\n"
+                "\t\teffect_tooltip = { add_to_variable = { DHGE_v = 1 } }\n"
+                "\t\thidden_effect = { add_to_variable = { DHGE_v = 1 } }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (mod / "localisation" / "english" / "DHGE_dup_ok_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_english:\n DHGE_dup_branch_ok:0 "Ok"\n DHGE_dup_branch_ok_desc:0 "Ok"\n'.encode("utf-8")
+            )
+            (mod / "localisation" / "simp_chinese" / "DHGE_dup_ok_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_simp_chinese:\n DHGE_dup_branch_ok:0 "正常"\n DHGE_dup_branch_ok_desc:0 "正常"\n'.encode("utf-8")
+            )
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            (mod / "common" / "national_focus" / "DHGE_dup_bad_focus.txt").write_text(
+                "shared_focus = {\n"
+                "\tid = DHGE_dup_bad\n"
+                "\ticon = GFX_GER_Alpha\n"
+                "\tx = 2\n\ty = 0\n\tcost = 21\n"
+                "\tcompletion_reward = {\n"
+                "\t\tadd_power_balance_value = { id = DHGE_bop_x value = 0.05 }\n"
+                "\t\tadd_power_balance_value = { id = DHGE_bop_x value = -0.04 }\n"
+                "\t\tadd_to_variable = { DHGE_infl = -2 }\n"
+                "\t\thidden_effect = { add_to_variable = { DHGE_infl = 4 } }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (mod / "localisation" / "english" / "DHGE_dup_bad_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_english:\n DHGE_dup_bad:0 "Bad"\n DHGE_dup_bad_desc:0 "Bad"\n'.encode("utf-8")
+            )
+            (mod / "localisation" / "simp_chinese" / "DHGE_dup_bad_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_simp_chinese:\n DHGE_dup_bad:0 "坏"\n DHGE_dup_bad_desc:0 "坏"\n'.encode("utf-8")
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            dup_errs = [e for e in res_bad["errors"] if "[focus-dup-write]" in e]
+            self.assertEqual(len(dup_errs), 1, res_bad["errors"])
+            self.assertIn("bop:DHGE_bop_x", dup_errs[0])
+            self.assertIn("var:DHGE_infl", dup_errs[0])
+
+    def test_v11_quality_tree_anti_filler_and_inlay_windows(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(td))
+            (mod / "interface").mkdir(parents=True, exist_ok=True)
+            (mod / "interface" / "DHGE_gsu_inlay.gui").write_text(
+                'guiTypes = { containerWindowType = { name = "DHGE_gsu_inlay_ui" } }\n',
+                encoding="utf-8",
+            )
+            (mod / "common" / "focus_inlay_windows").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "focus_inlay_windows" / "DHGE_gsu_inlay.txt").write_text(
+                'DHGE_gsu_inlay_win = { window_name = "DHGE_gsu_inlay_ui" }\n',
+                encoding="utf-8",
+            )
+
+            # Good V11_QUALITY_TREES file
+            (mod / "common" / "national_focus" / "DHGE_gsu_focus.txt").write_text(
+                "focus_tree = {\n"
+                "\tid = DHGE_gsu_tree\n"
+                "\tdefault = no\n"
+                "\tcountry = { factor = 0 }\n"
+                "\tinlay_window = { id = DHGE_gsu_inlay_win position = { x = 100 y = 50 } }\n"
+                "\tfocus = { id = DHGE_gsu_1 icon = GFX_GER_Alpha x = 0 y = 0 cost = 21 completion_reward = { add_political_power = 10 } }\n"
+                "\tfocus = { id = DHGE_gsu_2 icon = GFX_GER_Alpha x = 0 y = 1 prerequisite = { focus = DHGE_gsu_1 } cost = 28 completion_reward = { add_political_power = 10 } }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            good_cn1 = "民国二十二年兰州城垣之下，邵力子虽领省政却无兵权可恃，唯有联络地方驻军、整饬陇东盐税与河西驿站，方能在中央与西北实力派的夹缝中稳住甘省大局并筹措抗战前夕的军政根基。"
+            good_cn2 = "甘南群山与黄河峡谷之间土客杂处、军阀割据多年，唯有通过安抚鲁大昌旧部并开放兰州至天水商道，才能真正消除边区隐患并打通联系关中与四川后方的战略通道。"
+            (mod / "localisation" / "english" / "DHGE_gsu_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf"
+                + (
+                    'l_english:\n'
+                    ' DHGE_gsu_1:0 "Lanzhou Administration"\n DHGE_gsu_1_desc:0 "First desc."\n'
+                    ' DHGE_gsu_2:0 "Pacify Gannan"\n DHGE_gsu_2_desc:0 "Second desc."\n'
+                ).encode("utf-8")
+            )
+            (mod / "localisation" / "simp_chinese" / "DHGE_gsu_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf"
+                + (
+                    'l_simp_chinese:\n'
+                    f' DHGE_gsu_1:0 "稳住陇上省政"\n DHGE_gsu_1_desc:0 "{good_cn1}"\n'
+                    f' DHGE_gsu_2:0 "安抚甘南边区"\n DHGE_gsu_2_desc:0 "{good_cn2}"\n'
+                ).encode("utf-8")
+            )
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # Introduce violations: short desc, Mad-Libs suffix x5, same-row prereq, missing inlay_window
+            repeated_tail = "此举必将奠定全省长治久安与军政近代化之根基。"
+            bad_focuses = [
+                "\tfocus = { id = DHGE_gsu_r0 icon = GFX_GER_Alpha x = 0 y = 0 cost = 21 completion_reward = { add_political_power = 5 } }",
+                "\tfocus = { id = DHGE_gsu_r1 icon = GFX_GER_Alpha x = 2 y = 0 prerequisite = { focus = DHGE_gsu_r0 } cost = 21 completion_reward = { add_political_power = 5 } }",
+            ]
+            en_l = ["l_english:", ' DHGE_gsu_r0:0 "R0"', ' DHGE_gsu_r0_desc:0 "D0"', ' DHGE_gsu_r1:0 "R1"', ' DHGE_gsu_r1_desc:0 "D1"']
+            cn_l = [
+                "l_simp_chinese:",
+                ' DHGE_gsu_r0:0 "短描述"',
+                ' DHGE_gsu_r0_desc:0 "过短描述测试"',
+                ' DHGE_gsu_r1:0 "同排错置"',
+                f' DHGE_gsu_r1_desc:0 "这是第一段重复官话测试文本内容，{repeated_tail}"',
+            ]
+            for i in range(4):
+                fid = f"DHGE_gsu_m{i}"
+                bad_focuses.append(
+                    f"\tfocus = {{ id = {fid} icon = GFX_GER_Alpha x = {i * 2} y = 1 prerequisite = {{ focus = DHGE_gsu_r0 }} cost = 21 completion_reward = {{ add_political_power = 5 }} }}"
+                )
+                en_l.extend([f' {fid}:0 "M{i}"', f' {fid}_desc:0 "MD{i}"'])
+                cn_l.extend([
+                    f' {fid}:0 "套话{i}"',
+                    f' {fid}_desc:0 "第{i}条测试文案前半段各不相同，{repeated_tail}"',
+                ])
+            (mod / "common" / "national_focus" / "DHGE_gsu_focus.txt").write_text(
+                "focus_tree = {\n\tid = DHGE_gsu_tree\n\tdefault = no\n\tcountry = { factor = 0 }\n"
+                "\tinlay_window = { id = DHGE_no_such_inlay position = { x = 10 y = 10 } }\n"
+                + "\n".join(bad_focuses)
+                + "\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "localisation" / "english" / "DHGE_gsu_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf" + ("\n".join(en_l) + "\n").encode("utf-8")
+            )
+            (mod / "localisation" / "simp_chinese" / "DHGE_gsu_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf" + ("\n".join(cn_l) + "\n").encode("utf-8")
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            joined = "\n".join(res_bad["errors"])
+            self.assertIn("[focus-desc-len]", joined)
+            self.assertIn("[focus-madlibs]", joined)
+            self.assertIn("[focus-prereq-row]", joined)
+            self.assertIn("[inlay-window]", joined)
+
+    def test_standalone_base_fallback_excludes_dhge_overlay(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(td))
+            # Simulate a merged standalone base (DH + old v1.0.0 DHGE overlay files)
+            (dh / "common" / "country_tags").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "country_tags" / "00_countries.txt").write_text(
+                'CHI = "countries/China.txt"\nNOR = "countries/Norway.txt"\n', encoding="utf-8"
+            )
+            (dh / "common" / "country_tags" / "DHGE_tags.txt").write_text(
+                'WJW = "countries/DHGE_WJW.txt"\n', encoding="utf-8"
+            )
+            (dh / "common" / "national_focus" / "DHGE_hist_focus.txt").write_text(
+                (mod / "common" / "national_focus" / "DHGE_hist_focus.txt").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            (dh / "history" / "countries").mkdir(parents=True, exist_ok=True)
+            (dh / "history" / "countries" / "WJW - Reorganized China.txt").write_text(
+                "capital = 613\n", encoding="utf-8"
+            )
+            (dh / "gfx" / "flags").mkdir(parents=True, exist_ok=True)
+            (dh / "gfx" / "flags" / "WJW.tga").write_bytes(b"\x00" * 18)
+            (dh / "common" / "ideas" / "DH_base_only.txt").write_text(
+                "ideas = { country = { DH_base_only_idea = { } } }\n", encoding="utf-8"
+            )
+            # Same DHGE overlay files in mod/ should NOT trigger false collisions/duplicates
+            (mod / "common" / "country_tags").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "country_tags" / "DHGE_tags.txt").write_text(
+                'WJW = "countries/DHGE_WJW.txt"\nGSU = "countries/DHGE_GSU.txt"\n', encoding="utf-8"
+            )
+            (mod / "history" / "countries").mkdir(parents=True, exist_ok=True)
+            (mod / "history" / "countries" / "WJW - Reorganized China.txt").write_text(
+                "capital = 613\n", encoding="utf-8"
+            )
+            (mod / "gfx" / "flags").mkdir(parents=True, exist_ok=True)
+            (mod / "gfx" / "flags" / "WJW.tga").write_bytes(b"\x00" * 18)
+
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+            self.assertTrue(res_ok["stats"]["dh_standalone_fallback"])
+            self.assertEqual(res_ok["stats"]["dh_reserved_tags"], 2)
+
+            # A genuine collision with a non-DHGE DH base file must STILL be caught!
+            (mod / "common" / "ideas").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "ideas" / "DH_base_only.txt").write_text(
+                "ideas = { country = { DHGE_clash = { picture = generic_manpower_bonus } } }\n", encoding="utf-8"
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            self.assertTrue(any("[collision]" in e and "DH_base_only.txt" in e for e in res_bad["errors"]), res_bad["errors"])
+
+    def test_build_standalone_preserve_base_auto_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            mod_dir = root / "mod"
+            out_mod = root / "release_standalone" / "ShatteredDawn"
+            out_dotmod = root / "release_standalone" / "dhge_standalone.mod"
+            receipt_fp = root / "receipt.md"
+            missing_dh = root / "missing_workshop_dh"
+            missing_cn = root / "missing_workshop_cn"
+
+            # Populate existing standalone base with 95 replace_paths, a base DH file, and a stale DHGE file
+            out_mod.mkdir(parents=True)
+            rps = "\n".join(f'replace_path="path_{i}"' for i in range(95))
+            (out_mod / "descriptor.mod").write_text(
+                f'version="1.0.0"\nname="Darkest Hour: Shattered Dawn"\n{rps}\nsupported_version="1.20.*"\npicture="thumbnail.png"\n',
+                encoding="utf-8",
+            )
+            (out_mod / "common" / "country_tags").mkdir(parents=True)
+            (out_mod / "common" / "country_tags" / "00_countries.txt").write_text('CHI = "countries/China.txt"\n', encoding="utf-8")
+            (out_mod / "common" / "national_focus").mkdir(parents=True)
+            (out_mod / "common" / "national_focus" / "DHGE_obsolete_deleted.txt").write_text("# stale\n", encoding="utf-8")
+
+            # Populate new mod/ overlay
+            (mod_dir / "common" / "national_focus").mkdir(parents=True)
+            (mod_dir / "common" / "national_focus" / "DHGE_gsu_focus.txt").write_text(
+                "focus_tree = {\n\tid = DHGE_gsu\n\tfocus = { id = DHGE_gsu_1 }\n}\n", encoding="utf-8"
+            )
+            (mod_dir / "events").mkdir(parents=True)
+            (mod_dir / "events" / "DHGE_dmz_engine_events.txt").write_text(
+                "country_event = { id = DHGE_dmz.1 }\n", encoding="utf-8"
+            )
+            (mod_dir / "localisation" / "english").mkdir(parents=True)
+            (mod_dir / "localisation" / "simp_chinese").mkdir(parents=True)
+            (mod_dir / "localisation" / "english" / "DHGE_x_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_english:\n DHGE_k:0 "Val"\n'.encode("utf-8")
+            )
+            (mod_dir / "localisation" / "simp_chinese" / "DHGE_x_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_simp_chinese:\n DHGE_k:0 "值"\n'.encode("utf-8")
+            )
+            (mod_dir / "thumbnail.png").write_bytes(b"PNGFAKE")
+            (mod_dir / "descriptor.mod").write_text('version="1.1.0"\n', encoding="utf-8")
+
+            rc = build_standalone(
+                preserve_base=False,  # should auto-fallback since missing_dh does not exist!
+                version="1.1.0",
+                mod_dir=mod_dir,
+                out_mod=out_mod,
+                out_dotmod=out_dotmod,
+                dh_base=missing_dh,
+                dh_cn=missing_cn,
+                receipt_path=receipt_fp,
+            )
+            self.assertEqual(rc, 0)
+            # Base DH file MUST be preserved untouched
+            self.assertTrue((out_mod / "common" / "country_tags" / "00_countries.txt").is_file())
+            # Stale DHGE file MUST be pruned
+            self.assertFalse((out_mod / "common" / "national_focus" / "DHGE_obsolete_deleted.txt").exists())
+            # New mod files MUST be synced
+            self.assertTrue((out_mod / "common" / "national_focus" / "DHGE_gsu_focus.txt").is_file())
+            # Descriptor & credits updated dynamically to v1.1.0
+            desc_out = (out_mod / "descriptor.mod").read_text(encoding="utf-8")
+            self.assertIn('version="1.1.0"', desc_out)
+            self.assertIn('replace_path="common/scripted_guis"', desc_out)
+            self.assertNotIn("dependencies", desc_out.lower())
+            credits_out = (out_mod / "CREDITS_AND_ATTRIBUTION.md").read_text(encoding="utf-8")
+            self.assertIn("v1.1.0", credits_out)
+            self.assertEqual(collect_live_mod_stats(mod_dir)["focuses"], 1)
+            self.assertTrue(receipt_fp.is_file())
+
+    def test_v201_loc_break_and_runtime_gates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dh = root / "dh"
+            mod = root / "mod"
+            (dh / "common" / "ideologies").mkdir(parents=True)
+            (dh / "common" / "ideologies" / "00_ideologies.txt").write_text(
+                "ideologies = {\n\tcommunist = {\n\t\ttypes = {\n\t\t\tmarxism_leninism = {}\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (dh / "common" / "units" / "equipment").mkdir(parents=True)
+            (dh / "common" / "units" / "equipment" / "infantry.txt").write_text(
+                "equipments = {\n\tSmall_Arms_equipment_1935 = {}\n}\n",
+                encoding="utf-8",
+            )
+            (dh / "interface").mkdir(parents=True)
+            (dh / "interface" / "_Goals.gfx").write_text(
+                'spriteTypes = { spriteType = { name = "GFX_DH_test" texturefile = "gfx/x.dds" } }\n',
+                encoding="utf-8",
+            )
+            mod.mkdir(parents=True, exist_ok=True)
+            (mod / "descriptor.mod").write_text(
+                'version="2.0.1"\nname="Darkest Hour: Shattered Dawn"\nsupported_version="1.20.*"\n',
+                encoding="utf-8",
+            )
+            (mod / "common" / "national_focus").mkdir(parents=True)
+            (mod / "common" / "national_focus" / "DHGE_bad_focus.txt").write_text(
+                "focus_tree = {\n\tid = DHGE_bad_tree\n\tcountry = { factor = 0 }\n\tdefault = no\n"
+                "\tfocus = {\n\t\tid = DHGE_bad_f1\n\t\ticon = GFX_DH_test\n\t\tx = 0\n\t\ty = 0\n\t\tcost = 14\n"
+                "\t\tavailable = { has_command_power > 10 }\n"
+                "\t\tcompletion_reward = {\n"
+                "\t\t\tadd_equipment_to_stockpile = { type = CAS_equipment_1940 amount = 10 }\n"
+                "\t\t\tactivate_advisor = DHGE_TST_unreg_adv\n"
+                "\t\t\t608 = {\n\t\t\t\tcreate_unit = {\n"
+                '\t\t\t\t\tdivision = "name = "Bad Unescaped" division_template = "Inf" start_equipment_factor = 1.0"\n'
+                "\t\t\t\t\towner = GER\n\t\t\t\t}\n\t\t\t}\n"
+                "\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "characters").mkdir(parents=True)
+            (mod / "common" / "characters" / "DHGE_bad_characters.txt").write_text(
+                "characters = {\n\tDHGE_TST_bad_leader = {\n\t\tname = DHGE_TST_bad_leader\n"
+                "\t\tcountry_leader = { ideology = leninism }\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "on_actions").mkdir(parents=True)
+            (mod / "common" / "on_actions" / "DHGE_bad_on_actions.txt").write_text(
+                "on_actions = {\n\ton_startup = {\n\t\teffect = {\n\t\t\tDHGE_bare_effect = yes\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "localisation" / "english").mkdir(parents=True)
+            (mod / "localisation" / "simp_chinese").mkdir(parents=True)
+            # Multiline broken string BEFORE DHGE_bad_f1 -> must trigger [loc-line-format] AND drop DHGE_bad_f1!
+            (mod / "localisation" / "english" / "DHGE_bad_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf"
+                + 'l_english:\n DHGE_broken:0 "\nLine two"\n DHGE_bad_f1:0 "F1"\n DHGE_bad_f1_desc:0 "D1"\n'.encode("utf-8")
+            )
+            (mod / "localisation" / "simp_chinese" / "DHGE_bad_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf"
+                + 'l_simp_chinese:\n DHGE_broken:0 "\n第二行"\n DHGE_bad_f1:0 "国策一"\n DHGE_bad_f1_desc:0 "说明一"\n'.encode("utf-8")
+            )
+
+            res = check_mod(mod, dh)
+            joined = "\n".join(res["errors"])
+            for tag in (
+                "[loc-line-format]",
+                "missing English key 'DHGE_bad_f1'",
+                "[create-unit-quote]",
+                "[invalid-trigger]",
+                "[invalid-equip]",
+                "[invalid-ideology]",
+                "[on-startup-scope]",
+                "[advisor-reg]",
+            ):
+                self.assertIn(tag, joined, f"Expected {tag} in errors:\n{joined}")
+
+    def test_hash_baseline_standalone_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sa = root / "standalone"
+            mod = root / "mod"
+            (sa / "common" / "defines").mkdir(parents=True)
+            (sa / "common" / "national_focus").mkdir(parents=True)
+            (sa / "interface").mkdir(parents=True)
+            (mod / "common" / "national_focus").mkdir(parents=True)
+
+            (sa / "common" / "defines" / "01_DH.lua").write_text("NDefines = {}\n", encoding="utf-8")
+            (sa / "common" / "national_focus" / "GER_focus.txt").write_text("MODIFIED_BY_MOD\n", encoding="utf-8")
+            (mod / "common" / "national_focus" / "GER_focus.txt").write_text("MODIFIED_BY_MOD\n", encoding="utf-8")
+            (sa / "interface" / "_Fonts.gfx").write_text("bitmapfonts = {}\n", encoding="utf-8")
+
+            expected = {
+                "dh_files": {
+                    "descriptor.mod": {"sha256": "0" * 64},
+                    "common/defines/01_DH.lua": hash_file(sa / "common" / "defines" / "01_DH.lua"),
+                    "common/national_focus/GER_focus.txt": {"sha256": "1" * 64},
+                },
+                "dh_cn_files": {
+                    "descriptor.mod": {"sha256": "2" * 64},
+                    "interface/_Fonts.gfx": hash_file(sa / "interface" / "_Fonts.gfx"),
+                },
+            }
+            diff_ok = verify_against_standalone_fallback(expected, sa, mod)
+            self.assertTrue(diff_ok["ok"], diff_ok)
+            self.assertEqual(diff_ok["checked_dh_files"], 1)
+            self.assertEqual(diff_ok["checked_dh_cn_files"], 1)
+            self.assertEqual(len(diff_ok["skipped"]), 3)
+
+            # Mutate a non-overridden DH file -> must detect drift!
+            (sa / "common" / "defines" / "01_DH.lua").write_text("DRIFTED\n", encoding="utf-8")
+            diff_bad = verify_against_standalone_fallback(expected, sa, mod)
+            self.assertFalse(diff_bad["ok"])
+            self.assertEqual(len(diff_bad["changes"]), 1)
+
+    def test_v202_regression_gates(self) -> None:
+        import struct
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+            # 1. [loc-cost-blocked]: custom_cost_text without _blocked key
+            (mod / "common" / "decisions").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "decisions" / "DHGE_cost_dec.txt").write_text(
+                "DHGE_test_cat = { DHGE_test_d = { custom_cost_text = DHGE_cost_cp10 complete_effect = { } } }\n",
+                encoding="utf-8",
+            )
+            (mod / "localisation" / "english" / "DHGE_cost_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_english:\n DHGE_test_d:0 "Test"\n DHGE_cost_cp10:0 "10 CP"\n'.encode("utf-8")
+            )
+            (mod / "localisation" / "simp_chinese" / "DHGE_cost_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_simp_chinese:\n DHGE_test_d:0 "测试"\n DHGE_cost_cp10:0 "10 指挥"\n'.encode("utf-8")
+            )
+            # 2. [tga-origin]: top-left TGA flag (desc=0x28)
+            (mod / "gfx" / "flags").mkdir(parents=True, exist_ok=True)
+            bad_tga = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, 2, 2, 32, 0x28) + b"\x00" * 16
+            (mod / "gfx" / "flags" / "BAD.tga").write_bytes(bad_tga)
+            # 3. [dm-tex]: dynamic modifier pointing to sprite with missing texture
+            (dh / "interface" / "_state_modifiers.gfx").write_text(
+                'spriteTypes = { spriteType = { name = "GFX_mod_missing" texturefile = "gfx/interface/state_modifiers/missing.dds" } }\n',
+                encoding="utf-8",
+            )
+            (mod / "common" / "dynamic_modifiers").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "dynamic_modifiers" / "DHGE_bad_dm.txt").write_text(
+                "DHGE_bad_dm = { icon = GFX_mod_missing enable = { always = yes } }\n",
+                encoding="utf-8",
+            )
+            # 4, 5, 6. [promote-char], [dup-leader-role], [nap-guard]
+            (dh / "common" / "characters").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "characters" / "TST.txt").write_text(
+                "characters = {\n"
+                "\tTST_Multi = {\n"
+                "\t\tcountry_leader = { ideology = fascism }\n"
+                "\t\tcountry_leader = { ideology = authoritarian_conservatism }\n"
+                "\t}\n"
+                "\tTST_NoLeader = { advisor = { slot = Minister idea_token = x } }\n"
+                "\tTST_Existing = { country_leader = { ideology = maoism } }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "scripted_effects").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "scripted_effects" / "DHGE_v202_bad.txt").write_text(
+                "DHGE_v202_bad_eff = {\n"
+                "\tpromote_character = TST_Multi\n"
+                "\tpromote_character = TST_NoLeader\n"
+                "\tadd_country_leader_role = { character = TST_Existing country_leader = { ideology = maoism } }\n"
+                "\tdiplomatic_relation = { country = GER relation = non_aggression_pact active = yes }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res["ok"])
+            joined = "\n".join(res["errors"])
+            for tag in (
+                "[loc-cost-blocked]",
+                "[tga-origin]",
+                "[dm-tex]",
+                "[promote-char]",
+                "[dup-leader-role]",
+                "[nap-guard]",
+            ):
+                self.assertIn(tag, joined, f"Expected {tag} in:\n{joined}")
+
+    def test_v210_regression_gates(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+            # 1. [wargoal-date-guard]: ungated focus create_wargoal without date guard or DHGE_WARGOAL log
+            (mod / "common" / "national_focus" / "DHGE_wg_focus.txt").write_text(
+                "focus_tree = {\n"
+                "\tid = DHGE_wg_tree\n"
+                "\tcountry = { factor = 0 }\n"
+                "\tfocus = {\n"
+                "\t\tid = DHGE_wg_bad\n"
+                "\t\ticon = GFX_GER_Alpha\n"
+                "\t\tx = 0\n\t\ty = 0\n\t\tcost = 14\n"
+                "\t\tcompletion_reward = { create_wargoal = { type = annex_everything target = GER } }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            # 2. [advisor-small-portrait]: add_advisor_role on DH character lacking small portrait
+            (dh / "common" / "characters").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "characters" / "MAN.txt").write_text(
+                'characters = {\n\tMAN_NoSmall = { portraits = { civilian = { large = "GFX_x" } } }\n}\n',
+                encoding="utf-8",
+            )
+            (mod / "common" / "scripted_effects").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "scripted_effects" / "DHGE_adv_bad.txt").write_text(
+                "DHGE_adv_bad_eff = { add_advisor_role = { character = MAN_NoSmall advisor = { slot = Minister idea_token = x } } }\n",
+                encoding="utf-8",
+            )
+            # 3. [font-gfx-syntax]: removed font override + duplicate fontfile
+            (mod / "interface").mkdir(parents=True, exist_ok=True)
+            (mod / "interface" / "core_chinese.gfx").write_text(
+                'bitmapfonts = {\n\tbitmapfont_override = { name = "mapfont_small" fontfiles = { "gfx/fonts/a" "gfx/fonts/a" } }\n}\n',
+                encoding="utf-8",
+            )
+            # 4. [ai-tpl-tech-guard]: target_template using garrison/engineer without has_tech
+            (mod / "common" / "ai_templates").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "ai_templates" / "DH_Garrison.txt").write_text(
+                "DH_Garrison_role = { gar_1 = { target_template = { regiments = { garrison = 4 } support = { engineer = 1 } } } }\n",
+                encoding="utf-8",
+            )
+            res = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res["ok"])
+            joined = "\n".join(res["errors"])
+            for tag in (
+                "[wargoal-date-guard]",
+                "[advisor-small-portrait]",
+                "[font-gfx-syntax]",
+                "[ai-tpl-tech-guard]",
+            ):
+                self.assertIn(tag, joined, f"Expected {tag} in:\n{joined}")
+
+    def test_v210_base_patch_specs_and_slim_helpers(self) -> None:
+        import io
+        from PIL import Image
+        import dh_base_patch_specs as specs
+        import slim_standalone_release as ssr
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # 1. dh_base_patch_specs idempotency + verify on synthetic DH base files
+            (root / "common" / "on_actions").mkdir(parents=True)
+            (root / "common" / "on_actions" / "DH_on_daily.txt").write_text(
+                "on_actions = {\n\ton_daily = { effect = { } }\n\ton_daily_FRA = { effect = { } }\n}\n",
+                encoding="utf-8",
+            )
+            (root / "common" / "technologies").mkdir(parents=True)
+            (root / "common" / "technologies" / "LAND_Special_Forces.txt").write_text(
+                "technologies = {\n\tAir_Supply = {\n\t\tpath = { leads_to_tech = Airborne_Training_School }\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (root / "localisation" / "english").mkdir(parents=True)
+            (root / "localisation" / "english" / "MAN_l_english.yml").write_bytes(
+                b'\xef\xbb\xbf' + 'l_english:\n MAN_Peasent_Army_desc: "\n'.encode("utf-8")
+            )
+            (root / "events").mkdir(parents=True)
+            (root / "events" / "GER_events.txt").write_text(
+                "country_event = {\n\tid = GER_Reichskanzler_Hitler.1\n\tis_triggered_only = yes\n\toption = { name = a }\n}\n",
+                encoding="utf-8",
+            )
+            self.assertGreater(len(specs.verify_all_base_patches(root)), 0)
+            n1 = specs.apply_all_base_patches(root)
+            self.assertEqual(n1, 4)
+            self.assertEqual(specs.apply_all_base_patches(root), 0)
+            self.assertEqual(specs.verify_all_base_patches(root), [])
+
+            # 2. slim_standalone_release DDS mipmap encode + lossless 2D mip strip
+            im = Image.new("RGBA", (32, 32), (20, 40, 60, 255))
+            dds_raw = ssr.encode_dds_with_mipmaps(im, "DXT1")
+            hdr = ssr.parse_dds_header(dds_raw)
+            self.assertIsNotNone(hdr)
+            assert hdr is not None
+            self.assertEqual((hdr["w"], hdr["h"], hdr["mips"], hdr["fourcc"]), (32, 32, 6, b"DXT1"))
+            dds_fp = root / "test_font.dds"
+            dds_fp.write_bytes(dds_raw)
+            saved = ssr.strip_dds_mipmaps_lossless(dds_fp)
+            self.assertGreater(saved, 0)
+            hdr2 = ssr.parse_dds_header(dds_fp.read_bytes())
+            self.assertEqual((hdr2["w"], hdr2["h"], hdr2["raw_mips"]), (32, 32, 1))
+            self.assertEqual(Image.open(io.BytesIO(dds_fp.read_bytes())).size, (32, 32))
+
+    def test_v211_font_luma_and_zero_prio_gates(self) -> None:
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+            # 1. [font-luma-parity]: black-baked Latin font paired with white-baked CJK fallback MUST fail
+            (dh / "gfx" / "fonts").mkdir(parents=True, exist_ok=True)
+            (dh / "gfx" / "fonts" / "Typewriter_14.fnt").write_text('page id=0 file="Typewriter_14.dds"\n', encoding="utf-8")
+            Image.new("RGBA", (16, 16), (0, 0, 0, 255)).save(dh / "gfx" / "fonts" / "Typewriter_14.dds", format="DDS")
+            (dh / "gfx" / "fonts" / "Arial_14.fnt").write_text('page id=0 file="Arial_14.dds"\n', encoding="utf-8")
+            Image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(dh / "gfx" / "fonts" / "Arial_14.dds", format="DDS")
+            (mod / "interface").mkdir(parents=True, exist_ok=True)
+            (mod / "interface" / "_Fonts.gfx").write_text(
+                'spriteTypes = {\n\tbitmapfont = {\n\t\tname = "Typewriter_14"\n\t\tfontfiles = { "gfx/fonts/Arial_14" "gfx/fonts/Typewriter_14" }\n\t}\n}\n',
+                encoding="utf-8",
+            )
+            # 2. [ai-tpl-zero-prio]: role-level upgrade_prio factor = 0 on AI_Using_Premade_Templates MUST fail
+            (mod / "common" / "ai_templates").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "ai_templates" / "DH_Infantry.txt").write_text(
+                "DH_Infantry = {\n\trole = infantry\n\tupgrade_prio = {\n\t\tbase = 10\n\t\tmodifier = { factor = 0 has_country_flag = AI_Using_Premade_Templates }\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            res = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res["ok"])
+            joined = "\n".join(res["errors"])
+            self.assertIn("[font-luma-parity]", joined)
+            self.assertIn("[ai-tpl-zero-prio]", joined)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

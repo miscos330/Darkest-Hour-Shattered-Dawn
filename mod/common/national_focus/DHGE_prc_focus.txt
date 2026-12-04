@@ -1,3180 +1,3012 @@
+# Darkest Hour: Shattered Dawn (v1.2) - Communist China (PRC - East Asia 6th Pillar)
+# Complete 4-Act Dynamic Focus Tree System (140 Non-Filler Focuses via load_focus_tree):
+#   Act I   (DHGE_PRC_act1_soviet_longmarch): 34 focuses (1933-1936 Six Soviets, Fujian Fork, Long March, Zunyi Cabinet Reshuffle, East/West Expeditions)
+#   Act II  (DHGE_PRC_act2_yanan_resistance): 36 focuses (1937-1945 Luochuan, 8th Route & New 4th Armies, Guerrilla Bases, Hundred Regiments, Wannan Crisis, Rectification, Dixie Mission)
+#   Act III (DHGE_PRC_act3_liberation_war):   34 focuses (1945-1949 Chongqing Talks, Race for Manchuria w/ NAJ & SOV, Marshall Mediation, 4 Leadership Paths, Three Great Campaigns, Yangtze Crossing)
+#   Act IV  (DHGE_PRC_act4_new_china):        36 focuses (1949+ Founding of New China, Tibet Peaceful vs Qamdo, Hainan & Taiwan Strait, 156 Soviet Projects vs Self-Reliance, Cold War Diplomacy)
+# Preserves all 20 externally referenced DHGE_PRC_* focus IDs across bookmarks, AI plans, and path decisions.
+# Quality compliance: cost >= 7, <=14d ratio <= 24% per act, 0 GFX_DHGE_goal_*, 0% GFX_GENERIC_*, 0 random_owned_controlled_state, 0 dup writes, is_historical_focus_on locks on all forks.
+
+###############################################################################
+# ACT I (1933-1936): SIX SOVIETS, FUJIAN FORK & THE LONG MARCH (34 Focuses)
+###############################################################################
 focus_tree = {
-	id = DHGE_PRC_tree
+	id = DHGE_PRC_act1_soviet_longmarch
 	country = {
 		factor = 0
 		modifier = {
-			add = 20
+			add = 50
 			tag = PRC
 		}
 	}
 	default = no
-	continuous_focus_position = { x = 4500 y = 900 }
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 2200 y = 1200 }
 
+	# Row 0: Opening Soviet Republic Crisis (preserved bookmark & AI plan ID)
 	focus = {
 		id = DHGE_PRC_red_banner_crossroads
-		icon = GFX_PRC_Zunyi_Conference
-		x = 9
+		icon = GFX_PRC_Fortify_Jiangxi_Soviet
+		x = 12
 		y = 0
-		cost = 21
-		ai_will_do = { factor = 20 }
+		cost = 14
+		ai_will_do = { factor = 100 }
 		completion_reward = {
-			add_political_power = 120
-			army_experience = 25
-			country_event = { id = DHGE_prc.1 }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			country_event = { id = DHGE_v3_core.301 days = 3 }
+			add_political_power = 60
+			army_experience = 20
+			add_to_variable = { DHGE_prc_soviet_morale = 8 }
+			clamp_variable = { var = DHGE_prc_soviet_morale min = 0 max = 100 }
+			country_event = { id = DHGE_prc_cw.2 }
 		}
 	}
+
+	# Row 1: Four Pillars of 1933-1934 Soviet Survival
 	focus = {
-		id = DHGE_PRC_mao_yanan
-		icon = GFX_PRC_Mao_Zedong
+		id = DHGE_PRC_soviet_economic_front
+		icon = GFX_SOV_Breadbasket_of_the_Union
 		x = 2
 		y = 1
-		cost = 28
+		cost = 21
 		prerequisite = { focus = DHGE_PRC_red_banner_crossroads }
-		mutually_exclusive = { focus = DHGE_PRC_wangming_comintern }
-		mutually_exclusive = { focus = DHGE_PRC_guotao_line }
-		mutually_exclusive = { focus = DHGE_PRC_zhou_united_front }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { money = 30 }
+			custom_effect_tooltip = DHGE_prc_tt_ruijin_tungsten_bank
+			if = {
+				limit = { 862 = { is_controlled_by = ROOT } }
+				862 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			country_event = { id = DHGE_prc_cw.3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_satellite_soviets_network
+		icon = GFX_PRC_Chinese_Red_Army
+		x = 6
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_red_banner_crossroads }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_command_power = 25
+			add_manpower = 18000
+			if = {
+				limit = { 1525 = { is_controlled_by = ROOT } }
+				1525 = { add_building_construction = { type = bunker level = 1 instant_build = yes province = 4158 } }
+			}
+			if = {
+				limit = { 861 = { is_controlled_by = ROOT } }
+				861 = { add_building_construction = { type = bunker level = 1 instant_build = yes province = 7201 } }
+			}
+			if = {
+				limit = { 909 = { is_controlled_by = ROOT } }
+				909 = { add_building_construction = { type = bunker level = 1 instant_build = yes province = 12495 } }
+			}
+			country_event = { id = DHGE_prc_cw.4 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_military_line_debate
+		icon = GFX_PRC_Otto_Braun_in_Command
+		x = 12
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_red_banner_crossroads }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_political_power = 35
+			army_experience = 15
+			country_event = { id = DHGE_prc_cw.5 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_fujian_envoy_crisis
+		icon = GFX_CHI_Minquan
+		x = 20
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_red_banner_crossroads }
 		available = {
-			has_government = communist
+			OR = {
+				date > 1933.10.15
+				country_exists = FUJ
+				has_country_flag = DHGE_prc_fujian_event_fired
+			}
+		}
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_fujian_event_fired
+			add_political_power = 30
+			country_event = { id = DHGE_prc_cw.10 }
+		}
+	}
+
+	# Row 2: Soviet Economy, Outer Red Armies, Military Doctrine Fork & Historic Fujian Fork
+	focus = {
+		id = DHGE_PRC_central_soviet_land_audit
+		icon = GFX_SPA_1933_The_Agrarian_Reform
+		x = 1
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_soviet_economic_front }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = PRC_The_Quarantined_State }
+				swap_ideas = {
+					remove_idea = PRC_The_Quarantined_State
+					add_idea = DHGE_PRC_soviet_granary_network
+				}
+			}
+			else = {
+				add_ideas = DHGE_PRC_soviet_granary_network
+			}
+			add_manpower = 24000
+			country_event = { id = DHGE_prc_cw.6 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_guantian_arsenal
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		x = 4
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_soviet_economic_front }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { 862 = { is_controlled_by = ROOT } }
+				862 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else_if = {
+				limit = { 902 = { is_controlled_by = ROOT } }
+				902 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 900 producer = PRC }
+			country_event = { id = DHGE_prc_cw.7 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_fourth_front_nanjiang
+		icon = GFX_PRC_Zhang_Guotao
+		x = 7
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_satellite_soviets_network }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			if = {
+				limit = { 901 = { is_controlled_by = ROOT } }
+				901 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = 10144 }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			army_experience = 20
+			country_event = { id = DHGE_prc_cw.8 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_otto_braun_short_swift_thrusts
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 10
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_military_line_debate }
+		mutually_exclusive = { focus = DHGE_PRC_mao_mobile_counter_encirclement }
+		ai_will_do = {
+			factor = 30
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_prc_braun_line_chosen
+			add_power_balance_value = { id = DHGE_bop_PRC value = 0.15 }
+			add_ideas = DHGE_PRC_braun_fortress_doctrine
+			if = {
+				limit = { 862 = { is_controlled_by = ROOT } }
+				862 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 10112 } }
+			}
+			country_event = { id = DHGE_prc_cw.9 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_mao_mobile_counter_encirclement
+		icon = GFX_PRC_Mao_Zedong
+		x = 14
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_military_line_debate }
+		mutually_exclusive = { focus = DHGE_PRC_otto_braun_short_swift_thrusts }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_prc_mobile_line_chosen
+			add_power_balance_value = { id = DHGE_bop_PRC value = -0.15 }
+			add_ideas = DHGE_PRC_mobile_guerrilla_cadres
+			army_experience = 25
+			country_event = { id = DHGE_prc_cw.11 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_aid_fujian_19th_route
+		icon = GFX_SOV_Arise_for_Sacred_War
+		x = 18
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_fujian_envoy_crisis }
+		mutually_exclusive = { focus = DHGE_PRC_reject_fujian_bourgeois_faction }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_prc_fujian_aid_sent
+			add_war_support = 0.08
+			add_command_power = 25
+			if = {
+				limit = { country_exists = FUJ }
+				FUJ = {
+					add_opinion_modifier = { target = PRC modifier = large_increase }
+					if = { limit = { country_exists = PRC NOT = { tag = PRC } NOT = { has_war_with = PRC } } give_military_access = PRC }
+				}
+				if = { limit = { country_exists = FUJ NOT = { tag = FUJ } NOT = { has_war_with = FUJ } } give_military_access = FUJ }
+			}
+			country_event = { id = DHGE_prc_cw.12 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_reject_fujian_bourgeois_faction
+		icon = GFX_SOV_Direct_Rule_from_Moscow
+		x = 22
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_fujian_envoy_crisis }
+		mutually_exclusive = { focus = DHGE_PRC_aid_fujian_19th_route }
+		ai_will_do = {
+			factor = 30
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_prc_fujian_rejected
+			add_power_balance_value = { id = DHGE_bop_PRC value = 0.12 }
+			add_political_power = 40
+			add_stability = -0.04
+			country_event = { id = DHGE_prc_cw.13 }
+		}
+	}
+
+	# Row 3: Southern Rearguard (Chen Yi), Guangdong Passage, Guangchang vs Breaking 5th Encirclement & Radical Total War
+	focus = {
+		id = DHGE_PRC_chen_yi_southern_rearguard
+		icon = GFX_SOV_Fighting_on_Familiar_Ground
+		x = 2
+		y = 3
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_central_soviet_land_audit
+			focus = DHGE_PRC_guantian_arsenal
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			set_country_flag = DHGE_PRC_cab_chen_yi_unlocked
+			add_ideas = DHGE_PRC_southern_three_year_guerrillas
+			custom_effect_tooltip = DHGE_prc_tt_unlock_chen_yi
+			country_event = { id = DHGE_prc_cw.14 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_chen_jitang_secret_passage
+		icon = GFX_CHI_Minzu
+		x = 6
+		y = 3
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_fourth_front_nanjiang
+			focus = DHGE_PRC_otto_braun_short_swift_thrusts
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_gnd_passage_signed
+			add_political_power = 30
+			if = {
+				limit = { country_exists = GND }
+				GND = {
+					add_opinion_modifier = { target = PRC modifier = medium_increase }
+					country_event = { id = DHGE_prc_cw.16 days = 1 }
+				}
+			}
+			else = {
+				country_event = { id = DHGE_prc_cw.16 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_guangchang_bloodbath
+		icon = GFX_PRC_The_Long_March
+		x = 10
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_otto_braun_short_swift_thrusts }
+		available = { date > 1934.4.1 }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_long_march_handled
+			set_country_flag = DHGE_prc_long_march_active
+			add_manpower = -8000
+			army_experience = 30
+			country_event = { id = DHGE_prc_cw.15 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_break_fifth_encirclement
+		icon = GFX_SOV_Drive_them_to_their_Tombs
+		x = 15
+		y = 3
+		cost = 28
+		prerequisite = {
+			focus = DHGE_PRC_mao_mobile_counter_encirclement
+			focus = DHGE_PRC_aid_fujian_19th_route
 		}
 		ai_will_do = {
 			factor = 25
-			modifier = { factor = 25 is_historical_focus_on = yes }
-			modifier = { factor = 0 OR = { has_game_rule = { rule = DHGE_PRC_PATH option = WANG_MING } has_game_rule = { rule = DHGE_PRC_PATH option = ZHANG_GUOTAO } has_game_rule = { rule = DHGE_PRC_PATH option = ZHOU_UNITED } } }
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_fujian_saved_soviet
+			if = {
+				limit = { has_idea = DHGE_PRC_blockhouse_stranglehold }
+				remove_ideas = DHGE_PRC_blockhouse_stranglehold
+			}
+			if = {
+				limit = { has_idea = DHGE_PRC_blockade_encirclement }
+				remove_ideas = DHGE_PRC_blockade_encirclement
+			}
+			add_war_support = 0.10
+			army_experience = 35
+			country_event = { id = DHGE_prc_cw.17 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_fujian_jiangxi_red_corridor
+		icon = GFX_ENG_Burma_Road
+		x = 19
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_aid_fujian_19th_route }
+		ai_will_do = {
+			factor = 20
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_PRC_fujian_maritime_corridor
+			if = {
+				limit = { 595 = { is_controlled_by = ROOT } }
+				595 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else_if = {
+				limit = { 902 = { is_controlled_by = ROOT } }
+				902 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			country_event = { id = DHGE_prc_cw.19 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_radical_total_civil_war
+		icon = GFX_SPA_No_Pasaran
+		x = 23
+		y = 3
+		cost = 14
+		prerequisite = {
+			focus = DHGE_PRC_aid_fujian_19th_route
+			focus = DHGE_PRC_reject_fujian_bourgeois_faction
+		}
+		available = {
+			NOT = { has_war_with = CHI }
+			NOT = { has_global_flag = DHGE_xian_settled }
+			date < 1937.7.7
+		}
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_war_support = 0.12
+			add_threat = 5
+			log = "DHGE_WAR_DECL src=DHGE_prc_focus.txt actor=[ROOT.GetTag] target=CHI date=[GetDateText]"
+			declare_war_on = {
+				target = CHI
+				type = annex_everything
+			}
+			country_event = { id = DHGE_prc_cw.33 }
+			custom_effect_tooltip = DHGE_prc_tt_total_war_dmz_warning
+		}
+	}
+
+	# Row 4: Xiang River Breakout, Tongdao Turn & Alt-Hist South China Red Bastion
+	focus = {
+		id = DHGE_PRC_xiang_river_breakout
+		icon = GFX_SOV_Human_Wave
+		x = 8
+		y = 4
+		cost = 14
+		prerequisite = {
+			focus = DHGE_PRC_chen_jitang_secret_passage
+			focus = DHGE_PRC_guangchang_bloodbath
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_manpower = -6000
+			army_experience = 35
+			add_ideas = DHGE_PRC_long_march_crucible
+			country_event = { id = DHGE_prc_cw.20 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_tongdao_turn_to_guizhou
+		icon = GFX_PRC_8_Points_of_Attention
+		x = 12
+		y = 4
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_guangchang_bloodbath
+			focus = DHGE_PRC_break_fifth_encirclement
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_command_power = 30
+			add_political_power = 40
+			country_event = { id = DHGE_prc_cw.11 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_south_china_red_bastion
+		icon = GFX_SOV_Bolster_the_People
+		x = 18
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_PRC_break_fifth_encirclement }
+		prerequisite = { focus = DHGE_PRC_fujian_jiangxi_red_corridor }
+		ai_will_do = {
+			factor = 20
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			if = {
+				limit = { 862 = { is_controlled_by = ROOT } }
+				862 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			add_manpower = 45000
+			add_stability = 0.08
+		}
+	}
+
+	# Row 5: ZUNYI CONFERENCE REAL 12-SLOT CABINET RESHUFFLE & Field Column Reorganization
+	focus = {
+		id = DHGE_PRC_zunyi_conference
+		icon = GFX_PRC_Zunyi_Conference
+		x = 10
+		y = 5
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_xiang_river_breakout
+			focus = DHGE_PRC_tongdao_turn_to_guizhou
+		}
+		ai_will_do = { factor = 80 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_zunyi_held
+			set_country_flag = DHGE_PRC_cab_deng_xiaoping_unlocked
+			add_political_power = 65
+			custom_effect_tooltip = DHGE_prc_tt_zunyi_cabinet_reshuffle
+			country_event = { id = DHGE_prc_cw.18 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_red_army_reorganization_guizhou
+		icon = GFX_CHI_Promote_Competent_Officers
+		x = 15
+		y = 5
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_tongdao_turn_to_guizhou
+			focus = DHGE_PRC_south_china_red_bastion
+		}
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = PRC_Conflicted_Military_1 }
+				swap_ideas = {
+					remove_idea = PRC_Conflicted_Military_1
+					add_idea = DHGE_PRC_zunyi_troika_command
+				}
+			}
+			else_if = {
+				limit = { has_idea = DHGE_PRC_braun_fortress_doctrine }
+				swap_ideas = {
+					remove_idea = DHGE_PRC_braun_fortress_doctrine
+					add_idea = DHGE_PRC_zunyi_troika_command
+				}
+			}
+			else = {
+				add_ideas = DHGE_PRC_zunyi_troika_command
+			}
+			army_experience = 25
+		}
+	}
+
+	# Row 6: Four Crossings of Chishui, Luding Bridge & Maoergai Zhang Guotao Split
+	focus = {
+		id = DHGE_PRC_four_crossings_chishui
+		icon = GFX_SOV_Fighting_on_Their_Ground
+		x = 8
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_zunyi_conference }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			army_experience = 35
+			add_command_power = 30
+			add_tech_bonus = { name = DHGE_prc_maneuver_study bonus = 0.75 uses = 1 category = land_doctrine }
+			country_event = { id = DHGE_prc_cw.21 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_luding_bridge_snow_mountains
+		icon = GFX_SOV_General_Winter
+		x = 12
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_zunyi_conference }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_prc_mountain_bonus bonus = 0.75 uses = 1 category = mountaineers_tech }
+			add_war_support = 0.06
+			country_event = { id = DHGE_prc_cw.23 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_maoergai_junction_split
+		icon = GFX_SOV_A_Second_Power_Struggle
+		x = 16
+		y = 6
+		cost = 14
+		prerequisite = {
+			focus = DHGE_PRC_zunyi_conference
+			focus = DHGE_PRC_red_army_reorganization_guizhou
+		}
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_maoergai_fired
+			add_political_power = 35
+			country_event = { id = DHGE_prc_cw.22 }
+		}
+	}
+
+	# Row 7: Lazikou (GSU 920), Wuqizhen/Yan'an (622), West Route Army / Northwest Corridor (preserved external ID!)
+	focus = {
+		id = DHGE_PRC_lazikou_breakthrough
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 8
+		y = 7
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_four_crossings_chishui
+			focus = DHGE_PRC_luding_bridge_snow_mountains
+		}
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_lazikou_fired
+			army_experience = 25
+			add_command_power = 20
+			country_event = { id = DHGE_prc_cw.25 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_wuqizhen_yanan_foothold
+		icon = GFX_PRC_Peoples_Liberation_Army
+		x = 12
+		y = 7
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_luding_bridge_snow_mountains }
+		prerequisite = { focus = DHGE_PRC_maoergai_junction_split }
+		ai_will_do = { factor = 60 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_yanan_arrived
+			add_ideas = DHGE_PRC_shaanbei_sanctuary
+			if = {
+				limit = { NOT = { 622 = { is_owned_by = ROOT } } NOT = { has_country_flag = DHGE_prc_fujian_saved_soviet } }
+				transfer_state = 622
+				set_capital = { state = 622 }
+			}
+			country_event = { id = DHGE_prc_cw.27 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_northwest_corridor
+		icon = GFX_SOV_BT_Cavalry_Tanks
+		x = 17
+		y = 7
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_maoergai_junction_split }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			army_experience = 25
+			add_war_support = 0.06
+			country_event = { id = DHGE_prc_cw.29 }
+		}
+	}
+
+	# Row 8: 1936 Eastern Expedition (SHX), Zhiluozhen (NEA/NWB), Wayaobao United Front
+	focus = {
+		id = DHGE_PRC_eastern_expedition_shanxi
+		icon = GFX_CHI_Treat_The_Heart_Disease
+		x = 8
+		y = 8
+		cost = 28
+		prerequisite = {
+			focus = DHGE_PRC_lazikou_breakthrough
+			focus = DHGE_PRC_wuqizhen_yanan_foothold
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_manpower = 18000
+			add_to_variable = { money = 25 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 750 producer = SHX }
+			country_event = { id = DHGE_prc_cw.28 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_zhiluozhen_victory
+		icon = GFX_SOV_Call_upon_the_Red_Vanguard
+		x = 12
+		y = 8
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_wuqizhen_yanan_foothold }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			army_experience = 30
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1000 producer = NEA }
+			if = {
+				limit = { country_exists = NEA }
+				NEA = { add_opinion_modifier = { target = PRC modifier = medium_increase } }
+			}
+			country_event = { id = DHGE_prc_cw.30 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_wayao_bao_united_front_line
+		icon = GFX_FRA_Form_a_National_Union
+		x = 16
+		y = 8
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_wuqizhen_yanan_foothold
+			focus = DHGE_PRC_northwest_corridor
+		}
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_political_power = 55
+			add_stability = 0.06
+			add_to_variable = { global.DHGE_uf_cooperation = 10 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			country_event = { id = DHGE_prc_cw.31 }
+		}
+	}
+
+	# Row 9-10: Xi'an Incident Mediation & Act I -> Act II Dynamic Switch
+	focus = {
+		id = DHGE_PRC_xian_incident_mediation
+		icon = GFX_CHI_Xian_Incident
+		x = 12
+		y = 9
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_eastern_expedition_shanxi
+			focus = DHGE_PRC_zhiluozhen_victory
+			focus = DHGE_PRC_wayao_bao_united_front_line
+		}
+		ai_will_do = { factor = 85 }
+		completion_reward = {
+			add_political_power = 60
+			add_to_variable = { global.DHGE_uf_cooperation = 15 }
+			subtract_from_variable = { global.DHGE_uf_friction = 10 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			country_event = { id = DHGE_prc_cw.32 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_transition_act2_resistance
+		icon = GFX_PRC_War_of_National_Liberation
+		x = 12
+		y = 10
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_xian_incident_mediation }
+		available = { OR = { date > 1936.12.12 has_global_flag = DHGE_xian_settled has_war_with = JAP CHI = { has_war_with = JAP } } }
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_act2_loaded
+			set_global_flag = DHGE_prc_act2_started
+			add_war_support = 0.08
+			custom_effect_tooltip = DHGE_prc_tt_load_act2
+			country_event = { id = DHGE_prc_cw.35 }
+			hidden_effect = {
+				load_focus_tree = {
+					tree = DHGE_PRC_act2_yanan_resistance
+					keep_completed = no
+				}
+			}
+		}
+	}
+}
+
+###############################################################################
+# ACT II (1937-1945): YAN'AN, EIGHTH ROUTE & NEW FOURTH ARMIES, RESISTANCE (36 Focuses)
+###############################################################################
+focus_tree = {
+	id = DHGE_PRC_act2_yanan_resistance
+	country = { factor = 0 }
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 2200 y = 1200 }
+
+	# Row 0: Opening War of Resistance (preserved bookmark ID!)
+	focus = {
+		id = DHGE_PRC_war_of_resistance
+		icon = GFX_PRC_War_of_National_Liberation
+		x = 12
+		y = 0
+		cost = 14
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			set_global_flag = DHGE_prc_act2_started
+			add_war_support = 0.10
+			add_command_power = 30
+			if = {
+				limit = { has_idea = DHGE_PRC_blockhouse_stranglehold }
+				remove_ideas = DHGE_PRC_blockhouse_stranglehold
+			}
+			country_event = { id = DHGE_prc_cw.36 }
+		}
+	}
+
+	# Row 1: Luochuan, Eighth Route Army, New Fourth Army, Chongqing Liaison (preserved external ID!)
+	focus = {
+		id = DHGE_PRC_luochuan_conference
+		icon = GFX_PRC_Zunyi_Conference
+		x = 4
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_war_of_resistance }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_political_power = 60
+			add_stability = 0.05
+			country_event = { id = DHGE_prc_cw.37 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_eighth_route_army_reorg
+		icon = GFX_PRC_Chinese_Red_Army
+		x = 10
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_war_of_resistance }
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			set_country_flag = DHGE_PRC_cab_deng_xiaoping_unlocked
+			add_ideas = DHGE_PRC_eighth_route_regulars
+			DHGE_PRC_spawn_pla_guards_effect = yes
+			custom_effect_tooltip = DHGE_prc_tt_unlock_deng_xiaoping
+			country_event = { id = DHGE_prc_cw.38 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_new_fourth_army_south
+		icon = GFX_PRC_Peoples_Liberation_Army
+		x = 15
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_war_of_resistance }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			set_country_flag = DHGE_PRC_cab_chen_yi_unlocked
+			set_country_flag = DHGE_PRC_cab_su_yu_unlocked
+			add_ideas = DHGE_PRC_new_fourth_jiangnan_corps
+			add_manpower = 28000
+			custom_effect_tooltip = DHGE_prc_tt_unlock_su_yu
+			country_event = { id = DHGE_prc_cw.39 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_xian_accord
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 21
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_war_of_resistance }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_united_front_spirit
+			add_to_variable = { global.DHGE_uf_cooperation = 12 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			country_event = { id = DHGE_prc_cw.40 }
+		}
+	}
+
+	# Row 2: On Protracted War, Kangda, Pingxingguan, Zhu De Combined Arms, Enemy-Rear Bases & Stipends
+	focus = {
+		id = DHGE_PRC_protracted_war
+		icon = GFX_PRC_Mao_Zedong
+		x = 2
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_luochuan_conference }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_protracted_war_idea
+			army_experience = 35
+			country_event = { id = DHGE_prc_cw.41 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_kangda_military_academy
+		icon = GFX_SPA_1933_Continue_The_School_Program
+		x = 6
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_luochuan_conference }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_kangda_cadre_pipeline
+			add_tech_bonus = { name = DHGE_prc_kangda_doctrine bonus = 0.75 uses = 2 category = land_doctrine }
+			country_event = { id = DHGE_prc_cw.42 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_pingxingguan_ambush
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 9
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_eighth_route_army_reorg }
+		ai_will_do = { factor = 50 }
+		completion_reward = {
+			army_experience = 30
+			add_war_support = 0.08
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 producer = JAP }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 36 producer = JAP }
+			country_event = { id = DHGE_prc_cw.43 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_zhu_de_combined_arms
+		icon = GFX_PRC_PLA
+		x = 12
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_eighth_route_army_reorg }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			DHGE_CHI_step_down_army_effect = yes
+			add_tech_bonus = { name = DHGE_prc_support_reorg bonus = 0.75 uses = 2 category = support_tech }
+			army_experience = 30
+			country_event = { id = DHGE_prc_cw.44 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_jin_cha_ji_base
+		icon = GFX_SOV_Fighting_on_Familiar_Ground
+		x = 15
+		y = 2
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_eighth_route_army_reorg
+			focus = DHGE_PRC_new_fourth_army_south
+		}
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_enemy_rear_base_network
+			add_to_variable = { DHGE_prc_guerrilla_bases = 2 }
+			add_manpower = 35000
+			country_event = { id = DHGE_prc_cw.45 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_shandong_jianghuai_bases
+		icon = GFX_SOV_Fighting_on_Their_Ground
+		x = 18
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_new_fourth_army_south }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_to_variable = { DHGE_prc_guerrilla_bases = 2 }
+			add_manpower = 30000
+			add_to_variable = { global.DHGE_uf_friction = 8 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			country_event = { id = DHGE_prc_cw.46 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_wartime_stipend_negotiations
+		icon = GFX_CHI_Coerce_Shanghai_Merchants
+		x = 22
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_xian_accord }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = CHI NOT = { has_war_with = CHI } }
+				CHI = { country_event = { id = DHGE_prc_cw.47 days = 2 } }
+			}
+			else = {
+				add_to_variable = { money = 25 }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 600 producer = PRC }
+			}
+			custom_effect_tooltip = DHGE_prc_tt_chongqing_stipend
+		}
+	}
+
+	# Row 3: Nanniwan Production, Cave Arsenals, Tunnel Warfare, Hundred Regiments, Huangqiao & Three-Thirds
+	focus = {
+		id = DHGE_PRC_nanniwan_great_production
+		icon = GFX_SOV_Breadbasket_of_the_Union
+		x = 2
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_protracted_war }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_self_reliance
+			if = {
+				limit = { 622 = { is_controlled_by = ROOT } }
+				622 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			country_event = { id = DHGE_prc_cw.48 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_yanan_cave_arsenals
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 5
+		y = 3
+		cost = 28
+		prerequisite = {
+			focus = DHGE_PRC_protracted_war
+			focus = DHGE_PRC_kangda_military_academy
+		}
+		ai_will_do = { factor = 38 }
+		completion_reward = {
+			if = {
+				limit = { 622 = { is_controlled_by = ROOT } }
+				622 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1200 producer = PRC }
+			country_event = { id = DHGE_prc_cw.49 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_rail_guerrilla_warfare
+		icon = GFX_ENG_Burma_Road
+		x = 9
+		y = 3
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_pingxingguan_ambush
+			focus = DHGE_PRC_zhu_de_combined_arms
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_tunnel_and_mine_warfare
+			add_tech_bonus = { name = DHGE_prc_eng_tech bonus = 0.75 uses = 1 category = engineers_tech }
+			country_event = { id = DHGE_prc_cw.50 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_hundred_regiments
+		icon = GFX_SOV_Arise_for_Sacred_War
+		x = 13
+		y = 3
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_zhu_de_combined_arms }
+		prerequisite = { focus = DHGE_PRC_jin_cha_ji_base }
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			add_timed_idea = { idea = DHGE_PRC_hundred_regiments_surge days = 240 }
+			add_ideas = DHGE_PRC_guerrilla_ocean
+			every_state = {
+				limit = {
+					OR = { state = 614 state = 615 state = 597 state = 1034 }
+					controller = { OR = { original_tag = JAP original_tag = MAN original_tag = NCG original_tag = WJW } }
+				}
+				if = { limit = { has_resistance = yes } add_resistance = 25 }
+				damage_building = { type = infrastructure damage = 1.0 }
+			}
+			country_event = { id = DHGE_prc_cw.51 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_huangqiao_jiangbei_expansion
+		icon = GFX_SOV_Call_upon_the_Red_Vanguard
+		x = 17
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_shandong_jianghuai_bases }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_to_variable = { global.DHGE_uf_friction = 14 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			add_manpower = 25000
+			army_experience = 20
+			country_event = { id = DHGE_prc_cw.52 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_united_front_three_thirds
+		icon = GFX_CHI_Minsheng
+		x = 21
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_wartime_stipend_negotiations }
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_three_thirds_democracy
+			add_to_variable = { global.DHGE_uf_cooperation = 10 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			country_event = { id = DHGE_prc_cw.53 }
+		}
+	}
+
+	# Row 4: Yanchang Oil & Coal, Anti-Mopping-Up Defense & 1941 Wannan Crisis
+	focus = {
+		id = DHGE_PRC_yanchang_oil_coal_drive
+		icon = GFX_SOV_Five_Year_Plan
+		x = 2
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_nanniwan_great_production }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { 622 = { is_controlled_by = ROOT } }
+				622 = {
+					add_resource = { type = oil amount = 12 }
+					add_resource = { type = steel amount = 16 }
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_resource = { type = oil amount = 12 }
+					add_resource = { type = steel amount = 16 }
+				}
+			}
+			country_event = { id = DHGE_prc_cw.54 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_anti_mopping_up_defense
+		icon = GFX_UN_No_Step_Back
+		x = 9
+		y = 4
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_rail_guerrilla_warfare
+			focus = DHGE_PRC_hundred_regiments
+		}
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			DHGE_CHI_step_down_army_effect = yes
+			add_stability = 0.05
+			add_war_support = 0.06
+			country_event = { id = DHGE_prc_cw.56 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_wannan_crisis_response
+		icon = GFX_CHI_Limit_Kuomintang_Membership
+		x = 16
+		y = 4
+		cost = 14
+		prerequisite = {
+			focus = DHGE_PRC_hundred_regiments
+			focus = DHGE_PRC_huangqiao_jiangbei_expansion
+			focus = DHGE_PRC_united_front_three_thirds
+		}
+		ai_will_do = { factor = 60 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_wannan_fired
+			add_political_power = 40
+			country_event = { id = DHGE_prc_cw.55 }
+		}
+	}
+
+	# Row 5: Yan'an Rectification + Wannan Fork (Historical Rebuild vs Alt-Hist Break)
+	focus = {
+		id = DHGE_PRC_yanan_rectification
+		icon = GFX_PRC_8_Points_of_Attention
+		x = 5
+		y = 5
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_yanan_cave_arsenals }
+		prerequisite = { focus = DHGE_PRC_yanchang_oil_coal_drive }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_yanan_rectification_unity
+			add_power_balance_value = { id = DHGE_bop_PRC value = -0.15 }
+			country_event = { id = DHGE_prc_cw.59 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_rebuild_new_fourth_army
+		icon = GFX_FRA_Form_a_National_Union
+		x = 13
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_wannan_crisis_response }
+		mutually_exclusive = { focus = DHGE_PRC_break_with_chongqing_wartime }
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_prc_wannan_restrained
+			subtract_from_variable = { global.DHGE_uf_friction = 15 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			add_manpower = 35000
+			army_experience = 25
+			country_event = { id = DHGE_prc_cw.57 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_break_with_chongqing_wartime
+		icon = GFX_SPA_No_Pasaran
+		x = 19
+		y = 5
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_wannan_crisis_response }
+		mutually_exclusive = { focus = DHGE_PRC_rebuild_new_fourth_army }
+		available = {
+			OR = {
+				date > 1941.1.1
+				has_war_with = CHI
+				is_historical_focus_on = no
+			}
+		}
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_prc_wannan_rupture
+			set_variable = { global.DHGE_uf_friction = 100 }
+			set_variable = { global.DHGE_uf_cooperation = 0 }
+			add_war_support = 0.12
+			if = {
+				limit = { is_in_faction_with = CHI }
+				leave_faction = yes
+			}
+			country_event = { id = DHGE_prc_cw.58 }
+		}
+	}
+
+	# Row 6: Yan'an Talks, Better Troops/Simpler Admin, NAJ Scouts, Su Yu Corps & US Dixie Mission
+	focus = {
+		id = DHGE_PRC_yanan_literary_talks
+		icon = GFX_SOV_Bolster_the_People
+		x = 2
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_yanan_rectification }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_war_support = 0.08
+			add_manpower = 35000
+			country_event = { id = DHGE_prc_cw.60 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_crack_troops_simple_admin
+		icon = GFX_SOV_Compulsory_Government_Loans
+		x = 6
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_yanan_rectification }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_crack_troops_simple_admin_spirit
+			add_political_power = 45
+			country_event = { id = DHGE_prc_cw.61 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_link_northeast_naj_scouts
+		icon = GFX_MAN_Invite_Japanese_Leftists
+		x = 10
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_anti_mopping_up_defense }
+		prerequisite = { focus = DHGE_PRC_rebuild_new_fourth_army }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_jireliao_corridor_ready
+			add_command_power = 25
+			if = {
+				limit = { country_exists = NAJ }
+				NAJ = { add_opinion_modifier = { target = PRC modifier = large_increase } }
+			}
+			country_event = { id = DHGE_prc_cw.62 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_su_yu_central_china_corps
+		icon = GFX_SOV_Drive_them_to_their_Tombs
+		x = 15
+		y = 6
+		cost = 28
+		prerequisite = {
+			focus = DHGE_PRC_rebuild_new_fourth_army
+			focus = DHGE_PRC_break_with_chongqing_wartime
+		}
+		ai_will_do = { factor = 38 }
+		completion_reward = {
+			set_country_flag = DHGE_PRC_cab_su_yu_unlocked
+			DHGE_PRC_spawn_pla_guards_effect = yes
+			add_tech_bonus = { name = DHGE_prc_inf_weapons bonus = 0.75 uses = 2 category = infantry_weapons }
+			country_event = { id = DHGE_prc_cw.63 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_us_dixie_mission
+		icon = GFX_USA_A_Defence_against_Aggression
+		x = 20
+		y = 6
+		cost = 14
+		prerequisite = {
+			focus = DHGE_PRC_rebuild_new_fourth_army
+			focus = DHGE_PRC_break_with_chongqing_wartime
+		}
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_dixie_fired
+			add_ideas = DHGE_PRC_dixie_mission_channel
+			if = {
+				limit = { country_exists = USA }
+				USA = { country_event = { id = DHGE_prc_cw.64 days = 2 } }
+			}
+			else = {
+				country_event = { id = DHGE_prc_cw.64 }
+			}
+		}
+	}
+
+	# Row 7: 7th Party Congress, Liberated Areas Counteroffensive, Bethune Hospitals & Hurley Talks
+	focus = {
+		id = DHGE_PRC_seventh_party_congress
+		icon = GFX_SOV_Constitution
+		x = 4
+		y = 7
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_yanan_literary_talks }
+		prerequisite = { focus = DHGE_PRC_crack_troops_simple_admin }
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			add_political_power = 100
+			add_stability = 0.10
+			if = {
+				limit = { has_idea = DHGE_PRC_blockade_encirclement }
+				remove_ideas = DHGE_PRC_blockade_encirclement
+			}
+			country_event = { id = DHGE_prc_cw.65 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_liberated_areas_counteroffensive
+		icon = GFX_SOV_Arise_Our_Mighty_Land
+		x = 11
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_link_northeast_naj_scouts }
+		prerequisite = { focus = DHGE_PRC_su_yu_central_china_corps }
+		ai_will_do = { factor = 50 }
+		completion_reward = {
+			DHGE_CHI_step_down_army_effect = yes
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2000 producer = JAP }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 producer = JAP }
+			country_event = { id = DHGE_prc_cw.66 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_norman_bethune_medical_corps
+		icon = GFX_ENG_Expand_the_Emergency_Hospital_Service
+		x = 16
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_su_yu_central_china_corps }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_bethune_field_hospitals
+			add_tech_bonus = { name = DHGE_prc_hospital_bonus bonus = 1.0 uses = 2 category = hospital_tech }
+			country_event = { id = DHGE_prc_cw.67 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_hurley_yanan_talks
+		icon = GFX_UN_Together_for_Victory
+		x = 21
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_us_dixie_mission }
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { global.DHGE_uf_cooperation = 8 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			country_event = { id = DHGE_prc_cw.68 }
+		}
+	}
+
+	# Row 8-9: General Surrender Order, Shanhaiguan March & Act II -> Act III Dynamic Switch
+	focus = {
+		id = DHGE_PRC_zhu_de_general_surrender_order
+		icon = GFX_PRC_Peoples_Liberation_Army
+		x = 9
+		y = 8
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_seventh_party_congress }
+		prerequisite = { focus = DHGE_PRC_liberated_areas_counteroffensive }
+		ai_will_do = { factor = 75 }
+		completion_reward = {
+			add_command_power = 35
+			add_manpower = 60000
+			country_event = { id = DHGE_prc_cw.69 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_secure_shanhaiguan_corridor
+		icon = GFX_SOV_General_Winter
+		x = 16
+		y = 8
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_liberated_areas_counteroffensive
+			focus = DHGE_PRC_hurley_yanan_talks
+		}
+		ai_will_do = { factor = 65 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_manchuria_cadres_dispatched
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 200 producer = PRC }
+			country_event = { id = DHGE_prc_cw.71 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_transition_act3_postwar
+		icon = GFX_CHI_Dragon_Awakens
+		x = 12
+		y = 9
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_zhu_de_general_surrender_order }
+		prerequisite = { focus = DHGE_PRC_secure_shanhaiguan_corridor }
+		available = { OR = { has_global_flag = Victory_Over_Japan_Day date > 1945.8.15 AND = { date > 1940.1.1 NOT = { has_war_with = JAP } CHI = { NOT = { has_war_with = JAP } } OR = { NOT = { country_exists = MAN } JAP = { has_capitulated = yes } } } } }
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_act3_loaded
+			set_global_flag = DHGE_prc_act3_started
+			add_political_power = 60
+			custom_effect_tooltip = DHGE_prc_tt_load_act3
+			country_event = { id = DHGE_prc_cw.70 }
+			hidden_effect = {
+				load_focus_tree = {
+					tree = DHGE_PRC_act3_liberation_war
+					keep_completed = no
+				}
+			}
+		}
+	}
+}
+
+###############################################################################
+# ACT III (1945-1949): CHONGQING TALKS, MANCHURIA, THREE CAMPAIGNS & 4 PATHS (34 Focuses)
+###############################################################################
+focus_tree = {
+	id = DHGE_PRC_act3_liberation_war
+	country = { factor = 0 }
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 2600 y = 1200 }
+
+	# Row 0: Postwar Opening — Chongqing Negotiations & Double Tenth Agreement
+	focus = {
+		id = DHGE_PRC_chongqing_negotiations
+		icon = GFX_SOV_A_Meeting_in_Yalta
+		x = 12
+		y = 0
+		cost = 14
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			set_global_flag = DHGE_prc_act3_started
+			add_political_power = 60
+			country_event = { id = DHGE_prc_cw.72 }
+		}
+	}
+
+	# Row 1: Race for Manchuria, Marshall Mediation & Central Leadership Settlement
+	focus = {
+		id = DHGE_PRC_race_for_manchuria
+		icon = GFX_MAN_Five_Races_under_One_Union
+		x = 4
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_chongqing_negotiations }
+		ai_will_do = { factor = 65 }
+		completion_reward = {
+			add_command_power = 30
+			add_war_support = 0.06
+			country_event = { id = DHGE_prc_cw.73 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_marshall_mediation_pcc
+		icon = GFX_UN_General_Assembly
+		x = 12
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_chongqing_negotiations }
+		ai_will_do = { factor = 60 }
+		completion_reward = {
+			add_political_power = 45
+			country_event = { id = DHGE_prc_cw.74 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_leadership_settlement_postwar
+		icon = GFX_PRC_Zunyi_Conference
+		x = 22
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_chongqing_negotiations }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_political_power = 50
+			add_stability = 0.05
+			country_event = { id = DHGE_prc_cw.75 }
+		}
+	}
+
+	# Row 2: Manchuria Linkups (NAJ/SOV), Siping Truce, Civil War vs Coalition Fork & 4 Leadership Paths
+	focus = {
+		id = DHGE_PRC_absorb_naj_northeast_army
+		icon = GFX_SOV_General_Winter
+		x = 2
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_race_for_manchuria }
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_naj_merged
+			add_ideas = DHGE_PRC_northeast_democratic_united_army
+			DHGE_PRC_spawn_pla_guards_effect = yes
+			country_event = { id = DHGE_prc_cw.76 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_soviet_kwantung_arsenals
+		icon = GFX_SOV_Btr60
+		x = 6
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_race_for_manchuria }
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3500 producer = SOV }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 180 producer = SOV }
+			add_equipment_to_stockpile = { type = Light_Tank_equipment_1936 amount = 45 producer = SOV }
+			country_event = { id = DHGE_prc_cw.77 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_siping_defense_june_truce
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 10
+		y = 2
+		cost = 14
+		prerequisite = {
+			focus = DHGE_PRC_race_for_manchuria
+			focus = DHGE_PRC_marshall_mediation_pcc
+		}
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			army_experience = 30
+			add_manpower = 40000
+			country_event = { id = DHGE_prc_cw.78 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_june_1946_liberation_war
+		icon = GFX_PRC_War_of_National_Liberation
+		x = 14
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_marshall_mediation_pcc }
+		mutually_exclusive = { focus = DHGE_PRC_peaceful_coalition_republic }
+		available = { date > 1946.5.1 }
+		ai_will_do = {
+			factor = 50
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_global_flag = DHGE_prc_liberation_war_active
+			add_war_support = 0.12
+			if = {
+				limit = { is_in_faction_with = CHI }
+				leave_faction = yes
+			}
+			country_event = { id = DHGE_prc_cw.79 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_peaceful_coalition_republic
+		icon = GFX_FRA_Constitution
+		x = 17
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_marshall_mediation_pcc }
+		mutually_exclusive = { focus = DHGE_PRC_june_1946_liberation_war }
+		available = {
+			NOT = { has_war_with = CHI }
+			check_variable = { var = global.DHGE_uf_cooperation value = 45 compare = greater_than_or_equals }
+		}
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_global_flag = DHGE_prc_peaceful_coalition_agreed
+			add_ideas = DHGE_PRC_peaceful_coalition_compact
+			add_stability = 0.12
+			country_event = { id = DHGE_prc_cw.80 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_mao_yanan
+		icon = GFX_PRC_Mao_Zedong
+		x = 20
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_leadership_settlement_postwar }
+		mutually_exclusive = { focus = DHGE_PRC_wangming_comintern }
+		mutually_exclusive = { focus = DHGE_PRC_zhou_united_front }
+		mutually_exclusive = { focus = DHGE_PRC_guotao_line }
+		ai_will_do = {
+			factor = 30
+			modifier = { factor = 10 is_historical_focus_on = yes }
+			modifier = {
+				factor = 0
+				OR = {
+					has_game_rule = { rule = DHGE_PRC_PATH option = WANG_MING }
+					has_game_rule = { rule = DHGE_PRC_PATH option = ZHANG_GUOTAO }
+					has_game_rule = { rule = DHGE_PRC_PATH option = ZHOU_UNITED }
+				}
+			}
 		}
 		completion_reward = {
 			set_country_flag = DHGE_PRC_mao_active
 			set_cosmetic_tag = PRC_CPC
-			if = { limit = { has_character = PRC_Mao_Zedong } promote_character = PRC_Mao_Zedong add_country_leader_trait = DHGE_trait_peoples_strategist }
-			news_event = { id = DHGE_prc_news.1 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-			set_variable = { DHGE_content_recommended_profile = 5 }
-			set_variable = { DHGE_content_recommended_war_year = 1938 }
-			set_variable = { DHGE_content_war_urgency_bias = 15 }
-			set_country_flag = DHGE_ai_stance_PRC_guerrilla_base
-			country_event = { id = DHGE_v3_core.304 days = 3 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_agrarian_revolution
-		icon = GFX_GENERIC_Abolish_the_Agrarian_Decrees
-		x = 0
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_mao_yanan }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_ideas = DHGE_PRC_land_revolution
-			add_manpower = 120000
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_protracted_war
-		icon = GFX_PRC_The_Long_March
-		x = 2
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_mao_yanan }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_ideas = DHGE_PRC_protracted_war_idea
-			army_experience = 40
-			country_event = { id = DHGE_prc.2 days = 5 }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			country_event = { id = DHGE_v3_core.307 days = 3 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_yanan_rectification
-		icon = GFX_PRC_8_Points_of_Attention
-		x = 4
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_mao_yanan }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_political_power = 100
-			add_tech_bonus = { name = DHGE_PRC_doctrine_study bonus = 0.5 uses = 1 category = infantry_weapons }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_hundred_regiments
-		icon = GFX_PRC_Chinese_Red_Army
-		x = 1
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_agrarian_revolution }
-		prerequisite = { focus = DHGE_PRC_protracted_war }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_ideas = DHGE_PRC_guerrilla_ocean
-			DHGE_PRC_spawn_pla_guards_effect = yes
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_new_democracy
-		icon = GFX_GENERIC_New_Constitution
-		x = 3
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_protracted_war }
-		prerequisite = { focus = DHGE_PRC_yanan_rectification }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_stability = 0.12
-			add_political_power = 120
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			country_event = { id = DHGE_v3_core.310 days = 3 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_red_star_over_china
-		icon = GFX_PRC_Fortify_Jiangxi_Soviet
-		x = 2
-		y = 4
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_hundred_regiments }
-		prerequisite = { focus = DHGE_PRC_new_democracy }
-		available = {
-			OR = {
-				date > 1938.1.1
-				has_war_with = JAP
-			}
-		}
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_ideas = DHGE_PRC_red_star_idea
-			add_war_support = 0.12
-			if = { limit = { NOT = { has_global_flag = DHGE_se_fired_10 } } set_global_flag = DHGE_se_fired_10 set_variable = { global.DHGE_se_pending = 10 } DHGE_fire_super_event_effect = yes }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_wangming_comintern
-		icon = GFX_PRC_Wang_Ming
-		x = 7
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_PRC_red_banner_crossroads }
-		mutually_exclusive = { focus = DHGE_PRC_mao_yanan }
-		mutually_exclusive = { focus = DHGE_PRC_guotao_line }
-		mutually_exclusive = { focus = DHGE_PRC_zhou_united_front }
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_PRC_wangming_tt
-					has_country_flag = DHGE_unlock_PRC_wangming
+			if = {
+				limit = { has_character = PRC_Mao_Zedong }
+				if = {
+					limit = { PRC_Mao_Zedong = { can_be_country_leader = yes } }
+					promote_character = {
+						character = PRC_Mao_Zedong
+						ideology = maoism
+					}
 				}
-				AND = {
-					SOV = { exists = yes has_government = communist }
-					power_balance_value = { id = DHGE_bop_PRC value > 0.25 }
-				}
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						has_game_rule = { rule = DHGE_PRC_PATH option = WANG_MING }
-						AND = { is_historical_focus_on = no date > 1933.9.1 }
+				else = {
+					add_country_leader_role = {
+						character = PRC_Mao_Zedong
+						promote_leader = yes
+						country_leader = {
+							ideology = maoism
+							expire = "1976.9.9.1"
+							traits = { POSITION_Chairman SUBIDEOLOGY_Maoism DHGE_trait_peoples_strategist }
+						}
 					}
 				}
 			}
+			country_event = { id = DHGE_prc_cw.81 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_wangming_comintern
+		icon = GFX_PRC_Wang_Ming
+		x = 22
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_leadership_settlement_postwar }
+		mutually_exclusive = { focus = DHGE_PRC_mao_yanan }
+		mutually_exclusive = { focus = DHGE_PRC_zhou_united_front }
+		mutually_exclusive = { focus = DHGE_PRC_guotao_line }
+		available = {
+			OR = {
+				has_country_flag = DHGE_unlock_PRC_wangming
+				has_country_flag = DHGE_prc_braun_line_chosen
+				SOV = { exists = yes has_government = communist }
+			}
 		}
 		ai_will_do = {
-			factor = 12
+			factor = 10
 			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_PRC_PATH option = WANG_MING } } }
-			modifier = { factor = 25 has_game_rule = { rule = DHGE_PRC_PATH option = WANG_MING } }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_PRC_wangming }
-		}
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
+			modifier = { factor = 30 has_game_rule = { rule = DHGE_PRC_PATH option = WANG_MING } }
 		}
 		completion_reward = {
 			set_country_flag = DHGE_PRC_wangming_active
-			set_cosmetic_tag = PRC_CSR
-			promote_character = PRC_Wang_Ming
-			add_country_leader_trait = DHGE_trait_world_revolutionary
-			news_event = { id = DHGE_prc_news.2 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-			set_variable = { DHGE_content_recommended_profile = 2 }
-			set_variable = { DHGE_content_recommended_war_year = 1938 }
-			set_variable = { DHGE_content_war_urgency_bias = 10 }
-			set_country_flag = DHGE_ai_stance_PRC_regular_counter
-			country_event = { id = DHGE_v3_core.313 days = 3 }
+			set_cosmetic_tag = DHGE_PRC_SOVIET_REP
+			if = {
+				limit = { has_character = PRC_Wang_Ming }
+				promote_character = PRC_Wang_Ming
+				add_country_leader_trait = DHGE_trait_world_revolutionary
+			}
+			country_event = { id = DHGE_prc_cw.82 }
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_soviet_advisors
-		icon = GFX_GENERIC_Ideology_Military_Dictatorship
-		x = 6
+		id = DHGE_PRC_zhou_united_front
+		icon = GFX_CHI_Minquan
+		x = 24
 		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_wangming_comintern }
-		ai_will_do = { factor = 20 }
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_leadership_settlement_postwar }
+		mutually_exclusive = { focus = DHGE_PRC_mao_yanan }
+		mutually_exclusive = { focus = DHGE_PRC_wangming_comintern }
+		mutually_exclusive = { focus = DHGE_PRC_guotao_line }
+		available = {
+			OR = {
+				has_country_flag = DHGE_unlock_PRC_zhou
+				has_global_flag = DHGE_prc_peaceful_coalition_agreed
+				check_variable = { var = global.DHGE_uf_cooperation value = 35 compare = greater_than_or_equals }
+			}
+		}
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_PRC_PATH option = ZHOU_UNITED } } }
+			modifier = { factor = 30 has_game_rule = { rule = DHGE_PRC_PATH option = ZHOU_UNITED } }
+		}
 		completion_reward = {
-			add_ideas = DHGE_PRC_soviet_mission
-			add_tech_bonus = { name = DHGE_PRC_arm bonus = 1.0 uses = 2 category = armor }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			country_event = { id = DHGE_v3_core.316 days = 3 }
+			set_country_flag = DHGE_PRC_zhou_active
+			set_cosmetic_tag = DHGE_PRC_COALITION_REP
+			if = {
+				limit = { has_character = PRC_Zhou_Enlai }
+				if = { limit = { PRC_Zhou_Enlai = { can_be_country_leader = yes } } promote_character = { character = PRC_Zhou_Enlai ideology = marxism_leninism } } else = { add_country_leader_role = {
+					character = PRC_Zhou_Enlai
+					promote_leader = yes
+					country_leader = {
+						ideology = marxism_leninism
+						expire = "1976.1.8.1"
+						traits = { POSITION_Premier SUBIDEOLOGY_Marxism_Leninism DHGE_trait_modernizer_statesman }
+					}
+				} }
+			}
+			country_event = { id = DHGE_prc_cw.83 }
 		}
 	}
-	focus = {
-		id = DHGE_PRC_urban_vanguard
-		icon = GFX_PRC_PLA
-		x = 8
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_wangming_comintern }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_sino_soviet_pact
-		icon = GFX_GENERIC_Draw_Borders
-		x = 7
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_soviet_advisors }
-		prerequisite = { focus = DHGE_PRC_urban_vanguard }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_offsite_building = { type = arms_factory level = 1 }
-			add_tech_bonus = { name = DHGE_PRC_doctrine_study bonus = 0.5 uses = 1 category = infantry_weapons }
-			if = { limit = { SOV = { exists = yes has_government = communist } } add_opinion_modifier = { target = SOV modifier = large_increase } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
+
 	focus = {
 		id = DHGE_PRC_guotao_line
 		icon = GFX_PRC_Zhang_Guotao
-		x = 11
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_PRC_red_banner_crossroads }
+		x = 26
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_leadership_settlement_postwar }
 		mutually_exclusive = { focus = DHGE_PRC_mao_yanan }
 		mutually_exclusive = { focus = DHGE_PRC_wangming_comintern }
 		mutually_exclusive = { focus = DHGE_PRC_zhou_united_front }
 		available = {
 			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_PRC_guotao_tt
-					has_country_flag = DHGE_unlock_PRC_guotao
-				}
-				AND = {
-					power_balance_value = { id = DHGE_bop_PRC value < -0.30 }
-					has_war_support > 0.55
-				}
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						has_game_rule = { rule = DHGE_PRC_PATH option = ZHANG_GUOTAO }
-						AND = { is_historical_focus_on = no date > 1933.9.1 }
-					}
-				}
+				has_country_flag = DHGE_unlock_PRC_guotao
+				has_country_flag = DHGE_prc_guotao_ascendant
+				has_war_support > 0.60
 			}
 		}
 		ai_will_do = {
-			factor = 12
+			factor = 10
 			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_PRC_PATH option = ZHANG_GUOTAO } } }
-			modifier = { factor = 25 has_game_rule = { rule = DHGE_PRC_PATH option = ZHANG_GUOTAO } }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_PRC_guotao }
-		}
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
+			modifier = { factor = 30 has_game_rule = { rule = DHGE_PRC_PATH option = ZHANG_GUOTAO } }
 		}
 		completion_reward = {
 			set_country_flag = DHGE_PRC_guotao_active
 			set_cosmetic_tag = PRC_REDARMY
-			add_country_leader_role = { character = DHGE_PRC_Zhang_Guotao promote_leader = yes country_leader = { ideology = national_communism traits = { DHGE_trait_red_bonaparte } expire = "1965.1.1.1" } }
-			army_experience = 50
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			set_variable = { DHGE_content_recommended_profile = 2 }
-			set_variable = { DHGE_content_recommended_war_year = 1938 }
-			set_variable = { DHGE_content_war_urgency_bias = 15 }
-			set_country_flag = DHGE_ai_stance_PRC_regular_counter
-			country_event = { id = DHGE_v3_core.319 days = 3 }
+			if = {
+				limit = { has_character = DHGE_PRC_Zhang_Guotao }
+				if = { limit = { DHGE_PRC_Zhang_Guotao = { can_be_country_leader = yes } } promote_character = { character = DHGE_PRC_Zhang_Guotao ideology = national_communism } } else = { add_country_leader_role = {
+					character = DHGE_PRC_Zhang_Guotao
+					promote_leader = yes
+					country_leader = {
+						ideology = national_communism
+						expire = "1965.1.1.1"
+						traits = { POSITION_Chairman SUBIDEOLOGY_National_Communism DHGE_trait_red_bonaparte }
+					}
+				} }
+			}
+			country_event = { id = DHGE_prc_cw.84 }
 		}
 	}
+
+	# Row 3: Land Law Mobilization, Strategic Turning Point & 4 Leadership Path Pillars
 	focus = {
-		id = DHGE_PRC_northwest_corridor
-		icon = GFX_PRC_Otto_Braun_in_Command
-		x = 10
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_guotao_line }
-		ai_will_do = { factor = 20 }
+		id = DHGE_PRC_outline_land_law_1947
+		icon = GFX_SPA_1933_The_Agrarian_Reform
+		x = 4
+		y = 3
+		cost = 28
+		prerequisite = {
+			focus = DHGE_PRC_absorb_naj_northeast_army
+			focus = DHGE_PRC_soviet_kwantung_arsenals
+		}
+		ai_will_do = { factor = 55 }
 		completion_reward = {
-			DHGE_PRC_spawn_pla_guards_effect = yes
-			add_war_support = 0.10
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			add_to_variable = { DHGE_prc_land_reform_level = 2 }
+			clamp_variable = { var = DHGE_prc_land_reform_level min = 0 max = 4 }
+			add_ideas = DHGE_PRC_wheelbarrow_land_reform_logistics
+			add_manpower = 120000
+			country_event = { id = DHGE_prc_cw.85 }
 		}
 	}
+
+	focus = {
+		id = DHGE_PRC_defend_yanan_smash_focus
+		icon = GFX_SOV_Defense_of_the_Union
+		x = 10
+		y = 3
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_siping_defense_june_truce
+			focus = DHGE_PRC_june_1946_liberation_war
+		}
+		ai_will_do = { factor = 50 }
+		completion_reward = {
+			army_experience = 40
+			add_command_power = 30
+			DHGE_CHI_step_down_army_effect = yes
+			country_event = { id = DHGE_prc_cw.86 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_dabie_mountains_leap
+		icon = GFX_SOV_Arise_for_Sacred_War
+		x = 14
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_june_1946_liberation_war }
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_three_campaigns_momentum
+			add_war_support = 0.08
+			country_event = { id = DHGE_prc_cw.87 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_coalition_national_assembly
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 17
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_peaceful_coalition_republic }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_political_power = 90
+			add_stability = 0.10
+			country_event = { id = DHGE_prc_cw.88 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_agrarian_revolution
+		icon = GFX_SOV_Breadbasket_of_the_Union
+		x = 20
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_mao_yanan }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_land_revolution
+			add_manpower = 120000
+			country_event = { id = DHGE_prc_cw.89 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_soviet_advisors
+		icon = GFX_SOV_For_the_Soviet_Union
+		x = 22
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_wangming_comintern }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_soviet_mission
+			add_tech_bonus = { name = DHGE_prc_sov_armor bonus = 1.0 uses = 2 category = armor }
+			country_event = { id = DHGE_prc_cw.90 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_democratic_coalition
+		icon = GFX_FRA_Form_a_National_Union
+		x = 24
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_zhou_united_front }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_stability = 0.10
+			add_tech_bonus = { name = DHGE_prc_coalition_ind bonus = 0.75 uses = 2 category = industry }
+			country_event = { id = DHGE_prc_cw.91 }
+		}
+	}
+
 	focus = {
 		id = DHGE_PRC_iron_command
-		icon = GFX_UN_Combat_the_Rising_Red_Tide
-		x = 12
-		y = 2
-		cost = 35
+		icon = GFX_SOV_Form_Mass_NKVD_Troikas
+		x = 26
+		y = 3
+		cost = 28
 		prerequisite = { focus = DHGE_PRC_guotao_line }
-		ai_will_do = { factor = 20 }
+		ai_will_do = { factor = 45 }
 		completion_reward = {
 			add_ideas = DHGE_PRC_iron_front_army
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			army_experience = 40
+			country_event = { id = DHGE_prc_cw.92 }
 		}
 	}
+
+	# Row 4: THE THREE GREAT CAMPAIGNS (Liaoshen / Huaihai / Pingjin) & Leadership Milestones
+	focus = {
+		id = DHGE_PRC_liaoshen_campaign
+		icon = GFX_SOV_Drive_them_to_their_Tombs
+		x = 4
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_outline_land_law_1947 }
+		prerequisite = { focus = DHGE_PRC_defend_yanan_smash_focus }
+		ai_will_do = { factor = 65 }
+		completion_reward = {
+			add_command_power = 35
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 180 producer = PRC }
+			if = {
+				limit = { 1387 = { is_controlled_by = ROOT } }
+				1387 = { add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			}
+			country_event = { id = DHGE_prc_cw.93 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_huaihai_campaign
+		icon = GFX_PRC_Peoples_Liberation_Army
+		x = 10
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_outline_land_law_1947 }
+		prerequisite = { focus = DHGE_PRC_dabie_mountains_leap }
+		ai_will_do = { factor = 65 }
+		completion_reward = {
+			army_experience = 50
+			add_manpower = 80000
+			country_event = { id = DHGE_prc_cw.94 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_pingjin_fu_zuoyi_peace
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 15
+		y = 4
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_defend_yanan_smash_focus }
+		prerequisite = { focus = DHGE_PRC_dabie_mountains_leap }
+		ai_will_do = { factor = 70 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_fu_zuoyi_contacted
+			add_political_power = 50
+			country_event = { id = DHGE_prc_cw.95 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_new_democracy
+		icon = GFX_SOV_Constitution
+		x = 20
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_agrarian_revolution }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_stability = 0.10
+			add_political_power = 100
+			country_event = { id = DHGE_prc_cw.96 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_urban_vanguard
+		icon = GFX_SOV_Five_Year_Plan
+		x = 22
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_soviet_advisors }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			capital_scope = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_prc_cw.97 }
+		}
+	}
+
 	focus = {
 		id = DHGE_PRC_steel_red_army
-		icon = GFX_GENERIC_Military_Industrial_Complexes
-		x = 11
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_northwest_corridor }
+		icon = GFX_SOV_BT_Cavalry_Tanks
+		x = 26
+		y = 4
+		cost = 28
 		prerequisite = { focus = DHGE_PRC_iron_command }
-		ai_will_do = { factor = 20 }
+		ai_will_do = { factor = 45 }
 		completion_reward = {
 			add_ideas = DHGE_PRC_heavy_assault_doctrine
-			army_experience = 60
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			country_event = { id = DHGE_v3_core.322 days = 3 }
+			DHGE_PRC_spawn_pla_armor_effect = yes
+			country_event = { id = DHGE_prc_cw.98 }
 		}
 	}
+
+	# Row 5: Xibaipo Plenum, Beiping Peace Talks, Red Star & Sino-Soviet Pact
 	focus = {
-		id = DHGE_PRC_zhou_united_front
-		icon = GFX_PRC_War_of_National_Liberation
+		id = DHGE_PRC_xibaipo_second_plenum
+		icon = GFX_FRA_Establish_the_Commissariat_au_Plan
+		x = 6
+		y = 5
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_liaoshen_campaign
+			focus = DHGE_PRC_huaihai_campaign
+		}
+		ai_will_do = { factor = 60 }
+		completion_reward = {
+			add_political_power = 80
+			add_stability = 0.08
+			country_event = { id = DHGE_prc_cw.99 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_beiping_peace_ultimatum
+		icon = GFX_JAP_Negotiate_with_the_Dragon
+		x = 12
+		y = 5
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_huaihai_campaign }
+		prerequisite = { focus = DHGE_PRC_pingjin_fu_zuoyi_peace }
+		ai_will_do = { factor = 65 }
+		completion_reward = {
+			add_political_power = 40
+			country_event = { id = DHGE_prc_cw.101 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_red_star_over_china
+		icon = GFX_PRC_Fortify_Jiangxi_Soviet
+		x = 20
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_PRC_new_democracy }
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_red_star_idea
+			add_war_support = 0.10
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_se_fired_10 } }
+				set_global_flag = DHGE_se_fired_10
+				set_variable = { global.DHGE_se_pending = 10 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_sino_soviet_pact
+		icon = GFX_SOV_Expansion_of_the_Soviet_Sphere
+		x = 23
+		y = 5
+		cost = 35
+		prerequisite = {
+			focus = DHGE_PRC_urban_vanguard
+			focus = DHGE_PRC_democratic_coalition
+		}
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_offsite_building = { type = arms_factory level = 2 }
+			if = {
+				limit = { SOV = { exists = yes has_government = communist } }
+				SOV = { add_opinion_modifier = { target = PRC modifier = large_increase } }
+				add_opinion_modifier = { target = SOV modifier = large_increase }
+			}
+		}
+	}
+
+	# Row 6-7: Million-Strong Yangtze Crossing, Southern/Western Liberation & Act III -> Act IV Switch
+	focus = {
+		id = DHGE_PRC_yangtze_crossing_campaign
+		icon = GFX_ENG_Assault_Landing_Crafts
+		x = 10
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_xibaipo_second_plenum }
+		prerequisite = { focus = DHGE_PRC_beiping_peace_ultimatum }
+		ai_will_do = { factor = 80 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_cross_yangtze_spirit
+			add_command_power = 35
+			country_event = { id = DHGE_prc_cw.102 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_march_south_northwest
+		icon = GFX_SOV_Arise_Our_Mighty_Land
+		x = 15
+		y = 6
+		cost = 28
+		prerequisite = {
+			focus = DHGE_PRC_beiping_peace_ultimatum
+			focus = DHGE_PRC_coalition_national_assembly
+		}
+		ai_will_do = { factor = 70 }
+		completion_reward = {
+			add_manpower = 60000
+			add_stability = 0.06
+			country_event = { id = DHGE_prc_cw.103 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_transition_act4_new_china
+		icon = GFX_PRC_PLA
+		x = 12
+		y = 7
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_yangtze_crossing_campaign
+			focus = DHGE_PRC_march_south_northwest
+			focus = DHGE_PRC_red_star_over_china
+		}
+		available = { OR = { date > 1948.10.1 AND = { date > 1945.8.15 608 = { is_controlled_by = ROOT } 613 = { is_controlled_by = ROOT } OR = { NOT = { country_exists = CHI } CHI = { surrender_progress > 0.70 } } } } }
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			set_country_flag = DHGE_prc_act4_loaded
+			set_global_flag = DHGE_prc_act4_started
+			add_political_power = 100
+			custom_effect_tooltip = DHGE_prc_tt_load_act4
+			country_event = { id = DHGE_prc_cw.100 }
+			hidden_effect = {
+				load_focus_tree = {
+					tree = DHGE_PRC_act4_new_china
+					keep_completed = no
+				}
+			}
+		}
+	}
+}
+
+###############################################################################
+# ACT IV (1949+): NEW CHINA, TIBET, TAIWAN STRAIT, FIRST FIVE-YEAR PLAN & COLD WAR (36 Focuses)
+###############################################################################
+focus_tree = {
+	id = DHGE_PRC_act4_new_china
+	country = { factor = 0 }
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 2500 y = 1200 }
+
+	# Row 0: Founding of New China
+	focus = {
+		id = DHGE_PRC_founding_of_new_china
+		icon = GFX_PRC_Mao_Zedong
+		x = 12
+		y = 0
+		cost = 14
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			set_global_flag = DHGE_prc_act4_started
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_PRC_zhou_active } NOT = { has_country_flag = DHGE_PRC_wangming_active } }
+				set_cosmetic_tag = DHGE_PRC_PEOPLES_REP
+			}
+			if = {
+				limit = { 608 = { is_controlled_by = ROOT } }
+				set_capital = { state = 608 }
+			}
+			add_political_power = 100
+			add_stability = 0.08
+			country_event = { id = DHGE_prc_cw.104 }
+		}
+	}
+
+	# Row 1: Fiscal Stabilization, Tibet Crossroads, Hainan Assault & Foreign Policy Line
+	focus = {
+		id = DHGE_PRC_silver_dollar_stabilization
+		icon = GFX_CHI_Coerce_Shanghai_Merchants
+		x = 3
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_founding_of_new_china }
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			add_ideas = DHGE_PRC_renminbi_price_stability
+			add_to_variable = { money = 40 }
+			country_event = { id = DHGE_prc_cw.106 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_tibet_liberation_crossroads
+		icon = GFX_SOV_Begin_Ethnic_Operations
+		x = 10
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_founding_of_new_china }
+		ai_will_do = { factor = 50 }
+		completion_reward = {
+			set_global_flag = DHGE_prc_tibet_resolved
+			add_political_power = 35
+			country_event = { id = DHGE_prc_cw.105 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_hainan_amphibious_assault
+		icon = GFX_ENG_Assault_Landing_Crafts
 		x = 15
 		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_PRC_red_banner_crossroads }
-		mutually_exclusive = { focus = DHGE_PRC_mao_yanan }
-		mutually_exclusive = { focus = DHGE_PRC_wangming_comintern }
-		mutually_exclusive = { focus = DHGE_PRC_guotao_line }
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_founding_of_new_china }
+		ai_will_do = { factor = 48 }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = convoy_1 amount = 60 producer = PRC }
+			add_tech_bonus = { name = DHGE_prc_marine_bonus bonus = 0.75 uses = 1 category = marine_tech }
+			country_event = { id = DHGE_prc_cw.107 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_clean_house_diplomacy
+		icon = GFX_UN_Discuss_Decolonization
+		x = 21
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_founding_of_new_china }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_political_power = 55
+			country_event = { id = DHGE_prc_cw.108 }
+		}
+	}
+
+	# Row 2: 156 Soviet Projects vs Self-Reliance, Tibet Peaceful vs Qamdo, Kinmen/Matsu, PLA Regularization & Cold War Alignment
+	focus = {
+		id = DHGE_PRC_156_soviet_projects
+		icon = GFX_SOV_Five_Year_Plan
+		x = 1
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_PRC_silver_dollar_stabilization }
+		mutually_exclusive = { focus = DHGE_PRC_self_reliant_industrial_path }
+		ai_will_do = {
+			factor = 45
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_PRC_156_projects_industrial_leap
+			if = {
+				limit = { 1387 = { is_controlled_by = ROOT } }
+				1387 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			country_event = { id = DHGE_prc_cw.109 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_self_reliant_industrial_path
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		x = 5
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_PRC_silver_dollar_stabilization }
+		mutually_exclusive = { focus = DHGE_PRC_156_soviet_projects }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_PRC_self_reliant_industrial_base
+			if = {
+				limit = { 868 = { is_controlled_by = ROOT } }
+				868 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			country_event = { id = DHGE_prc_cw.110 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_seventeen_point_tibet_peace
+		icon = GFX_FRA_Form_a_National_Union
+		x = 8
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_tibet_liberation_crossroads }
+		mutually_exclusive = { focus = DHGE_PRC_qamdo_military_campaign }
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_global_flag = DHGE_prc_tibet_resolved
+			add_political_power = 40
+			if = {
+				limit = { country_exists = TIB }
+				TIB = { country_event = { id = DHGE_prc_cw.111 days = 2 } }
+			}
+			else = {
+				country_event = { id = DHGE_prc_cw.111 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_qamdo_military_campaign
+		icon = GFX_SOV_Fighting_on_Their_Ground
+		x = 11
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_tibet_liberation_crossroads }
+		mutually_exclusive = { focus = DHGE_PRC_seventeen_point_tibet_peace }
 		available = {
 			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_PRC_zhou_tt
-					has_country_flag = DHGE_unlock_PRC_zhou
-				}
-				AND = {
-					date > 1935.1.1
-					CHI = { exists = yes }
-					has_stability > 0.50
-				}
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						has_game_rule = { rule = DHGE_PRC_PATH option = ZHOU_UNITED }
-						AND = { is_historical_focus_on = no date > 1933.9.1 }
-					}
-				}
+				date > 1949.10.1
+				has_war_with = TIB
+				is_historical_focus_on = no
 			}
 		}
 		ai_will_do = {
-			factor = 12
-			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_PRC_PATH option = ZHOU_UNITED } } }
-			modifier = { factor = 25 has_game_rule = { rule = DHGE_PRC_PATH option = ZHOU_UNITED } }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_PRC_zhou }
-		}
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 		completion_reward = {
-			set_country_flag = DHGE_PRC_zhou_active
-			set_cosmetic_tag = PRC_JFS
-			add_country_leader_role = { character = PRC_Zhou_Enlai promote_leader = yes country_leader = { ideology = marxism_leninism traits = { DHGE_trait_modernizer_statesman } expire = "1965.1.1.1" } }
-			add_stability = 0.12
-			add_political_power = 100
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-			set_variable = { DHGE_content_recommended_profile = 5 }
-			set_variable = { DHGE_content_recommended_war_year = 1938 }
-			set_variable = { DHGE_content_war_urgency_bias = 10 }
-			set_country_flag = DHGE_ai_stance_PRC_guerrilla_base
-			country_event = { id = DHGE_v3_core.325 days = 3 }
+			set_global_flag = DHGE_prc_tibet_resolved
+			add_command_power = 25
+			if = {
+				limit = { country_exists = TIB NOT = { has_war_with = TIB } }
+				log = "DHGE_WARGOAL src=DHGE_prc_focus.txt:DHGE_PRC_qamdo_military_campaign actor=[ROOT.GetTag] target=TIB date=[GetDateText]"
+				create_wargoal = { type = annex_everything target = TIB }
+			}
+			country_event = { id = DHGE_prc_cw.112 }
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_xian_accord
-		icon = GFX_GENERIC_An_Act_Of_Neutrality
+		id = DHGE_PRC_kinmen_matsu_artillery_prep
+		icon = GFX_PRC_Peoples_Liberation_Army_Navy
 		x = 14
 		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_zhou_united_front }
-		ai_will_do = { factor = 20 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_hainan_amphibious_assault }
+		ai_will_do = { factor = 40 }
 		completion_reward = {
-			add_ideas = DHGE_PRC_united_front_spirit
-			add_political_power = 90
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			if = {
+				limit = { 1002 = { is_controlled_by = ROOT } }
+				1002 = {
+					add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 7071 }
+					add_building_construction = { type = naval_base level = 2 instant_build = yes province = 7071 }
+				}
+			}
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 140 producer = PRC }
+			country_event = { id = DHGE_prc_cw.113 }
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_zhu_de_combined_arms
-		icon = GFX_PRC_Peoples_Liberation_Army
-		x = 16
+		id = DHGE_PRC_pla_regularization_reform
+		icon = GFX_PRC_PLA
+		x = 17
 		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_zhou_united_front }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			army_experience = 50
-			add_tech_bonus = { name = DHGE_PRC_sup bonus = 1.0 uses = 2 category = support_tech }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			country_event = { id = DHGE_v3_core.328 days = 3 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_democratic_coalition
-		icon = GFX_GENERIC_Ideology_Democratic_Socialism
-		x = 15
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_xian_accord }
-		prerequisite = { focus = DHGE_PRC_zhu_de_combined_arms }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_PRC_doctrine_study bonus = 0.5 uses = 1 category = infantry_weapons }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_nanniwan_drive
-		icon = GFX_GENERIC_Anti_Poverty_Campaign
-		x = 21
-		y = 0
 		cost = 28
-		ai_will_do = { factor = 20 }
+		prerequisite = { focus = DHGE_PRC_hainan_amphibious_assault }
+		ai_will_do = { factor = 48 }
 		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
-			add_ideas = DHGE_PRC_self_reliance
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			if = { limit = { has_idea = DHGE_china_inadequate_army_1 } remove_ideas = DHGE_china_inadequate_army_1 }
+			if = { limit = { has_idea = DHGE_china_inadequate_army_2 } remove_ideas = DHGE_china_inadequate_army_2 }
+			if = { limit = { has_idea = DHGE_china_inadequate_army_3 } remove_ideas = DHGE_china_inadequate_army_3 }
+			if = { limit = { has_idea = DHGE_china_inadequate_army_4 } remove_ideas = DHGE_china_inadequate_army_4 }
+			if = { limit = { has_idea = DHGE_china_inadequate_army_5 } remove_ideas = DHGE_china_inadequate_army_5 }
+			army_experience = 50
+			add_tech_bonus = { name = DHGE_prc_modern_doctrine bonus = 1.0 uses = 2 category = land_doctrine }
+			country_event = { id = DHGE_prc_cw.114 }
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_cave_arsenals
-		icon = GFX_GENERIC_Autarky
-		x = 19
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_nanniwan_drive }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			country_event = { id = DHGE_v3_core.331 days = 3 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_shaanxi_coal_oil
-		icon = GFX_GENERIC_Electric_Grid
-		x = 21
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_nanniwan_drive }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			random_owned_controlled_state = { add_resource = { type = steel amount = 18 } add_resource = { type = oil amount = 10 } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_literacy_campaign
-		icon = GFX_GENERIC_Housing_Campaign
-		x = 23
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_nanniwan_drive }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_PRC_ind bonus = 1.0 uses = 2 category = industry }
-			add_stability = 0.06
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_first_five_year_plan
-		icon = GFX_GENERIC_Stimulus_Plan
+		id = DHGE_PRC_lean_to_one_side_moscow
+		icon = GFX_SOV_COMECON
 		x = 20
 		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_cave_arsenals }
-		prerequisite = { focus = DHGE_PRC_shaanxi_coal_oil }
-		ai_will_do = { factor = 20 }
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_clean_house_diplomacy }
+		mutually_exclusive = { focus = DHGE_PRC_five_principles_nonaligned }
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
 		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			country_event = { id = DHGE_v3_core.334 days = 3 }
+			if = {
+				limit = { SOV = { exists = yes has_government = communist } }
+				SOV = { add_opinion_modifier = { target = PRC modifier = large_increase } }
+				add_opinion_modifier = { target = SOV modifier = large_increase }
+			}
+			add_tech_bonus = { name = DHGE_prc_sov_ind bonus = 0.75 uses = 2 category = industry }
+			country_event = { id = DHGE_prc_cw.115 }
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_chinese_academy_sciences
-		icon = GFX_GENERIC_Military_Academy
-		x = 22
+		id = DHGE_PRC_five_principles_nonaligned
+		icon = GFX_USA_Encourage_Decolonization
+		x = 23
 		y = 2
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_shaanxi_coal_oil }
-		prerequisite = { focus = DHGE_PRC_literacy_campaign }
-		ai_will_do = { factor = 20 }
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_clean_house_diplomacy }
+		mutually_exclusive = { focus = DHGE_PRC_lean_to_one_side_moscow }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		completion_reward = {
-			add_research_slot = 1
-			add_tech_bonus = { name = DHGE_PRC_elec bonus = 1.0 uses = 2 category = electronics }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			add_ideas = DHGE_PRC_five_principles_diplomacy
+			add_political_power = 65
+			country_event = { id = DHGE_prc_cw.116 }
 		}
 	}
+
+	# Row 3: Industrial Spine, Plateau Highways, Taiwan Strait Crisis, PLAAF & East Asian Cold War
 	focus = {
-		id = DHGE_PRC_pla_foundation
+		id = DHGE_PRC_anshan_steel_wuhan_bridge
+		icon = GFX_SOV_Arise_Our_Mighty_Land
+		x = 1
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_PRC_156_soviet_projects }
+		ai_will_do = { factor = 42 }
+		completion_reward = {
+			if = {
+				limit = { 716 = { is_controlled_by = ROOT } }
+				716 = {
+					add_resource = { type = steel amount = 28 }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { 620 = { is_controlled_by = ROOT } }
+				620 = {
+					add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_baoji_chengdu_rail_artery
+		icon = GFX_ENG_Burma_Road
+		x = 3
+		y = 3
+		cost = 35
+		prerequisite = {
+			focus = DHGE_PRC_156_soviet_projects
+			focus = DHGE_PRC_self_reliant_industrial_path
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			every_state = {
+				limit = {
+					OR = { state = 744 state = 863 state = 283 state = 860 }
+					is_controlled_by = ROOT
+				}
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_prc_rail_tech bonus = 0.75 uses = 1 category = train_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_jiangnan_light_heavy_balance
+		icon = GFX_FRA_Establish_the_Commissariat_au_Plan
+		x = 5
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_PRC_self_reliant_industrial_path }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			if = {
+				limit = { 613 = { is_controlled_by = ROOT } }
+				613 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { 596 = { is_controlled_by = ROOT } }
+				596 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_qinghai_tibet_highways
+		icon = GFX_SOV_Female_Tractor_Operators
+		x = 9
+		y = 3
+		cost = 28
+		prerequisite = {
+			focus = DHGE_PRC_seventeen_point_tibet_peace
+			focus = DHGE_PRC_qamdo_military_campaign
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			every_state = {
+				limit = {
+					OR = { state = 601 state = 757 state = 754 }
+					is_controlled_by = ROOT
+				}
+				add_core_of = ROOT
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			add_stability = 0.05
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_taiwan_strait_invasion_plan
+		icon = GFX_PRC_War_of_National_Liberation
+		x = 13
+		y = 3
+		cost = 14
+		prerequisite = { focus = DHGE_PRC_kinmen_matsu_artillery_prep }
+		mutually_exclusive = { focus = DHGE_PRC_strait_cold_war_standoff }
+		available = {
+			OR = {
+				date > 1949.10.1
+				has_war_with = CHI
+				is_historical_focus_on = no
+			}
+		}
+		ai_will_do = {
+			factor = 20
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			524 = { add_core_of = ROOT }
+			1526 = { add_core_of = ROOT }
+			1482 = { add_core_of = ROOT }
+			1472 = { add_core_of = ROOT }
+			if = {
+				limit = { country_exists = CHI NOT = { has_war_with = CHI } }
+				log = "DHGE_WARGOAL src=DHGE_prc_focus.txt:DHGE_PRC_taiwan_strait_invasion_plan actor=[ROOT.GetTag] target=CHI date=[GetDateText]"
+				create_wargoal = { type = annex_everything target = CHI }
+			}
+			country_event = { id = DHGE_prc_cw.117 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_strait_cold_war_standoff
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 16
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_PRC_kinmen_matsu_artillery_prep }
+		mutually_exclusive = { focus = DHGE_PRC_taiwan_strait_invasion_plan }
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			if = {
+				limit = { 595 = { is_controlled_by = ROOT } }
+				595 = {
+					add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 4196 }
+					add_building_construction = { type = air_base level = 2 instant_build = yes }
+				}
+			}
+			add_stability = 0.05
+			country_event = { id = DHGE_prc_cw.118 }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_plaaf_jet_vanguard
 		icon = GFX_PRC_Peoples_Liberation_Army_Air_Force
-		x = 28
-		y = 0
+		x = 18
+		y = 3
 		cost = 28
-		ai_will_do = { factor = 20 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
+		prerequisite = { focus = DHGE_PRC_pla_regularization_reform }
+		ai_will_do = { factor = 40 }
 		completion_reward = {
-			army_experience = 40
-			add_tech_bonus = { name = DHGE_PRC_inf bonus = 0.75 uses = 2 category = infantry_weapons }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			air_experience = 60
+			add_tech_bonus = { name = DHGE_prc_jet_fighters bonus = 1.0 uses = 2 category = light_fighter }
+			add_tech_bonus = { name = DHGE_prc_jet_engine bonus = 0.75 uses = 1 category = jet_technology }
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_mountain_infantry
-		icon = GFX_GENERIC_Mountain_Warfare
-		x = 26
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_pla_foundation }
-		ai_will_do = { factor = 20 }
+		id = DHGE_PRC_korean_peninsula_watch
+		icon = GFX_SOV_Enemy_of_My_Enemy
+		x = 21
+		y = 3
+		cost = 14
+		prerequisite = {
+			focus = DHGE_PRC_lean_to_one_side_moscow
+			focus = DHGE_PRC_five_principles_nonaligned
+		}
+		ai_will_do = { factor = 45 }
 		completion_reward = {
-			add_ideas = DHGE_PRC_long_march_endurance
-			army_experience = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			country_event = { id = DHGE_v3_core.337 days = 3 }
+			add_war_support = 0.08
+			add_command_power = 35
+			country_event = { id = DHGE_prc_cw.119 }
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_captured_artillery
-		icon = GFX_GENERIC_Mobile_Artillery
-		x = 28
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_pla_foundation }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_PRC_art bonus = 1.0 uses = 2 category = artillery }
-			DHGE_PRC_spawn_pla_guards_effect = yes
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
+		id = DHGE_PRC_southeast_asia_solidarity
+		icon = GFX_SPA_International_Brigades
+		x = 24
+		y = 3
+		cost = 21
+		prerequisite = {
+			focus = DHGE_PRC_lean_to_one_side_moscow
+			focus = DHGE_PRC_five_principles_nonaligned
 		}
-	}
-	focus = {
-		id = DHGE_PRC_northeast_air_school
-		icon = GFX_GENERIC_Flight_School
-		x = 30
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_pla_foundation }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			air_experience = 40
-			add_tech_bonus = { name = DHGE_PRC_air bonus = 1.0 uses = 2 category = light_fighter }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_pla_armor_corps
-		icon = GFX_GENERIC_Mass_Assault_Soviets
-		x = 27
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_mountain_infantry }
-		prerequisite = { focus = DHGE_PRC_captured_artillery }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_PRC_tank bonus = 1.0 uses = 2 category = cat_medium_armor }
-			DHGE_PRC_spawn_pla_armor_effect = yes
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			country_event = { id = DHGE_v3_core.340 days = 3 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_pla_navy
-		icon = GFX_PRC_Peoples_Liberation_Army_Navy
-		x = 30
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_northeast_air_school }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			navy_experience = 40
-			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_war_of_resistance
-		icon = GFX_GENERIC_Lessons_from_the_War_British
-		x = 35
-		y = 0
-		cost = 28
-		available = { OR = { has_war_with = JAP has_war_with = MAN date > 1937.7.1 } }
-		ai_will_do = { factor = 20 modifier = { factor = 0 NOT = { has_war_with = JAP } date < 1938.1.1 } }
-		completion_reward = {
-			add_war_support = 0.12
-			if = { limit = { country_exists = MAN NOT = { is_in_faction_with = MAN } } create_wargoal = { type = annex_everything target = MAN } }
-			if = { limit = { country_exists = MEN NOT = { is_in_faction_with = MEN } } create_wargoal = { type = annex_everything target = MEN } }
-			if = { limit = { country_exists = JAP NOT = { is_in_faction_with = JAP } } create_wargoal = { type = annex_everything target = JAP } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_liberate_north_china
-		icon = GFX_GENERIC_Curtail_the_Military
-		x = 33
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_war_of_resistance }
-		available = {
-			is_subject = no
-			OR = { date > 1941.1.1 has_war_with = JAP }
-			has_army_manpower = { size > 180000 }
-		}
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			if = { limit = { country_exists = SHX NOT = { is_in_faction_with = SHX } } create_wargoal = { type = annex_everything target = SHX } }
-			if = { limit = { country_exists = CHI NOT = { is_in_faction_with = CHI } } create_wargoal = { type = annex_everything target = CHI } }
-			add_political_power = 75
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			country_event = { id = DHGE_v3_core.343 days = 3 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_cross_the_yangtze
-		icon = GFX_GENERIC_Ideology_Legionarism
-		x = 35
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_war_of_resistance }
-		available = {
-			is_subject = no
-			OR = { date > 1943.6.1 AND = { date > 1940.1.1 NOT = { has_war_with = JAP } num_of_controlled_states > 8 } }
-		}
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			if = { limit = { country_exists = CHI NOT = { is_in_faction_with = CHI } } create_wargoal = { type = annex_everything target = CHI } }
-			if = { limit = { country_exists = GXC NOT = { is_in_faction_with = GXC } } create_wargoal = { type = annex_everything target = GXC } }
-			if = { limit = { country_exists = YUN NOT = { is_in_faction_with = YUN } } create_wargoal = { type = annex_everything target = YUN } }
-			add_ideas = DHGE_PRC_cross_yangtze_spirit
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_asian_peoples_charter
-		icon = GFX_GENERIC_Communist_Revolution
-		x = 37
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_war_of_resistance }
-		available = {
-			is_subject = no
-			is_in_faction = no
-			date > 1942.1.1
-			num_of_controlled_states > 10
-		}
-		ai_will_do = { factor = 20 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			set_country_flag = DHGE_PRC_asian_charter_unlocked
-			create_faction = DHGE_PRC_asian_peoples_alliance
-			add_political_power = 100
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_liberate_korea_manchuria
-		icon = GFX_GENERIC_Ideology_Leninism
-		x = 34
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_liberate_north_china }
-		prerequisite = { focus = DHGE_PRC_cross_the_yangtze }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_war_support = 0.08
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			country_event = { id = DHGE_v3_core.349 days = 3 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_pacific_anti_imperialism
-		icon = GFX_GENERIC_Ideology_Monarchism
-		x = 37
-		y = 2
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_asian_peoples_charter }
-		available = { OR = { has_war_with = JAP date > 1938.1.1 } }
-		ai_will_do = { factor = 20 modifier = { factor = 0 NOT = { has_war_with = JAP } date < 1938.6.1 } }
-		completion_reward = {
 			add_ideas = DHGE_PRC_asian_vanguard
-			if = { limit = { country_exists = JAP NOT = { is_in_faction_with = JAP } } create_wargoal = { type = annex_everything target = JAP } }
-			if = { limit = { country_exists = SIA NOT = { is_in_faction_with = SIA } } create_wargoal = { type = annex_everything target = SIA } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			add_political_power = 55
 		}
 	}
 
+	# Row 4: Academy of Sciences, Energy Independence, Frontier Corps, PLAN Fleet, Armor Corps & Geneva Diplomacy
 	focus = {
-		id = DHGE_PRC_xian_crisis_strategy
-		icon = GFX_GENERIC_Expand_the_Canal
+		id = DHGE_PRC_chinese_academy_sciences_v12
+		icon = GFX_USA_Fund_NACA
 		x = 2
-		y = 5
+		y = 4
 		cost = 35
-		prerequisite = { focus = DHGE_PRC_red_star_over_china }
-		ai_will_do = { factor = 15 }
+		prerequisite = {
+			focus = DHGE_PRC_anshan_steel_wuhan_bridge
+			focus = DHGE_PRC_baoji_chengdu_rail_artery
+			focus = DHGE_PRC_jiangnan_light_heavy_balance
+		}
+		ai_will_do = { factor = 60 }
 		completion_reward = {
-			set_cosmetic_tag = DHGE_PRC_PEOPLES_REP
-			add_ideas = DHGE_prc_peoples_rep_spirit
-			country_event = { id = DHGE_deep.4 }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			add_research_slot = 1
+			add_tech_bonus = { name = DHGE_prc_cas_elec bonus = 1.0 uses = 2 category = electronics }
 		}
 	}
 
 	focus = {
-		id = DHGE_PRC_proclaim_soviet_constitution
-		icon = GFX_GENERIC_Meeting_with_the_Comintern
-		x = 7
+		id = DHGE_PRC_daqing_yumen_energy_independence
+		icon = GFX_USA_Electrify_the_Countryside
+		x = 5
 		y = 4
 		cost = 35
-		prerequisite = { focus = DHGE_PRC_sino_soviet_pact }
-		ai_will_do = { factor = 15 }
+		prerequisite = {
+			focus = DHGE_PRC_baoji_chengdu_rail_artery
+			focus = DHGE_PRC_jiangnan_light_heavy_balance
+		}
+		ai_will_do = { factor = 45 }
 		completion_reward = {
-			set_cosmetic_tag = DHGE_PRC_SOVIET_REP
-			add_political_power = 80
-			random_owned_controlled_state = {
-				limit = { is_core_of = ROOT }
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			if = {
+				limit = { 860 = { is_controlled_by = ROOT } }
+				860 = { add_resource = { type = oil amount = 24 } }
 			}
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			country_event = { id = DHGE_v3_core.356 days = 3 }
+			if = {
+				limit = { 919 = { is_controlled_by = ROOT } }
+				919 = { add_resource = { type = oil amount = 32 } }
+			}
+			add_tech_bonus = { name = DHGE_prc_synth_energy bonus = 0.75 uses = 2 category = synth_resources }
 		}
 	}
 
 	focus = {
-		id = DHGE_PRC_long_march_veterans
-		icon = GFX_GENERIC_Grand_Battleplan
-		x = 11
+		id = DHGE_PRC_xinjiang_production_corps
+		icon = GFX_SOV_Breadbasket_of_the_Union
+		x = 9
 		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_steel_red_army }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_deep.5 }
-			army_experience = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_new_democracy_charter
-		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
-		x = 15
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_democratic_coalition }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			set_cosmetic_tag = DHGE_PRC_COALITION_REP
-			add_stability = 0.08
-			add_political_power = 85
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_gung_ho_cooperatives
-		icon = GFX_GENERIC_Superior_Firepower
-		x = 20
-		y = 3
 		cost = 28
-		prerequisite = { focus = DHGE_PRC_first_five_year_plan }
-		ai_will_do = { factor = 15 }
+		prerequisite = { focus = DHGE_PRC_qinghai_tibet_highways }
+		ai_will_do = { factor = 35 }
 		completion_reward = {
-			add_ideas = DHGE_prc_gung_ho_spirit
-			random_owned_controlled_state = {
-				limit = { is_core_of = ROOT }
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			add_manpower = 45000
+			if = {
+				limit = { 283 = { is_controlled_by = ROOT } }
+				283 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
 			}
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			country_event = { id = DHGE_v3_core.359 days = 3 }
 		}
 	}
 
 	focus = {
-		id = DHGE_PRC_yanan_production_drive
-		icon = GFX_GENERIC_Military_Production
+		id = DHGE_PRC_plan_coastal_fleet
+		icon = GFX_PRC_Peoples_Liberation_Army_Navy
+		x = 14
+		y = 4
+		cost = 28
+		prerequisite = {
+			focus = DHGE_PRC_taiwan_strait_invasion_plan
+			focus = DHGE_PRC_strait_cold_war_standoff
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			navy_experience = 60
+			if = {
+				limit = { 868 = { is_controlled_by = ROOT } }
+				868 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			else_if = {
+				limit = { 592 = { is_controlled_by = ROOT } }
+				592 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_prc_sub_dd bonus = 1.0 uses = 2 category = ss_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_pla_mechanized_armor
+		icon = GFX_SOV_Btr60
+		x = 18
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_pla_regularization_reform }
+		prerequisite = { focus = DHGE_PRC_plaaf_jet_vanguard }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_prc_mbt_corps bonus = 1.0 uses = 2 category = cat_medium_armor }
+			DHGE_PRC_spawn_pla_armor_effect = yes
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_geneva_peace_diplomacy
+		icon = GFX_UN_General_Assembly
 		x = 22
-		y = 3
+		y = 4
 		cost = 28
-		prerequisite = { focus = DHGE_PRC_chinese_academy_sciences }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_PRC_yanan_ind bonus = 0.75 uses = 2 category = industry }
-			add_stability = 0.05
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+		prerequisite = {
+			focus = DHGE_PRC_korean_peninsula_watch
+			focus = DHGE_PRC_southeast_asia_solidarity
 		}
-	}
-
-	focus = {
-		id = DHGE_PRC_shanxi_chahar_hebei_model
-		icon = GFX_GENERIC_Road_Construction
-		x = 27
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_PRC_pla_armor_corps }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-		completion_reward = {
-			army_experience = 25
-			add_manpower = 40000
-			add_command_power = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_peoples_coastal_defense
-		icon = GFX_GENERIC_Coastal_Defense
-		x = 30
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_PRC_pla_navy }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			navy_experience = 30
-			add_tech_bonus = { name = DHGE_PRC_coastal_tech bonus = 0.75 uses = 1 category = naval_equipment }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			country_event = { id = DHGE_v3_core.362 days = 3 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_korean_indochina_solidarity
-		icon = GFX_GENERIC_Ideology_Syndicalism
-		x = 34
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_PRC_liberate_korea_manchuria }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_deep.6 }
-			add_war_support = 0.06
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_five_principles_peace
-		icon = GFX_GENERIC_Peaceful
-		x = 37
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_PRC_pacific_anti_imperialism }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 100
-			add_stability = 0.07
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_yanan_rectification
-		icon = GFX_GENERIC_Ideology_Maoism
-		x = 2
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_xian_crisis_strategy }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.25 }
-			add_ideas = DHGE_prc_rectification
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_on_protracted_war
-		icon = GFX_GENERIC_Mass_Arrest_Political_Enemies
-		x = 2
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_yanan_rectification }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.26 }
-			add_ideas = DHGE_prc_protracted_theory
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_mass_line_mobilize
-		icon = GFX_GENERIC_Mass_Assault
-		x = 2
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_on_protracted_war }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_ideas = DHGE_prc_mass_line
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_seventh_congress
-		icon = GFX_GENERIC_Ideology_Integralism
-		x = 2
-		y = 9
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_mass_line_mobilize }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 90
-			add_stability = 0.07
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_liberated_areas_grid
-		icon = GFX_UN_Redrawing_the_Maps
-		x = 2
-		y = 10
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_seventh_congress }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			add_manpower = 45000
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_strategic_counter_mao
-		icon = GFX_GENERIC_Ideology_Marxism_Leninism
-		x = 2
-		y = 11
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_liberated_areas_grid }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
-		completion_reward = {
-			army_experience = 35
-			add_command_power = 35
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_three_great_campaigns
-		icon = GFX_GENERIC_Lessons_from_the_War_German
-		x = 2
-		y = 12
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_strategic_counter_mao }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.27 }
-			add_ideas = DHGE_prc_three_campaigns
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_cross_yangtze_final
-		icon = GFX_GENERIC_Military_State
-		x = 2
-		y = 13
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_three_great_campaigns }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			army_experience = 35
-			add_war_support = 0.08
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_proclaim_new_china
-		icon = GFX_GENERIC_Scars_of_the_Civil_War
-		x = 2
-		y = 14
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_cross_yangtze_final }
-		available = {
-			is_subject = no
-			controls_state = 608
-			controls_state = 613
-			OR = {
-				CHI = { exists = no }
-				CHI = { has_capitulated = yes }
-				CHI = { is_subject_of = ROOT }
-			}
-		}
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.35 }
-			if = { limit = { NOT = { has_global_flag = DHGE_se_fired_22 } } set_global_flag = DHGE_se_fired_22 set_variable = { global.DHGE_se_pending = 22 } DHGE_fire_super_event_effect = yes }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_first_five_year_heavy
-		icon = GFX_UN_Reignite_the_Ruhr_Industrial_Zone
-		x = 2
-		y = 15
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_proclaim_new_china }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_socialist_modernization
-		icon = GFX_GENERIC_Justice_System_Socialist
-		x = 2
-		y = 16
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_first_five_year_heavy }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 110
-			add_stability = 0.08
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_comintern_mission
-		icon = GFX_GENERIC_Factory_Takeover
-		x = 7
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_proclaim_soviet_constitution }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.28 }
-			add_ideas = DHGE_prc_comintern_tech
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_urban_proletariat
-		icon = GFX_GENERIC_Hydroelectricity
-		x = 7
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_comintern_mission }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 75
-			add_manpower = 40000
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_eurasian_rail_link
-		icon = GFX_UN_Expel_Soviet_Union
-		x = 7
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_urban_proletariat }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_ideas = DHGE_prc_soviet_corridor
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_moscow_officer_exchange
-		icon = GFX_GENERIC_Ideology_Stalinism
-		x = 7
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_eurasian_rail_link }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-		completion_reward = {
-			army_experience = 35
-			add_tech_bonus = { name = DHGE_prc_frunze bonus = 0.75 uses = 1 category = land_doctrine }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_tractor_tank_plants
-		icon = GFX_GENERIC_Tank_Destroyers
-		x = 7
-		y = 9
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_moscow_officer_exchange }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_planned_metallurgy
-		icon = GFX_GENERIC_Silk_Industry
-		x = 7
-		y = 10
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_tractor_tank_plants }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_soviet_air_squadrons
-		icon = GFX_GENERIC_Air_Assault_Units
-		x = 7
-		y = 11
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_planned_metallurgy }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			air_experience = 35
-			add_tech_bonus = { name = DHGE_prc_sov_air bonus = 0.75 uses = 1 category = air_equipment }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_comintern_far_east_bastion
-		icon = GFX_GENERIC_Digging_In
-		x = 7
-		y = 12
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_soviet_air_squadrons }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 95
-			add_war_support = 0.08
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_hexi_corridor_push
-		icon = GFX_GENERIC_Continue_the_School_Program
-		x = 11
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_long_march_veterans }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.29 }
-			add_ideas = DHGE_prc_hexi_fortress
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_sichuan_shaanxi_base
-		icon = GFX_GENERIC_Army
-		x = 11
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_hexi_corridor_push }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_manpower = 45000
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_regularized_shock_corps
-		icon = GFX_GENERIC_Drafted_Army
-		x = 11
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_sichuan_shaanxi_base }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_ideas = DHGE_prc_regular_corps
-			army_experience = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_northwest_cavalry_corps
-		icon = GFX_GENERIC_Political_Army
-		x = 11
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_regularized_shock_corps }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			army_experience = 25
-			add_command_power = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_yumen_oil_fields
-		icon = GFX_GENERIC_Nationalize_Industry
-		x = 11
-		y = 9
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_northwest_cavalry_corps }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_heavy_field_artillery
-		icon = GFX_GENERIC_Ideology_Trotskyism
-		x = 11
-		y = 10
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_yumen_oil_fields }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_gt_art bonus = 0.75 uses = 2 category = artillery }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_disciplined_marshal_staff
-		icon = GFX_UN_Unified_High_Command
-		x = 11
-		y = 11
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_heavy_field_artillery }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			army_experience = 35
-			add_war_support = 0.07
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_continental_steel_china
-		icon = GFX_GENERIC_Professional_Army
-		x = 11
-		y = 12
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_disciplined_marshal_staff }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 90
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_pcc_consultative
-		icon = GFX_GENERIC_Burn_the_Parliament
-		x = 15
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_new_democracy_charter }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.30 }
-			add_ideas = DHGE_prc_consultative_diet
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_national_bourgeoisie_pact
-		icon = GFX_GENERIC_League_of_Nations
-		x = 15
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_pcc_consultative }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_ideas = DHGE_prc_mixed_industry
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_patriotic_scholars_return
-		icon = GFX_GENERIC_ABomb
-		x = 15
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_national_bourgeoisie_pact }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_sci_ret bonus = 0.75 uses = 2 category = electronics }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_joint_resistance_staff
-		icon = GFX_RSI_National_Republican_Army
-		x = 15
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_patriotic_scholars_return }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			army_experience = 25
-			add_command_power = 35
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_pragmatic_trade_envoys
-		icon = GFX_GENERIC_Austerity_Measures
-		x = 15
-		y = 9
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_joint_resistance_staff }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 80
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_peaceful_province_union
-		icon = GFX_GENERIC_Socialist_Culture
-		x = 15
-		y = 10
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_pragmatic_trade_envoys }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-		completion_reward = {
-			add_stability = 0.08
-			add_manpower = 55000
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_modern_civil_ministry
-		icon = GFX_GENERIC_Ideology_Liberalism
-		x = 15
-		y = 11
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_peaceful_province_union }
-		ai_will_do = { factor = 15 }
+		ai_will_do = { factor = 38 }
 		completion_reward = {
 			add_political_power = 85
 			add_stability = 0.06
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
+			add_threat = -3
 		}
 	}
 
+	# Row 5: 1954 Constitution, Project 02 Nuclear/Rocketry, Tri-Service Defense & Cold War Pole Fork
 	focus = {
-		id = DHGE_PRC_c_prosperous_united_china
-		icon = GFX_ETS_The_Islamic_Republic
-		x = 15
-		y = 12
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_modern_civil_ministry }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.07
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_cave_munitions_shops
-		icon = GFX_UN_Arms_for_Free_Europe
-		x = 20
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_gung_ho_cooperatives }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 producer = PRC }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_barefoot_literacy
-		icon = GFX_GENERIC_Health_Care_Crescent
-		x = 20
+		id = DHGE_PRC_national_constitution_1954
+		icon = GFX_SOV_Constitution
+		x = 3
 		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_cave_munitions_shops }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.32 }
-			add_ideas = DHGE_prc_barefoot_literacy
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_yellow_river_dams
-		icon = GFX_GENERIC_Agrarian_Reform
-		x = 20
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_barefoot_literacy }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			add_stability = 0.05
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_northeast_heavy_base
-		icon = GFX_GENERIC_Naval_Mine
-		x = 20
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_yellow_river_dams }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.33 }
-			add_ideas = DHGE_prc_northeast_steel
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_machine_tool_autonomy
-		icon = GFX_GENERIC_Technocratic_Principles
-		x = 20
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_northeast_heavy_base }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_trunk_rail_grid
-		icon = GFX_GENERIC_ASW_Tactics
-		x = 20
-		y = 9
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_machine_tool_autonomy }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_two_bombs_seeds
-		icon = GFX_GENERIC_Expand_the_University
-		x = 20
-		y = 10
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_trunk_rail_grid }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_atom bonus = 1.0 uses = 1 category = nuclear }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_coal_steel_bases
-		icon = GFX_GENERIC_Coal_Mining
-		x = 22
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_yanan_production_drive }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_textile_uniform_mills
-		icon = GFX_GENERIC_Purge_the_Old_Guard
-		x = 22
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_coal_steel_bases }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_stability = 0.05
-			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = PRC }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_telegraph_radio_shops
-		icon = GFX_GENERIC_Public_Works
-		x = 22
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_textile_uniform_mills }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_rad bonus = 0.75 uses = 2 category = electronics }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_agricultural_mechanize
-		icon = GFX_GENERIC_Anti_Communism
-		x = 22
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_telegraph_radio_shops }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_academy_of_sciences_apex
-		icon = GFX_GENERIC_HBomb
-		x = 22
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_agricultural_mechanize }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_cas_sci bonus = 0.75 uses = 2 category = industry }
-			add_political_power = 50
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_hundred_regiments
-		icon = GFX_TNG_Tunganistan_National_Army
-		x = 27
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_shanxi_chahar_hebei_model }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.31 }
-			army_experience = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_tunnel_night_mastery
-		icon = GFX_GENERIC_Mass_Assault_Germany
-		x = 27
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_hundred_regiments }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_ideas = DHGE_prc_tunnel_warfare
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_captured_armor_brigades
-		icon = GFX_GENERIC_MBT
-		x = 27
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_tunnel_night_mastery }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_arm bonus = 0.75 uses = 2 category = armor }
-			army_experience = 25
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_heavy_rocket_artillery
-		icon = GFX_GENERIC_Rocket_Artillery
-		x = 27
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_captured_armor_brigades }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_arty bonus = 0.75 uses = 2 category = artillery }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_mechanized_field_armies
-		icon = GFX_GENERIC_Mechanized_Marines
-		x = 27
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_heavy_rocket_artillery }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			army_experience = 40
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 350 producer = PRC }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_peoples_air_force
-		icon = GFX_GENERIC_Air_Force
-		x = 27
-		y = 9
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_mechanized_field_armies }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.34 }
-			add_ideas = DHGE_prc_pla_air_navy
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_pla_jet_pioneers
-		icon = GFX_GENERIC_Aircraft_Cruiser
-		x = 27
-		y = 10
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_peoples_air_force }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_jet bonus = 1.0 uses = 1 category = jet_technology }
-			air_experience = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_yellow_sea_subs
-		icon = GFX_GENERIC_Heavy_Submarine
-		x = 30
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_peoples_coastal_defense }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_ss bonus = 0.75 uses = 2 category = ss_tech }
-			navy_experience = 25
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_coastal_missile_batteries
-		icon = GFX_GENERIC_Missile_Battlecruiser
-		x = 30
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_yellow_sea_subs }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			navy_experience = 20
-			add_command_power = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_dalian_shanghai_yards
-		icon = GFX_GENERIC_Attack_Sub
-		x = 30
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_coastal_missile_batteries }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_naval_marines_corps
-		icon = GFX_DDR_Volksmarine
-		x = 30
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_dalian_shanghai_yards }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_mar bonus = 0.75 uses = 2 category = marine_tech }
-			navy_experience = 25
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_blue_water_guard
-		icon = GFX_GENERIC_Battleship
-		x = 30
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_naval_marines_corps }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			navy_experience = 40
-			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_korean_independence_aid
-		icon = GFX_UN_Offer_Redemption
-		x = 34
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_korean_indochina_solidarity }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
-		completion_reward = {
-			add_war_support = 0.06
-			army_experience = 20
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_indochina_anti_colonial
-		icon = GFX_GENERIC_Support_Privatization
-		x = 34
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_korean_independence_aid }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 65
-			add_command_power = 25
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_asian_anti_colonial_conf
-		icon = GFX_GENERIC_Anti_Air_Units
-		x = 34
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_indochina_anti_colonial }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 85
-			add_war_support = 0.05
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_international_aid_corps
-		icon = GFX_GENERIC_International_Airport
-		x = 34
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_asian_anti_colonial_conf }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.05
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_asian_vanguard_shield
-		icon = GFX_UN_Plant_New_Victory_Gardens
-		x = 34
-		y = 8
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_international_aid_corps }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_war_support = 0.08
-			army_experience = 30
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_bandung_summit
-		icon = GFX_GENERIC_Animal_Husbandry
-		x = 37
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_five_principles_peace }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_pc.36 }
-			add_ideas = DHGE_prc_bandung_prestige
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_sovereign_trade_ties
-		icon = GFX_GENERIC_Trade_Interdiction
-		x = 37
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_bandung_summit }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_political_power = 65
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_maritime_borders_charter
-		icon = GFX_GENERIC_Carrier
-		x = 37
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_sovereign_trade_ties }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			navy_experience = 25
-			add_political_power = 70
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_c_global_south_beacon
-		icon = GFX_UN_Together_for_Victory
-		x = 37
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_maritime_borders_charter }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 110
-			add_stability = 0.07
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_two_bombs_one_satellite
-		icon = GFX_GENERIC_Health_Care_Investement
-		x = 2
-		y = 17
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_socialist_modernization }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_2b1s bonus = 1.0 uses = 2 category = nuclear }
-			add_tech_bonus = { name = DHGE_prc_2b1s_r bonus = 1.0 uses = 2 category = rocketry }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_daqing_oil_breakthrough
-		icon = GFX_VIC_Marechal_Nous_Voila
-		x = 2
-		y = 18
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_two_bombs_one_satellite }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = synthetic_refinery level = 2 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_type59_mbt_corps
-		icon = GFX_GENERIC_Mobile_Warfare
-		x = 2
-		y = 19
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_daqing_oil_breakthrough }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_mbt bonus = 1.0 uses = 2 category = armor }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_east_asian_red_banner
-		icon = GFX_UN_The_Crown_Jewel
-		x = 2
-		y = 20
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_type59_mbt_corps }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_gb.7 }
-			if = { limit = { NOT = { has_global_flag = DHGE_se_fired_30 } } set_global_flag = DHGE_se_fired_30 set_variable = { global.DHGE_se_pending = 30 } DHGE_fire_super_event_effect = yes }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_peoples_china_superpower
-		icon = GFX_GENERIC_Crackdown_on_the_Strikers
-		x = 2
-		y = 21
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_east_asian_red_banner }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_ideas = DHGE_late_cold_war_superpower
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_sino_soviet_heavy_156
-		icon = GFX_GENERIC_Anti_Democracy
-		x = 7
-		y = 13
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_comintern_far_east_bastion }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_eurasian_red_accord_prc
-		icon = GFX_GENERIC_Appoint_Loyal_Officials
-		x = 7
-		y = 14
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_sino_soviet_heavy_156 }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			country_event = { id = DHGE_gb.2 }
-			add_political_power = 85
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_mig_shenyang_jets
-		icon = GFX_GENERIC_Jet_Engine
-		x = 7
-		y = 15
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_eurasian_red_accord_prc }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			air_experience = 40
-			add_tech_bonus = { name = DHGE_prc_sjet bonus = 1.0 uses = 2 category = jet_technology }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_comintern_east_apex
-		icon = GFX_GENERIC_Dissolve_the_Parliament
-		x = 7
-		y = 16
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_mig_shenyang_jets }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_ideas = DHGE_late_global_hegemon
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_northwest_atomic_test
-		icon = GFX_GENERIC_Naval_School
-		x = 11
-		y = 13
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_continental_steel_china }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_nw_r bonus = 1.0 uses = 2 category = rocketry }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_iron_pla_mechanized
-		icon = GFX_GENERIC_Attack_Concentration
-		x = 11
-		y = 14
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_northwest_atomic_test }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			army_experience = 40
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 500 producer = PRC }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_continental_red_bastion
-		icon = GFX_GENERIC_Economic_Cooperation
-		x = 11
-		y = 15
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_iron_pla_mechanized }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_command_power = 45
-			add_war_support = 0.08
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_iron_china_eternal
-		icon = GFX_UN_Our_Continental_Ally
-		x = 11
-		y = 16
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_continental_red_bastion }
-		ai_will_do = { factor = 15 }
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_chinese_academy_sciences_v12 }
+		prerequisite = { focus = DHGE_PRC_daqing_yumen_energy_independence }
+		ai_will_do = { factor = 50 }
 		completion_reward = {
 			add_political_power = 120
-			army_experience = 40
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
+			add_stability = 0.10
 		}
 	}
 
 	focus = {
-		id = DHGE_PRC_f_four_modernizations_seed
-		icon = GFX_GENERIC_Banker_Coup
-		x = 15
-		y = 13
+		id = DHGE_PRC_two_bombs_one_satellite_seed
+		icon = GFX_UN_Master_the_Jet_Engine
+		x = 7
+		y = 5
 		cost = 42
-		prerequisite = { focus = DHGE_PRC_c_prosperous_united_china }
-		ai_will_do = { factor = 15 }
+		prerequisite = { focus = DHGE_PRC_chinese_academy_sciences_v12 }
+		prerequisite = { focus = DHGE_PRC_xinjiang_production_corps }
+		ai_will_do = { factor = 45 }
 		completion_reward = {
-			add_ideas = DHGE_late_global_hegemon
-			add_tech_bonus = { name = DHGE_prc_4m bonus = 0.75 uses = 2 category = industry }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
+			add_tech_bonus = { name = DHGE_prc_nuclear_seed bonus = 1.0 uses = 2 category = nuclear }
+			add_tech_bonus = { name = DHGE_prc_rocket_seed bonus = 1.0 uses = 2 category = rocketry }
+			country_event = { id = DHGE_prc_cw.120 }
 		}
 	}
 
 	focus = {
-		id = DHGE_PRC_f_coastal_special_zones
-		icon = GFX_GENERIC_Import_Bombers
+		id = DHGE_PRC_unified_maritime_defense
+		icon = GFX_SOV_Defense_of_the_Union
 		x = 15
-		y = 14
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_four_modernizations_seed }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_chinese_computers_radar
-		icon = GFX_GENERIC_Gliders
-		x = 15
-		y = 15
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_coastal_special_zones }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_ec bonus = 1.0 uses = 2 category = electronics }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_new_democracy_eternal
-		icon = GFX_GENERIC_Militarize_Civilian_Airports
-		x = 15
-		y = 16
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_chinese_computers_radar }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_political_power = 120
-			add_stability = 0.09
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_yangtze_grand_bridges
-		icon = GFX_GENERIC_Base_Strike
-		x = 20
-		y = 11
+		y = 5
 		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_two_bombs_seeds }
-		ai_will_do = { factor = 15 }
+		prerequisite = { focus = DHGE_PRC_plan_coastal_fleet }
+		prerequisite = { focus = DHGE_PRC_pla_mechanized_armor }
+		ai_will_do = { factor = 45 }
 		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 3 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_pla_ocean_carriers
-		icon = GFX_GENERIC_Fleet_in_Being
-		x = 20
-		y = 12
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_yangtze_grand_bridges }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_prc_cv bonus = 1.0 uses = 2 category = cv_tech }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT is_coastal = yes } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { global.DHGE_fp_eastasia = 1 }
-			clamp_variable = { var = global.DHGE_fp_eastasia min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_PRC_f_pla_combined_apex
-		icon = GFX_GENERIC_Modern_Elitism
-		x = 20
-		y = 13
-		cost = 42
-		prerequisite = { focus = DHGE_PRC_f_pla_ocean_carriers }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
+			add_ideas = DHGE_PRC_modernized_pla_tri_service
 			army_experience = 35
 			navy_experience = 35
 			air_experience = 35
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
 		}
 	}
 
 	focus = {
-		id = DHGE_PRC_f_new_china_century
-		icon = GFX_UN_Contain_the_New_Germany
-		x = 22
-		y = 9
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_c_academy_of_sciences_apex }
-		ai_will_do = { factor = 15 }
+		id = DHGE_PRC_east_asian_socialist_bloc
+		icon = GFX_SOV_Expansion_of_the_Soviet_Sphere
+		x = 21
+		y = 5
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_geneva_peace_diplomacy }
+		mutually_exclusive = { focus = DHGE_PRC_independent_eastern_pole }
+		ai_will_do = {
+			factor = 30
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
 		completion_reward = {
-			add_political_power = 120
+			if = {
+				limit = { is_in_faction = no }
+				create_faction = DHGE_PRC_asian_peoples_alliance
+			}
+			add_war_support = 0.08
+		}
+	}
+
+	focus = {
+		id = DHGE_PRC_independent_eastern_pole
+		icon = GFX_CHI_Dragon_Awakens
+		x = 24
+		y = 5
+		cost = 28
+		prerequisite = { focus = DHGE_PRC_geneva_peace_diplomacy }
+		mutually_exclusive = { focus = DHGE_PRC_east_asian_socialist_bloc }
+		ai_will_do = {
+			factor = 20
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_political_power = 100
 			add_stability = 0.08
-		
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
+			add_war_support = 0.08
 		}
 	}
 
-	# DHGE_V3_APPEND_START
+	# Row 6-7: Capstones & Act IV Finale
 	focus = {
-		id = DHGE_PRC_v3_lm_01
-		icon = GFX_GENERIC_Restore_Confidence_in_the_Bank
-		allow_branch = { OR = { date > 1934.6.1 has_war = yes } }
+		id = DHGE_PRC_industrialized_new_china
+		icon = GFX_SOV_Closed_Cities
 		x = 5
-		y = 22
-		cost = 35
-		available = { OR = { date > 1935.1.1 has_war = yes } }
-		ai_will_do = { factor = 22 }
-		select_effect = {
-			add_political_power = -10
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
+		y = 6
+		cost = 42
+		prerequisite = { focus = DHGE_PRC_national_constitution_1954 }
+		prerequisite = { focus = DHGE_PRC_two_bombs_one_satellite_seed }
+		ai_will_do = { factor = 60 }
 		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_def = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_ideas = DHGE_idea_prc_long_march_steel
-			set_country_flag = DHGE_ai_stance_PRC_guerrilla_base
+			capital_scope = {
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_prc_heavy_ind_leap bonus = 1.0 uses = 2 category = industry }
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_v3_lm_02
-		icon = GFX_GENERIC_Cabinet
-		x = 2
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_lm_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { DHGE_dyn_PRC_def = 0.04 }
-			add_to_variable = { DHGE_dyn_PRC_ent = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_lm_03
-		icon = GFX_GENERIC_Centralization
-		x = 5
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_lm_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_rec = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_ent = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_stability = 0.05
-			add_to_variable = { DHGE_dyn_PRC_org = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_lm_04
-		icon = GFX_GENERIC_Cruiser
-		x = 8
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_lm_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { DHGE_dyn_PRC_eco_cg = -0.04 }
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.03 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_lm_05
-		icon = GFX_GENERIC_Strategic_Bombing
-		x = 2
-		y = 24
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_lm_02 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_eff = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_sci = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			army_experience = 25
-			add_to_variable = { DHGE_dyn_PRC_mod_plan = 0.04 }
-		}
-	}
-	
-	
-	
-	
-	
-	
-	
-	focus = {
-		id = DHGE_PRC_v3_guer_01
-		icon = GFX_GENERIC_Tax_the_Rich
-		allow_branch = { OR = { has_war_with = JAP date > 1937.7.1 } }
+		id = DHGE_PRC_peoples_bastion_of_asia
+		icon = GFX_PRC_Peoples_Liberation_Army
 		x = 15
-		y = 22
+		y = 6
 		cost = 35
-		available = { OR = { has_war = yes date > 1937.9.1 } }
-		ai_will_do = { factor = 22 }
-		select_effect = {
-			add_political_power = -10
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
+		prerequisite = { focus = DHGE_PRC_unified_maritime_defense }
+		ai_will_do = { factor = 55 }
 		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_war_support = 0.06
-			set_variable = { DHGE_content_war_urgency_bias = 20 }
+			add_manpower = 150000
+			add_war_support = 0.10
+			add_command_power = 50
 		}
 	}
+
 	focus = {
-		id = DHGE_PRC_v3_guer_02
-		icon = GFX_GENERIC_Submarine
+		id = DHGE_PRC_dawn_of_peoples_century
+		icon = GFX_PRC_Fortify_Jiangxi_Soviet
 		x = 12
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_guer_01 }
-		ai_will_do = { factor = 22 }
+		y = 7
+		cost = 14
+		prerequisite = {
+			focus = DHGE_PRC_industrialized_new_china
+			focus = DHGE_PRC_peoples_bastion_of_asia
+			focus = DHGE_PRC_east_asian_socialist_bloc
+			focus = DHGE_PRC_independent_eastern_pole
+		}
+		ai_will_do = { factor = 100 }
 		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_rec = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_ent = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			army_experience = 25
-			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.03 }
+			add_ideas = DHGE_PRC_peoples_republic_standing_up
+			add_political_power = 150
+			news_event = { id = DHGE_prc_cw_news.6 days = 1 }
 		}
 	}
-	focus = {
-		id = DHGE_PRC_v3_guer_03
-		icon = GFX_GENERIC_Forced_Labour
-		x = 15
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_guer_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_manpower = 120000
-			add_to_variable = { DHGE_dyn_PRC_rec = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_guer_04
-		icon = GFX_GENERIC_Urban_Warfare
-		x = 18
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_guer_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_eff = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_sci = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_ent = 0.06 }
-			add_to_variable = { DHGE_dyn_PRC_def = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_guer_05
-		icon = GFX_GENERIC_Tax_Cuts_for_Land_Owners
-		x = 12
-		y = 24
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_guer_02 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_plan = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_ws = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-			add_ideas = DHGE_idea_prc_guerrilla_web
-			add_to_variable = { DHGE_dyn_PRC_attr = -0.05 }
-		}
-	}
-	
-	
-	
-	
-	
-	
-	
-	focus = {
-		id = DHGE_PRC_v3_reg_01
-		icon = GFX_GENERIC_Import_Fighters
-		allow_branch = { OR = { date > 1940.1.1 num_of_military_factories > 12 } }
-		x = 25
-		y = 22
-		cost = 35
-		available = { OR = { date > 1940.6.1 num_of_military_factories > 12 } }
-		ai_will_do = { factor = 22 }
-		select_effect = {
-			add_political_power = -10
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_rec = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_ent = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			set_country_flag = DHGE_ai_stance_PRC_regular_counter
-			set_variable = { DHGE_content_recommended_profile = 2 }
-			add_to_variable = { DHGE_dyn_PRC_mod_org = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_reg_02
-		icon = GFX_UN_Unified_Allied_Doctrine
-		x = 22
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_reg_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 240 }
-			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_reg_03
-		icon = GFX_GENERIC_Justice_System
-		x = 25
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_reg_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_eff = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_sci = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_brkt = 0.05 }
-			army_experience = 25
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_reg_04
-		icon = GFX_GENERIC_Mechanization
-		x = 28
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_reg_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_plan = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_ws = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_plan = 0.05 }
-			add_command_power = 25
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_reg_05
-		icon = GFX_GENERIC_Ideology_Anarcho_Communism
-		x = 22
-		y = 24
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_reg_02 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_def = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_tech_bonus = { name = DHGE_prc_v3_arm bonus = 0.75 uses = 1 category = armor }
-			army_experience = 20
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_reg_06
-		icon = GFX_UN_Avert_Dispair
-		x = 25
-		y = 24
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_reg_03 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			air_experience = 30
-			add_to_variable = { DHGE_dyn_PRC_mod_ws = 0.04 }
-		}
-	}
-	
-	
-	focus = {
-		id = DHGE_PRC_v3_reg_09
-		icon = GFX_GENERIC_Ideology_Arab_Socialism
-		x = 25
-		y = 25
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_reg_06 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_eff = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_sci = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_spd = 0.03 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.03 }
-		}
-	}
-	
-	
-	focus = {
-		id = DHGE_PRC_v3_reg_12
-		icon = GFX_GENERIC_Ideology_Conservatism
-		x = 25
-		y = 26
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_reg_09 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_ideas = DHGE_idea_prc_liberation_momentum
-			add_war_support = 0.05
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_lib_01
-		icon = GFX_GENERIC_Ideology_Juche
-		allow_branch = { OR = { date > 1941.6.1 num_of_controlled_states > 8 } }
-		x = 35
-		y = 22
-		cost = 35
-		available = { OR = { date > 1942.1.1 num_of_controlled_states > 8 } }
-		ai_will_do = { factor = 22 }
-		select_effect = {
-			add_political_power = -10
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_war_support = 0.06
-			add_manpower = 180000
-			set_variable = { DHGE_content_war_urgency_bias = 15 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_lib_02
-		icon = GFX_GENERIC_Missile_Cruiser
-		x = 32
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_lib_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_eff = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_sci = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_rec = 0.05 }
-			add_stability = 0.04
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_lib_03
-		icon = GFX_GENERIC_Missile_Destroyer
-		x = 35
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_lib_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_plan = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_ws = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.04 }
-			add_to_variable = { DHGE_dyn_PRC_eco_res = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_lib_04
-		icon = GFX_GENERIC_Ideology_Labor_Zionism
-		x = 38
-		y = 23
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_lib_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_def = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_political_power = 55
-			add_to_variable = { DHGE_dyn_PRC_mod_plan = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_lib_05
-		icon = GFX_GENERIC_Missile_Sub
-		x = 32
-		y = 24
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_lib_02 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { DHGE_dyn_PRC_sup = -0.05 }
-			add_to_variable = { DHGE_dyn_PRC_mod_rein = 0.04 }
-		}
-	}
-	
-	
-	
-	
-	
-	
-	
-	focus = {
-		id = DHGE_PRC_v3_fyp_01
-		icon = GFX_UN_Create_the_Hoover_Commission
-		allow_branch = { OR = { date > 1942.6.1 num_of_controlled_states > 14 } }
-		x = 5
-		y = 27
-		cost = 35
-		available = { OR = { has_war = no date > 1943.6.1 } }
-		ai_will_do = { factor = 22 }
-		select_effect = {
-			add_political_power = -10
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_eff = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_sci = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.01 }
-			add_ideas = DHGE_idea_prc_first_fyp
-			set_variable = { DHGE_content_war_urgency_bias = -15 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_fyp_02
-		icon = GFX_GENERIC_Small_Navy
-		x = 2
-		y = 28
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_fyp_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_plan = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_ws = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.05 }
-			add_to_variable = { DHGE_dyn_PRC_eco_res = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_fyp_03
-		icon = GFX_GENERIC_Supercarrier
-		x = 5
-		y = 28
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_fyp_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_def = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 450 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_fyp_04
-		icon = GFX_GENERIC_Support_for_Agriculture
-		x = 8
-		y = 28
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_fyp_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.05 }
-			add_to_variable = { DHGE_dyn_PRC_sup = -0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_fyp_05
-		icon = GFX_UN_Master_the_Jet_Engine
-		x = 2
-		y = 29
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_fyp_02 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_rec = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_ent = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			air_experience = 35
-			add_tech_bonus = { name = DHGE_prc_v3_jet bonus = 0.75 uses = 1 category = air_equipment }
-		}
-	}
-	
-	
-	
-	
-	
-	
-	
-	
-	focus = {
-		id = DHGE_PRC_v3_asia_01
-		icon = GFX_GENERIC_Ideology_Esoteric_National_Socialism
-		allow_branch = { OR = { date > 1939.6.1 has_war = yes } }
-		x = 17
-		y = 27
-		cost = 35
-		available = { OR = { date > 1940.1.1 num_of_controlled_states > 6 } }
-		ai_will_do = { factor = 22 }
-		select_effect = {
-			add_political_power = -10
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_plan = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_ws = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.01 }
-			add_political_power = 45
-			add_to_variable = { DHGE_dyn_PRC_mod_ws = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_asia_02
-		icon = GFX_GENERIC_Ideology_Marhaenism
-		x = 14
-		y = 28
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_asia_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_def = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.03 }
-			add_to_variable = { DHGE_dyn_PRC_eco_sci = 0.03 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_asia_03
-		icon = GFX_GENERIC_Ideology_Fascism
-		x = 17
-		y = 28
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_asia_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_eco_build = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			army_experience = 20
-			add_to_variable = { DHGE_dyn_PRC_def = 0.03 }
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_asia_04
-		icon = GFX_GENERIC_Ideology_Metaxism
-		x = 20
-		y = 28
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_asia_01 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_rec = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_ent = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = -0.02 }
-			add_to_variable = { DHGE_dyn_PRC_sup = -0.03 }
-			add_political_power = 35
-		}
-	}
-	focus = {
-		id = DHGE_PRC_v3_asia_05
-		icon = GFX_UN_Expanded_Citizenship
-		x = 14
-		y = 29
-		cost = 35
-		prerequisite = { focus = DHGE_PRC_v3_asia_02 }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.01 }
-			add_to_variable = { DHGE_dyn_PRC_mod_org = 0.01 }
-			add_power_balance_value = { id = DHGE_bop_PRC value = 0.02 }
-			add_to_variable = { DHGE_dyn_PRC_eco_eff = 0.04 }
-			add_manpower = 35000
-		}
-	}
-	
-	
-	
-	
-	
-	
-	
-	# DHGE_V3_APPEND_END
 }

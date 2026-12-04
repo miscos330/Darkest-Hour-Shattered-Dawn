@@ -1,1252 +1,1797 @@
-# Darkest Hour: Shattered Dawn v2.0 — Dedicated ROM Focus Tree (84 Focuses)
+# Darkest Hour: Shattered Dawn — Kingdom of Romania (ROM) Cabinet-Driven Focus Tree (70 Focuses)
+# Verified DH ROM States: 46 Muntenia (Ploesti 36 oil), 76 Transilvania de Nord, 77 Cadrilater,
+# 78 Bessarabia, 79 Moldova, 80 Bucovina de Nord, 81 Oltenia, 82 Banat (Resita), 83 Crisana,
+# 84 Transilvania (Brasov/Hunedoara), 834 Dobrogea de Nord (Constanta), 835 Budjak, 836 Hotin,
+# 837 Bucovina de Sud, 838 Secuimea, 839 Maramures.
+# Preserves AI plan focus IDs: DHGE_ROM_crossroads, DHGE_ROM_path_carol, DHGE_ROM_ec_ploesti, DHGE_ROM_mil_staff, DHGE_ROM_dip_review.
+
 focus_tree = {
 	id = DHGE_rom_tree
 	country = {
 		factor = 0
 		modifier = {
-			add = 22
+			add = 50
 			tag = ROM
 		}
 	}
 	default = no
-	continuous_focus_position = { x = 4600 y = 900 }
-	shared_focus = DHGE_GVAS_berlin_alignment
+	continuous_focus_position = { x = 4400 y = 900 }
+
+	# =====================================================================
+	# ACT I (1933-1938): Carol II Camarilla, Duca Assassination, Titulescu & 1937 Deadlock
+	# Columns x = 10..16 | y = 0..4 (10 Focuses)
+	# =====================================================================
 
 	focus = {
 		id = DHGE_ROM_crossroads
-		icon = GFX_ROM_Crush_the_Iron_Guard
+		icon = GFX_ROM_General_Elections
 		text_icon = DHGE_style_imperial
-		x = 10
+		x = 13
 		y = 0
-		cost = 21
-		ai_will_do = { factor = 25 }
+		cost = 14
+		ai_will_do = { factor = 45 }
 		completion_reward = {
-			add_political_power = 120
-			add_stability = 0.04
-			country_event = { id = DHGE_rom_ev.1 }
+			add_political_power = 65
+			set_variable = { DHGE_ROM_camarilla_grip = 40 }
+			set_variable = { DHGE_ROM_legion_strength = 25 }
+			set_variable = { DHGE_ROM_oil_leverage = 50 }
+			add_ideas = DHGE_ROM_spirit_camarilla_corruption
+			set_portraits = { character = ROM_Gheorghe_Tatarescu civilian = { small = "GFX_idea_Gheorghe_Tatarescu" } army = { small = "GFX_idea_Gheorghe_Tatarescu" } }
+			add_advisor_role = {
+				character = ROM_Gheorghe_Tatarescu
+				activate = yes
+				advisor = {
+					slot = Armaments_Minister
+					idea_token = DHGE_ROM_tatarescu_am
+					traits = { AM_Industrialiser }
+				}
+			}
+			country_event = { id = DHGE_rom.1 days = 1 }
 		}
 	}
+
+	focus = {
+		id = DHGE_ROM_duca_assassination_crisis
+		icon = GFX_ROM_Deal_with_the_Iron_Guard
+		x = 10
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_crossroads }
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			set_country_flag = DHGE_ROM_duca_assassinated
+			add_stability = -0.04
+			add_to_variable = { DHGE_ROM_legion_strength = 10 }
+			clamp_variable = { var = DHGE_ROM_legion_strength min = 0 max = 100 }
+			set_portraits = { character = ROM_Dumitru_Damaceanu civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Dumitru_Damaceanu
+				activate = yes
+				advisor = {
+					slot = Minister_of_Security
+					idea_token = DHGE_ROM_damaceanu_mos
+					traits = { MoS_Crime_Fighter }
+				}
+			}
+			country_event = { id = DHGE_rom.2 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_titulescu_balkan_pact
+		icon = GFX_GRE_Hellenic_Army
+		x = 13
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_crossroads }
+		ai_will_do = { factor = 34 }
+		completion_reward = {
+			add_ideas = DHGE_ROM_spirit_balkan_entente
+			set_portraits = { character = ROM_Iuliu_Maniu civilian = { small = "GFX_idea_Iuliu_Maniu" } army = { small = "GFX_idea_Iuliu_Maniu" } }
+			add_advisor_role = {
+				character = ROM_Iuliu_Maniu
+				activate = yes
+				advisor = {
+					slot = Foreign_Minister
+					idea_token = DHGE_ROM_maniu_fm
+					traits = { FM_Collective_Security_Proponent }
+				}
+			}
+			if = {
+				limit = { country_exists = YUG NOT = { has_war_with = YUG } }
+				YUG = { country_event = { id = DHGE_rom.3 days = 2 } }
+			}
+			if = {
+				limit = { country_exists = GRE NOT = { has_war_with = GRE } }
+				GRE = { country_event = { id = DHGE_rom.4 days = 2 } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_grivita_strikes_and_debt
+		icon = GFX_POL_Open_the_Warsaw_Cross_City_Line
+		x = 16
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_crossroads }
+		available = {
+			controls_state = 46
+			controls_state = 79
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			set_temp_variable = { unemployment_value = -0.04 }
+			add_unemployment_effect = yes
+			46 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			79 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_rom.5 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_tatarescu_industrial_trusts
+		icon = GFX_ROM_Investment_in_MALAXA
+		x = 11
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_duca_assassination_crisis }
+		prerequisite = { focus = DHGE_ROM_titulescu_balkan_pact }
+		available = {
+			controls_state = 46
+			controls_state = 84
+		}
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			46 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			84 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			add_to_variable = { DHGE_ROM_camarilla_grip = 10 }
+			clamp_variable = { var = DHGE_ROM_camarilla_grip min = 0 max = 100 }
+			country_event = { id = DHGE_rom.6 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_all_for_the_country_surge
+		icon = GFX_ROM_Mobilizing_the_Legionaries
+		x = 15
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_titulescu_balkan_pact }
+		prerequisite = { focus = DHGE_ROM_grivita_strikes_and_debt }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			add_popularity = { ideology = fascist popularity = 0.08 }
+			add_to_variable = { DHGE_ROM_legion_strength = 12 }
+			clamp_variable = { var = DHGE_ROM_legion_strength min = 0 max = 100 }
+			country_event = { id = DHGE_rom.7 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_1937_election_deadlock
+		icon = GFX_FRA_1936_Elections
+		text_icon = DHGE_style_imperial
+		x = 13
+		y = 3
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_tatarescu_industrial_trusts }
+		prerequisite = { focus = DHGE_ROM_all_for_the_country_surge }
+		available = { date > 1937.1.1 }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_stability = -0.04
+			add_political_power = 45
+			country_event = { id = DHGE_rom.8 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_goga_cuza_interlude
+		icon = GFX_ROM_National_Christian_Government
+		x = 10
+		y = 4
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_1937_election_deadlock }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_political_power = 35
+			add_war_support = 0.04
+			country_event = { id = DHGE_rom.9 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_february_1938_reckoning
+		icon = GFX_ROM_Ousting_the_Autocrat
+		text_icon = DHGE_style_imperial
+		x = 13
+		y = 4
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_1937_election_deadlock }
+		available = { date > 1938.1.1 }
+		ai_will_do = { factor = 42 }
+		completion_reward = {
+			set_country_flag = DHGE_ROM_february_reckoning_open
+			add_political_power = 50
+			country_event = { id = DHGE_rom.10 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_carol_line_frontier_survey
+		icon = GFX_FRA_Expand_the_Maginot
+		x = 16
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_1937_election_deadlock }
+		available = {
+			controls_state = 83
+			controls_state = 79
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			set_portraits = { character = ROM_Nicolae_Ciuperca civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Nicolae_Ciuperca
+				activate = yes
+				advisor = {
+					slot = Chief_of_Staff
+					idea_token = DHGE_ROM_ciuperca_costaff
+					traits = { CoStaff_Fortifications_Supporter }
+				}
+			}
+			army_experience = 15
+			country_event = { id = DHGE_rom.11 days = 1 }
+		}
+	}
+
+	# =====================================================================
+	# ACT II-A (Historical): Carol II Dictatorship -> 1940 Triple Collapse ->
+	# Antonescu Legionary/Military State -> 1944.8.23 King Michael's Royal Coup
+	# Columns x = 0..4 | y = 5..10 (12 Focuses)
+	# =====================================================================
+
 	focus = {
 		id = DHGE_ROM_path_carol
-		icon = GFX_ROM_Deal_with_the_Iron_Guard
+		icon = GFX_ROM_National_Renaissance_Front
 		text_icon = DHGE_style_imperial
 		x = 2
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_crossroads }
-		mutually_exclusive = { focus = DHGE_ROM_path_michael }
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_february_1938_reckoning }
 		mutually_exclusive = { focus = DHGE_ROM_path_legion }
+		mutually_exclusive = { focus = DHGE_ROM_path_michael }
 		mutually_exclusive = { focus = DHGE_ROM_path_peoples }
+		available = { is_subject = no }
+		ai_will_do = {
+			factor = 32
+			modifier = {
+				factor = 40
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_ROM_royal_dictatorship_path
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			add_popularity = { ideology = authoritarian popularity = 0.24 }
+			if = {
+				limit = { has_character = ROM_Carol_II }
+				promote_character = ROM_Carol_II
+			}
+			add_ideas = DHGE_ROM_spirit_carol
+			country_event = { id = DHGE_rom.12 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_calinescu_iron_fist
+		icon = GFX_ROM_Crush_the_Iron_Guard
+		x = 0
+		y = 6
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_path_carol }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_popularity = { ideology = fascist popularity = -0.10 }
+			subtract_from_variable = { DHGE_ROM_legion_strength = 20 }
+			clamp_variable = { var = DHGE_ROM_legion_strength min = 0 max = 100 }
+			set_portraits = { character = ROM_Gheorghe_Tatarescu civilian = { small = "GFX_idea_Gheorghe_Tatarescu" } army = { small = "GFX_idea_Gheorghe_Tatarescu" } }
+			add_advisor_role = {
+				character = ROM_Gheorghe_Tatarescu
+				activate = yes
+				advisor = {
+					slot = Foreign_Minister
+					idea_token = DHGE_ROM_tatarescu_fm
+					traits = { FM_Respectable_Compromiser }
+				}
+			}
+			country_event = { id = DHGE_rom.13 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_straja_tarii_and_carol_line
+		icon = GFX_FIN_Mannerheim_Line
+		x = 4
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_path_carol }
 		available = {
-			is_subject = no
+			controls_state = 83
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			83 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			if = {
+				limit = { controls_state = 76 }
+				76 = {
+					add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+				}
+			}
+			add_war_support = 0.05
+			country_event = { id = DHGE_rom.14 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_1940_triple_collapse
+		icon = GFX_FRA_Frances_Darkest_Hour
+		text_icon = DHGE_style_vanguard
+		x = 2
+		y = 7
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_calinescu_iron_fist }
+		prerequisite = { focus = DHGE_ROM_straja_tarii_and_carol_line }
+		available = { date > 1940.1.1 }
+		ai_will_do = { factor = 38 }
+		completion_reward = {
+			set_country_flag = DHGE_ROM_1940_crisis_active
+			add_ideas = DHGE_ROM_spirit_1940_collapse_shock
+			country_event = { id = DHGE_rom.15 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_carol_abdication_antonescu
+		icon = GFX_ROM_The_Conducator_Declares_the_Legionary_State
+		text_icon = DHGE_style_vanguard
+		x = 0
+		y = 8
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_1940_triple_collapse }
+		mutually_exclusive = { focus = DHGE_ROM_defy_the_diktats }
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 35
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_ROM_antonescu_regime
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			if = {
+				limit = { has_character = ROM_Ion_Antonescu }
+				if = { limit = { ROM_Ion_Antonescu = { can_be_country_leader = yes } } promote_character = { character = ROM_Ion_Antonescu ideology = military_dictatorship } } else = { add_country_leader_role = {
+					character = ROM_Ion_Antonescu
+					promote_leader = yes
+					country_leader = {
+						ideology = military_dictatorship
+						traits = {
+							POSITION_Conducator
+							SUBIDEOLOGY_Military_Dictatorship
+							L_Resigned_Generalissimo
+						}
+					}
+				} }
+			}
+			if = {
+				limit = { has_idea = ROM_Carol_II_Deputy }
+				deactivate_advisor = ROM_Carol_II_Deputy
+			}
+			if = {
+				limit = { has_character = ROM_Carol_II }
+				retire_character = ROM_Carol_II
+			}
+			if = {
+				limit = { has_character = ROM_Mihai_I }
+				activate_advisor = ROM_Mihai_I_Deputy
+			}
+			country_event = { id = DHGE_rom.18 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_defy_the_diktats
+		icon = GFX_ROM_Romanian_Army
+		text_icon = DHGE_style_imperial
+		x = 4
+		y = 8
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_1940_triple_collapse }
+		mutually_exclusive = { focus = DHGE_ROM_carol_abdication_antonescu }
+		ai_will_do = {
+			factor = 14
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_1940_collapse_shock }
+				remove_ideas = DHGE_ROM_spirit_1940_collapse_shock
+			}
+			add_war_support = 0.14
+			add_stability = 0.06
+			set_portraits = { character = ROM_Constantin_Sanatescu civilian = { small = "GFX_idea_Constantin_Sanatescu" } army = { small = "GFX_idea_Constantin_Sanatescu" } }
+			add_advisor_role = {
+				character = ROM_Constantin_Sanatescu
+				activate = yes
+				advisor = {
+					slot = Minister
+					idea_token = DHGE_ROM_sanatescu_min
+					traits = { M_Political_Natural }
+				}
+			}
+			country_event = { id = DHGE_rom.19 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_1941_legionary_rebellion
+		icon = GFX_ROM_Crush_the_Iron_Guard
+		x = 0
+		y = 9
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_carol_abdication_antonescu }
+		available = { date > 1941.1.1 }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_1940_collapse_shock }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_1940_collapse_shock
+					add_idea = DHGE_ROM_spirit_antonescu_military_state
+				}
+			}
+			else = {
+				add_ideas = DHGE_ROM_spirit_antonescu_military_state
+			}
+			add_ideas = ROM_Deutsche_Heeresmission_in_Rumaenien_1
+			set_portraits = { character = ROM_Petre_Dumitrescu civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Petre_Dumitrescu
+				activate = yes
+				advisor = {
+					slot = Chief_of_Army
+					idea_token = DHGE_ROM_dumitrescu_coarmy
+					traits = { CoArmy_Decisive_Battle_Doctrine }
+				}
+			}
+			country_event = { id = DHGE_rom.20 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_cross_the_prut_odessa
+		icon = GFX_GER_Eye_to_The_East
+		x = 2
+		y = 9
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_carol_abdication_antonescu }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_state_claim = 78
+			add_state_claim = 80
+			add_state_claim = 835
+			add_state_claim = 836
+			set_portraits = { character = ROM_Constantin_Constantinescu_Claps civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Constantin_Constantinescu_Claps
+				activate = yes
+				advisor = {
+					slot = High_Command
+					idea_token = DHGE_ROM_claps_hc
+					traits = { army_artillery_2 }
+				}
+			}
+			add_war_support = 0.08
+			country_event = { id = DHGE_rom.21 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_carpathian_redoubt_defense
+		icon = GFX_ROM_Vanatori_de_Munte
+		x = 4
+		y = 9
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_defy_the_diktats }
+		available = {
+			controls_state = 46
+			controls_state = 79
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			79 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			46 = {
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			if = {
+				limit = { controls_state = 84 }
+				84 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+				}
+			}
+			country_event = { id = DHGE_rom.22 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_august_23_royal_coup
+		icon = GFX_ROM_Ousting_the_Autocrat
+		text_icon = DHGE_style_republic
+		x = 0
+		y = 10
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_1941_legionary_rebellion }
+		prerequisite = { focus = DHGE_ROM_cross_the_prut_odessa }
+		mutually_exclusive = { focus = DHGE_ROM_antonescu_final_bastion }
+		available = { date > 1944.1.1 }
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 40
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_ROM_august_23_coup_done
+			country_event = { id = DHGE_rom.23 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_antonescu_final_bastion
+		icon = GFX_UN_No_Step_Back
+		text_icon = DHGE_style_vanguard
+		x = 2
+		y = 10
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_1941_legionary_rebellion }
+		prerequisite = { focus = DHGE_ROM_cross_the_prut_odessa }
+		mutually_exclusive = { focus = DHGE_ROM_august_23_royal_coup }
+		available = {
+			controls_state = 46
 		}
 		ai_will_do = {
-			factor = 22
-			modifier = { factor = 25 is_historical_focus_on = yes }
+			factor = 12
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
 		}
 		completion_reward = {
-			set_country_flag = DHGE_ROM_path_carol_active
-			set_politics = { ruling_party = authoritarian elections_allowed = no }
-			add_popularity = { ideology = authoritarian popularity = 0.22 }
-			add_ideas = DHGE_ROM_spirit_carol
-			country_event = { id = DHGE_rom_ev.2 }
+			add_ideas = law_war_economy
+			46 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			add_war_support = 0.10
+			country_event = { id = DHGE_rom.24 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_carol_renaiss
+		id = DHGE_ROM_unbroken_greater_romania
 		icon = GFX_ROM_National_Renaissance_Front
-		x = 0
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_path_carol }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = authoritarian popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_malaxa
-		icon = GFX_ROM_Investment_in_MALAXA
-		x = 2
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_path_carol }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_oil_roy
-		icon = GFX_GENERIC_Nationalize_Industry
-		x = 4
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_path_carol }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_carol_l
-		icon = GFX_GENERIC_Coastal_Defense
-		x = 0
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_carol_renaiss }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_pol_p
-		icon = GFX_ROM_Mobilizing_the_Legionaries
-		x = 2
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_carol_malaxa }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_iar
-		icon = GFX_GENERIC_Aircraft_Cruiser
-		x = 4
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_carol_oil_roy }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_youth_s
-		icon = GFX_ROM_Industria_Aeronautica_Romana
-		x = 1
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_carol_carol_l }
-		prerequisite = { focus = DHGE_ROM_carol_pol_p }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_balkan_d
-		icon = GFX_ROM_Ousting_the_Autocrat
-		x = 3
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_carol_pol_p }
-		prerequisite = { focus = DHGE_ROM_carol_iar }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_black_f
-		icon = GFX_ROM_Romanian_Army
-		x = 1
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_carol_youth_s }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_royal_g
-		icon = GFX_ROM_The_Conducator_Declares_the_Legionary_State
-		x = 3
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_carol_balkan_d }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_research_slot = 1
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_ROM_carol_greater_r
-		icon = GFX_ROM_National_Christian_Government
 		text_icon = DHGE_style_imperial
-		x = 2
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_ROM_carol_black_f }
-		prerequisite = { focus = DHGE_ROM_carol_royal_g }
-		ai_will_do = { factor = 18 }
+		x = 4
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_ROM_carpathian_redoubt_defense }
+		available = { date > 1940.1.1 }
+		ai_will_do = { factor = 26 }
 		completion_reward = {
-			set_country_flag = DHGE_ROM_path_carol_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_carol }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_carol
+					add_idea = DHGE_ROM_spirit_unbroken_crown
+				}
+			}
+			else = {
+				add_ideas = DHGE_ROM_spirit_unbroken_crown
+			}
+			news_event = { id = DHGE_rom.25 hours = 6 }
 		}
 	}
+
+	# =====================================================================
+	# ACT II-B (Alt-Hist): Corneliu Zelea Codreanu — Iron Guard Legionary State
+	# Columns x = 6..10 | y = 5..10 (8 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_ROM_path_legion
+		icon = GFX_ROM_Supreme_Leader_Codreanu
+		text_icon = DHGE_style_vanguard
+		x = 8
+		y = 5
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_february_1938_reckoning }
+		mutually_exclusive = { focus = DHGE_ROM_path_carol }
+		mutually_exclusive = { focus = DHGE_ROM_path_michael }
+		mutually_exclusive = { focus = DHGE_ROM_path_peoples }
+		available = { is_subject = no }
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_ROM_legion_path
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			add_popularity = { ideology = fascist popularity = 0.30 }
+			if = {
+				limit = { has_character = ROM_Corneliu_Zelea_Codreanu }
+				promote_character = ROM_Corneliu_Zelea_Codreanu
+			}
+			add_ideas = DHGE_ROM_spirit_legion
+			country_event = { id = DHGE_rom.26 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_purge_the_camarilla
+		icon = GFX_ROM_Ousting_the_Autocrat
+		x = 6
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_path_legion }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			set_country_flag = DHGE_ROM_camarilla_resolved
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_camarilla_corruption }
+				remove_ideas = DHGE_ROM_spirit_camarilla_corruption
+			}
+			add_advisor_role = {
+				character = ROM_Horia_Sima
+				activate = yes
+				advisor = {
+					slot = Minister_of_Security
+					idea_token = DHGE_ROM_sima_mos
+					traits = { MoS_Prince_Of_Terror }
+				}
+			}
+			country_event = { id = DHGE_rom.27 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_legionary_work_camps
+		icon = GFX_GER_Deutsche_Arbeitsfront
+		x = 10
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_path_legion }
+		available = {
+			controls_state = 79
+			controls_state = 81
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			79 = {
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			81 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			set_temp_variable = { unemployment_value = -0.04 }
+			add_unemployment_effect = yes
+			country_event = { id = DHGE_rom.28 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_new_man_indoctrination
+		icon = GFX_ROM_Mobilizing_the_Legionaries
+		x = 8
+		y = 7
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_purge_the_camarilla }
+		prerequisite = { focus = DHGE_ROM_legionary_work_camps }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = ROM_Unequal_Education }
+				remove_ideas = ROM_Unequal_Education
+			}
+			add_war_support = 0.08
+			add_manpower = 40000
+			country_event = { id = DHGE_rom.29 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_berlin_rome_legion_pact
+		icon = GFX_ITA_Rome_Berlin_Axis
+		x = 6
+		y = 8
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_new_man_indoctrination }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = GER NOT = { has_war_with = GER } }
+				GER = { country_event = { id = DHGE_rom.30 days = 2 } }
+			}
+			add_ideas = ROM_Deutsche_Heeresmission_in_Rumaenien_1
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_legionary_storm_corps
+		icon = GFX_CRO_The_Black_Legion
+		x = 10
+		y = 8
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_new_man_indoctrination }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			set_portraits = { character = ROM_Gheorghe_Avramescu civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Gheorghe_Avramescu
+				activate = yes
+				advisor = {
+					slot = Chief_of_Army
+					idea_token = DHGE_ROM_avramescu_coarmy
+					traits = { CoArmy_Armoured_Spearhead_Doctrine }
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 2000 producer = ROM }
+			country_event = { id = DHGE_rom.31 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_defend_dniester_and_tisza
+		icon = GFX_ROM_Romanian_Army
+		x = 8
+		y = 9
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_berlin_rome_legion_pact }
+		prerequisite = { focus = DHGE_ROM_legionary_storm_corps }
+		available = {
+			controls_state = 79
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 78 }
+				78 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } }
+			}
+			if = {
+				limit = { controls_state = 83 }
+				83 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } }
+			}
+			country_event = { id = DHGE_rom.32 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_archangel_iron_bastion
+		icon = GFX_ROM_Supreme_Leader_Codreanu
+		text_icon = DHGE_style_vanguard
+		x = 8
+		y = 10
+		cost = 42
+		prerequisite = { focus = DHGE_ROM_defend_dniester_and_tisza }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_legion }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_legion
+					add_idea = DHGE_ROM_spirit_archangel_state
+				}
+			}
+			else = {
+				add_ideas = DHGE_ROM_spirit_archangel_state
+			}
+			news_event = { id = DHGE_rom.33 hours = 6 }
+		}
+	}
+
+	# =====================================================================
+	# ACT II-C (Alt-Hist): Iuliu Maniu & King Michael — Constitutional Democracy
+	# Columns x = 12..16 | y = 5..10 (8 Focuses)
+	# =====================================================================
+
 	focus = {
 		id = DHGE_ROM_path_michael
 		icon = GFX_ROM_General_Elections
 		text_icon = DHGE_style_republic
-		x = 8
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_crossroads }
+		x = 14
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_february_1938_reckoning }
 		mutually_exclusive = { focus = DHGE_ROM_path_carol }
 		mutually_exclusive = { focus = DHGE_ROM_path_legion }
 		mutually_exclusive = { focus = DHGE_ROM_path_peoples }
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_democratic_tt
-					has_country_flag = DHGE_unlock_alt_democratic
-				}
-				AND = { democratic > 0.28 has_stability > 0.50 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
-				}
+		available = { is_subject = no }
+		ai_will_do = {
+			factor = 14
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
 			}
 		}
-		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_democratic }
-		}
 		completion_reward = {
-			set_country_flag = DHGE_ROM_path_michael_active
+			set_country_flag = DHGE_ROM_michael_democratic_path
 			set_politics = { ruling_party = democratic elections_allowed = yes }
 			add_popularity = { ideology = democratic popularity = 0.22 }
+			if = {
+				limit = { has_character = ROM_Iuliu_Maniu }
+				promote_character = ROM_Iuliu_Maniu
+			}
 			add_ideas = DHGE_ROM_spirit_michael
-			country_event = { id = DHGE_rom_ev.3 }
+			country_event = { id = DHGE_rom.34 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_michael_maniu
-		icon = GFX_ROM_Romanian_Airforce
-		x = 6
-		y = 2
+		id = DHGE_ROM_clean_hands_anti_corruption
+		icon = GFX_FRA_Law_of_Fiscal_Discipline
+		x = 12
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_path_michael }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			set_country_flag = DHGE_ROM_camarilla_resolved
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_camarilla_corruption }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_camarilla_corruption
+					add_idea = DHGE_ROM_spirit_clean_governance
+				}
+			}
+			else = {
+				add_ideas = DHGE_ROM_spirit_clean_governance
+			}
+			subtract_from_variable = { DHGE_ROM_camarilla_grip = 30 }
+			clamp_variable = { var = DHGE_ROM_camarilla_grip min = 0 max = 100 }
+			country_event = { id = DHGE_rom.35 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_peasant_cooperatives_reform
+		icon = GFX_SPA_1933_The_Agrarian_Reform
+		x = 16
+		y = 6
 		cost = 28
 		prerequisite = { focus = DHGE_ROM_path_michael }
-		ai_will_do = { factor = 10 }
+		available = {
+			controls_state = 79
+			controls_state = 81
+		}
+		ai_will_do = { factor = 26 }
 		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = democratic popularity = 0.08 }
+			if = {
+				limit = { has_idea = ROM_Agrarian_Society }
+				remove_ideas = ROM_Agrarian_Society
+			}
+			79 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			81 = {
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			country_event = { id = DHGE_rom.36 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_michael_titulescu
-		icon = GFX_ROM_Romanian_Navy
-		x = 8
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_path_michael }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_ROM_michael_peasant_c
-		icon = GFX_GENERIC_Tax_Cuts_for_Land_Owners
-		x = 10
-		y = 2
+		id = DHGE_ROM_transylvanian_civic_accord
+		icon = GFX_UN_Expanded_Citizenship
+		x = 14
+		y = 7
 		cost = 28
-		prerequisite = { focus = DHGE_ROM_path_michael }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_ROM_clean_hands_anti_corruption }
+		prerequisite = { focus = DHGE_ROM_peasant_cooperatives_reform }
+		available = {
+			controls_state = 84
+		}
+		ai_will_do = { factor = 26 }
 		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
+			add_ideas = DHGE_ROM_spirit_transylvanian_accord
+			add_stability = 0.06
+			country_event = { id = DHGE_rom.37 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_michael_transyl_h
-		icon = GFX_ROM_Supreme_Leader_Codreanu
-		x = 6
-		y = 3
+		id = DHGE_ROM_allied_oil_security_pact
+		icon = GFX_FRA_Rely_on_Washington_and_London
+		x = 12
+		y = 8
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_transylvanian_civic_accord }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				ENG = { country_event = { id = DHGE_rom.38 days = 2 } }
+			}
+			add_political_power = 45
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_balkan_democratic_federation
+		icon = GFX_UN_General_Assembly
+		x = 16
+		y = 8
 		cost = 28
-		prerequisite = { focus = DHGE_ROM_michael_maniu }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_ROM_transylvanian_civic_accord }
+		ai_will_do = { factor = 24 }
 		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
+			if = {
+				limit = { country_exists = YUG NOT = { has_war_with = YUG } }
+				add_opinion_modifier = { target = YUG modifier = large_increase }
+			}
+			if = {
+				limit = { country_exists = GRE NOT = { has_war_with = GRE } }
+				add_opinion_modifier = { target = GRE modifier = large_increase }
+			}
+			if = {
+				limit = { country_exists = CZE NOT = { has_war_with = CZE } }
+				add_opinion_modifier = { target = CZE modifier = large_increase }
+			}
+			country_event = { id = DHGE_rom.39 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_michael_allied_oil
-		icon = GFX_ROM_Vanatori_de_Munte
-		x = 8
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_michael_titulescu }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_michael_resita_m
-		icon = GFX_GENERIC_Autarky
-		x = 10
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_michael_peasant_c }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_michael_danube_tr
-		icon = GFX_GENERIC_An_Act_Of_Neutrality
-		x = 7
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_michael_transyl_h }
-		prerequisite = { focus = DHGE_ROM_michael_allied_oil }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_ROM_michael_civil_d
-		icon = GFX_GENERIC_Ideology_Democratic_Socialism
-		x = 9
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_michael_allied_oil }
-		prerequisite = { focus = DHGE_ROM_michael_resita_m }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_michael_science
-		icon = GFX_GENERIC_ABomb
-		x = 7
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_michael_danube_tr }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_ROM_michael_balkan_u
-		icon = GFX_GENERIC_Austerity_Measures
-		x = 9
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_michael_civil_d }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_ROM_michael_bastion_d
-		icon = GFX_GENERIC_Militarize_Civilian_Airports
+		id = DHGE_ROM_constitutional_king_michael
+		icon = GFX_ENG_Defenders_of_Democracy
 		text_icon = DHGE_style_republic
-		x = 8
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_ROM_michael_science }
-		prerequisite = { focus = DHGE_ROM_michael_balkan_u }
-		ai_will_do = { factor = 18 }
+		x = 14
+		y = 9
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_allied_oil_security_pact }
+		prerequisite = { focus = DHGE_ROM_balkan_democratic_federation }
+		ai_will_do = { factor = 26 }
 		completion_reward = {
-			set_country_flag = DHGE_ROM_path_michael_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			if = {
+				limit = { has_idea = ROM_Carol_II_Deputy }
+				deactivate_advisor = ROM_Carol_II_Deputy
+			}
+			if = {
+				limit = { has_character = ROM_Carol_II }
+				retire_character = ROM_Carol_II
+			}
+			if = {
+				limit = { has_character = ROM_Mihai_I }
+				activate_advisor = ROM_Mihai_I_Deputy
+			}
+			add_stability = 0.08
+			country_event = { id = DHGE_rom.40 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_path_legion
-		icon = GFX_GENERIC_Ideology_Legionarism
-		text_icon = DHGE_style_vanguard
+		id = DHGE_ROM_democratic_anchor_black_sea
+		icon = GFX_UN_Together_for_Victory
+		text_icon = DHGE_style_republic
 		x = 14
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_crossroads }
-		mutually_exclusive = { focus = DHGE_ROM_path_carol }
-		mutually_exclusive = { focus = DHGE_ROM_path_michael }
-		mutually_exclusive = { focus = DHGE_ROM_path_peoples }
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_nationalist_tt
-					has_country_flag = DHGE_unlock_alt_nationalist
-				}
-				AND = { fascist > 0.22 has_war_support > 0.40 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
+		y = 10
+		cost = 42
+		prerequisite = { focus = DHGE_ROM_constitutional_king_michael }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_michael }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_michael
+					add_idea = DHGE_ROM_spirit_constitutional_bastion
 				}
 			}
-		}
-		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_nationalist }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_ROM_path_legion_active
-			set_politics = { ruling_party = fascist elections_allowed = no }
-			add_popularity = { ideology = fascist popularity = 0.22 }
-			add_ideas = DHGE_ROM_spirit_legion
-			country_event = { id = DHGE_rom_ev.4 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_marshal
-		icon = GFX_GENERIC_Ideology_Military_Dictatorship
-		x = 12
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_path_legion }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = fascist popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_oil_axis
-		icon = GFX_GENERIC_Draw_Borders
-		x = 14
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_path_legion }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_bessarab
-		icon = GFX_GENERIC_Purge_the_Old_Guard
-		x = 16
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_path_legion }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_labor_s
-		icon = GFX_GENERIC_Military_State
-		x = 12
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_legion_marshal }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_tank_corp
-		icon = GFX_GENERIC_Curtail_the_Military
-		x = 14
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_legion_oil_axis }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_air_f
-		icon = GFX_GENERIC_Air_Assault_Units
-		x = 16
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_legion_bessarab }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_odessa_p
-		icon = GFX_GENERIC_Heavy_Submarine
-		x = 13
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_legion_labor_s }
-		prerequisite = { focus = DHGE_ROM_legion_tank_corp }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_parish
-		icon = GFX_GENERIC_Army
-		x = 15
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_legion_tank_corp }
-		prerequisite = { focus = DHGE_ROM_legion_air_f }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_steel_war
-		icon = GFX_GENERIC_Military_Industrial_Complexes
-		x = 13
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_legion_odessa_p }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_mountain
-		icon = GFX_GENERIC_Mountain_Warfare
-		x = 15
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_legion_parish }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_ROM_legion_iron_rom
-		icon = GFX_GENERIC_Digging_In
-		text_icon = DHGE_style_vanguard
-		x = 14
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_ROM_legion_steel_war }
-		prerequisite = { focus = DHGE_ROM_legion_mountain }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_ROM_path_legion_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_path_peoples
-		icon = GFX_GENERIC_Scars_of_the_Civil_War
-		text_icon = DHGE_style_crimson
-		x = 20
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_crossroads }
-		mutually_exclusive = { focus = DHGE_ROM_path_carol }
-		mutually_exclusive = { focus = DHGE_ROM_path_michael }
-		mutually_exclusive = { focus = DHGE_ROM_path_legion }
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_revolution_tt
-					has_country_flag = DHGE_unlock_alt_revolution
-				}
-				AND = { OR = { communist > 0.18 socialist > 0.20 } has_stability < 0.50 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
-				}
+			else = {
+				add_ideas = DHGE_ROM_spirit_constitutional_bastion
 			}
-		}
-		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_revolution }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_ROM_path_peoples_active
-			set_politics = { ruling_party = communist elections_allowed = no }
-			add_popularity = { ideology = communist popularity = 0.22 }
-			add_ideas = DHGE_ROM_spirit_peoples
-			country_event = { id = DHGE_rom_ev.5 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_nat_oil
-		icon = GFX_GENERIC_Nationalize_Banks
-		x = 18
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_path_peoples }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = communist popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_land_r
-		icon = GFX_GENERIC_Mass_Assault_Soviets
-		x = 20
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_path_peoples }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_grivita
-		icon = GFX_GENERIC_Drafted_Army
-		x = 22
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_path_peoples }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_peoples_a
-		icon = GFX_GENERIC_Political_Army
-		x = 18
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_peoples_nat_oil }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_heavy_5
-		icon = GFX_GENERIC_Justice_System_Socialist
-		x = 20
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_peoples_land_r }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_balkan_r
-		icon = GFX_GENERIC_Mass_Arrest_Political_Enemies
-		x = 22
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_peoples_grivita }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_literacy
-		icon = GFX_GENERIC_Health_Care_Crescent
-		x = 19
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_peoples_peoples_a }
-		prerequisite = { focus = DHGE_ROM_peoples_heavy_5 }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_tank_r
-		icon = GFX_GENERIC_Tank_Destroyers
-		x = 21
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_peoples_heavy_5 }
-		prerequisite = { focus = DHGE_ROM_peoples_balkan_r }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_partisans
-		icon = GFX_GENERIC_Marines
-		x = 19
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_peoples_literacy }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_black_red
-		icon = GFX_GENERIC_Support_Privatization
-		x = 21
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_peoples_tank_r }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_ROM_peoples_soc_rom
-		icon = GFX_GENERIC_Meeting_with_the_Comintern
-		text_icon = DHGE_style_crimson
-		x = 20
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_ROM_peoples_partisans }
-		prerequisite = { focus = DHGE_ROM_peoples_black_red }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_ROM_path_peoples_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_ploesti
-		icon = GFX_GENERIC_Coal_Mining
-		x = 26
-		y = 0
-		cost = 28
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_ideas = DHGE_ROM_spirit_oil_1
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_resita
-		icon = GFX_GENERIC_Public_Works
-		x = 24
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_ploesti }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_pipelines
-		icon = GFX_GENERIC_Electric_Grid
-		x = 26
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_ploesti }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_cfr
-		icon = GFX_GENERIC_Expand_the_Canal
-		x = 28
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_ploesti }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_tech bonus = 0.75 uses = 2 category = industry }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_malaxa_e
-		icon = GFX_GENERIC_Grand_Battleplan
-		x = 24
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_resita }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_brasov
-		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
-		x = 26
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_pipelines }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_hunedoara
-		icon = GFX_GENERIC_Anti_Communism
-		x = 28
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_cfr }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = elec_tech bonus = 0.75 uses = 2 category = electronics }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_constanta
-		icon = GFX_GENERIC_Naval_Mine
-		x = 25
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_malaxa_e }
-		prerequisite = { focus = DHGE_ROM_ec_brasov }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_petrochem
-		icon = GFX_GENERIC_Anti_Democracy
-		x = 27
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_brasov }
-		prerequisite = { focus = DHGE_ROM_ec_hunedoara }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = synth_tech bonus = 0.75 uses = 2 category = synth_resources }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_ec_poly
-		icon = GFX_GENERIC_Continue_the_School_Program
-		x = 25
-		y = 4
-		cost = 42
-		prerequisite = { focus = DHGE_ROM_ec_constanta }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
 			add_research_slot = 1
 		}
 	}
+
+	# =====================================================================
+	# ACT II-D (Alt-Hist): Petru Groza & Ploughmen's Front — People's Republic
+	# Columns x = 18..22 | y = 5..10 (8 Focuses)
+	# =====================================================================
+
 	focus = {
-		id = DHGE_ROM_ec_hydro
-		icon = GFX_GENERIC_Factory_Takeover
-		x = 27
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_ec_petrochem }
-		ai_will_do = { factor = 10 }
+		id = DHGE_ROM_path_peoples
+		icon = GFX_BUL_Peoples_Republic
+		text_icon = DHGE_style_crimson
+		x = 20
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_february_1938_reckoning }
+		mutually_exclusive = { focus = DHGE_ROM_path_carol }
+		mutually_exclusive = { focus = DHGE_ROM_path_legion }
+		mutually_exclusive = { focus = DHGE_ROM_path_michael }
+		available = { is_subject = no }
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			set_country_flag = DHGE_ROM_peoples_front_path
+			add_popularity = { ideology = communist popularity = 0.22 }
+			add_popularity = { ideology = socialist popularity = 0.14 }
+			add_ideas = DHGE_ROM_spirit_peoples
+			set_portraits = { character = ROM_Petru_Groza civilian = { small = "GFX_idea_Petru_Groza" } army = { small = "GFX_idea_Petru_Groza" } }
+			add_advisor_role = {
+				character = ROM_Petru_Groza
+				activate = yes
+				advisor = {
+					slot = Armaments_Minister
+					idea_token = DHGE_ROM_groza_am
+					traits = { AM_Agriculturalist }
+				}
+			}
+			country_event = { id = DHGE_rom.41 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_ec_apex
-		icon = GFX_UN_Reignite_the_Ruhr_Industrial_Zone
+		id = DHGE_ROM_nationalize_ploesti_trusts
+		icon = GFX_FRA_Create_the_Bureau_de_Petrole
+		x = 18
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_path_peoples }
+		available = {
+			controls_state = 46
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			set_country_flag = DHGE_ROM_camarilla_resolved
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_camarilla_corruption }
+				remove_ideas = DHGE_ROM_spirit_camarilla_corruption
+			}
+			46 = {
+				add_resource = { type = oil amount = 12 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_rom.42 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_ploughmen_land_redistribution
+		icon = GFX_SPA_1933_Reduce_The_Landowners_Powers
+		x = 22
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_path_peoples }
+		available = {
+			controls_state = 79
+			controls_state = 81
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = ROM_Agrarian_Society }
+				remove_ideas = ROM_Agrarian_Society
+			}
+			set_temp_variable = { unemployment_value = -0.05 }
+			add_unemployment_effect = yes
+			79 = {
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			country_event = { id = DHGE_rom.43 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_abolish_hohenzollern_monarchy
+		icon = GFX_FRA_Revolution
+		text_icon = DHGE_style_crimson
+		x = 20
+		y = 7
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_nationalize_ploesti_trusts }
+		prerequisite = { focus = DHGE_ROM_ploughmen_land_redistribution }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = ROM_Carol_II_Deputy }
+				deactivate_advisor = ROM_Carol_II_Deputy
+			}
+			if = {
+				limit = { has_character = ROM_Carol_II }
+				retire_character = ROM_Carol_II
+			}
+			country_event = { id = DHGE_rom.44 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_comintern_industrial_accord
+		icon = GFX_GER_A_Workers_Struggle
+		x = 18
+		y = 8
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_abolish_hohenzollern_monarchy }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = { id = DHGE_rom.45 days = 2 } }
+			}
+			add_political_power = 45
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_peoples_workers_militia
+		icon = GFX_BUL_Fatherland_Front
+		x = 22
+		y = 8
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_abolish_hohenzollern_monarchy }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			set_portraits = { character = ROM_Emil_Bodnaras civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Emil_Bodnaras
+				activate = yes
+				advisor = {
+					slot = Minister_of_Security
+					idea_token = DHGE_ROM_bodnaras_mos
+					traits = { MoS_Secret_Police_Chief }
+				}
+			}
+			add_manpower = 45000
+			army_experience = 15
+			country_event = { id = DHGE_rom.46 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_balkan_peoples_solidarity
+		icon = GFX_FRA_Commune
+		x = 20
+		y = 9
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_comintern_industrial_accord }
+		prerequisite = { focus = DHGE_ROM_peoples_workers_militia }
+		available = {
+			controls_state = 82
+			controls_state = 84
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			82 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			84 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_rom.47 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_socialist_danube_republic
+		icon = GFX_BUL_Fatherland_Front_Coup
+		text_icon = DHGE_style_crimson
+		x = 20
+		y = 10
+		cost = 42
+		prerequisite = { focus = DHGE_ROM_balkan_peoples_solidarity }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_peoples }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_peoples
+					add_idea = DHGE_ROM_spirit_peoples_industrial_state
+				}
+			}
+			else = {
+				add_ideas = DHGE_ROM_spirit_peoples_industrial_state
+			}
+		}
+	}
+
+	# =====================================================================
+	# ACT III-A: Ploesti Oilfields, Malaxa Works & Resita Heavy Industry
+	# Columns x = 24..26 | y = 0..5 (9 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_ROM_ec_ploesti
+		icon = GFX_FRA_Create_the_Bureau_de_Petrole
 		text_icon = DHGE_style_imperial
+		x = 25
+		y = 0
+		cost = 28
+		available = {
+			controls_state = 46
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_ROM_spirit_oil_1
+			46 = {
+				add_resource = { type = oil amount = 16 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_rom.48 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_malaxa_bucharest_works
+		icon = GFX_ROM_Investment_in_MALAXA
+		x = 24
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_ROM_ec_ploesti }
+		available = {
+			controls_state = 46
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			46 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 25 producer = ROM }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_ploesti_constanta_pipelines
+		icon = GFX_ROM_Romanian_Navy
 		x = 26
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_ec_ploesti }
+		available = {
+			controls_state = 46
+			controls_state = 834
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			46 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			834 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = dockyard level = 1 instant_build = yes }
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			add_equipment_to_stockpile = { type = convoy_1 amount = 35 producer = ROM }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_resita_hunedoara_steel
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		x = 24
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_ROM_malaxa_bucharest_works }
+		available = {
+			controls_state = 82
+			controls_state = 84
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			82 = {
+				add_resource = { type = steel amount = 8 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			84 = {
+				add_resource = { type = steel amount = 8 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_brasov_iar_aviation_park
+		icon = GFX_ROM_Industria_Aeronautica_Romana
+		x = 26
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_ploesti_constanta_pipelines }
+		available = {
+			controls_state = 84
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			84 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_ROM_iar_aero bonus = 0.75 uses = 1 category = light_fighter }
+			country_event = { id = DHGE_rom.49 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_overcome_agrarian_lag
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		x = 24
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_ROM_resita_hunedoara_steel }
+		available = {
+			controls_state = 79
+			controls_state = 81
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = ROM_Agrarian_Society }
+				remove_ideas = ROM_Agrarian_Society
+			}
+			79 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			81 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_ROM_cfr_ind bonus = 0.75 uses = 2 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_bucharest_polytechnic_reform
+		icon = GFX_BUL_Compulsory_Education
+		x = 26
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_ROM_brasov_iar_aviation_park }
+		available = {
+			controls_state = 46
+		}
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = ROM_Unequal_Education }
+				remove_ideas = ROM_Unequal_Education
+			}
+			add_research_slot = 1
+			country_event = { id = DHGE_rom.50 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_ploesti_flak_fortress
+		icon = GFX_GER_Flakabwehr
+		x = 25
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_overcome_agrarian_lag }
+		prerequisite = { focus = DHGE_ROM_bucharest_polytechnic_reform }
+		available = {
+			controls_state = 46
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_ideas = DHGE_ROM_spirit_ploesti_flak_umbrella
+			46 = {
+				add_building_construction = { type = anti_air_building level = 3 instant_build = yes }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_rom.51 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_black_gold_titan
+		icon = GFX_POL_Polish_Economy
+		x = 25
 		y = 5
 		cost = 42
-		prerequisite = { focus = DHGE_ROM_ec_poly }
-		prerequisite = { focus = DHGE_ROM_ec_hydro }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_ROM_ploesti_flak_fortress }
+		ai_will_do = { factor = 26 }
 		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_ROM_spirit_oil_1 add_idea = DHGE_ROM_spirit_oil_2 }
-			add_political_power = 100
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_oil_1 }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_oil_1
+					add_idea = DHGE_ROM_spirit_oil_2
+				}
+			}
+			else = {
+				add_ideas = DHGE_ROM_spirit_oil_2
+			}
 		}
 	}
+
+	# =====================================================================
+	# ACT III-B: Royal Romanian Army, Vanatori de Munte, IAR-80 & Black Sea Fleet
+	# Columns x = 28..30 | y = 0..4 (8 Focuses)
+	# =====================================================================
+
 	focus = {
 		id = DHGE_ROM_mil_staff
-		icon = GFX_GENERIC_Military_Academy
-		x = 32
+		icon = GFX_ROM_Romanian_Army
+		text_icon = DHGE_style_vanguard
+		x = 29
 		y = 0
-		cost = 28
-		ai_will_do = { factor = 10 }
+		cost = 21
+		ai_will_do = { factor = 28 }
 		completion_reward = {
-			army_experience = 25
+			army_experience = 20
 			add_ideas = DHGE_ROM_spirit_army_1
+			set_portraits = { character = ROM_Ilie_Steflea civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Ilie_Steflea
+				activate = yes
+				advisor = {
+					slot = Chief_of_Staff
+					idea_token = DHGE_ROM_steflea_costaff
+					traits = { CoStaff_School_Of_Defence }
+				}
+			}
+			country_event = { id = DHGE_rom.52 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_mil_inf
-		icon = GFX_GENERIC_Anti_Poverty_Campaign
+		id = DHGE_ROM_vanatori_de_munte_corps
+		icon = GFX_ROM_Vanatori_de_Munte
+		x = 28
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_mil_staff }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			add_ideas = DHGE_ROM_spirit_vanatori_de_munte
+			set_portraits = { character = ROM_Leonard_Mociulschi civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Leonard_Mociulschi
+				activate = yes
+				advisor = {
+					slot = High_Command
+					idea_token = DHGE_ROM_mociulschi_hc
+					traits = { army_infantry_2 }
+				}
+			}
+			add_tech_bonus = { name = DHGE_ROM_mtn_tech bonus = 1.0 uses = 2 category = mountaineers_tech }
+			country_event = { id = DHGE_rom.53 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_cugir_skoda_ordnance
+		icon = GFX_ENG_Expand_the_Royal_Artillery
 		x = 30
 		y = 1
 		cost = 28
 		prerequisite = { focus = DHGE_ROM_mil_staff }
-		ai_will_do = { factor = 10 }
+		ai_will_do = { factor = 24 }
 		completion_reward = {
-			add_tech_bonus = { name = inf_tech bonus = 0.75 uses = 2 category = infantry_weapons }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2000 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 160 producer = ROM }
+			add_tech_bonus = { name = DHGE_ROM_resita_at bonus = 0.75 uses = 2 category = cat_anti_tank }
+			add_tech_bonus = { name = DHGE_ROM_cugir_art bonus = 0.75 uses = 1 category = artillery }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_mil_art
-		icon = GFX_GENERIC_Military_Production
-		x = 32
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_mil_staff }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = art_tech bonus = 0.75 uses = 2 category = artillery }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 140 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_air
-		icon = GFX_GENERIC_Air_Force
-		x = 34
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_mil_staff }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			air_experience = 20
-			add_tech_bonus = { name = air_tech bonus = 0.75 uses = 2 category = light_air }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_eng
-		icon = GFX_GENERIC_Appoint_Loyal_Officials
-		x = 30
+		id = DHGE_ROM_iar_80_interceptor_wing
+		icon = GFX_ROM_Romanian_Airforce
+		x = 28
 		y = 2
 		cost = 35
-		prerequisite = { focus = DHGE_ROM_mil_inf }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = sup_tech bonus = 0.75 uses = 2 category = support_tech }
-			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 }
+		prerequisite = { focus = DHGE_ROM_vanatori_de_munte_corps }
+		available = {
+			controls_state = 46
+			controls_state = 84
 		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_armor
-		icon = GFX_GENERIC_Communist_Revolution
-		x = 32
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_mil_art }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = arm_tech bonus = 0.75 uses = 2 category = armor }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 180 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_aa
-		icon = GFX_GENERIC_Anti_Air_Units
-		x = 34
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_mil_air }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = aa_tech bonus = 0.75 uses = 2 category = anti_air }
-			add_equipment_to_stockpile = { type = Anti_Aircraft_Gun_equipment_1914 amount = 120 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_mnt
-		icon = GFX_GENERIC_Mechanized_Marines
-		x = 30
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_mil_eng }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = mnt_tech bonus = 0.75 uses = 2 category = mountaineers_tech }
-			army_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_doc
-		icon = GFX_UN_Reinforce_the_Stimson_Doctrine
-		x = 32
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_mil_armor }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ldoc_tech bonus = 0.75 uses = 2 category = land_doctrine }
-			add_command_power = 25
-		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_navy
-		icon = GFX_GENERIC_Large_Navy
-		x = 34
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_mil_aa }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			navy_experience = 25
-			add_tech_bonus = { name = nav_tech bonus = 0.75 uses = 2 category = dd_tech }
-			add_equipment_to_stockpile = { type = convoy_1 amount = 35 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_at
-		icon = GFX_GENERIC_Mobile_Artillery
-		x = 31
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_mil_mnt }
-		prerequisite = { focus = DHGE_ROM_mil_doc }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 25
-			add_war_support = 0.05
-			add_tech_bonus = { name = at_tech bonus = 0.75 uses = 1 category = cat_anti_tank }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_mil_air_d
-		icon = GFX_GENERIC_Flight_School
-		x = 33
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_mil_doc }
-		prerequisite = { focus = DHGE_ROM_mil_navy }
-		ai_will_do = { factor = 10 }
+		ai_will_do = { factor = 24 }
 		completion_reward = {
 			air_experience = 25
-			add_tech_bonus = { name = adoc_tech bonus = 0.75 uses = 2 category = air_doctrine }
+			add_ideas = DHGE_ROM_spirit_iar_wings
+			set_portraits = { character = ROM_Emanoil_Ionescu civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Emanoil_Ionescu
+				activate = yes
+				advisor = {
+					slot = Chief_of_Airforce
+					idea_token = DHGE_ROM_ionescu_coair
+					traits = { CoAir_Air_Superiority_Doctrine }
+				}
+			}
+			46 = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_ROM_iar80_fight bonus = 0.75 uses = 2 category = light_fighter }
+			country_event = { id = DHGE_rom.54 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_mil_shield
-		icon = GFX_GENERIC_Hydroelectricity
-		text_icon = DHGE_style_vanguard
-		x = 32
-		y = 5
-		cost = 42
-		prerequisite = { focus = DHGE_ROM_mil_at }
-		prerequisite = { focus = DHGE_ROM_mil_air_d }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_ROM_spirit_army_1 add_idea = DHGE_ROM_spirit_army_2 }
-			army_experience = 30
-			add_command_power = 30
-		}
-	}
-	focus = {
-		id = DHGE_ROM_dip_review
-		icon = GFX_GENERIC_League_of_Nations
-		x = 38
-		y = 0
-		cost = 28
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 80
-			add_ideas = DHGE_ROM_spirit_dip_1
-			country_event = { id = DHGE_rom_ev.6 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_dip_poland
-		icon = GFX_GENERIC_Abolish_the_Agrarian_Decrees
-		x = 36
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_dip_review }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 60
-			add_stability = 0.04
-		}
-	}
-	focus = {
-		id = DHGE_ROM_dip_balkan
-		icon = GFX_GENERIC_Peaceful
-		x = 38
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_dip_review }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_war_support = 0.05
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_ROM_dip_convoy
-		icon = GFX_GENERIC_Fleet_in_Being
-		x = 40
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ROM_dip_review }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 60
-			add_equipment_to_stockpile = { type = convoy_1 amount = 25 }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_dip_czech
-		icon = GFX_GENERIC_Economic_Cooperation
-		x = 36
+		id = DHGE_ROM_mechanized_division_malaxa
+		icon = GFX_ITA_Fiats_Trusty_Trucks
+		x = 30
 		y = 2
 		cost = 35
-		prerequisite = { focus = DHGE_ROM_dip_poland }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_ROM_cugir_skoda_ordnance }
+		ai_will_do = { factor = 22 }
 		completion_reward = {
-			add_stability = 0.05
-			add_political_power = 75
+			set_portraits = { character = ROM_Gheorghe_Manoliu civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Gheorghe_Manoliu
+				activate = yes
+				advisor = {
+					slot = High_Command
+					idea_token = DHGE_ROM_manoliu_hc
+					traits = { army_armored_2 }
+				}
+			}
+			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 250 producer = ROM }
+			add_tech_bonus = { name = DHGE_ROM_blindata_arm bonus = 0.75 uses = 2 category = cat_light_armor }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_dip_west
-		icon = GFX_GENERIC_Silk_Industry
-		x = 38
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_dip_balkan }
-		ai_will_do = { factor = 10 }
+		id = DHGE_ROM_constanta_black_sea_fleet
+		icon = GFX_ROM_Romanian_Navy
+		x = 28
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_iar_80_interceptor_wing }
+		available = {
+			controls_state = 834
+		}
+		ai_will_do = { factor = 20 }
 		completion_reward = {
-			army_experience = 15
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
+			navy_experience = 25
+			add_ideas = DHGE_ROM_spirit_black_sea_fleet
+			set_portraits = { character = ROM_Horia_Macellariu civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Horia_Macellariu
+				activate = yes
+				advisor = {
+					slot = Chief_of_Navy
+					idea_token = DHGE_ROM_macellariu_conavy
+					traits = { CoNavy_Base_Control_Doctrine }
+				}
+			}
+			834 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = dockyard level = 1 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_ROM_dd_tech bonus = 0.75 uses = 2 category = dd_tech }
+			country_event = { id = DHGE_rom.55 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_dip_turkey
-		icon = GFX_GENERIC_ASW_Tactics
-		x = 40
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_dip_convoy }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 80
-			add_war_support = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_ROM_dip_oil_lev
-		icon = GFX_GENERIC_Superior_Firepower
-		x = 37
+		id = DHGE_ROM_focsani_namoloasa_galati_line
+		icon = GFX_FIN_Mannerheim_Line
+		x = 30
 		y = 3
 		cost = 35
-		prerequisite = { focus = DHGE_ROM_dip_czech }
-		prerequisite = { focus = DHGE_ROM_dip_west }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_ROM_mechanized_division_malaxa }
+		available = {
+			controls_state = 79
+			controls_state = 834
+		}
+		ai_will_do = { factor = 22 }
 		completion_reward = {
-			add_stability = 0.04
-			add_war_support = 0.04
-			add_command_power = 25
+			79 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			834 = {
+				add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_coastal = yes } }
+			}
+			add_tech_bonus = { name = DHGE_ROM_fng_eng bonus = 0.75 uses = 1 category = engineers_tech }
 		}
 	}
+
 	focus = {
-		id = DHGE_ROM_dip_danube_c
-		icon = GFX_UN_Master_the_Jet_Engine
-		x = 39
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_ROM_dip_west }
-		prerequisite = { focus = DHGE_ROM_dip_turkey }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_ROM_dip_pillar
-		icon = GFX_UN_Arms_for_Free_Europe
-		text_icon = DHGE_style_republic
-		x = 38
+		id = DHGE_ROM_royal_armed_forces_apex
+		icon = GFX_UN_Unified_High_Command
+		x = 29
 		y = 4
 		cost = 42
-		prerequisite = { focus = DHGE_ROM_dip_oil_lev }
-		prerequisite = { focus = DHGE_ROM_dip_danube_c }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_ROM_constanta_black_sea_fleet }
+		prerequisite = { focus = DHGE_ROM_focsani_namoloasa_galati_line }
+		ai_will_do = { factor = 25 }
 		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_ROM_spirit_dip_1 add_idea = DHGE_ROM_spirit_dip_2 }
-			add_political_power = 120
-			add_war_support = 0.05
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_army_1 }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_army_1
+					add_idea = DHGE_ROM_spirit_army_2
+				}
+			}
+			else = {
+				add_ideas = DHGE_ROM_spirit_army_2
+			}
+			add_tech_bonus = { name = DHGE_ROM_army_doc bonus = 1.0 uses = 2 category = land_doctrine }
+		}
+	}
+
+	# =====================================================================
+	# ACT III-C: Ploesti Oil Diplomacy, Little Entente & Black Sea Statecraft
+	# Columns x = 32..34 | y = 0..4 (7 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_ROM_dip_review
+		icon = GFX_FRA_Legacy_of_Barthou
+		text_icon = DHGE_style_imperial
+		x = 33
+		y = 0
+		cost = 21
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_ideas = DHGE_ROM_spirit_dip_1
+			set_portraits = { character = ROM_Ioan_Mihail_Racovita civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = ROM_Ioan_Mihail_Racovita
+				activate = yes
+				advisor = {
+					slot = Head_of_Intelligence
+					idea_token = DHGE_ROM_racovita_hoi
+					traits = { HoI_Political_Specialist }
+				}
+			}
+			country_event = { id = DHGE_rom.56 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_ploesti_oil_leverage_doctrine
+		icon = GFX_ENG_Lifeblood_of_the_Empire
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_ROM_dip_review }
+		available = {
+			controls_state = 46
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_ROM_spirit_ploesti_oil_weapon
+			add_to_variable = { DHGE_ROM_oil_leverage = 15 }
+			clamp_variable = { var = DHGE_ROM_oil_leverage min = 0 max = 100 }
+			country_event = { id = DHGE_rom.57 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_polish_bridgehead_accord
+		icon = GFX_POL_Polish_Army
+		x = 34
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_dip_review }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = POL NOT = { has_war_with = POL } }
+				POL = { country_event = { id = DHGE_rom.58 days = 2 } }
+			}
+			add_political_power = 40
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_little_entente_military_council
+		icon = GFX_CZE_Czechoslovak_Army
+		x = 32
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_ploesti_oil_leverage_doctrine }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = CZE NOT = { has_war_with = CZE } }
+				CZE = { country_event = { id = DHGE_rom.59 days = 2 } }
+			}
+			army_experience = 15
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_danube_delta_sovereignty
+		icon = GFX_ITA_Mare_Nostrum
+		x = 34
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_ROM_polish_bridgehead_accord }
+		available = {
+			controls_state = 834
+		}
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			834 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			set_temp_variable = { money_to_gain = 45 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_political_power = 45
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_bosphorus_straits_convoy_pact
+		icon = GFX_GRE_Hellenic_Navy
+		x = 33
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_ROM_little_entente_military_council }
+		prerequisite = { focus = DHGE_ROM_danube_delta_sovereignty }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = TUR NOT = { has_war_with = TUR } }
+				TUR = { country_event = { id = DHGE_rom.60 days = 2 } }
+			}
+			add_equipment_to_stockpile = { type = convoy_1 amount = 30 producer = ROM }
+		}
+	}
+
+	focus = {
+		id = DHGE_ROM_keystone_of_southeast_europe
+		icon = GFX_UN_The_Crown_Jewel
+		text_icon = DHGE_style_imperial
+		x = 33
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_ROM_bosphorus_straits_convoy_pact }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_ROM_spirit_dip_1 }
+				swap_ideas = {
+					remove_idea = DHGE_ROM_spirit_dip_1
+					add_idea = DHGE_ROM_spirit_dip_2
+				}
+			}
+			else = {
+				add_ideas = DHGE_ROM_spirit_dip_2
+			}
+			add_political_power = 85
+			add_stability = 0.05
 		}
 	}
 }

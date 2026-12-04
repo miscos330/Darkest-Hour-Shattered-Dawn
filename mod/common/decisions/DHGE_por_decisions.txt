@@ -1,0 +1,226 @@
+# Darkest Hour: Shattered Dawn — Portugal (POR) Wolfram Bidding War & Overseas Empire Decisions
+
+DHGE_por_wolfram_cat = {
+	DHGE_POR_mission_wolfram_pressure_crisis = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = POR }
+		activation = {
+			original_tag = POR
+			has_country_flag = DHGE_POR_wolfram_war_active
+			GER = { has_war_with = ENG }
+			NOT = { has_war_with = GER }
+			NOT = { has_war_with = ENG }
+			NOT = { has_country_flag = DHGE_POR_wolfram_balance_secured }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_POR_wolfram_balance_secured
+				has_war = yes
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			add_stability = 0.04
+			add_political_power = 40
+			subtract_from_variable = { DHGE_POR_diplomatic_pressure = 15 }
+			clamp_variable = { var = DHGE_POR_diplomatic_pressure min = 0 max = 100 }
+		}
+		timeout_effect = {
+			add_to_variable = { DHGE_POR_diplomatic_pressure = 15 }
+			clamp_variable = { var = DHGE_POR_diplomatic_pressure min = 0 max = 100 }
+			add_stability = -0.04
+			country_event = { id = DHGE_por.26 }
+		}
+	}
+
+	DHGE_POR_dec_auction_wolfram_to_germany = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = POR }
+		visible = {
+			controls_state = 181
+			country_exists = GER
+			NOT = { has_war_with = GER }
+			NOT = { has_country_flag = DHGE_POR_wolfram_embargoed_ger }
+		}
+		cost = 25
+		days_remove = 60
+		days_re_enable = 180
+		remove_effect = {
+			set_country_flag = DHGE_POR_wolfram_balance_secured
+			add_to_variable = { DHGE_POR_ger_wolfram_quota = 15 }
+			clamp_variable = { var = DHGE_POR_ger_wolfram_quota min = 0 max = 100 }
+			add_to_variable = { DHGE_POR_diplomatic_pressure = 8 }
+			clamp_variable = { var = DHGE_POR_diplomatic_pressure min = 0 max = 100 }
+			set_temp_variable = { money_to_gain = 55 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			GER = { add_opinion_modifier = { target = POR modifier = small_increase } }
+			if = {
+				limit = { GER = { has_war_with = ENG } }
+				ENG = { add_opinion_modifier = { target = POR modifier = small_decrease } }
+			}
+		}
+		ai_will_do = {
+			factor = 14
+			modifier = { factor = 3 has_active_mission = DHGE_POR_mission_wolfram_pressure_crisis }
+		}
+	}
+
+	DHGE_POR_dec_auction_wolfram_to_britain = {
+		icon = GFX_decision_GENERIC_War_Bonds
+		allowed = { original_tag = POR }
+		visible = {
+			controls_state = 181
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
+			NOT = { has_country_flag = DHGE_POR_axis_wolfram_exclusive }
+		}
+		cost = 25
+		days_remove = 60
+		days_re_enable = 180
+		remove_effect = {
+			set_country_flag = DHGE_POR_wolfram_balance_secured
+			add_to_variable = { DHGE_POR_eng_wolfram_quota = 15 }
+			clamp_variable = { var = DHGE_POR_eng_wolfram_quota min = 0 max = 100 }
+			subtract_from_variable = { DHGE_POR_diplomatic_pressure = 6 }
+			clamp_variable = { var = DHGE_POR_diplomatic_pressure min = 0 max = 100 }
+			set_temp_variable = { money_to_gain = 50 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			ENG = { add_opinion_modifier = { target = POR modifier = small_increase } }
+		}
+		ai_will_do = {
+			factor = 14
+			modifier = { factor = 3 has_active_mission = DHGE_POR_mission_wolfram_pressure_crisis }
+		}
+	}
+
+	DHGE_POR_dec_expand_panasqueira_shafts = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = POR }
+		visible = {
+			controls_state = 181
+			has_completed_focus = DHGE_POR_beira_panasqueira_wolfram
+		}
+		cost = 40
+		fire_only_once = yes
+		days_remove = 45
+		remove_effect = {
+			181 = {
+				add_resource = { type = tungsten amount = 16 }
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			add_political_power = 20
+		}
+		ai_will_do = { factor = 15 }
+	}
+
+	DHGE_POR_dec_neutral_customs_audit = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = POR }
+		visible = {
+			has_country_flag = DHGE_POR_wolfram_war_active
+			NOT = { has_war = yes }
+		}
+		cost = 30
+		days_remove = 35
+		days_re_enable = 210
+		remove_effect = {
+			set_country_flag = DHGE_POR_wolfram_balance_secured
+			subtract_from_variable = { DHGE_POR_diplomatic_pressure = 14 }
+			clamp_variable = { var = DHGE_POR_diplomatic_pressure min = 0 max = 100 }
+			add_stability = 0.03
+		}
+		ai_will_do = { factor = 12 }
+	}
+}
+
+DHGE_por_empire_cat = {
+	DHGE_POR_dec_reinforce_azores_garrison = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = POR }
+		visible = { controls_state = 698 }
+		cost = 35
+		days_remove = 45
+		days_re_enable = 240
+		remove_effect = {
+			698 = {
+				add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 1751 }
+				add_building_construction = { type = air_base level = 1 instant_build = yes }
+			}
+			army_experience = 10
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_POR_dec_garrison_timor_and_oecussi = {
+		icon = GFX_decision_generic_military
+		allowed = { original_tag = POR }
+		visible = {
+			OR = {
+				controls_state = 721
+				controls_state = 1220
+			}
+		}
+		cost = 30
+		days_remove = 45
+		days_re_enable = 240
+		remove_effect = {
+			if = {
+				limit = { controls_state = 721 }
+				721 = {
+					add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 12190 }
+					add_building_construction = { type = naval_base level = 1 instant_build = yes province = 12190 }
+				}
+			}
+			if = {
+				limit = { controls_state = 1220 }
+				1220 = {
+					add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 12206 }
+				}
+			}
+			add_war_support = 0.03
+			country_event = { id = DHGE_por.36 days = 1 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_POR_dec_african_colonial_convoys = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = POR }
+		visible = {
+			OR = {
+				controls_state = 540
+				controls_state = 544
+			}
+		}
+		cost = 30
+		days_remove = 50
+		days_re_enable = 210
+		remove_effect = {
+			add_equipment_to_stockpile = { type = convoy_1 amount = 25 }
+			navy_experience = 10
+			set_temp_variable = { money_to_gain = 30 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_POR_dec_barcarena_rifle_batch = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = POR }
+		visible = {
+			controls_state = 112
+			has_completed_focus = DHGE_POR_barcarena_powder_and_arsenals
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 75 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 45 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+}

@@ -1,0 +1,519 @@
+# Darkest Hour: Shattered Dawn - Act II Global Decisions
+# Proxy War Dispatches (South Africa & 5-Nation Middle East Oil Crisis), Rome Great Game,
+# Covert Bering/Nanjing Aid, Space Race Milestones, and Strategic Nuclear Hotline Talks.
+
+DHGE_act2_saf_proxy_cat = {
+	DHGE_act2_saf_tofa_volunteers_dec = {
+		icon = GFX_decision_generic_army_support
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_proxy_saf_active
+			OR = { tag = USA tag = CAN tag = AST }
+		}
+		available = {
+			command_power > 19
+			NOT = { has_country_flag = DHGE_act2_cd_saf_vol }
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			add_command_power = -20
+			set_country_flag = { flag = DHGE_act2_cd_saf_vol days = 120 value = 1 }
+			add_timed_idea = { idea = DHGE_act2_proxy_volunteer_corps days = 180 }
+			if = {
+				limit = { country_exists = SAF }
+				SAF = {
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2500 producer = USA }
+					add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 140 producer = USA }
+				}
+			}
+			add_to_variable = { global.DHGE_cw_usa_proxy_pts = 20 }
+			DHGE_act2_recalc_scoreboard_effect = yes
+		}
+	}
+
+	DHGE_act2_saf_berlin_airlift_dec = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_proxy_saf_active
+			tag = GER
+		}
+		available = {
+			command_power > 19
+			NOT = { has_country_flag = DHGE_act2_cd_saf_ger }
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = { factor = 20 }
+		complete_effect = {
+			add_command_power = -20
+			set_country_flag = { flag = DHGE_act2_cd_saf_ger days = 120 value = 1 }
+			if = { limit = { country_exists = RZA } RZA = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1500 producer = GER } } }
+			if = { limit = { country_exists = ROF } ROF = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = GER } } }
+			if = { limit = { country_exists = RSW } RSW = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1500 producer = GER } } }
+			add_to_variable = { global.DHGE_cw_ger_proxy_pts = 20 }
+			DHGE_act2_recalc_scoreboard_effect = yes
+		}
+	}
+
+	DHGE_act2_saf_ceasefire_partition_dec = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_proxy_saf_active
+			NOT = { has_global_flag = DHGE_act2_saf_war_settled }
+			OR = { tag = SAF tag = USA tag = ROF tag = RSW }
+		}
+		available = {
+			check_variable = { global.DHGE_act2_saf_war_months > 11 }
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 8
+			modifier = {
+				factor = 4
+				check_variable = { global.DHGE_act2_saf_war_months > 20 }
+			}
+		}
+		complete_effect = {
+			country_event = { id = DHGE_act2_global.59 days = 1 }
+		}
+	}
+
+	DHGE_act2_saf_execute_decolonization_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_saf_outcome_tofa
+			NOT = { has_global_flag = DHGE_act2_saf_decolonized_done }
+			OR = { tag = SAF tag = USA }
+		}
+		available = {
+			SAF = {
+				OR = {
+					owns_state = 295
+					owns_state = 546
+					owns_state = 541
+				}
+			}
+		}
+		cost = 35
+		fire_only_once = yes
+		ai_will_do = { factor = 50 }
+		complete_effect = {
+			set_global_flag = DHGE_act2_saf_decolonized_done
+			SAF = { country_event = { id = DHGE_act2_global.60 days = 1 } }
+		}
+	}
+
+	DHGE_act2_afr_stabilize_overextension_dec = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_saf_outcome_schild
+			OR = { tag = ROF tag = RZA tag = RSW }
+			has_idea = DHGE_act2_afrika_overextension_crisis
+		}
+		available = {
+			command_power > 29
+		}
+		cost = 60
+		fire_only_once = yes
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			add_command_power = -30
+			remove_ideas = DHGE_act2_afrika_overextension_crisis
+			add_stability = 0.08
+			set_global_flag = DHGE_act2_afr_collapse_averted
+			country_event = { id = DHGE_act2_global.64 days = 1 }
+		}
+	}
+}
+
+DHGE_act2_me_oil_crisis_cat = {
+	DHGE_act2_me_strategic_reserves_dec = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { always = yes }
+		visible = {
+			has_idea = DHGE_act2_oil_crisis_shock
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_cd_oil_reserves }
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = { factor = 35 }
+		complete_effect = {
+			set_country_flag = DHGE_act2_cd_oil_reserves
+			swap_ideas = {
+				remove_idea = DHGE_act2_oil_crisis_shock
+				add_idea = DHGE_act2_oil_crisis_mitigated
+			}
+			add_fuel = 100000
+		}
+	}
+
+	DHGE_act2_me_bid_egypt_dec = {
+		icon = GFX_decision_generic_army_support
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_me_egy_crisis
+			NOT = { has_global_flag = DHGE_act2_me_egy_resolved }
+			OR = { tag = GER tag = USA tag = JAP tag = ITA }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_me_egy } }
+		cost = 30
+		days_re_enable = 120
+		ai_will_do = { factor = 20 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_me_egy days = 120 value = 1 }
+			if = { limit = { country_exists = EGY } EGY = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = ROOT } } }
+			if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 20 } }
+			else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 20 } }
+			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 20 } }
+			else_if = { limit = { tag = ITA } add_political_power = 25 }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			country_event = { id = DHGE_act2_global.19 days = 1 }
+		}
+	}
+
+	DHGE_act2_me_bid_iraq_dec = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_me_irq_crisis
+			NOT = { has_global_flag = DHGE_act2_me_irq_resolved }
+			OR = { tag = GER tag = USA tag = JAP tag = ITA }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_me_irq } }
+		cost = 30
+		days_re_enable = 120
+		ai_will_do = { factor = 20 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_me_irq days = 120 value = 1 }
+			if = { limit = { country_exists = IRQ } IRQ = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = ROOT } } }
+			if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 20 } }
+			else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 20 } }
+			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 20 } }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			country_event = { id = DHGE_act2_global.23 days = 1 }
+		}
+	}
+
+	DHGE_act2_me_bid_syria_dec = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_me_syr_crisis
+			NOT = { has_global_flag = DHGE_act2_me_syr_resolved }
+			OR = { tag = GER tag = USA tag = JAP tag = ITA tag = TUR }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_me_syr } }
+		cost = 30
+		days_re_enable = 120
+		ai_will_do = { factor = 18 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_me_syr days = 120 value = 1 }
+			if = { limit = { country_exists = SYR } SYR = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1600 producer = ROOT } } }
+			if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 18 } }
+			else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 18 } }
+			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 18 } }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			country_event = { id = DHGE_act2_global.27 days = 1 }
+		}
+	}
+
+	DHGE_act2_me_bid_saudi_dec = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_me_sau_crisis
+			NOT = { has_global_flag = DHGE_act2_me_sau_resolved }
+			OR = { tag = GER tag = USA tag = JAP tag = ITA }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_me_sau } }
+		cost = 30
+		days_re_enable = 120
+		ai_will_do = { factor = 22 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_me_sau days = 120 value = 1 }
+			if = { limit = { country_exists = SAU } SAU = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = ROOT } } }
+			if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 22 } }
+			else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 22 } }
+			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 22 } }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			country_event = { id = DHGE_act2_global.31 days = 1 }
+		}
+	}
+
+	DHGE_act2_me_bid_iran_dec = {
+		icon = GFX_decision_GENERIC_Deny_Oil
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_me_per_crisis
+			NOT = { has_global_flag = DHGE_act2_me_per_resolved }
+			OR = { tag = GER tag = USA tag = JAP tag = ITA }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_me_per } }
+		cost = 30
+		days_re_enable = 120
+		ai_will_do = { factor = 22 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_me_per days = 120 value = 1 }
+			if = { limit = { country_exists = PER } PER = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = ROOT } } }
+			if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 22 } }
+			else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 22 } }
+			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 22 } }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			country_event = { id = DHGE_act2_global.35 days = 1 }
+		}
+	}
+
+	DHGE_act2_rome_great_game_bid_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_med_entente_formed
+			OR = { tag = USA tag = GER tag = JAP }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_rome_bid } }
+		cost = 35
+		days_re_enable = 150
+		ai_will_do = { factor = 14 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_rome_bid days = 150 value = 1 }
+			if = {
+				limit = { tag = USA }
+				add_to_variable = { global.DHGE_med_usa_inf = 15 }
+				add_to_variable = { global.DHGE_cw_usa_proxy_pts = 15 }
+			}
+			else_if = {
+				limit = { tag = GER }
+				add_to_variable = { global.DHGE_med_ger_inf = 15 }
+				add_to_variable = { global.DHGE_cw_ger_proxy_pts = 15 }
+			}
+			else_if = {
+				limit = { tag = JAP }
+				add_to_variable = { global.DHGE_med_jap_inf = 15 }
+				add_to_variable = { global.DHGE_cw_jap_proxy_pts = 15 }
+			}
+			DHGE_act2_recalc_scoreboard_effect = yes
+			if = { limit = { country_exists = ITA } ITA = { add_opinion_modifier = { target = ROOT modifier = small_increase } } }
+		}
+	}
+
+	DHGE_act2_tofa_covert_magadan_drop_dec = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = USA }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = MGD
+			NOT = { has_war_with = MGD }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_mgd_aid } }
+		cost = 25
+		days_re_enable = 150
+		ai_will_do = { factor = 16 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_mgd_aid days = 150 value = 1 }
+			MGD = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2500 producer = USA }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 120 producer = USA }
+			}
+			add_to_variable = { global.DHGE_cw_usa_proxy_pts = 15 }
+			DHGE_act2_recalc_scoreboard_effect = yes
+		}
+	}
+
+	DHGE_act2_tofa_covert_nanjing_arms_dec = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { original_tag = USA }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = WJW
+			NOT = { has_war_with = WJW }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_wjw_aid } }
+		cost = 30
+		days_re_enable = 180
+		ai_will_do = { factor = 16 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_wjw_aid days = 180 value = 1 }
+			WJW = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3000 producer = USA }
+				add_to_variable = { DHGE_wjw_readiness = 6 }
+				clamp_variable = { var = DHGE_wjw_readiness min = 0 max = 100 }
+			}
+			add_to_variable = { global.DHGE_cw_usa_proxy_pts = 20 }
+			DHGE_act2_recalc_scoreboard_effect = yes
+		}
+	}
+}
+
+DHGE_act2_space_tech_cat = {
+	DHGE_act2_space_satellite_dec = {
+		icon = GFX_decision_GENERIC_Study_Plans
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_country_flag = DHGE_act2_launched_satellite }
+		}
+		available = {
+			check_variable = { global.DHGE_act2_months > 23 }
+		}
+		cost = 50
+		fire_only_once = yes
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			set_country_flag = DHGE_act2_launched_satellite
+			add_stability = 0.05
+			add_tech_bonus = { name = DHGE_act2_sat_dec_tb bonus = 0.60 uses = 1 category = rocketry }
+			if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 45 } }
+			else_if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 45 } }
+			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 45 } }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			country_event = { id = DHGE_act2_global.92 days = 1 }
+		}
+	}
+
+	DHGE_act2_space_manned_dec = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		visible = {
+			has_country_flag = DHGE_act2_launched_satellite
+			NOT = { has_country_flag = DHGE_act2_launched_manned }
+		}
+		available = {
+			check_variable = { global.DHGE_act2_months > 47 }
+		}
+		cost = 65
+		fire_only_once = yes
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			set_country_flag = DHGE_act2_launched_manned
+			add_stability = 0.06
+			if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 65 } }
+			else_if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 65 } }
+			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 65 } }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			news_event = { id = DHGE_act2_global.93 days = 1 }
+		}
+	}
+
+	DHGE_act2_space_lunar_dec = {
+		icon = GFX_decision_GENERIC_War_Propaganda
+		allowed = { always = yes }
+		visible = {
+			has_country_flag = DHGE_act2_launched_manned
+			NOT = { has_country_flag = DHGE_act2_launched_lunar }
+		}
+		available = {
+			check_variable = { global.DHGE_act2_months > 71 }
+		}
+		cost = 80
+		fire_only_once = yes
+		ai_will_do = { factor = 28 }
+		complete_effect = {
+			set_country_flag = DHGE_act2_launched_lunar
+			add_stability = 0.08
+			add_political_power = 100
+			if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 100 } }
+			else_if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 100 } }
+			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 100 } }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			news_event = { id = DHGE_act2_global.94 days = 1 }
+		}
+	}
+
+	DHGE_act2_tech_symposium_dec = {
+		icon = GFX_decision_GENERIC_Intelligence_Sharing
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_active
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_tech_symp } }
+		cost = 35
+		days_re_enable = 240
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_tech_symp days = 240 value = 1 }
+			add_tech_bonus = { name = DHGE_act2_symp_tb bonus = 0.45 uses = 1 category = electronics }
+			add_tech_bonus = { name = DHGE_act2_symp_comp_tb bonus = 0.45 uses = 1 category = computing_tech }
+		}
+	}
+}
+
+DHGE_act2_hotline_crisis_cat = {
+	DHGE_act2_hotline_reykjavik_channel_dec = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			check_variable = { global.DHGE_act2_alert_level < 5 }
+		}
+		available = { NOT = { has_country_flag = DHGE_act2_cd_hotline_global } }
+		cost = 30
+		days_re_enable = 120
+		ai_will_do = {
+			factor = 14
+			modifier = {
+				factor = 4
+				check_variable = { global.DHGE_act2_alert_level < 3 }
+			}
+		}
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_hotline_global days = 120 value = 1 }
+			DHGE_act2_deescalate_alert_effect = yes
+			add_timed_idea = { idea = DHGE_act2_crisis_hotline_trust days = 150 }
+			country_event = { id = DHGE_act2_global.99 days = 1 }
+		}
+	}
+
+	DHGE_act2_hotline_arms_limitation_dec = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			OR = { tag = USA tag = GER tag = JAP tag = ITA }
+		}
+		available = {
+			check_variable = { global.DHGE_act2_months > 35 }
+			NOT = { has_country_flag = DHGE_act2_cd_salt_talks }
+		}
+		cost = 45
+		days_re_enable = 300
+		ai_will_do = { factor = 12 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_cd_salt_talks days = 300 value = 1 }
+			DHGE_act2_deescalate_alert_effect = yes
+			add_stability = 0.05
+			add_political_power = 40
+			country_event = { id = DHGE_act2_global.96 days = 1 }
+		}
+	}
+
+	DHGE_act2_hotline_civil_defense_drill_dec = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			check_variable = { global.DHGE_act2_alert_level < 4 }
+		}
+		available = {
+			command_power > 19
+			NOT = { has_country_flag = DHGE_act2_cd_civ_def }
+		}
+		cost = 20
+		days_re_enable = 180
+		ai_will_do = { factor = 12 }
+		complete_effect = {
+			add_command_power = -20
+			set_country_flag = { flag = DHGE_act2_cd_civ_def days = 180 value = 1 }
+			add_stability = 0.04
+			add_war_support = 0.04
+		}
+	}
+}

@@ -1,0 +1,664 @@
+# Darkest Hour: Shattered Dawn (v1.1) - Global DMZ Breach, Concession & Restoration Engine
+# Strictly event-driven (on_startup, on_war_relation_added, on_peace, on_state_control_changed)
+# plus ultra-lightweight on_monthly gated by has_country_flag = DHGE_treaty_dmz_enforced_active. ZERO on_daily!
+
+on_actions = {
+	on_startup = {
+		effect = {
+			# 1. Initialize 1932 Songhu Truce & International Settlement customs modifier on 868 Shanghai
+			if = {
+				limit = {
+					has_start_date < 1937.7.7
+					868 = { is_owned_by = CHI }
+					CHI = { NOT = { has_war_with = JAP } }
+				}
+				868 = {
+					if = {
+						limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } } }
+						add_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade }
+					}
+				}
+				set_global_flag = DHGE_shanghai_dmz_treaty_active
+				set_variable = { global.DHGE_shanghai_tension = 0 }
+				log = "DHGE_DMZ_ENGINE startup state=868 shanghai_concession_trade=on"
+			}
+
+			# 2. Record initial European treaty DMZs present at 1933 startup
+			if = {
+				limit = {
+					has_start_date < 1936.3.7
+					42 = { is_owned_by = GER is_demilitarized_zone = yes }
+				}
+				set_global_flag = DHGE_rhineland_dmz_treaty_active
+			}
+			if = {
+				limit = {
+					has_start_date < 1936.7.20
+					341 = { is_owned_by = TUR is_demilitarized_zone = yes }
+				}
+				set_global_flag = DHGE_straits_dmz_treaty_active
+			}
+			if = {
+				limit = {
+					145 = { is_owned_by = FIN is_demilitarized_zone = yes }
+				}
+				set_global_flag = DHGE_aland_dmz_treaty_active
+			}
+		}
+	}
+
+	# ROOT = attacking side, FROM = defending side
+	on_war_relation_added = {
+		effect = {
+			# --- A. CHINA: Pre-1937.7.7 non-JAP war breaks Clausewitz map DMZ on Shanghai (868) & North China (609/608/1559/611/612) ---
+			if = {
+				limit = {
+					OR = {
+						ROOT = { original_tag = CHI }
+						FROM = { original_tag = CHI }
+					}
+					date < 1937.7.7
+					CHI = { NOT = { has_war_with = JAP } }
+				}
+				if = {
+					limit = {
+						CHI = {
+							868 = { is_owned_by = CHI }
+							has_global_flag = DHGE_shanghai_dmz_treaty_active
+							NOT = { has_global_flag = DHGE_shanghai_treaty_abrogated }
+						}
+					}
+					# Reserve Shanghai (868) breach crisis event for PRC, JAP, majors, or enemies controlling/bordering Shanghai.
+					# Localized inland warlord revolts (such as the 1933 Fujian Incident FUJ) silently keep the DMZ enforced.
+					if = {
+						limit = {
+							CHI = { NOT = { has_country_flag = DHGE_shanghai_breach_crisis_fired } }
+							OR = {
+								AND = {
+									ROOT = { original_tag = CHI }
+									FROM = {
+										OR = {
+											original_tag = PRC
+											original_tag = JAP
+											is_major = yes
+											controls_state = 868
+											any_owned_state = { any_neighbor_state = { state = 868 } }
+											any_controlled_state = { any_neighbor_state = { state = 868 } }
+										}
+									}
+								}
+								AND = {
+									FROM = { original_tag = CHI }
+									ROOT = {
+										OR = {
+											original_tag = PRC
+											original_tag = JAP
+											is_major = yes
+											controls_state = 868
+											any_owned_state = { any_neighbor_state = { state = 868 } }
+											any_controlled_state = { any_neighbor_state = { state = 868 } }
+										}
+									}
+								}
+							}
+						}
+						CHI = {
+							set_country_flag = DHGE_shanghai_breach_crisis_fired
+							country_event = { id = DHGE_dmz.1 }
+							log = "DHGE_DMZ_ENGINE breach_crisis tag=CHI zone=Shanghai_868"
+						}
+					}
+					else = {
+						CHI = {
+							if = {
+								limit = { is_ai = no }
+								set_country_flag = DHGE_shanghai_treaty_pledged
+								set_country_flag = DHGE_treaty_dmz_enforced_active
+							}
+							868 = {
+								if = {
+									limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } }
+									add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+								}
+							}
+							log = "DHGE_DMZ_ENGINE silent_enforce tag=CHI zone=Shanghai_868 reason=localized_inland_revolt"
+						}
+					}
+				}
+				if = {
+					limit = {
+						date > 1933.5.31
+						NOT = { has_global_flag = DHGE_north_china_dmz_abrogated }
+						CHI = {
+							NOT = { has_country_flag = DHGE_north_china_breach_crisis_fired }
+							OR = {
+								609 = { is_owned_by = CHI }
+								AND = {
+									date > 1935.7.6
+									OR = {
+										608 = { is_owned_by = CHI }
+										1559 = { is_owned_by = CHI }
+										611 = { is_owned_by = CHI }
+										612 = { is_owned_by = CHI }
+									}
+								}
+							}
+						}
+						OR = {
+							AND = {
+								ROOT = { original_tag = CHI }
+								FROM = {
+									OR = {
+										original_tag = PRC
+										original_tag = JAP
+										original_tag = MAN
+										original_tag = MEN
+										original_tag = EHB
+										is_major = yes
+										any_owned_state = { any_neighbor_state = { OR = { state = 609 state = 608 state = 1559 state = 611 state = 612 } } }
+									}
+								}
+							}
+							AND = {
+								FROM = { original_tag = CHI }
+								ROOT = {
+									OR = {
+										original_tag = PRC
+										original_tag = JAP
+										original_tag = MAN
+										original_tag = MEN
+										original_tag = EHB
+										is_major = yes
+										any_owned_state = { any_neighbor_state = { OR = { state = 609 state = 608 state = 1559 state = 611 state = 612 } } }
+									}
+								}
+							}
+						}
+					}
+					CHI = {
+						set_country_flag = DHGE_north_china_breach_crisis_fired
+						country_event = { id = DHGE_dmz.5 days = 2 }
+						log = "DHGE_DMZ_ENGINE breach_crisis tag=CHI zone=NorthChina"
+					}
+				}
+			}
+
+			# --- B. SINO-JAPANESE FULL WAR OUTBREAK: Clear peacetime DMZ pledges & fire Shanghai Second Front Debate ---
+			if = {
+				limit = {
+					OR = {
+						AND = { ROOT = { original_tag = CHI } FROM = { original_tag = JAP } }
+						AND = { ROOT = { original_tag = JAP } FROM = { original_tag = CHI } }
+					}
+				}
+				CHI = {
+					clr_country_flag = DHGE_treaty_dmz_enforced_active
+					clr_country_flag = DHGE_shanghai_treaty_pledged
+					clr_country_flag = DHGE_shanghai_covert_sunan_active
+					clr_country_flag = DHGE_north_china_treaty_pledged
+				}
+				every_state = {
+					limit = {
+						OR = { state = 868 state = 609 state = 608 state = 1559 state = 611 state = 612 }
+						has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+					}
+					remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+				}
+				if = {
+					limit = { 868 = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } } }
+					868 = { remove_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } }
+				}
+				if = {
+					limit = { 1620 = { has_dynamic_modifier = { modifier = DHGE_state_sunan_covert_forts } } }
+					1620 = { remove_dynamic_modifier = { modifier = DHGE_state_sunan_covert_forts } }
+				}
+				if = {
+					limit = {
+						868 = { is_controlled_by = CHI }
+						NOT = { has_global_flag = DHGE_shanghai_second_front_debated }
+					}
+					set_global_flag = DHGE_shanghai_second_front_debated
+					CHI = { country_event = { id = DHGE_dmz.10 days = 3 } }
+				}
+			}
+
+			# --- C. PACIFIC WAR OUTBREAK: End Shanghai Isolated Island period (1941.12+) ---
+			if = {
+				limit = {
+					has_global_flag = DHGE_shanghai_isolated_island_active
+					NOT = { has_global_flag = DHGE_shanghai_isolated_island_ended }
+					OR = {
+						AND = { ROOT = { original_tag = JAP } FROM = { OR = { original_tag = USA original_tag = ENG } } }
+						AND = { FROM = { original_tag = JAP } ROOT = { OR = { original_tag = USA original_tag = ENG } } }
+					}
+				}
+				set_global_flag = DHGE_shanghai_isolated_island_ended
+				clr_global_flag = DHGE_shanghai_isolated_island_active
+				if = {
+					limit = { 868 = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_isolated_island } } }
+					868 = { remove_dynamic_modifier = { modifier = DHGE_state_shanghai_isolated_island } }
+				}
+				CHI = { country_event = { id = DHGE_dmz.12 days = 1 } }
+				JAP = { country_event = { id = DHGE_dmz.13 days = 1 } }
+				log = "DHGE_DMZ_ENGINE isolated_island=ended reason=Pacific_War"
+			}
+
+			# --- D. GERMANY: Pre-Treaty Rhineland 8-State DMZ Breach Crisis (42/51/807/808/809/961/1160/1498) ---
+			if = {
+				limit = {
+					OR = {
+						ROOT = { original_tag = GER }
+						FROM = { original_tag = GER }
+					}
+					date < 1936.3.7
+					has_global_flag = DHGE_rhineland_dmz_treaty_active
+					NOT = { has_global_flag = DHGE_rhineland_dmz_abrogated }
+					GER = {
+						NOT = { has_war_with = FRA }
+						NOT = { has_completed_focus = GER_Walk_in_the_Backyard }
+						NOT = { has_country_flag = DHGE_rhineland_breach_crisis_fired }
+					}
+					42 = { is_owned_by = GER }
+				}
+				GER = {
+					set_country_flag = DHGE_rhineland_breach_crisis_fired
+					country_event = { id = DHGE_dmz.20 }
+				}
+				log = "DHGE_DMZ_ENGINE breach_crisis tag=GER zone=Rhineland_8states"
+			}
+
+			# --- E. TURKEY: Pre-Montreux Straits DMZ Breach Crisis (341/1264) ---
+			if = {
+				limit = {
+					OR = {
+						ROOT = { original_tag = TUR }
+						FROM = { original_tag = TUR }
+					}
+					date < 1936.7.20
+					has_global_flag = DHGE_straits_dmz_treaty_active
+					NOT = { has_global_flag = DHGE_montreux_signed }
+					NOT = { has_global_flag = DHGE_straits_dmz_abrogated }
+					TUR = { NOT = { has_country_flag = DHGE_straits_breach_crisis_fired } }
+					OR = {
+						341 = { is_owned_by = TUR }
+						1264 = { is_owned_by = TUR }
+					}
+				}
+				TUR = {
+					set_country_flag = DHGE_straits_breach_crisis_fired
+					country_event = { id = DHGE_dmz.25 }
+				}
+				log = "DHGE_DMZ_ENGINE breach_crisis tag=TUR zone=Straits_341_1264"
+			}
+
+			# --- F. FINLAND: Aland Islands 1921 Convention DMZ Breach Crisis (145) ---
+			if = {
+				limit = {
+					OR = {
+						ROOT = { original_tag = FIN }
+						FROM = { original_tag = FIN }
+					}
+					has_global_flag = DHGE_aland_dmz_treaty_active
+					NOT = { has_global_flag = DHGE_aland_dmz_abrogated }
+					FIN = { NOT = { has_country_flag = DHGE_aland_breach_crisis_fired } }
+					145 = { is_owned_by = FIN }
+				}
+				FIN = {
+					set_country_flag = DHGE_aland_breach_crisis_fired
+					country_event = { id = DHGE_dmz.30 }
+				}
+				log = "DHGE_DMZ_ENGINE breach_crisis tag=FIN zone=Aland_145"
+			}
+		}
+	}
+
+	# ROOT = new controller, FROM = old controller, FROM.FROM = state
+	on_state_control_changed = {
+		effect = {
+			# Trigger Shanghai "Isolated Island" (1937-1941) when 868 falls to JAP/ally while ENG & USA remain at peace with JAP
+			if = {
+				limit = {
+					FROM.FROM = { state = 868 }
+					CHI = { has_war_with = JAP }
+					ROOT = {
+						OR = {
+							original_tag = JAP
+							is_in_faction_with = JAP
+							is_subject_of = JAP
+						}
+					}
+					JAP = {
+						NOT = { has_war_with = USA }
+						NOT = { has_war_with = ENG }
+					}
+					NOT = { has_global_flag = DHGE_shanghai_isolated_island_active }
+					NOT = { has_global_flag = DHGE_shanghai_isolated_island_ended }
+				}
+				set_global_flag = DHGE_shanghai_isolated_island_active
+				868 = {
+					if = {
+						limit = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } }
+						remove_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade }
+					}
+					if = {
+						limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_isolated_island } } }
+						add_dynamic_modifier = { modifier = DHGE_state_shanghai_isolated_island }
+					}
+				}
+				CHI = { country_event = { id = DHGE_dmz.11 days = 2 } }
+				log = "DHGE_DMZ_ENGINE isolated_island=active state=868"
+			}
+			# If CHI recaptures 868 while Isolated Island was active, lift the occupier resistance modifier
+			else_if = {
+				limit = {
+					FROM.FROM = { state = 868 }
+					has_global_flag = DHGE_shanghai_isolated_island_active
+					ROOT = {
+						OR = {
+							original_tag = CHI
+							is_in_faction_with = CHI
+						}
+					}
+				}
+				clr_global_flag = DHGE_shanghai_isolated_island_active
+				if = {
+					limit = { 868 = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_isolated_island } } }
+					868 = { remove_dynamic_modifier = { modifier = DHGE_state_shanghai_isolated_island } }
+				}
+			}
+		}
+	}
+
+	# ROOT = country that just went to peace — Auto-Restore pledged Treaty DMZs immediately!
+	on_peace = {
+		effect = {
+			# 1. CHI Shanghai & North China restoration
+			if = {
+				limit = {
+					original_tag = CHI
+					date < 1937.7.7
+					NOT = { has_war_with = JAP }
+					OR = {
+						has_country_flag = DHGE_shanghai_treaty_pledged
+						has_country_flag = DHGE_north_china_treaty_pledged
+						has_country_flag = DHGE_shanghai_covert_sunan_active
+					}
+				}
+				if = {
+					limit = {
+						has_country_flag = DHGE_shanghai_treaty_pledged
+						NOT = { has_global_flag = DHGE_shanghai_treaty_abrogated }
+						868 = { is_owned_by = CHI }
+					}
+					868 = {
+						set_demilitarized_zone = yes
+						if = {
+							limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+							remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+						}
+						if = {
+							limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } } }
+							add_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade }
+						}
+					}
+					clr_country_flag = DHGE_shanghai_treaty_pledged
+					clr_country_flag = DHGE_shanghai_breach_crisis_fired
+					country_event = { id = DHGE_dmz.4 }
+					log = "DHGE_DMZ_ENGINE peace_restored tag=CHI state=868"
+				}
+				if = {
+					limit = {
+						has_country_flag = DHGE_north_china_treaty_pledged
+						NOT = { has_global_flag = DHGE_north_china_dmz_abrogated }
+					}
+					if = {
+						limit = { date > 1933.5.31 609 = { is_owned_by = CHI } }
+						609 = {
+							set_demilitarized_zone = yes
+							if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+						}
+					}
+					if = {
+						limit = { date > 1935.7.6 }
+						every_state = {
+							limit = {
+								OR = { state = 608 state = 1559 state = 611 state = 612 }
+								is_owned_by = CHI
+							}
+							set_demilitarized_zone = yes
+							if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+						}
+					}
+					clr_country_flag = DHGE_north_china_treaty_pledged
+					clr_country_flag = DHGE_north_china_breach_crisis_fired
+					log = "DHGE_DMZ_ENGINE peace_restored tag=CHI zone=NorthChina"
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_shanghai_treaty_pledged }
+						NOT = { has_country_flag = DHGE_north_china_treaty_pledged }
+						NOT = { has_country_flag = DHGE_shanghai_covert_sunan_active }
+					}
+					clr_country_flag = DHGE_treaty_dmz_enforced_active
+				}
+			}
+
+			# 2. GER Rhineland 8-state restoration
+			if = {
+				limit = {
+					original_tag = GER
+					has_country_flag = DHGE_rhineland_treaty_pledged
+					date < 1936.3.7
+					NOT = { has_completed_focus = GER_Walk_in_the_Backyard }
+					NOT = { has_global_flag = DHGE_rhineland_dmz_abrogated }
+				}
+				every_state = {
+					limit = {
+						OR = { state = 42 state = 51 state = 807 state = 808 state = 809 state = 961 state = 1160 state = 1498 }
+						is_owned_by = GER
+					}
+					set_demilitarized_zone = yes
+					if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+				}
+				clr_country_flag = DHGE_rhineland_treaty_pledged
+				clr_country_flag = DHGE_rhineland_breach_crisis_fired
+				clr_country_flag = DHGE_treaty_dmz_enforced_active
+				country_event = { id = DHGE_dmz.34 }
+				log = "DHGE_DMZ_ENGINE peace_restored tag=GER zone=Rhineland"
+			}
+
+			# 3. TUR Straits restoration
+			if = {
+				limit = {
+					original_tag = TUR
+					has_country_flag = DHGE_straits_treaty_pledged
+					date < 1936.7.20
+					NOT = { has_global_flag = DHGE_montreux_signed }
+					NOT = { has_global_flag = DHGE_straits_dmz_abrogated }
+				}
+				every_state = {
+					limit = {
+						OR = { state = 341 state = 1264 }
+						is_owned_by = TUR
+					}
+					set_demilitarized_zone = yes
+					if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+				}
+				clr_country_flag = DHGE_straits_treaty_pledged
+				clr_country_flag = DHGE_straits_breach_crisis_fired
+				clr_country_flag = DHGE_treaty_dmz_enforced_active
+				country_event = { id = DHGE_dmz.34 }
+				log = "DHGE_DMZ_ENGINE peace_restored tag=TUR zone=Straits"
+			}
+
+			# 4. FIN Aland restoration
+			if = {
+				limit = {
+					original_tag = FIN
+					has_country_flag = DHGE_aland_treaty_pledged
+					NOT = { has_global_flag = DHGE_aland_dmz_abrogated }
+					145 = { is_owned_by = FIN }
+				}
+				145 = {
+					set_demilitarized_zone = yes
+					if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+				}
+				clr_country_flag = DHGE_aland_treaty_pledged
+				clr_country_flag = DHGE_aland_breach_crisis_fired
+				clr_country_flag = DHGE_treaty_dmz_enforced_active
+				country_event = { id = DHGE_dmz.34 }
+				log = "DHGE_DMZ_ENGINE peace_restored tag=FIN zone=Aland"
+			}
+		}
+	}
+
+	# Ultra-lightweight monthly treaty compliance & tension detector:
+	# Executes ONLY for countries carrying has_country_flag = DHGE_treaty_dmz_enforced_active!
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_country_flag = DHGE_treaty_dmz_enforced_active }
+
+				# 1. CHI Shanghai Option A garrison violation detector
+				if = {
+					limit = {
+						original_tag = CHI
+						has_country_flag = DHGE_shanghai_treaty_pledged
+						NOT = { has_war_with = JAP }
+						NOT = { has_global_flag = DHGE_shanghai_treaty_abrogated }
+						NOT = {
+							AND = {
+								is_ai = yes
+								is_historical_focus_on = yes
+								date < 1937.7.7
+							}
+						}
+						868 = { is_controlled_by = CHI }
+						divisions_in_state = { state = 868 size > 0 }
+					}
+					clr_country_flag = DHGE_shanghai_treaty_pledged
+					country_event = { id = DHGE_dmz.2 }
+					log = "DHGE_DMZ_ENGINE monthly_violation tag=CHI state=868"
+				}
+
+				# 2. CHI Shanghai Option B covert Sunan buildup tension escalation
+				if = {
+					limit = {
+						original_tag = CHI
+						has_country_flag = DHGE_shanghai_covert_sunan_active
+						NOT = { has_war_with = JAP }
+						date < 1937.7.7
+						NOT = { has_global_flag = DHGE_shanghai_treaty_abrogated }
+					}
+					if = {
+						limit = { divisions_in_state = { state = 868 size > 0 } }
+						add_to_variable = { global.DHGE_shanghai_tension = 18 }
+					}
+					else = {
+						add_to_variable = { global.DHGE_shanghai_tension = 12 }
+					}
+					clamp_variable = { var = global.DHGE_shanghai_tension min = 0 max = 100 }
+					if = {
+						limit = {
+							check_variable = { var = global.DHGE_shanghai_tension value = 75 compare = greater_than_or_equals }
+							NOT = { has_global_flag = DHGE_hongqiao_incident_fired }
+						}
+						set_global_flag = DHGE_hongqiao_incident_fired
+						country_event = { id = DHGE_dmz.3 }
+						log = "DHGE_DMZ_ENGINE hongqiao_early_trigger tension=[?global.DHGE_shanghai_tension]"
+					}
+				}
+
+				# 3. CHI North China Option A garrison violation detector
+				if = {
+					limit = {
+						original_tag = CHI
+						has_country_flag = DHGE_north_china_treaty_pledged
+						NOT = { has_war_with = JAP }
+						NOT = { has_global_flag = DHGE_north_china_dmz_abrogated }
+						NOT = {
+							AND = {
+								is_ai = yes
+								is_historical_focus_on = yes
+								date < 1937.7.7
+							}
+						}
+						num_divisions_in_states = {
+							count > 0
+							states = { 609 608 1559 611 612 }
+						}
+					}
+					clr_country_flag = DHGE_north_china_treaty_pledged
+					country_event = { id = DHGE_dmz.6 }
+					log = "DHGE_DMZ_ENGINE monthly_violation tag=CHI zone=NorthChina"
+				}
+
+				# 4. GER Rhineland Option A garrison violation detector
+				if = {
+					limit = {
+						original_tag = GER
+						has_country_flag = DHGE_rhineland_treaty_pledged
+						NOT = { has_war_with = FRA }
+						NOT = { has_completed_focus = GER_Walk_in_the_Backyard }
+						NOT = { has_global_flag = DHGE_rhineland_dmz_abrogated }
+						num_divisions_in_states = {
+							count > 0
+							states = { 42 51 807 808 809 961 1160 1498 }
+						}
+					}
+					clr_country_flag = DHGE_rhineland_treaty_pledged
+					clr_country_flag = DHGE_treaty_dmz_enforced_active
+					country_event = { id = DHGE_dmz.21 }
+					log = "DHGE_DMZ_ENGINE monthly_violation tag=GER zone=Rhineland"
+				}
+
+				# 5. TUR Straits Option A garrison violation detector
+				if = {
+					limit = {
+						original_tag = TUR
+						has_country_flag = DHGE_straits_treaty_pledged
+						date < 1936.7.20
+						NOT = { has_global_flag = DHGE_montreux_signed }
+						NOT = { has_global_flag = DHGE_straits_dmz_abrogated }
+						num_divisions_in_states = {
+							count > 0
+							states = { 341 1264 }
+						}
+					}
+					clr_country_flag = DHGE_straits_treaty_pledged
+					clr_country_flag = DHGE_treaty_dmz_enforced_active
+					country_event = { id = DHGE_dmz.26 }
+					log = "DHGE_DMZ_ENGINE monthly_violation tag=TUR zone=Straits"
+				}
+
+				# 6. FIN Aland Option A garrison violation detector
+				if = {
+					limit = {
+						original_tag = FIN
+						has_country_flag = DHGE_aland_treaty_pledged
+						NOT = { has_global_flag = DHGE_aland_dmz_abrogated }
+						145 = { is_controlled_by = FIN }
+						divisions_in_state = { state = 145 size > 0 }
+					}
+					clr_country_flag = DHGE_aland_treaty_pledged
+					clr_country_flag = DHGE_treaty_dmz_enforced_active
+					country_event = { id = DHGE_dmz.31 }
+					log = "DHGE_DMZ_ENGINE monthly_violation tag=FIN state=145"
+				}
+
+				# 7. Auto-clear master gate flag if no sub-pledge remains active
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_shanghai_treaty_pledged }
+						NOT = { has_country_flag = DHGE_shanghai_covert_sunan_active }
+						NOT = { has_country_flag = DHGE_north_china_treaty_pledged }
+						NOT = { has_country_flag = DHGE_rhineland_treaty_pledged }
+						NOT = { has_country_flag = DHGE_straits_treaty_pledged }
+						NOT = { has_country_flag = DHGE_aland_treaty_pledged }
+					}
+					clr_country_flag = DHGE_treaty_dmz_enforced_active
+				}
+			}
+		}
+	}
+}

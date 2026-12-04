@@ -2,11 +2,21 @@
 
 > **A standalone, single-subscription 1933 Historical & Alternate-History Total Conversion for Hearts of Iron IV `1.20.*` (Operation Postern), featuring native English & Simplified Chinese localization, a bespoke 1930s Art Deco frontend & 16-nation selection experience, 12 flagship major-power overhauls, a 5-way closed-loop player automation suite, and a comprehensive AI overhaul out of the box.**
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v1.0.0 Release Notes](./docs/release/GITHUB_RELEASE_v1.0.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v2.0.0 Release Notes](./docs/release/GITHUB_RELEASE_v2.0.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
 ---
 
-## Key Highlights (v1.0.0 Official Release)
+## What's New in v2.0.0
+
+- **Full art overhaul (obsidian & bronze style)**: 6,082 textures redrawn or regraded, including the map sea, borders and colours; historical photos are colour-graded only, no AI face edits.
+- **Smaller package**: 3.66 GB → about 1.87 GB with all gameplay, music and models kept.
+- **Act II Cold War scenario** (tripolar / bipolar) and new East Asia content: Gansu Provincial Government, 17th Route Army, Northeast Anti-Japanese United Army, rewritten Manchukuo tree, demilitarised-zone engine, three-act KMT–CCP civil war.
+- **Historical pacing fixes**: Sino-Japanese War, Anschluss, Spanish Civil War faction lock, dated-news gates and more.
+- **Testing status**: built from candidate rc4; rc3 was live-tested to 1939-01 with zero crashes; rc4 fixes have not been re-tested in-game. See the [v2.0.0 release notes](./docs/release/GITHUB_RELEASE_v2.0.0.md).
+
+---
+
+## Key Highlights (counted at v1.0.0)
 
 | Feature | Verified Scale & Specification |
 | :--- | :--- |

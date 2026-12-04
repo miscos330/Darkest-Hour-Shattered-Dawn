@@ -1,0 +1,248 @@
+# Darkest Hour: Shattered Dawn (v1.1) - Global DMZ Treaty Management & Shanghai Isolated Island Decisions
+
+DHGE_dmz_treaty_cat = {
+
+	# --- 1. CHI: Cool down covert Sunan buildup tension ---
+	DHGE_dmz_shanghai_stand_down_sunan = {
+		icon = generic_political_discourse
+		allowed = { original_tag = CHI }
+		visible = {
+			has_country_flag = DHGE_shanghai_covert_sunan_active
+			NOT = { has_war_with = JAP }
+			NOT = { has_global_flag = DHGE_shanghai_treaty_abrogated }
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_re_enable = 60
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 4.0
+				check_variable = { var = global.DHGE_shanghai_tension value = 55 compare = greater_than_or_equals }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { global.DHGE_shanghai_tension = -20 }
+			clamp_variable = { var = global.DHGE_shanghai_tension min = 0 max = 100 }
+			custom_effect_tooltip = DHGE_dmz_cool_tension_tt
+		}
+	}
+
+	# --- 2. CHI: Deliberately denounce the 1932 Songhu Truce early ---
+	DHGE_dmz_shanghai_voluntary_abrogate = {
+		icon = generic_break_treaty
+		allowed = { original_tag = CHI }
+		visible = {
+			has_global_flag = DHGE_shanghai_dmz_treaty_active
+			NOT = { has_global_flag = DHGE_shanghai_treaty_abrogated }
+			NOT = { has_war_with = JAP }
+			date < 1937.7.7
+			868 = { is_owned_by = CHI }
+		}
+		available = {
+			has_war_support > 0.35
+			has_political_power > 49
+		}
+		cost = 50
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			set_global_flag = DHGE_shanghai_treaty_abrogated
+			clr_global_flag = DHGE_shanghai_dmz_treaty_active
+			clr_country_flag = DHGE_shanghai_treaty_pledged
+			clr_country_flag = DHGE_shanghai_covert_sunan_active
+			868 = {
+				set_demilitarized_zone = no
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } } remove_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } }
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+			}
+			add_war_support = 0.06
+			add_to_variable = { DHGE_chi_fabi_inflation = 6 }
+			ENG = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+			USA = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+			FRA = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+			JAP = { country_event = { id = DHGE_dmz.7 days = 2 } }
+		}
+	}
+
+	# --- 3. TUR: 1936 Montreux Convention Peaceful Straits Remilitarization ---
+	DHGE_dmz_tur_montreux_ratification = {
+		icon = generic_fortification
+		allowed = { original_tag = TUR }
+		visible = {
+			has_global_flag = DHGE_straits_dmz_treaty_active
+			NOT = { has_global_flag = DHGE_montreux_signed }
+			NOT = { has_global_flag = DHGE_straits_dmz_abrogated }
+		}
+		available = {
+			date > 1936.7.19
+			has_political_power > 39
+			OR = {
+				341 = { is_owned_by = TUR }
+				1264 = { is_owned_by = TUR }
+			}
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			set_global_flag = DHGE_montreux_signed
+			clr_global_flag = DHGE_straits_dmz_treaty_active
+			clr_country_flag = DHGE_straits_treaty_pledged
+			clr_country_flag = DHGE_treaty_dmz_enforced_active
+			every_state = {
+				limit = {
+					OR = { state = 341 state = 1264 }
+					is_owned_by = TUR
+				}
+				set_demilitarized_zone = no
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+			}
+			add_stability = 0.05
+			add_war_support = 0.04
+			navy_experience = 10
+		}
+	}
+
+	# --- 4. FIN: Stockholm Plan Joint Aland Consultation ---
+	DHGE_dmz_fin_aland_stockholm_plan = {
+		icon = generic_political_discourse
+		allowed = { original_tag = FIN }
+		visible = {
+			has_global_flag = DHGE_aland_dmz_treaty_active
+			NOT = { has_global_flag = DHGE_aland_dmz_abrogated }
+			145 = { is_owned_by = FIN }
+		}
+		available = {
+			date > 1938.5.1
+			has_political_power > 29
+			country_exists = SWE
+		}
+		cost = 30
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 25
+		}
+		complete_effect = {
+			SWE = { country_event = { id = DHGE_dmz.32 days = 2 } }
+			SOV = { country_event = { id = DHGE_dmz.33 days = 4 } }
+			add_war_support = 0.03
+		}
+	}
+
+	# ========================================================================
+	# SHANGHAI "ISOLATED ISLAND" (1937-1941) WARTIME UNDERGROUND DECISIONS
+	# ========================================================================
+
+	# 5. Concession Underground Radio & Intelligence Network
+	DHGE_dmz_island_intel_network = {
+		icon = generic_operation
+		allowed = { original_tag = CHI }
+		visible = {
+			has_global_flag = DHGE_shanghai_isolated_island_active
+			has_war_with = JAP
+		}
+		available = {
+			has_political_power > 19
+		}
+		cost = 20
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 20
+		}
+		complete_effect = {
+			add_command_power = 15
+			army_experience = 8
+			868 = { if = { limit = { has_resistance = yes } add_resistance = 5 } }
+		}
+	}
+
+	# 6. Evacuate Nationalist Industrial Capital & Machinery from the Concessions to the Interior
+	DHGE_dmz_island_capital_evacuation = {
+		icon = generic_industry
+		allowed = { original_tag = CHI }
+		visible = {
+			has_global_flag = DHGE_shanghai_isolated_island_active
+			has_war_with = JAP
+			check_variable = { var = DHGE_island_evac_count value = 3 compare = less_than }
+		}
+		available = {
+			has_political_power > 29
+			OR = {
+				605 = { is_controlled_by = CHI }
+				325 = { is_controlled_by = CHI }
+			}
+		}
+		cost = 30
+		days_re_enable = 120
+		ai_will_do = {
+			factor = 30
+		}
+		complete_effect = {
+			add_to_variable = { DHGE_island_evac_count = 1 }
+			set_temp_variable = { money_to_gain = 150 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			if = {
+				limit = { 605 = { is_controlled_by = CHI } }
+				605 = { add_extra_state_shared_building_slots = 1 }
+			}
+			else_if = {
+				limit = { 325 = { is_controlled_by = CHI } }
+				325 = { add_extra_state_shared_building_slots = 1 }
+			}
+		}
+	}
+
+	# 7. Counter-Espionage Strike Against Jessfield Road Collaborator Cells
+	DHGE_dmz_island_counter_espionage = {
+		icon = generic_military
+		allowed = { original_tag = CHI }
+		visible = {
+			has_global_flag = DHGE_shanghai_isolated_island_active
+			has_war_with = JAP
+		}
+		available = {
+			has_political_power > 24
+			command_power > 14
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = {
+			factor = 15
+		}
+		complete_effect = {
+			add_command_power = -15
+			add_war_support = 0.03
+			add_stability = 0.02
+			868 = { if = { limit = { has_resistance = yes } add_resistance = 10 } }
+		}
+	}
+
+	# 8. "Isolated Island" Resistance Press & International Broadcasts
+	DHGE_dmz_island_press_broadcast = {
+		icon = generic_speech
+		allowed = { original_tag = CHI }
+		visible = {
+			has_global_flag = DHGE_shanghai_isolated_island_active
+			has_war_with = JAP
+		}
+		available = {
+			has_war_with = JAP
+		}
+		cost = 15
+		days_re_enable = 150
+		ai_will_do = {
+			factor = 15
+		}
+		complete_effect = {
+			add_political_power = 40
+			add_war_support = 0.03
+		}
+	}
+}

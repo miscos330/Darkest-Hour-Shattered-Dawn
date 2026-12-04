@@ -1,0 +1,601 @@
+# Darkest Hour: Shattered Dawn - Act II East Asia Co-Prosperity Sphere Decisions
+# Covers: JAP Sphere Inspection & Bubble Rescue, WJW Covert Readiness vs Suspicion Masking & Continental Peace,
+# and GND Quarterly Corporate Export Tenders & Labor Management.
+
+DHGE_act2_jap_sphere_cat = {
+	DHGE_act2_jap_bubble_liquidity_rescue = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = JAP }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			OR = {
+				has_idea = DHGE_act2_jap_bubble_crisis
+				has_idea = DHGE_act2_jap_bubble_triage
+			}
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_jap_cd_bubble }
+		}
+		cost = 35
+		days_re_enable = 120
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_jap_cd_bubble days = 120 value = 1 }
+			set_temp_variable = { money_to_gain = -120 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_stability = 0.04
+			if = {
+				limit = { has_idea = DHGE_act2_jap_bubble_crisis }
+				swap_ideas = {
+					remove_idea = DHGE_act2_jap_bubble_crisis
+					add_idea = DHGE_act2_jap_bubble_triage
+				}
+			}
+			country_event = { id = DHGE_act2_ea.48 days = 1 }
+		}
+	}
+
+	DHGE_act2_jap_inspect_nanjing_arsenals = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { original_tag = JAP }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = WJW
+			NOT = { has_war_with = WJW }
+			NOT = { has_global_flag = DHGE_act2_gaw_active }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_jap_cd_inspect }
+		}
+		cost = 30
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 2.5
+				has_country_flag = DHGE_act2_jap_hardline_path
+			}
+		}
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_jap_cd_inspect days = 90 value = 1 }
+			WJW = {
+				add_to_variable = { DHGE_wjw_tokyo_suspicion = 12 }
+				clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+			}
+			add_political_power = 15
+			country_event = { id = DHGE_act2_ea.49 days = 2 }
+		}
+	}
+
+	DHGE_act2_jap_preemptive_nanjing_strike = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		allowed = { original_tag = JAP }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = WJW
+			NOT = { has_war_with = WJW }
+			NOT = { has_global_flag = DHGE_act2_gaw_active }
+		}
+		available = {
+			OR = {
+				WJW = { check_variable = { DHGE_wjw_tokyo_suspicion > 89 } }
+				has_country_flag = DHGE_act2_jap_crackdown_ready
+			}
+		}
+		cost = 50
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 4
+				WJW = { check_variable = { DHGE_wjw_tokyo_suspicion > 94 } }
+			}
+		}
+		complete_effect = {
+			set_global_flag = DHGE_act2_jap_preemptive_fired
+			add_timed_idea = { idea = DHGE_act2_jap_preemptive_intervention days = 180 }
+			WJW = { country_event = { id = DHGE_act2_ea.108 days = 1 } }
+		}
+	}
+
+	DHGE_act2_jap_dei_palembang_convoy_escort = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { original_tag = JAP }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_bipolar }
+		}
+		available = {
+			command_power > 19
+			NOT = { has_country_flag = DHGE_act2_jap_cd_dei_oil }
+		}
+		cost = 25
+		days_re_enable = 150
+		ai_will_do = { factor = 14 }
+		complete_effect = {
+			add_command_power = -20
+			set_country_flag = { flag = DHGE_act2_jap_cd_dei_oil days = 150 value = 1 }
+			add_fuel = 15000
+			navy_experience = 10
+			add_to_variable = { global.DHGE_cw_jap_proxy_pts = 10 }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			country_event = { id = DHGE_act2_ea.50 days = 2 }
+		}
+	}
+
+	DHGE_act2_jap_songliao_oil_quota_arbitration = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		allowed = { original_tag = JAP }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = MAN
+			NOT = { has_war_with = MAN }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_jap_cd_songliao }
+			OR = {
+				MAN = { has_country_flag = DHGE_MAN_songliao_survey_started }
+				MAN = { has_idea = DHGE_MAN_songliao_oil_miracle }
+				has_country_flag = DHGE_act2_jap_songliao_priority
+			}
+		}
+		cost = 25
+		days_re_enable = 150
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_jap_cd_songliao days = 150 value = 1 }
+			add_fuel = 18000
+			MAN = {
+				add_political_power = 25
+				country_event = { id = DHGE_act2_ea.147 days = 2 }
+			}
+		}
+	}
+
+	DHGE_act2_jap_pacific_tofa_deterrence_patrol = {
+		icon = GFX_decision_generic_military
+		allowed = { original_tag = JAP }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = USA
+			NOT = { has_global_flag = DHGE_act2_bipolar }
+		}
+		available = {
+			command_power > 24
+			NOT = { has_country_flag = DHGE_act2_jap_cd_patrol }
+		}
+		cost = 30
+		days_re_enable = 180
+		ai_will_do = { factor = 10 }
+		complete_effect = {
+			add_command_power = -25
+			set_country_flag = { flag = DHGE_act2_jap_cd_patrol days = 180 value = 1 }
+			navy_experience = 15
+			air_experience = 10
+			add_to_variable = { global.DHGE_cw_jap_proxy_pts = 15 }
+			DHGE_act2_recalc_scoreboard_effect = yes
+			country_event = { id = DHGE_act2_ea.51 days = 2 }
+		}
+	}
+
+	DHGE_act2_jap_suppress_sea_insurgents = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = JAP }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_bipolar }
+		}
+		available = {
+			has_manpower > 15000
+			NOT = { has_country_flag = DHGE_act2_jap_cd_sea }
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = { factor = 12 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_jap_cd_sea days = 120 value = 1 }
+			add_manpower = -8000
+			army_experience = 10
+			add_war_support = 0.02
+			add_to_variable = { global.DHGE_cw_jap_proxy_pts = 12 }
+			DHGE_act2_recalc_scoreboard_effect = yes
+		}
+	}
+}
+
+DHGE_act2_wjw_modernization_cat = {
+	DHGE_act2_wjw_diplomatic_masking_feint = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		allowed = { original_tag = WJW }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_gaw_active }
+			NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+		}
+		available = {
+			check_variable = { DHGE_wjw_tokyo_suspicion > 5 }
+			NOT = { has_country_flag = DHGE_act2_wjw_cd_mask }
+		}
+		cost = 25
+		days_re_enable = 75
+		ai_will_do = {
+			factor = 20
+			modifier = {
+				factor = 4
+				check_variable = { DHGE_wjw_tokyo_suspicion > 65 }
+			}
+		}
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_wjw_cd_mask days = 75 value = 1 }
+			subtract_from_variable = { DHGE_wjw_tokyo_suspicion = 14 }
+			clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+			if = {
+				limit = { country_exists = JAP }
+				JAP = { add_opinion_modifier = { target = WJW modifier = small_increase } }
+			}
+			country_event = { id = DHGE_act2_ea.101 days = 1 }
+		}
+	}
+
+	DHGE_act2_wjw_clandestine_armory_expansion = {
+		icon = GFX_decision_CHI_Buy_Infantry_Weapons
+		allowed = { original_tag = WJW }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_gaw_active }
+			NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_wjw_cd_armory }
+		}
+		cost = 30
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 18
+			modifier = {
+				factor = 0.2
+				check_variable = { DHGE_wjw_tokyo_suspicion > 75 }
+			}
+		}
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_wjw_cd_armory days = 90 value = 1 }
+			add_to_variable = { DHGE_wjw_war_readiness = 8 }
+			clamp_variable = { var = DHGE_wjw_war_readiness min = 0 max = 100 }
+			add_to_variable = { DHGE_wjw_tokyo_suspicion = 7 }
+			clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = WJW }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 producer = WJW }
+			country_event = { id = DHGE_act2_ea.102 days = 1 }
+		}
+	}
+
+	DHGE_act2_wjw_secret_cadre_drills = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = WJW }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_gaw_active }
+			NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+		}
+		available = {
+			command_power > 14
+			NOT = { has_country_flag = DHGE_act2_wjw_cd_drills }
+		}
+		cost = 25
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 16
+			modifier = {
+				factor = 0.25
+				check_variable = { DHGE_wjw_tokyo_suspicion > 78 }
+			}
+		}
+		complete_effect = {
+			add_command_power = -15
+			set_country_flag = { flag = DHGE_act2_wjw_cd_drills days = 90 value = 1 }
+			army_experience = 18
+			add_to_variable = { DHGE_wjw_war_readiness = 7 }
+			clamp_variable = { var = DHGE_wjw_war_readiness min = 0 max = 100 }
+			add_to_variable = { DHGE_wjw_tokyo_suspicion = 6 }
+			clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_act2_ea.103 days = 1 }
+		}
+	}
+
+	DHGE_act2_wjw_smuggle_overseas_materiel = {
+		icon = GFX_decision_CHI_foreign_aid
+		allowed = { original_tag = WJW }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_wjw_cd_smuggle }
+		}
+		cost = 35
+		days_re_enable = 120
+		ai_will_do = { factor = 14 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_wjw_cd_smuggle days = 120 value = 1 }
+			set_temp_variable = { money_to_gain = -65 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1600 producer = USA }
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 160 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 140 producer = USA }
+			add_to_variable = { DHGE_wjw_war_readiness = 6 }
+			clamp_variable = { var = DHGE_wjw_war_readiness min = 0 max = 100 }
+			add_to_variable = { DHGE_wjw_tokyo_suspicion = 8 }
+			clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+			country_event = { id = DHGE_act2_ea.104 days = 2 }
+		}
+	}
+
+	DHGE_act2_wjw_rally_provincial_underground = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		allowed = { original_tag = WJW }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_wjw_cd_coalition }
+		}
+		cost = 35
+		days_re_enable = 120
+		ai_will_do = { factor = 18 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_wjw_cd_coalition days = 120 value = 1 }
+			add_to_variable = { DHGE_wjw_war_readiness = 8 }
+			clamp_variable = { var = DHGE_wjw_war_readiness min = 0 max = 100 }
+			add_to_variable = { DHGE_wjw_tokyo_suspicion = 5 }
+			clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+			add_war_support = 0.04
+			add_manpower = 45000
+			country_event = { id = DHGE_act2_ea.105 days = 2 }
+		}
+	}
+
+	DHGE_act2_wjw_contact_manchurian_patriots = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { original_tag = WJW }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = MAN
+			NOT = { has_country_flag = DHGE_act2_wjw_man_pact_done }
+		}
+		available = {
+			check_variable = { DHGE_wjw_war_readiness > 44 }
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			set_country_flag = DHGE_act2_wjw_man_pact_done
+			MAN = { set_country_flag = DHGE_act2_man_wjw_contacted }
+			add_to_variable = { DHGE_wjw_war_readiness = 8 }
+			clamp_variable = { var = DHGE_wjw_war_readiness min = 0 max = 100 }
+			add_to_variable = { DHGE_wjw_tokyo_suspicion = 8 }
+			clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+			MAN = { country_event = { id = DHGE_act2_ea.148 days = 2 } }
+		}
+	}
+
+	DHGE_act2_wjw_declare_great_asian_liberation_war = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		allowed = { original_tag = WJW }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_gaw_active }
+			NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+			country_exists = JAP
+		}
+		available = {
+			check_variable = { DHGE_wjw_war_readiness > 79 }
+		}
+		cost = 50
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 4
+				check_variable = { DHGE_wjw_war_readiness > 84 }
+			}
+		}
+		complete_effect = {
+			country_event = { id = DHGE_act2_ea.109 days = 1 }
+		}
+	}
+
+	DHGE_act2_wjw_enforce_continental_peace = {
+		icon = GFX_decision_GENERIC_Surrender
+		allowed = { original_tag = WJW }
+		visible = {
+			has_global_flag = DHGE_act2_gaw_active
+			NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+			has_war_with = JAP
+		}
+		available = {
+			613 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+			608 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+			1387 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+			919 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+			525 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+		}
+		cost = 0
+		fire_only_once = yes
+		ai_will_do = { factor = 200 }
+		complete_effect = {
+			country_event = { id = DHGE_act2_ea.110 days = 1 }
+		}
+	}
+}
+
+DHGE_act2_gnd_corporate_cat = {
+	DHGE_act2_gnd_quarterly_export_tender = {
+		icon = GFX_decision_GENERIC_Open_New_Industrial_Jobs
+		allowed = { original_tag = GND }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_bipolar }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_gnd_cd_tender }
+		}
+		cost = 25
+		days_re_enable = 90
+		ai_will_do = { factor = 22 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_gnd_cd_tender days = 90 value = 1 }
+			set_temp_variable = { money_to_gain = 110 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_to_variable = { DHGE_gnd_prosperity = 8 }
+			clamp_variable = { var = DHGE_gnd_prosperity min = 0 max = 100 }
+			add_to_variable = { DHGE_gnd_unrest = 6 }
+			clamp_variable = { var = DHGE_gnd_unrest min = 0 max = 100 }
+			country_event = { id = DHGE_act2_ea.140 days = 1 }
+		}
+	}
+
+	DHGE_act2_gnd_dockworker_wage_relief = {
+		icon = GFX_decision_GENERIC_Improve_Worker_Conditions
+		allowed = { original_tag = GND }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_act2_bipolar }
+		}
+		available = {
+			check_variable = { DHGE_gnd_unrest > 10 }
+			NOT = { has_country_flag = DHGE_act2_gnd_cd_relief }
+		}
+		cost = 20
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 4
+				check_variable = { DHGE_gnd_unrest > 55 }
+			}
+		}
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_gnd_cd_relief days = 90 value = 1 }
+			set_temp_variable = { money_to_gain = -65 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			subtract_from_variable = { DHGE_gnd_unrest = 14 }
+			clamp_variable = { var = DHGE_gnd_unrest min = 0 max = 100 }
+			add_stability = 0.03
+			country_event = { id = DHGE_act2_ea.141 days = 1 }
+		}
+	}
+
+	DHGE_act2_gnd_zaibatsu_capital_injection = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = GND }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_gnd_cd_zaibatsu }
+		}
+		cost = 30
+		days_re_enable = 150
+		ai_will_do = { factor = 14 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_gnd_cd_zaibatsu days = 150 value = 1 }
+			add_to_variable = { DHGE_gnd_prosperity = 10 }
+			clamp_variable = { var = DHGE_gnd_prosperity min = 0 max = 100 }
+			add_to_variable = { DHGE_gnd_unrest = 10 }
+			clamp_variable = { var = DHGE_gnd_unrest min = 0 max = 100 }
+			if = {
+				limit = { controls_state = 326 }
+				326 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			country_event = { id = DHGE_act2_ea.142 days = 1 }
+		}
+	}
+
+	DHGE_act2_gnd_clandestine_shipment_to_nanjing = {
+		icon = GFX_decision_CHI_Buy_Infantry_Weapons
+		allowed = { original_tag = GND }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			country_exists = WJW
+			NOT = { has_war_with = WJW }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_gnd_cd_nanjing }
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = {
+			factor = 8
+			modifier = {
+				factor = 4
+				has_country_flag = DHGE_act2_gnd_patriot_path
+			}
+		}
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_gnd_cd_nanjing days = 120 value = 1 }
+			WJW = {
+				add_to_variable = { DHGE_wjw_war_readiness = 6 }
+				clamp_variable = { var = DHGE_wjw_war_readiness min = 0 max = 100 }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1000 producer = GND }
+			}
+			subtract_from_variable = { DHGE_gnd_unrest = 4 }
+			clamp_variable = { var = DHGE_gnd_unrest min = 0 max = 100 }
+			country_event = { id = DHGE_act2_ea.143 days = 2 }
+		}
+	}
+
+	DHGE_act2_gnd_expand_canton_kowloon_freight = {
+		icon = GFX_decision_GENERIC_Create_Public_Works
+		allowed = { original_tag = GND }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			controls_state = 592
+			controls_state = 326
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_gnd_cd_rail }
+		}
+		cost = 30
+		days_re_enable = 180
+		ai_will_do = { factor = 14 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_act2_gnd_cd_rail days = 180 value = 1 }
+			592 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			326 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_gnd_prosperity = 6 }
+			clamp_variable = { var = DHGE_gnd_prosperity min = 0 max = 100 }
+		}
+	}
+
+	DHGE_act2_gnd_port_security_crackdown = {
+		icon = GFX_decision_GENERIC_Anti_Communist_Raid
+		allowed = { original_tag = GND }
+		visible = {
+			has_global_flag = DHGE_act2_active
+			check_variable = { DHGE_gnd_unrest > 45 }
+		}
+		available = {
+			command_power > 14
+			NOT = { has_country_flag = DHGE_act2_gnd_cd_crackdown }
+		}
+		cost = 25
+		days_re_enable = 90
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			add_command_power = -15
+			set_country_flag = { flag = DHGE_act2_gnd_cd_crackdown days = 90 value = 1 }
+			subtract_from_variable = { DHGE_gnd_unrest = 18 }
+			clamp_variable = { var = DHGE_gnd_unrest min = 0 max = 100 }
+			subtract_from_variable = { DHGE_gnd_prosperity = 6 }
+			clamp_variable = { var = DHGE_gnd_prosperity min = 0 max = 100 }
+			country_event = { id = DHGE_act2_ea.144 days = 1 }
+		}
+	}
+}

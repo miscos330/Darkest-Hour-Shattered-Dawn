@@ -1,0 +1,293 @@
+# Darkest Hour: Shattered Dawn - NEA (Northeastern Army) Decisions
+# Covers Veteran vs Young Officer BoP management (critical for saving Wang Yizhe in Feb 2 Incident),
+# Act III Secret Northwest Diplomacy (PRC/NWB/GSU/NAJ), and Act IV Manchurian Homecoming operations.
+
+DHGE_nea_bop_cat = {
+	DHGE_nea_dec_empower_veteran_council = {
+		icon = generic_army_support
+		available = {
+			has_political_power > 29
+			has_power_balance = { id = DHGE_nea_factions_bop }
+		}
+		cost = 30
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 4
+				is_historical_focus_on = yes
+				power_balance_value = { id = DHGE_nea_factions_bop value > 0.25 }
+			}
+		}
+		complete_effect = {
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.15 }
+			add_stability = 0.03
+			army_experience = 8
+		}
+	}
+
+	DHGE_nea_dec_restrain_guard_battalion = {
+		icon = generic_military
+		available = {
+			command_power > 19
+			has_power_balance = { id = DHGE_nea_factions_bop }
+			has_country_flag = DHGE_nea_young_officers_active
+		}
+		custom_cost_trigger = { command_power > 19 }
+		custom_cost_text = DHGE_nea_cost_cp_20
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 20
+			modifier = {
+				factor = 5
+				power_balance_value = { id = DHGE_nea_factions_bop value > 0.40 }
+			}
+		}
+		complete_effect = {
+			add_command_power = -20
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.18 }
+			set_country_flag = DHGE_nea_restrained_sun_mingjiu
+			add_stability = 0.02
+		}
+	}
+
+	DHGE_nea_dec_convene_comrades_circle = {
+		icon = generic_political_discourse
+		available = {
+			has_political_power > 24
+			has_power_balance = { id = DHGE_nea_factions_bop }
+		}
+		cost = 25
+		days_re_enable = 90
+		ai_will_do = {
+			factor = 8
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		complete_effect = {
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.15 }
+			add_war_support = 0.04
+			add_command_power = 15
+		}
+	}
+
+	DHGE_nea_dec_publish_salvation_gazette = {
+		icon = generic_nationalism
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = { factor = 12 }
+		complete_effect = {
+			add_war_support = 0.03
+			add_manpower = 4500
+			if = {
+				limit = { has_power_balance = { id = DHGE_nea_factions_bop } }
+				add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.06 }
+			}
+		}
+	}
+
+	DHGE_nea_dec_reconcile_corps_commanders = {
+		icon = generic_decision
+		available = {
+			has_political_power > 39
+			has_power_balance = { id = DHGE_nea_factions_bop }
+		}
+		cost = 40
+		days_re_enable = 150
+		ai_will_do = { factor = 18 }
+		complete_effect = {
+			add_stability = 0.04
+			add_war_support = 0.03
+			if = {
+				limit = { power_balance_value = { id = DHGE_nea_factions_bop value > 0.10 } }
+				add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.10 }
+			}
+			else_if = {
+				limit = { power_balance_value = { id = DHGE_nea_factions_bop value < -0.10 } }
+				add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.10 }
+			}
+		}
+	}
+}
+
+DHGE_nea_northwest_talks_cat = {
+	DHGE_nea_dec_fushi_secret_courier = {
+		icon = generic_political_discourse
+		visible = { country_exists = PRC }
+		available = {
+			has_political_power > 29
+			NOT = { has_war_with = PRC }
+		}
+		cost = 30
+		days_re_enable = 120
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			set_country_flag = DHGE_nea_prc_channel_warm
+			PRC = { add_opinion_modifier = { target = NEA modifier = medium_increase } }
+			add_opinion_modifier = { target = PRC modifier = medium_increase }
+			add_stability = 0.03
+			country_event = { id = DHGE_nea.44 days = 1 }
+		}
+	}
+
+	DHGE_nea_dec_xian_joint_defense_staff = {
+		icon = generic_army_support
+		visible = { country_exists = NWB }
+		available = {
+			has_political_power > 29
+			NOT = { has_war_with = NWB }
+		}
+		cost = 30
+		days_re_enable = 150
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			give_military_access = NWB
+			NWB = {
+				if = { limit = { country_exists = NEA NOT = { tag = NEA } NOT = { has_war_with = NEA } } give_military_access = NEA }
+				add_opinion_modifier = { target = NEA modifier = large_increase }
+			}
+			add_command_power = 20
+			army_experience = 10
+		}
+	}
+
+	DHGE_nea_dec_lanzhou_supply_convoy = {
+		icon = generic_construction
+		visible = { country_exists = GSU }
+		available = {
+			has_political_power > 24
+			NOT = { has_war_with = GSU }
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = { factor = 20 }
+		complete_effect = {
+			GSU = { add_opinion_modifier = { target = NEA modifier = medium_increase } }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 350 producer = NEA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 40 producer = NEA }
+		}
+	}
+
+	DHGE_nea_dec_smuggle_arms_to_naj = {
+		icon = generic_prepare_civil_war
+		visible = {
+			OR = {
+				country_exists = MAN
+				country_exists = NAJ
+			}
+		}
+		available = {
+			has_political_power > 24
+			has_equipment = { infantry_equipment > 200 }
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -200 }
+			if = {
+				limit = { country_exists = MAN }
+				MAN = {
+					add_to_variable = { DHGE_man_guerrilla_915 = 8 }
+					add_to_variable = { DHGE_man_guerrilla_981 = 6 }
+					clamp_variable = { var = DHGE_man_guerrilla_915 min = 0 max = 100 }
+					clamp_variable = { var = DHGE_man_guerrilla_981 min = 0 max = 100 }
+					add_to_variable = { DHGE_man_gui_dirty = 1 }
+				}
+			}
+			if = {
+				limit = { country_exists = NAJ }
+				NAJ = {
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 400 producer = NEA }
+					add_opinion_modifier = { target = NEA modifier = large_increase }
+					add_to_variable = { DHGE_naj_gui_dirty = 1 }
+				}
+			}
+			add_war_support = 0.04
+			set_country_flag = DHGE_nea_linked_with_naj
+		}
+	}
+}
+
+DHGE_nea_homecoming_cat = {
+	DHGE_nea_dec_ignite_manchurian_uprising = {
+		icon = generic_ignite_civil_war
+		visible = {
+			country_exists = MAN
+			NOT = { has_country_flag = DHGE_nea_ignited_man_uprising }
+		}
+		available = {
+			OR = {
+				has_war_with = MAN
+				has_war_with = JAP
+			}
+			OR = {
+				controls_state = 610
+				controls_state = 609
+				controls_state = 716
+			}
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = { factor = 80 }
+		complete_effect = {
+			set_country_flag = DHGE_nea_ignited_man_uprising
+			MAN = {
+				add_stability = -0.12
+				add_war_support = -0.10
+				add_to_variable = { DHGE_man_guerrilla_915 = 18 }
+				add_to_variable = { DHGE_man_guerrilla_981 = 18 }
+				add_to_variable = { DHGE_man_guerrilla_916 = 15 }
+				add_to_variable = { DHGE_man_guerrilla_717 = 15 }
+				clamp_variable = { var = DHGE_man_guerrilla_915 min = 0 max = 100 }
+				clamp_variable = { var = DHGE_man_guerrilla_981 min = 0 max = 100 }
+				clamp_variable = { var = DHGE_man_guerrilla_916 min = 0 max = 100 }
+				clamp_variable = { var = DHGE_man_guerrilla_717 min = 0 max = 100 }
+				add_to_variable = { DHGE_man_gui_dirty = 1 }
+			}
+			add_manpower = 24000
+			country_event = { id = DHGE_nea.72 days = 1 }
+		}
+	}
+
+	DHGE_nea_dec_reopen_mukden_arsenal = {
+		icon = generic_industry
+		visible = { NOT = { has_country_flag = DHGE_nea_mukden_arsenal_open } }
+		available = {
+			1387 = { is_controlled_by = ROOT }
+			has_political_power > 39
+		}
+		cost = 40
+		fire_only_once = yes
+		ai_will_do = { factor = 90 }
+		complete_effect = {
+			set_country_flag = DHGE_nea_mukden_arsenal_open
+			1387 = {
+				add_extra_state_shared_building_slots = 3
+				add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+			}
+			add_ideas = DHGE_NEA_fengtian_arsenal_revived
+			country_event = { id = DHGE_nea.73 days = 1 }
+		}
+	}
+
+	DHGE_nea_dec_restore_dongbei_university = {
+		icon = generic_research
+		visible = { NOT = { has_country_flag = DHGE_nea_univ_home } }
+		available = {
+			1387 = { is_controlled_by = ROOT }
+			has_political_power > 29
+		}
+		cost = 30
+		fire_only_once = yes
+		ai_will_do = { factor = 80 }
+		complete_effect = {
+			set_country_flag = DHGE_nea_univ_home
+			add_research_slot = 1
+			add_stability = 0.08
+			country_event = { id = DHGE_nea.74 days = 1 }
+		}
+	}
+}

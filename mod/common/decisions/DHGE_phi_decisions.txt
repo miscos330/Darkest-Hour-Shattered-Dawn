@@ -1,0 +1,241 @@
+# Darkest Hour: Shattered Dawn — Philippines (PHI) Decisions & Defense Countdown Mission
+DHGE_phi_defense_cat = {
+	DHGE_PHI_mission_ten_year_defense_countdown = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = PHI }
+		activation = {
+			original_tag = PHI
+			has_country_flag = DHGE_PHI_defense_plan_active
+			NOT = { has_country_flag = DHGE_PHI_bataan_prepared }
+			NOT = { has_country_flag = DHGE_PHI_path_laurel }
+			NOT = { has_country_flag = DHGE_PHI_path_agrarian }
+			OR = {
+				JAP = { has_war_with = CHI }
+				JAP = { has_war_with = USA }
+				has_war = yes
+			}
+		}
+		available = {
+			OR = {
+				check_variable = { DHGE_PHI_defense_readiness > 59 }
+				has_country_flag = DHGE_PHI_bataan_prepared
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			set_country_flag = DHGE_PHI_bataan_prepared
+			add_stability = 0.06
+			add_war_support = 0.08
+			add_political_power = 50
+			army_experience = 25
+		}
+		timeout_effect = {
+			add_stability = -0.05
+			add_war_support = -0.04
+			subtract_from_variable = { DHGE_PHI_defense_readiness = 8 }
+			clamp_variable = { var = DHGE_PHI_defense_readiness min = 0 max = 100 }
+			country_event = { id = DHGE_phi.43 }
+		}
+	}
+
+	DHGE_PHI_dec_petition_washington_arms = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = PHI }
+		visible = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			NOT = { has_country_flag = DHGE_PHI_path_laurel }
+			NOT = { has_country_flag = DHGE_PHI_path_agrarian }
+		}
+		cost = 30
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			add_to_variable = { DHGE_PHI_usa_aid_level = 10 }
+			clamp_variable = { var = DHGE_PHI_usa_aid_level min = 0 max = 100 }
+			add_to_variable = { DHGE_PHI_defense_readiness = 10 }
+			clamp_variable = { var = DHGE_PHI_defense_readiness min = 0 max = 100 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1800 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 80 }
+			USA = { add_opinion_modifier = { target = PHI modifier = small_increase } }
+		}
+		ai_will_do = {
+			factor = 14
+			modifier = { factor = 3 has_active_mission = DHGE_PHI_mission_ten_year_defense_countdown }
+		}
+	}
+
+	DHGE_PHI_dec_fortify_corregidor_bataan = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = PHI }
+		visible = {
+			controls_state = 327
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			327 = {
+				add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 10265 }
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 7323 }
+			}
+			add_to_variable = { DHGE_PHI_defense_readiness = 12 }
+			clamp_variable = { var = DHGE_PHI_defense_readiness min = 0 max = 100 }
+			if = {
+				limit = { check_variable = { DHGE_PHI_defense_readiness > 59 } }
+				set_country_flag = DHGE_PHI_bataan_prepared
+			}
+		}
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 3 has_active_mission = DHGE_PHI_mission_ten_year_defense_countdown }
+		}
+	}
+
+	DHGE_PHI_dec_drill_reserve_cadres = {
+		icon = GFX_decision_generic_decision
+		allowed = { original_tag = PHI }
+		visible = {
+			has_country_flag = DHGE_PHI_defense_plan_active
+		}
+		cost = 25
+		days_remove = 40
+		days_re_enable = 180
+		remove_effect = {
+			army_experience = 18
+			add_manpower = 12000
+			add_to_variable = { DHGE_PHI_defense_readiness = 10 }
+			clamp_variable = { var = DHGE_PHI_defense_readiness min = 0 max = 100 }
+		}
+		ai_will_do = {
+			factor = 12
+			modifier = { factor = 2 has_active_mission = DHGE_PHI_mission_ten_year_defense_countdown }
+		}
+	}
+
+	DHGE_PHI_dec_coordinate_huk_caches = {
+		icon = GFX_decision_SOV_Send_Weapons
+		allowed = { original_tag = PHI }
+		visible = {
+			OR = {
+				has_country_flag = DHGE_PHI_cab_taruc_unlocked
+				has_country_flag = DHGE_PHI_path_agrarian
+				has_war = yes
+			}
+		}
+		cost = 30
+		days_remove = 35
+		days_re_enable = 210
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1500 }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 90 }
+			add_war_support = 0.04
+			add_command_power = 15
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+}
+
+DHGE_phi_commonwealth_cat = {
+	DHGE_PHI_dec_tenancy_debt_relief = {
+		icon = GFX_decision_GENERIC_Improve_Worker_Conditions
+		allowed = { original_tag = PHI }
+		visible = {
+			controls_state = 327
+			check_variable = { DHGE_PHI_agrarian_unrest > 5 }
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			subtract_from_variable = { DHGE_PHI_agrarian_unrest = 12 }
+			clamp_variable = { var = DHGE_PHI_agrarian_unrest min = 0 max = 100 }
+			add_stability = 0.04
+			add_political_power = 15
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_PHI_dec_mindanao_homestead_grants = {
+		icon = GFX_decision_GENERIC_Create_Public_Works
+		allowed = { original_tag = PHI }
+		visible = {
+			controls_state = 627
+		}
+		cost = 30
+		days_remove = 50
+		days_re_enable = 240
+		remove_effect = {
+			subtract_from_variable = { DHGE_PHI_agrarian_unrest = 10 }
+			clamp_variable = { var = DHGE_PHI_agrarian_unrest min = 0 max = 100 }
+			627 = {
+				add_manpower = 18000
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			add_stability = 0.03
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_PHI_dec_visayas_sugar_export_tranche = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = PHI }
+		visible = {
+			controls_state = 628
+			controls_state = 1455
+		}
+		cost = 25
+		days_remove = 50
+		days_re_enable = 210
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = convoy_1 amount = 12 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_PHI_dec_manila_tokyo_autonomy_talks = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = PHI }
+		visible = {
+			has_country_flag = DHGE_PHI_path_laurel
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			add_political_power = 40
+			add_stability = 0.04
+			JAP = { add_opinion_modifier = { target = PHI modifier = small_increase } }
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_PHI_dec_barrio_land_committees = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		allowed = { original_tag = PHI }
+		visible = {
+			has_country_flag = DHGE_PHI_path_agrarian
+		}
+		cost = 25
+		days_remove = 40
+		days_re_enable = 180
+		remove_effect = {
+			subtract_from_variable = { DHGE_PHI_agrarian_unrest = 15 }
+			clamp_variable = { var = DHGE_PHI_agrarian_unrest min = 0 max = 100 }
+			add_manpower = 15000
+			add_political_power = 30
+			add_war_support = 0.03
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+}
+

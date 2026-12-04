@@ -1,0 +1,1615 @@
+# Darkest Hour: Shattered Dawn - Act II Fractured Russia & Central Asia On-Actions
+# STRICTLY ZERO daily hooks! Uses one-shot on_weekly_GER loader, O(1) on_monthly_GER
+# stage & liberation tracker, and on_capitulation_immediate Central Asia settlement.
+
+on_actions = {
+	# One-time Act II Russia & Central Asia Dynamic Tree + Live Character Loader
+	# Fires ONLY once after has_global_flag = DHGE_act2_active & DHGE_act2_russia_shattered.
+	# Never overrides 1933-1945 SOV, FES, or Central Asian trees before Act II!
+	on_weekly_GER = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_active
+					has_global_flag = DHGE_act2_russia_shattered
+					NOT = { has_global_flag = DHGE_act2_rus_v20_init_done }
+				}
+				set_global_flag = DHGE_act2_rus_v20_init_done
+				if = {
+					limit = { country_exists = SOV }
+					SOV = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_wrf_red_banner
+					if = {
+						limit = { 397 = { is_owned_by = SOV } }
+						set_country_flag = DHGE_act2_rus_reg_west
+						load_focus_tree = { tree = DHGE_act2_rus_west_tree keep_completed = no }
+					}
+					else = {
+						set_country_flag = DHGE_act2_rus_reg_fareast
+						load_focus_tree = { tree = DHGE_act2_rus_fareast_tree keep_completed = no }
+					}
+					# Enforce Surrender_GER.5 safety guard: stay socialist + truce with GER
+					set_politics = { ruling_party = socialist elections_allowed = no }
+					set_country_flag = DHGE_act2_sov_surrender5_guarded
+						set_country_flag = DHGE_act2_SOV_Zhukov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_SOV_Zhukov_live
+							name = DHGE_act2_SOV_Zhukov
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Georgy_Zhukov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Georgy_Zhukov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = socialism
+								desc = DHGE_act2_SOV_Zhukov_desc
+								traits = { POSITION_Marshal SUBIDEOLOGY_Socialism L_Military_Man }
+							}
+							advisor = {
+								slot = Chief_of_Staff
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_SOV_Zhukov_unlocked }
+								available = { has_country_flag = DHGE_act2_SOV_Zhukov_unlocked }
+								traits = { CoStaff_Counterattack_Genius }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_SOV_Zhukov_unlocked }
+								traits = { offensive_doctrine winter_specialist organizer }
+								skill = 5
+								attack_skill = 5
+								defense_skill = 4
+								planning_skill = 4
+								logistics_skill = 4
+							}
+						}
+						set_country_flag = DHGE_act2_SOV_Tukhachevsky_unlocked
+						generate_character = {
+							token_base = DHGE_act2_SOV_Tukhachevsky_live
+							name = DHGE_act2_SOV_Tukhachevsky
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Mikhail_Tukhachevsky_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Mikhail_Tukhachevsky_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = luxemburgism
+								desc = DHGE_act2_SOV_Tukhachevsky_desc
+								traits = { POSITION_Marshal SUBIDEOLOGY_Luxemburgism L_Red_Napoleon }
+							}
+							advisor = {
+								slot = Chief_of_Army
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_SOV_Tukhachevsky_unlocked }
+								available = { has_country_flag = DHGE_act2_SOV_Tukhachevsky_unlocked }
+								traits = { CoArmy_Armoured_Spearhead_Doctrine }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_SOV_Tukhachevsky_unlocked }
+								traits = { aggressive_assaulter panzer_leader brilliant_strategist }
+								skill = 5
+								attack_skill = 5
+								defense_skill = 3
+								planning_skill = 5
+								logistics_skill = 3
+							}
+						}
+						set_country_flag = DHGE_act2_SOV_Voroshilov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_SOV_Voroshilov_live
+							name = DHGE_act2_SOV_Voroshilov
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Kliment_Voroshilov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Kliment_Voroshilov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Deputy_Leader
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_SOV_Voroshilov_unlocked }
+								available = { has_country_flag = DHGE_act2_SOV_Voroshilov_unlocked }
+								traits = { L_Old_General }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_SOV_Akhromeyev_live
+							name = DHGE_act2_SOV_Akhromeyev
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Nikolai_Vatutin_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Nikolai_Vatutin_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_SOV_Akhromeyev_unlocked }
+								available = { has_country_flag = DHGE_act2_SOV_Akhromeyev_unlocked }
+								traits = { AM_Genius_Organizer }
+							}
+							corps_commander = {
+								visible = { has_country_flag = DHGE_act2_SOV_Akhromeyev_unlocked }
+								traits = { winter_specialist career_officer }
+								skill = 3
+								attack_skill = 3
+								defense_skill = 3
+								planning_skill = 4
+								logistics_skill = 3
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = VYK }
+					VYK = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_west
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_vyk_imperial_court
+						load_focus_tree = { tree = DHGE_act2_rus_west_tree keep_completed = no }
+						set_country_flag = DHGE_act2_VYK_Vladimir_unlocked
+						generate_character = {
+							token_base = DHGE_act2_VYK_Vladimir_live
+							name = DHGE_act2_VYK_Vladimir
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Kirill_Vladimirovich_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Kirill_Vladimirovich_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = monarchism
+								desc = DHGE_act2_VYK_Vladimir_desc
+								traits = { POSITION_Grand_Duke SUBIDEOLOGY_Monarchism L_Benevolent_Gentleman }
+							}
+						}
+						set_country_flag = DHGE_act2_VYK_Gul_unlocked
+						generate_character = {
+							token_base = DHGE_act2_VYK_Gul_live
+							name = DHGE_act2_VYK_Gul
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Alexander_Kerensky_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Alexander_Kerensky_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = social_liberalism
+								desc = DHGE_act2_VYK_Gul_desc
+								traits = { POSITION_Prime_Minister SUBIDEOLOGY_Social_Liberalism L_Democratic_Idealist }
+							}
+							advisor = {
+								slot = Deputy_Leader
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_VYK_Gul_unlocked }
+								available = { has_country_flag = DHGE_act2_VYK_Gul_unlocked }
+								traits = { L_Die_Hard_Reformer }
+							}
+						}
+						set_country_flag = DHGE_act2_VYK_Shulgin_unlocked
+						generate_character = {
+							token_base = DHGE_act2_VYK_Shulgin_live
+							name = DHGE_act2_VYK_Shulgin
+							portraits = {
+								civilian = { large = "GFX_P_Europe_11" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_11" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Foreign_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_VYK_Shulgin_unlocked }
+								available = { has_country_flag = DHGE_act2_VYK_Shulgin_unlocked }
+								traits = { FM_Great_Compromiser }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_VYK_Solonevich_live
+							name = DHGE_act2_VYK_Solonevich
+							portraits = {
+								civilian = { large = "GFX_P_Europe_14" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_14" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Minister_of_Security
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_VYK_Solonevich_unlocked }
+								available = { has_country_flag = DHGE_act2_VYK_Solonevich_unlocked }
+								traits = { MoS_Master_Of_Propaganda }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = VGC }
+					VGC = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_west
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_vgc_smuggling_corridor
+						load_focus_tree = { tree = DHGE_act2_rus_west_tree keep_completed = no }
+						set_country_flag = DHGE_act2_VGC_Vlasov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_VGC_Vlasov_live
+							name = DHGE_act2_VGC_Vlasov
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Andrey_Vlasov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Andrey_Vlasov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = military_dictatorship
+								desc = DHGE_act2_VGC_Vlasov_desc
+								traits = { POSITION_Commander_in_Chief SUBIDEOLOGY_Military_Dictatorship L_Autocratic_Charmer }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_VGC_Vlasov_unlocked }
+								traits = { defensive_doctrine organizer }
+								skill = 4
+								attack_skill = 3
+								defense_skill = 4
+								planning_skill = 4
+								logistics_skill = 3
+							}
+						}
+						set_country_flag = DHGE_act2_VGC_Bunyachenko_unlocked
+						generate_character = {
+							token_base = DHGE_act2_VGC_Bunyachenko_live
+							name = DHGE_act2_VGC_Bunyachenko
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Ivan_Konev_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Ivan_Konev_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_VGC_Bunyachenko_desc
+								traits = { POSITION_Chairman SUBIDEOLOGY_Authoritarian_Conservatism L_Stern_Imperialist }
+							}
+							advisor = {
+								slot = Chief_of_Army
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_VGC_Bunyachenko_unlocked }
+								available = { has_country_flag = DHGE_act2_VGC_Bunyachenko_unlocked }
+								traits = { CoArmy_Decisive_Battle_Doctrine }
+							}
+							corps_commander = {
+								visible = { has_country_flag = DHGE_act2_VGC_Bunyachenko_unlocked }
+								traits = { trickster panzer_leader }
+								skill = 4
+								attack_skill = 4
+								defense_skill = 3
+								planning_skill = 4
+								logistics_skill = 3
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_VGC_Zykov_live
+							name = DHGE_act2_VGC_Zykov
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Viktor_Chernov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Viktor_Chernov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = social_conservatism
+								desc = DHGE_act2_VGC_Zykov_desc
+								traits = { POSITION_President SUBIDEOLOGY_Social_Conservatism L_Democratic_Idealist }
+							}
+							advisor = {
+								slot = Deputy_Leader
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_VGC_Zykov_unlocked }
+								available = { has_country_flag = DHGE_act2_VGC_Zykov_unlocked }
+								traits = { M_Political_Natural }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_VGC_Oktan_live
+							name = DHGE_act2_VGC_Oktan
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Bronislav_Kaminski_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Bronislav_Kaminski_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = fascism
+								desc = DHGE_act2_VGC_Oktan_desc
+								traits = { POSITION_Chairman SUBIDEOLOGY_Fascism L_Corporate_Suit }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_VGC_Oktan_unlocked }
+								available = { has_country_flag = DHGE_act2_VGC_Oktan_unlocked }
+								traits = { AM_Corrupt_Kleptocrat }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = URM }
+					URM = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_west
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_urm_kama_arsenal
+						load_focus_tree = { tree = DHGE_act2_rus_west_tree keep_completed = no }
+						set_country_flag = DHGE_act2_URM_Voznesensky_unlocked
+						generate_character = {
+							token_base = DHGE_act2_URM_Voznesensky_live
+							name = DHGE_act2_URM_Voznesensky
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Nikolai_Voznesensky_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Nikolai_Voznesensky_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = syndicalism
+								desc = DHGE_act2_URM_Voznesensky_desc
+								traits = { POSITION_Commission_Chairman SUBIDEOLOGY_Syndicalism L_Collectivizer }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_URM_Voznesensky_unlocked }
+								available = { has_country_flag = DHGE_act2_URM_Voznesensky_unlocked }
+								traits = { AM_Administrative_Genius }
+							}
+						}
+						set_country_flag = DHGE_act2_URM_Zhdanov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_URM_Zhdanov_live
+							name = DHGE_act2_URM_Zhdanov
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Andrei_Zhdanov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Andrei_Zhdanov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = marxism_leninism
+								desc = DHGE_act2_URM_Zhdanov_desc
+								traits = { POSITION_General_Secretary SUBIDEOLOGY_Marxism_Leninism L_Zhdanov_Doctrine }
+							}
+							advisor = {
+								slot = Deputy_Leader
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_URM_Zhdanov_unlocked }
+								available = { has_country_flag = DHGE_act2_URM_Zhdanov_unlocked }
+								traits = { M_Party_Apparatchik }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_URM_Suslov_live
+							name = DHGE_act2_URM_Suslov
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Mikhail_Suslov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Mikhail_Suslov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Minister_of_Security
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_URM_Suslov_unlocked }
+								available = { has_country_flag = DHGE_act2_URM_Suslov_unlocked }
+								traits = { MoS_Master_Of_Propaganda }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = SVD }
+					SVD = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_wsib
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_svd_ural_armor_heart
+						load_focus_tree = { tree = DHGE_act2_rus_wsib_tree keep_completed = no }
+						set_country_flag = DHGE_act2_SVD_Rokossovsky_unlocked
+						generate_character = {
+							token_base = DHGE_act2_SVD_Rokossovsky_live
+							name = DHGE_act2_SVD_Rokossovsky
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Konstantin_Rokossovsky_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Konstantin_Rokossovsky_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = military_dictatorship
+								desc = DHGE_act2_SVD_Rokossovsky_desc
+								traits = { POSITION_Marshal SUBIDEOLOGY_Military_Dictatorship L_Military_Man }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_SVD_Rokossovsky_unlocked }
+								traits = { panzer_leader brilliant_strategist organizer }
+								skill = 5
+								attack_skill = 5
+								defense_skill = 4
+								planning_skill = 5
+								logistics_skill = 4
+							}
+						}
+						set_country_flag = DHGE_act2_SVD_Batov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_SVD_Batov_live
+							name = DHGE_act2_SVD_Batov
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Pavel_Batov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Pavel_Batov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_SVD_Batov_desc
+								traits = { POSITION_Marshal SUBIDEOLOGY_Authoritarian_Conservatism L_Anti_Extremist }
+							}
+							advisor = {
+								slot = Chief_of_Staff
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_SVD_Batov_unlocked }
+								available = { has_country_flag = DHGE_act2_SVD_Batov_unlocked }
+								traits = { CoStaff_School_Of_Manoeuvre }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_SVD_Batov_unlocked }
+								traits = { defensive_doctrine winter_specialist organizer }
+								skill = 4
+								attack_skill = 4
+								defense_skill = 5
+								planning_skill = 4
+								logistics_skill = 4
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_SVD_Kuznetsov_live
+							name = DHGE_act2_SVD_Kuznetsov
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Vasily_Kuznetsov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Vasily_Kuznetsov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = social_conservatism
+								desc = DHGE_act2_SVD_Kuznetsov_desc
+								traits = { POSITION_President SUBIDEOLOGY_Social_Conservatism L_Benevolent_Gentleman }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_SVD_Kuznetsov_unlocked }
+								available = { has_country_flag = DHGE_act2_SVD_Kuznetsov_unlocked }
+								traits = { AM_Industrialiser }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = TYU }
+					TYU = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_wsib
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_tyu_gosplan_quota
+						load_focus_tree = { tree = DHGE_act2_rus_wsib_tree keep_completed = no }
+						set_country_flag = DHGE_act2_TYU_Kaganovich_unlocked
+						generate_character = {
+							token_base = DHGE_act2_TYU_Kaganovich_live
+							name = DHGE_act2_TYU_Kaganovich
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Lazar_Kaganovich_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Lazar_Kaganovich_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = stalinism
+								desc = DHGE_act2_TYU_Kaganovich_desc
+								traits = { POSITION_General_Secretary SUBIDEOLOGY_Stalinism L_Iron_Lazar }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_TYU_Kaganovich_unlocked }
+								available = { has_country_flag = DHGE_act2_TYU_Kaganovich_unlocked }
+								traits = { AM_Iron_Lazar }
+							}
+						}
+						set_country_flag = DHGE_act2_TYU_Khrushchev_unlocked
+						generate_character = {
+							token_base = DHGE_act2_TYU_Khrushchev_live
+							name = DHGE_act2_TYU_Khrushchev
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Nikita_Khrushchev_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Nikita_Khrushchev_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = marxism_leninism
+								desc = DHGE_act2_TYU_Khrushchev_desc
+								traits = { POSITION_Premier SUBIDEOLOGY_Marxism_Leninism L_Ambitious_Union_Boss }
+							}
+							advisor = {
+								slot = Deputy_Leader
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_TYU_Khrushchev_unlocked }
+								available = { has_country_flag = DHGE_act2_TYU_Khrushchev_unlocked }
+								traits = { AM_Agriculturalist }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_TYU_Bulganin_live
+							name = DHGE_act2_TYU_Bulganin
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Nikolai_Bulganin_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Nikolai_Bulganin_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_TYU_Bulganin_unlocked }
+								available = { has_country_flag = DHGE_act2_TYU_Bulganin_unlocked }
+								traits = { M_Party_Apparatchik }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = OMK }
+					OMK = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_wsib
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_omk_great_trial_prep
+						load_focus_tree = { tree = DHGE_act2_rus_wsib_tree keep_completed = no }
+						set_country_flag = DHGE_act2_OMK_Karbyshev_unlocked
+						generate_character = {
+							token_base = DHGE_act2_OMK_Karbyshev_live
+							name = DHGE_act2_OMK_Karbyshev
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Boris_Shaposhnikov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Boris_Shaposhnikov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = ultranationalism
+								desc = DHGE_act2_OMK_Karbyshev_desc
+								traits = { POSITION_Marshal SUBIDEOLOGY_Ultranationalism L_Stern_Imperialist }
+							}
+							advisor = {
+								slot = Chief_of_Staff
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_OMK_Karbyshev_unlocked }
+								available = { has_country_flag = DHGE_act2_OMK_Karbyshev_unlocked }
+								traits = { CoStaff_Fortifications_Supporter }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_OMK_Karbyshev_unlocked }
+								traits = { defensive_doctrine unyielding_defender }
+								skill = 4
+								attack_skill = 3
+								defense_skill = 5
+								planning_skill = 4
+								logistics_skill = 3
+							}
+						}
+						set_country_flag = DHGE_act2_OMK_Yazov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_OMK_Yazov_live
+							name = DHGE_act2_OMK_Yazov
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Andrei_Grechko_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Andrei_Grechko_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = ultranationalism
+								desc = DHGE_act2_OMK_Yazov_desc
+								traits = { POSITION_Vozhd SUBIDEOLOGY_Ultranationalism L_Autocratic_Charmer }
+							}
+							advisor = {
+								slot = Chief_of_Army
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_OMK_Yazov_unlocked }
+								available = { has_country_flag = DHGE_act2_OMK_Yazov_unlocked }
+								traits = { CoArmy_Vernichtungskrieg }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_OMK_Yazov_unlocked }
+								traits = { aggressive_assaulter winter_specialist fortress_buster }
+								skill = 4
+								attack_skill = 5
+								defense_skill = 4
+								planning_skill = 4
+								logistics_skill = 3
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_OMK_Lelyushenko_live
+							name = DHGE_act2_OMK_Lelyushenko
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Dmitry_Lelyushenko_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Dmitry_Lelyushenko_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Minister_of_Security
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_OMK_Lelyushenko_unlocked }
+								available = { has_country_flag = DHGE_act2_OMK_Lelyushenko_unlocked }
+								traits = { MoS_Efficient_Sociopath }
+							}
+							corps_commander = {
+								visible = { has_country_flag = DHGE_act2_OMK_Lelyushenko_unlocked }
+								traits = { panzer_leader trickster }
+								skill = 4
+								attack_skill = 4
+								defense_skill = 3
+								planning_skill = 3
+								logistics_skill = 3
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = NVS }
+					NVS = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_csib
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_nvs_sibir_aviation
+						load_focus_tree = { tree = DHGE_act2_rus_csib_tree keep_completed = no }
+						set_country_flag = DHGE_act2_NVS_Pokryshkin_unlocked
+						generate_character = {
+							token_base = DHGE_act2_NVS_Pokryshkin_live
+							name = DHGE_act2_NVS_Pokryshkin
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Yevgeny_Ptukhin_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Yevgeny_Ptukhin_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_NVS_Pokryshkin_desc
+								traits = { POSITION_President SUBIDEOLOGY_Authoritarian_Conservatism L_Stern_Imperialist }
+							}
+							advisor = {
+								slot = Chief_of_Airforce
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_NVS_Pokryshkin_unlocked }
+								available = { has_country_flag = DHGE_act2_NVS_Pokryshkin_unlocked }
+								traits = { CoAir_Air_Superiority_Doctrine }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_NVS_Pokryshkin_unlocked }
+								traits = { organizer brilliant_strategist }
+								skill = 4
+								attack_skill = 4
+								defense_skill = 4
+								planning_skill = 4
+								logistics_skill = 4
+							}
+						}
+						set_country_flag = DHGE_act2_NVS_Shukshin_unlocked
+						generate_character = {
+							token_base = DHGE_act2_NVS_Shukshin_live
+							name = DHGE_act2_NVS_Shukshin
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Mikhail_Rodionov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Mikhail_Rodionov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = national_conservatism
+								desc = DHGE_act2_NVS_Shukshin_desc
+								traits = { POSITION_President SUBIDEOLOGY_National_Conservatism L_Die_Hard_Reformer }
+							}
+							advisor = {
+								slot = Deputy_Leader
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_NVS_Shukshin_unlocked }
+								available = { has_country_flag = DHGE_act2_NVS_Shukshin_unlocked }
+								traits = { M_Political_Natural }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_NVS_Koryagin_live
+							name = DHGE_act2_NVS_Koryagin
+							portraits = {
+								civilian = { large = "GFX_P_Europe_16" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_16" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_NVS_Koryagin_unlocked }
+								available = { has_country_flag = DHGE_act2_NVS_Koryagin_unlocked }
+								traits = { AM_Bank_President }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = TMK }
+					TMK = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_csib
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_tmk_salon_parliament
+						load_focus_tree = { tree = DHGE_act2_rus_csib_tree keep_completed = no }
+						set_country_flag = DHGE_act2_TMK_Pasternak_unlocked
+						generate_character = {
+							token_base = DHGE_act2_TMK_Pasternak_live
+							name = DHGE_act2_TMK_Pasternak
+							portraits = {
+								civilian = { large = "GFX_P_Europe_18" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_18" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = social_conservatism
+								desc = DHGE_act2_TMK_Pasternak_desc
+								traits = { POSITION_President SUBIDEOLOGY_Social_Conservatism L_Benevolent_Gentleman }
+							}
+						}
+						set_country_flag = DHGE_act2_TMK_Sakharov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_TMK_Sakharov_live
+							name = DHGE_act2_TMK_Sakharov
+							portraits = {
+								civilian = { large = "GFX_P_Europe_19" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_19" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = classical_liberalism
+								desc = DHGE_act2_TMK_Sakharov_desc
+								traits = { POSITION_President SUBIDEOLOGY_Classical_Liberalism L_Democratic_Idealist }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_TMK_Sakharov_unlocked }
+								available = { has_country_flag = DHGE_act2_TMK_Sakharov_unlocked }
+								traits = { AM_Administrative_Genius }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_TMK_Shostakovich_live
+							name = DHGE_act2_TMK_Shostakovich
+							portraits = {
+								civilian = { large = "GFX_P_Europe_20" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_20" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = socialism
+								desc = DHGE_act2_TMK_Shostakovich_desc
+								traits = { POSITION_President SUBIDEOLOGY_Socialism L_Benevolent_Gentleman }
+							}
+							advisor = {
+								slot = Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_TMK_Shostakovich_unlocked }
+								available = { has_country_flag = DHGE_act2_TMK_Shostakovich_unlocked }
+								traits = { M_Poet }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_TMK_Kharkevich_live
+							name = DHGE_act2_TMK_Kharkevich
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Mikhail_Tomsky_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Mikhail_Tomsky_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_TMK_Kharkevich_desc
+								traits = { POSITION_Prime_Minister SUBIDEOLOGY_Authoritarian_Conservatism L_Anti_Extremist }
+							}
+							advisor = {
+								slot = Minister_of_Security
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_TMK_Kharkevich_unlocked }
+								available = { has_country_flag = DHGE_act2_TMK_Kharkevich_unlocked }
+								traits = { MoS_Crime_Fighter }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = KRS }
+					KRS = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_csib
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_krs_yenisei_partisans
+						load_focus_tree = { tree = DHGE_act2_rus_csib_tree keep_completed = no }
+						set_country_flag = DHGE_act2_KRS_Andreyev_unlocked
+						generate_character = {
+							token_base = DHGE_act2_KRS_Andreyev_live
+							name = DHGE_act2_KRS_Andreyev
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Vasily_Chuikov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Vasily_Chuikov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = anarcho_communism
+								desc = DHGE_act2_KRS_Andreyev_desc
+								traits = { POSITION_Commander SUBIDEOLOGY_Anarcho_Communism L_Revolutionary_Leader }
+							}
+							advisor = {
+								slot = Chief_of_Army
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_KRS_Andreyev_unlocked }
+								available = { has_country_flag = DHGE_act2_KRS_Andreyev_unlocked }
+								traits = { CoArmy_Guerilla_Warfare_Doctrine }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_KRS_Andreyev_unlocked }
+								traits = { winter_specialist commando ranger }
+								skill = 4
+								attack_skill = 4
+								defense_skill = 4
+								planning_skill = 3
+								logistics_skill = 4
+							}
+						}
+						set_country_flag = DHGE_act2_KRS_Govorov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_KRS_Govorov_live
+							name = DHGE_act2_KRS_Govorov
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Leonid_Govorov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Leonid_Govorov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = military_dictatorship
+								desc = DHGE_act2_KRS_Govorov_desc
+								traits = { POSITION_Marshal SUBIDEOLOGY_Military_Dictatorship L_Military_Man }
+							}
+							advisor = {
+								slot = Chief_of_Staff
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_KRS_Govorov_unlocked }
+								available = { has_country_flag = DHGE_act2_KRS_Govorov_unlocked }
+								traits = { CoStaff_School_Of_Fire_Support }
+							}
+							corps_commander = {
+								visible = { has_country_flag = DHGE_act2_KRS_Govorov_unlocked }
+								traits = { fortress_buster winter_specialist }
+								skill = 4
+								attack_skill = 4
+								defense_skill = 4
+								planning_skill = 4
+								logistics_skill = 3
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_KRS_Galanskov_live
+							name = DHGE_act2_KRS_Galanskov
+							portraits = {
+								civilian = { large = "GFX_P_Europe_21" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_21" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Minister_of_Security
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_KRS_Galanskov_unlocked }
+								available = { has_country_flag = DHGE_act2_KRS_Galanskov_unlocked }
+								traits = { MoS_Man_Of_The_People }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = IRK }
+					IRK = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_fareast
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_irk_presidium_apparatus
+						load_focus_tree = { tree = DHGE_act2_rus_fareast_tree keep_completed = no }
+						set_country_flag = DHGE_act2_IRK_Yagoda_unlocked
+						generate_character = {
+							token_base = DHGE_act2_IRK_Yagoda_live
+							name = DHGE_act2_IRK_Yagoda
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Genrikh_Yagoda_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Genrikh_Yagoda_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = marxism_leninism
+								desc = DHGE_act2_IRK_Yagoda_desc
+								traits = { POSITION_Chairman_of_the_Presidium SUBIDEOLOGY_Marxism_Leninism L_Top_Chekist }
+							}
+							advisor = {
+								slot = Head_of_Intelligence
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_IRK_Yagoda_unlocked }
+								available = { has_country_flag = DHGE_act2_IRK_Yagoda_unlocked }
+								traits = { HoI_Organizer_of_Terror }
+							}
+						}
+						set_country_flag = DHGE_act2_IRK_Bessonov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_IRK_Bessonov_live
+							name = DHGE_act2_IRK_Bessonov
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Vyacheslav_Molotov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Vyacheslav_Molotov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = marxism_leninism
+								desc = DHGE_act2_IRK_Bessonov_desc
+								traits = { POSITION_Chairman_of_the_Presidium SUBIDEOLOGY_Marxism_Leninism L_Political_Protege }
+							}
+							advisor = {
+								slot = Foreign_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_IRK_Bessonov_unlocked }
+								available = { has_country_flag = DHGE_act2_IRK_Bessonov_unlocked }
+								traits = { FM_Ideological_Crusader }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_IRK_Sablin_live
+							name = DHGE_act2_IRK_Sablin
+							portraits = {
+								civilian = { large = "GFX_M_SOV_Ivan_Chernyakhovsky_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_SOV_Ivan_Chernyakhovsky_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = socialism
+								desc = DHGE_act2_IRK_Sablin_desc
+								traits = { POSITION_Chairman SUBIDEOLOGY_Socialism L_Revolutionary_Leader }
+							}
+							advisor = {
+								slot = Deputy_Leader
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_IRK_Sablin_unlocked }
+								available = { has_country_flag = DHGE_act2_IRK_Sablin_unlocked }
+								traits = { L_Die_Hard_Reformer }
+							}
+							corps_commander = {
+								visible = { has_country_flag = DHGE_act2_IRK_Sablin_unlocked }
+								traits = { trickster winter_specialist organizer }
+								skill = 4
+								attack_skill = 4
+								defense_skill = 3
+								planning_skill = 4
+								logistics_skill = 4
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = FES }
+					FES = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_fareast
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_fes_transbaikal_cossacks
+						load_focus_tree = { tree = DHGE_act2_rus_fareast_tree keep_completed = no }
+						set_country_flag = DHGE_act2_FES_Mikhail_unlocked
+						generate_character = {
+							token_base = DHGE_act2_FES_Mikhail_live
+							name = DHGE_act2_FES_Mikhail
+							portraits = {
+								civilian = { large = "GFX_P_Europe_12" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_12" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = monarchism
+								desc = DHGE_act2_FES_Mikhail_desc
+								traits = { POSITION_Tsar SUBIDEOLOGY_Monarchism L_Benevolent_Gentleman }
+							}
+						}
+						set_country_flag = DHGE_act2_FES_Shepunov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_FES_Shepunov_live
+							name = DHGE_act2_FES_Shepunov
+							portraits = {
+								civilian = { large = "GFX_M_Europe_3" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_Europe_3" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = military_dictatorship
+								desc = DHGE_act2_FES_Shepunov_desc
+								traits = { POSITION_Regent SUBIDEOLOGY_Military_Dictatorship L_Stern_Imperialist }
+							}
+							advisor = {
+								slot = Chief_of_Army
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_FES_Shepunov_unlocked }
+								available = { has_country_flag = DHGE_act2_FES_Shepunov_unlocked }
+								traits = { CoArmy_Static_Defence_Doctrine }
+							}
+							corps_commander = {
+								visible = { has_country_flag = DHGE_act2_FES_Shepunov_unlocked }
+								traits = { cavalry_leader organizer }
+								skill = 3
+								attack_skill = 3
+								defense_skill = 3
+								planning_skill = 3
+								logistics_skill = 3
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = AMR }
+					AMR = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_fareast
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_amr_harbin_vanguard
+						load_focus_tree = { tree = DHGE_act2_rus_fareast_tree keep_completed = no }
+						set_country_flag = DHGE_act2_AMR_Rodzaevsky_unlocked
+						generate_character = {
+							token_base = DHGE_act2_AMR_Rodzaevsky_live
+							name = DHGE_act2_AMR_Rodzaevsky
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Konstantin_Rodzaevsky_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Konstantin_Rodzaevsky_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = fascism
+								desc = DHGE_act2_AMR_Rodzaevsky_desc
+								traits = { POSITION_Vozhd SUBIDEOLOGY_Fascism L_Autocratic_Charmer }
+							}
+						}
+						set_country_flag = DHGE_act2_AMR_Okhotin_unlocked
+						generate_character = {
+							token_base = DHGE_act2_AMR_Okhotin_live
+							name = DHGE_act2_AMR_Okhotin
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Konstantin_Rodzaevsky_1" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Konstantin_Rodzaevsky_1" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Minister_of_Security
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_AMR_Okhotin_unlocked }
+								available = { has_country_flag = DHGE_act2_AMR_Okhotin_unlocked }
+								traits = { MoS_Prince_Of_Terror }
+							}
+							corps_commander = {
+								visible = { has_country_flag = DHGE_act2_AMR_Okhotin_unlocked }
+								traits = { harsh_leader winter_specialist }
+								skill = 3
+								attack_skill = 3
+								defense_skill = 3
+								planning_skill = 2
+								logistics_skill = 3
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = MGD }
+					MGD = {
+						set_country_flag = DHGE_act2_rus_warlord
+						set_country_flag = DHGE_act2_rus_reg_fareast
+						set_variable = { DHGE_act2_rus_stage = 1 }
+						add_ideas = DHGE_act2_rus_mgd_pacific_lifeline
+						load_focus_tree = { tree = DHGE_act2_rus_fareast_tree keep_completed = no }
+						set_country_flag = DHGE_act2_MGD_Matkovsky_unlocked
+						generate_character = {
+							token_base = DHGE_act2_MGD_Matkovsky_live
+							name = DHGE_act2_MGD_Matkovsky
+							portraits = {
+								civilian = { large = "GFX_P_SOV_Viktor_Baydalakov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SOV_Viktor_Baydalakov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_MGD_Matkovsky_desc
+								traits = { POSITION_Chief_Executive SUBIDEOLOGY_Authoritarian_Conservatism L_Political_Protege }
+							}
+						}
+						set_country_flag = DHGE_act2_MGD_Petlin_unlocked
+						generate_character = {
+							token_base = DHGE_act2_MGD_Petlin_live
+							name = DHGE_act2_MGD_Petlin
+							portraits = {
+								civilian = { large = "GFX_P_Europe_15" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Europe_15" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = social_liberalism
+								desc = DHGE_act2_MGD_Petlin_desc
+								traits = { POSITION_President SUBIDEOLOGY_Social_Liberalism L_Democratic_Idealist }
+							}
+							advisor = {
+								slot = Foreign_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_MGD_Petlin_unlocked }
+								available = { has_country_flag = DHGE_act2_MGD_Petlin_unlocked }
+								traits = { FM_Liberal_Internationalist }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_act2_MGD_WerBell_live
+							name = DHGE_act2_MGD_WerBell
+							portraits = {
+								civilian = { large = "GFX_M_Europe_2" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_M_Europe_2" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = despotism
+								desc = DHGE_act2_MGD_WerBell_desc
+								traits = { POSITION_Commander_in_Chief SUBIDEOLOGY_Despotism L_Corporate_Suit }
+							}
+							advisor = {
+								slot = Chief_of_Army
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_MGD_WerBell_unlocked }
+								available = { has_country_flag = DHGE_act2_MGD_WerBell_unlocked }
+								traits = { CoArmy_Commando_Doctrine_Army }
+							}
+							field_marshal = {
+								visible = { has_country_flag = DHGE_act2_MGD_WerBell_unlocked }
+								traits = { commando trickster logistics_wizard }
+								skill = 4
+								attack_skill = 4
+								defense_skill = 3
+								planning_skill = 4
+								logistics_skill = 4
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = KAZ }
+					KAZ = {
+						set_country_flag = DHGE_act2_ca_neutral_republic
+						add_ideas = DHGE_act2_ca_steppe_buffer
+						load_focus_tree = { tree = DHGE_act2_central_asia_tree keep_completed = no }
+						set_country_flag = DHGE_act2_KAZ_Shayakhmetov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_KAZ_Shayakhmetov_live
+							name = DHGE_act2_KAZ_Shayakhmetov
+							portraits = {
+								civilian = { large = "GFX_P_Central_Asia_1" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Central_Asia_1" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_KAZ_Shayakhmetov_desc
+								traits = { POSITION_President SUBIDEOLOGY_Authoritarian_Conservatism L_Political_Protege }
+							}
+							advisor = {
+								slot = Deputy_Leader
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_KAZ_Shayakhmetov_unlocked }
+								available = { has_country_flag = DHGE_act2_KAZ_Shayakhmetov_unlocked }
+								traits = { M_Political_Natural }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = UZB }
+					UZB = {
+						set_country_flag = DHGE_act2_ca_neutral_republic
+						add_ideas = DHGE_act2_ca_steppe_buffer
+						load_focus_tree = { tree = DHGE_act2_central_asia_tree keep_completed = no }
+						set_country_flag = DHGE_act2_UZB_Yusupov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_UZB_Yusupov_live
+							name = DHGE_act2_UZB_Yusupov
+							portraits = {
+								civilian = { large = "GFX_P_Central_Asia_2" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Central_Asia_2" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_UZB_Yusupov_desc
+								traits = { POSITION_President SUBIDEOLOGY_Authoritarian_Conservatism L_Benevolent_Gentleman }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_UZB_Yusupov_unlocked }
+								available = { has_country_flag = DHGE_act2_UZB_Yusupov_unlocked }
+								traits = { AM_Agriculturalist }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = TMS }
+					TMS = {
+						set_country_flag = DHGE_act2_ca_neutral_republic
+						add_ideas = DHGE_act2_ca_steppe_buffer
+						load_focus_tree = { tree = DHGE_act2_central_asia_tree keep_completed = no }
+						set_country_flag = DHGE_act2_TMS_Babayev_unlocked
+						generate_character = {
+							token_base = DHGE_act2_TMS_Babayev_live
+							name = DHGE_act2_TMS_Babayev
+							portraits = {
+								civilian = { large = "GFX_P_Central_Asia_3" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Central_Asia_3" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_TMS_Babayev_desc
+								traits = { POSITION_President SUBIDEOLOGY_Authoritarian_Conservatism L_Stern_Imperialist }
+							}
+							advisor = {
+								slot = Foreign_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_TMS_Babayev_unlocked }
+								available = { has_country_flag = DHGE_act2_TMS_Babayev_unlocked }
+								traits = { FM_Great_Compromiser }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = KYR }
+					KYR = {
+						set_country_flag = DHGE_act2_ca_neutral_republic
+						add_ideas = DHGE_act2_ca_steppe_buffer
+						load_focus_tree = { tree = DHGE_act2_central_asia_tree keep_completed = no }
+						set_country_flag = DHGE_act2_KYR_Razzakov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_KYR_Razzakov_live
+							name = DHGE_act2_KYR_Razzakov
+							portraits = {
+								civilian = { large = "GFX_P_Central_Asia_4" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_Central_Asia_4" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = social_conservatism
+								desc = DHGE_act2_KYR_Razzakov_desc
+								traits = { POSITION_President SUBIDEOLOGY_Social_Conservatism L_Die_Hard_Reformer }
+							}
+							advisor = {
+								slot = Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_KYR_Razzakov_unlocked }
+								available = { has_country_flag = DHGE_act2_KYR_Razzakov_unlocked }
+								traits = { M_Political_Natural }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = TAJ }
+					TAJ = {
+						set_country_flag = DHGE_act2_ca_neutral_republic
+						add_ideas = DHGE_act2_ca_steppe_buffer
+						load_focus_tree = { tree = DHGE_act2_central_asia_tree keep_completed = no }
+						set_country_flag = DHGE_act2_TAJ_Gafurov_unlocked
+						generate_character = {
+							token_base = DHGE_act2_TAJ_Gafurov_live
+							name = DHGE_act2_TAJ_Gafurov
+							portraits = {
+								civilian = { large = "GFX_P_TAJ_Jabar_Rasulovich_Rasulov_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_TAJ_Jabar_Rasulovich_Rasulov_0" small = "GFX_idea_Generic_Minister" }
+							}
+							country_leader = {
+								ideology = authoritarian_conservatism
+								desc = DHGE_act2_TAJ_Gafurov_desc
+								traits = { POSITION_President SUBIDEOLOGY_Authoritarian_Conservatism L_Benevolent_Gentleman }
+							}
+							advisor = {
+								slot = Minister_of_Security
+								idea_token = adv
+								visible = { has_country_flag = DHGE_act2_TAJ_Gafurov_unlocked }
+								available = { has_country_flag = DHGE_act2_TAJ_Gafurov_unlocked }
+								traits = { MoS_Compassionate_Gentleman }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# Monthly Stage Tracker (14 -> 4 -> 2 -> 1), Division Soft-Cap Transitions,
+	# SOV Surrender_GER.5 Safety Guard, and 2WRW 219/202/12/206 Liberation Tracker
+	on_monthly_GER = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_active
+					has_global_flag = DHGE_act2_russia_shattered
+					has_global_flag = DHGE_act2_rus_v20_init_done
+				}
+
+				# Ongoing Surrender_GER.5 safety guard for Northern Red Army Front (SOV) before 2WRW
+				if = {
+					limit = {
+						country_exists = SOV
+						NOT = { has_global_flag = DHGE_act2_2wrw_active }
+						SOV = {
+							has_country_flag = DHGE_act2_rus_warlord
+							has_government = communist
+						}
+						GER = {
+							OR = {
+								has_war_with = ENG
+								has_war_with = USA
+							}
+						}
+					}
+					SOV = {
+						set_politics = { ruling_party = socialist elections_allowed = no }
+						set_truce = { target = GER days = 365 }
+					}
+				}
+
+				# -----------------------------------------------------------------
+				# Stage 1 -> Stage 2: Regional Unification Checks (14 -> 4)
+				# -----------------------------------------------------------------
+				# Region 1: West Russia (SOV/VYK/VGC/URM)
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_act2_rus_west_unified } }
+					if = {
+						limit = {
+							OR = {
+								AND = { country_exists = SOV SOV = { has_country_flag = DHGE_act2_rus_reg_west } NOT = { country_exists = VYK } NOT = { country_exists = VGC } NOT = { country_exists = URM } }
+								AND = { country_exists = VYK NOT = { country_exists = VGC } NOT = { country_exists = URM } OR = { NOT = { country_exists = SOV } SOV = { NOT = { has_country_flag = DHGE_act2_rus_reg_west } } } }
+								AND = { country_exists = VGC NOT = { country_exists = VYK } NOT = { country_exists = URM } OR = { NOT = { country_exists = SOV } SOV = { NOT = { has_country_flag = DHGE_act2_rus_reg_west } } } }
+								AND = { country_exists = URM NOT = { country_exists = VYK } NOT = { country_exists = VGC } OR = { NOT = { country_exists = SOV } SOV = { NOT = { has_country_flag = DHGE_act2_rus_reg_west } } } }
+							}
+						}
+						set_global_flag = DHGE_act2_rus_west_unified
+						random_country = {
+							limit = { has_country_flag = DHGE_act2_rus_reg_west exists = yes }
+							set_country_flag = DHGE_act2_rus_regional_victor
+							set_variable = { DHGE_act2_rus_stage = 2 }
+							if = {
+								limit = { has_idea = DHGE_act2_rus_warlord_cap_regional }
+								swap_ideas = { remove_idea = DHGE_act2_rus_warlord_cap_regional add_idea = DHGE_act2_rus_warlord_cap_superregional }
+							}
+							country_event = { id = DHGE_act2_rus.201 days = 2 }
+						}
+					}
+				}
+
+				# Region 2: West Siberia (SVD/TYU/OMK)
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_act2_rus_wsib_unified } }
+					if = {
+						limit = {
+							OR = {
+								AND = { country_exists = SVD NOT = { country_exists = TYU } NOT = { country_exists = OMK } }
+								AND = { country_exists = TYU NOT = { country_exists = SVD } NOT = { country_exists = OMK } }
+								AND = { country_exists = OMK NOT = { country_exists = SVD } NOT = { country_exists = TYU } }
+							}
+						}
+						set_global_flag = DHGE_act2_rus_wsib_unified
+						random_country = {
+							limit = { has_country_flag = DHGE_act2_rus_reg_wsib exists = yes }
+							set_country_flag = DHGE_act2_rus_regional_victor
+							set_variable = { DHGE_act2_rus_stage = 2 }
+							if = {
+								limit = { has_idea = DHGE_act2_rus_warlord_cap_regional }
+								swap_ideas = { remove_idea = DHGE_act2_rus_warlord_cap_regional add_idea = DHGE_act2_rus_warlord_cap_superregional }
+							}
+							country_event = { id = DHGE_act2_rus.202 days = 2 }
+						}
+					}
+				}
+
+				# Region 3: Central Siberia (NVS/TMK/KRS)
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_act2_rus_csib_unified } }
+					if = {
+						limit = {
+							OR = {
+								AND = { country_exists = NVS NOT = { country_exists = TMK } NOT = { country_exists = KRS } }
+								AND = { country_exists = TMK NOT = { country_exists = NVS } NOT = { country_exists = KRS } }
+								AND = { country_exists = KRS NOT = { country_exists = NVS } NOT = { country_exists = TMK } }
+							}
+						}
+						set_global_flag = DHGE_act2_rus_csib_unified
+						random_country = {
+							limit = { has_country_flag = DHGE_act2_rus_reg_csib exists = yes }
+							set_country_flag = DHGE_act2_rus_regional_victor
+							set_variable = { DHGE_act2_rus_stage = 2 }
+							if = {
+								limit = { has_idea = DHGE_act2_rus_warlord_cap_regional }
+								swap_ideas = { remove_idea = DHGE_act2_rus_warlord_cap_regional add_idea = DHGE_act2_rus_warlord_cap_superregional }
+							}
+							country_event = { id = DHGE_act2_rus.203 days = 2 }
+						}
+					}
+				}
+
+				# Region 4: Far East (IRK/FES/AMR/MGD + Ural-line SOV)
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_act2_rus_fareast_unified } }
+					if = {
+						limit = {
+							OR = {
+								AND = { country_exists = IRK NOT = { country_exists = FES } NOT = { country_exists = AMR } NOT = { country_exists = MGD } }
+								AND = { country_exists = FES NOT = { country_exists = IRK } NOT = { country_exists = AMR } NOT = { country_exists = MGD } }
+								AND = { country_exists = AMR NOT = { country_exists = IRK } NOT = { country_exists = FES } NOT = { country_exists = MGD } }
+								AND = { country_exists = MGD NOT = { country_exists = IRK } NOT = { country_exists = FES } NOT = { country_exists = AMR } }
+								AND = { country_exists = SOV SOV = { has_country_flag = DHGE_act2_rus_reg_fareast } NOT = { country_exists = IRK } NOT = { country_exists = FES } NOT = { country_exists = AMR } NOT = { country_exists = MGD } }
+							}
+						}
+						set_global_flag = DHGE_act2_rus_fareast_unified
+						random_country = {
+							limit = { has_country_flag = DHGE_act2_rus_reg_fareast exists = yes }
+							set_country_flag = DHGE_act2_rus_regional_victor
+							set_variable = { DHGE_act2_rus_stage = 2 }
+							if = {
+								limit = { has_idea = DHGE_act2_rus_warlord_cap_regional }
+								swap_ideas = { remove_idea = DHGE_act2_rus_warlord_cap_regional add_idea = DHGE_act2_rus_warlord_cap_superregional }
+							}
+							country_event = { id = DHGE_act2_rus.204 days = 2 }
+						}
+					}
+				}
+
+				# -----------------------------------------------------------------
+				# Stage 2 -> Stage 3: Super-Regional Unification Checks (4 -> 2)
+				# -----------------------------------------------------------------
+				# Western Half (West Russia + West Siberia)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_act2_rus_super_west_unified }
+						has_global_flag = DHGE_act2_rus_west_unified
+						has_global_flag = DHGE_act2_rus_wsib_unified
+						NOT = {
+							AND = {
+								any_country = { has_country_flag = DHGE_act2_rus_reg_west exists = yes }
+								any_country = { has_country_flag = DHGE_act2_rus_reg_wsib exists = yes }
+							}
+						}
+					}
+					set_global_flag = DHGE_act2_rus_super_west_unified
+					random_country = {
+						limit = {
+							exists = yes
+							OR = { has_country_flag = DHGE_act2_rus_reg_west has_country_flag = DHGE_act2_rus_reg_wsib }
+						}
+						set_country_flag = DHGE_act2_rus_super_victor
+						set_variable = { DHGE_act2_rus_stage = 3 }
+						country_event = { id = DHGE_act2_rus.210 days = 2 }
+					}
+				}
+
+				# Eastern Half (Central Siberia + Far East)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_act2_rus_super_east_unified }
+						has_global_flag = DHGE_act2_rus_csib_unified
+						has_global_flag = DHGE_act2_rus_fareast_unified
+						NOT = {
+							AND = {
+								any_country = { has_country_flag = DHGE_act2_rus_reg_csib exists = yes }
+								any_country = { has_country_flag = DHGE_act2_rus_reg_fareast exists = yes }
+							}
+						}
+					}
+					set_global_flag = DHGE_act2_rus_super_east_unified
+					random_country = {
+						limit = {
+							exists = yes
+							OR = { has_country_flag = DHGE_act2_rus_reg_csib has_country_flag = DHGE_act2_rus_reg_fareast }
+						}
+						set_country_flag = DHGE_act2_rus_super_victor
+						set_variable = { DHGE_act2_rus_stage = 3 }
+						country_event = { id = DHGE_act2_rus.211 days = 2 }
+					}
+				}
+
+				# -----------------------------------------------------------------
+				# Stage 3: All-Russian National Unification Check (2 -> 1)
+				# -----------------------------------------------------------------
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_act2_rus_all_unified }
+						has_global_flag = DHGE_act2_rus_super_west_unified
+						has_global_flag = DHGE_act2_rus_super_east_unified
+						NOT = {
+							AND = {
+								any_country = {
+									exists = yes
+									OR = { has_country_flag = DHGE_act2_rus_reg_west has_country_flag = DHGE_act2_rus_reg_wsib }
+								}
+								any_country = {
+									exists = yes
+									OR = { has_country_flag = DHGE_act2_rus_reg_csib has_country_flag = DHGE_act2_rus_reg_fareast }
+								}
+							}
+						}
+					}
+					set_global_flag = DHGE_act2_rus_all_unified
+					random_country = {
+						limit = { has_country_flag = DHGE_act2_rus_warlord exists = yes }
+						set_country_flag = DHGE_act2_rus_all_unifier
+						set_variable = { DHGE_act2_rus_stage = 4 }
+						remove_ideas = DHGE_act2_rus_warlord_cap_regional
+						remove_ideas = DHGE_act2_rus_warlord_cap_superregional
+						if = {
+							limit = { NOT = { has_country_flag = DHGE_act2_rus_super_tree_loaded } }
+							set_country_flag = DHGE_act2_rus_super_tree_loaded
+							load_focus_tree = { tree = DHGE_act2_rus_superregional_tree keep_completed = no }
+						}
+						country_event = { id = DHGE_act2_rus.215 days = 2 }
+					}
+				}
+
+				# -----------------------------------------------------------------
+				# Stage 4: Second West Russian War Liberation Milestones (219/202/12/206)
+				# -----------------------------------------------------------------
+				if = {
+					limit = {
+						has_global_flag = DHGE_act2_2wrw_active
+						NOT = { has_global_flag = DHGE_act2_2wrw_settled }
+					}
+					# Milestone 1: Moscow (219) Liberated
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_act2_2wrw_moscow_freed }
+							any_country = {
+								has_country_flag = DHGE_act2_rus_all_unifier
+								controls_state = 219
+							}
+						}
+						set_global_flag = DHGE_act2_2wrw_moscow_freed
+						random_country = {
+							limit = { has_country_flag = DHGE_act2_rus_all_unifier }
+							country_event = { id = DHGE_act2_rus.230 days = 1 }
+						}
+					}
+					# Milestone 2: Kiev (202) Liberated
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_act2_2wrw_kiev_freed }
+							any_country = {
+								has_country_flag = DHGE_act2_rus_all_unifier
+								controls_state = 202
+							}
+						}
+						set_global_flag = DHGE_act2_2wrw_kiev_freed
+						random_country = {
+							limit = { has_country_flag = DHGE_act2_rus_all_unifier }
+							country_event = { id = DHGE_act2_rus.231 days = 1 }
+						}
+					}
+					# Milestone 3: Riga (12) / Minsk (206) Liberated
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_act2_2wrw_minsk_freed }
+							any_country = {
+								has_country_flag = DHGE_act2_rus_all_unifier
+								OR = {
+									controls_state = 12
+									controls_state = 206
+								}
+							}
+						}
+						set_global_flag = DHGE_act2_2wrw_minsk_freed
+						random_country = {
+							limit = { has_country_flag = DHGE_act2_rus_all_unifier }
+							country_event = { id = DHGE_act2_rus.232 days = 1 }
+						}
+					}
+					# Final Armistice vs Nuclear Brinkmanship Trigger
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_act2_2wrw_armistice_offered }
+							any_country = {
+								has_country_flag = DHGE_act2_rus_all_unifier
+								has_war_with = GER
+								OR = {
+									AND = {
+										controls_state = 219
+										controls_state = 202
+										OR = { controls_state = 12 controls_state = 206 }
+									}
+									controls_state = 5
+								}
+							}
+						}
+						set_global_flag = DHGE_act2_2wrw_armistice_offered
+						GER = { country_event = { id = DHGE_act2_rus.235 days = 2 } }
+					}
+				}
+			}
+		}
+	}
+
+	# Clean scripted settlement when unified Russia integrates a Central Asian republic by force
+	on_capitulation_immediate = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_active
+					ROOT = { has_country_flag = DHGE_act2_ca_neutral_republic }
+					FROM = { has_country_flag = DHGE_act2_rus_all_unifier }
+				}
+				ROOT = {
+					every_enemy_country = {
+						white_peace = ROOT
+					}
+				}
+				FROM = {
+					every_state = {
+						limit = { is_owned_by = ROOT }
+						transfer_state_to = FROM
+						add_core_of = FROM
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,273 @@
+# Darkest Hour: Shattered Dawn — Dutch East Indies (DEI) Decisions & Oil Crisis Mission
+DHGE_dei_oil_diplomacy_cat = {
+	DHGE_DEI_mission_tokyo_oil_ultimatum = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		allowed = { original_tag = DEI }
+		activation = {
+		original_tag = DEI
+		has_country_flag = DHGE_DEI_oil_talks_active
+		country_exists = JAP
+		NOT = { has_war_with = JAP }
+		NOT = { has_country_flag = DHGE_DEI_oil_embargo_enacted }
+		NOT = { has_country_flag = DHGE_DEI_oil_crisis_resolved }
+		}
+		available = {
+		OR = {
+		has_country_flag = DHGE_DEI_oil_embargo_enacted
+		has_country_flag = DHGE_DEI_oil_crisis_resolved
+		has_war_with = JAP
+		NOT = { country_exists = JAP }
+		}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+		add_political_power = 40
+		add_stability = 0.04
+		add_to_variable = { DHGE_DEI_oil_leverage = 8 }
+		clamp_variable = { var = DHGE_DEI_oil_leverage min = 0 max = 100 }
+		}
+		timeout_effect = {
+		add_to_variable = { DHGE_DEI_jap_pressure = 15 }
+		clamp_variable = { var = DHGE_DEI_jap_pressure min = 0 max = 100 }
+		add_stability = -0.04
+		country_event = { id = DHGE_dei.43 }
+		}
+	}
+
+	DHGE_DEI_dec_stall_yoshizawa_delegation = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		allowed = { original_tag = DEI }
+		visible = {
+		has_country_flag = DHGE_DEI_oil_talks_active
+		country_exists = JAP
+		NOT = { has_war_with = JAP }
+		NOT = { has_country_flag = DHGE_DEI_oil_embargo_enacted }
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 150
+		remove_effect = {
+		set_country_flag = DHGE_DEI_oil_crisis_resolved
+		add_to_variable = { DHGE_DEI_oil_leverage = 10 }
+		clamp_variable = { var = DHGE_DEI_oil_leverage min = 0 max = 100 }
+		subtract_from_variable = { DHGE_DEI_jap_pressure = 10 }
+		clamp_variable = { var = DHGE_DEI_jap_pressure min = 0 max = 100 }
+		add_political_power = 20
+		}
+		ai_will_do = {
+		factor = 16
+		modifier = { factor = 3 has_active_mission = DHGE_DEI_mission_tokyo_oil_ultimatum }
+		}
+	}
+
+	DHGE_DEI_dec_limited_crude_quota_jap = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { original_tag = DEI }
+		visible = {
+		controls_state = 334
+		country_exists = JAP
+		NOT = { has_war_with = JAP }
+		NOT = { has_country_flag = DHGE_DEI_oil_embargo_enacted }
+		}
+		cost = 20
+		days_remove = 60
+		days_re_enable = 180
+		remove_effect = {
+		set_country_flag = DHGE_DEI_oil_crisis_resolved
+		subtract_from_variable = { DHGE_DEI_jap_pressure = 14 }
+		clamp_variable = { var = DHGE_DEI_jap_pressure min = 0 max = 100 }
+		subtract_from_variable = { DHGE_DEI_oil_leverage = 6 }
+		clamp_variable = { var = DHGE_DEI_oil_leverage min = 0 max = 100 }
+		set_temp_variable = { money_to_gain = 45 }
+		add_money_with_inflation_included_with_tooltip_effect = yes
+		JAP = { add_opinion_modifier = { target = DEI modifier = small_increase } }
+		}
+		ai_will_do = {
+		factor = 10
+		modifier = { factor = 2 has_active_mission = DHGE_DEI_mission_tokyo_oil_ultimatum }
+		}
+	}
+
+	DHGE_DEI_dec_enforce_aviation_fuel_ban = {
+		icon = GFX_decision_GENERIC_Deny_Oil
+		allowed = { original_tag = DEI }
+		visible = {
+		controls_state = 672
+		country_exists = JAP
+		NOT = { has_war_with = JAP }
+		}
+		cost = 30
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+		set_country_flag = DHGE_DEI_oil_crisis_resolved
+		add_to_variable = { DHGE_DEI_oil_leverage = 12 }
+		clamp_variable = { var = DHGE_DEI_oil_leverage min = 0 max = 100 }
+		add_to_variable = { DHGE_DEI_jap_pressure = 10 }
+		clamp_variable = { var = DHGE_DEI_jap_pressure min = 0 max = 100 }
+		if = { limit = { country_exists = USA } USA = { add_opinion_modifier = { target = DEI modifier = small_increase } } }
+		if = { limit = { country_exists = ENG } ENG = { add_opinion_modifier = { target = DEI modifier = small_increase } } }
+		JAP = { add_opinion_modifier = { target = DEI modifier = small_decrease } }
+		}
+		ai_will_do = {
+		factor = 14
+		modifier = { factor = 2 has_country_flag = DHGE_DEI_path_loyalist }
+		}
+	}
+
+	DHGE_DEI_dec_execute_oilfield_scorched_earth = {
+		icon = GFX_decision_GENERIC_Detonate
+		allowed = { original_tag = DEI }
+		visible = {
+		has_country_flag = DHGE_DEI_scorched_earth_ready
+		has_war = yes
+		NOT = { has_country_flag = DHGE_DEI_scorched_earth_triggered }
+		}
+		available = {
+		has_war = yes
+		OR = {
+		controls_state = 672
+		controls_state = 334
+		}
+		}
+		cost = 15
+		fire_only_once = yes
+		complete_effect = {
+		set_country_flag = DHGE_DEI_scorched_earth_triggered
+		add_war_support = 0.08
+		add_command_power = 35
+		if = {
+		limit = { controls_state = 672 }
+		672 = {
+		damage_building = { type = synthetic_refinery damage = 1.0 }
+		damage_building = { type = infrastructure damage = 1.0 }
+		}
+		}
+		if = {
+		limit = { controls_state = 334 }
+		334 = {
+		damage_building = { type = infrastructure damage = 1.0 }
+		}
+		}
+		country_event = { id = DHGE_dei.44 }
+		}
+		ai_will_do = {
+		factor = 0
+		modifier = { add = 25 surrender_progress > 0.20 }
+		}
+	}
+
+}
+
+DHGE_dei_archipelago_defense_cat = {
+	DHGE_DEI_dec_fortify_palembang_balikpapan_aa = {
+		icon = GFX_decision_GENERIC_Study_Plans
+		allowed = { original_tag = DEI }
+		visible = {
+		OR = {
+		controls_state = 672
+		controls_state = 334
+		}
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 240
+		remove_effect = {
+		if = {
+		limit = { controls_state = 672 }
+		672 = {
+		add_building_construction = { type = anti_air_building level = 1 instant_build = yes }
+		add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 12268 }
+		}
+		}
+		if = {
+		limit = { controls_state = 334 }
+		334 = {
+		add_building_construction = { type = anti_air_building level = 1 instant_build = yes }
+		add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 10237 }
+		}
+		}
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_DEI_dec_java_sea_minefield_barrage = {
+		icon = GFX_decision_GENERIC_naval_mine_defense
+		allowed = { original_tag = DEI }
+		visible = {
+		controls_state = 335
+		controls_state = 1294
+		}
+		cost = 30
+		days_remove = 40
+		days_re_enable = 220
+		remove_effect = {
+		navy_experience = 15
+		335 = { add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 7381 } }
+		1294 = { add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 4608 } }
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_DEI_dec_abda_joint_convoy_escort = {
+		icon = GFX_decision_GENERIC_Intelligence_Sharing
+		allowed = { original_tag = DEI }
+		visible = {
+		has_completed_focus = DHGE_DEI_abdacom_lembang_headquarters
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 200
+		remove_effect = {
+		navy_experience = 12
+		add_equipment_to_stockpile = { type = convoy_1 amount = 18 }
+		if = { limit = { country_exists = AST NOT = { has_war_with = AST } } AST = { add_opinion_modifier = { target = DEI modifier = small_increase } } }
+		if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { add_opinion_modifier = { target = DEI modifier = small_increase } } }
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_DEI_dec_volksraad_war_bonds = {
+		icon = GFX_decision_GENERIC_War_Bonds
+		allowed = { original_tag = DEI }
+		visible = {
+		controls_state = 335
+		}
+		cost = 35
+		days_remove = 50
+		days_re_enable = 210
+		remove_effect = {
+		set_temp_variable = { money_to_gain = 50 }
+		add_money_with_inflation_included_with_tooltip_effect = yes
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1000 }
+		add_equipment_to_stockpile = { type = Support_equipment_1 amount = 50 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_DEI_dec_expand_stadswacht_militia = {
+		icon = GFX_decision_GENERIC_War_Propaganda
+		allowed = { original_tag = DEI }
+		visible = {
+		OR = {
+		has_completed_focus = DHGE_DEI_inheemse_militie_expansion
+		has_completed_focus = DHGE_DEI_peoples_archipelago_vanguard
+		has_war = yes
+		}
+		}
+		cost = 30
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+		add_manpower = 12000
+		army_experience = 10
+		add_to_variable = { DHGE_DEI_nationalist_fervor = 5 }
+		clamp_variable = { var = DHGE_DEI_nationalist_fervor min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+}
+

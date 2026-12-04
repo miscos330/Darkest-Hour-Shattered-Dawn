@@ -1,0 +1,337 @@
+# Darkest Hour: Shattered Dawn (v1.2) - Communist China (PRC) & Full 1933-1949 KMT-CCP Civil War Hooks
+# Strictly event-driven (on_startup, on_war_relation_added) + lightweight on_monthly_PRC. ZERO on_daily!
+
+on_actions = {
+	on_startup = {
+		effect = {
+			# Initialize shared 3-Act KMT-CCP Civil War & United Front global variables
+			set_variable = { global.DHGE_cw_blockhouse_level = 1 }
+			set_variable = { global.DHGE_uf_cooperation = 25 }
+			set_variable = { global.DHGE_uf_friction = 30 }
+
+			PRC = {
+				set_variable = { DHGE_prc_soviet_morale = 60 }
+				set_variable = { DHGE_prc_land_reform_level = 0 }
+				set_variable = { DHGE_prc_guerrilla_bases = 0 }
+
+				# Otto Braun (Li De) starts active in Ruijin alongside Bo Gu until Zunyi Conference
+				set_country_flag = DHGE_PRC_cab_otto_braun_unlocked
+				set_country_flag = DHGE_prc_act1_active
+				if = { limit = { has_start_date < 1937.7.7 } set_cosmetic_tag = PRC_CSR }
+
+				# Generate live save/reload-safe instances of the 4 additional historical PRC figures
+				generate_character = {
+					token_base = DHGE_PRC_cab_otto_braun
+					name = DHGE_PRC_Otto_Braun
+					portraits = {
+						civilian = { large = "GFX_P_GER_Otto_Braun_0" small = "GFX_idea_Otto_Braun" }
+						army = { large = "GFX_P_GER_Otto_Braun_0" small = "GFX_idea_Otto_Braun" }
+					}
+					advisor = {
+						slot = High_Command
+						idea_token = adv
+						visible = { has_country_flag = DHGE_PRC_cab_otto_braun_unlocked }
+						available = { has_country_flag = DHGE_PRC_cab_otto_braun_unlocked }
+						traits = { CoStaff_Fortifications_Supporter }
+					}
+					corps_commander = {
+						visible = { has_country_flag = DHGE_PRC_cab_otto_braun_unlocked }
+						traits = { inflexible_strategist career_officer }
+						skill = 2
+						attack_skill = 1
+						defense_skill = 3
+						planning_skill = 2
+						logistics_skill = 2
+					}
+				}
+				generate_character = {
+					token_base = DHGE_PRC_cab_chen_yi
+					name = DHGE_PRC_Chen_Yi
+					portraits = {
+						civilian = { large = "GFX_M_PRC_Chen_Yi_0" small = "GFX_idea_Chen_Yi" }
+						army = { large = "GFX_M_PRC_Chen_Yi_0" small = "GFX_idea_Chen_Yi" }
+					}
+					advisor = {
+						slot = Foreign_Minister
+						idea_token = adv
+						visible = { has_country_flag = DHGE_PRC_cab_chen_yi_unlocked }
+						available = { has_country_flag = DHGE_PRC_cab_chen_yi_unlocked }
+						traits = { FM_Ideological_Crusader }
+					}
+					field_marshal = {
+						visible = { has_country_flag = DHGE_PRC_cab_chen_yi_unlocked }
+						traits = { organizer inspirational_leader infantry_officer }
+						skill = 4
+						attack_skill = 3
+						defense_skill = 3
+						planning_skill = 4
+						logistics_skill = 4
+					}
+				}
+				generate_character = {
+					token_base = DHGE_PRC_cab_su_yu
+					name = DHGE_PRC_Su_Yu
+					portraits = {
+						civilian = { large = "GFX_M_PRC_Xu_Haidong_0" small = "GFX_idea_Generic_Minister" }
+						army = { large = "GFX_M_PRC_Xu_Haidong_0" small = "GFX_idea_Generic_Minister" }
+					}
+					advisor = {
+						slot = Chief_of_Staff
+						idea_token = adv
+						visible = { has_country_flag = DHGE_PRC_cab_su_yu_unlocked }
+						available = { has_country_flag = DHGE_PRC_cab_su_yu_unlocked }
+						traits = { CoStaff_Counterattack_Genius }
+					}
+					corps_commander = {
+						visible = { has_country_flag = DHGE_PRC_cab_su_yu_unlocked }
+						traits = { brilliant_strategist trickster infantry_leader }
+						skill = 5
+						attack_skill = 5
+						defense_skill = 4
+						planning_skill = 5
+						logistics_skill = 3
+					}
+				}
+				generate_character = {
+					token_base = DHGE_PRC_cab_deng_xiaoping
+					name = DHGE_PRC_Deng_Xiaoping
+					portraits = {
+						civilian = { large = "GFX_P_PRC_Zhang_Wentian_0" small = "GFX_idea_Deng_Xiaoping" }
+						army = { large = "GFX_P_PRC_Zhang_Wentian_0" small = "GFX_idea_Deng_Xiaoping" }
+					}
+					advisor = {
+						slot = Armaments_Minister
+						idea_token = adv
+						visible = { has_country_flag = DHGE_PRC_cab_deng_xiaoping_unlocked }
+						available = { has_country_flag = DHGE_PRC_cab_deng_xiaoping_unlocked }
+						traits = { AM_Administrative_Genius }
+					}
+					corps_commander = {
+						visible = { has_country_flag = DHGE_PRC_cab_deng_xiaoping_unlocked }
+						traits = { organizer politically_connected hill_fighter }
+						skill = 3
+						attack_skill = 3
+						defense_skill = 3
+						planning_skill = 4
+						logistics_skill = 4
+					}
+				}
+
+				if = {
+					limit = { NOT = { has_power_balance = { id = DHGE_bop_PRC } } }
+					set_power_balance = {
+						id = DHGE_bop_PRC
+						set_value = -0.10
+					}
+				}
+
+				# Opening 1933 Six-Soviet Briefing
+				if = {
+					limit = { has_start_date < 1934.1.1 }
+					country_event = { id = DHGE_prc_cw.1 days = 2 }
+				}
+			}
+		}
+	}
+
+	on_war_relation_added = {
+		effect = {
+			# Pre-1937 full-scale KMT-CCP war fires PRC diplomatic shockwave (CHI gets DHGE_dmz.1 automatically)
+			if = {
+				limit = {
+					date < 1937.7.7
+					OR = {
+						AND = { ROOT = { original_tag = PRC } FROM = { original_tag = CHI } }
+						AND = { ROOT = { original_tag = CHI } FROM = { original_tag = PRC } }
+					}
+					NOT = { has_global_flag = DHGE_prc_chi_full_war_early }
+				}
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						PRC = { is_ai = yes }
+						CHI = { is_ai = yes }
+					}
+					PRC = { white_peace = CHI }
+					log = "DHGE_PRC_CW pre1937_historical_guard=white_peace date=[GetDateText]"
+				}
+				else = {
+					set_global_flag = DHGE_prc_chi_full_war_early
+					PRC = { country_event = { id = DHGE_prc_cw.34 days = 1 } }
+					log = "DHGE_PRC_CW early_full_civil_war=triggered dmz_engine_linked=yes"
+				}
+			}
+
+			# Sino-Japanese War outbreak unlocks Act II transition for PRC if still in Act I
+			if = {
+				limit = {
+					OR = {
+						AND = { ROOT = { original_tag = PRC } FROM = { original_tag = JAP } }
+						AND = { ROOT = { original_tag = JAP } FROM = { original_tag = PRC } }
+						AND = { ROOT = { original_tag = CHI } FROM = { original_tag = JAP } }
+						AND = { ROOT = { original_tag = JAP } FROM = { original_tag = CHI } }
+					}
+					country_exists = PRC
+					PRC = {
+						NOT = { has_country_flag = DHGE_prc_act2_loaded }
+						NOT = { has_country_flag = DHGE_prc_act2_prompted }
+					}
+				}
+				PRC = {
+					set_country_flag = DHGE_prc_act2_prompted
+					country_event = { id = DHGE_prc_cw.35 days = 5 }
+				}
+			}
+		}
+	}
+
+	on_monthly_PRC = {
+		effect = {
+			# 1. Nov 1933 Fujian 19th Route Army Uprising historic fork
+			if = {
+				limit = {
+					date > 1933.11.18
+					has_start_date < 1934.1.1
+					NOT = { has_country_flag = DHGE_prc_fujian_event_fired }
+					NOT = { has_country_flag = DHGE_prc_act2_loaded }
+				}
+				set_country_flag = DHGE_prc_fujian_event_fired
+				country_event = { id = DHGE_prc_cw.10 days = 2 }
+			}
+
+			# 2. Oct 1934 Interactive Long March departure if Central Soviet not saved via Fujian
+			if = {
+				limit = {
+					date > 1934.10.10
+					has_start_date < 1934.10.16
+					NOT = { has_country_flag = DHGE_prc_long_march_handled }
+					NOT = { has_country_flag = DHGE_prc_fujian_saved_soviet }
+					NOT = { has_country_flag = DHGE_prc_act2_loaded }
+					862 = { is_owned_by = PRC }
+				}
+				set_country_flag = DHGE_prc_long_march_handled
+				country_event = { id = DHGE_prc_cw.15 days = 2 }
+			}
+
+			# 3. Jan 1935 Zunyi Conference automatic check during Long March
+			if = {
+				limit = {
+					date > 1935.1.10
+					has_country_flag = DHGE_prc_long_march_active
+					NOT = { has_country_flag = DHGE_prc_zunyi_held }
+				}
+				set_country_flag = DHGE_prc_zunyi_held
+				country_event = { id = DHGE_prc_cw.18 days = 2 }
+			}
+
+			# 4. Jun 1935 Maoergai Junction & Zhang Guotao Split
+			if = {
+				limit = {
+					date > 1935.6.15
+					has_country_flag = DHGE_prc_long_march_active
+					NOT = { has_country_flag = DHGE_prc_maoergai_fired }
+				}
+				set_country_flag = DHGE_prc_maoergai_fired
+				country_event = { id = DHGE_prc_cw.22 days = 3 }
+			}
+
+			# 5. Sep 1935 Lazikou Breakthrough (links GSU 920)
+			if = {
+				limit = {
+					date > 1935.9.12
+					has_country_flag = DHGE_prc_long_march_active
+					NOT = { has_country_flag = DHGE_prc_lazikou_fired }
+				}
+				set_country_flag = DHGE_prc_lazikou_fired
+				country_event = { id = DHGE_prc_cw.25 days = 2 }
+			}
+
+			# 6. Oct 1935 Arrival at Wuqizhen / Shaanbei (622) — respects GSU 828!
+			if = {
+				limit = {
+					date > 1935.10.18
+					has_country_flag = DHGE_prc_long_march_active
+					NOT = { has_country_flag = DHGE_prc_yanan_arrived }
+				}
+				set_country_flag = DHGE_prc_yanan_arrived
+				country_event = { id = DHGE_prc_cw.27 days = 2 }
+			}
+
+			# 7. Dec 1936 Xi'an Settlement -> offer Act II transition
+			if = {
+				limit = {
+					has_global_flag = DHGE_xian_settled
+					NOT = { has_country_flag = DHGE_prc_act2_loaded }
+					NOT = { has_country_flag = DHGE_prc_act2_prompted }
+				}
+				set_country_flag = DHGE_prc_act2_prompted
+				country_event = { id = DHGE_prc_cw.35 days = 4 }
+			}
+
+			# 8. Act II 1941.1 Wannan (New Fourth Army) Friction Crisis
+			if = {
+				limit = {
+					has_country_flag = DHGE_prc_act2_loaded
+					NOT = { has_country_flag = DHGE_prc_wannan_fired }
+					NOT = { has_country_flag = DHGE_prc_act3_loaded }
+					country_exists = CHI
+					OR = {
+						date > 1941.1.4
+						check_variable = { var = global.DHGE_uf_friction value = 75 compare = greater_than_or_equals }
+					}
+				}
+				set_country_flag = DHGE_prc_wannan_fired
+				country_event = { id = DHGE_prc_cw.55 days = 2 }
+			}
+
+			# 9. Act II 1944.7 US Army Observation Group ("Dixie Mission")
+			if = {
+				limit = {
+					has_country_flag = DHGE_prc_act2_loaded
+					date > 1944.7.15
+					NOT = { has_country_flag = DHGE_prc_dixie_fired }
+					USA = { exists = yes has_war_with = JAP }
+				}
+				set_country_flag = DHGE_prc_dixie_fired
+				country_event = { id = DHGE_prc_cw.64 days = 3 }
+			}
+
+			# 10. Postwar 1945.8+ -> Act III Postwar Crossroads (Chongqing / Manchuria / Marshall)
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_prc_act3_loaded }
+					NOT = { has_country_flag = DHGE_prc_act3_prompted }
+					OR = {
+						has_global_flag = Victory_Over_Japan_Day
+						AND = {
+							date > 1945.8.15
+							NOT = { has_war_with = JAP }
+						}
+					}
+				}
+				set_country_flag = DHGE_prc_act3_prompted
+				set_global_flag = DHGE_prc_act3_started
+				country_event = { id = DHGE_prc_cw.70 days = 3 }
+			}
+
+			# 11. Mainland Victory -> Act IV Founding of New China
+			if = {
+				limit = {
+					has_country_flag = DHGE_prc_act3_loaded
+					NOT = { has_country_flag = DHGE_prc_act4_loaded }
+					NOT = { has_country_flag = DHGE_prc_act4_prompted }
+					608 = { is_controlled_by = PRC }
+					613 = { is_controlled_by = PRC }
+					OR = {
+						NOT = { country_exists = CHI }
+						NOT = { has_war_with = CHI }
+						CHI = { surrender_progress > 0.70 }
+					}
+				}
+				set_country_flag = DHGE_prc_act4_prompted
+				set_global_flag = DHGE_prc_act4_started
+				country_event = { id = DHGE_prc_cw.100 days = 3 }
+			}
+		}
+	}
+}

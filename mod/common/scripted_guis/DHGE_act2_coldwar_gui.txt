@@ -1,0 +1,80 @@
+# Darkest Hour: Shattered Dawn - Act II ("Shattered Order") Standalone O(1) Cold War Ledger & ALERT 5-1 HUD
+# Physically separate from DHGE_v20_boards.gui; [sgui-dirty-guard] compliant; zero log statements!
+
+scripted_gui = {
+	DHGE_act2_coldwar_ledger_window = {
+		context_type = player_context
+		window_name = "DHGE_act2_coldwar_ledger_window"
+		dirty = DHGE_act2_gui_dirty
+		visible = {
+			is_ai = no
+			check_variable = { DHGE_act2_ledger_open = 1 }
+		}
+
+		effects = {
+			DHGE_act2_cw_close_btn_click = {
+				set_variable = { DHGE_act2_ledger_open = 0 }
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			DHGE_act2_cw_refresh_btn_click = {
+				DHGE_act2_recalc_scoreboard_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			DHGE_act2_cw_hotline_btn_click = {
+				add_political_power = -35
+				set_country_flag = { flag = DHGE_act2_cd_hotline days = 90 value = 1 }
+				DHGE_act2_deescalate_alert_effect = yes
+				add_timed_idea = { idea = DHGE_act2_detente_accord days = 120 }
+				add_stability = 0.02
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			DHGE_act2_cw_alert_drill_btn_click = {
+				add_command_power = -25
+				set_country_flag = { flag = DHGE_act2_cd_drill days = 120 value = 1 }
+				add_war_support = 0.03
+				if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 25 } }
+				else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 25 } }
+				else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 25 } }
+				add_to_variable = { global.DHGE_act2_crisis_heat = 8 }
+				clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+				DHGE_act2_recalc_scoreboard_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			DHGE_act2_cw_proxy_aid_btn_click = {
+				add_political_power = -30
+				set_country_flag = { flag = DHGE_act2_cd_proxy_aid days = 90 value = 1 }
+				add_timed_idea = { idea = DHGE_act2_proxy_volunteer_corps days = 90 }
+				if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 20 } }
+				else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 20 } }
+				else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 20 } }
+				DHGE_act2_recalc_scoreboard_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+		}
+
+		triggers = {
+			DHGE_act2_cw_hotline_btn_click_enabled = {
+				has_global_flag = DHGE_act2_active
+				has_political_power > 34
+				check_variable = { global.DHGE_act2_alert_level < 5 }
+				NOT = { has_country_flag = DHGE_act2_cd_hotline }
+			}
+			DHGE_act2_cw_alert_drill_btn_click_enabled = {
+				has_global_flag = DHGE_act2_active
+				command_power > 24
+				NOT = { has_country_flag = DHGE_act2_cd_drill }
+			}
+			DHGE_act2_cw_proxy_aid_btn_click_enabled = {
+				has_global_flag = DHGE_act2_active
+				has_political_power > 29
+				NOT = { has_country_flag = DHGE_act2_cd_proxy_aid }
+			}
+		}
+
+		ai_enabled = { always = no }
+	}
+}

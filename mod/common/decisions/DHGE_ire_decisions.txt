@@ -1,0 +1,202 @@
+# Darkest Hour: Shattered Dawn — Ireland (IRE) Economic War, Emergency & Coastwatching Decisions
+
+DHGE_ire_emergency_cat = {
+	DHGE_IRE_mission_atlantic_supply_squeeze = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = IRE }
+		activation = {
+			original_tag = IRE
+			has_country_flag = DHGE_IRE_emergency_active
+			ENG = { has_war_with = GER }
+			NOT = { has_war_with = ENG }
+			NOT = { has_war_with = GER }
+			NOT = { has_country_flag = DHGE_IRE_supply_secured }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_IRE_supply_secured
+				has_war = yes
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 180
+		complete_effect = {
+			add_stability = 0.05
+			add_political_power = 40
+			subtract_from_variable = { DHGE_IRE_supply_strain = 15 }
+			clamp_variable = { var = DHGE_IRE_supply_strain min = 0 max = 100 }
+		}
+		timeout_effect = {
+			add_to_variable = { DHGE_IRE_supply_strain = 15 }
+			clamp_variable = { var = DHGE_IRE_supply_strain min = 0 max = 100 }
+			add_stability = -0.04
+			country_event = { id = DHGE_ire.39 }
+		}
+	}
+
+	DHGE_IRE_dec_charter_irish_shipping_hulls = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = IRE }
+		visible = {
+			OR = {
+				has_country_flag = DHGE_IRE_emergency_active
+				has_completed_focus = DHGE_IRE_lemass_irish_shipping_ltd
+			}
+		}
+		cost = 25
+		days_remove = 50
+		days_re_enable = 180
+		remove_effect = {
+			set_country_flag = DHGE_IRE_supply_secured
+			subtract_from_variable = { DHGE_IRE_supply_strain = 14 }
+			clamp_variable = { var = DHGE_IRE_supply_strain min = 0 max = 100 }
+			add_equipment_to_stockpile = { type = convoy_1 amount = 20 }
+			add_stability = 0.03
+		}
+		ai_will_do = {
+			factor = 16
+			modifier = { factor = 3 has_active_mission = DHGE_IRE_mission_atlantic_supply_squeeze }
+		}
+	}
+
+	DHGE_IRE_dec_compulsory_tillage_and_turf = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = IRE }
+		visible = {
+			controls_state = 113
+			controls_state = 135
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			set_country_flag = DHGE_IRE_supply_secured
+			subtract_from_variable = { DHGE_IRE_supply_strain = 12 }
+			clamp_variable = { var = DHGE_IRE_supply_strain min = 0 max = 100 }
+			set_temp_variable = { money_to_gain = 35 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_stability = 0.02
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_IRE_dec_g2_counter_espionage_sweep = {
+		icon = GFX_decision_GENERIC_Intelligence_Sharing
+		allowed = { original_tag = IRE }
+		visible = {
+			has_completed_focus = DHGE_IRE_curragh_internment_and_g2
+		}
+		cost = 30
+		days_remove = 40
+		days_re_enable = 210
+		remove_effect = {
+			add_stability = 0.04
+			add_political_power = 30
+			army_experience = 8
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_IRE_dec_blacksod_weather_dispatches = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = IRE }
+		visible = {
+			has_completed_focus = DHGE_IRE_donegal_air_corridor
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
+		}
+		cost = 20
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			set_country_flag = DHGE_IRE_supply_secured
+			ENG = { add_opinion_modifier = { target = IRE modifier = small_increase } }
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = { add_opinion_modifier = { target = IRE modifier = small_increase } }
+			}
+			set_temp_variable = { money_to_gain = 30 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		ai_will_do = { factor = 14 }
+	}
+}
+
+DHGE_ire_defense_cat = {
+	DHGE_IRE_dec_fortify_cobh_and_berehaven = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = IRE }
+		visible = {
+			controls_state = 135
+			has_completed_focus = DHGE_IRE_1938_anglo_irish_treaty_ports
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			135 = {
+				add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 7394 }
+				add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 6313 }
+			}
+			army_experience = 10
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_IRE_dec_fortify_lough_swilly_and_dublin = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = IRE }
+		visible = {
+			controls_state = 134
+			controls_state = 113
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			134 = {
+				add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 15726 }
+			}
+			113 = {
+				add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 11293 }
+			}
+			army_experience = 10
+		}
+		ai_will_do = { factor = 12 }
+	}
+
+	DHGE_IRE_dec_curragh_ldf_mobilization_drill = {
+		icon = GFX_decision_generic_military
+		allowed = { original_tag = IRE }
+		visible = {
+			has_completed_focus = DHGE_IRE_oglaigh_na_heireann_expansion
+		}
+		cost = 30
+		days_remove = 35
+		days_re_enable = 210
+		remove_effect = {
+			add_manpower = 15000
+			army_experience = 12
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 600 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_IRE_dec_emergency_munitions_purchase = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = IRE }
+		visible = {
+			controls_state = 113
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 750 }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 }
+			add_equipment_to_stockpile = { type = Anti_Aircraft_Gun_equipment_1935 amount = 40 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+}

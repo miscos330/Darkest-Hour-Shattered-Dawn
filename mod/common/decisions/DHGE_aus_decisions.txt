@@ -1,0 +1,312 @@
+# Darkest Hour: Shattered Dawn — Austria (AUS) Decisions & Danube Survival Triangle
+DHGE_aus_danube_cat = {
+	DHGE_AUS_mission_nazi_subversion = {
+		icon = GFX_decision_generic_prepare_civil_war
+		allowed = { original_tag = AUS }
+		activation = {
+			original_tag = AUS
+			date > 1933.6.1
+			is_subject = no
+			NOT = { has_country_flag = DHGE_AUS_seyss_inquart_path }
+			NOT = { has_country_flag = DHGE_AUS_subversion_contained }
+			NOT = { has_war_with = GER }
+			country_exists = GER
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_AUS_subversion_contained
+				has_country_flag = DHGE_AUS_seyss_inquart_path
+				has_war_with = GER
+			}
+		}
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 240
+		complete_effect = {
+			add_stability = 0.05
+			add_political_power = 40
+			subtract_from_variable = { DHGE_AUS_ger_infiltration = 15 }
+			clamp_variable = { var = DHGE_AUS_ger_infiltration min = 0 max = 100 }
+		}
+		timeout_effect = {
+			add_stability = -0.05
+			add_popularity = { ideology = fascist popularity = 0.04 }
+			add_to_variable = { DHGE_AUS_ger_infiltration = 12 }
+			clamp_variable = { var = DHGE_AUS_ger_infiltration min = 0 max = 100 }
+			country_event = { id = DHGE_aus.5 }
+		}
+	}
+
+	DHGE_AUS_dec_counter_border_raids = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = AUS }
+		visible = {
+			is_subject = no
+			NOT = { has_country_flag = DHGE_AUS_seyss_inquart_path }
+		}
+		available = {
+			controls_state = 1197
+			controls_state = 152
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			set_country_flag = DHGE_AUS_subversion_contained
+			subtract_from_variable = { DHGE_AUS_ger_infiltration = 15 }
+			clamp_variable = { var = DHGE_AUS_ger_infiltration min = 0 max = 100 }
+			add_stability = 0.03
+			add_war_support = 0.03
+			add_popularity = { ideology = fascist popularity = -0.03 }
+		}
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 3
+				has_active_mission = DHGE_AUS_mission_nazi_subversion
+			}
+		}
+	}
+
+	DHGE_AUS_dec_brenner_staff_talks = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = AUS }
+		visible = {
+			has_completed_focus = DHGE_AUS_rome_protocols
+			country_exists = ITA
+			NOT = { has_war_with = ITA }
+			NOT = { has_country_flag = DHGE_AUS_seyss_inquart_path }
+		}
+		available = {
+			controls_state = 153
+			controls_state = 1416
+		}
+		cost = 40
+		days_remove = 35
+		days_re_enable = 240
+		remove_effect = {
+			add_to_variable = { DHGE_AUS_ita_backing = 12 }
+			clamp_variable = { var = DHGE_AUS_ita_backing min = 0 max = 100 }
+			153 = {
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			ITA = {
+				add_opinion_modifier = { target = AUS modifier = small_increase }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_AUS_dec_rome_grain_and_steel = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = AUS }
+		visible = {
+			has_completed_focus = DHGE_AUS_rome_protocols
+			country_exists = HUN
+			NOT = { has_war_with = HUN }
+		}
+		cost = 35
+		days_remove = 60
+		days_re_enable = 270
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 35 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_stability = 0.02
+			HUN = { add_opinion_modifier = { target = AUS modifier = small_increase } }
+			if = {
+				limit = { country_exists = ITA NOT = { has_war_with = ITA } }
+				ITA = { add_opinion_modifier = { target = AUS modifier = small_increase } }
+			}
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_AUS_dec_heimwehr_parade = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { original_tag = AUS }
+		visible = {
+			NOT = { has_country_flag = DHGE_AUS_democratic_revival }
+			NOT = { has_country_flag = DHGE_AUS_seyss_inquart_path }
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 210
+		remove_effect = {
+			add_to_variable = { DHGE_AUS_front_loyalty = 10 }
+			clamp_variable = { var = DHGE_AUS_front_loyalty min = 0 max = 100 }
+			add_war_support = 0.04
+			add_command_power = 15
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_AUS_dec_schutzbund_civic_watch = {
+		icon = GFX_decision_eng_trade_unions_support
+		allowed = { original_tag = AUS }
+		visible = {
+			OR = {
+				has_country_flag = DHGE_AUS_compromise_talks
+				has_country_flag = DHGE_AUS_democratic_revival
+			}
+		}
+		available = {
+			controls_state = 1651
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 210
+		remove_effect = {
+			add_stability = 0.04
+			add_war_support = 0.03
+			subtract_from_variable = { DHGE_AUS_ger_infiltration = 8 }
+			clamp_variable = { var = DHGE_AUS_ger_infiltration min = 0 max = 100 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 600 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_AUS_dec_offset_thousand_mark_ban = {
+		icon = GFX_decision_generic_decision
+		allowed = { original_tag = AUS }
+		visible = {
+			has_idea = AUS_German_Boycott
+		}
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			remove_ideas = AUS_German_Boycott
+			add_stability = 0.04
+			153 = { add_extra_state_shared_building_slots = 1 }
+		}
+		ai_will_do = { factor = 25 }
+	}
+}
+
+DHGE_aus_crown_cat = {
+	DHGE_AUS_dec_traun_line_bunkers = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = AUS }
+		visible = {
+			OR = {
+				has_completed_focus = DHGE_AUS_jansa_defense_plan
+				has_completed_focus = DHGE_AUS_danube_workers_defense_belt
+				has_completed_focus = DHGE_AUS_kuk_army_revival
+			}
+		}
+		available = {
+			controls_state = 1197
+			controls_state = 1201
+		}
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			1197 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			1201 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			army_experience = 10
+		}
+		ai_will_do = { factor = 15 }
+	}
+
+	DHGE_AUS_dec_salzburg_tyrol_forts = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = AUS }
+		visible = {
+			OR = {
+				has_completed_focus = DHGE_AUS_jansa_defense_plan
+				has_completed_focus = DHGE_AUS_alpine_frontmiliz
+				has_completed_focus = DHGE_AUS_danube_workers_defense_belt
+			}
+		}
+		available = {
+			controls_state = 152
+			controls_state = 153
+			controls_state = 977
+		}
+		cost = 45
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			152 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			153 = {
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			977 = {
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+		}
+		ai_will_do = { factor = 15 }
+	}
+
+	DHGE_AUS_dec_steyr_ordnance_contract = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = AUS }
+		visible = {
+			has_completed_focus = DHGE_AUS_steyr_daimler_puch
+		}
+		available = {
+			controls_state = 1197
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 240
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1200 }
+			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 120 }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_AUS_dec_habsburg_legitimist_emissaries = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = AUS }
+		visible = {
+			has_country_flag = DHGE_AUS_habsburg_path
+		}
+		cost = 40
+		days_remove = 45
+		days_re_enable = 240
+		remove_effect = {
+			add_political_power = 30
+			if = {
+				limit = { country_exists = HUN NOT = { has_war_with = HUN } }
+				HUN = { add_opinion_modifier = { target = AUS modifier = medium_increase } }
+			}
+			if = {
+				limit = { country_exists = CZE NOT = { has_war_with = CZE } }
+				CZE = { add_opinion_modifier = { target = AUS modifier = small_increase } }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_AUS_dec_vienna_municipal_housing = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = AUS }
+		visible = {
+			has_country_flag = DHGE_AUS_democratic_revival
+		}
+		available = {
+			controls_state = 1651
+			controls_state = 4
+		}
+		cost = 40
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			1651 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			add_stability = 0.05
+		}
+		ai_will_do = { factor = 12 }
+	}
+}

@@ -3,6 +3,7 @@ param(
     [string]$Profile,                 # start only: a key of profiles.json
     [string]$Session,                 # session name, e.g. 20261130_m0_dh ; folder tests\runs\<Session>
     [double]$MinFreeGB = 20,          # minimum free commit memory before launching
+    [switch]$NoDebug,                 # start: launch without -debug_mode (clean screenshots)
     [switch]$DryRun,                  # start: do every check and write the plan, change nothing, launch nothing
     [string]$SandboxRoot              # self-test only: fake user folder, runs and backup under this folder; launches a dummy exe
 )
@@ -89,7 +90,7 @@ switch ($Mode) {
     $dlc = Get-Content "$User\dlc_load.json" -Raw -Encoding utf8 | ConvertFrom-Json
     $newDlc = [ordered]@{ enabled_mods = $mods; disabled_dlcs = @($dlc.disabled_dlcs) } | ConvertTo-Json -Depth 3
     $plan += "dlc_load.json -> $($mods -join ', ')"
-    $plan += "launch  $Exe -gdpr-compliant -debug_mode"
+    $plan += "launch  $Exe -gdpr-compliant$(if ($NoDebug) { '' } else { ' -debug_mode' })"
     if ($DryRun) { "DRY RUN (nothing changed). free commit $free GB"; $plan; return }
 
     New-Item -ItemType Directory -Force "$Out\before", $Cache | Out-Null
@@ -115,7 +116,8 @@ switch ($Mode) {
     WriteText $Active $Session
     [ordered]@{ session = $Session; profile = $Profile; mods = $mods; started = (Get-Date).ToString('s'); free_commit_gb = $free } |
         ConvertTo-Json | ForEach-Object { WriteText "$Out\session.json" $_ }
-    $proc = Start-Process $Exe -ArgumentList '-gdpr-compliant', '-debug_mode' -WorkingDirectory $Game -PassThru -WindowStyle $(if ($SandboxRoot) { 'Hidden' } else { 'Normal' })
+    $launchArgs = @('-gdpr-compliant') + $(if ($NoDebug) { @() } else { @('-debug_mode') })
+    $proc = Start-Process $Exe -ArgumentList $launchArgs -WorkingDirectory $Game -PassThru -WindowStyle $(if ($SandboxRoot) { 'Hidden' } else { 'Normal' })
     "started session $Session (profile $Profile, pid $($proc.Id), free commit $free GB)"
     $plan
 }

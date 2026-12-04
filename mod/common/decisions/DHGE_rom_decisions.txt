@@ -1,78 +1,379 @@
+# Darkest Hour: Shattered Dawn — Romania (ROM) Ploesti Oil Leverage & Statecraft Decisions
+# Verified ROM States: 46 Muntenia (Ploesti 36 oil), 76 Northern Transylvania, 77 Cadrilater,
+# 78 Bessarabia, 79 Moldova, 80 Northern Bukovina, 81 Oltenia, 82 Banat (Resita), 83 Crisana,
+# 84 Transilvania (Brasov/Hunedoara), 834 Northern Dobruja (Constanta), 835 Budjak, 836 Hotin,
+# 837 Southern Bukovina, 838 Secuimea, 839 Maramures.
+
 DHGE_rom_cat = {
-	DHGE_crisis_rom_oil = {
-		icon = GFX_decision_generic_political_discourse
+	DHGE_ROM_mission_camarilla_crisis = {
+		icon = GFX_decision_GENERIC_Argument
 		allowed = { original_tag = ROM }
-		activation = { date > 1935.5.1 NOT = { has_country_flag = DHGE_crisis_rom_oil_done } }
-		available = { has_country_flag = DHGE_crisis_rom_oil_defused }
+		activation = {
+			original_tag = ROM
+			date > 1935.3.1
+			has_idea = DHGE_ROM_spirit_camarilla_corruption
+			NOT = { has_country_flag = DHGE_ROM_camarilla_resolved }
+		}
+		available = {
+			OR = {
+				NOT = { has_idea = DHGE_ROM_spirit_camarilla_corruption }
+				has_country_flag = DHGE_ROM_camarilla_resolved
+			}
+		}
 		is_good = no
 		selectable_mission = no
-		days_mission_timeout = 270
+		days_mission_timeout = 330
 		complete_effect = {
-			set_country_flag = DHGE_crisis_rom_oil_done
+			set_country_flag = DHGE_ROM_camarilla_resolved
 			add_stability = 0.05
-			add_political_power = 40
+			add_political_power = 45
 		}
 		timeout_effect = {
-			set_country_flag = DHGE_crisis_rom_oil_done
-			add_stability = -0.06
-			add_political_power = -50
+			add_stability = -0.05
+			add_to_variable = { DHGE_ROM_legion_strength = 10 }
+			clamp_variable = { var = DHGE_ROM_legion_strength min = 0 max = 100 }
+			add_popularity = { ideology = fascist popularity = 0.04 }
 		}
 	}
-	DHGE_defuse_rom_oil = {
-		icon = GFX_decision_generic_decision
+
+	DHGE_ROM_dec_audit_palace_contracts = {
+		icon = GFX_decision_GENERIC_Issue_Currency
 		allowed = { original_tag = ROM }
-		visible = { has_active_mission = DHGE_crisis_rom_oil NOT = { has_country_flag = DHGE_crisis_rom_oil_defused } }
+		visible = {
+			has_idea = DHGE_ROM_spirit_camarilla_corruption
+		}
+		available = {
+			controls_state = 46
+		}
 		cost = 40
-		days_remove = 30
+		days_remove = 45
 		fire_only_once = yes
-		remove_effect = { set_country_flag = DHGE_crisis_rom_oil_defused }
+		remove_effect = {
+			set_country_flag = DHGE_ROM_camarilla_resolved
+			remove_ideas = DHGE_ROM_spirit_camarilla_corruption
+			subtract_from_variable = { DHGE_ROM_camarilla_grip = 15 }
+			clamp_variable = { var = DHGE_ROM_camarilla_grip min = 0 max = 100 }
+			add_stability = 0.05
+		}
 		ai_will_do = { factor = 25 }
 	}
-	DHGE_ROM_dec_oil_contract = {
-		icon = GFX_decision_generic_operation
+
+	DHGE_ROM_dec_fortify_carol_line_west = {
+		icon = GFX_decision_FRA_Maginot_line
 		allowed = { original_tag = ROM }
-		visible = { always = yes }
-		cost = 35
-		days_re_enable = 270
-		complete_effect = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		visible = {
+			has_completed_focus = DHGE_ROM_carol_line_frontier_survey
+			controls_state = 83
 		}
-		ai_will_do = { factor = 5 }
+		available = {
+			controls_state = 83
+		}
+		cost = 35
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			83 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			if = {
+				limit = { controls_state = 76 }
+				76 = {
+					add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+				}
+			}
+		}
+		ai_will_do = { factor = 18 }
 	}
-	DHGE_ROM_dec_mnt_drill = {
-		icon = GFX_decision_generic_operation
+
+	DHGE_ROM_dec_fortify_dniester_moldova = {
+		icon = GFX_decision_FRA_Maginot_line
 		allowed = { original_tag = ROM }
-		visible = { always = yes }
+		visible = {
+			has_completed_focus = DHGE_ROM_carol_line_frontier_survey
+			OR = {
+				controls_state = 78
+				controls_state = 79
+			}
+		}
+		available = {
+			controls_state = 79
+		}
+		cost = 35
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			79 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			if = {
+				limit = { controls_state = 78 }
+				78 = {
+					add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+				}
+			}
+		}
+		ai_will_do = { factor = 18 }
+	}
+
+	DHGE_ROM_dec_prepare_royal_palace_coup = {
+		icon = GFX_decision_GENERIC_Intelligence_Sharing
+		allowed = { original_tag = ROM }
+		visible = {
+			has_country_flag = DHGE_ROM_antonescu_regime
+			NOT = { has_country_flag = DHGE_ROM_august_23_coup_done }
+		}
+		available = {
+			controls_state = 46
+			OR = {
+				has_war_with = SOV
+				has_war_with = ENG
+				date > 1943.6.1
+			}
+		}
+		cost = 35
+		days_remove = 30
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = DHGE_ROM_palace_conspiracy_ready
+			add_political_power = 40
+			add_stability = 0.04
+			country_event = { id = DHGE_rom.64 days = 1 }
+		}
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 4
+				surrender_progress > 0.15
+			}
+		}
+	}
+
+	DHGE_ROM_dec_carpathian_alpine_maneuvers = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = ROM }
+		visible = {
+			has_completed_focus = DHGE_ROM_vanatori_de_munte_corps
+		}
+		available = {
+			controls_state = 84
+			controls_state = 79
+		}
 		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			army_experience = 14
-			add_command_power = 15
+		days_remove = 30
+		days_re_enable = 210
+		remove_effect = {
+			army_experience = 18
+			add_command_power = 20
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 10 }
 	}
-	DHGE_ROM_dec_iar_batch = {
+}
+
+DHGE_rom_v12_oil_cat = {
+	DHGE_ROM_dec_sell_oil_to_germany = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { original_tag = ROM }
+		visible = {
+			controls_state = 46
+			country_exists = GER
+			NOT = { has_war_with = GER }
+		}
+		available = {
+			controls_state = 46
+			NOT = { has_country_flag = DHGE_ROM_oil_export_locked }
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 55 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 80 producer = GER }
+			add_to_variable = { DHGE_ROM_oil_leverage = 8 }
+			clamp_variable = { var = DHGE_ROM_oil_leverage min = 0 max = 100 }
+			GER = { country_event = { id = DHGE_rom.61 days = 2 } }
+		}
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 3
+				is_in_faction_with = GER
+			}
+		}
+	}
+
+	DHGE_ROM_dec_sell_oil_to_britain = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { original_tag = ROM }
+		visible = {
+			controls_state = 46
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
+		}
+		available = {
+			controls_state = 46
+			controls_state = 834
+			NOT = { has_country_flag = DHGE_ROM_oil_export_locked }
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 60 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1200 producer = ENG }
+			add_to_variable = { DHGE_ROM_oil_leverage = 8 }
+			clamp_variable = { var = DHGE_ROM_oil_leverage min = 0 max = 100 }
+			ENG = { country_event = { id = DHGE_rom.62 days = 2 } }
+		}
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 0
+				is_in_faction_with = GER
+			}
+		}
+	}
+
+	DHGE_ROM_dec_sell_oil_to_france = {
+		icon = GFX_decision_GENERIC_Oil
+		allowed = { original_tag = ROM }
+		visible = {
+			controls_state = 46
+			country_exists = FRA
+			NOT = { has_war_with = FRA }
+		}
+		available = {
+			controls_state = 46
+			controls_state = 834
+			NOT = { has_country_flag = DHGE_ROM_oil_export_locked }
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 50 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 140 producer = FRA }
+			add_to_variable = { DHGE_ROM_oil_leverage = 6 }
+			clamp_variable = { var = DHGE_ROM_oil_leverage min = 0 max = 100 }
+			FRA = { country_event = { id = DHGE_rom.63 days = 2 } }
+		}
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_in_faction_with = GER
+			}
+		}
+	}
+
+	DHGE_ROM_dec_stockpile_strategic_crude = {
+		icon = GFX_decision_GENERIC_Deny_Oil
+		allowed = { original_tag = ROM }
+		visible = {
+			controls_state = 46
+		}
+		available = {
+			controls_state = 46
+		}
+		cost = 30
+		days_remove = 35
+		days_re_enable = 210
+		remove_effect = {
+			add_fuel = 15000
+			46 = {
+				add_building_construction = { type = fuel_silo level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = { factor = 8 }
+	}
+}
+
+DHGE_rom_v12_cabinet_cat = {
+	DHGE_ROM_dec_expand_resita_munitions = {
+		icon = GFX_decision_GENERIC_Open_New_Industrial_Jobs
+		allowed = { original_tag = ROM }
+		visible = {
+			has_completed_focus = DHGE_ROM_resita_hunedoara_steel
+		}
+		available = {
+			controls_state = 82
+			controls_state = 84
+		}
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			82 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			84 = {
+				add_resource = { type = steel amount = 8 }
+			}
+		}
+		ai_will_do = { factor = 15 }
+	}
+
+	DHGE_ROM_dec_commission_constanta_tankers = {
 		icon = GFX_decision_generic_operation
 		allowed = { original_tag = ROM }
-		visible = { always = yes }
+		visible = {
+			controls_state = 834
+		}
+		available = {
+			controls_state = 834
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 240
+		remove_effect = {
+			add_equipment_to_stockpile = { type = convoy_1 amount = 30 producer = ROM }
+			navy_experience = 10
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_ROM_dec_contain_legionary_nests = {
+		icon = GFX_decision_GENERIC_Anti_Fascist_Raid
+		allowed = { original_tag = ROM }
+		visible = {
+			NOT = { has_government = fascist }
+			NOT = { has_country_flag = DHGE_ROM_legion_path }
+		}
+		available = {
+			controls_state = 46
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 180
+		remove_effect = {
+			add_popularity = { ideology = fascist popularity = -0.06 }
+			subtract_from_variable = { DHGE_ROM_legion_strength = 12 }
+			clamp_variable = { var = DHGE_ROM_legion_strength min = 0 max = 100 }
+			add_stability = 0.04
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_ROM_dec_brasov_iar_batch = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = ROM }
+		visible = {
+			has_completed_focus = DHGE_ROM_brasov_iar_aviation_park
+		}
+		available = {
+			controls_state = 84
+		}
 		cost = 35
-		days_re_enable = 270
-		complete_effect = {
-			air_experience = 14
+		days_remove = 35
+		days_re_enable = 240
+		remove_effect = {
+			air_experience = 16
 			add_war_support = 0.02
+			84 = { add_building_construction = { type = air_base level = 1 instant_build = yes } }
 		}
-		ai_will_do = { factor = 5 }
-	}
-	DHGE_ROM_dec_constanta_sh = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = ROM }
-		visible = { always = yes }
-		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			add_equipment_to_stockpile = { type = convoy_1 amount = 25 }
-			navy_experience = 8
-		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 10 }
 	}
 }

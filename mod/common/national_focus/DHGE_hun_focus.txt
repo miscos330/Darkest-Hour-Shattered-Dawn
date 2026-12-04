@@ -1,1251 +1,1690 @@
-# Darkest Hour: Shattered Dawn v2.0 — Dedicated HUN Focus Tree (84 Focuses)
+# Darkest Hour: Shattered Dawn — Kingdom of Hungary (HUN) Cabinet-Driven Focus Tree (68 Focuses)
+# Verified DH HUN Core States: 43 Budapest, 154 Transtisza, 155 Transdanubia, 975 Del-Alfold, 976 Northern Hungary.
+# Verified DH Revision States: 664 Kosice, 1106 Uzhorod, 73 Podkarpatska Rus, 1108 Sobrance,
+# 76 Transilvania de Nord, 838 Secuimea, 839 Maramures, 45 Backa, 978 Baranja, 1384 Medimurje, 770 Prekmurje, 973 Burgenland.
+# Preserves AI plan focus IDs: DHGE_HUN_crossroads, DHGE_HUN_path_horthy, DHGE_HUN_ec_gyor_st, DHGE_HUN_mil_honved, DHGE_HUN_dip_review.
+
 focus_tree = {
 	id = DHGE_hun_tree
 	country = {
 		factor = 0
 		modifier = {
-			add = 22
+			add = 50
 			tag = HUN
 		}
 	}
 	default = no
-	continuous_focus_position = { x = 4600 y = 900 }
-	shared_focus = DHGE_GVAS_berlin_alignment
+	continuous_focus_position = { x = 4400 y = 900 }
+
+	# =====================================================================
+	# ACT I (1933-1938): Gombos 95-Point Plan, Rome Protocols, Bled & Crossroads
+	# Columns x = 10..16 | y = 0..4 (10 Focuses)
+	# =====================================================================
 
 	focus = {
 		id = DHGE_HUN_crossroads
-		icon = GFX_GENERIC_Draw_Borders
+		icon = GFX_HUN_The_Regents_Rule
 		text_icon = DHGE_style_imperial
-		x = 10
+		x = 13
 		y = 0
-		cost = 21
-		ai_will_do = { factor = 25 }
+		cost = 14
+		ai_will_do = { factor = 45 }
 		completion_reward = {
-			add_political_power = 120
-			add_stability = 0.04
-			country_event = { id = DHGE_hun_ev.1 }
+			add_political_power = 65
+			set_variable = { DHGE_HUN_axis_pressure = 20 }
+			set_variable = { DHGE_HUN_legitimist_clout = 30 }
+			set_variable = { DHGE_HUN_trianon_readiness = 15 }
+			add_ideas = DHGE_HUN_spirit_trianon_chains
+			add_advisor_role = {
+				character = HUN_Bela_Imredy
+				activate = yes
+				advisor = {
+					slot = Armaments_Minister
+					idea_token = DHGE_HUN_imredy_am
+					traits = { AM_Bank_President }
+				}
+			}
+			country_event = { id = DHGE_hun.1 days = 1 }
 		}
 	}
+
+	focus = {
+		id = DHGE_HUN_gombos_95_points
+		icon = GFX_HUN_Consolidadte_Gombos_Legacy
+		x = 10
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_crossroads }
+		available = {
+			controls_state = 154
+			controls_state = 975
+		}
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_ideas = DHGE_HUN_spirit_gombos_work_plan
+			set_temp_variable = { unemployment_value = -0.04 }
+			add_unemployment_effect = yes
+			154 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			975 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.2 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_rome_protocols_1934
+		icon = GFX_ITA_Balkan_Strategy
+		x = 13
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_crossroads }
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			add_ideas = DHGE_HUN_spirit_rome_protocols
+			add_advisor_role = {
+				character = HUN_Pal_Teleki
+				activate = yes
+				advisor = {
+					slot = Foreign_Minister
+					idea_token = DHGE_HUN_teleki_fm
+					traits = { FM_Great_Compromiser }
+				}
+			}
+			if = {
+				limit = { country_exists = ITA NOT = { has_war_with = ITA } }
+				ITA = { country_event = { id = DHGE_hun.3 days = 2 } }
+			}
+			if = {
+				limit = { country_exists = AUS NOT = { has_war_with = AUS } }
+				AUS = { country_event = { id = DHGE_hun.4 days = 2 } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_secret_levente_cadres
+		icon = GFX_HUN_Hungarian_Army
+		x = 16
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_crossroads }
+		available = {
+			controls_state = 43
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			army_experience = 15
+			add_to_variable = { DHGE_HUN_trianon_readiness = 20 }
+			clamp_variable = { var = DHGE_HUN_trianon_readiness min = 0 max = 100 }
+			set_portraits = { character = HUN_Vilmos_Nagy_de_Nagybaczon civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Vilmos_Nagy_de_Nagybaczon
+				activate = yes
+				advisor = {
+					slot = Chief_of_Staff
+					idea_token = DHGE_HUN_vilmos_nagy_costaff
+					traits = { CoStaff_School_Of_Defence }
+				}
+			}
+			country_event = { id = DHGE_hun.5 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_1935_election_showdown
+		icon = GFX_HUN_The_Plebiscite
+		x = 11
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_gombos_95_points }
+		prerequisite = { focus = DHGE_HUN_rome_protocols_1934 }
+		available = { date > 1935.1.1 }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_political_power = 45
+			add_stability = -0.03
+			add_popularity = { ideology = authoritarian popularity = 0.06 }
+			country_event = { id = DHGE_hun.6 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_german_clearing_trap
+		icon = GFX_GER_Economic_Recovery_Policy
+		x = 15
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_rome_protocols_1934 }
+		prerequisite = { focus = DHGE_HUN_secret_levente_cadres }
+		available = {
+			controls_state = 975
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_ideas = DHGE_HUN_spirit_bauxite_clearing
+			add_to_variable = { DHGE_HUN_axis_pressure = 10 }
+			clamp_variable = { var = DHGE_HUN_axis_pressure min = 0 max = 100 }
+			set_temp_variable = { money_to_gain = 40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			country_event = { id = DHGE_hun.7 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_gombos_death_crisis
+		icon = GFX_HUN_Bring_In_Daranyi
+		text_icon = DHGE_style_imperial
+		x = 13
+		y = 3
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_1935_election_showdown }
+		prerequisite = { focus = DHGE_HUN_german_clearing_trap }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			set_country_flag = DHGE_HUN_daranyi_appointed
+			if = {
+				limit = { has_idea = HUN_Gyula_Gombos_Deputy }
+				deactivate_advisor = HUN_Gyula_Gombos_Deputy
+			}
+			if = {
+				limit = { has_character = HUN_Kalman_Daranyi }
+				activate_advisor = HUN_Kalman_Daranyi_Deputy
+			}
+			add_stability = 0.04
+			country_event = { id = DHGE_hun.8 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_bled_rearmament_accord
+		icon = GFX_HUN_Old_Friends_Older_Enemies
+		x = 10
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_gombos_death_crisis }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			set_country_flag = DHGE_HUN_trianon_broken
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_trianon_chains }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_trianon_chains
+					add_idea = DHGE_HUN_spirit_bled_sovereignty
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_bled_sovereignty
+			}
+			if = {
+				limit = { country_exists = CZE NOT = { has_war_with = CZE } }
+				CZE = { country_event = { id = DHGE_hun.9 days = 2 } }
+			}
+			if = {
+				limit = { country_exists = YUG NOT = { has_war_with = YUG } }
+				YUG = { country_event = { id = DHGE_hun.10 days = 2 } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_regency_succession_act
+		icon = GFX_HUN_The_Missing_Throne
+		text_icon = DHGE_style_imperial
+		x = 13
+		y = 4
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_gombos_death_crisis }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			set_country_flag = DHGE_HUN_constitutional_choice_open
+			add_political_power = 50
+			country_event = { id = DHGE_hun.11 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_secret_general_staff_plan
+		icon = GFX_HUN_The_Botond
+		x = 16
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_gombos_death_crisis }
+		available = {
+			controls_state = 43
+			controls_state = 976
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			set_portraits = { character = HUN_Ferenc_Feketehalmy_Czeydner civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Ferenc_Feketehalmy_Czeydner
+				activate = yes
+				advisor = {
+					slot = Chief_of_Army
+					idea_token = DHGE_HUN_czeydner_coarmy
+					traits = { CoArmy_Decisive_Battle_Doctrine }
+				}
+			}
+			43 = {
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			976 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.12 days = 1 }
+		}
+	}
+
+	# =====================================================================
+	# ACT II-A (Historical): Horthy's Six-Prime-Minister Carousel & Bethlen Regency
+	# Columns x = 0..4 | y = 5..10 (10 Focuses)
+	# =====================================================================
+
 	focus = {
 		id = DHGE_HUN_path_horthy
-		icon = GFX_HUN_The_Botond
-		text_icon = DHGE_style_vanguard
+		icon = GFX_HUN_The_Regents_Rule
+		text_icon = DHGE_style_imperial
 		x = 2
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_crossroads }
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_regency_succession_act }
 		mutually_exclusive = { focus = DHGE_HUN_path_habsburg }
 		mutually_exclusive = { focus = DHGE_HUN_path_arrow }
-		mutually_exclusive = { focus = DHGE_HUN_path_council }
+		mutually_exclusive = { focus = DHGE_HUN_path_agrarian }
+		available = { is_subject = no }
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 40
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_HUN_horthy_regency_path
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			add_popularity = { ideology = authoritarian popularity = 0.14 }
+			add_ideas = DHGE_HUN_spirit_horthy
+			if = {
+				limit = { has_character = HUN_Kalman_Daranyi }
+				activate_advisor = HUN_Kalman_Daranyi_Deputy
+			}
+			country_event = { id = DHGE_hun.13 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_imredy_cabinet_shift
+		icon = GFX_BUL_Appoint_Loyal_Officials
+		x = 0
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_path_horthy }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = HUN_Kalman_Daranyi_Deputy }
+				deactivate_advisor = HUN_Kalman_Daranyi_Deputy
+			}
+			if = {
+				limit = { has_character = HUN_Bela_Imredy }
+				activate_advisor = HUN_Bela_Imredy_Deputy
+			}
+			add_to_variable = { DHGE_HUN_axis_pressure = 12 }
+			clamp_variable = { var = DHGE_HUN_axis_pressure min = 0 max = 100 }
+			43 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.14 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_bethlen_upper_house
+		icon = GFX_FIN_Centrist_Government
+		x = 4
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_path_horthy }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_stability = 0.06
+			add_popularity = { ideology = fascist popularity = -0.05 }
+			set_portraits = { character = HUN_Istvan_Horthy civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Istvan_Horthy
+				activate = yes
+				advisor = {
+					slot = Minister
+					idea_token = DHGE_HUN_istvan_min
+					traits = { M_Political_Natural }
+				}
+			}
+			country_event = { id = DHGE_hun.15 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_teleki_armed_neutrality
+		icon = GFX_FIN_Contain_IKL
+		text_icon = DHGE_style_imperial
+		x = 2
+		y = 7
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_imredy_cabinet_shift }
+		prerequisite = { focus = DHGE_HUN_bethlen_upper_house }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			set_country_flag = DHGE_HUN_teleki_pm_active
+			if = {
+				limit = { has_idea = HUN_Bela_Imredy_Deputy }
+				deactivate_advisor = HUN_Bela_Imredy_Deputy
+			}
+			if = {
+				limit = { has_character = HUN_Pal_Teleki }
+				activate_advisor = HUN_Pal_Teleki_Deputy
+			}
+			add_ideas = DHGE_HUN_spirit_teleki_armed_neutrality
+			subtract_from_variable = { DHGE_HUN_axis_pressure = 10 }
+			clamp_variable = { var = DHGE_HUN_axis_pressure min = 0 max = 100 }
+			country_event = { id = DHGE_hun.16 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_teleki_yugoslav_crisis
+		icon = GFX_YUG_Royal_Yugoslav_Army
+		text_icon = DHGE_style_vanguard
+		x = 0
+		y = 8
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_teleki_armed_neutrality }
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			set_country_flag = DHGE_HUN_yugoslav_crisis_triggered
+			country_event = { id = DHGE_hun.18 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_istvan_horthy_vice_regent
+		icon = GFX_HUN_An_Army_with_a_King
+		x = 4
+		y = 8
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_teleki_armed_neutrality }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			add_stability = 0.06
+			add_war_support = 0.05
+			add_political_power = 45
+			country_event = { id = DHGE_hun.19 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_bardossy_eastern_gamble
+		icon = GFX_GER_Eye_to_The_East
+		x = 0
+		y = 9
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_teleki_yugoslav_crisis }
+		ai_will_do = {
+			factor = 22
+			modifier = {
+				factor = 3
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_portraits = { character = HUN_Gusztav_Jany civilian = { small = "GFX_idea_Gusztav_Jany" } army = { small = "GFX_idea_Gusztav_Jany" } }
+			add_advisor_role = {
+				character = HUN_Gusztav_Jany
+				activate = yes
+				advisor = {
+					slot = Chief_of_Army
+					idea_token = DHGE_HUN_jany_coarmy
+					traits = { CoArmy_Decisive_Battle_Doctrine }
+				}
+			}
+			add_war_support = 0.06
+			add_command_power = 25
+			country_event = { id = DHGE_hun.20 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_kallay_two_step
+		icon = GFX_ENG_In_the_Shadows
+		text_icon = DHGE_style_imperial
+		x = 4
+		y = 9
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_teleki_yugoslav_crisis }
+		prerequisite = { focus = DHGE_HUN_istvan_horthy_vice_regent }
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			set_country_flag = DHGE_HUN_kallay_two_step_active
+			if = {
+				limit = { has_idea = HUN_Laszlo_Bardossy_Deputy }
+				deactivate_advisor = HUN_Laszlo_Bardossy_Deputy
+			}
+			if = {
+				limit = { has_character = HUN_Miklos_Kallay }
+				activate_advisor = HUN_Miklos_Kallay_Deputy
+			}
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_teleki_armed_neutrality }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_teleki_armed_neutrality
+					add_idea = DHGE_HUN_spirit_kallay_two_step
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_kallay_two_step
+			}
+			country_event = { id = DHGE_hun.21 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_operation_margarethe_crisis
+		icon = GFX_FRA_Frances_Darkest_Hour
+		text_icon = DHGE_style_vanguard
+		x = 0
+		y = 10
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_bardossy_eastern_gamble }
+		prerequisite = { focus = DHGE_HUN_kallay_two_step }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			country_event = { id = DHGE_hun.23 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_danubian_regency_anchor
+		icon = GFX_HUN_One_and_Indivisible
+		text_icon = DHGE_style_imperial
+		x = 4
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_HUN_kallay_two_step }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_horthy }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_horthy
+					add_idea = DHGE_HUN_spirit_regency_triumph
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_regency_triumph
+			}
+			add_stability = 0.06
+			add_political_power = 75
+		}
+	}
+
+	# =====================================================================
+	# ACT II-B (Alt-Hist): Otto von Habsburg Legitimist Restoration
+	# Columns x = 6..10 | y = 5..10 (8 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_HUN_path_habsburg
+		icon = GFX_HUN_The_Missing_Throne
+		text_icon = DHGE_style_imperial
+		x = 8
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_regency_succession_act }
+		mutually_exclusive = { focus = DHGE_HUN_path_horthy }
+		mutually_exclusive = { focus = DHGE_HUN_path_arrow }
+		mutually_exclusive = { focus = DHGE_HUN_path_agrarian }
+		available = { is_subject = no }
+		ai_will_do = {
+			factor = 14
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_HUN_habsburg_path
+			add_to_variable = { DHGE_HUN_legitimist_clout = 25 }
+			clamp_variable = { var = DHGE_HUN_legitimist_clout min = 0 max = 100 }
+			add_popularity = { ideology = authoritarian popularity = 0.10 }
+			country_event = { id = DHGE_hun.24 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_coronation_holy_crown
+		icon = GFX_HUN_An_Army_with_a_King
+		text_icon = DHGE_style_imperial
+		x = 6
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_path_habsburg }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			if = {
+				limit = { has_character = HUN_Otto_von_Habsburg }
+				promote_character = HUN_Otto_von_Habsburg
+			}
+			else = {
+				create_country_leader = {
+					name = HUN_Otto_von_Habsburg
+					desc = HUN_Otto_von_Habsburg_desc
+					picture = "GFX_P_HUN_Otto_0"
+					ideology = monarchism
+					traits = {
+						POSITION_King
+						SUBIDEOLOGY_Monarchism
+						L_Benevolent_Gentleman
+					}
+				}
+			}
+			add_ideas = DHGE_HUN_spirit_habsburg
+			if = {
+				limit = { has_character = HUN_Pal_Teleki }
+				activate_advisor = HUN_Pal_Teleki_Deputy
+			}
+			country_event = { id = DHGE_hun.25 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_reconcile_vienna_legitimists
+		icon = GFX_AUS_Austro_Hungarian_Army
+		x = 10
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_path_habsburg }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_state_claim = 973
+			if = {
+				limit = { country_exists = AUS NOT = { has_war_with = AUS } }
+				AUS = { country_event = { id = DHGE_hun.26 days = 2 } }
+			}
+			else = {
+				add_political_power = 65
+				add_war_support = 0.05
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_nationalities_compromise
+		icon = GFX_UN_Expanded_Citizenship
+		x = 8
+		y = 7
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_coronation_holy_crown }
+		prerequisite = { focus = DHGE_HUN_reconcile_vienna_legitimists }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_ideas = DHGE_HUN_spirit_nationalities_charter
+			set_portraits = { character = HUN_Miklos_Kallay civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Miklos_Kallay
+				activate = yes
+				advisor = {
+					slot = Minister_of_Security
+					idea_token = DHGE_HUN_kallay_mos
+					traits = { MoS_Compassionate_Gentleman }
+				}
+			}
+			country_event = { id = DHGE_hun.27 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_imperial_common_army
+		icon = GFX_AUS_Bundesheer
+		x = 6
+		y = 8
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_nationalities_compromise }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			army_experience = 25
+			set_portraits = { character = HUN_Lajos_Veress civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Lajos_Veress
+				activate = yes
+				advisor = {
+					slot = High_Command
+					idea_token = DHGE_HUN_veress_hc
+					traits = { army_armored_2 }
+				}
+			}
+			add_tech_bonus = { name = DHGE_HUN_kuk_doc bonus = 0.75 uses = 2 category = land_doctrine }
+			country_event = { id = DHGE_hun.28 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_danubian_customs_federation
+		icon = GFX_POL_Open_the_Warsaw_Cross_City_Line
+		x = 10
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_HUN_nationalities_compromise }
+		available = {
+			controls_state = 43
+			controls_state = 155
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			43 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			155 = {
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.29 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_western_crown_guarantees
+		icon = GFX_FRA_Rely_on_Washington_and_London
+		x = 8
+		y = 9
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_imperial_common_army }
+		prerequisite = { focus = DHGE_HUN_danubian_customs_federation }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				ENG = { country_event = { id = DHGE_hun.30 days = 2 } }
+			}
+			if = {
+				limit = { country_exists = FRA NOT = { has_war_with = FRA } }
+				add_opinion_modifier = { target = FRA modifier = medium_increase }
+			}
+			add_political_power = 55
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_phoenix_of_the_danube
+		icon = GFX_HUN_Greater_Hungary
+		text_icon = DHGE_style_imperial
+		x = 8
+		y = 10
+		cost = 42
+		prerequisite = { focus = DHGE_HUN_western_crown_guarantees }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_habsburg }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_habsburg
+					add_idea = DHGE_HUN_spirit_danubian_empire
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_danubian_empire
+			}
+			if = {
+				limit = { is_in_faction = no }
+				create_faction = DHGE_HUN_danubian_crown_faction
+			}
+			news_event = { id = DHGE_hun.31 hours = 6 }
+		}
+	}
+
+	# =====================================================================
+	# ACT II-C (Alt-Hist): Ferenc Szalasi — Arrow Cross Hungarist State
+	# Columns x = 12..16 | y = 5..10 (8 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_HUN_path_arrow
+		icon = GFX_HUN_Irredentism_is_the_Way
+		text_icon = DHGE_style_vanguard
+		x = 14
+		y = 5
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_regency_succession_act }
+		mutually_exclusive = { focus = DHGE_HUN_path_horthy }
+		mutually_exclusive = { focus = DHGE_HUN_path_habsburg }
+		mutually_exclusive = { focus = DHGE_HUN_path_agrarian }
+		available = { is_subject = no }
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_HUN_arrow_cross_path
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			add_popularity = { ideology = fascist popularity = 0.28 }
+			promote_character = HUN_Ferenc_Szalasi
+			add_ideas = DHGE_HUN_spirit_arrow
+			country_event = { id = DHGE_hun.32 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_hungarist_party_state
+		icon = GFX_GER_Ein_Volk_Ein_Reich_Ein_Fuhrer
+		x = 12
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_path_arrow }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			set_portraits = { character = HUN_Karoly_Beregfy civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Karoly_Beregfy
+				activate = yes
+				advisor = {
+					slot = Minister_of_Security
+					idea_token = DHGE_HUN_beregfy_mos
+					traits = { MoS_Prince_Of_Terror }
+				}
+			}
+			add_stability = -0.04
+			add_war_support = 0.08
+			country_event = { id = DHGE_hun.33 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_total_revisionist_mobilization
+		icon = GFX_GER_Commence_Re_Armament
+		x = 16
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_path_arrow }
+		available = {
+			controls_state = 43
+			controls_state = 976
+		}
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_ideas = law_war_economy
+			43 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			976 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.34 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_axis_iron_pact_budapest
+		icon = GFX_ITA_Rome_Berlin_Axis
+		x = 14
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_hungarist_party_state }
+		prerequisite = { focus = DHGE_HUN_total_revisionist_mobilization }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = GER NOT = { has_war_with = GER } }
+				GER = { country_event = { id = DHGE_hun.35 days = 2 } }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 2000 producer = GER }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_hungarist_work_corps
+		icon = GFX_GER_Deutsche_Arbeitsfront
+		x = 12
+		y = 8
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_axis_iron_pact_budapest }
+		available = {
+			controls_state = 43
+			controls_state = 155
+		}
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			43 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			155 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			add_stability = -0.04
+			country_event = { id = DHGE_hun.36 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_carpathian_shock_corps
+		icon = GFX_CRO_The_Black_Legion
+		x = 16
+		y = 8
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_axis_iron_pact_budapest }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			set_portraits = { character = HUN_Ivan_Hindy civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Ivan_Hindy
+				activate = yes
+				advisor = {
+					slot = Head_of_Intelligence
+					idea_token = DHGE_HUN_hindy_hoi
+					traits = { HoI_Logistics_Specialist }
+				}
+			}
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 120 producer = HUN }
+			army_experience = 20
+			country_event = { id = DHGE_hun.37 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_demand_carpathian_basin
+		icon = GFX_HUN_Greater_Hungary
+		text_icon = DHGE_style_vanguard
+		x = 14
+		y = 9
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_hungarist_work_corps }
+		prerequisite = { focus = DHGE_HUN_carpathian_shock_corps }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_state_claim = 664
+			add_state_claim = 73
+			add_state_claim = 76
+			add_state_claim = 838
+			add_state_claim = 839
+			add_state_claim = 45
+			add_state_claim = 978
+			country_event = { id = DHGE_hun.38 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_carpathian_danubian_empire
+		icon = GFX_HUN_One_and_Indivisible
+		text_icon = DHGE_style_vanguard
+		x = 14
+		y = 10
+		cost = 42
+		prerequisite = { focus = DHGE_HUN_demand_carpathian_basin }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_arrow }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_arrow
+					add_idea = DHGE_HUN_spirit_hungarist_total_war
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_hungarist_total_war
+			}
+			news_event = { id = DHGE_hun.39 hours = 6 }
+		}
+	}
+
+	# =====================================================================
+	# ACT II-D (Alt-Hist): Smallholders' Agrarian Democratic Republic
+	# Columns x = 18..22 | y = 5..10 (8 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_HUN_path_agrarian
+		icon = GFX_FIN_Red_Agrarian_Coalition
+		text_icon = DHGE_style_republic
+		x = 20
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_regency_succession_act }
+		mutually_exclusive = { focus = DHGE_HUN_path_horthy }
+		mutually_exclusive = { focus = DHGE_HUN_path_habsburg }
+		mutually_exclusive = { focus = DHGE_HUN_path_arrow }
+		available = { is_subject = no }
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_HUN_agrarian_path
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			add_popularity = { ideology = democratic popularity = 0.28 }
+			promote_character = HUN_Zoltan_Tildy
+			if = {
+				limit = { has_character = HUN_Ferenc_Nagy }
+				activate_advisor = HUN_Ferenc_Nagy_Deputy
+			}
+			add_ideas = DHGE_HUN_spirit_agrarian_republic_1
+			country_event = { id = DHGE_hun.40 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_break_magnate_latifundia
+		icon = GFX_SPA_1933_The_Agrarian_Reform
+		x = 18
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_path_agrarian }
+		available = {
+			controls_state = 154
+			controls_state = 975
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			set_temp_variable = { unemployment_value = -0.05 }
+			add_unemployment_effect = yes
+			154 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			975 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.41 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_universal_secret_ballot
+		icon = GFX_FRA_Constitution
+		x = 22
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_path_agrarian }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			add_stability = 0.08
+			add_popularity = { ideology = democratic popularity = 0.10 }
+			set_portraits = { character = HUN_Zoltan_Tildy civilian = { small = "GFX_idea_Zoltan_Tildy" } army = { small = "GFX_idea_Zoltan_Tildy" } }
+			add_advisor_role = {
+				character = HUN_Zoltan_Tildy
+				activate = yes
+				advisor = {
+					slot = Minister
+					idea_token = DHGE_HUN_tildy_min
+					traits = { M_Political_Natural }
+				}
+			}
+			country_event = { id = DHGE_hun.42 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_bajcsy_zsilinszky_front
+		icon = GFX_ENG_Defenders_of_Democracy
+		x = 20
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_break_magnate_latifundia }
+		prerequisite = { focus = DHGE_HUN_universal_secret_ballot }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			add_war_support = 0.06
+			subtract_from_variable = { DHGE_HUN_axis_pressure = 15 }
+			clamp_variable = { var = DHGE_HUN_axis_pressure min = 0 max = 100 }
+			country_event = { id = DHGE_hun.43 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_danubian_reconciliation_pact
+		icon = GFX_BUL_Improve_Relations_with_Yugoslavia
+		x = 18
+		y = 8
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_bajcsy_zsilinszky_front }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = CZE NOT = { has_war_with = CZE } }
+				add_opinion_modifier = { target = CZE modifier = medium_increase }
+			}
+			if = {
+				limit = { country_exists = ROM NOT = { has_war_with = ROM } }
+				add_opinion_modifier = { target = ROM modifier = medium_increase }
+			}
+			if = {
+				limit = { country_exists = YUG NOT = { has_war_with = YUG } }
+				add_opinion_modifier = { target = YUG modifier = medium_increase }
+			}
+			country_event = { id = DHGE_hun.44 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_peasant_cooperative_banks
+		icon = GFX_BUL_Bulgarian_Credit_Bank
+		x = 22
+		y = 8
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_bajcsy_zsilinszky_front }
+		available = {
+			controls_state = 154
+			controls_state = 155
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			154 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			155 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.45 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_western_democratic_charter
+		icon = GFX_UN_General_Assembly
+		x = 20
+		y = 9
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_danubian_reconciliation_pact }
+		prerequisite = { focus = DHGE_HUN_peasant_cooperative_banks }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				ENG = { country_event = { id = DHGE_hun.46 days = 2 } }
+			}
+			add_political_power = 55
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_free_danubian_republic
+		icon = GFX_UN_Together_for_Victory
+		text_icon = DHGE_style_republic
+		x = 20
+		y = 10
+		cost = 42
+		prerequisite = { focus = DHGE_HUN_western_democratic_charter }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_agrarian_republic_1 }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_agrarian_republic_1
+					add_idea = DHGE_HUN_spirit_agrarian_republic_2
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_agrarian_republic_2
+			}
+			add_research_slot = 1
+		}
+	}
+
+	# =====================================================================
+	# ACT III-A: Gyor One-Billion-Pengo Industrial Programme & Resources
+	# Columns x = 24..26 | y = 0..5 (9 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_HUN_ec_gyor_st
+		icon = GFX_POL_Five_Year_Plan
+		text_icon = DHGE_style_imperial
+		x = 25
+		y = 0
+		cost = 28
+		available = {
+			controls_state = 43
+			controls_state = 155
+		}
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			add_ideas = DHGE_HUN_spirit_gyor_1
+			155 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.47 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_weiss_manfred_csepel
+		icon = GFX_POL_Central_Industrial_Region
+		x = 24
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_HUN_ec_gyor_st }
+		available = {
+			controls_state = 43
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			43 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_HUN_csepel_ind bonus = 0.75 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_gant_bauxite_alumina
+		icon = GFX_ITA_Parola_dOrdine_Autarchia
+		x = 26
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_ec_gyor_st }
+		available = {
+			controls_state = 155
+			controls_state = 975
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			155 = {
+				add_resource = { type = aluminium amount = 10 }
+			}
+			975 = {
+				add_resource = { type = aluminium amount = 12 }
+			}
+			add_tech_bonus = { name = DHGE_HUN_bauxite_excav bonus = 0.75 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_mavag_ganz_heavy_works
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		x = 24
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_HUN_weiss_manfred_csepel }
+		available = {
+			controls_state = 43
+			controls_state = 976
+		}
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			43 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			976 = {
+				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			}
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 25 producer = HUN }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_zala_lispe_oilfields
+		icon = GFX_FRA_Create_the_Bureau_de_Petrole
+		x = 26
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_gant_bauxite_alumina }
+		available = {
+			controls_state = 155
+		}
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			155 = {
+				add_resource = { type = oil amount = 14 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+			}
+			country_event = { id = DHGE_hun.48 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_diosgyor_steel_foundry
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		x = 24
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_HUN_mavag_ganz_heavy_works }
+		available = {
+			controls_state = 976
+		}
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			976 = {
+				add_resource = { type = steel amount = 14 }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_peti_nitrogen_chemicals
+		icon = GFX_GER_Coal_Liquefaction
+		x = 26
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_zala_lispe_oilfields }
+		available = {
+			controls_state = 155
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			155 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_HUN_peti_synth bonus = 0.75 uses = 2 category = synth_resources }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_budapest_polytechnic_research
+		icon = GFX_FRA_Generalize_Radio_Usage
+		x = 25
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_HUN_diosgyor_steel_foundry }
+		prerequisite = { focus = DHGE_HUN_peti_nitrogen_chemicals }
+		available = {
+			controls_state = 43
+		}
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_research_slot = 1
+			add_tech_bonus = { name = DHGE_HUN_orion_elec bonus = 0.75 uses = 2 category = electronics }
+			country_event = { id = DHGE_hun.49 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_danubian_arsenal_apex
+		icon = GFX_POL_Polish_Economy
+		x = 25
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_HUN_budapest_polytechnic_research }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_gyor_1 }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_gyor_1
+					add_idea = DHGE_HUN_spirit_gyor_2
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_gyor_2
+			}
+		}
+	}
+
+	# =====================================================================
+	# ACT III-B: Royal Hungarian Honved, Rapid Corps & MKHL Air Force
+	# Columns x = 28..30 | y = 0..4 (8 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_HUN_mil_honved
+		icon = GFX_HUN_Hungarian_Army
+		text_icon = DHGE_style_vanguard
+		x = 29
+		y = 0
+		cost = 21
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			army_experience = 20
+			add_ideas = DHGE_HUN_spirit_army_1
+			set_portraits = { character = HUN_Szilard_Bakay civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Szilard_Bakay
+				activate = yes
+				advisor = {
+					slot = High_Command
+					idea_token = DHGE_HUN_bakay_hc
+					traits = { army_CombinedArms_2 }
+				}
+			}
+			country_event = { id = DHGE_hun.50 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_rapid_corps_gyorshadtest
+		icon = GFX_HUN_The_Botond
+		x = 28
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_mil_honved }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			add_ideas = DHGE_HUN_spirit_rapid_corps
+			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 250 producer = HUN }
+			add_tech_bonus = { name = DHGE_HUN_rapid_mot bonus = 0.75 uses = 2 category = motorized_equipment }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_danuvia_kiraly_small_arms
+		icon = GFX_ENG_BSA_Company
+		x = 30
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_mil_honved }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1800 producer = HUN }
+			add_tech_bonus = { name = DHGE_HUN_kiraly_smg bonus = 0.75 uses = 2 category = infantry_weapons }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_toldi_turan_armor_program
+		icon = GFX_ITA_M_Tanks
+		x = 28
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_HUN_rapid_corps_gyorshadtest }
+		available = {
+			controls_state = 43
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			43 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_HUN_turan_armor bonus = 0.75 uses = 2 category = cat_medium_armor }
+			add_tech_bonus = { name = DHGE_HUN_toldi_armor bonus = 0.75 uses = 1 category = cat_light_armor }
+			country_event = { id = DHGE_hun.51 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_zrinyi_assault_artillery
+		icon = GFX_ENG_Expand_the_Royal_Artillery
+		x = 30
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_danuvia_kiraly_small_arms }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 150 producer = HUN }
+			add_tech_bonus = { name = DHGE_HUN_zrinyi_art bonus = 0.75 uses = 2 category = artillery }
+			add_tech_bonus = { name = DHGE_HUN_bofors_at bonus = 0.75 uses = 1 category = cat_anti_tank }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_mkhl_air_force_rebirth
+		icon = GFX_HUN_Hungarian_Air_Force
+		x = 28
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_HUN_toldi_turan_armor_program }
+		available = {
+			controls_state = 43
+			controls_state = 155
+		}
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			air_experience = 25
+			add_ideas = DHGE_HUN_spirit_mkhl_wings
+			set_portraits = { character = HUN_Dezso_Laszlo civilian = { small = "GFX_idea_Dezso_Laszlo" } army = { small = "GFX_idea_Dezso_Laszlo" } }
+			add_advisor_role = {
+				character = HUN_Dezso_Laszlo
+				activate = yes
+				advisor = {
+					slot = Chief_of_Airforce
+					idea_token = DHGE_HUN_laszlo_coair
+					traits = { CoAir_Army_Aviation_Doctrine }
+				}
+			}
+			43 = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_HUN_mkhl_fight bonus = 0.75 uses = 2 category = light_fighter }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_arpad_carpathian_defense
+		icon = GFX_FRA_Expand_the_Maginot
+		x = 30
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_HUN_zrinyi_assault_artillery }
+		available = {
+			controls_state = 976
+		}
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_ideas = DHGE_HUN_spirit_arpad_line
+			976 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			if = {
+				limit = { controls_state = 664 }
+				664 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+				}
+			}
+			country_event = { id = DHGE_hun.52 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_honved_combined_arms_apex
+		icon = GFX_HUN_Hungarian_Navy
+		x = 29
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_HUN_mkhl_air_force_rebirth }
+		prerequisite = { focus = DHGE_HUN_arpad_carpathian_defense }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_army_1 }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_army_1
+					add_idea = DHGE_HUN_spirit_army_2
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_army_2
+			}
+			add_tech_bonus = { name = DHGE_HUN_honved_doc bonus = 1.0 uses = 2 category = land_doctrine }
+		}
+	}
+
+	# =====================================================================
+	# ACT III-C: Danubian Revisionism & The First and Second Vienna Awards
+	# Columns x = 32..34 | y = 0..4 (7 Focuses)
+	# =====================================================================
+
+	focus = {
+		id = DHGE_HUN_dip_review
+		icon = GFX_HUN_Old_Friends_Older_Enemies
+		text_icon = DHGE_style_imperial
+		x = 33
+		y = 0
+		cost = 21
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_ideas = DHGE_HUN_spirit_dip_1
+			set_portraits = { character = HUN_Laszlo_Bardossy civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+				character = HUN_Laszlo_Bardossy
+				activate = yes
+				advisor = {
+					slot = Foreign_Minister
+					idea_token = DHGE_HUN_bardossy_fm
+					traits = { FM_Aggressive_Nationalist }
+				}
+			}
+			country_event = { id = DHGE_hun.53 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_polish_hungarian_brotherhood
+		icon = GFX_POL_Polish_Army
+		x = 32
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_dip_review }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = POL NOT = { has_war_with = POL } }
+				POL = { country_event = { id = DHGE_hun.54 days = 2 } }
+			}
+			add_political_power = 45
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_first_vienna_award
+		icon = GFX_CZE_Czechoslovak_Army
+		text_icon = DHGE_style_vanguard
+		x = 34
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_dip_review }
+		available = {
+			is_subject = no
+			OR = {
+				date > 1938.9.1
+				has_completed_focus = DHGE_HUN_bled_rearmament_accord
+			}
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_state_claim = 664
+			add_state_claim = 1106
+			if = {
+				limit = {
+					664 = {
+						NOT = { is_owned_by = HUN }
+					}
+				}
+				country_event = { id = DHGE_hun.55 days = 1 }
+			}
+			else = {
+				664 = { add_core_of = HUN }
+				add_political_power = 50
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_HUN_carpatho_ruthenia_drive
+		icon = GFX_SLO_Slovak_Army
+		x = 32
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_polish_hungarian_brotherhood }
+		prerequisite = { focus = DHGE_HUN_first_vienna_award }
 		available = {
 			is_subject = no
 		}
-		ai_will_do = {
-			factor = 22
-			modifier = { factor = 25 is_historical_focus_on = yes }
-		}
+		ai_will_do = { factor = 30 }
 		completion_reward = {
-			set_country_flag = DHGE_HUN_path_horthy_active
-			set_politics = { ruling_party = authoritarian elections_allowed = no }
-			add_popularity = { ideology = authoritarian popularity = 0.22 }
-			add_ideas = DHGE_HUN_spirit_horthy
-			country_event = { id = DHGE_hun_ev.2 }
+			add_state_claim = 73
+			add_state_claim = 1108
+			country_event = { id = DHGE_hun.56 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_HUN_horthy_bled
-		icon = GFX_HUN_An_Army_with_a_King
-		x = 0
+		id = DHGE_HUN_second_vienna_award
+		icon = GFX_ROM_Ousting_the_Autocrat
+		text_icon = DHGE_style_vanguard
+		x = 34
 		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_path_horthy }
-		ai_will_do = { factor = 10 }
+		cost = 14
+		prerequisite = { focus = DHGE_HUN_first_vienna_award }
+		available = {
+			is_subject = no
+			OR = {
+				date > 1940.6.1
+				has_war = yes
+				has_completed_focus = DHGE_HUN_carpatho_ruthenia_drive
+			}
+		}
+		ai_will_do = { factor = 35 }
 		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = authoritarian popularity = 0.08 }
+			add_state_claim = 76
+			add_state_claim = 838
+			add_state_claim = 839
+			country_event = { id = DHGE_hun.57 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_HUN_horthy_gyor_dec
-		icon = GFX_HUN_Irredentism_is_the_Way
-		x = 2
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_path_horthy }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_teleki
-		icon = GFX_GENERIC_An_Act_Of_Neutrality
-		x = 4
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_path_horthy }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_vienna_a
-		icon = GFX_HUN_Bring_In_Daranyi
-		x = 0
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_horthy_bled }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_bauxite
-		icon = GFX_HUN_Consolidadte_Gombos_Legacy
-		x = 2
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_horthy_gyor_dec }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_pol_bro
+		id = DHGE_HUN_southern_border_backa
 		icon = GFX_HUN_Greater_Hungary
-		x = 4
+		x = 33
 		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_horthy_teleki }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_ludovika
-		icon = GFX_GENERIC_Military_Academy
-		x = 1
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_horthy_vienna_a }
-		prerequisite = { focus = DHGE_HUN_horthy_bauxite }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_danube_fl
-		icon = GFX_HUN_Hungarian_Navy
-		x = 3
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_horthy_bauxite }
-		prerequisite = { focus = DHGE_HUN_horthy_pol_bro }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_home_def
-		icon = GFX_HUN_Hungarian_Air_Force
-		x = 1
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_horthy_ludovika }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_civil_st
-		icon = GFX_GENERIC_Scars_of_the_Civil_War
-		x = 3
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_horthy_danube_fl }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_research_slot = 1
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_HUN_horthy_crown_g
-		icon = GFX_HUN_Hungarian_Army
-		text_icon = DHGE_style_vanguard
-		x = 2
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_HUN_horthy_home_def }
-		prerequisite = { focus = DHGE_HUN_horthy_civil_st }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_HUN_path_horthy_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_path_habsburg
-		icon = GFX_HUN_Old_Friends_Older_Enemies
-		text_icon = DHGE_style_imperial
-		x = 8
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_crossroads }
-		mutually_exclusive = { focus = DHGE_HUN_path_horthy }
-		mutually_exclusive = { focus = DHGE_HUN_path_arrow }
-		mutually_exclusive = { focus = DHGE_HUN_path_council }
+		cost = 21
+		prerequisite = { focus = DHGE_HUN_carpatho_ruthenia_drive }
+		prerequisite = { focus = DHGE_HUN_second_vienna_award }
 		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_democratic_tt
-					has_country_flag = DHGE_unlock_alt_democratic
-				}
-				AND = { democratic > 0.22 has_stability > 0.50 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
-				}
-			}
+			is_subject = no
 		}
-		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_democratic }
-		}
+		ai_will_do = { factor = 26 }
 		completion_reward = {
-			set_country_flag = DHGE_HUN_path_habsburg_active
-			set_politics = { ruling_party = democratic elections_allowed = yes }
-			add_popularity = { ideology = democratic popularity = 0.22 }
-			add_ideas = DHGE_HUN_spirit_habsburg
-			country_event = { id = DHGE_hun_ev.3 }
+			add_state_claim = 45
+			add_state_claim = 978
+			add_state_claim = 1384
+			add_state_claim = 770
+			country_event = { id = DHGE_hun.58 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_HUN_habsburg_coronation
-		icon = GFX_HUN_The_Missing_Throne
-		x = 6
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_path_habsburg }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = democratic popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_vienna_u
-		icon = GFX_HUN_The_Plebiscite
-		x = 8
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_path_habsburg }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_charter
+		id = DHGE_HUN_carpathian_basin_arbiter
 		icon = GFX_HUN_One_and_Indivisible
-		x = 10
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_path_habsburg }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_austria
-		icon = GFX_HUN_The_Regents_Rule
-		x = 6
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_habsburg_coronation }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_skoda_lnk
-		icon = GFX_GENERIC_Nationalize_Industry
-		x = 8
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_habsburg_vienna_u }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_kuk_army
-		icon = GFX_HUN_The_Third_Attempt
-		x = 10
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_habsburg_charter }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_western_b
-		icon = GFX_UN_The_Crown_Jewel
-		x = 7
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_habsburg_austria }
-		prerequisite = { focus = DHGE_HUN_habsburg_skoda_lnk }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_rail_imp
-		icon = GFX_GENERIC_Expand_the_Canal
-		x = 9
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_habsburg_skoda_lnk }
-		prerequisite = { focus = DHGE_HUN_habsburg_kuk_army }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_adriatic
-		icon = GFX_GENERIC_Ideology_Military_Dictatorship
-		x = 7
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_habsburg_western_b }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_academy_i
-		icon = GFX_UN_Expel_Soviet_Union
-		x = 9
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_habsburg_rail_imp }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_HUN_habsburg_danube_emp
-		icon = GFX_GENERIC_Ideology_Democratic_Socialism
 		text_icon = DHGE_style_imperial
-		x = 8
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_HUN_habsburg_adriatic }
-		prerequisite = { focus = DHGE_HUN_habsburg_academy_i }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_HUN_path_habsburg_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_path_arrow
-		icon = GFX_GENERIC_Curtail_the_Military
-		text_icon = DHGE_style_vanguard
-		x = 14
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_crossroads }
-		mutually_exclusive = { focus = DHGE_HUN_path_horthy }
-		mutually_exclusive = { focus = DHGE_HUN_path_habsburg }
-		mutually_exclusive = { focus = DHGE_HUN_path_council }
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_nationalist_tt
-					has_country_flag = DHGE_unlock_alt_nationalist
-				}
-				AND = { fascist > 0.22 has_war_support > 0.45 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
-				}
-			}
-		}
-		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_nationalist }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_HUN_path_arrow_active
-			set_politics = { ruling_party = fascist elections_allowed = no }
-			add_popularity = { ideology = fascist popularity = 0.22 }
-			add_ideas = DHGE_HUN_spirit_arrow
-			country_event = { id = DHGE_hun_ev.4 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_corp
-		icon = GFX_GENERIC_Ideology_Integralism
-		x = 12
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_path_arrow }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = fascist popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_youth_m
-		icon = GFX_GENERIC_Drafted_Army
-		x = 14
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_path_arrow }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_rev_war
-		icon = GFX_GENERIC_Lessons_from_the_War_British
-		x = 16
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_path_arrow }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_axis_link
-		icon = GFX_GENERIC_Ideology_Legionarism
-		x = 12
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_arrow_corp }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_transyl
-		icon = GFX_GENERIC_Purge_the_Old_Guard
-		x = 14
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_arrow_youth_m }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_tank_rush
-		icon = GFX_GENERIC_Military_Production
-		x = 16
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_arrow_rev_war }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_air_assault
-		icon = GFX_GENERIC_Air_Assault_Units
-		x = 13
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_arrow_axis_link }
-		prerequisite = { focus = DHGE_HUN_arrow_transyl }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_oil_zala
-		icon = GFX_GENERIC_Autarky
-		x = 15
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_arrow_transyl }
-		prerequisite = { focus = DHGE_HUN_arrow_tank_rush }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_shock_inf
-		icon = GFX_GENERIC_Mass_Assault
-		x = 13
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_arrow_air_assault }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_iron_home
-		icon = GFX_GENERIC_Centralization
-		x = 15
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_arrow_oil_zala }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_HUN_arrow_greater_h
-		icon = GFX_GENERIC_ABomb
-		text_icon = DHGE_style_vanguard
-		x = 14
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_HUN_arrow_shock_inf }
-		prerequisite = { focus = DHGE_HUN_arrow_iron_home }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_HUN_path_arrow_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_path_council
-		icon = GFX_GENERIC_Meeting_with_the_Comintern
-		text_icon = DHGE_style_crimson
-		x = 20
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_crossroads }
-		mutually_exclusive = { focus = DHGE_HUN_path_horthy }
-		mutually_exclusive = { focus = DHGE_HUN_path_habsburg }
-		mutually_exclusive = { focus = DHGE_HUN_path_arrow }
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_revolution_tt
-					has_country_flag = DHGE_unlock_alt_revolution
-				}
-				AND = { OR = { communist > 0.18 socialist > 0.22 } has_stability < 0.50 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
-				}
-			}
-		}
-		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_revolution }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_HUN_path_council_active
-			set_politics = { ruling_party = communist elections_allowed = no }
-			add_popularity = { ideology = communist popularity = 0.22 }
-			add_ideas = DHGE_HUN_spirit_council
-			country_event = { id = DHGE_hun_ev.5 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_csepel
-		icon = GFX_GENERIC_Public_Works
-		x = 18
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_path_council }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = communist popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_agrarian
-		icon = GFX_GENERIC_Abolish_the_Agrarian_Decrees
-		x = 20
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_path_council }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_red_hon
-		icon = GFX_UN_Combat_the_Rising_Red_Tide
-		x = 22
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_path_council }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_danube_red
-		icon = GFX_GENERIC_Justice_System_Socialist
-		x = 18
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_council_csepel }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_plan_5
-		icon = GFX_GENERIC_Military_Industrial_Complexes
-		x = 20
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_council_agrarian }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_schools
-		icon = GFX_GENERIC_Continue_the_School_Program
-		x = 22
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_council_red_hon }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_eastern_a
-		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
-		x = 19
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_council_danube_red }
-		prerequisite = { focus = DHGE_HUN_council_plan_5 }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_militia
-		icon = GFX_GENERIC_Mass_Assault_Soviets
-		x = 21
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_council_plan_5 }
-		prerequisite = { focus = DHGE_HUN_council_schools }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_electrif
-		icon = GFX_GENERIC_Army
-		x = 19
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_council_eastern_a }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_air_red
-		icon = GFX_GENERIC_Air_Force
-		x = 21
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_council_militia }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_HUN_council_red_danube
-		icon = GFX_GENERIC_Communist_Revolution
-		text_icon = DHGE_style_crimson
-		x = 20
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_HUN_council_electrif }
-		prerequisite = { focus = DHGE_HUN_council_air_red }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_HUN_path_council_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_gyor_st
-		icon = GFX_UN_Reignite_the_Ruhr_Industrial_Zone
-		x = 26
-		y = 0
-		cost = 28
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_ideas = DHGE_HUN_spirit_gyor_1
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_weiss
-		icon = GFX_GENERIC_Coal_Mining
-		x = 24
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_gyor_st }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_mavag
-		icon = GFX_GENERIC_Anti_Communism
-		x = 26
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_gyor_st }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_bauxite_e
-		icon = GFX_GENERIC_Electric_Grid
-		x = 28
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_gyor_st }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_tech bonus = 0.75 uses = 2 category = industry }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_ganz
-		icon = GFX_GENERIC_Factory_Takeover
-		x = 24
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_weiss }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_danube_br
-		icon = GFX_GENERIC_Road_Construction
-		x = 26
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_mavag }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_radio_or
-		icon = GFX_GENERIC_Import_Bombers
-		x = 28
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_bauxite_e }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = elec_tech bonus = 0.75 uses = 2 category = electronics }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_zala_oil
-		icon = GFX_GENERIC_Hydroelectricity
-		x = 25
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_ganz }
-		prerequisite = { focus = DHGE_HUN_ec_danube_br }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_synth_h
-		icon = GFX_GENERIC_Naval_Mine
-		x = 27
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_danube_br }
-		prerequisite = { focus = DHGE_HUN_ec_radio_or }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = synth_tech bonus = 0.75 uses = 2 category = synth_resources }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_bme
-		icon = GFX_GENERIC_Expand_the_University
-		x = 25
-		y = 4
-		cost = 42
-		prerequisite = { focus = DHGE_HUN_ec_zala_oil }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_research_slot = 1
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_agri_m
-		icon = GFX_GENERIC_Agrarian_Reform
-		x = 27
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_ec_synth_h }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_ec_apex
-		icon = GFX_GENERIC_Silk_Industry
-		text_icon = DHGE_style_imperial
-		x = 26
-		y = 5
-		cost = 42
-		prerequisite = { focus = DHGE_HUN_ec_bme }
-		prerequisite = { focus = DHGE_HUN_ec_agri_m }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_HUN_spirit_gyor_1 add_idea = DHGE_HUN_spirit_gyor_2 }
-			add_political_power = 100
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_honved
-		icon = GFX_GENERIC_Grand_Battleplan
-		x = 32
-		y = 0
-		cost = 28
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 25
-			add_ideas = DHGE_HUN_spirit_army_1
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_rifles
-		icon = GFX_GENERIC_Military_State
-		x = 30
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_mil_honved }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = inf_tech bonus = 0.75 uses = 2 category = infantry_weapons }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2000 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_artillery
-		icon = GFX_GENERIC_Mobile_Artillery
-		x = 32
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_mil_honved }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = art_tech bonus = 0.75 uses = 2 category = artillery }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 140 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_air_f
-		icon = GFX_GENERIC_Anti_Air_Units
-		x = 34
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_mil_honved }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			air_experience = 20
-			add_tech_bonus = { name = air_tech bonus = 0.75 uses = 2 category = light_air }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_support
-		icon = GFX_GENERIC_Support_Privatization
-		x = 30
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_mil_rifles }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = sup_tech bonus = 0.75 uses = 2 category = support_tech }
-			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_toldi
-		icon = GFX_GENERIC_Ideology_Leninism
-		x = 32
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_mil_artillery }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = arm_tech bonus = 0.75 uses = 2 category = armor }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 180 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_aa
-		icon = GFX_GENERIC_Coastal_Defense
-		x = 34
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_mil_air_f }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = aa_tech bonus = 0.75 uses = 2 category = anti_air }
-			add_equipment_to_stockpile = { type = Anti_Aircraft_Gun_equipment_1914 amount = 120 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_carpath
-		icon = GFX_GENERIC_Animal_Husbandry
-		x = 30
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_mil_support }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = mnt_tech bonus = 0.75 uses = 2 category = mountaineers_tech }
-			army_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_doctrine
-		icon = GFX_GENERIC_Mobile_Warfare
-		x = 32
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_mil_toldi }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ldoc_tech bonus = 0.75 uses = 2 category = land_doctrine }
-			add_command_power = 25
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_river
-		icon = GFX_GENERIC_Naval_School
-		x = 34
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_mil_aa }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			navy_experience = 25
-			add_tech_bonus = { name = nav_tech bonus = 0.75 uses = 2 category = dd_tech }
-			add_equipment_to_stockpile = { type = convoy_1 amount = 35 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_zrinyi
-		icon = GFX_GENERIC_Rocket_Artillery
-		x = 31
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_mil_carpath }
-		prerequisite = { focus = DHGE_HUN_mil_doctrine }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 25
-			add_war_support = 0.05
-			add_tech_bonus = { name = at_tech bonus = 0.75 uses = 1 category = cat_anti_tank }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_air_d
-		icon = GFX_GENERIC_Flight_School
 		x = 33
 		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_mil_doctrine }
-		prerequisite = { focus = DHGE_HUN_mil_river }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			air_experience = 25
-			add_tech_bonus = { name = adoc_tech bonus = 0.75 uses = 2 category = air_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_mil_steel
-		icon = GFX_GENERIC_Political_Army
-		text_icon = DHGE_style_vanguard
-		x = 32
-		y = 5
 		cost = 42
-		prerequisite = { focus = DHGE_HUN_mil_zrinyi }
-		prerequisite = { focus = DHGE_HUN_mil_air_d }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_HUN_southern_border_backa }
+		ai_will_do = { factor = 28 }
 		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_HUN_spirit_army_1 add_idea = DHGE_HUN_spirit_army_2 }
-			army_experience = 30
-			add_command_power = 30
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_review
-		icon = GFX_GENERIC_League_of_Nations
-		x = 38
-		y = 0
-		cost = 28
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 80
-			add_ideas = DHGE_HUN_spirit_dip_1
-			country_event = { id = DHGE_hun_ev.6 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_italy
-		icon = GFX_GENERIC_Economic_Cooperation
-		x = 36
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_dip_review }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 60
-			add_stability = 0.04
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_poland
-		icon = GFX_GENERIC_Digging_In
-		x = 38
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_dip_review }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_war_support = 0.05
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_trade
-		icon = GFX_GENERIC_Trade_Interdiction
-		x = 40
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_HUN_dip_review }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 60
-			add_equipment_to_stockpile = { type = convoy_1 amount = 25 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_austria
-		icon = GFX_GENERIC_Peaceful
-		x = 36
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_dip_italy }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_political_power = 75
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_bulgaria
-		icon = GFX_GENERIC_ASW_Tactics
-		x = 38
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_dip_poland }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_swiss
-		icon = GFX_GENERIC_Austerity_Measures
-		x = 40
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_dip_trade }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 80
-			add_war_support = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_arbitrate
-		icon = GFX_GENERIC_International_Airport
-		x = 37
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_dip_austria }
-		prerequisite = { focus = DHGE_HUN_dip_bulgaria }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.04
-			add_war_support = 0.04
-			add_command_power = 25
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_export
-		icon = GFX_GENERIC_Aircraft_Cruiser
-		x = 39
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_HUN_dip_bulgaria }
-		prerequisite = { focus = DHGE_HUN_dip_swiss }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_HUN_dip_keystone
-		icon = GFX_GENERIC_Crackdown_on_the_Strikers
-		text_icon = DHGE_style_republic
-		x = 38
-		y = 4
-		cost = 42
-		prerequisite = { focus = DHGE_HUN_dip_arbitrate }
-		prerequisite = { focus = DHGE_HUN_dip_export }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_HUN_spirit_dip_1 add_idea = DHGE_HUN_spirit_dip_2 }
-			add_political_power = 120
+			if = {
+				limit = { has_idea = DHGE_HUN_spirit_dip_1 }
+				swap_ideas = {
+					remove_idea = DHGE_HUN_spirit_dip_1
+					add_idea = DHGE_HUN_spirit_dip_2
+				}
+			}
+			else = {
+				add_ideas = DHGE_HUN_spirit_dip_2
+			}
+			add_political_power = 85
 			add_war_support = 0.05
 		}
 	}

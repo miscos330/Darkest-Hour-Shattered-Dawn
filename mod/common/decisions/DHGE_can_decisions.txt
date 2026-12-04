@@ -1,78 +1,205 @@
+# Darkest Hour: Shattered Dawn — Canada (CAN) Conscription, BCATP & Wartime Arsenal Decisions
+# Verified CAN States: 1650 Ottawa, 276 Southern Ontario, 468 Sud-du-Quebec, 466 Nouveau-Quebec,
+# 682 Northern Ontario, 464 Nova Scotia, 465 New Brunswick, 467 Southern Manitoba,
+# 469 Saskatchewan, 470 Southern Alberta, 473 Vancouver, 740 Vancouver Island.
+
 DHGE_can_cat = {
 	DHGE_crisis_can_conscript = {
-		icon = GFX_decision_generic_political_discourse
+		icon = GFX_decision_GENERIC_Argument
 		allowed = { original_tag = CAN }
-		activation = { date > 1936.5.1 NOT = { has_country_flag = DHGE_crisis_can_conscript_done } }
-		available = { has_country_flag = DHGE_crisis_can_conscript_defused }
+		activation = {
+			original_tag = CAN
+			OR = {
+				has_war = yes
+				date > 1940.5.1
+			}
+			NOT = { has_country_flag = DHGE_crisis_can_conscript_done }
+			NOT = { has_completed_focus = DHGE_CAN_quebec_confederal_compact }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_crisis_can_conscript_defused
+				has_completed_focus = DHGE_CAN_quebec_reconciliation_charter
+				has_completed_focus = DHGE_CAN_quebec_confederal_compact
+			}
+		}
 		is_good = no
 		selectable_mission = no
-		days_mission_timeout = 270
+		days_mission_timeout = 300
 		complete_effect = {
 			set_country_flag = DHGE_crisis_can_conscript_done
-			add_stability = 0.05
-			add_political_power = 40
+			add_stability = 0.06
+			add_political_power = 45
 		}
 		timeout_effect = {
 			set_country_flag = DHGE_crisis_can_conscript_done
-			add_stability = -0.06
-			add_political_power = -50
+			add_stability = -0.07
+			add_to_variable = { DHGE_CAN_quebec_tension = 15 }
+			clamp_variable = { var = DHGE_CAN_quebec_tension min = 0 max = 100 }
 		}
 	}
+
 	DHGE_defuse_can_conscript = {
 		icon = GFX_decision_generic_decision
 		allowed = { original_tag = CAN }
-		visible = { has_active_mission = DHGE_crisis_can_conscript NOT = { has_country_flag = DHGE_crisis_can_conscript_defused } }
+		visible = {
+			has_active_mission = DHGE_crisis_can_conscript
+			NOT = { has_country_flag = DHGE_crisis_can_conscript_defused }
+		}
 		cost = 40
 		days_remove = 30
 		fire_only_once = yes
-		remove_effect = { set_country_flag = DHGE_crisis_can_conscript_defused }
-		ai_will_do = { factor = 25 }
-	}
-	DHGE_CAN_dec_howe_plant = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = CAN }
-		visible = { always = yes }
-		cost = 40
-		days_re_enable = 270
-		complete_effect = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		remove_effect = {
+			set_country_flag = DHGE_crisis_can_conscript_defused
+			add_to_variable = { DHGE_CAN_quebec_tension = -15 }
+			clamp_variable = { var = DHGE_CAN_quebec_tension min = 0 max = 100 }
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 35 }
 	}
-	DHGE_CAN_dec_bcatp_grad = {
-		icon = GFX_decision_generic_operation
+
+	DHGE_CAN_dec_victory_bonds = {
+		icon = GFX_decision_GENERIC_War_Bonds
 		allowed = { original_tag = CAN }
-		visible = { always = yes }
+		visible = {
+			OR = {
+				has_completed_focus = DHGE_CAN_bank_of_canada_charter
+				has_war = yes
+			}
+		}
+		cost = 35
+		days_remove = 35
+		days_re_enable = 240
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 55 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_war_support = 0.03
+		}
+		ai_will_do = { factor = 15 }
+	}
+}
+
+DHGE_can_v13_conscription_cat = {
+	DHGE_CAN_dec_quebec_f = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		allowed = { original_tag = CAN }
+		visible = { controls_state = 468 }
+		available = { controls_state = 468 }
+		cost = 35
+		days_remove = 30
+		days_re_enable = 180
+		remove_effect = {
+			add_stability = 0.04
+			add_to_variable = { DHGE_CAN_quebec_tension = -10 }
+			clamp_variable = { var = DHGE_CAN_quebec_tension min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	DHGE_CAN_dec_francophone_regiments = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = CAN }
+		visible = { controls_state = 468 controls_state = 1690 }
+		available = { controls_state = 468 }
+		cost = 40
+		days_remove = 35
+		fire_only_once = yes
+		remove_effect = {
+			add_manpower = 28000
+			army_experience = 12
+			add_to_variable = { DHGE_CAN_quebec_tension = -8 }
+			clamp_variable = { var = DHGE_CAN_quebec_tension min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 22 }
+	}
+
+	DHGE_CAN_dec_home_defense_callup = {
+		icon = GFX_decision_GENERIC_War_Propaganda
+		allowed = { original_tag = CAN }
+		visible = {
+			OR = {
+				has_completed_focus = DHGE_CAN_national_resources_mobilization
+				has_completed_focus = DHGE_CAN_king_and_empire_conscription
+			}
+		}
+		cost = 45
+		days_remove = 40
+		days_re_enable = 240
+		remove_effect = {
+			add_manpower = 32000
+			add_to_variable = { DHGE_CAN_quebec_tension = 8 }
+			clamp_variable = { var = DHGE_CAN_quebec_tension min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+}
+
+DHGE_can_v13_arsenal_cat = {
+	DHGE_CAN_dec_howe_plant = {
+		icon = GFX_decision_GENERIC_Open_New_Industrial_Jobs
+		allowed = { original_tag = CAN }
+		visible = { has_completed_focus = DHGE_CAN_ec_munitions }
+		available = { controls_state = 276 }
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			276 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			add_to_variable = { DHGE_CAN_arsenal_index = 10 }
+			clamp_variable = { var = DHGE_CAN_arsenal_index min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	DHGE_CAN_dec_quebec_aluminum_line = {
+		icon = GFX_decision_GENERIC_Create_Public_Works
+		allowed = { original_tag = CAN }
+		visible = { has_completed_focus = DHGE_CAN_arvida_aluminum_smelters }
+		available = { controls_state = 468 controls_state = 466 }
+		cost = 40
+		days_remove = 40
+		fire_only_once = yes
+		remove_effect = {
+			466 = { add_resource = { type = aluminium amount = 10 } }
+			468 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			add_to_variable = { DHGE_CAN_arsenal_index = 10 }
+			clamp_variable = { var = DHGE_CAN_arsenal_index min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 18 }
+	}
+
+	DHGE_CAN_dec_bcatp_grad = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = CAN }
+		visible = { has_completed_focus = DHGE_CAN_bcatp_air_training_plan }
+		available = { controls_state = 467 controls_state = 469 }
 		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			air_experience = 15
+		days_remove = 30
+		days_re_enable = 210
+		remove_effect = {
+			air_experience = 20
 			add_command_power = 15
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 18 }
 	}
+
 	DHGE_CAN_dec_halifax_c = {
-		icon = GFX_decision_generic_operation
+		icon = GFX_decision_generic_naval
 		allowed = { original_tag = CAN }
-		visible = { always = yes }
+		visible = { has_completed_focus = DHGE_CAN_rcn_corvette_escort_program }
+		available = { controls_state = 464 }
 		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			add_equipment_to_stockpile = { type = convoy_1 amount = 30 }
-			navy_experience = 10
+		days_remove = 30
+		days_re_enable = 210
+		remove_effect = {
+			add_equipment_to_stockpile = { type = convoy_1 amount = 40 }
+			navy_experience = 15
 		}
-		ai_will_do = { factor = 5 }
-	}
-	DHGE_CAN_dec_quebec_f = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = CAN }
-		visible = { always = yes }
-		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			add_stability = 0.04
-			add_political_power = 20
-		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 18 }
 	}
 }

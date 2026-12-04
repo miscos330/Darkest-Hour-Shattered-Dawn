@@ -1,0 +1,248 @@
+# Darkest Hour: Shattered Dawn — Italy (ITA) v1.3 Interactive Diarchia, Brenner, Nanchang & Med Fuel Decisions
+
+DHGE_ita_v13_diarchia_cat = {
+	# 1. Convene Secret Grand Council Caucus (shift Diarchy BoP toward Council / Savoy)
+	DHGE_ITA_v13_dec_grandi_caucus = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = ITA }
+		visible = {
+			NOT = { has_country_flag = DHGE_ITA_act3_armistice_signed }
+			NOT = { has_country_flag = DHGE_ITA_red_active }
+		}
+		available = {
+			has_political_power > 34
+		}
+		cost = 35
+		days_re_enable = 120
+		ai_will_do = {
+			factor = 4
+			modifier = { factor = 5 has_game_rule = { rule = DHGE_ITA_PATH option = BALBO_AXIS } }
+			modifier = { factor = 5 has_game_rule = { rule = DHGE_ITA_PATH option = SAVOY_COUP } }
+			modifier = { factor = 0 is_historical_focus_on = yes date < 1942.6.1 }
+		}
+		complete_effect = {
+			add_power_balance_value = { id = DHGE_bop_ITA value = -0.10 }
+			add_stability = 0.02
+			country_event = { id = DHGE_ita_v13.111 days = 2 }
+		}
+	}
+
+	# 2. Rally Palazzo Venezia Blackshirt Guard (shift Diarchy BoP toward Duce)
+	DHGE_ITA_v13_dec_duce_rally = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = ITA }
+		visible = {
+			has_government = fascist
+			NOT = { has_country_flag = DHGE_ITA_act3_armistice_signed }
+		}
+		available = {
+			has_political_power > 34
+		}
+		cost = 35
+		days_re_enable = 120
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_ITA_PATH option = SAVOY_COUP } }
+		}
+		complete_effect = {
+			add_power_balance_value = { id = DHGE_bop_ITA value = 0.10 }
+			add_war_support = 0.03
+			add_stability = -0.02
+		}
+	}
+
+	# 3. Reinforce Brenner Pass Alpine Watch (Alto Adige 39 / Trentino 769)
+	DHGE_ITA_v13_dec_brenner_forts = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 39 state = 769 } }
+		visible = {
+			has_country_flag = DHGE_ITA_brenner_mobilized
+			controls_state = 39
+			controls_state = 769
+		}
+		available = {
+			has_political_power > 39
+			command_power > 14
+		}
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		ai_will_do = { factor = 12 }
+		complete_effect = {
+			add_command_power = -15
+		}
+		remove_effect = {
+			39 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } }
+			769 = { add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } }
+			army_experience = 10
+		}
+	}
+
+	# 4. Dispatch Caproni & Fiat Airframe Shipment to Nanchang (CHI bilateral link)
+	DHGE_ITA_v13_dec_nanchang_shipment = {
+		icon = GFX_decision_generic_air
+		allowed = { original_tag = ITA }
+		visible = {
+			has_country_flag = DHGE_ITA_nanchang_active
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+			NOT = { is_in_faction_with = JAP }
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		days_re_enable = 180
+		ai_will_do = {
+			factor = 8
+			modifier = { factor = 0 date > 1937.11.1 is_historical_focus_on = yes }
+		}
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 85 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			air_experience = 12
+			CHI = { country_event = { id = DHGE_ita_v13.112 days = 3 } }
+		}
+	}
+
+	# 5. Emergency 1943 Grand Council 19:7 Motion (direct transition to Act III if wartime crisis hits early!)
+	DHGE_ITA_v13_dec_emergency_grand_council = {
+		icon = GFX_decision_generic_ignite_civil_war
+		allowed = { original_tag = ITA }
+		visible = {
+			NOT = { has_focus_tree = DHGE_ITA_act3_grand_council }
+			has_focus_tree = DHGE_ITA_act2_mare_nostrum
+			OR = {
+				has_country_flag = DHGE_ITA_v3_council_revolt_unlocked
+				AND = {
+					has_war = yes
+					OR = {
+						NOT = { controls_state = 115 }
+						NOT = { controls_state = 448 }
+						surrender_progress > 0.15
+					}
+				}
+				date > 1943.6.1
+			}
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 4 NOT = { controls_state = 115 } }
+		}
+		complete_effect = {
+			set_country_flag = DHGE_ITA_act3_active
+			load_focus_tree = { tree = DHGE_ITA_act3_grand_council keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			country_event = { id = DHGE_ita_v13.86 days = 1 }
+		}
+	}
+}
+
+DHGE_ita_v13_med_fuel_cat = {
+	# 1. Supermarina Emergency Fuel Rationing
+	DHGE_ITA_v13_dec_fuel_rationing = {
+		icon = GFX_decision_generic_naval
+		allowed = { original_tag = ITA }
+		visible = {
+			has_idea = DHGE_ITA_mediterranean_fuel_crisis
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		days_remove = 90
+		days_re_enable = 180
+		ai_will_do = { factor = 18 }
+		complete_effect = {
+			add_fuel = 18000
+			navy_experience = 8
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_dyn_ITA_cmd_nav = 0.02 }
+		}
+	}
+
+	# 2. Negotiate Ploesti Oil Tanker Trains from Romania (ROM bilateral link)
+	DHGE_ITA_v13_dec_romanian_oil_trains = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = ITA }
+		visible = {
+			country_exists = ROM
+			NOT = { has_war_with = ROM }
+		}
+		available = {
+			has_political_power > 39
+		}
+		cost = 40
+		days_re_enable = 180
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -60 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_fuel = 32000
+			ROM = { country_event = { id = DHGE_ita_v13.113 days = 2 } }
+		}
+	}
+
+	# 3. Expand AGIP Sirte & Fezzan Wildcat Drilling (Libya 662/273)
+	DHGE_ITA_v13_dec_agip_libya_wells = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 662 state = 448 } }
+		visible = {
+			controls_state = 662
+			controls_state = 448
+		}
+		available = {
+			has_political_power > 49
+		}
+		cost = 50
+		days_remove = 75
+		fire_only_once = yes
+		ai_will_do = { factor = 14 }
+		remove_effect = {
+			662 = { add_resource = { type = oil amount = 10 } }
+			448 = { add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } }
+			country_event = { id = DHGE_ita_v13.114 days = 2 }
+		}
+	}
+
+	# 4. Prepare Operation C3 (Malta 116 Air-Naval Strike Readiness)
+	DHGE_ITA_v13_dec_malta_c3_rehearsal = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = ITA }
+		on_map_mode = map_and_decisions_view
+		highlight_states = { highlight_state_targets = { state = 116 } }
+		visible = {
+			controls_state = 115
+			NOT = { controls_state = 116 }
+		}
+		available = {
+			has_political_power > 39
+			command_power > 19
+		}
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		ai_will_do = { factor = 10 }
+		complete_effect = {
+			add_command_power = -20
+		}
+		remove_effect = {
+			115 = {
+				add_building_construction = { type = air_base level = 2 instant_build = yes }
+			}
+			air_experience = 15
+			navy_experience = 15
+			country_event = { id = DHGE_ita_v13.115 days = 2 }
+		}
+	}
+}

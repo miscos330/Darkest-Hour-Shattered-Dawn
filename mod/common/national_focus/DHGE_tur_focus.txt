@@ -1,1251 +1,1872 @@
-# Darkest Hour: Shattered Dawn v2.0 — Dedicated TUR Focus Tree (84 Focuses)
+# Darkest Hour: Shattered Dawn (v1.3) — Turkey (TUR) 3-Act Cabinet-Driven Focus Trees (79 Focuses)
+# Act I: DHGE_TUR_act1_ataturk (1933-1938, 26 focuses) -> transitions via load_focus_tree on Ataturk's passing
+# Act II: DHGE_TUR_act2_national_chief (1938-1942, 26 focuses) -> transitions via load_focus_tree to Act III
+# Act III: DHGE_TUR_act3_chrome_neutrality (1939-1945+, 27 focuses)
+# Preserves all 6 external focus IDs in Act I: DHGE_TUR_crossroads, DHGE_TUR_path_kemalist,
+# DHGE_TUR_kemalist_montreux, DHGE_TUR_ec_sumer, DHGE_TUR_mil_staff, DHGE_TUR_dip_review.
+
 focus_tree = {
-	id = DHGE_tur_tree
+	id = DHGE_TUR_act1_ataturk
 	country = {
 		factor = 0
 		modifier = {
-			add = 22
+			add = 50
 			tag = TUR
 		}
 	}
 	default = no
-	continuous_focus_position = { x = 4600 y = 900 }
+	continuous_focus_position = { x = 4200 y = 900 }
 
 	focus = {
 		id = DHGE_TUR_crossroads
-		icon = GFX_TUR_Borders_at_Europe
+		icon = GFX_TUR_Vision_for_the_Future
 		text_icon = DHGE_style_republic
-		x = 10
+		x = 14
 		y = 0
-		cost = 21
-		ai_will_do = { factor = 25 }
+		cost = 14
+		ai_will_do = {
+			factor = 40
+		}
 		completion_reward = {
-			add_political_power = 120
-			add_stability = 0.04
-			country_event = { id = DHGE_tur_ev.1 }
+			add_political_power = 65
+			set_variable = { DHGE_TUR_chrome_ger = 0 }
+			set_variable = { DHGE_TUR_chrome_eng = 0 }
+			set_variable = { DHGE_TUR_etatism_balance = 50 }
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_aras } }
+			set_country_flag = DHGE_TUR_gen_aras
+			}
+			activate_advisor = DHGE_TUR_cab_aras_adv
+			set_portraits = { character = TUR_Fevzi_Cakmak civilian = { small = "GFX_idea_Fevzi_Cakmak" } army = { small = "GFX_idea_Fevzi_Cakmak" } }
+			add_advisor_role = {
+			character = TUR_Fevzi_Cakmak
+			activate = yes
+			advisor = {
+			slot = Chief_of_Staff
+			idea_token = DHGE_TUR_cakmak_costaff
+			traits = { CoStaff_School_Of_Defence }
+			}
+			}
+			country_event = { id = DHGE_tur_ev.1 days = 1 }
 		}
 	}
+
+	focus = {
+		id = DHGE_TUR_ec_sumer
+		icon = GFX_TUR_Anatolian_Economic_Program
+		text_icon = DHGE_style_republic
+		x = 6
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_crossroads }
+		available = {
+			controls_state = 348 controls_state = 339
+		}
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_spirit_etatism_1
+			348 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+			}
+			339 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_agrali } }
+			set_country_flag = DHGE_TUR_gen_agrali
+			}
+			activate_advisor = DHGE_TUR_cab_agrali_adv
+			if = { limit = { country_exists = SOV NOT = { has_war_with = SOV } } SOV = { country_event = { id = DHGE_tur_ev.3 days = 2 } } }
+			country_event = { id = DHGE_tur_ev.4 days = 1 }
+		}
+	}
+
 	focus = {
 		id = DHGE_TUR_path_kemalist
 		icon = GFX_TUR_Address_the_Republican_Issues
 		text_icon = DHGE_style_republic
-		x = 2
+		x = 14
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_crossroads }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_spirit_kemalism
+			add_stability = 0.05
+			add_popularity = { ideology = authoritarian popularity = 0.08 }
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_kaya } }
+			set_country_flag = DHGE_TUR_gen_kaya
+			}
+			activate_advisor = DHGE_TUR_cab_kaya_adv
+			country_event = { id = DHGE_tur_ev.2 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_dip_review
+		icon = GFX_TUR_Borders_at_Europe
+		text_icon = DHGE_style_republic
+		x = 20
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_crossroads }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_spirit_dip_1
+			add_political_power = 40
+			country_event = { id = DHGE_tur_ev.17 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_mil_staff
+		icon = GFX_TUR_Turkish_Army
+		text_icon = DHGE_style_vanguard
+		x = 26
 		y = 1
 		cost = 28
 		prerequisite = { focus = DHGE_TUR_crossroads }
-		mutually_exclusive = { focus = DHGE_TUR_path_ottoman }
-		mutually_exclusive = { focus = DHGE_TUR_path_turan }
-		mutually_exclusive = { focus = DHGE_TUR_path_peoples }
-		available = {
-			is_subject = no
+		ai_will_do = {
+			factor = 28
 		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_spirit_army_1
+			army_experience = 20
+			set_portraits = { character = TUR_Cevat_Cobanli civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+			character = TUR_Cevat_Cobanli
+			activate = yes
+			advisor = {
+			slot = Chief_of_Army
+			idea_token = DHGE_TUR_cobanli_coarmy
+			traits = { CoArmy_Static_Defence_Doctrine }
+			}
+			}
+			country_event = { id = DHGE_tur_ev.31 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_etibank_mineral_survey
+		icon = GFX_TUR_Wealth_of_Anatolia
+		x = 4
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_ec_sumer }
+		available = {
+			controls_state = 1544 controls_state = 342 controls_state = 353
+		}
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_chrome_agency_open
+			1544 = { add_resource = { type = chromium amount = 12 } }
+			342 = { add_resource = { type = chromium amount = 8 } }
+			353 = { add_resource = { type = chromium amount = 10 } }
+			add_tech_bonus = { name = DHGE_TUR_etibank_tech bonus = 1.0 uses = 1 category = excavation_tech }
+			country_event = { id = DHGE_tur_ev.5 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_karabuk_steelworks
+		icon = GFX_ENG_Continental_Industrialisation_Projects
+		x = 8
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_ec_sumer }
+		available = {
+			controls_state = 356 controls_state = 347
+		}
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			356 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			add_resource = { type = steel amount = 10 }
+			}
+			347 = {
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { add_opinion_modifier = { target = TUR modifier = long_term_trade_partner } } }
+			country_event = { id = DHGE_tur_ev.6 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_peoples_houses_reform
+		icon = GFX_BUL_Compulsory_Education
+		x = 12
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_path_kemalist }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_v13_halkevleri
+			add_tech_bonus = { name = DHGE_TUR_lit_tech bonus = 0.75 uses = 1 category = electronics }
+			country_event = { id = DHGE_tur_ev.11 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_dersim_pacification
+		icon = GFX_TUR_Dealing_with_the_Militias
+		x = 16
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_path_kemalist }
+		available = {
+			controls_state = 1401 controls_state = 1402
+		}
+		ai_will_do = {
+			factor = 20
+		}
+		completion_reward = {
+			1401 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			1402 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			country_event = { id = DHGE_tur_ev.12 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_balkan_entente_1934
+		icon = GFX_BUL_Improve_Relations_with_Yugoslavia
+		x = 18
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_dip_review }
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			add_political_power = 30
+			every_other_country = {
+			limit = {
+			OR = { original_tag = GRE original_tag = YUG original_tag = ROM }
+			exists = yes
+			NOT = { has_war_with = TUR }
+			}
+			country_event = { id = DHGE_tur_ev.18 days = 2 }
+			}
+			country_event = { id = DHGE_tur_ev.19 days = 5 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_saadabad_pact_1937
+		icon = GFX_PER_Iran_Now
+		x = 22
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_dip_review }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_political_power = 30
+			every_other_country = {
+			limit = {
+			OR = { original_tag = PER original_tag = IRQ original_tag = AFG }
+			exists = yes
+			NOT = { has_war_with = TUR }
+			}
+			country_event = { id = DHGE_tur_ev.26 days = 2 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_thrace_cakmak_line
+		icon = GFX_TUR_Little_Mehmets_Never_Die
+		x = 24
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_mil_staff }
+		available = {
+			controls_state = 1263 controls_state = 341
+		}
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			1263 = {
+			add_building_construction = {
+			type = bunker
+			level = 2
+			instant_build = yes
+			province = { all_provinces = yes limit_to_border = yes }
+			}
+			}
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 180 producer = TUR }
+			country_event = { id = DHGE_tur_ev.32 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_kayseri_aircraft_factory
+		icon = GFX_TUR_Turkish_Air_Force
+		x = 28
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_mil_staff }
+		available = {
+			controls_state = 348
+		}
+		ai_will_do = {
+			factor = 20
+		}
+		completion_reward = {
+			348 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			add_building_construction = { type = air_base level = 2 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_TUR_air_tech bonus = 1.0 uses = 2 category = light_fighter }
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_dogan } }
+			set_country_flag = DHGE_TUR_gen_dogan
+			}
+			activate_advisor = DHGE_TUR_cab_dogan_adv
+			country_event = { id = DHGE_tur_ev.33 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_inonu_bayar_split
+		icon = GFX_FRA_Central_Committee_of_the_Stock_Exchange
+		text_icon = DHGE_style_republic
+		x = 6
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_etibank_mineral_survey }
+		prerequisite = { focus = DHGE_TUR_karabuk_steelworks }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_political_power = 25
+			country_event = { id = DHGE_tur_ev.7 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_constitutional_six_arrows
+		icon = GFX_FRA_Constitution
+		text_icon = DHGE_style_republic
+		x = 14
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_peoples_houses_reform }
+		prerequisite = { focus = DHGE_TUR_dersim_pacification }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_stability = 0.05
+			add_political_power = 50
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_peker } }
+			set_country_flag = DHGE_TUR_gen_peker
+			}
+			activate_advisor = DHGE_TUR_cab_peker_adv
+			country_event = { id = DHGE_tur_ev.13 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_kemalist_montreux
+		icon = GFX_TUR_Legacy_of_Hayreddin_Barbaros
+		text_icon = DHGE_style_imperial
+		x = 20
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_dip_review }
+		available = {
+			date > 1936.5.1
+			controls_state = 341 controls_state = 1264
+		}
+		ai_will_do = {
+			factor = 45
+		}
+		completion_reward = {
+			set_global_flag = DHGE_montreux_signed
+			clr_global_flag = DHGE_straits_dmz_treaty_active
+			clr_country_flag = DHGE_straits_treaty_pledged
+			clr_country_flag = DHGE_treaty_dmz_enforced_active
+			set_country_flag = DHGE_crisis_tur_straits_defused
+			341 = {
+			set_demilitarized_zone = no
+			if = {
+			limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+			remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+			add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 9833 }
+			}
+			1264 = {
+			set_demilitarized_zone = no
+			if = {
+			limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+			remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+			add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 13249 }
+			}
+			if = {
+			limit = { has_idea = DHGE_TUR_spirit_dip_1 }
+			swap_ideas = { remove_idea = DHGE_TUR_spirit_dip_1 add_idea = DHGE_TUR_spirit_dip_2 }
+			}
+			else = {
+			add_ideas = DHGE_TUR_spirit_dip_2
+			}
+			if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_tur_ev.20 days = 1 } } }
+			if = { limit = { country_exists = SOV NOT = { has_war_with = SOV } } SOV = { country_event = { id = DHGE_tur_ev.21 days = 1 } } }
+			if = { limit = { country_exists = FRA NOT = { has_war_with = FRA } } FRA = { country_event = { id = DHGE_tur_ev.22 days = 2 } } }
+			if = { limit = { country_exists = ITA NOT = { has_war_with = ITA } } ITA = { country_event = { id = DHGE_tur_ev.23 days = 2 } } }
+			country_event = { id = DHGE_tur_ev.24 days = 3 }
+			news_event = { id = DHGE_tur_ev.25 days = 4 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_kirikkale_ordnance_works
+		icon = GFX_GER_Commence_Re_Armament
+		x = 24
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_thrace_cakmak_line }
+		available = {
+			controls_state = 49
+		}
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			49 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 2500 producer = TUR }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 120 producer = TUR }
+			add_tech_bonus = { name = DHGE_TUR_ordnance_tech bonus = 1.0 uses = 1 category = small_arms }
+			country_event = { id = DHGE_tur_ev.34 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_golcuk_naval_yard
+		icon = GFX_TUR_Turkish_Navy
+		x = 28
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_kayseri_aircraft_factory }
+		available = {
+			controls_state = 347 controls_state = 339
+		}
+		ai_will_do = {
+			factor = 20
+		}
+		completion_reward = {
+			347 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = dockyard level = 2 instant_build = yes }
+			}
+			339 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = dockyard level = 1 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_TUR_navy_tech bonus = 1.0 uses = 2 category = dd_tech }
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_ungen } }
+			set_country_flag = DHGE_TUR_gen_ungen
+			}
+			activate_advisor = DHGE_TUR_cab_ungen_adv
+			country_event = { id = DHGE_tur_ev.35 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_bayar_pm_appointment
+		icon = GFX_TUR_Anatolian_Economic_Program
+		text_icon = DHGE_style_republic
+		x = 4
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_inonu_bayar_split }
+		mutually_exclusive = { focus = DHGE_TUR_inonu_statist_hold }
+		ai_will_do = {
+			factor = 25
+			modifier = { factor = 25 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_bayar_pm_chosen
+			deactivate_advisor = TUR_Ismet_Inonu_Deputy
+			activate_advisor = TUR_Celal_Bayar_Deputy
+			add_ideas = DHGE_TUR_v13_bayar_market
+			add_to_variable = { DHGE_TUR_etatism_balance = -20 }
+			country_event = { id = DHGE_tur_ev.8 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_inonu_statist_hold
+		icon = GFX_TUR_President_Inonu
+		text_icon = DHGE_style_vanguard
+		x = 8
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_inonu_bayar_split }
+		mutually_exclusive = { focus = DHGE_TUR_bayar_pm_appointment }
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_inonu_statist_chosen
+			activate_advisor = TUR_Ismet_Inonu_Deputy
+			add_ideas = DHGE_TUR_v13_rigid_etatism
+			if = {
+			limit = { has_idea = DHGE_TUR_spirit_etatism_1 }
+			swap_ideas = { remove_idea = DHGE_TUR_spirit_etatism_1 add_idea = DHGE_TUR_spirit_etatism_2 }
+			}
+			add_to_variable = { DHGE_TUR_etatism_balance = 20 }
+			country_event = { id = DHGE_tur_ev.9 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_hatay_return_crisis
+		icon = GFX_TUR_Eyes_on_Levant
+		text_icon = DHGE_style_imperial
+		x = 20
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_kemalist_montreux }
+		available = {
+			OR = {
+				date > 1938.7.1
+				is_historical_focus_on = no
+			}
+		}
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_state_core = 803
+			if = {
+			limit = { 803 = { is_owned_by = FRA } }
+			FRA = { country_event = { id = DHGE_tur_ev.27 days = 2 } }
+			}
+			else_if = {
+			limit = { 803 = { is_owned_by = SYR } }
+			SYR = { country_event = { id = DHGE_tur_ev.27 days = 2 } }
+			}
+			else = {
+			add_political_power = 45
+			add_war_support = 0.04
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_anatolian_mountain_corps
+		icon = GFX_ROM_Vanatori_de_Munte
+		x = 26
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_kirikkale_ordnance_works }
+		prerequisite = { focus = DHGE_TUR_golcuk_naval_yard }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			if = {
+			limit = { has_idea = DHGE_TUR_spirit_army_1 }
+			swap_ideas = { remove_idea = DHGE_TUR_spirit_army_1 add_idea = DHGE_TUR_spirit_army_2 }
+			}
+			else = {
+			add_ideas = DHGE_TUR_spirit_army_2
+			}
+			add_tech_bonus = { name = DHGE_TUR_mtn_tech bonus = 1.0 uses = 2 category = mountaineers_tech }
+			set_portraits = { character = TUR_Ali_Sait_Akbaytogan civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			add_advisor_role = {
+			character = TUR_Ali_Sait_Akbaytogan
+			activate = yes
+			advisor = {
+			slot = High_Command
+			idea_token = DHGE_TUR_akbaytogan_hc
+			traits = { CoArmy_Elastic_Defence_Doctrine }
+			}
+			}
+			country_event = { id = DHGE_tur_ev.36 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_anatolian_rail_arteries
+		icon = GFX_POL_Open_the_Warsaw_Cross_City_Line
+		x = 6
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_bayar_pm_appointment focus = DHGE_TUR_inonu_statist_hold }
+		available = {
+			controls_state = 349 controls_state = 353 controls_state = 49
+		}
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			349 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			353 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			49 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			348 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			country_event = { id = DHGE_tur_ev.10 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_ataturk_final_testament
+		icon = GFX_TUR_A_Victory_For_Turkey
+		text_icon = DHGE_style_imperial
+		x = 14
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_constitutional_six_arrows }
+		prerequisite = { focus = DHGE_TUR_kemalist_montreux }
+		available = {
+			OR = {
+			date > 1938.5.1
+			has_completed_focus = DHGE_TUR_hatay_return_crisis
+			}
+		}
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			add_political_power = 40
+			country_event = { id = DHGE_tur_ev.14 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_straits_fortress_command
+		icon = GFX_TUR_Challenge_the_Regia_Marina
+		x = 18
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_kemalist_montreux }
+		available = {
+			controls_state = 341 controls_state = 1264
+		}
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			341 = {
+			add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 9833 }
+			add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+			1264 = {
+			add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 13249 }
+			add_building_construction = { type = naval_base level = 2 instant_build = yes province = 13249 }
+			}
+			navy_experience = 20
+			country_event = { id = DHGE_tur_ev.30 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_passing_of_ataturk
+		icon = GFX_TUR_President_Inonu
+		text_icon = DHGE_style_imperial
+		x = 14
+		y = 6
+		cost = 14
+		prerequisite = { focus = DHGE_TUR_ataturk_final_testament }
+		available = { date > 1938.10.1 }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_ataturk_passed
+			if = {
+			limit = { has_character = TUR_Mustafa_Kemal_Ataturk }
+			retire_character = TUR_Mustafa_Kemal_Ataturk
+			}
+			if = { limit = { TUR_Ismet_Inonu = { can_be_country_leader = yes } } promote_character = { character = TUR_Ismet_Inonu ideology = authoritarian_conservatism } } else = { add_country_leader_role = {
+			character = TUR_Ismet_Inonu
+			promote_leader = yes
+			country_leader = {
+			ideology = authoritarian_conservatism
+			traits = { POSITION_President SUBIDEOLOGY_Authoritarian_Conservatism L_Political_Protege }
+			}
+			} }
+			country_event = { id = DHGE_tur_ev.15 days = 1 }
+			news_event = { id = DHGE_tur_ev.16 days = 2 }
+			load_focus_tree = { tree = DHGE_TUR_act2_national_chief keep_completed = yes }
+		}
+	}
+
+}
+
+focus_tree = {
+	id = DHGE_TUR_act2_national_chief
+	country = { factor = 0 }
+	default = no
+	continuous_focus_position = { x = 4200 y = 900 }
+
+	focus = {
+		id = DHGE_TUR_act2_milli_sef_mandate
+		icon = GFX_TUR_President_Inonu
+		text_icon = DHGE_style_vanguard
+		x = 14
+		y = 0
+		cost = 14
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_act2_entered
+			add_ideas = DHGE_TUR_v13_milli_sef
+			deactivate_advisor = TUR_Celal_Bayar_Deputy
+			activate_advisor = TUR_Refik_Saydam_Deputy
+			country_event = { id = DHGE_tur_ev.37 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_saydam_national_protection
+		icon = GFX_BUL_Takeover_of_Grain_Alcohol_and_Tobacco
+		text_icon = DHGE_style_republic
+		x = 6
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act2_milli_sef_mandate }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_political_power = 40
+			if = {
+			limit = { controls_state = 340 }
+			340 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			}
+			country_event = { id = DHGE_tur_ev.38 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_chp_party_congress
+		icon = GFX_TUR_Address_the_Republican_Issues
+		text_icon = DHGE_style_republic
+		x = 14
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act2_milli_sef_mandate }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_stability = 0.04
+			add_political_power = 35
+			country_event = { id = DHGE_tur_ev.44 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_cakmak_mobilization_plan
+		icon = GFX_TUR_President_Cakmak
+		text_icon = DHGE_style_vanguard
+		x = 22
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act2_milli_sef_mandate }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_v13_cakmak_deterrence
+			add_manpower = 85000
+			army_experience = 20
+			country_event = { id = DHGE_tur_ev.50 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_village_institutes
+		icon = GFX_BUL_Reform_Welfare_and_Education
+		x = 4
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act2_saydam_national_protection }
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_v13_village_institutes
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_yucel } }
+			set_country_flag = DHGE_TUR_gen_yucel
+			}
+			activate_advisor = DHGE_TUR_cab_yucel_adv
+			country_event = { id = DHGE_tur_ev.39 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_saracoglu_cabinet
+		icon = GFX_FRA_Form_a_National_Union
+		text_icon = DHGE_style_republic
+		x = 8
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act2_saydam_national_protection }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			deactivate_advisor = TUR_Refik_Saydam_Deputy
+			activate_advisor = TUR_Sukru_Saracoglu_Deputy
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_menemencioglu } }
+			set_country_flag = DHGE_TUR_gen_menemencioglu
+			}
+			activate_advisor = DHGE_TUR_cab_menemencioglu_adv
+			country_event = { id = DHGE_tur_ev.40 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_peker_statist_iron
+		icon = GFX_TUR_Instate_Direct_Rule
+		text_icon = DHGE_style_vanguard
+		x = 12
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act2_chp_party_congress }
+		mutually_exclusive = { focus = DHGE_TUR_act2_bayar_karabekir_opening }
 		ai_will_do = {
 			factor = 22
 			modifier = { factor = 25 is_historical_focus_on = yes }
 		}
 		completion_reward = {
-			set_country_flag = DHGE_TUR_path_kemalist_active
-			set_politics = { ruling_party = democratic elections_allowed = yes }
-			add_popularity = { ideology = democratic popularity = 0.22 }
-			add_ideas = DHGE_TUR_spirit_kemalism
-			country_event = { id = DHGE_tur_ev.2 }
+			set_country_flag = DHGE_TUR_peker_line_chosen
+			add_ideas = DHGE_TUR_v13_peker_discipline
+			add_popularity = { ideology = authoritarian popularity = 0.10 }
+			country_event = { id = DHGE_tur_ev.45 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_kemalist_montreux
-		icon = GFX_TUR_Challenge_the_Regia_Marina
-		x = 0
+		id = DHGE_TUR_act2_bayar_karabekir_opening
+		icon = GFX_ROM_General_Elections
+		text_icon = DHGE_style_republic
+		x = 16
 		y = 2
 		cost = 28
-		prerequisite = { focus = DHGE_TUR_path_kemalist }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_TUR_act2_chp_party_congress }
+		mutually_exclusive = { focus = DHGE_TUR_act2_peker_statist_iron }
+		ai_will_do = {
+			factor = 14
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = democratic popularity = 0.08 }
+			set_country_flag = DHGE_TUR_multiparty_line_chosen
+			add_ideas = DHGE_TUR_v13_multiparty_pressure
+			add_popularity = { ideology = democratic popularity = 0.12 }
+			country_event = { id = DHGE_tur_ev.46 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_kemalist_inonu
-		icon = GFX_TUR_President_Inonu
-		x = 2
+		id = DHGE_TUR_act2_catalca_steel_belt
+		icon = GFX_FRA_Expand_the_Maginot
+		x = 20
 		y = 2
 		cost = 35
-		prerequisite = { focus = DHGE_TUR_path_kemalist }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_TUR_act2_cakmak_mobilization_plan }
+		available = {
+			controls_state = 341 controls_state = 1264
+		}
+		ai_will_do = {
+			factor = 26
+		}
 		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
+			341 = {
+			add_building_construction = {
+			type = bunker
+			level = 2
+			instant_build = yes
+			province = { all_provinces = yes limit_to_border = yes }
+			}
+			}
+			1264 = {
+			add_building_construction = {
+			type = bunker
+			level = 2
+			instant_build = yes
+			province = { all_provinces = yes limit_to_border = yes }
+			}
+			}
+			country_event = { id = DHGE_tur_ev.51 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_kemalist_village
-		icon = GFX_TUR_Dealing_with_the_Militias
-		x = 4
+		id = DHGE_TUR_act2_erzurum_caucasus_bastion
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 24
 		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_path_kemalist }
-		ai_will_do = { factor = 10 }
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act2_cakmak_mobilization_plan }
+		available = {
+			controls_state = 887 controls_state = 353 controls_state = 1511
+		}
+		ai_will_do = {
+			factor = 22
+		}
 		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
+			887 = {
+			add_building_construction = {
+			type = bunker
+			level = 2
+			instant_build = yes
+			province = { all_provinces = yes limit_to_border = yes }
+			}
+			}
+			353 = {
+			add_building_construction = { type = bunker level = 2 instant_build = yes province = 11853 }
+			}
+			1511 = {
+			add_building_construction = {
+			type = bunker
+			level = 1
+			instant_build = yes
+			province = { all_provinces = yes limit_to_border = yes }
+			}
+			}
+			country_event = { id = DHGE_tur_ev.52 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_kemalist_hatay
-		icon = GFX_TUR_Vision_for_the_Future
-		x = 0
+		id = DHGE_TUR_act2_varlik_vergisi_crisis
+		icon = GFX_BUL_Bulgarian_Credit_Bank
+		text_icon = DHGE_style_vanguard
+		x = 6
 		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_kemalist_montreux }
-		ai_will_do = { factor = 10 }
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act2_village_institutes }
+		prerequisite = { focus = DHGE_TUR_act2_saracoglu_cabinet }
+		ai_will_do = {
+			factor = 28
+		}
 		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
+			country_event = { id = DHGE_tur_ev.41 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_kemalist_chrome
-		icon = GFX_TUR_Turkish_Navy
-		x = 2
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_kemalist_inonu }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_kemalist_balkan_p
-		icon = GFX_TUR_A_Victory_For_Turkey
-		x = 4
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_kemalist_village }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_kemalist_saadabad
-		icon = GFX_TUR_Anatolian_Economic_Program
-		x = 1
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_kemalist_hatay }
-		prerequisite = { focus = DHGE_TUR_kemalist_chrome }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_TUR_kemalist_multi_p
-		icon = GFX_TUR_Eyes_on_Levant
-		x = 3
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_kemalist_chrome }
-		prerequisite = { focus = DHGE_TUR_kemalist_balkan_p }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_kemalist_straits_gun
+		id = DHGE_TUR_act2_independent_parliament_group
 		icon = GFX_TUR_Hunt_Down_Opposition
-		x = 1
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_kemalist_saadabad }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_TUR_kemalist_ankara_uni
-		icon = GFX_TUR_Instate_Direct_Rule
-		x = 3
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_kemalist_multi_p }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_research_slot = 1
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_TUR_kemalist_modern_rep
-		icon = GFX_GENERIC_Scars_of_the_Civil_War
-		text_icon = DHGE_style_republic
-		x = 2
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_TUR_kemalist_straits_gun }
-		prerequisite = { focus = DHGE_TUR_kemalist_ankara_uni }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_TUR_path_kemalist_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_path_ottoman
-		icon = GFX_GENERIC_Restore_Confidence_in_the_Bank
-		text_icon = DHGE_style_imperial
-		x = 8
-		y = 1
+		x = 12
+		y = 3
 		cost = 28
-		prerequisite = { focus = DHGE_TUR_crossroads }
-		mutually_exclusive = { focus = DHGE_TUR_path_kemalist }
-		mutually_exclusive = { focus = DHGE_TUR_path_turan }
-		mutually_exclusive = { focus = DHGE_TUR_path_peoples }
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_authoritarian_tt
-					has_country_flag = DHGE_unlock_alt_authoritarian
-				}
-				AND = { authoritarian > 0.40 date > 1934.6.1 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
-				}
-			}
-		}
+		prerequisite = { focus = DHGE_TUR_act2_peker_statist_iron }
 		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_authoritarian }
+			factor = 20
 		}
-		completion_reward = {
-			set_country_flag = DHGE_TUR_path_ottoman_active
-			set_politics = { ruling_party = authoritarian elections_allowed = no }
-			add_popularity = { ideology = authoritarian popularity = 0.22 }
-			add_ideas = DHGE_TUR_spirit_ottoman
-			country_event = { id = DHGE_tur_ev.3 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_palace
-		icon = GFX_TUR_Legacy_of_Hayreddin_Barbaros
-		x = 6
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_path_ottoman }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = authoritarian popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_istanbul
-		icon = GFX_TUR_Little_Mehmets_Never_Die
-		x = 8
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_path_ottoman }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_imperial_g
-		icon = GFX_GENERIC_Purge_the_Old_Guard
-		x = 10
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_path_ottoman }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_hijaz_rail
-		icon = GFX_GENERIC_Expand_the_Canal
-		x = 6
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_ottoman_palace }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_mosul
-		icon = GFX_TUR_Nationalist_Propoganda
-		x = 8
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ottoman_istanbul }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_aegean
-		icon = GFX_TUR_President_Cakmak
-		x = 10
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ottoman_imperial_g }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_levant
-		icon = GFX_TUR_Turkish_Air_Force
-		x = 7
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ottoman_hijaz_rail }
-		prerequisite = { focus = DHGE_TUR_ottoman_mosul }
-		ai_will_do = { factor = 10 }
 		completion_reward = {
 			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
+			add_political_power = 45
+			if = {
+			limit = { NOT = { has_country_flag = DHGE_TUR_gen_ogel } }
+			set_country_flag = DHGE_TUR_gen_ogel
+			}
+			activate_advisor = DHGE_TUR_cab_ogel_adv
+			country_event = { id = DHGE_tur_ev.47 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_ottoman_caliphate_d
-		icon = GFX_GENERIC_Draw_Borders
-		x = 9
+		id = DHGE_TUR_act2_four_signatories_charter
+		icon = GFX_UN_Expanded_Citizenship
+		x = 16
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act2_bayar_karabekir_opening }
+		ai_will_do = {
+			factor = 20
+		}
+		completion_reward = {
+			add_stability = 0.06
+			add_popularity = { ideology = democratic popularity = 0.10 }
+			add_political_power = 35
+			country_event = { id = DHGE_tur_ev.48 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_allied_german_arms_imports
+		icon = GFX_UN_Arms_for_Free_Europe
+		x = 20
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act2_catalca_steel_belt }
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3000 producer = TUR }
+			add_equipment_to_stockpile = { type = Anti_Tank_Gun_equipment_1935 amount = 180 producer = GER }
+			add_equipment_to_stockpile = { type = Anti_Aircraft_Gun_equipment_1935 amount = 120 producer = ENG }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = ENG }
+			country_event = { id = DHGE_tur_ev.53 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_istanbul_espionage_hub
+		icon = GFX_ENG_Bletchley_Park
+		x = 24
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act2_erzurum_caucasus_bastion }
+		ai_will_do = {
+			factor = 20
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_TUR_intel_tech bonus = 1.0 uses = 1 category = encryption_tech }
+			add_tech_bonus = { name = DHGE_TUR_intel_dec_tech bonus = 1.0 uses = 1 category = decryption_tech }
+			add_political_power = 30
+			country_event = { id = DHGE_tur_ev.54 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_aegean_coastal_guard
+		icon = GFX_TUR_Turkish_Navy
+		x = 26
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act2_cakmak_mobilization_plan }
+		available = {
+			controls_state = 339 controls_state = 1544
+		}
+		ai_will_do = {
+			factor = 18
+		}
+		completion_reward = {
+			339 = { add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 4112 } }
+			1544 = { add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 9941 } }
+			add_doctrine_cost_reduction = { name = DHGE_TUR_nav_doc cost_reduction = 0.5 uses = 2 category = naval_doctrine }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_erzincan_reconstruction
+		icon = GFX_UN_Race_to_Rebuild
+		x = 4
 		y = 4
 		cost = 35
-		prerequisite = { focus = DHGE_TUR_ottoman_mosul }
-		prerequisite = { focus = DHGE_TUR_ottoman_aegean }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_TUR_act2_varlik_vergisi_crisis }
+		available = {
+			controls_state = 353 controls_state = 349
+		}
+		ai_will_do = {
+			factor = 20
+		}
 		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
+			353 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			349 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			add_stability = 0.04
+			country_event = { id = DHGE_tur_ev.42 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_ottoman_fort_cauc
-		icon = GFX_TUR_Turkish_Army
-		x = 7
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ottoman_levant }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_imperial_bk
+		id = DHGE_TUR_act2_chrome_stockpile_agency
 		icon = GFX_TUR_Wealth_of_Anatolia
-		x = 9
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ottoman_caliphate_d }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ottoman_eternal_st
-		icon = GFX_UN_The_Crown_Jewel
-		text_icon = DHGE_style_imperial
+		text_icon = DHGE_style_republic
 		x = 8
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_TUR_ottoman_fort_cauc }
-		prerequisite = { focus = DHGE_TUR_ottoman_imperial_bk }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_TUR_path_ottoman_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_path_turan
-		icon = GFX_GENERIC_Curtail_the_Military
-		text_icon = DHGE_style_vanguard
-		x = 14
-		y = 1
+		y = 4
 		cost = 28
-		prerequisite = { focus = DHGE_TUR_crossroads }
-		mutually_exclusive = { focus = DHGE_TUR_path_kemalist }
-		mutually_exclusive = { focus = DHGE_TUR_path_ottoman }
-		mutually_exclusive = { focus = DHGE_TUR_path_peoples }
+		prerequisite = { focus = DHGE_TUR_act2_varlik_vergisi_crisis }
 		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_nationalist_tt
-					has_country_flag = DHGE_unlock_alt_nationalist
-				}
-				AND = { fascist > 0.20 has_war_support > 0.45 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
-				}
-			}
+			controls_state = 1544 controls_state = 348
 		}
 		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_nationalist }
+			factor = 30
 		}
 		completion_reward = {
-			set_country_flag = DHGE_TUR_path_turan_active
-			set_politics = { ruling_party = fascist elections_allowed = no }
-			add_popularity = { ideology = fascist popularity = 0.22 }
-			add_ideas = DHGE_TUR_spirit_turan
-			country_event = { id = DHGE_tur_ev.4 }
+			set_country_flag = DHGE_TUR_chrome_agency_open
+			add_ideas = DHGE_TUR_v13_chrome_neutrality
+			1544 = { add_resource = { type = chromium amount = 14 } }
+			348 = { add_resource = { type = chromium amount = 10 } }
+			country_event = { id = DHGE_tur_ev.43 days = 1 }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_turan_youth
-		icon = GFX_GENERIC_Youth_Employment
-		x = 12
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_path_turan }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = fascist popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_state_war
-		icon = GFX_GENERIC_Austerity_Measures
+		id = DHGE_TUR_act2_land_reform_bill
+		icon = GFX_SPA_1933_The_Agrarian_Reform
 		x = 14
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_path_turan }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_caucasus
-		icon = GFX_GENERIC_Road_Construction
-		x = 16
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_path_turan }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_baku_aim
-		icon = GFX_GENERIC_Anti_Communism
-		x = 12
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_turan_youth }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_steppe_cav
-		icon = GFX_GENERIC_Military_Industrial_Complexes
-		x = 14
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_turan_state_war }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_thrace
-		icon = GFX_GENERIC_Coastal_Defense
-		x = 16
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_turan_caucasus }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_axis_arms
-		icon = GFX_GENERIC_Mobile_Artillery
-		x = 13
 		y = 4
 		cost = 35
-		prerequisite = { focus = DHGE_TUR_turan_baku_aim }
-		prerequisite = { focus = DHGE_TUR_turan_steppe_cav }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
+		prerequisite = { focus = DHGE_TUR_act2_independent_parliament_group focus = DHGE_TUR_act2_four_signatories_charter }
+		ai_will_do = {
+			factor = 22
 		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_azr_ties
-		icon = GFX_GENERIC_Abolish_the_Agrarian_Decrees
-		x = 15
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_turan_steppe_cav }
-		prerequisite = { focus = DHGE_TUR_turan_thrace }
-		ai_will_do = { factor = 10 }
 		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_air_wolves
-		icon = GFX_GENERIC_Air_Assault_Units
-		x = 13
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_turan_axis_arms }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_iron_will
-		icon = GFX_GENERIC_Centralization
-		x = 15
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_turan_azr_ties }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_TUR_turan_turan_rise
-		icon = GFX_GENERIC_Lessons_from_the_War_British
-		text_icon = DHGE_style_vanguard
-		x = 14
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_TUR_turan_air_wolves }
-		prerequisite = { focus = DHGE_TUR_turan_iron_will }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_TUR_path_turan_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_path_peoples
-		icon = GFX_GENERIC_Drafted_Army
-		text_icon = DHGE_style_crimson
-		x = 20
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_crossroads }
-		mutually_exclusive = { focus = DHGE_TUR_path_kemalist }
-		mutually_exclusive = { focus = DHGE_TUR_path_ottoman }
-		mutually_exclusive = { focus = DHGE_TUR_path_turan }
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_alt_revolution_tt
-					has_country_flag = DHGE_unlock_alt_revolution
-				}
-				AND = { OR = { communist > 0.18 socialist > 0.20 } has_stability < 0.50 }
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1934.1.1 }
-					}
-				}
+			add_manpower = 45000
+			if = {
+			limit = { controls_state = 346 }
+			346 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 			}
+			}
+			country_event = { id = DHGE_tur_ev.49 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_modern_armored_brigades
+		icon = GFX_ENG_Cruiser_Tank
+		x = 22
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act2_allied_german_arms_imports }
+		prerequisite = { focus = DHGE_TUR_act2_istanbul_espionage_hub }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_TUR_arm_tech bonus = 1.0 uses = 1 category = armor }
+			add_tech_bonus = { name = DHGE_TUR_mot_tech bonus = 1.0 uses = 1 category = motorized_equipment }
+			add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 240 producer = TUR }
+			army_experience = 15
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act2_anatolian_air_shield
+		icon = GFX_TUR_Turkish_Air_Force
+		x = 26
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act2_aegean_coastal_guard }
+		available = {
+			controls_state = 343 controls_state = 344
 		}
 		ai_will_do = {
-			factor = 8
-			modifier = { factor = 0 is_historical_focus_on = yes }
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_alt_revolution }
+			factor = 18
 		}
 		completion_reward = {
-			set_country_flag = DHGE_TUR_path_peoples_active
-			set_politics = { ruling_party = communist elections_allowed = no }
-			add_popularity = { ideology = communist popularity = 0.22 }
-			add_ideas = DHGE_TUR_spirit_anatolia_red
-			country_event = { id = DHGE_tur_ev.5 }
+			343 = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+			344 = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_TUR_radar_tech bonus = 1.0 uses = 1 category = radar_tech }
+			add_doctrine_cost_reduction = { name = DHGE_TUR_air_doc cost_reduction = 0.5 uses = 2 category = air_doctrine }
+			add_equipment_to_stockpile = { type = Fighter_equipment_1936 amount = 45 producer = TUR }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_peoples_land_rev
-		icon = GFX_GENERIC_Tax_Cuts_for_Land_Owners
-		x = 18
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_path_peoples }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.04
-			add_popularity = { ideology = communist popularity = 0.08 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_soviet_ind
-		icon = GFX_GENERIC_Mass_Assault_Soviets
-		x = 20
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_path_peoples }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			add_stability = 0.02
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_peoples_army
-		icon = GFX_GENERIC_Army
-		x = 22
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_path_peoples }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_war_support = 0.05
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_black_sea
-		icon = GFX_GENERIC_Justice_System_Socialist
-		x = 18
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_peoples_land_rev }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 90
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_workers_edu
-		icon = GFX_GENERIC_Mass_Arrest_Political_Enemies
-		x = 20
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_peoples_soviet_ind }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 100 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_izmir_ports
-		icon = GFX_GENERIC_ASW_Tactics
-		x = 22
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_peoples_peoples_army }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 20
-			add_tech_bonus = { name = land_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_mountain_g
-		icon = GFX_GENERIC_Mountain_Warfare
-		x = 19
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_peoples_black_sea }
-		prerequisite = { focus = DHGE_TUR_peoples_workers_edu }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_political_power = 80
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_tank_fact
-		icon = GFX_GENERIC_Public_Works
-		x = 21
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_peoples_workers_edu }
-		prerequisite = { focus = DHGE_TUR_peoples_izmir_ports }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 150 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_womens_eq
-		icon = GFX_GENERIC_Ideology_Democratic_Socialism
-		x = 19
+		id = DHGE_TUR_act2_black_sea_shipping_convoy
+		icon = GFX_ENG_British_Shipbuilding_Loans
+		x = 6
 		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_peoples_mountain_g }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 100
-			add_command_power = 25
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_med_solid
-		icon = GFX_GENERIC_Ideology_Integralism
-		x = 21
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_peoples_tank_fact }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_bonus bonus = 1.0 uses = 1 category = industry }
-			army_experience = 15
-			air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_TUR_peoples_red_star
-		icon = GFX_UN_Combat_the_Rising_Red_Tide
-		text_icon = DHGE_style_crimson
-		x = 20
-		y = 6
-		cost = 42
-		prerequisite = { focus = DHGE_TUR_peoples_womens_eq }
-		prerequisite = { focus = DHGE_TUR_peoples_med_solid }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_country_flag = DHGE_TUR_path_peoples_complete
-			add_political_power = 150
-			add_stability = 0.06
-			add_war_support = 0.06
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_sumer
-		icon = GFX_GENERIC_An_Act_Of_Neutrality
-		x = 26
-		y = 0
 		cost = 28
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_TUR_act2_erzincan_reconstruction }
+		prerequisite = { focus = DHGE_TUR_act2_chrome_stockpile_agency }
+		available = {
+			controls_state = 356 controls_state = 355
+		}
+		ai_will_do = {
+			factor = 20
+		}
 		completion_reward = {
-			add_political_power = 75
-			add_ideas = DHGE_TUR_spirit_etatism_1
+			add_equipment_to_stockpile = { type = convoy_1 amount = 35 producer = TUR }
+			356 = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = dockyard level = 1 instant_build = yes }
+			}
+			355 = {
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_ec_karabuk
-		icon = GFX_GENERIC_Autarky
-		x = 24
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_sumer }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_zonguldak
-		icon = GFX_GENERIC_Coal_Mining
-		x = 26
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_sumer }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_rail_net
-		icon = GFX_GENERIC_Ideology_Legionarism
-		x = 28
-		y = 1
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_sumer }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ind_tech bonus = 0.75 uses = 2 category = industry }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_kayseri
-		icon = GFX_GENERIC_Military_Production
-		x = 24
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_karabuk }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_kirikkale
-		icon = GFX_GENERIC_Electric_Grid
-		x = 26
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_zonguldak }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_chrome_m
-		icon = GFX_GENERIC_Factory_Takeover
-		x = 28
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_rail_net }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = elec_tech bonus = 0.75 uses = 2 category = electronics }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_izmir_tr
-		icon = GFX_GENERIC_Support_Privatization
-		x = 25
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_kayseri }
-		prerequisite = { focus = DHGE_TUR_ec_kirikkale }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_synth_f
-		icon = GFX_GENERIC_Hydroelectricity
-		x = 27
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_kirikkale }
-		prerequisite = { focus = DHGE_TUR_ec_chrome_m }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = synth_tech bonus = 0.75 uses = 2 category = synth_resources }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_tech_uni
-		icon = GFX_GENERIC_Expand_the_University
-		x = 25
-		y = 4
-		cost = 42
-		prerequisite = { focus = DHGE_TUR_ec_izmir_tr }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_research_slot = 1
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_hydro_p
-		icon = GFX_GENERIC_Nationalize_Industry
-		x = 27
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_ec_synth_f }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_ec_miracle
-		icon = GFX_GENERIC_Silk_Industry
+		id = DHGE_TUR_act2_ankara_war_council
+		icon = GFX_UN_General_Assembly
 		text_icon = DHGE_style_republic
-		x = 26
+		x = 10
 		y = 5
-		cost = 42
-		prerequisite = { focus = DHGE_TUR_ec_tech_uni }
-		prerequisite = { focus = DHGE_TUR_ec_hydro_p }
-		ai_will_do = { factor = 10 }
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act2_chrome_stockpile_agency }
+		prerequisite = { focus = DHGE_TUR_act2_land_reform_bill }
+		ai_will_do = {
+			factor = 35
+		}
 		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_TUR_spirit_etatism_1 add_idea = DHGE_TUR_spirit_etatism_2 }
-			add_political_power = 100
+			add_political_power = 50
+			add_stability = 0.03
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_mil_staff
-		icon = GFX_GENERIC_Grand_Battleplan
-		x = 32
-		y = 0
-		cost = 28
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 25
-			add_ideas = DHGE_TUR_spirit_army_1
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_inf
-		icon = GFX_GENERIC_Naval_Mine
-		x = 30
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_mil_staff }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = inf_tech bonus = 0.75 uses = 2 category = infantry_weapons }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2000 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_art
-		icon = GFX_GENERIC_Rocket_Artillery
-		x = 32
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_mil_staff }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = art_tech bonus = 0.75 uses = 2 category = artillery }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 140 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_air
-		icon = GFX_GENERIC_Air_Force
-		x = 34
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_mil_staff }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			air_experience = 20
-			add_tech_bonus = { name = air_tech bonus = 0.75 uses = 2 category = light_air }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_eng
-		icon = GFX_GENERIC_Heavy_Submarine
-		x = 30
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_mil_inf }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = sup_tech bonus = 0.75 uses = 2 category = support_tech }
-			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_armor
-		icon = GFX_GENERIC_Communist_Revolution
-		x = 32
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_mil_art }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = arm_tech bonus = 0.75 uses = 2 category = armor }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 180 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_aa
-		icon = GFX_GENERIC_Aircraft_Cruiser
-		x = 34
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_mil_air }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = aa_tech bonus = 0.75 uses = 2 category = anti_air }
-			add_equipment_to_stockpile = { type = Anti_Aircraft_Gun_equipment_1914 amount = 120 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_mnt
-		icon = GFX_GENERIC_Marines
-		x = 30
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_mil_eng }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = mnt_tech bonus = 0.75 uses = 2 category = mountaineers_tech }
-			army_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_doc
-		icon = GFX_GENERIC_Agrarian_Reform
-		x = 32
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_mil_armor }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_tech_bonus = { name = ldoc_tech bonus = 0.75 uses = 2 category = land_doctrine }
-			add_command_power = 25
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_navy
-		icon = GFX_GENERIC_Large_Navy
-		x = 34
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_mil_aa }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			navy_experience = 25
-			add_tech_bonus = { name = nav_tech bonus = 0.75 uses = 2 category = dd_tech }
-			add_equipment_to_stockpile = { type = convoy_1 amount = 35 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_at
-		icon = GFX_GENERIC_Tank_Destroyers
-		x = 31
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_mil_mnt }
-		prerequisite = { focus = DHGE_TUR_mil_doc }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 25
-			add_war_support = 0.05
-			add_tech_bonus = { name = at_tech bonus = 0.75 uses = 1 category = cat_anti_tank }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_air_doc
-		icon = GFX_GENERIC_High_Seas_Airforce
-		x = 33
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_mil_doc }
-		prerequisite = { focus = DHGE_TUR_mil_navy }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			air_experience = 25
-			add_tech_bonus = { name = adoc_tech bonus = 0.75 uses = 2 category = air_doctrine }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_mil_shield
-		icon = GFX_GENERIC_Military_Academy
+		id = DHGE_TUR_act2_general_staff_readiness
+		icon = GFX_TUR_Turkish_Army
 		text_icon = DHGE_style_vanguard
-		x = 32
+		x = 18
 		y = 5
-		cost = 42
-		prerequisite = { focus = DHGE_TUR_mil_at }
-		prerequisite = { focus = DHGE_TUR_mil_air_doc }
-		ai_will_do = { factor = 10 }
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act2_land_reform_bill }
+		prerequisite = { focus = DHGE_TUR_act2_modern_armored_brigades }
+		ai_will_do = {
+			factor = 35
+		}
 		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_TUR_spirit_army_1 add_idea = DHGE_TUR_spirit_army_2 }
-			army_experience = 30
+			army_experience = 25
 			add_command_power = 30
+			add_doctrine_cost_reduction = { name = DHGE_TUR_land_doc cost_reduction = 0.5 uses = 1 category = land_doctrine }
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_dip_review
-		icon = GFX_GENERIC_Anti_Democracy
-		x = 38
-		y = 0
+		id = DHGE_TUR_act2_cakmak_retirement_debate
+		icon = GFX_TUR_President_Cakmak
+		x = 22
+		y = 5
 		cost = 28
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 80
-			add_ideas = DHGE_TUR_spirit_dip_1
-			country_event = { id = DHGE_tur_ev.6 }
+		prerequisite = { focus = DHGE_TUR_act2_modern_armored_brigades }
+		prerequisite = { focus = DHGE_TUR_act2_anatolian_air_shield }
+		ai_will_do = {
+			factor = 20
 		}
-	}
-	focus = {
-		id = DHGE_TUR_dip_greece
-		icon = GFX_GENERIC_Anti_Poverty_Campaign
-		x = 36
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_dip_review }
-		ai_will_do = { factor = 10 }
 		completion_reward = {
-			add_political_power = 60
-			add_stability = 0.04
-		}
-	}
-	focus = {
-		id = DHGE_TUR_dip_balkans
-		icon = GFX_GENERIC_Digging_In
-		x = 38
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_dip_review }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_war_support = 0.05
-			add_command_power = 20
-		}
-	}
-	focus = {
-		id = DHGE_TUR_dip_merchant
-		icon = GFX_GENERIC_Attack_Sub
-		x = 40
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_TUR_dip_review }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 60
-			add_equipment_to_stockpile = { type = convoy_1 amount = 25 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_dip_persia
-		icon = GFX_GENERIC_ABomb
-		x = 36
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_dip_greece }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.05
-			add_political_power = 75
-		}
-	}
-	focus = {
-		id = DHGE_TUR_dip_iraq
-		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
-		x = 38
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_dip_balkans }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			army_experience = 15
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 }
-		}
-	}
-	focus = {
-		id = DHGE_TUR_dip_west_cr
-		icon = GFX_GENERIC_Ideology_Military_Dictatorship
-		x = 40
-		y = 2
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_dip_merchant }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_political_power = 80
-			add_war_support = 0.03
-		}
-	}
-	focus = {
-		id = DHGE_TUR_dip_straits_d
-		icon = GFX_GENERIC_International_Airport
-		x = 37
-		y = 3
-		cost = 35
-		prerequisite = { focus = DHGE_TUR_dip_persia }
-		prerequisite = { focus = DHGE_TUR_dip_iraq }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			add_stability = 0.04
-			add_war_support = 0.04
 			add_command_power = 25
+			add_war_support = 0.04
+			army_experience = 15
 		}
 	}
+
 	focus = {
-		id = DHGE_TUR_dip_chrome_d
-		icon = GFX_GENERIC_League_of_Nations
-		x = 39
+		id = DHGE_TUR_act2_european_storm_summit
+		icon = GFX_TUR_Borders_at_Europe
+		text_icon = DHGE_style_imperial
+		x = 14
+		y = 6
+		cost = 14
+		prerequisite = { focus = DHGE_TUR_act2_ankara_war_council }
+		prerequisite = { focus = DHGE_TUR_act2_general_staff_readiness }
+		available = { OR = { date > 1939.9.1 has_war = yes } }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_act3_entered
+			country_event = { id = DHGE_tur_ev.55 days = 1 }
+			load_focus_tree = { tree = DHGE_TUR_act3_chrome_neutrality keep_completed = yes }
+		}
+	}
+
+}
+
+focus_tree = {
+	id = DHGE_TUR_act3_chrome_neutrality
+	country = { factor = 0 }
+	default = no
+	continuous_focus_position = { x = 4200 y = 900 }
+
+	focus = {
+		id = DHGE_TUR_act3_balance_of_straits
+		icon = GFX_TUR_Legacy_of_Hayreddin_Barbaros
+		text_icon = DHGE_style_imperial
+		x = 14
+		y = 0
+		cost = 14
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			add_political_power = 55
+			set_country_flag = DHGE_TUR_chrome_agency_open
+			country_event = { id = DHGE_tur_ev.56 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_tripartite_pact_1939
+		icon = GFX_ENG_A_Special_Relationship
+		text_icon = DHGE_style_republic
+		x = 6
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act3_balance_of_straits }
+		mutually_exclusive = { focus = DHGE_TUR_act3_panturkist_awakening focus = DHGE_TUR_act3_karabekir_conservative_bloc focus = DHGE_TUR_act3_husnu_peoples_front }
+		ai_will_do = {
+			factor = 30
+			modifier = { factor = 30 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_path_active_neutrality
+			add_political_power = 40
+			if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_tur_ev.57 days = 2 } } }
+			if = { limit = { country_exists = FRA NOT = { has_war_with = FRA } } FRA = { country_event = { id = DHGE_tur_ev.57 days = 2 } } }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_german_friendship_1941
+		icon = GFX_GER_A_Union_of_Equals
+		text_icon = DHGE_style_republic
+		x = 4
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act3_tripartite_pact_1939 }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			if = {
+			limit = { country_exists = GER NOT = { has_war_with = GER } }
+			GER = { country_event = { id = DHGE_tur_ev.58 days = 2 } }
+			}
+			add_stability = 0.04
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_chrome_bidding_war
+		icon = GFX_TUR_Wealth_of_Anatolia
+		text_icon = DHGE_style_republic
+		x = 8
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_tripartite_pact_1939 }
+		available = {
+			controls_state = 1544 controls_state = 342 controls_state = 348
+		}
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			1544 = { add_resource = { type = chromium amount = 10 } }
+			342 = { add_resource = { type = chromium amount = 8 } }
+			348 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			country_event = { id = DHGE_tur_ev.59 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_adana_churchill_conference
+		icon = GFX_ENG_A_Symbol_of_Determination
+		text_icon = DHGE_style_republic
+		x = 4
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act3_german_friendship_1941 }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Fighter_equipment_1940 amount = 50 producer = ENG }
+			add_equipment_to_stockpile = { type = Anti_Tank_Gun_equipment_1940 amount = 140 producer = ENG }
+			country_event = { id = DHGE_tur_ev.60 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_cairo_roosevelt_conference
+		icon = GFX_USA_A_Defence_against_Aggression
+		text_icon = DHGE_style_republic
+		x = 8
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act3_chrome_bidding_war }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_chrome_cutoff_ger
+			add_political_power = 50
+			if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { add_opinion_modifier = { target = TUR modifier = offered_support } } }
+			if = { limit = { country_exists = USA NOT = { has_war_with = USA } } USA = { add_opinion_modifier = { target = TUR modifier = offered_support } } }
+			if = { limit = { country_exists = GER } GER = { add_opinion_modifier = { target = TUR modifier = sanctions } } }
+			country_event = { id = DHGE_tur_ev.61 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_february_1945_entry
+		icon = GFX_UN_Together_for_Victory
+		text_icon = DHGE_style_republic
+		x = 6
+		y = 4
+		cost = 14
+		prerequisite = { focus = DHGE_TUR_act3_adana_churchill_conference }
+		prerequisite = { focus = DHGE_TUR_act3_cairo_roosevelt_conference }
+		available = { date > 1945.1.1 }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_v13_allied_anchor
+			add_political_power = 75
+			country_event = { id = DHGE_tur_ev.62 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_postwar_democratic_transition
+		icon = GFX_TUR_A_Victory_For_Turkey
+		text_icon = DHGE_style_republic
+		x = 6
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_february_1945_entry }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			add_stability = 0.08
+			add_political_power = 100
+			if = {
+			limit = { controls_state = 49 }
+			49 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_panturkist_awakening
+		icon = GFX_XIJ_Pan_Turkism
+		text_icon = DHGE_style_crimson
+		x = 12
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_balance_of_straits }
+		mutually_exclusive = { focus = DHGE_TUR_act3_tripartite_pact_1939 focus = DHGE_TUR_act3_karabekir_conservative_bloc focus = DHGE_TUR_act3_husnu_peoples_front }
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_path_panturkist
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			add_popularity = { ideology = fascist popularity = 0.35 }
+			promote_character = TUR_Nihal_Atsiz
+			add_ideas = DHGE_TUR_spirit_turan
+			country_event = { id = DHGE_tur_ev.63 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_berlin_chrome_alliance
+		icon = GFX_GER_A_Union_Under_Germany
+		text_icon = DHGE_style_crimson
+		x = 12
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act3_panturkist_awakening }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			if = {
+			limit = { country_exists = GER NOT = { has_war_with = GER } }
+			GER = { country_event = { id = DHGE_tur_ev.64 days = 2 } }
+			}
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 120 producer = GER }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_baku_caucasus_directive
+		icon = GFX_XIJ_Pan_Turanism
+		text_icon = DHGE_style_crimson
+		x = 12
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_berlin_chrome_alliance }
+		available = { OR = { date > 1941.6.1 is_historical_focus_on = no } }
+		ai_will_do = {
+			factor = 25
+		 modifier = { factor = 0 is_historical_focus_on = yes } }
+		completion_reward = {
+			add_state_claim = 229
+			add_state_claim = 230
+			add_state_claim = 231
+			if = {
+			limit = { country_exists = SOV NOT = { is_in_faction_with = SOV } }
+			log = "DHGE_WARGOAL src=DHGE_tur_focus.txt:DHGE_TUR_act3_baku_caucasus_directive actor=[ROOT.GetTag] target=SOV date=[GetDateText]"
+			create_wargoal = { type = take_claimed_state target = SOV }
+			}
+			add_war_support = 0.08
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_turan_steppe_federation
+		icon = GFX_TUR_Nationalist_Propoganda
+		text_icon = DHGE_style_crimson
+		x = 12
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_baku_caucasus_directive }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_v13_turan_imperium
+			add_manpower = 120000
+			army_experience = 25
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_caspian_oil_hegemony
+		icon = GFX_GER_Coal_Liquefaction
+		text_icon = DHGE_style_crimson
+		x = 12
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_turan_steppe_federation }
+		ai_will_do = {
+			factor = 20
+		}
+		completion_reward = {
+			if = {
+			limit = { controls_state = 229 }
+			229 = { add_resource = { type = oil amount = 18 } }
+			}
+			else_if = {
+			limit = { controls_state = 353 }
+			353 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+			}
+			add_tech_bonus = { name = DHGE_TUR_synth_tech bonus = 1.0 uses = 2 category = synth_resources }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_karabekir_conservative_bloc
+		icon = GFX_TUR_A_Victory_For_Turkey
+		text_icon = DHGE_style_imperial
+		x = 18
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_balance_of_straits }
+		mutually_exclusive = { focus = DHGE_TUR_act3_tripartite_pact_1939 focus = DHGE_TUR_act3_panturkist_awakening focus = DHGE_TUR_act3_husnu_peoples_front }
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_path_conservative_ottoman
+			if = { limit = { NOT = { has_country_flag = DHGE_cl_TUR_Kazim_Karabekir_social_conservatism } } set_country_flag = DHGE_cl_TUR_Kazim_Karabekir_social_conservatism add_country_leader_role = {
+			character = TUR_Kazim_Karabekir
+			promote_leader = yes
+			country_leader = {
+			ideology = social_conservatism
+			traits = { POSITION_President SUBIDEOLOGY_Social_Conservatism L_Hero_of_the_Resistance }
+			}
+			} } else = { promote_character = { character = TUR_Kazim_Karabekir ideology = social_conservatism } }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			add_popularity = { ideology = democratic popularity = 0.30 }
+			add_ideas = DHGE_TUR_spirit_ottoman
+			country_event = { id = DHGE_tur_ev.65 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_levant_mosul_claims
+		icon = GFX_TUR_Eyes_on_Levant
+		text_icon = DHGE_style_imperial
+		x = 16
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_karabekir_conservative_bloc }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_state_claim = 676
+			add_state_claim = 677
+			add_state_claim = 680
+			add_state_core = 803
+			add_war_support = 0.06
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_mediterranean_sublime_fleet
+		icon = GFX_TUR_Challenge_the_Regia_Marina
+		text_icon = DHGE_style_imperial
+		x = 20
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_karabekir_conservative_bloc }
+		available = {
+			controls_state = 341 controls_state = 339
+		}
+		ai_will_do = {
+			factor = 20
+		}
+		completion_reward = {
+			341 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
+			339 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_TUR_cruiser_tech bonus = 1.0 uses = 2 category = cl_tech }
+			navy_experience = 25
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_saadabad_caliphate_entente
+		icon = GFX_IRQ_The_Firm_Nationalist
+		text_icon = DHGE_style_imperial
+		x = 18
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_levant_mosul_claims }
+		prerequisite = { focus = DHGE_TUR_act3_mediterranean_sublime_fleet }
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_v13_near_east_bloc
+			if = { limit = { country_exists = IRQ NOT = { has_war_with = IRQ } } IRQ = { add_opinion_modifier = { target = TUR modifier = offered_support } } }
+			if = { limit = { country_exists = PER NOT = { has_war_with = PER } } PER = { add_opinion_modifier = { target = TUR modifier = offered_support } } }
+			add_political_power = 50
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_aegean_levant_protectorate
+		icon = GFX_ITA_Fourth_Shore
+		text_icon = DHGE_style_imperial
+		x = 18
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_saadabad_caliphate_entente }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_stability = 0.06
+			add_war_support = 0.06
+			if = {
+			limit = { controls_state = 344 }
+			344 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_sublime_porte_reborn
+		icon = GFX_TUR_Legacy_of_Hayreddin_Barbaros
+		text_icon = DHGE_style_imperial
+		x = 18
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_aegean_levant_protectorate }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_political_power = 120
+			add_stability = 0.06
+			army_experience = 20
+			navy_experience = 20
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_husnu_peoples_front
+		icon = GFX_SOV_Call_upon_the_Red_Vanguard
+		text_icon = DHGE_style_crimson
+		x = 24
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_balance_of_straits }
+		mutually_exclusive = { focus = DHGE_TUR_act3_tripartite_pact_1939 focus = DHGE_TUR_act3_panturkist_awakening focus = DHGE_TUR_act3_karabekir_conservative_bloc }
+		ai_will_do = {
+			factor = 8
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_TUR_path_socialist_red
+			set_politics = { ruling_party = communist elections_allowed = no }
+			add_popularity = { ideology = communist popularity = 0.35 }
+			promote_character = TUR_Sefik_Husnu
+			add_ideas = DHGE_TUR_spirit_anatolia_red
+			country_event = { id = DHGE_tur_ev.66 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_soviet_black_sea_treaty
+		icon = GFX_SOV_Defense_of_the_Union
+		text_icon = DHGE_style_crimson
+		x = 24
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_TUR_act3_husnu_peoples_front }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			if = {
+			limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+			SOV = { country_event = { id = DHGE_tur_ev.67 days = 2 } }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2500 producer = SOV }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_nationalize_chrome_mines
+		icon = GFX_SOV_Five_Year_Plan
+		text_icon = DHGE_style_crimson
+		x = 24
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_soviet_black_sea_treaty }
+		available = {
+			controls_state = 49 controls_state = 347
+		}
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			add_ideas = DHGE_TUR_v13_red_industrialization
+			49 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+			347 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_balkan_peoples_solidarity
+		icon = GFX_BUL_Peoples_Republic
+		text_icon = DHGE_style_crimson
+		x = 24
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_nationalize_chrome_mines }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_war_support = 0.08
+			add_manpower = 90000
+			army_experience = 20
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_anatolian_socialist_republic
+		icon = GFX_SOV_Arise_Our_Mighty_Land
+		text_icon = DHGE_style_crimson
+		x = 24
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_balkan_peoples_solidarity }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_stability = 0.08
+			add_political_power = 80
+			if = {
+			limit = { controls_state = 341 }
+			341 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = dockyard level = 1 instant_build = yes } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_total_straits_defense
+		icon = GFX_TUR_Turkish_Navy
+		x = 28
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_TUR_act3_balance_of_straits }
+		available = {
+			controls_state = 341 controls_state = 1264
+		}
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			341 = { add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 9833 } }
+			1264 = { add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 13249 } }
+			add_tech_bonus = { name = DHGE_TUR_mines_tech bonus = 1.0 uses = 1 category = naval_minelaying }
+			navy_experience = 15
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_anatolian_war_reserves
+		icon = GFX_TUR_Turkish_Army
+		x = 28
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_TUR_act3_total_straits_defense }
+		available = {
+			controls_state = 49 controls_state = 346
+		}
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			49 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			346 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3000 producer = TUR }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 150 producer = TUR }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = TUR }
+		}
+	}
+
+	focus = {
+		id = DHGE_TUR_act3_modern_turkish_air_arm
+		icon = GFX_TUR_Turkish_Air_Force
+		x = 28
 		y = 3
 		cost = 35
-		prerequisite = { focus = DHGE_TUR_dip_iraq }
-		prerequisite = { focus = DHGE_TUR_dip_west_cr }
-		ai_will_do = { factor = 10 }
+		prerequisite = { focus = DHGE_TUR_act3_anatolian_war_reserves }
+		ai_will_do = {
+			factor = 20
+		}
 		completion_reward = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_TUR_adv_air bonus = 1.0 uses = 1 category = light_fighter }
+			add_tech_bonus = { name = DHGE_TUR_cas_air bonus = 1.0 uses = 1 category = cas_bomber }
+			add_equipment_to_stockpile = { type = Fighter_equipment_1940 amount = 60 producer = TUR }
+			air_experience = 25
 		}
 	}
-	focus = {
-		id = DHGE_TUR_dip_bridge
-		icon = GFX_GENERIC_Mechanized_Marines
-		text_icon = DHGE_style_republic
-		x = 38
-		y = 4
-		cost = 42
-		prerequisite = { focus = DHGE_TUR_dip_straits_d }
-		prerequisite = { focus = DHGE_TUR_dip_chrome_d }
-		ai_will_do = { factor = 10 }
-		completion_reward = {
-			swap_ideas = { remove_idea = DHGE_TUR_spirit_dip_1 add_idea = DHGE_TUR_spirit_dip_2 }
-			add_political_power = 120
-			add_war_support = 0.05
-		}
-	}
+
 }

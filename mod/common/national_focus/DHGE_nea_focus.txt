@@ -1,0 +1,2176 @@
+# Darkest Hour: Shattered Dawn - NEA (Northeastern Army) Complete 4-Act Dynamic Focus Overhaul
+# 96 Non-Filler Focuses across 7 Dynamic Trees (Act I 18 + Act II 20 + Act III 22 + Act IV 4x9=36).
+# Weight add = 50 for tag = NEA overrides DHGE_china_warlords_tree cleanly without editing it.
+# DH FOCUS_POINT_DAYS = 1; all cost >= 7; <=14d <= 25% per tree; 0 GFX_DHGE_goal_*; 0 GFX_GENERIC_*.
+
+focus_tree = {
+	id = DHGE_NEA_act1_greatwall
+	country = {
+		factor = 0
+		modifier = {
+			add = 50
+			tag = NEA
+		}
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	focus = {
+		id = DHGE_NEA_rehe_storm_breaks
+		icon = GFX_JAP_Operation_Nekka
+		x = 8
+		y = 0
+		cost = 7
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			add_political_power = 45
+			add_command_power = 20
+			set_country_flag = DHGE_nea_act1_started
+			if = {
+				limit = { NOT = { has_power_balance = { id = DHGE_nea_factions_bop } } }
+				set_power_balance = { id = DHGE_nea_factions_bop set_value = -0.15 }
+			}
+			country_event = { id = DHGE_nea.1 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_inspect_chengde_front
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 4
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_rehe_storm_breaks }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			army_experience = 12
+			add_war_support = 0.04
+			if = {
+				limit = { controls_state = 610 }
+				610 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			}
+			country_event = { id = DHGE_nea.2 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_shanhai_pass_first_shot
+		icon = GFX_CHI_Chinese_National_Army
+		x = 12
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_rehe_storm_breaks }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			army_experience = 15
+			add_command_power = 20
+			add_ideas = DHGE_NEA_great_wall_blood_spirit
+			if = {
+				limit = { controls_state = 609 }
+				609 = { add_building_construction = { type = bunker level = 2 province = 11822 instant_build = yes } }
+			}
+			country_event = { id = DHGE_nea.3 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_execute_tang_yulin
+		icon = GFX_SOV_Moscow_Trials
+		x = 2
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_inspect_chengde_front }
+		mutually_exclusive = { focus = DHGE_NEA_compromise_rehe_command }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_executed_tang
+			add_stability = -0.05
+			add_war_support = 0.12
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.14 }
+			if = {
+				limit = { has_character = NEA_Tang_Yulin }
+				retire_character = NEA_Tang_Yulin
+			}
+			swap_ideas = {
+				remove_idea = DHGE_NEA_tang_yulin_corruption
+				add_idea = DHGE_NEA_rehe_iron_discipline
+			}
+			country_event = { id = DHGE_nea.4 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_compromise_rehe_command
+		icon = GFX_JAP_Negotiate_with_the_Dragon
+		x = 10
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_inspect_chengde_front focus = DHGE_NEA_shanhai_pass_first_shot }
+		mutually_exclusive = { focus = DHGE_NEA_execute_tang_yulin }
+		ai_will_do = {
+			factor = 35
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_compromised_rehe
+			add_political_power = 35
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.10 }
+			if = {
+				limit = { has_idea = DHGE_NEA_tang_yulin_corruption }
+				remove_ideas = DHGE_NEA_tang_yulin_corruption
+			}
+			country_event = { id = DHGE_nea.5 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_mobilize_fengtian_exiles
+		icon = GFX_SOV_Bolster_the_People
+		x = 16
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_shanhai_pass_first_shot }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			add_manpower = 18000
+			add_war_support = 0.05
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 450 producer = NEA }
+			country_event = { id = DHGE_nea.6 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_hold_chengde_ramparts
+		icon = GFX_ENG_Fortify_the_Rock
+		x = 1
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_execute_tang_yulin }
+		available = { controls_state = 610 }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			610 = {
+				add_building_construction = { type = bunker level = 3 province = 11801 instant_build = yes }
+				add_building_construction = { type = bunker level = 2 province = 7633 instant_build = yes }
+			}
+			add_manpower = 12000
+			country_event = { id = DHGE_nea.7 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_rehe_cavalry_counter
+		icon = GFX_SOV_BT_Cavalry_Tanks
+		x = 4
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_execute_tang_yulin }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			army_experience = 15
+			add_tech_bonus = { name = DHGE_nea_cav_bonus bonus = 0.75 uses = 2 category = small_arms }
+			if = {
+				limit = { controls_state = 610 }
+				NEA = { if = { limit = { NOT = { has_template = "Jibing Shi" } } division_template = { name = "Jibing Shi" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } } } } }
+				610 = {
+					create_unit = { division = "name = \"Rehe Qibing Tuji Shi\" division_template = \"Jibing Shi\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = NEA }
+				}
+			}
+			country_event = { id = DHGE_nea.8 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_lengkou_gubeikou_defense
+		icon = GFX_FRA_The_Supreme_Role_of_Machine_Guns
+		x = 8
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_compromise_rehe_command }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			army_experience = 15
+			if = {
+				limit = { controls_state = 609 }
+				609 = { add_building_construction = { type = bunker level = 2 province = 900 instant_build = yes } }
+			}
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1916 amount = 250 producer = NEA }
+			country_event = { id = DHGE_nea.9 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_wang_yizhe_sixty_seventh
+		icon = GFX_CHI_Promote_Competent_Officers
+		x = 12
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_compromise_rehe_command focus = DHGE_NEA_shanhai_pass_first_shot }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_command_power = 25
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.06 }
+			if = {
+				limit = { has_character = NEA_Wang_Yizhe }
+				NEA_Wang_Yizhe = {
+					add_skill_level = 1
+					add_defense = 1
+				}
+			}
+			country_event = { id = DHGE_nea.10 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_beiping_student_relief
+		icon = GFX_USA_Expand_the_Youth_Programs
+		x = 16
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_mobilize_fengtian_exiles }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			add_stability = 0.05
+			add_political_power = 35
+			add_tech_bonus = { name = DHGE_nea_med_bonus bonus = 0.75 uses = 1 category = hospital_tech }
+			country_event = { id = DHGE_nea.11 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fortify_great_wall_passes
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 2
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_hold_chengde_ramparts }
+		prerequisite = { focus = DHGE_NEA_rehe_cavalry_counter }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			if = {
+				limit = { controls_state = 608 }
+				608 = { add_building_construction = { type = bunker level = 2 province = 9843 instant_build = yes } }
+			}
+			add_tech_bonus = { name = DHGE_nea_eng_bonus bonus = 0.75 uses = 2 category = engineers_tech }
+			country_event = { id = DHGE_nea.12 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_tanggu_ceasefire_bitter_pill
+		icon = GFX_POL_Plan_Zachod
+		x = 9
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_lengkou_gubeikou_defense }
+		prerequisite = { focus = DHGE_NEA_wang_yizhe_sixty_seventh }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_ideas = DHGE_NEA_tanggu_humiliation
+			if = {
+				limit = { has_war_with = JAP }
+				white_peace = JAP
+			}
+			if = {
+				limit = { has_war_with = MAN }
+				white_peace = MAN
+			}
+			if = {
+				limit = { controls_state = 609 }
+				609 = { set_demilitarized_zone = yes }
+			}
+			country_event = { id = DHGE_nea.13 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_young_marshal_resigns_europe
+		icon = GFX_FRA_Safeguard_the_Republic
+		x = 13
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_wang_yizhe_sixty_seventh }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_zhang_in_europe
+			add_stability = -0.04
+			add_political_power = 40
+			country_event = { id = DHGE_nea.14 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_rehe_line_held_miracle
+		icon = GFX_CHI_Dragon_Awakens
+		x = 2
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_fortify_great_wall_passes }
+		available = { OR = { date > 1933.6.1 has_war = yes } }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_held_rehe
+			set_country_flag = DHGE_nea_act2_loaded
+			add_political_power = 75
+			add_stability = 0.08
+			add_war_support = 0.10
+			country_event = { id = DHGE_nea.15 days = 1 }
+			load_focus_tree = { tree = DHGE_NEA_act2_hebei_crisis keep_completed = no }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_he_yingqin_takes_beiping
+		icon = GFX_CHI_Single_Party
+		x = 9
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_tanggu_ceasefire_bitter_pill }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_political_power = -25
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 300 producer = CHI }
+			CHI = { add_opinion_modifier = { target = NEA modifier = medium_increase } }
+			country_event = { id = DHGE_nea.16 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_yu_xuezhong_hebei_anchor
+		icon = GFX_ENG_The_Homefront
+		x = 13
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_young_marshal_resigns_europe }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_stability = 0.05
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.08 }
+			set_country_flag = DHGE_nea_yu_hebei_governor
+			country_event = { id = DHGE_nea.17 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_end_of_great_wall_act
+		icon = GFX_POL_Plan_Wschod
+		x = 11
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_he_yingqin_takes_beiping }
+		prerequisite = { focus = DHGE_NEA_yu_xuezhong_hebei_anchor }
+		available = { OR = { date > 1933.6.1 has_war = yes } }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_act2_loaded
+			add_political_power = 40
+			country_event = { id = DHGE_nea.18 days = 1 }
+			load_focus_tree = { tree = DHGE_NEA_act2_hebei_crisis keep_completed = no }
+		}
+	}
+
+}
+
+focus_tree = {
+	id = DHGE_NEA_act2_hebei_crisis
+	country = {
+		factor = 0
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	focus = {
+		id = DHGE_NEA_beiping_tianjin_isolated
+		icon = GFX_ENG_A_Watchful_Eye_Eastwards
+		x = 9
+		y = 0
+		cost = 7
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			add_political_power = 45
+			add_stability = 0.03
+			country_event = { id = DHGE_nea.19 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_reorganize_four_corps
+		icon = GFX_USA_Reorganize_Field_Command_Structure
+		x = 3
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_beiping_tianjin_isolated }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			army_experience = 20
+			add_ideas = DHGE_NEA_four_corps_reformed
+			if = {
+				limit = { has_idea = DHGE_china_inadequate_army_1 }
+				remove_ideas = DHGE_china_inadequate_army_1
+			}
+			country_event = { id = DHGE_nea.20 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_exiled_dongbei_university
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 9
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_beiping_tianjin_isolated }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_ideas = DHGE_NEA_exiled_dongbei_univ
+			add_political_power = 35
+			country_event = { id = DHGE_nea.21 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_counter_jidong_smuggling
+		icon = GFX_CHI_Ban_Opium_Trade
+		x = 15
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_beiping_tianjin_isolated }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_to_variable = { money = 35 }
+			custom_effect_tooltip = DHGE_nea_tt_gain_money_35
+			add_stability = 0.04
+			country_event = { id = DHGE_nea.22 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fifty_first_corps_hebei
+		icon = GFX_ENG_British_Army
+		x = 1
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_reorganize_four_corps }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			if = {
+				limit = { controls_state = 1559 }
+				1559 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 80 producer = NEA }
+			country_event = { id = DHGE_nea.23 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fifty_third_baoding_line
+		icon = GFX_POL_Polish_Army
+		x = 5
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_reorganize_four_corps }
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			if = {
+				limit = { controls_state = 614 }
+				614 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			add_manpower = 14000
+			country_event = { id = DHGE_nea.24 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_shelter_manchurian_volunteers
+		icon = GFX_SOV_The_Peoples_War
+		x = 9
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_exiled_dongbei_university }
+		ai_will_do = {
+			factor = 26
+		}
+		completion_reward = {
+			add_war_support = 0.05
+			add_manpower = 10000
+			if = {
+				limit = { country_exists = MAN }
+				MAN = {
+					add_to_variable = { DHGE_man_guerrilla_915 = 6 }
+					clamp_variable = { var = DHGE_man_guerrilla_915 min = 0 max = 100 }
+					add_to_variable = { DHGE_man_gui_dirty = 1 }
+				}
+			}
+			country_event = { id = DHGE_nea.25 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_young_marshal_returns_1934
+		icon = GFX_POL_Cult_of_the_Marshall
+		x = 13
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_exiled_dongbei_university focus = DHGE_NEA_counter_jidong_smuggling }
+		ai_will_do = {
+			factor = 45
+		}
+		completion_reward = {
+			clr_country_flag = DHGE_nea_zhang_in_europe
+			add_political_power = 60
+			add_stability = 0.05
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.08 }
+			country_event = { id = DHGE_nea.26 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_expose_doihara_autonomy
+		icon = GFX_JAP_Expansion_of_Kempeitai
+		x = 17
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_counter_jidong_smuggling }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_political_power = 35
+			add_war_support = 0.06
+			JAP = { add_opinion_modifier = { target = NEA modifier = medium_decrease } }
+			country_event = { id = DHGE_nea.27 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_hebei_arsenal_workshops
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		x = 2
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_fifty_first_corps_hebei }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			if = {
+				limit = { controls_state = 608 }
+				608 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_nea_ind_bonus bonus = 0.75 uses = 2 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_lu_zhengcao_regiment_drills
+		icon = GFX_SOV_Peoples_Army
+		x = 6
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_fifty_third_baoding_line }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			army_experience = 15
+			if = {
+				limit = { has_character = NEA_Lu_Zhengcao }
+				NEA_Lu_Zhengcao = { add_skill_level = 1 add_attack = 1 }
+			}
+			add_tech_bonus = { name = DHGE_nea_doc_bonus bonus = 0.75 uses = 1 category = land_doctrine }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_salvation_association_ties
+		icon = GFX_POL_Undergrownd_Contacts
+		x = 10
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_shelter_manchurian_volunteers }
+		prerequisite = { focus = DHGE_NEA_young_marshal_returns_1934 }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_salvation_ties
+			add_political_power = 40
+			add_stability = 0.04
+			country_event = { id = DHGE_nea.28 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_beiping_rail_logistics
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		x = 14
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_young_marshal_returns_1934 }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			if = {
+				limit = { controls_state = 614 }
+				614 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+			}
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 18 producer = NEA }
+			add_tech_bonus = { name = DHGE_nea_log_bonus bonus = 0.75 uses = 1 category = logistics_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_chahar_border_vigilance
+		icon = GFX_ITA_Alpini_Expansion
+		x = 17
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_expose_doihara_autonomy }
+		ai_will_do = {
+			factor = 22
+		}
+		completion_reward = {
+			if = {
+				limit = { controls_state = 611 }
+				611 = { add_building_construction = { type = bunker level = 2 province = 1590 instant_build = yes } }
+			}
+			add_command_power = 20
+			SHX = { add_opinion_modifier = { target = NEA modifier = medium_increase } }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_he_umezu_ultimatum_arrives
+		icon = GFX_JAP_2_26_Incident
+		x = 9
+		y = 4
+		cost = 7
+		prerequisite = { focus = DHGE_NEA_hebei_arsenal_workshops focus = DHGE_NEA_lu_zhengcao_regiment_drills focus = DHGE_NEA_salvation_association_ties }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_he_umezu_crisis
+			add_war_support = 0.08
+			add_stability = -0.06
+			country_event = { id = DHGE_nea.29 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_accept_he_umezu_march_west
+		icon = GFX_CHI_Treat_The_Heart_Disease
+		x = 5
+		y = 5
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_he_umezu_ultimatum_arrives }
+		mutually_exclusive = { focus = DHGE_NEA_tear_up_he_umezu }
+		ai_will_do = {
+			factor = 35
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_accepted_he_umezu
+			add_stability = -0.05
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.10 }
+			swap_ideas = {
+				remove_idea = DHGE_NEA_homesick_exiles_1
+				add_idea = DHGE_NEA_homesick_exiles_2
+			}
+			country_event = { id = DHGE_nea.30 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_tear_up_he_umezu
+		icon = GFX_SOV_Arise_for_Sacred_War
+		x = 13
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_he_umezu_ultimatum_arrives }
+		mutually_exclusive = { focus = DHGE_NEA_accept_he_umezu_march_west }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_tore_he_umezu
+			add_war_support = 0.16
+			add_stability = 0.05
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.18 }
+			add_ideas = DHGE_NEA_hebei_defiance
+			if = {
+				limit = { has_idea = DHGE_NEA_tanggu_humiliation }
+				remove_ideas = DHGE_NEA_tanggu_humiliation
+			}
+			country_event = { id = DHGE_nea.31 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_handover_beiping_to_hcp
+		icon = GFX_ENG_Post_War_Consensus
+		x = 3
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_accept_he_umezu_march_west }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = HCP }
+				every_owned_state = {
+					limit = { OR = { state = 608 state = 1559 state = 614 state = 611 state = 612 } }
+					add_core_of = HCP
+					transfer_state_to = HCP
+				}
+			}
+			else_if = {
+				limit = { country_exists = CHI }
+				every_owned_state = {
+					limit = { OR = { state = 608 state = 1559 state = 614 state = 611 state = 612 } }
+					transfer_state_to = CHI
+				}
+			}
+			add_political_power = 40
+			country_event = { id = DHGE_nea.32 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fifty_first_marches_lanzhou
+		icon = GFX_ENG_Burma_Road
+		x = 7
+		y = 6
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_accept_he_umezu_march_west }
+		available = { OR = { date > 1935.6.1 has_war = yes } }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_act3_loaded
+			set_country_flag = DHGE_nea_nw_talks_unlocked
+			set_cosmetic_tag = NBH
+			if = {
+				limit = { 828 = { NOT = { is_owned_by = NEA } } }
+				828 = {
+					add_core_of = NEA
+					transfer_state_to = NEA
+				}
+			}
+			set_capital = { state = 828 }
+			if = {
+				limit = { country_exists = GSU }
+				GSU = { country_event = { id = DHGE_nea.33 days = 2 } }
+			}
+			country_event = { id = DHGE_nea.34 days = 1 }
+			load_focus_tree = { tree = DHGE_NEA_act3_northwest keep_completed = no }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_defend_north_china_pact
+		icon = GFX_CHI_Dragon_Awakens
+		x = 13
+		y = 6
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_tear_up_he_umezu }
+		available = { OR = { date > 1935.6.1 has_war = yes } }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_act4_loaded
+			set_country_flag = DHGE_nea_path_homecoming
+			add_war_support = 0.10
+			if = {
+				limit = { country_exists = SHX NOT = { has_war_with = SHX } }
+				SHX = { if = { limit = { country_exists = NEA NOT = { tag = NEA } NOT = { has_war_with = NEA } } give_military_access = NEA } add_opinion_modifier = { target = NEA modifier = large_increase } }
+			}
+			if = {
+				limit = { country_exists = MAN NOT = { has_war_with = MAN } }
+				log = "DHGE_WAR_DECL src=DHGE_nea_focus.txt actor=[THIS.GetTag] target=MAN date=[GetDateText]" declare_war_on = { target = MAN type = annex_everything }
+			}
+			country_event = { id = DHGE_nea.70 days = 1 }
+			load_focus_tree = { tree = DHGE_NEA_act4_homecoming keep_completed = no }
+		}
+	}
+
+}
+
+focus_tree = {
+	id = DHGE_NEA_act3_northwest
+	country = {
+		factor = 0
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	focus = {
+		id = DHGE_NEA_northwest_bandit_hq
+		icon = GFX_CHI_Xian_Incident
+		x = 9
+		y = 0
+		cost = 7
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			add_political_power = 40
+			set_country_flag = DHGE_nea_nw_talks_unlocked
+			country_event = { id = DHGE_nea.35 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_laoshan_ambush_tragedy
+		icon = GFX_SOV_Purges_in_the_Red_Army
+		x = 5
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_northwest_bandit_hq }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			add_manpower = -6500
+			add_stability = -0.05
+			add_ideas = DHGE_NEA_laoshan_zhiluozhen_shock
+			country_event = { id = DHGE_nea.36 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_xian_hq_parade
+		icon = GFX_CHI_Single_Party
+		x = 13
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_northwest_bandit_hq }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_political_power = 35
+			add_to_variable = { money = 30 }
+			custom_effect_tooltip = DHGE_nea_tt_gain_money_30
+			CHI = { add_opinion_modifier = { target = NEA modifier = small_increase } }
+			country_event = { id = DHGE_nea.37 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_zhiluozhen_disaster
+		icon = GFX_SOV_The_Bloody_Dwarf
+		x = 4
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_laoshan_ambush_tragedy }
+		ai_will_do = {
+			factor = 42
+		}
+		completion_reward = {
+			add_manpower = -8000
+			add_war_support = 0.06
+			if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_2 }
+				swap_ideas = {
+					remove_idea = DHGE_NEA_homesick_exiles_2
+					add_idea = DHGE_NEA_homesick_exiles_3
+				}
+			}
+			country_event = { id = DHGE_nea.38 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nanjing_disbands_divisions
+		icon = GFX_JAP_The_Peaks_Inevitable_Slope
+		x = 8
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_laoshan_ambush_tragedy }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_political_power = -20
+			add_war_support = 0.08
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.14 }
+			country_event = { id = DHGE_nea.39 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_staged_front_reports
+		icon = GFX_POL_Undergrownd_Contacts
+		x = 13
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_xian_hq_parade }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			add_political_power = 45
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 350 producer = CHI }
+			country_event = { id = DHGE_nea.40 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_lanzhou_fifty_first_base
+		icon = GFX_ENG_Mines_Mills_and_Plantations
+		x = 17
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_xian_hq_parade }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = GSU }
+				GSU = {
+					add_opinion_modifier = { target = NEA modifier = large_increase }
+					if = { limit = { country_exists = NEA NOT = { tag = NEA } NOT = { has_war_with = NEA } } give_military_access = NEA }
+				}
+				if = { limit = { country_exists = GSU NOT = { tag = GSU } NOT = { has_war_with = GSU } } give_military_access = GSU }
+			}
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 50 producer = NEA }
+			country_event = { id = DHGE_nea.41 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_wang_yizhe_red_channel
+		icon = GFX_SOV_Peoples_Front_Theory
+		x = 3
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_zhiluozhen_disaster }
+		ai_will_do = {
+			factor = 36
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_wang_red_channel
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.06 }
+			if = {
+				limit = { country_exists = PRC }
+				PRC = { add_opinion_modifier = { target = NEA modifier = large_increase } }
+			}
+			country_event = { id = DHGE_nea.42 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_anti_japanese_comrades
+		icon = GFX_JAP_A_Common_Goal_with_Different_Methods
+		x = 7
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_nanjing_disbands_divisions }
+		ai_will_do = {
+			factor = 34
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_young_officers_active
+			add_ideas = DHGE_NEA_young_officers_fervor
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.16 }
+			country_event = { id = DHGE_nea.43 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_yang_hucheng_pact
+		icon = GFX_FRA_Form_a_National_Union
+		x = 11
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_staged_front_reports }
+		ai_will_do = {
+			factor = 36
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_yang_pact
+			add_ideas = DHGE_NEA_northwest_iron_triangle
+			if = {
+				limit = { country_exists = NWB }
+				if = { limit = { country_exists = NWB NOT = { tag = NWB } NOT = { has_war_with = NWB } } give_military_access = NWB }
+				NWB = {
+					if = { limit = { country_exists = NEA NOT = { tag = NEA } NOT = { has_war_with = NEA } } give_military_access = NEA }
+					add_opinion_modifier = { target = NEA modifier = large_increase }
+				}
+			}
+			country_event = { id = DHGE_nea.44 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_wangqu_officer_school
+		icon = GFX_CHI_Promote_Competent_Officers
+		x = 15
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_lanzhou_fifty_first_base }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			army_experience = 25
+			if = {
+				limit = { has_idea = DHGE_NEA_laoshan_zhiluozhen_shock }
+				remove_ideas = DHGE_NEA_laoshan_zhiluozhen_shock
+			}
+			add_tech_bonus = { name = DHGE_nea_wangqu_doc bonus = 0.75 uses = 2 category = land_doctrine }
+			country_event = { id = DHGE_nea.45 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fushi_church_talks
+		icon = GFX_CHI_Chinese_Church
+		x = 4
+		y = 4
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_wang_yizhe_red_channel }
+		ai_will_do = {
+			factor = 45
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_fushi_accord
+			add_ideas = DHGE_NEA_secret_red_truce
+			if = {
+				limit = { has_war_with = PRC }
+				white_peace = PRC
+			}
+			if = {
+				limit = { country_exists = PRC }
+				PRC = {
+					add_opinion_modifier = { target = NEA modifier = large_increase }
+					if = { limit = { country_exists = NEA NOT = { tag = NEA } NOT = { has_war_with = NEA } } give_military_access = NEA }
+				}
+				if = { limit = { country_exists = PRC NOT = { tag = PRC } NOT = { has_war_with = PRC } } give_military_access = PRC }
+			}
+			country_event = { id = DHGE_nea.46 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_yan_baohang_salvation_net
+		icon = GFX_CHI_Minquan
+		x = 8
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_anti_japanese_comrades }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			add_political_power = 45
+			add_stability = 0.04
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_liaise_with_naj_couriers
+		icon = GFX_SOV_General_Winter
+		x = 12
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_yang_hucheng_pact }
+		ai_will_do = {
+			factor = 26
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_linked_with_naj
+			if = {
+				limit = { country_exists = MAN }
+				MAN = {
+					add_to_variable = { DHGE_man_guerrilla_915 = 10 }
+					add_to_variable = { DHGE_man_guerrilla_981 = 8 }
+					clamp_variable = { var = DHGE_man_guerrilla_915 min = 0 max = 100 }
+					clamp_variable = { var = DHGE_man_guerrilla_981 min = 0 max = 100 }
+					add_to_variable = { DHGE_man_gui_dirty = 1 }
+				}
+			}
+			if = {
+				limit = { country_exists = NAJ }
+				NAJ = {
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 400 producer = NEA }
+					add_opinion_modifier = { target = NEA modifier = large_increase }
+				}
+			}
+			country_event = { id = DHGE_nea.47 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_luoyang_birthday_plea
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 16
+		y = 4
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_wangqu_officer_school }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_war_support = 0.06
+			add_stability = -0.04
+			country_event = { id = DHGE_nea.48 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_secret_ceasefire_shaanbei
+		icon = GFX_FRA_Victory_of_the_Popular_Front
+		x = 6
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_fushi_church_talks }
+		prerequisite = { focus = DHGE_NEA_yan_baohang_salvation_net }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_manpower = 12000
+			add_stability = 0.05
+			add_command_power = 25
+			country_event = { id = DHGE_nea.49 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_xian_student_petition
+		icon = GFX_SOV_The_Armies_Of_The_People
+		x = 12
+		y = 5
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_liaise_with_naj_couriers }
+		prerequisite = { focus = DHGE_NEA_luoyang_birthday_plea }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_war_support = 0.08
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = 0.08 }
+			country_event = { id = DHGE_nea.50 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_huaqing_pool_gunshots
+		icon = GFX_CHI_Xian_Incident
+		x = 9
+		y = 6
+		cost = 7
+		prerequisite = { focus = DHGE_NEA_secret_ceasefire_shaanbei }
+		prerequisite = { focus = DHGE_NEA_xian_student_petition }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_xian_incident_fired
+			add_political_power = 60
+			add_war_support = 0.12
+			country_event = { id = DHGE_nea.51 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fate_united_front
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 3
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_huaqing_pool_gunshots }
+		mutually_exclusive = { focus = DHGE_NEA_fate_nw_coalition }
+		mutually_exclusive = { focus = DHGE_NEA_fate_red_blue }
+		mutually_exclusive = { focus = DHGE_NEA_fate_march_east }
+		available = { OR = { date > 1936.12.12 has_global_flag = DHGE_xian_settled has_war_with = JAP } }
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_act4_loaded
+			set_country_flag = DHGE_nea_path_united
+			set_global_flag = DHGE_xian_settled
+			clr_global_flag = DHGE_xian_protection_active
+			country_event = { id = DHGE_nea.52 days = 1 }
+			load_focus_tree = { tree = DHGE_NEA_act4_united keep_completed = no }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fate_nw_coalition
+		icon = GFX_FRA_The_Constitution_of_Front_de_la_Liberte
+		x = 7
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_huaqing_pool_gunshots }
+		mutually_exclusive = { focus = DHGE_NEA_fate_united_front }
+		mutually_exclusive = { focus = DHGE_NEA_fate_red_blue }
+		mutually_exclusive = { focus = DHGE_NEA_fate_march_east }
+		available = { OR = { date > 1936.12.12 has_global_flag = DHGE_xian_settled has_war_with = JAP } }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_act4_loaded
+			set_country_flag = DHGE_nea_path_nwgov
+			set_global_flag = DHGE_xian_settled
+			clr_global_flag = DHGE_xian_protection_active
+			set_cosmetic_tag = DHGE_NEA_NWGOV
+			if = {
+				limit = { is_subject_of = CHI }
+				CHI = { end_puppet = NEA }
+			}
+			country_event = { id = DHGE_nea.59 days = 1 }
+			load_focus_tree = { tree = DHGE_NEA_act4_nwgov keep_completed = no }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fate_red_blue
+		icon = GFX_SOV_Red_Army
+		x = 11
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_huaqing_pool_gunshots }
+		mutually_exclusive = { focus = DHGE_NEA_fate_united_front }
+		mutually_exclusive = { focus = DHGE_NEA_fate_nw_coalition }
+		mutually_exclusive = { focus = DHGE_NEA_fate_march_east }
+		available = { OR = { date > 1936.12.12 has_global_flag = DHGE_xian_settled has_war_with = JAP } }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_act4_loaded
+			set_country_flag = DHGE_nea_path_redblue
+			set_global_flag = DHGE_xian_settled
+			clr_global_flag = DHGE_xian_protection_active
+			set_cosmetic_tag = DHGE_NEA_REDBLUE
+			if = {
+				limit = { is_subject_of = CHI }
+				CHI = { end_puppet = NEA }
+			}
+			set_politics = { ruling_party = communist elections_allowed = no }
+			add_popularity = { ideology = communist popularity = 0.45 }
+			country_event = { id = DHGE_nea.65 days = 1 }
+			load_focus_tree = { tree = DHGE_NEA_act4_redblue keep_completed = no }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_fate_march_east
+		icon = GFX_CHI_Dragon_Awakens
+		x = 15
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_huaqing_pool_gunshots }
+		mutually_exclusive = { focus = DHGE_NEA_fate_united_front }
+		mutually_exclusive = { focus = DHGE_NEA_fate_nw_coalition }
+		mutually_exclusive = { focus = DHGE_NEA_fate_red_blue }
+		available = { OR = { date > 1936.12.12 has_global_flag = DHGE_xian_settled has_war_with = JAP } }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_act4_loaded
+			set_country_flag = DHGE_nea_path_homecoming
+			set_global_flag = DHGE_xian_settled
+			clr_global_flag = DHGE_xian_protection_active
+			country_event = { id = DHGE_nea.70 days = 1 }
+			load_focus_tree = { tree = DHGE_NEA_act4_homecoming keep_completed = no }
+		}
+	}
+
+}
+
+focus_tree = {
+	id = DHGE_NEA_act4_united
+	country = {
+		factor = 0
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	focus = {
+		id = DHGE_NEA_united_peace_talks
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 6
+		y = 0
+		cost = 7
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			add_political_power = 50
+			add_stability = 0.06
+			if = {
+				limit = { country_exists = CHI }
+				CHI = { add_opinion_modifier = { target = NEA modifier = large_increase } }
+			}
+			if = {
+				limit = { country_exists = PRC }
+				PRC = { add_opinion_modifier = { target = NEA modifier = large_increase } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_escort_chiang_nanjing
+		icon = GFX_FRA_Safeguard_the_Republic
+		x = 4
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_united_peace_talks }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_zhang_detained_nanjing
+			add_stability = -0.06
+			add_war_support = 0.06
+			country_event = { id = DHGE_nea.53 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_restrain_radical_officers
+		icon = GFX_CHI_Promote_Competent_Officers
+		x = 8
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_united_peace_talks }
+		ai_will_do = {
+			factor = 45
+		}
+		completion_reward = {
+			add_power_balance_value = { id = DHGE_nea_factions_bop value = -0.22 }
+			set_country_flag = DHGE_nea_restrained_sun_mingjiu
+			add_command_power = 20
+			add_stability = 0.04
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_feb_second_crisis
+		icon = GFX_JAP_2_26_Incident
+		x = 6
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_escort_chiang_nanjing }
+		prerequisite = { focus = DHGE_NEA_restrain_radical_officers }
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			country_event = { id = DHGE_nea.54 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_eastward_redeployment
+		icon = GFX_ENG_Burma_Road
+		x = 3
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_feb_second_crisis }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_ideas = DHGE_NEA_united_front_vanguard
+			if = {
+				limit = { has_idea = DHGE_NEA_feb2_mutiny_scar }
+				remove_ideas = DHGE_NEA_feb2_mutiny_scar
+			}
+			army_experience = 20
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_wu_keren_songjiang_stand
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 9
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_feb_second_crisis }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			army_experience = 25
+			add_war_support = 0.08
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 90 producer = NEA }
+			country_event = { id = DHGE_nea.55 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_taierzhuang_shandong_front
+		icon = GFX_CHI_Chinese_National_Army
+		x = 3
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_eastward_redeployment }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			army_experience = 25
+			add_tech_bonus = { name = DHGE_nea_art_bonus bonus = 0.75 uses = 2 category = artillery }
+			country_event = { id = DHGE_nea.56 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_yu_xuezhong_lusu_theater
+		icon = GFX_SOV_Fighting_on_Familiar_Ground
+		x = 9
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_wu_keren_songjiang_stand }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_manpower = 22000
+			add_tech_bonus = { name = DHGE_nea_lusu_doc bonus = 0.75 uses = 2 category = land_doctrine }
+			country_event = { id = DHGE_nea.57 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_welcome_young_marshal_home
+		icon = GFX_CHI_Dragon_Awakens
+		x = 6
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_NEA_taierzhuang_shandong_front }
+		prerequisite = { focus = DHGE_NEA_yu_xuezhong_lusu_theater }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			clr_country_flag = DHGE_nea_zhang_detained_nanjing
+			add_political_power = 120
+			add_stability = 0.10
+			add_war_support = 0.12
+			if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_3 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_3 add_idea = DHGE_NEA_return_home_fury }
+			}
+			else_if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_2 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_2 add_idea = DHGE_NEA_return_home_fury }
+			}
+			else_if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_1 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_1 add_idea = DHGE_NEA_return_home_fury }
+			}
+			country_event = { id = DHGE_nea.58 days = 1 }
+		}
+	}
+
+}
+
+focus_tree = {
+	id = DHGE_NEA_act4_nwgov
+	country = {
+		factor = 0
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	focus = {
+		id = DHGE_NEA_nwgov_proclaim_coalition
+		icon = GFX_FRA_Form_a_National_Union
+		x = 6
+		y = 0
+		cost = 7
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			add_ideas = DHGE_NEA_nw_defense_government
+			add_political_power = 70
+			add_war_support = 0.10
+			create_faction = DHGE_NEA_NW_DEFENSE_FACTION
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nwgov_hold_tongguan
+		icon = GFX_ENG_Fortify_the_Rock
+		x = 3
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_nwgov_proclaim_coalition }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			if = {
+				limit = { controls_state = 744 }
+				744 = { add_building_construction = { type = bunker level = 3 province = 7301 instant_build = yes } }
+			}
+			add_command_power = 30
+			army_experience = 15
+			country_event = { id = DHGE_nea.60 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nwgov_trial_of_nanjing
+		icon = GFX_SOV_Moscow_Trials
+		x = 9
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_nwgov_proclaim_coalition }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_political_power = 65
+			add_stability = 0.05
+			country_event = { id = DHGE_nea.61 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nwgov_unify_shaangan_allies
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 3
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_nwgov_hold_tongguan }
+		ai_will_do = {
+			factor = 38
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = NWB NOT = { has_war_with = NWB } }
+				add_to_faction = NWB
+			}
+			if = {
+				limit = { country_exists = GSU NOT = { has_war_with = GSU } }
+				add_to_faction = GSU
+			}
+			if = {
+				limit = { country_exists = PRC NOT = { has_war_with = PRC } }
+				add_to_faction = PRC
+			}
+			add_manpower = 25000
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nwgov_xinjiang_soviet_arms
+		icon = GFX_SOV_Intervene_in_China
+		x = 9
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_nwgov_trial_of_nanjing }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 producer = SOV }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 120 producer = SOV }
+			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 60 producer = SOV }
+			SOV = { add_opinion_modifier = { target = NEA modifier = large_increase } }
+			country_event = { id = DHGE_nea.62 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nwgov_northwest_industrial_base
+		icon = GFX_POL_Central_Industrial_Region
+		x = 3
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_NEA_nwgov_unify_shaangan_allies }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			capital_scope = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			add_research_slot = 1
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nwgov_reorganize_defense_army
+		icon = GFX_USA_A_Unified_High_Command
+		x = 9
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_nwgov_xinjiang_soviet_arms }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			army_experience = 30
+			add_tech_bonus = { name = DHGE_nea_nwgov_tech bonus = 0.75 uses = 2 category = small_arms }
+			add_tech_bonus = { name = DHGE_nea_nwgov_art bonus = 0.75 uses = 2 category = artillery }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nwgov_march_central_plains
+		icon = GFX_FRA_March_on_Paris
+		x = 6
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_nwgov_northwest_industrial_base }
+		prerequisite = { focus = DHGE_NEA_nwgov_reorganize_defense_army }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_war_support = 0.10
+			add_command_power = 35
+			country_event = { id = DHGE_nea.63 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_nwgov_northern_crusade
+		icon = GFX_CHI_Dragon_Awakens
+		x = 6
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_NEA_nwgov_march_central_plains }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_3 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_3 add_idea = DHGE_NEA_return_home_fury }
+			}
+			else_if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_2 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_2 add_idea = DHGE_NEA_return_home_fury }
+			}
+			every_state = {
+				limit = { OR = { state = 610 state = 716 state = 1387 state = 328 state = 919 } }
+				add_core_of = NEA
+			}
+			country_event = { id = DHGE_nea.64 days = 1 }
+		}
+	}
+
+}
+
+focus_tree = {
+	id = DHGE_NEA_act4_redblue
+	country = {
+		factor = 0
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	focus = {
+		id = DHGE_NEA_redblue_political_commissars
+		icon = GFX_SOV_Call_upon_the_Red_Vanguard
+		x = 6
+		y = 0
+		cost = 7
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			add_ideas = DHGE_NEA_red_blue_peoples_army
+			add_political_power = 55
+			add_stability = 0.05
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_redblue_yanan_joint_hq
+		icon = GFX_SOV_The_Peoples_Block
+		x = 3
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_redblue_political_commissars }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = PRC NOT = { has_war_with = PRC } }
+				PRC = {
+					add_opinion_modifier = { target = NEA modifier = large_increase }
+					if = { limit = { country_exists = NEA NOT = { tag = NEA } NOT = { has_war_with = NEA } } give_military_access = NEA }
+				}
+				give_military_access = PRC
+				if = {
+					limit = { PRC = { is_faction_leader = yes } }
+					PRC = { if = { limit = { is_faction_leader = yes country_exists = NEA NOT = { tag = NEA } NOT = { has_war_with = NEA } NOT = { is_in_faction_with = NEA } } add_to_faction = NEA } }
+				}
+				else_if = {
+					limit = { is_in_faction = no PRC = { is_in_faction = no } }
+					create_faction = DHGE_NEA_RED_FRONT_FACTION
+					if = { limit = { is_faction_leader = yes country_exists = PRC NOT = { tag = PRC } NOT = { has_war_with = PRC } NOT = { is_in_faction_with = PRC } } add_to_faction = PRC }
+				}
+			}
+			army_experience = 20
+			country_event = { id = DHGE_nea.66 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_redblue_lu_zhengcao_jizhong
+		icon = GFX_SOV_Peoples_Army
+		x = 9
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_redblue_political_commissars }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_manpower = 18000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 600 producer = NEA }
+			country_event = { id = DHGE_nea.67 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_redblue_land_and_grain_mobilization
+		icon = GFX_SOV_Breadbasket_of_the_Union
+		x = 3
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_redblue_yanan_joint_hq }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_stability = 0.08
+			add_manpower = 24000
+			capital_scope = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_redblue_chahar_suiyuan_corridor
+		icon = GFX_ENG_Burma_Road
+		x = 9
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_redblue_lu_zhengcao_jizhong }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_nea_rb_cav bonus = 0.75 uses = 2 category = logistics_tech }
+			add_command_power = 25
+			every_state = {
+				limit = { OR = { state = 612 state = 610 state = 609 } }
+				add_claim_by = NEA
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_redblue_peoples_revolutionary_corps
+		icon = GFX_SOV_Red_Guard
+		x = 3
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_redblue_land_and_grain_mobilization }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			army_experience = 30
+			capital_scope = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_tech_bonus = { name = DHGE_nea_rb_arms bonus = 0.75 uses = 2 category = small_arms }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_redblue_enemy_rear_guerrilla
+		icon = GFX_SOV_Fighting_on_Their_Ground
+		x = 9
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_redblue_chahar_suiyuan_corridor }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = MAN }
+				MAN = {
+					add_to_variable = { DHGE_man_guerrilla_915 = 12 }
+					add_to_variable = { DHGE_man_guerrilla_981 = 12 }
+					clamp_variable = { var = DHGE_man_guerrilla_915 min = 0 max = 100 }
+					clamp_variable = { var = DHGE_man_guerrilla_981 min = 0 max = 100 }
+					add_to_variable = { DHGE_man_gui_dirty = 1 }
+				}
+			}
+			country_event = { id = DHGE_nea.68 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_redblue_storm_shanhaiguan
+		icon = GFX_SOV_The_Red_Army_Marches_Again
+		x = 6
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_redblue_peoples_revolutionary_corps }
+		prerequisite = { focus = DHGE_NEA_redblue_enemy_rear_guerrilla }
+		ai_will_do = {
+			factor = 36
+		}
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_3 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_3 add_idea = DHGE_NEA_return_home_fury }
+			}
+			else_if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_2 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_2 add_idea = DHGE_NEA_return_home_fury }
+			}
+			every_state = {
+				limit = { OR = { state = 610 state = 716 state = 1387 state = 328 state = 919 state = 915 state = 981 } }
+				add_core_of = NEA
+			}
+			add_war_support = 0.12
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_redblue_link_up_with_naj
+		icon = GFX_SOV_The_Final_Victory
+		x = 6
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_NEA_redblue_storm_shanhaiguan }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = NAJ NOT = { has_war_with = NAJ } }
+				NAJ = {
+					add_opinion_modifier = { target = NEA modifier = large_increase }
+					add_manpower = 15000
+				}
+			}
+			add_political_power = 100
+			add_stability = 0.10
+			country_event = { id = DHGE_nea.69 days = 1 }
+		}
+	}
+
+}
+
+focus_tree = {
+	id = DHGE_NEA_act4_homecoming
+	country = {
+		factor = 0
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	focus = {
+		id = DHGE_NEA_home_vow_return_homeland
+		icon = GFX_CHI_Dragon_Awakens
+		x = 6
+		y = 0
+		cost = 7
+		ai_will_do = {
+			factor = 100
+		}
+		completion_reward = {
+			add_ideas = DHGE_NEA_march_east_crusade
+			add_war_support = 0.12
+			add_political_power = 50
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_home_mobilize_exiles_total
+		icon = GFX_SOV_Bolster_the_People
+		x = 3
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_NEA_home_vow_return_homeland }
+		ai_will_do = {
+			factor = 36
+		}
+		completion_reward = {
+			add_manpower = 32000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 900 producer = NEA }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 90 producer = NEA }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_home_rehe_chahar_spearhead
+		icon = GFX_SOV_BT_Cavalry_Tanks
+		x = 9
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_home_vow_return_homeland }
+		ai_will_do = {
+			factor = 36
+		}
+		completion_reward = {
+			every_state = {
+				limit = { OR = { state = 612 state = 610 state = 716 } }
+				add_core_of = NEA
+			}
+			army_experience = 25
+			country_event = { id = DHGE_nea.71 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_home_assault_shanhaiguan
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 3
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_home_mobilize_exiles_total }
+		available = {
+			OR = {
+				date > 1937.7.7
+				has_war_with = JAP
+				has_war_with = MAN
+				is_historical_focus_on = no
+			}
+		}
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_3 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_3 add_idea = DHGE_NEA_return_home_fury }
+			}
+			else_if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_2 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_2 add_idea = DHGE_NEA_return_home_fury }
+			}
+			else_if = {
+				limit = { has_idea = DHGE_NEA_homesick_exiles_1 }
+				swap_ideas = { remove_idea = DHGE_NEA_homesick_exiles_1 add_idea = DHGE_NEA_return_home_fury }
+			}
+			add_command_power = 30
+			if = {
+				limit = { country_exists = MAN NOT = { has_war_with = MAN } }
+				log = "DHGE_WAR_DECL src=DHGE_nea_focus.txt actor=[THIS.GetTag] target=MAN date=[GetDateText]" declare_war_on = { target = MAN type = annex_everything }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_home_trigger_manchurian_revolt
+		icon = GFX_MAN_Promote_A_Manchurian_Identity
+		x = 9
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_NEA_home_rehe_chahar_spearhead }
+		ai_will_do = {
+			factor = 38
+		}
+		completion_reward = {
+			set_country_flag = DHGE_nea_ignited_man_uprising
+			if = {
+				limit = { country_exists = MAN }
+				MAN = {
+					add_stability = -0.15
+					add_to_variable = { DHGE_man_guerrilla_915 = 20 }
+					add_to_variable = { DHGE_man_guerrilla_981 = 20 }
+					add_to_variable = { DHGE_man_guerrilla_916 = 16 }
+					add_to_variable = { DHGE_man_guerrilla_717 = 16 }
+					clamp_variable = { var = DHGE_man_guerrilla_915 min = 0 max = 100 }
+					clamp_variable = { var = DHGE_man_guerrilla_981 min = 0 max = 100 }
+					clamp_variable = { var = DHGE_man_guerrilla_916 min = 0 max = 100 }
+					clamp_variable = { var = DHGE_man_guerrilla_717 min = 0 max = 100 }
+					add_to_variable = { DHGE_man_gui_dirty = 1 }
+				}
+			}
+			country_event = { id = DHGE_nea.72 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_home_liberate_mukden_changchun
+		icon = GFX_SOV_For_the_Motherland
+		x = 3
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_home_assault_shanhaiguan }
+		ai_will_do = {
+			factor = 36
+		}
+		completion_reward = {
+			every_state = {
+				limit = { OR = { state = 1387 state = 328 state = 919 state = 915 state = 916 state = 717 state = 1020 state = 714 state = 981 } }
+				add_core_of = NEA
+			}
+			add_stability = 0.08
+			add_political_power = 65
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_home_revive_fengtian_arsenal
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		x = 9
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_NEA_home_trigger_manchurian_revolt }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_ideas = DHGE_NEA_fengtian_arsenal_revived
+			if = {
+				limit = { controls_state = 1387 }
+				1387 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			country_event = { id = DHGE_nea.73 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_home_rebuild_air_and_bohai
+		icon = GFX_CHI_Chinese_National_Air_Force
+		x = 6
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_NEA_home_liberate_mukden_changchun }
+		prerequisite = { focus = DHGE_NEA_home_revive_fengtian_arsenal }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_ideas = DHGE_NEA_bohai_air_fleet
+			add_tech_bonus = { name = DHGE_nea_air_bonus bonus = 0.75 uses = 2 category = light_air }
+			add_research_slot = 1
+		}
+	}
+
+	focus = {
+		id = DHGE_NEA_home_four_province_government
+		icon = GFX_MAN_Five_Races_under_One_Union
+		x = 6
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_NEA_home_rebuild_air_and_bohai }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			set_cosmetic_tag = DHGE_NEA_HOMECOMING
+			add_political_power = 120
+			add_stability = 0.12
+			if = {
+				limit = { controls_state = 1387 }
+				set_capital = { state = 1387 }
+			}
+			country_event = { id = DHGE_nea.74 days = 1 }
+		}
+	}
+
+}

@@ -351,9 +351,10 @@ country_event = {
 	picture = GFX_report_MEN_Yondonwangchug
 	trigger = {
 		tag = CHI
-		controls_state = 826
-		controls_state = 612
-		date > 1933.9.1
+		NOT = { country_exists = MEN }
+		826 = { controller = { OR = { tag = CHI tag = NEA is_subject_of = CHI } } }
+		612 = { controller = { OR = { tag = CHI tag = NEA is_subject_of = CHI } } }
+		date > 1936.5.1
 	}
 	fire_only_once = yes
 	# We cannot risk war with Japan
@@ -362,9 +363,18 @@ country_event = {
 		ai_chance = {
 			base = 100
 		}
-		NEA = {
-			transfer_state = 611
+		if = {
+			limit = {
+				country_exists = NEA
+				NOT = { country_exists = HCP }
+				611 = { is_owned_by = CHI }
+			}
+			NEA = {
+				transfer_state = 611
+			}
 		}
+		612 = { add_core_of = MEN }
+		826 = { add_core_of = MEN }
 		MEN = {
 			transfer_state = 612
 			transfer_state = 826
@@ -380,7 +390,7 @@ country_event = {
 		}
 		hidden_effect = {
 			JAP = {
-				country_event = { id = JAP_CHI_Mongolian_Confederation.2 days = 515 }
+				country_event = { id = JAP_CHI_Mongolian_Confederation.2 days = 60 }
 			}
 		}
 	}
@@ -455,6 +465,7 @@ country_event = {
 						NOT = { is_subject_of = JAP }
 					}
 					JAP = {
+						log = "DHGE_WARGOAL src=Sino_Japanese_Conflict_events.txt:JAP_CHI_Mongolian_Confederation.3 actor=[THIS.GetTag] target=[ROOT.GetTag] date=[GetDateText]"
 						create_wargoal = {
 							type = puppet_wargoal_focus
 							target = ROOT
@@ -489,7 +500,7 @@ country_event = {
 					limit = {
 						 is_subject_of = JAP
 					}
-					EHB = { give_military_access = MAN }
+					EHB = { if = { limit = { country_exists = MAN NOT = { tag = MAN } NOT = { has_war_with = MAN } } give_military_access = MAN } }
 				}
 			}
 		}
@@ -649,7 +660,7 @@ country_event = {
 					limit = {
 						 is_subject_of = JAP
 					}
-					MEN = { give_military_access = MAN }
+					MEN = { if = { limit = { country_exists = MAN NOT = { tag = MAN } NOT = { has_war_with = MAN } } give_military_access = MAN } }
 				}
 			}
 		}
@@ -1148,8 +1159,15 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = Second_Sino_Japanese_War.9.A
+		if = {
+			limit = { CHI = { has_war_with = ROOT } }
+			CHI = { white_peace = ROOT }
+		}
 		CHI = {
-			add_to_faction = ROOT
+			if = {
+				limit = { is_faction_leader = yes NOT = { has_war_with = ROOT } NOT = { is_in_faction_with = ROOT } }
+				add_to_faction = ROOT
+			}
 		}
 		add_ideas = CHI_Chinese_United_Front
 		add_ai_strategy = {
@@ -1692,7 +1710,7 @@ country_event = {
 				transfer_state_to = TIB
 			}
 		}
-		add_to_faction = TIB
+		if = { limit = { is_faction_leader = yes country_exists = TIB NOT = { tag = TIB } NOT = { has_war_with = TIB } NOT = { is_in_faction_with = TIB } } add_to_faction = TIB }
 	}
 }
 ### Tibet Declines
@@ -1706,6 +1724,7 @@ country_event = {
 
 	option = {
 		name = SJW_Japanese_Victory.8.A
+		log = "DHGE_WARGOAL src=Sino_Japanese_Conflict_events.txt:SJW_Japanese_Victory.8 actor=[ROOT.GetTag] target=TIB date=[GetDateText]"
 		create_wargoal = {
 			type = annex_everything
 			target = TIB
@@ -1726,7 +1745,7 @@ country_event = {
 	option = {
 		name = SJW_Japanese_Victory.9.A
 		PRC = {
-			retire_character = PRC_Mao_Zedong 
+			if = { limit = { has_character = PRC_Mao_Zedong } retire_character = PRC_Mao_Zedong } 
 			hidden_effect = {
 				news_event = {
 					id = SJW_Japanese_Victory.14
@@ -1934,7 +1953,7 @@ country_event = {
 
 	option = {
 		name = SJW_RNG.2.A
-		retire_character = CHI_Wang_Jingwei
+		if = { limit = { has_character = CHI_Wang_Jingwei } retire_character = CHI_Wang_Jingwei }
 		add_country_leader_role = {
 			character = CHI_Chen_Gongbo
 			promote_leader = yes

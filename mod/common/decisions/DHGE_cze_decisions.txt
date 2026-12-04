@@ -1,78 +1,299 @@
+# Darkest Hour: Shattered Dawn — Czechoslovakia (CZE) Decisions
+# Verified ROP Fortification States: 69 Sudety, 74 Severni Sudety, 1105 Jizni Morava, 1406 Sumavsko
+
 DHGE_cze_cat = {
-	DHGE_crisis_cze_sudeten = {
-		icon = GFX_decision_generic_political_discourse
+	DHGE_CZE_mission_sudeten_agitation = {
+		icon = GFX_decision_generic_prepare_civil_war
 		allowed = { original_tag = CZE }
-		activation = { date > 1936.3.1 NOT = { has_country_flag = DHGE_crisis_cze_sudeten_done } }
-		available = { has_country_flag = DHGE_crisis_cze_sudeten_defused }
+		activation = {
+			original_tag = CZE
+			date > 1935.6.1
+			controls_state = 69
+			NOT = { has_country_flag = DHGE_CZE_sudeten_contained }
+			NOT = { has_country_flag = DHGE_CZE_munich_ceded }
+			NOT = { has_war_with = GER }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_CZE_sudeten_contained
+				has_country_flag = DHGE_CZE_munich_ceded
+				NOT = { controls_state = 69 }
+				has_war_with = GER
+			}
+		}
 		is_good = no
 		selectable_mission = no
-		days_mission_timeout = 270
+		days_mission_timeout = 240
 		complete_effect = {
-			set_country_flag = DHGE_crisis_cze_sudeten_done
 			add_stability = 0.05
-			add_political_power = 40
+			add_political_power = 45
+			subtract_from_variable = { DHGE_CZE_sudeten_unrest = 15 }
+			clamp_variable = { var = DHGE_CZE_sudeten_unrest min = 0 max = 100 }
 		}
 		timeout_effect = {
-			set_country_flag = DHGE_crisis_cze_sudeten_done
-			add_stability = -0.06
-			add_political_power = -50
+			add_stability = -0.05
+			add_to_variable = { DHGE_CZE_sudeten_unrest = 12 }
+			clamp_variable = { var = DHGE_CZE_sudeten_unrest min = 0 max = 100 }
+			add_popularity = { ideology = fascist popularity = 0.03 }
 		}
 	}
-	DHGE_defuse_cze_sudeten = {
-		icon = GFX_decision_generic_decision
+
+	DHGE_CZE_dec_contain_sdp_cells = {
+		icon = GFX_decision_generic_army_support
 		allowed = { original_tag = CZE }
-		visible = { has_active_mission = DHGE_crisis_cze_sudeten NOT = { has_country_flag = DHGE_crisis_cze_sudeten_defused } }
-		cost = 40
-		days_remove = 30
-		fire_only_once = yes
-		remove_effect = { set_country_flag = DHGE_crisis_cze_sudeten_defused }
-		ai_will_do = { factor = 25 }
-	}
-	DHGE_CZE_dec_rop_bunker = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = CZE }
-		visible = { always = yes }
-		cost = 40
-		days_re_enable = 270
-		complete_effect = {
-			army_experience = 12
-			add_war_support = 0.03
+		visible = {
+			controls_state = 69
+			NOT = { has_country_flag = DHGE_CZE_munich_ceded }
+		}
+		available = {
+			controls_state = 69
+			controls_state = 74
+		}
+		cost = 35
+		days_remove = 40
+		days_re_enable = 180
+		remove_effect = {
+			set_country_flag = DHGE_CZE_sudeten_contained
+			subtract_from_variable = { DHGE_CZE_sudeten_unrest = 15 }
+			clamp_variable = { var = DHGE_CZE_sudeten_unrest min = 0 max = 100 }
+			add_stability = 0.03
 			add_command_power = 15
 		}
-		ai_will_do = { factor = 5 }
-	}
-	DHGE_CZE_dec_skoda_batch = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = CZE }
-		visible = { always = yes }
-		cost = 45
-		days_re_enable = 270
-		complete_effect = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 3
+				has_active_mission = DHGE_CZE_mission_sudeten_agitation
+			}
 		}
-		ai_will_do = { factor = 5 }
 	}
-	DHGE_CZE_dec_sokol_rally = {
-		icon = GFX_decision_generic_operation
+
+	DHGE_CZE_dec_slovak_cultural_grants = {
+		icon = GFX_decision_generic_political_discourse
 		allowed = { original_tag = CZE }
-		visible = { always = yes }
-		cost = 30
-		days_re_enable = 270
-		complete_effect = {
+		visible = {
+			has_idea = CZE_Slovak_Problem
+			controls_state = 70
+		}
+		available = {
+			controls_state = 70
+			controls_state = 1107
+		}
+		cost = 40
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			subtract_from_variable = { DHGE_CZE_slovak_tension = 15 }
+			clamp_variable = { var = DHGE_CZE_slovak_tension min = 0 max = 100 }
 			add_stability = 0.04
-			add_war_support = 0.03
+			70 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 12 }
 	}
-	DHGE_CZE_dec_zb_stock = {
+
+	DHGE_CZE_dec_sokol_readiness_rally = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { original_tag = CZE }
+		visible = {
+			controls_state = 9
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 240
+		remove_effect = {
+			add_stability = 0.04
+			add_war_support = 0.04
+			add_manpower = 12000
+		}
+		ai_will_do = { factor = 8 }
+	}
+}
+
+DHGE_cze_rop_cat = {
+	DHGE_CZE_dec_rop_sector_69_sudety = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = CZE }
+		visible = { controls_state = 69 }
+		available = { controls_state = 69 }
+		cost = 45
+		days_remove = 50
+		fire_only_once = yes
+		remove_effect = {
+			69 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			army_experience = 8
+			add_to_variable = { DHGE_CZE_sudeten_unrest = 6 }
+			clamp_variable = { var = DHGE_CZE_sudeten_unrest min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	DHGE_CZE_dec_rop_sector_74_severni = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = CZE }
+		visible = { controls_state = 74 }
+		available = { controls_state = 74 }
+		cost = 45
+		days_remove = 50
+		fire_only_once = yes
+		remove_effect = {
+			74 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			army_experience = 8
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	DHGE_CZE_dec_rop_sector_1105_morava = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = CZE }
+		visible = { controls_state = 1105 }
+		available = { controls_state = 1105 }
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			1105 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			army_experience = 6
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	DHGE_CZE_dec_rop_sector_1406_sumavsko = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = CZE }
+		visible = { controls_state = 1406 }
+		available = { controls_state = 1406 }
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			1406 = {
+				add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+			}
+			army_experience = 6
+		}
+		ai_will_do = { factor = 18 }
+	}
+
+	DHGE_CZE_dec_48h_mobilization_drill = {
 		icon = GFX_decision_generic_operation
 		allowed = { original_tag = CZE }
-		visible = { always = yes }
-		cost = 35
-		days_re_enable = 270
-		complete_effect = {
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1400 }
+		visible = {
+			OR = {
+				has_completed_focus = DHGE_CZE_may_partial_mobilization
+				has_completed_focus = DHGE_CZE_48_hour_total_mobilization
+				has_war = yes
+			}
 		}
-		ai_will_do = { factor = 5 }
+		cost = 35
+		days_remove = 14
+		days_re_enable = 270
+		remove_effect = {
+			add_timed_idea = { idea = DHGE_CZE_spirit_48h_mobilization days = 180 }
+			add_command_power = 25
+		}
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 4 has_war = yes }
+		}
+	}
+}
+
+DHGE_cze_exports_cat = {
+	DHGE_CZE_dec_export_zb26_chi = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = CZE }
+		visible = {
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		available = {
+			controls_state = 75
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 300
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 65 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			CHI = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1500 }
+				add_opinion_modifier = { target = CZE modifier = medium_increase }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_CZE_dec_export_skoda_yug = {
+		icon = GFX_decision_generic_tank
+		allowed = { original_tag = CZE }
+		visible = {
+			country_exists = YUG
+			NOT = { has_war_with = YUG }
+		}
+		available = {
+			controls_state = 9
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 300
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 60 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			YUG = {
+				add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
+				add_opinion_modifier = { target = CZE modifier = medium_increase }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_CZE_dec_export_skoda_rom = {
+		icon = GFX_decision_generic_tank
+		allowed = { original_tag = CZE }
+		visible = {
+			country_exists = ROM
+			NOT = { has_war_with = ROM }
+		}
+		available = {
+			controls_state = 9
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 300
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 60 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			ROM = {
+				add_equipment_to_stockpile = { type = Light_Tank_equipment_1934 amount = 35 }
+				add_opinion_modifier = { target = CZE modifier = medium_increase }
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_CZE_dec_requisition_export_batch = {
+		icon = GFX_decision_generic_military
+		allowed = { original_tag = CZE }
+		visible = {
+			controls_state = 9
+			controls_state = 75
+		}
+		cost = 35
+		days_remove = 30
+		days_re_enable = 240
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1600 }
+			add_equipment_to_stockpile = { type = Anti_Tank_Gun_equipment_1935 amount = 80 }
+		}
+		ai_will_do = {
+			factor = 8
+			modifier = { factor = 3 has_war = yes }
+		}
 	}
 }

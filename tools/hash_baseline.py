@@ -13,6 +13,16 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
 DEFAULT_DH_DIR = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\3607150697")
 DEFAULT_DH_CN_DIR = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\2844183697")
+DEFAULT_STANDALONE_DIR = PROJECT_ROOT / "release_standalone" / "ShatteredDawn"
+DEFAULT_COLD_BACKUP_DIR = PROJECT_ROOT / "_cold_backup" / "ShatteredDawn_v202_raw"
+DEFAULT_MOD_DIR = PROJECT_ROOT / "mod"
+
+# KEY_DH_FILES intentionally patched post-merge by tools/dh_base_patch_specs.py
+# (verified against cold backup raw copy when available, rather than flagging expected patch diffs as drift)
+BASE_PATCHED_KEY_FILES = {
+    "events/ger_events.txt",
+    "common/characters/ger.txt",
+}
 
 KEY_DH_FILES = [
     "descriptor.mod",
@@ -122,20 +132,101 @@ def compare_baselines(expected: dict, current: dict) -> dict:
     }
 
 
+def verify_against_standalone_fallback(
+    expected: dict,
+    standalone_dir: Path,
+    mod_dir: Path,
+) -> dict:
+    """Verify non-overridden DH & DH CN baseline files inside release_standalone/ShatteredDawn when Workshop dirs are absent."""
+    mod_rel_l = (
+        {p.relative_to(mod_dir).as_posix().lower() for p in mod_dir.rglob("*") if p.is_file()}
+        if mod_dir.is_dir()
+        else set()
+    )
+    changes: list[dict] = []
+    missing: list[str] = []
+    checked = {"dh_files": 0, "dh_cn_files": 0}
+    skipped: list[str] = []
+    for section in ("dh_files", "dh_cn_files"):
+        for key, exp_rec in sorted(expected.get(section, {}).items()):
+            rel_l = key.replace("\\", "/").lower()
+            if rel_l == "descriptor.mod" or rel_l in mod_rel_l:
+                skipped.append(f"{section}:{key}")
+                continue
+            fp = standalone_dir / Path(key)
+            if not fp.is_file():
+                missing.append(f"{section}:{key}")
+                continue
+            cur = hash_file(fp)
+            checked[section] += 1
+            if cur["sha256"] != exp_rec["sha256"]:
+                # If this KEY_DH_FILE is intentionally patched post-merge by dh_base_patch_specs.py,
+                # verify that the untouched raw snapshot in _cold_backup still matches baseline SHA-256.
+                cold_fp = DEFAULT_COLD_BACKUP_DIR / Path(key)
+                if rel_l in BASE_PATCHED_KEY_FILES and cold_fp.is_file() and hash_file(cold_fp)["sha256"] == exp_rec["sha256"]:
+                    skipped.append(f"{section}:{key} (base-patched, cold-backup verified)")
+                    continue
+                changes.append(
+                    {
+                        "section": section,
+                        "file": key,
+                        "status": "modified",
+                        "old_sha256": exp_rec["sha256"],
+                        "new_sha256": cur["sha256"],
+                    }
+                )
+    return {
+        "ok": len(changes) == 0 and len(missing) == 0,
+        "fallback_mode": "standalone",
+        "checked_dh_files": checked["dh_files"],
+        "checked_dh_cn_files": checked["dh_cn_files"],
+        "skipped": skipped,
+        "changes": changes,
+        "missing": missing,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Write or verify DH baseline SHA-256 hashes.")
     parser.add_argument("--dh-dir", type=Path, default=DEFAULT_DH_DIR)
     parser.add_argument("--dh-cn-dir", type=Path, default=DEFAULT_DH_CN_DIR)
+    parser.add_argument("--standalone-dir", type=Path, default=DEFAULT_STANDALONE_DIR)
+    parser.add_argument("--mod-dir", type=Path, default=DEFAULT_MOD_DIR)
     parser.add_argument("--baseline", type=Path, default=PROJECT_ROOT / "baseline" / "dh_hashes.json")
     parser.add_argument("--verify", action="store_true", help="Compare current files against existing baseline.")
     args = parser.parse_args()
 
-    current = collect_hashes(args.dh_dir, args.dh_cn_dir)
     if args.verify:
         if not args.baseline.is_file():
             print(f"[ERROR] Baseline file not found: {args.baseline}", file=sys.stderr)
             return 2
         expected = json.loads(args.baseline.read_text(encoding="utf-8"))
+        # Auto-fallback when default Steam Workshop DH/DH_CN folders are absent on disk
+        if (
+            args.dh_dir == DEFAULT_DH_DIR
+            and not args.dh_dir.is_dir()
+            and args.standalone_dir.is_dir()
+        ):
+            diff = verify_against_standalone_fallback(expected, args.standalone_dir, args.mod_dir)
+            if not diff["ok"]:
+                print(
+                    f"[DRIFT] Standalone fallback detected {len(diff['changes'])} change(s), {len(diff['missing'])} missing:",
+                    file=sys.stderr,
+                )
+                for ch in diff["changes"]:
+                    print(f"  - [{ch['status']}] {ch['section']}:{ch['file']}", file=sys.stderr)
+                for m in diff["missing"]:
+                    print(f"  - [missing] {m}", file=sys.stderr)
+                return 1
+            print(
+                f"[OK] Baseline verified via standalone fallback ({args.standalone_dir}): "
+                f"{diff['checked_dh_files']} non-overridden DH files, "
+                f"{diff['checked_dh_cn_files']} DH CN files unchanged "
+                f"({len(diff['skipped'])} descriptor/mod-overridden skipped)."
+            )
+            return 0
+
+        current = collect_hashes(args.dh_dir, args.dh_cn_dir)
         diff = compare_baselines(expected, current)
         if not diff["ok"]:
             print(f"[DRIFT] Detected {len(diff['changes'])} change(s), {len(diff['missing'])} missing:", file=sys.stderr)
@@ -149,6 +240,8 @@ def main() -> int:
             f"{diff['checked_dh_cn_files']} DH CN files unchanged."
         )
         return 0
+
+    current = collect_hashes(args.dh_dir, args.dh_cn_dir)
 
     if current["missing"]:
         print(f"[WARN] Missing files: {current['missing']}", file=sys.stderr)

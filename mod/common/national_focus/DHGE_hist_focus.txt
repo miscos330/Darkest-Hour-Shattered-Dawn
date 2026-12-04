@@ -1,11 +1,6 @@
-# M1B Historical Line Focus Expansion (28 shared_focus nodes across 5 branches)
-# All resolved coordinates satisfy x in [10, 45] (<= 46, M0-4 P4), 0 overlaps with DH GER_fascist.
+# Darkest Hour: Shattered Dawn — Germany (GER) v1.2 Multi-Act Real-Cabinet & Pre-War/Wartime Expansion
+# 56 shared_focus nodes mounted seamlessly onto GER_focus.txt's 12 shared_focus roots (0 overlap, max x 45).
 # Focus costs are in days (DH NDefines.NFocus.FOCUS_POINT_DAYS = 1).
-
-# ==============================================================================
-# Branch A: Industry, Electrification, Culture & Institutional Automation Synergy
-# x = 23..25, y = 8..11
-# ==============================================================================
 
 shared_focus = {
 	id = DHGE_hist_aeg_electrification
@@ -14,47 +9,23 @@ shared_focus = {
 	relative_position_id = GER_Strong_Homefront
 	x = 3
 	y = 0
-	cost = 42
-	ai_will_do = { factor = 25 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 30
+	}
 	available = {
 		date > 1936.6.1
 	}
 	continue_if_invalid = yes
-	
-	# DHGE_V3_ENRICH_START
-	select_effect = {
-		add_political_power = -5
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-	}
-	# DHGE_V3_ENRICH_END
 	completion_reward = {
 		set_temp_variable = { money_to_gain = -120 }
 		add_money_with_inflation_included_with_tooltip_effect = yes
 		custom_effect_tooltip = One_Demarcator
 		if = {
-			limit = {
-				any_owned_state = {
-					is_controlled_by = ROOT
-					is_core_of = ROOT
-					free_building_slots = { building = energy_infrastructure size > 0 include_locked = no }
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					is_core_of = ROOT
-					free_building_slots = { building = energy_infrastructure size > 0 include_locked = no }
-				}
-				add_building_construction = { type = energy_infrastructure level = 1 instant_build = yes }
-			}
-		}
-		else = {
-			random_owned_controlled_state = {
-				limit = {
-					is_core_of = ROOT
-					free_building_slots = { building = infrastructure size > 0 }
-				}
-				add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+			limit = { controls_state = 809 }
+			809 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
 			}
 		}
 		add_tech_bonus = {
@@ -63,21 +34,38 @@ shared_focus = {
 			uses = 1
 			category = electronics
 		}
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_org = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_atk = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
 		add_to_variable = { DHGE_ger_rearm_index = 3 }
 		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 2 }
+		country_event = { id = DHGE_hist.20 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_schacht_mefo_orthodoxy
+	icon = GFX_GER_MEFO_Bills
+	prerequisite = { focus = DHGE_hist_aeg_electrification }
+	mutually_exclusive = { focus = DHGE_hist_goring_four_year_command }
+	relative_position_id = DHGE_hist_aeg_electrification
+	x = -2
+	y = 1
+	cost = 21
+	ai_will_do = {
+		factor = 10
+		modifier = { factor = 0 is_historical_focus_on = yes }
+	}
+	available = {
+		has_war = no
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		deactivate_advisor = GER_Hermann_Goring_AM
+		activate_advisor = GER_Hjalmar_Schacht_AM
+		add_ideas = DHGE_ger_schacht_mefo_orthodoxy
+		subtract_from_variable = { DHGE_ger_mefo_debt = 10 }
 		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		set_variable = { DHGE_content_recommended_profile = 4 }
-		set_variable = { DHGE_content_recommended_war_year = 1939 }
-		set_variable = { DHGE_content_war_urgency_bias = 5 }
-		set_country_flag = DHGE_ai_stance_GER_west_first
-		country_event = { id = DHGE_v3_core.1 days = 3 }
-		# DHGE_V3_ENRICH_END
+		add_power_balance_value = { id = DHGE_bop_GER value = -0.08 }
+		set_country_flag = DHGE_ger_schacht_kept
+		country_event = { id = DHGE_hist.21 days = 2 }
 	}
 }
 
@@ -86,67 +74,136 @@ shared_focus = {
 	icon = GFX_GER_The_Genius_Organizer
 	prerequisite = { focus = DHGE_hist_aeg_electrification }
 	relative_position_id = DHGE_hist_aeg_electrification
-	x = -1
+	x = 0
 	y = 1
-	cost = 45
-	ai_will_do = { factor = 30 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 30
+	}
 	available = {
-		date > 1938.1.1
+		date > 1937.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
 		set_temp_variable = { unemployment_value = -0.02 }
 		add_unemployment_effect = yes
 		custom_effect_tooltip = One_Demarcator
+		activate_advisor = GER_Fritz_Todt_AM
 		add_ideas = DHGE_hist_org_todt
+		add_to_variable = { DHGE_dyn_GER_build = 0.02 }
 		country_event = { id = DHGE_hist.1 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_build = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_goring_four_year_command
+	icon = GFX_GER_Goerings_Four_Year_Plan
+	prerequisite = { focus = DHGE_hist_aeg_electrification }
+	mutually_exclusive = { focus = DHGE_hist_schacht_mefo_orthodoxy }
+	relative_position_id = DHGE_hist_aeg_electrification
+	x = 2
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 35
+		modifier = { add = 40 is_historical_focus_on = yes }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		deactivate_advisor = GER_Hjalmar_Schacht_AM
+		activate_advisor = GER_Hermann_Goring_AM
+		add_ideas = DHGE_ger_goring_autarky_drive
+		add_to_variable = { DHGE_ger_mefo_debt = 8 }
 		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
+		add_power_balance_value = { id = DHGE_bop_GER value = 0.08 }
+		set_country_flag = DHGE_ger_goring_four_year_won
+		country_event = { id = DHGE_hist.22 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_reichsbank_clearing_audit
+	icon = GFX_GER_Reposition_the_Reichsmark
+	prerequisite = { focus = DHGE_hist_schacht_mefo_orthodoxy }
+	relative_position_id = DHGE_hist_schacht_mefo_orthodoxy
+	x = 0
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		set_temp_variable = { money_to_gain = 160 }
+		add_money_with_inflation_included_with_tooltip_effect = yes
+		custom_effect_tooltip = One_Demarcator
+		subtract_from_variable = { DHGE_ger_inflation = 4 }
+		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+		if = {
+			limit = { controls_state = 55 }
+			55 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		country_event = { id = DHGE_hist.23 days = 2 }
 	}
 }
 
 shared_focus = {
 	id = DHGE_hist_babelsberg_studios
 	icon = GFX_GER_Babelsberg
-	prerequisite = { focus = DHGE_hist_aeg_electrification }
-	relative_position_id = DHGE_hist_aeg_electrification
-	x = 1
+	prerequisite = { focus = DHGE_hist_organisation_todt }
+	relative_position_id = DHGE_hist_organisation_todt
+	x = 0
 	y = 1
-	cost = 35
-	ai_will_do = { factor = 12 }
-
+	cost = 21
+	ai_will_do = {
+		factor = 15
+	}
 	available = {
 		date > 1937.1.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		add_stability = 0.03
-		add_war_support = 0.04
-		add_political_power = 40
+		activate_advisor = GER_Joseph_Goebbels_MoS
+		add_stability = 0.04
+		add_war_support = 0.05
+		add_political_power = 45
 		country_event = { id = DHGE_hist.2 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ord_pp = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_rearm_index = 1 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_political_power = 20
-		add_war_support = 0.01
-		# DHGE_V3_ENRICH_END
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_reichswerke_salzgitter
+	icon = GFX_GER_Reichswerke_Hermann_Goering
+	prerequisite = { focus = DHGE_hist_goring_four_year_command }
+	relative_position_id = DHGE_hist_goring_four_year_command
+	x = 0
+	y = 1
+	cost = 35
+	ai_will_do = {
+		factor = 25
+	}
+	available = {
+		controls_state = 1044
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		1044 = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+		}
+		if = {
+			limit = { controls_state = 65 }
+			65 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+			}
+		}
+		add_to_variable = { DHGE_dyn_GER_fuel = 0.03 }
+		country_event = { id = DHGE_hist.24 days = 2 }
 	}
 }
 
@@ -154,17 +211,18 @@ shared_focus = {
 	id = DHGE_hist_reich_research_council
 	icon = GFX_GER_Reichsverein_zur_Erforschung_des_Universums
 	prerequisite = { focus = DHGE_hist_organisation_todt }
+	prerequisite = { focus = DHGE_hist_reichsbank_clearing_audit focus = DHGE_hist_reichswerke_salzgitter }
 	relative_position_id = DHGE_hist_organisation_todt
-	x = 0
-	y = 1
-	cost = 50
-	ai_will_do = { factor = 30 }
-
+	x = -1
+	y = 2
+	cost = 35
+	ai_will_do = {
+		factor = 30
+	}
 	available = {
 		date > 1938.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
 		set_temp_variable = { money_to_gain = -150 }
 		add_money_with_inflation_included_with_tooltip_effect = yes
@@ -176,17 +234,7 @@ shared_focus = {
 			uses = 1
 			category = computing_tech
 		}
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_plan = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.4 days = 3 }
-		# DHGE_V3_ENRICH_END
+		country_event = { id = DHGE_hist.25 days = 2 }
 	}
 }
 
@@ -195,20 +243,20 @@ shared_focus = {
 	icon = GFX_GER_Germania
 	prerequisite = { focus = DHGE_hist_organisation_todt }
 	prerequisite = { focus = DHGE_hist_babelsberg_studios }
-	relative_position_id = DHGE_hist_babelsberg_studios
-	x = 0
-	y = 1
-	cost = 60
-	ai_will_do = { factor = 8 }
-
+	relative_position_id = DHGE_hist_organisation_todt
+	x = 1
+	y = 2
+	cost = 35
+	ai_will_do = {
+		factor = 10
+	}
 	available = {
 		date > 1938.6.1
 		controls_state = 1057
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		set_temp_variable = { money_to_gain = -250 }
+		set_temp_variable = { money_to_gain = -200 }
 		add_money_with_inflation_included_with_tooltip_effect = yes
 		custom_effect_tooltip = One_Demarcator
 		1057 = {
@@ -216,36 +264,53 @@ shared_focus = {
 			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
 		}
 		country_event = { id = DHGE_hist.3 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_fuel = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-		add_to_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_todt_armaments_ministry
+	icon = GFX_GER_The_Architect
+	prerequisite = { focus = DHGE_hist_reich_research_council focus = DHGE_hist_welthauptstadt_germania }
+	relative_position_id = DHGE_hist_organisation_todt
+	x = 0
+	y = 3
+	cost = 14
+	ai_will_do = {
+		factor = 45
+	}
+	available = {
+		has_war = yes
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_political_power = 40
+		add_to_variable = { DHGE_ger_rearm_index = 4 }
+		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+		country_event = { id = DHGE_hist.26 days = 1 }
 	}
 }
 
 shared_focus = {
 	id = DHGE_hist_war_production_rationalization
 	icon = GFX_GER_Volksgemeinschaft_2
-	prerequisite = { focus = DHGE_hist_reich_research_council }
-	relative_position_id = DHGE_hist_reich_research_council
-	x = 0
+	prerequisite = { focus = DHGE_hist_todt_armaments_ministry }
+	mutually_exclusive = { focus = DHGE_hist_ss_gauleiter_mobilization }
+	relative_position_id = DHGE_hist_todt_armaments_ministry
+	x = -2
 	y = 1
-	cost = 56
-	ai_will_do = { factor = 35 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 45
+		modifier = { add = 30 is_historical_focus_on = yes }
+	}
 	available = {
 		has_war = yes
-		date > 1941.1.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
+		deactivate_advisor = GER_Fritz_Todt_AM
+		deactivate_advisor = GER_Hermann_Goring_AM
+		activate_advisor = GER_Albert_Speer_AM
 		add_ideas = DHGE_hist_rationalized_arms
 		add_tech_bonus = {
 			name = DHGE_hist_war_production_rationalization
@@ -253,24 +318,510 @@ shared_focus = {
 			uses = 1
 			category = industry
 		}
+		add_power_balance_value = { id = DHGE_bop_GER value = -0.10 }
+		set_country_flag = DHGE_ger_speer_ministry_active
 		country_event = { id = DHGE_hist.4 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ic = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_eff = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
 	}
 }
 
-# ==============================================================================
-# Branch B: Luftwaffe Mainstay Aircraft, SAM & Long-Range Rocketry
-# x = 27..31, y = 8..9
-# ==============================================================================
+shared_focus = {
+	id = DHGE_hist_ss_gauleiter_mobilization
+	icon = GFX_GER_Totalen_Krieg
+	prerequisite = { focus = DHGE_hist_todt_armaments_ministry }
+	mutually_exclusive = { focus = DHGE_hist_war_production_rationalization }
+	relative_position_id = DHGE_hist_todt_armaments_ministry
+	x = 2
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 15
+		modifier = { factor = 0 is_historical_focus_on = yes }
+	}
+	available = {
+		has_war = yes
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		activate_advisor = GER_Heinrich_Himmler_MoS
+		activate_advisor = GER_Martin_Bormann_Deputy
+		add_ideas = DHGE_ger_ss_gauleiter_total_war
+		add_power_balance_value = { id = DHGE_bop_GER value = 0.12 }
+		set_country_flag = DHGE_ger_bormann_himmler_total_war
+		country_event = { id = DHGE_hist.27 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_speer_central_planning
+	icon = GFX_GER_Disperse_Military_Industry
+	prerequisite = { focus = DHGE_hist_war_production_rationalization }
+	relative_position_id = DHGE_hist_war_production_rationalization
+	x = 0
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 35
+	}
+	available = {
+		has_war = yes
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		swap_ideas = {
+			remove_idea = DHGE_hist_rationalized_arms
+			add_idea = DHGE_ger_speer_total_rationalization
+		}
+		add_to_variable = { DHGE_dyn_GER_ic = 0.04 }
+		add_to_variable = { DHGE_dyn_GER_eff = 0.04 }
+		country_event = { id = DHGE_hist.28 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_ruhr_dispersal_network
+	icon = GFX_GER_Underground_Factories
+	prerequisite = { focus = DHGE_hist_war_production_rationalization focus = DHGE_hist_ss_gauleiter_mobilization }
+	relative_position_id = DHGE_hist_todt_armaments_ministry
+	x = 0
+	y = 2
+	cost = 35
+	ai_will_do = {
+		factor = 25
+	}
+	available = {
+		has_war = yes
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		if = {
+			limit = { controls_state = 60 }
+			60 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { controls_state = 809 }
+			809 = {
+				add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+			}
+		}
+		country_event = { id = DHGE_hist.29 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_sauckel_labor_conscription
+	icon = GFX_GER_Volkssturm
+	prerequisite = { focus = DHGE_hist_ss_gauleiter_mobilization }
+	relative_position_id = DHGE_hist_ss_gauleiter_mobilization
+	x = 0
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
+	available = {
+		has_war = yes
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		activate_advisor = GER_Fritz_Sauckel_AM
+		add_manpower = 280000
+		add_war_support = 0.05
+		add_stability = -0.04
+		country_event = { id = DHGE_hist.30 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_total_war_armaments_climax
+	icon = GFX_GER_Wunderwaffe
+	prerequisite = { focus = DHGE_hist_speer_central_planning focus = DHGE_hist_ruhr_dispersal_network focus = DHGE_hist_sauckel_labor_conscription }
+	relative_position_id = DHGE_hist_ruhr_dispersal_network
+	x = 0
+	y = 1
+	cost = 42
+	ai_will_do = {
+		factor = 30
+	}
+	available = {
+		has_war = yes
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		if = {
+			limit = { controls_state = 64 }
+			64 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+		}
+		add_equipment_to_stockpile = { type = Medium_Tank_equipment_1939 amount = 180 producer = GER }
+		add_equipment_to_stockpile = { type = Fighter_equipment_1936 amount = 120 producer = GER }
+		country_event = { id = DHGE_hist.31 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_axis_technical_exchange
+	icon = GFX_GER_Tripartite_Pact
+	prerequisite = { focus = GER_Stahlpakt }
+	relative_position_id = GER_Stahlpakt
+	x = -1
+	y = 2
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
+	available = {
+		country_exists = ITA
+		NOT = { has_war_with = ITA }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_ideas = DHGE_hist_axis_exchange
+		add_opinion_modifier = { target = ITA modifier = DHGE_hist_axis_tech_op }
+		ITA = { add_opinion_modifier = { target = GER modifier = DHGE_hist_axis_tech_op } }
+		country_event = { id = DHGE_hist.17 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_neutral_trade_agreements
+	icon = GFX_GER_The_Foreign_Offices_Deals
+	prerequisite = { focus = GER_The_Foreign_Offices_Deals focus = GER_Formalize_the_Berlin_Pact }
+	relative_position_id = GER_Formalize_the_Berlin_Pact
+	x = 1
+	y = 1
+	cost = 21
+	ai_will_do = {
+		factor = 30
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_ideas = DHGE_hist_neutral_ore
+		add_political_power = 35
+		subtract_from_variable = { DHGE_ger_mefo_debt = 3 }
+		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		country_event = { id = DHGE_hist.18 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_mediterranean_liaison
+	icon = GFX_GER_Kriegsmarine
+	prerequisite = { focus = DHGE_hist_axis_technical_exchange }
+	relative_position_id = DHGE_hist_axis_technical_exchange
+	x = -2
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 15
+	}
+	available = {
+		country_exists = ITA
+		NOT = { has_war_with = ITA }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_ideas = DHGE_hist_med_liaison
+		navy_experience = 15
+		air_experience = 10
+		country_event = { id = DHGE_hist.11 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_blomberg_fritsch_crisis
+	icon = GFX_GER_OKW
+	prerequisite = { focus = DHGE_hist_axis_technical_exchange focus = DHGE_hist_neutral_trade_agreements }
+	relative_position_id = DHGE_hist_axis_technical_exchange
+	x = 1
+	y = 1
+	cost = 14
+	ai_will_do = {
+		factor = 35
+	}
+	available = {
+		date > 1937.10.1
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		deactivate_advisor = GER_Werner_von_Blomberg_CoStaff
+		deactivate_advisor = GER_Werner_von_Fritsch_CoArmy
+		activate_advisor = GER_Wilhelm_Keitel_CoStaff
+		activate_advisor = GER_Walther_von_Brauchitsch_CoArmy
+		add_ideas = DHGE_ger_blomberg_fritsch_purged
+		add_power_balance_value = { id = DHGE_bop_GER value = 0.08 }
+		country_event = { id = DHGE_hist.37 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_hapro_tungsten_barter
+	icon = GFX_GER_Two_Allies_in_the_Far_East
+	prerequisite = { focus = DHGE_hist_neutral_trade_agreements }
+	relative_position_id = DHGE_hist_neutral_trade_agreements
+	x = 2
+	y = 1
+	cost = 21
+	ai_will_do = {
+		factor = 30
+	}
+	available = {
+		country_exists = CHI
+		NOT = { has_war_with = CHI }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_ideas = DHGE_ger_hapro_tungsten_barter
+		set_country_flag = DHGE_ger_hapro_signed
+		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = -60 producer = GER }
+		CHI = { country_event = { id = DHGE_hist.33 days = 2 } }
+		country_event = { id = DHGE_hist.32 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_neurath_to_ribbentrop
+	icon = GFX_GER_Realpolitik
+	prerequisite = { focus = DHGE_hist_blomberg_fritsch_crisis }
+	relative_position_id = DHGE_hist_blomberg_fritsch_crisis
+	x = -1
+	y = 1
+	cost = 14
+	ai_will_do = {
+		factor = 35
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		deactivate_advisor = GER_Konstantin_von_Neurath_FM
+		activate_advisor = GER_Joachim_von_Ribbentrop_FM
+		add_political_power = 50
+		add_war_support = 0.04
+		country_event = { id = DHGE_hist.38 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_oster_conspiracy_reckoning
+	icon = GFX_GER_Abwehr
+	prerequisite = { focus = DHGE_hist_blomberg_fritsch_crisis }
+	relative_position_id = DHGE_hist_blomberg_fritsch_crisis
+	x = 1
+	y = 1
+	cost = 14
+	ai_will_do = {
+		factor = 25
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		deactivate_advisor = GER_Ludwig_Beck_CoArmy
+		activate_advisor = GER_Franz_Halder_CoStaff
+		add_ideas = DHGE_ger_oster_conspiracy_shadow
+		country_event = { id = DHGE_hist.39 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_trautmann_mediation_crossroads
+	icon = GFX_GER_The_Second_Bismarck
+	prerequisite = { focus = DHGE_hist_hapro_tungsten_barter }
+	relative_position_id = DHGE_hist_hapro_tungsten_barter
+	x = 0
+	y = 1
+	cost = 14
+	ai_will_do = {
+		factor = 30
+	}
+	available = {
+		country_exists = CHI
+		country_exists = JAP
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_political_power = 30
+		CHI = { country_event = { id = DHGE_hist.60 days = 2 } }
+		JAP = { country_event = { id = DHGE_hist.61 days = 2 } }
+		country_event = { id = DHGE_hist.34 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_balkan_oil_clearing
+	icon = GFX_GER_Rule_over_the_Danube
+	prerequisite = { focus = DHGE_hist_mediterranean_liaison focus = DHGE_hist_neurath_to_ribbentrop }
+	relative_position_id = DHGE_hist_neurath_to_ribbentrop
+	x = -1
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 30
+	}
+	available = {
+		country_exists = ROM
+		NOT = { has_war_with = ROM }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_ideas = DHGE_ger_nordic_balkan_clearing
+		ROM = { country_event = { id = DHGE_hist.40 days = 2 } }
+		if = {
+			limit = { country_exists = HUN NOT = { has_war_with = HUN } }
+			HUN = { add_opinion_modifier = { target = GER modifier = DHGE_hist_axis_tech_op } }
+		}
+		country_event = { id = DHGE_hist.62 days = 3 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_nordic_iron_corridor
+	icon = GFX_GER_Secure_the_North
+	prerequisite = { focus = DHGE_hist_neurath_to_ribbentrop focus = DHGE_hist_oster_conspiracy_reckoning }
+	relative_position_id = DHGE_hist_neurath_to_ribbentrop
+	x = 1
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 25
+	}
+	available = {
+		country_exists = SWE
+		NOT = { has_war_with = SWE }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		SWE = { country_event = { id = DHGE_hist.41 days = 2 } }
+		add_to_variable = { DHGE_dyn_GER_res = 0.03 }
+		add_political_power = 30
+		country_event = { id = DHGE_hist.63 days = 3 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_recall_falkenhausen_tokyo
+	icon = GFX_GER_Form_an_Anti_Komintern_Pakt
+	prerequisite = { focus = DHGE_hist_trautmann_mediation_crossroads }
+	mutually_exclusive = { focus = DHGE_hist_back_nanjing_falkenhausen }
+	relative_position_id = DHGE_hist_trautmann_mediation_crossroads
+	x = -1
+	y = 1
+	cost = 14
+	ai_will_do = {
+		factor = 40
+		modifier = { add = 50 is_historical_focus_on = yes }
+	}
+	available = {
+		country_exists = JAP
+		NOT = { has_war_with = JAP }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		if = {
+			limit = { has_idea = DHGE_ger_hapro_tungsten_barter }
+			swap_ideas = {
+				remove_idea = DHGE_ger_hapro_tungsten_barter
+				add_idea = DHGE_ger_falkenhausen_recalled_pact
+			}
+		}
+		else = {
+			add_ideas = DHGE_ger_falkenhausen_recalled_pact
+		}
+		set_country_flag = DHGE_ger_falkenhausen_recalled
+		add_opinion_modifier = { target = JAP modifier = DHGE_hist_tripartite_op }
+		JAP = { country_event = { id = DHGE_hist.64 days = 2 } }
+		if = {
+			limit = { country_exists = CHI }
+			CHI = { country_event = { id = DHGE_hist.65 days = 2 } }
+		}
+		country_event = { id = DHGE_hist.36 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_back_nanjing_falkenhausen
+	icon = GFX_GER_Hire_Leading_Economists
+	prerequisite = { focus = DHGE_hist_trautmann_mediation_crossroads }
+	mutually_exclusive = { focus = DHGE_hist_recall_falkenhausen_tokyo }
+	relative_position_id = DHGE_hist_trautmann_mediation_crossroads
+	x = 1
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 10
+		modifier = { factor = 0 is_historical_focus_on = yes }
+	}
+	available = {
+		country_exists = CHI
+		NOT = { has_war_with = CHI }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		if = {
+			limit = { has_idea = DHGE_ger_hapro_tungsten_barter }
+			swap_ideas = {
+				remove_idea = DHGE_ger_hapro_tungsten_barter
+				add_idea = DHGE_ger_hapro_industrial_accord
+			}
+		}
+		else = {
+			add_ideas = DHGE_ger_hapro_industrial_accord
+		}
+		set_country_flag = DHGE_ger_hapro_pro_china
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -1500 producer = GER }
+		add_equipment_to_stockpile = { type = Anti_Tank_Gun_equipment_1935 amount = -80 producer = GER }
+		CHI = { country_event = { id = DHGE_hist.35 days = 2 } }
+		country_event = { id = DHGE_hist.42 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_continental_grossraum
+	icon = GFX_GER_Neuordnung_Europa
+	prerequisite = { focus = DHGE_hist_balkan_oil_clearing focus = DHGE_hist_nordic_iron_corridor }
+	relative_position_id = DHGE_hist_nordic_iron_corridor
+	x = 0
+	y = 1
+	cost = 35
+	ai_will_do = {
+		factor = 20
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.04 }
+		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.03 }
+		set_temp_variable = { money_to_gain = 180 }
+		add_money_with_inflation_included_with_tooltip_effect = yes
+		country_event = { id = DHGE_hist.43 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_tripartite_coordination
+	icon = GFX_GER_Berlin_Moscow_Axis
+	prerequisite = { focus = DHGE_hist_recall_falkenhausen_tokyo focus = DHGE_hist_back_nanjing_falkenhausen focus = DHGE_hist_balkan_oil_clearing focus = DHGE_hist_nordic_iron_corridor }
+	relative_position_id = DHGE_hist_recall_falkenhausen_tokyo
+	x = -1
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 25
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		navy_experience = 15
+		air_experience = 15
+		add_tech_bonus = {
+			name = DHGE_hist_tripartite_coordination
+			bonus = 0.5
+			uses = 1
+			category = encryption_tech
+		}
+		country_event = { id = DHGE_hist.59 days = 2 }
+	}
+}
 
 shared_focus = {
 	id = DHGE_hist_do17_fast_bomber
@@ -279,16 +830,16 @@ shared_focus = {
 	relative_position_id = GER_Luftwaffe
 	x = -1
 	y = 6
-	cost = 40
-	ai_will_do = { factor = 20 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
 	available = {
 		date > 1935.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		air_experience = 15
+		air_experience = 18
 		add_tech_bonus = {
 			name = DHGE_hist_do17_fast_bomber
 			bonus = 0.75
@@ -296,17 +847,6 @@ shared_focus = {
 			category = tactical_bomber
 		}
 		country_event = { id = DHGE_hist.5 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_org = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_atk = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 3 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.7 days = 3 }
-		# DHGE_V3_ENRICH_END
 	}
 }
 
@@ -317,14 +857,14 @@ shared_focus = {
 	relative_position_id = GER_Luftwaffe
 	x = 1
 	y = 6
-	cost = 45
-	ai_will_do = { factor = 25 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 25
+	}
 	available = {
 		date > 1939.1.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
 		air_experience = 20
 		add_tech_bonus = {
@@ -333,62 +873,8 @@ shared_focus = {
 			uses = 1
 			category = light_fighter
 		}
-		add_timed_idea = {
-			idea = DHGE_hist_fw190_line
-			days = 360
-		}
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_build = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
-	}
-}
-
-shared_focus = {
-	id = DHGE_hist_he177_greif
-	icon = GFX_GER_He177
-	prerequisite = { focus = DHGE_hist_do17_fast_bomber }
-	relative_position_id = DHGE_hist_do17_fast_bomber
-	x = 0
-	y = 1
-	cost = 50
-	ai_will_do = { factor = 8 }
-
-	available = {
-		date > 1939.6.1
-	}
-	continue_if_invalid = yes
-	
-	# DHGE_V3_ENRICH_START
-	select_effect = {
-		add_political_power = -5
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-	}
-	# DHGE_V3_ENRICH_END
-	completion_reward = {
-		add_tech_bonus = {
-			name = DHGE_hist_he177_greif
-			bonus = 0.75
-			uses = 1
-			category = cat_strategic_bomber
-		}
-		country_event = { id = DHGE_hist.6 days = 3 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ord_pp = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_rearm_index = 1 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
+		add_timed_idea = { idea = DHGE_hist_fw190_line days = 365 }
+		country_event = { id = DHGE_hist.44 days = 2 }
 	}
 }
 
@@ -399,14 +885,14 @@ shared_focus = {
 	relative_position_id = GER_Luftwaffe
 	x = 3
 	y = 6
-	cost = 50
-	ai_will_do = { factor = 20 }
-
+	cost = 35
+	ai_will_do = {
+		factor = 20
+	}
 	available = {
-		date > 1940.1.1
+		date > 1939.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
 		set_temp_variable = { money_to_gain = -150 }
 		add_money_with_inflation_included_with_tooltip_effect = yes
@@ -418,17 +904,32 @@ shared_focus = {
 			category = rocketry
 		}
 		country_event = { id = DHGE_hist.7 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_plan = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.10 days = 3 }
-		# DHGE_V3_ENRICH_END
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_he177_greif
+	icon = GFX_GER_He177
+	prerequisite = { focus = DHGE_hist_do17_fast_bomber }
+	relative_position_id = DHGE_hist_do17_fast_bomber
+	x = 0
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 12
+	}
+	available = {
+		date > 1939.1.1
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_tech_bonus = {
+			name = DHGE_hist_he177_greif
+			bonus = 0.75
+			uses = 1
+			category = cat_strategic_bomber
+		}
+		country_event = { id = DHGE_hist.6 days = 2 }
 	}
 }
 
@@ -440,32 +941,21 @@ shared_focus = {
 	relative_position_id = DHGE_hist_fw190_wurger
 	x = 0
 	y = 1
-	cost = 56
-	ai_will_do = { factor = 12 }
-
+	cost = 35
+	ai_will_do = {
+		factor = 18
+	}
 	available = {
-		date > 1942.6.1
+		date > 1941.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		add_tech_bonus = {
-			name = DHGE_hist_wasserfall_sam
-			bonus = 0.75
-			uses = 1
-			category = rocketry
-		}
 		add_ideas = DHGE_hist_flak_rockets
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_fuel = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-		add_to_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
+		if = {
+			limit = { controls_state = 1057 }
+			1057 = { add_building_construction = { type = anti_air_building level = 2 instant_build = yes } }
+		}
+		country_event = { id = DHGE_hist.45 days = 2 }
 	}
 }
 
@@ -476,40 +966,82 @@ shared_focus = {
 	relative_position_id = DHGE_hist_peenemunde_vfr
 	x = 0
 	y = 1
-	cost = 70
-	ai_will_do = { factor = 5 }
-
+	cost = 49
+	ai_will_do = {
+		factor = 8
+	}
 	available = {
-		date > 1943.6.1
+		date > 1942.1.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
 		add_tech_bonus = {
 			name = DHGE_hist_amerika_rakete
 			bonus = 1.0
-			ahead_reduction = 1
 			uses = 1
-			technology = Strategic_Rocket
+			category = rocketry
 		}
 		country_event = { id = DHGE_hist.8 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ic = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_eff = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
 	}
 }
 
-# ==============================================================================
-# Branch C: Heer Special Forces, Nebelwerfer, Afrika Korps & Rear Auxiliaries
-# x = 33..37, y = 8..10
-# ==============================================================================
+shared_focus = {
+	id = DHGE_hist_kammhuber_night_defense
+	icon = GFX_GER_Flakabwehr
+	prerequisite = { focus = DHGE_hist_he177_greif focus = DHGE_hist_wasserfall_sam }
+	relative_position_id = DHGE_hist_he177_greif
+	x = 1
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
+	available = {
+		has_war = yes
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_tech_bonus = {
+			name = DHGE_hist_kammhuber_night_defense
+			bonus = 0.75
+			uses = 1
+			category = radar_tech
+		}
+		if = {
+			limit = { controls_state = 56 }
+			56 = { add_building_construction = { type = radar_station level = 1 instant_build = yes } }
+		}
+		country_event = { id = DHGE_hist.46 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_jaegernotprogramm_jets
+	icon = GFX_GER_Me262
+	prerequisite = { focus = DHGE_hist_wasserfall_sam focus = DHGE_hist_amerika_rakete }
+	relative_position_id = DHGE_hist_wasserfall_sam
+	x = 1
+	y = 1
+	cost = 35
+	ai_will_do = {
+		factor = 22
+	}
+	available = {
+		has_war = yes
+		date > 1942.6.1
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_tech_bonus = {
+			name = DHGE_hist_jaegernotprogramm_jets
+			bonus = 0.75
+			uses = 1
+			category = jet_technology
+		}
+		air_experience = 25
+		country_event = { id = DHGE_hist.47 days = 2 }
+	}
+}
 
 shared_focus = {
 	id = DHGE_hist_stosstruppen_doctrine
@@ -518,113 +1050,43 @@ shared_focus = {
 	relative_position_id = GER_Heer
 	x = -2
 	y = 6
-	cost = 42
-	ai_will_do = { factor = 25 }
-
-	available = {
-		date > 1936.1.1
+	cost = 28
+	ai_will_do = {
+		factor = 25
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
 		army_experience = 20
-		add_tech_bonus = {
-			name = DHGE_hist_stosstruppen_doctrine
-			bonus = 0.5
-			uses = 1
-			category = infantry_tech
-		}
 		add_ideas = DHGE_hist_stosstruppen
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_org = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_atk = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 3 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.13 days = 3 }
-		# DHGE_V3_ENRICH_END
-	}
-}
-
-shared_focus = {
-	id = DHGE_hist_brandenburgers
-	icon = GFX_GER_Brandenburgers
-	prerequisite = { focus = DHGE_hist_stosstruppen_doctrine }
-	relative_position_id = DHGE_hist_stosstruppen_doctrine
-	x = 0
-	y = 1
-	cost = 45
-	ai_will_do = { factor = 20 }
-
-	available = {
-		date > 1939.1.1
-	}
-	continue_if_invalid = yes
-
-	completion_reward = {
-		add_ideas = DHGE_hist_brandenburg
-		add_tech_bonus = {
-			name = DHGE_hist_brandenburgers
-			bonus = 0.75
-			uses = 1
-			category = recon_tech
-		}
-		country_event = { id = DHGE_hist.9 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_build = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
+		country_event = { id = DHGE_hist.48 days = 2 }
 	}
 }
 
 shared_focus = {
 	id = DHGE_hist_nebelwerfer_corps
-	icon = GFX_GER_Lesson_of_the_Weltkrieg
+	icon = GFX_GER_Mobile_Artillery
 	prerequisite = { focus = GER_Bewegungskrieg }
 	relative_position_id = GER_Heer
 	x = 0
 	y = 6
-	cost = 45
-	ai_will_do = { factor = 25 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 25
+	}
 	available = {
-		date > 1939.6.1
+		date > 1938.1.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
+		activate_advisor = GER_Heinz_Guderian_HC
+		army_experience = 20
 		add_tech_bonus = {
 			name = DHGE_hist_nebelwerfer_corps
 			bonus = 0.75
 			uses = 1
-			technology = Rocket_Artillery_1940
-			technology = Motorized_Rocket_Artillery_1940
-		}
-		add_tech_bonus = {
-			name = DHGE_hist_nebelwerfer_corps
-			bonus = 0.5
-			uses = 1
 			category = artillery
 		}
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ord_pp = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_rearm_index = 1 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
+		country_event = { id = DHGE_hist.49 days = 2 }
 	}
 }
 
@@ -635,83 +1097,42 @@ shared_focus = {
 	relative_position_id = GER_Heer
 	x = 2
 	y = 6
-	cost = 35
-	ai_will_do = { factor = 25 }
-
+	cost = 21
+	ai_will_do = {
+		factor = 25
+	}
 	available = {
-		is_in_faction_with = ITA
-		has_war_with = ENG
+		date > 1940.6.1
+		OR = { has_war_with = ENG is_in_faction_with = ITA }
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		add_timed_idea = {
-			idea = DHGE_hist_dak
-			days = 540
-		}
-		add_tech_bonus = {
-			name = DHGE_hist_afrika_korps
-			bonus = 0.75
-			uses = 1
-			category = weather_companies_tech
-		}
+		activate_advisor = GER_Erwin_Rommel_HC
+		add_ideas = DHGE_hist_dak
+		army_experience = 15
 		country_event = { id = DHGE_hist.10 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_plan = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.16 days = 3 }
-		# DHGE_V3_ENRICH_END
 	}
 }
 
 shared_focus = {
-	id = DHGE_hist_desert_logistics
-	icon = GFX_GER_Auf_zum_Marsch
-	prerequisite = { focus = DHGE_hist_afrika_korps }
-	relative_position_id = DHGE_hist_afrika_korps
+	id = DHGE_hist_brandenburgers
+	icon = GFX_GER_Brandenburgers
+	prerequisite = { focus = DHGE_hist_stosstruppen_doctrine }
+	relative_position_id = DHGE_hist_stosstruppen_doctrine
 	x = 0
 	y = 1
-	cost = 42
-	ai_will_do = { factor = 15 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
 	available = {
-		is_in_faction_with = ITA
-		has_war_with = ENG
+		date > 1938.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		if = {
-			limit = { has_idea = DHGE_hist_dak }
-			remove_ideas = DHGE_hist_dak
-		}
-		add_timed_idea = {
-			idea = DHGE_hist_dak_2
-			days = 540
-		}
-		add_tech_bonus = {
-			name = DHGE_hist_desert_logistics
-			bonus = 0.75
-			uses = 1
-			category = logistics_tech
-		}
-		country_event = { id = DHGE_hist.11 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_fuel = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-		add_to_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
+		add_ideas = DHGE_hist_brandenburg
+		army_experience = 15
+		country_event = { id = DHGE_hist.9 days = 2 }
 	}
 }
 
@@ -722,35 +1143,95 @@ shared_focus = {
 	relative_position_id = DHGE_hist_nebelwerfer_corps
 	x = 0
 	y = 1
-	cost = 45
-	ai_will_do = { factor = 15 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 18
+	}
 	available = {
 		has_war_with = SOV
 	}
 	continue_if_invalid = yes
-	
-	# DHGE_V3_ENRICH_START
-	select_effect = {
-		add_political_power = -5
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-	}
-	# DHGE_V3_ENRICH_END
 	completion_reward = {
 		add_ideas = DHGE_hist_osttruppen
+		add_manpower = 120000
 		country_event = { id = DHGE_hist.12 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ic = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_eff = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		add_command_power = 10
-		army_experience = 6
-		# DHGE_V3_ENRICH_END
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_desert_logistics
+	icon = GFX_GER_Mechanized_Infantry
+	prerequisite = { focus = DHGE_hist_afrika_korps }
+	relative_position_id = DHGE_hist_afrika_korps
+	x = 0
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
+	available = {
+		has_war = yes
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		if = {
+			limit = { has_idea = DHGE_hist_dak }
+			swap_ideas = { remove_idea = DHGE_hist_dak add_idea = DHGE_hist_dak_2 }
+		}
+		else = { add_ideas = DHGE_hist_dak_2 }
+		country_event = { id = DHGE_hist.51 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_siegfried_line_westwall
+	icon = GFX_GER_Westwall
+	prerequisite = { focus = DHGE_hist_stosstruppen_doctrine focus = DHGE_hist_afrika_korps }
+	relative_position_id = DHGE_hist_afrika_korps
+	x = 2
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 30
+	}
+	available = {
+		controls_state = 42
+		controls_state = 807
+		42 = { is_demilitarized_zone = no }
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_ideas = DHGE_ger_westwall_garrison
+		42 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } }
+		807 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } }
+		if = {
+			limit = { controls_state = 1498 }
+			1498 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } }
+		}
+		country_event = { id = DHGE_hist.50 days = 2 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_hist_manstein_sichelschnitt
+	icon = GFX_GER_Panzerkorps
+	prerequisite = { focus = DHGE_hist_brandenburgers }
+	relative_position_id = DHGE_hist_brandenburgers
+	x = 0
+	y = 1
+	cost = 21
+	ai_will_do = {
+		factor = 35
+	}
+	available = {
+		date > 1939.6.1
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		activate_advisor = GER_Erich_von_Manstein_CoStaff
+		add_ideas = DHGE_ger_blitzkrieg_combined_arms
+		army_experience = 25
+		country_event = { id = DHGE_hist.52 days = 2 }
 	}
 }
 
@@ -762,36 +1243,48 @@ shared_focus = {
 	relative_position_id = DHGE_hist_nebelwerfer_corps
 	x = 0
 	y = 2
-	cost = 60
-	ai_will_do = { factor = 5 }
-
+	cost = 35
+	ai_will_do = {
+		factor = 15
+	}
 	available = {
-		date > 1942.6.1
+		date > 1941.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
+		army_experience = 15
 		country_event = { id = DHGE_hist.13 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_org = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_atk = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 3 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.19 days = 3 }
-		add_political_power = 20
-		add_war_support = 0.01
-		# DHGE_V3_ENRICH_END
 	}
 }
 
-# ==============================================================================
-# Branch D: Overseas Field Trials, Seelowe Prep & Atlantic Supply U-Boats
-# x = 41..45, y = 8..9
-# ==============================================================================
+shared_focus = {
+	id = DHGE_hist_volksgrenadier_reorganization
+	icon = GFX_GER_Wehrmacht
+	prerequisite = { focus = DHGE_hist_osttruppen_auxiliaries focus = DHGE_hist_desert_logistics }
+	relative_position_id = DHGE_hist_desert_logistics
+	x = 0
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
+	available = {
+		has_war = yes
+		date > 1943.1.1
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 3500 producer = GER }
+		add_equipment_to_stockpile = { type = Anti_Tank_Gun_equipment_1935 amount = 150 producer = GER }
+		add_tech_bonus = {
+			name = DHGE_hist_volksgrenadier_reorganization
+			bonus = 0.5
+			uses = 1
+			category = infantry_weapons
+		}
+		country_event = { id = DHGE_hist.53 days = 2 }
+	}
+}
 
 shared_focus = {
 	id = DHGE_hist_condor_legion
@@ -800,79 +1293,23 @@ shared_focus = {
 	relative_position_id = GER_Kriegsmarine
 	x = -2
 	y = 6
-	cost = 35
-	ai_will_do = { factor = 25 }
-
+	cost = 14
+	ai_will_do = {
+		factor = 30
+	}
 	available = {
-		OR = {
-			SPA = { has_civil_war = yes }
-			date > 1936.7.1
-		}
+		date > 1936.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		air_experience = 25
+		air_experience = 20
 		army_experience = 15
-		country_event = { id = DHGE_hist.14 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_build = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		add_command_power = 10
-		army_experience = 6
-		# DHGE_V3_ENRICH_END
-	}
-}
-
-shared_focus = {
-	id = DHGE_hist_lessons_of_spain
-	icon = GFX_GER_A_Nations_Struggle
-	prerequisite = { focus = DHGE_hist_condor_legion }
-	relative_position_id = DHGE_hist_condor_legion
-	x = 0
-	y = 1
-	cost = 42
-	ai_will_do = { factor = 25 }
-
-	available = {
-		date > 1937.6.1
-	}
-	continue_if_invalid = yes
-
-	completion_reward = {
-		add_tech_bonus = {
-			name = DHGE_hist_lessons_of_spain
-			bonus = 0.75
-			uses = 1
-			category = cas_bomber
+		add_equipment_to_stockpile = { type = Fighter_equipment_1936 amount = -40 producer = GER }
+		if = {
+			limit = { country_exists = SPA NOT = { has_war_with = SPA } }
+			SPA = { country_event = { id = DHGE_hist.54 days = 2 } }
 		}
-		add_tech_bonus = {
-			name = DHGE_hist_lessons_of_spain
-			bonus = 0.5
-			uses = 1
-			category = cat_light_armor
-		}
-		add_timed_idea = {
-			idea = DHGE_hist_condor_lessons
-			days = 360
-		}
-		country_event = { id = DHGE_hist.15 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ord_pp = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_rearm_index = 1 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
+		country_event = { id = DHGE_hist.14 days = 1 }
 	}
 }
 
@@ -883,528 +1320,176 @@ shared_focus = {
 	relative_position_id = GER_Kriegsmarine
 	x = 0
 	y = 6
-	cost = 45
-	ai_will_do = { factor = 12 }
-
-	available = {
-		has_war_with = ENG
-		date > 1940.1.1
+	cost = 28
+	ai_will_do = {
+		factor = 18
 	}
-	continue_if_invalid = yes
-
-	completion_reward = {
-		set_temp_variable = { money_to_gain = -120 }
-		add_money_with_inflation_included_with_tooltip_effect = yes
-		custom_effect_tooltip = One_Demarcator
-		add_tech_bonus = {
-			name = DHGE_hist_seelowe_preparations
-			bonus = 0.75
-			uses = 1
-			category = marine_tech
-		}
-		add_tech_bonus = {
-			name = DHGE_hist_seelowe_preparations
-			bonus = 0.75
-			uses = 1
-			category = tp_tech
-		}
-		add_timed_idea = {
-			idea = DHGE_hist_seelowe_prep
-			days = 360
-		}
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_plan = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.22 days = 3 }
-		# DHGE_V3_ENRICH_END
-	}
-}
-
-shared_focus = {
-	id = DHGE_hist_channel_air_umbrella
-	icon = GFX_GER_Across_the_Pond
-	prerequisite = { focus = DHGE_hist_seelowe_preparations }
-	relative_position_id = DHGE_hist_seelowe_preparations
-	x = 0
-	y = 1
-	cost = 45
-	ai_will_do = { factor = 12 }
-
 	available = {
 		has_war_with = ENG
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
+		add_ideas = DHGE_hist_seelowe_prep
 		navy_experience = 20
-		air_experience = 20
-		add_tech_bonus = {
-			name = DHGE_hist_channel_air_umbrella
-			bonus = 0.75
-			uses = 1
-			category = naval_bomber
-		}
 		country_event = { id = DHGE_hist.16 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_fuel = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-		add_to_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
 	}
 }
 
 shared_focus = {
 	id = DHGE_hist_atlantic_supply_raiders
-	icon = GFX_GER_U_Boat_Krieg
+	icon = GFX_GER_Battle_of_the_Atlantic
 	prerequisite = { focus = GER_Plan_Z }
 	relative_position_id = GER_Kriegsmarine
 	x = 2
 	y = 6
-	cost = 45
-	ai_will_do = { factor = 20 }
-
+	cost = 28
+	ai_will_do = {
+		factor = 22
+	}
 	available = {
-		date > 1939.9.1
+		date > 1938.6.1
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		navy_experience = 20
 		add_ideas = DHGE_hist_milchkuh
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ic = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_eff = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		add_command_power = 10
-		army_experience = 6
-		# DHGE_V3_ENRICH_END
-	}
-}
-
-# ==============================================================================
-# Branch E: Axis Diplomacy & Wartime Strategic Trade
-# x = 10..14, y = 12..13
-# ==============================================================================
-
-shared_focus = {
-	id = DHGE_hist_axis_technical_exchange
-	icon = GFX_GER_A_Union_of_Equals
-	prerequisite = { focus = GER_Stahlpakt }
-	relative_position_id = GER_Stahlpakt
-	x = -1
-	y = 2
-	cost = 42
-	ai_will_do = { factor = 20 }
-
-	available = {
-		is_in_faction_with = ITA
-	}
-	continue_if_invalid = yes
-
-	completion_reward = {
-		add_timed_idea = {
-			idea = DHGE_hist_axis_exchange
-			days = 360
-		}
-		ITA = {
-			add_timed_idea = {
-				idea = DHGE_hist_axis_exchange
-				days = 360
-			}
-			add_opinion_modifier = {
-				target = ROOT
-				modifier = DHGE_hist_axis_tech_op
-			}
-		}
-		country_event = { id = DHGE_hist.17 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_org = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_atk = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 3 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.25 days = 3 }
-		# DHGE_V3_ENRICH_END
+		navy_experience = 20
+		country_event = { id = DHGE_hist.55 days = 2 }
 	}
 }
 
 shared_focus = {
-	id = DHGE_hist_mediterranean_liaison
-	icon = GFX_GER_Kreuzerkrieg
-	prerequisite = { focus = DHGE_hist_axis_technical_exchange }
-	relative_position_id = DHGE_hist_axis_technical_exchange
+	id = DHGE_hist_lessons_of_spain
+	icon = GFX_GER_Frontline_Flight
+	prerequisite = { focus = DHGE_hist_condor_legion }
+	relative_position_id = DHGE_hist_condor_legion
 	x = 0
 	y = 1
-	cost = 42
-	ai_will_do = { factor = 15 }
+	cost = 21
+	ai_will_do = {
+		factor = 30
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		add_ideas = DHGE_hist_condor_lessons
+		add_tech_bonus = {
+			name = DHGE_hist_lessons_of_spain
+			bonus = 0.5
+			uses = 1
+			category = air_doctrine
+		}
+		country_event = { id = DHGE_hist.15 days = 2 }
+	}
+}
 
+shared_focus = {
+	id = DHGE_hist_channel_air_umbrella
+	icon = GFX_GER_BF109
+	prerequisite = { focus = DHGE_hist_seelowe_preparations }
+	relative_position_id = DHGE_hist_seelowe_preparations
+	x = 0
+	y = 1
+	cost = 28
+	ai_will_do = {
+		factor = 20
+	}
 	available = {
-		is_in_faction_with = ITA
 		has_war_with = ENG
 	}
 	continue_if_invalid = yes
-
 	completion_reward = {
-		add_timed_idea = {
-			idea = DHGE_hist_med_liaison
-			days = 540
-		}
-		navy_experience = 15
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_build = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-		subtract_from_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
-	}
-}
-
-shared_focus = {
-	id = DHGE_hist_neutral_trade_agreements
-	icon = GFX_GER_Realpolitik
-	prerequisite = { focus = GER_Formalize_the_Berlin_Pact }
-	relative_position_id = GER_Formalize_the_Berlin_Pact
-	x = 0
-	y = 1
-	cost = 40
-	ai_will_do = { factor = 20 }
-
-	available = {
-		date > 1939.6.1
-	}
-	continue_if_invalid = yes
-	
-	# DHGE_V3_ENRICH_START
-	select_effect = {
-		add_political_power = -5
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-	}
-	# DHGE_V3_ENRICH_END
-	completion_reward = {
-		set_temp_variable = { money_to_gain = -100 }
-		add_money_with_inflation_included_with_tooltip_effect = yes
-		custom_effect_tooltip = One_Demarcator
-		add_timed_idea = {
-			idea = DHGE_hist_neutral_ore
-			days = 720
-		}
-		country_event = { id = DHGE_hist.18 days = 2 }
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_ord_pp = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_rearm_index = 1 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		# DHGE_V3_ENRICH_END
-	}
-}
-
-shared_focus = {
-	id = DHGE_hist_tripartite_coordination
-	icon = GFX_GER_Two_Allies_in_the_Far_East
-	prerequisite = { focus = GER_Formalize_the_Berlin_Pact }
-	relative_position_id = GER_Formalize_the_Berlin_Pact
-	x = 2
-	y = 1
-	cost = 45
-	ai_will_do = { factor = 12 }
-
-	available = {
-		has_war = yes
-		date > 1940.9.1
-	}
-	continue_if_invalid = yes
-
-	completion_reward = {
+		activate_advisor = GER_Albert_Kesselring_CoAir
+		air_experience = 20
 		add_tech_bonus = {
-			name = DHGE_hist_tripartite_coordination
+			name = DHGE_hist_channel_air_umbrella
 			bonus = 0.5
 			uses = 1
-			category = encryption_tech
+			category = naval_bomber
 		}
-		add_political_power = 50
-		if = {
-			limit = {
-				country_exists = JAP
-				NOT = { has_war_with = JAP }
-			}
-			JAP = {
-				add_opinion_modifier = {
-					target = ROOT
-					modifier = DHGE_hist_tripartite_op
-				}
-			}
-		}
-		if = {
-			limit = {
-				country_exists = CHI
-				is_in_faction_with = CHI
-			}
-			CHI = {
-				add_opinion_modifier = {
-					target = ROOT
-					modifier = DHGE_hist_tripartite_op
-				}
-			}
-		}
-	
-		# DHGE_V3_ENRICH_START
-		add_to_variable = { DHGE_dyn_GER_doc_plan = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_ger_rearm_index = 2 }
-		clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		add_to_variable = { DHGE_ger_inflation = 1 }
-		clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		country_event = { id = DHGE_v3_core.28 days = 3 }
-		# DHGE_V3_ENRICH_END
+		country_event = { id = DHGE_hist.56 days = 2 }
 	}
 }
 
-# DHGE_V3_APPEND_START
 shared_focus = {
-	id = DHGE_hist_v3_war_01
-	icon = GFX_GER_A_Guided_Puppet
-	allow_branch = { OR = { has_war = yes date > 1939.1.1 } }
-	relative_position_id = DHGE_hist_war_production_rationalization
+	id = DHGE_hist_raeder_zplan_dreadnoughts
+	icon = GFX_GER_Raeders_Surface_Raiders
+	prerequisite = { focus = DHGE_hist_atlantic_supply_raiders }
+	mutually_exclusive = { focus = DHGE_hist_donitz_tonnage_war }
+	relative_position_id = DHGE_hist_atlantic_supply_raiders
 	x = 0
 	y = 1
 	cost = 35
-	prerequisite = { focus = DHGE_hist_war_production_rationalization }
-	available = { has_war = yes }
-	ai_will_do = { factor = 22 }
-	select_effect = {
-		add_political_power = -10
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+	ai_will_do = {
+		factor = 12
+		modifier = { factor = 0 is_historical_focus_on = yes }
 	}
+	continue_if_invalid = yes
 	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_ic = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_eff = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		add_political_power = 45
-		add_to_variable = { DHGE_dyn_GER_ic = 0.03 }
-		set_variable = { DHGE_content_war_urgency_bias = 20 }
+		deactivate_advisor = GER_Karl_Donitz_CoNavy
+		activate_advisor = GER_Erich_Raeder_CoNavy
+		add_ideas = DHGE_ger_zplan_surface_focus
+		if = {
+			limit = { controls_state = 58 }
+			58 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = dockyard level = 2 instant_build = yes }
+			}
+		}
+		country_event = { id = DHGE_hist.57 days = 2 }
 	}
 }
+
 shared_focus = {
-	id = DHGE_hist_v3_war_02
-	icon = GFX_GER_A_Loudspeaker_in_Every_House
-	relative_position_id = DHGE_hist_v3_war_01
-	x = -1
+	id = DHGE_hist_donitz_tonnage_war
+	icon = GFX_GER_Donitz_UBoot_Fleet
+	prerequisite = { focus = DHGE_hist_seelowe_preparations focus = DHGE_hist_atlantic_supply_raiders }
+	mutually_exclusive = { focus = DHGE_hist_raeder_zplan_dreadnoughts }
+	relative_position_id = DHGE_hist_channel_air_umbrella
+	x = 0
 	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_war_01 }
-	ai_will_do = { factor = 22 }
+	cost = 28
+	ai_will_do = {
+		factor = 35
+		modifier = { add = 35 is_historical_focus_on = yes }
+	}
+	continue_if_invalid = yes
 	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_doc_org = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_atk = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_dyn_GER_doc_sup = -0.04 }
-		add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = 300 }
+		deactivate_advisor = GER_Erich_Raeder_CoNavy
+		activate_advisor = GER_Karl_Donitz_CoNavy
+		add_ideas = DHGE_ger_donitz_wolfpack_focus
+		if = {
+			limit = { controls_state = 1523 }
+			1523 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = dockyard level = 2 instant_build = yes }
+			}
+		}
+		country_event = { id = DHGE_hist.58 days = 2 }
 	}
 }
+
 shared_focus = {
-	id = DHGE_hist_v3_war_03
-	icon = GFX_GER_A_Socialist_Outlook
-	relative_position_id = DHGE_hist_v3_war_01
+	id = DHGE_hist_elektroboot_type_xxi
+	icon = GFX_GER_U_Boat_Krieg
+	prerequisite = { focus = DHGE_hist_raeder_zplan_dreadnoughts focus = DHGE_hist_donitz_tonnage_war }
+	relative_position_id = DHGE_hist_donitz_tonnage_war
 	x = 1
 	y = 1
 	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_war_01 }
-	ai_will_do = { factor = 22 }
+	ai_will_do = {
+		factor = 25
+	}
+	available = {
+		date > 1942.6.1
+	}
+	continue_if_invalid = yes
 	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_build = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-		air_experience = 25
-		add_to_variable = { DHGE_dyn_GER_mefo_stab = 0.03 }
+		add_tech_bonus = {
+			name = DHGE_hist_elektroboot_type_xxi
+			bonus = 0.75
+			uses = 1
+			category = ss_tech
+		}
+		navy_experience = 25
+		country_event = { id = DHGE_hist.66 days = 2 }
 	}
 }
-shared_focus = {
-	id = DHGE_hist_v3_war_04
-	icon = GFX_GER_A_Union_Under_Germany
-	relative_position_id = DHGE_hist_v3_war_02
-	x = 0
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_war_02 }
-	ai_will_do = { factor = 22 }
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_ord_pp = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		add_to_variable = { DHGE_dyn_GER_fuel = 0.05 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.03 }
-	}
-}
-shared_focus = {
-	id = DHGE_hist_v3_war_05
-	icon = GFX_GER_A_Workers_Struggle
-	relative_position_id = DHGE_hist_v3_war_03
-	x = 0
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_war_03 }
-	ai_will_do = { factor = 22 }
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_doc_plan = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_dyn_GER_build = 0.04 }
-		army_experience = 20
-	}
-}
-shared_focus = {
-	id = DHGE_hist_v3_war_06
-	icon = GFX_GER_Abwehr
-	relative_position_id = DHGE_hist_v3_war_04
-	x = 1
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_war_04 }
-	prerequisite = { focus = DHGE_hist_v3_war_05 }
-	ai_will_do = { factor = 22 }
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_fuel = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-		add_tech_bonus = { name = DHGE_hist_v3_jet bonus = 0.75 uses = 2 category = rocketry }
-		add_to_variable = { DHGE_dyn_GER_eff = 0.04 }
-	}
-}
-shared_focus = {
-	id = DHGE_hist_v3_post_01
-	icon = GFX_GER_Advocate_for_Paligenesis
-	allow_branch = { OR = { date > 1942.6.1 num_of_controlled_states > 40 } }
-	relative_position_id = DHGE_hist_tripartite_coordination
-	x = 0
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_tripartite_coordination }
-	available = { OR = { has_war = no num_of_controlled_states > 40 } }
-	ai_will_do = { factor = 22 }
-	select_effect = {
-		add_political_power = -10
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-	}
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_ic = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_eff = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		add_ideas = DHGE_idea_ger_postwar_bloc
-		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.04 }
-	}
-}
-shared_focus = {
-	id = DHGE_hist_v3_post_02
-	icon = GFX_GER_Amerika_Bomber
-	relative_position_id = DHGE_hist_v3_post_01
-	x = -1
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_post_01 }
-	ai_will_do = { factor = 22 }
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_doc_org = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_atk = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.05 }
-		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.04 }
-	}
-}
-shared_focus = {
-	id = DHGE_hist_v3_post_03
-	icon = GFX_GER_Anglo_German_Naval_Agreement
-	relative_position_id = DHGE_hist_v3_post_01
-	x = 1
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_post_01 }
-	ai_will_do = { factor = 22 }
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_build = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_res = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_org = 0.04 }
-		army_experience = 25
-	}
-}
-shared_focus = {
-	id = DHGE_hist_v3_post_04
-	icon = GFX_GENERIC_Stimulus_Plan
-	relative_position_id = DHGE_hist_v3_post_02
-	x = 0
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_post_02 }
-	ai_will_do = { factor = 22 }
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_ord_pp = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_comp = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		add_tech_bonus = { name = DHGE_hist_v3_nuke bonus = 0.75 uses = 1 category = nuclear }
-		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.04 }
-	}
-}
-shared_focus = {
-	id = DHGE_hist_v3_post_05
-	icon = GFX_GER_Aristocratic_Land_Base
-	relative_position_id = DHGE_hist_v3_post_03
-	x = 0
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_post_03 }
-	ai_will_do = { factor = 22 }
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_doc_plan = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		add_to_variable = { DHGE_dyn_GER_ord_pp = 0.05 }
-		add_political_power = 60
-	}
-}
-shared_focus = {
-	id = DHGE_hist_v3_post_06
-	icon = GFX_GER_Around_the_Maginot
-	relative_position_id = DHGE_hist_v3_post_04
-	x = 1
-	y = 1
-	cost = 35
-	prerequisite = { focus = DHGE_hist_v3_post_04 }
-	prerequisite = { focus = DHGE_hist_v3_post_05 }
-	ai_will_do = { factor = 22 }
-	completion_reward = {
-		add_to_variable = { DHGE_dyn_GER_fuel = 0.01 }
-		add_to_variable = { DHGE_dyn_GER_ord_civ = 0.01 }
-		add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-		add_stability = 0.06
-		set_variable = { DHGE_content_war_urgency_bias = -15 }
-	}
-}
-# DHGE_V3_APPEND_END

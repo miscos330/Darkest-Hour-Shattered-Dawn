@@ -1,0 +1,1037 @@
+# Darkest Hour: Shattered Dawn (v1.1) - Global DMZ Breach, Concession & Restoration Events
+add_namespace = DHGE_dmz
+
+# ============================================================================
+# PART 1: SHANGHAI (868) & NORTH CHINA (609/608/1559/611/612) TREATY DMZ ENGINE
+# ============================================================================
+
+# 1. CHI - Pre-1937 War Disrupts 1932 Songhu Truce DMZ in Shanghai (868) [3 Strategic Choices]
+country_event = {
+	id = DHGE_dmz.1
+	title = DHGE_dmz.1.t
+	desc = DHGE_dmz.1.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+
+	# Option A: Reaffirm 1932 Songhu Truce, forbid regular troops from entering 868 Shanghai
+	option = {
+		name = DHGE_dmz.1.a
+		ai_chance = {
+			factor = 70
+			modifier = {
+				factor = 3.0
+				is_historical_focus_on = yes
+			}
+		}
+		add_political_power = -15
+		set_country_flag = DHGE_shanghai_treaty_pledged
+		set_country_flag = DHGE_treaty_dmz_enforced_active
+		868 = {
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } }
+				add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+		}
+		custom_effect_tooltip = DHGE_dmz_shanghai_pledge_tt
+	}
+
+	# Option B: Covert Security-Regiment buildup in Sunan (1620 Wufu/Xicheng Line)
+	option = {
+		name = DHGE_dmz.1.b
+		ai_chance = {
+			factor = 20
+			modifier = {
+				factor = 0.25
+				is_historical_focus_on = yes
+			}
+		}
+		add_political_power = -25
+		army_experience = 8
+		set_country_flag = DHGE_shanghai_covert_sunan_active
+		set_country_flag = DHGE_treaty_dmz_enforced_active
+		add_to_variable = { global.DHGE_shanghai_tension = 25 }
+		clamp_variable = { var = global.DHGE_shanghai_tension min = 0 max = 100 }
+		if = {
+			limit = { 1620 = { is_controlled_by = CHI } }
+			1620 = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_sunan_covert_forts } } }
+					add_dynamic_modifier = { modifier = DHGE_state_sunan_covert_forts }
+				}
+				add_building_construction = {
+					type = bunker
+					level = 1
+					instant_build = yes
+					province = 10034
+				}
+			}
+		}
+		custom_effect_tooltip = DHGE_dmz_shanghai_covert_tt
+	}
+
+	# Option C: Openly abrogate the 1932 Songhu Truce and march regular NRA divisions into Shanghai
+	option = {
+		name = DHGE_dmz.1.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_shanghai_treaty_abrogated
+		clr_global_flag = DHGE_shanghai_dmz_treaty_active
+		868 = {
+			set_demilitarized_zone = no
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } }
+				remove_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade }
+			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+				remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+			add_building_construction = {
+				type = bunker
+				level = 2
+				instant_build = yes
+				province = 7014
+			}
+			add_building_construction = {
+				type = coastal_bunker
+				level = 1
+				instant_build = yes
+				province = 7014
+			}
+		}
+		add_war_support = 0.06
+		add_stability = -0.05
+		add_to_variable = { DHGE_chi_fabi_inflation = 6 }
+		add_threat = 3
+		ENG = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+		USA = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+		FRA = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+		JAP = { country_event = { id = DHGE_dmz.7 days = 2 } }
+		custom_effect_tooltip = DHGE_dmz_shanghai_abrogate_tt
+	}
+}
+
+# 2. CHI - Monthly Violation Detector: Consular Corps & Japanese Attachés Catch Secret Garrison in 868
+country_event = {
+	id = DHGE_dmz.2
+	title = DHGE_dmz.2.t
+	desc = DHGE_dmz.2.d
+	picture = GFX_DHGE_rep_jap
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.2.a
+		set_global_flag = DHGE_shanghai_treaty_abrogated
+		clr_global_flag = DHGE_shanghai_dmz_treaty_active
+		868 = {
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } }
+				remove_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade }
+			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+				remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+		}
+		add_political_power = -50
+		add_stability = -0.06
+		add_to_variable = { DHGE_chi_fabi_inflation = 6 }
+		ENG = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+		USA = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+		FRA = { add_opinion_modifier = { target = CHI modifier = protest_action_strong } }
+		if = {
+			limit = {
+				NOT = {
+					AND = {
+						is_ai = yes
+						JAP = { is_ai = yes }
+						is_historical_focus_on = yes
+						date < 1937.7.7
+					}
+				}
+			}
+			JAP = { country_event = { id = DHGE_dmz.7 days = 2 } }
+		}
+		custom_effect_tooltip = DHGE_dmz_shanghai_caught_tt
+	}
+}
+
+# 3. CHI - Option B Escalation: Early Hongqiao Airfield Incident & Japanese Naval Landing Reinforcement
+country_event = {
+	id = DHGE_dmz.3
+	title = DHGE_dmz.3.t
+	desc = DHGE_dmz.3.d
+	picture = GFX_DHGE_rep_jap
+	is_triggered_only = yes
+
+	# De-escalate and dismantle covert Sunan works
+	option = {
+		name = DHGE_dmz.3.a
+		ai_chance = {
+			factor = 60
+			modifier = {
+				factor = 2.0
+				is_historical_focus_on = yes
+			}
+		}
+		clr_country_flag = DHGE_shanghai_covert_sunan_active
+		set_country_flag = DHGE_shanghai_treaty_pledged
+		set_variable = { global.DHGE_shanghai_tension = 20 }
+		if = {
+			limit = { 1620 = { has_dynamic_modifier = { modifier = DHGE_state_sunan_covert_forts } } }
+			1620 = { remove_dynamic_modifier = { modifier = DHGE_state_sunan_covert_forts } }
+		}
+		868 = {
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } }
+				add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+		}
+		add_political_power = -50
+		add_war_support = -0.05
+	}
+
+	# Refuse to dismantle works — denounce Songhu Truce and risk immediate Japanese ultimatum
+	option = {
+		name = DHGE_dmz.3.b
+		ai_chance = {
+			factor = 40
+			modifier = {
+				factor = 0.2
+				is_historical_focus_on = yes
+			}
+		}
+		clr_country_flag = DHGE_shanghai_covert_sunan_active
+		set_global_flag = DHGE_shanghai_treaty_abrogated
+		clr_global_flag = DHGE_shanghai_dmz_treaty_active
+		868 = {
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade } }
+				remove_dynamic_modifier = { modifier = DHGE_state_shanghai_concession_trade }
+			}
+		}
+		add_war_support = 0.05
+		add_to_variable = { DHGE_chi_fabi_inflation = 4 }
+		JAP = { country_event = { id = DHGE_dmz.7 days = 2 } }
+	}
+}
+
+# 4. CHI - Peace Auto-Restoration of Shanghai DMZ
+country_event = {
+	id = DHGE_dmz.4
+	title = DHGE_dmz.4.t
+	desc = DHGE_dmz.4.d
+	picture = GFX_report_ENG_Financial_and_Trade_Terms
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.4.a
+		add_political_power = 15
+		add_stability = 0.02
+	}
+}
+
+# 5. CHI - Pre-1937 War Disrupts North China Tanggu (609) / He-Umezu (608/1559/611/612) DMZ
+country_event = {
+	id = DHGE_dmz.5
+	title = DHGE_dmz.5.t
+	desc = DHGE_dmz.5.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+
+	# Reaffirm North China truce demarcation line
+	option = {
+		name = DHGE_dmz.5.a
+		ai_chance = {
+			factor = 75
+			modifier = {
+				factor = 3.0
+				is_historical_focus_on = yes
+			}
+		}
+		add_political_power = -15
+		set_country_flag = DHGE_north_china_treaty_pledged
+		set_country_flag = DHGE_treaty_dmz_enforced_active
+		if = {
+			limit = { date > 1933.5.31 609 = { is_owned_by = CHI } }
+			609 = {
+				if = { limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } } add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+			}
+		}
+		if = {
+			limit = { date > 1935.7.6 }
+			every_state = {
+				limit = {
+					OR = { state = 608 state = 1559 state = 611 state = 612 }
+					is_owned_by = CHI
+				}
+				if = { limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } } add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+			}
+		}
+		custom_effect_tooltip = DHGE_dmz_north_china_pledge_tt
+	}
+
+	# Quietly reinforce regional Peace Preservation Corps in North China
+	option = {
+		name = DHGE_dmz.5.b
+		ai_chance = { factor = 15 }
+		add_political_power = -25
+		army_experience = 5
+		add_threat = 2
+		add_to_variable = { global.DHGE_shanghai_tension = 15 }
+		clamp_variable = { var = global.DHGE_shanghai_tension min = 0 max = 100 }
+	}
+
+	# Repudiate Tanggu & He-Umezu accords openly
+	option = {
+		name = DHGE_dmz.5.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_north_china_dmz_abrogated
+		every_state = {
+			limit = {
+				OR = { state = 609 state = 608 state = 1559 state = 611 state = 612 }
+				is_owned_by = CHI
+			}
+			set_demilitarized_zone = no
+			if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+		}
+		add_war_support = 0.08
+		add_threat = 4
+		JAP = { country_event = { id = DHGE_dmz.9 days = 3 } }
+	}
+}
+
+# 6. CHI - Monthly Violation Detector: North China Garrison Detects Regular Troops in Pledged Buffer Zone
+country_event = {
+	id = DHGE_dmz.6
+	title = DHGE_dmz.6.t
+	desc = DHGE_dmz.6.d
+	picture = GFX_DHGE_rep_jap
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.6.a
+		set_global_flag = DHGE_north_china_dmz_abrogated
+		every_state = {
+			limit = {
+				OR = { state = 609 state = 608 state = 1559 state = 611 state = 612 }
+				has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+			remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+		}
+		add_political_power = -35
+		add_stability = -0.04
+		JAP = { country_event = { id = DHGE_dmz.9 days = 2 } }
+	}
+}
+
+# 7. JAP - Nanjing Abrogates Songhu Truce: Issue 7-Day Withdrawal Ultimatum?
+country_event = {
+	id = DHGE_dmz.7
+	title = DHGE_dmz.7.t
+	desc = DHGE_dmz.7.d
+	picture = GFX_DHGE_rep_jap
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.7.a
+		ai_chance = {
+			factor = 85
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				date < 1937.7.7
+				CHI = { is_ai = yes }
+			}
+		}
+		add_war_support = 0.04
+		CHI = { country_event = { id = DHGE_dmz.8 days = 5 } }
+	}
+
+	option = {
+		name = DHGE_dmz.7.b
+		ai_chance = {
+			factor = 15
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+				date < 1937.7.7
+				CHI = { is_ai = yes }
+			}
+		}
+		add_political_power = 25
+		CHI = { add_opinion_modifier = { target = JAP modifier = protest_action_strong } }
+	}
+}
+
+# 8. CHI - Japanese 7-Day Shanghai Withdrawal Ultimatum
+country_event = {
+	id = DHGE_dmz.8
+	title = DHGE_dmz.8.t
+	desc = DHGE_dmz.8.d
+	picture = GFX_DHGE_rep_jap
+	is_triggered_only = yes
+
+	# Refuse withdrawal -> Early Battle of Shanghai!
+	option = {
+		name = DHGE_dmz.8.a
+		ai_chance = {
+			factor = 65
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				date < 1937.7.7
+				JAP = { is_ai = yes }
+			}
+		}
+		add_war_support = 0.10
+		every_state = {
+			limit = { OR = { state = 868 state = 609 state = 608 state = 1559 state = 611 state = 612 } }
+			set_demilitarized_zone = no
+		}
+		JAP = {
+			if = {
+				limit = { NOT = { has_war_with = CHI } }
+				log = "DHGE_WAR_DECL src=DHGE_dmz_engine_events.txt actor=[THIS.GetTag] target=CHI date=[GetDateText]" declare_war_on = {
+					target = CHI
+					type = annex_everything
+				}
+			}
+		}
+	}
+
+	# Humiliating tactical withdrawal to avert premature war
+	option = {
+		name = DHGE_dmz.8.b
+		ai_chance = {
+			factor = 35
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+				date < 1937.7.7
+				JAP = { is_ai = yes }
+			}
+		}
+		clr_global_flag = DHGE_shanghai_treaty_abrogated
+		set_global_flag = DHGE_shanghai_dmz_treaty_active
+		set_country_flag = DHGE_shanghai_treaty_pledged
+		set_country_flag = DHGE_treaty_dmz_enforced_active
+		868 = {
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } }
+				add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+		}
+		add_political_power = -60
+		add_war_support = -0.08
+		add_stability = -0.05
+	}
+}
+
+# 9. JAP - North China DMZ Breakdown: Kwantung Army Hardline Response
+country_event = {
+	id = DHGE_dmz.9
+	title = DHGE_dmz.9.t
+	desc = DHGE_dmz.9.d
+	picture = GFX_DHGE_rep_jap
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.9.a
+		ai_chance = {
+			factor = 70
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				date < 1937.7.7
+				CHI = { is_ai = yes }
+			}
+		}
+		add_war_support = 0.05
+		army_experience = 15
+		log = "DHGE_WARGOAL src=DHGE_dmz_engine_events.txt:DHGE_dmz.9 actor=[ROOT.GetTag] target=CHI date=[GetDateText]"
+		create_wargoal = {
+			type = annex_everything
+			target = CHI
+		}
+	}
+
+	option = {
+		name = DHGE_dmz.9.b
+		ai_chance = {
+			factor = 30
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+				date < 1937.7.7
+				CHI = { is_ai = yes }
+			}
+		}
+		add_political_power = 40
+		army_experience = 10
+		add_command_power = 20
+	}
+}
+
+# 10. CHI - 1937 Sino-Japanese War Outbreak: Strategic Debate on Opening a Second Front in Shanghai (868)
+country_event = {
+	id = DHGE_dmz.10
+	title = DHGE_dmz.10.t
+	desc = DHGE_dmz.10.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+
+	# Open the Shanghai Second Front to wrench Japan's invasion axis from North-South to East-West
+	option = {
+		name = DHGE_dmz.10.a
+		ai_chance = {
+			factor = 75
+			modifier = {
+				factor = 3.0
+				is_historical_focus_on = yes
+			}
+		}
+		set_country_flag = DHGE_chi_shanghai_second_front_chosen
+		868 = {
+			set_demilitarized_zone = no
+			add_building_construction = {
+				type = bunker
+				level = 1
+				instant_build = yes
+				province = 7014
+			}
+		}
+		add_war_support = 0.08
+		army_experience = 15
+		add_command_power = 25
+	}
+
+	# Preserve German-trained divisions behind the Wufu & Xicheng fortifications in Sunan (1620)
+	option = {
+		name = DHGE_dmz.10.b
+		ai_chance = {
+			factor = 25
+			modifier = {
+				factor = 0.2
+				is_historical_focus_on = yes
+			}
+		}
+		868 = { set_demilitarized_zone = no }
+		if = {
+			limit = { 1620 = { is_controlled_by = CHI } }
+			1620 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 10034
+				}
+				add_building_construction = {
+					type = bunker
+					level = 1
+					instant_build = yes
+					province = 10076
+				}
+			}
+		}
+		add_stability = 0.03
+		army_experience = 10
+	}
+}
+
+# 11. CHI - Shanghai "Isolated Island" Period Begins (1937-1941)
+country_event = {
+	id = DHGE_dmz.11
+	title = DHGE_dmz.11.t
+	desc = DHGE_dmz.11.d
+	picture = GFX_report_ENG_Financial_and_Trade_Terms
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.11.a
+		add_political_power = 25
+		add_war_support = 0.03
+		custom_effect_tooltip = DHGE_dmz_isolated_island_unlock_tt
+	}
+}
+
+# 12. CHI - 1941.12 End of the Shanghai "Isolated Island": Japanese Forces Occupy the Concessions
+country_event = {
+	id = DHGE_dmz.12
+	title = DHGE_dmz.12.t
+	desc = DHGE_dmz.12.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.12.a
+		add_war_support = 0.05
+		add_political_power = 20
+	}
+}
+
+# 13. JAP - Imperial Forces Seize the Shanghai International Settlement
+country_event = {
+	id = DHGE_dmz.13
+	title = DHGE_dmz.13.t
+	desc = DHGE_dmz.13.d
+	picture = GFX_DHGE_rep_jap
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.13.a
+		add_political_power = 25
+		navy_experience = 5
+	}
+}
+
+# ============================================================================
+# PART 2: GERMANY RHINELAND 8-STATE (42/51/807/808/809/961/1160/1498) CRISIS
+# ============================================================================
+
+# 20. GER - Pre-1936 War Disrupts Versailles Rhineland DMZ
+country_event = {
+	id = DHGE_dmz.20
+	title = DHGE_dmz.20.t
+	desc = DHGE_dmz.20.d
+	picture = GFX_report_FRA_French_Troops_Rhineland
+	is_triggered_only = yes
+
+	# Reaffirm Versailles / Locarno demilitarization until formal remilitarization
+	option = {
+		name = DHGE_dmz.20.a
+		ai_chance = {
+			factor = 70
+			modifier = {
+				factor = 3.0
+				is_historical_focus_on = yes
+			}
+		}
+		add_political_power = -20
+		set_country_flag = DHGE_rhineland_treaty_pledged
+		set_country_flag = DHGE_treaty_dmz_enforced_active
+		every_state = {
+			limit = {
+				OR = { state = 42 state = 51 state = 807 state = 808 state = 809 state = 961 state = 1160 state = 1498 }
+				is_owned_by = GER
+			}
+			if = { limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } } add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+		}
+		custom_effect_tooltip = DHGE_dmz_rhineland_pledge_tt
+	}
+
+	# Slip state police detachments across the Rhine
+	option = {
+		name = DHGE_dmz.20.b
+		ai_chance = { factor = 20 }
+		add_political_power = -25
+		army_experience = 8
+		add_threat = 3
+		FRA = { country_event = { id = DHGE_dmz.22 days = 2 } }
+	}
+
+	# Openly tear up Versailles Rhineland clauses early
+	option = {
+		name = DHGE_dmz.20.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_rhineland_dmz_abrogated
+		clr_global_flag = DHGE_rhineland_dmz_treaty_active
+		every_state = {
+			limit = {
+				OR = { state = 42 state = 51 state = 807 state = 808 state = 809 state = 961 state = 1160 state = 1498 }
+				is_owned_by = GER
+			}
+			set_demilitarized_zone = no
+		}
+		add_war_support = 0.08
+		add_threat = 10
+		FRA = {
+			add_opinion_modifier = { target = GER modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.22 days = 1 }
+		}
+		ENG = {
+			add_opinion_modifier = { target = GER modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.23 days = 2 }
+		}
+	}
+}
+
+# 21. GER - Monthly Violation Detector: French Aerial Recon Spots Troops in Pledged Rhineland
+country_event = {
+	id = DHGE_dmz.21
+	title = DHGE_dmz.21.t
+	desc = DHGE_dmz.21.d
+	picture = GFX_report_FRA_French_Troops_Rhineland
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.21.a
+		set_global_flag = DHGE_rhineland_dmz_abrogated
+		clr_global_flag = DHGE_rhineland_dmz_treaty_active
+		every_state = {
+			limit = {
+				OR = { state = 42 state = 51 state = 807 state = 808 state = 809 state = 961 state = 1160 state = 1498 }
+				has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+			remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+		}
+		add_threat = 8
+		FRA = {
+			add_opinion_modifier = { target = GER modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.22 days = 1 }
+		}
+		ENG = { country_event = { id = DHGE_dmz.23 days = 2 } }
+	}
+}
+
+# 22. FRA - Versailles Emergency Note & French Partial Mobilization on the Rhine
+country_event = {
+	id = DHGE_dmz.22
+	title = DHGE_dmz.22.t
+	desc = DHGE_dmz.22.d
+	picture = GFX_DHGE_rep_fra
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.22.a
+		ai_chance = { factor = 75 }
+		add_war_support = 0.08
+		add_command_power = 25
+		army_experience = 15
+	}
+
+	option = {
+		name = DHGE_dmz.22.b
+		ai_chance = { factor = 25 }
+		add_political_power = 35
+		add_stability = 0.02
+	}
+}
+
+# 23. ENG - Premature Rhineland Treaty Breach Consultation
+country_event = {
+	id = DHGE_dmz.23
+	title = DHGE_dmz.23.t
+	desc = DHGE_dmz.23.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.23.a
+		add_war_support = 0.04
+		add_political_power = 20
+	}
+
+	option = {
+		name = DHGE_dmz.23.b
+		add_stability = 0.02
+	}
+}
+
+# ============================================================================
+# PART 3: TURKEY STRAITS (341/1264) PRE-MONTREUX LAUSANNE DMZ CRISIS
+# ============================================================================
+
+# 25. TUR - Pre-1936.7.20 War Disrupts Lausanne Straits DMZ (341 Istanbul & 1264 Dardanelles)
+country_event = {
+	id = DHGE_dmz.25
+	title = DHGE_dmz.25.t
+	desc = DHGE_dmz.25.d
+	picture = GFX_report_event_tur_ataturk_writing_desk
+	is_triggered_only = yes
+
+	# Reaffirm 1923 Lausanne demilitarization until Montreux negotiations
+	option = {
+		name = DHGE_dmz.25.a
+		ai_chance = {
+			factor = 70
+			modifier = {
+				factor = 3.0
+				is_historical_focus_on = yes
+			}
+		}
+		add_political_power = -15
+		set_country_flag = DHGE_straits_treaty_pledged
+		set_country_flag = DHGE_treaty_dmz_enforced_active
+		every_state = {
+			limit = {
+				OR = { state = 341 state = 1264 }
+				is_owned_by = TUR
+			}
+			if = { limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } } add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+		}
+		custom_effect_tooltip = DHGE_dmz_straits_pledge_tt
+	}
+
+	# Quietly stage mobile coastal batteries under gendarmerie cover
+	option = {
+		name = DHGE_dmz.25.b
+		ai_chance = { factor = 20 }
+		add_political_power = -20
+		navy_experience = 8
+		add_threat = 2
+		ENG = { country_event = { id = DHGE_dmz.27 days = 2 } }
+		SOV = { country_event = { id = DHGE_dmz.28 days = 2 } }
+	}
+
+	# Unilaterally remilitarize the Bosphorus & Dardanelles
+	option = {
+		name = DHGE_dmz.25.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_straits_dmz_abrogated
+		clr_global_flag = DHGE_straits_dmz_treaty_active
+		if = {
+			limit = { 341 = { is_owned_by = TUR } }
+			341 = {
+				set_demilitarized_zone = no
+				add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 9833 }
+			}
+		}
+		if = {
+			limit = { 1264 = { is_owned_by = TUR } }
+			1264 = {
+				set_demilitarized_zone = no
+				add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 13249 }
+			}
+		}
+		add_war_support = 0.06
+		add_threat = 5
+		ENG = {
+			add_opinion_modifier = { target = TUR modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.27 days = 1 }
+		}
+		SOV = {
+			add_opinion_modifier = { target = TUR modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.28 days = 1 }
+		}
+		ITA = { add_opinion_modifier = { target = TUR modifier = protest_action } }
+	}
+}
+
+# 26. TUR - Monthly Violation Detector: Allied Naval Attachés Catch Troops in Pledged Straits
+country_event = {
+	id = DHGE_dmz.26
+	title = DHGE_dmz.26.t
+	desc = DHGE_dmz.26.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.26.a
+		set_global_flag = DHGE_straits_dmz_abrogated
+		clr_global_flag = DHGE_straits_dmz_treaty_active
+		every_state = {
+			limit = {
+				OR = { state = 341 state = 1264 }
+				has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+			}
+			remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced }
+		}
+		add_political_power = -35
+		add_threat = 4
+		ENG = {
+			add_opinion_modifier = { target = TUR modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.27 days = 1 }
+		}
+		SOV = {
+			add_opinion_modifier = { target = TUR modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.28 days = 1 }
+		}
+	}
+}
+
+# 27. ENG - Black Sea Straits Crisis Note
+country_event = {
+	id = DHGE_dmz.27
+	title = DHGE_dmz.27.t
+	desc = DHGE_dmz.27.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.27.a
+		add_political_power = 15
+		navy_experience = 8
+	}
+}
+
+# 28. SOV - Moscow Protests Unilateral Straits Remilitarization
+country_event = {
+	id = DHGE_dmz.28
+	title = DHGE_dmz.28.t
+	desc = DHGE_dmz.28.d
+	picture = GFX_DHGE_rep_sov_red
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.28.a
+		add_war_support = 0.03
+		navy_experience = 8
+	}
+}
+
+# ============================================================================
+# PART 4: FINLAND ALAND ISLANDS (145) 1921 CONVENTION WAR BREACH CRISIS
+# ============================================================================
+
+# 30. FIN - War Disrupts 1921 Geneva Convention DMZ on Aland (145)
+country_event = {
+	id = DHGE_dmz.30
+	title = DHGE_dmz.30.t
+	desc = DHGE_dmz.30.d
+	picture = GFX_report_FIN_Mannerheim_Line
+	is_triggered_only = yes
+
+	# Reaffirm Aland strict demilitarized neutrality
+	option = {
+		name = DHGE_dmz.30.a
+		ai_chance = {
+			factor = 60
+			modifier = {
+				factor = 2.0
+				is_historical_focus_on = yes
+			}
+		}
+		add_political_power = -15
+		set_country_flag = DHGE_aland_treaty_pledged
+		set_country_flag = DHGE_treaty_dmz_enforced_active
+		145 = {
+			if = { limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } } add_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+		}
+		custom_effect_tooltip = DHGE_dmz_aland_pledge_tt
+	}
+
+	# Propose Swedish-Finnish joint defense of Aland (Stockholm Plan)
+	option = {
+		name = DHGE_dmz.30.b
+		ai_chance = { factor = 30 }
+		add_political_power = -20
+		SWE = { country_event = { id = DHGE_dmz.32 days = 2 } }
+		SOV = { country_event = { id = DHGE_dmz.33 days = 3 } }
+	}
+
+	# Unilaterally garrison and fortify Aland
+	option = {
+		name = DHGE_dmz.30.c
+		ai_chance = { factor = 10 }
+		set_global_flag = DHGE_aland_dmz_abrogated
+		clr_global_flag = DHGE_aland_dmz_treaty_active
+		145 = {
+			set_demilitarized_zone = no
+			add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 9228 }
+		}
+		add_war_support = 0.05
+		add_threat = 2
+		SWE = {
+			add_opinion_modifier = { target = FIN modifier = protest_action }
+			country_event = { id = DHGE_dmz.32 days = 1 }
+		}
+		SOV = {
+			add_opinion_modifier = { target = FIN modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.33 days = 2 }
+		}
+	}
+}
+
+# 31. FIN - Monthly Violation Detector: Baltic Patrols Spot Finnish Garrison on Aland
+country_event = {
+	id = DHGE_dmz.31
+	title = DHGE_dmz.31.t
+	desc = DHGE_dmz.31.d
+	picture = GFX_report_FIN_Mannerheim_Line
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.31.a
+		set_global_flag = DHGE_aland_dmz_abrogated
+		clr_global_flag = DHGE_aland_dmz_treaty_active
+		145 = {
+			if = { limit = { has_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } } remove_dynamic_modifier = { modifier = DHGE_state_treaty_dmz_enforced } }
+		}
+		add_political_power = -30
+		SWE = { country_event = { id = DHGE_dmz.32 days = 1 } }
+		SOV = {
+			add_opinion_modifier = { target = FIN modifier = protest_action_strong }
+			country_event = { id = DHGE_dmz.33 days = 2 }
+		}
+	}
+}
+
+# 32. SWE - Aland Islands DMZ Crisis: Stockholm's Baltic Dilemma
+country_event = {
+	id = DHGE_dmz.32
+	title = DHGE_dmz.32.t
+	desc = DHGE_dmz.32.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	# Support Swedish-Finnish joint maritime security
+	option = {
+		name = DHGE_dmz.32.a
+		ai_chance = { factor = 60 }
+		add_political_power = -15
+		add_war_support = 0.03
+		FIN = { add_political_power = 25 }
+	}
+
+	# Demand strict observance of the 1921 Geneva neutrality convention
+	option = {
+		name = DHGE_dmz.32.b
+		ai_chance = { factor = 40 }
+		add_stability = 0.02
+		FIN = { add_opinion_modifier = { target = SWE modifier = protest_action_light } }
+	}
+}
+
+# 33. SOV - Moscow Protests Aland Islands Fortification
+country_event = {
+	id = DHGE_dmz.33
+	title = DHGE_dmz.33.t
+	desc = DHGE_dmz.33.d
+	picture = GFX_DHGE_rep_sov_red
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.33.a
+		add_war_support = 0.03
+		navy_experience = 5
+	}
+}
+
+# 34. GER/TUR/FIN - European Treaty DMZ Auto-Restoration on Return to Peace
+country_event = {
+	id = DHGE_dmz.34
+	title = DHGE_dmz.34.t
+	desc = DHGE_dmz.34.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_dmz.34.a
+		add_political_power = 15
+		add_stability = 0.02
+	}
+}

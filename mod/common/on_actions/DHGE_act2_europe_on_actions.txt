@@ -1,0 +1,243 @@
+# Darkest Hour: Shattered Dawn - Act II Europe On-Actions
+# STRICTLY ZERO on_daily hooks! Uses on_startup, on_monthly_GER, and on_capitulation_immediate only.
+# Handles:
+# - Live character spawning (generate_character) for OBG/GSP/GGR/GSS
+# - Act 2A auto-entry ONLY after has_global_flag = DHGE_act2_active (never hijacks 1933-45 trees!)
+# - 1950 Slave-Overhang & MEFO Debt Crash tracking -> 4-Way GCW (43/43 exact states)
+# - Day-240 Pure-AI GCW Deadlock Arbiter & Month-13 Hard Fallback (guarantees 8-14 month finish)
+# - Clean on_capitulation_immediate GCW interceptor & victor annexation releasing 3 tags
+# - Quarterly OBG stability pulse & 13 RK / 5 Axis Collaborator Act II shockwaves
+
+on_actions = {
+	on_startup = {
+		effect = {
+			GER = {
+				DHGE_act2_europe_spawn_obg_chars_effect = yes
+				DHGE_act2_europe_spawn_gcw_chars_effect = yes
+			}
+		}
+	}
+
+	on_monthly_GER = {
+		effect = {
+			# 1. Act II Entry for Greater Germanic Reich (Strictly gated by has_global_flag = DHGE_act2_active!)
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_active
+					NOT = { has_global_flag = DHGE_act2_gcw_active }
+					NOT = { has_global_flag = DHGE_act2_gcw_finished }
+					NOT = { has_country_flag = DHGE_act2_ger_2a_loaded }
+					GER = {
+						exists = yes
+						has_government = fascist
+					}
+				}
+				GER = {
+					set_country_flag = DHGE_act2_ger_2a_loaded
+					set_variable = { DHGE_ger_slave_overhang = 48 }
+					if = {
+						limit = { check_variable = { DHGE_ger_mefo_debt < 35 } }
+						set_variable = { DHGE_ger_mefo_debt = 46 }
+					}
+					set_variable = { DHGE_ger_gcw_bormann_str = 25 }
+					set_variable = { DHGE_ger_gcw_speer_str = 25 }
+					set_variable = { DHGE_ger_gcw_goring_str = 25 }
+					set_variable = { DHGE_ger_gcw_heydrich_str = 25 }
+					set_variable = { DHGE_act2_post_crash_months = 0 }
+					add_ideas = DHGE_act2_eur_victory_boom
+					load_focus_tree = { tree = DHGE_GER_act2a_hegemony keep_completed = yes }
+					country_event = { id = DHGE_act2_eur.1 days = 2 }
+				}
+			}
+
+			# 2. Legacy Bridge Upgrade if GER entered DHGE_GER_final_struggle during Act II
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_active
+					NOT = { has_global_flag = DHGE_act2_gcw_active }
+					NOT = { has_global_flag = DHGE_act2_gcw_finished }
+					GER = { has_focus_tree = DHGE_GER_final_struggle }
+				}
+				GER = {
+					load_focus_tree = { tree = DHGE_GER_act2a_hegemony keep_completed = yes }
+				}
+			}
+
+			# 3. Act 2A Monthly Slave-Overhang & MEFO Debt Drift -> 1950 Financial Crash
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_active
+					NOT = { has_global_flag = DHGE_act2_1950_crash_fired }
+					NOT = { has_global_flag = DHGE_act2_gcw_active }
+					NOT = { has_global_flag = DHGE_act2_gcw_finished }
+					GER = { has_country_flag = DHGE_act2_ger_2a_loaded }
+				}
+				GER = {
+					add_to_variable = { DHGE_ger_slave_overhang = 2 }
+					clamp_variable = { var = DHGE_ger_slave_overhang min = 0 max = 100 }
+					add_to_variable = { DHGE_ger_mefo_debt = 1 }
+					clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+					set_temp_variable = { DHGE_tmp_crash_sum = DHGE_ger_slave_overhang }
+					add_to_temp_variable = { DHGE_tmp_crash_sum = DHGE_ger_mefo_debt }
+					if = {
+						limit = {
+							OR = {
+								check_variable = { global.DHGE_act2_months > 35 }
+								check_variable = { DHGE_tmp_crash_sum > 140 }
+							}
+						}
+						set_global_flag = DHGE_act2_1950_crash_fired
+						remove_ideas = DHGE_act2_eur_victory_boom
+						add_ideas = DHGE_act2_eur_1950_crash
+						country_event = { id = DHGE_act2_eur.10 days = 2 }
+					}
+				}
+			}
+
+			# 4. Post-Crash Succession Timer -> Ensures Berghof Death & GCW Outbreak
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_1950_crash_fired
+					NOT = { has_global_flag = DHGE_act2_gcw_active }
+					NOT = { has_global_flag = DHGE_act2_gcw_finished }
+					GER = { exists = yes has_country_flag = DHGE_act2_ger_2a_loaded }
+				}
+				GER = {
+					add_to_variable = { DHGE_act2_post_crash_months = 1 }
+					if = {
+						limit = {
+							OR = {
+								AND = { is_ai = yes check_variable = { DHGE_act2_post_crash_months > 9 } }
+								check_variable = { DHGE_act2_post_crash_months > 15 }
+							}
+						}
+						country_event = { id = DHGE_act2_eur.30 days = 2 }
+					}
+				}
+			}
+
+			# 5. Active GCW Monthly Tracker + Day-240 Deadlock Arbiter + Month-13 Hard Finish
+			if = {
+				limit = { has_global_flag = DHGE_act2_gcw_active }
+				DHGE_act2_gcw_monthly_tick_effect = yes
+			}
+
+			# 6. Ensure Axis Collaborators VIC / RSI load DHGE_axis_collab_tree in Act II (never hijacks main ITA/FRA!)
+			if = {
+				limit = { has_global_flag = DHGE_act2_active }
+				if = {
+					limit = {
+						FRA = {
+							exists = yes
+							has_cosmetic_tag = VIC
+							NOT = { has_country_flag = DHGE_act2_collab_loaded }
+						}
+					}
+					FRA = {
+						set_country_flag = DHGE_act2_collab_loaded
+						load_focus_tree = { tree = DHGE_axis_collab_tree keep_completed = no }
+					}
+				}
+				if = {
+					limit = {
+						ITA = {
+							exists = yes
+							has_cosmetic_tag = RSI
+							NOT = { has_country_flag = DHGE_act2_collab_loaded }
+						}
+					}
+					ITA = {
+						set_country_flag = DHGE_act2_collab_loaded
+						load_focus_tree = { tree = DHGE_axis_collab_tree keep_completed = no }
+					}
+				}
+			}
+		}
+	}
+
+	# Fallback GCW monthly ticks if GER capitulates early during the 4-way civil war (exactly 1 tick/month!)
+	on_monthly_GSP = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_gcw_active
+					NOT = { country_exists = GER }
+				}
+				DHGE_act2_gcw_monthly_tick_effect = yes
+			}
+		}
+	}
+
+	on_monthly_GGR = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_gcw_active
+					NOT = { country_exists = GER }
+					NOT = { country_exists = GSP }
+				}
+				DHGE_act2_gcw_monthly_tick_effect = yes
+			}
+		}
+	}
+
+	on_monthly_GSS = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_gcw_active
+					NOT = { country_exists = GER }
+					NOT = { country_exists = GSP }
+					NOT = { country_exists = GGR }
+				}
+				DHGE_act2_gcw_monthly_tick_effect = yes
+			}
+		}
+	}
+
+	# Quarterly OBG Stability & Camp-Strain Pulse (runs independently of GER survival; ZERO on_daily!)
+	on_monthly_OBG = {
+		effect = {
+			if = {
+				limit = { has_global_flag = DHGE_act2_active }
+				DHGE_act2_europe_spawn_obg_chars_effect = yes
+				DHGE_act2_obg_quarterly_pulse_effect = yes
+			}
+		}
+	}
+
+	on_capitulation_immediate = {
+		effect = {
+			# Clean GCW Capitulation Interceptor: blocks broken vanilla peace conferences & releases defeated tags!
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_gcw_active
+					ROOT = { OR = { tag = GER tag = GSP tag = GGR tag = GSS } }
+					FROM = { OR = { tag = GER tag = GSP tag = GGR tag = GSS } }
+				}
+				ROOT = {
+					every_enemy_country = {
+						limit = { OR = { tag = GER tag = GSP tag = GGR tag = GSS } }
+						white_peace = ROOT
+					}
+				}
+				every_state = {
+					limit = { is_owned_by = ROOT }
+					transfer_state_to = FROM
+				}
+				# Immediately consolidate if FROM is now the sole surviving GCW contender
+				if = {
+					limit = {
+						OR = {
+							AND = { FROM = { tag = GER } NOT = { country_exists = GSP } NOT = { country_exists = GGR } NOT = { country_exists = GSS } }
+							AND = { FROM = { tag = GSP } NOT = { country_exists = GER } NOT = { country_exists = GGR } NOT = { country_exists = GSS } }
+							AND = { FROM = { tag = GGR } NOT = { country_exists = GER } NOT = { country_exists = GSP } NOT = { country_exists = GSS } }
+							AND = { FROM = { tag = GSS } NOT = { country_exists = GER } NOT = { country_exists = GSP } NOT = { country_exists = GGR } }
+						}
+					}
+					FROM = { DHGE_act2_gcw_consolidate_victor_effect = yes }
+				}
+			}
+		}
+	}
+}

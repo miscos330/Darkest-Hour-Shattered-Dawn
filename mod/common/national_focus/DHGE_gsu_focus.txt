@@ -1,0 +1,1913 @@
+# Darkest Hour: Shattered Dawn - GSU (Lanzhou / Gansu Pacification Regime)
+# 3-Act Dynamic Focus Tree (76 Non-Filler Focuses: Act I 24 + Act II 26 + Act III 26)
+# DH FOCUS_POINT_DAYS = 1; every cost >= 7; <=14d ratio strictly 19-21% per act; zero GFX_DHGE_goal_*; zero random_owned_controlled_state.
+
+###############################################################################
+# ACT I (1933-1935): SHAO LIZI TRANSITION & FOUR-WAY CONTEST IN LONGSHANG (24)
+###############################################################################
+focus_tree = {
+	id = DHGE_GSU_act1_tree
+	country = {
+		factor = 0
+		modifier = {
+			add = 50
+			tag = GSU
+		}
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	# Row 0: Opening Crisis
+	focus = {
+		id = DHGE_GSU_aftermath_of_leima
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 10
+		y = 0
+		cost = 7
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			add_political_power = 45
+			add_stability = 0.03
+			country_event = { id = DHGE_gsu.1 }
+		}
+	}
+
+	# Row 1: Economic Stabilization, Political Transition, Gannan & Hexi
+	focus = {
+		id = DHGE_GSU_land_tax_reform
+		icon = GFX_FRA_Launch_the_Tax_Reform
+		x = 2
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_aftermath_of_leima }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_to_variable = { money = 25 }
+			custom_effect_tooltip = DHGE_gsu_tt_gain_money_25
+			swap_ideas = {
+				remove_idea = DHGE_GSU_leima_aftermath
+				add_idea = DHGE_GSU_reformed_provincial_treasury
+			}
+			country_event = { id = DHGE_gsu.2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_shao_lizi_departure
+		icon = GFX_GENERIC_Cabinet
+		x = 10
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_aftermath_of_leima }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_shao_departed_to_shaanxi
+			add_political_power = 30
+			country_event = { id = DHGE_gsu.6 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_gannan_lu_dachang
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 18
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_aftermath_of_leima }
+		available = {
+			920 = { is_owned_by = ROOT }
+		}
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_gannan_pacified
+			920 = {
+				set_demilitarized_zone = no
+			}
+			add_command_power = 20
+			country_event = { id = DHGE_gsu.21 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_hexi_ma_buqing_envoy
+		icon = GFX_MAN_Five_Races_under_One_Union
+		x = 21
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_aftermath_of_leima }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_hexi_envoy_sent
+			1625 = { add_claim_by = ROOT }
+			add_political_power = 25
+			country_event = { id = DHGE_gsu.23 }
+		}
+	}
+
+	# Row 2: Provincial Construction + 4-Way Longshang Political Fork + Frontier Watch
+	focus = {
+		id = DHGE_GSU_yellow_river_bridge
+		icon = GFX_ENG_Burma_Road
+		x = 1
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_land_tax_reform }
+		available = {
+			283 = { is_owned_and_controlled_by = ROOT }
+		}
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			283 = {
+				add_building_construction = {
+					type = infrastructure
+					level = 2
+					instant_build = yes
+				}
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+			country_event = { id = DHGE_gsu.3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_linxia_harmony
+		icon = GFX_CHI_Minsheng
+		x = 3
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_land_tax_reform }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_ideas = DHGE_GSU_linxia_reconciliation
+			country_event = { id = DHGE_gsu.4 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_path_zhu_pacification
+		icon = GFX_CHI_Single_Party
+		x = 6
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_shao_lizi_departure }
+		mutually_exclusive = { focus = DHGE_GSU_path_deng_autonomy }
+		mutually_exclusive = { focus = DHGE_GSU_path_ma_longdong }
+		mutually_exclusive = { focus = DHGE_GSU_path_yu_vanguard }
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 4
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_gsu_path_zhu
+			add_power_balance_value = {
+				id = DHGE_gsu_longshang_bop
+				value = -0.20
+			}
+			if = { limit = { DHGE_GSU_Zhu_Shaoliang = { can_be_country_leader = yes } } promote_character = { character = DHGE_GSU_Zhu_Shaoliang ideology = tridemism } } else = { add_country_leader_role = {
+				character = DHGE_GSU_Zhu_Shaoliang
+				promote_leader = yes
+				country_leader = {
+					ideology = tridemism
+					expire = "1965.1.1.1"
+					traits = { POSITION_Military_Governor SUBIDEOLOGY_Tridemism L_Old_General }
+				}
+			} }
+			country_event = { id = DHGE_gsu.7 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_path_deng_autonomy
+		icon = GFX_CHI_Minquan
+		x = 9
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_shao_lizi_departure }
+		mutually_exclusive = { focus = DHGE_GSU_path_zhu_pacification }
+		mutually_exclusive = { focus = DHGE_GSU_path_ma_longdong }
+		mutually_exclusive = { focus = DHGE_GSU_path_yu_vanguard }
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_gsu_path_deng
+			add_power_balance_value = {
+				id = DHGE_gsu_longshang_bop
+				value = 0.20
+			}
+			if = { limit = { DHGE_GSU_Deng_Baoshan = { can_be_country_leader = yes } } promote_character = { character = DHGE_GSU_Deng_Baoshan ideology = authoritarian_conservatism } } else = { add_country_leader_role = {
+				character = DHGE_GSU_Deng_Baoshan
+				promote_leader = yes
+				country_leader = {
+					ideology = authoritarian_conservatism
+					expire = "1965.1.1.1"
+					traits = { POSITION_Military_Governor SUBIDEOLOGY_Authoritarian_Conservatism L_Hero_of_the_Resistance }
+				}
+			} }
+			country_event = { id = DHGE_gsu.8 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_path_ma_longdong
+		icon = GFX_CHI_Minzu
+		x = 12
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_shao_lizi_departure }
+		mutually_exclusive = { focus = DHGE_GSU_path_zhu_pacification }
+		mutually_exclusive = { focus = DHGE_GSU_path_deng_autonomy }
+		mutually_exclusive = { focus = DHGE_GSU_path_yu_vanguard }
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_gsu_path_ma
+			add_power_balance_value = {
+				id = DHGE_gsu_longshang_bop
+				value = 0.15
+			}
+			if = { limit = { DHGE_GSU_Ma_Hongbin = { can_be_country_leader = yes } } promote_character = { character = DHGE_GSU_Ma_Hongbin ideology = despotism } } else = { add_country_leader_role = {
+				character = DHGE_GSU_Ma_Hongbin
+				promote_leader = yes
+				country_leader = {
+					ideology = despotism
+					expire = "1965.1.1.1"
+					traits = { POSITION_Military_Governor SUBIDEOLOGY_Despotism L_Autocratic_Charmer }
+				}
+			} }
+			country_event = { id = DHGE_gsu.9 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_path_yu_vanguard
+		icon = GFX_POL_The_Colonels_Government
+		x = 15
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_shao_lizi_departure }
+		mutually_exclusive = { focus = DHGE_GSU_path_zhu_pacification }
+		mutually_exclusive = { focus = DHGE_GSU_path_deng_autonomy }
+		mutually_exclusive = { focus = DHGE_GSU_path_ma_longdong }
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			set_country_flag = DHGE_gsu_path_yu
+			set_country_flag = DHGE_gsu_yu_recruited
+			add_power_balance_value = {
+				id = DHGE_gsu_longshang_bop
+				value = 0.10
+			}
+			if = { limit = { DHGE_GSU_Yu_Xuezhong = { can_be_country_leader = yes } } promote_character = { character = DHGE_GSU_Yu_Xuezhong ideology = military_dictatorship } } else = { add_country_leader_role = {
+				character = DHGE_GSU_Yu_Xuezhong
+				promote_leader = yes
+				country_leader = {
+					ideology = military_dictatorship
+					expire = "1965.1.1.1"
+					traits = { POSITION_Commander SUBIDEOLOGY_Military_Dictatorship L_Old_General }
+				}
+			} }
+			country_event = { id = DHGE_gsu.11 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_fortify_lazikou
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 18
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_gannan_lu_dachang }
+		available = {
+			920 = { is_owned_and_controlled_by = ROOT }
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			920 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					province = 14796
+					instant_build = yes
+				}
+			}
+			add_ideas = DHGE_GSU_lazikou_watch
+			country_event = { id = DHGE_gsu.22 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_watch_suzhou_ma_zhongying
+		icon = GFX_CHI_Treat_The_Heart_Disease
+		x = 21
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_hexi_ma_buqing_envoy }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_suzhou_vacuum_fired
+			860 = { add_claim_by = ROOT }
+			army_experience = 15
+			country_event = { id = DHGE_gsu.24 }
+		}
+	}
+
+	# Row 3: Lanzhou Arsenal + Path Consolidations + West Corridor Mobilization
+	focus = {
+		id = DHGE_GSU_lanzhou_arsenal_workshop
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		x = 2
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_yellow_river_bridge }
+		prerequisite = { focus = DHGE_GSU_linxia_harmony }
+		available = {
+			283 = { is_owned_and_controlled_by = ROOT }
+		}
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			283 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+			add_ideas = DHGE_GSU_lanzhou_arsenal_spirit
+			country_event = { id = DHGE_gsu.5 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_zhu_nanjing_subsidy
+		icon = GFX_BUL_Bulgarian_Credit_Bank
+		x = 6
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_path_zhu_pacification }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { money = 35 }
+			custom_effect_tooltip = DHGE_gsu_tt_gain_money_35
+			add_equipment_to_stockpile = {
+				type = Small_Arms_equipment_1916
+				amount = 800
+				producer = CHI
+			}
+			add_equipment_to_stockpile = {
+				type = Artillery_equipment_1916
+				amount = 24
+				producer = CHI
+			}
+			country_event = { id = DHGE_gsu.12 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_deng_lanxi_secret_pact
+		icon = GFX_CHI_Xian_Incident
+		x = 9
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_path_deng_autonomy }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_sun_weiru_liaison
+			if = {
+				limit = { country_exists = NWB }
+				NWB = {
+					add_opinion_modifier = { target = GSU modifier = large_increase }
+					if = { limit = { country_exists = GSU NOT = { tag = GSU } NOT = { has_war_with = GSU } } give_military_access = GSU }
+				}
+				if = { limit = { country_exists = NWB NOT = { tag = NWB } NOT = { has_war_with = NWB } } give_military_access = NWB }
+			}
+			add_war_support = 0.08
+			country_event = { id = DHGE_gsu.14 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_ma_pingliang_bulwark
+		icon = GFX_PRC_Fortify_Jiangxi_Soviet
+		x = 12
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_path_ma_longdong }
+		available = {
+			828 = { is_owned_and_controlled_by = ROOT }
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			828 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					province = 1647
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = infrastructure
+					level = 1
+					instant_build = yes
+				}
+			}
+			if = {
+				limit = { country_exists = NXA }
+				NXA = { add_opinion_modifier = { target = GSU modifier = medium_increase } }
+			}
+			country_event = { id = DHGE_gsu.16 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_yu_gansu_hea_bridge
+		icon = GFX_CHI_Xian_Incident
+		x = 15
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_path_yu_vanguard }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = NEA }
+				NEA = {
+					add_opinion_modifier = { target = GSU modifier = large_increase }
+					if = { limit = { country_exists = GSU NOT = { tag = GSU } NOT = { has_war_with = GSU } } give_military_access = GSU }
+				}
+				if = { limit = { country_exists = NEA NOT = { tag = NEA } NOT = { has_war_with = NEA } } give_military_access = NEA }
+			}
+			283 = {
+				add_building_construction = {
+					type = infrastructure
+					level = 1
+					instant_build = yes
+				}
+			}
+			country_event = { id = DHGE_gsu.18 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_west_corridor_mobilization
+		icon = GFX_SOV_BT_Cavalry_Tanks
+		x = 19
+		y = 3
+		cost = 28
+		prerequisite = {
+			focus = DHGE_GSU_fortify_lazikou
+			focus = DHGE_GSU_watch_suzhou_ma_zhongying
+		}
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_tech_bonus = {
+				name = DHGE_gsu_mountaineer_bonus
+				bonus = 0.75
+				uses = 1
+				category = mountaineers_tech
+			}
+			add_manpower = 12000
+			country_event = { id = DHGE_gsu.26 }
+		}
+	}
+
+	# Row 4: Faction Army Restructuring (swap_ideas out DHGE_GSU_fragmented_garrisons)
+	focus = {
+		id = DHGE_GSU_zhu_reorganize_gansu_units
+		icon = GFX_CHI_Chinese_National_Army
+		x = 6
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_zhu_nanjing_subsidy }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			swap_ideas = {
+				remove_idea = DHGE_GSU_fragmented_garrisons
+				add_idea = DHGE_GSU_zhu_pacification_corps
+			}
+			add_command_power = 25
+			country_event = { id = DHGE_gsu.13 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_deng_new_first_corps
+		icon = GFX_CHI_Promote_Competent_Officers
+		x = 9
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_deng_lanxi_secret_pact }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			swap_ideas = {
+				remove_idea = DHGE_GSU_fragmented_garrisons
+				add_idea = DHGE_GSU_deng_northwest_vanguard
+			}
+			GSU = { if = { limit = { NOT = { has_template = "Xinbian Bubing Lu" } } division_template = { name = "Xinbian Bubing Lu" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } light_infantry = { x = 1 y = 0 } light_infantry = { x = 1 y = 1 } artillery_battalion_light = { x = 2 y = 0 } } } } }
+			283 = {
+				create_unit = { division = "name = \"Xinbian Di 1 Jun Di 3 Lu\" division_template = \"Xinbian Bubing Lu\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = GSU }
+			}
+			country_event = { id = DHGE_gsu.15 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_ma_hui_han_militia
+		icon = GFX_SOV_Fighting_on_Familiar_Ground
+		x = 12
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_ma_pingliang_bulwark }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			swap_ideas = {
+				remove_idea = DHGE_GSU_fragmented_garrisons
+				add_idea = DHGE_GSU_ma_longdong_accord
+			}
+			GSU = { if = { limit = { NOT = { has_template = "Longdong Huncheng Shi" } } division_template = { name = "Longdong Huncheng Shi" regiments = { light_infantry = { x = 0 y = 0 } light_infantry = { x = 0 y = 1 } cavalry = { x = 1 y = 0 } cavalry = { x = 1 y = 1 } } } } }
+			828 = {
+				create_unit = { division = "name = \"Longdong Qibing Di 1 Tuan\" division_template = \"Longdong Huncheng Shi\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = GSU }
+			}
+			country_event = { id = DHGE_gsu.17 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_yu_fifty_first_corps_reform
+		icon = GFX_FRA_The_Supreme_Role_of_Machine_Guns
+		x = 15
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_yu_gansu_hea_bridge }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			swap_ideas = {
+				remove_idea = DHGE_GSU_fragmented_garrisons
+				add_idea = DHGE_GSU_yu_fifty_first_resolve
+			}
+			GSU = { if = { limit = { NOT = { has_template = "Xinbian Bubing Lu" } } division_template = { name = "Xinbian Bubing Lu" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } light_infantry = { x = 1 y = 0 } light_infantry = { x = 1 y = 1 } artillery_battalion_light = { x = 2 y = 0 } } } } }
+			283 = {
+				create_unit = { division = "name = \"Di 51 Jun Di 113 Shi\" division_template = \"Xinbian Bubing Lu\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = GSU }
+			}
+			country_event = { id = DHGE_gsu.19 }
+		}
+	}
+
+	# Row 5: Act I -> Act II Dynamic Tree Transition
+	focus = {
+		id = DHGE_GSU_act1_northwest_storm
+		icon = GFX_CHI_Dragon_Awakens
+		x = 10
+		y = 5
+		cost = 14
+		prerequisite = {
+			focus = DHGE_GSU_zhu_reorganize_gansu_units
+			focus = DHGE_GSU_deng_new_first_corps
+			focus = DHGE_GSU_ma_hui_han_militia
+			focus = DHGE_GSU_yu_fifty_first_corps_reform
+		}
+		available = { OR = { date > 1935.6.1 has_war = yes } }
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_act2_loaded
+			add_political_power = 50
+			custom_effect_tooltip = DHGE_gsu_tt_load_act2
+			country_event = { id = DHGE_gsu.27 }
+			hidden_effect = {
+				load_focus_tree = {
+					tree = DHGE_GSU_act2_tree
+					keep_completed = no
+				}
+			}
+		}
+	}
+}
+
+###############################################################################
+# ACT II (1935-1937): LAZIKOU, HUINING, WEST ROUTE ARMY, HEXI & XI'AN (26)
+###############################################################################
+focus_tree = {
+	id = DHGE_GSU_act2_tree
+	country = { factor = 0 }
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	# Row 0: Act II Opening
+	focus = {
+		id = DHGE_GSU_act2_crossroads
+		icon = GFX_PRC_The_Long_March
+		x = 12
+		y = 0
+		cost = 7
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			add_political_power = 40
+			add_war_support = 0.04
+			country_event = { id = DHGE_gsu.28 }
+		}
+	}
+
+	# Row 1: Lazikou, 51st Corps, Lan-Xi Iron Triangle, Hexi & Suzhou
+	focus = {
+		id = DHGE_GSU_lazikou_confrontation
+		icon = GFX_PRC_Chinese_Red_Army
+		x = 3
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_act2_crossroads }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_lazikou_fired
+			add_command_power = 20
+			country_event = { id = DHGE_gsu.29 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_fifty_first_corps_settlement
+		icon = GFX_ITA_Appoint_a_New_Governor
+		x = 9
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_act2_crossroads }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_yu_recruited
+			add_political_power = 35
+			country_event = { id = DHGE_gsu.35 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_lanxi_iron_triangle
+		icon = GFX_FRA_Strengthen_the_Stresa_Front
+		x = 13
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_act2_crossroads }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_sun_weiru_liaison
+			if = {
+				limit = { country_exists = NWB }
+				NWB = { add_opinion_modifier = { target = GSU modifier = medium_increase } }
+			}
+			if = {
+				limit = { country_exists = NEA }
+				NEA = { add_opinion_modifier = { target = GSU modifier = medium_increase } }
+			}
+			country_event = { id = DHGE_gsu.36 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_ma_buqing_liangzhou_accord
+		icon = GFX_JAP_A_Common_Goal_with_Different_Methods
+		x = 18
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_act2_crossroads }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_hexi_envoy_sent
+			1625 = { add_core_of = ROOT }
+			country_event = { id = DHGE_gsu.43 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_expedition_to_suzhou
+		icon = GFX_SOV_Fighting_on_Their_Ground
+		x = 22
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_act2_crossroads }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			860 = { add_core_of = ROOT }
+			add_command_power = 20
+			country_event = { id = DHGE_gsu.46 }
+		}
+	}
+
+	# Row 2: Huining, West Route Army, Granaries, Xi'an-Lanzhou Uprising, Hexi & Yumen Survey
+	focus = {
+		id = DHGE_GSU_huining_junction_crisis
+		icon = GFX_PRC_8_Points_of_Attention
+		x = 2
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_lazikou_confrontation }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_huining_fired
+			add_political_power = 30
+			country_event = { id = DHGE_gsu.31 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_west_route_army_hexi
+		icon = GFX_PRC_War_of_National_Liberation
+		x = 4
+		y = 2
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_lazikou_confrontation }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			army_experience = 15
+			country_event = { id = DHGE_gsu.32 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_gansu_granaries
+		icon = GFX_SOV_Breadbasket_of_the_Union
+		x = 7
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_fifty_first_corps_settlement }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_GSU_northwest_granaries
+			283 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+			country_event = { id = DHGE_gsu.33 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_xian_lanzhou_uprising
+		icon = GFX_CHI_Xian_Incident
+		x = 11
+		y = 2
+		cost = 14
+		prerequisite = {
+			focus = DHGE_GSU_fifty_first_corps_settlement
+			focus = DHGE_GSU_lanxi_iron_triangle
+		}
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_war_support = 0.08
+			country_event = { id = DHGE_gsu.37 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_reclaim_hexi_corridor
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 18
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_ma_buqing_liangzhou_accord }
+		available = { OR = { date > 1938.1.1 is_historical_focus_on = no } }
+		ai_will_do = { factor = 25  modifier = { factor = 0 is_historical_focus_on = yes } }
+		completion_reward = {
+			if = {
+				limit = {
+					1625 = { is_owned_by = QIH }
+					NOT = { has_war_with = QIH }
+				}
+				log = "DHGE_WARGOAL src=DHGE_gsu_focus.txt:DHGE_GSU_reclaim_hexi_corridor actor=[ROOT.GetTag] target=QIH date=[GetDateText]"
+				create_wargoal = {
+					type = take_core_state
+					target = QIH
+					generator = { 1625 }
+				}
+			}
+			else_if = {
+				limit = { 1625 = { is_owned_and_controlled_by = ROOT } }
+				1625 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			country_event = { id = DHGE_gsu.44 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_yumen_geological_survey
+		icon = GFX_FRA_Create_the_Bureau_de_Petrole
+		x = 22
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_expedition_to_suzhou }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_yumen_survey_done
+			add_tech_bonus = {
+				name = DHGE_gsu_yumen_survey_tech
+				bonus = 0.75
+				uses = 1
+				category = excavation_tech
+			}
+			country_event = { id = DHGE_gsu.47 }
+		}
+	}
+
+	# Row 3: Gannan Compact, Yan'an Liaison, University, NW Union vs 8th War Zone Fork, Ningxia & Xinjiang
+	focus = {
+		id = DHGE_GSU_gannan_tibetan_compact
+		icon = GFX_FIN_Red_Agrarian_Coalition
+		x = 1
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_huining_junction_crisis }
+		available = {
+			920 = { is_owned_by = ROOT }
+		}
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_stability = 0.06
+			add_manpower = 10000
+			920 = {
+				add_building_construction = {
+					type = infrastructure
+					level = 1
+					instant_build = yes
+				}
+			}
+			country_event = { id = DHGE_gsu.81 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_northern_shaanxi_envoy
+		icon = GFX_SOV_Enemy_of_My_Enemy
+		x = 4
+		y = 3
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_west_route_army_hexi }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = PRC }
+				PRC = { add_opinion_modifier = { target = GSU modifier = medium_increase } }
+				GSU = { add_opinion_modifier = { target = PRC modifier = medium_increase } }
+			}
+			add_political_power = 35
+			country_event = { id = DHGE_gsu.82 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_lanzhou_normal_university
+		icon = GFX_GENERIC_Continue_the_School_Program
+		x = 7
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_gansu_granaries }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_research_slot = 1
+			add_ideas = DHGE_GSU_lanzhou_academia
+			country_event = { id = DHGE_gsu.83 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_path_nw_defense_union
+		icon = GFX_GENERIC_Decentralization
+		x = 10
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_xian_lanzhou_uprising }
+		mutually_exclusive = { focus = DHGE_GSU_path_nanjing_eighth_war_zone }
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			add_power_balance_value = {
+				id = DHGE_gsu_longshang_bop
+				value = 0.20
+			}
+			add_ideas = DHGE_GSU_northwest_defense_pact_spirit
+			if = {
+				limit = { is_subject_of = CHI }
+				CHI = { set_autonomy = { target = GSU autonomy_state = autonomy_free } }
+			}
+			country_event = { id = DHGE_gsu.38 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_path_nanjing_eighth_war_zone
+		icon = GFX_GENERIC_Centralization
+		x = 14
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_xian_lanzhou_uprising }
+		mutually_exclusive = { focus = DHGE_GSU_path_nw_defense_union }
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 4
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			add_power_balance_value = {
+				id = DHGE_gsu_longshang_bop
+				value = -0.20
+			}
+			add_ideas = DHGE_GSU_eighth_war_zone_hq
+			add_to_variable = { money = 30 }
+			custom_effect_tooltip = DHGE_gsu_tt_gain_money_30
+			country_event = { id = DHGE_gsu.39 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_ningxia_ma_diplomacy
+		icon = GFX_ENG_Strengthen_The_National_Government
+		x = 18
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_reclaim_hexi_corridor }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = NXA }
+				NXA = {
+					add_opinion_modifier = { target = GSU modifier = large_increase }
+					if = { limit = { country_exists = GSU NOT = { tag = GSU } NOT = { has_war_with = GSU } } give_military_access = GSU }
+				}
+			}
+			add_stability = 0.05
+			country_event = { id = DHGE_gsu.48 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_xinjiang_border_gateway
+		icon = GFX_SOV_Intervene_in_China
+		x = 22
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_yumen_geological_survey }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = XIJ }
+				XIJ = {
+					add_opinion_modifier = { target = GSU modifier = large_increase }
+					if = { limit = { country_exists = GSU NOT = { tag = GSU } NOT = { has_war_with = GSU } } give_military_access = GSU }
+				}
+				if = { limit = { country_exists = XIJ NOT = { tag = XIJ } NOT = { has_war_with = XIJ } } give_military_access = XIJ }
+			}
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = GSU modifier = medium_increase } }
+			}
+			country_event = { id = DHGE_gsu.49 }
+		}
+	}
+
+	# Row 4: Army Reform, Officer Academy, Yellow River Forts, Cavalry & Silk Road Customs
+	focus = {
+		id = DHGE_GSU_resolve_internal_front
+		icon = GFX_BUL_Reform_Welfare_and_Education
+		x = 3
+		y = 4
+		cost = 28
+		prerequisite = {
+			focus = DHGE_GSU_gannan_tibetan_compact
+			focus = DHGE_GSU_northern_shaanxi_envoy
+		}
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_warlord_clique_decay }
+				remove_ideas = DHGE_warlord_clique_decay
+			}
+			add_stability = 0.08
+			country_event = { id = DHGE_gsu.34 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_modernize_gansu_corps
+		icon = GFX_CHI_Sino_German_Cooperation
+		x = 9
+		y = 4
+		cost = 35
+		prerequisite = {
+			focus = DHGE_GSU_path_nw_defense_union
+			focus = DHGE_GSU_lanzhou_normal_university
+		}
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_china_inadequate_army_1 }
+				swap_ideas = {
+					remove_idea = DHGE_china_inadequate_army_1
+					add_idea = DHGE_GSU_modernized_northwest_army
+				}
+			}
+			else = {
+				add_ideas = DHGE_GSU_modernized_northwest_army
+			}
+			add_tech_bonus = {
+				name = DHGE_gsu_artillery_reform
+				bonus = 0.75
+				uses = 2
+				category = artillery
+			}
+			country_event = { id = DHGE_gsu.40 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_lanzhou_officer_academy
+		icon = GFX_CHI_Hans_von_Seeckt_Visit
+		x = 12
+		y = 4
+		cost = 28
+		prerequisite = {
+			focus = DHGE_GSU_path_nw_defense_union
+			focus = DHGE_GSU_path_nanjing_eighth_war_zone
+		}
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			army_experience = 25
+			add_ideas = DHGE_GSU_lanzhou_officer_corps
+			add_tech_bonus = {
+				name = DHGE_gsu_doctrine_bonus
+				bonus = 0.50
+				uses = 2
+				category = land_doctrine
+			}
+			country_event = { id = DHGE_gsu.42 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_yellow_river_defense_line
+		icon = GFX_FRA_The_Supreme_War_Council
+		x = 15
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_path_nanjing_eighth_war_zone }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { 283 = { is_owned_and_controlled_by = ROOT } }
+				283 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						province = 6638
+						instant_build = yes
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						province = 7911
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 828 = { is_owned_and_controlled_by = ROOT } }
+				828 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						province = 517
+						instant_build = yes
+					}
+				}
+			}
+			country_event = { id = DHGE_gsu.41 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_hexizoulang_cavalry_corps
+		icon = GFX_ITA_Baistrocchi_Reforms
+		x = 18
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_ningxia_ma_diplomacy }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			GSU = { if = { limit = { NOT = { has_template = "Longdong Huncheng Shi" } } division_template = { name = "Longdong Huncheng Shi" regiments = { light_infantry = { x = 0 y = 0 } light_infantry = { x = 0 y = 1 } cavalry = { x = 1 y = 0 } cavalry = { x = 1 y = 1 } } } } }
+			283 = {
+				create_unit = { division = "name = \"Hexi Qibing Di 1 Shi\" division_template = \"Longdong Huncheng Shi\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = GSU }
+			}
+			add_equipment_to_stockpile = {
+				type = Small_Arms_equipment_1916
+				amount = 600
+				producer = GSU
+			}
+			country_event = { id = DHGE_gsu.50 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_secure_silk_road_customs
+		icon = GFX_CHI_Coerce_Shanghai_Merchants
+		x = 22
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_xinjiang_border_gateway }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_ideas = DHGE_GSU_silk_road_customs
+			add_to_variable = { money = 30 }
+			custom_effect_tooltip = DHGE_gsu_tt_gain_money_30
+			country_event = { id = DHGE_gsu.51 }
+		}
+	}
+
+	# Row 5: Act II -> Act III Dynamic Tree Transition
+	focus = {
+		id = DHGE_GSU_act2_total_war_call
+		icon = GFX_SOV_Arise_for_Sacred_War
+		x = 12
+		y = 5
+		cost = 14
+		prerequisite = {
+			focus = DHGE_GSU_resolve_internal_front
+			focus = DHGE_GSU_modernize_gansu_corps
+			focus = DHGE_GSU_lanzhou_officer_academy
+			focus = DHGE_GSU_yellow_river_defense_line
+		}
+		available = { OR = { date > 1937.7.7 has_war_with = JAP CHI = { has_war_with = JAP } } }
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_act3_loaded
+			add_war_support = 0.10
+			custom_effect_tooltip = DHGE_gsu_tt_load_act3
+			country_event = { id = DHGE_gsu.52 }
+			hidden_effect = {
+				load_focus_tree = {
+					tree = DHGE_GSU_act3_tree
+					keep_completed = no
+				}
+			}
+		}
+	}
+}
+
+###############################################################################
+# ACT III (1937-1945): GAN-XIN CORRIDOR, YUMEN OIL, 1939 AIR WAR & OFFENSIVE (26)
+###############################################################################
+focus_tree = {
+	id = DHGE_GSU_act3_tree
+	country = { factor = 0 }
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 1800 y = 900 }
+
+	# Row 0: Opening Wartime Mobilization
+	focus = {
+		id = DHGE_GSU_act3_northwest_bastion
+		icon = GFX_SOV_For_the_Motherland
+		x = 12
+		y = 0
+		cost = 7
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			add_war_support = 0.06
+			add_command_power = 25
+			country_event = { id = DHGE_gsu.53 }
+		}
+	}
+
+	# Row 1: Four Grand Wartime Pillars
+	focus = {
+		id = DHGE_GSU_ganxin_highway_construction
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		x = 3
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_act3_northwest_bastion }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_ganxin_corridor_active
+			if = {
+				limit = { 283 = { is_owned_and_controlled_by = ROOT } }
+				283 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 1625 = { is_owned_and_controlled_by = ROOT } }
+				1625 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 860 = { is_owned_and_controlled_by = ROOT } }
+				860 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			country_event = { id = DHGE_gsu.54 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_yumen_laojunmiao_drilling
+		icon = GFX_SOV_Second_Baku
+		x = 9
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_act3_northwest_bastion }
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_yumen_survey_done
+			add_to_variable = { money = -15 }
+			custom_effect_tooltip = DHGE_gsu_tt_spend_money_15
+			add_tech_bonus = {
+				name = DHGE_gsu_oil_drilling_tech
+				bonus = 1.0
+				uses = 1
+				category = excavation_tech
+			}
+			country_event = { id = DHGE_gsu.60 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_expand_lanzhou_airbases
+		icon = GFX_CHI_Chinese_National_Air_Force
+		x = 15
+		y = 1
+		cost = 21
+		prerequisite = { focus = DHGE_GSU_act3_northwest_bastion }
+		available = {
+			283 = { is_owned_and_controlled_by = ROOT }
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			283 = {
+				add_building_construction = {
+					type = air_base
+					level = 3
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = anti_air_building
+					level = 2
+					instant_build = yes
+				}
+			}
+			country_event = { id = DHGE_gsu.65 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_eighth_war_zone_command
+		icon = GFX_FIN_Mannerheims_Military_Government
+		x = 21
+		y = 1
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_act3_northwest_bastion }
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			army_experience = 25
+			add_command_power = 30
+			country_event = { id = DHGE_gsu.71 }
+		}
+	}
+
+	# Row 2: Soviet Z-Plan, Convoys, Yumen Gusher, Soviet Air Volunteers, 1939 Lanzhou Air Battle, Wuyuan & Tongguan
+	focus = {
+		id = DHGE_GSU_soviet_z_plan_accord
+		icon = GFX_SOV_Intervene_in_China
+		x = 1
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_ganxin_highway_construction }
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_equipment_to_stockpile = {
+				type = Small_Arms_equipment_1916
+				amount = 1500
+				producer = SOV
+			}
+			add_equipment_to_stockpile = {
+				type = Artillery_equipment_1916
+				amount = 48
+				producer = SOV
+			}
+			country_event = { id = DHGE_gsu.55 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_camel_and_truck_convoys
+		icon = GFX_ITA_Fiats_Trusty_Trucks
+		x = 5
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_ganxin_highway_construction }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_ideas = DHGE_GSU_ganxin_corridor_spirit
+			add_equipment_to_stockpile = {
+				type = Motorized_equipment_1932
+				amount = 120
+				producer = SOV
+			}
+			country_event = { id = DHGE_gsu.56 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_yumen_gusher_miracle
+		icon = GFX_GER_Coal_Liquefaction
+		x = 9
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_yumen_laojunmiao_drilling }
+		ai_will_do = { factor = 45 }
+		completion_reward = {
+			set_country_flag = DHGE_gsu_yumen_oil_flowing
+			if = {
+				limit = { 860 = { is_controlled_by_ROOT_or_ally = yes } }
+				860 = {
+					add_resource = {
+						type = oil
+						amount = 18
+					}
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = {
+						type = synthetic_refinery
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else_if = {
+				limit = { 283 = { is_owned_and_controlled_by = ROOT } }
+				283 = {
+					add_resource = {
+						type = oil
+						amount = 10
+					}
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = {
+						type = synthetic_refinery
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			add_ideas = DHGE_GSU_yumen_oil_gusher
+			country_event = { id = DHGE_gsu.61 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_soviet_volunteer_squadrons
+		icon = GFX_SOV_Aeroflot
+		x = 13
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_expand_lanzhou_airbases }
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			air_experience = 30
+			add_equipment_to_stockpile = {
+				type = Fighter_equipment_1936
+				amount = 48
+				producer = SOV
+			}
+			add_equipment_to_stockpile = {
+				type = Tactical_Bomber_equipment_1936
+				amount = 24
+				producer = SOV
+			}
+			country_event = { id = DHGE_gsu.66 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_battle_of_lanzhou_1939
+		icon = GFX_ENG_Fighter_Command
+		x = 17
+		y = 2
+		cost = 14
+		prerequisite = { focus = DHGE_GSU_expand_lanzhou_airbases }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_GSU_lanzhou_air_shield
+			air_experience = 25
+			add_war_support = 0.08
+			country_event = { id = DHGE_gsu.67 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_wuyuan_suiyuan_counterattack
+		icon = GFX_SOV_Fighting_on_Their_Ground
+		x = 20
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_eighth_war_zone_command }
+		available = { OR = { date > 1939.12.1 has_war_with = JAP has_war_with = MEN is_historical_focus_on = no } }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = {
+				limit = { country_exists = MEN NOT = { has_war_with = MEN } }
+				log = "DHGE_WARGOAL src=DHGE_gsu_focus.txt:DHGE_GSU_wuyuan_suiyuan_counterattack actor=[ROOT.GetTag] target=MEN date=[GetDateText]"
+				create_wargoal = {
+					type = annex_everything
+					target = MEN
+				}
+			}
+			add_command_power = 25
+			army_experience = 20
+			country_event = { id = DHGE_gsu.72 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_tongguan_eastward_expedition
+		icon = GFX_CHI_Dragon_Awakens
+		x = 23
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_eighth_war_zone_command }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_manpower = 25000
+			add_tech_bonus = {
+				name = DHGE_gsu_infantry_offensive
+				bonus = 0.75
+				uses = 1
+				category = infantry_weapons
+			}
+			country_event = { id = DHGE_gsu.73 }
+		}
+	}
+
+	# Row 3: Transfer Hub, Oil Bureau & Pipeline, Air Warning & Repair Plant, Qinghai-Ningxia & Indusco
+	focus = {
+		id = DHGE_GSU_lanzhou_transfer_hub
+		icon = GFX_POL_Central_Industrial_Region
+		x = 3
+		y = 3
+		cost = 35
+		prerequisite = {
+			focus = DHGE_GSU_soviet_z_plan_accord
+			focus = DHGE_GSU_camel_and_truck_convoys
+		}
+		available = {
+			283 = { is_owned_and_controlled_by = ROOT }
+		}
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			283 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+			country_event = { id = DHGE_gsu.57 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_gansu_oil_bureau
+		icon = GFX_ENG_Mines_Mills_and_Plantations
+		x = 8
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_yumen_gusher_miracle }
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			if = {
+				limit = { 860 = { is_controlled_by_ROOT_or_ally = yes } }
+				860 = {
+					add_resource = {
+						type = oil
+						amount = 12
+					}
+				}
+			}
+			if = {
+				limit = { 283 = { is_owned_and_controlled_by = ROOT } }
+				283 = {
+					add_building_construction = {
+						type = fuel_silo
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			swap_ideas = {
+				remove_idea = DHGE_GSU_yumen_oil_gusher
+				add_idea = DHGE_GSU_yumen_oil_bureau
+			}
+			country_event = { id = DHGE_gsu.62 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_hexizoulang_oil_pipeline
+		icon = GFX_GER_Found_The_Jano_Automobile_Industry
+		x = 11
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_yumen_gusher_miracle }
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			if = {
+				limit = { 860 = { is_controlled_by_ROOT_or_ally = yes } }
+				860 = {
+					add_resource = {
+						type = oil
+						amount = 10
+					}
+				}
+			}
+			add_fuel = 40000
+			add_tech_bonus = {
+				name = DHGE_gsu_logistics_tech
+				bonus = 0.75
+				uses = 1
+				category = logistics_tech
+			}
+			country_event = { id = DHGE_gsu.63 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_northwest_air_warning_net
+		icon = GFX_GENERIC_Anti_Air_Units
+		x = 14
+		y = 3
+		cost = 28
+		prerequisite = {
+			focus = DHGE_GSU_soviet_volunteer_squadrons
+			focus = DHGE_GSU_battle_of_lanzhou_1939
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			if = {
+				limit = { 283 = { is_owned_and_controlled_by = ROOT } }
+				283 = {
+					add_building_construction = {
+						type = anti_air_building
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 828 = { is_owned_and_controlled_by = ROOT } }
+				828 = {
+					add_building_construction = {
+						type = anti_air_building
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			add_tech_bonus = {
+				name = DHGE_gsu_aa_tech
+				bonus = 0.75
+				uses = 1
+				category = anti_air
+			}
+			country_event = { id = DHGE_gsu.68 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_lanzhou_aircraft_repair_plant
+		icon = GFX_SOV_Expand_The_Aviation_Industry
+		x = 17
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_battle_of_lanzhou_1939 }
+		available = {
+			283 = { is_owned_and_controlled_by = ROOT }
+		}
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			283 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = arms_factory
+					level = 2
+					instant_build = yes
+				}
+			}
+			swap_ideas = {
+				remove_idea = DHGE_GSU_lanzhou_air_shield
+				add_idea = DHGE_GSU_lanzhou_aviation_works
+			}
+			country_event = { id = DHGE_gsu.69 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_integrate_qinghai_ningxia
+		icon = GFX_TUR_Anatolian_Economic_Program
+		x = 20
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_wuyuan_suiyuan_counterattack }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			616 = { add_claim_by = ROOT }
+			754 = { add_claim_by = ROOT }
+			add_political_power = 40
+			country_event = { id = DHGE_gsu.74 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_northwest_industrial_evacuation
+		icon = GFX_GER_Disperse_Military_Industry
+		x = 23
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_tongguan_eastward_expedition }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { 283 = { is_owned_and_controlled_by = ROOT } }
+				283 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+					add_building_construction = {
+						type = arms_factory
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 828 = { is_owned_and_controlled_by = ROOT } }
+				828 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			add_ideas = DHGE_GSU_gung_ho_northwest
+			country_event = { id = DHGE_gsu.75 }
+		}
+	}
+
+	# Row 4: Barter, Trans-Eurasian Artery, Mechanized Brigade, Long-Range Air & General Counteroffensive
+	focus = {
+		id = DHGE_GSU_wool_tungsten_barter
+		icon = GFX_BUL_Takeover_of_Grain_Alcohol_and_Tobacco
+		x = 1
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_GSU_lanzhou_transfer_hub }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_to_variable = { money = 45 }
+			custom_effect_tooltip = DHGE_gsu_tt_gain_money_45
+			add_tech_bonus = {
+				name = DHGE_gsu_ind_tech
+				bonus = 0.75
+				uses = 1
+				category = industry
+			}
+			country_event = { id = DHGE_gsu.58 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_trans_eurasian_artery
+		icon = GFX_SOV_Five_Year_Plan
+		x = 5
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_GSU_lanzhou_transfer_hub }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_GSU_ganxin_corridor_spirit }
+				swap_ideas = {
+					remove_idea = DHGE_GSU_ganxin_corridor_spirit
+					add_idea = DHGE_GSU_ganxin_corridor_artery
+				}
+			}
+			else = {
+				add_ideas = DHGE_GSU_ganxin_corridor_artery
+			}
+			country_event = { id = DHGE_gsu.59 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_mechanize_northwest_transport
+		icon = GFX_ENG_War_Economy
+		x = 9
+		y = 4
+		cost = 42
+		prerequisite = {
+			focus = DHGE_GSU_gansu_oil_bureau
+			focus = DHGE_GSU_hexizoulang_oil_pipeline
+		}
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			add_tech_bonus = {
+				name = DHGE_gsu_mot_tech
+				bonus = 1.0
+				uses = 2
+				category = motorized_equipment
+			}
+			add_equipment_to_stockpile = {
+				type = Motorized_equipment_1938
+				amount = 200
+				producer = GSU
+			}
+			country_event = { id = DHGE_gsu.64 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_long_range_strikes_east
+		icon = GFX_ENG_Bomber_Command
+		x = 15
+		y = 4
+		cost = 35
+		prerequisite = {
+			focus = DHGE_GSU_northwest_air_warning_net
+			focus = DHGE_GSU_lanzhou_aircraft_repair_plant
+		}
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			add_tech_bonus = {
+				name = DHGE_gsu_air_doctrine_bonus
+				bonus = 0.75
+				uses = 2
+				category = air_doctrine
+			}
+			add_equipment_to_stockpile = {
+				type = Tactical_Bomber_equipment_1936
+				amount = 36
+				producer = SOV
+			}
+			country_event = { id = DHGE_gsu.70 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_general_counteroffensive
+		icon = GFX_CHI_Chinese_National_Army
+		x = 21
+		y = 4
+		cost = 42
+		prerequisite = {
+			focus = DHGE_GSU_integrate_qinghai_ningxia
+			focus = DHGE_GSU_northwest_industrial_evacuation
+		}
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_GSU_general_counteroffensive_spirit
+			add_command_power = 40
+			country_event = { id = DHGE_gsu.76 }
+		}
+	}
+
+	# Row 5: Two Postwar Destiny Endings
+	focus = {
+		id = DHGE_GSU_postwar_northwest_reconstruction
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		x = 9
+		y = 5
+		cost = 42
+		prerequisite = {
+			focus = DHGE_GSU_trans_eurasian_artery
+			focus = DHGE_GSU_mechanize_northwest_transport
+			focus = DHGE_GSU_general_counteroffensive
+		}
+		mutually_exclusive = { focus = DHGE_GSU_postwar_national_reunification }
+		ai_will_do = {
+			factor = 30
+			modifier = {
+				factor = 4
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			add_ideas = DHGE_GSU_silk_road_renaissance
+			if = {
+				limit = { 283 = { is_owned_and_controlled_by = ROOT } }
+				283 = {
+					add_extra_state_shared_building_slots = 3
+					add_building_construction = {
+						type = industrial_complex
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			country_event = { id = DHGE_gsu.77 }
+		}
+	}
+
+	focus = {
+		id = DHGE_GSU_postwar_national_reunification
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 17
+		y = 5
+		cost = 42
+		prerequisite = {
+			focus = DHGE_GSU_long_range_strikes_east
+			focus = DHGE_GSU_general_counteroffensive
+		}
+		mutually_exclusive = { focus = DHGE_GSU_postwar_northwest_reconstruction }
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			add_political_power = 120
+			add_war_support = 0.12
+			744 = { add_core_of = ROOT }
+			756 = { add_core_of = ROOT }
+			616 = { add_core_of = ROOT }
+			754 = { add_core_of = ROOT }
+			country_event = { id = DHGE_gsu.78 }
+		}
+	}
+}

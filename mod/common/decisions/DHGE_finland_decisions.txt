@@ -1,16 +1,27 @@
+# Darkest Hour: Shattered Dawn (v1.3) — Finland (FIN) Karelia Readiness, Volunteer Fortifications & Wartime Decisions
+# All targets use explicit verified DH Finland State IDs.
+
 DHGE_finland_cat = {
 	DHGE_crisis_finland_karelia = {
-		icon = GFX_decision_generic_political_discourse
+		icon = GFX_decision_generic_fortification
 		allowed = { original_tag = FIN }
-		activation = { date > 1936.4.1 NOT = { has_country_flag = DHGE_crisis_finland_karelia_done } }
-		available = { has_country_flag = DHGE_crisis_finland_karelia_defused }
+		activation = {
+			date > 1936.4.1
+			NOT = { has_country_flag = DHGE_crisis_finland_karelia_done }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_crisis_finland_karelia_defused
+				has_completed_focus = DHGE_FIN_mannerheim_line_volunteers
+			}
+		}
 		is_good = no
 		selectable_mission = no
-		days_mission_timeout = 270
+		days_mission_timeout = 300
 		complete_effect = {
 			set_country_flag = DHGE_crisis_finland_karelia_done
 			add_stability = 0.05
-			add_political_power = 40
+			add_political_power = 45
 		}
 		timeout_effect = {
 			set_country_flag = DHGE_crisis_finland_karelia_done
@@ -18,60 +29,179 @@ DHGE_finland_cat = {
 			add_political_power = -50
 		}
 	}
+
 	DHGE_defuse_finland_karelia = {
 		icon = GFX_decision_generic_decision
 		allowed = { original_tag = FIN }
-		visible = { has_active_mission = DHGE_crisis_finland_karelia NOT = { has_country_flag = DHGE_crisis_finland_karelia_defused } }
-		cost = 40
+		visible = {
+			has_active_mission = DHGE_crisis_finland_karelia
+			NOT = { has_country_flag = DHGE_crisis_finland_karelia_defused }
+		}
+		cost = 35
 		days_remove = 30
 		fire_only_once = yes
-		remove_effect = { set_country_flag = DHGE_crisis_finland_karelia_defused }
-		ai_will_do = { factor = 25 }
+		remove_effect = {
+			set_country_flag = DHGE_crisis_finland_karelia_defused
+			if = {
+				limit = { controls_state = 1130 }
+				1130 = {
+					add_building_construction = { type = bunker level = 1 instant_build = yes province = 3060 }
+				}
+			}
+		}
+		ai_will_do = { factor = 35 }
 	}
+
 	DHGE_FIN_dec_isthmus_work = {
-		icon = GFX_decision_generic_operation
+		icon = GFX_decision_SOV_Emergency_Fortifications
 		allowed = { original_tag = FIN }
-		visible = { always = yes }
-		cost = 35
-		days_re_enable = 270
-		complete_effect = {
+		visible = { controls_state = 1130 }
+		cost = 30
+		days_remove = 45
+		days_re_enable = 240
+		remove_effect = {
 			army_experience = 12
 			add_war_support = 0.03
+			1130 = {
+				add_building_construction = { type = bunker level = 1 instant_build = yes province = 9150 }
+			}
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 8 }
 	}
+
 	DHGE_FIN_dec_timber_exp = {
-		icon = GFX_decision_generic_operation
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = FIN }
+		visible = { controls_state = 150 }
+		cost = 30
+		days_remove = 50
+		days_re_enable = 240
+		remove_effect = {
+			150 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = { factor = 6 }
+	}
+
+	DHGE_FIN_dec_ski_drill = {
+		icon = GFX_decision_generic_military
 		allowed = { original_tag = FIN }
 		visible = { always = yes }
-		cost = 35
-		days_re_enable = 270
+		cost = 25
+		days_re_enable = 240
 		complete_effect = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			army_experience = 15
+			add_command_power = 15
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 6 }
 	}
-	DHGE_FIN_dec_ski_drill = {
-		icon = GFX_decision_generic_operation
+
+	DHGE_FIN_dec_suomi_batch = {
+		icon = GFX_decision_SOV_Send_Weapons
 		allowed = { original_tag = FIN }
 		visible = { always = yes }
 		cost = 30
-		days_re_enable = 270
+		days_re_enable = 240
 		complete_effect = {
-			army_experience = 14
-			add_command_power = 15
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1400 producer = FIN }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 100 producer = FIN }
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 7 }
 	}
-	DHGE_FIN_dec_suomi_batch = {
-		icon = GFX_decision_generic_operation
+}
+
+DHGE_finland_v13_cat = {
+	DHGE_FIN_dec_summer_volunteer_dig = {
+		icon = GFX_decision_generic_fortification
 		allowed = { original_tag = FIN }
-		visible = { always = yes }
-		cost = 35
-		days_re_enable = 270
-		complete_effect = {
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 }
+		visible = {
+			controls_state = 1130
+			controls_state = 1137
 		}
-		ai_will_do = { factor = 5 }
+		cost = 25
+		days_remove = 45
+		days_re_enable = 210
+		remove_effect = {
+			add_to_variable = { DHGE_FIN_man_line_level = 1 }
+			1130 = {
+				add_building_construction = {
+					type = bunker
+					level = 1
+					instant_build = yes
+					province = { all_provinces = yes limit_to_border = yes }
+				}
+			}
+			1137 = {
+				add_building_construction = {
+					type = bunker
+					level = 1
+					instant_build = yes
+					province = { all_provinces = yes limit_to_border = yes }
+				}
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_FIN_dec_swedish_volunteer_drive = {
+		icon = GFX_decision_DEN_Winter_War_Volunteers
+		allowed = { original_tag = FIN }
+		visible = {
+			country_exists = SWE
+			NOT = { has_war_with = SWE }
+			OR = {
+				has_war = yes
+				has_completed_focus = DHGE_FIN_stockholm_plan_aland
+			}
+		}
+		cost = 25
+		days_remove = 30
+		days_re_enable = 240
+		remove_effect = {
+			add_manpower = 8500
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1000 producer = SWE }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 45 producer = SWE }
+		}
+		ai_will_do = { factor = 9 }
+	}
+
+	DHGE_FIN_dec_rajamaki_molotov_batch = {
+		icon = GFX_decision_generic_army_support
+		allowed = { original_tag = FIN }
+		visible = {
+			OR = {
+				has_war = yes
+				has_completed_focus = DHGE_FIN_molotov_cocktail_antitank
+			}
+		}
+		cost = 20
+		days_re_enable = 180
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Anti_Tank_Gun_equipment_1935 amount = 90 producer = FIN }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 120 producer = FIN }
+		}
+		ai_will_do = { factor = 8 }
+	}
+
+	DHGE_FIN_dec_petsamo_nickel_royalties = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = FIN }
+		visible = {
+			controls_state = 722
+			controls_state = 111
+		}
+		cost = 30
+		days_remove = 60
+		days_re_enable = 270
+		remove_effect = {
+			722 = { add_resource = { type = steel amount = 6 } }
+			111 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = { factor = 7 }
 	}
 }

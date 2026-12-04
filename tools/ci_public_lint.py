@@ -23,6 +23,8 @@ if str(SCRIPT_DIR) not in sys.path:
 from pdx_parser import check_brace_balance
 
 LINE_KEY_RE = re.compile(r'^\s*([A-Za-z0-9_.\-]+)\s*:\d*\s*"((?:[^"\\]|\\.)*)"')
+STRICT_LOC_LINE_RE = re.compile(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"(.*)"\s*(?:#.*)?$')
+HDR_LOC_LINE_RE = re.compile(r"^\s*l_(english|simp_chinese):\s*(?:#.*)?$")
 FORBIDDEN_PUBLIC_RE = re.compile(
     r"原作者|作者|贡献者|\bauthor\b|\bcontributor\b|\bGemini\b|\bCodex\b|\bClaude\b"
     r"|Darkest Hour Redux|DH Germany Expanded|至暗时刻[：·]德国扩展"
@@ -64,9 +66,13 @@ def check_localisation(errors: list[str]) -> tuple[int, int]:
             if not lines or lines[0].strip() != expected_hdr:
                 errors.append(f"[loc-hdr] {rel}: expected first line '{expected_hdr}'")
             for lno, ln in enumerate(lines, 1):
-                m = LINE_KEY_RE.match(ln)
-                if not m:
+                st = ln.strip()
+                if not st or st.startswith("#") or HDR_LOC_LINE_RE.match(ln):
                     continue
+                m = STRICT_LOC_LINE_RE.match(ln)
+                if not m:
+                    errors.append(f"[loc-line-format] {rel}:{lno}: malformed .yml line truncates subsequent keys: {st[:80]}")
+                    break
                 k, val = m.group(1), m.group(2)
                 bucket.add(k)
                 if LOC_AT_RE.search(val):

@@ -1,78 +1,450 @@
+# Darkest Hour: Shattered Dawn — Hungary (HUN) Cabinet, Rearmament & Danubian Decisions
+# Verified HUN States: 43 Budapest, 154 Transtisza, 155 Transdanubia, 975 Del-Alfold, 976 Northern Hungary.
+# Verified Revision States: 664 Kosice, 1106 Uzhorod, 73 Podkarpatska Rus, 76 Transilvania de Nord,
+# 838 Secuimea, 839 Maramures, 45 Backa, 978 Baranja, 1384 Medimurje, 770 Prekmurje, 973 Burgenland.
+
 DHGE_hun_cat = {
-	DHGE_crisis_hun_trianon = {
-		icon = GFX_decision_generic_political_discourse
+	DHGE_HUN_mission_trianon_caps = {
+		icon = GFX_decision_GENERIC_Argument
 		allowed = { original_tag = HUN }
-		activation = { date > 1935.6.1 NOT = { has_country_flag = DHGE_crisis_hun_trianon_done } }
-		available = { has_country_flag = DHGE_crisis_hun_trianon_defused }
+		activation = {
+			original_tag = HUN
+			date > 1935.4.1
+			NOT = { has_country_flag = DHGE_HUN_trianon_broken }
+			NOT = { has_completed_focus = DHGE_HUN_bled_rearmament_accord }
+		}
+		available = {
+			OR = {
+				has_country_flag = DHGE_HUN_trianon_broken
+				has_completed_focus = DHGE_HUN_bled_rearmament_accord
+			}
+		}
 		is_good = no
 		selectable_mission = no
-		days_mission_timeout = 270
+		days_mission_timeout = 360
 		complete_effect = {
-			set_country_flag = DHGE_crisis_hun_trianon_done
+			set_country_flag = DHGE_HUN_trianon_broken
 			add_stability = 0.05
-			add_political_power = 40
+			add_political_power = 45
 		}
 		timeout_effect = {
-			set_country_flag = DHGE_crisis_hun_trianon_done
-			add_stability = -0.06
-			add_political_power = -50
+			add_stability = -0.05
+			add_war_support = -0.04
+			add_to_variable = { DHGE_HUN_axis_pressure = 8 }
+			clamp_variable = { var = DHGE_HUN_axis_pressure min = 0 max = 100 }
 		}
 	}
-	DHGE_defuse_hun_trianon = {
-		icon = GFX_decision_generic_decision
+
+	DHGE_HUN_dec_secret_cadre_maneuvers = {
+		icon = GFX_decision_generic_army_support
 		allowed = { original_tag = HUN }
-		visible = { has_active_mission = DHGE_crisis_hun_trianon NOT = { has_country_flag = DHGE_crisis_hun_trianon_defused } }
-		cost = 40
-		days_remove = 30
-		fire_only_once = yes
-		remove_effect = { set_country_flag = DHGE_crisis_hun_trianon_defused }
-		ai_will_do = { factor = 25 }
-	}
-	DHGE_HUN_dec_gyor_fund = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = HUN }
-		visible = { always = yes }
-		cost = 45
-		days_re_enable = 270
-		complete_effect = {
-			random_owned_controlled_state = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		visible = {
+			NOT = { has_country_flag = DHGE_HUN_trianon_broken }
 		}
-		ai_will_do = { factor = 5 }
-	}
-	DHGE_HUN_dec_bauxite_sale = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = HUN }
-		visible = { always = yes }
-		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			add_political_power = 55
-			add_stability = 0.02
+		available = {
+			controls_state = 43
+			controls_state = 155
 		}
-		ai_will_do = { factor = 5 }
-	}
-	DHGE_HUN_dec_ludovika_dr = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = HUN }
-		visible = { always = yes }
-		cost = 30
-		days_re_enable = 270
-		complete_effect = {
-			army_experience = 14
-			add_command_power = 15
-		}
-		ai_will_do = { factor = 5 }
-	}
-	DHGE_HUN_dec_danube_grain = {
-		icon = GFX_decision_generic_operation
-		allowed = { original_tag = HUN }
-		visible = { always = yes }
 		cost = 35
-		days_re_enable = 270
-		complete_effect = {
+		days_remove = 35
+		days_re_enable = 180
+		remove_effect = {
+			army_experience = 15
+			add_command_power = 15
+			add_to_variable = { DHGE_HUN_trianon_readiness = 15 }
+			clamp_variable = { var = DHGE_HUN_trianon_readiness min = 0 max = 100 }
+			if = {
+				limit = {
+					check_variable = { var = DHGE_HUN_trianon_readiness value = 60 compare = greater_than_or_equals }
+				}
+				set_country_flag = DHGE_HUN_trianon_broken
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+
+	DHGE_HUN_dec_gyor_csepel_tranche = {
+		icon = GFX_decision_GENERIC_Open_New_Industrial_Jobs
+		allowed = { original_tag = HUN }
+		visible = {
+			has_completed_focus = DHGE_HUN_ec_gyor_st
+		}
+		available = {
+			controls_state = 43
+			controls_state = 155
+		}
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			43 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			155 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = { factor = 18 }
+	}
+
+	DHGE_HUN_dec_diosgyor_steel_tranche = {
+		icon = GFX_decision_GENERIC_Create_Public_Works
+		allowed = { original_tag = HUN }
+		visible = {
+			has_completed_focus = DHGE_HUN_diosgyor_steel_foundry
+		}
+		available = {
+			controls_state = 976
+		}
+		cost = 40
+		days_remove = 40
+		fire_only_once = yes
+		remove_effect = {
+			976 = {
+				add_resource = { type = steel amount = 8 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = { factor = 15 }
+	}
+
+	DHGE_HUN_dec_kallay_istanbul_feeler = {
+		icon = GFX_decision_GENERIC_Intelligence_Sharing
+		allowed = { original_tag = HUN }
+		visible = {
+			has_country_flag = DHGE_HUN_kallay_two_step_active
+			NOT = { has_country_flag = DHGE_HUN_allied_armistice_signed }
+		}
+		available = {
+			country_exists = ENG
+			NOT = { has_government = fascist }
+		}
+		cost = 35
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			subtract_from_variable = { DHGE_HUN_axis_pressure = 12 }
+			clamp_variable = { var = DHGE_HUN_axis_pressure min = 0 max = 100 }
+			add_opinion_modifier = { target = ENG modifier = medium_increase }
+			ENG = { add_opinion_modifier = { target = HUN modifier = medium_increase } }
 			add_stability = 0.03
+			country_event = { id = DHGE_hun.22 days = 2 }
+		}
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 3
+				has_war_with = SOV
+			}
+		}
+	}
+
+	DHGE_HUN_dec_suppress_arrow_cross_cells = {
+		icon = GFX_decision_GENERIC_Anti_Fascist_Raid
+		allowed = { original_tag = HUN }
+		visible = {
+			NOT = { has_government = fascist }
+			OR = {
+				has_completed_focus = DHGE_HUN_path_horthy
+				has_completed_focus = DHGE_HUN_path_habsburg
+				has_completed_focus = DHGE_HUN_path_agrarian
+			}
+		}
+		available = {
+			controls_state = 43
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 180
+		remove_effect = {
+			add_popularity = { ideology = fascist popularity = -0.06 }
+			add_stability = 0.04
+			subtract_from_variable = { DHGE_HUN_axis_pressure = 8 }
+			clamp_variable = { var = DHGE_HUN_axis_pressure min = 0 max = 100 }
+		}
+		ai_will_do = { factor = 14 }
+	}
+
+	DHGE_HUN_dec_ludovika_combined_exercises = {
+		icon = GFX_decision_generic_operation
+		allowed = { original_tag = HUN }
+		visible = {
+			has_completed_focus = DHGE_HUN_mil_honved
+		}
+		available = {
+			controls_state = 43
+			controls_state = 154
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 210
+		remove_effect = {
+			army_experience = 18
+			add_command_power = 20
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 600 producer = HUN }
+		}
+		ai_will_do = { factor = 10 }
+	}
+}
+
+DHGE_hun_v12_revision_cat = {
+	DHGE_HUN_dec_integrate_upper_hungary = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = HUN }
+		visible = {
+			OR = {
+				owns_state = 664
+				owns_state = 1106
+			}
+			NOT = { has_country_flag = DHGE_HUN_upper_hungary_integrated }
+		}
+		available = {
+			controls_state = 664
+		}
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = DHGE_HUN_upper_hungary_integrated
+			if = {
+				limit = { owns_state = 664 }
+				664 = {
+					add_core_of = HUN
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { owns_state = 1106 }
+				1106 = { add_core_of = HUN }
+			}
+			add_stability = 0.04
+		}
+		ai_will_do = { factor = 30 }
+	}
+
+	DHGE_HUN_dec_integrate_ruthenia = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = HUN }
+		visible = {
+			owns_state = 73
+			NOT = { 73 = { is_core_of = HUN } }
+		}
+		available = {
+			controls_state = 73
+		}
+		cost = 45
+		days_remove = 50
+		fire_only_once = yes
+		remove_effect = {
+			73 = {
+				add_core_of = HUN
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			if = {
+				limit = { owns_state = 1108 }
+				1108 = { add_core_of = HUN }
+			}
 			add_war_support = 0.03
 		}
-		ai_will_do = { factor = 5 }
+		ai_will_do = { factor = 25 }
+	}
+
+	DHGE_HUN_dec_integrate_northern_transylvania = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = HUN }
+		visible = {
+			OR = {
+				owns_state = 76
+				owns_state = 838
+				owns_state = 839
+			}
+			NOT = { has_country_flag = DHGE_HUN_transylvania_integrated }
+		}
+		available = {
+			controls_state = 76
+		}
+		cost = 55
+		days_remove = 60
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = DHGE_HUN_transylvania_integrated
+			if = {
+				limit = { owns_state = 76 }
+				76 = {
+					add_core_of = HUN
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { owns_state = 838 }
+				838 = { add_core_of = HUN }
+			}
+			if = {
+				limit = { owns_state = 839 }
+				839 = { add_core_of = HUN }
+			}
+			add_stability = 0.05
+		}
+		ai_will_do = { factor = 30 }
+	}
+
+	DHGE_HUN_dec_integrate_delvidek = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = HUN }
+		visible = {
+			OR = {
+				owns_state = 45
+				owns_state = 978
+			}
+			NOT = { has_country_flag = DHGE_HUN_delvidek_integrated }
+		}
+		available = {
+			controls_state = 45
+		}
+		cost = 45
+		days_remove = 50
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = DHGE_HUN_delvidek_integrated
+			if = {
+				limit = { owns_state = 45 }
+				45 = { add_core_of = HUN }
+			}
+			if = {
+				limit = { owns_state = 978 }
+				978 = { add_core_of = HUN }
+			}
+			if = {
+				limit = { owns_state = 1384 }
+				1384 = { add_core_of = HUN }
+			}
+			if = {
+				limit = { owns_state = 770 }
+				770 = { add_core_of = HUN }
+			}
+			add_stability = 0.03
+		}
+		ai_will_do = { factor = 25 }
+	}
+
+	DHGE_HUN_dec_fortify_arpad_passes = {
+		icon = GFX_decision_FRA_Maginot_line
+		allowed = { original_tag = HUN }
+		visible = {
+			has_completed_focus = DHGE_HUN_arpad_carpathian_defense
+		}
+		available = {
+			OR = {
+				controls_state = 73
+				controls_state = 838
+				controls_state = 976
+			}
+		}
+		cost = 40
+		days_remove = 45
+		fire_only_once = yes
+		remove_effect = {
+			if = {
+				limit = { controls_state = 976 }
+				976 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+				}
+			}
+			if = {
+				limit = { controls_state = 73 }
+				73 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+				}
+			}
+			if = {
+				limit = { controls_state = 838 }
+				838 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes limit_to_border = yes } }
+				}
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+}
+
+DHGE_hun_v12_bauxite_cat = {
+	DHGE_HUN_dec_bauxite_deal_germany = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = HUN }
+		visible = {
+			country_exists = GER
+			NOT = { has_war_with = GER }
+		}
+		available = {
+			controls_state = 975
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 240
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 45 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 producer = GER }
+			add_to_variable = { DHGE_HUN_axis_pressure = 8 }
+			clamp_variable = { var = DHGE_HUN_axis_pressure min = 0 max = 100 }
+			add_opinion_modifier = { target = GER modifier = small_increase }
+		}
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 2
+				is_in_faction_with = GER
+			}
+		}
+	}
+
+	DHGE_HUN_dec_bauxite_deal_italy = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		allowed = { original_tag = HUN }
+		visible = {
+			country_exists = ITA
+			NOT = { has_war_with = ITA }
+		}
+		available = {
+			controls_state = 975
+			controls_state = 154
+		}
+		cost = 25
+		days_remove = 45
+		days_re_enable = 240
+		remove_effect = {
+			set_temp_variable = { money_to_gain = 35 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 120 producer = ITA }
+			add_opinion_modifier = { target = ITA modifier = small_increase }
+		}
+		ai_will_do = { factor = 10 }
+	}
+
+	DHGE_HUN_dec_great_plain_grain_reserve = {
+		icon = GFX_decision_GENERIC_Create_Public_Works
+		allowed = { original_tag = HUN }
+		visible = {
+			controls_state = 154
+		}
+		available = {
+			controls_state = 154
+			controls_state = 975
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 240
+		remove_effect = {
+			set_temp_variable = { unemployment_value = -0.02 }
+			add_unemployment_effect = yes
+			add_stability = 0.03
+			add_war_support = 0.02
+		}
+		ai_will_do = { factor = 8 }
 	}
 }

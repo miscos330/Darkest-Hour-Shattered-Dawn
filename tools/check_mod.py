@@ -13,7 +13,9 @@ import argparse
 import hashlib
 import json
 import re
+import statistics
 import sys
+from collections import Counter
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -21,6 +23,7 @@ PROJECT_ROOT = SCRIPT_DIR.parent
 DEFAULT_GAME_DIR = Path(r"D:\SteamLibrary\steamapps\common\Hearts of Iron IV")
 DEFAULT_DH_DIR = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\3607150697")
 DEFAULT_DH_CN_DIR = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\2844183697")
+DEFAULT_STANDALONE_BASE_DIR = PROJECT_ROOT / "release_standalone" / "ShatteredDawn"
 MAX_SAFE_FOCUS_X = 46
 
 if str(SCRIPT_DIR) not in sys.path:
@@ -39,6 +42,19 @@ from pdx_parser import (
 )
 
 PREFIX = "DHGE_"
+CONTROLLED_NW_STATE_WHITELIST = {
+    "history/states/283-lanzhou.txt",
+    "history/states/828-qingyang.txt",
+    "history/states/920-gannan.txt",
+    "history/states/744-guanzhong.txt",
+    "history/states/756-qinling.txt",
+}
+V11_QUALITY_TREES = {
+    "DHGE_gsu_focus.txt",
+    "DHGE_man_focus.txt",
+    "DHGE_aus_focus.txt",
+    "DHGE_cze_focus.txt",
+}
 ALLOWED_REPLACE_LOC_PATHS = {
     "localisation/english/replace/zzz_dhge_frontend_replace_l_english.yml",
     "localisation/simp_chinese/replace/zzz_dhge_frontend_replace_l_simp_chinese.yml",
@@ -47,6 +63,7 @@ ALLOWED_COLLISION_PATHS = {
     "descriptor.mod",
     "thumbnail.png",
     "common/bookmarks/1933.txt",
+    "common/countries/colors.txt",
     "common/national_focus/ger_focus.txt",
     "common/ai_strategy_plans/ger.txt",
     "interface/frontendmainviewbg.gfx",
@@ -73,6 +90,7 @@ ALLOWED_COLLISION_PATHS = {
     "common/ai_templates/dh_infantry.txt",
     "common/ai_templates/dh_motorized_mechanized.txt",
     "common/scripted_guis/_dh_ingame_version.txt",
+    "events/prc_events.txt",
     "events/yul_events.txt",
     "events/sino_japanese_conflict_events.txt",
     "history/countries/kor - korea.txt",
@@ -95,7 +113,114 @@ ALLOWED_COLLISION_PATHS = {
     "gfx/interface/tiles/tiled_frontend_lower_bar.dds",
     "gfx/interface/tiles/tiled_frontend_right_bar.dds",
     "gfx/interface/tiles/tiled_frontend_upper_bar.dds",
-} | ALLOWED_REPLACE_LOC_PATHS
+    # v2.1.0 Stage 1B: DH-base runtime noise zeroing overrides
+    "common/on_actions/dh_on_weekly.txt",
+    "common/on_actions/dh_ai_templates_on_actions.txt",
+    "common/ai_templates/dh_garrison.txt",
+    "common/ai_templates/dh_marine.txt",
+    "common/ai_templates/dh_mountaineers.txt",
+    "common/ai_templates/dh_paratroopers.txt",
+    "interface/load_screen.gfx",
+    "interface/popupwindow.gui",
+    "interface/_modifiericons_texticons.gfx",
+    # v2.1.0 Stage 2: Direction A map, shaders, fonts, GUI headers, and HUD chrome overrides
+    "gfx/fx/constants.fxh",
+    "gfx/fx/pdxwater.shader",
+    "gfx/fx/standardfuncsgfx.fxh",
+    "gfx/fx/mapname.shader",
+    "map/terrain/reflection.dds",
+    "map/terrain/colormap_water_0.dds",
+    "map/terrain/colormap_water_1.dds",
+    "map/terrain/colormap_water_2.dds",
+    "map/terrain/fow_rgb_waterspec_a.dds",
+    "map/terrain/border_country_0.dds",
+    "map/terrain/border_country_1.dds",
+    "map/terrain/border_country_2.dds",
+    "map/terrain/border_state_0.dds",
+    "map/terrain/border_state_1.dds",
+    "map/terrain/border_state_2.dds",
+    "map/terrain/border_province_0.dds",
+    "map/terrain/border_province_1.dds",
+    "map/terrain/border_province_2.dds",
+    "gfx/fonts/mapdh_0.dds",
+    "gfx/fonts/mapdh_1.dds",
+    "gfx/fonts/mapdh_2.dds",
+    "gfx/fonts/mapdh_3.dds",
+    "gfx/fonts/mapdh_0.fnt",
+    "gfx/fonts/mapdh_1.fnt",
+    "gfx/fonts/mapdh_2.fnt",
+    "gfx/fonts/mapdh_3.fnt",
+    "interface/core_chinese.gfx",
+    "interface/_fonts.gfx",
+    "interface/countrypoliticsview.gui",
+    "interface/countrytechnologyview.gui",
+    "interface/countrydiplomacyview.gui",
+    "interface/countrydeploymentview.gui",
+    "interface/countryproductionlineview.gui",
+    # Tier 1 Universal Core Chrome (14 .dds)
+    "gfx/interface/tiles/tiles_dialog.dds",
+    "gfx/interface/header_bg.dds",
+    "gfx/interface/closebutton.dds",
+    "gfx/interface/tiles/tiled_plain_bg.dds",
+    "gfx/interface/tiles/tiled_plain_bg2.dds",
+    "gfx/interface/tiles/tiled_bg.dds",
+    "gfx/interface/tiles/tiled_window_1b_border.dds",
+    "gfx/interface/tiles/tiled_window2_1b_border.dds",
+    "gfx/interface/tiles/tiled_window2_1b_border_black.dds",
+    "gfx/interface/tiles/tiled_window_1b_thin_border.dds",
+    "gfx/interface/tiles/tiled_window_thin_border.dds",
+    "gfx/interface/button_123x34.dds",
+    "gfx/interface/button_123x34_red.dds",
+    "gfx/interface/button_123x34_grey.dds",
+    # Tier 2 Always-On HUD, Politics & VPs (15 .dds)
+    "gfx/interface/topbar/background_extended.dds",
+    "gfx/interface/topbar/armyoverview_buttons_bg.dds",
+    "gfx/interface/topbar/topbar_box_rings_dh.dds",
+    "gfx/interface/topbar/topbar_small_box_dh.dds",
+    "gfx/interface/topbar/topbar_middle_box_dh.dds",
+    "gfx/interface/topbar/topbar_second_box_dh.dds",
+    "gfx/interface/topbar/topbar_long_box_dh.dds",
+    "gfx/interface/topbar/topbar_nuke_box.dds",
+    "gfx/interface/date_pause_button_bg.dds",
+    "gfx/interface/date_pause_button.dds",
+    "gfx/interface/pol_view_bg.dds",
+    "gfx/interface/add_national_goal_button.dds",
+    "gfx/interface/category_header.dds",
+    "gfx/interface/add_pol_idea_button.dds",
+    "gfx/interface/onmap_victorypoints_strip.dds",
+    # Tier 3 Secondary Panels (17 .dds)
+    "gfx/interface/focus_unavailable_bg.dds",
+    "gfx/interface/focus_can_start_bg.dds",
+    "gfx/interface/focus_completed_bg.dds",
+    "gfx/interface/tiles/tiled_bg_very_small.dds",
+    "gfx/interface/decisionview/category_header_bg.dds",
+    "gfx/interface/decisionview/decision_item_bg.dds",
+    "gfx/interface/theater/theater_group_bg.dds",
+    "gfx/interface/theater/assign_group_button.dds",
+    "gfx/interface/theater/theatre_dropdown_middle.dds",
+    "gfx/interface/theater/theatre_dropdown_bottom.dds",
+    "gfx/interface/unitcontrol/army_group_bg.dds",
+    "gfx/interface/unitcontrol/army_group_group_bg.dds",
+    "gfx/interface/unitcontrol/unit_entry_bg.dds",
+    "gfx/interface/unitcontrol/unit_list_header.dds",
+    "gfx/interface/mapmode/mapmode_main_bg.dds",
+    "gfx/interface/mapmode/map_modes_bg.dds",
+    "gfx/interface/stateview/stateview_bg.dds",
+} | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
+
+
+def _load_visual_redo_allowlist() -> set[str]:
+    fp = Path(__file__).resolve().parent / "visual_redo_allowlist.txt"
+    if not fp.is_file():
+        return set()
+    return {
+        ln.strip().lower()
+        for ln in fp.read_text(encoding="utf-8-sig").splitlines()
+        if ln.strip() and not ln.strip().startswith("#")
+    }
+
+
+ALLOWED_COLLISION_PATHS |= _load_visual_redo_allowlist()
 EVENT_TYPES = {
     "country_event",
     "news_event",
@@ -140,6 +265,8 @@ FORBIDDEN_PATTERNS = [
 ]
 GFX_RE = re.compile(r"\bGFX_[A-Za-z0-9_]+\b")
 LOC_KEY_RE = re.compile(r'^\s*([A-Za-z0-9_.\-]+)\s*:\d*\s*"')
+LOC_STRICT_LINE_RE = re.compile(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"(.*)"\s*(?:#.*)?$')
+LOC_HDR_LINE_RE = re.compile(r"^\s*l_(english|simp_chinese):\s*(?:#.*)?$")
 SCOPE_ITER_PREFIXES = ("any_", "all_", "every_", "random_")
 BUILTIN_SCOPE_ITERATORS: frozenset[str] = frozenset(
     {
@@ -323,22 +450,150 @@ def index_root_symbols(root: Path, exclude_relpaths: set[str] | None = None) -> 
     return idx
 
 
+LOC_KEY_VAL_RE = re.compile(r'^\s*([A-Za-z0-9_.\-]+)\s*:\d*\s*"((?:[^"\\]|\\.)*)"')
+
+
 def parse_loc_file(path: Path) -> tuple[str | None, dict[str, int]]:
+    lang, keys, _, _ = parse_loc_file_strict(path)
+    return lang, keys
+
+
+def parse_loc_file_with_values(path: Path) -> tuple[str | None, dict[str, int], dict[str, str]]:
+    lang, keys, values, _ = parse_loc_file_strict(path)
+    return lang, keys, values
+
+
+def parse_loc_file_strict(
+    path: Path,
+) -> tuple[str | None, dict[str, int], dict[str, str], tuple[int, str] | None]:
+    """Parse HOI4 .yml strictly: stop indexing after the first malformed line (matching HOI4 C++ loader)."""
     raw = path.read_bytes()
     text = raw[3:].decode("utf-8") if raw.startswith(b"\xef\xbb\xbf") else raw.decode("utf-8")
     lang: str | None = None
     keys: dict[str, int] = {}
+    values: dict[str, str] = {}
+    first_bad: tuple[int, str] | None = None
     for lineno, line in enumerate(text.splitlines(), 1):
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue
-        if lang is None and stripped.startswith("l_") and stripped.endswith(":"):
-            lang = stripped[:-1]
+        if lang is None and LOC_HDR_LINE_RE.match(line):
+            lang = stripped.split(":", 1)[0].strip()
             continue
-        m = LOC_KEY_RE.match(line)
-        if m:
-            keys[m.group(1)] = lineno
-    return lang, keys
+        m_strict = LOC_STRICT_LINE_RE.match(line)
+        if not m_strict:
+            first_bad = (lineno, stripped[:80])
+            break
+        k, v = m_strict.group(1), m_strict.group(2)
+        keys[k] = lineno
+        values[k] = v
+    return lang, keys, values, first_bad
+
+
+def clean_cn_desc_text(val: str) -> str:
+    s = val.replace("\\n", "")
+    s = re.sub(r"§.", "", s)
+    s = re.sub(r"£[^£]+£", "", s)
+    s = re.sub(r"\s+", "", s)
+    return s
+
+
+def index_focus_xy(root: Path, exclude_relpaths: set[str] | None = None) -> dict[str, tuple[int, int, str | None]]:
+    """Map focus_id -> (x, y, relative_position_id) for resolving absolute (x, y) coordinates."""
+    excl = {p.lower() for p in (exclude_relpaths or set())}
+    pos: dict[str, tuple[int, int, str | None]] = {}
+    nf_dir = root / "common" / "national_focus"
+    if not nf_dir.is_dir():
+        return pos
+    for fp in sorted(nf_dir.glob("*.txt")):
+        if rel_posix(fp, root).lower() in excl:
+            continue
+        for n in parse_file(fp):
+            targets: list[Node] = []
+            if n.key in ("shared_focus", "joint_focus") and isinstance(n.value, list):
+                targets.append(n)
+            elif n.key == "focus_tree" and isinstance(n.value, list):
+                targets.extend(get_nodes(children_of(n), "focus"))
+            for f in targets:
+                kids = children_of(f)
+                fid = first_scalar(kids, "id")
+                x_raw = first_scalar(kids, "x")
+                y_raw = first_scalar(kids, "y")
+                rel_id = first_scalar(kids, "relative_position_id")
+                if fid and x_raw is not None and y_raw is not None:
+                    try:
+                        pos[fid] = (int(float(x_raw)), int(float(y_raw)), rel_id)
+                    except ValueError:
+                        pass
+    return pos
+
+
+def resolve_abs_xy(fid: str, xy_map: dict[str, tuple[int, int, str | None]]) -> tuple[int, int] | None:
+    seen: set[str] = set()
+    cur: str | None = fid
+    total_x = 0
+    total_y = 0
+    while cur is not None:
+        if cur in seen or cur not in xy_map:
+            return None
+        seen.add(cur)
+        x_val, y_val, rel_id = xy_map[cur]
+        total_x += x_val
+        total_y += y_val
+        cur = rel_id
+    return (total_x, total_y)
+
+
+def find_duplicate_focus_writes(block_nodes: list[Node]) -> list[tuple[str, str]]:
+    """Detect duplicate BoP or persistent variable writes in the same sequential execution block.
+
+    Flattens hidden_effect into its enclosing sequential block while inspecting conditional
+    branches (if/else_if/else/random_list), effect_tooltip, and nested scopes independently
+    to avoid false positives on mutually exclusive branches or tooltip previews.
+    """
+    dups: list[tuple[str, str]] = []
+    bop_counts: Counter[str] = Counter()
+    var_counts: Counter[str] = Counter()
+    nested_blocks: list[list[Node]] = []
+
+    def _collect_seq(nodes: list[Node]) -> None:
+        for ch in nodes:
+            if not ch.key or not isinstance(ch.value, list):
+                continue
+            if ch.key == "hidden_effect":
+                _collect_seq(children_of(ch))
+            elif ch.key == "add_power_balance_value":
+                bid = first_scalar(children_of(ch), "id") or "<default>"
+                bop_counts[bid] += 1
+            elif ch.key in ("set_variable", "add_to_variable", "subtract_from_variable"):
+                vname = extract_written_name(ch)
+                if vname:
+                    var_counts[vname] += 1
+            else:
+                nested_blocks.append(children_of(ch))
+
+    _collect_seq(block_nodes)
+    for bid, cnt in sorted(bop_counts.items()):
+        if cnt > 1:
+            dups.append(("bop", f"{bid} (x{cnt})"))
+    for vname, cnt in sorted(var_counts.items()):
+        if cnt > 1:
+            dups.append(("var", f"{vname} (x{cnt})"))
+    for sub in nested_blocks:
+        dups.extend(find_duplicate_focus_writes(sub))
+    return dups
+
+
+def index_gui_window_names(roots: list[Path | None]) -> set[str]:
+    names: set[str] = set()
+    for root in roots:
+        if not root or not (root / "interface").is_dir():
+            continue
+        for fp in sorted((root / "interface").rglob("*.gui")):
+            raw = fp.read_text(encoding="utf-8", errors="ignore")
+            for m in re.finditer(r'containerWindowType\s*=\s*\{[^{}]*?name\s*=\s*"([^"]+)"', raw, re.S):
+                names.add(m.group(1))
+    return names
 
 
 def extract_written_name(node: Node) -> str | None:
@@ -411,6 +666,28 @@ def resolve_abs_x(fid: str, pos_map: dict[str, tuple[int, str | None]]) -> int |
     return total
 
 
+def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) -> bool:
+    """Identify previously merged DHGE overlay files inside release_standalone/ShatteredDawn."""
+    fname = rel_l.rsplit("/", 1)[-1]
+    if fname.startswith(("dhge_", "zzz_dhge_")) or rel_l == "credits_and_attribution.md":
+        return True
+    if rel_l.startswith("history/countries/"):
+        m_hc = re.match(r"^([a-z0-9]{3})\s*-\s*.+\.txt$", fname)
+        if m_hc and m_hc.group(1) in overlay_tags_lower:
+            return True
+    elif rel_l.startswith("history/units/"):
+        m_hu = re.match(r"^([a-z0-9]{3})_.+\.txt$", fname)
+        if m_hu and m_hu.group(1) in overlay_tags_lower:
+            return True
+    elif rel_l.startswith("gfx/flags/") and fname.endswith(".tga"):
+        stem = fname[:-4]
+        if stem in overlay_tags_lower or stem in ("kor_govgen", "twg_govgen"):
+            return True
+        if any(stem.startswith(f"{t}_") for t in overlay_tags_lower):
+            return True
+    return False
+
+
 def check_mod(
     mod_dir: Path,
     dh_dir: Path,
@@ -426,11 +703,31 @@ def check_mod(
     if not mod_dir.is_dir():
         return {"ok": False, "errors": [f"Mod directory does not exist: {mod_dir}"], "warnings": [], "stats": {}}
 
+    # Auto-fallback from missing Workshop DH_DIR to intact standalone merged base when available
+    if not dh_dir.is_dir() and dh_dir == DEFAULT_DH_DIR and DEFAULT_STANDALONE_BASE_DIR.is_dir():
+        dh_dir = DEFAULT_STANDALONE_BASE_DIR
+
     hooks = load_hooks_whitelist(hooks_path) if hooks_path else {}
+
+    # Detect whether dh_dir is a merged standalone package (contains DHGE_tags.txt)
+    is_standalone_base = (dh_dir / "common" / "country_tags" / "DHGE_tags.txt").is_file()
+    standalone_overlay_tags: set[str] = set()
+    if is_standalone_base:
+        for tfp in sorted((dh_dir / "common" / "country_tags").glob("DHGE_*.txt")):
+            for tn in parse_file(tfp):
+                if tn.key and re.fullmatch(r"[A-Z0-9]{3}", tn.key):
+                    standalone_overlay_tags.add(tn.key)
+    standalone_overlay_tags_l = {t.lower() for t in standalone_overlay_tags}
 
     # 1. Path collision check
     mod_files = [p for p in sorted(mod_dir.rglob("*")) if p.is_file()]
-    dh_paths = {rel_posix(p, dh_dir).lower() for p in dh_dir.rglob("*") if p.is_file()} if dh_dir.is_dir() else set()
+    dh_all_relpaths = {rel_posix(p, dh_dir).lower() for p in dh_dir.rglob("*") if p.is_file()} if dh_dir.is_dir() else set()
+    standalone_overlay_relpaths = (
+        {p for p in dh_all_relpaths if is_standalone_dhge_overlay_path(p, standalone_overlay_tags_l)}
+        if is_standalone_base
+        else set()
+    )
+    dh_paths = dh_all_relpaths - standalone_overlay_relpaths
     dh_cn_paths = (
         {rel_posix(p, dh_cn_dir).lower() for p in dh_cn_dir.rglob("*") if p.is_file()}
         if dh_cn_dir and dh_cn_dir.is_dir()
@@ -440,6 +737,11 @@ def check_mod(
     for fp in mod_files:
         rel = rel_posix(fp, mod_dir)
         rel_l = rel.lower()
+        if rel_l.startswith("history/states/") and fp.suffix.lower() == ".txt" and rel_l not in CONTROLLED_NW_STATE_WHITELIST:
+            errors.append(
+                f"[state-whitelist] {rel} is outside the controlled 5-state Northwest whitelist "
+                f"({sorted(p.split('/')[-1] for p in CONTROLLED_NW_STATE_WHITELIST)})"
+            )
         if rel_l in dh_paths and rel_l not in ALLOWED_COLLISION_PATHS:
             errors.append(f"[collision] {rel} collides with Darkest Hour file")
         if rel_l in dh_cn_paths and rel_l not in ALLOWED_COLLISION_PATHS:
@@ -534,8 +836,16 @@ def check_mod(
             if re.search(r"(kaiserredux|\bkaiserreich\b|\bkx\b|\bkr\b|\btno\b|kx)", text, re.IGNORECASE):
                 errors.append(f"[third-party-mod-ref] Third-party mod reference (KX/KR/TNO/Kaiserredux/Kaiserreich) found in {rel}")
             for lineno, line in enumerate(text.splitlines(), 1):
-                m_val = re.match(r'^\s*[A-Za-z0-9_.\-]+\s*:\d*\s*"((?:[^"\\]|\\.)*)"', line)
-                if m_val and re.search(r"@(?![A-Z][A-Z0-9]{2}\b)", m_val.group(1)):
+                st_ln = line.strip()
+                if not st_ln or st_ln.startswith("#") or LOC_HDR_LINE_RE.match(line):
+                    continue
+                m_strict = LOC_STRICT_LINE_RE.match(line)
+                if not m_strict:
+                    errors.append(
+                        f"[loc-line-format] {rel} (line {lineno}): malformed .yml line breaks HOI4 loader for all subsequent keys: {st_ln[:80]}"
+                    )
+                    break
+                if re.search(r"@(?![A-Z][A-Z0-9]{2}\b)", m_strict.group(2)):
                     warnings.append(
                         f"[loc-at] {rel} (line {lineno}): '@' not followed by a 3-char country tag is parsed as a "
                         "flag icon in HOI4 and swallows the next 3 characters; use another separator"
@@ -555,15 +865,21 @@ def check_mod(
                 rel_l.startswith("history/countries/")
                 and bool(re.match(r"^[A-Z0-9]{3}\s*-\s*.+\.txt$", fp.name))
             )
+            is_custom_tag_oob = (
+                rel_l.startswith("history/units/")
+                and bool(re.match(r"^[A-Z0-9]{3}_.+\.txt$", fp.name))
+            )
             if (
                 fp.suffix.lower() in (".txt", ".gfx", ".gui", ".yml")
                 or (fp.suffix.lower() == ".lua" and rel_l.startswith("common/defines/"))
-            ) and not fp.name.startswith(PREFIX) and not is_custom_tag_history:
+            ) and not fp.name.startswith(PREFIX) and not is_custom_tag_history and not is_custom_tag_oob:
                 errors.append(f"[prefix] New file {rel} must start with '{PREFIX}'")
 
-    # 5. Build DH + Vanilla GFX + Mod symbol index
-    dh_idx_all = index_root_symbols(dh_dir)
-    dh_idx_without_ger_focus = index_root_symbols(dh_dir, exclude_relpaths={"common/national_focus/ger_focus.txt"})
+    # 5. Build DH + Vanilla GFX + Mod symbol index (excluding previously merged DHGE overlay if using standalone base)
+    dh_excl_all = standalone_overlay_relpaths
+    dh_excl_no_ger = standalone_overlay_relpaths | {"common/national_focus/ger_focus.txt"}
+    dh_idx_all = index_root_symbols(dh_dir, exclude_relpaths=dh_excl_all)
+    dh_idx_without_ger_focus = index_root_symbols(dh_dir, exclude_relpaths=dh_excl_no_ger)
     mod_idx_new = index_root_symbols(mod_dir, exclude_relpaths={"common/national_focus/ger_focus.txt"})
     mod_idx_all = index_root_symbols(mod_dir)
     vanilla_gfx = index_gfx_only(game_dir)
@@ -582,12 +898,104 @@ def check_mod(
     valid_subunits: set[str] = set()
     if (dh_dir / "common" / "units").is_dir():
         for uf in (dh_dir / "common" / "units").glob("*.txt"):
+            if is_standalone_base and uf.name.lower().startswith("dhge_"):
+                continue
             for m_su in re.finditer(r"^\t([a-z][a-z0-9_]+)\s*=\s*\{", uf.read_text(encoding="utf-8", errors="ignore"), re.M):
                 valid_subunits.add(m_su.group(1))
+    # Index DH valid sub-ideologies and concrete equipment IDs
+    valid_sub_ideologies: set[str] = set()
+    if (dh_dir / "common" / "ideologies").is_dir():
+        for ifp in (dh_dir / "common" / "ideologies").glob("*.txt"):
+            if is_standalone_base and ifp.name.lower().startswith("dhge_"):
+                continue
+            itxt = re.sub(r"#[^\n]*", "", ifp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for m_ty in re.finditer(r"\btypes\s*=\s*\{", itxt):
+                d_b = 0
+                pos = m_ty.end() - 1
+                while pos < len(itxt):
+                    if itxt[pos] == "{":
+                        d_b += 1
+                    elif itxt[pos] == "}":
+                        d_b -= 1
+                        if d_b == 0:
+                            break
+                    pos += 1
+                body_ty = itxt[m_ty.end():pos]
+                d_in = 0
+                for tok_m in re.finditer(r"([A-Za-z0-9_]+)\s*=\s*\{|\{|\}", body_ty):
+                    s_tok = tok_m.group(0)
+                    if s_tok == "{":
+                        d_in += 1
+                    elif s_tok == "}":
+                        d_in -= 1
+                    else:
+                        if d_in == 0:
+                            valid_sub_ideologies.add(tok_m.group(1))
+                        d_in += 1
+    valid_equipment_ids: set[str] = set()
+    if (dh_dir / "common" / "units" / "equipment").is_dir():
+        for efp in (dh_dir / "common" / "units" / "equipment").rglob("*.txt"):
+            if is_standalone_base and efp.name.lower().startswith("dhge_"):
+                continue
+            etxt = re.sub(r"#[^\n]*", "", efp.read_text(encoding="utf-8-sig", errors="ignore"))
+            m_eq_root = re.search(r"\bequipments\s*=\s*\{", etxt)
+            if not m_eq_root:
+                continue
+            body_eq = etxt[m_eq_root.end():]
+            d_in = 0
+            for tok_m in re.finditer(r"([A-Za-z0-9_]+)\s*=\s*\{|\{|\}", body_eq):
+                s_tok = tok_m.group(0)
+                if s_tok == "{":
+                    d_in += 1
+                elif s_tok == "}":
+                    d_in -= 1
+                    if d_in < 0:
+                        break
+                else:
+                    if d_in == 0:
+                        valid_equipment_ids.add(tok_m.group(1))
+                    d_in += 1
+    # Index recruited characters and DHGE advisor idea_tokens
+    recruited_chars: set[str] = set()
+    for r_dir in (
+        dh_dir / "history" / "countries",
+        dh_dir / "history" / "general",
+        mod_dir / "history" / "countries",
+        mod_dir / "history" / "general",
+    ):
+        if r_dir.is_dir():
+            for rfp in r_dir.glob("*.txt"):
+                if r_dir.parent.parent == dh_dir and rel_posix(rfp, dh_dir).lower() in standalone_overlay_relpaths:
+                    continue
+                for rm in re.finditer(
+                    r"\brecruit_character\s*=\s*([A-Za-z0-9_]+)",
+                    rfp.read_text(encoding="utf-8-sig", errors="ignore"),
+                ):
+                    recruited_chars.add(rm.group(1))
+    mod_char_idea_owner: dict[str, str] = {}
+    if (mod_dir / "common" / "characters").is_dir():
+        for cfp in sorted((mod_dir / "common" / "characters").glob("*.txt")):
+            ctxt = cfp.read_text(encoding="utf-8-sig", errors="ignore")
+            for im in re.finditer(r"\bidea_token\s*=\s*([A-Za-z0-9_]+)", ctxt):
+                cm = list(re.finditer(r"^\t([A-Za-z0-9_]+)\s*=\s*\{", ctxt[:im.start()], re.M))
+                if cm:
+                    mod_char_idea_owner[im.group(1)] = cm[-1].group(1)
+    dynamic_advisor_role_tokens: set[str] = set()
+    for afp in sorted(mod_dir.rglob("*.txt")):
+        atxt = afp.read_text(encoding="utf-8-sig", errors="ignore")
+        if "add_advisor_role" not in atxt:
+            continue
+        for am in re.finditer(r"\badd_advisor_role\s*=\s*\{", atxt):
+            chunk = atxt[am.start():am.start() + 600]
+            im = re.search(r"\bidea_token\s*=\s*([A-Za-z0-9_]+)", chunk)
+            if im:
+                dynamic_advisor_role_tokens.add(im.group(1))
     sprite_textures: dict[str, str] = {}
     for base_d in (dh_dir, mod_dir):
         if (base_d / "interface").is_dir():
             for gf in (base_d / "interface").rglob("*.gfx"):
+                if base_d == dh_dir and rel_posix(gf, dh_dir).lower() in standalone_overlay_relpaths:
+                    continue
                 gtxt = gf.read_text(encoding="utf-8", errors="ignore")
                 for m_sp in re.finditer(r"spriteType\s*=\s*\{(.*?)\}", gtxt, re.S):
                     blk = m_sp.group(1)
@@ -597,9 +1005,12 @@ def check_mod(
                         tex_rel = mt.group(1).replace("\\", "/")
                         sprite_textures[mn.group(1)] = tex_rel
                         if base_d == mod_dir:
+                            dh_has_tex = (dh_dir / tex_rel).is_file() and (
+                                not is_standalone_base or tex_rel.lower() not in standalone_overlay_relpaths
+                            )
                             tex_exists = (
                                 (mod_dir / tex_rel).is_file()
-                                or (dh_dir / tex_rel).is_file()
+                                or dh_has_tex
                                 or (game_dir is not None and (game_dir / tex_rel).is_file())
                             )
                             if not tex_exists:
@@ -607,9 +1018,9 @@ def check_mod(
                                     f"[gfx-tex] {rel_posix(gf, mod_dir)}: sprite '{mn.group(1)}' textureFile '{tex_rel}' not found in mod, DH, or vanilla"
                                 )
 
-    focus_pos_map = index_focus_positions(dh_dir, exclude_relpaths={"common/national_focus/ger_focus.txt"})
+    focus_pos_map = index_focus_positions(dh_dir, exclude_relpaths=dh_excl_no_ger)
     if not ger_focus_mod.is_file():
-        focus_pos_map.update(index_focus_positions(dh_dir))
+        focus_pos_map.update(index_focus_positions(dh_dir, exclude_relpaths=dh_excl_all))
     focus_pos_map.update(index_focus_positions(mod_dir))
 
     # 6. Duplicate IDs + Prefix checks across Mod new files
@@ -837,8 +1248,11 @@ def check_mod(
         )
         for lineno, line in enumerate(raw_text.splitlines(), 1):
             no_cmt = line.split("#", 1)[0]
-            if "create_unit" in no_cmt and "division" in no_cmt:
-                m_div = re.search(r'division\s*=\s*"(.*)"\s*(?:owner|allow_spawning|prioritize_location|\})', no_cmt)
+            if "division" in no_cmt:
+                m_div = re.search(
+                    r'\bdivision\s*=\s*"(.*)"(?:\s*(?:owner|allow_spawning|prioritize_location|\})|\s*$)',
+                    no_cmt,
+                )
                 if m_div:
                     inner = m_div.group(1)
                     if re.search(r'(?<!\\)"', inner):
@@ -846,6 +1260,10 @@ def check_mod(
                             f"[create-unit-quote] {rel} (line {lineno}): unescaped double quote inside create_unit division string"
                         )
             code_part = re.sub(r'"(?:\\.|[^"\\])*"', '""', no_cmt)
+            if re.search(r"\bhas_command_power\b", code_part):
+                errors.append(
+                    f"[invalid-trigger] {rel} (line {lineno}): 'has_command_power' is not a valid HOI4 trigger; use 'command_power'"
+                )
             if ">=" in code_part or "<=" in code_part:
                 errors.append(
                     f"[syntax] {rel} (line {lineno}): unsupported operator '>=' or '<=' in Clausewitz script; "
@@ -865,12 +1283,18 @@ def check_mod(
                 f"[focus-default] {rel}: custom focus tree must use 'default = no' (conflicts with DH generic_focus default = yes)"
             )
         for m_eq in re.finditer(
-            r"add_equipment_to_stockpile\s*=\s*\{[^}]*?\btype\s*=\s*(infantry_equipment|artillery_equipment|anti_air_equipment|support_equipment|motorized_equipment|convoy)\b",
+            r"add_equipment_to_stockpile\s*=\s*\{[^}]*?\btype\s*=\s*([A-Za-z0-9_]+)\b",
             no_comments,
         ):
-            errors.append(
-                f"[equip-archetype] {rel}: add_equipment_to_stockpile uses bare archetype '{m_eq.group(1)}'; use a concrete DH equipment variant"
-            )
+            eq_id = m_eq.group(1)
+            if eq_id in ("infantry_equipment", "artillery_equipment", "anti_air_equipment", "support_equipment", "motorized_equipment", "convoy"):
+                errors.append(
+                    f"[equip-archetype] {rel}: add_equipment_to_stockpile uses bare archetype '{eq_id}'; use a concrete DH equipment variant"
+                )
+            elif valid_equipment_ids and eq_id not in valid_equipment_ids:
+                errors.append(
+                    f"[invalid-equip] {rel}: add_equipment_to_stockpile uses unknown DH equipment '{eq_id}'"
+                )
         for gfx in sorted(set(GFX_RE.findall(no_comments))):
             if gfx not in combined_gfx:
                 errors.append(f"[gfx-ref] {rel}: '{gfx}' not defined in DH or mod")
@@ -928,6 +1352,34 @@ def check_mod(
                                 errors.append(
                                     f"[subunit] {rel} (line {unit_node.line}): invalid DH subunit '{unit_node.key}' inside division_template.{grp_k}"
                                 )
+            # Validate country_leader sub-ideologies against DH common/ideologies/
+            if n.key == "country_leader" and isinstance(n.value, list) and valid_sub_ideologies:
+                sub_ideo = first_scalar(children_of(n), "ideology")
+                if sub_ideo and sub_ideo not in valid_sub_ideologies:
+                    errors.append(
+                        f"[invalid-ideology] {rel} (line {n.line}): '{sub_ideo}' is not a valid DH country_leader sub-ideology"
+                    )
+            # Reject bare DHGE_* scripted_effect invocations directly inside on_startup.effect (None scope)
+            if rel_l.startswith("common/on_actions/") and n.key == "on_startup" and isinstance(n.value, list):
+                for eff_n in get_nodes(children_of(n), "effect"):
+                    for ch in children_of(eff_n):
+                        if ch.key and ch.key.startswith(PREFIX) and isinstance(ch.value, str) and strip_quotes(ch.value) == "yes":
+                            errors.append(
+                                f"[on-startup-scope] {rel} (line {ch.line}): bare scripted_effect '{ch.key}' inside on_startup.effect runs in None scope; wrap in a country scope"
+                            )
+            # Validate activate_advisor = DHGE_* is defined in common/characters/ + recruited (or add_advisor_role)
+            if n.key == "activate_advisor" and isinstance(n.value, str):
+                adv_tok = strip_quotes(n.value)
+                if adv_tok.startswith(PREFIX) and adv_tok not in dynamic_advisor_role_tokens:
+                    owner_cid = mod_char_idea_owner.get(adv_tok)
+                    if not owner_cid:
+                        errors.append(
+                            f"[advisor-reg] {rel} (line {n.line}): activate_advisor '{adv_tok}' is not defined in mod/common/characters/ or add_advisor_role"
+                        )
+                    elif owner_cid not in recruited_chars:
+                        errors.append(
+                            f"[advisor-reg] {rel} (line {n.line}): activate_advisor '{adv_tok}' belongs to unrecruited character '{owner_cid}' (recruit in history/countries/ or history/general/)"
+                        )
             # Fired events
             if n.key in EVENT_TYPES:
                 if isinstance(n.value, str):
@@ -1049,7 +1501,7 @@ def check_mod(
             if sfp.suffix.lower() != ".txt":
                 continue
             srel = rel_posix(sfp, mod_dir)
-            if srel.lower().startswith("history/") or srel.lower() in ("common/national_focus/ger_focus.txt", "common/ai_strategy_plans/ger.txt", "events/yul_events.txt", "events/sino_japanese_conflict_events.txt"):
+            if srel.lower().startswith("history/") or srel.lower() in ("common/national_focus/ger_focus.txt", "common/ai_strategy_plans/ger.txt", "events/prc_events.txt", "events/yul_events.txt", "events/sino_japanese_conflict_events.txt"):
                 continue
             for tn in walk_nodes(parse_file(sfp)):
                 if tn.key == "add_tech_bonus" and isinstance(tn.value, list):
@@ -1114,7 +1566,7 @@ def check_mod(
         srel_l = srel.lower()
         if not (srel_l.startswith("common/") or srel_l.startswith("events/")):
             continue
-        if srel_l in ("common/national_focus/ger_focus.txt", "common/ai_strategy_plans/ger.txt", "events/yul_events.txt", "events/sino_japanese_conflict_events.txt"):
+        if srel_l in ("common/national_focus/ger_focus.txt", "common/ai_strategy_plans/ger.txt", "events/prc_events.txt", "events/yul_events.txt", "events/sino_japanese_conflict_events.txt"):
             continue
         _walk_exp_triggers(parse_file(sfp), srel)
         raw_lines = sfp.read_text(encoding="utf-8", errors="ignore").splitlines()
@@ -1135,9 +1587,15 @@ def check_mod(
     dh_naval_goal_dir = dh_dir / "common" / "ai_navy" / "goals"
     mod_naval_goal_dir = mod_dir / "common" / "ai_navy" / "goals"
     if dh_naval_goal_dir.is_dir() and mod_naval_goal_dir.is_dir():
-        dh_naval_files = {p.name.lower() for p in dh_naval_goal_dir.glob("*.txt")}
+        dh_naval_files = {
+            p.name.lower()
+            for p in dh_naval_goal_dir.glob("*.txt")
+            if not (is_standalone_base and p.name.lower().startswith("dhge_"))
+        }
         dh_naval_obj_types: set[str] = set()
         for gfp in dh_naval_goal_dir.glob("*.txt"):
+            if is_standalone_base and gfp.name.lower().startswith("dhge_"):
+                continue
             for gn in walk_nodes(parse_file(gfp)):
                 if gn.key == "objective_type" and isinstance(gn.value, str):
                     dh_naval_obj_types.add(strip_quotes(gn.value))
@@ -1172,7 +1630,7 @@ def check_mod(
         srel = rel_posix(sfp, mod_dir)
         srel_l = srel.lower()
         if sfp.suffix.lower() == ".txt" and (srel_l.startswith("common/") or srel_l.startswith("events/")):
-            if srel_l in ("common/national_focus/ger_focus.txt", "common/ai_strategy_plans/ger.txt", "events/yul_events.txt", "events/sino_japanese_conflict_events.txt"):
+            if srel_l in ("common/national_focus/ger_focus.txt", "common/ai_strategy_plans/ger.txt", "events/prc_events.txt", "events/yul_events.txt", "events/sino_japanese_conflict_events.txt"):
                 continue
             for lno, raw_ln in enumerate(sfp.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
                 code_ln = raw_ln.split("#", 1)[0]
@@ -1218,7 +1676,13 @@ def check_mod(
                     f"[ai-tpl-lock] common/ai_templates/DHGE_ai_templates.txt ({blk.key}): missing {len(missing_tags)} DH locked TAG(s) in blocked_for: {missing_tags[:8]}"
                 )
 
-    # 7d. Focus-tree v3.0.3 permanent regression guards (DH cost>=15, 0 flat GFX_DHGE_goal_* placeholders, Historical Mode lock on multi-fork trees)
+    # 7d. Focus-tree v3.0.3 / v1.1 permanent regression guards:
+    #   - [focus-icon-art]: 0 flat GFX_DHGE_goal_* placeholders
+    #   - [focus-cost-guard]: hard block cost<=6 (DH FPD=1) AND <=14d ratio > 30% on standard trees (>=20 focuses)
+    #   - [hist-path-guard]: Historical Mode lock on multi-fork trees
+    #   - [focus-dup-write]: global zero duplicate BoP / persistent variable writes in same focus execution block
+    #   - [focus-prereq-row]: zero same-row / upward cross-column prereq bugs on V11_QUALITY_TREES
+    #   - [inlay-window]: validate common/focus_inlay_windows/ definitions & focus_tree inlay_window references
     ger_alt_tree_ids = {
         "DHGE_GER_brown_revolution",
         "DHGE_GER_military_empire",
@@ -1226,40 +1690,180 @@ def check_mod(
         "DHGE_GER_red_germany",
         "DHGE_GER_final_struggle",
     }
+    focus_xy_map = index_focus_xy(dh_dir, exclude_relpaths=dh_excl_no_ger)
+    if not ger_focus_mod.is_file():
+        focus_xy_map.update(index_focus_xy(dh_dir, exclude_relpaths=dh_excl_all))
+    focus_xy_map.update(index_focus_xy(mod_dir))
+
+    # Index common/focus_inlay_windows/ across DH + Mod and validate mod definitions
+    defined_inlay_windows: set[str] = set()
+    for base_iw in (dh_dir, mod_dir):
+        iw_dir = base_iw / "common" / "focus_inlay_windows"
+        if iw_dir.is_dir():
+            for iw_fp in sorted(iw_dir.glob("*.txt")):
+                if base_iw == dh_dir and is_standalone_base and iw_fp.name.lower().startswith("dhge_"):
+                    continue
+                for wn in parse_file(iw_fp):
+                    if wn.key and isinstance(wn.value, list):
+                        defined_inlay_windows.add(wn.key)
+
+    mod_iw_dir = mod_dir / "common" / "focus_inlay_windows"
+    if mod_iw_dir.is_dir():
+        known_gui_windows = index_gui_window_names([game_dir, dh_dir, mod_dir])
+        seen_iw: dict[str, str] = {}
+        for iw_fp in sorted(mod_iw_dir.glob("*.txt")):
+            iw_rel = rel_posix(iw_fp, mod_dir)
+            for wn in parse_file(iw_fp):
+                if not wn.key or not isinstance(wn.value, list):
+                    continue
+                wid = wn.key
+                if not wid.startswith(PREFIX):
+                    errors.append(f"[prefix] {iw_rel}: focus_inlay_window '{wid}' lacks '{PREFIX}' prefix")
+                if wid.lower() in seen_iw:
+                    errors.append(f"[duplicate] focus_inlay_window '{wid}' duplicated in {iw_rel} and {seen_iw[wid.lower()]}")
+                else:
+                    seen_iw[wid.lower()] = iw_rel
+                wname = first_scalar(children_of(wn), "window_name")
+                if not wname:
+                    errors.append(f"[inlay-window] {iw_rel} ({wid}): missing required 'window_name'")
+                elif known_gui_windows and wname not in known_gui_windows:
+                    errors.append(
+                        f"[inlay-window] {iw_rel} ({wid}): window_name '{wname}' not found in any interface/*.gui"
+                    )
+
+    v11_tree_focus_ids: dict[str, list[str]] = {}
     nf_dir = mod_dir / "common" / "national_focus"
     if nf_dir.is_dir():
         for nf_fp in sorted(nf_dir.glob("DHGE_*.txt")):
             if nf_fp.name == "DHGE_titlebar_styles.txt":
                 continue
             nf_txt = nf_fp.read_text(encoding="utf-8-sig", errors="replace")
+            is_v11_quality = nf_fp.name in V11_QUALITY_TREES
+            if is_v11_quality:
+                v11_tree_focus_ids[nf_fp.name] = []
             if re.search(r"\bicon\s*=\s*GFX_DHGE_goal_", nf_txt):
                 errors.append(
                     f"[focus-icon-art] common/national_focus/{nf_fp.name}: uses flat placeholder GFX_DHGE_goal_* icon; use verified DH native goal sprites"
                 )
-            for tnode in parse_file(nf_fp):
+            parsed_nf = parse_file(nf_fp)
+            shared_tiny_fids: list[str] = []
+            for tnode in parsed_nf:
+                if tnode.key in ("shared_focus", "joint_focus") and isinstance(tnode.value, list):
+                    fkids = children_of(tnode)
+                    fid = first_scalar(fkids, "id") or "?"
+                    if is_v11_quality and fid != "?":
+                        v11_tree_focus_ids[nf_fp.name].append(fid)
+                    cv = first_scalar(fkids, "cost")
+                    if cv:
+                        try:
+                            if float(cv) <= 6.0:
+                                shared_tiny_fids.append(f"{fid}(cost={cv})")
+                        except ValueError:
+                            pass
+                    for eff_k in ("completion_reward", "select_effect"):
+                        for eff_blk in get_nodes(fkids, eff_k):
+                            dups = find_duplicate_focus_writes(children_of(eff_blk))
+                            if dups:
+                                desc_dups = [f"{k}:{v}" for k, v in dups[:6]]
+                                errors.append(
+                                    f"[focus-dup-write] common/national_focus/{nf_fp.name} ({fid}.{eff_k}): "
+                                    f"duplicate BoP/variable write(s) in same focus: {desc_dups}"
+                                )
+                    if is_v11_quality:
+                        f_xy = resolve_abs_xy(fid, focus_xy_map)
+                        if f_xy is not None:
+                            for pre in get_nodes(fkids, "prerequisite"):
+                                for pf in get_nodes(children_of(pre), "focus"):
+                                    pid = strip_quotes(pf.value) if isinstance(pf.value, str) else None
+                                    if pid:
+                                        p_xy = resolve_abs_xy(pid, focus_xy_map)
+                                        if p_xy is not None and f_xy[1] <= p_xy[1]:
+                                            errors.append(
+                                                f"[focus-prereq-row] common/national_focus/{nf_fp.name} ({fid}): "
+                                                f"prerequisite '{pid}' at y={p_xy[1]} >= focus y={f_xy[1]} (same-row or upward prerequisite)"
+                                            )
+                    continue
                 if tnode.key != "focus_tree":
                     continue
-                tid = first_scalar(children_of(tnode), "id") or nf_fp.stem
-                f_nodes = [c for c in children_of(tnode) if c.key == "focus"]
+                tkids = children_of(tnode)
+                tid = first_scalar(tkids, "id") or nf_fp.stem
+                for iw_ref in get_nodes(tkids, "inlay_window"):
+                    iw_kids = children_of(iw_ref)
+                    iw_id = first_scalar(iw_kids, "id")
+                    if not iw_id:
+                        errors.append(
+                            f"[inlay-window] common/national_focus/{nf_fp.name} ({tid}): inlay_window missing 'id'"
+                        )
+                    elif iw_id not in defined_inlay_windows:
+                        errors.append(
+                            f"[inlay-window] common/national_focus/{nf_fp.name} ({tid}): inlay_window '{iw_id}' not defined in common/focus_inlay_windows/"
+                        )
+                    pos_nodes = get_nodes(iw_kids, "position")
+                    if not pos_nodes or first_scalar(children_of(pos_nodes[0]), "x") is None or first_scalar(children_of(pos_nodes[0]), "y") is None:
+                        errors.append(
+                            f"[inlay-window] common/national_focus/{nf_fp.name} ({tid}): inlay_window '{iw_id or '?'}' missing position {{ x y }}"
+                        )
+                f_nodes = [c for c in tkids if c.key == "focus"]
                 tiny_fids = []
+                short_fids = []
                 has_y1_fork = False
                 for fn in f_nodes:
                     fkids = children_of(fn)
                     fid = first_scalar(fkids, "id") or "?"
+                    if is_v11_quality and fid != "?":
+                        v11_tree_focus_ids[nf_fp.name].append(fid)
                     cv = first_scalar(fkids, "cost")
-                    if cv and cv.isdigit() and int(cv) <= 14:
-                        tiny_fids.append(f"{fid}(cost={cv})")
+                    if cv:
+                        try:
+                            cval = float(cv)
+                            if cval <= 6.0:
+                                tiny_fids.append(f"{fid}(cost={cv})")
+                            if cval <= 14.0:
+                                short_fids.append(f"{fid}(cost={cv})")
+                        except ValueError:
+                            pass
                     yv = first_scalar(fkids, "y")
                     if yv == "1" and any(c.key == "mutually_exclusive" for c in fkids):
                         has_y1_fork = True
+                    for eff_k in ("completion_reward", "select_effect"):
+                        for eff_blk in get_nodes(fkids, eff_k):
+                            dups = find_duplicate_focus_writes(children_of(eff_blk))
+                            if dups:
+                                desc_dups = [f"{k}:{v}" for k, v in dups[:6]]
+                                errors.append(
+                                    f"[focus-dup-write] common/national_focus/{nf_fp.name} ({fid}.{eff_k}): "
+                                    f"duplicate BoP/variable write(s) in same focus: {desc_dups}"
+                                )
+                    if is_v11_quality:
+                        f_xy = resolve_abs_xy(fid, focus_xy_map)
+                        if f_xy is not None:
+                            for pre in get_nodes(fkids, "prerequisite"):
+                                for pf in get_nodes(children_of(pre), "focus"):
+                                    pid = strip_quotes(pf.value) if isinstance(pf.value, str) else None
+                                    if pid:
+                                        p_xy = resolve_abs_xy(pid, focus_xy_map)
+                                        if p_xy is not None and f_xy[1] <= p_xy[1]:
+                                            errors.append(
+                                                f"[focus-prereq-row] common/national_focus/{nf_fp.name} ({fid}): "
+                                                f"prerequisite '{pid}' at y={p_xy[1]} >= focus y={f_xy[1]} (same-row or upward prerequisite)"
+                                            )
                 if tiny_fids:
                     errors.append(
-                        f"[focus-cost-guard] common/national_focus/{nf_fp.name} ({tid}): {len(tiny_fids)} focus(es) have cost<=14 (DH FOCUS_POINT_DAYS=1): {tiny_fids[:6]}"
+                        f"[focus-cost-guard] common/national_focus/{nf_fp.name} ({tid}): {len(tiny_fids)} focus(es) have cost<=6 (DH FOCUS_POINT_DAYS=1): {tiny_fids[:6]}"
+                    )
+                if len(f_nodes) >= 20 and (len(short_fids) / len(f_nodes)) > 0.30:
+                    errors.append(
+                        f"[focus-cost-guard] common/national_focus/{nf_fp.name} ({tid}): <=14d focus ratio "
+                        f"{len(short_fids)}/{len(f_nodes)} ({len(short_fids) * 100.0 / len(f_nodes):.1f}%) exceeds 30% cap on standard tree"
                     )
                 if has_y1_fork and tid not in ger_alt_tree_ids and "is_historical_focus_on" not in nf_txt:
                     errors.append(
                         f"[hist-path-guard] common/national_focus/{nf_fp.name} ({tid}): multi-branch political tree lacks is_historical_focus_on AI lock"
                     )
+            if shared_tiny_fids:
+                errors.append(
+                    f"[focus-cost-guard] common/national_focus/{nf_fp.name}: {len(shared_tiny_fids)} shared_focus(es) have cost<=6 (DH FOCUS_POINT_DAYS=1): {shared_tiny_fids[:6]}"
+                )
 
     # 7e. v3.0.4 Regression Guard: Every mod country idea must resolve to a real GFX_idea_* sprite (0 question marks)
     ideas_dir = mod_dir / "common" / "ideas"
@@ -1426,7 +2030,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0\b|\bv3\.0(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -1441,25 +2045,44 @@ def check_mod(
                 )
 
 
-    # 7b. [tag-collision-guard] Verify custom static TAGs never collide with DH tags/aliases & NEA is never in dominions
+    # 7h. [colors-guard] If mod overrides common/countries/colors.txt, ensure all DH TAG color entries are preserved
+    mod_colors_fp = mod_dir / "common" / "countries" / "colors.txt"
+    dh_colors_fp = dh_dir / "common" / "countries" / "colors.txt"
+    if mod_colors_fp.is_file() and dh_colors_fp.is_file():
+        dh_color_tags = {
+            n.key for n in parse_file(dh_colors_fp) if n.key and re.fullmatch(r"[A-Z0-9]{3}", n.key)
+        }
+        if is_standalone_base:
+            dh_color_tags -= standalone_overlay_tags
+        mod_color_tags = {
+            n.key for n in parse_file(mod_colors_fp) if n.key and re.fullmatch(r"[A-Z0-9]{3}", n.key)
+        }
+        dropped_colors = sorted(dh_color_tags - mod_color_tags)
+        if dropped_colors:
+            errors.append(
+                f"[colors-guard] common/countries/colors.txt dropped {len(dropped_colors)} DH TAG color(s): {dropped_colors[:10]}"
+            )
+
+    # 7i. [tag-collision-guard] Verify custom static TAGs never collide with DH tags/aliases & NEA is never in dominions
     dh_reserved_tags: set[str] = set()
     for tag_sub in ("common/country_tags", "common/country_tag_aliases"):
         d_dir = dh_dir / tag_sub
         if d_dir.is_dir():
             for tfp in sorted(d_dir.glob("*.txt")):
-                ttxt = tfp.read_text(encoding="utf-8-sig", errors="ignore")
-                for m in re.finditer(r"^\s*([A-Z0-9]{3})\s*=", ttxt, re.M):
-                    dh_reserved_tags.add(m.group(1))
+                if is_standalone_base and tfp.name.lower().startswith("dhge_"):
+                    continue
+                for tn in parse_file(tfp):
+                    if tn.key and re.fullmatch(r"[A-Z0-9]{3}", tn.key):
+                        dh_reserved_tags.add(tn.key)
     mod_tag_dir = mod_dir / "common" / "country_tags"
     if mod_tag_dir.is_dir():
         for tfp in sorted(mod_tag_dir.glob("*.txt")):
-            ttxt = tfp.read_text(encoding="utf-8-sig", errors="ignore")
-            for m in re.finditer(r"^\s*([A-Z0-9]{3})\s*=", ttxt, re.M):
-                tcode = m.group(1)
-                if tcode in dh_reserved_tags:
-                    errors.append(
-                        f"[tag-collision-guard] {rel_posix(tfp, mod_dir)} defines TAG '{tcode}' which collides with DH country_tags or country_tag_aliases"
-                    )
+            for tn in parse_file(tfp):
+                if tn.key and re.fullmatch(r"[A-Z0-9]{3}", tn.key):
+                    if tn.key in dh_reserved_tags:
+                        errors.append(
+                            f"[tag-collision-guard] {rel_posix(tfp, mod_dir)} defines TAG '{tn.key}' which collides with DH country_tags or country_tag_aliases"
+                        )
     for dom_rel in (
         "common/national_focus/DHGE_dominions_focus.txt",
         "common/decisions/categories/DHGE_phase4_categories.txt",
@@ -1472,9 +2095,10 @@ def check_mod(
                     f"[tag-collision-guard] {dom_rel} binds 'tag = NEA' (DH Northeastern Army China, NOT Newfoundland!)"
                 )
 
-    # 8. Localisation parity & focus coverage
+    # 8. Localisation parity, focus coverage, and v1.1 anti-filler desc/Mad-Libs guards
     en_keys: set[str] = set()
     cn_keys: set[str] = set()
+    cn_values: dict[str, str] = {}
     loc_dir = mod_dir / "localisation"
     if (loc_dir / "english").is_dir():
         for fp in sorted((loc_dir / "english").rglob("*_l_english.yml")):
@@ -1484,10 +2108,11 @@ def check_mod(
             en_keys |= set(keys)
     if (loc_dir / "simp_chinese").is_dir():
         for fp in sorted((loc_dir / "simp_chinese").rglob("*_l_simp_chinese.yml")):
-            lang, keys = parse_loc_file(fp)
+            lang, keys, vals = parse_loc_file_with_values(fp)
             if lang != "l_simp_chinese":
                 errors.append(f"[loc] {rel_posix(fp, mod_dir)} missing 'l_simp_chinese:' header")
             cn_keys |= set(keys)
+            cn_values.update(vals)
 
     only_en = sorted(en_keys - cn_keys)
     only_cn = sorted(cn_keys - en_keys)
@@ -1503,6 +2128,585 @@ def check_mod(
             if req_key not in cn_keys:
                 errors.append(f"[loc] New focus '{fid}' missing simp_chinese key '{req_key}'")
 
+    # 8a. Verify DHGE_* event, decision, and decision category keys exist in both EN and CN (post-break aware)
+    dhge_req_loc: dict[str, set[str]] = {}
+    for fp_l in mod_files:
+        rel_l_f = rel_posix(fp_l, mod_dir).lower()
+        if fp_l.suffix.lower() != ".txt":
+            continue
+        if rel_l_f.startswith("events/") and fp_l.name.startswith(PREFIX):
+            t_ev = re.sub(r"#[^\n]*", "", fp_l.read_text(encoding="utf-8-sig", errors="ignore"))
+            for m_k in re.finditer(r"\b(?:title|desc)\s*=\s*(DHGE_[A-Za-z0-9_.\-]+)\b", t_ev):
+                dhge_req_loc.setdefault(m_k.group(1), set()).add(rel_posix(fp_l, mod_dir))
+            for m_k in re.finditer(r"\boption\s*=\s*\{\s*name\s*=\s*(DHGE_[A-Za-z0-9_.\-]+)\b", t_ev):
+                dhge_req_loc.setdefault(m_k.group(1), set()).add(rel_posix(fp_l, mod_dir))
+        elif rel_l_f.startswith("common/decisions/categories/") and fp_l.name.startswith(PREFIX):
+            for dn in parse_file(fp_l):
+                if dn.key and dn.key.startswith(PREFIX) and isinstance(dn.value, list):
+                    dhge_req_loc.setdefault(dn.key, set()).add(rel_posix(fp_l, mod_dir))
+        elif rel_l_f.startswith("common/decisions/") and not rel_l_f.startswith("common/decisions/categories/") and fp_l.name.startswith(PREFIX):
+            for cat_n in parse_file(fp_l):
+                if isinstance(cat_n.value, list):
+                    for dec_n in children_of(cat_n):
+                        if dec_n.key and dec_n.key.startswith(PREFIX) and isinstance(dec_n.value, list):
+                            dhge_req_loc.setdefault(dec_n.key, set()).add(rel_posix(fp_l, mod_dir))
+    miss_en_extra = sorted(k for k in dhge_req_loc if k not in en_keys)
+    miss_cn_extra = sorted(k for k in dhge_req_loc if k not in cn_keys)
+    if miss_en_extra:
+        errors.append(f"[loc] Missing English keys for events/decisions ({len(miss_en_extra)}): {miss_en_extra[:10]}")
+    if miss_cn_extra:
+        errors.append(f"[loc] Missing simp_chinese keys for events/decisions ({len(miss_cn_extra)}): {miss_cn_extra[:10]}")
+
+    # 8b. Anti-filler CN description quality guards scoped to V11_QUALITY_TREES
+    for tree_fname, fids in sorted(v11_tree_focus_ids.items()):
+        cleaned_descs: list[tuple[str, str]] = []
+        for fid in fids:
+            dk = f"{fid}_desc"
+            if dk in cn_values:
+                cleaned_descs.append((fid, clean_cn_desc_text(cn_values[dk])))
+        if not cleaned_descs:
+            continue
+        lengths = [len(c) for _, c in cleaned_descs]
+        too_short = [f"{fid}({len(c)}c)" for fid, c in cleaned_descs if len(c) < 40]
+        if too_short:
+            errors.append(
+                f"[focus-desc-len] common/national_focus/{tree_fname}: {len(too_short)} focus(es) have CN desc < 40 chars: {too_short[:8]}"
+            )
+        med_len = statistics.median(lengths)
+        if med_len < 70:
+            errors.append(
+                f"[focus-desc-len] common/national_focus/{tree_fname}: median CN focus desc length {med_len:.1f} < 70 chars"
+            )
+        suffix_counts: Counter[str] = Counter(c[-18:] for _, c in cleaned_descs if len(c) >= 18)
+        repeated_suffixes = [(suf, cnt) for suf, cnt in suffix_counts.most_common() if cnt >= 5]
+        if repeated_suffixes:
+            sample = ", ".join(f"'{suf}'(x{cnt})" for suf, cnt in repeated_suffixes[:3])
+            errors.append(
+                f"[focus-madlibs] common/national_focus/{tree_fname}: repeated >=18-char CN suffix >=5 times: {sample}"
+            )
+
+    # 8c. v2.0.2 Permanent Regression Gates: [loc-cost-blocked], [tga-origin], [dm-tex], [promote-char], [dup-leader-role], [nap-guard]
+    # 8c-1. [loc-cost-blocked] Every custom_cost_text key must have <key> and <key>_blocked in EN and CN
+    dec_root = mod_dir / "common" / "decisions"
+    if dec_root.is_dir():
+        for dfp in sorted(dec_root.glob("*.txt")):
+            drel = rel_posix(dfp, mod_dir)
+            dtxt = re.sub(r"#[^\n]*", "", dfp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for m_cc in re.finditer(r"\bcustom_cost_text\s*=\s*([A-Za-z0-9_]+)\b", dtxt):
+                ck = m_cc.group(1)
+                for rk in (ck, f"{ck}_blocked"):
+                    if rk not in en_keys:
+                        errors.append(f"[loc-cost-blocked] {drel}: custom_cost_text key '{rk}' missing in English loc")
+                    if rk not in cn_keys:
+                        errors.append(f"[loc-cost-blocked] {drel}: custom_cost_text key '{rk}' missing in simp_chinese loc")
+
+    # 8c-2. [tga-origin] Uncompressed TGA flags in mod/gfx/flags must use Clausewitz bottom-left origin (desc & 0x20 == 0)
+    flags_root = mod_dir / "gfx" / "flags"
+    if flags_root.is_dir():
+        bad_tgas: list[str] = []
+        for tfp in sorted(flags_root.rglob("*.tga")):
+            hdr = tfp.read_bytes()[:18]
+            if len(hdr) == 18 and hdr[2] == 2 and (hdr[17] & 0x20):
+                bad_tgas.append(rel_posix(tfp, flags_root))
+        if bad_tgas:
+            errors.append(
+                f"[tga-origin] {len(bad_tgas)} flag TGA(s) use top-left origin (desc bit 0x20 set; renders upside-down in HOI4): {bad_tgas[:8]}"
+            )
+
+    # 8c-3. [dm-tex] Dynamic modifier icons must resolve to an existing texture file in mod, DH, or vanilla
+    dm_root = mod_dir / "common" / "dynamic_modifiers"
+    if dm_root.is_dir():
+        van_sprite_textures: dict[str, str] = {}
+        if game_dir is not None and (game_dir / "interface").is_dir():
+            for gf in (game_dir / "interface").rglob("*.gfx"):
+                gtxt = gf.read_text(encoding="utf-8", errors="ignore")
+                for m_sp in re.finditer(r"spriteType\s*=\s*\{(.*?)\}", gtxt, re.I | re.S):
+                    blk = m_sp.group(1)
+                    mn = re.search(r'name\s*=\s*"([^"]+)"', blk, re.I)
+                    mt = re.search(r'texturefile\s*=\s*"([^"]+)"', blk, re.I)
+                    if mn and mt and mn.group(1) not in van_sprite_textures:
+                        van_sprite_textures[mn.group(1)] = mt.group(1).replace("\\", "/")
+        all_sprite_tex = {**van_sprite_textures, **sprite_textures}
+        for dmfp in sorted(dm_root.glob("*.txt")):
+            dmrel = rel_posix(dmfp, mod_dir)
+            dmtxt = re.sub(r"#[^\n]*", "", dmfp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for m_ic in re.finditer(r"\bicon\s*=\s*\"?(GFX_[A-Za-z0-9_]+)\"?", dmtxt):
+                ic = m_ic.group(1)
+                tex = all_sprite_tex.get(ic)
+                if tex:
+                    tex_ok = (
+                        (mod_dir / tex).is_file()
+                        or (dh_dir / tex).is_file()
+                        or (game_dir is not None and (game_dir / tex).is_file())
+                    )
+                    if not tex_ok:
+                        errors.append(f"[dm-tex] {dmrel}: dynamic modifier icon '{ic}' texture '{tex}' missing on disk")
+                elif game_dir is not None and ic not in combined_gfx:
+                    errors.append(f"[dm-tex] {dmrel}: dynamic modifier icon '{ic}' sprite not defined")
+
+    # 8c-4 & 8c-5. [promote-char] & [dup-leader-role] Static character leader-role validation
+    char_cl_roles: dict[str, list[str]] = {}
+    for c_base in (dh_dir, mod_dir):
+        c_dir = c_base / "common" / "characters"
+        if not c_dir.is_dir():
+            continue
+        for cfp in sorted(c_dir.glob("*.txt")):
+            if c_base == dh_dir and rel_posix(cfp, dh_dir).lower() in standalone_overlay_relpaths:
+                continue
+            ctxt = re.sub(r"#[^\n]*", "", cfp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for cm in re.finditer(r"(?m)^\t([A-Za-z0-9_]+)\s*=\s*\{", ctxt):
+                cid = cm.group(1)
+                depth = 0
+                pos = cm.end() - 1
+                while pos < len(ctxt):
+                    if ctxt[pos] == "{":
+                        depth += 1
+                    elif ctxt[pos] == "}":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    pos += 1
+                cblk = ctxt[cm.end() - 1 : pos + 1]
+                ideos: list[str] = []
+                for clm in re.finditer(r"\bcountry_leader\s*=\s*\{", cblk):
+                    d2 = 0
+                    p2 = clm.end() - 1
+                    while p2 < len(cblk):
+                        if cblk[p2] == "{":
+                            d2 += 1
+                        elif cblk[p2] == "}":
+                            d2 -= 1
+                            if d2 == 0:
+                                break
+                        p2 += 1
+                    im = re.search(r"\bideology\s*=\s*([A-Za-z0-9_]+)", cblk[clm.end() - 1 : p2 + 1])
+                    if im:
+                        ideos.append(im.group(1))
+                char_cl_roles[cid] = ideos
+
+    for fp_chk in mod_files:
+        if fp_chk.suffix.lower() != ".txt":
+            continue
+        rel_chk = rel_posix(fp_chk, mod_dir)
+        if rel_chk.lower().startswith("history/"):
+            continue
+        txt_chk = re.sub(r"#[^\n]*", "", fp_chk.read_text(encoding="utf-8-sig", errors="ignore"))
+        if "promote_character" in txt_chk:
+            for pm in re.finditer(r"\bpromote_character\s*=\s*(\{[^}]+\}|[A-Za-z0-9_]+)", txt_chk):
+                arg = pm.group(1).strip()
+                if arg.startswith("{"):
+                    cm = re.search(r"\bcharacter\s*=\s*([A-Za-z0-9_]+)", arg)
+                    im = re.search(r"\bideology\s*=\s*([A-Za-z0-9_]+)", arg)
+                    cname = cm.group(1) if cm else None
+                    req_ideo = im.group(1) if im else None
+                else:
+                    cname = arg
+                    req_ideo = None
+                if not cname or cname not in char_cl_roles:
+                    continue
+                roles = char_cl_roles[cname]
+                pre_ctx = txt_chk[max(0, pm.start() - 200) : pm.start()]
+                if len(roles) > 1 and not req_ideo:
+                    errors.append(
+                        f"[promote-char] {rel_chk}: bare promote_character = {cname} ambiguous for multi-role character {roles}; specify ideology"
+                    )
+                elif len(roles) == 0 and "can_be_country_leader" not in pre_ctx and "add_country_leader_role" not in txt_chk[max(0, pm.start() - 600) : pm.start()]:
+                    errors.append(
+                        f"[promote-char] {rel_chk}: promote_character on '{cname}' which has 0 static country_leader roles and no can_be_country_leader guard"
+                    )
+        if "add_country_leader_role" in txt_chk:
+            for am in re.finditer(r"\badd_country_leader_role\s*=\s*\{", txt_chk):
+                d2 = 0
+                p2 = am.end() - 1
+                while p2 < len(txt_chk):
+                    if txt_chk[p2] == "{":
+                        d2 += 1
+                    elif txt_chk[p2] == "}":
+                        d2 -= 1
+                        if d2 == 0:
+                            break
+                    p2 += 1
+                ablk = txt_chk[am.end() - 1 : p2 + 1]
+                cm = re.search(r"\bcharacter\s*=\s*([A-Za-z0-9_]+)", ablk)
+                im = re.search(r"\bideology\s*=\s*([A-Za-z0-9_]+)", ablk)
+                if cm and im and im.group(1) in char_cl_roles.get(cm.group(1), []):
+                    errors.append(
+                        f"[dup-leader-role] {rel_chk}: add_country_leader_role duplicates existing '{im.group(1)}' role on '{cm.group(1)}'"
+                    )
+        # 8c-6. [nap-guard] Non-aggression pact activation outside history/ must be guarded against already-active pact
+        if "non_aggression_pact" in txt_chk:
+            for nm in re.finditer(r"\bdiplomatic_relation\s*=\s*\{([^}]*relation\s*=\s*non_aggression_pact[^}]*)\}", txt_chk, re.S):
+                if "active = yes" in nm.group(1):
+                    pre_ctx = txt_chk[max(0, nm.start() - 220) : nm.start()]
+                    if "has_non_aggression_pact_with" not in pre_ctx:
+                        errors.append(
+                            f"[nap-guard] {rel_chk}: unguarded diplomatic_relation non_aggression_pact active = yes without has_non_aggression_pact_with check"
+                        )
+
+    # 8d. v2.1.0 Permanent Regression Gates: [wargoal-date-guard], [advisor-small-portrait], [font-gfx-syntax], [ai-tpl-tech-guard]
+    # 8d-1. [wargoal-date-guard]: Non-Act2 DHGE focus create_wargoal calls must carry a date/war/historical guard and telemetry log
+    act2_wargoal_file_prefixes = (
+        "dhge_act2_",
+        "dhge_gcw_",
+        "dhge_cold_war_",
+        "dhge_europe_",
+        "dhge_eastasia_",
+        "dhge_med_",
+        "dhge_russia_",
+        "dhge_tofa_",
+        "dhge_sphere_",
+    )
+    wargoal_guard_re = re.compile(
+        r"\b(?:date\s*>|is_historical_focus_on\s*=\s*no|has_global_flag\s*=\s*(?:DHGE_act2|second_sino_japanese_war|sino_japanese_war|DHGE_ww2|DHGE_marco_polo|spanish_civil_war|DHGE_)|has_war_with\s*=|has_war\s*=\s*yes|DHGE_WARGOAL_EXEMPT)\b"
+    )
+    nf_dir_wg = mod_dir / "common" / "national_focus"
+    if nf_dir_wg.is_dir():
+        for ffp in sorted(nf_dir_wg.glob("DHGE_*.txt")):
+            frel = rel_posix(ffp, mod_dir)
+            fname_l = ffp.name.lower()
+            is_act2_file = fname_l.startswith(act2_wargoal_file_prefixes)
+            raw_ftxt = ffp.read_text(encoding="utf-8-sig", errors="ignore")
+            if "create_wargoal" not in raw_ftxt:
+                continue
+            for fm in re.finditer(r"(?m)^\t(?:focus|shared_focus|joint_focus)\s*=\s*\{", raw_ftxt):
+                d2 = 0
+                p2 = fm.end() - 1
+                while p2 < len(raw_ftxt):
+                    ch = raw_ftxt[p2]
+                    if ch == "{":
+                        d2 += 1
+                    elif ch == "}":
+                        d2 -= 1
+                        if d2 == 0:
+                            break
+                    p2 += 1
+                fblk = raw_ftxt[fm.start() : p2 + 1]
+                fblk_nc = re.sub(r"#[^\n]*", "", fblk)
+                if "create_wargoal" not in fblk_nc:
+                    continue
+                mid = re.search(r"\bid\s*=\s*([A-Za-z0-9_]+)", fblk_nc)
+                fid = mid.group(1) if mid else "<unknown>"
+                if not is_act2_file and not wargoal_guard_re.search(fblk):
+                    errors.append(
+                        f"[wargoal-date-guard] {frel}: focus '{fid}' has create_wargoal without date/war/historical guard"
+                    )
+                if "DHGE_WARGOAL" not in fblk_nc:
+                    errors.append(
+                        f"[wargoal-date-guard] {frel}: focus '{fid}' has create_wargoal without DHGE_WARGOAL telemetry log"
+                    )
+
+    ev_dir_wg = mod_dir / "events"
+    if ev_dir_wg.is_dir():
+        for efp in sorted(ev_dir_wg.rglob("DHGE_*.txt")):
+            erel = rel_posix(efp, mod_dir)
+            raw_etxt = efp.read_text(encoding="utf-8-sig", errors="ignore")
+            etxt_nc = re.sub(r"#[^\n]*", "", raw_etxt)
+            if "create_wargoal" not in etxt_nc:
+                continue
+            for m_wg in re.finditer(r"\bcreate_wargoal\s*=\s*\{", etxt_nc):
+                ctx_around = etxt_nc[max(0, m_wg.start() - 500) : min(len(etxt_nc), m_wg.end() + 200)]
+                if "DHGE_WARGOAL" not in ctx_around:
+                    errors.append(
+                        f"[wargoal-date-guard] {erel}: create_wargoal lacks nearby DHGE_WARGOAL telemetry log"
+                    )
+
+    # 8d-2. [advisor-small-portrait]: Characters receiving add_advisor_role in mod/ must have a small portrait defined or set_portraits
+    char_has_small: dict[str, bool] = {}
+    for c_base in (dh_dir, mod_dir):
+        c_dir = c_base / "common" / "characters"
+        if not c_dir.is_dir():
+            continue
+        for cfp in sorted(c_dir.glob("*.txt")):
+            if c_base == dh_dir and rel_posix(cfp, dh_dir).lower() in standalone_overlay_relpaths:
+                continue
+            ctxt = re.sub(r"#[^\n]*", "", cfp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for cm in re.finditer(r"(?m)^\t([A-Za-z0-9_]+)\s*=\s*\{", ctxt):
+                cid = cm.group(1)
+                d2 = 0
+                p2 = cm.end() - 1
+                while p2 < len(ctxt):
+                    if ctxt[p2] == "{":
+                        d2 += 1
+                    elif ctxt[p2] == "}":
+                        d2 -= 1
+                        if d2 == 0:
+                            break
+                    p2 += 1
+                cblk = ctxt[cm.end() - 1 : p2 + 1]
+                char_has_small[cid] = bool(re.search(r"\bsmall\s*=\s*\"?GFX_[A-Za-z0-9_]+\"?", cblk))
+
+    set_portraits_small_chars: set[str] = set()
+    for fp_sp in mod_files:
+        if fp_sp.suffix.lower() != ".txt":
+            continue
+        sp_txt = re.sub(r"#[^\n]*", "", fp_sp.read_text(encoding="utf-8-sig", errors="ignore"))
+        if "set_portraits" not in sp_txt:
+            continue
+        for sm in re.finditer(r"\bset_portraits\s*=\s*\{", sp_txt):
+            d2 = 0
+            p2 = sm.end() - 1
+            while p2 < len(sp_txt):
+                if sp_txt[p2] == "{":
+                    d2 += 1
+                elif sp_txt[p2] == "}":
+                    d2 -= 1
+                    if d2 == 0:
+                        break
+                p2 += 1
+            sblk = sp_txt[sm.end() - 1 : p2 + 1]
+            cm = re.search(r"\bcharacter\s*=\s*([A-Za-z0-9_]+)", sblk)
+            if cm and re.search(r"\bsmall\s*=\s*\"?GFX_[A-Za-z0-9_]+\"?", sblk):
+                set_portraits_small_chars.add(cm.group(1))
+
+    for fp_adv in mod_files:
+        if fp_adv.suffix.lower() != ".txt":
+            continue
+        rel_adv = rel_posix(fp_adv, mod_dir)
+        adv_txt = re.sub(r"#[^\n]*", "", fp_adv.read_text(encoding="utf-8-sig", errors="ignore"))
+        if "add_advisor_role" not in adv_txt:
+            continue
+        for am in re.finditer(r"\badd_advisor_role\s*=\s*\{", adv_txt):
+            d2 = 0
+            p2 = am.end() - 1
+            while p2 < len(adv_txt):
+                if adv_txt[p2] == "{":
+                    d2 += 1
+                elif adv_txt[p2] == "}":
+                    d2 -= 1
+                    if d2 == 0:
+                        break
+                p2 += 1
+            ablk = adv_txt[am.end() - 1 : p2 + 1]
+            cm = re.search(r"\bcharacter\s*=\s*([A-Za-z0-9_]+)", ablk)
+            if cm:
+                cid = cm.group(1)
+                if cid in char_has_small and not char_has_small[cid] and cid not in set_portraits_small_chars:
+                    errors.append(
+                        f"[advisor-small-portrait] {rel_adv}: add_advisor_role target '{cid}' lacks a small portrait in characters or set_portraits"
+                    )
+
+    # 8d-3. [font-gfx-syntax]: Validate core_chinese.gfx / load_screen.gfx / _Fonts.gfx for removed fonts & duplicate fontfiles
+    dead_removed_fonts = {"mapfont_small", "main_24", "messagelog", "vic_18s", "fps_font"}
+    for fgfx_name in ("core_chinese.gfx", "load_screen.gfx", "_Fonts.gfx"):
+        fgfx_fp = mod_dir / "interface" / fgfx_name
+        if not fgfx_fp.is_file():
+            continue
+        fgfx_rel = rel_posix(fgfx_fp, mod_dir)
+        fgfx_txt = re.sub(r"#[^\n]*", "", fgfx_fp.read_text(encoding="utf-8-sig", errors="ignore"))
+        if fgfx_name == "core_chinese.gfx":
+            for bm in re.finditer(r"\bbitmapfont_override\s*=\s*\{", fgfx_txt):
+                d2 = 0
+                p2 = bm.end() - 1
+                while p2 < len(fgfx_txt):
+                    if fgfx_txt[p2] == "{":
+                        d2 += 1
+                    elif fgfx_txt[p2] == "}":
+                        d2 -= 1
+                        if d2 == 0:
+                            break
+                    p2 += 1
+                bblk = fgfx_txt[bm.end() - 1 : p2 + 1]
+                nm = re.search(r'\bname\s*=\s*"([^"]+)"', bblk)
+                if nm and nm.group(1).lower() in dead_removed_fonts:
+                    errors.append(
+                        f"[font-gfx-syntax] {fgfx_rel}: bitmapfont_override references removed font '{nm.group(1)}'"
+                    )
+        for ffm in re.finditer(r"\bfontfiles\s*=\s*\{([^}]*)\}", fgfx_txt, re.S):
+            entries = re.findall(r'"([^"]+)"', ffm.group(1))
+            seen_ff: set[str] = set()
+            for ent in entries:
+                ent_l = ent.lower()
+                if ent_l in seen_ff:
+                    errors.append(
+                        f"[font-gfx-syntax] {fgfx_rel}: duplicate fontfile '{ent}' inside fontfiles block"
+                    )
+                seen_ff.add(ent_l)
+
+    # 8d-4. [ai-tpl-tech-guard]: Every mod/common/ai_templates/*.txt target_template using active=no subunits must check has_tech
+    locked_subunits: set[str] = {
+        "garrison",
+        "marine",
+        "mountaineers",
+        "paratrooper",
+        "motorized",
+        "motorized_artillery_battalion",
+        "engineer",
+        "recon",
+        "mot_recon",
+        "field_hospital",
+        "logistics_company",
+        "military_police",
+        "signal_company",
+        "maintenance_company",
+        "ranger_battalion",
+    }
+    units_dir = dh_dir / "common" / "units"
+    if units_dir.is_dir():
+        for ufp in sorted(units_dir.glob("*.txt")):
+            utxt = re.sub(r"#[^\n]*", "", ufp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for un in parse_text(utxt):
+                if un.key == "sub_units" and isinstance(un.value, list):
+                    for su in children_of(un):
+                        if su.key and isinstance(su.value, list):
+                            act = first_scalar(children_of(su), "active")
+                            if act and act.lower() == "no":
+                                locked_subunits.add(su.key)
+
+    aitpl_dir = mod_dir / "common" / "ai_templates"
+    if aitpl_dir.is_dir():
+        for tfp in sorted(aitpl_dir.glob("*.txt")):
+            trel = rel_posix(tfp, mod_dir)
+            ttxt = re.sub(r"#[^\n]*", "", tfp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for role_node in parse_text(ttxt):
+                if not role_node.key or not isinstance(role_node.value, list):
+                    continue
+                for sub_node in children_of(role_node):
+                    if not sub_node.key or not isinstance(sub_node.value, list):
+                        continue
+                    t_nodes = get_nodes(children_of(sub_node), "target_template")
+                    if not t_nodes:
+                        continue
+                    used_locked: set[str] = set()
+                    for tn in t_nodes:
+                        for sec in children_of(tn):
+                            if sec.key in ("regiments", "support") and isinstance(sec.value, list):
+                                for u_child in children_of(sec):
+                                    if u_child.key in locked_subunits:
+                                        used_locked.add(u_child.key)
+                    if not used_locked:
+                        continue
+                    has_tech_gate = False
+                    for check_scope in (role_node, sub_node):
+                        for gn in get_nodes(children_of(check_scope), "enable") + get_nodes(children_of(check_scope), "available") + get_nodes(children_of(check_scope), "upgrade_prio"):
+                            for wn in walk_nodes([gn]):
+                                if wn.key == "has_tech":
+                                    has_tech_gate = True
+                                    break
+                            if has_tech_gate:
+                                break
+                        if has_tech_gate:
+                            break
+                    # Allow explicit disabled templates (enable = { always = no })
+                    is_disabled = False
+                    for en in get_nodes(children_of(sub_node), "enable"):
+                        if first_scalar(children_of(en), "always") == "no":
+                            is_disabled = True
+                            break
+                    if not has_tech_gate and not is_disabled:
+                        errors.append(
+                            f"[ai-tpl-tech-guard] {trel}: template '{role_node.key}.{sub_node.key}' uses tech-locked subunit(s) {sorted(used_locked)[:5]} without any has_tech guard"
+                        )
+
+    # 8e. v2.1.1 Permanent Regression Gates: [font-luma-parity] & [ai-tpl-zero-prio]
+    # 8e-1. [font-luma-parity]: Every multi-fontfile bitmapfont/bitmapfont_override in mod/interface/*.gfx must have
+    #       matching glyph polarity (forbids pairing dark-baked <64 luma with light-baked >192 luma!)
+    try:
+        from PIL import Image as _PilImage
+        import numpy as _np
+    except ImportError:
+        _PilImage = None
+        _np = None
+
+    if _PilImage is not None and _np is not None:
+        _fnt_luma_cache: dict[str, float | None] = {}
+
+        def _measure_font_luma(stem: str) -> float | None:
+            st_l = stem.replace("\\", "/").lower()
+            if st_l.endswith(".fnt"):
+                st_l = st_l[:-4]
+            if st_l in _fnt_luma_cache:
+                return _fnt_luma_cache[st_l]
+            bases = [mod_dir, dh_dir]
+            if game_dir is not None:
+                bases.append(game_dir)
+            for b in bases:
+                if not b.is_dir():
+                    continue
+                fnt_fp = b / (st_l + ".fnt")
+                if not fnt_fp.is_file():
+                    continue
+                m_pg = re.search(r'file="([^"]+)"', fnt_fp.read_text(encoding="utf-8", errors="ignore"))
+                if not m_pg:
+                    continue
+                dds_name = m_pg.group(1)
+                for db in bases:
+                    dds_fp = db / "gfx" / "fonts" / dds_name
+                    if dds_fp.is_file():
+                        try:
+                            arr = _np.asarray(_PilImage.open(dds_fp).convert("RGBA"))
+                            mask = arr[:, :, 3] > 64
+                            if bool(mask.any()):
+                                rgb = arr[mask][:, :3].astype(float)
+                                luma = float((0.299 * rgb[:, 0] + 0.587 * rgb[:, 1] + 0.114 * rgb[:, 2]).mean())
+                                _fnt_luma_cache[st_l] = luma
+                                return luma
+                        except Exception:
+                            pass
+            _fnt_luma_cache[st_l] = None
+            return None
+
+        mod_iface_dir = mod_dir / "interface"
+        if mod_iface_dir.is_dir():
+            for gf_luma in sorted(mod_iface_dir.glob("*.gfx")):
+                grel = rel_posix(gf_luma, mod_dir)
+                gtxt = re.sub(r"#[^\n]*", "", gf_luma.read_text(encoding="utf-8-sig", errors="ignore"))
+                if "bitmapfont" not in gtxt.lower():
+                    continue
+                for bm in re.finditer(r"\bbitmapfont(?:_override)?\s*=\s*\{", gtxt):
+                    d2 = 0
+                    p2 = bm.end() - 1
+                    while p2 < len(gtxt):
+                        if gtxt[p2] == "{":
+                            d2 += 1
+                        elif gtxt[p2] == "}":
+                            d2 -= 1
+                            if d2 == 0:
+                                break
+                        p2 += 1
+                    bblk = gtxt[bm.end() - 1 : p2 + 1]
+                    nm = re.search(r'\bname\s*=\s*"([^"]+)"', bblk)
+                    ffm = re.search(r"\bfontfiles\s*=\s*\{([^}]*)\}", bblk, re.S)
+                    if not nm or not ffm:
+                        continue
+                    ffs = re.findall(r'"(gfx/fonts/[^"]+)"', ffm.group(1), re.I)
+                    if len(ffs) < 2:
+                        continue
+                    lumas: list[tuple[str, float]] = []
+                    for ff in ffs:
+                        lv = _measure_font_luma(ff)
+                        if lv is not None:
+                            lumas.append((ff.rsplit("/", 1)[-1], lv))
+                    if len(lumas) >= 2:
+                        min_l = min(v for _, v in lumas)
+                        max_l = max(v for _, v in lumas)
+                        if min_l < 64.0 and max_l > 192.0:
+                            desc = ", ".join(f"{k}={v:.1f}" for k, v in lumas)
+                            errors.append(
+                                f"[font-luma-parity] {grel}: font '{nm.group(1)}' mixes dark-baked (<64) and light-baked (>192) fontfiles ({desc})"
+                            )
+
+    # 8e-2. [ai-tpl-zero-prio]: Forbid role-level upgrade_prio factor = 0 on locked-AI flags (causes ChosenRole == -1 CTD in CAIMilitaryMinister!)
+    if aitpl_dir.is_dir():
+        lock_flag_names = {"AI_Using_Premade_Templates", "DHGE_ai_tpl_takeover_done", "AI_BALANCE_Debuffs"}
+        for tfp in sorted(aitpl_dir.glob("*.txt")):
+            trel = rel_posix(tfp, mod_dir)
+            ttxt = re.sub(r"#[^\n]*", "", tfp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for role_node in parse_text(ttxt):
+                if not role_node.key or not isinstance(role_node.value, list):
+                    continue
+                for up_node in get_nodes(children_of(role_node), "upgrade_prio"):
+                    for mod_node in get_nodes(children_of(up_node), "modifier"):
+                        fac = first_scalar(children_of(mod_node), "factor")
+                        if fac in ("0", "0.0", "0.00"):
+                            uses_lock = any(
+                                isinstance(wn.value, str) and strip_quotes(wn.value) in lock_flag_names
+                                for wn in walk_nodes([mod_node])
+                            )
+                            if uses_lock:
+                                errors.append(
+                                    f"[ai-tpl-zero-prio] {trel}: role '{role_node.key}' zeroes role-level upgrade_prio via factor = 0 on locked-AI flag (causes ChosenRole == -1 CTD; guard sub-template enable={{}} instead)"
+                                )
+
     return {
         "ok": len(errors) == 0,
         "errors": errors,
@@ -1513,6 +2717,8 @@ def check_mod(
             "dh_events_indexed": len(dh_idx_all["events"]),
             "dh_ideas_indexed": len(dh_idx_all["ideas"]),
             "dh_gfx_indexed": len(dh_idx_all["gfx"]),
+            "dh_reserved_tags": len(dh_reserved_tags),
+            "dh_standalone_fallback": is_standalone_base,
             "vanilla_gfx_indexed": len(vanilla_gfx),
             "mod_new_focuses": len(new_focus_ids),
             "loc_en_keys": len(en_keys),
