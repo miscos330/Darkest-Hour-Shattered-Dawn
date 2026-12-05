@@ -5272,11 +5272,317 @@ def _verify_v230_postwar_fiscal_decisions(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 24 (v2.4.1): common/on_actions/DH_Map_Modes_on_actions.txt
+#   Debounce 6x force_update_map_mode (mapmode =) calls on
+#   on_state_control_changed (7d DHGE_mm_upd_cd) and on_war (1d DHGE_mm_war_cd)
+#   to cut 1942 wartime tick spikes without altering map visuals.
+# ---------------------------------------------------------------------------
+
+V241_MM_STATE_OLD = (
+    "\ton_state_control_changed = {\n"
+    "\t\teffect = {\n"
+    "\t\t\tdh_map_mode_update_custom_map_modes_effects = yes\n"
+    "\t\t}\n"
+    "\t}"
+)
+
+V241_MM_STATE_NEW = (
+    "\t# [Shattered Dawn v2.4.1 Patch 24] 7-day global debounce on high-frequency wartime state flips\n"
+    "\ton_state_control_changed = {\n"
+    "\t\teffect = {\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { NOT = { has_global_flag = DHGE_mm_upd_cd } }\n"
+    "\t\t\t\tset_global_flag = { flag = DHGE_mm_upd_cd days = 7 value = 1 }\n"
+    "\t\t\t\tdh_map_mode_update_custom_map_modes_effects = yes\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t}"
+)
+
+V241_MM_WAR_OLD = (
+    "\ton_war = {\n"
+    "\t\teffect = {\n"
+    "\t\t\tdh_map_mode_update_custom_map_modes_effects = yes\n"
+    "\t\t}\n"
+    "\t}"
+)
+
+V241_MM_WAR_NEW = (
+    "\t# [Shattered Dawn v2.4.1 Patch 24] 1-day global debounce prevents faction war-join bursts\n"
+    "\ton_war = {\n"
+    "\t\teffect = {\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { NOT = { has_global_flag = DHGE_mm_war_cd } }\n"
+    "\t\t\t\tset_global_flag = { flag = DHGE_mm_war_cd days = 1 value = 1 }\n"
+    "\t\t\t\tdh_map_mode_update_custom_map_modes_effects = yes\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t}"
+)
+
+
+def _patch_v241_map_modes_debounce(out_mod: Path) -> int:
+    fp = out_mod / "common/on_actions/DH_Map_Modes_on_actions.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    nc = _strip_comments(text)
+    if "DHGE_mm_upd_cd" in nc and "DHGE_mm_war_cd" in nc and not has_bom:
+        return 0
+    new_text = text
+    changed = False
+    if "DHGE_mm_upd_cd" not in nc and new_text.count(V241_MM_STATE_OLD) == 1:
+        new_text = new_text.replace(V241_MM_STATE_OLD, V241_MM_STATE_NEW, 1)
+        changed = True
+    if "DHGE_mm_war_cd" not in nc and new_text.count(V241_MM_WAR_OLD) == 1:
+        new_text = new_text.replace(V241_MM_WAR_OLD, V241_MM_WAR_NEW, 1)
+        changed = True
+    if not changed and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "DH_Map_Modes_on_actions.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v241_map_modes_debounce(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/on_actions/DH_Map_Modes_on_actions.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("common/on_actions/DH_Map_Modes_on_actions.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("common/on_actions/DH_Map_Modes_on_actions.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    for tok in ("DHGE_mm_upd_cd", "days = 7", "DHGE_mm_war_cd", "days = 1"):
+        if tok not in nc:
+            errs.append(f"Unpatched DH_Map_Modes_on_actions.txt: missing Patch 24 token '{tok}'")
+    if re.search(r"\bmap_mode\s*=", nc):
+        errs.append("DH_Map_Modes_on_actions.txt contains forbidden 'map_mode =' (use 'mapmode =')")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 25 (v2.4.1): common/script_enums.txt
+#   Register all 25 v2.4.0 additive equipment archetypes & tiers in
+#   script_enum_equipment_bonus_type to eliminate 25 startup warnings.
+# ---------------------------------------------------------------------------
+
+V241_SCRIPT_ENUM_EQUIPMENT_TOKENS: tuple[str, ...] = (
+    "light_sp_artillery_equipment",
+    "light_sp_artillery_equipment_1938",
+    "light_sp_artillery_equipment_1942",
+    "heavy_sp_artillery_equipment",
+    "heavy_sp_artillery_equipment_1942",
+    "heavy_sp_artillery_equipment_1945",
+    "light_tank_destroyer_equipment",
+    "light_tank_destroyer_equipment_1939",
+    "light_tank_destroyer_equipment_1942",
+    "heavy_tank_destroyer_equipment",
+    "heavy_tank_destroyer_equipment_1943",
+    "heavy_tank_destroyer_equipment_1945",
+    "light_sp_anti_air_equipment",
+    "light_sp_anti_air_equipment_1939",
+    "light_sp_anti_air_equipment_1943",
+    "heavy_sp_anti_air_equipment",
+    "heavy_sp_anti_air_equipment_1943",
+    "heavy_sp_anti_air_equipment_1945",
+    "sam_equipment",
+    "sam_equipment_1952",
+    "sam_equipment_1956",
+    "dhge_ifv_equipment_1955",
+    "dhge_mbt_equipment_1950",
+    "dhge_mbt_equipment_1956",
+    "dhge_ssn_equipment_1956",
+)
+
+
+def _patch_v241_script_enums_equipment(out_mod: Path) -> int:
+    fp = out_mod / "common/script_enums.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    m = re.search(r"(?m)^script_enum_equipment_bonus_type\s*=\s*\{", text)
+    if not m:
+        return 0
+    blk_open = text.index("{", m.start())
+    blk_close = _find_matching_brace(text, blk_open)
+    if blk_close < 0:
+        return 0
+    blk = text[blk_open : blk_close + 1]
+    blk_nc = _strip_comments(blk)
+    missing = [
+        tok
+        for tok in V241_SCRIPT_ENUM_EQUIPMENT_TOKENS
+        if not re.search(rf"\b{re.escape(tok)}\b", blk_nc)
+    ]
+    if not missing and not has_bom:
+        return 0
+
+    new_text = text
+    if missing:
+        injection = (
+            "\t# [Shattered Dawn v2.4.1 Patch 25] v2.4.0 equipment archetypes & tiers\n"
+            + "".join(f"\t{tok}\n" for tok in missing)
+            + "\n"
+        )
+        anchor = "\t# Unused (for now)"
+        anchor_idx = blk.find(anchor)
+        if anchor_idx != -1:
+            new_blk = blk[:anchor_idx] + injection + blk[anchor_idx:]
+        else:
+            new_blk = blk[:-1] + "\n" + injection + "}"
+        new_text = text[:blk_open] + new_blk + text[blk_close + 1 :]
+    assert _check_braces_balanced(new_text), "common/script_enums.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v241_script_enums_equipment(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/script_enums.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("common/script_enums.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("common/script_enums.txt has unbalanced braces")
+        return errs
+    m = re.search(r"(?m)^script_enum_equipment_bonus_type\s*=\s*\{", text)
+    if not m:
+        errs.append("[Patch 25] common/script_enums.txt: missing script_enum_equipment_bonus_type block")
+        return errs
+    blk_open = text.index("{", m.start())
+    blk_close = _find_matching_brace(text, blk_open)
+    if blk_close < 0:
+        errs.append("[Patch 25] common/script_enums.txt: unbalanced script_enum_equipment_bonus_type block")
+        return errs
+    blk_nc = _strip_comments(text[blk_open : blk_close + 1])
+    missing = [
+        tok
+        for tok in V241_SCRIPT_ENUM_EQUIPMENT_TOKENS
+        if not re.search(rf"\b{re.escape(tok)}\b", blk_nc)
+    ]
+    if missing:
+        errs.append(
+            f"[Patch 25] common/script_enums.txt: missing {len(missing)} tokens in script_enum_equipment_bonus_type: "
+            f"{', '.join(missing[:8])}"
+        )
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 26 (v2.4.1): history/units/SOV_antitank.txt
+#   Fix malformed 'location = XXX # Narofominsk' -> verified province 6348
+#   (Naro-Fominsk, state 219-Moskva) and ensure UTF-8 without BOM.
+# ---------------------------------------------------------------------------
+
+V241_SOV_AT_LOC_OLD = "\t\tlocation = XXX # Narofominsk"
+V241_SOV_AT_LOC_NEW = "\t\tlocation = 6348 # Narofominsk"
+
+
+def _patch_v241_sov_antitank_oob(out_mod: Path) -> int:
+    fp = out_mod / "history/units/SOV_antitank.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V241_SOV_AT_LOC_OLD in text:
+        new_text = text.replace(V241_SOV_AT_LOC_OLD, V241_SOV_AT_LOC_NEW, 1)
+    elif has_bom:
+        new_text = text
+    else:
+        return 0
+    assert _check_braces_balanced(new_text), "history/units/SOV_antitank.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v241_sov_antitank_oob(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "history/units/SOV_antitank.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("history/units/SOV_antitank.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("history/units/SOV_antitank.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if "location = XXX" in nc:
+        errs.append("[Patch 26] history/units/SOV_antitank.txt still contains 'location = XXX'")
+    elif "location = 6348" not in nc:
+        errs.append("[Patch 26] history/units/SOV_antitank.txt missing verified 'location = 6348'")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 27 (v2.4.1): common/ideas/_Economic_Policy.txt
+#   Unlock mixed_economy & planned_economy for human SOV by replacing deleted
+#   DH base focus SOV_Pragmatic_Approach_to_Target_Figures with date > 1936.1.1.
+# ---------------------------------------------------------------------------
+
+V241_SOV_ECON_GATE_OLD = (
+    "\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\tNOT = { original_tag = SOV }\n"
+    "\t\t\t\t\t\thas_completed_focus = SOV_Pragmatic_Approach_to_Target_Figures\n"
+    "\t\t\t\t\t}"
+)
+
+V241_SOV_ECON_GATE_NEW = (
+    "\t\t\t\t\t# [Shattered Dawn v2.4.1 Patch 27] Replaced removed focus SOV_Pragmatic_Approach_to_Target_Figures\n"
+    "\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\tNOT = { original_tag = SOV }\n"
+    "\t\t\t\t\t\tdate > 1936.1.1\n"
+    "\t\t\t\t\t}"
+)
+
+
+def _patch_v241_sov_econ_policy_unlock(out_mod: Path) -> int:
+    fp = out_mod / "common/ideas/_Economic_Policy.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V241_SOV_ECON_GATE_OLD in text:
+        new_text = text.replace(V241_SOV_ECON_GATE_OLD, V241_SOV_ECON_GATE_NEW)
+    elif has_bom:
+        new_text = text
+    else:
+        return 0
+    assert _check_braces_balanced(new_text), "common/ideas/_Economic_Policy.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v241_sov_econ_policy_unlock(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/ideas/_Economic_Policy.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("common/ideas/_Economic_Policy.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("common/ideas/_Economic_Policy.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if "SOV_Pragmatic_Approach_to_Target_Figures" in nc:
+        errs.append(
+            "[Patch 27] common/ideas/_Economic_Policy.txt still references removed focus "
+            "SOV_Pragmatic_Approach_to_Target_Figures"
+        )
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v2.3.0 DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v2.4.1 DH-base surgical patches idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -5313,11 +5619,15 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v230_curated_subideologies(out_mod)
     total += _patch_v230_naval_air_money_upkeep(out_mod)
     total += _patch_v230_postwar_fiscal_decisions(out_mod)
+    total += _patch_v241_map_modes_debounce(out_mod)
+    total += _patch_v241_script_enums_equipment(out_mod)
+    total += _patch_v241_sov_antitank_oob(out_mod)
+    total += _patch_v241_sov_econ_policy_unlock(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v2.3.0 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v2.4.1 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -5351,4 +5661,8 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v230_curated_subideologies(out_mod))
     errs.extend(_verify_v230_naval_air_money_upkeep(out_mod))
     errs.extend(_verify_v230_postwar_fiscal_decisions(out_mod))
+    errs.extend(_verify_v241_map_modes_debounce(out_mod))
+    errs.extend(_verify_v241_script_enums_equipment(out_mod))
+    errs.extend(_verify_v241_sov_antitank_oob(out_mod))
+    errs.extend(_verify_v241_sov_econ_policy_unlock(out_mod))
     return errs

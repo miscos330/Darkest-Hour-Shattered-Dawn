@@ -7,6 +7,39 @@ on_actions = {
 			GER = {
 				country_event = { id = DHGE_annex.98 days = 1 }
 			}
+			# v2.4.1: Realistic Soviet Second/Third FYP Ural-Kuzbass-Karaganda-Pechora baseline coal (+391 rear coal)
+			# Prevents catastrophic coal blackout (coal_p: 1580 -> 5) if Donbas/Tula/Kharkov (75% of base coal) are occupied
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v241_sov_east_coal_init } }
+				set_global_flag = DHGE_v241_sov_east_coal_init
+				if = {
+					limit = { 569 = { is_owned_by = SOV } } # Kuzbass (base 92, infra 1 -> 202, infra 2)
+					569 = {
+						add_resource = { type = coal amount = 110 }
+						add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+					}
+				}
+				if = {
+					limit = { 590 = { is_owned_by = SOV } } # Akmolinsk / Karaganda (base 12 -> 90)
+					590 = { add_resource = { type = coal amount = 78 } }
+				}
+				if = {
+					limit = { 572 = { is_owned_by = SOV } } # Chelyabinsk / South Urals (base 30 -> 85)
+					572 = { add_resource = { type = coal amount = 55 } }
+				}
+				if = {
+					limit = { 653 = { is_owned_by = SOV } } # Sverdlovsk / Central Urals (base 2 -> 50)
+					653 = { add_resource = { type = coal amount = 48 } }
+				}
+				if = {
+					limit = { 398 = { is_owned_by = SOV } } # Perm / Kizel Basin (base 0 -> 45)
+					398 = { add_resource = { type = coal amount = 45 } }
+				}
+				if = {
+					limit = { 397 = { is_owned_by = SOV } } # Syktyvkar / Pechora-Vorkuta (base 0 -> 55)
+					397 = { add_resource = { type = coal amount = 55 } }
+				}
+			}
 		}
 	}
 
@@ -299,16 +332,141 @@ on_actions = {
 				if = { limit = { has_idea = SOV_Final_Phase_of_the_Decossackization } remove_ideas = SOV_Final_Phase_of_the_Decossackization }
 			}
 			if = {
+				limit = { date > 1935.1.1 has_idea = SOV_General_Recruitment_Blocked }
+				remove_ideas = SOV_General_Recruitment_Blocked
+			}
+			if = {
 				limit = { date > 1936.1.1 has_idea = SOV_Soviet_Collectivization }
 				remove_ideas = SOV_Soviet_Collectivization
 			}
 			if = {
-				limit = { date > 1937.6.1 has_idea = SOV_High_Agricultural_Employment }
+				limit = { date > 1936.6.1 has_idea = SOV_High_Agricultural_Employment }
 				remove_ideas = SOV_High_Agricultural_Employment
 			}
 			if = {
-				limit = { date > 1938.6.1 has_idea = SOV_Deficient_Economy }
+				limit = { date > 1937.6.1 has_idea = SOV_Deficient_Economy }
 				remove_ideas = SOV_Deficient_Economy
+			}
+
+			# v2.4.1: Unlock orphaned industrializing_economy -> planned_economy transition for AI SOV
+			# (Base _Economic_Policy.txt:226 locks planned_economy behind removed focus SOV_Pragmatic_Approach_to_Target_Figures,
+			#  trapping SOV in -15% IC / -30% research / 20% CG / -10% resources / +25% min_export permanently!)
+			if = {
+				limit = {
+					is_ai = yes
+					date > 1936.1.1
+					has_idea = industrializing_economy
+					NOT = { has_country_flag = DHGE_SOV_white_active }
+				}
+				swap_ideas = { remove_idea = industrializing_economy add_idea = planned_economy }
+			}
+
+			# v2.4.1: AI SOV historical mobilization, trade & conscription progression (zero player impact)
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					NOT = { has_country_flag = DHGE_v241_SOV_law_cd }
+				}
+				if = {
+					limit = {
+						has_idea = law_civilian_economy
+						OR = { date > 1936.6.1 has_war = yes }
+					}
+					swap_ideas = { remove_idea = law_civilian_economy add_idea = law_early_mobilisation }
+					set_country_flag = { flag = DHGE_v241_SOV_law_cd days = 90 value = 1 }
+				}
+				else_if = {
+					limit = {
+						has_idea = law_early_mobilisation
+						OR = { date > 1938.1.1 has_war = yes }
+					}
+					swap_ideas = { remove_idea = law_early_mobilisation add_idea = law_partial_mobilisation }
+					set_country_flag = { flag = DHGE_v241_SOV_law_cd days = 120 value = 1 }
+				}
+				else_if = {
+					limit = {
+						has_idea = law_partial_mobilisation
+						OR = { date > 1940.6.1 has_war_with = GER }
+					}
+					swap_ideas = { remove_idea = law_partial_mobilisation add_idea = law_war_economy }
+					set_country_flag = { flag = DHGE_v241_SOV_law_cd days = 120 value = 1 }
+				}
+				else_if = {
+					limit = {
+						has_idea = law_war_economy
+						has_war_with = GER
+						surrender_progress > 0.25
+					}
+					swap_ideas = { remove_idea = law_war_economy add_idea = law_total_mobilisation }
+					set_country_flag = { flag = DHGE_v241_SOV_law_cd days = 150 value = 1 }
+				}
+			}
+			# Keep Soviet coal & strategic resources inside USSR during Barbarossa
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					has_war_with = GER
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+				}
+				if = {
+					limit = { has_idea = law_free_trade }
+					swap_ideas = { remove_idea = law_free_trade add_idea = law_limited_exports }
+				}
+				else_if = {
+					limit = { has_idea = law_export_focus }
+					swap_ideas = { remove_idea = law_export_focus add_idea = law_limited_exports }
+				}
+				else_if = {
+					limit = { has_idea = law_limited_exports surrender_progress > 0.22 }
+					swap_ideas = { remove_idea = law_limited_exports add_idea = law_closed_economy }
+				}
+			}
+			# AI SOV wartime conscription safeguard
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					has_war_with = GER
+					has_manpower < 1500000
+					NOT = { has_country_flag = DHGE_v241_SOV_mp_cd }
+				}
+				if = {
+					limit = { has_idea = two_year_service }
+					swap_ideas = { remove_idea = two_year_service add_idea = three_year_service }
+					set_country_flag = { flag = DHGE_v241_SOV_mp_cd days = 120 value = 1 }
+				}
+				else_if = {
+					limit = { has_idea = three_year_service has_manpower < 1000000 }
+					swap_ideas = { remove_idea = three_year_service add_idea = law_service_by_requirement }
+					set_country_flag = { flag = DHGE_v241_SOV_mp_cd days = 150 value = 1 }
+				}
+			}
+
+			# v2.4.1: AI SOV Pre-war Third Five-Year Plan ramp (targets ~190-230 MIL by 1941-06, auto-clears >=215 MIL)
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					date > 1935.6.1
+					date < 1941.7.1
+					num_of_military_factories < 215
+					NOT = { has_idea = DHGE_v241_SOV_third_fyp_ai }
+				}
+				add_ideas = DHGE_v241_SOV_third_fyp_ai
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_v241_SOV_third_fyp_ai
+					OR = {
+						is_ai = no
+						is_historical_focus_on = no
+						date > 1941.7.1
+						num_of_military_factories > 214
+					}
+				}
+				remove_ideas = DHGE_v241_SOV_third_fyp_ai
 			}
 
 			# 1937-1941 Great Purge Officer Aftermath (expires quickly once Barbarossa deepens)
@@ -431,64 +589,158 @@ on_actions = {
 				remove_ideas = DHGE_SOV_not_one_step_back
 			}
 
-			# AI SOV One-Shot Ural Industrial Evacuation & Siberian Reserve Mobilization (+24 rear mil across verified states)
+			# v2.4.1: AI SOV Winter 1941-42 Counter-Hold & Ural Energy Shield (SP > 0.25 or post-Oct20 SP > 0.15; clears < 0.12)
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					has_war_with = GER
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					OR = {
+						surrender_progress > 0.25
+						AND = {
+							date > 1941.10.20
+							surrender_progress > 0.15
+						}
+					}
+					NOT = { has_idea = DHGE_v241_SOV_winter_counterhold_ai }
+				}
+				add_ideas = DHGE_v241_SOV_winter_counterhold_ai
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_v241_SOV_winter_counterhold_ai
+					OR = {
+						is_ai = no
+						is_historical_focus_on = no
+						NOT = { has_war_with = GER }
+						has_global_flag = GER_Victory_in_the_East
+						surrender_progress < 0.12
+					}
+				}
+				remove_ideas = DHGE_v241_SOV_winter_counterhold_ai
+			}
+
+			# AI SOV One-Shot Ural Industrial & Coal Evacuation (+24 rear MIL + 380 rear coal across verified states)
+			# v2.4.1 FIX: renamed flag from DHGE_SOV_ural_evac_done -> DHGE_v241_SOV_barbarossa_evac_done because
+			# HOI4 flags are case-insensitive and DHGE_v3_core_decisions.txt:73 (DHGE_sov_ural_evac_done, +3 MIL)
+			# fired in 1939 during Poland/Winter War and permanently blocked this entire block!
 			if = {
 				limit = {
 					is_ai = yes
 					has_war_with = GER
 					OR = {
-						surrender_progress > 0.12
-						date > 1941.10.1
+						surrender_progress > 0.10
+						date > 1941.9.15
 					}
 					NOT = { has_global_flag = GER_Victory_in_the_East }
-					NOT = { has_country_flag = DHGE_SOV_ural_evac_done }
+					NOT = { has_country_flag = DHGE_v241_SOV_barbarossa_evac_done }
 				}
-				set_country_flag = DHGE_SOV_ural_evac_done
+				set_country_flag = DHGE_v241_SOV_barbarossa_evac_done
 				add_manpower = 450000
 				if = {
-					limit = { 653 = { is_controlled_by = SOV } }
+					limit = { is_historical_focus_on = yes }
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 18000 producer = SOV }
+					add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 600 producer = SOV }
+					add_equipment_to_stockpile = { type = Anti_Tank_Gun_equipment_1935 amount = 800 producer = SOV }
+				}
+				if = {
+					limit = { 653 = { is_controlled_by = SOV } } # Sverdlovsk
 					653 = {
 						add_extra_state_shared_building_slots = 6
 						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
+						add_resource = { type = coal amount = 50 }
 					}
 				}
 				if = {
-					limit = { 582 = { is_controlled_by = SOV } }
+					limit = { 582 = { is_controlled_by = SOV } } # Kurgan
 					582 = {
 						add_extra_state_shared_building_slots = 6
 						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
 					}
 				}
 				if = {
-					limit = { 570 = { is_controlled_by = SOV } }
+					limit = { 570 = { is_controlled_by = SOV } } # Novosibirsk
 					570 = {
 						add_extra_state_shared_building_slots = 6
 						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
 					}
 				}
 				if = {
-					limit = { 401 = { is_controlled_by = SOV } }
+					limit = { 401 = { is_controlled_by = SOV } } # Engels
 					401 = {
 						add_extra_state_shared_building_slots = 3
 						add_building_construction = { type = arms_factory level = 3 instant_build = yes }
 					}
 				}
 				if = {
-					limit = { 252 = { is_controlled_by = SOV } }
+					limit = { 252 = { is_controlled_by = SOV } } # Gorky
 					252 = {
 						add_extra_state_shared_building_slots = 3
 						add_building_construction = { type = arms_factory level = 3 instant_build = yes }
 					}
 				}
-				log = "DHGE_SOV_URAL_EVACUATION date=[GetDateText] sp=[?SOV.surrender_progress|3]"
+				if = {
+					limit = { 569 = { is_controlled_by = SOV } } # Kuzbass wartime coal shafts
+					569 = {
+						add_resource = { type = coal amount = 120 }
+						if = {
+							limit = { infrastructure < 4 }
+							add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+						}
+					}
+				}
+				if = {
+					limit = { 590 = { is_controlled_by = SOV } } # Karaganda / Akmolinsk
+					590 = {
+						add_resource = { type = coal amount = 70 }
+						if = {
+							limit = { infrastructure < 4 }
+							add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+						}
+					}
+				}
+				if = {
+					limit = { 572 = { is_controlled_by = SOV } } # Chelyabinsk
+					572 = { add_resource = { type = coal amount = 60 } }
+				}
+				if = {
+					limit = { 398 = { is_controlled_by = SOV } } # Perm / Kizel
+					398 = { add_resource = { type = coal amount = 40 } }
+				}
+				if = {
+					limit = { 397 = { is_controlled_by = SOV } } # Syktyvkar / Vorkuta
+					397 = { add_resource = { type = coal amount = 40 } }
+				}
+				set_temp_variable = { DHGE_v241_evac_coal_p = resource_produced@coal }
+				log = "DHGE_SOV_URAL_EVACUATION date=[GetDateText] sp=[?SOV.surrender_progress|3] coal_p=[?DHGE_v241_evac_coal_p]"
 			}
 
-			# AI SOV 1942 Volga-Ural Wartime Arsenal Surge (+16 deep Ural/Siberian mil factories to sustain 1942-43 parity)
+			# v2.4.1: One-shot deep Siberian Emergency Coal Shield (prevents coal_p blackout below 250 during Barbarossa)
+			set_temp_variable = { DHGE_v241_sov_coal_now = resource_produced@coal }
 			if = {
 				limit = {
 					is_ai = yes
 					has_war_with = GER
-					date > 1942.3.1
+					surrender_progress > 0.15
+					check_variable = { DHGE_v241_sov_coal_now < 250 }
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					NOT = { has_country_flag = DHGE_v241_SOV_emergency_coal_done }
+				}
+				set_country_flag = DHGE_v241_SOV_emergency_coal_done
+				if = { limit = { 569 = { is_controlled_by = SOV } } 569 = { add_resource = { type = coal amount = 120 } } }
+				if = { limit = { 590 = { is_controlled_by = SOV } } 590 = { add_resource = { type = coal amount = 80 } } }
+				if = { limit = { 570 = { is_controlled_by = SOV } } 570 = { add_resource = { type = coal amount = 60 } } }
+				if = { limit = { 657 = { is_controlled_by = SOV } } 657 = { add_resource = { type = coal amount = 40 } } }
+				log = "DHGE_SOV_EMERGENCY_COAL date=[GetDateText] sp=[?SOV.surrender_progress|3] prev_coal_p=[?DHGE_v241_sov_coal_now]"
+			}
+
+			# AI SOV 1942 Volga-Ural Wartime Arsenal Surge (+16 deep Ural/Siberian MIL factories; shifted to Jan 15 so it lands before spring collapse)
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = GER
+					date > 1942.1.15
 					surrender_progress > 0.20
 					NOT = { has_global_flag = GER_Victory_in_the_East }
 					NOT = { has_country_flag = DHGE_SOV_1942_arsenal_surge_done }
@@ -498,6 +750,13 @@ on_actions = {
 				if = {
 					limit = { 653 = { is_controlled_by = SOV } }
 					653 = {
+						add_extra_state_shared_building_slots = 6
+						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
+					}
+				}
+				else_if = {
+					limit = { 572 = { is_controlled_by = SOV } }
+					572 = {
 						add_extra_state_shared_building_slots = 6
 						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
 					}
@@ -517,6 +776,82 @@ on_actions = {
 					}
 				}
 				log = "DHGE_SOV_1942_ARSENAL_SURGE date=[GetDateText] sp=[?SOV.surrender_progress|3]"
+			}
+
+			# v2.4.1: One-shot Historical Siberian Reserve Mobilization (fires ONLY if AI SOV suffers heavy encirclements: <185 divs & SP > 0.32)
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					has_war_with = GER
+					date > 1941.9.15
+					surrender_progress > 0.32
+					num_divisions < 185
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					NOT = { has_country_flag = DHGE_v241_SOV_siberian_reserves_done }
+				}
+				set_country_flag = DHGE_v241_SOV_siberian_reserves_done
+				if = {
+					limit = { NOT = { has_template = "Sibirskaya Strelkovaya" } }
+					division_template = {
+						name = "Sibirskaya Strelkovaya"
+						regiments = {
+							infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+							infantry = { x = 2 y = 0 } infantry = { x = 2 y = 1 } infantry = { x = 2 y = 2 }
+						}
+					}
+				}
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 12000 producer = SOV }
+				if = {
+					limit = { 219 = { is_controlled_by = SOV } } # Moscow
+					219 = {
+						create_unit = { division = "name = \"32nd Siberian Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.35 start_equipment_factor = 0.90" owner = SOV prioritize_location = 6380 }
+						create_unit = { division = "name = \"78th Siberian Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.35 start_equipment_factor = 0.90" owner = SOV prioritize_location = 6380 }
+						create_unit = { division = "name = \"93rd East Siberian Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = SOV prioritize_location = 6380 }
+					}
+				}
+				else_if = {
+					limit = { 252 = { is_controlled_by = SOV } } # Gorky fallback
+					252 = {
+						create_unit = { division = "name = \"32nd Siberian Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.35 start_equipment_factor = 0.90" owner = SOV prioritize_location = 11375 }
+						create_unit = { division = "name = \"78th Siberian Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.35 start_equipment_factor = 0.90" owner = SOV prioritize_location = 11375 }
+						create_unit = { division = "name = \"93rd East Siberian Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = SOV prioritize_location = 11375 }
+					}
+				}
+				if = {
+					limit = { 217 = { is_controlled_by = SOV } } # Stalingrad
+					217 = {
+						create_unit = { division = "name = \"284th Siberian Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = SOV prioritize_location = 3529 }
+						create_unit = { division = "name = \"308th Siberian Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = SOV prioritize_location = 3529 }
+						create_unit = { division = "name = \"112th Ural Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = SOV prioritize_location = 3529 }
+					}
+				}
+				else_if = {
+					limit = { 572 = { is_controlled_by = SOV } } # Chelyabinsk fallback
+					572 = {
+						create_unit = { division = "name = \"284th Siberian Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = SOV prioritize_location = 9292 }
+						create_unit = { division = "name = \"308th Siberian Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = SOV prioritize_location = 9292 }
+						create_unit = { division = "name = \"112th Ural Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.30 start_equipment_factor = 0.90" owner = SOV prioritize_location = 9292 }
+					}
+				}
+				if = {
+					limit = { 653 = { is_controlled_by = SOV } } # Sverdlovsk
+					653 = {
+						create_unit = { division = "name = \"375th Ural Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = SOV prioritize_location = 1821 }
+						create_unit = { division = "name = \"365th Ural Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = SOV prioritize_location = 1821 }
+						create_unit = { division = "name = \"379th Ural Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = SOV prioritize_location = 1821 }
+					}
+				}
+				if = {
+					limit = { 570 = { is_controlled_by = SOV } } # Novosibirsk
+					570 = {
+						create_unit = { division = "name = \"312th Altai Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = SOV prioritize_location = 7825 }
+						create_unit = { division = "name = \"366th Tomsk Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = SOV prioritize_location = 7825 }
+						create_unit = { division = "name = \"380th Omsk Rifle Div\" division_template = \"Sibirskaya Strelkovaya\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = SOV prioritize_location = 7825 }
+					}
+				}
+				log = "DHGE_SOV_SIBERIAN_RESERVES date=[GetDateText] sp=[?SOV.surrender_progress|3] divs=[?num_divisions]"
 			}
 		}
 	}
@@ -761,7 +1096,7 @@ on_actions = {
 			}
 			if = {
 				limit = { check_variable = { DHGE_tel_m3 = 0 } }
-				log = "DHGE_CHI_SURRENDER date=[GetDateText] sp=[?CHI.surrender_progress|3] divs=[?CHI.num_divisions] mil=[?CHI.num_of_military_factories] wjw_divs=[?WJW.num_divisions]"
+				log = "DHGE_CHI_SURRENDER date=[GetDateText] sp=[?CHI.surrender_progress|3] divs=[?CHI.num_divisions] mil=[?CHI.num_of_military_factories] wjw_divs=[?WJW.num_divisions] ncg_divs=[?NCG.num_divisions] men_divs=[?MEN.num_divisions]"
 			}
 
 			# 1939-1940 Westfeldzug / Fall Weiss Blitzkrieg Initiative (AI only so player isn't over-buffed)
@@ -968,6 +1303,435 @@ on_actions = {
 					limit = { has_war_with = JAP }
 					add_to_variable = { DHGE_chi_fabi_inflation = 2 }
 					clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+				}
+				# v2.4.1: Clear sticky DHGE_CHI_INTERIOR_STALEMATE buffs once CHI pushes SP below 0.32 (hysteresis vs 0.50 onset)
+				# Stops permanent +2.5% conscription (~+11.9M MP on 477.7M cores) & +32% def/+14% org/+18% morale/+12% IC after liberation
+				if = {
+					limit = {
+						OR = {
+							NOT = { has_war_with = JAP }
+							surrender_progress < 0.32
+						}
+					}
+					if = {
+						limit = { has_idea = DHGE_CHI_trading_space_for_time }
+						remove_ideas = DHGE_CHI_trading_space_for_time
+					}
+					if = {
+						limit = { has_idea = DHGE_CHI_chongqing_wartime_bastion }
+						remove_ideas = DHGE_CHI_chongqing_wartime_bastion
+					}
+				}
+			}
+			# v2.4.1: Also clear allied warlord mountain chokepoint buff once CHI SP recovers below 0.30 or war ends
+			if = {
+				limit = {
+					has_idea = DHGE_CHI_mountain_chokepoint_guard
+					OR = {
+						NOT = { has_war_with = JAP }
+						CHI = { surrender_progress < 0.30 }
+					}
+				}
+				remove_ideas = DHGE_CHI_mountain_chokepoint_guard
+			}
+			# v2.4.1: AI Japan China Expeditionary Army defensive perimeter spirit during Pacific War
+			if = {
+				limit = { original_tag = JAP }
+				if = {
+					limit = {
+						is_ai = yes
+						is_historical_focus_on = yes
+						has_war_with = CHI
+						date < 1944.6.1
+						OR = { has_war_with = USA has_war_with = ENG }
+						NOT = { has_idea = DHGE_v241_JAP_cea_defensive_line_ai }
+					}
+					add_ideas = DHGE_v241_JAP_cea_defensive_line_ai
+				}
+				else_if = {
+					limit = {
+						has_idea = DHGE_v241_JAP_cea_defensive_line_ai
+						OR = {
+							is_ai = no
+							is_historical_focus_on = no
+							NOT = { has_war_with = CHI }
+							date > 1944.6.1
+							AND = { NOT = { has_war_with = USA } NOT = { has_war_with = ENG } }
+						}
+					}
+					remove_ideas = DHGE_v241_JAP_cea_defensive_line_ai
+				}
+			}
+			# v2.4.1: AI Egypt (as ENG subject) Nile Delta / Suez defense guard (prevents 74-day 1940 Cairo flip)
+			if = {
+				limit = { original_tag = EGY }
+				if = {
+					limit = {
+						is_ai = yes
+						is_historical_focus_on = yes
+						is_subject_of = ENG
+						has_war_with = ITA
+						date < 1942.6.1
+						controls_state = 446
+						NOT = { has_idea = DHGE_v241_EGY_nile_defense_ai }
+					}
+					add_ideas = DHGE_v241_EGY_nile_defense_ai
+				}
+				else_if = {
+					limit = {
+						has_idea = DHGE_v241_EGY_nile_defense_ai
+						OR = {
+							is_ai = no
+							is_historical_focus_on = no
+							NOT = { is_subject_of = ENG }
+							NOT = { has_war_with = ITA }
+							date > 1942.6.1
+							NOT = { controls_state = 446 }
+						}
+					}
+					remove_ideas = DHGE_v241_EGY_nile_defense_ai
+				}
+			}
+			# v2.4.1: China collaborator regimes (WJW / NCG / MEN) garrison bootstrap & replenishment
+			# Fixes wjw_divs = 0 across 1940-1942 (WJW/NCG had no OOB, no starting template, no rifles, and Tier-1 cap 2..6)
+			if = {
+				limit = {
+					OR = {
+						original_tag = WJW
+						original_tag = NCG
+						original_tag = MEN
+					}
+				}
+				if = {
+					limit = {
+						is_ai = yes
+						is_subject_of = JAP
+						NOT = { has_idea = DHGE_v241_collab_homeland_garrison_ai }
+					}
+					add_ideas = DHGE_v241_collab_homeland_garrison_ai
+				}
+				else_if = {
+					limit = {
+						has_idea = DHGE_v241_collab_homeland_garrison_ai
+						OR = {
+							is_ai = no
+							NOT = { is_subject_of = JAP }
+						}
+					}
+					remove_ideas = DHGE_v241_collab_homeland_garrison_ai
+				}
+			}
+			if = {
+				limit = {
+					original_tag = WJW
+					is_ai = yes
+					is_subject_of = JAP
+					has_capitulated = no
+				}
+				if = {
+					limit = { NOT = { has_country_flag = DHGE_v241_WJW_garrison_init } }
+					set_country_flag = DHGE_v241_WJW_garrison_init
+					if = { limit = { has_idea = law_volunteer_only } swap_ideas = { remove_idea = law_volunteer_only add_idea = two_year_service } }
+					else_if = { limit = { has_idea = one_year_service } swap_ideas = { remove_idea = one_year_service add_idea = two_year_service } }
+					if = {
+						limit = { NOT = { has_template = "Heping Jianguo Jun" } }
+						division_template = {
+							name = "Heping Jianguo Jun"
+							regiments = {
+								infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+							}
+						}
+					}
+					add_manpower = 120000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 10000 producer = JAP }
+					if = {
+						limit = { 613 = { is_controlled_by = WJW } } # Nanjing
+						613 = {
+							create_unit = { division = "name = \"1st Guard Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = WJW prioritize_location = 11913 }
+							create_unit = { division = "name = \"2nd Guard Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = WJW prioritize_location = 11913 }
+							create_unit = { division = "name = \"3rd Capital Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = WJW prioritize_location = 11913 }
+							create_unit = { division = "name = \"4th Yangtze Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.85" owner = WJW prioritize_location = 11913 }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = WJW } }
+						capital_scope = {
+							create_unit = { division = "name = \"1st Guard Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = WJW }
+							create_unit = { division = "name = \"2nd Guard Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = WJW }
+							create_unit = { division = "name = \"3rd Capital Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = WJW }
+							create_unit = { division = "name = \"4th Yangtze Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.85" owner = WJW }
+						}
+					}
+					if = {
+						limit = { 868 = { is_controlled_by = WJW } } # Shanghai
+						868 = {
+							create_unit = { division = "name = \"5th Shanghai Garrison\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = WJW prioritize_location = 7014 }
+							create_unit = { division = "name = \"6th Songhu Garrison\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.85" owner = WJW prioritize_location = 7014 }
+							create_unit = { division = "name = \"7th Taihu Garrison\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.85" owner = WJW prioritize_location = 7014 }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = WJW } }
+						capital_scope = {
+							create_unit = { division = "name = \"5th Reserve Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.85" owner = WJW }
+							create_unit = { division = "name = \"6th Reserve Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.85" owner = WJW }
+							create_unit = { division = "name = \"7th Reserve Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.85" owner = WJW }
+						}
+					}
+					if = {
+						limit = { 596 = { is_controlled_by = WJW } } # Zhejiang
+						596 = {
+							create_unit = { division = "name = \"8th Zhejiang Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+							create_unit = { division = "name = \"9th Hangzhou Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = WJW } }
+						capital_scope = {
+							create_unit = { division = "name = \"8th Zhejiang Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+							create_unit = { division = "name = \"9th Hangzhou Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+						}
+					}
+					if = {
+						limit = { 592 = { is_controlled_by = WJW } } # Guangzhou
+						592 = {
+							create_unit = { division = "name = \"10th Canton Pacification\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = WJW prioritize_location = 1047 }
+							create_unit = { division = "name = \"11th Pearl River Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW prioritize_location = 1047 }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = WJW } }
+						capital_scope = {
+							create_unit = { division = "name = \"10th Central Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+							create_unit = { division = "name = \"11th Central Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+						}
+					}
+					if = {
+						limit = { 598 = { is_controlled_by = WJW } } # Subei
+						598 = {
+							create_unit = { division = "name = \"12th Subei Garrison\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = WJW } }
+						capital_scope = {
+							create_unit = { division = "name = \"12th Subei Garrison\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+						}
+					}
+					log = "DHGE_WJW_GARRISON_SPAWNED date=[GetDateText] divs=[?num_divisions]"
+				}
+				else_if = {
+					limit = {
+						has_war_with = CHI
+						num_divisions < 10
+						capital_scope = { is_controlled_by = WJW }
+						NOT = { has_country_flag = DHGE_v241_WJW_replenish_cd }
+					}
+					set_country_flag = { flag = DHGE_v241_WJW_replenish_cd days = 180 value = 1 }
+					if = {
+						limit = { NOT = { has_template = "Heping Jianguo Jun" } }
+						division_template = {
+							name = "Heping Jianguo Jun"
+							regiments = {
+								infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+							}
+						}
+					}
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 producer = JAP }
+					capital_scope = {
+						create_unit = { division = "name = \"Pacification Reserve Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+						create_unit = { division = "name = \"Garrison Reserve Div\" division_template = \"Heping Jianguo Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = WJW }
+					}
+				}
+			}
+			if = {
+				limit = {
+					original_tag = NCG
+					is_ai = yes
+					is_subject_of = JAP
+					has_capitulated = no
+				}
+				if = {
+					limit = { NOT = { has_country_flag = DHGE_v241_NCG_garrison_init } }
+					set_country_flag = DHGE_v241_NCG_garrison_init
+					if = { limit = { has_idea = law_volunteer_only } swap_ideas = { remove_idea = law_volunteer_only add_idea = two_year_service } }
+					else_if = { limit = { has_idea = one_year_service } swap_ideas = { remove_idea = one_year_service add_idea = two_year_service } }
+					if = {
+						limit = { NOT = { has_template = "Huabei Suijing Jun" } }
+						division_template = {
+							name = "Huabei Suijing Jun"
+							regiments = {
+								infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+							}
+						}
+					}
+					add_manpower = 85000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 7500 producer = JAP }
+					if = {
+						limit = { 608 = { is_controlled_by = NCG } } # Beijing
+						608 = {
+							create_unit = { division = "name = \"1st Beiping Pacification\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = NCG prioritize_location = 9843 }
+							create_unit = { division = "name = \"2nd Hebei Pacification\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = NCG prioritize_location = 9843 }
+							create_unit = { division = "name = \"3rd Baoding Garrison\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG prioritize_location = 9843 }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = NCG } }
+						capital_scope = {
+							create_unit = { division = "name = \"1st Beiping Pacification\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = NCG }
+							create_unit = { division = "name = \"2nd Hebei Pacification\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = NCG }
+							create_unit = { division = "name = \"3rd Baoding Garrison\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+						}
+					}
+					if = {
+						limit = { 1559 = { is_controlled_by = NCG } } # Tianjin
+						1559 = {
+							create_unit = { division = "name = \"4th Tianjin Garrison\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.15 start_equipment_factor = 0.85" owner = NCG prioritize_location = 10068 }
+							create_unit = { division = "name = \"5th Bohai Garrison\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG prioritize_location = 10068 }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = NCG } }
+						capital_scope = {
+							create_unit = { division = "name = \"4th Tianjin Garrison\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+							create_unit = { division = "name = \"5th Bohai Garrison\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+						}
+					}
+					if = {
+						limit = { 597 = { is_controlled_by = NCG } } # Jinan / Shandong
+						597 = {
+							create_unit = { division = "name = \"6th Jinan Pacification\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG prioritize_location = 1069 }
+							create_unit = { division = "name = \"7th Shandong Garrison\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG prioritize_location = 1069 }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = NCG } }
+						capital_scope = {
+							create_unit = { division = "name = \"6th Reserve Div\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+							create_unit = { division = "name = \"7th Reserve Div\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+						}
+					}
+					if = {
+						limit = { 615 = { is_controlled_by = NCG } } # Taiyuan / Shanxi
+						615 = {
+							create_unit = { division = "name = \"8th Shanxi Garrison\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+							create_unit = { division = "name = \"9th Taiyuan Security\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = NCG } }
+						capital_scope = {
+							create_unit = { division = "name = \"8th Reserve Div\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+							create_unit = { division = "name = \"9th Reserve Div\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+						}
+					}
+					log = "DHGE_NCG_GARRISON_SPAWNED date=[GetDateText] divs=[?num_divisions]"
+				}
+				else_if = {
+					limit = {
+						OR = { has_war_with = CHI has_war_with = PRC }
+						num_divisions < 7
+						capital_scope = { is_controlled_by = NCG }
+						NOT = { has_country_flag = DHGE_v241_NCG_replenish_cd }
+					}
+					set_country_flag = { flag = DHGE_v241_NCG_replenish_cd days = 180 value = 1 }
+					if = {
+						limit = { NOT = { has_template = "Huabei Suijing Jun" } }
+						division_template = {
+							name = "Huabei Suijing Jun"
+							regiments = {
+								infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+							}
+						}
+					}
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 producer = JAP }
+					capital_scope = {
+						create_unit = { division = "name = \"North China Reserve Div\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+						create_unit = { division = "name = \"Hebei Security Div\" division_template = \"Huabei Suijing Jun\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = NCG }
+					}
+				}
+			}
+			if = {
+				limit = {
+					original_tag = MEN
+					is_ai = yes
+					is_subject_of = JAP
+					has_capitulated = no
+				}
+				if = {
+					limit = {
+						num_divisions < 6
+						NOT = { has_country_flag = DHGE_v241_MEN_garrison_init }
+					}
+					set_country_flag = DHGE_v241_MEN_garrison_init
+					if = {
+						limit = { NOT = { has_template = "Mengjiang Shoubei Tuan" } }
+						division_template = {
+							name = "Mengjiang Shoubei Tuan"
+							regiments = {
+								infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+							}
+						}
+					}
+					add_manpower = 45000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 4500 producer = JAP }
+					if = {
+						limit = { 826 = { is_controlled_by = MEN } } # Xilingol
+						826 = {
+							create_unit = { division = "name = \"1st Chahar Frontier Guard\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN prioritize_location = 7648 }
+							create_unit = { division = "name = \"2nd Xilingol Guard\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN prioritize_location = 7648 }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = MEN } }
+						capital_scope = {
+							create_unit = { division = "name = \"1st Chahar Frontier Guard\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN }
+							create_unit = { division = "name = \"2nd Xilingol Guard\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN }
+						}
+					}
+					if = {
+						limit = { 612 = { is_controlled_by = MEN } } # Chabei
+						612 = {
+							create_unit = { division = "name = \"3rd Kalgan Garrison\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN prioritize_location = 11752 }
+							create_unit = { division = "name = \"4th Suiyuan Frontier Guard\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN prioritize_location = 11752 }
+						}
+					}
+					else_if = {
+						limit = { capital_scope = { is_controlled_by = MEN } }
+						capital_scope = {
+							create_unit = { division = "name = \"3rd Kalgan Garrison\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN }
+							create_unit = { division = "name = \"4th Suiyuan Frontier Guard\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN }
+						}
+					}
+					log = "DHGE_MEN_GARRISON_SPAWNED date=[GetDateText] divs=[?num_divisions]"
+				}
+				else_if = {
+					limit = {
+						OR = { has_war_with = CHI has_war_with = PRC }
+						num_divisions < 5
+						capital_scope = { is_controlled_by = MEN }
+						NOT = { has_country_flag = DHGE_v241_MEN_replenish_cd }
+					}
+					set_country_flag = { flag = DHGE_v241_MEN_replenish_cd days = 180 value = 1 }
+					if = {
+						limit = { NOT = { has_template = "Mengjiang Shoubei Tuan" } }
+						division_template = {
+							name = "Mengjiang Shoubei Tuan"
+							regiments = {
+								infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+							}
+						}
+					}
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1000 producer = JAP }
+					capital_scope = {
+						create_unit = { division = "name = \"Mengjiang Reserve Guard\" division_template = \"Mengjiang Shoubei Tuan\" start_experience_factor = 0.10 start_equipment_factor = 0.80" owner = MEN }
+					}
 				}
 			}
 			if = {

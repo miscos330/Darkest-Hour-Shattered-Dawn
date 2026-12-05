@@ -12,9 +12,9 @@ types = {
 	dhge_raid_ruhr_dams = {
 		category = dhge_classic_raids
 		days_to_prepare = 60
-		days_re_enable = 180
+		days_re_enable = 240
 		command_power = 25
-		ai_min_success_chance = 0.40
+		ai_min_success_chance = 0.65
 
 		ai_will_do = {
 			base = 1
@@ -24,30 +24,94 @@ types = {
 			}
 			modifier = {
 				factor = 0
-				date < 1940.1.1
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1941.1.1
 			}
 			modifier = {
 				factor = 0
 				NOT = { has_war_with = FROM }
 			}
 			modifier = {
-				factor = 3
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = strategic_bomber size > 79 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 119 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						hydro_power > 0
+						NOT = { has_state_flag = DHGE_dam_blown_flag }
+					}
+				}
+			}
+			# Disjoint AI state-target priority (yield to heavy_water on same state to avoid duplicate-target create_raid_command)
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+					}
+				}
+			}
+			modifier = {
+				factor = 2
 				original_tag = ENG
 				FROM = { original_tag = GER }
 				date > 1942.6.1
 			}
 		}
 
-		allowed = { }
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
 		visible = { }
 		show_target = {
 			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				hydro_power > 0
+				NOT = { has_state_flag = DHGE_dam_blown_flag }
+			}
 		}
 		available = {
 			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				hydro_power > 0
+				NOT = { has_state_flag = DHGE_dam_blown_flag }
+			}
 		}
 		launchable = {
 			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				hydro_power > 0
+				NOT = { has_state_flag = DHGE_dam_blown_flag }
+			}
 		}
 
 		target_type = {
@@ -65,6 +129,7 @@ types = {
 		}
 		starting_point = {
 			types = { air_base }
+			allow_faction_buildings = yes
 		}
 
 		unit_requirements = {
@@ -238,36 +303,103 @@ types = {
 		}
 	}
 
-	# 2. Heavy Water & Nuclear Facility Strike (Operation Gunnerside / Vemork)
+	# 2. Heavy Water & Nuclear Reactor Strike (Operation Gunnerside / Vemork)
+	# Note: targets state-level nuclear buildings only (nuclear_facility is provincial and needs province-scoped target_type).
 	dhge_raid_heavy_water = {
 		category = dhge_classic_raids
 		days_to_prepare = 75
-		days_re_enable = 180
+		days_re_enable = 240
 		command_power = 30
-		ai_min_success_chance = 0.40
+		ai_min_success_chance = 0.65
 
 		ai_will_do = {
-			base = 2
+			base = 1
 			modifier = {
 				factor = 0
 				is_major = no
 			}
 			modifier = {
 				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1942.1.1
+			}
+			modifier = {
+				factor = 0
 				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = strategic_bomber size > 79 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 99 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						OR = {
+							nuclear_reactor > 0
+							nuclear_reactor_heavy_water > 0
+						}
+					}
+				}
 			}
 		}
 
-		allowed = { }
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
 		visible = { }
 		show_target = {
 			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				OR = {
+					nuclear_reactor > 0
+					nuclear_reactor_heavy_water > 0
+				}
+			}
 		}
 		available = {
 			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				OR = {
+					nuclear_reactor > 0
+					nuclear_reactor_heavy_water > 0
+				}
+			}
 		}
 		launchable = {
 			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				OR = {
+					nuclear_reactor > 0
+					nuclear_reactor_heavy_water > 0
+				}
+			}
 		}
 
 		target_type = {
@@ -275,11 +407,6 @@ types = {
 				OR = {
 					nuclear_reactor > 0
 					nuclear_reactor_heavy_water > 0
-					any_province_building_level = {
-						province = { all_provinces = yes }
-						building = nuclear_facility
-						level > 0
-					}
 				}
 			}
 		}
@@ -292,6 +419,7 @@ types = {
 		}
 		starting_point = {
 			types = { air_base }
+			allow_faction_buildings = yes
 		}
 
 		unit_requirements = {
@@ -437,19 +565,6 @@ types = {
 								damage = 0.75
 							}
 						}
-						if = {
-							limit = {
-								any_province_building_level = {
-									province = { all_provinces = yes }
-									building = nuclear_facility
-									level > 0
-								}
-							}
-							damage_building = {
-								type = nuclear_facility
-								damage = 0.40
-							}
-						}
 					}
 					var:victim_country = {
 						add_political_power = -25
@@ -488,19 +603,6 @@ types = {
 								damage = 1.00
 							}
 						}
-						if = {
-							limit = {
-								any_province_building_level = {
-									province = { all_provinces = yes }
-									building = nuclear_facility
-									level > 0
-								}
-							}
-							damage_building = {
-								type = nuclear_facility
-								damage = 0.80
-							}
-						}
 					}
 					var:victim_country = {
 						add_political_power = -50
@@ -519,9 +621,9 @@ types = {
 	dhge_raid_uboat_pens = {
 		category = dhge_classic_raids
 		days_to_prepare = 50
-		days_re_enable = 120
+		days_re_enable = 240
 		command_power = 20
-		ai_min_success_chance = 0.40
+		ai_min_success_chance = 0.65
 
 		ai_will_do = {
 			base = 1
@@ -531,10 +633,55 @@ types = {
 			}
 			modifier = {
 				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1940.6.1
+			}
+			modifier = {
+				factor = 0
+				FROM = { is_major = no }
+			}
+			modifier = {
+				factor = 0
 				NOT = { has_war_with = FROM }
 			}
 			modifier = {
-				factor = 2
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = strategic_bomber size > 99 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 119 }
+						has_deployed_air_force_size = { type = naval_bomber size > 119 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						is_coastal = yes
+						naval_base > 0
+					}
+				}
+			}
+			modifier = {
+				factor = 1.5
 				OR = {
 					original_tag = ENG
 					original_tag = USA
@@ -543,22 +690,39 @@ types = {
 			}
 		}
 
-		allowed = { }
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
 		visible = { }
 		show_target = {
 			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_coastal = yes
+				naval_base > 0
+			}
 		}
 		available = {
 			has_war_with = FROM
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_coastal = yes
+				naval_base > 0
+			}
 		}
 		launchable = {
 			has_war_with = FROM
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_coastal = yes
+				naval_base > 0
+			}
 		}
 
 		target_type = {
 			building = {
 				type = naval_base
-				level = { min = 4 }
+				level = { min = 6 }
 			}
 		}
 		target_icon = GFX_other_target_icon
@@ -570,6 +734,7 @@ types = {
 		}
 		starting_point = {
 			types = { air_base }
+			allow_faction_buildings = yes
 		}
 
 		unit_requirements = {
@@ -761,13 +926,14 @@ types = {
 		}
 	}
 
-	# 4. Radar Station & Air Research Facility Strike (Chain Home / Bruneval)
+	# 4. Radar Station Strike (Chain Home / Bruneval)
+	# Note: targets state-level radar_station only (air_facility is provincial and needs province-scoped target_type).
 	dhge_raid_radar_station = {
 		category = dhge_classic_raids
 		days_to_prepare = 40
-		days_re_enable = 120
+		days_re_enable = 240
 		command_power = 15
-		ai_min_success_chance = 0.40
+		ai_min_success_chance = 0.65
 
 		ai_will_do = {
 			base = 1
@@ -777,32 +943,92 @@ types = {
 			}
 			modifier = {
 				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1940.6.1
+			}
+			modifier = {
+				factor = 0
 				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = cas size > 99 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 99 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						radar_station > 1
+					}
+				}
+			}
+			# Disjoint AI state-target priority (yield to higher-value state raids to avoid duplicate-target create_raid_command)
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+					}
+				}
 			}
 		}
 
-		allowed = { }
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
 		visible = { }
 		show_target = {
 			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				radar_station > 0
+			}
 		}
 		available = {
 			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				radar_station > 0
+			}
 		}
 		launchable = {
 			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				radar_station > 0
+			}
 		}
 
 		target_type = {
 			state = {
-				OR = {
-					radar_station > 0
-					any_province_building_level = {
-						province = { all_provinces = yes }
-						building = air_facility
-						level > 0
-					}
-				}
+				radar_station > 0
 			}
 		}
 		target_icon = GFX_facility_icon
@@ -814,6 +1040,7 @@ types = {
 		}
 		starting_point = {
 			types = { air_base }
+			allow_faction_buildings = yes
 		}
 
 		unit_requirements = {
@@ -936,19 +1163,6 @@ types = {
 								damage = 1.50
 							}
 						}
-						if = {
-							limit = {
-								any_province_building_level = {
-									province = { all_provinces = yes }
-									building = air_facility
-									level > 0
-								}
-							}
-							damage_building = {
-								type = air_facility
-								damage = 0.45
-							}
-						}
 					}
 				}
 				visual_effect = {
@@ -982,19 +1196,6 @@ types = {
 								damage = 2.50
 							}
 						}
-						if = {
-							limit = {
-								any_province_building_level = {
-									province = { all_provinces = yes }
-									building = air_facility
-									level > 0
-								}
-							}
-							damage_building = {
-								type = air_facility
-								damage = 0.80
-							}
-						}
 					}
 				}
 				visual_effect = {
@@ -1009,22 +1210,75 @@ types = {
 	dhge_raid_fuel_refinery = {
 		category = dhge_classic_raids
 		days_to_prepare = 55
-		days_re_enable = 150
+		days_re_enable = 240
 		command_power = 20
-		ai_min_success_chance = 0.40
+		ai_min_success_chance = 0.65
 
 		ai_will_do = {
-			base = 1.5
+			base = 1
 			modifier = {
 				factor = 0
 				is_major = no
 			}
 			modifier = {
 				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1940.6.1
+			}
+			modifier = {
+				factor = 0
 				NOT = { has_war_with = FROM }
 			}
 			modifier = {
-				factor = 2.5
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = strategic_bomber size > 99 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 119 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						OR = {
+							synthetic_refinery > 0
+							fuel_silo > 0
+						}
+					}
+				}
+			}
+			# Disjoint AI state-target priority (yield to heavy_water / ruhr_dams to avoid duplicate-target create_raid_command)
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+					}
+				}
+			}
+			modifier = {
+				factor = 2
 				OR = {
 					original_tag = USA
 					original_tag = ENG
@@ -1038,16 +1292,40 @@ types = {
 			}
 		}
 
-		allowed = { }
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
 		visible = { }
 		show_target = {
 			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				OR = {
+					synthetic_refinery > 0
+					fuel_silo > 0
+				}
+			}
 		}
 		available = {
 			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				OR = {
+					synthetic_refinery > 0
+					fuel_silo > 0
+				}
+			}
 		}
 		launchable = {
 			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				OR = {
+					synthetic_refinery > 0
+					fuel_silo > 0
+				}
+			}
 		}
 
 		target_type = {
@@ -1067,6 +1345,7 @@ types = {
 		}
 		starting_point = {
 			types = { air_base }
+			allow_faction_buildings = yes
 		}
 
 		unit_requirements = {

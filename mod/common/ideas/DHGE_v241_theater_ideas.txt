@@ -1,0 +1,148 @@
+# Darkest Hour: Shattered Dawn (v2.4.1) - Historical AI Theater Pacing Ideas (AOI, GRE, SCW, SIA)
+# Every picture sprite verified against release_standalone/ShatteredDawn/interface/*.gfx.
+# Strictly AI-only spirits (auto-cancel if is_ai = no) so players never face artificial pacing penalties.
+ideas = {
+	country = {
+		# P1 #3: Italian East Africa (AOI) Keren / Amba Alagi Highland Stand (1940-06 .. 1941-04-30)
+		# Complements DHGE_AOI_highland_bastion so AI AOI holds into spring 1941 before naturally surrendering.
+		DHGE_v241_AOI_keren_highland_stand = {
+			picture = ITA_Prepared_Ethiopian_Supply_Lines
+			allowed = { original_tag = AOI }
+			cancel = {
+				OR = {
+					is_ai = no
+					has_war = no
+					date > 1941.5.1
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				army_core_defence_factor = 0.45
+				army_org_factor = 0.25
+				army_morale_factor = 0.30
+				max_dig_in = 8
+				dig_in_speed_factor = 0.40
+				supply_consumption_factor = -0.35
+				out_of_supply_factor = -0.40
+				no_supply_grace = 168
+				attrition = -0.35
+				heat_attrition_factor = -0.40
+				land_reinforce_rate = 0.08
+				surrender_limit = 0.18
+				army_attack_factor = -0.25
+			}
+		}
+
+		# P1 #3: Greece Pindus Winter Mountain Defense (1940-10 .. 1941-03-31)
+		# Intentionally does NOT cancel on has_war_with = GER before 1941-04-01 (guards against engine war-merge);
+		# auto-removes cleanly on 1941-04-01 so Operation Marita conquers Greece historically in April 1941.
+		DHGE_v241_GRE_pindus_winter_wall = {
+			picture = GRE_Memories_of_1923
+			allowed = { original_tag = GRE }
+			cancel = {
+				OR = {
+					is_ai = no
+					is_historical_focus_on = no
+					has_war = no
+					NOT = { has_war_with = ITA }
+					date > 1941.3.31
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				army_core_defence_factor = 0.55
+				army_org_factor = 0.25
+				army_morale_factor = 0.30
+				max_dig_in = 10
+				dig_in_speed_factor = 0.45
+				supply_consumption_factor = -0.30
+				out_of_supply_factor = -0.40
+				no_supply_grace = 120
+				winter_attrition_factor = -0.50
+				attrition = -0.30
+				land_reinforce_rate = 0.08
+				surrender_limit = 0.20
+			}
+			targeted_modifier = {
+				tag = ITA
+				defense_bonus_against = 0.35
+			}
+			targeted_modifier = {
+				tag = GER
+				defense_bonus_against = 0.25
+			}
+		}
+
+		# P2 #13: Spanish Civil War Unplanned-Offensive Tempo Brake - Phase 1 (1936-07 .. 1938-06-30, BOTH AI sides)
+		# Prevents 13-month premature SCW finish (1937-08-19) without annoying human players.
+		DHGE_v241_SCW_unplanned_offensive = {
+			picture = SPA_Spanish_Civil_War
+			allowed = { original_tag = SPA }
+			cancel = {
+				OR = {
+					is_ai = no
+					date > 1938.7.1
+					NOT = { any_enemy_country = { original_tag = SPA } }
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				army_attack_factor = -0.38
+				army_speed_factor = -0.28
+				breakthrough_factor = -0.35
+				planning_speed = -0.40
+				org_loss_when_moving = 0.20
+				dig_in_speed_factor = 0.25
+				max_dig_in = 6
+				army_core_defence_factor = 0.25
+				attrition = 0.10
+			}
+		}
+
+		# P2 #13: Spanish Civil War Fading Attrition - Phase 2 (1938-07-01 .. 1938-11-15, BOTH AI sides)
+		# Smooth taper so Nationalists (D01/SPN) wrap up SCW historically around late 1938 / spring 1939.
+		DHGE_v241_SCW_attrition_waning = {
+			picture = SPA_Disorganized_Army
+			allowed = { original_tag = SPA }
+			cancel = {
+				OR = {
+					is_ai = no
+					date > 1938.11.15
+					NOT = { any_enemy_country = { original_tag = SPA } }
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				army_attack_factor = -0.18
+				army_speed_factor = -0.12
+				breakthrough_factor = -0.15
+				planning_speed = -0.15
+			}
+		}
+
+		# P1 #9: Thailand Chao Phraya / Tenasserim Jungle Defense (1941-12 .. 1943-06-01, AI SIA in faction with JAP)
+		# Prevents rapid Sep 1942 collapse to ENG/RAJ/BRM while IJA forces stabilize the Burma border.
+		DHGE_v241_SIA_chao_phraya_defense = {
+			picture = JAP_Fanatic_Defense
+			allowed = { original_tag = SIA }
+			cancel = {
+				OR = {
+					is_ai = no
+					has_war = no
+					NOT = { is_in_faction_with = JAP }
+					date > 1943.6.1
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				army_core_defence_factor = 0.30
+				army_org_factor = 0.12
+				dig_in_speed_factor = 0.30
+				max_dig_in = 6
+				supply_consumption_factor = -0.20
+				attrition = -0.20
+				surrender_limit = 0.15
+			}
+		}
+	}
+}

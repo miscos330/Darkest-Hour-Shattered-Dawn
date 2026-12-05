@@ -1,0 +1,472 @@
+# Darkest Hour: Shattered Dawn (v2.4.1) - Additive East Front, Suez & China AI Strategies
+# Fixes v2.4.0 live P0 regressions:
+#   #1: SOV pre-war mil-factory ramp (counters DHGE_AI_Construct_SOV_Prewar_Brake -120 at >155 MIL),
+#       biases construction into safe Volga/Ural/Siberian states, reinforces AT/artillery/VVS mix,
+#       guards Caucasus against southern Axis/IRQ thrusts, and reinforces ENG Suez/Cairo defense.
+#   #2: Holds JAP China Expeditionary Army perimeter (868/613/608/592/591 + WJW/NCG/MEN) during Pacific War
+#       without reducing v2.2.2 SEA invasion/naval dominance weights (nc364/487/luz623/mal1009/pal672/dei335);
+#       locks WJW/NCG/MEN to China homeland defense; closes PRC sp>0.35 limiter bypass (97 -> ~40 divs);
+#       restrains premature Jan 1942 CHI/PRC total offensive under historical focus.
+
+#######################################
+# 1. Soviet Union Pre-War Industrial Ramp & Rear State Bias
+#######################################
+DHGE_v241_SOV_Prewar_Mil_Ramp = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_historical_focus_on = yes
+		NOT = { has_war_with = GER }
+		date > 1936.1.1
+		date < 1941.7.1
+		num_of_military_factories < 215
+	}
+	abort_when_not_enabled = yes
+	# Counters DHGE_AI_Construct_SOV_Prewar_Brake (-120 above 155 MIL) to reach ~190-225 MIL by June 1941
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 165 }
+	ai_strategy = { type = building_target id = arms_factory value = 225 }
+	# Bias new factory construction behind the Volga / Urals / Western Siberia
+	ai_strategy = { type = factory_build_score_factor target = 653 value = 140 } # Sverdlovsk
+	ai_strategy = { type = factory_build_score_factor target = 572 value = 140 } # Chelyabinsk
+	ai_strategy = { type = factory_build_score_factor target = 582 value = 120 } # Kurgan
+	ai_strategy = { type = factory_build_score_factor target = 570 value = 130 } # Novosibirsk
+	ai_strategy = { type = factory_build_score_factor target = 569 value = 120 } # Kuzbass
+	ai_strategy = { type = factory_build_score_factor target = 398 value = 120 } # Perm
+	ai_strategy = { type = factory_build_score_factor target = 651 value = 110 } # Bashkiriya
+	ai_strategy = { type = factory_build_score_factor target = 251 value = 110 } # Kuibyshev
+	ai_strategy = { type = factory_build_score_factor target = 252 value = 110 } # Gorky
+	ai_strategy = { type = factory_build_score_factor target = 401 value = 100 } # Engels
+}
+
+DHGE_v241_SOV_Prewar_Equipment_Mix = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_historical_focus_on = yes
+		date > 1937.6.1
+		num_of_military_factories > 55
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_min_factories_archetype id = artillery_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_tank_equipment value = 8 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 6 }
+	ai_strategy = { type = equipment_variant_production_factor id = anti_tank_equipment value = 65 }
+	ai_strategy = { type = equipment_variant_production_factor id = artillery_equipment value = 45 }
+}
+
+DHGE_v241_SOV_Wartime_Front_And_Caucasus = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = GER
+		NOT = { has_global_flag = GER_Victory_in_the_East }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = central_russia value = 120 }
+	ai_strategy = { type = area_priority id = south_russia value = 110 }
+	ai_strategy = { type = area_priority id = north_russia value = 80 }
+	ai_strategy = { type = area_priority id = caucasus value = 90 }
+	ai_strategy = { type = front_unit_request tag = GER value = 140 }
+	ai_strategy = { type = front_unit_request tag = ROM value = 45 }
+	ai_strategy = { type = front_unit_request tag = HUN value = 35 }
+	ai_strategy = { type = front_unit_request tag = ITA value = 35 }
+	ai_strategy = { type = front_unit_request tag = JAP value = -120 }
+	ai_strategy = { type = naval_invasion_focus value = -500 }
+}
+
+DHGE_v241_SOV_Caucasus_South_Guard = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = GER
+		NOT = { has_global_flag = GER_Victory_in_the_East }
+		OR = {
+			has_war_with = IRQ
+			has_war_with = TUR
+			has_war_with = PER
+			surrender_progress > 0.25
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = caucasus value = 110 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 229 231 230 }
+		ratio = 0.08
+		area = caucasus
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
+	}
+}
+
+#######################################
+# 2. United Kingdom: Hold Cairo / Nile Delta / Suez (Prevents Early 1940 ITA_Egypt.1 Flip)
+#######################################
+DHGE_v241_ENG_Suez_Egypt_Defense = {
+	allowed = { original_tag = ENG }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = ITA
+		date < 1943.6.1
+		OR = {
+			446 = { is_controlled_by_ROOT_or_ally = yes } # Cairo
+			447 = { is_controlled_by_ROOT_or_ally = yes } # Nile Delta / Alexandria
+			453 = { is_controlled_by_ROOT_or_ally = yes } # Sinai / Suez
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = north_africa value = 90 }
+	ai_strategy = { type = force_defend_ally_borders id = EGY value = 220 }
+	ai_strategy = { type = front_unit_request tag = LBA value = 85 }
+	ai_strategy = { type = front_unit_request tag = ITA value = 55 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 446 447 453 }
+		ratio = 0.08
+		area = north_africa
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
+	}
+}
+
+#######################################
+# 3. Japan: China Expeditionary Army Hold During Pacific War
+# Preserves all v2.2.2 SEA invasion, naval_dominance & conquer strategies untouched!
+#######################################
+DHGE_v241_JAP_China_Expeditionary_Army_Hold = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		OR = {
+			has_war_with = USA
+			has_war_with = ENG
+			has_war_with = PHI
+			has_war_with = MAL
+			has_war_with = DEI
+		}
+	}
+	abort_when_not_enabled = yes
+	# Rebalance theater priority vs +910 south_east_asia stack (v2.2.2 +570 & v2.4.1 Singapore/SIA +340)
+	# so ~55-60% (~95-105 divs) hold China while ~40-45% (~65-75 divs) execute SEA / Singapore / Burma campaigns
+	ai_strategy = { type = area_priority id = north_china value = 420 }
+	ai_strategy = { type = area_priority id = east_china value = 460 }
+	ai_strategy = { type = area_priority id = south_china value = 280 }
+	# Counteract DHGE_AI_JAP_Quagmire_Pacific_Pivot (-55 CHI) & Yanan_Mountain_Avoidance (-40 PRC)
+	ai_strategy = { type = front_unit_request tag = CHI value = 480 }
+	ai_strategy = { type = front_unit_request tag = PRC value = 220 }
+	ai_strategy = { type = front_unit_request tag = GXC value = 110 }
+	ai_strategy = { type = front_unit_request tag = SCP value = 80 }
+	ai_strategy = { type = front_unit_request state = 613 value = 120 } # Nanjing
+	ai_strategy = { type = front_unit_request state = 868 value = 100 } # Shanghai
+	ai_strategy = { type = front_unit_request state = 620 value = 110 } # Wuhan / Hubei
+	ai_strategy = { type = front_unit_request state = 608 value = 120 } # Beijing
+	ai_strategy = { type = front_unit_request state = 607 value = 100 } # Henan
+	ai_strategy = { type = front_unit_request state = 592 value = 120 } # Guangzhou
+	# Explicitly guard collaborator borders (balanced vs SIA +900 total) so WJW / NCG / MEN are never stripped bare
+	ai_strategy = { type = force_defend_ally_borders id = WJW value = 620 }
+	ai_strategy = { type = force_defend_ally_borders id = NCG value = 580 }
+	ai_strategy = { type = force_defend_ally_borders id = MEN value = 280 }
+	ai_strategy = { type = force_defend_ally_borders id = MAN value = 220 }
+	# Counteract DHGE_AI_JAP_Post_China_Pivot_South garrison = -120 so coastal ports stay manned
+	ai_strategy = { type = garrison value = 130 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 868 613 608 592 591 }
+		ratio = 0.16
+		area = east_china
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
+	}
+}
+
+# Emergency counter-attack if CHI/PRC break through the 1940-41 perimeter (beats Quagmire priority 780)
+DHGE_v241_JAP_China_Perimeter_Crisis = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		date > 1939.6.1
+		date < 1945.1.1
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		OR = {
+			CHI = { surrender_progress < 0.30 }
+			NOT = { 613 = { is_controlled_by_ROOT_or_ally = yes } } # Nanjing
+			NOT = { 868 = { is_controlled_by_ROOT_or_ally = yes } } # Shanghai
+			NOT = { 608 = { is_controlled_by_ROOT_or_ally = yes } } # Beijing
+			NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } } # Guangzhou
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = north_china value = 180 }
+	ai_strategy = { type = area_priority id = east_china value = 200 }
+	ai_strategy = { type = area_priority id = south_china value = 140 }
+	ai_strategy = { type = front_unit_request tag = CHI value = 180 }
+	ai_strategy = { type = front_unit_request tag = PRC value = 90 }
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 850
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = PRC
+		priority = 840
+		ordertype = front
+		execution_type = careful
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+#######################################
+# 4. WJW / NCG / MEN: Strict China Homeland Garrison Lock
+# Prevents collaborator puppets called into Pacific War from marching to SEA or spamming naval invasions
+#######################################
+DHGE_v241_Collab_Homeland_Garrison_Lock = {
+	allowed = {
+		OR = {
+			original_tag = WJW
+			original_tag = NCG
+			original_tag = MEN
+		}
+	}
+	enable = {
+		is_subject_of = JAP
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = naval_invasion_focus value = -1000 }
+	ai_strategy = { type = send_volunteers_desire value = -500 }
+	ai_strategy = { type = dont_defend_ally_borders id = SIA value = 800 }
+	ai_strategy = { type = dont_defend_ally_borders id = VIN value = 800 }
+	ai_strategy = { type = dont_defend_ally_borders id = JAP value = 500 }
+	ai_strategy = { type = area_priority id = south_east_asia value = -500 }
+	ai_strategy = { type = area_priority id = pacific value = -500 }
+	ai_strategy = { type = area_priority id = east_asia_waters value = -500 }
+	ai_strategy = { type = area_priority id = north_china value = 160 }
+	ai_strategy = { type = area_priority id = east_china value = 160 }
+	ai_strategy = { type = area_priority id = south_china value = 100 }
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 900
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = PRC
+		priority = 900
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+DHGE_v241_WJW_Hub_Hold = {
+	allowed = { original_tag = WJW }
+	enable = {
+		is_subject_of = JAP
+		has_war_with = CHI
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request tag = CHI value = 120 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 613 868 592 }
+		ratio = 0.35
+		area = east_china
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = no
+	}
+}
+
+DHGE_v241_NCG_Hub_Hold = {
+	allowed = { original_tag = NCG }
+	enable = {
+		is_subject_of = JAP
+		OR = { has_war_with = CHI has_war_with = PRC }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request tag = PRC value = 100 }
+	ai_strategy = { type = front_unit_request tag = CHI value = 100 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 608 1559 597 743 }
+		ratio = 0.35
+		area = north_china
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = no
+	}
+}
+
+DHGE_v241_MEN_Frontier_Hold = {
+	allowed = { original_tag = MEN }
+	enable = {
+		is_subject_of = JAP
+		OR = { has_war_with = CHI has_war_with = PRC }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request tag = PRC value = 90 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 826 612 }
+		ratio = 0.40
+		area = north_china
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = no
+	}
+}
+
+#######################################
+# 5. PRC: Close sp > 0.35 Limiter Bypass (97 -> ~42 Wartime Guerrilla Divs)
+#######################################
+DHGE_v241_PRC_Approach_Damp = {
+	allowed = { original_tag = PRC }
+	enable = {
+		NOT = {
+			has_game_rule = {
+				rule = DHGE_rule_unit_limit
+				option = DHGE_UNIT_LIMIT_NONE
+			}
+		}
+		is_historical_focus_on = yes
+		num_divisions > 35
+		num_divisions < 42
+		date < 1945.8.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -600 }
+	ai_strategy = { type = build_army id = infantry value = -300 }
+	ai_strategy = { type = build_army id = militias value = -300 }
+	ai_strategy = { type = build_army id = garrison value = -300 }
+	ai_strategy = { type = build_army id = mountaineers value = -300 }
+	ai_strategy = { type = build_army id = cavalry value = -300 }
+}
+
+# Hard cap without the sp > 0.35 bypass that allowed 97 PRC divs at sp = 0.406 on 8 MIL factories
+DHGE_v241_PRC_Hard_Division_Cap = {
+	allowed = { original_tag = PRC }
+	enable = {
+		NOT = {
+			has_game_rule = {
+				rule = DHGE_rule_unit_limit
+				option = DHGE_UNIT_LIMIT_NONE
+			}
+		}
+		is_historical_focus_on = yes
+		num_divisions > 41
+		date < 1945.8.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -12000 }
+	ai_strategy = { type = build_army id = infantry value = -3000 }
+	ai_strategy = { type = build_army id = armor value = -3000 }
+	ai_strategy = { type = build_army id = motorized value = -3000 }
+	ai_strategy = { type = build_army id = mobile value = -3000 }
+	ai_strategy = { type = build_army id = cavalry value = -3000 }
+	ai_strategy = { type = build_army id = garrison value = -3000 }
+	ai_strategy = { type = build_army id = suppression value = -3000 }
+	ai_strategy = { type = build_army id = militias value = -3000 }
+	ai_strategy = { type = build_army id = mountaineers value = -3000 }
+	ai_strategy = { type = build_army id = marines value = -3000 }
+	ai_strategy = { type = build_army id = paratroopers value = -3000 }
+	ai_strategy = { type = build_army id = rangers_role value = -3000 }
+	ai_strategy = { type = build_army id = super_heavy_breakthrough_role value = -3000 }
+	ai_strategy = { type = build_army id = mega_heavy_breakthrough_role value = -3000 }
+	ai_strategy = { type = build_army id = hq_role value = -3000 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -3000 }
+}
+
+DHGE_v241_PRC_Guerrilla_Restraint_Early = {
+	allowed = { original_tag = PRC }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = JAP
+		date < 1944.1.1
+		CHI = { has_capitulated = no }
+		NOT = { has_country_flag = DHGE_ai_stance_PRC_regular_counter }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = NCG
+		priority = 820
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = MEN
+		priority = 820
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = WJW
+		priority = 820
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+}
+
+#######################################
+# 6. CHI: Protracted Resistance Restraint (Prevents Instant Jan 1942 All-Out Counteroffensive)
+#######################################
+DHGE_v241_CHI_Protracted_Hold_Early = {
+	allowed = { original_tag = CHI }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = JAP
+		date < 1944.6.1
+		OR = {
+			613 = { is_controlled_by = JAP }
+			613 = { is_controlled_by = WJW }
+			868 = { is_controlled_by = JAP }
+			868 = { is_controlled_by = WJW }
+		}
+	}
+	abort_when_not_enabled = yes
+	# Overrides DHGE_AI_CHI_Reformed_Counteroffensive (priority 550) until late-war 1944-45
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 640
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = WJW
+		priority = 640
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = NCG
+		priority = 640
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+}

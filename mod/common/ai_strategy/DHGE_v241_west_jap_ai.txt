@@ -1,0 +1,408 @@
+# Darkest Hour: Shattered Dawn (v2.4.1) - West, Pacific (Singapore/SIA), Greece/AOI & Invasion Hygiene AI
+# Additive strategy file; all state IDs, strategic region IDs, AI areas, and strategy tokens verified against HOI4 1.20 & DH.
+
+#######################################
+# 1. P1 #9: Japan Dedicated Singapore (state 336, prov 12299, owner ENG) Assault & Strait Control
+# In v2.4.0 live2, JAP held mal1009 (Selangor) for 12+ months (1942-01..1943-01) while sg336 stayed 0 because:
+#   - 336 (Singapore) is owned by ENG (not MAL), with coastal_bunker=3 and strait 5960 in SR 72 (Straits of Malacca)
+#   - 1011 (Johor, prov 10313) borders 336 across sea tile 5960; losing naval control in SR 72 blocks strait crossings
+#######################################
+DHGE_v241_JAP_Singapore_Push = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		OR = {
+			has_war_with = ENG
+			has_war_with = MAL
+		}
+		NOT = { 336 = { is_controlled_by_ROOT_or_ally = yes } }
+		OR = {
+			1009 = { is_controlled_by_ROOT_or_ally = yes } # Selangor / Kuala Lumpur
+			1571 = { is_controlled_by_ROOT_or_ally = yes } # Kelantan / Kota Bharu
+			1011 = { is_controlled_by_ROOT_or_ally = yes } # Johor
+			date > 1941.12.10
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = south_east_asia value = 180 }
+	ai_strategy = { type = conquer id = MAL value = 350 }
+	ai_strategy = { type = conquer id = ENG value = 250 }
+	ai_strategy = { type = invade id = MAL value = 450 }
+	ai_strategy = { type = invade id = ENG value = 480 }
+	ai_strategy = { type = invasion_unit_request state = 336 value = 160 }  # Singapore (12299, ENG)
+	ai_strategy = { type = invasion_unit_request state = 1011 value = 110 } # Johor (10313)
+	ai_strategy = { type = front_unit_request state = 336 value = 320 }
+	ai_strategy = { type = front_unit_request state = 1011 value = 240 }
+	ai_strategy = { type = front_unit_request state = 1009 value = 120 }
+	ai_strategy = { type = front_unit_request state = 1007 value = 90 }     # Pahang
+	ai_strategy = { type = front_unit_request state = 1319 value = 80 }     # Perak
+	ai_strategy = { type = front_unit_request strategic_region = 188 value = 260 } # Malaya
+	# Lock down Straits of Malacca (SR 72, contains strait tile 5960) so Allied ships cannot block Johor -> Singapore crossing
+	ai_strategy = { type = naval_dominance id = 72 value = 650 }
+	ai_strategy = { type = strike_force_home_base id = 72 value = 320 }
+	ai_strategy = { type = naval_invasion_support_priority id = 72 value = 520 }
+	ai_strategy = { type = naval_dominance id = 364 value = 250 }           # Natuna Sea
+	ai_strategy = { type = naval_invasion_support_priority id = 364 value = 250 }
+	ai_strategy = { type = naval_dominance id = 73 value = 200 }            # Gulf of Siam
+	ai_strategy = {
+		type = front_control
+		state = 336
+		priority = 1500
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		state = 336
+		priority = 1500
+		ordertype = invasion
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		state = 1011
+		priority = 1480
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		strategic_region = 188
+		priority = 1450
+		ordertype = invasion
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+#######################################
+# 2. P1 #9: Thailand (SIA) & Burma Front Defense (1942-1943)
+# Prevents SIA capitulating in Sep 1942 while overcommitted south in Malaya.
+#######################################
+DHGE_v241_JAP_Defend_SIA_Burma = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		is_in_faction_with = SIA
+		SIA = {
+			exists = yes
+			has_capitulated = no
+		}
+		OR = {
+			has_war_with = ENG
+			has_war_with = RAJ
+			has_war_with = BRM
+		}
+		date < 1944.1.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = south_east_asia value = 160 }
+	ai_strategy = { type = force_defend_ally_borders id = SIA value = 550 }
+	ai_strategy = { type = front_unit_request tag = BRM value = 160 }
+	ai_strategy = { type = front_unit_request tag = RAJ value = 120 }
+	ai_strategy = { type = front_unit_request strategic_region = 142 value = 200 } # Thailand
+	ai_strategy = { type = front_unit_request strategic_region = 189 value = 160 } # Lower Burma
+	ai_strategy = { type = front_unit_request strategic_region = 343 value = 80 }  # Upper Burma
+	ai_strategy = { type = front_unit_request state = 289 value = 160 }            # Siam / Bangkok
+	ai_strategy = { type = front_unit_request state = 992 value = 130 }            # Ratchaburi (Lower Burma border)
+	ai_strategy = { type = front_unit_request state = 991 value = 120 }            # Lanna (Shan/Burma border)
+	ai_strategy = { type = front_unit_request state = 288 value = 120 }            # Pegu / Rangoon
+}
+
+DHGE_v241_SIA_Homeland_Defense = {
+	allowed = { original_tag = SIA }
+	enable = {
+		is_in_faction_with = JAP
+		has_war = yes
+		OR = {
+			has_war_with = ENG
+			has_war_with = RAJ
+			has_war_with = BRM
+		}
+		date < 1944.1.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = south_east_asia value = 220 }
+	ai_strategy = { type = garrison value = 60 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 289 992 991 724 }
+		ratio = 0.45
+		area = south_east_asia
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = no
+	}
+	ai_strategy = { type = front_unit_request strategic_region = 142 value = 260 } # Thailand
+	ai_strategy = { type = front_unit_request strategic_region = 189 value = 150 } # Lower Burma
+	ai_strategy = { type = front_unit_request tag = BRM value = 160 }
+	ai_strategy = { type = front_unit_request tag = RAJ value = 140 }
+	ai_strategy = {
+		type = front_control
+		strategic_region = 142
+		priority = 1250
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = BRM
+		priority = 1250
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = RAJ
+		priority = 1250
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+DHGE_v241_SIA_Stop_Malaya_Overcommit = {
+	allowed = { original_tag = SIA }
+	enable = {
+		is_in_faction_with = JAP
+		has_war = yes
+		OR = {
+			1009 = { is_controlled_by_ROOT_or_ally = yes }
+			surrender_progress > 0.05
+			NOT = { 991 = { is_controlled_by_ROOT_or_ally = yes } }
+			NOT = { 992 = { is_controlled_by_ROOT_or_ally = yes } }
+		}
+		date < 1944.1.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request tag = MAL value = -160 }
+	ai_strategy = { type = front_unit_request strategic_region = 188 value = -160 }
+}
+
+#######################################
+# 3. P1 #3: Delay German & Axis Minor Entry vs Greece until Operation Marita (1941-03-25)
+# In v2.4.0 live2, DHGE_gre.23 gave ITA a wargoal without setting ITA_Historical_Invasion_of_Greece,
+# and HUN joining Axis on 1940-11-02 dragged GER + Axis minors into GRE (capitulating GRE on 1940-12-06).
+#######################################
+DHGE_v241_GER_Delay_Greece_Until_Marita = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_historical_focus_on = yes
+		date < 1941.3.25
+		GRE = {
+			exists = yes
+			has_capitulated = no
+			has_war_with = ITA
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = ITA target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = HUN target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = ROM target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = BUL target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = SLO target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = AOI target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = LBA target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = EGY target_country = GRE value = 5000 }
+	ai_strategy = { type = diplo_action_desire id = ITA target = join_allies value = -5000 }
+	ai_strategy = { type = diplo_action_acceptance id = ITA target = join_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = HUN target = join_allies value = -5000 }
+	ai_strategy = { type = diplo_action_acceptance id = HUN target = join_allies value = -5000 }
+	ai_strategy = { type = ignore id = GRE value = 500 }
+	ai_strategy = { type = front_unit_request tag = GRE value = -500 }
+	ai_strategy = { type = invade id = GRE value = -500 }
+	# Overrides DHGE_AI_Axis_Operation_Marita_Greece (priority 1450) if engine war-merge occurs before 1941-03-25
+	ai_strategy = {
+		type = front_control
+		tag = GRE
+		priority = 1600
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+DHGE_v241_ITA_Solo_Greece_No_Early_Call = {
+	allowed = { original_tag = ITA }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = GRE
+		date < 1941.3.25
+		GRE = {
+			exists = yes
+			has_capitulated = no
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = HUN target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = ROM target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = BUL target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = SLO target_country = GRE value = 5000 }
+	ai_strategy = { type = diplo_action_desire id = GER target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = HUN target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = ROM target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = BUL target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = SLO target = call_allies value = -5000 }
+}
+
+DHGE_v241_Axis_Minors_Hold_Off_Greece = {
+	allowed = {
+		OR = {
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = BUL
+			original_tag = SLO
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		is_in_faction_with = ITA
+		date < 1941.3.25
+		GRE = {
+			exists = yes
+			has_capitulated = no
+			has_war_with = ITA
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = ITA target_country = GRE value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = GRE value = 5000 }
+	ai_strategy = { type = ignore id = GRE value = 400 }
+	ai_strategy = { type = front_unit_request tag = GRE value = -400 }
+	ai_strategy = {
+		type = front_control
+		tag = GRE
+		priority = 1600
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+#######################################
+# 4. P1 #3: AOI Core Ethiopian-Eritrean Highland Hold (Keren / Amba Alagi / Addis Ababa)
+#######################################
+DHGE_v241_AOI_Core_Highland_Hold = {
+	allowed = { original_tag = AOI }
+	enable = {
+		has_war = yes
+		date < 1941.6.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = east_africa value = 250 }
+	ai_strategy = { type = front_unit_request state = 271 value = 180 }  # Scioa / Addis Ababa
+	ai_strategy = { type = front_unit_request state = 550 value = 160 }  # Eritrea / Keren
+	ai_strategy = { type = front_unit_request state = 1432 value = 140 } # Tigre / Amba Alagi
+	ai_strategy = { type = front_unit_request state = 879 value = 120 }  # Amhara / Gondar
+	ai_strategy = { type = front_unit_request state = 1431 value = 110 } # Harar
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 271 550 879 1432 1431 }
+		ratio = 0.65
+		area = east_africa
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = no
+	}
+	ai_strategy = {
+		type = front_control
+		priority = 1400
+		country_trigger = { has_war_with = ROOT }
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+#######################################
+# 5. P1 #4: Disable Useless Naval Invasions for Minor / Puppet / Landlocked Tags
+# Cuts the 1,138x order_set_invasion_source_command spam (81% emitted in Dec 1941..Dec 1942 by non-amphibious minors/puppets).
+# Preserves full amphibious capability for all majors plus AST, CAN, NZL, RAJ, BRA, HOL.
+#######################################
+DHGE_v241_Minors_No_Useless_Invasions = {
+	allowed = {
+		NOT = {
+			original_tag = GER
+			original_tag = SOV
+			original_tag = ENG
+			original_tag = FRA
+			original_tag = ITA
+			original_tag = USA
+			original_tag = JAP
+			original_tag = AST
+			original_tag = CAN
+			original_tag = NZL
+			original_tag = RAJ
+			original_tag = BRA
+			original_tag = HOL
+		}
+	}
+	enable = {
+		is_major = no
+		has_war = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = naval_invasion_focus value = -1000 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = -1000 }
+	ai_strategy = { type = invasion_unit_request area = europe value = -500 }
+	ai_strategy = { type = invasion_unit_request area = north_america value = -500 }
+	ai_strategy = { type = invasion_unit_request area = south_america value = -500 }
+	ai_strategy = { type = invasion_unit_request area = africa value = -500 }
+	ai_strategy = { type = invasion_unit_request area = asia value = -500 }
+	ai_strategy = { type = invasion_unit_request area = middle_east value = -500 }
+	ai_strategy = { type = invasion_unit_request area = pacific value = -500 }
+	ai_strategy = { type = invasion_unit_request area = oceania value = -500 }
+	ai_strategy = { type = invasion_unit_request area = scandinavia value = -500 }
+	ai_strategy = { type = invasion_unit_request area = east_asia value = -500 }
+	ai_strategy = { type = invasion_unit_request area = south_east_asia value = -500 }
+	ai_strategy = { type = invasion_unit_request area = great_britain value = -500 }
+	ai_strategy = { type = invasion_unit_request area = japan value = -500 }
+	ai_strategy = { type = invasion_unit_request area = france value = -500 }
+	ai_strategy = { type = invasion_unit_request area = germany value = -500 }
+	ai_strategy = { type = invasion_unit_request area = italy value = -500 }
+	ai_strategy = { type = invasion_unit_request area = balkans value = -500 }
+	ai_strategy = { type = invasion_unit_request area = north_africa value = -500 }
+	ai_strategy = { type = invasion_unit_request area = east_africa value = -500 }
+	ai_strategy = { type = invasion_unit_request area = south_africa value = -500 }
+	ai_strategy = { type = invade id = GER value = -1000 }
+	ai_strategy = { type = invade id = ITA value = -1000 }
+	ai_strategy = { type = invade id = JAP value = -1000 }
+	ai_strategy = { type = invade id = ENG value = -1000 }
+	ai_strategy = { type = invade id = USA value = -1000 }
+	ai_strategy = { type = invade id = FRA value = -1000 }
+	ai_strategy = { type = invade id = SOV value = -1000 }
+	ai_strategy = { type = invade id = CHI value = -1000 }
+	ai_strategy = { type = invade id = MAL value = -1000 }
+	ai_strategy = { type = invade id = DEI value = -1000 }
+	ai_strategy = { type = invade id = PHI value = -1000 }
+	ai_strategy = { type = invade id = GRE value = -1000 }
+	ai_strategy = { type = invade id = NOR value = -1000 }
+	ai_strategy = { type = invade id = DEN value = -1000 }
+	ai_strategy = { type = invade id = HOL value = -1000 }
+	ai_strategy = { type = invade id = BEL value = -1000 }
+	ai_strategy = { type = invade id = SPA value = -1000 }
+	ai_strategy = { type = invade id = SIA value = -1000 }
+	ai_strategy = { type = invade id = AST value = -1000 }
+	ai_strategy = { type = invade id = CAN value = -1000 }
+	ai_strategy = { type = invade id = RAJ value = -1000 }
+	ai_strategy = { type = invade id = EGY value = -1000 }
+	ai_strategy = { type = invade id = SAF value = -1000 }
+	ai_strategy = { type = invade id = BRA value = -1000 }
+	ai_strategy = { type = invade id = MEX value = -1000 }
+}

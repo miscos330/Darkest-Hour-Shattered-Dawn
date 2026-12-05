@@ -108,6 +108,13 @@
 - **开局科研槽微调（复用既有 `mod/history/countries/` 覆写）**：`ENG - Britain.txt` 与 `FRA - France.txt` 的 `set_research_slots` 由 `3 -> 4`，匹配 `+157` 项科技扩展并与 `GER`/`USA`/`JAP` 持平；`SOV`（`3` 槽 + `industrializing_economy` `-30%`）与 `ITA`（`3` 槽 + `5` 国策槽）保持不变，确保 `v2.2.2` 巴巴罗萨平衡零回归。
 - **冷战 Stage-5 AI 编制挂钩说明**：`common/ai_templates/DHGE_v240_ai_templates.txt` 中 `CW_Stage5_*` 对未锁编制核心国（`CHI`/`PRC`/`SPA`/`TUR`）在 `1948.1.1` 后自动生效；对预制锁编 8 大国保留 `DHGE_ai_tpl_stage_5` 旗标门控，未在 `DHGE_ai_templates_on_actions.txt` 中盲目置位以避免与 `country_lock_all_division_template = yes` 冲突。
 
+## 已登记的 `dh_base_patch_specs.py` v2.4.1 幂等底层补丁
+
+- **Patch 24 (`_patch_v241_map_modes_debounce`)**：在 `common/on_actions/DH_Map_Modes_on_actions.txt` 为高频 `on_state_control_changed`（7 天 `DHGE_mm_upd_cd`）与 `on_war`（1 天 `DHGE_mm_war_cd`）调用 `dh_map_mode_update_custom_map_modes_effects = yes`（内部使用 `mapmode =`）增加全局防抖旗标，抑制 1942 战时地图模式重复重建卡顿；校验器同时禁止非法 `map_mode =`。
+- **Patch 25 (`_patch_v241_script_enums_equipment`)**：向 `common/script_enums.txt` 的 `script_enum_equipment_bonus_type` 幂等登记全部 **25** 个 v2.4.0 新增装备原型与世代标识（`light/heavy_sp_artillery`、`light/heavy_tank_destroyer`、`light/heavy_sp_anti_air`、`sam_equipment`、`dhge_ifv_equipment_1955`、`dhge_mbt_equipment_1950/1956`、`dhge_ssn_equipment_1956`），消除 25 条启动期告警。
+- **Patch 26 (`_patch_v241_sov_antitank_oob`)**：修复 `history/units/SOV_antitank.txt:34` 非法占位符 `location = XXX # Narofominsk` 为已核实省份 `6348`（Naro-Fominsk，属州 `219-Moskva`），并移除多余 UTF-8 BOM。
+- **Patch 27 (`_patch_v241_sov_econ_policy_unlock`)**：在 `common/ideas/_Economic_Policy.txt`（`mixed_economy` / `planned_economy`）中将已移除的 DH 原生国策 `SOV_Pragmatic_Approach_to_Target_Figures` 替换为 `date > 1936.1.1`，解除玩家苏联被永久锁死在 `industrializing_economy` 的问题。
+
 ## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
 
 - **右上角点击死区（M1A rc4 Run A/B/C 实测）**：纯 DH+CN 在 2560×1440 分辨率下，屏幕右侧约 550px、上半屏存在原生 HUD 拦截死区。顶栏入口 `DHGE_auto_topbar_entry` 固定位于 `position = { x = -760 y = 8 }`（Run C 10/10 必中）；M2–M4 新增国策优先排在 `x <= 42` 安全区（`DHGE_GER_brown_revolution` 全部 86 国策位于 `x ∈ [0, 40]`）。

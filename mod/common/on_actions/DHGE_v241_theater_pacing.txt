@@ -1,0 +1,288 @@
+# Darkest Hour: Shattered Dawn (v2.4.1) - Additive Theater Pacing (AOI, GRE, SCW, SIA) & Annual Money Telemetry
+# Monthly / event-driven only (no daily hooks, uses verified variable scopes).
+# Variable names verified verbatim against DH _money_scripted_triggers.txt & _money_scripted_effects.txt:
+#   money, current_inflation, num_ships, num_deployed_planes, current_loans_sum
+on_actions = {
+	on_startup = {
+		effect = {
+			set_variable = { global.DHGE_v241_money_month = 0 }
+		}
+	}
+
+	# Immediate activation on war declaration so opening-month shocks don't bypass monthly checks
+	on_war_relation_added = {
+		effect = {
+			# P1 #3: AOI Keren / Amba Alagi highland stand (1940-05 .. 1941-05)
+			if = {
+				limit = {
+					date > 1940.5.1
+					date < 1941.5.1
+					OR = {
+						ROOT = { original_tag = AOI }
+						FROM = { original_tag = AOI }
+					}
+					AOI = {
+						exists = yes
+						is_ai = yes
+						has_capitulated = no
+						NOT = { has_idea = DHGE_v241_AOI_keren_highland_stand }
+					}
+				}
+				AOI = {
+					add_ideas = DHGE_v241_AOI_keren_highland_stand
+					log = "DHGE_V241_AOI_STAND_ACTIVATED date=[GetDateText] divs=[?num_divisions|0]"
+				}
+			}
+
+			# P1 #3: Greece Pindus winter wall (1940-09 .. 1941-03-31, does not cancel on GER war-merge)
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1940.9.1
+					date < 1941.4.1
+					OR = {
+						AND = {
+							ROOT = { original_tag = ITA }
+							FROM = { original_tag = GRE }
+						}
+						AND = {
+							ROOT = { original_tag = GRE }
+							FROM = { original_tag = ITA }
+						}
+					}
+					GRE = {
+						exists = yes
+						is_ai = yes
+						has_capitulated = no
+						NOT = { has_idea = DHGE_v241_GRE_pindus_winter_wall }
+					}
+				}
+				GRE = {
+					add_ideas = DHGE_v241_GRE_pindus_winter_wall
+					log = "DHGE_V241_GRE_PINDUS_WALL_ACTIVATED date=[GetDateText]"
+				}
+			}
+
+			# P2 #13: Spanish Civil War slow-tempo unplanned-offensive brake (BOTH AI factions immediately on day 1)
+			if = {
+				limit = {
+					date < 1938.7.1
+					ROOT = { original_tag = SPA }
+					FROM = { original_tag = SPA }
+				}
+				ROOT = {
+					if = {
+						limit = {
+							is_ai = yes
+							NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive }
+						}
+						add_ideas = DHGE_v241_SCW_unplanned_offensive
+					}
+				}
+				FROM = {
+					if = {
+						limit = {
+							is_ai = yes
+							NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive }
+						}
+						add_ideas = DHGE_v241_SCW_unplanned_offensive
+					}
+				}
+				log = "DHGE_V241_SCW_TEMPO_ACTIVATED date=[GetDateText]"
+			}
+
+			# P1 #9: Thailand homeland jungle defense when joining JAP war vs ENG/RAJ/BRM
+			if = {
+				limit = {
+					date > 1941.11.1
+					date < 1943.6.1
+					OR = {
+						ROOT = { original_tag = SIA }
+						FROM = { original_tag = SIA }
+					}
+					SIA = {
+						exists = yes
+						is_ai = yes
+						has_capitulated = no
+						is_in_faction_with = JAP
+						OR = {
+							has_war_with = ENG
+							has_war_with = RAJ
+							has_war_with = BRM
+						}
+						NOT = { has_idea = DHGE_v241_SIA_chao_phraya_defense }
+					}
+				}
+				SIA = {
+					add_ideas = DHGE_v241_SIA_chao_phraya_defense
+					log = "DHGE_V241_SIA_DEFENSE_ACTIVATED date=[GetDateText]"
+				}
+			}
+		}
+	}
+
+	on_monthly_AOI = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					has_war = yes
+					date > 1940.5.1
+					date < 1941.5.1
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_v241_AOI_keren_highland_stand } }
+					add_ideas = DHGE_v241_AOI_keren_highland_stand
+				}
+			}
+			else_if = {
+				limit = { has_idea = DHGE_v241_AOI_keren_highland_stand }
+				remove_ideas = DHGE_v241_AOI_keren_highland_stand
+			}
+		}
+	}
+
+	on_monthly_GRE = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					has_war_with = ITA
+					date > 1940.9.1
+					date < 1941.4.1
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_v241_GRE_pindus_winter_wall } }
+					add_ideas = DHGE_v241_GRE_pindus_winter_wall
+				}
+			}
+			else_if = {
+				limit = { has_idea = DHGE_v241_GRE_pindus_winter_wall }
+				remove_ideas = DHGE_v241_GRE_pindus_winter_wall
+			}
+		}
+	}
+
+	on_monthly_SIA = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					has_war = yes
+					is_in_faction_with = JAP
+					OR = {
+						has_war_with = ENG
+						has_war_with = RAJ
+						has_war_with = BRM
+					}
+					date > 1941.11.1
+					date < 1943.6.1
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_v241_SIA_chao_phraya_defense } }
+					add_ideas = DHGE_v241_SIA_chao_phraya_defense
+				}
+			}
+			else_if = {
+				limit = { has_idea = DHGE_v241_SIA_chao_phraya_defense }
+				remove_ideas = DHGE_v241_SIA_chao_phraya_defense
+			}
+		}
+	}
+
+	# Annual Jan 1 Money & Patch-22 Upkeep Telemetry (pinned on GER -> runs strictly once per year for 8 majors)
+	on_monthly_GER = {
+		effect = {
+			add_to_variable = { global.DHGE_v241_money_month = 1 }
+			set_temp_variable = { DHGE_v241_mm12 = global.DHGE_v241_money_month }
+			modulo_temp_variable = { DHGE_v241_mm12 = 12 }
+			if = {
+				limit = { check_variable = { DHGE_v241_mm12 = 0 } }
+				if = {
+					limit = { country_exists = GER }
+					GER = { log = "DHGE_TELEMETRY_MONEY date=[GetDateText] tag=[THIS.GetTag] money=[?money|1] inf=[?current_inflation|3] ships=[?num_ships|0] planes=[?num_deployed_planes|0] loans=[?current_loans_sum|1]" }
+				}
+				if = {
+					limit = { country_exists = SOV }
+					SOV = { log = "DHGE_TELEMETRY_MONEY date=[GetDateText] tag=[THIS.GetTag] money=[?money|1] inf=[?current_inflation|3] ships=[?num_ships|0] planes=[?num_deployed_planes|0] loans=[?current_loans_sum|1]" }
+				}
+				if = {
+					limit = { country_exists = USA }
+					USA = { log = "DHGE_TELEMETRY_MONEY date=[GetDateText] tag=[THIS.GetTag] money=[?money|1] inf=[?current_inflation|3] ships=[?num_ships|0] planes=[?num_deployed_planes|0] loans=[?current_loans_sum|1]" }
+				}
+				if = {
+					limit = { country_exists = ENG }
+					ENG = { log = "DHGE_TELEMETRY_MONEY date=[GetDateText] tag=[THIS.GetTag] money=[?money|1] inf=[?current_inflation|3] ships=[?num_ships|0] planes=[?num_deployed_planes|0] loans=[?current_loans_sum|1]" }
+				}
+				if = {
+					limit = { country_exists = JAP }
+					JAP = { log = "DHGE_TELEMETRY_MONEY date=[GetDateText] tag=[THIS.GetTag] money=[?money|1] inf=[?current_inflation|3] ships=[?num_ships|0] planes=[?num_deployed_planes|0] loans=[?current_loans_sum|1]" }
+				}
+				if = {
+					limit = { country_exists = ITA }
+					ITA = { log = "DHGE_TELEMETRY_MONEY date=[GetDateText] tag=[THIS.GetTag] money=[?money|1] inf=[?current_inflation|3] ships=[?num_ships|0] planes=[?num_deployed_planes|0] loans=[?current_loans_sum|1]" }
+				}
+				if = {
+					limit = { country_exists = FRA }
+					FRA = { log = "DHGE_TELEMETRY_MONEY date=[GetDateText] tag=[THIS.GetTag] money=[?money|1] inf=[?current_inflation|3] ships=[?num_ships|0] planes=[?num_deployed_planes|0] loans=[?current_loans_sum|1]" }
+				}
+				if = {
+					limit = { country_exists = CHI }
+					CHI = { log = "DHGE_TELEMETRY_MONEY date=[GetDateText] tag=[THIS.GetTag] money=[?money|1] inf=[?current_inflation|3] ships=[?num_ships|0] planes=[?num_deployed_planes|0] loans=[?current_loans_sum|1]" }
+				}
+			}
+		}
+	}
+
+	# Dynamic-tag-safe monthly SCW tempo lifecycle (covers both SPA and dynamic tag D01/SPN)
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { original_tag = SPA }
+				if = {
+					limit = {
+						is_ai = yes
+						has_global_flag = Spanish_Civil_War
+						any_enemy_country = { original_tag = SPA }
+						date < 1938.7.1
+					}
+					if = {
+						limit = { NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive } }
+						add_ideas = DHGE_v241_SCW_unplanned_offensive
+					}
+					if = {
+						limit = { has_idea = DHGE_v241_SCW_attrition_waning }
+						remove_ideas = DHGE_v241_SCW_attrition_waning
+					}
+				}
+				else_if = {
+					limit = {
+						is_ai = yes
+						has_global_flag = Spanish_Civil_War
+						any_enemy_country = { original_tag = SPA }
+						date < 1938.11.15
+					}
+					if = {
+						limit = { has_idea = DHGE_v241_SCW_unplanned_offensive }
+						remove_ideas = DHGE_v241_SCW_unplanned_offensive
+					}
+					if = {
+						limit = { NOT = { has_idea = DHGE_v241_SCW_attrition_waning } }
+						add_ideas = DHGE_v241_SCW_attrition_waning
+					}
+				}
+				else = {
+					if = {
+						limit = { has_idea = DHGE_v241_SCW_unplanned_offensive }
+						remove_ideas = DHGE_v241_SCW_unplanned_offensive
+					}
+					if = {
+						limit = { has_idea = DHGE_v241_SCW_attrition_waning }
+						remove_ideas = DHGE_v241_SCW_attrition_waning
+					}
+				}
+			}
+		}
+	}
+}

@@ -2945,9 +2945,9 @@ class TestV230IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.4.0")
+        self.assertEqual(bsr.VERSION, "2.4.1")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.4.0"', desc)
+        self.assertIn('version="2.4.1"', desc)
         for fp in (repo / "mod").rglob("*.txt"):
             nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
@@ -3181,9 +3181,9 @@ class TestV240IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.4.0")
+        self.assertEqual(bsr.VERSION, "2.4.1")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.4.0"', desc)
+        self.assertIn('version="2.4.1"', desc)
 
         for rel in (
             "mod/localisation/english/DHGE_cosmetic_l_english.yml",
@@ -3198,8 +3198,308 @@ class TestV240IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             text = raw[3:].decode("utf-8")
-            self.assertIn("v2.4.0", text, f"Missing v2.4.0 banner in {rel}")
+            self.assertIn("v2.4.1", text, f"Missing v2.4.1 banner in {rel}")
+            self.assertNotIn("v2.4.0", text, f"Stale v2.4.0 banner in {rel}")
             self.assertNotIn("v2.3.0", text, f"Stale v2.3.0 banner in {rel}")
+
+
+class TestV241FixGates(unittest.TestCase):
+    """v2.4.1 live-fix regression gates: Patches 24-27 idempotency, script error fixes, version parity."""
+
+    ACTIVE_VERSION_YMLS = (
+        "mod/localisation/english/DHGE_cosmetic_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_redux_ui_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_redux_ui_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_startup_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_startup_l_simp_chinese.yml",
+        "mod/localisation/english/replace/zzz_DHGE_frontend_replace_l_english.yml",
+        "mod/localisation/simp_chinese/replace/zzz_DHGE_frontend_replace_l_simp_chinese.yml",
+    )
+
+    def test_v241_base_patches_24_to_27_idempotent(self) -> None:
+        from dh_base_patch_specs import (
+            V241_SCRIPT_ENUM_EQUIPMENT_TOKENS,
+            _verify_v241_map_modes_debounce,
+            apply_all_base_patches,
+            verify_all_base_patches,
+        )
+
+        self.assertEqual(len(V241_SCRIPT_ENUM_EQUIPMENT_TOKENS), 25)
+        self.assertEqual(len(set(V241_SCRIPT_ENUM_EQUIPMENT_TOKENS)), 25)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            mm_fp = root / "common/on_actions/DH_Map_Modes_on_actions.txt"
+            mm_fp.parent.mkdir(parents=True, exist_ok=True)
+            mm_fp.write_bytes(
+                (
+                    "on_actions = {\r\n"
+                    "\ton_state_control_changed = {\r\n"
+                    "\t\teffect = {\r\n"
+                    "\t\t\tdh_map_mode_update_custom_map_modes_effects = yes\r\n"
+                    "\t\t}\r\n"
+                    "\t}\r\n"
+                    "\ton_war = {\r\n"
+                    "\t\teffect = {\r\n"
+                    "\t\t\tdh_map_mode_update_custom_map_modes_effects = yes\r\n"
+                    "\t\t}\r\n"
+                    "\t}\r\n"
+                    "\ton_guarantee = {\r\n"
+                    "\t\teffect = {\r\n"
+                    "\t\t\tforce_update_map_mode = {\r\n"
+                    "\t\t\t\tmapmode = dh_map_mode_guarantees_map_mode\r\n"
+                    "\t\t\t}\r\n"
+                    "\t\t}\r\n"
+                    "\t}\r\n"
+                    "}\r\n"
+                ).encode("utf-8")
+            )
+
+            se_fp = root / "common/script_enums.txt"
+            se_fp.parent.mkdir(parents=True, exist_ok=True)
+            se_fp.write_bytes(
+                (
+                    "script_enum_equipment_bonus_type = {\r\n"
+                    "\tinfantry_equipment\r\n"
+                    "\t# Unused (for now)\r\n"
+                    "}\r\n"
+                ).encode("utf-8")
+            )
+
+            at_fp = root / "history/units/SOV_antitank.txt"
+            at_fp.parent.mkdir(parents=True, exist_ok=True)
+            # Include UTF-8 BOM to mirror DH base file and ensure Patch 26 strips it
+            at_fp.write_bytes(
+                b"\xef\xbb\xbf"
+                + (
+                    "units = {\r\n"
+                    "\tdivision = {\r\n"
+                    "\t\tlocation = XXX # Narofominsk\r\n"
+                    "\t}\r\n"
+                    "}\r\n"
+                ).encode("utf-8")
+            )
+
+            ep_fp = root / "common/ideas/_Economic_Policy.txt"
+            ep_fp.parent.mkdir(parents=True, exist_ok=True)
+            gate = (
+                "\t\t\t\t\tOR = {\r\n"
+                "\t\t\t\t\t\tNOT = { original_tag = SOV }\r\n"
+                "\t\t\t\t\t\thas_completed_focus = SOV_Pragmatic_Approach_to_Target_Figures\r\n"
+                "\t\t\t\t\t}\r\n"
+            )
+            ep_fp.write_bytes(
+                (
+                    "ideas = {\r\n"
+                    "\teconomic_policy = {\r\n"
+                    "\t\tmixed_economy = {\r\n"
+                    "\t\t\tavailable = {\r\n"
+                    "\t\t\t\tand = {\r\n"
+                    + gate
+                    + "\t\t\t\t}\r\n"
+                    "\t\t\t}\r\n"
+                    "\t\t}\r\n"
+                    "\t\tplanned_economy = {\r\n"
+                    "\t\t\tavailable = {\r\n"
+                    "\t\t\t\tand = {\r\n"
+                    + gate
+                    + "\t\t\t\t}\r\n"
+                    "\t\t\t}\r\n"
+                    "\t\t}\r\n"
+                    "\t}\r\n"
+                    "}\r\n"
+                ).encode("utf-8")
+            )
+
+            self.assertEqual(apply_all_base_patches(root), 4)
+            self.assertEqual(verify_all_base_patches(root), [])
+            self.assertEqual(apply_all_base_patches(root), 0)
+
+            for fp in (mm_fp, se_fp, at_fp, ep_fp):
+                raw = fp.read_bytes()
+                self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"Unexpected BOM in {fp.name}")
+                self.assertIn(b"\r\n", raw, f"CRLF not preserved in {fp.name}")
+                ok, errs = check_brace_balance(raw.decode("utf-8"))
+                self.assertTrue(ok, f"{fp.name}: {errs}")
+
+            mm_txt = mm_fp.read_text(encoding="utf-8")
+            self.assertIn("DHGE_mm_upd_cd", mm_txt)
+            self.assertIn("days = 7", mm_txt)
+            self.assertIn("DHGE_mm_war_cd", mm_txt)
+            self.assertIn("days = 1", mm_txt)
+            # Negative check: forbidden 'map_mode =' triggers Patch 24 verifier
+            mm_fp.write_text(
+                mm_txt.replace("dh_map_mode_update_custom_map_modes_effects = yes", "force_update_map_mode = { map_mode = x }", 1),
+                encoding="utf-8",
+            )
+            self.assertTrue(any("map_mode =" in e for e in _verify_v241_map_modes_debounce(root)))
+
+            se_txt = se_fp.read_text(encoding="utf-8")
+            for tok in V241_SCRIPT_ENUM_EQUIPMENT_TOKENS:
+                self.assertIn(tok, se_txt)
+
+            at_txt = at_fp.read_text(encoding="utf-8")
+            self.assertIn("location = 6348 # Narofominsk", at_txt)
+            self.assertNotIn("location = XXX", at_txt)
+
+            ep_nc = "\n".join(ln.split("#", 1)[0] for ln in ep_fp.read_text(encoding="utf-8").splitlines())
+            self.assertNotIn("SOV_Pragmatic_Approach_to_Target_Figures", ep_nc)
+            self.assertEqual(ep_nc.count("date > 1936.1.1"), 2)
+
+    def test_v241_zero_bare_modify_building_resources(self) -> None:
+        from pdx_parser import parse_text
+
+        repo = Path(__file__).resolve().parent.parent
+
+        def walk_mbr(nodes, parents=()):
+            for n in nodes:
+                if n.key == "modify_building_resources":
+                    yield parents
+                if isinstance(n.value, list):
+                    yield from walk_mbr(n.value, parents + (n.key,))
+
+        total_inside = 0
+        bare: list[tuple[str, tuple[str, ...]]] = []
+        for fp in sorted((repo / "mod/common/technologies").glob("*.txt")):
+            txt = fp.read_text(encoding="utf-8-sig", errors="replace")
+            if "modify_building_resources" not in txt:
+                continue
+            for parents in walk_mbr(parse_text(txt)):
+                if "on_research_complete" in parents:
+                    total_inside += 1
+                else:
+                    bare.append((fp.name, parents))
+        self.assertGreaterEqual(total_inside, 12)
+        self.assertEqual(bare, [], f"Bare modify_building_resources outside on_research_complete: {bare}")
+
+    def test_v241_zero_top_level_suppression_factor_in_subdoctrines(self) -> None:
+        from pdx_parser import parse_text
+
+        repo = Path(__file__).resolve().parent.parent
+        fp = repo / "mod/common/doctrines/subdoctrines/land/DHGE_v240_land_subdoctrines.txt"
+
+        def walk_sf(nodes, parents=()):
+            for n in nodes:
+                if n.key == "suppression_factor":
+                    yield parents
+                if isinstance(n.value, list):
+                    yield from walk_sf(n.value, parents + (n.key,))
+
+        hits = list(walk_sf(parse_text(fp.read_text(encoding="utf-8"))))
+        self.assertGreaterEqual(len(hits), 2)
+        bad = [p for p in hits if not p or p[-1] != "military_police"]
+        self.assertEqual(bad, [], f"Top-level / non-subunit suppression_factor in subdoctrines: {bad}")
+
+    def test_v241_zero_local_org_regain_in_buildings_and_loc_synced(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        b_txt = (repo / "mod/common/buildings/00_buildings.txt").read_text(encoding="utf-8")
+        b_nc = re.sub(r"#[^\n]*", "", b_txt)
+        self.assertEqual(re.findall(r"\blocal_org_regain\b", b_nc), [])
+        self.assertIn("local_supplies_for_controller = 0.04", b_nc)
+
+        en_raw = (repo / "mod/localisation/english/DHGE_v230_laws_mio_l_english.yml").read_bytes()
+        cn_raw = (repo / "mod/localisation/simp_chinese/DHGE_v230_laws_mio_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_raw.startswith(b"\xef\xbb\xbf"))
+        self.assertIn("Local Supplies for Controller", en_raw[3:].decode("utf-8"))
+        self.assertNotIn("Local Org Regain", en_raw[3:].decode("utf-8"))
+        self.assertIn("控制者本地补给", cn_raw[3:].decode("utf-8"))
+        self.assertNotIn("本地组织度恢复", cn_raw[3:].decode("utf-8"))
+
+    def test_v241_zero_include_locked_on_non_shared_buildings(self) -> None:
+        from pdx_parser import parse_text
+
+        repo = Path(__file__).resolve().parent.parent
+
+        def has_kv(nodes, key: str, val: str) -> bool:
+            for n in nodes:
+                if n.key == key and str(n.value) == val:
+                    return True
+                if isinstance(n.value, list) and has_kv(n.value, key, val):
+                    return True
+            return False
+
+        def walk_fbs(nodes):
+            for n in nodes:
+                if n.key == "free_building_slots" and isinstance(n.value, list):
+                    yield n.value
+                if isinstance(n.value, list):
+                    yield from walk_fbs(n.value)
+
+        b_txt = (repo / "mod/common/buildings/00_buildings.txt").read_text(encoding="utf-8")
+        shared: set[str] = set()
+        for top in parse_text(b_txt):
+            if top.key == "buildings" and isinstance(top.value, list):
+                for b in top.value:
+                    if b.key and isinstance(b.value, list) and has_kv(b.value, "shares_slots", "yes"):
+                        shared.add(b.key)
+        self.assertIn("arms_factory", shared)
+        self.assertNotIn("infrastructure", shared)
+
+        bad: list[tuple[str, str | None]] = []
+        for fp in sorted((repo / "mod").rglob("*.txt")):
+            txt = fp.read_text(encoding="utf-8-sig", errors="ignore")
+            if "include_locked" not in txt:
+                continue
+            for children in walk_fbs(parse_text(txt)):
+                inc = next((str(c.value) for c in children if c.key == "include_locked"), None)
+                if inc == "yes":
+                    btype = next((str(c.value) for c in children if c.key == "building"), None)
+                    if btype not in shared:
+                        bad.append((fp.relative_to(repo).as_posix(), btype))
+        self.assertEqual(bad, [], f"include_locked = yes on non-shared buildings: {bad}")
+
+    def test_v241_version_parity_and_ger_ai_plan_receipt(self) -> None:
+        import hashlib
+
+        import build_standalone_release as bsr
+        from pdx_parser import children_of, get_nodes, parse_text
+
+        repo = Path(__file__).resolve().parent.parent
+        self.assertEqual(bsr.VERSION, "2.4.1")
+        desc = (repo / "mod/descriptor.mod").read_text(encoding="utf-8")
+        self.assertIn('version="2.4.1"', desc)
+        for rel in self.ACTIVE_VERSION_YMLS:
+            raw = (repo / rel).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
+            txt = raw[3:].decode("utf-8")
+            self.assertIn("v2.4.1", txt, f"Missing v2.4.1 in {rel}")
+            self.assertNotIn("v2.4.0", txt, f"Stale v2.4.0 in {rel}")
+
+        ger_fp = repo / "mod/common/ai_strategy_plans/GER.txt"
+        ger_raw = ger_fp.read_bytes()
+        receipt = json.loads((repo / "baseline/ai_plan_build_receipt.json").read_text(encoding="utf-8"))
+        self.assertEqual(hashlib.sha256(ger_raw).hexdigest(), receipt["output_sha256"].lower())
+
+        plans = {
+            n.key: [c.key for c in children_of(get_nodes(children_of(n), "ai_national_focuses")[0]) if c.key and c.op is None]
+            for n in parse_text(ger_raw.decode("utf-8"))
+            if n.key in ("GER_Historical", "GER_Berlin_Moscow_Alliance") and isinstance(n.value, list)
+        }
+        hist = plans["GER_Historical"]
+        i_sn = hist.index("GER_Secure_the_North")
+        self.assertEqual(
+            hist[i_sn : i_sn + 6],
+            [
+                "GER_Secure_the_North",
+                "GER_Around_the_Maginot",
+                "DHGE_hist_condor_legion",
+                "DHGE_hist_lessons_of_spain",
+                "DHGE_hist_do17_fast_bomber",
+                "DHGE_hist_stosstruppen_doctrine",
+            ],
+        )
+        i_ee = hist.index("GER_Eye_to_The_East")
+        self.assertEqual(
+            hist[i_ee : i_ee + 3],
+            ["GER_Eye_to_The_East", "GER_SS_Fuhrungshauptamt", "GER_SS_Freiwillige_Divisions"],
+        )
+        bma = plans["GER_Berlin_Moscow_Alliance"]
+        i_bma = bma.index("GER_Secure_the_North")
+        self.assertEqual(bma[i_bma : i_bma + 2], ["GER_Secure_the_North", "GER_Around_the_Maginot"])
 
 
 if __name__ == "__main__":
