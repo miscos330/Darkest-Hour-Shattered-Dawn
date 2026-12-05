@@ -1,0 +1,705 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — France (FRA) & Britain (ENG) Focus Overhaul Events
+# Deeply integrates Wave A systems: Parliament/Coalition GUI, 1933 Colonial Split, 7-Region Patronage,
+# Multilateral Act-I Crisis Engine, Economic Spheres, and BOP Coup/Rearmament Dynamics.
+
+add_namespace = DHGE_v220_fe
+
+# =============================================================================
+# FRANCE (FRA) EVENTS: DHGE_v220_fe.1 – DHGE_v220_fe.7
+# =============================================================================
+
+# 1. February 6th Street Crisis & BOP Coup Countdown (select_effect / focus dilemma)
+country_event = {
+	id = DHGE_v220_fe.1
+	title = DHGE_v220_fe.1.t
+	desc = DHGE_v220_fe.1.d
+	picture = GFX_DHGE_rep_fra
+	is_triggered_only = yes
+
+	# Deploy the Garde Mobile and Hold the Chamber of Deputies (Historical)
+	option = {
+		name = DHGE_v220_fe.1.a
+		ai_chance = {
+			base = 75
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					has_game_rule = { rule = DHGE_FRA_PATH option = ACTION_FRANCAISE }
+					has_game_rule = { rule = DHGE_FRA_PATH option = MARSHAL_ORDER }
+					has_game_rule = { rule = DHGE_FRA_PATH option = PARIS_COMMUNE }
+				}
+			}
+		}
+		set_country_flag = DHGE_crisis_fra_1934_february_defused
+		add_stability = 0.03
+		add_political_power = -25
+		add_power_balance_value = { id = DHGE_bop_FRA value = 0.05 }
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+	}
+
+	# Let the Veteran Leagues March on the Palais Bourbon (Right BOP Surge)
+	option = {
+		name = DHGE_v220_fe.1.b
+		ai_chance = {
+			base = 15
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = {
+					has_game_rule = { rule = DHGE_FRA_PATH option = ACTION_FRANCAISE }
+					has_game_rule = { rule = DHGE_FRA_PATH option = MARSHAL_ORDER }
+				}
+			}
+			modifier = {
+				factor = 20
+				OR = {
+					has_game_rule = { rule = DHGE_FRA_PATH option = ACTION_FRANCAISE }
+					has_game_rule = { rule = DHGE_FRA_PATH option = MARSHAL_ORDER }
+				}
+			}
+		}
+		set_country_flag = DHGE_FRA_af_armed
+		set_country_flag = DHGE_FRA_cdf_mobilized
+		add_stability = -0.05
+		add_popularity = { ideology = authoritarian popularity = 0.06 }
+		add_popularity = { ideology = fascist popularity = 0.06 }
+		add_power_balance_value = { id = DHGE_bop_FRA value = 0.20 }
+		DHGE_parl_sync_from_popularity_effect = yes
+	}
+
+	# Answer the Leagues with a CGT–SFIO General Strike (Left BOP Surge)
+	option = {
+		name = DHGE_v220_fe.1.c
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = { has_game_rule = { rule = DHGE_FRA_PATH option = PARIS_COMMUNE } }
+			}
+			modifier = {
+				factor = 25
+				has_game_rule = { rule = DHGE_FRA_PATH option = PARIS_COMMUNE }
+			}
+		}
+		set_country_flag = DHGE_FRA_commune_armed
+		add_stability = -0.05
+		add_popularity = { ideology = socialist popularity = 0.06 }
+		add_popularity = { ideology = communist popularity = 0.06 }
+		add_power_balance_value = { id = DHGE_bop_FRA value = -0.20 }
+		DHGE_parl_sync_from_popularity_effect = yes
+	}
+}
+
+# 2. National Assembly Coalition Realignment (Popular Front vs National Bloc)
+country_event = {
+	id = DHGE_v220_fe.2
+	title = DHGE_v220_fe.2.t
+	desc = DHGE_v220_fe.2.d
+	picture = GFX_DHGE_rep_fra
+	is_triggered_only = yes
+
+	# Consolidate the Radical–Socialist Coalition in the Chamber
+	option = {
+		name = DHGE_v220_fe.2.a
+		ai_chance = {
+			base = 65
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		set_country_flag = DHGE_coalition_partner_soc
+		clr_country_flag = DHGE_coalition_partner_auth
+		add_political_power = 35
+		add_stability = 0.03
+		add_power_balance_value = { id = DHGE_bop_FRA value = -0.08 }
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+	}
+
+	# Pivot Toward a Center-Right National Defense Majority
+	option = {
+		name = DHGE_v220_fe.2.b
+		ai_chance = {
+			base = 35
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		set_country_flag = DHGE_coalition_partner_auth
+		clr_country_flag = DHGE_coalition_partner_com
+		add_war_support = 0.04
+		add_command_power = 15
+		add_power_balance_value = { id = DHGE_bop_FRA value = 0.10 }
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+	}
+}
+
+# 3. Multilateral European Crisis War Council (Rhineland / Spain / Munich Bridge)
+country_event = {
+	id = DHGE_v220_fe.3
+	title = DHGE_v220_fe.3.t
+	desc = DHGE_v220_fe.3.d
+	picture = GFX_DHGE_rep_fra
+	is_triggered_only = yes
+
+	# Coordinate Firm Diplomatic Deterrence with London
+	option = {
+		name = DHGE_v220_fe.3.a
+		ai_chance = {
+			base = 60
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		add_political_power = 30
+		add_war_support = 0.03
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id > 0 } }
+			set_temp_variable = { DHGE_crisis_delta = 1 }
+			DHGE_crisis_shift_escalation_effect = yes
+		}
+		add_power_balance_value = { id = DHGE_bop_FRA value = 0.06 }
+	}
+
+	# Seek a Mediated Settlement to Buy Rearmament Time
+	option = {
+		name = DHGE_v220_fe.3.b
+		ai_chance = { base = 40 }
+		add_stability = 0.03
+		add_political_power = 40
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id > 0 } }
+			set_temp_variable = { DHGE_crisis_delta = -1 }
+			DHGE_crisis_shift_escalation_effect = yes
+		}
+		add_power_balance_value = { id = DHGE_bop_FRA value = -0.06 }
+	}
+}
+
+# 4. Grand Conseil de l'Empire — Colonial Governors' Summit
+country_event = {
+	id = DHGE_v220_fe.4
+	title = DHGE_v220_fe.4.t
+	desc = DHGE_v220_fe.4.d
+	picture = GFX_report_FRA_Churchill_and_De_Gaulle
+	is_triggered_only = yes
+
+	# Fund Metropolitan Development Grants Across French Africa & Indochina
+	option = {
+		name = DHGE_v220_fe.4.a
+		ai_chance = { base = 65 }
+		add_political_power = -35
+		add_stability = 0.03
+		every_subject_country = {
+			limit = {
+				OR = {
+					tag = AOF tag = AEF tag = ALG tag = SYR tag = LEB
+					tag = MAD tag = VIN tag = FWI tag = MOR tag = TUN
+				}
+			}
+			add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 365 }
+			if = { limit = { has_idea = DHGE_col_unrest_high } swap_ideas = { remove_idea = DHGE_col_unrest_high add_idea = DHGE_col_unrest_med } }
+			else_if = { limit = { has_idea = DHGE_col_unrest_med } swap_ideas = { remove_idea = DHGE_col_unrest_med add_idea = DHGE_col_unrest_low } }
+			else_if = { limit = { has_idea = DHGE_col_unrest_low } remove_ideas = DHGE_col_unrest_low }
+			DHGE_v220_sync_subject_econ_sphere_effect = yes
+		}
+		force_update_map_mode = { mapmode = DHGE_econ_sphere_map_mode }
+	}
+
+	# Prioritize Tirailleurs Levies & Strategic Raw Materials Extraction
+	option = {
+		name = DHGE_v220_fe.4.b
+		ai_chance = { base = 35 }
+		add_manpower = 60000
+		army_experience = 20
+		every_subject_country = {
+			limit = {
+				OR = {
+					tag = AOF tag = AEF tag = ALG tag = MAD tag = VIN
+				}
+			}
+			add_timed_idea = { idea = DHGE_col_imperial_levy_spirit days = 365 }
+			DHGE_v220_sync_subject_econ_sphere_effect = yes
+		}
+		force_update_map_mode = { mapmode = DHGE_econ_sphere_map_mode }
+	}
+}
+
+# 5. June 1940: Seamless Imperial Allegiance Broadcast (FFL / VIC / Algiers Sync)
+country_event = {
+	id = DHGE_v220_fe.5
+	title = DHGE_v220_fe.5.t
+	desc = DHGE_v220_fe.5.d
+	picture = GFX_report_FRA_Churchill_and_De_Gaulle
+	is_triggered_only = yes
+
+	# Dispatch Envoys to Brazzaville, Algiers & Dakar to Rally the Empire
+	option = {
+		name = DHGE_v220_fe.5.a
+		ai_chance = { base = 75 }
+		add_war_support = 0.06
+		add_political_power = 45
+		if = {
+			limit = {
+				NOT = { has_global_flag = DHGE_v220_french_empire_split_done }
+				country_exists = VIC
+			}
+			set_global_flag = DHGE_v220_french_empire_split_done
+			country_event = { id = DHGE_col.10 days = 1 }
+		}
+		if = {
+			limit = { AEF = { exists = yes is_subject_of = ROOT } }
+			AEF = {
+				add_war_support = 0.10
+				if = {
+					limit = { has_character = DHGE_AEF_Felix_Eboue }
+					promote_character = DHGE_AEF_Felix_Eboue
+				}
+			}
+		}
+		every_subject_country = {
+			DHGE_v220_sync_subject_econ_sphere_effect = yes
+		}
+		mark_focus_tree_layout_dirty = yes
+	}
+
+	# Consolidate Metropolitan & North African Command Structure
+	option = {
+		name = DHGE_v220_fe.5.b
+		ai_chance = { base = 25 }
+		add_stability = 0.05
+		add_command_power = 30
+		if = {
+			limit = { ALG = { exists = yes is_subject_of = ROOT } }
+			ALG = { add_stability = 0.08 add_political_power = 40 }
+		}
+		mark_focus_tree_layout_dirty = yes
+	}
+}
+
+# 6. Compagnie Nationale du Rhone & Industrial Tender (select_effect mid-focus interaction)
+country_event = {
+	id = DHGE_v220_fe.6
+	title = DHGE_v220_fe.6.t
+	desc = DHGE_v220_fe.6.d
+	picture = GFX_DHGE_rep_fra
+	is_triggered_only = yes
+
+	# Expand Civilian Hydroelectric Turbines and Regional Employment
+	option = {
+		name = DHGE_v220_fe.6.a
+		ai_chance = { base = 55 }
+		add_political_power = -20
+		set_temp_variable = { unemployment_value = -0.03 }
+		add_unemployment_effect = yes
+		if = {
+			limit = { controls_state = 20 }
+			20 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		}
+	}
+
+	# Divert Steel & Power Allocations Toward Ordnance Foundries
+	option = {
+		name = DHGE_v220_fe.6.b
+		ai_chance = { base = 45 }
+		add_political_power = -20
+		if = {
+			limit = { controls_state = 20 }
+			20 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		}
+	}
+}
+
+# 7. Fourth Republic Constituent Assembly & French Union Charter (1945 Bridge)
+country_event = {
+	id = DHGE_v220_fe.7
+	title = DHGE_v220_fe.7.t
+	desc = DHGE_v220_fe.7.d
+	picture = GFX_DHGE_rep_fra
+	is_triggered_only = yes
+
+	# Establish a Broad Tripartite Parliamentary Republic & Associated Territories
+	option = {
+		name = DHGE_v220_fe.7.a
+		ai_chance = { base = 70 }
+		set_country_flag = DHGE_coalition_partner_soc
+		set_country_flag = DHGE_coalition_partner_dem
+		add_stability = 0.06
+		add_political_power = 65
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+		every_subject_country = {
+			limit = {
+				OR = { tag = AOF tag = AEF tag = ALG tag = MAD tag = VIN tag = FWI }
+			}
+			add_stability = 0.06
+			add_political_power = 40
+		}
+	}
+
+	# Empower a Strong Executive Presidency & Centralized Union
+	option = {
+		name = DHGE_v220_fe.7.b
+		ai_chance = { base = 30 }
+		add_political_power = 85
+		add_war_support = 0.04
+		add_power_balance_value = { id = DHGE_bop_FRA value = 0.14 }
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+	}
+}
+
+# =============================================================================
+# BRITAIN (ENG) EVENTS: DHGE_v220_fe.11 – DHGE_v220_fe.17
+# =============================================================================
+
+# 11. House of Commons National Coalition & Sterling Area Debate
+country_event = {
+	id = DHGE_v220_fe.11
+	title = DHGE_v220_fe.11.t
+	desc = DHGE_v220_fe.11.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Anchor the Sterling Area on Ottawa Imperial Preference
+	option = {
+		name = DHGE_v220_fe.11.a
+		ai_chance = {
+			base = 70
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		set_country_flag = DHGE_crisis_eng_1933_sterling_defused
+		add_stability = 0.03
+		add_power_balance_value = { id = DHGE_bop_ENG value = 0.06 }
+		every_subject_country = {
+			DHGE_v220_sync_subject_econ_sphere_effect = yes
+		}
+		force_update_map_mode = { mapmode = DHGE_econ_sphere_map_mode }
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+	}
+
+	# Prioritize Domestic Industrial Credit for the Depressed North
+	option = {
+		name = DHGE_v220_fe.11.b
+		ai_chance = { base = 30 }
+		set_country_flag = DHGE_crisis_eng_1933_sterling_defused
+		set_temp_variable = { unemployment_value = -0.03 }
+		add_unemployment_effect = yes
+		add_power_balance_value = { id = DHGE_bop_ENG value = -0.08 }
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+	}
+}
+
+# 12. 1936 Constitutional Crisis — Westminster vs. the Crown (select_effect)
+country_event = {
+	id = DHGE_v220_fe.12
+	title = DHGE_v220_fe.12.t
+	desc = DHGE_v220_fe.12.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Stand with Baldwin, the Commons, and Dominion Prime Ministers (Historical)
+	option = {
+		name = DHGE_v220_fe.12.a
+		ai_chance = {
+			base = 75
+			modifier = { factor = 10 is_historical_focus_on = yes }
+			modifier = {
+				factor = 0
+				OR = {
+					has_game_rule = { rule = DHGE_ENG_PATH option = EDWARD_CROWN }
+					has_game_rule = { rule = DHGE_ENG_PATH option = MOSLEY_BUF }
+					has_game_rule = { rule = DHGE_ENG_PATH option = UNION_BRITAIN }
+				}
+			}
+		}
+		add_stability = 0.04
+		add_power_balance_value = { id = DHGE_bop_ENG value = -0.10 }
+		add_to_variable = { DHGE_v3_eng_loy_can = 4 }
+		add_to_variable = { DHGE_v3_eng_loy_ast = 4 }
+		DHGE_parl_sync_from_popularity_effect = yes
+	}
+
+	# Mobilize the King's Party in the Press and the Lords
+	option = {
+		name = DHGE_v220_fe.12.b
+		ai_chance = {
+			base = 15
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = { has_game_rule = { rule = DHGE_ENG_PATH option = EDWARD_CROWN } }
+			}
+			modifier = {
+				factor = 25
+				has_game_rule = { rule = DHGE_ENG_PATH option = EDWARD_CROWN }
+			}
+		}
+		set_country_flag = DHGE_ENG_edward_backed
+		add_stability = -0.04
+		add_popularity = { ideology = authoritarian popularity = 0.08 }
+		add_power_balance_value = { id = DHGE_bop_ENG value = 0.20 }
+		DHGE_parl_sync_from_popularity_effect = yes
+	}
+
+	# Radicalize the Streets — Blackshirts and Red Clydeside Clash
+	option = {
+		name = DHGE_v220_fe.12.c
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = {
+					has_game_rule = { rule = DHGE_ENG_PATH option = MOSLEY_BUF }
+					has_game_rule = { rule = DHGE_ENG_PATH option = UNION_BRITAIN }
+				}
+			}
+			modifier = {
+				factor = 25
+				OR = {
+					has_game_rule = { rule = DHGE_ENG_PATH option = MOSLEY_BUF }
+					has_game_rule = { rule = DHGE_ENG_PATH option = UNION_BRITAIN }
+				}
+			}
+		}
+		set_country_flag = DHGE_ENG_buf_escalated
+		set_country_flag = DHGE_ENG_labour_radicalized
+		add_stability = -0.05
+		add_popularity = { ideology = fascist popularity = 0.06 }
+		add_popularity = { ideology = socialist popularity = 0.06 }
+		DHGE_parl_sync_from_popularity_effect = yes
+	}
+}
+
+# 13. Appeasement vs. Rearmament — Treasury & Admiralty Showdown
+country_event = {
+	id = DHGE_v220_fe.13
+	title = DHGE_v220_fe.13.t
+	desc = DHGE_v220_fe.13.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Hold Treasury Restraint While Building Air-Defence Parity
+	option = {
+		name = DHGE_v220_fe.13.a
+		ai_chance = {
+			base = 65
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		set_country_flag = DHGE_crisis_eng_1936_air_parity_defused
+		add_stability = 0.03
+		add_political_power = 35
+		add_power_balance_value = { id = DHGE_bop_ENG value = 0.08 }
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id > 0 } }
+			set_temp_variable = { DHGE_crisis_delta = -1 }
+			DHGE_crisis_shift_escalation_effect = yes
+		}
+	}
+
+	# Override Treasury Caps for Emergency Rearmament
+	option = {
+		name = DHGE_v220_fe.13.b
+		ai_chance = { base = 35 }
+		set_country_flag = DHGE_crisis_eng_1936_air_parity_defused
+		add_war_support = 0.05
+		add_political_power = -25
+		add_power_balance_value = { id = DHGE_bop_ENG value = -0.10 }
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id > 0 } }
+			set_temp_variable = { DHGE_crisis_delta = 1 }
+			DHGE_crisis_shift_escalation_effect = yes
+		}
+	}
+}
+
+# 14. Imperial Governors' Patronage Conference (Wave A Colonies & 7-Region Patronage)
+country_event = {
+	id = DHGE_v220_fe.14
+	title = DHGE_v220_fe.14.t
+	desc = DHGE_v220_fe.14.d
+	picture = GFX_report_ENG_British_Raj
+	is_triggered_only = yes
+
+	# Expand Colonial Administrative Grants and Patronage Capacity
+	option = {
+		name = DHGE_v220_fe.14.a
+		ai_chance = { base = 70 }
+		add_political_power = -35
+		add_to_variable = { DHGE_pat_admin_cap = 10 }
+		set_temp_variable = { DHGE_pat_delta = 8 }
+		DHGE_pat_shift_all_effect = yes
+		every_subject_country = {
+			limit = {
+				OR = {
+					tag = BWA tag = BEA tag = BHC tag = BWI tag = PGR
+					tag = WPC tag = BNB tag = ADN tag = NRF tag = NGA
+					tag = SUD tag = TZN tag = PAL tag = SLI tag = BRM
+				}
+			}
+			add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 365 }
+			if = { limit = { has_idea = DHGE_col_unrest_high } swap_ideas = { remove_idea = DHGE_col_unrest_high add_idea = DHGE_col_unrest_med } }
+			else_if = { limit = { has_idea = DHGE_col_unrest_med } swap_ideas = { remove_idea = DHGE_col_unrest_med add_idea = DHGE_col_unrest_low } }
+			else_if = { limit = { has_idea = DHGE_col_unrest_low } remove_ideas = DHGE_col_unrest_low }
+			DHGE_v220_sync_subject_econ_sphere_effect = yes
+		}
+		force_update_map_mode = { mapmode = DHGE_econ_sphere_map_mode }
+	}
+
+	# Tighten Crown Governors' Security & Imperial Garrisons
+	option = {
+		name = DHGE_v220_fe.14.b
+		ai_chance = { base = 30 }
+		add_manpower = 45000
+		army_experience = 15
+		add_to_variable = { DHGE_pat_admin_cap = 6 }
+		set_temp_variable = { DHGE_pat_delta = 4 }
+		DHGE_pat_shift_all_effect = yes
+		add_power_balance_value = { id = DHGE_bop_ENG value = 0.08 }
+	}
+}
+
+# 15. Burma Separation & East-of-Suez Arc Readiness (1937 BRM Integration)
+country_event = {
+	id = DHGE_v220_fe.15
+	title = DHGE_v220_fe.15.t
+	desc = DHGE_v220_fe.15.d
+	picture = GFX_report_ENG_British_Raj
+	is_triggered_only = yes
+
+	# Fortify the Burma–Malaya–Ceylon Strategic Arc
+	option = {
+		name = DHGE_v220_fe.15.a
+		ai_chance = { base = 75 }
+		if = {
+			limit = {
+				NOT = { has_global_flag = DHGE_v220_burma_split_done }
+				date > 1937.3.31
+				RAJ = { is_subject_of = ENG owns_state = 288 }
+				BRM = { exists = no }
+			}
+			set_global_flag = DHGE_v220_burma_split_done
+			country_event = { id = DHGE_col.1 days = 1 }
+		}
+		if = {
+			limit = { BRM = { exists = yes is_subject_of = ENG } }
+			BRM = {
+				add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 365 }
+				DHGE_v220_sync_subject_econ_sphere_effect = yes
+			}
+		}
+		if = {
+			limit = { SLI = { exists = yes is_subject_of = ENG } }
+			SLI = { add_political_power = 40 }
+		}
+		if = {
+			limit = { BNB = { exists = yes is_subject_of = ENG } }
+			BNB = { add_political_power = 40 }
+		}
+		add_to_variable = { DHGE_pat_r7 = 10 }
+		DHGE_pat_refresh_hysteresis_effect = yes
+	}
+
+	# Focus Naval Logistics on Aden and the Persian Gulf
+	option = {
+		name = DHGE_v220_fe.15.b
+		ai_chance = { base = 25 }
+		if = {
+			limit = { ADN = { exists = yes is_subject_of = ENG } }
+			ADN = { add_political_power = 45 }
+		}
+		if = {
+			limit = { PGR = { exists = yes is_subject_of = ENG } }
+			PGR = { add_political_power = 45 }
+		}
+		navy_experience = 20
+		add_to_variable = { DHGE_pat_r5 = 10 }
+		DHGE_pat_refresh_hysteresis_effect = yes
+	}
+}
+
+# 16. Shadow Factories & National Grid Wartime Allocation (select_effect)
+country_event = {
+	id = DHGE_v220_fe.16
+	title = DHGE_v220_fe.16.t
+	desc = DHGE_v220_fe.16.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Prioritize Midlands Aero-Engine & Fighter Airframe Plants
+	option = {
+		name = DHGE_v220_fe.16.a
+		ai_chance = { base = 60 }
+		add_political_power = -20
+		air_experience = 15
+		if = {
+			limit = { controls_state = 128 }
+			128 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		}
+	}
+
+	# Allocate Steel & Power to Escort Slipways on the Clyde and Tyne
+	option = {
+		name = DHGE_v220_fe.16.b
+		ai_chance = { base = 40 }
+		add_political_power = -20
+		navy_experience = 15
+		if = {
+			limit = { controls_state = 121 }
+			121 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } }
+		}
+	}
+}
+
+# 17. 1945 Westminster Mandate & Commonwealth Transformation Bridge
+country_event = {
+	id = DHGE_v220_fe.17
+	title = DHGE_v220_fe.17.t
+	desc = DHGE_v220_fe.17.d
+	picture = GFX_report_ENG_Our_Weakening_Rule
+	is_triggered_only = yes
+
+	# Transition Crown Dependencies into a Modern Commonwealth of Nations
+	option = {
+		name = DHGE_v220_fe.17.a
+		ai_chance = {
+			base = 70
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		set_country_flag = DHGE_coalition_partner_soc
+		add_stability = 0.06
+		add_political_power = 65
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+		set_temp_variable = { DHGE_pat_delta = 10 }
+		DHGE_pat_shift_all_effect = yes
+		every_subject_country = {
+			limit = {
+				OR = {
+					tag = BWA tag = BEA tag = BHC tag = BWI tag = NGA
+					tag = SUD tag = TZN tag = NRF tag = SLI tag = BRM
+				}
+			}
+			add_stability = 0.06
+			add_political_power = 45
+		}
+	}
+
+	# Bind the Empire Under an Imperial Federal Parliament
+	option = {
+		name = DHGE_v220_fe.17.b
+		ai_chance = { base = 30 }
+		add_political_power = 80
+		add_war_support = 0.04
+		add_power_balance_value = { id = DHGE_bop_ENG value = 0.14 }
+		DHGE_parl_sync_from_popularity_effect = yes
+		DHGE_refresh_coalition_strip_effect = yes
+		add_to_variable = { DHGE_pat_admin_cap = 12 }
+		set_temp_variable = { DHGE_pat_delta = 8 }
+		DHGE_pat_shift_all_effect = yes
+	}
+}

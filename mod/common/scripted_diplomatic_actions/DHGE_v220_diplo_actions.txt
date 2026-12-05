@@ -1,0 +1,1048 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — 8 Bilateral Scripted Diplomatic Actions
+# Scope convention in HOI4 1.20 scripted_diplomatic_actions:
+#   ROOT = initiator / sender country
+#   THIS / FROM = target / receiver country (default scope)
+
+scripted_diplomatic_actions = {
+
+	# =========================================================================
+	# 1. Conditional / 2-Year Timed Guarantee & Clean Peaceful Revocation
+	#    Solves permanent guarantee deadlock by expiring after 730 days or
+	#    allowing clean peacetime revocation by either players or AI.
+	# =========================================================================
+	DHGE_diplo_timed_guarantee = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { is_subject_of = ROOT }
+			ROOT = { is_subject = no }
+			OR = {
+				is_guaranteed_by = ROOT
+				AND = {
+					NOT = { is_in_faction_with = ROOT }
+					ROOT = {
+						OR = {
+							is_major = yes
+							num_of_factories > 19
+						}
+					}
+				}
+			}
+		}
+		selectable = {
+			if = {
+				limit = { is_guaranteed_by = ROOT }
+				has_war = no
+				ROOT = { has_war = no }
+			}
+			else = {
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { is_guaranteed_by = ROOT }
+				ROOT = {
+					has_political_power > 24
+					NOT = { has_country_flag = DHGE_timed_guar_cd_@PREV }
+				}
+			}
+		}
+
+		requires_acceptance = no
+		cost = 0
+		show_acceptance_on_action_button = no
+		icon = 1
+		send_description = DHGE_diplo_timed_guarantee_send_desc
+
+		complete_effect = {
+			if = {
+				limit = { is_guaranteed_by = ROOT }
+				# Clean peacetime revocation
+				ROOT = {
+					diplomatic_relation = {
+						country = PREV
+						relation = guarantee
+						active = no
+					}
+					clr_country_flag = DHGE_timed_guar_@PREV
+					set_country_flag = { flag = DHGE_timed_guar_cd_@PREV days = 180 value = 1 }
+					remove_from_array = { DHGE_timed_guarantee_targets = PREV }
+				}
+				add_opinion_modifier = {
+					target = ROOT
+					modifier = DHGE_op_guarantee_revoked
+				}
+			}
+			else = {
+				# Issue 2-year (730-day) timed guarantee
+				ROOT = {
+					add_political_power = -25
+					diplomatic_relation = {
+						country = PREV
+						relation = guarantee
+						active = yes
+					}
+					set_country_flag = DHGE_has_timed_guarantee_active
+					set_country_flag = { flag = DHGE_timed_guar_@PREV days = 730 value = 1 }
+					if = {
+						limit = { NOT = { is_in_array = { DHGE_timed_guarantee_targets = PREV } } }
+						add_to_array = { DHGE_timed_guarantee_targets = PREV }
+					}
+				}
+				add_opinion_modifier = {
+					target = ROOT
+					modifier = DHGE_op_timed_guarantee
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -10
+			# AI proactively revokes stale peacetime guarantees once expired or misaligned
+			modifier = {
+				add = 65
+				is_guaranteed_by = ROOT
+				has_war = no
+				ROOT = {
+					has_war = no
+					NOT = { has_country_flag = DHGE_timed_guar_@PREV }
+					NOT = { has_government = PREV }
+				}
+			}
+			modifier = {
+				add = 40
+				is_guaranteed_by = ROOT
+				has_war = no
+				ROOT = {
+					has_war = no
+					has_opinion = { target = PREV value < -15 }
+				}
+			}
+			# Cautious AI issuance of 2-year guarantees only when threat is high and friendly
+			modifier = {
+				add = 20
+				NOT = { is_guaranteed_by = ROOT }
+				NOT = { is_in_faction_with = ROOT }
+				threat > 0.25
+				ROOT = {
+					is_major = yes
+					has_government = democratic
+					has_political_power > 140
+					has_opinion = { target = PREV value > 35 }
+				}
+				is_neighbor_of = ROOT
+			}
+		}
+	}
+
+	# =========================================================================
+	# 2. Non-Aggression & Sphere-of-Influence Secret Pact
+	# =========================================================================
+	DHGE_diplo_sphere_pact = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { is_in_faction_with = ROOT }
+			NOT = { is_subject_of = ROOT }
+			is_subject = no
+			ROOT = { is_subject = no }
+			OR = {
+				is_major = yes
+				num_of_factories > 24
+			}
+			ROOT = {
+				OR = {
+					is_major = yes
+					num_of_factories > 24
+				}
+			}
+		}
+		selectable = {
+			NOT = { has_war_with = ROOT }
+			NOT = { has_non_aggression_pact_with = ROOT }
+			NOT = { has_country_flag = DHGE_sphere_pact_@ROOT }
+			ROOT = {
+				has_political_power > 34
+				NOT = { has_country_flag = DHGE_sphere_pact_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 35
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_sphere_pact_send_desc
+		receive_description = DHGE_diplo_sphere_pact_recv_desc
+
+		complete_effect = {
+			ROOT = {
+				if = {
+					limit = { NOT = { has_non_aggression_pact_with = PREV } }
+					diplomatic_relation = {
+						country = PREV
+						relation = non_aggression_pact
+						active = yes
+					}
+				}
+				set_country_flag = { flag = DHGE_sphere_pact_@PREV days = 1095 value = 1 }
+				set_country_flag = { flag = DHGE_sphere_pact_cd_@PREV days = 365 value = 1 }
+				add_opinion_modifier = { target = PREV modifier = DHGE_op_sphere_pact }
+			}
+			set_country_flag = { flag = DHGE_sphere_pact_@ROOT days = 1095 value = 1 }
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_sphere_pact }
+			if = {
+				limit = {
+					ROOT = {
+						OR = {
+							has_government = fascist
+							has_government = communist
+							has_government = authoritarian
+						}
+					}
+				}
+				add_named_threat = {
+					threat = 2
+					name = DHGE_diplo_sphere_pact_threat
+				}
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_sphere_pact_cd_@PREV days = 180 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_ai_reason_base = {
+				base = -25
+			}
+			DHGE_ai_reason_opinion = {
+				base = 0
+				modifier = {
+					add = 20
+					has_opinion = { target = ROOT value > 25 }
+				}
+				modifier = {
+					add = 15
+					has_opinion = { target = ROOT value > 55 }
+				}
+				modifier = {
+					add = -30
+					has_opinion = { target = ROOT value < -20 }
+				}
+			}
+			DHGE_ai_reason_ideology = {
+				base = 0
+				modifier = {
+					add = 15
+					has_government = ROOT
+				}
+				modifier = {
+					add = 15
+					has_war = yes
+				}
+			}
+			DHGE_ai_reason_border = {
+				base = 0
+				modifier = {
+					add = 15
+					is_neighbor_of = ROOT
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -15
+			modifier = {
+				add = 25
+				is_neighbor_of = ROOT
+				has_opinion = { target = ROOT value > 10 }
+				ROOT = {
+					is_major = yes
+					has_political_power > 150
+					has_war = no
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 3. Targeted Arms & Strategic-Material Embargo (bypasses full embargo cap)
+	# =========================================================================
+	DHGE_diplo_targeted_embargo = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { is_in_faction_with = ROOT }
+			NOT = { is_subject_of = ROOT }
+			ROOT = { is_subject = no }
+		}
+		selectable = {
+			if = {
+				limit = { ROOT = { is_embargoing = PREV } }
+				always = yes
+			}
+			else = {
+				ROOT = {
+					has_political_power > 19
+					command_power > 4
+					NOT = { has_country_flag = DHGE_embargo_cd_@PREV }
+				}
+				OR = {
+					has_added_tension_amount > 2
+					has_war = yes
+					has_opinion = { target = ROOT value < -10 }
+				}
+			}
+		}
+
+		requires_acceptance = no
+		cost = 0
+		show_acceptance_on_action_button = no
+		icon = 1
+		send_description = DHGE_diplo_targeted_embargo_send_desc
+
+		complete_effect = {
+			if = {
+				limit = { ROOT = { is_embargoing = PREV } }
+				ROOT = {
+					break_embargo = PREV
+					clr_country_flag = DHGE_targeted_embargo_@PREV
+				}
+				remove_ideas = DHGE_idea_targeted_embargo_hit
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_embargo_lifted }
+			}
+			else = {
+				ROOT = {
+					add_political_power = -20
+					add_command_power = -5
+					send_embargo = PREV
+					set_country_flag = { flag = DHGE_targeted_embargo_@PREV days = 365 value = 1 }
+					set_country_flag = { flag = DHGE_embargo_cd_@PREV days = 180 value = 1 }
+				}
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_targeted_embargo }
+				if = {
+					limit = {
+						ROOT = {
+							OR = {
+								is_major = yes
+								num_of_factories > 29
+							}
+						}
+					}
+					add_timed_idea = {
+						idea = DHGE_idea_targeted_embargo_hit
+						days = 180
+					}
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -15
+			modifier = {
+				add = 35
+				NOT = { ROOT = { is_embargoing = PREV } }
+				has_added_tension_amount > 10
+				has_opinion = { target = ROOT value < -25 }
+				ROOT = {
+					is_major = yes
+					has_government = democratic
+					has_political_power > 120
+				}
+			}
+			modifier = {
+				add = 30
+				ROOT = {
+					is_embargoing = PREV
+					NOT = { has_country_flag = DHGE_targeted_embargo_@PREV }
+					has_opinion = { target = PREV value > 10 }
+				}
+				has_war = no
+			}
+		}
+	}
+
+	# =========================================================================
+	# 4. Real-Stockpile Arms Sale (deducts actual infantry / artillery stock)
+	# =========================================================================
+	DHGE_diplo_real_arms_sale = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { ROOT = { is_embargoing = PREV } }
+			ROOT = {
+				num_of_military_factories > 4
+			}
+		}
+		selectable = {
+			NOT = { has_war_with = ROOT }
+			ROOT = {
+				has_political_power > 14
+				has_equipment = { infantry_equipment > 499 }
+				NOT = { has_country_flag = DHGE_arms_sale_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 15
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_real_arms_sale_send_desc
+		receive_description = DHGE_diplo_real_arms_sale_recv_desc
+
+		complete_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_arms_sale_cd_@PREV days = 120 value = 1 }
+				send_equipment = {
+					equipment = infantry_equipment
+					amount = 500
+					target = PREV
+				}
+				if = {
+					limit = { has_equipment = { artillery_equipment > 49 } }
+					send_equipment = {
+						equipment = artillery_equipment
+						amount = 50
+						target = PREV
+					}
+				}
+				army_experience = 5
+				add_timed_idea = {
+					idea = DHGE_idea_arms_export_revenue
+					days = 90
+				}
+			}
+			add_political_power = -20
+			add_timed_idea = {
+				idea = DHGE_idea_arms_import_payment
+				days = 90
+			}
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_arms_sale }
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_arms_sale_cd_@PREV days = 90 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_ai_reason_base = {
+				base = 10
+			}
+			DHGE_ai_reason_war_need = {
+				base = 0
+				modifier = {
+					add = 45
+					has_war = yes
+				}
+				modifier = {
+					add = 20
+					has_equipment = { infantry_equipment < 1500 }
+				}
+			}
+			DHGE_ai_reason_opinion = {
+				base = 0
+				modifier = {
+					add = 20
+					has_opinion = { target = ROOT value > 20 }
+				}
+				modifier = {
+					add = -40
+					has_opinion = { target = ROOT value < -25 }
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -25
+			modifier = {
+				add = 35
+				has_war = yes
+				OR = {
+					is_in_faction_with = ROOT
+					has_opinion = { target = ROOT value > 40 }
+				}
+				ROOT = {
+					has_war = no
+					has_equipment = { infantry_equipment > 4000 }
+					has_political_power > 150
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 5. Dispatch / Recall Military Advisory Mission
+	# =========================================================================
+	DHGE_diplo_military_mission = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			OR = {
+				has_country_flag = DHGE_mil_mission_from_@ROOT
+				ROOT = {
+					OR = {
+						is_major = yes
+						num_of_military_factories > 14
+					}
+				}
+			}
+		}
+		selectable = {
+			if = {
+				limit = { has_country_flag = DHGE_mil_mission_from_@ROOT }
+				always = yes
+			}
+			else = {
+				NOT = { has_war_with = ROOT }
+				NOT = { ROOT = { is_embargoing = PREV } }
+				ROOT = {
+					has_political_power > 24
+					command_power > 14
+					NOT = { has_country_flag = DHGE_mil_mission_cd_@PREV }
+				}
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 0
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_military_mission_send_desc
+		receive_description = DHGE_diplo_military_mission_recv_desc
+
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = DHGE_mil_mission_from_@ROOT }
+				clr_country_flag = DHGE_mil_mission_from_@ROOT
+				remove_ideas = DHGE_idea_military_mission_host
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_military_mission_recalled }
+				ROOT = {
+					remove_ideas = DHGE_idea_military_mission_sender
+					set_country_flag = { flag = DHGE_mil_mission_cd_@PREV days = 180 value = 1 }
+				}
+			}
+			else = {
+				set_country_flag = { flag = DHGE_mil_mission_from_@ROOT days = 730 value = 1 }
+				add_timed_idea = {
+					idea = DHGE_idea_military_mission_host
+					days = 365
+				}
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_military_mission }
+				ROOT = {
+					add_political_power = -25
+					add_command_power = -15
+					add_timed_idea = {
+						idea = DHGE_idea_military_mission_sender
+						days = 365
+					}
+					set_country_flag = { flag = DHGE_mil_mission_cd_@PREV days = 180 value = 1 }
+				}
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_mil_mission_cd_@PREV days = 120 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_ai_reason_base = {
+				base = 5
+			}
+			DHGE_ai_reason_recall = {
+				base = 0
+				modifier = {
+					add = 1000
+					has_country_flag = DHGE_mil_mission_from_@ROOT
+				}
+			}
+			DHGE_ai_reason_ally = {
+				base = 0
+				modifier = {
+					add = 35
+					is_in_faction_with = ROOT
+				}
+				modifier = {
+					add = 25
+					is_subject_of = ROOT
+				}
+				modifier = {
+					add = 20
+					has_opinion = { target = ROOT value > 25 }
+				}
+				modifier = {
+					add = -45
+					has_opinion = { target = ROOT value < -20 }
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -20
+			modifier = {
+				add = 30
+				NOT = { has_country_flag = DHGE_mil_mission_from_@ROOT }
+				OR = {
+					is_in_faction_with = ROOT
+					has_opinion = { target = ROOT value > 45 }
+				}
+				has_war = yes
+				ROOT = {
+					is_major = yes
+					has_political_power > 120
+					command_power > 35
+				}
+			}
+			modifier = {
+				add = 50
+				has_country_flag = DHGE_mil_mission_from_@ROOT
+				has_opinion = { target = ROOT value < -30 }
+			}
+		}
+	}
+
+	# =========================================================================
+	# 6. Bilateral Resource-Rights-for-Industry Exchange Pact
+	# =========================================================================
+	DHGE_diplo_resource_rights_pact = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			OR = {
+				has_country_flag = DHGE_res_rights_partner_@ROOT
+				ROOT = {
+					num_of_civilian_factories > 9
+					is_subject = no
+				}
+			}
+		}
+		selectable = {
+			if = {
+				limit = { has_country_flag = DHGE_res_rights_partner_@ROOT }
+				always = yes
+			}
+			else = {
+				NOT = { has_war_with = ROOT }
+				NOT = { ROOT = { is_embargoing = PREV } }
+				ROOT = {
+					has_political_power > 34
+					num_of_civilian_factories > 9
+					NOT = { has_country_flag = DHGE_res_pact_cd_@PREV }
+				}
+				any_owned_state = {
+					is_controlled_by = PREV
+					NOT = { has_state_flag = DHGE_res_rights_granted_to_@ROOT }
+					OR = {
+						has_resources_amount = { resource = oil amount > 5 }
+						has_resources_amount = { resource = steel amount > 10 }
+						has_resources_amount = { resource = tungsten amount > 5 }
+						has_resources_amount = { resource = chromium amount > 5 }
+						has_resources_amount = { resource = aluminium amount > 5 }
+						has_resources_amount = { resource = rubber amount > 5 }
+					}
+				}
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 0
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_resource_rights_pact_send_desc
+		receive_description = DHGE_diplo_resource_rights_pact_recv_desc
+
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = DHGE_res_rights_partner_@ROOT }
+				clr_country_flag = DHGE_res_rights_partner_@ROOT
+				every_owned_state = {
+					limit = { has_state_flag = DHGE_res_rights_granted_to_@ROOT }
+					clr_state_flag = DHGE_res_rights_granted_to_@ROOT
+					ROOT = { remove_resource_rights = PREV }
+				}
+				remove_ideas = DHGE_idea_resource_rights_host_dev
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_resource_pact_ended }
+				ROOT = {
+					remove_ideas = DHGE_idea_resource_rights_investor
+					set_country_flag = { flag = DHGE_res_pact_cd_@PREV days = 180 value = 1 }
+				}
+			}
+			else = {
+				set_country_flag = DHGE_res_rights_partner_@ROOT
+				random_owned_state = {
+					limit = {
+						is_controlled_by = PREV
+						NOT = { has_state_flag = DHGE_res_rights_granted_to_@ROOT }
+						OR = {
+							has_resources_amount = { resource = oil amount > 5 }
+							has_resources_amount = { resource = steel amount > 10 }
+							has_resources_amount = { resource = tungsten amount > 5 }
+							has_resources_amount = { resource = chromium amount > 5 }
+							has_resources_amount = { resource = aluminium amount > 5 }
+							has_resources_amount = { resource = rubber amount > 5 }
+						}
+					}
+					set_state_flag = DHGE_res_rights_granted_to_@ROOT
+					add_extra_state_shared_building_slots = 1
+					PREV = {
+						give_resource_rights = {
+							receiver = ROOT
+							state = PREV
+						}
+					}
+				}
+				add_timed_idea = {
+					idea = DHGE_idea_resource_rights_host_dev
+					days = 365
+				}
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_resource_pact }
+				ROOT = {
+					add_political_power = -35
+					add_timed_idea = {
+						idea = DHGE_idea_resource_rights_investor
+						days = 365
+					}
+					set_country_flag = { flag = DHGE_res_pact_cd_@PREV days = 180 value = 1 }
+				}
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_res_pact_cd_@PREV days = 150 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_ai_reason_base = {
+				base = -20
+			}
+			DHGE_ai_reason_terminate = {
+				base = 0
+				modifier = {
+					add = 1000
+					has_country_flag = DHGE_res_rights_partner_@ROOT
+				}
+			}
+			DHGE_ai_reason_subject = {
+				base = 0
+				modifier = {
+					add = 80
+					is_subject_of = ROOT
+				}
+				modifier = {
+					add = 25
+					is_in_faction_with = ROOT
+				}
+			}
+			DHGE_ai_reason_industry = {
+				base = 0
+				modifier = {
+					add = 20
+					num_of_civilian_factories < 12
+				}
+				modifier = {
+					add = -35
+					is_major = yes
+				}
+				modifier = {
+					add = 20
+					has_opinion = { target = ROOT value > 35 }
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -25
+			modifier = {
+				add = 30
+				NOT = { has_country_flag = DHGE_res_rights_partner_@ROOT }
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+				is_major = no
+				ROOT = {
+					is_major = yes
+					num_of_civilian_factories > 29
+					has_political_power > 160
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 7. Economic Tariff Sphere Invitation / Withdrawal
+	#    Shared Wave A Contract: updates ECON_SPHERE_LEADER & HAS_ECON_SPHERE
+	#    and calls force_update_map_mode for DHGE_econ_sphere_map_mode.
+	# =========================================================================
+	DHGE_diplo_econ_sphere = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			OR = {
+				# Sphere leader inviting a non-member
+				AND = {
+					ROOT = { has_country_flag = HAS_ECON_SPHERE }
+					NOT = { has_country_flag = HAS_ECON_SPHERE }
+					NOT = { check_variable = { ECON_SPHERE_LEADER = ROOT } }
+				}
+				# Member withdrawing from target's economic sphere
+				AND = {
+					has_country_flag = HAS_ECON_SPHERE
+					ROOT = {
+						NOT = { has_country_flag = HAS_ECON_SPHERE }
+						check_variable = { ECON_SPHERE_LEADER = PREV }
+					}
+				}
+			}
+		}
+		selectable = {
+			if = {
+				limit = {
+					has_country_flag = HAS_ECON_SPHERE
+					ROOT = { check_variable = { ECON_SPHERE_LEADER = PREV } }
+				}
+				ROOT = {
+					is_subject = no
+					has_political_power > 24
+				}
+			}
+			else = {
+				NOT = { has_war_with = ROOT }
+				NOT = { has_country_flag = HAS_ECON_SPHERE }
+				ROOT = {
+					has_country_flag = HAS_ECON_SPHERE
+					has_political_power > 29
+					NOT = { has_country_flag = DHGE_econ_sphere_cd_@PREV }
+				}
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 0
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_econ_sphere_send_desc
+		receive_description = DHGE_diplo_econ_sphere_recv_desc
+
+		complete_effect = {
+			if = {
+				limit = {
+					has_country_flag = HAS_ECON_SPHERE
+					ROOT = { check_variable = { ECON_SPHERE_LEADER = PREV } }
+				}
+				# Withdraw from target's economic sphere
+				ROOT = {
+					add_political_power = -25
+					clear_variable = ECON_SPHERE_LEADER
+					remove_ideas = DHGE_idea_econ_sphere_member
+				}
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere_left }
+				force_update_map_mode = {
+					mapmode = DHGE_econ_sphere_map_mode
+				}
+			}
+			else = {
+				# Invite target into ROOT's economic sphere
+				ROOT = {
+					add_political_power = -30
+					set_country_flag = { flag = DHGE_econ_sphere_cd_@PREV days = 180 value = 1 }
+				}
+				set_variable = { ECON_SPHERE_LEADER = ROOT }
+				if = {
+					limit = { NOT = { has_idea = DHGE_idea_econ_sphere_member } }
+					add_ideas = DHGE_idea_econ_sphere_member
+				}
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere }
+				force_update_map_mode = {
+					mapmode = DHGE_econ_sphere_map_mode
+				}
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_econ_sphere_cd_@PREV days = 180 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_ai_reason_base = {
+				base = -20
+			}
+			DHGE_ai_reason_withdraw = {
+				base = 0
+				modifier = {
+					add = 1000
+					has_country_flag = HAS_ECON_SPHERE
+					ROOT = { check_variable = { ECON_SPHERE_LEADER = PREV } }
+				}
+			}
+			DHGE_ai_reason_subject = {
+				base = 0
+				modifier = {
+					add = 1000
+					is_subject_of = ROOT
+				}
+				modifier = {
+					add = 35
+					is_in_faction_with = ROOT
+				}
+			}
+			DHGE_ai_reason_opinion = {
+				base = 0
+				modifier = {
+					add = 25
+					has_opinion = { target = ROOT value > 35 }
+				}
+				modifier = {
+					add = 15
+					has_government = ROOT
+				}
+				modifier = {
+					add = -35
+					is_major = yes
+				}
+				modifier = {
+					add = -30
+					has_variable = ECON_SPHERE_LEADER
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -15
+			modifier = {
+				add = 35
+				ROOT = {
+					has_country_flag = HAS_ECON_SPHERE
+					has_political_power > 150
+				}
+				NOT = { has_country_flag = HAS_ECON_SPHERE }
+				NOT = { has_variable = ECON_SPHERE_LEADER }
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 8. Proxy Material Aid & Volunteer Recall Action
+	#    Recalls active volunteers (both human & AI emergency recall) OR sends
+	#    real-stockpile proxy equipment aid to aligned wartime recipients.
+	# =========================================================================
+	DHGE_diplo_recall_volunteers = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			OR = {
+				has_volunteers_amount_from = { tag = ROOT count > 0 }
+				AND = {
+					has_war = yes
+					ROOT = {
+						has_war = no
+						is_subject = no
+						num_of_military_factories > 9
+					}
+				}
+			}
+		}
+		selectable = {
+			if = {
+				limit = { has_volunteers_amount_from = { tag = ROOT count > 0 } }
+				NOT = { ROOT = { has_country_flag = DHGE_recalling_volunteers_@PREV } }
+			}
+			else = {
+				has_war = yes
+				NOT = { has_war_with = ROOT }
+				NOT = { ROOT = { is_embargoing = PREV } }
+				ROOT = {
+					has_war = no
+					has_political_power > 24
+					command_power > 9
+					has_equipment = { infantry_equipment > 299 }
+					NOT = { has_country_flag = DHGE_proxy_aid_cd_@PREV }
+				}
+			}
+		}
+
+		requires_acceptance = no
+		cost = 0
+		show_acceptance_on_action_button = no
+		icon = 1
+		send_description = DHGE_diplo_recall_volunteers_send_desc
+
+		complete_effect = {
+			if = {
+				limit = { has_volunteers_amount_from = { tag = ROOT count > 0 } }
+				ROOT = {
+					set_country_flag = { flag = DHGE_recalling_volunteers_@PREV days = 30 value = 1 }
+					recall_volunteers_from = PREV
+				}
+			}
+			else = {
+				ROOT = {
+					add_political_power = -25
+					add_command_power = -10
+					set_country_flag = { flag = DHGE_proxy_aid_cd_@PREV days = 180 value = 1 }
+					send_equipment = {
+						equipment = infantry_equipment
+						amount = 300
+						target = PREV
+					}
+					army_experience = 5
+				}
+				add_timed_idea = {
+					idea = DHGE_idea_proxy_aid_recipient
+					days = 180
+				}
+				add_to_variable = { DHGE_proxy_aid_received = 1 }
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_proxy_aid }
+			}
+		}
+
+		ai_desire = {
+			base = -20
+			# AI immediately recalls trapped volunteers when going to war or facing imminent war
+			modifier = {
+				add = 1000
+				has_volunteers_amount_from = { tag = ROOT count > 0 }
+				ROOT = {
+					OR = {
+						has_war = yes
+						surrender_progress > 0.01
+						any_claim = yes
+					}
+				}
+			}
+			# AI sends proxy aid to ideologically aligned nations at war when holding surplus rifles
+			modifier = {
+				add = 30
+				NOT = { has_volunteers_amount_from = { tag = ROOT count > 0 } }
+				has_war = yes
+				has_government = ROOT
+				has_opinion = { target = ROOT value > 25 }
+				ROOT = {
+					is_major = yes
+					has_war = no
+					has_political_power > 130
+					command_power > 25
+					has_equipment = { infantry_equipment > 3000 }
+				}
+			}
+		}
+	}
+}

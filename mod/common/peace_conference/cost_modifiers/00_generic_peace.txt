@@ -1,0 +1,599 @@
+# Scripted cost modifiers for peace actions.
+# Shattered Dawn v2.2.0 Anti-Bordergore Pipeline & Player Primacy:
+# - Preserves all DH base cost modifiers and v2.1.0 Foundation C socialist & authoritarian matrices.
+# - Adds 800x AI raw-PC puppet / force_government / overseas-liberate blockade so conquered lands
+#   flow cleanly through take_states into the Global Annexation Engine.
+# - Adds ambition_area ally anti-sniping weights and DHGE_rule_player_primacy support.
+
+peace_action_modifiers = {
+
+	### Global — Player Primacy & 800x Anti-Bordergore Pipeline (v2.2.0)
+
+	DHGE_player_primacy_discount = {
+		category = events_or_focuses
+		peace_action_type = { take_states liberate puppet force_government take_navy }
+		enable = {
+			has_game_rule = { rule = DHGE_rule_player_primacy option = DHGE_PLAYER_PRIMACY_ON }
+			pc_is_on_winning_side = yes
+			is_ai = no
+		}
+		cost_multiplier = 0.05
+	}
+
+	DHGE_player_primacy_ai_defer = {
+		category = events_or_focuses
+		peace_action_type = { take_states liberate puppet force_government }
+		enable = {
+			has_game_rule = { rule = DHGE_rule_player_primacy option = DHGE_PLAYER_PRIMACY_ON }
+			is_ai = yes
+			pc_is_on_winning_side = yes
+			any_country = {
+				is_ai = no
+				pc_is_on_same_side_as = ROOT
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = ROOT.FROM }
+			}
+		}
+		cost_multiplier = 10.0
+	}
+
+	DHGE_pc_no_ai_raw_puppet_or_force_gov = {
+		category = events_or_focuses
+		peace_action_type = { puppet force_government }
+		enable = {
+			ROOT = { is_ai = yes }
+		}
+		cost_multiplier = 800
+	}
+
+	DHGE_pc_no_ai_overseas_liberate = {
+		category = events_or_focuses
+		peace_action_type = { liberate }
+		enable = {
+			ROOT = { is_ai = yes }
+			OR = {
+				AND = {
+					ROOT = { capital_scope = { is_on_continent = europe } }
+					FROM.FROM.FROM = { NOT = { is_on_continent = europe } }
+				}
+				AND = {
+					ROOT = { capital_scope = { is_on_continent = asia } }
+					FROM.FROM.FROM = { NOT = { is_on_continent = asia } }
+				}
+				AND = {
+					ROOT = { capital_scope = { is_on_continent = africa } }
+					FROM.FROM.FROM = { NOT = { is_on_continent = africa } }
+				}
+				AND = {
+					ROOT = { capital_scope = { is_on_continent = middle_east } }
+					FROM.FROM.FROM = { NOT = { is_on_continent = middle_east } }
+				}
+				AND = {
+					ROOT = { capital_scope = { is_on_continent = australia } }
+					FROM.FROM.FROM = { NOT = { is_on_continent = australia } }
+				}
+				AND = {
+					ROOT = {
+						capital_scope = {
+							OR = {
+								is_on_continent = north_america
+								is_on_continent = south_america
+							}
+						}
+					}
+					FROM.FROM.FROM = {
+						NOT = { is_on_continent = north_america }
+						NOT = { is_on_continent = south_america }
+					}
+				}
+			}
+		}
+		cost_multiplier = 800
+	}
+
+	DHGE_pc_no_ai_colonial_tag_liberate = {
+		category = events_or_focuses
+		peace_action_type = { liberate puppet force_government }
+		enable = {
+			ROOT = { is_ai = yes }
+			ROOT.FROM = {
+				exists = no
+				NOT = { has_country_flag = europe_tag }
+			}
+		}
+		cost_multiplier = 800
+	}
+
+	### Ambition Area Ally Anti-Sniping Weights (v2.2.0)
+
+	DHGE_pc_ally_ambition_area_anti_snipe = {
+		category = core_of_ally
+		peace_action_type = { take_states puppet force_government }
+		enable = {
+			any_country = {
+				NOT = { tag = ROOT.FROM }
+				pc_is_on_same_side_as = ROOT
+				pc_is_liberated = no
+				pc_is_puppeted = no
+				ROOT.FROM.FROM.FROM = {
+					OR = {
+						has_variable = DHGE_ambition_area_@PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+		}
+		cost_multiplier = 5.0
+	}
+
+	DHGE_pc_own_ambition_area_discount = {
+		category = has_claim
+		peace_action_type = { take_states }
+		enable = {
+			ROOT.FROM.FROM.FROM = {
+				has_variable = DHGE_ambition_area_@ROOT.FROM
+			}
+		}
+		cost_multiplier = 0.75
+	}
+
+	### Take States
+
+	# Is Core of Taker, and taker is not Puppet of someone
+	generic_is_core = {
+		category = is_core
+		peace_action_type = take_states
+
+		enable = {
+			FROM.FROM.FROM = { is_core_of = ROOT.FROM }
+			OR = {
+				FROM = { pc_is_puppeted = no } # Taker is free
+				FROM = { tag = ROOT } # Taker might be subject but negotiating for itself
+			}
+		}
+
+		cost_multiplier = 0.25 # Reduced by ~75%
+	}
+
+
+	generic_is_core_of_puppet = {
+		category = is_core
+		peace_action_type = take_states
+
+		enable = {
+			FROM.FROM.FROM = { is_core_of = ROOT.FROM }
+			ROOT.FROM = { pc_is_puppeted = yes } # Taker is puppet or will be
+		}
+
+		cost_multiplier = 0.5
+	}
+
+	# State isn't Core of losing country - cheaper to take colonies
+	generic_is_not_losers_core = {
+		category = is_core
+		peace_action_type = take_states
+
+		enable = {
+			FROM.FROM.FROM = { is_core_of = ROOT.FROM }
+			NOT = { FROM.FROM.FROM = { is_core_of = ROOT.FROM.FROM } }
+		}
+
+		cost_multiplier = 0.95 # Reduced by 5%
+	}
+
+
+	# Is Claimed by Taker
+	generic_has_claim = {
+		category = has_claim
+		peace_action_type = take_states
+
+		enable = {
+			FROM.FROM.FROM = { is_claimed_by = ROOT.FROM }
+			ROOT.FROM = {
+				is_subject = no
+				pc_is_puppeted = no
+			}
+		}
+
+		cost_multiplier = 0.9
+	}
+
+
+	# Control
+	generic_occupies_state = {
+		category = occupation
+		peace_action_type = { take_states puppet liberate force_government }
+
+		enable = {
+			FROM.FROM.FROM = {
+				is_controlled_by = ROOT
+				compliance > 0 #To prevent capitulation-occupation kicking in
+			}
+		}
+		cost_multiplier = 0.95
+	}
+
+
+	### Ideology
+
+	fascist_take_state = {
+		category = ideology
+		peace_action_type = take_states
+		enable = {
+			ROOT = { has_government = fascist }
+		}
+		cost_multiplier = 0.9
+	}
+
+
+	fascist_liberate = {
+		category = ideology
+		peace_action_type = liberate
+		enable = {
+			ROOT = { has_government = fascist }
+		}
+		cost_multiplier = 1.3
+	}
+
+
+	fascist_puppet = {
+		category = ideology
+		peace_action_type = puppet
+		enable = {
+			ROOT = { has_government = fascist }
+		}
+		cost_multiplier = 0.95
+	}
+
+
+	communist_take_state = {
+		category = ideology
+		peace_action_type = take_states
+		enable = {
+			ROOT = { has_government = communist }
+		}
+		cost_multiplier = 1.0
+	}
+
+
+	communist_liberate = {
+		category = ideology
+		peace_action_type = liberate
+		enable = {
+			ROOT = { has_government = communist }
+		}
+		cost_multiplier = 1.3
+	}
+
+
+	communist_puppet = {
+		category = ideology
+		peace_action_type = puppet
+		enable = {
+			ROOT = { has_government = communist }
+		}
+		cost_multiplier = 0.9
+	}
+
+
+	democracy_take_state = {
+		category = ideology
+		peace_action_type = take_states
+		enable = {
+			ROOT = { has_government = democratic }
+			NOT = { # state is not taker's core
+				FROM.FROM.FROM = { is_core_of = ROOT.FROM }
+			}
+		}
+		cost_multiplier = 1.3
+	}
+
+
+	democracy_liberate = {
+		category = ideology
+		peace_action_type = liberate
+		enable = {
+			ROOT = { has_government = democratic }
+			ROOT.FROM = { has_government = democratic }
+		}
+		cost_multiplier = 0.9
+	}
+
+
+	democracy_force_government_on_evil_fascist = {
+		category = ideology
+		peace_action_type = force_government
+		enable = {
+			ROOT = { has_government = democratic }
+			ROOT.FROM = { has_government = fascist }
+		}
+		cost_multiplier = 0.9
+	}
+
+
+	democracy_force_government_on_evil_communist = {
+		category = ideology
+		peace_action_type = force_government
+		enable = {
+			ROOT = { has_government = democratic }
+			ROOT.FROM = { has_government = communist }
+		}
+		cost_multiplier = 0.9
+	}
+
+
+	democracy_puppet = {
+		category = ideology
+		peace_action_type = puppet
+		enable = {
+			ROOT = { has_government = democratic }
+		}
+		cost_multiplier = 1.2
+	}
+
+
+	### Socialist Ideology (v2.1.0 Foundation C)
+
+	socialist_take_state = {
+		category = ideology
+		peace_action_type = take_states
+		enable = {
+			ROOT = { has_government = socialist }
+			NOT = {
+				FROM.FROM.FROM = { is_core_of = ROOT.FROM }
+			}
+		}
+		cost_multiplier = 1.35
+	}
+
+
+	socialist_liberate = {
+		category = ideology
+		peace_action_type = liberate
+		enable = {
+			ROOT = { has_government = socialist }
+		}
+		cost_multiplier = 0.85
+	}
+
+
+	socialist_force_government = {
+		category = ideology
+		peace_action_type = force_government
+		enable = {
+			ROOT = { has_government = socialist }
+			ROOT.FROM = { NOT = { has_government = socialist } }
+		}
+		cost_multiplier = 0.85
+	}
+
+
+	socialist_puppet = {
+		category = ideology
+		peace_action_type = puppet
+		enable = {
+			ROOT = { has_government = socialist }
+		}
+		cost_multiplier = 1.05
+	}
+
+
+	### Authoritarian Ideology (v2.1.0 Foundation C)
+
+	authoritarian_take_core_or_claim = {
+		category = ideology
+		peace_action_type = take_states
+		enable = {
+			ROOT = { has_government = authoritarian }
+			FROM.FROM.FROM = {
+				OR = {
+					is_core_of = ROOT.FROM
+					is_claimed_by = ROOT.FROM
+				}
+			}
+		}
+		cost_multiplier = 0.85
+	}
+
+
+	authoritarian_take_uncored_state = {
+		category = ideology
+		peace_action_type = take_states
+		enable = {
+			ROOT = { has_government = authoritarian }
+			NOT = {
+				FROM.FROM.FROM = {
+					OR = {
+						is_core_of = ROOT.FROM
+						is_claimed_by = ROOT.FROM
+					}
+				}
+			}
+		}
+		cost_multiplier = 1.15
+	}
+
+
+	authoritarian_puppet_buffer = {
+		category = ideology
+		peace_action_type = puppet
+		enable = {
+			ROOT = { has_government = authoritarian }
+		}
+		cost_multiplier = 0.90
+	}
+
+
+	authoritarian_liberate = {
+		category = ideology
+		peace_action_type = liberate
+		enable = {
+			ROOT = { has_government = authoritarian }
+		}
+		cost_multiplier = 1.10
+	}
+
+
+	### Ally has Core Modifiers
+
+	generic_major_participant_has_core = {
+		category = core_of_ally
+		peace_action_type = { take_states puppet force_government }
+		enable = {
+			any_country = {
+				NOT = { tag = ROOT.FROM }
+				pc_is_on_same_side_as = ROOT
+				pc_is_liberated = no
+				pc_is_puppeted = no
+				is_major = yes
+				ROOT.FROM.FROM.FROM = {
+					is_core_of = PREV
+				}
+			}
+		}
+		cost_multiplier = 3.0
+	}
+
+
+	# Defensive War modifiers
+	defensive_war_liberate = {
+		category = defensive_war
+		peace_action_type = { liberate force_government }
+		enable = {
+			OR = {
+				ROOT = { has_defensive_war_with = ROOT.FROM.FROM }
+				AND = {
+					has_offensive_war = no
+					has_defensive_war = yes
+				}
+			}
+		}
+		cost_multiplier = 0.95
+	}
+
+
+	defensive_war_take_state = {
+		category = defensive_war
+		peace_action_type = take_states
+		enable = {
+			OR = {
+				ROOT = { has_defensive_war_with = ROOT.FROM.FROM }
+				AND = {
+					has_offensive_war = no
+					has_defensive_war = yes
+				}
+			}
+		}
+		cost_multiplier = 1.1
+	}
+
+
+	### Other
+
+	belonged_to_someone_else = {
+		category = belonged_to_someone_else
+		peace_action_type = { take_states puppet force_government }
+
+		enable = {
+			any_country = {
+				NOT = { tag = ROOT.FROM }
+				ROOT.FROM.FROM.FROM = {
+					is_core_of = PREV
+					NOT = {
+						is_owned_by = PREV
+					}
+				}
+			}
+		}
+
+		cost_multiplier = 1.05
+	}
+
+
+	war_of_independence = {
+		category = other
+		peace_action_type = { take_states puppet force_government liberate }
+		enable = {
+			FROM.FROM.FROM = { NOT = { is_core_of = ROOT } }
+			ROOT = {
+				has_war_with_wargoal_against = {
+					target = FROM
+					type = independence_wargoal
+				}
+			}
+		}
+		cost_multiplier = 1.25
+	}
+
+
+	# Retake territory spawned into new country
+	war_of_independence_crushed = {
+		category = other
+		peace_action_type = { take_states }
+		enable = {
+			FROM.FROM = {
+				has_war_with_wargoal_against = {
+					target = ROOT
+					type = independence_wargoal
+				}
+			}
+		}
+		cost_multiplier = 0.5
+	}
+
+
+	eat_the_rich = {
+		category = ideology
+		peace_action_type = { take_states puppet force_government liberate }
+
+		enable = {
+			ROOT = { is_major = yes }
+			ROOT.FROM = { tag = ROOT }
+			ROOT.FROM.FROM = {
+				is_major = yes
+			}
+		}
+		cost_multiplier = 0.80
+	}
+
+
+	democracy_major_force_gov = {
+		category = ideology
+		peace_action_type = { force_government }
+
+		enable = {
+			ROOT = {
+				has_government = democratic
+				is_major = yes
+			}
+			ROOT.FROM.FROM = {
+				is_major = yes
+			}
+		}
+		cost_multiplier = 0.70
+	}
+
+
+	continuous_force_gov = {
+		category = continuous_political_action
+		peace_action_type = { force_government }
+
+		enable = {
+			FROM.FROM = { pc_is_forced_government_by = ROOT }
+		}
+		cost_multiplier = 0.85
+	}
+
+
+	continuous_puppet = {
+		category = continuous_political_action
+		peace_action_type = { puppet }
+
+		enable = {
+			FROM.FROM = { pc_is_puppeted_by = ROOT }
+		}
+		cost_multiplier = 0.85
+	}
+
+}

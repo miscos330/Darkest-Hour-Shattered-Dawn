@@ -1,0 +1,425 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Interactive Focus & Strategic Bargaining Events (ITA & PRC)
+# All events strictly is_triggered_only = yes (fired from select_effect / focus milestones; ZERO MTTH polling).
+# Couples directly to Wave A systems: LBA/ERI/SOM governatoratos, DHGE_crisis_engine, DHGE_regional_patronage,
+# DHGE_bop_ITA, and DHGE_bop_PRC.
+
+add_namespace = DHGE_v220_itaprc
+
+# =============================================================================
+# ITALY (ITA) EVENTS: .1 - .8
+# =============================================================================
+
+# 1. IRI State Holding Bargaining (fired by select_effect on DHGE_ITA_iri_creation)
+country_event = {
+	id = DHGE_v220_itaprc.1
+	title = DHGE_v220_itaprc.1.t
+	desc = DHGE_v220_itaprc.1.d
+	picture = GFX_DHGE_rep_ita
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.1.a
+		ai_chance = { factor = 65 }
+		add_to_variable = { DHGE_dyn_ITA_ind_eff = 0.03 }
+		add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 }
+		add_political_power = 25
+	}
+	option = {
+		name = DHGE_v220_itaprc.1.b
+		ai_chance = { factor = 35 }
+		add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.03 }
+		add_power_balance_value = { id = DHGE_bop_ITA value = 0.05 }
+		add_war_support = 0.03
+	}
+}
+
+# 2. Fourth Shore Debate: Libyan Governatorato (LBA) Status
+country_event = {
+	id = DHGE_v220_itaprc.2
+	title = DHGE_v220_itaprc.2.t
+	desc = DHGE_v220_itaprc.2.d
+	picture = GFX_DHGE_rep_ita
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.2.a
+		ai_chance = { factor = 60 }
+		add_political_power = 30
+		if = {
+			limit = { LBA = { is_subject_of = ROOT } }
+			LBA = { add_autonomy_score = { value = -80 localization = DHGE_ITA_libyan_special_citizenship } }
+		}
+		add_power_balance_value = { id = DHGE_bop_ITA value = 0.04 }
+	}
+	option = {
+		name = DHGE_v220_itaprc.2.b
+		ai_chance = { factor = 40 }
+		add_stability = 0.04
+		if = {
+			limit = { LBA = { is_subject_of = ROOT } }
+			LBA = { add_stability = 0.08 add_manpower = 15000 }
+		}
+		add_power_balance_value = { id = DHGE_bop_ITA value = -0.05 }
+	}
+}
+
+# 3. Africa Orientale Italiana Viceroyalty (ERI + SOM + ETH)
+country_event = {
+	id = DHGE_v220_itaprc.3
+	title = DHGE_v220_itaprc.3.t
+	desc = DHGE_v220_itaprc.3.d
+	picture = GFX_DHGE_rep_ita
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.3.a
+		ai_chance = { factor = 65 }
+		add_to_variable = { DHGE_dyn_ITA_cmd_heat = -0.04 }
+		if = { limit = { ERI = { is_subject_of = ROOT } } ERI = { add_manpower = 12000 } }
+		if = { limit = { SOM = { is_subject_of = ROOT } } SOM = { add_manpower = 12000 } }
+	}
+	option = {
+		name = DHGE_v220_itaprc.3.b
+		ai_chance = { factor = 35 }
+		add_to_variable = { DHGE_dyn_ITA_ind_res = 0.04 }
+		add_political_power = 35
+	}
+}
+
+# 4. Supermarina Naval Doctrine Debate: Battleships vs Carriers
+country_event = {
+	id = DHGE_v220_itaprc.4
+	title = DHGE_v220_itaprc.4.t
+	desc = DHGE_v220_itaprc.4.d
+	picture = GFX_DHGE_rep_ita
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.4.a
+		ai_chance = { factor = 65 }
+		navy_experience = 20
+		add_to_variable = { DHGE_dyn_ITA_cmd_nav = 0.03 }
+	}
+	option = {
+		name = DHGE_v220_itaprc.4.b
+		ai_chance = { factor = 35 }
+		air_experience = 15
+		navy_experience = 10
+		add_to_variable = { DHGE_dyn_ITA_cmd_air = 0.03 }
+	}
+}
+
+# 5. Ethiopia Crisis & League of Nations Sanctions Strategy (wires Crisis Engine #1)
+country_event = {
+	id = DHGE_v220_itaprc.5
+	title = DHGE_v220_itaprc.5.t
+	desc = DHGE_v220_itaprc.5.d
+	picture = GFX_DHGE_rep_ita
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.5.a
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
+		add_war_support = 0.05
+		add_power_balance_value = { id = DHGE_bop_ITA value = 0.06 }
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 1 } }
+			set_temp_variable = { DHGE_crisis_delta = 1 }
+			DHGE_crisis_shift_escalation_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_v220_itaprc.5.b
+		ai_chance = {
+			factor = 30
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		add_political_power = 35
+		add_power_balance_value = { id = DHGE_bop_ITA value = -0.05 }
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 1 } }
+			set_temp_variable = { DHGE_crisis_delta = -1 }
+			DHGE_crisis_shift_escalation_effect = yes
+		}
+	}
+}
+
+# 6. Rome Protocols & Austrian Danubian Shield (wires Crisis Engine #4)
+country_event = {
+	id = DHGE_v220_itaprc.6
+	title = DHGE_v220_itaprc.6.t
+	desc = DHGE_v220_itaprc.6.d
+	picture = GFX_DHGE_rep_ita
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.6.a
+		ai_chance = { factor = 65 }
+		add_political_power = 30
+		add_stability = 0.03
+		add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 }
+	}
+	option = {
+		name = DHGE_v220_itaprc.6.b
+		ai_chance = { factor = 35 }
+		add_war_support = 0.04
+		army_experience = 15
+		add_power_balance_value = { id = DHGE_bop_ITA value = 0.04 }
+	}
+}
+
+# 7. Grand Council of Fascism Wartime Reckoning (BOP positive specialization)
+country_event = {
+	id = DHGE_v220_itaprc.7
+	title = DHGE_v220_itaprc.7.t
+	desc = DHGE_v220_itaprc.7.d
+	picture = GFX_DHGE_rep_ita
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.7.a
+		ai_chance = {
+			factor = 65
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
+		add_power_balance_value = { id = DHGE_bop_ITA value = -0.14 }
+		add_stability = 0.05
+		add_political_power = 45
+	}
+	option = {
+		name = DHGE_v220_itaprc.7.b
+		ai_chance = {
+			factor = 35
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		add_power_balance_value = { id = DHGE_bop_ITA value = 0.14 }
+		add_war_support = 0.06
+		add_command_power = 25
+	}
+}
+
+# 8. 1945 Postwar Mediterranean Bridge Settlement
+country_event = {
+	id = DHGE_v220_itaprc.8
+	title = DHGE_v220_itaprc.8.t
+	desc = DHGE_v220_itaprc.8.d
+	picture = GFX_DHGE_rep_ita
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.8.a
+		ai_chance = { factor = 55 }
+		add_to_variable = { DHGE_dyn_ITA_ind_build = 0.05 }
+		add_stability = 0.05
+	}
+	option = {
+		name = DHGE_v220_itaprc.8.b
+		ai_chance = { factor = 45 }
+		add_to_variable = { DHGE_dyn_ITA_cmd_org = 0.05 }
+		add_war_support = 0.05
+	}
+}
+
+# =============================================================================
+# COMMUNIST CHINA (PRC) EVENTS: .11 - .18
+# =============================================================================
+
+# 11. Border-Region Economic Cooperatives Charter (wires DHGE_regional_patronage)
+country_event = {
+	id = DHGE_v220_itaprc.11
+	title = DHGE_v220_itaprc.11.t
+	desc = DHGE_v220_itaprc.11.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.11.a
+		ai_chance = { factor = 60 }
+		DHGE_pat_init_effect = yes
+		add_to_variable = { DHGE_pat_admin_cap = 5 }
+		add_power_balance_value = { id = DHGE_bop_PRC value = -0.05 }
+		DHGE_pat_refresh_hysteresis_effect = yes
+	}
+	option = {
+		name = DHGE_v220_itaprc.11.b
+		ai_chance = { factor = 40 }
+		add_to_variable = { DHGE_dyn_PRC_eco_ic = 0.04 }
+		add_power_balance_value = { id = DHGE_bop_PRC value = 0.05 }
+	}
+}
+
+# 12. Seven-Region Peasant Associations & Rent Reduction (wires DHGE_regional_patronage)
+country_event = {
+	id = DHGE_v220_itaprc.12
+	title = DHGE_v220_itaprc.12.t
+	desc = DHGE_v220_itaprc.12.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.12.a
+		ai_chance = { factor = 65 }
+		DHGE_pat_init_effect = yes
+		set_temp_variable = { DHGE_pat_delta = 5 }
+		DHGE_pat_shift_all_effect = yes
+		add_stability = 0.04
+	}
+	option = {
+		name = DHGE_v220_itaprc.12.b
+		ai_chance = { factor = 35 }
+		add_manpower = 35000
+		add_war_support = 0.04
+		add_power_balance_value = { id = DHGE_bop_PRC value = -0.06 }
+	}
+}
+
+# 13. Phase 2 Strategic Breakout: The Long March Pivot
+country_event = {
+	id = DHGE_v220_itaprc.13
+	title = DHGE_v220_itaprc.13.t
+	desc = DHGE_v220_itaprc.13.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.13.a
+		ai_chance = { factor = 70 }
+		add_to_variable = { DHGE_dyn_PRC_spd = 0.04 }
+		add_command_power = 20
+	}
+	option = {
+		name = DHGE_v220_itaprc.13.b
+		ai_chance = { factor = 30 }
+		add_to_variable = { DHGE_dyn_PRC_attr = -0.04 }
+		army_experience = 15
+	}
+}
+
+# 14. North China Crisis & Second United Front Posture (wires Crisis Engine #8)
+country_event = {
+	id = DHGE_v220_itaprc.14
+	title = DHGE_v220_itaprc.14.t
+	desc = DHGE_v220_itaprc.14.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.14.a
+		ai_chance = { factor = 70 }
+		add_war_support = 0.06
+		add_to_variable = { global.DHGE_uf_cooperation = 8 }
+		clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 8 } }
+			set_temp_variable = { DHGE_crisis_delta = 1 }
+			DHGE_crisis_shift_escalation_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_v220_itaprc.14.b
+		ai_chance = { factor = 30 }
+		add_political_power = 40
+		DHGE_pat_init_effect = yes
+		add_to_variable = { DHGE_pat_r2 = 8 }
+		DHGE_pat_refresh_hysteresis_effect = yes
+	}
+}
+
+# 15. Reorganizing the Four Field Armies: Regularization vs Mass Line
+country_event = {
+	id = DHGE_v220_itaprc.15
+	title = DHGE_v220_itaprc.15.t
+	desc = DHGE_v220_itaprc.15.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.15.a
+		ai_chance = { factor = 55 }
+		add_to_variable = { DHGE_dyn_PRC_mod_atk = 0.04 }
+		add_power_balance_value = { id = DHGE_bop_PRC value = 0.08 }
+	}
+	option = {
+		name = DHGE_v220_itaprc.15.b
+		ai_chance = { factor = 45 }
+		add_to_variable = { DHGE_dyn_PRC_sup = -0.05 }
+		add_power_balance_value = { id = DHGE_bop_PRC value = -0.08 }
+	}
+}
+
+# 16. Northeast & North China Regional Bureaus (Patronage Regions 1 & 2)
+country_event = {
+	id = DHGE_v220_itaprc.16
+	title = DHGE_v220_itaprc.16.t
+	desc = DHGE_v220_itaprc.16.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.16.a
+		ai_chance = { factor = 60 }
+		DHGE_pat_init_effect = yes
+		add_to_variable = { DHGE_pat_r1 = 10 }
+		add_to_variable = { DHGE_pat_r2 = 8 }
+		DHGE_pat_refresh_hysteresis_effect = yes
+	}
+	option = {
+		name = DHGE_v220_itaprc.16.b
+		ai_chance = { factor = 40 }
+		add_to_variable = { DHGE_dyn_PRC_eco_res = 0.05 }
+		add_manpower = 30000
+	}
+}
+
+# 17. East, Central, South & Southwest Work Committees (Patronage Regions 3-6)
+country_event = {
+	id = DHGE_v220_itaprc.17
+	title = DHGE_v220_itaprc.17.t
+	desc = DHGE_v220_itaprc.17.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.17.a
+		ai_chance = { factor = 60 }
+		DHGE_pat_init_effect = yes
+		add_to_variable = { DHGE_pat_r3 = 8 }
+		add_to_variable = { DHGE_pat_r4 = 8 }
+		add_to_variable = { DHGE_pat_r5 = 8 }
+		add_to_variable = { DHGE_pat_r6 = 8 }
+		DHGE_pat_refresh_hysteresis_effect = yes
+	}
+	option = {
+		name = DHGE_v220_itaprc.17.b
+		ai_chance = { factor = 40 }
+		add_political_power = 50
+		add_stability = 0.04
+	}
+}
+
+# 18. Phase 5 Strategic Council: Liberation War & Road to New China
+country_event = {
+	id = DHGE_v220_itaprc.18
+	title = DHGE_v220_itaprc.18.t
+	desc = DHGE_v220_itaprc.18.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v220_itaprc.18.a
+		ai_chance = { factor = 65 }
+		add_war_support = 0.06
+		add_command_power = 25
+		add_power_balance_value = { id = DHGE_bop_PRC value = -0.05 }
+	}
+	option = {
+		name = DHGE_v220_itaprc.18.b
+		ai_chance = { factor = 35 }
+		add_stability = 0.06
+		add_political_power = 45
+		add_power_balance_value = { id = DHGE_bop_PRC value = 0.05 }
+	}
+}

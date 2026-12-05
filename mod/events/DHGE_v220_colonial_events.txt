@@ -1,0 +1,600 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Colonial Lifecycle Events
+# Covers: 1937.4.1 Burma Separation (BRM), 1940 Free/Vichy French Empire Allegiance,
+# Colonial Unrest Crisis Loop, and Post-1945 Decolonization Crossroads.
+
+add_namespace = DHGE_col
+
+# =============================================================================
+# 1937.4.1 GOVERNMENT OF INDIA ACT — BURMA SEPARATION (ENG)
+# =============================================================================
+country_event = {
+	id = DHGE_col.1
+	title = DHGE_col.1.t
+	desc = DHGE_col.1.d
+	picture = GFX_report_ENG_British_Raj
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_col.1.a
+		ai_chance = {
+			base = 95
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+		}
+		add_stability = 0.02
+		BRM = {
+			transfer_state = 288
+			transfer_state = 640
+			transfer_state = 906
+			transfer_state = 1307
+			transfer_state = 1531
+			transfer_state = 1532
+			transfer_state = 1533
+			transfer_state = 1534
+			transfer_state = 1535
+			transfer_state = 1536
+			transfer_state = 1537
+			transfer_state = 1538
+			transfer_state = 1539
+			transfer_state = 1540
+			transfer_state = 1542
+			transfer_state = 1592
+			transfer_state = 1603
+			set_capital = { state = 288 remember_old_capital = no }
+			set_country_flag = DHGE_colonial_origin_flag
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+		}
+		ENG = {
+			set_autonomy = {
+				target = BRM
+				autonomy_state = AUTONOMY_Colony
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		BRM = {
+			give_resource_rights = { receiver = ENG state = 288 }
+			give_resource_rights = { receiver = ENG state = 1531 }
+		}
+		if = {
+			limit = { RAJ = { owns_state = 659 } }
+			if = {
+				limit = { ADN = { exists = yes is_subject_of = ENG } }
+				ADN = { transfer_state = 659 }
+			}
+			else = {
+				ENG = { transfer_state = 659 }
+			}
+		}
+		RAJ = {
+			country_event = { id = DHGE_col.2 days = 1 }
+		}
+		log = "DHGE_BRM_SEPARATED date=[GetDateText]"
+	}
+
+	option = {
+		name = DHGE_col.1.b
+		ai_chance = {
+			base = 5
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		add_political_power = -50
+		RAJ = {
+			if = {
+				limit = { NOT = { has_idea = DHGE_col_unrest_low has_idea = DHGE_col_unrest_med has_idea = DHGE_col_unrest_high } }
+				add_ideas = DHGE_col_unrest_low
+			}
+		}
+	}
+}
+
+# Notification to British Raj upon Burma Separation
+country_event = {
+	id = DHGE_col.2
+	title = DHGE_col.2.t
+	desc = DHGE_col.2.d
+	picture = GFX_report_ENG_British_Raj
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_col.2.a
+		add_stability = 0.02
+	}
+}
+
+# =============================================================================
+# 1940 FREE FRANCE vs VICHY — FRENCH COLONIAL EMPIRE ALLEGIANCE
+# =============================================================================
+country_event = {
+	id = DHGE_col.10
+	title = DHGE_col.10.t
+	desc = DHGE_col.10.d
+	picture = GFX_report_FRA_Churchill_and_De_Gaulle
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_col.10.a
+		add_political_power = 50
+		add_war_support = 0.05
+		hidden_effect = {
+			every_country = {
+				limit = {
+					exists = yes
+					OR = {
+						tag = AOF
+						tag = AEF
+						tag = ALG
+						tag = SYR
+						tag = LEB
+						tag = MAD
+						tag = VIN
+						tag = FWI
+						tag = MOR
+						tag = TUN
+						tag = DJI
+					}
+					OR = {
+						is_subject_of = FFL
+						is_subject_of = VIC
+						is_subject_of = FRA
+						OVERLORD = { original_tag = FRA }
+					}
+				}
+				if = {
+					limit = { tag = AEF }
+					country_event = { id = DHGE_col.11 days = 2 }
+				}
+				else = {
+					country_event = { id = DHGE_col.11 days = 3 random_days = 4 }
+				}
+			}
+		}
+	}
+}
+
+# Individual French Colony Allegiance Response
+country_event = {
+	id = DHGE_col.11
+	title = DHGE_col.11.t
+	desc = DHGE_col.11.d
+	picture = GFX_report_FRA_Churchill_and_De_Gaulle
+	is_triggered_only = yes
+
+	# Rally to Free France (Historical for AEF under Felix Eboue)
+	option = {
+		name = DHGE_col.11.a
+		ai_chance = {
+			base = 15
+			modifier = {
+				factor = 20
+				tag = AEF
+			}
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = { tag = AEF }
+			}
+		}
+		set_country_flag = DHGE_col_rallied_free_france
+		if = {
+			limit = { tag = AEF has_character = DHGE_AEF_Felix_Eboue }
+			promote_character = DHGE_AEF_Felix_Eboue
+		}
+		if = {
+			limit = { country_exists = FFL }
+			FFL = {
+				if = {
+					limit = { ROOT = { OR = { tag = MOR tag = TUN } } }
+					set_autonomy = {
+						target = ROOT
+						autonomy_state = AUTONOMY_Protectorate
+						end_wars = no
+						end_civil_wars = no
+					}
+				}
+				else_if = {
+					limit = { ROOT = { OR = { tag = SYR tag = LEB } } }
+					set_autonomy = {
+						target = ROOT
+						autonomy_state = DHGE_AUTONOMY_League_Mandate
+						end_wars = no
+						end_civil_wars = no
+					}
+				}
+				else = {
+					set_autonomy = {
+						target = ROOT
+						autonomy_state = AUTONOMY_Colony
+						end_wars = no
+						end_civil_wars = no
+					}
+				}
+			}
+			if = {
+				limit = {
+					is_in_faction = no
+					FFL = { is_in_faction = yes }
+				}
+				FFL = {
+					faction_leader = {
+						add_to_faction = ROOT
+					}
+				}
+			}
+			if = {
+				limit = {
+					FFL = { has_war_with = GER }
+					NOT = { has_war_with = GER }
+				}
+				add_to_war = {
+					targeted_alliance = FFL
+					enemy = GER
+				}
+			}
+			if = {
+				limit = { tag = AEF owns_state = 1199 }
+				give_resource_rights = { receiver = FFL state = 1199 }
+			}
+			if = {
+				limit = { tag = AEF }
+				log = "DHGE_FFL_AEF_RALLIED date=[GetDateText]"
+			}
+		}
+		add_war_support = 0.08
+	}
+
+	# Recognize Vichy Administration (Historical initial posture for AOF/ALG/SYR/LEB/MAD/VIN/FWI/MOR/TUN)
+	option = {
+		name = DHGE_col.11.b
+		ai_chance = {
+			base = 85
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				tag = AEF
+			}
+		}
+		set_country_flag = DHGE_col_aligned_vichy
+		if = {
+			limit = { country_exists = VIC }
+			VIC = {
+				if = {
+					limit = { ROOT = { OR = { tag = MOR tag = TUN } } }
+					set_autonomy = {
+						target = ROOT
+						autonomy_state = AUTONOMY_Protectorate
+						end_wars = no
+						end_civil_wars = no
+					}
+				}
+				else_if = {
+					limit = { ROOT = { OR = { tag = SYR tag = LEB } } }
+					set_autonomy = {
+						target = ROOT
+						autonomy_state = DHGE_AUTONOMY_League_Mandate
+						end_wars = no
+						end_civil_wars = no
+					}
+				}
+				else = {
+					set_autonomy = {
+						target = ROOT
+						autonomy_state = AUTONOMY_Colony
+						end_wars = no
+						end_civil_wars = no
+					}
+				}
+			}
+			if = {
+				limit = { tag = ALG owns_state = 460 }
+				give_resource_rights = { receiver = VIC state = 460 }
+			}
+			if = {
+				limit = { tag = SYR owns_state = 677 }
+				give_resource_rights = { receiver = VIC state = 677 }
+			}
+			if = {
+				limit = { tag = FWI owns_state = 310 }
+				give_resource_rights = { receiver = VIC state = 310 }
+			}
+			if = {
+				limit = { tag = AOF owns_state = 272 }
+				give_resource_rights = { receiver = VIC state = 272 }
+			}
+		}
+		add_stability = 0.04
+	}
+}
+
+# =============================================================================
+# U7: ITALIAN EAST AFRICA (AOI) UNIFICATION ORCHESTRATOR & TELEMETRY (HIDDEN)
+# Consolidates ETH + ERI + SOM into AOI via ITA_Colonial.5 and logs formation.
+# =============================================================================
+country_event = {
+	id = DHGE_col.15
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				tag = ITA
+				NOT = { has_global_flag = ITA_Won_Against_Ethiopia }
+				OR = {
+					owns_state = 271
+					ETH = { exists = yes is_subject_of = ITA }
+					AND = {
+						ETH = { exists = no }
+						271 = { OWNER = { is_subject_of = ITA } }
+					}
+				}
+			}
+			if = {
+				limit = { ETH = { exists = yes is_subject_of = ITA } }
+				annex_country = { target = ETH transfer_troops = no }
+			}
+			every_state = {
+				limit = {
+					OR = {
+						region = 17
+						region = 235
+						region = 461
+					}
+					OWNER = {
+						is_subject_of = ITA
+						NOT = { tag = AOI }
+						NOT = { tag = ERI }
+						NOT = { tag = SOM }
+					}
+				}
+				transfer_state_to = ITA
+			}
+			country_event = { id = ITA_Colonial.5 }
+			country_event = { id = DHGE_col.16 days = 3 }
+		}
+	}
+}
+
+country_event = {
+	id = DHGE_col.16
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				AOI = { exists = yes }
+				NOT = { has_global_flag = DHGE_v221_aoi_formed_logged }
+			}
+			set_global_flag = DHGE_v221_aoi_formed_logged
+			every_state = {
+				limit = {
+					OR = {
+						region = 17
+						region = 235
+						region = 461
+					}
+					OWNER = {
+						OR = {
+							tag = ERI
+							tag = SOM
+							tag = ETH
+						}
+						is_subject_of = ITA
+					}
+				}
+				transfer_state_to = AOI
+			}
+			AOI = {
+				set_country_flag = DHGE_colonial_origin_flag
+				if = {
+					limit = { owns_state = 271 }
+					set_capital = { state = 271 remember_old_capital = no }
+				}
+			}
+			log = "DHGE_AOI_FORMED date=[GetDateText] aoi_states=[?AOI.num_owned_states]"
+		}
+	}
+}
+
+# =============================================================================
+# COLONIAL UNREST ESCALATION CRISIS (OVERLORD, FROM = Unrestful Subject)
+# =============================================================================
+country_event = {
+	id = DHGE_col.20
+	title = DHGE_col.20.t
+	desc = DHGE_col.20.d
+	picture = GFX_report_ENG_Our_Weakening_Rule
+	is_triggered_only = yes
+
+	# Dispatch Relief Subsidies & Administrative Concessions
+	option = {
+		name = DHGE_col.20.a
+		ai_chance = { base = 55 }
+		add_political_power = -40
+		add_timed_idea = { idea = DHGE_col_overlord_investment_cost days = 180 }
+		FROM = {
+			swap_ideas = {
+				remove_idea = DHGE_col_unrest_high
+				add_idea = DHGE_col_unrest_low
+			}
+			add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 180 }
+			add_autonomy_score = { value = 75 }
+		}
+	}
+
+	# Deploy Emergency Constabulary & Equipment Crackdown
+	option = {
+		name = DHGE_col.20.b
+		ai_chance = { base = 35 }
+		add_political_power = -20
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -500 }
+		FROM = {
+			swap_ideas = {
+				remove_idea = DHGE_col_unrest_high
+				add_idea = DHGE_col_unrest_med
+			}
+			add_stability = -0.06
+		}
+	}
+
+	# Leave Local Governors to Contain the Situation
+	option = {
+		name = DHGE_col.20.c
+		ai_chance = { base = 10 }
+		FROM = {
+			add_autonomy_score = { value = 150 }
+			add_stability = -0.08
+		}
+	}
+}
+
+# =============================================================================
+# POST-1945 DECOLONIZATION CROSSROADS (Honors DHGE_rule_africa_decol)
+# =============================================================================
+country_event = {
+	id = DHGE_col.30
+	title = DHGE_col.30.t
+	desc = DHGE_col.30.d
+	picture = GFX_report_ENG_Our_Weakening_Rule
+	is_triggered_only = yes
+
+	# Grant Independence as Unified Regional Federation (Recommended / Low Lag)
+	option = {
+		name = DHGE_col.30.a
+		ai_chance = {
+			base = 80
+			modifier = {
+				factor = 0
+				has_game_rule = { rule = DHGE_rule_africa_decol option = DHGE_AFRICA_DECOL_HISTORICAL }
+			}
+		}
+		add_political_power = 50
+		add_stability = 0.04
+		if = {
+			limit = { is_subject = yes }
+			OVERLORD = {
+				set_autonomy = {
+					target = ROOT
+					autonomy_state = autonomy_free
+					end_wars = no
+					end_civil_wars = no
+				}
+			}
+		}
+		if = {
+			limit = { has_idea = DHGE_colonial_passive_admin }
+			remove_ideas = DHGE_colonial_passive_admin
+		}
+		clr_country_flag = DH_Country_Optimised
+		set_country_flag = DHGE_col_decolonized_federation
+		mark_focus_tree_layout_dirty = yes
+	}
+
+	# Full Historical Partition into Successor Republics (Enabled only under Historical Decolonization Rule)
+	option = {
+		name = DHGE_col.30.b
+		trigger = {
+			has_game_rule = { rule = DHGE_rule_africa_decol option = DHGE_AFRICA_DECOL_HISTORICAL }
+			OR = {
+				tag = AOF
+				tag = AEF
+				tag = BWA
+				tag = BEA
+				tag = NRF
+				tag = BHC
+			}
+		}
+		ai_chance = {
+			base = 90
+		}
+		if = {
+			limit = { is_subject = yes }
+			OVERLORD = {
+				set_autonomy = {
+					target = ROOT
+					autonomy_state = autonomy_free
+					end_wars = no
+					end_civil_wars = no
+				}
+			}
+		}
+		if = {
+			limit = { tag = AOF }
+			every_owned_state = {
+				if = { limit = { is_core_of = MLI } transfer_state_to = MLI }
+				else_if = { limit = { is_core_of = IVO } transfer_state_to = IVO }
+				else_if = { limit = { is_core_of = GNA } transfer_state_to = GNA }
+				else_if = { limit = { is_core_of = NGR } transfer_state_to = NGR }
+				else_if = { limit = { is_core_of = VOL } transfer_state_to = VOL }
+				else_if = { limit = { is_core_of = BEN } transfer_state_to = BEN }
+				else_if = { limit = { is_core_of = TOG } transfer_state_to = TOG }
+				else_if = { limit = { is_core_of = MRT } transfer_state_to = MRT }
+				else_if = { limit = { is_core_of = SEN } transfer_state_to = SEN }
+			}
+		}
+		else_if = {
+			limit = { tag = AEF }
+			every_owned_state = {
+				if = { limit = { is_core_of = CHA } transfer_state_to = CHA }
+				else_if = { limit = { is_core_of = CAR } transfer_state_to = CAR }
+				else_if = { limit = { is_core_of = GAB } transfer_state_to = GAB }
+				else_if = { limit = { is_core_of = CMR } transfer_state_to = CMR }
+				else_if = { limit = { is_core_of = RCG } transfer_state_to = RCG }
+			}
+		}
+		else_if = {
+			limit = { tag = BWA }
+			every_owned_state = {
+				if = { limit = { is_core_of = SIE } transfer_state_to = SIE }
+				else_if = { limit = { is_core_of = GAM } transfer_state_to = GAM }
+				else_if = { limit = { is_core_of = GHA } transfer_state_to = GHA }
+			}
+		}
+		else_if = {
+			limit = { tag = BEA }
+			every_owned_state = {
+				if = { limit = { is_core_of = UGA } transfer_state_to = UGA }
+				else_if = { limit = { is_core_of = KEN } transfer_state_to = KEN }
+			}
+		}
+		else_if = {
+			limit = { tag = NRF }
+			every_owned_state = {
+				if = { limit = { is_core_of = MLW } transfer_state_to = MLW }
+				else_if = { limit = { is_core_of = ZAM } transfer_state_to = ZAM }
+			}
+		}
+		else_if = {
+			limit = { tag = BHC }
+			every_owned_state = {
+				if = { limit = { is_core_of = LES } transfer_state_to = LES }
+				else_if = { limit = { is_core_of = SWZ } transfer_state_to = SWZ }
+				else_if = { limit = { is_core_of = BOT } transfer_state_to = BOT }
+			}
+		}
+	}
+
+	# Retain Associated Territory Commonwealth Ties
+	option = {
+		name = DHGE_col.30.c
+		ai_chance = { base = 20 }
+		add_stability = 0.05
+		if = {
+			limit = { is_subject = yes }
+			OVERLORD = {
+				set_autonomy = {
+					target = ROOT
+					autonomy_state = DHGE_AUTONOMY_Associated_Territory
+					end_wars = no
+					end_civil_wars = no
+				}
+			}
+		}
+	}
+}

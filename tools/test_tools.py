@@ -1141,6 +1141,9 @@ class TestV11GatekeeperGuards(unittest.TestCase):
             )
             (dh / "gfx" / "flags").mkdir(parents=True, exist_ok=True)
             (dh / "gfx" / "flags" / "WJW.tga").write_bytes(b"\x00" * 18)
+            (dh / "gfx" / "flags" / "ERI_fascist.tga").write_bytes(b"\x00" * 18)
+            (dh / "gfx" / "flags" / "small").mkdir(parents=True, exist_ok=True)
+            (dh / "gfx" / "flags" / "small" / "ERI_authoritarian.tga").write_bytes(b"\x00" * 18)
             (dh / "common" / "ideas" / "DH_base_only.txt").write_text(
                 "ideas = { country = { DH_base_only_idea = { } } }\n", encoding="utf-8"
             )
@@ -1155,6 +1158,15 @@ class TestV11GatekeeperGuards(unittest.TestCase):
             )
             (mod / "gfx" / "flags").mkdir(parents=True, exist_ok=True)
             (mod / "gfx" / "flags" / "WJW.tga").write_bytes(b"\x00" * 18)
+            (mod / "gfx" / "flags" / "ERI_fascist.tga").write_bytes(b"\x00" * 18)
+            (mod / "gfx" / "flags" / "small").mkdir(parents=True, exist_ok=True)
+            (mod / "gfx" / "flags" / "small" / "ERI_authoritarian.tga").write_bytes(b"\x00" * 18)
+
+            from check_mod import is_standalone_dhge_overlay_path
+
+            self.assertTrue(is_standalone_dhge_overlay_path("gfx/flags/medium/eri_fascist.tga", set()))
+            self.assertTrue(is_standalone_dhge_overlay_path("gfx/flags/small/eri_authoritarian.tga", set()))
+            self.assertFalse(is_standalone_dhge_overlay_path("gfx/flags/eri.tga", set()))
 
             res_ok = check_mod(mod, dh, None, hooks, receipt)
             self.assertTrue(res_ok["ok"], res_ok["errors"])
@@ -1261,7 +1273,7 @@ class TestV11GatekeeperGuards(unittest.TestCase):
             )
             mod.mkdir(parents=True, exist_ok=True)
             (mod / "descriptor.mod").write_text(
-                'version="2.0.1"\nname="Darkest Hour: Shattered Dawn"\nsupported_version="1.20.*"\n',
+                'version="2.1.0"\nname="Darkest Hour: Shattered Dawn"\nsupported_version="1.20.*"\n',
                 encoding="utf-8",
             )
             (mod / "common" / "national_focus").mkdir(parents=True)
@@ -1492,6 +1504,23 @@ class TestV11GatekeeperGuards(unittest.TestCase):
                 "technologies = {\n\tAir_Supply = {\n\t\tpath = { leads_to_tech = Airborne_Training_School }\n\t}\n}\n",
                 encoding="utf-8",
             )
+            pg_body = "".join(
+                f"\t{tid} = {{\n\t\tfolder = {{\n\t\t\tname = industry_folder\n\t\t\tposition = {{ x = 0 y = 0 }}\n\t\t}}\n\t}}\n"
+                for tid in specs.POWER_GRID_TECHS
+            )
+            (root / "common" / "technologies" / "Industry_And_Resources.txt").write_text(
+                f"technologies = {{\n{pg_body}}}\n",
+                encoding="utf-8",
+            )
+            (root / "interface").mkdir(parents=True)
+            gui_fp = root / "interface" / "countrytechtreeview.gui"
+            gui_fp.write_text(
+                'guiTypes = {\n'
+                '\tbuttonType = {\n\t\tname = "wmd_folder_tab"\n\t\tspriteType = "GFX_techtree_wmd_folder_tab"\n\t}\n'
+                '\tgridboxtype = {\n\t\tname = "Basic_Electrification_tree"\n\t}\n'
+                '}\n',
+                encoding="utf-8",
+            )
             (root / "localisation" / "english").mkdir(parents=True)
             (root / "localisation" / "english" / "MAN_l_english.yml").write_bytes(
                 b'\xef\xbb\xbf' + 'l_english:\n MAN_Peasent_Army_desc: "\n'.encode("utf-8")
@@ -1503,9 +1532,14 @@ class TestV11GatekeeperGuards(unittest.TestCase):
             )
             self.assertGreater(len(specs.verify_all_base_patches(root)), 0)
             n1 = specs.apply_all_base_patches(root)
-            self.assertEqual(n1, 4)
+            self.assertEqual(n1, 5)
             self.assertEqual(specs.apply_all_base_patches(root), 0)
+            # Restored POWER_GRID_TECHS remain active (hide patch retired) + Basic_Electrification_tree passes
             self.assertEqual(specs.verify_all_base_patches(root), [])
+            # Negative check: removing Basic_Electrification_tree gridbox is flagged
+            gui_fp.write_text('guiTypes = {\n}\n', encoding="utf-8")
+            errs_no_grid = "\n".join(specs.verify_all_base_patches(root))
+            self.assertIn("Basic_Electrification_tree", errs_no_grid)
 
             # 2. slim_standalone_release DDS mipmap encode + lossless 2D mip strip
             im = Image.new("RGBA", (32, 32), (20, 40, 60, 255))
@@ -1550,6 +1584,1225 @@ class TestV11GatekeeperGuards(unittest.TestCase):
             joined = "\n".join(res["errors"])
             self.assertIn("[font-luma-parity]", joined)
             self.assertIn("[ai-tpl-zero-prio]", joined)
+
+    def test_v201_dynamic_color_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+            (dh / "common" / "countries").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "countries").mkdir(parents=True, exist_ok=True)
+            d15 = "".join(f"D{i:02d} = {{ color = rgb {{ 100 100 {100 + i} }} color_ui = rgb {{ 100 100 {100 + i} }} }}\n" for i in range(1, 16))
+            d50 = "".join(f"D{i:02d} = {{ color = rgb {{ 100 100 {100 + i} }} color_ui = rgb {{ 100 100 {100 + i} }} }}\n" for i in range(1, 51))
+            (dh / "common" / "countries" / "colors.txt").write_text(d15, encoding="utf-8")
+
+            # Positive: all 50 dynamic slots D01..D50 present -> clean pass
+            (mod / "common" / "countries" / "colors.txt").write_text(d50, encoding="utf-8")
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # Negative: only D01..D15 present -> caught by [dynamic-color-guard]
+            (mod / "common" / "countries" / "colors.txt").write_text(d15, encoding="utf-8")
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            joined = "\n".join(res_bad["errors"])
+            self.assertIn("[dynamic-color-guard]", joined)
+            self.assertIn("D16", joined)
+
+    def test_v201_cosmetic_tag_collision_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+            (dh / "common" / "country_tags").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "country_tags" / "00_countries.txt").write_text(
+                'GER = "countries/Germany.txt"\nFRA = "countries/France.txt"\nCHI = "countries/China.txt"\n',
+                encoding="utf-8",
+            )
+            (dh / "common" / "country_tag_aliases").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "country_tag_aliases" / "tag_aliases.txt").write_text(
+                "VIC = { original_tag = FRA has_cosmetic_tag = VIC }\n"
+                "KMT = { original_tag = CHI NOT = { has_cosmetic_tag = RNG } }\n"
+                "MOT = { variable = generic_operation_target }\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "country_tags").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "country_tags" / "DHGE_tags.txt").write_text(
+                'WJW = "countries/DHGE_WJW.txt"\n', encoding="utf-8"
+            )
+            (mod / "common" / "scripted_effects").mkdir(parents=True, exist_ok=True)
+
+            # Positive: custom cosmetic tag + DH self-referencing cosmetic alias VIC -> clean pass
+            eff_fp = mod / "common" / "scripted_effects" / "DHGE_cosmetic_test.txt"
+            eff_fp.write_text(
+                "DHGE_cosmetic_ok = {\n"
+                "\tset_cosmetic_tag = DHGE_CUSTOM_STATE\n"
+                "\tset_cosmetic_tag = VIC\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # Negative: collisions with base TAG, mod TAG, dynamic TAG, and non-cosmetic DH aliases -> caught
+            eff_fp.write_text(
+                "DHGE_cosmetic_bad = {\n"
+                "\tset_cosmetic_tag = GER\n"
+                "\tset_cosmetic_tag = WJW\n"
+                "\tset_cosmetic_tag = D16\n"
+                "\tset_cosmetic_tag = KMT\n"
+                "\tset_cosmetic_tag = MOT\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            joined = "\n".join(res_bad["errors"])
+            for tok in ("[cosmetic-tag-collision]", "'GER'", "'WJW'", "'D16'", "'KMT'", "'MOT'"):
+                self.assertIn(tok, joined, f"Expected {tok} in:\n{joined}")
+
+    def test_v201_faction_template_ref_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+            (dh / "common" / "factions" / "templates").mkdir(parents=True, exist_ok=True)
+            (dh / "common" / "factions" / "templates" / "dh_factions.txt").write_text(
+                "faction_template_FACTION_Entente = { name = FACTION_Entente }\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "factions" / "templates").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "factions" / "templates" / "DHGE_factions.txt").write_text(
+                "faction_template_DHGE_custom = { name = DHGE_custom }\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "scripted_effects").mkdir(parents=True, exist_ok=True)
+            eff_fp = mod / "common" / "scripted_effects" / "DHGE_faction_test.txt"
+
+            # Positive: valid DH + mod faction templates in scalar, block, and trigger forms -> clean pass
+            eff_fp.write_text(
+                "DHGE_faction_ok = {\n"
+                "\tcreate_faction_from_template = faction_template_FACTION_Entente\n"
+                "\tcreate_faction_from_template = { template = faction_template_DHGE_custom name = DHGE_custom }\n"
+                "\tif = { limit = { has_faction_template = faction_template_FACTION_Entente } add_political_power = 5 }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # Negative: undefined template in scalar, block, and trigger forms -> caught
+            eff_fp.write_text(
+                "DHGE_faction_bad = {\n"
+                "\tcreate_faction_from_template = faction_template_vanilla_missing\n"
+                "\tcreate_faction_from_template = { template = faction_template_block_missing name = x }\n"
+                "\tif = { limit = { has_faction_template = faction_template_allies } add_political_power = 5 }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            joined = "\n".join(res_bad["errors"])
+            for tok in (
+                "[faction-template-ref]",
+                "faction_template_vanilla_missing",
+                "faction_template_block_missing",
+                "faction_template_allies",
+            ):
+                self.assertIn(tok, joined, f"Expected {tok} in:\n{joined}")
+
+    def test_v210_entity_mesh_and_wave_a_base_patches(self) -> None:
+        import dh_base_patch_specs as specs
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # 1. Entity missing nodes (strip + remap across tanks, buildings, aircraft)
+            (root / "gfx" / "entities").mkdir(parents=True)
+            (root / "gfx" / "entities" / "DH_armor_GER.asset").write_text(
+                'entity = {\n\tname = "GER_heavy_armor_entity"\n\tstate = { name = "move"\n'
+                '\t\tevent = { time = 0 node = "exhaust" particle = "p" }\n'
+                '\t\tevent = { time = 0 node = "left_tracks" particle = "p" }\n'
+                '\t\tevent = { time = 0 node = "right_tracks" particle = "p" }\n\t}\n'
+                '\tstate = { name = "attack"\n\t\tevent = { time = 0 node = "barrel" particle = "p" }\n\t}\n}\n'
+                'entity = {\n\tname = "GER_heavy_armor_1936_entity"\n\tstate = { name = "retreat"\n'
+                '\t\tevent = { time = 0 node = "exhaust" particle = "p" }\n'
+                '\t\tevent = { time = 0 node = "left_tracks" particle = "p" }\n'
+                '\t\tevent = { time = 0 node = "right_tracks" particle = "p" }\n\t}\n}\n',
+                encoding="utf-8",
+            )
+            (root / "gfx" / "entities" / "DH_armor.asset").write_text(
+                'entity = {\n\tname = "SOV_heavy_armor_1941_entity"\n\tstate = { name = "move"\n'
+                '\t\tevent = { time = 0 node = "exhaust1" particle = "p" }\n'
+                '\t\tevent = { time = 0 node = "exhaust2" particle = "p" }\n\t}\n}\n'
+                'entity = {\n\tname = "commonwealth_gfx_medium_armor_entity"\n\tstate = { name = "move"\n'
+                '\t\tevent = { time = 0 node = "exhaust" particle = "p" }\n\t}\n}\n',
+                encoding="utf-8",
+            )
+            (root / "gfx" / "entities" / "DH_buildings.asset").write_text(
+                'entity = {\n\tname = "building_naval_base_1"\n\tstate = { name = "damaged"\n'
+                '\t\tevent = { time = 0.1 node = "damage_01" particle = "p" }\n'
+                '\t\tevent = { time = 0.1 node = "damage_02" particle = "p" }\n\t}\n}\n',
+                encoding="utf-8",
+            )
+            # 2. East Asia U2 JAP collab decisions + RNG scope guard
+            (root / "common" / "decisions").mkdir(parents=True)
+            (root / "common" / "decisions" / "JAP_decisions.txt").write_text(
+                "cat = {\n"
+                "\tJAP_Establish_the_Provisional_Government_of_ROC = {\n"
+                "\t\ticon = eng_trade_unions_support\n"
+                "\t\tfire_only_once = yes\n"
+                "\t\tvisible = { always = yes }\n"
+                "\t}\n"
+                "\tJAP_Establish_the_Reformed_Government_of_ROC = {\n"
+                "\t\ticon = eng_trade_unions_support\n"
+                "\t\tfire_only_once = yes\n"
+                "\t\tvisible = { always = yes }\n"
+                "\t}\n"
+                "\tJAP_Establish_the_Reorganized_Government_of_ROC = {\n"
+                "\t\ticon = eng_trade_unions_support\n"
+                "\t\tfire_only_once = yes\n"
+                "\t\tvisible = { always = yes }\n"
+                "\t\tcomplete_effect = {\n"
+                "\t\t\thidden_effect = {\n"
+                "\t\t\t\tRNG = {\n"
+                "\t\t\t\t\tif = {\n"
+                "\t\t\t\t\t\tlimit = {\n"
+                "\t\t\t\t\t\t\thas_character = CHI_Zhou_Fohai\n"
+                "\t\t\t\t\t\t}\n"
+                "\t\t\t\t\t\tactivate_advisor = CHI_Zhou_Fohai_Deputy\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t\tset_politics = {\n"
+                "\t\t\t\t\t\truling_party = fascist\n"
+                "\t\t\t\t\t\telections_allowed = no\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t\tadd_popularity = {\n"
+                "\t\t\t\t\t\tideology = fascist\n"
+                "\t\t\t\t\t\tpopularity = 0.5\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t}\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            # 3. Europe E1-E5
+            (root / "events").mkdir(parents=True)
+            (root / "events" / "GER_events.txt").write_text(
+                "news_event = {\n\tid = GER_Anschluss.6\n\toption = {\n"
+                "\t\tAUS = {\n\t\t\tremove_state_claim = 39\n\t\t}\n"
+                "\t\tannex_country = {\n\t\t\ttarget = AUS\n\t\t\ttransfer_troops = no\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (root / "common" / "decisions" / "_War_Room_Operations_decisions.txt").write_text(
+                "cat = {\n\toperation_barbarossa_decision_launch_operation = {\n"
+                "\t\tai_will_do = {\n\t\t\tbase = 0\n\t\t\tmodifier = {\n\t\t\t\tadd = 100\n"
+                "\t\t\t\tset_temp_variable = { operation_id = 7 }\n"
+                "\t\t\t\tis_war_room_operation_progress_phase_4_active = yes\n"
+                "\t\t\t\tNOT = { surrender_progress > 0.05 }\n\t\t\t}\n"
+                "\t\t\tmodifier = {\n\t\t\t\tadd = 100\n\t\t\t\tdate > 1941.8.1\n"
+                "\t\t\t\tNOT = { surrender_progress > 0.05 }\n\t\t\t}\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (root / "events" / "YUG_events.txt").write_text(
+                "country_event = {\n\tid = YUG_Capitulation.1\n\toption = {\n"
+                "\t\t\t\t# Croatia\n\t\t\t\tset_autonomy = {\n\t\t\t\t\ttarget = CRO\n"
+                "\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n\t\t\t\t}\n"
+                "\t\t\t\tevery_state = {\n\t\t\t\t\tlimit = {\n\t\t\t\t\t\tis_owned_by = YUG\n"
+                "\t\t\t\t\t\tOR = {\n\t\t\t\t\t\t\tis_core_of = CRO\n\t\t\t\t\t\t\tis_core_of = BOS\n"
+                "\t\t\t\t\t\t\tstate = 819\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n"
+                "\t\t\t\t\ttransfer_state_to = CRO\n\t\t\t\t}\n"
+                "\t\t\t\t# Serbia\n\t\t\t\tset_autonomy = {\n\t\t\t\t\ttarget = SER\n"
+                "\t\t\t\t\tautonomy_state = AUTONOMY_Militarverwaltung\n\t\t\t\t}\n"
+                "\t\t\t\tSER = {\n\t\t\t\t\ttransfer_state = 107 # Contested tags need at least 1 state\n"
+                "\t\t\t\t\tevery_core_state = {\n\t\t\t\t\t\tlimit = {\n\t\t\t\t\t\t\tis_owned_by = YUG\n\t\t\t\t\t\t}\n"
+                "\t\t\t\t\t\tset_state_controller_to = SER\n\t\t\t\t\t\tadd_contested_owner = SER\n\t\t\t\t\t}\n\t\t\t\t}\n"
+                "\t}\n}\n",
+                encoding="utf-8",
+            )
+            (root / "common" / "decisions" / "ITA_decisions.txt").write_text(
+                "ITA_Latin_Axis = {\n\tITA_Invite_Spain_to_the_Latin_Axis = {\n"
+                "\t\tavailable = {\n\t\t\tis_faction_leader = yes\n\t\t\tNOT = {\n\t\t\t\tSPN = {\n"
+                "\t\t\t\t\tis_in_faction = yes\n\t\t\t\t}\n\t\t\t}\n\t\t\tSPN = {\n"
+                "\t\t\t\tis_subject = no\n\t\t\t}\n\t\t}\n\t\tcost = 30\n\t\tdays_remove = 10\n"
+                "\t\tremove_effect = {\n\t\t\tSPN = {\n\t\t\t\tcountry_event = {\n"
+                "\t\t\t\t\tid = ITA_Political_Tree.10\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (root / "events" / "USA_events.txt").write_text(
+                "country_event = {\n\tid = USA_Operation_Husky.0\n"
+                "\ttrigger = {\n\t\tOR = {\n\t\t\ttag = USA\n\t\t\ttag = ENG\n\t\t\ttag = FFL\n\t\t}\n"
+                "\t\tUSA = {\n\t\t\tis_in_faction_with = ENG\n\t\t}\n"
+                "\t\tFFL = {\n\t\t\tis_in_faction_with = ENG\n\t\t}\n"
+                "\t\tis_faction_leader = yes\n\t\thas_war_with = GER\n\t\thas_war_with = ITA\n"
+                "\t\thas_global_flag = Operation_Torch_Successful\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            # 4. Autonomy replace/ loc disambiguation (UTF-8 BOM)
+            (root / "localisation" / "simp_chinese" / "replace").mkdir(parents=True)
+            (root / "localisation" / "simp_chinese" / "replace" / "autonomy_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf"
+                + 'l_simp_chinese:\n AUTONOMY_Marionettenstaat: "傀儡国"\n AUTONOMY_Clique: "军阀"\n'.encode("utf-8")
+            )
+            (root / "localisation" / "english" / "replace").mkdir(parents=True)
+            (root / "localisation" / "english" / "replace" / "autonomy_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_english:\n AUTONOMY_Clique: "Clique"\n'.encode("utf-8")
+            )
+
+            self.assertGreater(len(specs.verify_all_base_patches(root)), 0)
+            n1 = specs.apply_all_base_patches(root)
+            self.assertGreaterEqual(n1, 11)
+            self.assertEqual(specs.apply_all_base_patches(root), 0)
+            self.assertEqual(specs.verify_all_base_patches(root), [])
+            # Verify BOM preserved on patched autonomy replace/ .yml files
+            self.assertTrue(
+                (root / "localisation" / "simp_chinese" / "replace" / "autonomy_l_simp_chinese.yml")
+                .read_bytes()
+                .startswith(b"\xef\xbb\xbf")
+            )
+            self.assertIn(
+                'node = "exhaust_fx"',
+                (root / "gfx" / "entities" / "DH_armor_GER.asset").read_text(encoding="utf-8"),
+            )
+            self.assertIn(
+                'node = "damage_locator_01"',
+                (root / "gfx" / "entities" / "DH_buildings.asset").read_text(encoding="utf-8"),
+            )
+
+    def test_v210_overhaul_focus_guardrail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+            (mod / "common" / "national_focus").mkdir(parents=True, exist_ok=True)
+            fp = mod / "common" / "national_focus" / "DHGE_china_collab_focus.txt"
+
+            # Positive: abs(x) <= 46, <=14d ratio <= 20% (1/5 = 20%), unique focus IDs -> clean pass
+            good_focuses = "\n".join(
+                f"\tfocus = {{ id = DHGE_V21_ok_{i} icon = GFX_GER_Alpha x = {i * 2} y = 0 cost = {14 if i == 0 else 30} completion_reward = {{ add_political_power = 5 }} }}"
+                for i in range(5)
+            )
+            fp.write_text(
+                f"focus_tree = {{\n\tid = DHGE_V21_good_tree\n\tcountry = {{ factor = 0 }}\n\tdefault = no\n{good_focuses}\n}}\n",
+                encoding="utf-8",
+            )
+            en_lines = "\n".join(
+                f' DHGE_V21_ok_{i}:0 "OK {i}"\n DHGE_V21_ok_{i}_desc:0 "Desc {i}"' for i in range(5)
+            )
+            cn_lines = "\n".join(
+                f' DHGE_V21_ok_{i}:0 "测试 {i}"\n DHGE_V21_ok_{i}_desc:0 "说明 {i}"' for i in range(5)
+            )
+            (mod / "localisation" / "english" / "DHGE_v21_test_l_english.yml").write_bytes(
+                b"\xef\xbb\xbf" + f"l_english:\n{en_lines}\n".encode("utf-8")
+            )
+            (mod / "localisation" / "simp_chinese" / "DHGE_v21_test_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf" + f"l_simp_chinese:\n{cn_lines}\n".encode("utf-8")
+            )
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # Negative: abs(x) > 46, <=14d ratio > 20% (2/4 = 50%), and duplicate focus ID -> all caught
+            fp.write_text(
+                "focus_tree = {\n\tid = DHGE_V21_bad_tree\n\tcountry = { factor = 0 }\n\tdefault = no\n"
+                "\tfocus = { id = DHGE_V21_dup icon = GFX_GER_Alpha x = 0 y = 0 cost = 14 completion_reward = { add_political_power = 5 } }\n"
+                "\tfocus = { id = DHGE_V21_dup icon = GFX_GER_Alpha x = 2 y = 0 cost = 14 completion_reward = { add_political_power = 5 } }\n"
+                "\tfocus = { id = DHGE_V21_far icon = GFX_GER_Alpha x = -50 y = 0 cost = 30 completion_reward = { add_political_power = 5 } }\n"
+                "\tfocus = { id = DHGE_V21_ok_b icon = GFX_GER_Alpha x = 6 y = 0 cost = 30 completion_reward = { add_political_power = 5 } }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            joined = "\n".join(res_bad["errors"])
+            for tok in ("[v21-overhaul-guard]", "MAX_SAFE_FOCUS_X", "20% cap", "duplicate focus ID"):
+                self.assertIn(tok, joined, f"Expected {tok} in:\n{joined}")
+
+
+class TestV220IntegrationGates(unittest.TestCase):
+    def test_v220_gen_auto_research_base_cost_90(self) -> None:
+        import gen_auto_research
+
+        self.assertEqual(gen_auto_research.BASE_TECH_COST_DAYS, 90.0)
+
+    def test_v220_patch16_dh_on_daily_unemployment_guard(self) -> None:
+        from dh_base_patch_specs import _patch_dh_on_daily, _verify_dh_on_daily
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fp = root / "common" / "on_actions" / "DH_on_daily.txt"
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text(
+                "on_actions = {\n"
+                "\ton_daily = {\n"
+                "\t\teffect = {\n"
+                "\t\t\t# UNEMPLOYMENT IMPACT #\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = {\n"
+                "\t\t\t\t\tNOT = { check_expr = { value = current_unemployment equals = 0 } }\n"
+                "\t\t\t\t}\n"
+                "\t\t\t\tupdate_unemployment_modifier = yes\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "\ton_daily_FRA = {\n"
+                "\t\teffect = { add_political_power = 1 }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            pre_errs = _verify_dh_on_daily(root)
+            self.assertTrue(any("DH_Country_Optimised" in e for e in pre_errs), pre_errs)
+            self.assertEqual(_patch_dh_on_daily(root), 1)
+            self.assertEqual(_patch_dh_on_daily(root), 0)
+            self.assertEqual(_verify_dh_on_daily(root), [])
+            patched = fp.read_text(encoding="utf-8")
+            self.assertIn("NOT = { has_country_flag = DH_Country_Optimised }", patched)
+
+    def test_v220_patch17_colonial_events(self) -> None:
+        from dh_base_patch_specs import _patch_v220_colonial_events, _verify_v220_colonial_events
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ev = root / "events"
+            ev.mkdir(parents=True, exist_ok=True)
+
+            (ev / "FRA_events.txt").write_text(
+                "country_event = {\n\tid = FRA_Front_Populaire_1936.8\n\toption = {\n"
+                "\t\tevery_owned_state = {\n\t\t\tlimit = {\n\t\t\t\tis_core_of = ALG\n\t\t\t}\n"
+                "\t\t\tadd_dynamic_modifier = { modifier = FRA_Integrated_Algeria }\n\t\t}\n\t}\n}\n"
+                "country_event = {\n\tid = FRA_Hatay.1\n\ttrigger = {\n\t\towns_state = 803\n\t}\n}\n"
+                "country_event = {\n\tid = FRA_Africa_Commission.3\n\toption = {\n"
+                "\t\tannex_country = {\n\t\t\ttarget = ALG\n\t\t\ttransfer_troops = yes\n\t\t}\n"
+                "\t\tset_capital = { state = 459 }\n\t}\n}\n"
+                "country_event = {\n\tid = FFL_Operation_Torch.4\n\toption = {\n"
+                "\t\tset_capital = {\n\t\t\tstate = 459 # Algiers\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (ev / "ITA_events.txt").write_text(
+                "country_event = {\n\tid = ITA_Ethiopian_War.33\n\toption = {\n"
+                "\t\tevery_owned_state = {\n\t\t\tlimit = {\n\t\t\t\tis_core_of = SOM\n\t\t\t}\n"
+                "\t\t\tadd_compliance = -30\n\t\t}\n\t}\n}\n"
+                "country_event = {\n\tid = ITA_Colonial.4\n\toption = {\n"
+                "\t\tevery_owned_state = {\n\t\t\tlimit = {\n\t\t\t\tis_core_of = LBA\n\t\t\t\timpassable = no\n\t\t\t}\n"
+                "\t\t\tadd_compliance = 10\n\t\t}\n\t}\n}\n"
+                "country_event = {\n\tid = ITA_Colonial.5\n\toption = {\n"
+                "\t\tAOI = {\n\t\t\tevery_state = {\n\t\t\t\tif = {\n\t\t\t\t\tlimit = {\n\t\t\t\t\t\tis_owned_by = ITA\n"
+                "\t\t\t\t\t}\n\t\t\t\t\ttransfer_state_to = AOI\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n"
+                "country_event = {\n\tid = ITA_Libyan_Concessions.1\n\ttrigger = {\n"
+                "\t\tENG = {\n\t\t\towns_state = 853\n\t\t}\n\t}\n\toption = {\n\t\ttransfer_state = 853\n\t}\n}\n"
+                "country_event = {\n\tid = ITA_Libyan_Concessions.2\n\ttrigger = {\n"
+                "\t\tFRA = {\n\t\t\towns_state = 854 \n\t\t}\n\t}\n\toption = {\n\t\ttransfer_state = 854\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (ev / "_UN_events.txt").write_text(
+                "country_event = {\n\tid = UN.1\n\toption = {\n"
+                "\t\tOR = {\n\t\t\ttag = BHR\n\t\t\ttag = KUW\n\t\t\ttag = QAT\n\t\t\ttag = UAE\n\t\t}\n"
+                "\t\tOR = {\n\t\t\ttag = BHR\n\t\t\ttag = KUW\n\t\t\ttag = QAT\n\t\t\ttag = UAE\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (ev / "JAP_events.txt").write_text(
+                "country_event = {\n\tid = JAP_Surrender.1\n\toption = {\n"
+                "\t\t# Kuril Islands and Sakhalin\n\t\tadd_political_power = 1\n\t}\n}\n"
+                "country_event = {\n\tid = JAP_Surrender.2\n\toption = {\n"
+                "\t\tif = {\n\t\t\tlimit = {\n\t\t\t\tSWK = { is_subject_of = ROOT }\n\t\t\t}\n"
+                "\t\t\tcountry_event = { id = SWK_Dissolution.1 days = 318 }\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (ev / "ENG_events.txt").write_text(
+                "country_event = {\n\tid = ENG_Indian_Reform.1\n\toption = {\n"
+                "\t\thidden_effect = {\n\t\t\tcountry_event = {\n\t\t\t\tid = ENG_Indian_Reform.2\n\t\t\t\tdays = 730\n\t\t\t}\n\t\t}\n\t}\n}\n"
+                "country_event = {\n\tid = ENG_Indian_Reform.2\n\toption = {\n"
+                "\t\tset_autonomy = {\n\t\t\ttarget = BRM\n\t\t\tautonomy_state = AUTONOMY_Colony\n\t\t}\n"
+                "\t\tBRM = {\n\t\t\tevery_core_state = {\n\t\t\t\tlimit = {\n\t\t\t\t\tis_owned_by = RAJ\n\t\t\t\t}\n"
+                "\t\t\t\ttransfer_state_to = BRM\n\t\t\t}\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+
+            pre_errs = _verify_v220_colonial_events(root)
+            self.assertEqual(len(pre_errs), 13, pre_errs)
+            self.assertEqual(_patch_v220_colonial_events(root), 5)
+            self.assertEqual(_patch_v220_colonial_events(root), 0)
+            self.assertEqual(_verify_v220_colonial_events(root), [])
+            for fn in ("FRA_events.txt", "ITA_events.txt", "_UN_events.txt", "JAP_events.txt", "ENG_events.txt"):
+                ok, errs = check_brace_balance((ev / fn).read_text(encoding="utf-8"))
+                self.assertTrue(ok, f"{fn}: {errs}")
+
+    def test_v220_check_mod_four_ast_gates_and_overhaul_trees(self) -> None:
+        from check_mod import V21_OVERHAUL_TREES
+
+        expected_9 = {
+            "DHGE_china_collab_focus.txt",
+            "DHGE_shared_colonial_modules.txt",
+            "DHGE_sov_red_focus.txt",
+            "DHGE_sov_white_focus.txt",
+            "DHGE_tur_focus.txt",
+            "DHGE_ita_focus.txt",
+            "DHGE_prc_focus.txt",
+            "DHGE_fra_focus.txt",
+            "DHGE_eng_focus.txt",
+        }
+        self.assertTrue(expected_9.issubset(V21_OVERHAUL_TREES))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+
+            # Positive: map_modes temp vars + mod-defined colonial_infantry + compliant sgui/dynmod/pulse
+            (mod / "common" / "map_modes").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "map_modes" / "DHGE_map_modes.txt").write_text(
+                "scripted_map_modes = {\n\tDHGE_test_mm = {\n\t\tbottom = {\n\t\t\tcolor = {\n"
+                "\t\t\t\tset_temp_variable = { red = 0.5 }\n\t\t\t\tset_temp_variable = { green = 0.5 }\n"
+                "\t\t\t\tset_temp_variable = { blue = 0.5 }\n\t\t\t\tset_temp_variable = { alpha = 0.8 }\n"
+                "\t\t\t}\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "units").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "units" / "DHGE_colonial_infantry.txt").write_text(
+                "sub_units = {\n\tcolonial_infantry = {\n\t\tsprite = infantry\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "scripted_effects").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "scripted_effects" / "DHGE_col_unit_test.txt").write_text(
+                "DHGE_col_unit_test_effect = {\n\tdivision_template = {\n\t\tname = \"Colonial Guard\"\n"
+                "\t\tregiments = {\n\t\t\tcolonial_infantry = { x = 0 y = 0 }\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "on_actions").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "on_actions" / "DHGE_v220_ok_oa.txt").write_text(
+                "on_actions = {\n\ton_monthly = {\n\t\teffect = {\n\t\t\tif = {\n\t\t\t\tlimit = { is_ai = no }\n"
+                "\t\t\t\tevery_country = { add_political_power = 1 }\n\t\t\t}\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "scripted_guis").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "scripted_guis" / "DHGE_v220_ok_gui.txt").write_text(
+                "scripted_gui = {\n\tDHGE_v220_ok_win = {\n\t\tcontext_type = player_context\n"
+                "\t\twindow_name = \"DHGE_v220_ok_win\"\n\t\tdirty = DHGE_ok_dirty\n"
+                "\t\tai_enabled = { always = no }\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "dynamic_modifiers").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "dynamic_modifiers" / "DHGE_annexation_modifiers.txt").write_text(
+                "DHGE_annex_ok = {\n\tenable = { always = yes }\n\tremove_trigger = { always = no }\n}\n",
+                encoding="utf-8",
+            )
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # Negative: trigger all 4 new AST gates + V22_ZERO_SHORT_TREES + keep_completed = no
+            (mod / "common" / "on_actions" / "DHGE_v220_bad_oa.txt").write_text(
+                "on_actions = {\n\ton_monthly = {\n\t\teffect = {\n\t\t\tevery_country = { add_political_power = 1 }\n"
+                "\t\t\tevery_state = { add_extra_state_shared_building_slots = 1 }\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "scripted_guis" / "DHGE_v220_bad_gui.txt").write_text(
+                "scripted_gui = {\n\tDHGE_v220_bad_win = {\n\t\tcontext_type = player_context\n"
+                "\t\twindow_name = \"DHGE_v220_bad_win\"\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "dynamic_modifiers" / "DHGE_patronage_modifiers.txt").write_text(
+                "DHGE_pat_bad = {\n\tenable = { always = yes }\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "national_focus").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "national_focus" / "DHGE_fra_focus.txt").write_text(
+                "focus_tree = {\n\tid = DHGE_FRA_bad\n\tcountry = { factor = 0 }\n\tdefault = no\n"
+                "\tfocus = { id = DHGE_FRA_short icon = GFX_GER_Alpha x = -50 y = 0 cost = 14 "
+                "completion_reward = { load_focus_tree = { tree = DHGE_FRA_bad keep_completed = no } } }\n}\n",
+                encoding="utf-8",
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            joined = "\n".join(res_bad["errors"])
+            for tok in (
+                "[pulse-guard]",
+                "unguarded 'every_country'",
+                "unguarded 'every_state'",
+                "[sgui-dirty-guard]",
+                "missing required 'dirty = <var>'",
+                "missing required 'ai_enabled = { always = no }'",
+                "[state-dynmod-remove]",
+                "[focus-layout]",
+                "[v21-overhaul-guard]",
+                "keep_completed = no",
+                "<=14d forbidden on v2.2.0",
+            ):
+                self.assertIn(tok, joined, f"Expected {tok!r} in:\n{joined}")
+
+
+class TestV221IntegrationGates(unittest.TestCase):
+    def test_v221_patch18_europe_barbarossa_and_greece(self) -> None:
+        from dh_base_patch_specs import (
+            _patch_v221_europe_barbarossa_and_greece,
+            _verify_v221_europe_barbarossa_and_greece,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dec_fp = root / "common" / "decisions" / "_War_Room_Operations_decisions.txt"
+            dec_fp.parent.mkdir(parents=True, exist_ok=True)
+            dec_fp.write_text(
+                "war_room_operation_category_7 = {\n"
+                "\toperation_barbarossa_decision_begin_preparations_for_unternehmen_otto = {\n"
+                "\t\tai_will_do = {\n\t\t\tfactor = 600\n\t\t}\n"
+                "\t}\n"
+                "\toperation_barbarossa_decision_initiate_aufbau_ost = {\n"
+                "\t\tai_will_do = {\n\t\t\tfactor = 600\n\t\t}\n"
+                "\t}\n"
+                "\toperation_barbarossa_decision_optional_prep_1 = {\n"
+                "\t\tai_will_do = {\n"
+                "\t\t\tfactor = 500\n"
+                "\t\t\tmodifier = {\n\t\t\t\tfactor = 0\n\t\t\t\tis_historical_focus_on = yes\n\t\t\t\tdate > 1941.8.1\n\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "\toperation_barbarossa_decision_ready_the_reich_and_heer_for_a_protracted_war = {\n"
+                "\t\tai_will_do = {\n"
+                "\t\t\tfactor = 500\n"
+                "\t\t\tmodifier = {\n\t\t\t\tfactor = 0\n\t\t\t\tis_historical_focus_on = yes\n\t\t\t\tdate > 1941.8.1\n\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "\toperation_barbarossa_decision_launch_operation = {\n"
+                "\t\tai_will_do = {\n\t\t\tbase = 0\n"
+                "\t\t\tmodifier = {\n\t\t\t\tadd = 100\n"
+                "\t\t\t\tset_temp_variable = { operation_id = 7 }\n"
+                "\t\t\t\tis_war_room_operation_progress_phase_4_active = yes\n"
+                "\t\t\t\tNOT = { surrender_progress > 0.05 }\n\t\t\t}\n"
+                "\t\t\tmodifier = {\n\t\t\t\tadd = 100\n\t\t\t\tdate > 1941.8.1\n"
+                "\t\t\t\tNOT = { surrender_progress > 0.05 }\n\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            eff_fp = root / "common" / "scripted_effects" / "_War_Room_Operations_scripted_effects.txt"
+            eff_fp.parent.mkdir(parents=True, exist_ok=True)
+            eff_fp.write_text(
+                "war_room_operation_decision_complete_effect_operation_barbarossa_decision_launch_operation = {\n"
+                "\tshow_complete_effect_war_room_operation_decision_general_tooltip = yes\n"
+                "\tlaunch_war_room_operation = yes\n"
+                "\tset_global_flag = Barbarossa_Initiated\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            ita_fp = root / "events" / "ITA_events.txt"
+            ita_fp.parent.mkdir(parents=True, exist_ok=True)
+            ita_fp.write_text(
+                "country_event = {\n"
+                "\tid = ITA_Invasion_of_Greece.4\n"
+                "\ttrigger = {\n"
+                "\t\ttag = ITA\n"
+                "\t\thas_government = fascist\n"
+                "\t\tis_in_faction_with = GER\n"
+                "\t\thas_global_flag = ITA_Historical_Invasion_of_Greece\n"
+                "\t}\n"
+                "\toption = { name = ITA_Invasion_of_Greece.4.A }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            pre_errs = _verify_v221_europe_barbarossa_and_greece(root)
+            self.assertGreaterEqual(len(pre_errs), 7, pre_errs)
+            self.assertEqual(_patch_v221_europe_barbarossa_and_greece(root), 3)
+            self.assertEqual(_patch_v221_europe_barbarossa_and_greece(root), 0)
+            self.assertEqual(_verify_v221_europe_barbarossa_and_greece(root), [])
+
+            dec_txt = dec_fp.read_text(encoding="utf-8")
+            self.assertNotIn("date > 1941.8.1", dec_txt)
+            self.assertIn("date > 1941.5.15", dec_txt)
+            self.assertIn("date > 1941.4.20", dec_txt)
+            self.assertEqual(dec_txt.count("factor = 2000"), 2)
+            self.assertEqual(dec_txt.count("add = 2500"), 2)
+            self.assertIn("DHGE_WAR_ROOM_BARBAROSSA_LAUNCH", eff_fp.read_text(encoding="utf-8"))
+            self.assertIn("DHGE_greece_tripartite_partition_done", ita_fp.read_text(encoding="utf-8"))
+            for fp in (dec_fp, eff_fp, ita_fp):
+                ok, errs = check_brace_balance(fp.read_text(encoding="utf-8"))
+                self.assertTrue(ok, f"{fp.name}: {errs}")
+
+    def test_v221_patch19_eastasia_fixes(self) -> None:
+        from dh_base_patch_specs import _patch_v221_eastasia_fixes, _verify_v221_eastasia_fixes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ev = root / "events"
+            ev.mkdir(parents=True, exist_ok=True)
+            (ev / "Sino_Japanese_Conflict_events.txt").write_text(
+                "country_event = {\n"
+                "\tid = SJW_Japanese_Victory.1\n"
+                "\ttrigger = {\n"
+                "\t\ttag = JAP\n"
+                "\t\thas_war_with = CHI\n"
+                "\t\tCHI = { is_faction_leader = yes }\n"
+                "\t\t# Shattered Dawn RC3: Normal surrender if BOTH Chongqing (605) & Chengdu (863) fall and CHI reaches 80% surrender (no 1945 last-tile deadlock!)\n"
+                "\t\t605 = { is_controlled_by_ROOT_or_ally = yes } # Chongqing\n"
+                "\t\t863 = { is_controlled_by_ROOT_or_ally = yes } # Chengdu\n"
+                "\t\tOR = {\n"
+                "\t\t\tCHI = { surrender_progress > 0.80 }\n"
+                "\t\t\t325 = { is_controlled_by_ROOT_or_ally = yes } # Kunming\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (ev / "PRC_events.txt").write_text(
+                "country_event = {\n"
+                "\tid = PRC_CSR_The_Long_March.1\n"
+                "\toption = {\n"
+                "\t\tname = PRC_CSR_The_Long_March.1.A\n"
+                "\t\tset_country_flag = DHGE_prc_long_march_handled\n"
+                "\t}\n"
+                "}\n"
+                "country_event = {\n"
+                "\tid = PRC_CSR_The_Long_March.2\n"
+                "\toption = {\n"
+                "\t\tname = PRC_CSR_The_Long_March.2.A\n"
+                "\t\thidden_effect = {\n"
+                "\t\t\tPRC = {\n"
+                "\t\t\t\tset_capital = { state = 622 }\n"
+                "\t\t\t}\n"
+                "\t\t\tSCP = {\n"
+                "\t\t\t\ttransfer_state = 901\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            ai_fp = root / "common" / "ai_strategy" / "JAP.txt"
+            ai_fp.parent.mkdir(parents=True, exist_ok=True)
+            ai_fp.write_text(
+                "JAP_Hold_Up_in_China = {\n"
+                "\tenable = {\n"
+                "\t\tAND = {\n"
+                "\t\t\tAND = {\n"
+                "\t\t\t\t613 = { # Nanjing\n"
+                "\t\t\t\t\tis_controlled_by = JAP\n"
+                "\t\t\t\t}\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n"
+                "JAP_Invade_Philippines = {\n"
+                "\tai_strategy = {\n\t\ttype = invade\n\t\tid = MAL\n\t\tvalue = -200\n\t}\n"
+                "\tai_strategy = {\n\t\ttype = invade\n\t\tid = SWK\n\t\tvalue = -200\n\t}\n"
+                "\tai_strategy = {\n\t\ttype = invade\n\t\tid = BRU\n\t\tvalue = -200\n\t}\n"
+                "\tai_strategy = {\n\t\ttype = invade\n\t\tid = DEI\n\t\tvalue = -200\n\t}\n"
+                "}\n"
+                "JAP_Invade_South_Asia = {\n"
+                "\tenable = {\n"
+                "\t\thas_war_with = DEI\n"
+                "\t\thas_war_with = ENG\n"
+                "\t\tOR = {\n"
+                "\t\t\tNOT = { has_war_with = PHI }\n"
+                "\t\t\tAND = {\n"
+                "\t\t\t\t623 = { is_controlled_by_ROOT_or_ally = yes }\n"
+                "\t\t\t\t327 = { is_controlled_by_ROOT_or_ally = yes }\n"
+                "\t\t\t\t627 = { is_controlled_by_ROOT_or_ally = yes }\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t\tnaval_strength_ratio = {\n"
+                "\t\t\ttag = USA\n"
+                "\t\t\tratio > 0.5\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n"
+                "JAP_Invade_South_East_Asia = {\n"
+                "\tenable = {\n"
+                "\t\thas_war_with = DEI\n"
+                "\t\thas_war_with = ENG\n"
+                "\t\tOR = {\n"
+                "\t\t\tis_ally_with = VIN\n"
+                "\t\t\tis_ally_with = SIA\n"
+                "\t\t}\n"
+                "\t\tOR = {\n"
+                "\t\t\tNOT = { has_war_with = PHI }\n"
+                "\t\t\tPHI = {\n"
+                "\t\t\t\tsurrender_progress > 0.5\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t\tnaval_strength_ratio = {\n"
+                "\t\t\ttag = USA\n"
+                "\t\t\tratio > 0.5\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            tf_fp = root / "common" / "ai_navy" / "taskforce" / "JAP_taskforce_templates.txt"
+            tf_fp.parent.mkdir(parents=True, exist_ok=True)
+            tf_fp.write_text(
+                "JAP_Naval_Patrol = {\n"
+                "\tallowed = { original_tag = JAP }\n"
+                "\tai_will_do = { factor = 2 }\n"
+                "\n"
+                "\tmission = { naval_patrol }\n"
+                "\n"
+                "\tmin_composition = {\n"
+                "\t\tdestroyer = { amount = 3 }\n"
+                "\t}\n"
+                "\toptimal_composition = {\n"
+                "\t\theavy_cruiser = { amount = 2 }\n"
+                "\t\tlight_cruiser = { amount = 3 }\n"
+                "\t\tdestroyer = { amount = 6 }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            fl_fp = root / "common" / "ai_navy" / "fleet" / "JAP_fleet_templates.txt"
+            fl_fp.parent.mkdir(parents=True, exist_ok=True)
+            fl_fp.write_text(
+                "JAP_dominance_fleet_1 = {\n"
+                "\trequired_taskforces = {\n"
+                "\t\tJAP_Naval_Strike = 1\n"
+                "\t\tJAP_Naval_Patrol = 2\n"
+                "\t\tJAP_Naval_Invasion_Support = 1\n"
+                "\t}\n"
+                "\toptional_taskforces = {\n"
+                "\t\tJAP_Naval_Strike = 10\n"
+                "\t\tJAP_Naval_Patrol = 10\n"
+                "\t\tJAP_Naval_Invasion_Support = 6\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (ev / "JAP_events.txt").write_text(
+                "country_event = {\n"
+                "\tid = JAP_Indochina.2\n"
+                "\toption = {\n"
+                "\t\tname = JAP_Indochina.2.A\n"
+                "\t\tJAP = {\n"
+                "\t\t\tset_autonomy = {\n"
+                "\t\t\t\ttarget = FRI\n"
+                "\t\t\t\tautonomy_state = AUTONOMY_Imperial_Associate\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            pre_errs = _verify_v221_eastasia_fixes(root)
+            self.assertGreaterEqual(len(pre_errs), 11, pre_errs)
+            self.assertEqual(_patch_v221_eastasia_fixes(root), 6)
+            self.assertEqual(_patch_v221_eastasia_fixes(root), 0)
+            self.assertEqual(_verify_v221_eastasia_fixes(root), [])
+            for fp in (
+                ev / "Sino_Japanese_Conflict_events.txt",
+                ev / "PRC_events.txt",
+                ai_fp,
+                tf_fp,
+                fl_fp,
+                ev / "JAP_events.txt",
+            ):
+                ok, errs = check_brace_balance(fp.read_text(encoding="utf-8"))
+                self.assertTrue(ok, f"{fp.name}: {errs}")
+
+    def test_v221_check_mod_four_permanent_guards(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tc = TestCheckMod()
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(tmp))
+
+            # Provide rule_groups.txt in dh fixture
+            rg_fp = dh / "common" / "factions" / "rules" / "groups" / "rule_groups.txt"
+            rg_fp.parent.mkdir(parents=True, exist_ok=True)
+            rg_fp.write_text(
+                "rule_group_ideology = {\n"
+                "\trules = {\n"
+                "\t\tjoining_rule_non_communist\n"
+                "\t\tjoining_rule_non_fascist\n"
+                "\t\tjoining_rule_democratic_non_aligned\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            # Positive fixtures: all 4 guards pass cleanly
+            (mod / "common" / "scripted_effects").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "scripted_effects" / "DHGE_v221_ok.txt").write_text(
+                "DHGE_v221_ok_eff = {\n"
+                "\tforce_update_map_mode = { mapmode = DHGE_econ_sphere_map_mode }\n"
+                "\tlog = \"DHGE_TEST state=[FROM.GetID]\"\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "on_actions").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "on_actions" / "DHGE_v221_ok_oa.txt").write_text(
+                "on_actions = {\n\ton_monthly = {\n\t\teffect = {\n"
+                "\t\t\tif = { limit = { check_variable = { num_owned_states > 0 } } add_political_power = 1 }\n"
+                "\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "factions" / "goals").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "factions" / "goals" / "DHGE_v221_ok_goal.txt").write_text(
+                "faction_goal_ok = {\n\tcompleted = {\n\t\tcount_triggers = {\n\t\t\tamount = 2\n"
+                "\t\t\t46 = { is_controlled_by = ROOT }\n\t\t\t229 = { is_controlled_by = ROOT }\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "factions" / "templates").mkdir(parents=True, exist_ok=True)
+            (mod / "common" / "factions" / "templates" / "DHGE_v221_ok_fac.txt").write_text(
+                "faction_template_ok = {\n\tdefault_rules = {\n\t\tjoining_rule_democratic_non_aligned\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            res_ok = check_mod(mod, dh, None, hooks, receipt)
+            self.assertTrue(res_ok["ok"], res_ok["errors"])
+
+            # Negative fixtures: trigger all 4 permanent v2.2.1 guards
+            (mod / "common" / "scripted_effects" / "DHGE_v221_bad.txt").write_text(
+                "DHGE_v221_bad_eff = {\n"
+                "\tforce_update_map_mode = { map_mode = DHGE_econ_sphere_map_mode }\n"
+                "\tlog = \"DHGE_TEST state=[FROM.GetId]\"\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "on_actions" / "DHGE_v221_bad_oa.txt").write_text(
+                "on_actions = {\n\ton_monthly = {\n\t\teffect = {\n"
+                "\t\t\tif = { limit = { num_of_owned_states > 0 } add_political_power = 1 }\n"
+                "\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "factions" / "goals" / "DHGE_v221_bad_goal.txt").write_text(
+                "faction_goal_bad = {\n\tcompleted = {\n\t\tcalc_true_if = {\n\t\t\tamount = 2\n"
+                "\t\t\t46 = { is_controlled_by = ROOT }\n\t\t\t229 = { is_controlled_by = ROOT }\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            (mod / "common" / "factions" / "templates" / "DHGE_v221_bad_fac.txt").write_text(
+                "faction_template_bad = {\n\tdefault_rules = {\n"
+                "\t\tjoining_rule_non_communist\n"
+                "\t\tjoining_rule_non_fascist\n"
+                "\t}\n}\n",
+                encoding="utf-8",
+            )
+            res_bad = check_mod(mod, dh, None, hooks, receipt)
+            self.assertFalse(res_bad["ok"])
+            joined = "\n".join(res_bad["errors"])
+            for tok in (
+                "[mapmode-key-guard]",
+                "[invalid-trigger-guard]",
+                "num_of_owned_states",
+                "calc_true_if",
+                "[faction-rule-group-dup]",
+                "rule_group_ideology",
+                "[loc-token-case-guard]",
+                "[FROM.GetId]",
+            ):
+                self.assertIn(tok, joined, f"Expected {tok!r} in:\n{joined}")
+
+
+class TestV222IntegrationGates(unittest.TestCase):
+    @staticmethod
+    def _make_pdxmesh(locators: tuple[str, ...], bones: tuple[str, ...]) -> bytes:
+        chunks = [b"@@b@"]
+        if locators:
+            chunks.append(b"[locator\x00")
+            for loc in locators:
+                chunks.append(b"[[" + loc.encode("utf-8") + b"\x00")
+        if bones:
+            chunks.append(b"[skeleton\x00")
+            for bone in bones:
+                chunks.append(b"[[" + bone.encode("utf-8") + b"\x00")
+        return b"".join(chunks)
+
+    def test_v222_patch18c_and_move_focus_after(self) -> None:
+        from build_ai_plan_override import apply_single_patch
+        from dh_base_patch_specs import (
+            _patch_v221_europe_barbarossa_and_greece,
+            _verify_v221_europe_barbarossa_and_greece,
+        )
+
+        # 1. Patch 18-C: initiate_aufbau_ost AI money guard
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            trig_fp = root / "common" / "scripted_triggers" / "_War_Room_Operations_scripted_triggers.txt"
+            trig_fp.parent.mkdir(parents=True, exist_ok=True)
+            trig_fp.write_bytes(
+                (
+                    "war_room_operation_decision_available_trigger_operation_barbarossa_decision_initiate_aufbau_ost = {\r\n"
+                    "\thas_not_launched_war_room_operation = yes\r\n"
+                    "\thas_political_power > 49\r\n"
+                    "\tset_temp_variable = { amount_of_money_to_check = 200 }\r\n"
+                    "\thas_specific_amount_of_money_with_inflation_included = yes\r\n"
+                    "}\r\n"
+                ).encode("utf-8")
+            )
+            pre = _verify_v221_europe_barbarossa_and_greece(root)
+            self.assertEqual(len(pre), 1, pre)
+            self.assertEqual(_patch_v221_europe_barbarossa_and_greece(root), 1)
+            self.assertEqual(_patch_v221_europe_barbarossa_and_greece(root), 0)
+            self.assertEqual(_verify_v221_europe_barbarossa_and_greece(root), [])
+            raw = trig_fp.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
+            self.assertIn(b"\r\n", raw)
+            txt = raw.decode("utf-8")
+            self.assertIn("is_ai = yes", txt)
+            self.assertIn("has_specific_amount_of_money_with_inflation_included = yes", txt)
+            ok, errs = check_brace_balance(txt)
+            self.assertTrue(ok, errs)
+
+        # 2. move_focus_after op in build_ai_plan_override
+        plan_txt = (
+            "GER_Historical = {\r\n"
+            "\tai_national_focuses = {\r\n"
+            "\t\tGER_Bewegungskrieg\r\n"
+            "\t\tGER_SS_Fuhrungshauptamt\r\n"
+            "\t\tGER_SS_Freiwillige_Divisions\r\n"
+            "\t\tGER_Secure_the_North\r\n"
+            "\t\tGER_Around_the_Maginot\r\n"
+            "\t}\r\n"
+            "}\r\n"
+        )
+        out1, rec1 = apply_single_patch(
+            plan_txt,
+            {"op": "move_focus_after", "plan_id": "GER_Historical", "anchor": "GER_Bewegungskrieg", "focus": "GER_Secure_the_North"},
+        )
+        out2, rec2 = apply_single_patch(
+            out1,
+            {"op": "move_focus_after", "plan_id": "GER_Historical", "anchor": "GER_SS_Fuhrungshauptamt", "focus": "GER_Around_the_Maginot"},
+        )
+        self.assertEqual(rec1["status"], "applied")
+        self.assertEqual(rec2["status"], "applied")
+        self.assertLess(out2.index("GER_Secure_the_North"), out2.index("GER_SS_Fuhrungshauptamt"))
+        self.assertLess(out2.index("GER_Around_the_Maginot"), out2.index("GER_SS_Freiwillige_Divisions"))
+
+    def test_v222_patch19_eastasia_v2_raw_and_preserve_base_idempotent(self) -> None:
+        from dh_base_patch_specs import _patch_v221_eastasia_fixes, _verify_v221_eastasia_fixes
+
+        def _write_jap_fixture(root: Path, *, already_v221: bool) -> None:
+            ai_fp = root / "common" / "ai_strategy" / "JAP.txt"
+            ai_fp.parent.mkdir(parents=True, exist_ok=True)
+            inv_val = "0" if already_v221 else "-200"
+            sa_en = (
+                "\tenable = {\n\t\thas_war_with = DEI\n\t\thas_war_with = ENG\n"
+                "\t\t# [Shattered Dawn v2.2.1] Unblock\n"
+                "\t\tnaval_strength_ratio = {\n\t\t\ttag = USA\n\t\t\tratio > 0.35\n\t\t}\n\t}\n"
+                if already_v221
+                else "\tenable = {\n\t\thas_war_with = DEI\n\t\thas_war_with = ENG\n"
+                "\t\tOR = {\n\t\t\tNOT = { has_war_with = PHI }\n\t\t\tAND = {\n"
+                "\t\t\t\t623 = { is_controlled_by_ROOT_or_ally = yes }\n"
+                "\t\t\t\t327 = { is_controlled_by_ROOT_or_ally = yes }\n"
+                "\t\t\t\t627 = { is_controlled_by_ROOT_or_ally = yes }\n\t\t\t}\n\t\t}\n"
+                "\t\tnaval_strength_ratio = {\n\t\t\ttag = USA\n\t\t\tratio > 0.5\n\t\t}\n\t}\n"
+            )
+            sea_en = (
+                "\tenable = {\n\t\thas_war_with = DEI\n\t\thas_war_with = ENG\n"
+                "\t\tOR = {\n\t\t\tis_ally_with = VIN\n\t\t\tis_ally_with = SIA\n\t\t}\n"
+                "\t\t# [Shattered Dawn v2.2.1] Unblock\n"
+                "\t\tnaval_strength_ratio = {\n\t\t\ttag = USA\n\t\t\tratio > 0.35\n\t\t}\n\t}\n"
+                if already_v221
+                else "\tenable = {\n\t\thas_war_with = DEI\n\t\thas_war_with = ENG\n"
+                "\t\tOR = {\n\t\t\tis_ally_with = VIN\n\t\t\tis_ally_with = SIA\n\t\t}\n"
+                "\t\tOR = {\n\t\t\tNOT = { has_war_with = PHI }\n\t\t\tPHI = {\n\t\t\t\tsurrender_progress > 0.5\n\t\t\t}\n\t\t}\n"
+                "\t\tnaval_strength_ratio = {\n\t\t\ttag = USA\n\t\t\tratio > 0.5\n\t\t}\n\t}\n"
+            )
+            ai_fp.write_text(
+                "JAP_Invade_Philippines = {\n"
+                "\tai_strategy = {\n\t\ttype = naval_dominance\n\t\tid = 486 # Sulu Sea\n\t\tvalue = 75\n\t}\n"
+                "\tai_strategy = {\n\t\ttype = front_control\n\t\ttag = PHI\n\t\tordertype = front\n"
+                "\t\texecution_type = rush_weak\n\t\texecute_order = no\n\t\tmanual_attack = yes\n\t}\n"
+                f"\tai_strategy = {{\n\t\ttype = invade\n\t\tid = MAL\n\t\tvalue = {inv_val}\n\t}}\n"
+                f"\tai_strategy = {{\n\t\ttype = invade\n\t\tid = SWK\n\t\tvalue = {inv_val}\n\t}}\n"
+                f"\tai_strategy = {{\n\t\ttype = invade\n\t\tid = BRU\n\t\tvalue = {inv_val}\n\t}}\n"
+                f"\tai_strategy = {{\n\t\ttype = invade\n\t\tid = DEI\n\t\tvalue = {inv_val}\n\t}}\n"
+                "}\n"
+                f"JAP_Invade_South_Asia = {{\n{sa_en}"
+                "\tai_strategy = {\n\t\ttype = invade\n\t\tid = MAL\n\t\tvalue = -200\n\t}\n}\n"
+                f"JAP_Invade_South_East_Asia = {{\n{sea_en}"
+                "\tai_strategy = {\n\t\ttype = invade\n\t\tid = DEI\n\t\tvalue = -100\n\t}\n}\n"
+                "JAP_Conquer_Borneo = {\n\tenable = {\n\t\tnaval_strength_ratio = {\n\t\t\ttag = USA\n\t\t\tratio > 0.5\n\t\t}\n\t}\n}\n"
+                "JAP_Southern_Air = {\n\tenable = {\n\t\tnaval_strength_ratio = {\n\t\t\ttag = USA\n\t\t\tratio > 0.5\n\t\t}\n\t}\n}\n"
+                "JAP_Protect_Our_Expansion = {\n\tenable = {\n\t\thas_war = yes\n\t\tdate > 1942.1.1\n\t}\n"
+                "\tai_strategy = {\n\t\ttype = put_unit_buffers\n\t\tratio = 0.5\n\t\tsubtract_fronts_from_need = no\n\t}\n}\n"
+                "JAP_If_USA_Gets_Too_Strong_Stop_Invading = {\n\tenable = {\n\t\thas_war_with = USA\n\t}\n}\n"
+                "JAP_Protect_Home = {\n\tenable = {\n\t\tOR = {\n\t\t\tdate > 1941.10.1\n\t\t\thas_war_with = USA\n\t\t}\n\t}\n"
+                "\tai_strategy = {\n\t\ttype = put_unit_buffers\n\t\tratio = 0.3\n\t}\n"
+                "\tai_strategy = {\n\t\ttype = garrison\n\t\tvalue = 60\n\t}\n}\n"
+                "JAP_Protect_Home_Less = {\n\tenable = {\n\t\tOR = {\n\t\t\tdate > 1941.10.1\n\t\t\thas_war_with = USA\n\t\t}\n\t}\n"
+                "\tai_strategy = {\n\t\ttype = put_unit_buffers\n\t\tratio = 0.2\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            tf_fp = root / "common" / "ai_navy" / "taskforce" / "JAP_taskforce_templates.txt"
+            tf_fp.parent.mkdir(parents=True, exist_ok=True)
+            patrol_raw = (
+                "JAP_Naval_Patrol = {\n\tallowed = { original_tag = JAP }\n\tai_will_do = { factor = 2 }\n"
+                "\tmission = { naval_patrol }\n\tmin_composition = { destroyer = { amount = 3 } }\n}\n"
+            )
+            patrol_v221 = (
+                "JAP_Naval_Patrol = {\n\tallowed = { original_tag = JAP }\n\tai_will_do = { factor = 10 }\n"
+                "\tmission = { naval_patrol }\n\tmin_composition = { light_cruiser = { amount = 1 } }\n}\n\n"
+                "JAP_Patrol_Dominance = {\n\tallowed = { original_tag = JAP }\n\tai_will_do = { factor = 10 }\n"
+                "\tmission = { naval_patrol }\n\tmin_composition = { heavy_cruiser = { amount = 1 } }\n}\n"
+            )
+            tf_fp.write_text(
+                "JAP_Naval_Strike = {\n\toptimal_composition = {\n\t\tsubmarine = { amount = 2 }\n\t}\n}\n\n"
+                + (patrol_v221 if already_v221 else patrol_raw)
+                + "\nJAP_Naval_Invasion_Support = {\n\toptimal_composition = {\n\t\tcarrier = { amount = 2 }\n\t\tsubmarine = { amount = 4 }\n\t}\n}\n\n"
+                "JAP_Convoy_Raiding = {\n\toptimal_composition = {\n\t\tlight_cruiser = { amount = 1 }\n\t\tdestroyer = { amount = 2 }\n\t\tsubmarine = { amount = 4 }\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            fl_fp = root / "common" / "ai_navy" / "fleet" / "JAP_fleet_templates.txt"
+            fl_fp.parent.mkdir(parents=True, exist_ok=True)
+            fl_fp.write_text(
+                (
+                    "JAP_dominance_fleet_1 = {\n\trequired_taskforces = {\n\t\tJAP_Naval_Strike = 1\n"
+                    "\t\tJAP_Patrol_Dominance = 2\n\t\tJAP_Naval_Patrol = 6\n\t\tJAP_Naval_Invasion_Support = 2\n\t}\n}\n\n"
+                    if already_v221
+                    else "JAP_dominance_fleet_1 = {\n\trequired_taskforces = {\n\t\tJAP_Naval_Strike = 1\n\t\tJAP_Naval_Patrol = 2\n\t}\n}\n\n"
+                )
+                + "JAP_raiding_fleet_2 = {\n\toptional_taskforces = {\n\t\tJAP_Naval_Strike = 1\n\t\tJAP_Naval_Invasion_Support = 1\n\t}\n}\n\n"
+                "JAP_escort_fleet_3 = {\n\toptional_taskforces = {\n\t\tJAP_Naval_Strike = 1\n\t}\n}\n\n"
+                "JAP_minelaying_fleet_4 = {\n\toptional_taskforces = {\n\t\tJAP_Naval_Strike = 1\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            goals_fp = root / "common" / "ai_navy" / "goals" / "goals_JAP.txt"
+            goals_fp.parent.mkdir(parents=True, exist_ok=True)
+            goals_fp.write_text(
+                "JAP_naval_invasion_support = {\n\tmin_priority = 50\n\tmax_priority = 100\n}\n\n"
+                "JAP_naval_dominance = {\n\tmin_priority = 30\n\tmax_priority = 60\n}\n",
+                encoding="utf-8",
+            )
+
+        with tempfile.TemporaryDirectory() as tmp1, tempfile.TemporaryDirectory() as tmp2:
+            r_raw, r_v221 = Path(tmp1), Path(tmp2)
+            _write_jap_fixture(r_raw, already_v221=False)
+            _write_jap_fixture(r_v221, already_v221=True)
+
+            for r in (r_raw, r_v221):
+                self.assertGreater(len(_verify_v221_eastasia_fixes(r)), 0)
+                self.assertEqual(_patch_v221_eastasia_fixes(r), 4)
+                self.assertEqual(_patch_v221_eastasia_fixes(r), 0)
+                self.assertEqual(_verify_v221_eastasia_fixes(r), [])
+
+            for rel in (
+                "common/ai_navy/taskforce/JAP_taskforce_templates.txt",
+                "common/ai_navy/fleet/JAP_fleet_templates.txt",
+                "common/ai_navy/goals/goals_JAP.txt",
+            ):
+                self.assertEqual((r_raw / rel).read_bytes(), (r_v221 / rel).read_bytes(), rel)
+
+    def test_v222_patch20_den_ita_infantry_head_idempotent(self) -> None:
+        import dh_base_patch_specs as specs
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ent_dir = root / "gfx" / "entities"
+            ent_dir.mkdir(parents=True)
+            for stub in specs.DLC_ENTITY_ZERO_STUBS:
+                (ent_dir / stub).write_bytes(b"")
+            den_fp = ent_dir / "DH_infantry_DEN.asset"
+            den_fp.write_bytes(
+                (
+                    'entity = {\r\n'
+                    '\tname = "DEN_infantry_entity"\r\n'
+                    '\tstate = { name = "idle" animation = "long_idle03"\r\n'
+                    '\t\tevent = { time = 0 node = "head" particle = "cigarette_smoke_particle"  keep_particle = yes }\r\n'
+                    '\t}\r\n'
+                    '\tstate = { name = "idle" animation = "long_idle04" }\r\n'
+                    '}\r\n'
+                ).encode("utf-8")
+            )
+            ita_fp = ent_dir / "DH_infantry_ITA.asset"
+            ita_fp.write_bytes(
+                (
+                    'entity = {\r\n'
+                    '\tname = "ITA_light_infantry_entity"\r\n'
+                    '\tstate = { name = "idle" animation = "long_idle03"\r\n'
+                    '\t\tevent = { time = 0 node = "head" particle = "cigarette_smoke_particle"  keep_particle = yes }\r\n'
+                    '\t}\r\n'
+                    '}\r\n'
+                    'entity = {\r\n'
+                    '\tname = "ITA_light_infantry_2_entity"\r\n'
+                    '\tstate = { name = "idle" animation = "long_idle03"\r\n'
+                    '\t\tevent = { time = 0 node = "head" particle = "cigarette_smoke_particle"  keep_particle = yes }\r\n'
+                    '\t}\r\n'
+                    '}\r\n'
+                ).encode("utf-8")
+            )
+
+            pre = specs.verify_all_base_patches(root)
+            self.assertEqual(len(pre), 3, pre)
+            self.assertEqual(specs.apply_all_base_patches(root), 2)
+            self.assertEqual(specs.apply_all_base_patches(root), 0)
+            self.assertEqual(specs.verify_all_base_patches(root), [])
+            for fp in (den_fp, ita_fp):
+                raw = fp.read_bytes()
+                self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
+                self.assertIn(b"\r\n", raw)
+                txt = raw.decode("utf-8")
+                self.assertNotIn('node = "head"', txt)
+                ok, errs = check_brace_balance(txt)
+                self.assertTrue(ok, errs)
+
+    def test_v222_gate8_multistate_union_and_downstream_cloner(self) -> None:
+        import audit_all_entity_nodes as gate8
+        import dh_base_patch_specs as specs
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            van = base / "vanilla"
+            dlc = van / "dlc" / "dlc001_aat"
+            rel = base / "rel"
+            mod = base / "mod"
+            for d in (van / "gfx", dlc / "gfx" / "entities", dlc / "gfx" / "models", rel / "gfx" / "entities", rel / "gfx" / "models", mod / "gfx"):
+                d.mkdir(parents=True, exist_ok=True)
+
+            # REL mesh has 'back_mid_head' only (NO 'head'); DLC mesh has 'head' only (NO 'back_mid_head')
+            (rel / "gfx" / "models" / "DEN_1940.mesh").write_bytes(
+                self._make_pdxmesh(("back_mid|head|head",), ("back_mid_head",))
+            )
+            (dlc / "gfx" / "models" / "NOR_inf.mesh").write_bytes(
+                self._make_pdxmesh(("head",), ("head",))
+            )
+            (rel / "gfx" / "entities" / "DH_meshes.gfx").write_text(
+                'objectTypes = {\n\tpdxmesh = { name = "DEN_infantry_1940_mesh" file = "gfx/models/DEN_1940.mesh" }\n}\n',
+                encoding="utf-8",
+            )
+            (dlc / "gfx" / "entities" / "AAT_meshes.gfx").write_text(
+                'objectTypes = {\n\tpdxmesh = { name = "NOR_infantry_mesh" file = "gfx/models/NOR_inf.mesh" }\n}\n',
+                encoding="utf-8",
+            )
+            den_asset = rel / "gfx" / "entities" / "DH_infantry_DEN.asset"
+            den_asset.write_text(
+                'entity = {\n'
+                '\tname = "DEN_infantry_entity"\n'
+                '\tpdxmesh = "DEN_infantry_1940_mesh"\n'
+                '\tstate = { name = "idle" animation = "idle" }\n'
+                '\tstate = { name = "idle" animation = "long_idle03"\n'
+                '\t\tevent = { time = 0 node = "head" particle = "cigarette_smoke_particle" keep_particle = yes }\n'
+                '\t}\n'
+                '\tstate = { name = "idle" animation = "long_idle04" }\n'
+                '}\n',
+                encoding="utf-8",
+            )
+            (dlc / "gfx" / "entities" / "AAT_units_infantry.asset").write_text(
+                'entity = {\n'
+                '\tname = "NOR_infantry_entity"\n'
+                '\tclone = "DEN_infantry_entity"\n'
+                '\tpdxmesh = "NOR_infantry_mesh"\n'
+                '}\n',
+                encoding="utf-8",
+            )
+
+            # 1. BEFORE Patch 20: multi-state union catches missing 'head' in block #2 despite block #3 having no node
+            res_before = gate8.run_audit(rel, mod, van)
+            self.assertEqual(res_before["downstream_van_dlc_cloners"], 1)
+            self.assertEqual(len(res_before["findings_event"]), 1)
+            self.assertEqual(res_before["findings_event"][0]["entity"], "DEN_infantry_entity")
+            self.assertIn("head", res_before["findings_event"][0]["missing"])
+
+            # 2. Negative guard: remapping head -> back_mid_head breaks downstream DLC cloner NOR_infantry_entity
+            den_txt = den_asset.read_text(encoding="utf-8")
+            den_asset.write_text(den_txt.replace('node = "head"', 'node = "back_mid_head"'), encoding="utf-8")
+            res_remap = gate8.run_audit(rel, mod, van)
+            self.assertEqual(len(res_remap["findings_event"]), 1)
+            self.assertEqual(res_remap["findings_event"][0]["layer"], "DLC")
+            self.assertEqual(res_remap["findings_event"][0]["entity"], "NOR_infantry_entity")
+            self.assertIn("back_mid_head", res_remap["findings_event"][0]["missing"])
+
+            # 3. Restore and apply Patch 20 strip: BOTH REL entity and downstream DLC cloner pass with 0 findings
+            den_asset.write_text(den_txt, encoding="utf-8")
+            for stub in specs.DLC_ENTITY_ZERO_STUBS:
+                (rel / "gfx" / "entities" / stub).write_bytes(b"")
+            self.assertEqual(specs.apply_all_base_patches(rel), 1)
+            self.assertEqual(specs.apply_all_base_patches(rel), 0)
+            self.assertEqual(specs.verify_all_base_patches(rel), [])
+            res_after = gate8.run_audit(rel, mod, van)
+            self.assertEqual(res_after["findings_event"], [])
+            self.assertEqual(res_after["findings_attach"], [])
+            self.assertEqual(res_after["findings_attach_target"], [])
+            self.assertEqual(res_after["unresolved_meshes"], [])
 
 
 if __name__ == "__main__":

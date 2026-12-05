@@ -1,0 +1,384 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — 7-Region Patronage Loyalty & Hysteresis Engine
+# Strictly single-tag monthly (on_monthly_PRC / CHI / SOV / ENG). ZERO on_daily, ZERO global loops!
+# Hysteresis thresholds:
+#   < 30  -> attaches state dynamic modifier DHGE_regional_defiance + fires DHGE_v220_crisis.95 (365-day cooldown)
+#   > 39  -> clears DHGE_regional_defiance (prevents rapid boundary thrashing)
+
+DHGE_pat_init_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_pat_init } }
+		set_country_flag = DHGE_pat_init
+		set_country_flag = DHGE_patronage_active
+		set_variable = { DHGE_pat_admin_cap = 55 }
+		set_variable = { DHGE_pat_r1 = 60 }
+		set_variable = { DHGE_pat_r2 = 60 }
+		set_variable = { DHGE_pat_r3 = 60 }
+		set_variable = { DHGE_pat_r4 = 60 }
+		set_variable = { DHGE_pat_r5 = 60 }
+		set_variable = { DHGE_pat_r6 = 60 }
+		set_variable = { DHGE_pat_r7 = 60 }
+		set_variable = { DHGE_pat_defiant_count = 0 }
+	}
+}
+
+# Caller sets temp var DHGE_pat_delta before invoking
+DHGE_pat_shift_all_effect = {
+	if = {
+		limit = { has_country_flag = DHGE_patronage_active }
+		add_to_variable = { DHGE_pat_r1 = DHGE_pat_delta }
+		add_to_variable = { DHGE_pat_r2 = DHGE_pat_delta }
+		add_to_variable = { DHGE_pat_r3 = DHGE_pat_delta }
+		add_to_variable = { DHGE_pat_r4 = DHGE_pat_delta }
+		add_to_variable = { DHGE_pat_r5 = DHGE_pat_delta }
+		add_to_variable = { DHGE_pat_r6 = DHGE_pat_delta }
+		add_to_variable = { DHGE_pat_r7 = DHGE_pat_delta }
+		DHGE_pat_refresh_hysteresis_effect = yes
+	}
+}
+
+# Single-tag monthly tick (called from on_monthly_PRC / CHI / SOV / ENG)
+DHGE_pat_monthly_effect = {
+	if = {
+		limit = { has_country_flag = DHGE_patronage_active }
+		DHGE_pat_init_effect = yes
+
+		# 1. Administrative capacity coupling (< 40 drains down to floor 30; > 70 builds +1)
+		if = {
+			limit = { check_variable = { DHGE_pat_admin_cap < 40 } }
+			if = { limit = { check_variable = { DHGE_pat_r1 > 30 } } add_to_variable = { DHGE_pat_r1 = -1 } }
+			if = { limit = { check_variable = { DHGE_pat_r2 > 30 } } add_to_variable = { DHGE_pat_r2 = -1 } }
+			if = { limit = { check_variable = { DHGE_pat_r3 > 30 } } add_to_variable = { DHGE_pat_r3 = -1 } }
+			if = { limit = { check_variable = { DHGE_pat_r4 > 30 } } add_to_variable = { DHGE_pat_r4 = -1 } }
+			if = { limit = { check_variable = { DHGE_pat_r5 > 30 } } add_to_variable = { DHGE_pat_r5 = -1 } }
+			if = { limit = { check_variable = { DHGE_pat_r6 > 30 } } add_to_variable = { DHGE_pat_r6 = -1 } }
+			if = { limit = { check_variable = { DHGE_pat_r7 > 30 } } add_to_variable = { DHGE_pat_r7 = -1 } }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_pat_admin_cap > 70 } }
+			set_temp_variable = { DHGE_pat_delta = 1 }
+			add_to_variable = { DHGE_pat_r1 = DHGE_pat_delta }
+			add_to_variable = { DHGE_pat_r2 = DHGE_pat_delta }
+			add_to_variable = { DHGE_pat_r3 = DHGE_pat_delta }
+			add_to_variable = { DHGE_pat_r4 = DHGE_pat_delta }
+			add_to_variable = { DHGE_pat_r5 = DHGE_pat_delta }
+			add_to_variable = { DHGE_pat_r6 = DHGE_pat_delta }
+			add_to_variable = { DHGE_pat_r7 = DHGE_pat_delta }
+		}
+
+		# 2. Low national stability erosion (down to 25 so acute crises can cross < 30 defiance threshold)
+		if = {
+			limit = { has_stability < 0.40 }
+			if = { limit = { check_variable = { DHGE_pat_r1 > 25 } } add_to_variable = { DHGE_pat_r1 = -2 } }
+			if = { limit = { check_variable = { DHGE_pat_r2 > 25 } } add_to_variable = { DHGE_pat_r2 = -2 } }
+			if = { limit = { check_variable = { DHGE_pat_r3 > 25 } } add_to_variable = { DHGE_pat_r3 = -2 } }
+			if = { limit = { check_variable = { DHGE_pat_r4 > 25 } } add_to_variable = { DHGE_pat_r4 = -2 } }
+			if = { limit = { check_variable = { DHGE_pat_r5 > 25 } } add_to_variable = { DHGE_pat_r5 = -2 } }
+			if = { limit = { check_variable = { DHGE_pat_r6 > 25 } } add_to_variable = { DHGE_pat_r6 = -2 } }
+			if = { limit = { check_variable = { DHGE_pat_r7 > 25 } } add_to_variable = { DHGE_pat_r7 = -2 } }
+		}
+
+		# 3. Mean reversion toward baseline 60 (+ accelerated recovery when deeply alienated)
+		if = { limit = { check_variable = { DHGE_pat_r1 < 60 } } add_to_variable = { DHGE_pat_r1 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_pat_r1 > 60 } } add_to_variable = { DHGE_pat_r1 = -1 } }
+		if = { limit = { check_variable = { DHGE_pat_r2 < 60 } } add_to_variable = { DHGE_pat_r2 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_pat_r2 > 60 } } add_to_variable = { DHGE_pat_r2 = -1 } }
+		if = { limit = { check_variable = { DHGE_pat_r3 < 60 } } add_to_variable = { DHGE_pat_r3 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_pat_r3 > 60 } } add_to_variable = { DHGE_pat_r3 = -1 } }
+		if = { limit = { check_variable = { DHGE_pat_r4 < 60 } } add_to_variable = { DHGE_pat_r4 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_pat_r4 > 60 } } add_to_variable = { DHGE_pat_r4 = -1 } }
+		if = { limit = { check_variable = { DHGE_pat_r5 < 60 } } add_to_variable = { DHGE_pat_r5 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_pat_r5 > 60 } } add_to_variable = { DHGE_pat_r5 = -1 } }
+		if = { limit = { check_variable = { DHGE_pat_r6 < 60 } } add_to_variable = { DHGE_pat_r6 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_pat_r6 > 60 } } add_to_variable = { DHGE_pat_r6 = -1 } }
+		if = { limit = { check_variable = { DHGE_pat_r7 < 60 } } add_to_variable = { DHGE_pat_r7 = 1 } }
+		else_if = { limit = { check_variable = { DHGE_pat_r7 > 60 } } add_to_variable = { DHGE_pat_r7 = -1 } }
+
+		if = { limit = { check_variable = { DHGE_pat_r1 < 15 } } add_to_variable = { DHGE_pat_r1 = 1 } }
+		if = { limit = { check_variable = { DHGE_pat_r2 < 15 } } add_to_variable = { DHGE_pat_r2 = 1 } }
+		if = { limit = { check_variable = { DHGE_pat_r3 < 15 } } add_to_variable = { DHGE_pat_r3 = 1 } }
+		if = { limit = { check_variable = { DHGE_pat_r4 < 15 } } add_to_variable = { DHGE_pat_r4 = 1 } }
+		if = { limit = { check_variable = { DHGE_pat_r5 < 15 } } add_to_variable = { DHGE_pat_r5 = 1 } }
+		if = { limit = { check_variable = { DHGE_pat_r6 < 15 } } add_to_variable = { DHGE_pat_r6 = 1 } }
+		if = { limit = { check_variable = { DHGE_pat_r7 < 15 } } add_to_variable = { DHGE_pat_r7 = 1 } }
+
+		DHGE_pat_refresh_hysteresis_effect = yes
+	}
+}
+
+# State scope helpers: attach/clear DHGE_regional_defiance cleanly
+DHGE_pat_state_set_defiant_effect = {
+	if = {
+		limit = { is_owned_by = PREV }
+		set_state_flag = DHGE_patronage_defiant_flag
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_regional_defiance } } }
+			add_dynamic_modifier = { modifier = DHGE_regional_defiance }
+		}
+	}
+}
+
+DHGE_pat_state_clear_defiant_effect = {
+	if = {
+		limit = { is_owned_by = PREV }
+		clr_state_flag = DHGE_patronage_defiant_flag
+		if = {
+			limit = { has_dynamic_modifier = { modifier = DHGE_regional_defiance } }
+			remove_dynamic_modifier = { modifier = DHGE_regional_defiance }
+		}
+	}
+}
+
+# Evaluates all 7 regions with < 30 defiance / > 39 clearance hysteresis and 365-day warning cooldown
+DHGE_pat_refresh_hysteresis_effect = {
+	clamp_variable = { var = DHGE_pat_admin_cap min = 0 max = 100 }
+	clamp_variable = { var = DHGE_pat_r1 min = 0 max = 100 }
+	clamp_variable = { var = DHGE_pat_r2 min = 0 max = 100 }
+	clamp_variable = { var = DHGE_pat_r3 min = 0 max = 100 }
+	clamp_variable = { var = DHGE_pat_r4 min = 0 max = 100 }
+	clamp_variable = { var = DHGE_pat_r5 min = 0 max = 100 }
+	clamp_variable = { var = DHGE_pat_r6 min = 0 max = 100 }
+	clamp_variable = { var = DHGE_pat_r7 min = 0 max = 100 }
+
+	set_variable = { DHGE_pat_defiant_count = 0 }
+
+	# Region 1 (China: NE | SOV: Center | ENG: South England)
+	if = {
+		limit = { check_variable = { DHGE_pat_r1 < 30 } }
+		add_to_variable = { DHGE_pat_defiant_count = 1 }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 716 state = 328 state = 714 state = 919 state = 1387 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 219 state = 223 state = 247 state = 248 state = 252 state = 253 state = 254 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 126 state = 127 state = 123 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_pat_r1 > 39 } }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 716 state = 328 state = 714 state = 919 state = 1387 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 219 state = 223 state = 247 state = 248 state = 252 state = 253 state = 254 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 126 state = 127 state = 123 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+	}
+
+	# Region 2 (China: North China | SOV: Northwest | ENG: North England & Wales)
+	if = {
+		limit = { check_variable = { DHGE_pat_r2 < 30 } }
+		add_to_variable = { DHGE_pat_defiant_count = 1 }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 608 state = 1559 state = 609 state = 614 state = 615 state = 597 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 195 state = 263 state = 242 state = 208 state = 213 state = 214 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 128 state = 129 state = 130 state = 131 state = 132 state = 122 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_pat_r2 > 39 } }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 608 state = 1559 state = 609 state = 614 state = 615 state = 597 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 195 state = 263 state = 242 state = 208 state = 213 state = 214 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 128 state = 129 state = 130 state = 131 state = 132 state = 122 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+	}
+
+	# Region 3 (China: East China | SOV: Volga | ENG: Scotland & Ulster)
+	if = {
+		limit = { check_variable = { DHGE_pat_r3 < 30 } }
+		add_to_variable = { DHGE_pat_defiant_count = 1 }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 613 state = 868 state = 596 state = 598 state = 1620 state = 606 state = 595 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 217 state = 251 state = 249 state = 250 state = 401 state = 260 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 120 state = 121 state = 119 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_pat_r3 > 39 } }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 613 state = 868 state = 596 state = 598 state = 1620 state = 606 state = 595 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 217 state = 251 state = 249 state = 250 state = 401 state = 260 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 120 state = 121 state = 119 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+	}
+
+	# Region 4 (China: Central China | SOV: Ukraine & Belarus | ENG: Mediterranean)
+	if = {
+		limit = { check_variable = { DHGE_pat_r4 < 30 } }
+		add_to_variable = { DHGE_pat_defiant_count = 1 }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 607 state = 600 state = 620 state = 602 state = 862 state = 909 state = 1769 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 202 state = 206 state = 221 state = 226 state = 227 state = 228 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 118 state = 116 state = 183 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_pat_r4 > 39 } }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 607 state = 600 state = 620 state = 602 state = 862 state = 909 state = 1769 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 202 state = 206 state = 221 state = 226 state = 227 state = 228 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 118 state = 116 state = 183 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+	}
+
+	# Region 5 (China: South China | SOV: Caucasus | ENG: Near East)
+	if = {
+		limit = { check_variable = { DHGE_pat_r5 < 30 } }
+		add_to_variable = { DHGE_pat_defiant_count = 1 }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 592 state = 593 state = 594 state = 599 state = 591 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 229 state = 231 state = 234 state = 232 state = 230 state = 233 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 454 state = 453 state = 452 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_pat_r5 > 39 } }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 592 state = 593 state = 594 state = 599 state = 591 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 229 state = 231 state = 234 state = 232 state = 230 state = 233 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 454 state = 453 state = 452 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+	}
+
+	# Region 6 (China: Southwest | SOV: Urals | ENG: African Crown)
+	if = {
+		limit = { check_variable = { DHGE_pat_r6 < 30 } }
+		add_to_variable = { DHGE_pat_defiant_count = 1 }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 605 state = 325 state = 603 state = 874 state = 747 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 653 state = 572 state = 398 state = 651 state = 652 state = 582 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 547 state = 558 state = 274 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_pat_r6 > 39 } }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 605 state = 325 state = 603 state = 874 state = 747 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 653 state = 572 state = 398 state = 651 state = 652 state = 582 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 547 state = 558 state = 274 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+	}
+
+	# Region 7 (China: Northwest | SOV: Siberia & Central Asia | ENG: Far East & Straits)
+	if = {
+		limit = { check_variable = { DHGE_pat_r7 < 30 } }
+		add_to_variable = { DHGE_pat_defiant_count = 1 }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 744 state = 622 state = 283 state = 616 state = 754 state = 617 state = 619 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 570 state = 569 state = 571 state = 566 state = 568 state = 405 state = 408 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 336 state = 326 state = 1005 state = 1010 } } DHGE_pat_state_set_defiant_effect = yes }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_pat_r7 > 39 } }
+		if = {
+			limit = { OR = { original_tag = CHI original_tag = PRC } }
+			every_owned_state = { limit = { OR = { state = 744 state = 622 state = 283 state = 616 state = 754 state = 617 state = 619 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = SOV }
+			every_owned_state = { limit = { OR = { state = 570 state = 569 state = 571 state = 566 state = 568 state = 405 state = 408 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+		else_if = {
+			limit = { original_tag = ENG }
+			every_owned_state = { limit = { OR = { state = 336 state = 326 state = 1005 state = 1010 } } DHGE_pat_state_clear_defiant_effect = yes }
+		}
+	}
+
+	# 365-day cooldown warning alert when any region drops into < 30 defiance
+	if = {
+		limit = {
+			check_variable = { DHGE_pat_defiant_count > 0 }
+			NOT = { has_country_flag = DHGE_pat_warn_cd }
+		}
+		set_country_flag = { flag = DHGE_pat_warn_cd days = 365 value = 1 }
+		country_event = { id = DHGE_v220_crisis.95 days = 1 }
+	}
+}

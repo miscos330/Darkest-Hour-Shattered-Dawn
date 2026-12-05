@@ -31,7 +31,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from pdx_parser import check_brace_balance
 
-BASE_TECH_COST_DAYS = 110.0
+BASE_TECH_COST_DAYS = 90.0
 # HOI4 1.20 00_defines.lua:712 BASE_YEAR_AHEAD_PENALTY_FACTOR = 2 (~2.8x average for up to 1y ahead)
 AHEAD1_COST_MULT = 2.8
 BUCKET_SIZE = 50

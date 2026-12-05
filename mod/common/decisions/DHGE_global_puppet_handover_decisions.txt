@@ -1,25 +1,21 @@
 # Darkest Hour: Shattered Dawn (v1.0.0 RC2) - Global Occupied-Territory Handover & Multi-Tier Subject Decisions
 DHGE_global_puppet_handover_cat = {
-	# === JAPAN: Occupied China & Inner Mongolia Handovers ===
-	DHGE_HANDOVER_JAP_to_WJW = {
+	# === JAPAN: Occupied China & Inner Mongolia Handovers (Strictly Partitioned by Theater & U3 Era) ===
+	DHGE_HANDOVER_JAP_to_SDG = {
 		icon = generic_political_discourse
 		visible = {
 			original_tag = JAP
-			OR = {
-				WJW = { is_subject_of = ROOT }
-				NRG = { is_subject_of = ROOT }
-				NCG = { is_subject_of = ROOT }
-			}
+			SDG = { is_subject_of = ROOT }
+			NOT = { country_exists = NRG }
+			NOT = { country_exists = WJW }
 		}
 		available = {
-			any_state = {
+			868 = {
 				is_controlled_by = ROOT
 				NOT = { is_core_of = ROOT }
-				NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
-				OR = {
-					state = 608 state = 1559 state = 609 state = 614 state = 597 state = 1034 state = 1446
-					state = 613 state = 598 state = 1621 state = 596 state = 606 state = 600 state = 620
-					state = 607 state = 595 state = 593 state = 592
+				custom_trigger_tooltip = {
+					tooltip = DHGE_HANDOVER_NOT_FRONTLINE_TT
+					NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
 				}
 			}
 		}
@@ -27,48 +23,174 @@ DHGE_global_puppet_handover_cat = {
 		days_re_enable = 90
 		ai_will_do = { factor = 80 }
 		complete_effect = {
-			if = {
-				limit = { WJW = { is_subject_of = ROOT } }
-				every_state = {
+			868 = {
+				if = {
 					limit = {
 						is_controlled_by = ROOT
 						NOT = { is_core_of = ROOT }
 						NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
+					}
+					add_core_of = SDG
+					set_state_controller_to = SDG
+				}
+			}
+			log = "DHGE_HANDOVER_EXECUTED overlord=JAP target=SDG date=[GetDateText]"
+		}
+	}
+
+	DHGE_HANDOVER_JAP_to_NCG = {
+		icon = generic_political_discourse
+		visible = {
+			original_tag = JAP
+			NCG = { is_subject_of = ROOT }
+		}
+		available = {
+			any_state = {
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				custom_trigger_tooltip = {
+					tooltip = DHGE_HANDOVER_NOT_FRONTLINE_TT
+					NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
+				}
+				OR = {
+					state = 608 state = 1559 state = 614
+					state = 597 state = 743 state = 1034 state = 1446
+					state = 615 state = 905 state = 1541 state = 607
+					AND = { state = 609 NOT = { country_exists = EHB } }
+				}
+			}
+		}
+		cost = 10
+		days_re_enable = 90
+		ai_will_do = { factor = 80 }
+		complete_effect = {
+			every_state = {
+				limit = {
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+					NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
+					OR = {
+						state = 608 state = 1559 state = 614
+						state = 597 state = 743 state = 1034 state = 1446
+						state = 615 state = 905 state = 1541 state = 607
+						AND = { state = 609 NOT = { country_exists = EHB } }
+					}
+				}
+				add_core_of = NCG
+				set_state_controller_to = NCG
+			}
+			log = "DHGE_HANDOVER_EXECUTED overlord=JAP target=NCG date=[GetDateText]"
+		}
+	}
+
+	DHGE_HANDOVER_JAP_to_NRG = {
+		icon = generic_political_discourse
+		visible = {
+			original_tag = JAP
+			NRG = { is_subject_of = ROOT }
+			NOT = { country_exists = WJW }
+		}
+		available = {
+			any_state = {
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				custom_trigger_tooltip = {
+					tooltip = DHGE_HANDOVER_NOT_FRONTLINE_TT
+					NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
+				}
+				OR = {
+					state = 613 state = 1620 state = 598 state = 1621 state = 596
+					state = 606 state = 749 state = 1525 state = 1622
+					state = 600 state = 620
+					AND = { state = 868 NOT = { country_exists = SDG } }
+				}
+			}
+		}
+		cost = 10
+		days_re_enable = 90
+		ai_will_do = { factor = 80 }
+		complete_effect = {
+			every_state = {
+				limit = {
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+					NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
+					OR = {
+						state = 613 state = 1620 state = 598 state = 1621 state = 596
+						state = 606 state = 749 state = 1525 state = 1622
+						state = 600 state = 620
+						AND = { state = 868 NOT = { country_exists = SDG } }
+					}
+				}
+				add_core_of = NRG
+				set_state_controller_to = NRG
+			}
+			log = "DHGE_HANDOVER_EXECUTED overlord=JAP target=NRG date=[GetDateText]"
+		}
+	}
+
+	DHGE_HANDOVER_JAP_to_WJW = {
+		icon = generic_political_discourse
+		visible = {
+			original_tag = JAP
+			date > 1940.3.30
+			has_global_flag = DHGE_WJW_established
+			WJW = { is_subject_of = ROOT }
+		}
+		available = {
+			date > 1940.3.30
+			has_global_flag = DHGE_WJW_established
+			any_state = {
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				custom_trigger_tooltip = {
+					tooltip = DHGE_HANDOVER_NOT_FRONTLINE_TT
+					NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
+				}
+				OR = {
+					state = 613 state = 868 state = 1620 state = 598 state = 1621 state = 596
+					state = 606 state = 749 state = 1525 state = 1622
+					state = 600 state = 620 state = 1768 state = 1769 state = 1770
+					state = 595 state = 1002 state = 592 state = 593 state = 1094 state = 1516
+					AND = {
+						NOT = { country_exists = NCG }
 						OR = {
-							state = 608 state = 1559 state = 609 state = 614 state = 597 state = 1034 state = 1446
-							state = 613 state = 598 state = 1621 state = 596 state = 606 state = 600 state = 620
-							state = 607 state = 595 state = 593 state = 592
+							state = 608 state = 1559 state = 609 state = 614
+							state = 597 state = 743 state = 1034 state = 1446
+							state = 615 state = 905 state = 1541 state = 607
 						}
 					}
-					add_core_of = WJW
-					set_state_controller_to = WJW
 				}
-				log = "DHGE_HANDOVER_EXECUTED overlord=JAP target=WJW date=[GetDateText]"
 			}
-			else_if = {
-				limit = { NRG = { is_subject_of = ROOT } }
-				every_state = {
-					limit = {
-						is_controlled_by = ROOT
-						NOT = { is_core_of = ROOT }
-						OR = { state = 613 state = 598 state = 1621 state = 596 state = 600 state = 606 }
+		}
+		cost = 10
+		days_re_enable = 90
+		ai_will_do = { factor = 80 }
+		complete_effect = {
+			every_state = {
+				limit = {
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+					NOT = { any_neighbor_state = { controller = { has_war_with = ROOT } } }
+					OR = {
+						state = 613 state = 868 state = 1620 state = 598 state = 1621 state = 596
+						state = 606 state = 749 state = 1525 state = 1622
+						state = 600 state = 620 state = 1768 state = 1769 state = 1770
+						state = 595 state = 1002 state = 592 state = 593 state = 1094 state = 1516
+						AND = {
+							NOT = { country_exists = NCG }
+							OR = {
+								state = 608 state = 1559 state = 609 state = 614
+								state = 597 state = 743 state = 1034 state = 1446
+								state = 615 state = 905 state = 1541 state = 607
+							}
+						}
 					}
-					add_core_of = NRG
-					set_state_controller_to = NRG
 				}
+				add_core_of = WJW
+				set_state_controller_to = WJW
 			}
-			else_if = {
-				limit = { NCG = { is_subject_of = ROOT } }
-				every_state = {
-					limit = {
-						is_controlled_by = ROOT
-						NOT = { is_core_of = ROOT }
-						OR = { state = 608 state = 1559 state = 609 state = 614 state = 597 state = 1034 state = 1446 }
-					}
-					add_core_of = NCG
-					set_state_controller_to = NCG
-				}
-			}
+			log = "DHGE_HANDOVER_EXECUTED overlord=JAP target=WJW date=[GetDateText]"
 		}
 	}
 

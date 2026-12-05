@@ -33,11 +33,12 @@ OUT_ROOT = ROOT / "release_standalone"
 OUT_MOD = OUT_ROOT / "ShatteredDawn"
 OUT_DOTMOD = OUT_ROOT / "dhge_standalone.mod"
 
-VERSION = "2.2.0-rc4"
+VERSION = "2.2.2"
 MOD_NAME = "Darkest Hour: Shattered Dawn"
 SUPPORTED_VERSION = "1.20.*"
 
 SKIP_REL = {"descriptor.mod"}
+STRAY_ROOT_AUDIT_FILES = frozenset({"loc_breaks.tsv", "loc_missing.tsv"})
 EXTRA_REPLACE_PATHS = ["common/scripted_guis"]
 COLD_BACKUP_BASE = ROOT / "_cold_backup" / "ShatteredDawn_v202_raw"
 
@@ -211,7 +212,7 @@ def build_manifest(
                 fp = dp / fn
                 rel = fp.relative_to(src_root).as_posix()
                 rel_l = rel.lower()
-                if rel_l in SKIP_REL:
+                if rel_l in SKIP_REL or is_stray_root_audit_file(rel_l):
                     continue
                 if layer_name != "MOD" and rel_l == "thumbnail.png":
                     continue
@@ -240,6 +241,11 @@ def is_prunable_stale_dhge_file(rel_l: str) -> bool:
     return fname.startswith(("dhge_", "zzz_dhge_"))
 
 
+def is_stray_root_audit_file(rel_l: str) -> bool:
+    """Return True for stray root-level audit TSV artifacts that must never ship in a release."""
+    return rel_l in STRAY_ROOT_AUDIT_FILES or ("/" not in rel_l and rel_l.endswith(".tsv"))
+
+
 def build_standalone(
     preserve_base: bool = False,
     version: str = VERSION,
@@ -265,7 +271,7 @@ def build_standalone(
                     fp = dp / fn
                     rel = fp.relative_to(source_base).as_posix()
                     rel_l = rel.lower()
-                    if is_prunable_stale_dhge_file(rel_l):
+                    if is_prunable_stale_dhge_file(rel_l) or is_stray_root_audit_file(rel_l):
                         continue
                     seed_tasks.append((fp, out_mod / rel, False))
             with ThreadPoolExecutor(max_workers=8) as ex:
@@ -298,7 +304,7 @@ def build_standalone(
                 fp = dp / fn
                 rel = fp.relative_to(mod_dir).as_posix()
                 rel_l = rel.lower()
-                if rel_l in SKIP_REL:
+                if rel_l in SKIP_REL or is_stray_root_audit_file(rel_l):
                     continue
                 mod_manifest[rel_l] = (fp, out_mod / rel)
 
@@ -315,7 +321,7 @@ def build_standalone(
                 rel_l = fp.relative_to(out_mod).as_posix().lower()
                 if rel_l in ("descriptor.mod", "credits_and_attribution.md") or rel_l in mod_manifest:
                     continue
-                if is_prunable_stale_dhge_file(rel_l):
+                if is_prunable_stale_dhge_file(rel_l) or is_stray_root_audit_file(rel_l):
                     fp.unlink()
                     pruned += 1
                 else:
@@ -373,6 +379,13 @@ def build_standalone(
                 else:
                     skipped += 1
         total_files = len(canonical) + 1
+
+    # Explicitly remove any stray root audit TSV artifacts regardless of build mode
+    if out_mod.is_dir():
+        for root_fp in sorted(out_mod.iterdir()):
+            if root_fp.is_file() and is_stray_root_audit_file(root_fp.name.lower()):
+                root_fp.unlink()
+                pruned += 1
 
     # Apply minimal surgical fixes for upstream DH runtime bugs (idempotent)
     upstream_patched = patch_dh_upstream_bugs(out_mod)
@@ -514,7 +527,7 @@ def verify_standalone(
         if not src.is_file():
             continue
         rel = src.relative_to(mod_dir).as_posix()
-        if rel.lower() == "descriptor.mod":
+        if rel.lower() == "descriptor.mod" or is_stray_root_audit_file(rel.lower()):
             continue
         dst = out_mod / rel
         if not dst.is_file():
@@ -535,6 +548,11 @@ def verify_standalone(
 
     if (out_mod / "common/bookmarks/DHGE_1933_expanded.txt").exists():
         errors.append("Stale dual-bookmark common/bookmarks/DHGE_1933_expanded.txt still exists in standalone!")
+
+    if out_mod.is_dir():
+        for root_fp in sorted(out_mod.iterdir()):
+            if root_fp.is_file() and is_stray_root_audit_file(root_fp.name.lower()):
+                errors.append(f"Stray root audit artifact present in standalone: {root_fp.name}")
 
     try:
         import sys as _sys

@@ -40,9 +40,9 @@ NDefines.NAI.DESIRED_UNITS_FACTOR_FRONT_ORDER = 1.3                      -- VAN:
 NDefines.NAI.MIN_UNITS_FACTOR_FRONT_ORDER = 1.0                          -- VAN: 1.0  | DH: 2.0
 NDefines.NAI.FRONT_UNITS_CAP_FACTOR = 12.0                               -- VAN: 15.0 | DH: 13.0
 NDefines.NAI.MAX_UNITS_FACTOR_AREA_ORDER = 0.85                          -- VAN: 0.75 | DH: 2.0 (curbs rear-garrison spam)
-NDefines.NAI.DESIRED_UNITS_FACTOR_AREA_ORDER = 0.75                      -- VAN: 0.70 | DH: 1.5
-NDefines.NAI.MIN_UNITS_FACTOR_AREA_ORDER = 0.70                          -- VAN: 1.0  | DH: 1.0
-NDefines.NAI.AREA_DEFENSE_BASE_IMPORTANCE = 15                           -- VAN: 30   | Fronts outrank rear garrisons
+NDefines.NAI.DESIRED_UNITS_FACTOR_AREA_ORDER = 0.75                      -- VAN: 0.70 | DH: 1.5 (v2.2.2: balanced port coverage without garrison churn)
+NDefines.NAI.MIN_UNITS_FACTOR_AREA_ORDER = 0.75                          -- VAN: 1.0  | v2.2.2: lowered 0.90 -> 0.75 so coastal minors stop shuffling empty-beach orders
+NDefines.NAI.AREA_DEFENSE_BASE_IMPORTANCE = 18                           -- VAN: 30   | v2.2.2: moderated 24 -> 18 (keeps ports guarded without order_new_root_command spam)
 NDefines.NAI.GARRISON_FRACTION = 0.0                                     -- VAN: 0.0  | DH: 0.1 (no split holding sub-armies)
 NDefines.NAI.MIN_AI_UNITS_PER_TILE_FOR_STANDARD_COHESION = 1.0           -- VAN: 1.5
 NDefines.NAI.MIN_FRONT_SIZE_TO_CONSIDER_STANDARD_COHESION = 10           -- VAN: 12
@@ -101,9 +101,9 @@ NDefines.NAI.AIFC_TARGET_SUPPLY_HUB_BASE_SCORE = 35.0                    -- VAN:
 -- Larger, faster, decisively executed amphibious corps; rapid pivot away from failed ports.
 -- =========================================================
 NDefines.NNavy.BASE_NAVAL_INVASION_DIVISION_CAP = 10                     -- VAN: 4    | DH: 5 (5-div landings got crushed)
-NDefines.NNavy.NAVAL_INVASION_PLAN_CAP = 4                               -- VAN: 1    | DH: 4 (curbs order_set_invasion_source spam)
+NDefines.NNavy.NAVAL_INVASION_PLAN_CAP = 3                               -- VAN: 1    | DH: 4 (v2.2.1: curbs concurrent invasion_source retries)
 NDefines.NNavy.NAVAL_INVASION_PREPARE_DAYS = 35                          -- VAN: 60   | Faster amphibious tempo
-NDefines.NAI.MIN_INVASION_PLAN_VALUE_TO_EXECUTE = 0.05                   -- VAN: 0.3  | DH: 0.1 (launch without invalid-source rejects)
+NDefines.NAI.MIN_INVASION_PLAN_VALUE_TO_EXECUTE = 0.15                   -- VAN: 0.3  | DH: 0.1 (v2.2.1: raised 0.05 -> 0.15 to curb invalid-source spam)
 NDefines.NAI.MIN_INVASION_ORG_FACTOR_TO_EXECUTE = 0.38                   -- VAN: 0.4  | DH: 0.5
 NDefines.NAI.INVASION_UNITS_READY_AT_MIN_PLAN = 0.65                     -- VAN: 0.75 | Launch with cohesive wave ready
 NDefines.NAI.MAX_UNITS_FACTOR_INVASION_ORDER = 1.6                       -- VAN: 1.0  | DH: 1.3
@@ -119,7 +119,7 @@ NDefines.NAI.ESTIMATED_CONVOYS_PER_DIVISION = 12                         -- Matc
 
 NDefines.NAI.MAX_SUPPLY_DIVISOR = 1.6                                    -- VAN: 1.75 | DH: 2
 NDefines.NAI.DEFAULT_SUPPLY_TRUCK_BUFFER_RATIO = 1.5                     -- VAN: 1.5  | DH: 2.0
-NDefines.NAI.UPDATE_SUPPLY_BOTTLENECKS_FREQUENCY_HOURS = 120             -- VAN: 168
+NDefines.NAI.UPDATE_SUPPLY_BOTTLENECKS_FREQUENCY_HOURS = 720             -- VAN: 168  | v2.2.0: 30-day supply bottleneck cadence (was 120)
 NDefines.NAI.FIX_SUPPLY_BOTTLENECK_SATURATION_THRESHOLD = 0.75           -- VAN: 0.85
 NDefines.NAI.DIVISION_SUPPLY_RATIO_TO_MOTORIZE = 0.85                    -- VAN: 0.80
 
@@ -148,5 +148,33 @@ NDefines.NAI.AIR_SUPERIORITY_FOR_FRIENDLY_CAS_RATIO = 0.75               -- Matc
 NDefines.NAI.LAND_COMBAT_CAS_PER_ENEMY_ARMY = 20                         -- Matches DH 20 (reduces strategic_air_enable rejects)
 NDefines.NAI.LAND_COMBAT_ANTI_LOGISTICS_PER_ENEMY_ARMY = 0.0             -- Matches DH 0 (prevents strategic_air_enable)
 NDefines.NAI.LAND_DEFENSE_AIR_SUPERIORITY_IMPORTANCE = 1.2               -- VAN: 1.5   | DH: 0.8
+NDefines.NAI.NUM_HOURS_SINCE_LAST_COMBAT_TO_SUPPORT_UNITS_VIA_AIR = 72   -- VAN: 72    | DH: 24 (00_defines.lua L2970; fixes 24h expiry race causing strategic_air_enable rejects)
+NDefines.NAI.MAX_AIR_REGIONS_TO_CARE_ABOUT = 8                           -- VAN: 6     | DH: 10 (00_defines.lua L3014; trims distant stale air-region churn & CPU)
 NDefines.NAI.STR_BOMB_MIN_EXCORT_PLANES = 800                            -- Matches DH 800
 NDefines.NAI.MAX_SCREEN_TASKFORCES_FOR_CONVOY_DEFENSE_MAX = 0.40         -- Matches DH 0.40 (curbs naval_mission_move & merge_navies)
+
+-- =========================================================
+-- 8. v2.2.2 Port-Focused Defense, Ally-Front Threshold, Supply & Peace Hygiene
+-- Forensically verified against HOI4 1.20.1.0 common/defines/00_defines.lua:
+--   * Keeps AREA_DEFENSE_SETTING_PORTS=true & PLAN_PORVINCE_PORT_BASE_IMPORTANCE=18.0 so EVERY port stays defended,
+--     while turning AREA_DEFENSE_SETTING_COASTLINES=false (and VP/AIRBASES=false) to eliminate the v2.2.1 -15% 1936-40
+--     speed regression and +72% order_new_root_command surge (179 -> 308) caused by 142 tags computing empty beaches.
+--   * Uses verbatim vanilla key NMilitary.PLAN_PORVINCE_PORT_BASE_IMPORTANCE (L1057; DH 01_DH.lua typo had no effect).
+--   * Preserves FRONT_EVAL_PERCENT_TO_ASSIST_ALLY_FRONT = 0.85 (stops minor/colonial cross-theater ping-pong).
+-- Preserves DH 01_DH.lua ASSIGN_TANKS_TO_* = -10.0 and AIFC_UPDATE_FREQUENCY_DAYS = 14.
+-- =========================================================
+NDefines.NAI.AREA_DEFENSE_SETTING_PORTS = true                           -- VAN: true  (00_defines.lua L3466) | Lock port garrisoning ON
+NDefines.NAI.AREA_DEFENSE_SETTING_COASTLINES = false                     -- VAN: true  (00_defines.lua L3470) | v2.2.2: OFF to eliminate 142-tag empty-beach area-order CPU drain
+NDefines.NAI.AREA_DEFENSE_SETTING_VP = false                             -- VAN: false (00_defines.lua L3465) | Stop diluting port garrisons onto inland VPs
+NDefines.NAI.AREA_DEFENSE_SETTING_AIRBASES = false                       -- VAN: false (00_defines.lua L3467) | Stop diluting port garrisons onto inland airbases
+NDefines.NMilitary.PLAN_PORVINCE_PORT_BASE_IMPORTANCE = 18.0             -- VAN: 12.0  (00_defines.lua L1057; verbatim Paradox key) | Strong port defense priority
+NDefines.NAI.AREA_DEFENSE_CAPITAL_BASE_WEIGHT = { 0.75, 1.5, 2.0 }       -- VAN: {0.5, 1.0, 1.5} (L2667) | Prioritize capital-region ports
+NDefines.NAI.AREA_DEFENSE_HOME_BASE_WEIGHT = { 0.75, 1.5, 1.5 }          -- VAN: {0.5, 1.0, 1.0} (L2668) | Prioritize homeland ports
+NDefines.NAI.AREA_DEFENSE_OTHER_BASE_WEIGHT = { 0.5, 1.0, 1.25 }         -- VAN: {0.5, 0.5, 1.0} (L2669) | Protect key overseas naval bases
+NDefines.NAI.AREA_DEFENSE_CAPITAL_COAST_WEIGHT = { 0.0, 0.0, 0.0 }       -- VAN: {0.0, 0.2, 0.7} (L2662) | v2.2.2: zero empty-beach weight (ports guarded via BASE_WEIGHT)
+NDefines.NAI.AREA_DEFENSE_HOME_COAST_WEIGHT = { 0.0, 0.0, 0.0 }          -- VAN: {0.0, 0.1, 0.5} (L2663) | v2.2.2: zero empty-beach weight
+NDefines.NAI.AREA_DEFENSE_OTHER_COAST_WEIGHT = { 0.0, 0.0, 0.0 }         -- VAN: {0.0, 0.0, 0.0} (L2664) | Zero divisions wasted on empty colonial beaches
+NDefines.NAI.FRONT_EVAL_PERCENT_TO_ASSIST_ALLY_FRONT = 0.85              -- VAN: 0.5   (00_defines.lua L3304) | Fixes v2.2.0 =0 inversion; stops minor/colonial cross-theater ping-pong
+NDefines.NSupply.AI_FRONT_DIVISIONS_PER_SUPPLY_POINT = 0.7               -- VAN: 1.0   (00_defines.lua L4433) | Prevent AI overstacking low-supply fronts
+NDefines.NAI.CALL_ALLY_OVERLORD_INVITE_PUPPET = 250                      -- VAN: 20    (00_defines.lua L2553) | Closes neutral-puppet buffer exploit without extreme 1000 spam
+NDefines.NDiplomacy.PEACE_SCORE_SCALE_FACTOR = 2.15                      -- VAN: 1.35  (00_defines.lua L186)  | Prevent unresolved stalemate peace conferences

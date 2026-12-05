@@ -55,6 +55,36 @@ V11_QUALITY_TREES = {
     "DHGE_aus_focus.txt",
     "DHGE_cze_focus.txt",
 }
+V21_OVERHAUL_TREES = {
+    "DHGE_china_collab_focus.txt",
+    "DHGE_shared_colonial_modules.txt",
+    "DHGE_sov_red_focus.txt",
+    "DHGE_sov_white_focus.txt",
+    "DHGE_tur_focus.txt",
+    "DHGE_ita_focus.txt",
+    "DHGE_prc_focus.txt",
+    "DHGE_fra_focus.txt",
+    "DHGE_eng_focus.txt",
+}
+V22_ZERO_SHORT_TREES = V21_OVERHAUL_TREES - {"DHGE_china_collab_focus.txt"}
+MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
+SGUI_V220_STRICT_FILES = frozenset(
+    {
+        "DHGE_auto_hub_gui.txt",
+        "DHGE_redux_gui.txt",
+        "DHGE_topbar_resources_gui.txt",
+        "DHGE_crisis_council_gui.txt",
+        "DHGE_parliament_gui.txt",
+        "DHGE_coalition_gui.txt",
+    }
+)
+SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v300_")
+STATE_DYNMOD_STRICT_FILES = frozenset(
+    {
+        "DHGE_annexation_modifiers.txt",
+        "DHGE_patronage_modifiers.txt",
+    }
+)
 ALLOWED_REPLACE_LOC_PATHS = {
     "localisation/english/replace/zzz_dhge_frontend_replace_l_english.yml",
     "localisation/simp_chinese/replace/zzz_dhge_frontend_replace_l_simp_chinese.yml",
@@ -206,6 +236,33 @@ ALLOWED_COLLISION_PATHS = {
     "gfx/interface/mapmode/mapmode_main_bg.dds",
     "gfx/interface/mapmode/map_modes_bg.dds",
     "gfx/interface/stateview/stateview_bg.dds",
+    # v2.1.0 Foundation B (Tech & Economy) DH-base overrides (7 files)
+    "common/buildings/00_buildings.txt",
+    "interface/countrytechtreeview.gui",
+    "common/technologies/industry_and_resources.txt",
+    "common/technologies/sea_screens.txt",
+    "common/technologies/sea_capital_ships.txt",
+    "common/technologies/electronics.txt",
+    "common/units/equipment/upgrades/naval_upgrades.txt",
+    # v2.1.0 Foundation C (Diplomacy, Factions & Peace) DH-base overrides (6 files)
+    "common/ideas/_foreign_policy.txt",
+    "common/factions/goals/faction_goals_short_term.txt",
+    "common/factions/goals/faction_goals_medium_term.txt",
+    "common/factions/goals/faction_goals_long_term.txt",
+    "common/factions/rules/groups/rule_groups.txt",
+    "common/peace_conference/cost_modifiers/00_generic_peace.txt",
+    # v2.1.0 Foundations A & D (Autonomy, Subject Manager & Continuous Focus) DH-base overrides (11 files)
+    "common/autonomous_states/00_generic_colony.txt",
+    "common/autonomous_states/01_generic_protectorate.txt",
+    "common/autonomous_states/00_ger_reichskommissariat.txt",
+    "common/autonomous_states/00_ger_reichsprotectorate.txt",
+    "common/autonomous_states/01_ger_militarverwaltung.txt",
+    "common/autonomous_states/02_ger_mitstreiter.txt",
+    "common/autonomous_states/02_jap_imperial_associate.txt",
+    "common/autonomous_states/01_usa_insular_government.txt",
+    "common/scripted_effects/_subject_manager_scripted_effects.txt",
+    "common/scripted_localisation/_subject_manager_scripted_localisation.txt",
+    "common/continuous_focus/generic.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -681,7 +738,7 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             return True
     elif rel_l.startswith("gfx/flags/") and fname.endswith(".tga"):
         stem = fname[:-4]
-        if stem in overlay_tags_lower or stem in ("kor_govgen", "twg_govgen"):
+        if stem in overlay_tags_lower or stem in ("kor_govgen", "twg_govgen", "eri_fascist", "eri_authoritarian"):
             return True
         if any(stem.startswith(f"{t}_") for t in overlay_tags_lower):
             return True
@@ -894,13 +951,17 @@ def check_mod(
     combined_triggers = dh_idx_all["scripted_triggers"] | mod_idx_new["scripted_triggers"]
     valid_scope_iterators = load_valid_scope_iterators(game_dir)
 
-    # Index DH valid subunits and sprite textures (for [subunit] & [focus-icon-type] checks)
+    # Index DH + mod valid subunits and sprite textures (for [subunit] & [focus-icon-type] checks)
     valid_subunits: set[str] = set()
     if (dh_dir / "common" / "units").is_dir():
         for uf in (dh_dir / "common" / "units").glob("*.txt"):
             if is_standalone_base and uf.name.lower().startswith("dhge_"):
                 continue
             for m_su in re.finditer(r"^\t([a-z][a-z0-9_]+)\s*=\s*\{", uf.read_text(encoding="utf-8", errors="ignore"), re.M):
+                valid_subunits.add(m_su.group(1))
+    if (mod_dir / "common" / "units").is_dir():
+        for uf in (mod_dir / "common" / "units").glob("*.txt"):
+            for m_su in re.finditer(r"^\t([a-z][a-z0-9_]+)\s*=\s*\{", uf.read_text(encoding="utf-8-sig", errors="ignore"), re.M):
                 valid_subunits.add(m_su.group(1))
     # Index DH valid sub-ideologies and concrete equipment IDs
     valid_sub_ideologies: set[str] = set()
@@ -1093,9 +1154,9 @@ def check_mod(
 
         if not is_override:
             abs_x = resolve_abs_x(fid, focus_pos_map)
-            if abs_x is not None and abs_x > MAX_SAFE_FOCUS_X:
+            if abs_x is not None and abs(abs_x) > MAX_SAFE_FOCUS_X:
                 errors.append(
-                    f"[focus-layout] {rel} ({fid}): resolved x={abs_x} exceeds DH safe clickable limit {MAX_SAFE_FOCUS_X} (M0-4 P4)"
+                    f"[focus-layout] {rel} ({fid}): resolved x={abs_x} (abs={abs(abs_x)}) exceeds DH safe clickable limit {MAX_SAFE_FOCUS_X} (M0-4 P4)"
                 )
             for icon_node in get_nodes(kids, "icon"):
                 if isinstance(icon_node.value, str):
@@ -1133,17 +1194,18 @@ def check_mod(
                     if eid and not is_ev_override:
                         register_new_id("events", eid, rel, dh_idx_all["events"])
 
-    # Ideas in mod
+    # Ideas in mod (allowlisted DH override files skip DH-collision/prefix checks)
     ideas_dir = mod_dir / "common" / "ideas"
     if ideas_dir.is_dir():
         for fp in sorted(ideas_dir.glob("*.txt")):
             rel = rel_posix(fp, mod_dir)
+            is_idea_override = rel.lower() in ALLOWED_COLLISION_PATHS
             for ib in get_nodes(parse_file(fp), "ideas"):
                 for cat in children_of(ib):
                     if not isinstance(cat.value, list):
                         continue
                     for idea in children_of(cat):
-                        if idea.key and isinstance(idea.value, list):
+                        if idea.key and isinstance(idea.value, list) and not is_idea_override:
                             register_new_id("ideas", idea.key, rel, dh_idx_all["ideas"])
 
     # Decisions & categories in mod
@@ -1151,18 +1213,20 @@ def check_mod(
     if dec_dir.is_dir():
         for fp in sorted(dec_dir.glob("*.txt")):
             rel = rel_posix(fp, mod_dir)
+            is_dec_override = rel.lower() in ALLOWED_COLLISION_PATHS
             for cat in parse_file(fp):
                 if cat.key and isinstance(cat.value, list):
                     for dec in children_of(cat):
-                        if dec.key and isinstance(dec.value, list):
+                        if dec.key and isinstance(dec.value, list) and not is_dec_override:
                             register_new_id("decisions", dec.key, rel, dh_idx_all["decisions"])
 
     cat_dir = dec_dir / "categories"
     if cat_dir.is_dir():
         for fp in sorted(cat_dir.glob("*.txt")):
             rel = rel_posix(fp, mod_dir)
+            is_cat_override = rel.lower() in ALLOWED_COLLISION_PATHS
             for cat in parse_file(fp):
-                if cat.key and isinstance(cat.value, list):
+                if cat.key and isinstance(cat.value, list) and not is_cat_override:
                     register_new_id("decision_categories", cat.key, rel, dh_idx_all["decision_categories"])
 
     # Scripted effects & triggers in mod
@@ -1174,11 +1238,12 @@ def check_mod(
         if d.is_dir():
             for fp in sorted(d.glob("*.txt")):
                 rel = rel_posix(fp, mod_dir)
+                is_sc_override = rel.lower() in ALLOWED_COLLISION_PATHS
                 for n in parse_file(fp):
-                    if n.key and isinstance(n.value, list):
+                    if n.key and isinstance(n.value, list) and not is_sc_override:
                         register_new_id(kind, n.key, rel, dh_idx_all[kind])
 
-    # Performance check on on_actions
+    # Performance & pulse-guard check on on_actions
     oa_dir = mod_dir / "common" / "on_actions"
     if oa_dir.is_dir():
         for fp in sorted(oa_dir.glob("*.txt")):
@@ -1186,7 +1251,17 @@ def check_mod(
             for oa in get_nodes(parse_file(fp), "on_actions"):
                 for hook_node in children_of(oa):
                     if hook_node.key and (hook_node.key == "on_daily" or hook_node.key.startswith("on_daily_")):
-                        errors.append(f"[perf] {rel}: '{hook_node.key}' is forbidden; use on_weekly or on_monthly")
+                        errors.append(
+                            f"[perf] [pulse-guard] {rel}: '{hook_node.key}' is forbidden; use on_weekly or on_monthly"
+                        )
+                    elif hook_node.key in ("on_weekly", "on_monthly"):
+                        for eff_node in get_nodes(children_of(hook_node), "effect"):
+                            for direct_child in children_of(eff_node):
+                                if direct_child.key in ("every_country", "every_state"):
+                                    errors.append(
+                                        f"[pulse-guard] {rel} (line {direct_child.line}): unguarded '{direct_child.key}' "
+                                        f"directly inside global '{hook_node.key}.effect'; wrap in an explicit guard/filter"
+                                    )
 
     # Character small-portrait historical identity check (forbid borrowing another person's face)
     char_dir = mod_dir / "common" / "characters"
@@ -1424,6 +1499,7 @@ def check_mod(
                     and not target.startswith(f"global.{PREFIX}")
                     and not target.startswith("var:")
                     and target not in hooks
+                    and not (rel_l.startswith("common/map_modes/") and target in MAP_MODE_ENGINE_TEMP_VARS)
                 ):
                     errors.append(
                         f"[prefix] {rel} (line {n.line}): {n.key} target '{target}' lacks '{PREFIX}' prefix "
@@ -1481,12 +1557,20 @@ def check_mod(
     if valid_120_mods and (mod_dir / "common" / "ideas").is_dir():
         for ifp in sorted((mod_dir / "common" / "ideas").glob("*.txt")):
             irel = rel_posix(ifp, mod_dir)
-            for mn in walk_nodes(parse_file(ifp)):
-                if mn.key == "modifier" and isinstance(mn.value, list):
-                    for ch in children_of(mn):
-                        if ch.key and ch.op == "=" and not isinstance(ch.value, list):
-                            if ch.key not in valid_120_mods and not ch.key.startswith("custom_modifier"):
-                                errors.append(f"[modifier-120] {irel} (line {ch.line}): unknown HOI4 1.20 modifier '{ch.key}'")
+            for ib in get_nodes(parse_file(ifp), "ideas"):
+                for cat in children_of(ib):
+                    if not isinstance(cat.value, list):
+                        continue
+                    for idea in children_of(cat):
+                        if not isinstance(idea.value, list):
+                            continue
+                        # Check ONLY direct idea-level modifier = { ... } blocks (skip ai_will_do = { modifier = { ... } } weight blocks)
+                        for mn in get_nodes(children_of(idea), "modifier"):
+                            if isinstance(mn.value, list):
+                                for ch in children_of(mn):
+                                    if ch.key and ch.op == "=" and not isinstance(ch.value, list):
+                                        if ch.key not in valid_120_mods and not ch.key.startswith("custom_modifier"):
+                                            errors.append(f"[modifier-120] {irel} (line {ch.line}): unknown HOI4 1.20 modifier '{ch.key}'")
 
     valid_tech_cats: set[str] = set()
     if (dh_dir / "common" / "technology_tags").is_dir():
@@ -1739,25 +1823,44 @@ def check_mod(
                 continue
             nf_txt = nf_fp.read_text(encoding="utf-8-sig", errors="replace")
             is_v11_quality = nf_fp.name in V11_QUALITY_TREES
+            is_v21_overhaul = nf_fp.name in V21_OVERHAUL_TREES
+            is_v22_zero_short = nf_fp.name in V22_ZERO_SHORT_TREES
             if is_v11_quality:
                 v11_tree_focus_ids[nf_fp.name] = []
+            v21_file_focus_ids: Counter[str] = Counter()
+            if is_v21_overhaul and re.search(r"\bkeep_completed\s*=\s*no\b", re.sub(r"#[^\n]*", "", nf_txt)):
+                errors.append(
+                    f"[v21-overhaul-guard] common/national_focus/{nf_fp.name}: forbidden 'keep_completed = no' on V21_OVERHAUL_TREES"
+                )
             if re.search(r"\bicon\s*=\s*GFX_DHGE_goal_", nf_txt):
                 errors.append(
                     f"[focus-icon-art] common/national_focus/{nf_fp.name}: uses flat placeholder GFX_DHGE_goal_* icon; use verified DH native goal sprites"
                 )
             parsed_nf = parse_file(nf_fp)
             shared_tiny_fids: list[str] = []
+            shared_short_fids: list[str] = []
             for tnode in parsed_nf:
                 if tnode.key in ("shared_focus", "joint_focus") and isinstance(tnode.value, list):
                     fkids = children_of(tnode)
                     fid = first_scalar(fkids, "id") or "?"
                     if is_v11_quality and fid != "?":
                         v11_tree_focus_ids[nf_fp.name].append(fid)
+                    if is_v21_overhaul and fid != "?":
+                        v21_file_focus_ids[fid] += 1
+                        f_xy_v21 = resolve_abs_xy(fid, focus_xy_map)
+                        if f_xy_v21 is not None and abs(f_xy_v21[0]) > MAX_SAFE_FOCUS_X:
+                            errors.append(
+                                f"[v21-overhaul-guard] common/national_focus/{nf_fp.name} ({fid}): "
+                                f"resolved abs(x)={abs(f_xy_v21[0])} exceeds MAX_SAFE_FOCUS_X ({MAX_SAFE_FOCUS_X})"
+                            )
                     cv = first_scalar(fkids, "cost")
                     if cv:
                         try:
-                            if float(cv) <= 6.0:
+                            cval_s = float(cv)
+                            if cval_s <= 6.0:
                                 shared_tiny_fids.append(f"{fid}(cost={cv})")
+                            if cval_s <= 14.0:
+                                shared_short_fids.append(f"{fid}(cost={cv})")
                         except ValueError:
                             pass
                     for eff_k in ("completion_reward", "select_effect"):
@@ -1812,6 +1915,14 @@ def check_mod(
                     fid = first_scalar(fkids, "id") or "?"
                     if is_v11_quality and fid != "?":
                         v11_tree_focus_ids[nf_fp.name].append(fid)
+                    if is_v21_overhaul and fid != "?":
+                        v21_file_focus_ids[fid] += 1
+                        f_xy_v21 = resolve_abs_xy(fid, focus_xy_map)
+                        if f_xy_v21 is not None and abs(f_xy_v21[0]) > MAX_SAFE_FOCUS_X:
+                            errors.append(
+                                f"[v21-overhaul-guard] common/national_focus/{nf_fp.name} ({tid}/{fid}): "
+                                f"resolved abs(x)={abs(f_xy_v21[0])} exceeds MAX_SAFE_FOCUS_X ({MAX_SAFE_FOCUS_X})"
+                            )
                     cv = first_scalar(fkids, "cost")
                     if cv:
                         try:
@@ -1851,6 +1962,16 @@ def check_mod(
                     errors.append(
                         f"[focus-cost-guard] common/national_focus/{nf_fp.name} ({tid}): {len(tiny_fids)} focus(es) have cost<=6 (DH FOCUS_POINT_DAYS=1): {tiny_fids[:6]}"
                     )
+                if is_v22_zero_short and short_fids:
+                    errors.append(
+                        f"[v21-overhaul-guard] common/national_focus/{nf_fp.name} ({tid}): "
+                        f"{len(short_fids)} focus(es) <=14d forbidden on v2.2.0 certified overhaul tree: {short_fids[:6]}"
+                    )
+                elif is_v21_overhaul and len(f_nodes) > 0 and (len(short_fids) / len(f_nodes)) > 0.20:
+                    errors.append(
+                        f"[v21-overhaul-guard] common/national_focus/{nf_fp.name} ({tid}): <=14d focus ratio "
+                        f"{len(short_fids)}/{len(f_nodes)} ({len(short_fids) * 100.0 / len(f_nodes):.1f}%) exceeds 20% cap on V21_OVERHAUL_TREES"
+                    )
                 if len(f_nodes) >= 20 and (len(short_fids) / len(f_nodes)) > 0.30:
                     errors.append(
                         f"[focus-cost-guard] common/national_focus/{nf_fp.name} ({tid}): <=14d focus ratio "
@@ -1860,6 +1981,17 @@ def check_mod(
                     errors.append(
                         f"[hist-path-guard] common/national_focus/{nf_fp.name} ({tid}): multi-branch political tree lacks is_historical_focus_on AI lock"
                     )
+            if is_v21_overhaul:
+                dup_v21_fids = sorted(k for k, c in v21_file_focus_ids.items() if c > 1)
+                if dup_v21_fids:
+                    errors.append(
+                        f"[v21-overhaul-guard] common/national_focus/{nf_fp.name}: duplicate focus ID(s): {dup_v21_fids[:8]}"
+                    )
+            if is_v22_zero_short and shared_short_fids:
+                errors.append(
+                    f"[v21-overhaul-guard] common/national_focus/{nf_fp.name}: "
+                    f"{len(shared_short_fids)} shared_focus(es) <=14d forbidden on v2.2.0 certified overhaul tree: {shared_short_fids[:6]}"
+                )
             if shared_tiny_fids:
                 errors.append(
                     f"[focus-cost-guard] common/national_focus/{nf_fp.name}: {len(shared_tiny_fids)} shared_focus(es) have cost<=6 (DH FOCUS_POINT_DAYS=1): {shared_tiny_fids[:6]}"
@@ -1960,6 +2092,9 @@ def check_mod(
     if sgui_dir.is_dir():
         for sg_fp in sorted(sgui_dir.glob("DHGE_*.txt")):
             sg_rel = rel_posix(sg_fp, mod_dir)
+            is_strict_v220_sgui = sg_fp.name in SGUI_V220_STRICT_FILES or sg_fp.name.startswith(
+                SGUI_V220_STRICT_PREFIXES
+            )
             for root_n in parse_file(sg_fp):
                 if root_n.key != "scripted_gui":
                     continue
@@ -1970,6 +2105,21 @@ def check_mod(
                     ctx = first_scalar(wkids, "context_type")
                     dirty_var = first_scalar(wkids, "dirty")
                     eff_nodes = get_nodes(wkids, "effects")
+                    if is_strict_v220_sgui:
+                        if not dirty_var:
+                            errors.append(
+                                f"[sgui-dirty-guard] {sg_rel} ({win_n.key}): missing required 'dirty = <var>' "
+                                f"on player-facing v2.2.0+ scripted GUI"
+                            )
+                        ai_en_nodes = get_nodes(wkids, "ai_enabled")
+                        ai_always_no = any(
+                            first_scalar(children_of(an), "always") == "no" for an in ai_en_nodes
+                        )
+                        if not ai_always_no:
+                            errors.append(
+                                f"[sgui-dirty-guard] {sg_rel} ({win_n.key}): missing required "
+                                f"'ai_enabled = {{ always = no }}' on player-facing v2.2.0+ scripted GUI"
+                            )
                     if ctx == "player_context" and dirty_var and eff_nodes:
                         has_click = any(
                             c.key and c.key.endswith("_click")
@@ -2048,20 +2198,41 @@ def check_mod(
     # 7h. [colors-guard] If mod overrides common/countries/colors.txt, ensure all DH TAG color entries are preserved
     mod_colors_fp = mod_dir / "common" / "countries" / "colors.txt"
     dh_colors_fp = dh_dir / "common" / "countries" / "colors.txt"
+    dh_color_tags: set[str] = set()
+    mod_color_tags: set[str] = set()
+    if mod_colors_fp.is_file():
+        mod_color_tags = {
+            n.key
+            for n in parse_file(mod_colors_fp)
+            if n.key and isinstance(n.value, list) and re.fullmatch(r"[A-Z0-9]{3}", n.key)
+        }
     if mod_colors_fp.is_file() and dh_colors_fp.is_file():
         dh_color_tags = {
-            n.key for n in parse_file(dh_colors_fp) if n.key and re.fullmatch(r"[A-Z0-9]{3}", n.key)
+            n.key
+            for n in parse_file(dh_colors_fp)
+            if n.key and isinstance(n.value, list) and re.fullmatch(r"[A-Z0-9]{3}", n.key)
         }
         if is_standalone_base:
             dh_color_tags -= standalone_overlay_tags
-        mod_color_tags = {
-            n.key for n in parse_file(mod_colors_fp) if n.key and re.fullmatch(r"[A-Z0-9]{3}", n.key)
-        }
         dropped_colors = sorted(dh_color_tags - mod_color_tags)
         if dropped_colors:
             errors.append(
                 f"[colors-guard] common/countries/colors.txt dropped {len(dropped_colors)} DH TAG color(s): {dropped_colors[:10]}"
             )
+
+    # 7h-2. [dynamic-color-guard] Verify all 50 dynamic country slots D01..D50 exist in mod colors.txt
+    if mod_colors_fp.is_file():
+        expected_dyn_colors = {f"D{i:02d}" for i in range(1, 51)}
+        if (
+            (mod_color_tags & expected_dyn_colors)
+            or (dh_color_tags & expected_dyn_colors)
+            or len(mod_color_tags) >= 50
+        ):
+            missing_dyn_colors = sorted(expected_dyn_colors - mod_color_tags)
+            if missing_dyn_colors:
+                errors.append(
+                    f"[dynamic-color-guard] common/countries/colors.txt missing {len(missing_dyn_colors)} dynamic country color slot(s) (D01..D50): {missing_dyn_colors[:10]}"
+                )
 
     # 7i. [tag-collision-guard] Verify custom static TAGs never collide with DH tags/aliases & NEA is never in dominions
     dh_reserved_tags: set[str] = set()
@@ -2094,6 +2265,129 @@ def check_mod(
                 errors.append(
                     f"[tag-collision-guard] {dom_rel} binds 'tag = NEA' (DH Northeastern Army China, NOT Newfoundland!)"
                 )
+
+    # 7j. [cosmetic-tag-collision] Verify set_cosmetic_tag never collides with static TAGs, dynamic D01..D50, or non-cosmetic DH aliases
+    def _alias_declares_self_cosmetic(alias_node: Node, alias_key: str, in_not: bool = False) -> bool:
+        if not isinstance(alias_node.value, list):
+            return False
+        for ch in alias_node.value:
+            ck = (ch.key or "").upper()
+            if ck == "NOT":
+                if _alias_declares_self_cosmetic(ch, alias_key, in_not=True):
+                    return True
+            elif not in_not and ch.key == "has_cosmetic_tag" and isinstance(ch.value, str):
+                if strip_quotes(ch.value) == alias_key:
+                    return True
+            elif isinstance(ch.value, list):
+                if _alias_declares_self_cosmetic(ch, alias_key, in_not=in_not):
+                    return True
+        return False
+
+    cosmetic_static_tags: set[str] = set()
+    for base_tag_root, is_dh_root in (
+        (dh_dir / "common" / "country_tags", True),
+        (mod_dir / "common" / "country_tags", False),
+    ):
+        if base_tag_root.is_dir():
+            for tfp in sorted(base_tag_root.glob("*.txt")):
+                if is_dh_root and is_standalone_base and tfp.name.lower().startswith("dhge_"):
+                    continue
+                for tn in parse_file(tfp):
+                    if tn.key and re.fullmatch(r"[A-Z0-9]{3}", tn.key):
+                        cosmetic_static_tags.add(tn.key)
+
+    cosmetic_non_self_aliases: set[str] = set()
+    for base_alias_root, is_dh_root in (
+        (dh_dir / "common" / "country_tag_aliases", True),
+        (mod_dir / "common" / "country_tag_aliases", False),
+    ):
+        if base_alias_root.is_dir():
+            for afp in sorted(base_alias_root.glob("*.txt")):
+                if is_dh_root and is_standalone_base and afp.name.lower().startswith("dhge_"):
+                    continue
+                for an in parse_file(afp):
+                    if an.key and re.fullmatch(r"[A-Z0-9]{3}", an.key):
+                        if not _alias_declares_self_cosmetic(an, an.key):
+                            cosmetic_non_self_aliases.add(an.key)
+
+    cosmetic_dynamic_tags = {f"D{i:02d}" for i in range(1, 51)}
+    for fp_ct in mod_files:
+        if fp_ct.suffix.lower() != ".txt":
+            continue
+        raw_ct = fp_ct.read_text(encoding="utf-8-sig", errors="ignore")
+        if "set_cosmetic_tag" not in raw_ct:
+            continue
+        ct_nc = re.sub(r"#[^\n]*", "", raw_ct)
+        if "set_cosmetic_tag" not in ct_nc:
+            continue
+        rel_ct = rel_posix(fp_ct, mod_dir)
+        for node_ct in walk_nodes(parse_text(ct_nc)):
+            if node_ct.key == "set_cosmetic_tag" and isinstance(node_ct.value, str):
+                ctag = strip_quotes(node_ct.value)
+                if not ctag:
+                    continue
+                if ctag in cosmetic_dynamic_tags:
+                    errors.append(
+                        f"[cosmetic-tag-collision] {rel_ct}: set_cosmetic_tag = '{ctag}' collides with dynamic country TAG (D01..D50)"
+                    )
+                elif ctag in cosmetic_static_tags:
+                    errors.append(
+                        f"[cosmetic-tag-collision] {rel_ct}: set_cosmetic_tag = '{ctag}' collides with static country TAG"
+                    )
+                elif ctag in cosmetic_non_self_aliases:
+                    errors.append(
+                        f"[cosmetic-tag-collision] {rel_ct}: set_cosmetic_tag = '{ctag}' collides with DH country tag alias"
+                    )
+
+    # 7k. [faction-template-ref] Verify create_faction_from_template / has_faction_template reference real templates
+    faction_tpl_dirs = [
+        (d, is_dh_root)
+        for d, is_dh_root in (
+            (dh_dir / "common" / "factions" / "templates", True),
+            (mod_dir / "common" / "factions" / "templates", False),
+        )
+        if d.is_dir()
+    ]
+    if faction_tpl_dirs:
+        known_faction_templates: set[str] = set()
+        for ft_dir, is_dh_root in faction_tpl_dirs:
+            for ftfp in sorted(ft_dir.glob("*.txt")):
+                if is_dh_root and is_standalone_base and ftfp.name.lower().startswith("dhge_"):
+                    continue
+                for ftn in parse_file(ftfp):
+                    if ftn.key and isinstance(ftn.value, list):
+                        known_faction_templates.add(ftn.key)
+        for fp_ft in mod_files:
+            if fp_ft.suffix.lower() != ".txt":
+                continue
+            rel_ft = rel_posix(fp_ft, mod_dir)
+            if rel_ft.lower().startswith("common/factions/templates/"):
+                continue
+            raw_ft = fp_ft.read_text(encoding="utf-8-sig", errors="ignore")
+            if "create_faction_from_template" not in raw_ft and "has_faction_template" not in raw_ft:
+                continue
+            ft_nc = re.sub(r"#[^\n]*", "", raw_ft)
+            if "create_faction_from_template" not in ft_nc and "has_faction_template" not in ft_nc:
+                continue
+            for node_ft in walk_nodes(parse_text(ft_nc)):
+                if node_ft.key == "has_faction_template" and isinstance(node_ft.value, str):
+                    tpl_id = strip_quotes(node_ft.value)
+                    if tpl_id and tpl_id not in known_faction_templates:
+                        errors.append(
+                            f"[faction-template-ref] {rel_ft}: has_faction_template references undefined template '{tpl_id}'"
+                        )
+                elif node_ft.key == "create_faction_from_template":
+                    tpl_id = ""
+                    if isinstance(node_ft.value, str):
+                        tpl_id = strip_quotes(node_ft.value)
+                    elif isinstance(node_ft.value, list):
+                        tval = first_scalar(children_of(node_ft), "template")
+                        if tval:
+                            tpl_id = strip_quotes(tval)
+                    if tpl_id and tpl_id not in known_faction_templates:
+                        errors.append(
+                            f"[faction-template-ref] {rel_ft}: create_faction_from_template references undefined template '{tpl_id}'"
+                        )
 
     # 8. Localisation parity, focus coverage, and v1.1 anti-filler desc/Mad-Libs guards
     en_keys: set[str] = set()
@@ -2243,6 +2537,13 @@ def check_mod(
                         errors.append(f"[dm-tex] {dmrel}: dynamic modifier icon '{ic}' texture '{tex}' missing on disk")
                 elif game_dir is not None and ic not in combined_gfx:
                     errors.append(f"[dm-tex] {dmrel}: dynamic modifier icon '{ic}' sprite not defined")
+            if dmfp.name in STATE_DYNMOD_STRICT_FILES:
+                for dm_n in parse_file(dmfp):
+                    if dm_n.key and isinstance(dm_n.value, list):
+                        if not get_nodes(children_of(dm_n), "remove_trigger"):
+                            errors.append(
+                                f"[state-dynmod-remove] {dmrel} ({dm_n.key}): state-scoped dynamic_modifier missing 'remove_trigger'"
+                            )
 
     # 8c-4 & 8c-5. [promote-char] & [dup-leader-role] Static character leader-role validation
     char_cl_roles: dict[str, list[str]] = {}
@@ -2706,6 +3007,97 @@ def check_mod(
                                 errors.append(
                                     f"[ai-tpl-zero-prio] {trel}: role '{role_node.key}' zeroes role-level upgrade_prio via factor = 0 on locked-AI flag (causes ChosenRole == -1 CTD; guard sub-template enable={{}} instead)"
                                 )
+
+    # 8f. v2.2.1 Permanent Cold-Startup Regression Gates:
+    #     [mapmode-key-guard], [invalid-trigger-guard], [faction-rule-group-dup], [loc-token-case-guard]
+    _re_map_mode_in_force = re.compile(
+        r"\bforce_update_map_mode\s*=\s*\{[^{}]*\bmap_mode\s*=",
+        re.S,
+    )
+    _re_num_of_owned_states = re.compile(r"\bnum_of_owned_states\b")
+    _re_calc_true_if = re.compile(r"\bcalc_true_if\b")
+    _re_bad_getid_token = re.compile(r"\[[^\]]*\bGetId\b[^\]]*\]")
+
+    for fp in mod_files:
+        if fp.suffix.lower() != ".txt":
+            continue
+        rel = rel_posix(fp, mod_dir)
+        raw_txt = fp.read_text(encoding="utf-8-sig", errors="ignore")
+        no_cmt = re.sub(r"#[^\n]*", "", raw_txt)
+
+        # 8f-1. [mapmode-key-guard]: force_update_map_mode must use `mapmode =`, never `map_mode =`
+        if "force_update_map_mode" in no_cmt:
+            if _re_map_mode_in_force.search(no_cmt):
+                errors.append(
+                    f"[mapmode-key-guard] {rel}: force_update_map_mode uses invalid key 'map_mode =' (must be 'mapmode =')"
+                )
+            else:
+                # AST fallback for nested/multiline force_update_map_mode blocks
+                for wn in walk_nodes(parse_text(no_cmt)):
+                    if wn.key == "force_update_map_mode" and isinstance(wn.value, list):
+                        for child in children_of(wn):
+                            if child.key == "map_mode":
+                                errors.append(
+                                    f"[mapmode-key-guard] {rel}: AST force_update_map_mode contains invalid key 'map_mode' (must be 'mapmode')"
+                                )
+
+        # 8f-2. [invalid-trigger-guard]: ban non-existent HOI4 triggers `num_of_owned_states` and `calc_true_if`
+        if _re_num_of_owned_states.search(no_cmt):
+            errors.append(
+                f"[invalid-trigger-guard] {rel}: invalid trigger 'num_of_owned_states' (use 'check_variable = {{ num_owned_states ... }}')"
+            )
+        if _re_calc_true_if.search(no_cmt):
+            scope_hint = " inside common/factions/goals/" if rel.lower().startswith("common/factions/goals/") else ""
+            errors.append(
+                f"[invalid-trigger-guard] {rel}: invalid HOI4 trigger 'calc_true_if'{scope_hint} (use 'count_triggers = {{ amount = N ... }}')"
+            )
+
+        # 8f-4. [loc-token-case-guard]: state ID loc command in hoi4.exe is GetID (case-sensitive), never GetId
+        for bm in _re_bad_getid_token.finditer(no_cmt):
+            errors.append(
+                f"[loc-token-case-guard] {rel}: case-mismatched loc token '{bm.group(0)}' (must use 'GetID', not 'GetId')"
+            )
+
+    # 8f-3. [faction-rule-group-dup]: Forbid multiple default_rules from the same rule_group_* in faction templates
+    rg_fp = mod_dir / "common" / "factions" / "rules" / "groups" / "rule_groups.txt"
+    if not rg_fp.is_file():
+        rg_fp = dh_dir / "common" / "factions" / "rules" / "groups" / "rule_groups.txt"
+    if not rg_fp.is_file() and game_dir and game_dir.is_dir():
+        rg_fp = game_dir / "common" / "factions" / "rules" / "groups" / "rule_groups.txt"
+    tpl_dir = mod_dir / "common" / "factions" / "templates"
+    if rg_fp.is_file() and tpl_dir.is_dir():
+        rule_to_group: dict[str, str] = {}
+        rg_txt = re.sub(r"#[^\n]*", "", rg_fp.read_text(encoding="utf-8-sig", errors="ignore"))
+        for grp_node in parse_text(rg_txt):
+            if not grp_node.key or not isinstance(grp_node.value, list):
+                continue
+            for rules_blk in get_nodes(children_of(grp_node), "rules"):
+                if isinstance(rules_blk.value, list):
+                    for rchild in children_of(rules_blk):
+                        if rchild.op is None and rchild.key:
+                            rule_to_group[rchild.key] = grp_node.key
+        for tfp in sorted(tpl_dir.glob("*.txt")):
+            trel = rel_posix(tfp, mod_dir)
+            ttxt = re.sub(r"#[^\n]*", "", tfp.read_text(encoding="utf-8-sig", errors="ignore"))
+            for tpl_node in parse_text(ttxt):
+                if not tpl_node.key or not isinstance(tpl_node.value, list):
+                    continue
+                for dr_blk in get_nodes(children_of(tpl_node), "default_rules"):
+                    if not isinstance(dr_blk.value, list):
+                        continue
+                    seen_grp: dict[str, str] = {}
+                    for dchild in children_of(dr_blk):
+                        tok = dchild.key if dchild.op is None and dchild.key else None
+                        if not tok:
+                            continue
+                        grp = rule_to_group.get(tok)
+                        if grp:
+                            if grp in seen_grp:
+                                errors.append(
+                                    f"[faction-rule-group-dup] {trel}: template '{tpl_node.key}' sets two default_rules in '{grp}' ('{seen_grp[grp]}' vs '{tok}')"
+                                )
+                            else:
+                                seen_grp[grp] = tok
 
     return {
         "ok": len(errors) == 0,

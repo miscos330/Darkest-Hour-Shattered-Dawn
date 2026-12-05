@@ -1,0 +1,3377 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Subject Manager Scripted Effects (5-Track 24-Tier + All 34 DHGE Autonomies)
+# Uses standardized HOI4 1.20 `autonomy_state =` parameter throughout.
+
+# usage:
+## update_subject_manager_window = yes
+### overlord scope
+update_subject_manager_window = {
+	if = {
+		limit = {
+			has_variable = dh_subject_manager_update_var
+		}
+		add_to_variable = { dh_subject_manager_update_var = 1 }
+		if = {
+			limit = {
+				check_expr = { value = dh_subject_manager_update_var greater_than = 1000 }
+			}
+			set_variable = {
+				dh_subject_manager_update_var = {
+					value = 0
+					add = 1
+				}
+			}
+		}
+	}
+}
+
+# usage:
+## set_temp_variable = { subject_country = TAG.id }
+## increase_subject_autonomy_level_effect = yes
+### overlord scope
+increase_subject_autonomy_level_effect = {
+	# Top-tier states -> Independence (autonomy_free)
+	if = {
+		limit = {
+			var:subject_country = {
+				OR = {
+					NOT = { compare_autonomy_state < AUTONOMY_Satellite }
+					has_autonomy_state = AUTONOMY_Personal_Union
+					has_autonomy_state = AUTONOMY_Mitstreiter
+					has_autonomy_state = AUTONOMY_Imperial_Associate
+					has_autonomy_state = DHGE_AUTONOMY_Associated_Territory
+					has_autonomy_state = DHGE_AUTONOMY_Socialist_Satellite
+					has_autonomy_state = DHGE_AUTONOMY_Tributary_State
+					has_autonomy_state = DHGE_AUTONOMY_Staatenbund_Member
+					has_autonomy_state = DHGE_AUTONOMY_Paneuropa_Republic
+				}
+			}
+		}
+		set_autonomy = {
+			target = var:subject_country
+			autonomy_state = autonomy_free
+			end_wars = no
+			end_civil_wars = no
+		}
+		subject_manager_disable_all_actions = yes
+	}
+	# Explicit Track A (Western Imperial & Colonial) step-ups
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Chartered_Territory } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Colonial_GovGen end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Colonial_GovGen } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Colony end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = AUTONOMY_Colony } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_League_Mandate } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Self_Governing_Colony end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = AUTONOMY_Protectorate } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Self_Governing_Colony end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Self_Governing_Colony } }
+		if = {
+			limit = { original_tag = ENG NOT = { has_government = communist } }
+			set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Dominion end_wars = no end_civil_wars = no }
+		}
+		else = {
+			set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Associated_Territory end_wars = no end_civil_wars = no }
+		}
+	}
+	# Explicit Track B (Axis & German Alt-History) step-ups
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Reichsprotectorate end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Sturmkommissariat } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Staatenbund_Member end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Militargouvernement } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Mitteleuropa_Kingdom end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Mitteleuropa_Kingdom } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Satellite end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Italian_Governatorato } }
+		if = {
+			limit = { var:subject_country = { NOT = { has_country_flag = europe_tag } } }
+			set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no }
+		}
+		else = {
+			set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no end_civil_wars = no }
+		}
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Military_Gov } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Collaborator_State } }
+		if = {
+			limit = { original_tag = GER has_government = fascist }
+			set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Mitstreiter end_wars = no end_civil_wars = no }
+		}
+		else_if = {
+			limit = { OR = { original_tag = JAP original_tag = MAN } }
+			set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Imperial_Associate end_wars = no end_civil_wars = no }
+		}
+		else = {
+			set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Satellite end_wars = no end_civil_wars = no }
+		}
+	}
+	# Explicit Track C (Greater East Asia & Imperial Japan) step-ups
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Imperial_GovGen } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Imperial_Subject end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Southern_MilAdmin } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Imperial_Protectorate end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_JAP_Civil_Admin end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_JAP_Naval_Base } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_JAP_Civil_Admin end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_JAP_Zaibatsu_Zone } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_JAP_Civil_Admin end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_JAP_Civil_Admin } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Imperial_Protectorate end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Imperial_Associate end_wars = no end_civil_wars = no }
+	}
+	# Explicit Track D (Comintern & Socialist) step-ups
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Soviet_Occupation_Zone } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Peoples_Republic end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Imperial_Governorate } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Satellite end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = {
+			var:subject_country = {
+				OR = {
+					has_autonomy_state = DHGE_AUTONOMY_Peoples_Republic
+					has_autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic
+					has_autonomy_state = DHGE_AUTONOMY_French_Sister_State
+					has_autonomy_state = DHGE_AUTONOMY_Asian_Peoples_Republic
+					has_autonomy_state = DHGE_AUTONOMY_Volksrepublik
+				}
+			}
+		}
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Socialist_Satellite end_wars = no end_civil_wars = no }
+	}
+	# Explicit Track E (Postwar Allied, UN & Regional) step-ups
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Allied_Occupation_Zone } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Client_Republic end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_UN_Trusteeship } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Associated_Territory end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Client_Republic } }
+		if = {
+			limit = {
+				OR = {
+					original_tag = USA
+					original_tag = FRA
+					original_tag = ENG
+					original_tag = HOL
+					original_tag = BEL
+				}
+				NOT = { has_government = communist }
+			}
+			set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Associated_Territory end_wars = no end_civil_wars = no }
+		}
+		else = {
+			set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Satellite end_wars = no end_civil_wars = no }
+		}
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Client_State } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Satellite end_wars = no end_civil_wars = no }
+	}
+	# Standard DH Mid-tier -> High-tier progression
+	else_if = {
+		limit = {
+			var:subject_country = {
+				OR = {
+					NOT = { compare_autonomy_state < AUTONOMY_Puppet }
+					has_autonomy_state = AUTONOMY_Reichsprotectorate
+				}
+			}
+		}
+		if = {
+			limit = {
+				is_independent_china_or_warlord = yes
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+					has_government = democratic
+				}
+				var:subject_country = {
+					is_literally_china = yes
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Warlord
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = ENG
+				NOT = { has_government = communist }
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Dominion
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = GER
+				has_government = fascist
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Mitstreiter
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					original_tag = JAP
+					original_tag = MAN
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Imperial_Associate
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_government = communist
+					has_government = socialist
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = DHGE_AUTONOMY_Socialist_Satellite
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else = {
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Satellite
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+	}
+	# Standard DH Low-tier -> Mid-tier progression
+	else = {
+		if = {
+			limit = {
+				is_independent_china_or_warlord = yes
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+					has_government = democratic
+				}
+				var:subject_country = {
+					is_literally_china = yes
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Clique
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = GER
+				has_government = fascist
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Reichsprotectorate
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					original_tag = JAP
+					original_tag = MAN
+				}
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Imperial_Protectorate
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = USA
+				var:subject_country = {
+					capital_scope = {
+						OR = {
+							is_on_continent = north_america
+							is_on_continent = south_america
+							is_on_continent = australia
+							AND = {
+								is_on_continent = asia
+								is_coastal = yes
+							}
+						}
+					}
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Insular_Government
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = USA
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = DHGE_AUTONOMY_Client_Republic
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_government = communist
+					has_government = socialist
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = DHGE_AUTONOMY_Peoples_Republic
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					original_tag = FRA
+					original_tag = ENG
+					original_tag = SPA
+					original_tag = POR
+					original_tag = HOL
+					original_tag = BEL
+					original_tag = ITA
+					original_tag = RAJ
+				}
+				var:subject_country = {
+					NOT = { has_country_flag = europe_tag }
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Protectorate
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else = {
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Puppet
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+	}
+	update_subject_manager_window = yes
+}
+
+# usage:
+## set_temp_variable = { subject_country = TAG.id }
+## decrease_subject_autonomy_level_effect = yes
+### overlord scope
+decrease_subject_autonomy_level_effect = {
+	# Explicit Track A (Western Imperial & Colonial) step-downs
+	if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Associated_Territory } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Self_Governing_Colony end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Self_Governing_Colony } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = AUTONOMY_Protectorate } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Colony end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_League_Mandate } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Colony end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = AUTONOMY_Colony } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Colonial_GovGen end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Colonial_GovGen } }
+		if = {
+			limit = { var:subject_country = { NOT = { has_country_flag = europe_tag } } }
+			set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Chartered_Territory end_wars = no end_civil_wars = no }
+		}
+		else = {
+			subject_manager_disable_all_actions = yes
+			var:subject_country = { PREV = { annex_country = { target = PREV transfer_troops = yes } } }
+		}
+	}
+	# Explicit Track B (Axis & German Alt-History) step-downs
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = AUTONOMY_Mitstreiter } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Reichsprotectorate end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Collaborator_State } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Military_Gov end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Staatenbund_Member } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Sturmkommissariat end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Mitteleuropa_Kingdom } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Militargouvernement end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Paneuropa_Republic } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Puppet end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = AUTONOMY_Reichsprotectorate } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Reichskommissariat end_wars = no end_civil_wars = no }
+	}
+	# Explicit Track C (Greater East Asia & Imperial Japan) step-downs
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = AUTONOMY_Imperial_Associate } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Imperial_Protectorate end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Imperial_Subject end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Southern_MilAdmin } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Imperial_GovGen end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_JAP_Civil_Admin } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_JAP_Zaibatsu_Zone end_wars = no end_civil_wars = no }
+	}
+	# Explicit Track D (Comintern & Socialist) step-downs
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Socialist_Satellite } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Peoples_Republic end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_SSR end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = {
+			var:subject_country = {
+				OR = {
+					has_autonomy_state = DHGE_AUTONOMY_Peoples_Republic
+					has_autonomy_state = DHGE_AUTONOMY_French_Sister_State
+					has_autonomy_state = DHGE_AUTONOMY_Asian_Peoples_Republic
+					has_autonomy_state = DHGE_AUTONOMY_Volksrepublik
+				}
+			}
+		}
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Soviet_Occupation_Zone end_wars = no end_civil_wars = no }
+	}
+	# Explicit Track E (Postwar Allied, UN & Regional) step-downs
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Tributary_State } }
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Client_State end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = {
+			var:subject_country = {
+				OR = {
+					has_autonomy_state = DHGE_AUTONOMY_Client_Republic
+					has_autonomy_state = DHGE_AUTONOMY_UN_Trusteeship
+				}
+			}
+		}
+		set_autonomy = { target = var:subject_country autonomy_state = DHGE_AUTONOMY_Allied_Occupation_Zone end_wars = no end_civil_wars = no }
+	}
+	else_if = {
+		limit = { var:subject_country = { has_autonomy_state = DHGE_AUTONOMY_Client_State } }
+		set_autonomy = { target = var:subject_country autonomy_state = AUTONOMY_Integrated_Puppet end_wars = no end_civil_wars = no }
+	}
+	# Lowest-tier DHGE states -> Annex
+	else_if = {
+		limit = {
+			var:subject_country = {
+				OR = {
+					has_autonomy_state = DHGE_AUTONOMY_Chartered_Territory
+					has_autonomy_state = DHGE_AUTONOMY_Military_Gov
+					has_autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz
+					has_autonomy_state = DHGE_AUTONOMY_Militargouvernement
+					has_autonomy_state = DHGE_AUTONOMY_Sturmkommissariat
+					has_autonomy_state = DHGE_AUTONOMY_Imperial_Governorate
+					has_autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
+					has_autonomy_state = DHGE_AUTONOMY_Imperial_GovGen
+					has_autonomy_state = DHGE_AUTONOMY_JAP_Zaibatsu_Zone
+					has_autonomy_state = DHGE_AUTONOMY_JAP_Naval_Base
+					has_autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin
+					has_autonomy_state = DHGE_AUTONOMY_Soviet_Occupation_Zone
+					has_autonomy_state = DHGE_AUTONOMY_Allied_Occupation_Zone
+				}
+			}
+		}
+		subject_manager_disable_all_actions = yes
+		var:subject_country = {
+			PREV = {
+				annex_country = {
+					target = PREV
+					transfer_troops = yes
+				}
+			}
+		}
+	}
+	# Standard DH High-tier -> Mid-tier step-down
+	else_if = {
+		limit = {
+			var:subject_country = {
+				NOT = { compare_autonomy_state < AUTONOMY_Satellite }
+			}
+		}
+		if = {
+			limit = {
+				is_independent_china_or_warlord = yes
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+					has_government = democratic
+				}
+				var:subject_country = {
+					is_literally_china = yes
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Clique
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = GER
+				has_government = fascist
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Reichsprotectorate
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					original_tag = JAP
+					original_tag = MAN
+				}
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Imperial_Protectorate
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = USA
+				var:subject_country = {
+					capital_scope = {
+						OR = {
+							is_on_continent = north_america
+							is_on_continent = south_america
+							is_on_continent = australia
+							AND = {
+								is_on_continent = asia
+								is_coastal = yes
+							}
+						}
+					}
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Insular_Government
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = { original_tag = USA }
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = DHGE_AUTONOMY_Client_Republic
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					original_tag = FRA
+					original_tag = ENG
+					original_tag = SPA
+					original_tag = POR
+					original_tag = HOL
+					original_tag = BEL
+					original_tag = ITA
+					original_tag = RAJ
+				}
+				var:subject_country = {
+					NOT = { has_country_flag = europe_tag }
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Protectorate
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else = {
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Puppet
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+	}
+	# Standard DH Mid-tier -> Low-tier step-down
+	else_if = {
+		limit = {
+			var:subject_country = {
+				NOT = { compare_autonomy_state < AUTONOMY_Puppet }
+			}
+		}
+		if = {
+			limit = {
+				is_independent_china_or_warlord = yes
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+					has_government = democratic
+				}
+				var:subject_country = {
+					OR = {
+						original_tag = NEA
+						original_tag = TNG
+					}
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Autonomous_Army
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				is_independent_china_or_warlord = yes
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+					has_government = democratic
+				}
+				var:subject_country = {
+					is_literally_china = yes
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Province
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = GER
+				has_government = fascist
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Reichskommissariat
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = ITA
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					original_tag = JAP
+					original_tag = MAN
+				}
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Imperial_Subject
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				original_tag = SOV
+				has_government = communist
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_SSR
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					original_tag = FRA
+					original_tag = ENG
+					original_tag = HOL
+					original_tag = BEL
+					original_tag = ITA
+					original_tag = POR
+					original_tag = SPA
+					original_tag = DEN
+				}
+				var:subject_country = {
+					NOT = { has_country_flag = europe_tag }
+				}
+			}
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Colony
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+		else = {
+			set_autonomy = {
+				target = var:subject_country
+				autonomy_state = AUTONOMY_Integrated_Puppet
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+	}
+	# Lowest-tier DH states -> Annex
+	else = {
+		subject_manager_disable_all_actions = yes
+		var:subject_country = {
+			PREV = {
+				annex_country = {
+					target = PREV
+					transfer_troops = yes
+				}
+			}
+		}
+	}
+	update_subject_manager_window = yes
+}
+
+# usage:
+## subject_manager_populate_actions_array_for_selected_tab = yes
+### overlord scope
+subject_manager_populate_actions_array_for_selected_tab = {
+	clear_array = dh_subject_manager_actions_array
+	if = {
+		limit = {
+			check_expr = { value = dh_subject_manager_selected_tab equals = 1 }
+		}
+		for_each_loop = {
+			array = global.dh_subject_manager_actions_diplomacy_array
+			value = value_temp
+			index = index_temp
+			add_to_array = { dh_subject_manager_actions_array = value_temp }
+		}
+	}
+	else_if = {
+		limit = {
+			check_expr = { value = dh_subject_manager_selected_tab equals = 2 }
+		}
+		for_each_loop = {
+			array = global.dh_subject_manager_actions_construction_array
+			value = value_temp
+			index = index_temp
+			add_to_array = { dh_subject_manager_actions_array = value_temp }
+		}
+	}
+	else_if = {
+		limit = {
+			check_expr = { value = dh_subject_manager_selected_tab equals = 3 }
+		}
+		for_each_loop = {
+			array = global.dh_subject_manager_actions_production_array
+			value = value_temp
+			index = index_temp
+			add_to_array = { dh_subject_manager_actions_array = value_temp }
+		}
+	}
+	else_if = {
+		limit = {
+			check_expr = { value = dh_subject_manager_selected_tab equals = 4 }
+		}
+		for_each_loop = {
+			array = global.dh_subject_manager_actions_strategy_array
+			value = value_temp
+			index = index_temp
+			add_to_array = { dh_subject_manager_actions_array = value_temp }
+		}
+	}
+	update_subject_manager_window = yes
+}
+
+# usage:
+## set_temp_variable = { action_id = 1 }
+## set_temp_variable = { subject_country = TAG.id }
+## subject_manager_enable_action = yes
+### overlord scope
+subject_manager_enable_action = {
+	hidden_effect = {
+		set_temp_variable = { action_duration = 0 }
+		set_temp_variable = { action_cooldown = 0 }
+		meta_effect = {
+			text = {
+				if = {
+					limit = {
+						var:subject_country = {
+							has_variable = subject_manager_action_[ID]_target
+						}
+					}
+					var:subject_country = {
+						set_temp_variable = { action_target = subject_manager_action_[ID]_target }
+					}
+				}
+				else = {
+					set_temp_variable = { action_target = subject_country }
+				}
+			}
+			ID = "[?action_id]"
+		}
+	}
+
+	# Bolster Ideology
+	if = {
+		limit = {
+			check_expr = { value = action_id equals = 1 }
+		}
+		set_temp_variable = { action_duration = 30 }
+		set_temp_variable = { action_cooldown = 180 }
+		add_political_power = -35
+		meta_effect = {
+			text = {
+				var:subject_country = {
+					# Soviet Bonus
+					if = {
+						limit = {
+							PREV = {
+								tag = SOV
+								has_country_flag = SOV_Subject_Actions_The_Peoples_Bloc
+							}
+						}
+						add_popularity = {
+							ideology = [IDEOLOGY]
+							popularity = 0.025
+						}
+						add_timed_idea = {
+							idea = SOV_subject_manager_idea_bolster_ideology_[IDEOLOGY]
+							days = [DURATION]
+						}
+					}
+					else = {
+						add_timed_idea = {
+							idea = subject_manager_idea_bolster_ideology_[IDEOLOGY]
+							days = [DURATION]
+						}
+					}
+				}
+			}
+			IDEOLOGY = "[?current_party_ideology_group.GetTokenKey]"
+			DURATION = "[?action_duration]"
+		}
+	}
+	# War Propaganda
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 2 }
+		}
+		set_temp_variable = { action_duration = 30 }
+		set_temp_variable = { action_cooldown = 210 }
+		add_political_power = -35
+		meta_effect = {
+			text = {
+				var:subject_country = {
+					# Soviet Bonus
+					if = {
+						limit = {
+							PREV = {
+								tag = SOV
+								has_country_flag = SOV_Subject_Actions_The_Peoples_Bloc
+							}
+						}
+						add_war_support = 0.01
+						add_timed_idea = {
+							idea = subject_manager_idea_war_propaganda
+							days = [DURATION]
+						}
+					}
+					else = {
+						add_timed_idea = {
+							idea = subject_manager_idea_war_propaganda
+							days = [DURATION]
+						}
+					}
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+	}
+	# Increase Compliance
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 3 }
+		}
+		set_temp_variable = { action_duration = 30 }
+		set_temp_variable = { action_cooldown = 210 }
+		add_political_power = -35
+		meta_effect = {
+			text = {
+				var:subject_country = {
+					# Soviet Bonus
+					if = {
+						limit = {
+							PREV = {
+								tag = SOV
+								has_country_flag = SOV_Subject_Actions_The_Peoples_Bloc
+							}
+						}
+						add_stability = 0.01
+						add_timed_idea = {
+							idea = SOV_subject_manager_idea_increase_compliance
+							days = [DURATION]
+						}
+					}
+					else = {
+						add_timed_idea = {
+							idea = subject_manager_idea_increase_compliance
+							days = [DURATION]
+						}
+					}
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+	}
+	# Send Infantry Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 4 }
+		}
+		set_temp_variable = { action_duration = 10 }
+		set_temp_variable = { action_cooldown = 30 }
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+			}
+			effect_tooltip = {
+				army_experience = 5
+				send_equipment = {
+					equipment = infantry_equipment
+					amount = 5000
+					target = var:subject_country
+				}
+			}
+		}
+		else = {
+			effect_tooltip = {
+				send_equipment = {
+					equipment = infantry_equipment
+					amount = 3000
+					target = var:subject_country
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						# Soviet Bonus
+						if = {
+							limit = {
+								PREV = {
+									tag = SOV
+									has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+								}
+							}
+							add_timed_idea = {
+								idea = SOV_subject_manager_idea_send_infantry_equipment
+								days = [DURATION]
+							}
+						}
+						else = {
+							add_timed_idea = {
+								idea = subject_manager_idea_send_infantry_equipment
+								days = [DURATION]
+							}
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+	# Send Military Instructors
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 5 }
+		}
+		set_temp_variable = { action_duration = 30 }
+		set_temp_variable = { action_cooldown = 60 }
+		add_command_power = -10
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+			}
+			effect_tooltip = {
+				var:subject_country = {
+					add_command_power = 10
+					army_experience = 30
+					add_war_support = 0.01
+				}
+			}
+		}
+		else = {
+			effect_tooltip = {
+				var:subject_country = {
+					add_command_power = 10
+					army_experience = 25
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						# Soviet Bonus
+						if = {
+							limit = {
+								PREV = {
+									tag = SOV
+									has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+								}
+							}
+							add_timed_idea = {
+								idea = SOV_subject_manager_idea_send_military_instructors
+								days = [DURATION]
+							}
+						}
+						else = {
+							add_timed_idea = {
+								idea = subject_manager_idea_send_military_instructors
+								days = [DURATION]
+							}
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+	# Train New Divisions
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 6 }
+		}
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+			}
+			set_temp_variable = { action_duration = 45 }
+			set_temp_variable = { action_cooldown = 75 }
+		}
+		else = {
+			set_temp_variable = { action_duration = 65 }
+			set_temp_variable = { action_cooldown = 100 }
+		}
+		add_command_power = -20
+		army_experience = -50
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+			}
+			add_manpower = -3000
+		}
+		else = {
+			add_manpower = -5000
+		}
+		add_equipment_to_stockpile = {
+			type = infantry_equipment
+			amount = -500
+		}
+		add_equipment_to_stockpile = {
+			type = Heavy_Weapons_equipment
+			amount = -75
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+			}
+			effect_tooltip = {
+				var:subject_country = {
+					army_experience = 2.5
+					capital_scope = {
+						create_unit = {
+							division = "name = \"Infantry Division\" division_template = \"Infantry Division\" start_experience_factor = 0.5"
+							owner = PREV
+						}
+					}
+				}
+			}
+		}
+		else = {
+			effect_tooltip = {
+				var:subject_country = {
+					capital_scope = {
+						create_unit = {
+							division = "name = \"Infantry Division\" division_template = \"Infantry Division\" start_experience_factor = 0.5"
+							owner = PREV
+						}
+					}
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						# Soviet Bonus
+						if = {
+							limit = {
+								PREV = {
+									tag = SOV
+									has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+								}
+							}
+							add_timed_idea = {
+								idea = SOV_subject_manager_idea_train_new_divisions
+								days = [DURATION]
+							}
+						}
+						else = {
+							add_timed_idea = {
+								idea = subject_manager_idea_train_new_divisions
+								days = [DURATION]
+							}
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+	# Conduct Army Training
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 7 }
+		}
+		set_temp_variable = { action_duration = 60 }
+		set_temp_variable = { action_cooldown = 100 }
+		add_command_power = -20
+		meta_effect = {
+			text = {
+				var:subject_country = {
+					add_timed_idea = {
+						idea = subject_manager_idea_conduct_army_training
+						days = [DURATION]
+					}
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+	}
+	# Conduct Airforce Training
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 8 }
+		}
+		set_temp_variable = { action_duration = 60 }
+		set_temp_variable = { action_cooldown = 100 }
+		add_command_power = -20
+		meta_effect = {
+			text = {
+				var:subject_country = {
+					add_timed_idea = {
+						idea = subject_manager_idea_conduct_airforce_training
+						days = [DURATION]
+					}
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+	}
+	# Prepare for War
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 9 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_9
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = added_military_to_civilian_factory_ratio
+					value = 150
+				}
+			}
+		}
+	}
+	# Prioritize Civilian Factory Building
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 10 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_10
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = building_target
+					id = industrial_complex
+					value = 150
+				}
+			}
+		}
+	}
+	# Prioritize Military Factory Building
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 11 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_11
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = building_target
+					id = arms_factory
+					value = 150
+				}
+			}
+		}
+	}
+	# Promote Construction of Civilian Factories
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 12 }
+		}
+		set_temp_variable = { action_duration = 120 }
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		meta_effect = {
+			text = {
+				var:subject_country = {
+					add_timed_idea = {
+						idea = subject_manager_idea_promote_construction_of_civilian_factories
+						days = [DURATION]
+					}
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+	}
+	# Promote Construction of Military Factories
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 13 }
+		}
+		set_temp_variable = { action_duration = 120 }
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		meta_effect = {
+			text = {
+				var:subject_country = {
+					add_timed_idea = {
+						idea = subject_manager_idea_promote_construction_of_military_factories
+						days = [DURATION]
+					}
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+	}
+	# Expand Civilian Industry
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 14 }
+		}
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+			}
+			set_temp_variable = { action_duration = 55 }
+			set_temp_variable = { action_cooldown = 140 }
+		}
+		else = {
+			set_temp_variable = { action_duration = 70 }
+			set_temp_variable = { action_cooldown = 180 }
+		}
+		set_temp_variable = { money_to_gain = -550 }
+		add_money_with_tooltip_effect = yes
+		meta_effect = {
+			text = {
+				add_dynamic_modifier = {
+					modifier = subject_manager_dynamic_modifier_expand_civilian_industry
+					scope = var:subject_country
+					days = [DURATION]
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+
+		set_temp_variable = { money_to_gain = 30 }
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+			}
+			effect_tooltip = {
+				var:subject_country = {
+					add_money_with_tooltip_effect = yes
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+		}
+		else = {
+			effect_tooltip = {
+				var:subject_country = {
+					add_money_with_tooltip_effect = yes
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = industrial_complex
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						# Soviet Bonus
+						if = {
+							limit = {
+								PREV = {
+									tag = SOV
+									has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+								}
+							}
+							add_timed_idea = {
+								idea = SOV_subject_manager_idea_expand_civilian_industry
+								days = [DURATION]
+							}
+						}
+						else = {
+							add_timed_idea = {
+								idea = subject_manager_idea_expand_civilian_industry
+								days = [DURATION]
+							}
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+	# Expand Military Industry
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 15 }
+		}
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+			}
+			set_temp_variable = { action_duration = 45 }
+			set_temp_variable = { action_cooldown = 140 }
+		}
+		else = {
+			set_temp_variable = { action_duration = 60 }
+			set_temp_variable = { action_cooldown = 180 }
+		}
+		set_temp_variable = { money_to_gain = -240 }
+		add_money_with_tooltip_effect = yes
+		meta_effect = {
+			text = {
+				add_dynamic_modifier = {
+					modifier = subject_manager_dynamic_modifier_expand_military_industry
+					scope = var:subject_country
+					days = [DURATION]
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+			}
+			effect_tooltip = {
+				set_temp_variable = { money_to_gain = 50 }
+				var:subject_country = {
+					add_money_with_tooltip_effect = yes
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+		}
+		else = {
+			effect_tooltip = {
+				var:subject_country = {
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						# Soviet Bonus
+						if = {
+							limit = {
+								PREV = {
+									tag = SOV
+									has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+								}
+							}
+							add_timed_idea = {
+								idea = SOV_subject_manager_idea_expand_military_industry
+								days = [DURATION]
+							}
+						}
+						else = {
+							add_timed_idea = {
+								idea = subject_manager_idea_expand_military_industry
+								days = [DURATION]
+							}
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+	# Expand Building Space
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 16 }
+		}
+		set_temp_variable = { action_duration = 60 }
+		set_temp_variable = { action_cooldown = 70 }
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		meta_effect = {
+			text = {
+				add_dynamic_modifier = {
+					modifier = subject_manager_dynamic_modifier_expand_building_space
+					scope = var:subject_country
+					days = [DURATION]
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+		effect_tooltip = {
+			var:subject_country = {
+				random_owned_controlled_state = {
+					limit = {
+						free_building_slots = {
+							building = infrastructure
+							size < 1
+						}
+						OR = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = yes
+							}
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = yes
+							}
+						}
+					}
+					add_extra_state_shared_building_slots = 1
+				}
+				random_owned_controlled_state = {
+					limit = {
+						free_building_slots = {
+							building = infrastructure
+							size < 1
+						}
+						OR = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = yes
+							}
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = yes
+							}
+						}
+					}
+					add_extra_state_shared_building_slots = 1
+				}
+				random_owned_controlled_state = {
+					limit = {
+						free_building_slots = {
+							building = infrastructure
+							size < 1
+						}
+						OR = {
+							free_building_slots = {
+								building = industrial_complex
+								size > 0
+								include_locked = yes
+							}
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = yes
+							}
+						}
+					}
+					add_extra_state_shared_building_slots = 1
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						add_timed_idea = {
+							idea = subject_manager_idea_expand_building_space
+							days = [DURATION]
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+	# Build Defenses
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 17 }
+		}
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+			}
+			set_temp_variable = { action_duration = 45 }
+			set_temp_variable = { action_cooldown = 55 }
+		}
+		else = {
+			set_temp_variable = { action_duration = 60 }
+			set_temp_variable = { action_cooldown = 70 }
+		}
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		if = {
+			limit = {
+				NOT = {
+					has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = -200
+			}
+		}
+		meta_effect = {
+			text = {
+				add_dynamic_modifier = {
+					modifier = subject_manager_dynamic_modifier_build_defenses
+					scope = var:subject_country
+					days = [DURATION]
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+		var:subject_country = {
+			random_owned_controlled_state = {
+				limit = {
+					is_demilitarized_zone = no
+					impassable = no
+					any_province_building_level = {
+						province = {
+							all_provinces = yes
+							limit_to_border = yes
+						}
+						building = bunker
+						level < 10
+					}
+					any_neighbor_state = {
+						is_controlled_by = var:action_target
+					}
+				}
+				hidden_effect = {
+					PREV = { set_variable = { subject_manager_build_defenses_state_target = PREV.id } }
+				}
+				effect_tooltip = {
+					add_building_construction = {
+						type = bunker
+						level = 1
+						instant_build = yes
+						province = {
+							all_provinces = yes
+							limit_to_border = yes
+						}
+					}
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						add_timed_idea = {
+							idea = subject_manager_idea_build_defenses
+							days = [DURATION]
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+	# Expand Anti-Air
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 18 }
+		}
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+			}
+			set_temp_variable = { action_duration = 40 }
+			set_temp_variable = { action_cooldown = 55 }
+		}
+		else = {
+			set_temp_variable = { action_duration = 65 }
+			set_temp_variable = { action_cooldown = 70 }
+		}
+		set_temp_variable = { money_to_gain = -90 }
+		add_money_with_tooltip_effect = yes
+		if = {
+			limit = {
+				NOT = {
+					has_country_flag = SOV_Subject_Actions_The_Workers_Economies
+				}
+			}
+			add_equipment_to_stockpile = {
+				type = anti_air_equipment
+				amount = -20
+			}
+		}
+		meta_effect = {
+			text = {
+				add_dynamic_modifier = {
+					modifier = subject_manager_dynamic_modifier_expand_anti_air
+					scope = var:subject_country
+					days = [DURATION]
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+		effect_tooltip = {
+			var:subject_country = {
+				if = {
+					limit = {
+						capital_scope = {
+							is_controlled_by = var:subject_country
+							free_building_slots = {
+								building = anti_air_building
+								size > 0
+							}
+						}
+					}
+					capital_scope = {
+						add_building_construction = {
+							type = anti_air_building
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+				else = {
+					random_owned_controlled_state = {
+						limit = {
+							is_demilitarized_zone = no
+							impassable = no
+							free_building_slots = {
+								building = anti_air_building
+								size > 0
+							}
+						}
+						add_building_construction = {
+							type = anti_air_building
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						add_timed_idea = {
+							idea = subject_manager_idea_expand_anti_air
+							days = [DURATION]
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+	# War Recovery Program
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 19 }
+		}
+		set_temp_variable = { action_duration = 365 }
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		meta_effect = {
+			text = {
+				var:subject_country = {
+					add_timed_idea = {
+						idea = subject_manager_idea_war_recovery_program
+						days = [DURATION]
+					}
+				}
+			}
+			DURATION = "[?action_duration]"
+		}
+		hidden_effect = {
+			var:subject_country = {
+				clr_country_flag = subject_manager_has_been_in_a_war
+			}
+		}
+	}
+	# Focus on Small Arms
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 20 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_20
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = infantry_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Heavy Weapons
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 21 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_21
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = Heavy_Weapons_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Support Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 22 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_22
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = support_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Artillery
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 23 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_23
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = artillery_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Anti-Air
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 24 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_24
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = anti_air_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Anti-Tank
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 25 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_25
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = anti_tank_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Fighters
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 26 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_26
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = fighter_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Attack Aircraft
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 27 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_27
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = Attacker_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Strategic Bombers
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 28 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_28
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = strat_bomber_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Naval Bombers
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 29 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_29
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = nav_bomber_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Transport Planes
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 30 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_30
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = transport_plane_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Convoys
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 31 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_31
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = convoy
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Motorized Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 32 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_32
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = Motorized_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Mechanized Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 33 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_33
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = APC_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Trains
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 34 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_34
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = train_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Light Tanks
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 35 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_35
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = light_armor_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Medium Tanks
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 36 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_36
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = medium_armor_equipment
+					value = 150
+				}
+			}
+		}
+	}
+	# Focus on Defense
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 37 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_37
+		hidden_effect = {
+			var:subject_country = {
+				add_to_variable = { subject_manager_num_deffense = 1 }
+			}
+		}
+	}
+	# Focus on Offense
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 38 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_38
+		hidden_effect = {
+			var:subject_country = {
+				add_to_variable = { subject_manager_num_rush_weak = 1 }
+				var:action_target = {
+					PREV = { set_country_flag = subject_manager_rush_weak@PREV }
+				}
+			}
+		}
+	}
+	# Garrison Own Territory
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 39 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_39
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = garrison_reinforcement_priority
+					value = 150
+				}
+			}
+		}
+	}
+	# Protect Allies
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 40 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_40
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = spare_unit_factor
+					value = 150
+				}
+			}
+		}
+	}
+	# Launch a Naval Invasion
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 41 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_41
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = naval_invasion_focus
+					value = 150
+				}
+				meta_effect = {
+					text = {
+						add_ai_strategy = {
+							type = invade
+							id = [TARGET]
+							value = 150
+						}
+					}
+					TARGET = "[?action_target.GetTag]"
+				}
+			}
+		}
+	}
+	# Move Troops to Border
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 42 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_42
+		hidden_effect = {
+			var:subject_country = {
+				meta_effect = {
+					text = {
+						add_ai_strategy = {
+							type = prepare_for_war
+							id = [TARGET]
+							value = 150
+						}
+					}
+					TARGET = "[?action_target.GetTag]"
+				}
+			}
+		}
+	}
+	# Support Country
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 43 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_43
+		hidden_effect = {
+			var:subject_country = {
+				meta_effect = {
+					text = {
+						add_ai_strategy = {
+							type = support
+							id = [TARGET]
+							value = -250
+						}
+					}
+					TARGET = "[?action_target.GetTag]"
+				}
+			}
+		}
+	}
+	# Send Armor Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 44 }
+		}
+		set_temp_variable = { action_duration = 30 }
+		set_temp_variable = { action_cooldown = 60 }
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DELAYED_EFFECT
+		if = {
+			limit = {
+				tag = SOV
+				has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+			}
+			effect_tooltip = {
+				army_experience = 5
+				send_equipment = {
+					equipment = medium_armor_equipment
+					amount = 2000
+					target = var:subject_country
+				}
+			}
+		}
+		else = {
+			effect_tooltip = {
+				send_equipment = {
+					equipment = medium_armor_equipment
+					amount = 500
+					target = var:subject_country
+				}
+			}
+		}
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					var:subject_country = {
+						# Soviet Bonus
+						if = {
+							limit = {
+								PREV = {
+									tag = SOV
+									has_country_flag = SOV_Subject_Actions_The_Armies_Of_The_People
+								}
+							}
+							add_timed_idea = {
+								idea = SOV_subject_manager_idea_send_medium_armor_equipment
+								days = [DURATION]
+							}
+						}
+						else = {
+							add_timed_idea = {
+								idea = subject_manager_idea_send_medium_armor_equipment
+								days = [DURATION]
+							}
+						}
+					}
+				}
+				DURATION = "[?action_duration]"
+			}
+		}
+	}
+
+	# Mechanical Effects:
+	if = {
+		limit = {
+			check_expr = { value = action_duration greater_than = 0 }
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_DURATION
+	}
+	if = {
+		limit = {
+			check_expr = { value = action_cooldown greater_than = 0 }
+		}
+		if = {
+			limit = {
+				NOT = { check_expr = { value = action_duration greater_than = 0 } }
+			}
+			custom_effect_tooltip = empty_line
+		}
+		custom_effect_tooltip = SUBJECT_MANAGER_ENABLE_ACTION_TT_COOLDOWN
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				subject_manager_action_uses_toggle = yes
+			}
+			var:subject_country = {
+				meta_effect = {
+					text = {
+						set_country_flag = subject_manager_action_[ID]_active
+					}
+					ID = "[?action_id]"
+				}
+			}
+		}
+		else = {
+			if = {
+				limit = {
+					check_expr = { value = action_cooldown greater_than = 0 }
+				}
+				add_to_temp_variable = { action_cooldown = action_duration }
+			}
+			var:subject_country = {
+				meta_effect = {
+					text = {
+						if = {
+							limit = {
+								check_expr = { value = action_duration greater_than = 0 }
+							}
+							set_country_flag = { flag = subject_manager_action_[ID]_active days = [DURATION] value = 1 }
+						}
+						if = {
+							limit = {
+								check_expr = { value = action_cooldown greater_than = 0 }
+							}
+							set_country_flag = { flag = subject_manager_action_[ID]_cooldown days = [COOLDOWN] value = 1 }
+						}
+					}
+					ID = "[?action_id]"
+					DURATION = "[?action_duration]"
+					COOLDOWN = "[?action_cooldown]"
+				}
+			}
+		}
+		update_subject_manager_window = yes
+	}
+}
+
+# usage:
+## set_temp_variable = { action_id = 1 }
+## set_temp_variable = { subject_country = TAG.id }
+## subject_manager_disable_action = yes
+### overlord scope
+subject_manager_disable_action = {
+	hidden_effect = {
+		var:subject_country = {
+			set_country_flag = subject_manager_idea_removal_without_effect
+		}
+		meta_effect = {
+			text = {
+				if = {
+					limit = {
+						var:subject_country = {
+							has_variable = subject_manager_action_[ID]_target
+						}
+					}
+					var:subject_country = {
+						set_temp_variable = { action_target = subject_manager_action_[ID]_target }
+					}
+				}
+				else = {
+					set_temp_variable = { action_target = subject_country }
+				}
+			}
+			ID = "[?action_id]"
+		}
+	}
+
+	# Bolster Ideology
+	if = {
+		limit = {
+			check_expr = { value = action_id equals = 1 }
+		}
+		var:subject_country = {
+			remove_ideas = {
+				subject_manager_idea_bolster_ideology_fascist
+				subject_manager_idea_bolster_ideology_authoritarian
+				subject_manager_idea_bolster_ideology_democratic
+				subject_manager_idea_bolster_ideology_socialist
+				subject_manager_idea_bolster_ideology_communist
+				SOV_subject_manager_idea_bolster_ideology_fascist
+				SOV_subject_manager_idea_bolster_ideology_authoritarian
+				SOV_subject_manager_idea_bolster_ideology_democratic
+				SOV_subject_manager_idea_bolster_ideology_socialist
+				SOV_subject_manager_idea_bolster_ideology_communist
+			}
+		}
+	}
+	# War Propaganda
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 2 }
+		}
+		var:subject_country = {
+			remove_ideas = {
+				subject_manager_idea_war_propaganda
+				SOV_subject_manager_idea_war_propaganda
+			}
+		}
+	}
+	# Increase Compliance
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 3 }
+		}
+		var:subject_country = {
+			remove_ideas = {
+				subject_manager_idea_increase_compliance
+				SOV_subject_manager_idea_increase_compliance
+			}
+		}
+	}
+	# Send Infantry Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 4 }
+		}
+		var:subject_country = {
+			remove_ideas = {
+				subject_manager_idea_send_infantry_equipment
+				SOV_subject_manager_idea_send_infantry_equipment
+			}
+		}
+	}
+	# Send Military Instructors
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 5 }
+		}
+		var:subject_country = {
+			remove_ideas = {
+				subject_manager_idea_send_military_instructors
+				SOV_subject_manager_idea_send_military_instructors
+			}
+		}
+	}
+	# Train New Divisions
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 6 }
+		}
+		var:subject_country = {
+			remove_ideas = {
+				subject_manager_idea_train_new_divisions
+				SOV_subject_manager_idea_train_new_divisions
+			}
+		}
+	}
+	# Conduct Army Training
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 7 }
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_conduct_army_training
+		}
+	}
+	# Conduct Airforce Training
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 8 }
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_conduct_airforce_training
+		}
+	}
+	# Prepare for War
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 9 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = added_military_to_civilian_factory_ratio
+					value = -150
+				}
+			}
+		}
+	}
+	# Prioritize Civilian Factory Building
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 10 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = building_target
+					id = industrial_complex
+					value = -150
+				}
+			}
+		}
+	}
+	# Prioritize Military Factory Building
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 11 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = building_target
+					id = arms_factory
+					value = -150
+				}
+			}
+		}
+	}
+	# Promote Construction of Civilian Factories
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 12 }
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_promote_construction_of_civilian_factories
+		}
+	}
+	# Promote Construction of Military Factories
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 13 }
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_promote_construction_of_military_factories
+		}
+	}
+	# Expand Civilian Industry
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 14 }
+		}
+		remove_dynamic_modifier = {
+			modifier = subject_manager_dynamic_modifier_expand_civilian_industry
+			scope = var:subject_country
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_promote_construction_of_civilian_factories
+		}
+	}
+	# Expand Military Industry
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 15 }
+		}
+		remove_dynamic_modifier = {
+			modifier = subject_manager_dynamic_modifier_expand_military_industry
+			scope = var:subject_country
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_promote_construction_of_military_factories
+		}
+	}
+	# Expand Building Space
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 16 }
+		}
+		remove_dynamic_modifier = {
+			modifier = subject_manager_dynamic_modifier_expand_building_space
+			scope = var:subject_country
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_expand_building_space
+		}
+	}
+	# Build Defenses
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 17 }
+		}
+		remove_dynamic_modifier = {
+			modifier = subject_manager_dynamic_modifier_build_defenses
+			scope = var:subject_country
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_build_defenses
+		}
+	}
+	# Expand Anti-Air
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 18 }
+		}
+		remove_dynamic_modifier = {
+			modifier = subject_manager_dynamic_modifier_expand_anti_air
+			scope = var:subject_country
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_expand_anti_air
+		}
+	}
+	# War Recovery Program
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 19 }
+		}
+		var:subject_country = {
+			remove_ideas = subject_manager_idea_war_recovery_program
+		}
+	}
+	# Focus on Small Arms
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 20 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = infantry_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Heavy Weapons
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 21 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = Heavy_Weapons_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Support Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 22 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = support_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Artillery
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 23 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = artillery_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Anti-Air
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 24 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = anti_air_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Anti-Tank
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 25 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = anti_tank_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Fighters
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 26 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = fighter_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Attack Aircraft
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 27 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = Attacker_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Strategic Bombers
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 28 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = strat_bomber_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Naval Bombers
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 29 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = nav_bomber_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Transport Planes
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 30 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = transport_plane_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Convoys
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 31 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = convoy
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Motorized Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 32 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = Motorized_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Mechanized Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 33 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = APC_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Trains
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 34 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = train_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Light Tanks
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 35 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = light_armor_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Medium Tanks
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 36 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = equipment_variant_production_factor
+					id = medium_armor_equipment
+					value = -150
+				}
+			}
+		}
+	}
+	# Focus on Defense
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 37 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_to_variable = { subject_manager_num_deffense = -1 }
+			}
+		}
+	}
+	# Focus on Offense
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 38 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_to_variable = { subject_manager_num_rush_weak = -1 }
+				var:action_target = {
+					PREV = { clr_country_flag = subject_manager_rush_weak@PREV }
+				}
+			}
+		}
+	}
+	# Garrison Own Territory
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 39 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = garrison_reinforcement_priority
+					value = -150
+				}
+			}
+		}
+	}
+	# Protect Allies
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 40 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = spare_unit_factor
+					value = -150
+				}
+			}
+		}
+	}
+	# Launch a Naval Invasion
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 41 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				add_ai_strategy = {
+					type = naval_invasion_focus
+					value = -150
+				}
+				meta_effect = {
+					text = {
+						add_ai_strategy = {
+							type = invade
+							id = [TARGET]
+							value = -150
+						}
+					}
+					TARGET = "[?action_target.GetTag]"
+				}
+			}
+		}
+	}
+	# Move Troops to Border
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 42 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				meta_effect = {
+					text = {
+						add_ai_strategy = {
+							type = prepare_for_war
+							id = [TARGET]
+							value = -150
+						}
+					}
+					TARGET = "[?action_target.GetTag]"
+				}
+			}
+		}
+	}
+	# Support Country
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 43 }
+		}
+		hidden_effect = {
+			var:subject_country = {
+				meta_effect = {
+					text = {
+						add_ai_strategy = {
+							type = support
+							id = [TARGET]
+							value = 250
+						}
+					}
+					TARGET = "[?action_target.GetTag]"
+				}
+			}
+		}
+	}
+	# Send Armor Equipment
+	else_if = {
+		limit = {
+			check_expr = { value = action_id equals = 44 }
+		}
+		var:subject_country = {
+			remove_ideas = {
+				subject_manager_idea_send_medium_armor_equipment
+				SOV_subject_manager_idea_send_medium_armor_equipment
+			}
+		}
+	}
+
+	# Mechanical Effects:
+	hidden_effect = {
+		var:subject_country = {
+			meta_effect = {
+				text = {
+					clr_country_flag = subject_manager_action_[ID]_active
+					clr_country_flag = subject_manager_action_[ID]_cooldown
+				}
+				ID = "[?action_id]"
+			}
+			clr_country_flag = subject_manager_idea_removal_without_effect
+		}
+		update_subject_manager_window = yes
+	}
+}
+
+# usage:
+## set_temp_variable = { subject_country = TAG.id }
+## subject_manager_disable_all_actions = yes
+### overlord scope
+subject_manager_disable_all_actions = {
+	if = {
+		limit = {
+			check_expr = { value = dh_subject_manager_selected_subject equals = subject_country }
+		}
+		clear_variable = dh_subject_manager_selected_subject
+		clear_array = dh_subject_manager_actions_array
+		clear_variable = dh_subject_manager_pick_action_target_action_id
+		clear_array = dh_subject_manager_pick_action_target_array
+	}
+	for_each_loop = {
+		array = global.dh_subject_manager_actions_diplomacy_array
+		value = value_temp
+		index = index_temp
+		set_temp_variable = { action_id = value_temp }
+		if = {
+			limit = {
+				var:subject_country = {
+					subject_manager_action_is_active = yes
+				}
+			}
+			subject_manager_disable_action = yes
+		}
+	}
+	for_each_loop = {
+		array = global.dh_subject_manager_actions_construction_array
+		value = value_temp
+		index = index_temp
+		set_temp_variable = { action_id = value_temp }
+		if = {
+			limit = {
+				var:subject_country = {
+					subject_manager_action_is_active = yes
+				}
+			}
+			subject_manager_disable_action = yes
+		}
+	}
+	for_each_loop = {
+		array = global.dh_subject_manager_actions_production_array
+		value = value_temp
+		index = index_temp
+		set_temp_variable = { action_id = value_temp }
+		if = {
+			limit = {
+				var:subject_country = {
+					subject_manager_action_is_active = yes
+				}
+			}
+			subject_manager_disable_action = yes
+		}
+	}
+	for_each_loop = {
+		array = global.dh_subject_manager_actions_strategy_array
+		value = value_temp
+		index = index_temp
+		set_temp_variable = { action_id = value_temp }
+		if = {
+			limit = {
+				var:subject_country = {
+					subject_manager_action_is_active = yes
+				}
+			}
+			subject_manager_disable_action = yes
+		}
+	}
+}
+
+# usage:
+## set_temp_variable = { action_id = 1 }
+## set_temp_variable = { subject_country = TAG.id }
+## subject_manager_open_pick_action_target_window_effect = yes
+### overlord scope
+subject_manager_open_pick_action_target_window_effect = {
+	hidden_effect = {
+		set_variable = { dh_subject_manager_pick_action_target_action_id = action_id }
+		clear_array = dh_subject_manager_pick_action_target_array
+		if = {
+			limit = {
+				check_expr = { value = action_id equals = 17 }
+			}
+			var:subject_country = {
+				every_neighbor_country = {
+					limit = {
+						NOT = { tag = ROOT }
+						NOT = { is_in_faction_with = PREV }
+					}
+					ROOT = {
+						add_to_array = { dh_subject_manager_pick_action_target_array = PREV.id }
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				check_expr = { value = action_id equals = 38 }
+			}
+			var:subject_country = {
+				every_enemy_country = {
+					ROOT = {
+						add_to_array = { dh_subject_manager_pick_action_target_array = PREV.id }
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				check_expr = { value = action_id equals = 41 }
+			}
+			var:subject_country = {
+				every_enemy_country = {
+					limit = {
+						any_controlled_state = {
+							is_coastal = yes
+						}
+					}
+					ROOT = {
+						add_to_array = { dh_subject_manager_pick_action_target_array = PREV.id }
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				check_expr = { value = action_id equals = 42 }
+			}
+			var:subject_country = {
+				every_neighbor_country = {
+					limit = {
+						NOT = { tag = ROOT }
+					}
+					ROOT = {
+						add_to_array = { dh_subject_manager_pick_action_target_array = PREV.id }
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				check_expr = { value = action_id equals = 43 }
+			}
+			var:subject_country = {
+				every_other_country = {
+					limit = {
+						has_war = yes
+						NOT = { has_war_with = PREV }
+					}
+					ROOT = {
+						add_to_array = { dh_subject_manager_pick_action_target_array = PREV.id }
+					}
+				}
+			}
+		}
+		update_subject_manager_window = yes
+	}
+}

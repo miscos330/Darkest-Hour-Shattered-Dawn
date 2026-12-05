@@ -100,6 +100,45 @@ def apply_single_patch(text: str, patch: dict) -> tuple[str, dict]:
         new_text = text[:insert_pos] + insertion + text[insert_pos:]
         return new_text, {"op": op, "plan_id": plan_id, "anchor": anchor, "focus": focus, "status": "applied"}
 
+    if op == "move_focus_after":
+        anchor = patch["anchor"]
+        focus = patch["focus"]
+        nf_nodes = get_nodes(plan_children, "ai_national_focuses")
+        if not nf_nodes:
+            raise ValueError(f"'ai_national_focuses' not found inside plan '{plan_id}'")
+        nf_children = children_of(nf_nodes[0])
+        focus_nodes = [c for c in nf_children if c.key == focus and c.op is None]
+        if len(focus_nodes) != 1:
+            raise ValueError(f"focus '{focus}' expected once in '{plan_id}.ai_national_focuses', found {len(focus_nodes)}")
+        if focus == anchor:
+            raise ValueError(f"move_focus_after cannot move '{focus}' after itself")
+        # Remove the existing focus line first
+        ft = focus_nodes[0]
+        f_line_start = text.rfind("\n", 0, ft.start) + 1
+        f_line_end = text.find("\n", ft.end)
+        if f_line_end == -1:
+            text = text[:f_line_start].rstrip("\r\n")
+        else:
+            text = text[:f_line_start] + text[f_line_end + 1 :]
+        # Re-parse and insert immediately after anchor
+        nodes2 = parse_text(text)
+        plan_node2 = find_plan(nodes2, plan_id)
+        nf_children2 = children_of(get_nodes(children_of(plan_node2), "ai_national_focuses")[0])
+        anchor_nodes = [c for c in nf_children2 if c.key == anchor and c.op is None]
+        if len(anchor_nodes) != 1:
+            raise ValueError(f"anchor focus '{anchor}' expected once in '{plan_id}', found {len(anchor_nodes)}")
+        target = anchor_nodes[0]
+        indent = line_indent_at(text, target.start)
+        line_end = text.find("\n", target.end)
+        if line_end == -1:
+            insert_pos = len(text)
+            insertion = f"{nl}{indent}{focus}"
+        else:
+            insert_pos = line_end + 1
+            insertion = f"{indent}{focus}{nl}"
+        new_text = text[:insert_pos] + insertion + text[insert_pos:]
+        return new_text, {"op": op, "plan_id": plan_id, "anchor": anchor, "focus": focus, "status": "applied"}
+
     raise ValueError(f"Unsupported AI plan patch op: {op!r}")
 
 

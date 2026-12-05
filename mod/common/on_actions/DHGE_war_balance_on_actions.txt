@@ -3,12 +3,122 @@ on_actions = {
 	on_startup = {
 		effect = {
 			set_variable = { global.DHGE_tel_month = 0 }
+			# Schedule 1933-01-02 foreign-policy & faction manifesto verification snapshot (after all on_startup effects complete)
+			GER = {
+				country_event = { id = DHGE_annex.98 days = 1 }
+			}
+		}
+	}
+
+	on_puppet = {
+		effect = {
+			# U4: Austria as a subject of Germany always receives Ostmark ("东疆") cosmetic tag
+			if = {
+				limit = {
+					original_tag = AUS
+					FROM = { original_tag = GER }
+					NOT = { has_cosmetic_tag = DHGE_GOV_GER_OSTMARK }
+				}
+				set_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+			}
+		}
+	}
+
+	on_release_as_puppet = {
+		effect = {
+			# U4: Austria released as a puppet of Germany always receives Ostmark ("东疆") cosmetic tag
+			if = {
+				limit = {
+					original_tag = AUS
+					FROM = { original_tag = GER }
+					NOT = { has_cosmetic_tag = DHGE_GOV_GER_OSTMARK }
+				}
+				set_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+			}
+		}
+	}
+
+	on_subject_free = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = AUS
+					has_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+				}
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+
+	on_release_as_free = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = AUS
+					has_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+				}
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+
+	# Faction join / offer-join / leave / create telemetry (covers both diplomatic join & scripted add_to_faction!)
+	on_join_faction = {
+		effect = {
+			log = "DHGE_TELEMETRY_FACTION event=join member=[ROOT.GetTag] leader=[FROM.GetTag] date=[GetDateText]"
+		}
+	}
+
+	on_offer_join_faction = {
+		effect = {
+			log = "DHGE_TELEMETRY_FACTION event=offer_join leader=[ROOT.GetTag] member=[FROM.GetTag] date=[GetDateText]"
+		}
+	}
+
+	on_leave_faction = {
+		effect = {
+			log = "DHGE_TELEMETRY_FACTION event=leave member=[ROOT.GetTag] leader=[FROM.GetTag] date=[GetDateText]"
+		}
+	}
+
+	on_create_faction = {
+		effect = {
+			log = "DHGE_TELEMETRY_FACTION event=create leader=[ROOT.GetTag] partner=[FROM.GetTag] date=[GetDateText]"
 		}
 	}
 
 	on_capitulation = {
 		effect = {
 			log = "DHGE_CAPITULATION loser=[ROOT.GetTag] winner=[FROM.GetTag] date=[GetDateText]"
+		}
+	}
+
+	# P2-12: One-shot Spanish Civil War conclusion telemetry (covers dynamic tag D01/SPN or SPA victory)
+	on_civil_war_end = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = SPA
+					FROM = { original_tag = SPA }
+					NOT = { has_global_flag = DHGE_scw_ended_logged }
+				}
+				set_global_flag = DHGE_scw_ended_logged
+				log = "DHGE_SCW_ENDED date=[GetDateText] winner=[THIS.GetTag]"
+			}
+		}
+	}
+
+	on_annex = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = SPA
+					FROM = { original_tag = SPA }
+					NOT = { has_global_flag = DHGE_scw_ended_logged }
+				}
+				set_global_flag = DHGE_scw_ended_logged
+				log = "DHGE_SCW_ENDED date=[GetDateText] winner=[THIS.GetTag]"
+			}
 		}
 	}
 
@@ -23,10 +133,18 @@ on_actions = {
 						has_war_with = GER
 						NOT = { controls_state = 16 }
 						NOT = { has_global_flag = Fall_of_France }
-						NOT = { has_idea = DHGE_FRA_fall_of_paris_collapse }
 					}
 				}
-				FRA = { add_ideas = DHGE_FRA_fall_of_paris_collapse }
+				FRA = {
+					if = {
+						limit = { has_idea = DHGE_FRA_maginot_northern_cohesion }
+						remove_ideas = DHGE_FRA_maginot_northern_cohesion
+					}
+					if = {
+						limit = { NOT = { has_idea = DHGE_FRA_fall_of_paris_collapse } }
+						add_ideas = DHGE_FRA_fall_of_paris_collapse
+					}
+				}
 			}
 			# Poland: immediate encirclement collapse if Warsaw (10) falls
 			if = {
@@ -109,13 +227,40 @@ on_actions = {
 					set_country_flag = { flag = DHGE_FRA_mp_step_cd days = 150 value = 1 }
 				}
 			}
+			# AI France northern defensive cohesion (ensures ~4-6 week Battle of France before Paris falls)
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = GER
+					controls_state = 16
+					date < 1940.6.15
+					surrender_progress < 0.35
+					NOT = { has_global_flag = Fall_of_France }
+					NOT = { has_idea = DHGE_FRA_maginot_northern_cohesion }
+				}
+				add_ideas = DHGE_FRA_maginot_northern_cohesion
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_FRA_maginot_northern_cohesion
+					OR = {
+						is_ai = no
+						NOT = { has_war_with = GER }
+						NOT = { controls_state = 16 }
+						date > 1940.6.15
+						surrender_progress > 0.35
+						has_global_flag = Fall_of_France
+					}
+				}
+				remove_ideas = DHGE_FRA_maginot_northern_cohesion
+			}
 			if = {
 				limit = {
 					has_war_with = GER
 					NOT = { has_global_flag = Fall_of_France }
 					OR = {
 						NOT = { controls_state = 16 }
-						surrender_progress > 0.35
+						surrender_progress > 0.45
 					}
 					NOT = { has_idea = DHGE_FRA_fall_of_paris_collapse }
 				}
@@ -146,6 +291,26 @@ on_actions = {
 			clamp_variable = { var = DHGE_dyn_SOV_arm_def min = -0.20 max = 0.12 }
 			clamp_variable = { var = DHGE_dyn_SOV_arm_rec min = -0.20 max = 0.10 }
 
+			# Phase out orphaned 1933 DH Soviet economy debuffs on historical Five-Year Plan schedule
+			# (DHGE_SOV_red_tree replaces DH SOV_focus.txt which previously removed these 5 starting ideas)
+			if = {
+				limit = { date > 1934.6.1 }
+				if = { limit = { has_idea = SOV_Aftermath_of_the_Ryutin_Affair } remove_ideas = SOV_Aftermath_of_the_Ryutin_Affair }
+				if = { limit = { has_idea = SOV_Final_Phase_of_the_Decossackization } remove_ideas = SOV_Final_Phase_of_the_Decossackization }
+			}
+			if = {
+				limit = { date > 1936.1.1 has_idea = SOV_Soviet_Collectivization }
+				remove_ideas = SOV_Soviet_Collectivization
+			}
+			if = {
+				limit = { date > 1937.6.1 has_idea = SOV_High_Agricultural_Employment }
+				remove_ideas = SOV_High_Agricultural_Employment
+			}
+			if = {
+				limit = { date > 1938.6.1 has_idea = SOV_Deficient_Economy }
+				remove_ideas = SOV_Deficient_Economy
+			}
+
 			# 1937-1941 Great Purge Officer Aftermath (expires quickly once Barbarossa deepens)
 			if = {
 				limit = {
@@ -162,18 +327,18 @@ on_actions = {
 					has_idea = DHGE_SOV_great_purge_aftermath
 					OR = {
 						date > 1941.8.15
-						surrender_progress > 0.18
+						surrender_progress > 0.16
 					}
 				}
 				remove_ideas = DHGE_SOV_great_purge_aftermath
 			}
 
-			# Summer 1941 Barbarossa Strategic Surprise Shock (strictly short opening shock, <=90d or 22% SP)
+			# Summer 1941 Barbarossa Strategic Surprise Shock (strictly short opening shock, <=85d or 18% SP)
 			if = {
 				limit = {
 					has_war_with = GER
-					date < 1941.10.1
-					surrender_progress < 0.22
+					date < 1941.9.15
+					surrender_progress < 0.18
 					NOT = { has_country_flag = DHGE_SOV_barbarossa_shock_started }
 				}
 				set_country_flag = DHGE_SOV_barbarossa_shock_started
@@ -184,21 +349,21 @@ on_actions = {
 					has_idea = DHGE_SOV_barbarossa_opening_shock
 					OR = {
 						NOT = { has_war_with = GER }
-						date > 1941.10.1
-						surrender_progress > 0.22
+						date > 1941.9.15
+						surrender_progress > 0.18
 					}
 				}
 				remove_ideas = DHGE_SOV_barbarossa_opening_shock
 			}
 
-			# Battle for the Motherland (Moscow/Leningrad Stand & Ural Rear Mobilization)
+			# Battle for the Motherland (Moscow/Leningrad/Volga Stand & Ural Rear Mobilization)
 			if = {
 				limit = {
 					has_war_with = GER
 					NOT = { has_global_flag = GER_Victory_in_the_East }
 					OR = {
-						surrender_progress > 0.18
-						date > 1941.10.15
+						surrender_progress > 0.15
+						date > 1941.10.1
 						NOT = { controls_state = 202 }
 						NOT = { controls_state = 206 }
 						NOT = { controls_state = 208 }
@@ -218,22 +383,123 @@ on_actions = {
 				remove_ideas = DHGE_SOV_great_patriotic_stand
 			}
 
-			# AI SOV One-Shot Ural Industrial Evacuation & Siberian Reserve Mobilization
+			# VVS Homeland Air Shield (prevents 994 -> 9 total VVS air evaporation during Barbarossa)
+			if = {
+				limit = {
+					has_war_with = GER
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					OR = {
+						date > 1941.9.15
+						surrender_progress > 0.15
+					}
+					NOT = { has_idea = DHGE_SOV_vvs_homeland_shield }
+				}
+				add_ideas = DHGE_SOV_vvs_homeland_shield
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_SOV_vvs_homeland_shield
+					OR = {
+						NOT = { has_war_with = GER }
+						has_global_flag = GER_Victory_in_the_East
+					}
+				}
+				remove_ideas = DHGE_SOV_vvs_homeland_shield
+			}
+
+			# Order No. 227 ("Not One Step Back"): AI SOV existential Volga/Moscow defensive resilience (SP > 32%)
 			if = {
 				limit = {
 					is_ai = yes
 					has_war_with = GER
-					surrender_progress > 0.15
+					surrender_progress > 0.32
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					NOT = { has_idea = DHGE_SOV_not_one_step_back }
+				}
+				add_ideas = DHGE_SOV_not_one_step_back
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_SOV_not_one_step_back
+					OR = {
+						is_ai = no
+						NOT = { has_war_with = GER }
+						has_global_flag = GER_Victory_in_the_East
+						surrender_progress < 0.20
+					}
+				}
+				remove_ideas = DHGE_SOV_not_one_step_back
+			}
+
+			# AI SOV One-Shot Ural Industrial Evacuation & Siberian Reserve Mobilization (+24 rear mil across verified states)
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = GER
+					OR = {
+						surrender_progress > 0.12
+						date > 1941.10.1
+					}
 					NOT = { has_global_flag = GER_Victory_in_the_East }
 					NOT = { has_country_flag = DHGE_SOV_ural_evac_done }
 				}
 				set_country_flag = DHGE_SOV_ural_evac_done
-				add_manpower = 350000
+				add_manpower = 450000
 				if = {
 					limit = { 653 = { is_controlled_by = SOV } }
 					653 = {
-						add_extra_state_shared_building_slots = 5
-						add_building_construction = { type = arms_factory level = 5 instant_build = yes }
+						add_extra_state_shared_building_slots = 6
+						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
+					}
+				}
+				if = {
+					limit = { 582 = { is_controlled_by = SOV } }
+					582 = {
+						add_extra_state_shared_building_slots = 6
+						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
+					}
+				}
+				if = {
+					limit = { 570 = { is_controlled_by = SOV } }
+					570 = {
+						add_extra_state_shared_building_slots = 6
+						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
+					}
+				}
+				if = {
+					limit = { 401 = { is_controlled_by = SOV } }
+					401 = {
+						add_extra_state_shared_building_slots = 3
+						add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+					}
+				}
+				if = {
+					limit = { 252 = { is_controlled_by = SOV } }
+					252 = {
+						add_extra_state_shared_building_slots = 3
+						add_building_construction = { type = arms_factory level = 3 instant_build = yes }
+					}
+				}
+				log = "DHGE_SOV_URAL_EVACUATION date=[GetDateText] sp=[?SOV.surrender_progress|3]"
+			}
+
+			# AI SOV 1942 Volga-Ural Wartime Arsenal Surge (+16 deep Ural/Siberian mil factories to sustain 1942-43 parity)
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = GER
+					date > 1942.3.1
+					surrender_progress > 0.20
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					NOT = { has_country_flag = DHGE_SOV_1942_arsenal_surge_done }
+				}
+				set_country_flag = DHGE_SOV_1942_arsenal_surge_done
+				add_manpower = 300000
+				if = {
+					limit = { 653 = { is_controlled_by = SOV } }
+					653 = {
+						add_extra_state_shared_building_slots = 6
+						add_building_construction = { type = arms_factory level = 6 instant_build = yes }
 					}
 				}
 				if = {
@@ -246,11 +512,11 @@ on_actions = {
 				if = {
 					limit = { 570 = { is_controlled_by = SOV } }
 					570 = {
-						add_extra_state_shared_building_slots = 4
-						add_building_construction = { type = arms_factory level = 4 instant_build = yes }
+						add_extra_state_shared_building_slots = 5
+						add_building_construction = { type = arms_factory level = 5 instant_build = yes }
 					}
 				}
-				log = "DHGE_SOV_URAL_EVACUATION date=[GetDateText] sp=[?SOV.surrender_progress|3]"
+				log = "DHGE_SOV_1942_ARSENAL_SURGE date=[GetDateText] sp=[?SOV.surrender_progress|3]"
 			}
 		}
 	}
@@ -278,17 +544,220 @@ on_actions = {
 			}
 			if = {
 				limit = { check_variable = { DHGE_tel_m12 = 0 } }
-				# Compute deployed fighter/CAS counts directly on ROOT (GER) via temp vars so @type resolves cleanly
-				set_temp_variable = { DHGE_ger_ftr = num_deployed_planes_with_type@fighter }
-				set_temp_variable = { DHGE_ger_cas = num_deployed_planes_with_type@cas }
-				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] GER divs=[?GER.num_divisions] mil=[?GER.num_of_military_factories] civ=[?GER.num_of_civilian_factories] mp=[?GER.manpower_k] air=[?GER.num_deployed_planes] ftr=[?DHGE_ger_ftr] cas=[?DHGE_ger_cas]"
-				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] SOV divs=[?SOV.num_divisions] mil=[?SOV.num_of_military_factories] civ=[?SOV.num_of_civilian_factories] mp=[?SOV.manpower_k] air=[?SOV.num_deployed_planes] sp=[?SOV.surrender_progress|3]"
-				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] ENG divs=[?ENG.num_divisions] mil=[?ENG.num_of_military_factories] civ=[?ENG.num_of_civilian_factories] mp=[?ENG.manpower_k] air=[?ENG.num_deployed_planes]"
-				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] FRA divs=[?FRA.num_divisions] mil=[?FRA.num_of_military_factories] civ=[?FRA.num_of_civilian_factories] mp=[?FRA.manpower_k] air=[?FRA.num_deployed_planes]"
-				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] ITA divs=[?ITA.num_divisions] mil=[?ITA.num_of_military_factories] civ=[?ITA.num_of_civilian_factories] mp=[?ITA.manpower_k] air=[?ITA.num_deployed_planes]"
-				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] USA divs=[?USA.num_divisions] mil=[?USA.num_of_military_factories] civ=[?USA.num_of_civilian_factories] mp=[?USA.manpower_k] air=[?USA.num_deployed_planes]"
-				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] JAP divs=[?JAP.num_divisions] mil=[?JAP.num_of_military_factories] civ=[?JAP.num_of_civilian_factories] mp=[?JAP.manpower_k] air=[?JAP.num_deployed_planes]"
-				log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] CHI divs=[?CHI.num_divisions] mil=[?CHI.num_of_military_factories] civ=[?CHI.num_of_civilian_factories] mp=[?CHI.manpower_k] air=[?CHI.num_deployed_planes] sp=[?CHI.surrender_progress|3]"
+				# Annual Telemetry (v2.2.1: verified DH air archetypes for ftr=/cas=, dockyards, coal, world_divs & active_tags)
+				GER = {
+					set_temp_variable = { DHGE_ger_ftr = num_deployed_planes_with_type@fighter_equipment }
+					add_to_temp_variable = { DHGE_ger_ftr = num_deployed_planes_with_type@fighter_bomber_equipment }
+					add_to_temp_variable = { DHGE_ger_ftr = num_deployed_planes_with_type@heavy_fighter_equipment }
+					add_to_temp_variable = { DHGE_ger_ftr = num_deployed_planes_with_type@cv_fighter_equipment }
+					set_temp_variable = { DHGE_ger_cas = num_deployed_planes_with_type@Attacker_equipment }
+					add_to_temp_variable = { DHGE_ger_cas = num_deployed_planes_with_type@cv_Attacker_equipment }
+					set_temp_variable = { DHGE_tel_coal = resource@coal }
+					set_temp_variable = { DHGE_tel_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] GER divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] ftr=[?DHGE_ger_ftr] cas=[?DHGE_ger_cas] coal=[?DHGE_tel_coal] coal_p=[?DHGE_tel_coal_p]"
+				}
+				SOV = {
+					set_temp_variable = { DHGE_sov_ftr = num_deployed_planes_with_type@fighter_equipment }
+					add_to_temp_variable = { DHGE_sov_ftr = num_deployed_planes_with_type@fighter_bomber_equipment }
+					add_to_temp_variable = { DHGE_sov_ftr = num_deployed_planes_with_type@heavy_fighter_equipment }
+					add_to_temp_variable = { DHGE_sov_ftr = num_deployed_planes_with_type@cv_fighter_equipment }
+					set_temp_variable = { DHGE_sov_cas = num_deployed_planes_with_type@Attacker_equipment }
+					add_to_temp_variable = { DHGE_sov_cas = num_deployed_planes_with_type@cv_Attacker_equipment }
+					set_temp_variable = { DHGE_tel_coal = resource@coal }
+					set_temp_variable = { DHGE_tel_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] SOV divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] ftr=[?DHGE_sov_ftr] cas=[?DHGE_sov_cas] coal=[?DHGE_tel_coal] coal_p=[?DHGE_tel_coal_p] sp=[?surrender_progress|3]"
+				}
+				ENG = {
+					set_temp_variable = { DHGE_tel_coal = resource@coal }
+					set_temp_variable = { DHGE_tel_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] ENG divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_tel_coal] coal_p=[?DHGE_tel_coal_p]"
+				}
+				FRA = {
+					set_temp_variable = { DHGE_tel_coal = resource@coal }
+					set_temp_variable = { DHGE_tel_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] FRA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_tel_coal] coal_p=[?DHGE_tel_coal_p]"
+				}
+				ITA = {
+					set_temp_variable = { DHGE_tel_coal = resource@coal }
+					set_temp_variable = { DHGE_tel_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] ITA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_tel_coal] coal_p=[?DHGE_tel_coal_p]"
+				}
+				USA = {
+					set_temp_variable = { DHGE_tel_coal = resource@coal }
+					set_temp_variable = { DHGE_tel_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] USA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_tel_coal] coal_p=[?DHGE_tel_coal_p]"
+				}
+				JAP = {
+					set_temp_variable = { DHGE_tel_coal = resource@coal }
+					set_temp_variable = { DHGE_tel_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] JAP divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_tel_coal] coal_p=[?DHGE_tel_coal_p]"
+				}
+				CHI = {
+					set_temp_variable = { DHGE_tel_coal = resource@coal }
+					set_temp_variable = { DHGE_tel_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] CHI divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_tel_coal] coal_p=[?DHGE_tel_coal_p] sp=[?surrender_progress|3]"
+				}
+				if = {
+					limit = { country_exists = PRC }
+					PRC = {
+						set_temp_variable = { DHGE_tel_coal = resource@coal }
+						log = "DHGE_TELEMETRY_ANNUAL date=[GetDateText] PRC divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] mp=[?manpower_k] coal=[?DHGE_tel_coal] sp=[?surrender_progress|3]"
+					}
+				}
+				every_country = {
+					limit = { is_faction_leader = yes }
+					set_temp_variable = { DHGE_mf_band = 0 }
+					if = { limit = { faction_manifest_fulfillment > 0.75 } set_temp_variable = { DHGE_mf_band = 75 } }
+					else_if = { limit = { faction_manifest_fulfillment > 0.50 } set_temp_variable = { DHGE_mf_band = 50 } }
+					else_if = { limit = { faction_manifest_fulfillment > 0.25 } set_temp_variable = { DHGE_mf_band = 25 } }
+					log = "DHGE_TELEMETRY_FACTION_ANNUAL date=[GetDateText] leader=[THIS.GetTag] members=[?num_faction_members] manifest_band=[?DHGE_mf_band]"
+				}
+				set_variable = { global.DHGE_world_divs = 0 }
+				set_variable = { global.DHGE_minor_divs = 0 }
+				set_variable = { global.DHGE_subj_divs = 0 }
+				set_variable = { global.DHGE_active_tags = 0 }
+				every_country = {
+					limit = { exists = yes }
+					add_to_variable = { global.DHGE_world_divs = num_divisions }
+					add_to_variable = { global.DHGE_active_tags = 1 }
+					if = {
+						limit = {
+							NOT = {
+								original_tag = GER
+								original_tag = SOV
+								original_tag = ENG
+								original_tag = FRA
+								original_tag = ITA
+								original_tag = USA
+								original_tag = JAP
+								original_tag = CHI
+							}
+						}
+						add_to_variable = { global.DHGE_minor_divs = num_divisions }
+					}
+					if = {
+						limit = { is_subject = yes }
+						add_to_variable = { global.DHGE_subj_divs = num_divisions }
+					}
+				}
+				log = "DHGE_TELEMETRY_WORLD date=[GetDateText] world_divs=[?global.DHGE_world_divs] minor_divs=[?global.DHGE_minor_divs] subj_divs=[?global.DHGE_subj_divs] active_tags=[?global.DHGE_active_tags]"
+				clear_variable = global.DHGE_world_divs
+				clear_variable = global.DHGE_minor_divs
+				clear_variable = global.DHGE_subj_divs
+				clear_variable = global.DHGE_active_tags
+			}
+
+			# Exact 1939-09-01 WWII Outbreak Milestone Snapshot (on_monthly runs on 1st of month -> hits 1939.9.1 cleanly)
+			if = {
+				limit = {
+					date > 1939.8.31
+					date < 1939.9.2
+					NOT = { has_global_flag = DHGE_tel_snap_19390901 }
+				}
+				set_global_flag = DHGE_tel_snap_19390901
+				GER = {
+					set_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@fighter_equipment }
+					add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@fighter_bomber_equipment }
+					add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@heavy_fighter_equipment }
+					add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@cv_fighter_equipment }
+					set_temp_variable = { DHGE_cas = num_deployed_planes_with_type@Attacker_equipment }
+					add_to_temp_variable = { DHGE_cas = num_deployed_planes_with_type@cv_Attacker_equipment }
+					set_temp_variable = { DHGE_coal = resource@coal }
+					set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] GER divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] ftr=[?DHGE_ftr] cas=[?DHGE_cas] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+				}
+				SOV = {
+					set_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@fighter_equipment }
+					add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@fighter_bomber_equipment }
+					add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@heavy_fighter_equipment }
+					add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@cv_fighter_equipment }
+					set_temp_variable = { DHGE_cas = num_deployed_planes_with_type@Attacker_equipment }
+					add_to_temp_variable = { DHGE_cas = num_deployed_planes_with_type@cv_Attacker_equipment }
+					set_temp_variable = { DHGE_coal = resource@coal }
+					set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] SOV divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] ftr=[?DHGE_ftr] cas=[?DHGE_cas] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p] sp=[?surrender_progress|3]"
+				}
+				ENG = {
+					set_temp_variable = { DHGE_coal = resource@coal }
+					set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] ENG divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+				}
+				FRA = {
+					set_temp_variable = { DHGE_coal = resource@coal }
+					set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] FRA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+				}
+				ITA = {
+					set_temp_variable = { DHGE_coal = resource@coal }
+					set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] ITA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+				}
+				USA = {
+					set_temp_variable = { DHGE_coal = resource@coal }
+					set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] USA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+				}
+				JAP = {
+					set_temp_variable = { DHGE_coal = resource@coal }
+					set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] JAP divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+				}
+				CHI = {
+					set_temp_variable = { DHGE_coal = resource@coal }
+					set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+					log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] CHI divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p] sp=[?surrender_progress|3]"
+				}
+				if = {
+					limit = { country_exists = PRC }
+					PRC = {
+						set_temp_variable = { DHGE_coal = resource@coal }
+						log = "DHGE_TELEMETRY_MILESTONE milestone=1939-09-01 date=[GetDateText] PRC divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] mp=[?manpower_k] coal=[?DHGE_coal] sp=[?surrender_progress|3]"
+					}
+				}
+				set_variable = { global.DHGE_world_divs = 0 }
+				set_variable = { global.DHGE_minor_divs = 0 }
+				set_variable = { global.DHGE_subj_divs = 0 }
+				set_variable = { global.DHGE_active_tags = 0 }
+				every_country = {
+					limit = { exists = yes }
+					add_to_variable = { global.DHGE_world_divs = num_divisions }
+					add_to_variable = { global.DHGE_active_tags = 1 }
+					if = {
+						limit = {
+							NOT = {
+								original_tag = GER
+								original_tag = SOV
+								original_tag = ENG
+								original_tag = FRA
+								original_tag = ITA
+								original_tag = USA
+								original_tag = JAP
+								original_tag = CHI
+							}
+						}
+						add_to_variable = { global.DHGE_minor_divs = num_divisions }
+					}
+					if = {
+						limit = { is_subject = yes }
+						add_to_variable = { global.DHGE_subj_divs = num_divisions }
+					}
+				}
+				log = "DHGE_TELEMETRY_WORLD date=[GetDateText] world_divs=[?global.DHGE_world_divs] minor_divs=[?global.DHGE_minor_divs] subj_divs=[?global.DHGE_subj_divs] active_tags=[?global.DHGE_active_tags]"
+				clear_variable = global.DHGE_world_divs
+				clear_variable = global.DHGE_minor_divs
+				clear_variable = global.DHGE_subj_divs
+				clear_variable = global.DHGE_active_tags
+			}
+
+			# Schedule Exact 1941-06-22 Barbarossa Milestone Snapshot (1941-06-01 + 21d -> 1941-06-22, ZERO on_daily!)
+			if = {
+				limit = {
+					date > 1941.5.31
+					date < 1941.6.2
+					NOT = { has_global_flag = DHGE_tel_snap_19410622_sched }
+				}
+				set_global_flag = DHGE_tel_snap_19410622_sched
+				country_event = { id = DHGE_annex.99 days = 21 }
 			}
 			if = {
 				limit = { check_variable = { DHGE_tel_m3 = 0 } }
@@ -401,6 +870,62 @@ on_actions = {
 
 	on_monthly = {
 		effect = {
+			# U4 self-healing guard: AUS as subject of GER -> DHGE_GOV_GER_OSTMARK ("东疆"), drop immediately if freed
+			if = {
+				limit = { original_tag = AUS }
+				if = {
+					limit = {
+						is_subject_of = GER
+						NOT = { has_cosmetic_tag = DHGE_GOV_GER_OSTMARK }
+					}
+					set_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+				}
+				else_if = {
+					limit = {
+						NOT = { is_subject_of = GER }
+						has_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+					}
+					drop_cosmetic_tag = yes
+				}
+			}
+
+			# Spanish Civil War: AI Republican urban attrition defense until Nov 1938 (prevents 1937-11 premature end)
+			if = {
+				limit = {
+					original_tag = SPA
+					NOT = { has_cosmetic_tag = SPN }
+					is_ai = yes
+					has_idea = SPA_La_Guerra_Civil
+					any_enemy_country = { original_tag = SPA }
+					date < 1938.11.1
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_SPA_no_pasaran_attrition } }
+					add_ideas = DHGE_SPA_no_pasaran_attrition
+				}
+			}
+			else_if = {
+				limit = { has_idea = DHGE_SPA_no_pasaran_attrition }
+				remove_ideas = DHGE_SPA_no_pasaran_attrition
+			}
+
+			# P2-12: Monthly fallback guard for Spanish Civil War conclusion log (fires strictly once if on_civil_war_end/on_annex missed)
+			if = {
+				limit = {
+					original_tag = SPA
+					has_global_flag = Spanish_Civil_War
+					NOT = { has_global_flag = DHGE_scw_ended_logged }
+					NOT = {
+						any_country = {
+							original_tag = SPA
+							NOT = { tag = ROOT }
+						}
+					}
+				}
+				set_global_flag = DHGE_scw_ended_logged
+				log = "DHGE_SCW_ENDED date=[GetDateText] winner=[THIS.GetTag]"
+			}
+
 			# AI European minors (HOL/BEL/LUX/DEN/NOR/YUG/GRE): capitulate cleanly once capital falls
 			if = {
 				limit = {

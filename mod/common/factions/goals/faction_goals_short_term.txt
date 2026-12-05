@@ -1,0 +1,558 @@
+###############################################################################
+# Shattered Dawn v2.1.0 Foundation C — HOI4 1.20 Short-Term Faction Goals (10)
+# Preserves DH base goals (unlock_research, unlock_military) + 8 new goals.
+###############################################################################
+
+faction_goal_unlock_research = {
+	name = faction_goal_unlock_research_name
+	description = faction_goal_unlock_research_desc
+	category = short_term
+	group = FOCUS_FILTER_INTERNAL_AFFAIRS
+	available = {
+		FROM = { num_faction_members > 2 }
+	}
+	visible = {
+		FROM = { has_faction_research_unlocked = no }
+	}
+	select_effect = {
+		scope:faction = {
+			set_temp_variable = { total_techs = 0 }
+		}
+		every_collection_element = {
+			input = {
+				input = game:scope
+				operators = {
+					faction_members
+				}
+			}
+
+			add_to_temp_variable = {
+				total_techs = {
+					value = num_researched_technologies
+					if = {
+						limit = { value = num_researched_technologies less_than = 50 }
+						multiply = 1.25
+					}
+					else_if = {
+						limit = { value = num_researched_technologies less_than = 75 }
+						multiply = 1.2
+					}
+					else_if = {
+						limit = { value = num_researched_technologies less_than = 100 }
+						multiply = 1.15
+					}
+					else_if = {
+						limit = { value = num_researched_technologies less_than = 150 }
+						multiply = 1.1
+					}
+					else_if = {
+						limit = { value = num_researched_technologies less_than = 200 }
+						multiply = 1.05
+					}
+					# 200+ falls outside the ramp and scores nothing
+					else = {
+						multiply = 0
+					}
+				}
+			}
+		}
+
+		scope:faction = {
+			set_variable = {
+				unlock_military_techs_researched_target = {
+					value = total_techs
+					round = yes
+				}
+			}
+		}
+	}
+	completed = {
+		scope:faction = {
+			hidden_trigger = {
+				tooltip_evaluation = eval
+				set_temp_variable = { unlock_military_techs_researched_compare = 0 }
+				set_temp_variable = { unlock_military_techs_researched_compare_temp_target = 0 }
+				all_collection_elements = {
+					collection = {
+						input = game:scope
+						operators = { faction_members }
+					}
+					add_to_temp_variable = { unlock_military_techs_researched_compare_temp_target = num_researched_technologies }
+
+					add_to_temp_variable = {
+						unlock_military_techs_researched_compare = {
+							value = num_researched_technologies
+							if = {
+								limit = { value = num_researched_technologies less_than = 50 }
+								multiply = 1.25
+							}
+							else_if = {
+								limit = { value = num_researched_technologies less_than = 75 }
+								multiply = 1.2
+							}
+							else_if = {
+								limit = { value = num_researched_technologies less_than = 100 }
+								multiply = 1.15
+							}
+							else_if = {
+								limit = { value = num_researched_technologies less_than = 150 }
+								multiply = 1.1
+							}
+							else_if = {
+								limit = { value = num_researched_technologies less_than = 200 }
+								multiply = 1.05
+							}
+							# 200 and above contributed nothing before the fold
+							else = {
+								multiply = 0
+							}
+						}
+					}
+				}
+				round_temp_variable = unlock_military_techs_researched_compare
+			}
+
+			if = {
+				limit = {
+					has_variable = unlock_military_techs_researched_target
+				}
+				check_variable = {
+					var = unlock_military_techs_researched_compare_temp_target
+					value = unlock_military_techs_researched_target
+					compare = greater_than
+					tooltip = "GOAL_T_TRIGGER_A"
+				}
+			}
+			else = {
+				check_variable = {
+					value = unlock_military_techs_researched_compare
+					var = unlock_military_techs_researched_compare_temp_target
+					compare = greater_than
+					tooltip = "GOAL_T_TRIGGER_A"
+				}
+			}
+		}
+	}
+	complete_effect = {
+		set_faction_research_unlocked = yes
+		add_faction_initiative = 1
+	}
+	ai_will_do = {
+		base = 1000
+		modifier = {
+			add = 1000
+			original_tag = ENG
+		}
+	}
+}
+
+faction_goal_unlock_military = {
+	name = faction_goal_unlock_military_name
+	description = faction_goal_unlock_military_desc
+	category = short_term
+	group = FOCUS_FILTER_INTERNAL_AFFAIRS
+	available = {
+		FROM = { num_faction_members > 2 }
+	}
+	visible = {
+		FROM = { has_faction_military_unlocked = no }
+	}
+	select_effect = {
+		set_temp_variable = { total_divs = 0 }
+		every_collection_element = {
+			input = {
+				input = game:scope
+				operators = {
+					faction_members
+				}
+			}
+			add_to_temp_variable = { total_divs = num_armies }
+		}
+
+		scope:faction = {
+			set_variable = {
+				unlock_target = {
+					value = total_divs
+					multiply = 1.20
+				}
+			}
+		}
+	}
+	completed = {
+		scope:faction = {
+			hidden_trigger = {
+				tooltip_evaluation = eval
+				set_temp_variable = { unlock_compare = 0 }
+				all_collection_elements = {
+					collection = {
+						input = game:scope
+						operators = { faction_members }
+					}
+					add_to_temp_variable = { unlock_compare = num_armies }
+					set_temp_variable = {
+						unlock_military_techs_researched_compare_temp_target = {
+							value = unlock_compare
+							multiply = 1.20
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					has_variable = unlock_target
+				}
+				check_variable = {
+					var = unlock_compare
+					value = unlock_target
+					compare = greater_than
+					tooltip = "GOAL_T_TRIGGER_B"
+				}
+			}
+			else = {
+				check_variable = {
+					var = unlock_compare
+					value = unlock_military_techs_researched_compare_temp_target
+					compare = greater_than
+					tooltip = "GOAL_T_TRIGGER_B"
+				}
+			}
+		}
+	}
+	complete_effect = {
+		set_faction_military_unlocked = yes
+		add_faction_initiative = 1
+	}
+	ai_will_do = {
+		base = 1000
+		modifier = {
+			add = 1000
+			original_tag = GER
+		}
+	}
+}
+
+faction_goal_standardize_arsenals = {
+	name = faction_goal_standardize_arsenals_name
+	description = faction_goal_standardize_arsenals_desc
+	category = short_term
+	group = FOCUS_FILTER_INDUSTRY
+	visible = {
+		always = yes
+	}
+	available = {
+		always = yes
+	}
+	completed = {
+		count_in_collection = {
+			collection = {
+				input = game:scope
+				operators = { faction_members }
+				name = DHGE_COLLECTION_FACTION_MEMBERS
+			}
+			buildings = { arms_factory }
+			size > 39
+		}
+	}
+	complete_effect = {
+		add_faction_power_projection = 100
+		custom_effect_tooltip = THE_FACTION_LEADER
+		add_faction_initiative = 1
+		every_faction_member = {
+			limit = {
+				NOT = { has_completed_goal = faction_goal_standardize_arsenals }
+			}
+			army_experience = 15
+			add_political_power = 35
+		}
+	}
+	ai_will_do = {
+		base = 10
+		modifier = {
+			add = 15
+			has_war = yes
+		}
+	}
+}
+
+faction_goal_fortify_frontiers = {
+	name = faction_goal_fortify_frontiers_name
+	description = faction_goal_fortify_frontiers_desc
+	category = short_term
+	group = FOCUS_FILTER_CONSOLIDATION
+	visible = {
+		always = yes
+	}
+	available = {
+		always = yes
+	}
+	completed = {
+		count_in_collection = {
+			collection = {
+				input = game:scope
+				operators = { faction_members }
+				name = DHGE_COLLECTION_FACTION_MEMBERS
+			}
+			buildings = { bunker coastal_bunker }
+			size > 34
+		}
+	}
+	complete_effect = {
+		add_faction_power_projection = 100
+		custom_effect_tooltip = THE_FACTION_LEADER
+		add_faction_initiative = 1
+		every_faction_member = {
+			limit = {
+				NOT = { has_completed_goal = faction_goal_fortify_frontiers }
+			}
+			army_experience = 20
+			add_war_support = 0.02
+		}
+	}
+	ai_will_do = {
+		base = 8
+		modifier = {
+			add = 10
+			has_government = democratic
+		}
+	}
+}
+
+faction_goal_expand_merchant_marine = {
+	name = faction_goal_expand_merchant_marine_name
+	description = faction_goal_expand_merchant_marine_desc
+	category = short_term
+	group = FOCUS_FILTER_NAVY_XP
+	visible = {
+		any_allied_country = {
+			any_owned_state = { is_coastal = yes }
+		}
+	}
+	available = {
+		always = yes
+	}
+	completed = {
+		count_in_collection = {
+			collection = {
+				input = game:scope
+				operators = { faction_members }
+				name = DHGE_COLLECTION_FACTION_MEMBERS
+			}
+			unit = convoy
+			size > 399
+		}
+	}
+	complete_effect = {
+		add_faction_power_projection = 100
+		custom_effect_tooltip = THE_FACTION_LEADER
+		add_faction_initiative = 1
+		every_faction_member = {
+			limit = {
+				NOT = { has_completed_goal = faction_goal_expand_merchant_marine }
+			}
+			navy_experience = 25
+		}
+	}
+	ai_will_do = {
+		base = 6
+		modifier = {
+			add = 12
+			num_of_naval_factories > 10
+		}
+	}
+}
+
+faction_goal_joint_industrial_base = {
+	name = faction_goal_joint_industrial_base_name
+	description = faction_goal_joint_industrial_base_desc
+	category = short_term
+	group = FOCUS_FILTER_INDUSTRY
+	visible = {
+		always = yes
+	}
+	available = {
+		always = yes
+	}
+	completed = {
+		count_in_collection = {
+			collection = {
+				input = game:scope
+				operators = { faction_members }
+				name = DHGE_COLLECTION_FACTION_MEMBERS
+			}
+			buildings = { industrial_complex }
+			size > 59
+		}
+	}
+	complete_effect = {
+		add_faction_power_projection = 100
+		custom_effect_tooltip = THE_FACTION_LEADER
+		add_faction_initiative = 1
+		every_faction_member = {
+			limit = {
+				NOT = { has_completed_goal = faction_goal_joint_industrial_base }
+			}
+			add_political_power = 45
+			add_stability = 0.02
+		}
+	}
+	ai_will_do = {
+		base = 10
+	}
+}
+
+faction_goal_build_air_defense_net = {
+	name = faction_goal_build_air_defense_net_name
+	description = faction_goal_build_air_defense_net_desc
+	category = short_term
+	group = FOCUS_FILTER_AIR_XP
+	visible = {
+		always = yes
+	}
+	available = {
+		always = yes
+	}
+	completed = {
+		count_in_collection = {
+			collection = {
+				input = game:scope
+				operators = { faction_members }
+				name = DHGE_COLLECTION_FACTION_MEMBERS
+			}
+			buildings = { anti_air_building air_base }
+			size > 39
+		}
+	}
+	complete_effect = {
+		add_faction_power_projection = 100
+		custom_effect_tooltip = THE_FACTION_LEADER
+		add_faction_initiative = 1
+		every_faction_member = {
+			limit = {
+				NOT = { has_completed_goal = faction_goal_build_air_defense_net }
+			}
+			air_experience = 25
+		}
+	}
+	ai_will_do = {
+		base = 8
+	}
+}
+
+faction_goal_joint_naval_patrols = {
+	name = faction_goal_joint_naval_patrols_name
+	description = faction_goal_joint_naval_patrols_desc
+	category = short_term
+	group = FOCUS_FILTER_NAVY_XP
+	visible = {
+		any_allied_country = {
+			any_owned_state = { is_coastal = yes }
+		}
+	}
+	available = {
+		always = yes
+	}
+	completed = {
+		count_in_collection = {
+			collection = {
+				input = game:scope
+				operators = { faction_members }
+				name = DHGE_COLLECTION_FACTION_MEMBERS
+			}
+			unit = screen_ship
+			size > 49
+		}
+	}
+	complete_effect = {
+		add_faction_power_projection = 100
+		custom_effect_tooltip = THE_FACTION_LEADER
+		add_faction_initiative = 1
+		every_faction_member = {
+			limit = {
+				NOT = { has_completed_goal = faction_goal_joint_naval_patrols }
+			}
+			navy_experience = 25
+		}
+	}
+	ai_will_do = {
+		base = 6
+		modifier = {
+			add = 10
+			has_navy_size = {
+				size > 20
+				type = screen_ship
+			}
+		}
+	}
+}
+
+faction_goal_coalition_mobilization = {
+	name = faction_goal_coalition_mobilization_name
+	description = faction_goal_coalition_mobilization_desc
+	category = short_term
+	group = FOCUS_FILTER_ARMY_XP
+	visible = {
+		always = yes
+	}
+	available = {
+		always = yes
+	}
+	completed = {
+		count_in_collection = {
+			collection = {
+				input = game:scope
+				operators = { faction_members }
+				name = DHGE_COLLECTION_FACTION_MEMBERS
+			}
+			manpower = yes
+			size > 1000000
+		}
+	}
+	complete_effect = {
+		add_faction_power_projection = 125
+		custom_effect_tooltip = THE_FACTION_LEADER
+		add_faction_initiative = 1
+		every_faction_member = {
+			limit = {
+				NOT = { has_completed_goal = faction_goal_coalition_mobilization }
+			}
+			army_experience = 20
+			add_war_support = 0.03
+		}
+	}
+	ai_will_do = {
+		base = 10
+		modifier = {
+			add = 15
+			has_war = yes
+		}
+	}
+}
+
+faction_goal_diplomatic_coalition = {
+	name = faction_goal_diplomatic_coalition_name
+	description = faction_goal_diplomatic_coalition_desc
+	category = short_term
+	group = FOCUS_FILTER_POLITICAL_CHARACTER
+	visible = {
+		always = yes
+	}
+	available = {
+		always = yes
+	}
+	completed = {
+		num_faction_members > 3
+	}
+	complete_effect = {
+		add_faction_power_projection = 100
+		custom_effect_tooltip = THE_FACTION_LEADER
+		add_faction_initiative = 1
+		if = {
+			limit = { NOT = { has_completed_goal = faction_goal_diplomatic_coalition } }
+			add_political_power = 50
+			add_stability = 0.03
+		}
+	}
+	ai_will_do = {
+		base = 12
+	}
+}

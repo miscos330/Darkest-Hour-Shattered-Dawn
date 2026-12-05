@@ -1,0 +1,509 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Global Annexation Engine Scripted Effects
+# Drives O(1) meta_effect regional fate dispatch, 5-track ideology-matched subject setup,
+# direct-annexation resistance penalties, and compliance-threshold auto-integration.
+
+# Country scope (FROM = targeted anchor state from DHGE_annexation_decision)
+DHGE_dispatch_annexation_fate_effect = {
+	FROM = {
+		set_state_flag = DHGE_annex_settled_@ROOT
+		save_event_target_as = DHGE_annex_anchor_state
+	}
+	if = {
+		limit = { FROM = { check_variable = { DHGE_annexation_region = 1 } } }
+		meta_effect = {
+			text = {
+				country_event = [DHGE_ANNEX_EVT]
+			}
+			DHGE_ANNEX_EVT = "DHGE_annex_eu.[?FROM.DHGE_annexation_event_id]"
+		}
+	}
+	else_if = {
+		limit = { FROM = { check_variable = { DHGE_annexation_region = 2 } } }
+		meta_effect = {
+			text = {
+				country_event = [DHGE_ANNEX_EVT]
+			}
+			DHGE_ANNEX_EVT = "DHGE_annex_ea.[?FROM.DHGE_annexation_event_id]"
+		}
+	}
+	else_if = {
+		limit = { FROM = { check_variable = { DHGE_annexation_region = 3 } } }
+		meta_effect = {
+			text = {
+				country_event = [DHGE_ANNEX_EVT]
+			}
+			DHGE_ANNEX_EVT = "DHGE_annex_mena.[?FROM.DHGE_annexation_event_id]"
+		}
+	}
+	else_if = {
+		limit = { FROM = { check_variable = { DHGE_annexation_region = 4 } } }
+		meta_effect = {
+			text = {
+				country_event = [DHGE_ANNEX_EVT]
+			}
+			DHGE_ANNEX_EVT = "DHGE_annex_af.[?FROM.DHGE_annexation_event_id]"
+		}
+	}
+	else_if = {
+		limit = { FROM = { check_variable = { DHGE_annexation_region = 5 } } }
+		meta_effect = {
+			text = {
+				country_event = [DHGE_ANNEX_EVT]
+			}
+			DHGE_ANNEX_EVT = "DHGE_annex_am.[?FROM.DHGE_annexation_event_id]"
+		}
+	}
+	else_if = {
+		limit = { FROM = { check_variable = { DHGE_annexation_region = 6 } } }
+		meta_effect = {
+			text = {
+				country_event = [DHGE_ANNEX_EVT]
+			}
+			DHGE_ANNEX_EVT = "DHGE_annex_oc.[?FROM.DHGE_annexation_event_id]"
+		}
+	}
+}
+
+# Subject country scope (THIS = released subject, OVERLORD = releasing conqueror)
+# Assigns the exact matching 5-track autonomy tier verified against autonomy_state allowed triggers.
+DHGE_apply_ideology_puppet_effect = {
+	# Preserve U4 Austria Ostmark cosmetic tag when GER puppets AUS
+	if = {
+		limit = {
+			original_tag = AUS
+			OVERLORD = { original_tag = GER }
+		}
+		set_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+	}
+
+	# Track B: German Empire / Reich / Weimar / Red Germany
+	if = {
+		limit = { OVERLORD = { original_tag = GER } }
+		if = {
+			limit = { OVERLORD = { has_government = fascist } }
+			if = {
+				limit = { OVERLORD = { has_country_flag = DHGE_sa_coup_active } }
+				OVERLORD = {
+					set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+				}
+			}
+			else_if = {
+				limit = { OVERLORD = { has_country_flag = DHGE_fin_crisis_active } }
+				OVERLORD = {
+					set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+				}
+			}
+			else_if = {
+				limit = {
+					OR = {
+						original_tag = SOV
+						original_tag = UKR
+						original_tag = BLR
+						original_tag = POL
+						original_tag = EST
+						original_tag = LAT
+						original_tag = LIT
+						original_tag = NOR
+						original_tag = HOL
+						original_tag = BEL
+					}
+				}
+				OVERLORD = {
+					set_autonomy = { target = PREV autonomy_state = AUTONOMY_Reichskommissariat }
+				}
+			}
+			else = {
+				OVERLORD = {
+					set_autonomy = { target = PREV autonomy_state = AUTONOMY_Militarverwaltung }
+				}
+			}
+		}
+		else_if = {
+			limit = { OVERLORD = { has_government = authoritarian } }
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = AUTONOMY_Militarverwaltung }
+			}
+		}
+		else_if = {
+			limit = {
+				OVERLORD = {
+					OR = {
+						has_government = communist
+						has_government = socialist
+					}
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Peoples_Republic }
+			}
+		}
+		else = {
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Client_Republic }
+			}
+		}
+	}
+
+	# Track B: Italian Governatorato
+	else_if = {
+		limit = { OVERLORD = { original_tag = ITA } }
+		if = {
+			limit = {
+				OVERLORD = {
+					OR = {
+						has_government = fascist
+						has_government = authoritarian
+					}
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			}
+		}
+		else_if = {
+			limit = {
+				OVERLORD = {
+					OR = {
+						has_government = communist
+						has_government = socialist
+					}
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Peoples_Republic }
+			}
+		}
+		else = {
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Allied_Occupation_Zone }
+			}
+		}
+	}
+
+	# Track C: Imperial Japan & Co-Prosperity Sphere
+	else_if = {
+		limit = { OVERLORD = { original_tag = JAP } }
+		if = {
+			limit = {
+				OVERLORD = {
+					OR = {
+						has_government = communist
+						has_government = socialist
+					}
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Peoples_Republic }
+			}
+		}
+		else_if = {
+			limit = { original_tag = KOR }
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Imperial_GovGen }
+			}
+			set_cosmetic_tag = KOR_GOVGEN
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_party_name = { ideology = authoritarian name = KOR_GOVGEN_authoritarian_party long_name = KOR_GOVGEN_authoritarian_party_long }
+			if = { limit = { date < 1936.8.5 } promote_character = DHGE_KOR_Ugaki_Kazushige }
+			else_if = { limit = { date < 1942.5.29 } promote_character = DHGE_KOR_Minami_Jiro }
+			else_if = { limit = { date < 1944.7.22 } promote_character = DHGE_KOR_Koiso_Kuniaki }
+			else = { promote_character = DHGE_KOR_Abe_Nobuyuki }
+		}
+		else_if = {
+			limit = {
+				capital_scope = {
+					OR = {
+						is_on_continent = australia
+						state = 335
+						state = 1009
+						state = 288
+						state = 327
+						state = 671
+						state = 741
+						state = 670
+					}
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Southern_MilAdmin }
+			}
+		}
+		else_if = {
+			limit = { OVERLORD = { has_country_flag = DHGE_JAP_coprosperity_unlocked } }
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm }
+			}
+		}
+		else = {
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = AUTONOMY_Imperial_Protectorate }
+			}
+		}
+	}
+
+	# Track D: Soviet Union (SSR & People's Democracy)
+	else_if = {
+		limit = { OVERLORD = { original_tag = SOV } }
+		if = {
+			limit = { OVERLORD = { has_government = communist } }
+			if = {
+				limit = {
+					OR = {
+						original_tag = UKR
+						original_tag = BLR
+						original_tag = KAZ
+						original_tag = GEO
+						original_tag = ARM
+						original_tag = AZR
+						original_tag = EST
+						original_tag = LAT
+						original_tag = LIT
+						original_tag = FIN
+						original_tag = MON
+					}
+				}
+				OVERLORD = {
+					set_autonomy = { target = PREV autonomy_state = AUTONOMY_SSR }
+				}
+			}
+			else = {
+				OVERLORD = {
+					set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Peoples_Republic }
+				}
+			}
+		}
+		else_if = {
+			limit = { OVERLORD = { has_government = socialist } }
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Peoples_Republic }
+			}
+		}
+		else = {
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Tributary_State }
+			}
+		}
+	}
+
+	# Track D: Other Communist / Socialist Overlords
+	else_if = {
+		limit = {
+			OVERLORD = {
+				OR = {
+					has_government = communist
+					has_government = socialist
+				}
+			}
+		}
+		if = {
+			limit = {
+				OVERLORD = {
+					original_tag = PRC
+					has_country_flag = DHGE_PRC_asian_charter_unlocked
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Asian_Peoples_Republic }
+			}
+		}
+		else = {
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Peoples_Republic }
+			}
+		}
+	}
+
+	# Track A & E: Allied Democracies, Western Colonial Powers & UN Trusteeship
+	else_if = {
+		limit = {
+			OVERLORD = {
+				OR = {
+					has_government = democratic
+					original_tag = USA
+					original_tag = ENG
+					original_tag = FRA
+				}
+			}
+		}
+		if = {
+			limit = {
+				OR = {
+					original_tag = GER
+					original_tag = ITA
+					original_tag = JAP
+					original_tag = AUS
+					original_tag = HUN
+					original_tag = ROM
+					original_tag = BUL
+					original_tag = SOV
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Allied_Occupation_Zone }
+			}
+		}
+		else_if = {
+			limit = {
+				OVERLORD = { original_tag = ENG }
+				NOT = { has_country_flag = europe_tag }
+			}
+			if = {
+				limit = {
+					OR = {
+						original_tag = CAN
+						original_tag = AST
+						original_tag = NZL
+						original_tag = SAF
+						original_tag = RAJ
+					}
+				}
+				OVERLORD = {
+					set_autonomy = { target = PREV autonomy_state = AUTONOMY_Dominion }
+				}
+			}
+			else = {
+				OVERLORD = {
+					set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Self_Governing_Colony }
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				OVERLORD = {
+					OR = {
+						original_tag = FRA
+						original_tag = HOL
+						original_tag = BEL
+						original_tag = POR
+						original_tag = SPA
+					}
+				}
+				NOT = { has_country_flag = europe_tag }
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Self_Governing_Colony }
+			}
+		}
+		else_if = {
+			limit = {
+				OVERLORD = { original_tag = USA }
+				capital_scope = {
+					OR = {
+						is_on_continent = australia
+						is_on_continent = asia
+					}
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = AUTONOMY_Insular_Government }
+			}
+		}
+		else_if = {
+			limit = {
+				OVERLORD = { NOT = { has_government = fascist } }
+				capital_scope = {
+					OR = {
+						is_on_continent = africa
+						is_on_continent = middle_east
+						is_on_continent = australia
+					}
+				}
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_UN_Trusteeship }
+			}
+		}
+		else = {
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Client_Republic }
+			}
+		}
+	}
+
+	# Track E: Authoritarian Overlords
+	else_if = {
+		limit = { OVERLORD = { has_government = authoritarian } }
+		OVERLORD = {
+			set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Client_Republic }
+		}
+	}
+
+	# Generic Safe Fallback
+	else = {
+		if = {
+			limit = {
+				OVERLORD = {
+					NOT = { original_tag = ENG }
+					NOT = { original_tag = FRA }
+				}
+				NOT = { is_literally_china = yes }
+			}
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = AUTONOMY_Puppet }
+			}
+		}
+		else = {
+			OVERLORD = {
+				set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Tributary_State }
+			}
+		}
+	}
+}
+
+# Subject country scope: called immediately after release_puppet = TAG
+# Restores flagged strategic fortresses to OVERLORD, clears occupation resistance,
+# and applies the matching 5-track autonomy tier.
+DHGE_post_release_puppet_effect = {
+	every_owned_state = {
+		if = {
+			limit = { has_state_flag = DHGE_keep_fortress_tmp }
+			clr_state_flag = DHGE_keep_fortress_tmp
+			transfer_state_to = OVERLORD
+		}
+		else = {
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@OVERLORD } }
+				clr_state_flag = DHGE_annex_settled_@OVERLORD
+			}
+		}
+	}
+	DHGE_apply_ideology_puppet_effect = yes
+}
+
+# State scope (ROOT = annexing overlord): applies self-clearing DHGE_annexation_resistance
+# and enables 80% compliance auto-integration on non-core, non-fortress states.
+DHGE_apply_annexation_penalty_effect = {
+	if = {
+		limit = {
+			NOT = { is_core_of = ROOT }
+			NOT = { has_state_flag = DHGE_no_occupation_penalty }
+		}
+		set_state_flag = DHGE_annex_direct_rule
+		set_variable = { DHGE_can_integrate_@ROOT = 80 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } } }
+			add_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+		}
+	}
+}
+
+# State scope (ROOT = integrating country): enables 50% compliance auto-integration
+DHGE_enable_50_compliance_integration_effect = {
+	if = {
+		limit = { NOT = { is_core_of = ROOT } }
+		set_variable = { DHGE_can_integrate_@ROOT = 50 }
+	}
+}
+
+# State scope (ROOT = integrating country): enables 80% compliance auto-integration
+DHGE_enable_80_compliance_integration_effect = {
+	if = {
+		limit = { NOT = { is_core_of = ROOT } }
+		set_variable = { DHGE_can_integrate_@ROOT = 80 }
+	}
+}

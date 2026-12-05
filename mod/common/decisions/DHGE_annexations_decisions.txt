@@ -1,307 +1,155 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — O(1) Global State-Targeted Annexation Engine
+# Replaces 16 static per-TAG decisions with one state_target decision covering all 6 world regions
+# via meta_effect regional fate dispatch. Evaluates zero targets when a nation owns no unsettled
+# foreign-anchored non-core states.
+
 DHGE_annexations_cat = {
-	DHGE_annex_fate_GER = {
+	DHGE_annexation_decision = {
 		icon = generic_political_discourse
+
+		state_target = yes
+		on_map_mode = decision_view_only
+
+		target_root_trigger = {
+			is_subject = no
+			NOT = { has_country_flag = DH_Country_Optimised }
+			any_owned_state = {
+				has_state_flag = DHGE_annexation_anchor
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				NOT = { has_state_flag = DHGE_annex_settled_@ROOT }
+			}
+		}
+
+		target_array = ROOT.owned_states
+
+		target_trigger = {
+			FROM = {
+				has_state_flag = DHGE_annexation_anchor
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				NOT = { has_state_flag = DHGE_annex_settled_@ROOT }
+
+				# Preserve v2.1.0 U4 & Act-II historical script protections
+				NOT = {
+					AND = {
+						state = 1651 # Austria (Vienna)
+						ROOT = {
+							original_tag = GER
+							OR = {
+								has_global_flag = Anschluss
+								1651 = { is_core_of = GER }
+								has_global_flag = DHGE_act2_active
+							}
+						}
+					}
+				}
+				NOT = {
+					AND = {
+						OR = {
+							state = 9  # Bohemia
+							state = 70 # Slovakia
+						}
+						ROOT = {
+							original_tag = GER
+							OR = {
+								country_exists = PBM
+								has_global_flag = Sudetenland_Ceded_to_Germany
+								SLO = { is_subject_of = GER }
+								has_global_flag = DHGE_act2_active
+							}
+						}
+					}
+				}
+				NOT = {
+					AND = {
+						state = 10 # Poland (Warsaw)
+						ROOT = {
+							original_tag = GER
+							OR = {
+								country_exists = GGP
+								has_global_flag = Molotov_Ribbentrop_Signed
+								has_global_flag = DHGE_act2_active
+							}
+						}
+					}
+				}
+				NOT = {
+					AND = {
+						OR = {
+							state = 107 # Yugoslavia (Belgrade)
+							state = 109 # Croatia (Zagreb)
+						}
+						ROOT = {
+							OR = {
+								original_tag = GER
+								original_tag = ITA
+							}
+							OR = {
+								country_exists = CRO
+								country_exists = SER
+								has_country_flag = GER_Invasion_of_Yugoslavia
+								has_global_flag = DHGE_act2_active
+							}
+						}
+					}
+				}
+				NOT = {
+					AND = {
+						state = 525 # Korea (Seoul)
+						ROOT = {
+							original_tag = JAP
+							is_historical_focus_on = yes
+						}
+					}
+				}
+				NOT = {
+					AND = {
+						OR = {
+							state = 202 # Ukraine (Kiev)
+							state = 206 # Belarus (Minsk)
+						}
+						ROOT = {
+							original_tag = GER
+							OR = {
+								country_exists = RUK
+								country_exists = ROS
+								has_global_flag = DHGE_act2_active
+							}
+						}
+					}
+				}
+			}
+		}
+
 		visible = {
-			NOT = { original_tag = GER }
-			NOT = { has_country_flag = DHGE_annex_decided_GER }
-			1057 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = GER }
+			FROM = {
+				has_state_flag = DHGE_annexation_anchor
+				is_owned_and_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_annex_settled_@ROOT }
+			}
 		}
+
 		available = {
-			1057 = { is_owned_and_controlled_by = ROOT }
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+			}
 		}
-		cost = 15
+
+		cost = 0
 		fire_only_once = no
-		ai_will_do = { factor = 50 }
+
+		ai_will_do = {
+			factor = 100
+		}
+
 		complete_effect = {
-			set_country_flag = DHGE_annex_decided_GER
-			country_event = { id = DHGE_annex.1 }
-		}
-	}
-	DHGE_annex_fate_FRA = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = FRA }
-			NOT = { has_country_flag = DHGE_annex_decided_FRA }
-			1027 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = FRA }
-		}
-		available = {
-			1027 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_FRA
-			country_event = { id = DHGE_annex.2 }
-		}
-	}
-	DHGE_annex_fate_ENG = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = ENG }
-			NOT = { has_country_flag = DHGE_annex_decided_ENG }
-			126 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = ENG }
-		}
-		available = {
-			126 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_ENG
-			country_event = { id = DHGE_annex.3 }
-		}
-	}
-	DHGE_annex_fate_ITA = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = ITA }
-			NOT = { has_country_flag = DHGE_annex_decided_ITA }
-			2 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = ITA }
-		}
-		available = {
-			2 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_ITA
-			country_event = { id = DHGE_annex.4 }
-		}
-	}
-	DHGE_annex_fate_SPA = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = SPA }
-			NOT = { has_country_flag = DHGE_annex_decided_SPA }
-			41 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = SPA }
-		}
-		available = {
-			41 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_SPA
-			country_event = { id = DHGE_annex.5 }
-		}
-	}
-	DHGE_annex_fate_POL = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = POL }
-			NOT = { has_country_flag = DHGE_annex_decided_POL }
-			10 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = POL }
-		}
-		available = {
-			10 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_POL
-			country_event = { id = DHGE_annex.6 }
-		}
-	}
-	DHGE_annex_fate_SOV = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = SOV }
-			NOT = { has_country_flag = DHGE_annex_decided_SOV }
-			219 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = SOV }
-		}
-		available = {
-			219 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_SOV
-			country_event = { id = DHGE_annex.7 }
-		}
-	}
-	DHGE_annex_fate_JAP = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = JAP }
-			NOT = { has_country_flag = DHGE_annex_decided_JAP }
-			282 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = JAP }
-		}
-		available = {
-			282 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_JAP
-			country_event = { id = DHGE_annex.8 }
-		}
-	}
-	DHGE_annex_fate_CHI = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = CHI }
-			NOT = { has_country_flag = DHGE_annex_decided_CHI }
-			613 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = CHI }
-		}
-		available = {
-			613 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_CHI
-			country_event = { id = DHGE_annex.9 }
-		}
-	}
-	DHGE_annex_fate_USA = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = USA }
-			NOT = { has_country_flag = DHGE_annex_decided_USA }
-			784 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = USA }
-		}
-		available = {
-			784 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_USA
-			country_event = { id = DHGE_annex.10 }
-		}
-	}
-	DHGE_annex_fate_MAN = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = MAN }
-			NOT = { has_country_flag = DHGE_annex_decided_MAN }
-			328 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = MAN }
-		}
-		available = {
-			328 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_MAN
-			country_event = { id = DHGE_annex.11 }
-		}
-	}
-	DHGE_annex_fate_KOR = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = KOR }
-			NOT = { has_country_flag = DHGE_annex_decided_KOR }
-			NOT = { AND = { original_tag = JAP is_historical_focus_on = yes } }
-			525 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = KOR }
-		}
-		available = {
-			525 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_KOR
-			country_event = { id = DHGE_annex.12 }
-		}
-	}
-	DHGE_annex_fate_CZE = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = CZE }
-			NOT = { has_country_flag = DHGE_annex_decided_CZE }
-			9 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = CZE }
-		}
-		available = {
-			9 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_CZE
-			country_event = { id = DHGE_annex.13 }
-		}
-	}
-	DHGE_annex_fate_AUS = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = AUS }
-			NOT = { has_country_flag = DHGE_annex_decided_AUS }
-			1651 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = AUS }
-		}
-		available = {
-			1651 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_AUS
-			country_event = { id = DHGE_annex.14 }
-		}
-	}
-	DHGE_annex_fate_YUG = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = YUG }
-			NOT = { has_country_flag = DHGE_annex_decided_YUG }
-			107 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = YUG }
-		}
-		available = {
-			107 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_YUG
-			country_event = { id = DHGE_annex.15 }
-		}
-	}
-	DHGE_annex_fate_POR = {
-		icon = generic_political_discourse
-		visible = {
-			NOT = { original_tag = POR }
-			NOT = { has_country_flag = DHGE_annex_decided_POR }
-			112 = { is_owned_and_controlled_by = ROOT NOT = { is_core_of = ROOT } }
-			NOT = { country_exists = POR }
-		}
-		available = {
-			112 = { is_owned_and_controlled_by = ROOT }
-		}
-		cost = 15
-		fire_only_once = no
-		ai_will_do = { factor = 50 }
-		complete_effect = {
-			set_country_flag = DHGE_annex_decided_POR
-			country_event = { id = DHGE_annex.16 }
+			log = "DHGE_ANNEX_DECISION actor=[ROOT.GetTag] state=[FROM.GetID] name=[FROM.GetName] region=[?FROM.DHGE_annexation_region] ev=[?FROM.DHGE_annexation_event_id] date=[GetDateText]"
+			DHGE_dispatch_annexation_fate_effect = yes
 		}
 	}
 }

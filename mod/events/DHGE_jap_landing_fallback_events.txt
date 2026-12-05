@@ -247,6 +247,266 @@ country_event = {
 	}
 }
 
+# 6. Stalled Penghu/Taiwan South China Landing Fallback (v2.1.0 U1)
+# If JAP holds Shanghai (868), Nanjing (613), and Taiwan/Penghu (524/1526), yet Guangdong (592) or Hainan (591)
+# remains unconquered past ~6 months, cancel island overstacking -> pivot to Zhejiang/Fujian/Hunan overland drive
+# + optional Swatow/Chaoshan (593, prov 9938) alternative flanking beachhead, and log telemetry.
+country_event = {
+	id = DHGE_jap_land.6
+	hidden = yes
+	fire_only_once = yes
+	trigger = {
+		original_tag = JAP
+		is_ai = yes
+		has_war_with = CHI
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		868 = { is_controlled_by_ROOT_or_ally = yes }
+		613 = { is_controlled_by_ROOT_or_ally = yes }
+		OR = {
+			524 = { is_controlled_by_ROOT_or_ally = yes }
+			1526 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+		OR = {
+			NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } }
+			NOT = { 591 = { is_controlled_by_ROOT_or_ally = yes } }
+		}
+		OR = {
+			check_variable = { DHGE_jap_south_stall_ticks > 1 }
+			date > 1939.2.1
+		}
+	}
+	mean_time_to_happen = { days = 15 }
+	immediate = {
+		set_country_flag = { flag = DHGE_jap_south_landing_stalled days = 270 value = 1 }
+		set_temp_variable = { DHGE_gd = 0 }
+		set_temp_variable = { DHGE_hn = 0 }
+		set_temp_variable = { DHGE_nc409 = 0 }
+		set_temp_variable = { DHGE_nc75 = 0 }
+		set_temp_variable = { DHGE_alt_spawn = 0 }
+		if = { limit = { 592 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_gd = 1 } }
+		if = { limit = { 591 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_hn = 1 } }
+		if = { limit = { has_naval_control = 409 } set_temp_variable = { DHGE_nc409 = 1 } }
+		if = { limit = { has_naval_control = 75 } set_temp_variable = { DHGE_nc75 = 1 } }
+		# Historical Swatow (Chaoshan 593, prov 9938) alternative flanking landing if Guangzhou still holds
+		if = {
+			limit = {
+				NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } }
+				593 = {
+					NOT = { is_controlled_by_ROOT_or_ally = yes }
+					controller = { has_war_with = ROOT }
+				}
+				has_manpower > 45000
+				num_divisions < 176
+			}
+			add_manpower = -15000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -10 }
+			if = {
+				limit = { NOT = { has_template = "Hohei Shidan" } }
+				division_template = {
+					name = "Hohei Shidan"
+					regiments = {
+						infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+						infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+					}
+				}
+			}
+			593 = {
+				create_unit = {
+					division = "name = \"Swatow Detachment 1st Regt\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.90"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 9938
+				}
+				create_unit = {
+					division = "name = \"Swatow Detachment 2nd Regt\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 9938
+				}
+			}
+			set_temp_variable = { DHGE_alt_spawn = 1 }
+		}
+		log = "DHGE_JAP_LANDING_FALLBACK_SHIFT date=[GetDateText] reason=south_china_stalled action=overland_pivot alt_swatow593=[?DHGE_alt_spawn|0] gd592=[?DHGE_gd|0] hn591=[?DHGE_hn|0] nc409=[?DHGE_nc409|0] nc75=[?DHGE_nc75|0] ships=[?num_ships|0] fuel_r=[?fuel_ratio|2]"
+	}
+}
+
+# 7. Quarterly JAP China Coastal & SEA Naval Dominance Telemetry (v2.1.0 U1 -> v2.2.2 N2)
+# Logs China coastal + SEA control, Region 409/75/76/73/78/93/364/487/72 naval control, active invasion plans,
+# ship count, fuel stockpile/ratio, and SEA AI operational status every 90 days during Sino-Japanese & Pacific Wars.
+country_event = {
+	id = DHGE_jap_land.7
+	hidden = yes
+	trigger = {
+		original_tag = JAP
+		OR = {
+			has_war_with = CHI
+			has_war_with = USA
+			has_war_with = ENG
+		}
+		date < 1944.1.1
+		NOT = { has_country_flag = DHGE_jap_land_tel_cd }
+	}
+	mean_time_to_happen = { days = 1 }
+	immediate = {
+		set_country_flag = { flag = DHGE_jap_land_tel_cd days = 90 value = 1 }
+		set_temp_variable = { DHGE_sh = 0 }
+		set_temp_variable = { DHGE_nj = 0 }
+		set_temp_variable = { DHGE_gd = 0 }
+		set_temp_variable = { DHGE_hn = 0 }
+		set_temp_variable = { DHGE_fj = 0 }
+		set_temp_variable = { DHGE_nc409 = 0 }
+		set_temp_variable = { DHGE_nc75 = 0 }
+		set_temp_variable = { DHGE_nc76 = 0 }
+		set_temp_variable = { DHGE_nc73 = 0 }
+		set_temp_variable = { DHGE_nc78 = 0 }
+		set_temp_variable = { DHGE_nc93 = 0 }
+		set_temp_variable = { DHGE_nc364 = 0 }
+		set_temp_variable = { DHGE_nc487 = 0 }
+		set_temp_variable = { DHGE_nc72 = 0 }
+		set_temp_variable = { DHGE_phi = 0 }
+		set_temp_variable = { DHGE_luz = 0 }
+		set_temp_variable = { DHGE_sg = 0 }
+		set_temp_variable = { DHGE_mal = 0 }
+		set_temp_variable = { DHGE_dei = 0 }
+		set_temp_variable = { DHGE_pal = 0 }
+		set_temp_variable = { DHGE_bor = 0 }
+		set_temp_variable = { DHGE_inv592 = 0 }
+		set_temp_variable = { DHGE_inv591 = 0 }
+		set_temp_variable = { DHGE_invfj = 0 }
+		set_temp_variable = { DHGE_invphi = 0 }
+		set_temp_variable = { DHGE_invmal = 0 }
+		set_temp_variable = { DHGE_invdei = 0 }
+		set_temp_variable = { DHGE_stalled = 0 }
+		if = { limit = { 868 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_sh = 1 } }
+		if = { limit = { 613 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_nj = 1 } }
+		if = { limit = { 592 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_gd = 1 } }
+		if = { limit = { 591 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_hn = 1 } }
+		if = {
+			limit = {
+				OR = {
+					595 = { is_controlled_by_ROOT_or_ally = yes }
+					1002 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+			set_temp_variable = { DHGE_fj = 1 }
+		}
+		if = { limit = { has_naval_control = 409 } set_temp_variable = { DHGE_nc409 = 1 } }
+		if = { limit = { has_naval_control = 75 } set_temp_variable = { DHGE_nc75 = 1 } }
+		if = { limit = { has_naval_control = 76 } set_temp_variable = { DHGE_nc76 = 1 } }
+		if = { limit = { has_naval_control = 73 } set_temp_variable = { DHGE_nc73 = 1 } }
+		if = { limit = { has_naval_control = 78 } set_temp_variable = { DHGE_nc78 = 1 } }
+		if = { limit = { has_naval_control = 93 } set_temp_variable = { DHGE_nc93 = 1 } }
+		if = { limit = { has_naval_control = 364 } set_temp_variable = { DHGE_nc364 = 1 } }
+		if = { limit = { has_naval_control = 487 } set_temp_variable = { DHGE_nc487 = 1 } }
+		if = { limit = { has_naval_control = 72 } set_temp_variable = { DHGE_nc72 = 1 } }
+		if = { limit = { 327 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_phi = 1 } }
+		if = { limit = { 623 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_luz = 1 } }
+		if = { limit = { 336 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_sg = 1 } }
+		if = { limit = { 1009 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_mal = 1 } }
+		if = { limit = { 335 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_dei = 1 } }
+		if = { limit = { 672 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_pal = 1 } }
+		if = { limit = { 333 = { is_controlled_by_ROOT_or_ally = yes } } set_temp_variable = { DHGE_bor = 1 } }
+		if = { limit = { has_naval_invasion_against_state = 592 } set_temp_variable = { DHGE_inv592 = 1 } }
+		if = { limit = { has_naval_invasion_against_state = 591 } set_temp_variable = { DHGE_inv591 = 1 } }
+		if = {
+			limit = {
+				OR = {
+					has_naval_invasion_against_state = 595
+					has_naval_invasion_against_state = 1002
+				}
+			}
+			set_temp_variable = { DHGE_invfj = 1 }
+		}
+		if = {
+			limit = {
+				OR = {
+					has_naval_invasion_against_state = 327
+					has_naval_invasion_against_state = 623
+				}
+			}
+			set_temp_variable = { DHGE_invphi = 1 }
+		}
+		if = {
+			limit = {
+				OR = {
+					has_naval_invasion_against_state = 336
+					has_naval_invasion_against_state = 1009
+					has_naval_invasion_against_state = 1571
+				}
+			}
+			set_temp_variable = { DHGE_invmal = 1 }
+		}
+		if = {
+			limit = {
+				OR = {
+					has_naval_invasion_against_state = 335
+					has_naval_invasion_against_state = 672
+					has_naval_invasion_against_state = 334
+				}
+			}
+			set_temp_variable = { DHGE_invdei = 1 }
+		}
+		# Track stall counter once Shanghai+Nanjing+Taiwan/Penghu are held and 592 or 591 remains unconquered
+		if = {
+			limit = {
+				868 = { is_controlled_by_ROOT_or_ally = yes }
+				613 = { is_controlled_by_ROOT_or_ally = yes }
+				OR = {
+					524 = { is_controlled_by_ROOT_or_ally = yes }
+					1526 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+				OR = {
+					NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } }
+					NOT = { 591 = { is_controlled_by_ROOT_or_ally = yes } }
+				}
+			}
+			add_to_variable = { DHGE_jap_south_stall_ticks = 1 }
+		}
+		else_if = {
+			limit = {
+				592 = { is_controlled_by_ROOT_or_ally = yes }
+				591 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+			set_variable = { DHGE_jap_south_stall_ticks = 0 }
+			clr_country_flag = DHGE_jap_south_landing_stalled
+		}
+		if = { limit = { has_country_flag = DHGE_jap_south_landing_stalled } set_temp_variable = { DHGE_stalled = 1 } }
+		log = "DHGE_TELEMETRY_JAP_LANDING date=[GetDateText] sh868=[?DHGE_sh|0] nj613=[?DHGE_nj|0] gd592=[?DHGE_gd|0] hn591=[?DHGE_hn|0] fj=[?DHGE_fj|0] nc409=[?DHGE_nc409|0] nc75=[?DHGE_nc75|0] nc76=[?DHGE_nc76|0] nc73=[?DHGE_nc73|0] nc78=[?DHGE_nc78|0] nc93=[?DHGE_nc93|0] nc364=[?DHGE_nc364|0] nc487=[?DHGE_nc487|0] nc72=[?DHGE_nc72|0] luz623=[?DHGE_luz|0] phi327=[?DHGE_phi|0] sg336=[?DHGE_sg|0] mal1009=[?DHGE_mal|0] pal672=[?DHGE_pal|0] dei335=[?DHGE_dei|0] bor333=[?DHGE_bor|0] inv592=[?DHGE_inv592|0] inv591=[?DHGE_inv591|0] invFJ=[?DHGE_invfj|0] invPHI=[?DHGE_invphi|0] invMAL=[?DHGE_invmal|0] invDEI=[?DHGE_invdei|0] ships=[?num_ships|0] fuel=[?fuel_k|0] fuel_r=[?fuel_ratio|2] divs=[?num_divisions|0] stalled=[?DHGE_stalled|0] ticks=[?DHGE_jap_south_stall_ticks|0]"
+		if = {
+			limit = {
+				OR = {
+					has_war_with = USA
+					has_war_with = ENG
+					has_war_with = PHI
+					has_war_with = MAL
+					has_war_with = DEI
+					date > 1941.10.1
+				}
+			}
+			set_temp_variable = { DHGE_piv = 0 }
+			set_temp_variable = { DHGE_siaw = 0 }
+			set_temp_variable = { DHGE_vinw = 0 }
+			set_temp_variable = { DHGE_wjw = 0 }
+			set_temp_variable = { DHGE_phb = 0 }
+			set_temp_variable = { DHGE_nr25 = 0 }
+			set_temp_variable = { DHGE_nr50 = 0 }
+			set_temp_variable = { DHGE_sp1 = 0 }
+			set_temp_variable = { DHGE_sp2 = 0 }
+			if = { limit = { OR = { has_global_flag = DHGE_jap_post_china_pivot_ready has_war_with = USA has_war_with = ENG } } set_temp_variable = { DHGE_piv = 1 } }
+			if = { limit = { SIA = { OR = { has_war_with = ENG has_war_with = MAL } } } set_temp_variable = { DHGE_siaw = 1 } }
+			if = { limit = { VIN = { OR = { has_war_with = USA has_war_with = ENG } } } set_temp_variable = { DHGE_vinw = 1 } }
+			if = { limit = { WJW = { OR = { has_war_with = USA has_war_with = ENG } } } set_temp_variable = { DHGE_wjw = 1 } }
+			if = { limit = { OR = { has_idea = JAP_Pearl_Harbour_Buff_1 has_idea = JAP_Pearl_Harbour_Buff_2 has_idea = JAP_Pearl_Harbour_Buff_3 } } set_temp_variable = { DHGE_phb = 1 } }
+			if = { limit = { naval_strength_ratio = { tag = USA ratio > 0.25 } } set_temp_variable = { DHGE_nr25 = 1 } }
+			if = { limit = { naval_strength_ratio = { tag = USA ratio > 0.50 } } set_temp_variable = { DHGE_nr50 = 1 } }
+			if = { limit = { has_country_flag = DHGE_jap_sea_phase1_launched } set_temp_variable = { DHGE_sp1 = 1 } }
+			if = { limit = { has_country_flag = DHGE_jap_sea_phase2_launched } set_temp_variable = { DHGE_sp2 = 1 } }
+			log = "DHGE_JAP_SEA_AI_STATUS date=[GetDateText] pivot=[?DHGE_piv|0] sia_war=[?DHGE_siaw|0] vin_war=[?DHGE_vinw|0] wjw_war=[?DHGE_wjw|0] ph_buff=[?DHGE_phb|0] nav_gt25=[?DHGE_nr25|0] nav_gt50=[?DHGE_nr50|0] sea_p1=[?DHGE_sp1|0] sea_p2=[?DHGE_sp2|0] nc409=[?DHGE_nc409|0] nc75=[?DHGE_nc75|0] nc364=[?DHGE_nc364|0] nc73=[?DHGE_nc73|0] nc78=[?DHGE_nc78|0] nc93=[?DHGE_nc93|0] nc487=[?DHGE_nc487|0] ships=[?num_ships|0] fuel=[?fuel_k|0] fuel_r=[?fuel_ratio|2]"
+		}
+	}
+}
+
 # 10. Post-China Strategic Pivot Logger & Activation
 country_event = {
 	id = DHGE_jap_land.10
@@ -279,7 +539,7 @@ country_event = {
 	}
 }
 
-# 11. French Indochina Occupation Catalyst (Sept 1940+) - ensures historical Southward staging after Fall of France
+# 11. French Indochina Occupation & Basing Sync (Sept 1940+) - guarantees Indochina staging access & telemetry
 country_event = {
 	id = DHGE_jap_land.11
 	title = DHGE_jap_land.11.t
@@ -288,50 +548,93 @@ country_event = {
 	fire_only_once = yes
 	trigger = {
 		original_tag = JAP
-		is_ai = yes
 		date > 1940.9.22
-		has_global_flag = Fall_of_France
+		OR = {
+			has_global_flag = Fall_of_France
+			FRA = { has_capitulated = yes }
+			VIN = { is_subject_of = JAP }
+		}
 		OR = {
 			is_historical_focus_on = yes
 			has_country_flag = DHGE_ai_stance_JAP_strike_south
+			is_ai = yes
 		}
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
 		NOT = { has_country_flag = DHGE_jap_indochina_done }
-		NOT = { 671 = { is_controlled_by_ROOT_or_ally = yes } }
 	}
 	option = {
 		name = DHGE_jap_land.11.a
 		set_country_flag = DHGE_jap_indochina_done
+		set_global_flag = DHGE_jap_indochina_occupied
 		if = {
 			limit = {
 				VIN = {
 					exists = yes
-					NOT = { is_in_faction_with = JAP }
-					NOT = { is_subject_of = JAP }
 					NOT = { has_war_with = JAP }
+				}
+			}
+			if = {
+				limit = {
+					VIN = {
+						NOT = { is_subject_of = JAP }
+						NOT = { is_in_faction_with = JAP }
+					}
+				}
+				JAP = {
+					set_autonomy = { target = VIN autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+				}
+			}
+			else_if = {
+				limit = {
+					VIN = {
+						is_subject_of = JAP
+						has_autonomy_state = AUTONOMY_Imperial_Associate
+					}
+				}
+				# Upgrade VIN out of can_decline_call_to_war=yes so Saigon/Haiphong become legal Pacific War staging ports
+				JAP = {
+					set_autonomy = { target = VIN autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+				}
+			}
+			VIN = {
+				if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
+				if = {
+					limit = { NOT = { has_country_flag = DHGE_jap_docking_synced } }
+					set_country_flag = DHGE_jap_docking_synced
+					diplomatic_relation = { country = JAP relation = docking_rights active = yes }
+					JAP = { diplomatic_relation = { country = VIN relation = docking_rights active = yes } }
+				}
+			}
+			JAP = {
+				if = { limit = { NOT = { has_military_access_to = VIN } } diplomatic_relation = { country = VIN relation = military_access active = yes } }
+			}
+		}
+		else_if = {
+			limit = {
+				671 = {
+					NOT = { is_controlled_by_ROOT_or_ally = yes }
+					owner = { NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } }
 				}
 			}
 			JAP = {
 				transfer_state = 671
 				transfer_state = 286
 			}
-			if = {
-				limit = { VIN = { owns_state = 741 } }
-				JAP = { transfer_state = 741 }
-			}
-			if = {
-				limit = { VIN = { owns_state = 670 } }
-				JAP = { transfer_state = 670 }
-			}
 		}
-		else_if = {
+		# Ensure explicit basing & access rights on colonial island staging hubs (Taiwan/Penghu, Korea, Kwantung, South Seas)
+		every_country = {
 			limit = {
-				671 = { owner = { NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } } }
+				is_subject_of = JAP
+				OR = { original_tag = TWG original_tag = KOR original_tag = KWT original_tag = NYO }
 			}
-			JAP = {
-				transfer_state = 671
-				transfer_state = 286
+			if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
+			if = { limit = { NOT = { gives_military_access_to = JAP } } JAP = { diplomatic_relation = { country = PREV relation = military_access active = yes } } }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_jap_docking_synced } }
+				set_country_flag = DHGE_jap_docking_synced
+				diplomatic_relation = { country = JAP relation = docking_rights active = yes }
+				JAP = { diplomatic_relation = { country = PREV relation = docking_rights active = yes } }
 			}
 		}
 		if = {
@@ -369,9 +672,15 @@ country_event = {
 		name = DHGE_jap_land.12.a
 		set_global_flag = DHGE_jap_post_china_pivot_ready
 		set_country_flag = DHGE_ai_stance_JAP_strike_south
+		# Historical 1939-41 IJN strategic fuel reserve & immediate Dec 8 Pearl Harbor operational advantage
+		add_fuel = 350000
 		if = {
-			limit = { 629 = { is_controlled_by = USA } }
-			country_event = { id = JAP_Pearl_Harbor.1 hours = 6 }
+			limit = {
+				NOT = { has_idea = JAP_Pearl_Harbour_Buff_1 }
+				NOT = { has_idea = JAP_Pearl_Harbour_Buff_2 }
+				NOT = { has_idea = JAP_Pearl_Harbour_Buff_3 }
+			}
+			add_timed_idea = { idea = JAP_Pearl_Harbour_Buff_2 days = 240 }
 		}
 		log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=USA date=[GetDateText]" declare_war_on = { target = USA type = annex_everything }
 		if = {
@@ -390,6 +699,522 @@ country_event = {
 			limit = { DEI = { exists = yes NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } } }
 			log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=DEI date=[GetDateText]" declare_war_on = { target = DEI type = annex_everything }
 		}
-		log = "DHGE_JAP_PACIFIC_WAR_START date=[GetDateText]"
+		if = {
+			limit = { SWK = { exists = yes NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } } }
+			log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=SWK date=[GetDateText]" declare_war_on = { target = SWK type = annex_everything }
+		}
+		if = {
+			limit = { BRU = { exists = yes NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } } }
+			log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=BRU date=[GetDateText]" declare_war_on = { target = BRU type = annex_everything }
+		}
+		if = {
+			limit = { BNB = { exists = yes NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } } }
+			log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=BNB date=[GetDateText]" declare_war_on = { target = BNB type = annex_everything }
+		}
+		country_event = { id = DHGE_jap_land.16 hours = 1 }
+		# Trigger Thailand Step 1 directly on Dec 8 so the 3-step SIA chain hits exact historical 12-08 / 12-21 / 01-25 dates
+		if = {
+			limit = {
+				country_exists = SIA
+				SIA = { NOT = { has_war_with = JAP } NOT = { is_in_faction_with = ENG } NOT = { is_in_faction_with = USA } }
+				NOT = { has_global_flag = DHGE_sia_transit_agreed }
+			}
+			country_event = { id = DHGE_jap_land.13 hours = 4 }
+		}
+		log = "DHGE_JAP_PACIFIC_WAR_START fuel=[?fuel_k|0] fuel_r=[?fuel_ratio|2] date=[GetDateText]"
+	}
+}
+
+# 13. U10 Thailand (SIA) Step 1 (1941-12-08): Japanese Military Transit & Ceasefire Agreement
+# NOTE: Grants overland military_access ONLY (NO docking_rights while SIA is neutral, eliminating Dec 1941 order_set_invasion_source_command burst!)
+country_event = {
+	id = DHGE_jap_land.13
+	title = DHGE_jap_land.13.t
+	desc = DHGE_jap_land.13.d
+	picture = GFX_DHGE_rep_jap
+	fire_only_once = yes
+	trigger = {
+		original_tag = JAP
+		date > 1941.12.7
+		OR = {
+			has_war_with = ENG
+			has_war_with = USA
+			has_war_with = MAL
+		}
+		NOT = { has_global_flag = DHGE_sia_transit_agreed }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		country_exists = SIA
+		SIA = {
+			NOT = { has_war_with = JAP }
+			NOT = { is_in_faction_with = ENG }
+			NOT = { is_in_faction_with = USA }
+		}
+	}
+	mean_time_to_happen = { days = 1 }
+	option = {
+		name = DHGE_jap_land.13.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_sia_transit_agreed
+		SIA = {
+			if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
+		}
+		JAP = {
+			if = { limit = { NOT = { has_military_access_to = SIA } } diplomatic_relation = { country = SIA relation = military_access active = yes } }
+			country_event = { id = DHGE_jap_land.14 days = 13 }
+		}
+		log = "DHGE_SIA_TRANSIT_AGREED date=[GetDateText]"
+	}
+	option = {
+		name = DHGE_jap_land.13.b
+		ai_chance = { factor = 0 }
+		add_political_power = -15
+	}
+}
+
+# 14. U10 Thailand (SIA) Step 2 (1941-12-21): Thai-Japanese Pact of Alliance & Co-Prosperity Sphere Entry
+country_event = {
+	id = DHGE_jap_land.14
+	title = DHGE_jap_land.14.t
+	desc = DHGE_jap_land.14.d
+	picture = GFX_DHGE_rep_jap
+	fire_only_once = yes
+	is_triggered_only = yes
+	option = {
+		name = DHGE_jap_land.14.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_sia_pact_signed
+		if = {
+			limit = {
+				country_exists = SIA
+				SIA = {
+					NOT = { has_war_with = JAP }
+					NOT = { is_in_faction_with = ENG }
+					NOT = { is_in_faction_with = USA }
+				}
+			}
+			if = {
+				limit = {
+					is_faction_leader = yes
+					SIA = { NOT = { is_in_faction_with = JAP } }
+				}
+				add_to_faction = SIA
+			}
+			SIA = {
+				if = {
+					limit = { NOT = { has_idea = JAP_Co_Prosperity_Sphere } }
+					add_ideas = JAP_Co_Prosperity_Sphere
+				}
+				if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
+				if = {
+					limit = { NOT = { has_country_flag = DHGE_jap_docking_synced } }
+					set_country_flag = DHGE_jap_docking_synced
+					diplomatic_relation = { country = JAP relation = docking_rights active = yes }
+					JAP = { diplomatic_relation = { country = SIA relation = docking_rights active = yes } }
+				}
+			}
+			JAP = {
+				if = { limit = { NOT = { has_military_access_to = SIA } } diplomatic_relation = { country = SIA relation = military_access active = yes } }
+				country_event = { id = DHGE_jap_land.15 days = 35 }
+			}
+		}
+		log = "DHGE_SIA_PACT_SIGNED date=[GetDateText]"
+	}
+}
+
+# 15. U10 Thailand (SIA) Step 3 (1942-01-25): Thailand Declares War on Britain & United States
+country_event = {
+	id = DHGE_jap_land.15
+	title = DHGE_jap_land.15.t
+	desc = DHGE_jap_land.15.d
+	picture = GFX_DHGE_rep_jap
+	fire_only_once = yes
+	is_triggered_only = yes
+	option = {
+		name = DHGE_jap_land.15.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_sia_axis_entry_done
+		if = {
+			limit = {
+				country_exists = SIA
+				SIA = {
+					NOT = { has_war_with = JAP }
+					NOT = { is_in_faction_with = ENG }
+					NOT = { is_in_faction_with = USA }
+				}
+			}
+			SIA = {
+				if = {
+					limit = { JAP = { has_war_with = ENG } NOT = { has_war_with = ENG } }
+					add_to_war = { targeted_alliance = JAP enemy = ENG hostility_reason = asked_to_join }
+				}
+				else_if = {
+					limit = { ENG = { exists = yes NOT = { is_in_faction_with = SIA } NOT = { has_war_with = SIA } } }
+					log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=ENG date=[GetDateText]" declare_war_on = { target = ENG type = annex_everything }
+				}
+				if = {
+					limit = { JAP = { has_war_with = MAL } NOT = { has_war_with = MAL } }
+					add_to_war = { targeted_alliance = JAP enemy = MAL hostility_reason = asked_to_join }
+				}
+				if = {
+					limit = { JAP = { has_war_with = BRM } NOT = { has_war_with = BRM } }
+					add_to_war = { targeted_alliance = JAP enemy = BRM hostility_reason = asked_to_join }
+				}
+				if = {
+					limit = { JAP = { has_war_with = DEI } NOT = { has_war_with = DEI } }
+					add_to_war = { targeted_alliance = JAP enemy = DEI hostility_reason = asked_to_join }
+				}
+				if = {
+					limit = { JAP = { has_war_with = PHI } NOT = { has_war_with = PHI } }
+					add_to_war = { targeted_alliance = JAP enemy = PHI hostility_reason = asked_to_join }
+				}
+				if = {
+					limit = { JAP = { has_war_with = BNB } NOT = { has_war_with = BNB } }
+					add_to_war = { targeted_alliance = JAP enemy = BNB hostility_reason = asked_to_join }
+				}
+				if = {
+					limit = { JAP = { has_war_with = USA } NOT = { has_war_with = USA } }
+					add_to_war = { targeted_alliance = JAP enemy = USA hostility_reason = asked_to_join }
+				}
+				else_if = {
+					limit = { USA = { exists = yes NOT = { is_in_faction_with = SIA } NOT = { has_war_with = SIA } } }
+					log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=USA date=[GetDateText]" declare_war_on = { target = USA type = annex_everything }
+				}
+			}
+			log = "DHGE_SIA_AXIS_ENTRY date=[GetDateText]"
+		}
+	}
+}
+
+# 16. Pacific War Subject Belligerency & Port Staging Sync (v2.2.1 -> v2.2.2 Root Fix for order_set_invasion_source_command!)
+# Ensures ALL Japanese East Asia & Pacific staging subjects/allies (VIN, TWG, KOR, KWT, NYO, WJW, NCG, NRG, SDG, MAN, MEN, EHB)
+# are immediate co-belligerents against USA/PHI/ENG/MAL/DEI/SWK/BRU/BNB/HOL with non-duplicate military_access + docking_rights!
+country_event = {
+	id = DHGE_jap_land.16
+	hidden = yes
+	fire_only_once = yes
+	trigger = {
+		original_tag = JAP
+		date > 1941.11.1
+		OR = {
+			has_war_with = USA
+			has_war_with = ENG
+			has_war_with = PHI
+			has_war_with = MAL
+			has_war_with = DEI
+		}
+	}
+	mean_time_to_happen = { days = 1 }
+	immediate = {
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = JAP
+					AND = { original_tag = VIN is_ally_with = JAP }
+					AND = { original_tag = WJW is_ally_with = JAP }
+					AND = { original_tag = NCG is_ally_with = JAP }
+					AND = { original_tag = MAN is_ally_with = JAP }
+				}
+				OR = {
+					original_tag = VIN
+					original_tag = TWG
+					original_tag = KOR
+					original_tag = KWT
+					original_tag = NYO
+					original_tag = WJW
+					original_tag = NCG
+					original_tag = NRG
+					original_tag = SDG
+					original_tag = MAN
+					original_tag = MEN
+					original_tag = EHB
+				}
+			}
+			if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
+			if = { limit = { NOT = { gives_military_access_to = JAP } } JAP = { diplomatic_relation = { country = PREV relation = military_access active = yes } } }
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_jap_docking_synced }
+					NOT = { AND = { original_tag = VIN has_global_flag = DHGE_jap_indochina_occupied } }
+				}
+				set_country_flag = DHGE_jap_docking_synced
+				diplomatic_relation = { country = JAP relation = docking_rights active = yes }
+				JAP = { diplomatic_relation = { country = PREV relation = docking_rights active = yes } }
+			}
+			if = { limit = { JAP = { has_war_with = USA } NOT = { has_war_with = USA } } add_to_war = { targeted_alliance = JAP enemy = USA hostility_reason = asked_to_join } }
+			if = { limit = { JAP = { has_war_with = PHI } NOT = { has_war_with = PHI } } add_to_war = { targeted_alliance = JAP enemy = PHI hostility_reason = asked_to_join } }
+			if = { limit = { JAP = { has_war_with = ENG } NOT = { has_war_with = ENG } } add_to_war = { targeted_alliance = JAP enemy = ENG hostility_reason = asked_to_join } }
+			if = { limit = { JAP = { has_war_with = MAL } NOT = { has_war_with = MAL } } add_to_war = { targeted_alliance = JAP enemy = MAL hostility_reason = asked_to_join } }
+			if = { limit = { JAP = { has_war_with = DEI } NOT = { has_war_with = DEI } } add_to_war = { targeted_alliance = JAP enemy = DEI hostility_reason = asked_to_join } }
+			if = { limit = { JAP = { has_war_with = HOL } NOT = { has_war_with = HOL } } add_to_war = { targeted_alliance = JAP enemy = HOL hostility_reason = asked_to_join } }
+			if = { limit = { JAP = { has_war_with = SWK } NOT = { has_war_with = SWK } } add_to_war = { targeted_alliance = JAP enemy = SWK hostility_reason = asked_to_join } }
+			if = { limit = { JAP = { has_war_with = BRU } NOT = { has_war_with = BRU } } add_to_war = { targeted_alliance = JAP enemy = BRU hostility_reason = asked_to_join } }
+			if = { limit = { JAP = { has_war_with = BNB } NOT = { has_war_with = BNB } } add_to_war = { targeted_alliance = JAP enemy = BNB hostility_reason = asked_to_join } }
+		}
+		log = "DHGE_JAP_STAGING_SYNC vin_twg_nyo_wjw_ncg_man_war_and_ports_ready date=[GetDateText]"
+	}
+}
+
+# 17. Southern Operations Phase I Spearhead: Luzon (623 Lingayen prov 12213) & Malaya (1571 Kota Bharu prov 13308) - Dec 22, 1941+
+# Strictly AI-only, manpower & convoy deducting, gated on IJN naval control OR adjacent Taiwan/Indochina/Thailand staging.
+country_event = {
+	id = DHGE_jap_land.17
+	hidden = yes
+	fire_only_once = yes
+	trigger = {
+		original_tag = JAP
+		is_ai = yes
+		date > 1941.12.22
+		OR = {
+			has_war_with = PHI
+			has_war_with = MAL
+			has_war_with = ENG
+		}
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		OR = {
+			has_naval_control = 75
+			has_naval_control = 409
+			has_naval_control = 78
+			has_naval_control = 73
+			has_naval_control = 364
+			524 = { is_controlled_by_ROOT_or_ally = yes }
+			286 = { is_controlled_by_ROOT_or_ally = yes }
+			724 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+		OR = {
+			AND = {
+				has_war_with = PHI
+				NOT = { 623 = { is_controlled_by_ROOT_or_ally = yes } }
+				NOT = { 327 = { is_controlled_by_ROOT_or_ally = yes } }
+			}
+			AND = {
+				OR = { has_war_with = MAL has_war_with = ENG }
+				NOT = { 1571 = { is_controlled_by_ROOT_or_ally = yes } }
+				NOT = { 1009 = { is_controlled_by_ROOT_or_ally = yes } }
+				NOT = { 336 = { is_controlled_by_ROOT_or_ally = yes } }
+			}
+		}
+		has_manpower > 60000
+		num_divisions < 190
+	}
+	mean_time_to_happen = { days = 3 }
+	immediate = {
+		set_country_flag = DHGE_jap_sea_phase1_launched
+		set_temp_variable = { DHGE_lz = 0 }
+		set_temp_variable = { DHGE_kb = 0 }
+		set_temp_variable = { DHGE_nc409 = 0 }
+		set_temp_variable = { DHGE_nc75 = 0 }
+		set_temp_variable = { DHGE_nc364 = 0 }
+		set_temp_variable = { DHGE_nc78 = 0 }
+		set_temp_variable = { DHGE_nc73 = 0 }
+		if = { limit = { has_naval_control = 409 } set_temp_variable = { DHGE_nc409 = 1 } }
+		if = { limit = { has_naval_control = 75 } set_temp_variable = { DHGE_nc75 = 1 } }
+		if = { limit = { has_naval_control = 364 } set_temp_variable = { DHGE_nc364 = 1 } }
+		if = { limit = { has_naval_control = 78 } set_temp_variable = { DHGE_nc78 = 1 } }
+		if = { limit = { has_naval_control = 73 } set_temp_variable = { DHGE_nc73 = 1 } }
+		if = {
+			limit = { NOT = { has_template = "Hohei Shidan" } }
+			division_template = {
+				name = "Hohei Shidan"
+				regiments = {
+					infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+				}
+			}
+		}
+		# 14th Army (Homma) - Lingayen Gulf / Northern Luzon (623, prov 12213)
+		if = {
+			limit = {
+				has_war_with = PHI
+				NOT = { 623 = { is_controlled_by_ROOT_or_ally = yes } }
+				NOT = { 327 = { is_controlled_by_ROOT_or_ally = yes } }
+				623 = { controller = { has_war_with = ROOT } }
+				OR = {
+					has_naval_control = 75
+					has_naval_control = 409
+					has_naval_control = 78
+					524 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+			add_manpower = -18000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -12 }
+			623 = {
+				create_unit = {
+					division = "name = \"14th Army 16th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12213
+				}
+				create_unit = {
+					division = "name = \"14th Army 48th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12213
+				}
+				create_unit = {
+					division = "name = \"14th Army 65th Brig\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12213
+				}
+			}
+			set_temp_variable = { DHGE_lz = 3 }
+		}
+		# 25th Army (Yamashita) - Kota Bharu / Northern Malaya (1571, prov 13308)
+		if = {
+			limit = {
+				OR = { has_war_with = MAL has_war_with = ENG }
+				NOT = { 1571 = { is_controlled_by_ROOT_or_ally = yes } }
+				NOT = { 1009 = { is_controlled_by_ROOT_or_ally = yes } }
+				NOT = { 336 = { is_controlled_by_ROOT_or_ally = yes } }
+				1571 = { controller = { has_war_with = ROOT } }
+				OR = {
+					has_global_flag = DHGE_sia_transit_agreed
+					SIA = { is_in_faction_with = JAP }
+					has_naval_control = 73
+					has_naval_control = 364
+					286 = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+			add_manpower = -18000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -12 }
+			1571 = {
+				create_unit = {
+					division = "name = \"25th Army 5th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.92"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 13308
+				}
+				create_unit = {
+					division = "name = \"25th Army 18th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 13308
+				}
+				create_unit = {
+					division = "name = \"25th Army Imperial Guards\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.92"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 13308
+				}
+			}
+			set_temp_variable = { DHGE_kb = 3 }
+		}
+		log = "DHGE_JAP_SEA_CAMPAIGN phase=1_luzon_malaya luzon623=[?DHGE_lz|0] mal1571=[?DHGE_kb|0] nc409=[?DHGE_nc409|0] nc75=[?DHGE_nc75|0] nc364=[?DHGE_nc364|0] nc78=[?DHGE_nc78|0] nc73=[?DHGE_nc73|0] fuel=[?fuel_k|0] fuel_r=[?fuel_ratio|2] date=[GetDateText]"
+	}
+}
+
+# 18. Southern Operations Phase II Spearhead: Dutch East Indies (Java 335 prov 7381 & Palembang 672 prov 12268) - Feb 15, 1942+
+# Strictly AI-only, manpower & convoy deducting, gated on IJN naval control OR adjacent Borneo/Malaya/Indochina staging.
+country_event = {
+	id = DHGE_jap_land.18
+	hidden = yes
+	fire_only_once = yes
+	trigger = {
+		original_tag = JAP
+		is_ai = yes
+		date > 1942.2.15
+		has_war_with = DEI
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		OR = {
+			NOT = { 335 = { is_controlled_by_ROOT_or_ally = yes } }
+			NOT = { 672 = { is_controlled_by_ROOT_or_ally = yes } }
+		}
+		OR = {
+			has_naval_control = 93
+			has_naval_control = 364
+			has_naval_control = 75
+			333 = { is_controlled_by_ROOT_or_ally = yes }
+			881 = { is_controlled_by_ROOT_or_ally = yes }
+			882 = { is_controlled_by_ROOT_or_ally = yes }
+			336 = { is_controlled_by_ROOT_or_ally = yes }
+			1009 = { is_controlled_by_ROOT_or_ally = yes }
+			286 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+		has_manpower > 50000
+		num_divisions < 195
+	}
+	mean_time_to_happen = { days = 4 }
+	immediate = {
+		set_country_flag = DHGE_jap_sea_phase2_launched
+		set_temp_variable = { DHGE_jv = 0 }
+		set_temp_variable = { DHGE_pl = 0 }
+		set_temp_variable = { DHGE_nc75 = 0 }
+		set_temp_variable = { DHGE_nc364 = 0 }
+		set_temp_variable = { DHGE_nc93 = 0 }
+		if = { limit = { has_naval_control = 75 } set_temp_variable = { DHGE_nc75 = 1 } }
+		if = { limit = { has_naval_control = 364 } set_temp_variable = { DHGE_nc364 = 1 } }
+		if = { limit = { has_naval_control = 93 } set_temp_variable = { DHGE_nc93 = 1 } }
+		if = {
+			limit = { NOT = { has_template = "Hohei Shidan" } }
+			division_template = {
+				name = "Hohei Shidan"
+				regiments = {
+					infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+				}
+			}
+		}
+		# 16th Army (Imamura) - Batavia / Java (335, prov 7381)
+		if = {
+			limit = {
+				NOT = { 335 = { is_controlled_by_ROOT_or_ally = yes } }
+				335 = { controller = { has_war_with = ROOT } }
+			}
+			add_manpower = -18000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -12 }
+			335 = {
+				create_unit = {
+					division = "name = \"16th Army 2nd Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 7381
+				}
+				create_unit = {
+					division = "name = \"16th Army 48th Div Java\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 7381
+				}
+				create_unit = {
+					division = "name = \"16th Army Sakaguchi Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 7381
+				}
+			}
+			set_temp_variable = { DHGE_jv = 3 }
+		}
+		# Sumatra Oilfield Seizure Force - Palembang (672, prov 12268)
+		if = {
+			limit = {
+				NOT = { 672 = { is_controlled_by_ROOT_or_ally = yes } }
+				672 = { controller = { has_war_with = ROOT } }
+			}
+			add_manpower = -12000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -10 }
+			672 = {
+				create_unit = {
+					division = "name = \"38th Div Palembang Force\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12268
+				}
+				create_unit = {
+					division = "name = \"1st Raiding Paratroop Regt\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.90"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12268
+				}
+			}
+			set_temp_variable = { DHGE_pl = 2 }
+		}
+		if = {
+			limit = { fuel_ratio < 0.35 }
+			add_fuel = 150000
+		}
+		log = "DHGE_JAP_SEA_CAMPAIGN phase=2_dei_java_sumatra java335=[?DHGE_jv|0] pal672=[?DHGE_pl|0] nc75=[?DHGE_nc75|0] nc364=[?DHGE_nc364|0] nc93=[?DHGE_nc93|0] fuel=[?fuel_k|0] fuel_r=[?fuel_ratio|2] date=[GetDateText]"
 	}
 }

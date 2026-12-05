@@ -1,0 +1,147 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Event-Driven SOV Priority Industrial Districts & Banked Five-Year Plan Quotas
+# ZERO on_daily hooks! Runs strictly on startup, district designation, on_state_control_changed, and single-tag on_monthly_SOV.
+# Verified SOV state IDs on disk:
+#   219 = Moskva, 195 = Leningrad, 217 = Stalingrad, 653 = Sverdlovsk, 572 = Chelyabinsk,
+#   252 = Gorky, 251 = Kuibyshev, 221 = Kharkov, 226 = Dnipropetrovsk, 227 = Stalino,
+#   398 = Perm, 651 = Bashkiriya, 570 = Novosibirsk, 569 = Kuzbass, 571 = Omsk.
+# Verified DH industry techs:
+#   Basic_Construction_Machines, Contemporary_Construction_Standards, Construction_Site_Management,
+#   Industrial_Management, Moving_Assembly_Line, Mass_Production, Serial_Production.
+
+# State scope: apply or remove priority district dynamic modifier based on SOV control
+DHGE_sov_update_state_district_effect = {
+	if = {
+		limit = {
+			is_controlled_by = SOV
+			has_state_flag = DHGE_sov_priority_district
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_sov_priority_district_mod } } }
+			add_dynamic_modifier = { modifier = DHGE_sov_priority_district_mod }
+		}
+	}
+	else = {
+		if = {
+			limit = { has_dynamic_modifier = { modifier = DHGE_sov_priority_district_mod } }
+			remove_dynamic_modifier = { modifier = DHGE_sov_priority_district_mod }
+		}
+	}
+}
+
+# State scope: permanently designate a SOV-controlled state as a Priority Industrial District
+DHGE_sov_designate_state_district_effect = {
+	if = {
+		limit = {
+			is_controlled_by = SOV
+			NOT = { has_state_flag = DHGE_sov_priority_district }
+		}
+		set_state_flag = DHGE_sov_priority_district
+		add_extra_state_shared_building_slots = 2
+		DHGE_sov_update_state_district_effect = yes
+		SOV = {
+			add_to_variable = { DHGE_sov_priority_hub_count = 1 }
+		}
+	}
+}
+
+# SOV scope: recompute ordinary-state factory ceilings from verified DH industry technologies
+# (Reserved-slot building hook spec documented in Wave C handoff v220_sov_buildings_handoff.md)
+DHGE_sov_refresh_tech_caps_effect = {
+	if = { limit = { has_tech = Construction_Site_Management } set_temp_variable = { DHGE_sov_civ_cap_t = 18 } }
+	else_if = { limit = { has_tech = Contemporary_Construction_Standards } set_temp_variable = { DHGE_sov_civ_cap_t = 14 } }
+	else_if = { limit = { has_tech = Basic_Construction_Machines } set_temp_variable = { DHGE_sov_civ_cap_t = 10 } }
+	else = { set_temp_variable = { DHGE_sov_civ_cap_t = 8 } }
+
+	if = { limit = { has_tech = Serial_Production } set_temp_variable = { DHGE_sov_mil_cap_t = 18 } }
+	else_if = { limit = { has_tech = Mass_Production } set_temp_variable = { DHGE_sov_mil_cap_t = 14 } }
+	else_if = { limit = { has_tech = Moving_Assembly_Line } set_temp_variable = { DHGE_sov_mil_cap_t = 11 } }
+	else_if = { limit = { has_tech = Industrial_Management } set_temp_variable = { DHGE_sov_mil_cap_t = 9 } }
+	else = { set_temp_variable = { DHGE_sov_mil_cap_t = 7 } }
+
+	set_variable = { DHGE_sov_ordinary_civ_cap = DHGE_sov_civ_cap_t }
+	set_variable = { DHGE_sov_ordinary_mil_cap = DHGE_sov_mil_cap_t }
+}
+
+# SOV scope: bank peak Five-Year Plan achievements so wartime bombing/shifts never erase achieved quotas
+DHGE_sov_update_fyp_peaks_effect = {
+	set_temp_variable = { DHGE_sov_cur_civ = num_of_civilian_factories }
+	if = {
+		limit = { check_variable = { DHGE_sov_cur_civ > DHGE_sov_peak_civ_factories } }
+		set_variable = { DHGE_sov_peak_civ_factories = DHGE_sov_cur_civ }
+	}
+
+	set_temp_variable = { DHGE_sov_cur_mil = num_of_military_factories }
+	if = {
+		limit = { check_variable = { DHGE_sov_cur_mil > DHGE_sov_peak_mil_factories } }
+		set_variable = { DHGE_sov_peak_mil_factories = DHGE_sov_cur_mil }
+	}
+
+	if = {
+		limit = { 219 = { is_controlled_by = SOV } }
+		set_temp_variable = { DHGE_sov_cur_mow = 219.building_level@industrial_complex }
+		add_to_temp_variable = { DHGE_sov_cur_mow = 219.building_level@arms_factory }
+		if = {
+			limit = { check_variable = { DHGE_sov_cur_mow > DHGE_sov_peak_moscow_ind } }
+			set_variable = { DHGE_sov_peak_moscow_ind = DHGE_sov_cur_mow }
+		}
+	}
+
+	if = {
+		limit = { 195 = { is_controlled_by = SOV } }
+		set_temp_variable = { DHGE_sov_cur_len = 195.building_level@industrial_complex }
+		add_to_temp_variable = { DHGE_sov_cur_len = 195.building_level@arms_factory }
+		if = {
+			limit = { check_variable = { DHGE_sov_cur_len > DHGE_sov_peak_leningrad_ind } }
+			set_variable = { DHGE_sov_peak_leningrad_ind = DHGE_sov_cur_len }
+		}
+	}
+
+	if = {
+		limit = { 217 = { is_controlled_by = SOV } }
+		set_temp_variable = { DHGE_sov_cur_stg = 217.building_level@industrial_complex }
+		add_to_temp_variable = { DHGE_sov_cur_stg = 217.building_level@arms_factory }
+		if = {
+			limit = { check_variable = { DHGE_sov_cur_stg > DHGE_sov_peak_stalingrad_ind } }
+			set_variable = { DHGE_sov_peak_stalingrad_ind = DHGE_sov_cur_stg }
+		}
+	}
+
+	set_temp_variable = { DHGE_sov_cur_ural = 0 }
+	if = {
+		limit = { 653 = { is_controlled_by = SOV } }
+		add_to_temp_variable = { DHGE_sov_cur_ural = 653.building_level@industrial_complex }
+		add_to_temp_variable = { DHGE_sov_cur_ural = 653.building_level@arms_factory }
+	}
+	if = {
+		limit = { 572 = { is_controlled_by = SOV } }
+		add_to_temp_variable = { DHGE_sov_cur_ural = 572.building_level@industrial_complex }
+		add_to_temp_variable = { DHGE_sov_cur_ural = 572.building_level@arms_factory }
+	}
+	if = {
+		limit = { check_variable = { DHGE_sov_cur_ural > DHGE_sov_peak_urals_ind } }
+		set_variable = { DHGE_sov_peak_urals_ind = DHGE_sov_cur_ural }
+	}
+}
+
+# SOV scope: startup initialization designating Moscow (219), Leningrad (195), Stalingrad (217)
+DHGE_sov_init_priority_districts_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sov_districts_init } }
+		set_country_flag = DHGE_sov_districts_init
+		set_variable = { DHGE_sov_priority_hub_count = 0 }
+		set_variable = { DHGE_sov_peak_civ_factories = 0 }
+		set_variable = { DHGE_sov_peak_mil_factories = 0 }
+		set_variable = { DHGE_sov_peak_moscow_ind = 0 }
+		set_variable = { DHGE_sov_peak_leningrad_ind = 0 }
+		set_variable = { DHGE_sov_peak_stalingrad_ind = 0 }
+		set_variable = { DHGE_sov_peak_urals_ind = 0 }
+		set_variable = { DHGE_sov_fyp_tier_claimed = 0 }
+
+		219 = { DHGE_sov_designate_state_district_effect = yes }
+		195 = { DHGE_sov_designate_state_district_effect = yes }
+		217 = { DHGE_sov_designate_state_district_effect = yes }
+
+		DHGE_sov_refresh_tech_caps_effect = yes
+		DHGE_sov_update_fyp_peaks_effect = yes
+	}
+}

@@ -1,0 +1,848 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Global Annexation Fate Events: Oceania & the Pacific
+add_namespace = DHGE_annex_oc
+
+# DHGE_annex_oc.1: Fate of Australia (AST, anchor state 674)
+country_event = {
+	id = DHGE_annex_oc.1
+	title = DHGE_annex_oc.1.t
+	desc = DHGE_annex_oc.1.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Option A: Release / consolidate as ideology-appropriate 5-track subject
+	option = {
+		name = DHGE_annex_oc.1.a
+		trigger = {
+			OR = {
+				NOT = { country_exists = AST }
+				AST = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 80
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.1 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
+		if = {
+			limit = { NOT = { country_exists = AST } }
+			every_owned_state = {
+				limit = {
+					is_core_of = AST
+					has_state_flag = DHGE_no_occupation_penalty
+					NOT = { state = 674 }
+				}
+				set_state_flag = DHGE_keep_fortress_tmp
+			}
+			release_puppet = AST
+			AST = {
+				DHGE_post_release_puppet_effect = yes
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					is_core_of = AST
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				transfer_state_to = AST
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	# Option B: Return occupied cores to a rightful faction ally
+	option = {
+		name = DHGE_annex_oc.1.b
+		trigger = {
+			any_allied_country = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				674 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+		}
+		ai_chance = {
+			factor = 120
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.1 actor=[ROOT.GetTag] choice=b date=[GetDateText]"
+		random_allied_country = {
+			limit = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				674 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+			save_event_target_as = DHGE_return_ally
+		}
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = event_target:DHGE_return_ally
+					is_claimed_by = event_target:DHGE_return_ally
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			transfer_state_to = event_target:DHGE_return_ally
+		}
+		add_political_power = 25
+		add_stability = 0.02
+	}
+
+	# Option C: Direct military annexation (applies self-clearing DHGE_annexation_resistance)
+	option = {
+		name = DHGE_annex_oc.1.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 3
+				has_government = fascist
+				674 = { any_neighbor_state = { is_core_of = ROOT } }
+			}
+			modifier = {
+				factor = 0
+				NOT = { 674 = { any_neighbor_state = { is_owned_by = ROOT } } }
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.1 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
+		add_political_power = -35
+		add_stability = -0.02
+		custom_effect_tooltip = DHGE_annex_compliance_80_tt
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = AST
+					state = 674
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			DHGE_apply_annexation_penalty_effect = yes
+		}
+	}
+}
+
+# DHGE_annex_oc.2: Fate of New Zealand (NZL, anchor state 284)
+country_event = {
+	id = DHGE_annex_oc.2
+	title = DHGE_annex_oc.2.t
+	desc = DHGE_annex_oc.2.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Option A: Release / consolidate as ideology-appropriate 5-track subject
+	option = {
+		name = DHGE_annex_oc.2.a
+		trigger = {
+			OR = {
+				NOT = { country_exists = NZL }
+				NZL = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 80
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.2 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
+		if = {
+			limit = { NOT = { country_exists = NZL } }
+			every_owned_state = {
+				limit = {
+					is_core_of = NZL
+					has_state_flag = DHGE_no_occupation_penalty
+					NOT = { state = 284 }
+				}
+				set_state_flag = DHGE_keep_fortress_tmp
+			}
+			release_puppet = NZL
+			NZL = {
+				DHGE_post_release_puppet_effect = yes
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					is_core_of = NZL
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				transfer_state_to = NZL
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	# Option B: Return occupied cores to a rightful faction ally
+	option = {
+		name = DHGE_annex_oc.2.b
+		trigger = {
+			any_allied_country = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				284 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+		}
+		ai_chance = {
+			factor = 120
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.2 actor=[ROOT.GetTag] choice=b date=[GetDateText]"
+		random_allied_country = {
+			limit = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				284 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+			save_event_target_as = DHGE_return_ally
+		}
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = event_target:DHGE_return_ally
+					is_claimed_by = event_target:DHGE_return_ally
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			transfer_state_to = event_target:DHGE_return_ally
+		}
+		add_political_power = 25
+		add_stability = 0.02
+	}
+
+	# Option C: Direct military annexation (applies self-clearing DHGE_annexation_resistance)
+	option = {
+		name = DHGE_annex_oc.2.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 3
+				has_government = fascist
+				284 = { any_neighbor_state = { is_core_of = ROOT } }
+			}
+			modifier = {
+				factor = 0
+				NOT = { 284 = { any_neighbor_state = { is_owned_by = ROOT } } }
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.2 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
+		add_political_power = -35
+		add_stability = -0.02
+		custom_effect_tooltip = DHGE_annex_compliance_80_tt
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = NZL
+					state = 284
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			DHGE_apply_annexation_penalty_effect = yes
+		}
+	}
+}
+
+# DHGE_annex_oc.3: Fate of Papua New Guinea (PNG, anchor state 523)
+country_event = {
+	id = DHGE_annex_oc.3
+	title = DHGE_annex_oc.3.t
+	desc = DHGE_annex_oc.3.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Option A: Release / consolidate as ideology-appropriate 5-track subject
+	option = {
+		name = DHGE_annex_oc.3.a
+		trigger = {
+			OR = {
+				NOT = { country_exists = PNG }
+				PNG = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 80
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.3 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
+		if = {
+			limit = { NOT = { country_exists = PNG } }
+			every_owned_state = {
+				limit = {
+					is_core_of = PNG
+					has_state_flag = DHGE_no_occupation_penalty
+					NOT = { state = 523 }
+				}
+				set_state_flag = DHGE_keep_fortress_tmp
+			}
+			release_puppet = PNG
+			PNG = {
+				DHGE_post_release_puppet_effect = yes
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					is_core_of = PNG
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				transfer_state_to = PNG
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	# Option B: Return occupied cores to a rightful faction ally
+	option = {
+		name = DHGE_annex_oc.3.b
+		trigger = {
+			any_allied_country = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				523 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+		}
+		ai_chance = {
+			factor = 120
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.3 actor=[ROOT.GetTag] choice=b date=[GetDateText]"
+		random_allied_country = {
+			limit = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				523 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+			save_event_target_as = DHGE_return_ally
+		}
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = event_target:DHGE_return_ally
+					is_claimed_by = event_target:DHGE_return_ally
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			transfer_state_to = event_target:DHGE_return_ally
+		}
+		add_political_power = 25
+		add_stability = 0.02
+	}
+
+	# Option C: Direct military annexation (applies self-clearing DHGE_annexation_resistance)
+	option = {
+		name = DHGE_annex_oc.3.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 3
+				has_government = fascist
+				523 = { any_neighbor_state = { is_core_of = ROOT } }
+			}
+			modifier = {
+				factor = 0
+				NOT = { 523 = { any_neighbor_state = { is_owned_by = ROOT } } }
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.3 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
+		add_political_power = -35
+		add_stability = -0.02
+		custom_effect_tooltip = DHGE_annex_compliance_80_tt
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = PNG
+					state = 523
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			DHGE_apply_annexation_penalty_effect = yes
+		}
+	}
+}
+
+# DHGE_annex_oc.4: Fate of Hawaii (HWI, anchor state 629)
+country_event = {
+	id = DHGE_annex_oc.4
+	title = DHGE_annex_oc.4.t
+	desc = DHGE_annex_oc.4.d
+	picture = GFX_DHGE_rep_usa
+	is_triggered_only = yes
+
+	# Option A: Release / consolidate as ideology-appropriate 5-track subject
+	option = {
+		name = DHGE_annex_oc.4.a
+		trigger = {
+			OR = {
+				NOT = { country_exists = HWI }
+				HWI = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 80
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.4 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
+		if = {
+			limit = { NOT = { country_exists = HWI } }
+			every_owned_state = {
+				limit = {
+					is_core_of = HWI
+					has_state_flag = DHGE_no_occupation_penalty
+					NOT = { state = 629 }
+				}
+				set_state_flag = DHGE_keep_fortress_tmp
+			}
+			release_puppet = HWI
+			HWI = {
+				DHGE_post_release_puppet_effect = yes
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					is_core_of = HWI
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				transfer_state_to = HWI
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	# Option B: Return occupied cores to a rightful faction ally
+	option = {
+		name = DHGE_annex_oc.4.b
+		trigger = {
+			any_allied_country = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				629 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+		}
+		ai_chance = {
+			factor = 120
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.4 actor=[ROOT.GetTag] choice=b date=[GetDateText]"
+		random_allied_country = {
+			limit = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				629 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+			save_event_target_as = DHGE_return_ally
+		}
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = event_target:DHGE_return_ally
+					is_claimed_by = event_target:DHGE_return_ally
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			transfer_state_to = event_target:DHGE_return_ally
+		}
+		add_political_power = 25
+		add_stability = 0.02
+	}
+
+	# Option C: Direct military annexation (applies self-clearing DHGE_annexation_resistance)
+	option = {
+		name = DHGE_annex_oc.4.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 3
+				has_government = fascist
+				629 = { any_neighbor_state = { is_core_of = ROOT } }
+			}
+			modifier = {
+				factor = 0
+				NOT = { 629 = { any_neighbor_state = { is_owned_by = ROOT } } }
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.4 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
+		add_political_power = -35
+		add_stability = -0.02
+		custom_effect_tooltip = DHGE_annex_compliance_80_tt
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = HWI
+					state = 629
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			DHGE_apply_annexation_penalty_effect = yes
+		}
+	}
+}
+
+# DHGE_annex_oc.5: Fate of Fiji (FIJ, anchor state 636)
+country_event = {
+	id = DHGE_annex_oc.5
+	title = DHGE_annex_oc.5.t
+	desc = DHGE_annex_oc.5.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Option A: Release / consolidate as ideology-appropriate 5-track subject
+	option = {
+		name = DHGE_annex_oc.5.a
+		trigger = {
+			OR = {
+				NOT = { country_exists = FIJ }
+				FIJ = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 80
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.5 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
+		if = {
+			limit = { NOT = { country_exists = FIJ } }
+			every_owned_state = {
+				limit = {
+					is_core_of = FIJ
+					has_state_flag = DHGE_no_occupation_penalty
+					NOT = { state = 636 }
+				}
+				set_state_flag = DHGE_keep_fortress_tmp
+			}
+			release_puppet = FIJ
+			FIJ = {
+				DHGE_post_release_puppet_effect = yes
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					is_core_of = FIJ
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				transfer_state_to = FIJ
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	# Option B: Return occupied cores to a rightful faction ally
+	option = {
+		name = DHGE_annex_oc.5.b
+		trigger = {
+			any_allied_country = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				636 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+		}
+		ai_chance = {
+			factor = 120
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.5 actor=[ROOT.GetTag] choice=b date=[GetDateText]"
+		random_allied_country = {
+			limit = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				636 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+			save_event_target_as = DHGE_return_ally
+		}
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = event_target:DHGE_return_ally
+					is_claimed_by = event_target:DHGE_return_ally
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			transfer_state_to = event_target:DHGE_return_ally
+		}
+		add_political_power = 25
+		add_stability = 0.02
+	}
+
+	# Option C: Direct military annexation (applies self-clearing DHGE_annexation_resistance)
+	option = {
+		name = DHGE_annex_oc.5.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 3
+				has_government = fascist
+				636 = { any_neighbor_state = { is_core_of = ROOT } }
+			}
+			modifier = {
+				factor = 0
+				NOT = { 636 = { any_neighbor_state = { is_owned_by = ROOT } } }
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.5 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
+		add_political_power = -35
+		add_stability = -0.02
+		custom_effect_tooltip = DHGE_annex_compliance_80_tt
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = FIJ
+					state = 636
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			DHGE_apply_annexation_penalty_effect = yes
+		}
+	}
+}
+
+# DHGE_annex_oc.6: Fate of the Solomon Islands (SOL, anchor state 634)
+country_event = {
+	id = DHGE_annex_oc.6
+	title = DHGE_annex_oc.6.t
+	desc = DHGE_annex_oc.6.d
+	picture = GFX_DHGE_rep_eng
+	is_triggered_only = yes
+
+	# Option A: Release / consolidate as ideology-appropriate 5-track subject
+	option = {
+		name = DHGE_annex_oc.6.a
+		trigger = {
+			OR = {
+				NOT = { country_exists = SOL }
+				SOL = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 80
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.6 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
+		if = {
+			limit = { NOT = { country_exists = SOL } }
+			every_owned_state = {
+				limit = {
+					is_core_of = SOL
+					has_state_flag = DHGE_no_occupation_penalty
+					NOT = { state = 634 }
+				}
+				set_state_flag = DHGE_keep_fortress_tmp
+			}
+			release_puppet = SOL
+			SOL = {
+				DHGE_post_release_puppet_effect = yes
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					is_core_of = SOL
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				transfer_state_to = SOL
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	# Option B: Return occupied cores to a rightful faction ally
+	option = {
+		name = DHGE_annex_oc.6.b
+		trigger = {
+			any_allied_country = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				634 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+		}
+		ai_chance = {
+			factor = 120
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.6 actor=[ROOT.GetTag] choice=b date=[GetDateText]"
+		random_allied_country = {
+			limit = {
+				NOT = { tag = ROOT }
+				NOT = { is_subject_of = ROOT }
+				634 = {
+					OR = {
+						is_core_of = PREV
+						is_claimed_by = PREV
+					}
+				}
+			}
+			save_event_target_as = DHGE_return_ally
+		}
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = event_target:DHGE_return_ally
+					is_claimed_by = event_target:DHGE_return_ally
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			transfer_state_to = event_target:DHGE_return_ally
+		}
+		add_political_power = 25
+		add_stability = 0.02
+	}
+
+	# Option C: Direct military annexation (applies self-clearing DHGE_annexation_resistance)
+	option = {
+		name = DHGE_annex_oc.6.c
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 3
+				has_government = fascist
+				634 = { any_neighbor_state = { is_core_of = ROOT } }
+			}
+			modifier = {
+				factor = 0
+				NOT = { 634 = { any_neighbor_state = { is_owned_by = ROOT } } }
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_oc.6 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
+		add_political_power = -35
+		add_stability = -0.02
+		custom_effect_tooltip = DHGE_annex_compliance_80_tt
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = SOL
+					state = 634
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			DHGE_apply_annexation_penalty_effect = yes
+		}
+	}
+}

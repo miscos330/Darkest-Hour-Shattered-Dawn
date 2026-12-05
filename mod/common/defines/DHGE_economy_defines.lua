@@ -1,0 +1,29 @@
+-- Darkest Hour: Shattered Dawn (v2.1.0) - Economy, Energy, Supply & Tech Pacing Defines
+-- Loads after DH common/defines/01_DH.lua (ASCII 'D' > '0') to preserve 01_DH.lua hash baseline.
+-- Every namespace and key verified verbatim against HOI4 1.20.* common/defines/00_defines.lua & DH 01_DH.lua.
+
+-- =========================================================
+-- 1. Production, Factory Speeds & Energy Curve
+-- Calibrates coal-to-energy supply (2.0 -> 4.5) and quadratic factory scaling (0.0225 -> 0.011)
+-- while keeping DH powered speeds intact (2.0 / 4.5 / 2.5) and softening unpowered penalties.
+-- =========================================================
+NDefines.NProduction.RESOURCE_TO_ENERGY_COEFFICIENT = 4.5               -- VAN: 9.0    | DH: 2.0
+NDefines.NProduction.BASE_ENERGY_COST = 0.08                            -- VAN: 0.25   | DH: 0.05
+NDefines.NProduction.ENERGY_SCALING_COST_BY_FACTORY_COUNT = 0.011       -- VAN: 0.0225 | DH: 0.0225
+
+NDefines.NProduction.BASE_FACTORY_SPEED = 1.2                           -- VAN: 4.0    | DH: 0.8 (powered stays 2.0)
+NDefines.NProduction.BASE_FACTORY_SPEED_MIL = 2.8                       -- VAN: 3.5    | DH: 2.0 (powered stays 4.5)
+NDefines.NProduction.BASE_FACTORY_SPEED_NAV = 1.5                       -- VAN: 2.0    | DH: 1.0 (powered stays 2.5)
+NDefines.NProduction.BASE_FACTORY_MAX_EFFICIENCY_FACTOR = 25            -- VAN: 50     | DH: 10
+
+-- =========================================================
+-- 2. Supply Motorization
+-- Reduces DH's 5.83x truck cost (350) to 2.0x vanilla (120) so motorized supply hubs remain viable.
+-- =========================================================
+NDefines.NSupply.SUPPLY_HUB_FULL_MOTORIZATION_TRUCK_COST = 120          -- VAN: 60.0   | DH: 350
+
+-- =========================================================
+-- 3. Technology Pacing
+-- Compresses base tech cost (110 -> 90) for the 1933-1956+ DH tech tree density.
+-- =========================================================
+NDefines.NTechnology.BASE_TECH_COST = 90                                -- VAN: 110    | DH: unset

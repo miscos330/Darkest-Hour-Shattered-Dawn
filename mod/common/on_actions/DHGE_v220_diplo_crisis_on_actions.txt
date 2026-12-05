@@ -1,0 +1,148 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Diplomacy, Act-I Crisis, Parliament/Coalition, Patronage & SOV Districts On-Actions
+# STRICT GUARDRAILS:
+#   - ZERO on_daily hooks!
+#   - ZERO unguarded every_country / every_state inside global pulses!
+#   - All on_startup scripted_effect calls wrapped in explicit country scopes!
+on_actions = {
+	on_startup = {
+		effect = {
+			set_variable = { global.DHGE_crisis_active_id = 0 }
+			set_variable = { global.DHGE_crisis_stage = 0 }
+			set_variable = { global.DHGE_crisis_escalation = 0 }
+			set_variable = { global.DHGE_crisis_escalation_frame = 1 }
+			set_variable = { global.DHGE_crisis_gui_dirty = 1 }
+
+			# Initialize reusable semicircle parliament for parliamentary/interwar majors
+			USA = { DHGE_parl_sync_from_popularity_effect = yes DHGE_refresh_coalition_strip_effect = yes }
+			FRA = { DHGE_parl_sync_from_popularity_effect = yes DHGE_refresh_coalition_strip_effect = yes }
+			ENG = {
+				set_country_flag = DHGE_coalition_partner_auth
+				DHGE_parl_sync_from_popularity_effect = yes
+				DHGE_refresh_coalition_strip_effect = yes
+				DHGE_pat_init_effect = yes
+			}
+			SPA = {
+				set_country_flag = DHGE_coalition_partner_soc
+				DHGE_parl_sync_from_popularity_effect = yes
+				DHGE_refresh_coalition_strip_effect = yes
+			}
+			CHI = {
+				DHGE_parl_sync_from_popularity_effect = yes
+				DHGE_refresh_coalition_strip_effect = yes
+				DHGE_pat_init_effect = yes
+			}
+			GER = {
+				if = {
+					limit = { OR = { has_government = democratic has_government = socialist has_elections = yes } }
+					DHGE_parl_sync_from_popularity_effect = yes
+				}
+				DHGE_refresh_coalition_strip_effect = yes
+			}
+			PRC = {
+				DHGE_refresh_coalition_strip_effect = yes
+				DHGE_pat_init_effect = yes
+			}
+			SOV = {
+				DHGE_refresh_coalition_strip_effect = yes
+				DHGE_pat_init_effect = yes
+				DHGE_sov_init_priority_districts_effect = yes
+			}
+			ITA = { DHGE_refresh_coalition_strip_effect = yes }
+			JAP = { DHGE_refresh_coalition_strip_effect = yes }
+			POL = { DHGE_refresh_coalition_strip_effect = yes }
+			TUR = { DHGE_refresh_coalition_strip_effect = yes }
+		}
+	}
+
+	# Refreshes coalition indicator strip (and parliament if active) ONLY on ruling party change!
+	on_ruling_party_change = {
+		effect = {
+			DHGE_clear_coalition_partners_effect = yes
+			if = {
+				limit = { has_country_flag = DHGE_parliament_active }
+				DHGE_parl_sync_from_popularity_effect = yes
+			}
+		}
+	}
+
+	# Single-tag monthly regional patronage hysteresis (zero global every_country scan)
+	on_monthly_PRC = {
+		effect = {
+			DHGE_pat_monthly_effect = yes
+		}
+	}
+	on_monthly_CHI = {
+		effect = {
+			DHGE_pat_monthly_effect = yes
+		}
+	}
+	on_monthly_SOV = {
+		effect = {
+			DHGE_pat_monthly_effect = yes
+			DHGE_sov_refresh_tech_caps_effect = yes
+			DHGE_sov_update_fyp_peaks_effect = yes
+		}
+	}
+	on_monthly_ENG = {
+		effect = {
+			DHGE_pat_monthly_effect = yes
+		}
+	}
+
+	# Flag-gated O(k) expiry of 2-year timed guarantees (zero every_country loop!)
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_country_flag = DHGE_has_timed_guarantee_active }
+				for_each_scope_loop = {
+					array = DHGE_timed_guarantee_targets
+					if = {
+						limit = {
+							ROOT = {
+								NOT = { has_country_flag = DHGE_timed_guar_@PREV }
+								has_guaranteed = PREV
+								has_war = no
+							}
+							has_war = no
+						}
+						ROOT = {
+							diplomatic_relation = {
+								country = PREV
+								relation = guarantee
+								active = no
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						NOT = {
+							any_guaranteed_country = {
+								ROOT = { has_country_flag = DHGE_timed_guar_@PREV }
+							}
+						}
+					}
+					clear_array = DHGE_timed_guarantee_targets
+					clr_country_flag = DHGE_has_timed_guarantee_active
+				}
+			}
+		}
+	}
+
+	# Event-driven SOV Priority Industrial District modifier sync on state control change
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						ROOT = { original_tag = SOV }
+						FROM = { original_tag = SOV }
+					}
+				}
+				FROM.FROM = {
+					DHGE_sov_update_state_district_effect = yes
+				}
+			}
+		}
+	}
+}

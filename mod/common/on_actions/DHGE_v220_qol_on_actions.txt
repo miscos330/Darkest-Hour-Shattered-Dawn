@@ -1,0 +1,141 @@
+# Darkest Hour: Shattered Dawn v2.2.0 — QoL Startup, Economic Sphere & Orphan Faction Cleaner Hooks
+# ZERO on_daily hooks. Global scans strictly singleton-locked (1-day global_flag) & 6-month throttled.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			random_country = {
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_v220_econ_spheres_init } }
+					set_global_flag = DHGE_v220_econ_spheres_init
+					DHGE_v220_init_econ_spheres_effect = yes
+				}
+				every_country = {
+					limit = { is_ai = no }
+					DHGE_tbr_refresh_effect = yes
+				}
+			}
+		}
+	}
+
+	# Player-only weekly refresh for the dirty-guarded Topbar Resource Strip (0 AI cost)
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { is_ai = no }
+				DHGE_tbr_refresh_effect = yes
+			}
+		}
+	}
+
+	# Event-driven Economic Sphere inheritance for newly created subjects (0 polling cost)
+	on_puppet = {
+		effect = {
+			ROOT = {
+				DHGE_v220_sync_subject_econ_sphere_effect = yes
+			}
+		}
+	}
+
+	on_release_as_puppet = {
+		effect = {
+			ROOT = {
+				DHGE_v220_sync_subject_econ_sphere_effect = yes
+			}
+		}
+	}
+
+	on_subject_autonomy_level_change = {
+		effect = {
+			ROOT = {
+				DHGE_v220_sync_subject_econ_sphere_effect = yes
+			}
+		}
+	}
+
+	# Singleton monthly pulse -> 6-month Orphan Faction Cleaner (dissolves empty 1-member AI factions)
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v220_qol_monthly_lock } }
+				set_global_flag = {
+					flag = DHGE_v220_qol_monthly_lock
+					value = 1
+					days = 1
+				}
+				add_to_variable = { global.DHGE_v220_orphan_month_counter = 1 }
+				if = {
+					limit = {
+						check_variable = {
+							var = global.DHGE_v220_orphan_month_counter
+							value = 6
+							compare = greater_than_or_equals
+						}
+					}
+					set_variable = { global.DHGE_v220_orphan_month_counter = 0 }
+					every_country = {
+						limit = { is_faction_leader = yes }
+						if = {
+							limit = {
+								is_ai = yes
+								has_war = no
+								num_faction_members < 2
+								num_subjects < 1
+							}
+							if = {
+								limit = {
+									OR = {
+										tag = GER
+										tag = ENG
+										tag = FRA
+										tag = USA
+										tag = SOV
+										tag = JAP
+										tag = ITA
+										tag = CHI
+										tag = PRC
+									}
+								}
+								# Major scripted powers get a 12-month grace period (2 six-month checks)
+								if = {
+									limit = {
+										check_variable = {
+											var = DHGE_orphan_faction_strikes
+											value = 2
+											compare = greater_than_or_equals
+										}
+									}
+									dismantle_faction = yes
+									clear_variable = DHGE_orphan_faction_strikes
+								}
+								else = {
+									add_to_variable = { DHGE_orphan_faction_strikes = 1 }
+								}
+							}
+							else = {
+								# Non-major orphan factions dissolve after 6 months alone at peace
+								if = {
+									limit = {
+										check_variable = {
+											var = DHGE_orphan_faction_strikes
+											value = 1
+											compare = greater_than_or_equals
+										}
+									}
+									dismantle_faction = yes
+									clear_variable = DHGE_orphan_faction_strikes
+								}
+								else = {
+									add_to_variable = { DHGE_orphan_faction_strikes = 1 }
+								}
+							}
+						}
+						else = {
+							clear_variable = DHGE_orphan_faction_strikes
+						}
+					}
+				}
+			}
+		}
+	}
+}

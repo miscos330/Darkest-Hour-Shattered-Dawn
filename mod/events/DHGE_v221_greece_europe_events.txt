@@ -1,0 +1,648 @@
+# Darkest Hour: Shattered Dawn (v2.2.1) - Historical 1941 Tripartite Partition of Greece & Hellenic State Puppet
+# Verified Greek state IDs on disk (release_standalone/ShatteredDawn/history/states/):
+#   BUL Zone (ONLY East Macedonia & Western Thrace - NEVER 731 Salonika or 1112 West Macedonia!):
+#     184  (Dytiki Thraki / Western Thrace)
+#     1110 (Anatoliki Makedonia / East Macedonia)
+#   GER Strategic Zone (Salonika, Turkish-border Evros strip, Crete, North Aegean):
+#     731  (Kentriki Makedonia / Salonika)
+#     1109 (Evros)
+#     187  (Voreiou Aigaiou / North Aegean islands)
+#     182  (Crete - reassigned to GER if/when Axis-controlled)
+#   ITA Zone (Epirus, West Macedonia, Thessaly, Central Greece, Peloponnese, Ionian Islands, Cyclades):
+#     185  (Ipeiros / Epirus)
+#     1112 (Dytiki Makedonia / West Macedonia)
+#     1114 (Thessalia / Thessaly)
+#     1115 (Sterea Ellada / Central Greece)
+#     186  (Peloponnisos / Peloponnese)
+#     1113 (Ionion Nison / Ionian Islands)
+#     1117 (Kyklades / Cyclades)
+#   Puppet Hellenic State (DHGE_GOV_GRE_HELLENIC / Georgios Tsolakoglou Axis mandate):
+#     47   (Attiki / Athens-Piraeus - seat of the Hellenic State under GER/ITA Axis overlordship)
+
+add_namespace = DHGE_v221_eur
+
+country_event = {
+	id = DHGE_v221_eur.1
+	title = DHGE_v221_eur.1.t
+	desc = DHGE_v221_eur.1.d
+	picture = GFX_report_ITA_Proposal
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v221_eur.1.a
+		ai_chance = { base = 100 }
+		hidden_effect = {
+			set_global_flag = DHGE_greece_tripartite_partition_done
+
+			# Determine primary Axis overlord for Hellenic State mandate (prefer GER when in Axis, else ITA, else ROOT)
+			if = {
+				limit = {
+					GER = {
+						exists = yes
+						has_capitulated = no
+						OR = {
+							tag = ROOT
+							is_in_faction_with = ROOT
+						}
+						OR = {
+							has_government = fascist
+							has_government = authoritarian
+						}
+					}
+				}
+				GER = { save_event_target_as = DHGE_gre_overlord }
+			}
+			else_if = {
+				limit = {
+					ITA = {
+						exists = yes
+						has_capitulated = no
+						OR = {
+							tag = ROOT
+							is_in_faction_with = ROOT
+						}
+					}
+				}
+				ITA = { save_event_target_as = DHGE_gre_overlord }
+			}
+			else = {
+				ROOT = { save_event_target_as = DHGE_gre_overlord }
+			}
+
+			# 1. Establish Puppet Hellenic State (DHGE_GOV_GRE_HELLENIC) in Athens-Piraeus (47 Attiki)
+			if = {
+				limit = {
+					47 = {
+						OR = {
+							is_controlled_by = ROOT
+							controller = { is_in_faction_with = ROOT }
+						}
+					}
+					NOT = {
+						any_country = {
+							OR = {
+								has_cosmetic_tag = DHGE_GOV_GRE_HELLENIC
+								has_cosmetic_tag = HLS
+								has_country_flag = DHGE_is_hellenic_state
+							}
+						}
+					}
+				}
+				create_dynamic_country = {
+					original_tag = GRE
+					set_cosmetic_tag = DHGE_GOV_GRE_HELLENIC
+					set_country_flag = DHGE_is_hellenic_state
+					save_global_event_target_as = DHGE_hellenic_state
+					transfer_state = 47
+					set_capital = { state = 47 }
+					add_state_core = 47
+					add_ideas = DHGE_v221_hellenic_state_mandate
+				}
+				event_target:DHGE_gre_overlord = {
+					if = {
+						limit = { original_tag = GER }
+						set_autonomy = {
+							target = event_target:DHGE_hellenic_state
+							autonomy_state = AUTONOMY_Marionettenstaat
+						}
+					}
+					else = {
+						set_autonomy = {
+							target = event_target:DHGE_hellenic_state
+							autonomy_state = AUTONOMY_Puppet
+						}
+					}
+				}
+				event_target:DHGE_hellenic_state = {
+					transfer_state = 47
+					set_state_controller = 47
+					set_capital = { state = 47 }
+					set_politics = {
+						ruling_party = fascist
+						elections_allowed = no
+					}
+					set_popularities = {
+						fascist = 55
+						authoritarian = 35
+						democratic = 10
+					}
+					if = {
+						limit = {
+							GER = {
+								exists = yes
+								OR = { tag = ROOT is_in_faction_with = ROOT }
+							}
+						}
+						give_military_access = GER
+					}
+					if = {
+						limit = {
+							ITA = {
+								exists = yes
+								OR = { tag = ROOT is_in_faction_with = ROOT }
+							}
+						}
+						give_military_access = ITA
+					}
+				}
+				# Promote Georgios Tsolakoglou as Prime Minister of the Hellenic State
+				every_possible_country = {
+					limit = { has_character = GRE_Georgios_Tsolakoglou }
+					random_character = {
+						limit = { is_character = GRE_Georgios_Tsolakoglou }
+						set_nationality = event_target:DHGE_hellenic_state
+						add_country_leader_role = {
+							promote_leader = yes
+							country_leader = {
+								ideology = fascism
+								traits = {
+									POSITION_Prime_Minister
+									SUBIDEOLOGY_Fascism
+									L_Old_General
+								}
+							}
+						}
+					}
+				}
+			}
+			else_if = {
+				limit = {
+					47 = {
+						OR = {
+							is_controlled_by = ROOT
+							controller = { is_in_faction_with = ROOT }
+						}
+					}
+					any_country = {
+						OR = {
+							has_cosmetic_tag = DHGE_GOV_GRE_HELLENIC
+							has_country_flag = DHGE_is_hellenic_state
+						}
+					}
+				}
+				random_country = {
+					limit = {
+						OR = {
+							has_cosmetic_tag = DHGE_GOV_GRE_HELLENIC
+							has_country_flag = DHGE_is_hellenic_state
+						}
+					}
+					save_global_event_target_as = DHGE_hellenic_state
+					transfer_state = 47
+					set_state_controller = 47
+					set_capital = { state = 47 }
+					add_state_core = 47
+				}
+			}
+
+			# 2. Bulgarian Zone: STRICTLY ONLY 184 (Western Thrace) & 1110 (East Macedonia)
+			#    NEVER 731 (Salonika) or 1112 (West Macedonia) or 1109 (Evros)!
+			if = {
+				limit = {
+					BUL = {
+						exists = yes
+						has_capitulated = no
+						OR = {
+							tag = ROOT
+							is_in_faction_with = ROOT
+						}
+					}
+				}
+				every_state = {
+					limit = {
+						OR = {
+							state = 184
+							state = 1110
+						}
+						OR = {
+							is_controlled_by = ROOT
+							controller = { is_in_faction_with = ROOT }
+						}
+					}
+					if = {
+						limit = { is_owned_by = GRE }
+						BUL = { set_state_controller = PREV }
+					}
+					else_if = {
+						limit = {
+							owner = {
+								OR = { tag = ROOT is_in_faction_with = ROOT }
+							}
+						}
+						BUL = { transfer_state = PREV }
+					}
+				}
+			}
+			else = {
+				every_state = {
+					limit = {
+						OR = {
+							state = 184
+							state = 1110
+						}
+						OR = {
+							is_controlled_by = ROOT
+							controller = { is_in_faction_with = ROOT }
+						}
+					}
+					if = {
+						limit = { is_owned_by = GRE }
+						event_target:DHGE_gre_overlord = { set_state_controller = PREV }
+					}
+					else_if = {
+						limit = {
+							owner = {
+								OR = { tag = ROOT is_in_faction_with = ROOT }
+							}
+						}
+						event_target:DHGE_gre_overlord = { transfer_state = PREV }
+					}
+				}
+			}
+
+			# 3. German Strategic Zone: 731 (Salonika), 1109 (Evros border strip), 187 (North Aegean), 182 (Crete if Axis-held)
+			every_state = {
+				limit = {
+					OR = {
+						state = 731
+						state = 1109
+						state = 187
+						state = 182
+					}
+					OR = {
+						is_controlled_by = ROOT
+						controller = { is_in_faction_with = ROOT }
+					}
+				}
+				if = {
+					limit = { is_owned_by = GRE }
+					event_target:DHGE_gre_overlord = { set_state_controller = PREV }
+				}
+				else_if = {
+					limit = {
+						owner = {
+							OR = { tag = ROOT is_in_faction_with = ROOT }
+						}
+					}
+					event_target:DHGE_gre_overlord = { transfer_state = PREV }
+				}
+			}
+
+			# 4. Italian Occupation Zone: 185 (Epirus), 1112 (West Macedonia), 1114 (Thessaly),
+			#    1115 (Central Greece), 186 (Peloponnese), 1113 (Ionian Islands), 1117 (Cyclades)
+			if = {
+				limit = {
+					ITA = {
+						exists = yes
+						has_capitulated = no
+						OR = {
+							tag = ROOT
+							is_in_faction_with = ROOT
+						}
+					}
+				}
+				every_state = {
+					limit = {
+						OR = {
+							state = 185
+							state = 1112
+							state = 1114
+							state = 1115
+							state = 186
+							state = 1113
+							state = 1117
+						}
+						OR = {
+							is_controlled_by = ROOT
+							controller = { is_in_faction_with = ROOT }
+						}
+					}
+					if = {
+						limit = { is_owned_by = GRE }
+						ITA = { set_state_controller = PREV }
+					}
+					else_if = {
+						limit = {
+							owner = {
+								OR = { tag = ROOT is_in_faction_with = ROOT }
+							}
+						}
+						ITA = { transfer_state = PREV }
+					}
+				}
+			}
+			else = {
+				every_state = {
+					limit = {
+						OR = {
+							state = 185
+							state = 1112
+							state = 1114
+							state = 1115
+							state = 186
+							state = 1113
+							state = 1117
+						}
+						OR = {
+							is_controlled_by = ROOT
+							controller = { is_in_faction_with = ROOT }
+						}
+					}
+					if = {
+						limit = { is_owned_by = GRE }
+						event_target:DHGE_gre_overlord = { set_state_controller = PREV }
+					}
+					else_if = {
+						limit = {
+							owner = {
+								OR = { tag = ROOT is_in_faction_with = ROOT }
+							}
+						}
+						event_target:DHGE_gre_overlord = { transfer_state = PREV }
+					}
+				}
+			}
+
+			news_event = { id = DHGE_v221_eur.2 hours = 6 }
+			47 = {
+				log = "DHGE_GREECE_PARTITION attica_owner=[This.Owner.GetTag] attica_ctrl=[This.Controller.GetTag] attica_name=[This.Owner.GetName] date=[GetDateText]"
+			}
+		}
+	}
+}
+
+news_event = {
+	id = DHGE_v221_eur.2
+	title = DHGE_v221_eur.2.t
+	desc = DHGE_v221_eur.2.d
+	picture = GFX_news_GRE_Tsolakoglou_1940
+	is_triggered_only = yes
+	major = yes
+
+	option = {
+		name = DHGE_v221_eur.2.a
+		trigger = {
+			OR = {
+				original_tag = GER
+				original_tag = ITA
+				original_tag = BUL
+				is_in_faction_with = GER
+			}
+		}
+	}
+	option = {
+		name = DHGE_v221_eur.2.b
+		trigger = {
+			NOT = {
+				original_tag = GER
+				original_tag = ITA
+				original_tag = BUL
+				is_in_faction_with = GER
+			}
+		}
+	}
+}
+
+# v2.2.2 N5: Italian East Africa (AOI) Highland Bastion & Aosta's Askari Garrison Activation (strictly once on war entry)
+country_event = {
+	id = DHGE_v221_eur.10
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		original_tag = AOI
+		NOT = { has_country_flag = DHGE_aoi_defense_activated }
+	}
+
+	immediate = {
+		set_country_flag = DHGE_aoi_defense_activated
+		if = {
+			limit = { has_country_flag = DH_Country_Optimised }
+			clr_country_flag = DH_Country_Optimised
+		}
+		if = {
+			limit = { has_idea = DHGE_colonial_passive_admin }
+			remove_ideas = DHGE_colonial_passive_admin
+		}
+		if = {
+			limit = { NOT = { has_idea = DHGE_AOI_highland_bastion } }
+			add_ideas = DHGE_AOI_highland_bastion
+		}
+		add_manpower = 65000
+		add_equipment_to_stockpile = {
+			type = Small_Arms_equipment_1916
+			amount = 5500
+			producer = ITA
+		}
+		if = {
+			limit = { has_tech = Engineers }
+			add_equipment_to_stockpile = {
+				type = Support_equipment_1
+				amount = 400
+				producer = ITA
+			}
+			division_template = {
+				name = "Divisione Askari d'AOI"
+				is_locked = yes
+				priority = 1
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+				}
+				support = {
+					engineer = { x = 0 y = 0 }
+				}
+			}
+		}
+		else = {
+			division_template = {
+				name = "Divisione Askari d'AOI"
+				is_locked = yes
+				priority = 1
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+				}
+			}
+		}
+		if = {
+			limit = { 271 = { is_owned_and_controlled_by = AOI } }
+			271 = {
+				create_unit = {
+					division = "name = \"1a Divisione Askari 'Scioa'\" division_template = \"Divisione Askari d'AOI\" start_experience_factor = 0.25 start_equipment_factor = 0.95"
+					owner = AOI
+					prioritize_location = 13520
+				}
+				create_unit = {
+					division = "name = \"2a Divisione Askari 'Scioa'\" division_template = \"Divisione Askari d'AOI\" start_experience_factor = 0.20 start_equipment_factor = 0.90"
+					owner = AOI
+					prioritize_location = 13520
+				}
+			}
+		}
+		if = {
+			limit = { 550 = { is_owned_and_controlled_by = AOI } }
+			550 = {
+				create_unit = {
+					division = "name = \"1a Divisione Askari 'Eritrea'\" division_template = \"Divisione Askari d'AOI\" start_experience_factor = 0.30 start_equipment_factor = 0.95"
+					owner = AOI
+					prioritize_location = 12766
+				}
+				create_unit = {
+					division = "name = \"2a Divisione Askari 'Eritrea'\" division_template = \"Divisione Askari d'AOI\" start_experience_factor = 0.25 start_equipment_factor = 0.90"
+					owner = AOI
+					prioritize_location = 12766
+				}
+			}
+		}
+		if = {
+			limit = { 879 = { is_owned_and_controlled_by = AOI } }
+			879 = {
+				create_unit = {
+					division = "name = \"Divisione Askari 'Amhara'\" division_template = \"Divisione Askari d'AOI\" start_experience_factor = 0.20 start_equipment_factor = 0.90"
+					owner = AOI
+					prioritize_location = 1984
+				}
+			}
+		}
+		if = {
+			limit = { 1431 = { is_owned_and_controlled_by = AOI } }
+			1431 = {
+				create_unit = {
+					division = "name = \"Divisione Askari 'Harar'\" division_template = \"Divisione Askari d'AOI\" start_experience_factor = 0.20 start_equipment_factor = 0.90"
+					owner = AOI
+					prioritize_location = 12714
+				}
+			}
+		}
+		if = {
+			limit = { 1432 = { is_owned_and_controlled_by = AOI } }
+			1432 = {
+				create_unit = {
+					division = "name = \"Divisione Askari 'Tigre'\" division_template = \"Divisione Askari d'AOI\" start_experience_factor = 0.20 start_equipment_factor = 0.90"
+					owner = AOI
+					prioritize_location = 2072
+				}
+			}
+		}
+		if = {
+			limit = { 559 = { is_owned_and_controlled_by = AOI } }
+			559 = {
+				create_unit = {
+					division = "name = \"Divisione Askari 'Somalia'\" division_template = \"Divisione Askari d'AOI\" start_experience_factor = 0.20 start_equipment_factor = 0.90"
+					owner = AOI
+					prioritize_location = 12991
+				}
+			}
+		}
+		log = "DHGE_AOI_DEFENSE_ACTIVATED tag=[THIS.GetTag] divs=[?num_divisions|0] date=[GetDateText]"
+	}
+}
+
+# v2.2.2 N1: June 15, 1941 Barbarossa War Room Mid-Month Diagnostic & Treasury Floor
+country_event = {
+	id = DHGE_v221_eur.11
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		original_tag = GER
+		is_ai = yes
+		is_historical_focus_on = yes
+		has_government = fascist
+		NOT = { has_war_with = SOV }
+		SOV = { exists = yes has_capitulated = no }
+	}
+
+	immediate = {
+		if = {
+			limit = { has_political_power < 0 }
+			add_political_power = 120
+		}
+		if = {
+			limit = { has_political_power < 60 }
+			add_political_power = 60
+		}
+		if = {
+			limit = { command_power < 50 }
+			add_command_power = 30
+		}
+		if = {
+			limit = { check_variable = { money < 1200 } }
+			set_variable = { money = 1200 }
+		}
+		set_temp_variable = { DHGE_bc_eye = 0 }
+		set_temp_variable = { DHGE_bc_all = 0 }
+		set_temp_variable = { DHGE_bc_los = 0 }
+		set_temp_variable = { DHGE_bc_cp = 0 }
+		set_temp_variable = { DHGE_bc_pp = 0 }
+		set_temp_variable = { DHGE_bc_op7 = 0 }
+		set_temp_variable = { DHGE_bc_gens = 0 }
+		set_temp_variable = { DHGE_bc_prog = 0 }
+		set_temp_variable = { DHGE_bc_ph1 = 0 }
+		set_temp_variable = { DHGE_bc_otto = 0 }
+		set_temp_variable = { DHGE_bc_auf = 0 }
+		set_temp_variable = { DHGE_bc_act = war_room_operation_active_decisions_array^num }
+		set_temp_variable = { DHGE_bc_noevt = 0 }
+		set_temp_variable = { DHGE_bc_mok = 0 }
+		set_temp_variable = { DHGE_bc_avail = 0 }
+		if = { limit = { has_completed_focus = GER_Eye_to_The_East } set_temp_variable = { DHGE_bc_eye = 1 } }
+		if = { limit = { has_country_flag = GER_Barbarossa_Allowed } set_temp_variable = { DHGE_bc_all = 1 } }
+		if = { limit = { has_country_flag = GER_The_Lossberg_Study } set_temp_variable = { DHGE_bc_los = 1 } }
+		if = { limit = { command_power > 20 } set_temp_variable = { DHGE_bc_cp = 1 } }
+		if = { limit = { has_political_power > 49 } set_temp_variable = { DHGE_bc_pp = 1 } }
+		if = {
+			limit = { is_in_array = { active_war_room_operations_array = 7 } }
+			set_temp_variable = { DHGE_bc_op7 = 1 }
+			set_temp_variable = { DHGE_bc_gens = war_room_operation_7_assigned_generals_array^num }
+			set_temp_variable = { DHGE_bc_prog = war_room_operation_7_progress }
+			if = { limit = { NOT = { check_variable = { war_room_operation_7_progress < 30 } } } set_temp_variable = { DHGE_bc_ph1 = 1 } }
+		}
+		if = {
+			limit = {
+				is_in_array = { war_room_operation_completed_decisions_array = token:operation_barbarossa_decision_begin_preparations_for_unternehmen_otto }
+				NOT = { is_in_array = { war_room_operation_active_decisions_array = token:operation_barbarossa_decision_begin_preparations_for_unternehmen_otto } }
+			}
+			set_temp_variable = { DHGE_bc_otto = 1 }
+		}
+		if = {
+			limit = {
+				is_in_array = { war_room_operation_completed_decisions_array = token:operation_barbarossa_decision_initiate_aufbau_ost }
+				NOT = { is_in_array = { war_room_operation_active_decisions_array = token:operation_barbarossa_decision_initiate_aufbau_ost } }
+			}
+			set_temp_variable = { DHGE_bc_auf = 1 }
+		}
+		if = { limit = { has_not_pending_war_room_events = yes } set_temp_variable = { DHGE_bc_noevt = 1 } }
+		if = {
+			limit = {
+				set_temp_variable = { amount_of_money_to_check = 200 }
+				has_specific_amount_of_money_with_inflation_included = yes
+			}
+			set_temp_variable = { DHGE_bc_mok = 1 }
+		}
+		if = {
+			limit = {
+				check_variable = { DHGE_bc_op7 = 1 }
+				NOT = { check_variable = { has_launched_war_room_operation_7 > 0 } }
+				check_variable = { DHGE_bc_ph1 = 1 }
+				check_variable = { DHGE_bc_otto = 1 }
+				check_variable = { DHGE_bc_auf = 1 }
+				check_variable = { DHGE_bc_act = 0 }
+				check_variable = { DHGE_bc_noevt = 1 }
+			}
+			set_temp_variable = { DHGE_bc_avail = 1 }
+		}
+		log = "DHGE_AI_BARB_CHECK date=[GetDateText] eye=[?DHGE_bc_eye] allowed=[?DHGE_bc_all] lossberg=[?DHGE_bc_los] op7=[?DHGE_bc_op7] gens=[?DHGE_bc_gens|0] prog=[?DHGE_bc_prog|1] ph1=[?DHGE_bc_ph1] otto=[?DHGE_bc_otto] aufbau=[?DHGE_bc_auf] act_dec=[?DHGE_bc_act|0] no_evt=[?DHGE_bc_noevt] avail=[?DHGE_bc_avail] cp_ok=[?DHGE_bc_cp] pp_ok=[?DHGE_bc_pp] money_ok=[?DHGE_bc_mok] money=[?money|0] inf=[?current_inflation|2]"
+	}
+}

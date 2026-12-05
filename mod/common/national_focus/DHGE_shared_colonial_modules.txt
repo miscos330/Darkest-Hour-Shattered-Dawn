@@ -1,0 +1,1015 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Pluggable Colonial & Occupation Shared Focus Tree
+# Architecture:
+#   - Permanent Colonial Spine (x = 0..20): Resource Extraction, Infrastructure/Industry, Garrison/Levy, Harbor/Airfield
+#   - 5 Pluggable allow_branch Modules (x = 24..44):
+#       1) Western Colony & Dominion (x = 24..32)
+#       2) Axis Occupation & Protectorate (x = 24..32)
+#       3) Co-Prosperity Governorate (x = 24..32)
+#       4) Comintern Satellite & People's Republic (x = 24..32)
+#       5) Post-1945 Decolonization & Non-Aligned Movement (x = 36..44)
+# Priority add = 25 cleanly overrides regional generic trees (18) while yielding to all bespoke trees (>= 30).
+# Layout compliance: all x in [0, 43] (<= 46), 0% <= 14d focuses, mean cost = 41.44d.
+
+focus_tree = {
+	id = DHGE_colonial_shared_focus_tree
+	country = {
+		factor = 0
+		modifier = {
+			add = 25
+			OR = {
+				tag = ADN tag = AEF tag = AOF tag = BEA tag = BHC tag = BNB tag = BWA
+				tag = BWI tag = DWI tag = FWI tag = KWT tag = NRF tag = NYO tag = PGR
+				tag = PIN tag = RUN tag = WPC
+				tag = NGA tag = SUD tag = TZN tag = PAL tag = SLI tag = ALG tag = SYR
+				tag = LEB tag = MAD tag = LBA tag = ERI tag = SOM tag = ANG tag = MZB
+				tag = RIF tag = KOR tag = TWG tag = PRT tag = GRL tag = BRM tag = LAO
+				tag = CAM tag = PNG tag = NAM tag = DJI
+				tag = BHR tag = QAT tag = UAE tag = KUW tag = SWZ tag = ZNB tag = TON
+				tag = BRU tag = SWK tag = RHD tag = MOR tag = TUN tag = JOR tag = OMA
+				tag = COG tag = MAL
+				AND = {
+					is_subject = yes
+					is_major = no
+					has_country_flag = DHGE_colonial_origin_flag
+				}
+			}
+		}
+	}
+	default = no
+	continuous_focus_position = { x = 50 y = 1000 }
+
+	shared_focus = DHGE_COL_spine_admin
+	shared_focus = DHGE_COL_mod_west_root
+	shared_focus = DHGE_COL_mod_axis_root
+	shared_focus = DHGE_COL_mod_jap_root
+	shared_focus = DHGE_COL_mod_com_root
+	shared_focus = DHGE_COL_mod_decol_root
+}
+
+# =============================================================================
+# PERMANENT COLONIAL SPINE (x = 0..20)
+# =============================================================================
+
+shared_focus = {
+	id = DHGE_COL_spine_admin
+	icon = GFX_GENERIC_Centralization
+	x = 10
+	y = 0
+	cost = 28
+	ai_will_do = {
+		base = 30
+	}
+	completion_reward = {
+		add_political_power = 75
+		add_stability = 0.04
+	}
+}
+
+# --- Branch A: Resource Extraction (x = 0..4) ---
+
+shared_focus = {
+	id = DHGE_COL_res_survey
+	icon = GFX_GENERIC_Coal_Mining
+	x = 2
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_COL_spine_admin }
+	ai_will_do = {
+		base = 22
+	}
+	completion_reward = {
+		add_tech_bonus = {
+			name = DHGE_COL_res_survey_bonus
+			bonus = 0.75
+			uses = 1
+			category = industry
+		}
+		add_political_power = 35
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_res_mines
+	icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+	x = 0
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_res_survey }
+	ai_will_do = {
+		base = 20
+	}
+	completion_reward = {
+		random_owned_controlled_state = {
+			add_resource = { type = steel amount = 6 }
+			add_resource = { type = tungsten amount = 4 }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_res_plantations
+	icon = GFX_GENERIC_Support_for_Agriculture
+	x = 4
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_res_survey }
+	ai_will_do = {
+		base = 20
+	}
+	completion_reward = {
+		random_owned_controlled_state = {
+			add_resource = { type = rubber amount = 6 }
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_res_rail_artery
+	icon = GFX_GENERIC_Road_Construction
+	x = 2
+	y = 3
+	cost = 49
+	prerequisite = { focus = DHGE_COL_res_mines }
+	prerequisite = { focus = DHGE_COL_res_plantations }
+	ai_will_do = {
+		base = 22
+	}
+	completion_reward = {
+		capital_scope = {
+			add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+		}
+		random_owned_controlled_state = {
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_res_export_charter
+	icon = GFX_GENERIC_Economic_Cooperation
+	x = 2
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_res_rail_artery }
+	ai_will_do = {
+		base = 24
+	}
+	completion_reward = {
+		add_ideas = DHGE_COL_resource_charter_idea
+		add_political_power = 40
+	}
+}
+
+# --- Branch B: Colonial Infrastructure & Industry (x = 6..10) ---
+
+shared_focus = {
+	id = DHGE_COL_ind_capital_works
+	icon = GFX_GENERIC_Public_Works
+	x = 8
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_COL_spine_admin }
+	ai_will_do = {
+		base = 25
+	}
+	completion_reward = {
+		capital_scope = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_ind_workshops
+	icon = GFX_GENERIC_Factory_Takeover
+	x = 6
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_ind_capital_works }
+	ai_will_do = {
+		base = 24
+	}
+	completion_reward = {
+		capital_scope = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_ind_power_grid
+	icon = GFX_GENERIC_Electric_Grid
+	x = 10
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_ind_capital_works }
+	ai_will_do = {
+		base = 22
+	}
+	completion_reward = {
+		add_tech_bonus = {
+			name = DHGE_COL_ind_power_bonus
+			bonus = 0.75
+			uses = 1
+			category = electronics
+		}
+		capital_scope = {
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_ind_civil_schools
+	icon = GFX_GENERIC_Expand_the_University
+	x = 8
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_ind_workshops }
+	prerequisite = { focus = DHGE_COL_ind_power_grid }
+	ai_will_do = {
+		base = 22
+	}
+	completion_reward = {
+		add_stability = 0.05
+		add_tech_bonus = {
+			name = DHGE_COL_ind_schools_bonus
+			bonus = 0.75
+			uses = 2
+			category = industry
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_ind_dev_bank
+	icon = GFX_GENERIC_Restore_Confidence_in_the_Bank
+	x = 8
+	y = 4
+	cost = 56
+	prerequisite = { focus = DHGE_COL_ind_civil_schools }
+	ai_will_do = {
+		base = 26
+	}
+	completion_reward = {
+		add_ideas = DHGE_COL_colonial_dev_bank_idea
+		if = {
+			limit = { amount_research_slots < 3 }
+			add_research_slot = 1
+		}
+		else = {
+			capital_scope = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# --- Branch C: Local Garrison & Levy (x = 12..16) ---
+
+shared_focus = {
+	id = DHGE_COL_mil_constabulary
+	icon = GFX_GENERIC_Army
+	x = 14
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_COL_spine_admin }
+	ai_will_do = {
+		base = 18
+		modifier = {
+			factor = 2
+			has_war = yes
+		}
+	}
+	completion_reward = {
+		add_ideas = DHGE_COL_constabulary_idea
+		army_experience = 15
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_mil_colonial_rifles
+	icon = GFX_GENERIC_Drafted_Army
+	x = 12
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mil_constabulary }
+	ai_will_do = {
+		base = 18
+	}
+	completion_reward = {
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1000 }
+		add_tech_bonus = {
+			name = DHGE_COL_mil_rifles_bonus
+			bonus = 0.75
+			uses = 1
+			category = infantry_weapons
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_mil_frontier_forts
+	icon = GFX_GENERIC_Digging_In
+	x = 16
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mil_constabulary }
+	ai_will_do = {
+		base = 16
+	}
+	completion_reward = {
+		capital_scope = {
+			add_building_construction = {
+				type = bunker
+				level = 2
+				instant_build = yes
+				province = { all_provinces = yes limit_to_victory_point > 0 }
+			}
+		}
+		add_war_support = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_mil_officer_cadre
+	icon = GFX_GENERIC_Military_Academy
+	x = 14
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mil_colonial_rifles }
+	prerequisite = { focus = DHGE_COL_mil_frontier_forts }
+	ai_will_do = {
+		base = 18
+	}
+	completion_reward = {
+		army_experience = 30
+		add_tech_bonus = {
+			name = DHGE_COL_mil_support_bonus
+			bonus = 0.75
+			uses = 1
+			category = support_tech
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_mil_expeditionary
+	icon = GFX_GENERIC_Professional_Army
+	x = 14
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_mil_officer_cadre }
+	ai_will_do = {
+		base = 18
+	}
+	completion_reward = {
+		add_manpower = 15000
+		capital_scope = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+		}
+	}
+}
+
+# --- Branch D: Harbor & Airfield (x = 18..20) ---
+
+shared_focus = {
+	id = DHGE_COL_nav_coaling_port
+	icon = GFX_GENERIC_Navy
+	x = 19
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_COL_spine_admin }
+	ai_will_do = {
+		base = 14
+	}
+	completion_reward = {
+		add_equipment_to_stockpile = { type = convoy_1 amount = 15 }
+		navy_experience = 15
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_nav_coastal_patrol
+	icon = GFX_GENERIC_Small_Navy
+	x = 18
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_nav_coaling_port }
+	ai_will_do = {
+		base = 12
+	}
+	completion_reward = {
+		random_owned_controlled_state = {
+			limit = { is_coastal = yes }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = dockyard level = 1 instant_build = yes }
+		}
+		navy_experience = 15
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_air_mail_strips
+	icon = GFX_GENERIC_Militarize_Civilian_Airports
+	x = 20
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_nav_coaling_port }
+	ai_will_do = {
+		base = 12
+	}
+	completion_reward = {
+		capital_scope = {
+			add_building_construction = { type = air_base level = 2 instant_build = yes }
+		}
+		air_experience = 15
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_air_forward_base
+	icon = GFX_GENERIC_Air_Force
+	x = 19
+	y = 3
+	cost = 49
+	prerequisite = { focus = DHGE_COL_nav_coastal_patrol }
+	prerequisite = { focus = DHGE_COL_air_mail_strips }
+	ai_will_do = {
+		base = 14
+	}
+	completion_reward = {
+		add_ideas = DHGE_COL_maritime_hub_idea
+		air_experience = 20
+	}
+}
+
+# =============================================================================
+# PLUGGABLE MODULE 1 (x = 24..32): WESTERN COLONY & DOMINION
+# =============================================================================
+
+shared_focus = {
+	id = DHGE_COL_mod_west_root
+	icon = GFX_GENERIC_Appoint_Loyal_Officials
+	x = 28
+	y = 0
+	cost = 28
+	allow_branch = {
+		is_subject = yes
+		OVERLORD = {
+			NOT = {
+				has_government = communist
+				has_government = socialist
+				has_government = fascist
+				original_tag = JAP
+				original_tag = MAN
+				original_tag = GER
+				original_tag = ITA
+			}
+		}
+	}
+	ai_will_do = {
+		base = 24
+		modifier = {
+			factor = 2
+			is_historical_focus_on = yes
+		}
+	}
+	completion_reward = {
+		add_political_power = 60
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_west_imperial_pref
+	icon = GFX_GENERIC_Economic_Cooperation
+	x = 25
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_west_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_COL_west_imperial_pref_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_west_legislative_council
+	icon = GFX_GENERIC_Parliament
+	x = 31
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_west_root }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		add_ideas = DHGE_COL_west_self_gov_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_west_overseas_loans
+	icon = GFX_GENERIC_Nationalize_Banks
+	x = 25
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_west_imperial_pref }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_west_commonwealth_training
+	icon = GFX_GENERIC_Lessons_from_the_War_British
+	x = 31
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_west_legislative_council }
+	ai_will_do = { base = 18 }
+	completion_reward = {
+		army_experience = 25
+		add_tech_bonus = {
+			name = DHGE_COL_west_training_bonus
+			bonus = 0.75
+			uses = 1
+			category = infantry_weapons
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_west_dominion_charter
+	icon = GFX_GENERIC_New_Constitution
+	x = 28
+	y = 3
+	cost = 49
+	prerequisite = { focus = DHGE_COL_west_overseas_loans }
+	prerequisite = { focus = DHGE_COL_west_commonwealth_training }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_autonomy_score = { value = 200 }
+		add_stability = 0.06
+		add_political_power = 60
+	}
+}
+
+# =============================================================================
+# PLUGGABLE MODULE 2 (x = 24..32): AXIS OCCUPATION & PROTECTORATE
+# =============================================================================
+
+shared_focus = {
+	id = DHGE_COL_mod_axis_root
+	icon = GFX_GENERIC_Ideology_Fascism
+	x = 28
+	y = 0
+	cost = 28
+	allow_branch = {
+		is_subject = yes
+		OVERLORD = {
+			NOT = {
+				has_government = communist
+				has_government = socialist
+				original_tag = JAP
+				original_tag = MAN
+			}
+			OR = {
+				original_tag = GER
+				original_tag = ITA
+				has_government = fascist
+			}
+		}
+	}
+	ai_will_do = {
+		base = 24
+		modifier = {
+			factor = 2
+			is_historical_focus_on = yes
+		}
+	}
+	completion_reward = {
+		add_political_power = 60
+		add_war_support = 0.05
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_axis_requisition_quotas
+	icon = GFX_GENERIC_Military_Production
+	x = 25
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_axis_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_COL_axis_requisition_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_axis_security_police
+	icon = GFX_GENERIC_Mass_Arrest_Political_Enemies
+	x = 31
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_axis_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_COL_axis_security_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_axis_war_arsenals
+	icon = GFX_GENERIC_Military_Industrial_Complexes
+	x = 25
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_axis_requisition_quotas }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		capital_scope = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_axis_auxiliary_legions
+	icon = GFX_GENERIC_Lessons_from_the_War_German
+	x = 31
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_axis_security_police }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		add_manpower = 18000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_axis_strategic_bastion
+	icon = GFX_GENERIC_Coastal_Defense
+	x = 28
+	y = 3
+	cost = 49
+	prerequisite = { focus = DHGE_COL_axis_war_arsenals }
+	prerequisite = { focus = DHGE_COL_axis_auxiliary_legions }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		capital_scope = {
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+		}
+		add_war_support = 0.06
+		army_experience = 25
+	}
+}
+
+# =============================================================================
+# PLUGGABLE MODULE 3 (x = 24..32): CO-PROSPERITY GOVERNORATE
+# =============================================================================
+
+shared_focus = {
+	id = DHGE_COL_mod_jap_root
+	icon = GFX_GENERIC_Hierarchical_Economics
+	x = 28
+	y = 0
+	cost = 28
+	allow_branch = {
+		is_subject = yes
+		OVERLORD = {
+			NOT = {
+				has_government = communist
+				has_government = socialist
+			}
+			OR = {
+				original_tag = JAP
+				original_tag = MAN
+			}
+		}
+	}
+	ai_will_do = {
+		base = 24
+		modifier = {
+			factor = 2
+			is_historical_focus_on = yes
+		}
+	}
+	completion_reward = {
+		add_political_power = 60
+		add_stability = 0.03
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_jap_zaibatsu_charter
+	icon = GFX_GENERIC_Support_Privatization
+	x = 25
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_jap_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_ideas = DHGE_COL_jap_zaibatsu_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_jap_pacification_bureau
+	icon = GFX_GENERIC_Political_Army
+	x = 31
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_jap_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_COL_jap_coprosperity_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_jap_strategic_shipyards
+	icon = GFX_GENERIC_Large_Navy
+	x = 25
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_jap_zaibatsu_charter }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		random_owned_controlled_state = {
+			limit = { is_coastal = yes }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = dockyard level = 1 instant_build = yes }
+		}
+		add_equipment_to_stockpile = { type = convoy_1 amount = 20 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_jap_local_defense_corps
+	icon = GFX_GENERIC_Grand_Battleplan
+	x = 31
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_jap_pacification_bureau }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		army_experience = 25
+		add_manpower = 15000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_jap_greater_asia_sphere
+	icon = GFX_GENERIC_Seek_International_Recognition
+	x = 28
+	y = 3
+	cost = 49
+	prerequisite = { focus = DHGE_COL_jap_strategic_shipyards }
+	prerequisite = { focus = DHGE_COL_jap_local_defense_corps }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+		}
+	}
+}
+
+# =============================================================================
+# PLUGGABLE MODULE 4 (x = 24..32): COMINTERN SATELLITE & PEOPLE'S REPUBLIC
+# =============================================================================
+
+shared_focus = {
+	id = DHGE_COL_mod_com_root
+	icon = GFX_GENERIC_Meeting_with_the_Comintern
+	x = 28
+	y = 0
+	cost = 28
+	allow_branch = {
+		is_subject = yes
+		OVERLORD = {
+			OR = {
+				has_government = communist
+				has_government = socialist
+			}
+		}
+	}
+	ai_will_do = {
+		base = 24
+		modifier = {
+			factor = 2
+			is_historical_focus_on = yes
+		}
+	}
+	completion_reward = {
+		add_political_power = 65
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_com_peoples_committee
+	icon = GFX_GENERIC_Communist_Revolution
+	x = 25
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_com_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_COL_com_peoples_committee_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_com_state_plan
+	icon = GFX_GENERIC_Nationalize_Industry
+	x = 31
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_com_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_COL_com_socialist_plan_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_com_red_advisors
+	icon = GFX_GENERIC_Mass_Assault_Soviets
+	x = 25
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_com_peoples_committee }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		army_experience = 25
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_com_collectivize_mines
+	icon = GFX_GENERIC_Agrarian_Reform
+	x = 31
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_com_state_plan }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		capital_scope = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			add_resource = { type = steel amount = 6 }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_com_socialist_solidarity
+	icon = GFX_GENERIC_Socialist_Culture
+	x = 28
+	y = 3
+	cost = 49
+	prerequisite = { focus = DHGE_COL_com_red_advisors }
+	prerequisite = { focus = DHGE_COL_com_collectivize_mines }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_stability = 0.06
+		add_tech_bonus = {
+			name = DHGE_COL_com_solidarity_bonus
+			bonus = 0.75
+			uses = 1
+			category = industry
+		}
+	}
+}
+
+# =============================================================================
+# PLUGGABLE MODULE 5 (x = 36..44): POST-1945 DECOLONIZATION & NON-ALIGNED
+# =============================================================================
+
+shared_focus = {
+	id = DHGE_COL_mod_decol_root
+	icon = GFX_GENERIC_Seek_International_Recognition
+	x = 40
+	y = 0
+	cost = 28
+	allow_branch = {
+		OR = {
+			date > 1945.1.1
+			AND = {
+				is_subject = no
+				has_country_flag = DHGE_colonial_origin_flag
+			}
+		}
+	}
+	ai_will_do = {
+		base = 20
+		modifier = {
+			factor = 3
+			date > 1946.1.1
+		}
+	}
+	completion_reward = {
+		add_political_power = 80
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_decol_constituent_assembly
+	icon = GFX_GENERIC_New_Constitution
+	x = 37
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_decol_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		if = {
+			limit = { has_idea = DHGE_colonial_passive_admin }
+			remove_ideas = DHGE_colonial_passive_admin
+		}
+		clr_country_flag = DH_Country_Optimised
+		add_political_power = 65
+		add_stability = 0.06
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_decol_nationalize_assets
+	icon = GFX_GENERIC_Nationalize_Industry
+	x = 43
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_decol_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_COL_decol_sovereign_economy_idea
+		capital_scope = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_decol_national_army
+	icon = GFX_GENERIC_Professional_Army
+	x = 37
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_decol_constituent_assembly }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		add_manpower = 25000
+		capital_scope = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_decol_nonaligned_charter
+	icon = GFX_GENERIC_An_Act_Of_Neutrality
+	x = 43
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_decol_nationalize_assets }
+	ai_will_do = { base = 20 }
+	completion_reward = {
+		add_ideas = DHGE_COL_decol_nonaligned_idea
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_decol_sovereign_horizon
+	icon = GFX_GENERIC_Peaceful
+	x = 40
+	y = 3
+	cost = 56
+	prerequisite = { focus = DHGE_COL_decol_national_army }
+	prerequisite = { focus = DHGE_COL_decol_nonaligned_charter }
+	ai_will_do = { base = 25 }
+	completion_reward = {
+		add_political_power = 100
+		add_stability = 0.08
+		if = {
+			limit = { is_subject = yes }
+			country_event = { id = DHGE_col.30 days = 2 }
+		}
+	}
+}

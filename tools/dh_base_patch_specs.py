@@ -1,4 +1,4 @@
-"""Idempotent post-merge base-layer patches for Darkest Hour: Shattered Dawn (v2.1.0).
+"""Idempotent post-merge base-layer patches for Darkest Hour: Shattered Dawn (v2.2.2).
 
 Called automatically by ``tools/build_standalone_release.py``:
   - ``apply_all_base_patches(out_mod: Path) -> int``
@@ -134,6 +134,40 @@ def _strip_comments(text: str) -> str:
     return re.sub(r"#[^\n]*", "", text)
 
 
+def _check_braces_balanced(text: str) -> bool:
+    """Return True iff '{' and '}' are strictly balanced outside # comments and string literals."""
+    depth = 0
+    in_str = False
+    esc = False
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        else:
+            if ch == "#":
+                nl = text.find("\n", i)
+                if nl == -1:
+                    break
+                i = nl
+            elif ch == '"':
+                in_str = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth < 0:
+                    return False
+        i += 1
+    return depth == 0 and not in_str
+
+
 def _comment_lines_block(block: str) -> str:
     out_lines: list[str] = []
     for ln in block.split("\n"):
@@ -148,26 +182,58 @@ def _comment_lines_block(block: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Patch 1: common/on_actions/DH_on_daily.txt (disable dead on_daily_FRA)
+# Patch 1 + Patch 16 (v2.2.0): common/on_actions/DH_on_daily.txt
+#   - Patch 1 (v2.1.0): disable dead on_daily_FRA
+#   - Patch 16 (v2.2.0): guard update_unemployment_modifier with
+#     NOT = { has_country_flag = DH_Country_Optimised }
 # ---------------------------------------------------------------------------
+
+UNEMP_OLD_BLOCK = (
+    "\t\t\t# UNEMPLOYMENT IMPACT #\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = {\n"
+    "\t\t\t\t\tNOT = { check_expr = { value = current_unemployment equals = 0 } }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tupdate_unemployment_modifier = yes\n"
+    "\t\t\t}"
+)
+
+UNEMP_NEW_BLOCK = (
+    "\t\t\t# UNEMPLOYMENT IMPACT #\n"
+    "\t\t\t# [Shattered Dawn v2.2.0] Skip daily unemployment recalculation on DH_Country_Optimised microstates\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = {\n"
+    "\t\t\t\t\tNOT = { has_country_flag = DH_Country_Optimised }\n"
+    "\t\t\t\t\tNOT = { check_expr = { value = current_unemployment equals = 0 } }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tupdate_unemployment_modifier = yes\n"
+    "\t\t\t}"
+)
+
 
 def _patch_dh_on_daily(out_mod: Path) -> int:
     fp = out_mod / "common/on_actions/DH_on_daily.txt"
     if not fp.is_file():
         return 0
     text, _, nl = _read_text_meta(fp)
-    m = re.search(r"(?m)^([ \t]*on_daily_FRA\s*=\s*\{)", text)
-    if not m:
-        return 0
-    end_idx = _find_matching_brace(text, text.index("{", m.start()))
-    if end_idx < 0:
-        return 0
-    block = text[m.start() : end_idx + 1]
-    commented = (
-        "\t# [Shattered Dawn v2.1.0] Disabled dead on_daily_FRA (references superseded FRA_focus.txt)\n"
-        + _comment_lines_block(block)
-    )
-    new_text = text[: m.start()] + commented + text[end_idx + 1 :]
+    new_text = text
+
+    # 1. Existing v2.1.0 patch: disable dead on_daily_FRA
+    m = re.search(r"(?m)^([ \t]*on_daily_FRA\s*=\s*\{)", new_text)
+    if m:
+        end_idx = _find_matching_brace(new_text, new_text.index("{", m.start()))
+        if end_idx >= 0:
+            block = new_text[m.start() : end_idx + 1]
+            commented = (
+                "\t# [Shattered Dawn v2.1.0] Disabled dead on_daily_FRA (references superseded FRA_focus.txt)\n"
+                + _comment_lines_block(block)
+            )
+            new_text = new_text[: m.start()] + commented + new_text[end_idx + 1 :]
+
+    # 2. Patch 16 (v2.2.0): guard update_unemployment_modifier with NOT = { has_country_flag = DH_Country_Optimised }
+    if UNEMP_OLD_BLOCK in new_text and "has_country_flag = DH_Country_Optimised" not in _strip_comments(new_text):
+        new_text = new_text.replace(UNEMP_OLD_BLOCK, UNEMP_NEW_BLOCK, 1)
+
     if new_text == text:
         return 0
     _write_text_meta(fp, new_text, force_bom=False, nl=nl)
@@ -187,6 +253,15 @@ def _verify_dh_on_daily(out_mod: Path) -> list[str]:
         errs.append("Unpatched common/on_actions/DH_on_daily.txt: active on_daily_FRA still present")
     if not re.search(r"\bon_daily\s*=\s*\{", nc):
         errs.append("Corrupted common/on_actions/DH_on_daily.txt: active DH Money on_daily block missing")
+    if "update_unemployment_modifier = yes" in nc:
+        if not re.search(
+            r"NOT\s*=\s*\{\s*has_country_flag\s*=\s*DH_Country_Optimised\s*\}[\s\S]{0,160}?update_unemployment_modifier\s*=\s*yes",
+            nc,
+        ):
+            errs.append(
+                "Unpatched common/on_actions/DH_on_daily.txt: update_unemployment_modifier missing "
+                "NOT = { has_country_flag = DH_Country_Optimised } guard"
+            )
     return errs
 
 
@@ -416,48 +491,19 @@ def _verify_broken_yml_files(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Patch 5: 15 Tech-Tree Load Errors
-#   - Industry_And_Resources.txt: hide folder={} on the 6 unwired Power Grid techs
-#     (keeps tech IDs alive for 53 history/countries files & DHGE_auto_research!)
-#   - LAND_Special_Forces.txt: remove duplicate Static_Line path in Transport_Plane_1926
+# Patch 5: Tech-Tree Load Errors
+#   - Industry_And_Resources.txt: v2.1.0 restored all 6 POWER_GRID_TECHS with
+#     Basic_Electrification_tree in mod/interface/countrytechtreeview.gui
+#     (hide patch retired; verifier now confirms active folder={} + gridbox)
+#   - LAND_Special_Forces.txt: remove duplicate Static_Line / Airborne edges
 #   - interface/countrytechtreeview.gui: comment out dead wmd_folder_tab widget
 # ---------------------------------------------------------------------------
 
 def _patch_tech_tree_errors(out_mod: Path) -> int:
     patched = 0
 
-    # 5a. common/technologies/Industry_And_Resources.txt
-    fp = out_mod / "common/technologies/Industry_And_Resources.txt"
-    if fp.is_file():
-        text, _, nl = _read_text_meta(fp)
-        new_text = text
-        for tech_id in POWER_GRID_TECHS:
-            m = re.search(rf"(?m)^([ \t]*{re.escape(tech_id)}\s*=\s*\{{)", new_text)
-            if not m:
-                continue
-            blk_open = new_text.index("{", m.start())
-            blk_close = _find_matching_brace(new_text, blk_open)
-            if blk_close < 0:
-                continue
-            blk = new_text[m.start() : blk_close + 1]
-            # Find active (uncommented) folder = { ... } block inside this tech
-            fm = re.search(r"(?m)^([ \t]*folder\s*=\s*\{)", blk)
-            if not fm:
-                continue
-            f_open = blk.index("{", fm.start())
-            f_close = _find_matching_brace(blk, f_open)
-            if f_close < 0:
-                continue
-            f_blk = blk[fm.start() : f_close + 1]
-            f_commented = (
-                "\t\t# [Shattered Dawn v2.1.0] Unwired Power Grid tech kept hidden (no industry_folder gridbox)\n"
-                + _comment_lines_block(f_blk)
-            )
-            new_blk = blk[: fm.start()] + f_commented + blk[f_close + 1 :]
-            new_text = new_text[: m.start()] + new_blk + new_text[blk_close + 1 :]
-        if new_text != text:
-            _write_text_meta(fp, new_text, force_bom=False, nl=nl)
-            patched += 1
+    # 5a. (Retired in v2.1.0: mod/common/technologies/Industry_And_Resources.txt
+    #      and mod/interface/countrytechtreeview.gui now wire Basic_Electrification_tree.)
 
     # 5b. common/technologies/LAND_Special_Forces.txt
     fp = out_mod / "common/technologies/LAND_Special_Forces.txt"
@@ -532,13 +578,15 @@ def _verify_tech_tree_errors(out_mod: Path) -> list[str]:
         for tech_id in POWER_GRID_TECHS:
             m = re.search(rf"(?m)^[ \t]*{re.escape(tech_id)}\s*=\s*\{{", nc)
             if not m:
-                errs.append(f"Industry_And_Resources.txt missing hidden tech definition '{tech_id}'")
+                errs.append(f"Industry_And_Resources.txt missing restored Power Grid tech '{tech_id}'")
                 continue
             blk_close = _find_matching_brace(nc, nc.index("{", m.start()))
             if blk_close > 0:
                 blk = nc[m.start() : blk_close + 1]
-                if re.search(r"\bfolder\s*=\s*\{", blk):
-                    errs.append(f"Unpatched Industry_And_Resources.txt: unwired tech '{tech_id}' still has active folder={{}}")
+                if not re.search(r"\bfolder\s*=\s*\{[^{}]*\bname\s*=\s*industry_folder\b", blk, re.S):
+                    errs.append(
+                        f"Industry_And_Resources.txt: restored Power Grid tech '{tech_id}' missing active folder = {{ name = industry_folder ... }}"
+                    )
 
     fp = out_mod / "common/technologies/LAND_Special_Forces.txt"
     if fp.is_file():
@@ -564,6 +612,10 @@ def _verify_tech_tree_errors(out_mod: Path) -> list[str]:
         nc = _strip_comments(text)
         if "GFX_techtree_wmd_folder_tab" in nc:
             errs.append("Unpatched interface/countrytechtreeview.gui: dead wmd_folder_tab still active")
+        if not re.search(r'\bname\s*=\s*"Basic_Electrification_tree"', nc):
+            errs.append(
+                'interface/countrytechtreeview.gui missing active gridboxtype name = "Basic_Electrification_tree"'
+            )
 
     return errs
 
@@ -1245,7 +1297,8 @@ def _verify_sov_aircraft_crash_node(out_mod: Path) -> list[str]:
 #   all 18 missing aircraft attachment nodes + SPA SCW Chinese idea names
 # ---------------------------------------------------------------------------
 
-# Verified by binary pdxmesh [locator + [skeleton audit across all *aircraft*.asset
+# Verified by full binary pdxmesh [locator + [skeleton + entity locator audit
+# across ALL 704 REL/MOD entities (aircraft + tanks/armor + ships + vehicles + buildings)
 AIRCRAFT_MISSING_NODE_RULES: dict[str, dict[str, tuple[str, ...]]] = {
     "gfx/entities/DH_aircraft.asset": {
         "jet_plane_entity": ("bomb",),
@@ -1262,6 +1315,64 @@ AIRCRAFT_MISSING_NODE_RULES: dict[str, dict[str, tuple[str, ...]]] = {
         "SOV_Fighter_Bomber_equipment_1933_entity": ("root", "gun1", "gun2"),
         "SOV_Tactical_Bomber_equipment_1936_entity": ("bomb", "engine1", "engine2"),
         "SOV_Strategic_Bomber_equipment_1940_entity": ("bomb", "engine3", "engine4"),
+    },
+}
+
+# Strip rules: meshes have NO matching [locator/[skeleton entry (omitting node attaches particle to entity origin)
+ENTITY_MISSING_NODE_STRIP_RULES: dict[str, dict[str, tuple[str, ...]]] = {
+    **AIRCRAFT_MISSING_NODE_RULES,
+    "gfx/entities/DH_armor_GER.asset": {
+        # GER_A7V.mesh and all 13 cloned GER tank meshes (PzIII/PzV/PzVI/PzVIB/Leopard/Ru251/E50/E50M/Leopard_1/E75/PzVIII)
+        # export 0 [locator entries; fixing GER_heavy_armor_entity resolves all 14 entities (773 live-log errors).
+        "GER_heavy_armor_entity": ("exhaust", "left_tracks", "right_tracks", "barrel"),
+    },
+    # Patch 20 (v2.2.2 — N6 Redline): Maya DAG export bug ('back_mid|head|head' locator / 'back_mid_head' bone, NO 'head')
+    "gfx/entities/DH_infantry_DEN.asset": {
+        # 20 AAT DLC entities (NOR/SWE/FIN/DEN_snow) clone DEN_infantry_entity using meshes with 'head' (no 'back_mid_head');
+        # stripping node="head" resolves DEN_infantry_entity (28 live v2.2.1 errors) without breaking any DLC cloner.
+        "DEN_infantry_entity": ("head",),
+    },
+    "gfx/entities/DH_infantry_ITA.asset": {
+        # ITA_bersaglieri/mountaineers/blackshirts/ascari.mesh share the exact same Maya DAG export defect (no 'head');
+        # fixing both roots resolves all 12 Italian infantry/mountaineer/militia/garrison entities cleanly.
+        "ITA_light_infantry_entity": ("head",),
+        "ITA_light_infantry_2_entity": ("head",),
+    },
+}
+
+# Remap rules: exact locator typos where the target [locator or entity locator={} exists on disk
+ENTITY_MISSING_NODE_REMAP_RULES: dict[str, dict[str, tuple[tuple[str, str], ...]]] = {
+    "gfx/entities/DH_armor.asset": {
+        "SOV_heavy_armor_1941_entity": (
+            ("exhaust1", "exhaust_1"),
+            ("exhaust2", "exhaust_2"),
+        ),
+        "commonwealth_gfx_medium_armor_entity": (
+            ("exhaust", "left_exhaust"),
+        ),
+    },
+    "gfx/entities/DH_armor_GER.asset": {
+        "GER_heavy_armor_1936_entity": (
+            ("exhaust", "exhaust_fx"),
+            ("left_tracks", "left_tracks_fx"),
+            ("right_tracks", "right_tracks_fx"),
+        ),
+    },
+    "gfx/entities/DH_buildings.asset": {
+        "building_naval_base_1": (
+            ("damage_01", "damage_locator_01"),
+            ("damage_02", "damage_locator_02"),
+        ),
+        "building_naval_base_2": (
+            ("damage_01", "damage_locator_01"),
+            ("damage_02", "damage_locator_02"),
+            ("damage_03", "damage_locator_03"),
+        ),
+        "building_naval_base_3": (
+            ("damage_01", "damage_locator_01"),
+            ("damage_02", "damage_locator_02"),
+            ("damage_03", "damage_locator_03"),
+        ),
     },
 }
 
@@ -1597,16 +1708,18 @@ def _verify_scw_faction_lock(out_mod: Path) -> list[str]:
     return errs
 
 
-def _patch_aircraft_missing_nodes(out_mod: Path) -> int:
-    """Remove all 18 verified missing pdxmesh locator references across DH_aircraft*.asset."""
+def _patch_entity_missing_nodes(out_mod: Path) -> int:
+    """Fix all verified missing pdxmesh/entity locator references across ALL DH gfx/entities/*.asset."""
     patched = 0
-    for rel, rules in AIRCRAFT_MISSING_NODE_RULES.items():
+    all_rels = sorted(set(ENTITY_MISSING_NODE_STRIP_RULES) | set(ENTITY_MISSING_NODE_REMAP_RULES))
+    for rel in all_rels:
         fp = out_mod / rel
         if not fp.is_file():
             continue
         text, _, nl = _read_text_meta(fp)
         new_text = text
-        for ename, missing_nodes in rules.items():
+
+        for ename, missing_nodes in ENTITY_MISSING_NODE_STRIP_RULES.get(rel, {}).items():
             m = re.search(
                 rf'(?m)^entity\s*=\s*\{{\s*\n[ \t]*name\s*=\s*"{re.escape(ename)}"',
                 new_text,
@@ -1621,37 +1734,92 @@ def _patch_aircraft_missing_nodes(out_mod: Path) -> int:
             orig_blk = eblk
             for node_name in missing_nodes:
                 eblk = re.sub(rf'node\s*=\s*"{re.escape(node_name)}"[ \t]+', "", eblk)
+                eblk = re.sub(rf'[ \t]*node\s*=\s*"{re.escape(node_name)}"(?=\}})', "", eblk)
             if eblk != orig_blk:
                 new_text = new_text[: m.start()] + eblk + new_text[e_close + 1 :]
+
+        for ename, remaps in ENTITY_MISSING_NODE_REMAP_RULES.get(rel, {}).items():
+            m = re.search(
+                rf'(?m)^entity\s*=\s*\{{\s*\n[ \t]*name\s*=\s*"{re.escape(ename)}"',
+                new_text,
+            )
+            if not m:
+                continue
+            e_open = new_text.index("{", m.start())
+            e_close = _find_matching_brace(new_text, e_open)
+            if e_close < 0:
+                continue
+            eblk = new_text[m.start() : e_close + 1]
+            orig_blk = eblk
+            for old_node, new_node in remaps:
+                eblk = re.sub(
+                    rf'(node\s*=\s*"){re.escape(old_node)}(")',
+                    rf"\g<1>{new_node}\g<2>",
+                    eblk,
+                )
+            if eblk != orig_blk:
+                new_text = new_text[: m.start()] + eblk + new_text[e_close + 1 :]
+
         if new_text != text:
             _write_text_meta(fp, new_text, force_bom=False, nl=nl)
             patched += 1
     return patched
 
 
-def _verify_aircraft_missing_nodes(out_mod: Path) -> list[str]:
+def _verify_entity_missing_nodes(out_mod: Path) -> list[str]:
     errs: list[str] = []
-    for rel, rules in AIRCRAFT_MISSING_NODE_RULES.items():
+    all_rels = sorted(set(ENTITY_MISSING_NODE_STRIP_RULES) | set(ENTITY_MISSING_NODE_REMAP_RULES))
+    for rel in all_rels:
         fp = out_mod / rel
         if not fp.is_file():
             continue
-        text, _, _ = _read_text_meta(fp)
-        for ename, missing_nodes in rules.items():
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"{rel} must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append(f"{rel} has unbalanced braces")
+        nc = _strip_comments(text)
+        for ename, missing_nodes in ENTITY_MISSING_NODE_STRIP_RULES.get(rel, {}).items():
             m = re.search(
                 rf'(?m)^entity\s*=\s*\{{\s*\n[ \t]*name\s*=\s*"{re.escape(ename)}"',
-                text,
+                nc,
             )
             if not m:
                 continue
-            e_open = text.index("{", m.start())
-            e_close = _find_matching_brace(text, e_open)
+            e_open = nc.index("{", m.start())
+            e_close = _find_matching_brace(nc, e_open)
             if e_close < 0:
                 continue
-            eblk = text[m.start() : e_close + 1]
+            eblk = nc[m.start() : e_close + 1]
             for node_name in missing_nodes:
                 if re.search(rf'node\s*=\s*"{re.escape(node_name)}"', eblk):
-                    errs.append(f"Unpatched {rel}: {ename} still references missing node=\"{node_name}\"")
+                    errs.append(f'Unpatched {rel}: {ename} still references missing node="{node_name}"')
+        for ename, remaps in ENTITY_MISSING_NODE_REMAP_RULES.get(rel, {}).items():
+            m = re.search(
+                rf'(?m)^entity\s*=\s*\{{\s*\n[ \t]*name\s*=\s*"{re.escape(ename)}"',
+                nc,
+            )
+            if not m:
+                continue
+            e_open = nc.index("{", m.start())
+            e_close = _find_matching_brace(nc, e_open)
+            if e_close < 0:
+                continue
+            eblk = nc[m.start() : e_close + 1]
+            for old_node, new_node in remaps:
+                if re.search(rf'node\s*=\s*"{re.escape(old_node)}"', eblk):
+                    errs.append(
+                        f'Unpatched {rel}: {ename} still references missing node="{old_node}" (expected "{new_node}")'
+                    )
     return errs
+
+
+def _patch_aircraft_missing_nodes(out_mod: Path) -> int:
+    return _patch_entity_missing_nodes(out_mod)
+
+
+def _verify_aircraft_missing_nodes(out_mod: Path) -> list[str]:
+    return _verify_entity_missing_nodes(out_mod)
 
 
 def _patch_spa_zh_ideas(out_mod: Path) -> int:
@@ -1685,11 +1853,3006 @@ def _verify_spa_zh_ideas(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 12 (v2.0.1): SCW residual NOT guards + HOI4 1.20 factions/manifests +
+#   base tag typos, duplicate formables & cosmetic tag collisions
+# ---------------------------------------------------------------------------
+
+FACTION_MANIFEST_TARGETS: tuple[tuple[str, int, int], ...] = (
+    ("faction_manifest_defend_democracy", 100, 45),
+    ("faction_manifest_establish_the_new_order", 500, 320),
+    ("faction_manifest_create_the_third_rome", 250, 110),
+    ("faction_manifest_spread_the_revolution", 30, 14),
+    ("faction_manifest_asia_for_asiatics", 500, 220),
+)
+
+DISABLED_DUPLICATE_BASE_FORMABLES: tuple[str, ...] = (
+    "Formable_TRC",
+    "Formable_SCN",
+    "Formable_BLT",
+    "Formable_CLT",
+)
+
+_SCW_RESIDUAL_NOT_RE = re.compile(
+    r"NOT\s*=\s*\{\s*has_war_with\s*=\s*SPA\s+has_war_with\s*=\s*SPN\s*\}"
+)
+
+
+def _patch_scw_residual_not_guards(out_mod: Path) -> int:
+    """Fix remaining NOT = { has_war_with = SPA has_war_with = SPN } guards in SPA.txt & ITA_decisions.txt."""
+    patched = 0
+
+    # 12a-1. common/ideas/SPA.txt (SPA_Disorganised_Command_Structure)
+    fp_spa = out_mod / "common/ideas/SPA.txt"
+    if fp_spa.is_file():
+        text, _, nl = _read_text_meta(fp_spa)
+        old_spa = (
+            "\t\t\tcancel = {\n"
+            "\t\t\t\tNOT = {\n"
+            "\t\t\t\t\thas_war_with = SPA\n"
+            "\t\t\t\t\thas_war_with = SPN\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}"
+        )
+        new_spa = (
+            "\t\t\tcancel = {\n"
+            "\t\t\t\tNOT = {\n"
+            "\t\t\t\t\tany_enemy_country = {\n"
+            "\t\t\t\t\t\toriginal_tag = SPA\n"
+            "\t\t\t\t\t}\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}"
+        )
+        if old_spa in text:
+            _write_text_meta(fp_spa, text.replace(old_spa, new_spa), force_bom=False, nl=nl)
+            patched += 1
+
+    # 12a-2. common/decisions/ITA_decisions.txt (all Italian SCW intervention decisions, L2893-L3288)
+    fp_ita = out_mod / "common/decisions/ITA_decisions.txt"
+    if fp_ita.is_file():
+        text, _, nl = _read_text_meta(fp_ita)
+        old_ita = (
+            "\t\t\tNOT = {\n"
+            "\t\t\t\thas_war_with = SPA\n"
+            "\t\t\t\thas_war_with = SPN\n"
+            "\t\t\t}"
+        )
+        new_ita = (
+            "\t\t\tNOT = {\n"
+            "\t\t\t\tany_enemy_country = {\n"
+            "\t\t\t\t\toriginal_tag = SPA\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}"
+        )
+        if old_ita in text:
+            _write_text_meta(fp_ita, text.replace(old_ita, new_ita), force_bom=False, nl=nl)
+            patched += 1
+
+    return patched
+
+
+def _verify_scw_residual_not_guards(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel in ("common/ideas/SPA.txt", "common/decisions/ITA_decisions.txt"):
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"{rel} must not have UTF-8 BOM")
+        if _SCW_RESIDUAL_NOT_RE.search(_strip_comments(text)):
+            errs.append(
+                f"Unpatched {rel}: residual NOT = {{ has_war_with = SPA has_war_with = SPN }} still present"
+            )
+    return errs
+
+
+def _patch_factions_120_rules_and_manifests(out_mod: Path) -> int:
+    """Fix HOI4 1.20 faction rules, templates, manifesto denominators, and United Front collection."""
+    patched = 0
+
+    # 12b-1. common/factions/rules/goverment_in_exile_rules.txt
+    fp_gie = out_mod / "common/factions/rules/goverment_in_exile_rules.txt"
+    if fp_gie.is_file():
+        text, _, nl = _read_text_meta(fp_gie)
+        old_gie = "has_faction_template = faction_template_the_little_entente"
+        new_gie = "has_faction_template = faction_template_FACTION_Entente"
+        if old_gie in text:
+            _write_text_meta(fp_gie, text.replace(old_gie, new_gie), force_bom=False, nl=nl)
+            patched += 1
+
+    # 12b-2. common/factions/rules/joining_rules.txt
+    fp_join = out_mod / "common/factions/rules/joining_rules.txt"
+    if fp_join.is_file():
+        text, _, nl = _read_text_meta(fp_join)
+        old_join = "has_faction_template = faction_template_allies"
+        new_join = "has_faction_template = faction_template_FACTION_Entente"
+        if old_join in text:
+            _write_text_meta(fp_join, text.replace(old_join, new_join), force_bom=False, nl=nl)
+            patched += 1
+
+    # 12b-3. common/factions/rules/dismissal_rules.txt (remove duplicate ai_will_do in dismissal_rule_offensive_war)
+    fp_dis = out_mod / "common/factions/rules/dismissal_rules.txt"
+    if fp_dis.is_file():
+        text, _, nl = _read_text_meta(fp_dis)
+        m = re.search(r"(?m)^dismissal_rule_offensive_war\s*=\s*\{", text)
+        if m:
+            b_open = text.index("{", m.start())
+            b_close = _find_matching_brace(text, b_open)
+            if b_close > 0:
+                blk = text[m.start() : b_close + 1]
+                old_dup = (
+                    "\tdismiss_member_trigger = {\n"
+                    "\t\thas_offensive_war_without_friend = FROM\n"
+                    "\t}\n"
+                    "\tai_will_do = {\n"
+                    "\t\tbase = 0\n"
+                    "\t}\n"
+                    "}"
+                )
+                new_dup = (
+                    "\tdismiss_member_trigger = {\n"
+                    "\t\thas_offensive_war_without_friend = FROM\n"
+                    "\t}\n"
+                    "}"
+                )
+                if old_dup in blk:
+                    new_blk = blk.replace(old_dup, new_dup, 1)
+                    new_text = text[: m.start()] + new_blk + text[b_close + 1 :]
+                    _write_text_meta(fp_dis, new_text, force_bom=False, nl=nl)
+                    patched += 1
+
+    # 12b-4. common/factions/templates/german_factions.txt (remove dismissal_rule_offensive_war)
+    fp_ger_fac = out_mod / "common/factions/templates/german_factions.txt"
+    if fp_ger_fac.is_file():
+        text, _, nl = _read_text_meta(fp_ger_fac)
+        new_text = text
+        for tpl in ("faction_template_FACTION_Axis_Powers", "faction_template_FACTION_Pacte_Oriental"):
+            m = re.search(rf"(?m)^{tpl}\s*=\s*\{{", new_text)
+            if not m:
+                continue
+            b_open = new_text.index("{", m.start())
+            b_close = _find_matching_brace(new_text, b_open)
+            if b_close < 0:
+                continue
+            blk = new_text[m.start() : b_close + 1]
+            new_blk = re.sub(r"(?m)^[ \t]*dismissal_rule_offensive_war[ \t]*\n", "", blk)
+            if new_blk != blk:
+                new_text = new_text[: m.start()] + new_blk + new_text[b_close + 1 :]
+        if new_text != text:
+            _write_text_meta(fp_ger_fac, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # 12b-5. common/factions/templates/japanese_factions.txt (allow independent Asian/Pacific allies like SIA)
+    fp_jap_fac = out_mod / "common/factions/templates/japanese_factions.txt"
+    if fp_jap_fac.is_file():
+        text, _, nl = _read_text_meta(fp_jap_fac)
+        m = re.search(r"(?m)^faction_template_FACTION_Toa_Shin_Chitsujo\s*=\s*\{", text)
+        if m:
+            b_open = text.index("{", m.start())
+            b_close = _find_matching_brace(text, b_open)
+            if b_close > 0:
+                blk = text[m.start() : b_close + 1]
+                if "joining_rule_puppets_only" in blk:
+                    new_blk = blk.replace(
+                        "joining_rule_puppets_only",
+                        "joining_rule_asia_pacific_ocenania_only",
+                    )
+                    new_text = text[: m.start()] + new_blk + text[b_close + 1 :]
+                    _write_text_meta(fp_jap_fac, new_text, force_bom=False, nl=nl)
+                    patched += 1
+
+    # 12b-6. common/factions/goals/faction_manifests.txt (recalibrate denominators to 1,815-state / 119-country map)
+    fp_man = out_mod / "common/factions/goals/faction_manifests.txt"
+    if fp_man.is_file():
+        text, _, nl = _read_text_meta(fp_man)
+        new_text = text
+        for mname, old_val, new_val in FACTION_MANIFEST_TARGETS:
+            m = re.search(rf"(?m)^{mname}\s*=\s*\{{", new_text)
+            if not m:
+                continue
+            b_open = new_text.index("{", m.start())
+            b_close = _find_matching_brace(new_text, b_open)
+            if b_close < 0:
+                continue
+            blk = new_text[m.start() : b_close + 1]
+            new_blk = re.sub(
+                rf"(?m)^([ \t]*total_amount\s*=\s*){old_val}\b",
+                rf"\g<1>{new_val}",
+                blk,
+                count=1,
+            )
+            if new_blk != blk:
+                new_text = new_text[: m.start()] + new_blk + new_text[b_close + 1 :]
+        if new_text != text:
+            _write_text_meta(fp_man, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # 12b-7. common/collections/collections.txt (count PRC/allied Chinese cores for CHI United Front manifesto)
+    fp_col = out_mod / "common/collections/collections.txt"
+    if fp_col.is_file():
+        text, _, nl = _read_text_meta(fp_col)
+        m = re.search(r"(?m)^china_core_states_controlled_by_faction_leader_ideology\s*=\s*\{", text)
+        if m:
+            b_open = text.index("{", m.start())
+            b_close = _find_matching_brace(text, b_open)
+            if b_close > 0:
+                blk = text[m.start() : b_close + 1]
+                old_chk = (
+                    "\t\t\tcontroller = {\n"
+                    "\t\t\t\tfaction_leader = {\n"
+                    "\t\t\t\t\thas_government = PREV\n"
+                    "\t\t\t\t}\n"
+                    "\t\t\t}"
+                )
+                new_chk = (
+                    "\t\t\tcontroller = {\n"
+                    "\t\t\t\tfaction_leader = {\n"
+                    "\t\t\t\t\tOR = {\n"
+                    "\t\t\t\t\t\ttag = PREV\n"
+                    "\t\t\t\t\t\tis_ally_with = PREV\n"
+                    "\t\t\t\t\t}\n"
+                    "\t\t\t\t}\n"
+                    "\t\t\t}"
+                )
+                if old_chk in blk:
+                    new_blk = blk.replace(old_chk, new_chk, 1)
+                    new_text = text[: m.start()] + new_blk + text[b_close + 1 :]
+                    _write_text_meta(fp_col, new_text, force_bom=False, nl=nl)
+                    patched += 1
+
+    return patched
+
+
+def _verify_factions_120_rules_and_manifests(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+
+    fp_gie = out_mod / "common/factions/rules/goverment_in_exile_rules.txt"
+    if fp_gie.is_file():
+        text, has_bom, _ = _read_text_meta(fp_gie)
+        if has_bom:
+            errs.append("common/factions/rules/goverment_in_exile_rules.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        if "faction_template_the_little_entente" in nc:
+            errs.append("Unpatched goverment_in_exile_rules.txt: dangling faction_template_the_little_entente")
+
+    fp_join = out_mod / "common/factions/rules/joining_rules.txt"
+    if fp_join.is_file():
+        text, has_bom, _ = _read_text_meta(fp_join)
+        if has_bom:
+            errs.append("common/factions/rules/joining_rules.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        if re.search(r"\bfaction_template_allies\b", nc):
+            errs.append("Unpatched joining_rules.txt: dangling faction_template_allies")
+
+    fp_dis = out_mod / "common/factions/rules/dismissal_rules.txt"
+    if fp_dis.is_file():
+        text, has_bom, _ = _read_text_meta(fp_dis)
+        if has_bom:
+            errs.append("common/factions/rules/dismissal_rules.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        m = re.search(r"(?m)^dismissal_rule_offensive_war\s*=\s*\{", nc)
+        if m:
+            b_close = _find_matching_brace(nc, nc.index("{", m.start()))
+            if b_close > 0:
+                blk = nc[m.start() : b_close + 1]
+                if len(re.findall(r"\bai_will_do\s*=", blk)) != 1:
+                    errs.append("Unpatched dismissal_rules.txt: dismissal_rule_offensive_war has duplicate/missing ai_will_do")
+
+    fp_ger_fac = out_mod / "common/factions/templates/german_factions.txt"
+    if fp_ger_fac.is_file():
+        text, has_bom, _ = _read_text_meta(fp_ger_fac)
+        if has_bom:
+            errs.append("common/factions/templates/german_factions.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        for tpl in ("faction_template_FACTION_Axis_Powers", "faction_template_FACTION_Pacte_Oriental"):
+            m = re.search(rf"(?m)^{tpl}\s*=\s*\{{", nc)
+            if m:
+                b_close = _find_matching_brace(nc, nc.index("{", m.start()))
+                if b_close > 0 and "dismissal_rule_offensive_war" in nc[m.start() : b_close + 1]:
+                    errs.append(f"Unpatched german_factions.txt: {tpl} still includes dismissal_rule_offensive_war")
+
+    fp_jap_fac = out_mod / "common/factions/templates/japanese_factions.txt"
+    if fp_jap_fac.is_file():
+        text, has_bom, _ = _read_text_meta(fp_jap_fac)
+        if has_bom:
+            errs.append("common/factions/templates/japanese_factions.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        m = re.search(r"(?m)^faction_template_FACTION_Toa_Shin_Chitsujo\s*=\s*\{", nc)
+        if m:
+            b_close = _find_matching_brace(nc, nc.index("{", m.start()))
+            if b_close > 0:
+                blk = nc[m.start() : b_close + 1]
+                if "joining_rule_puppets_only" in blk or "joining_rule_asia_pacific_ocenania_only" not in blk:
+                    errs.append("Unpatched japanese_factions.txt: Toa_Shin_Chitsujo still uses joining_rule_puppets_only")
+
+    fp_man = out_mod / "common/factions/goals/faction_manifests.txt"
+    if fp_man.is_file():
+        text, has_bom, _ = _read_text_meta(fp_man)
+        if has_bom:
+            errs.append("common/factions/goals/faction_manifests.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        for mname, _, new_val in FACTION_MANIFEST_TARGETS:
+            m = re.search(rf"(?m)^{mname}\s*=\s*\{{", nc)
+            if m:
+                b_close = _find_matching_brace(nc, nc.index("{", m.start()))
+                if b_close > 0:
+                    blk = nc[m.start() : b_close + 1]
+                    if not re.search(rf"\btotal_amount\s*=\s*{new_val}\b", blk):
+                        errs.append(f"Unpatched faction_manifests.txt: {mname} total_amount != {new_val}")
+
+    fp_col = out_mod / "common/collections/collections.txt"
+    if fp_col.is_file():
+        text, has_bom, _ = _read_text_meta(fp_col)
+        if has_bom:
+            errs.append("common/collections/collections.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        m = re.search(r"(?m)^china_core_states_controlled_by_faction_leader_ideology\s*=\s*\{", nc)
+        if m:
+            b_close = _find_matching_brace(nc, nc.index("{", m.start()))
+            if b_close > 0:
+                blk = nc[m.start() : b_close + 1]
+                if "has_government = PREV" in blk or "is_ally_with = PREV" not in blk:
+                    errs.append(
+                        "Unpatched collections.txt: china_core_states_controlled_by_faction_leader_ideology still requires same ideology"
+                    )
+
+    return errs
+
+
+def _patch_base_tag_typos_and_formable_dups(out_mod: Path) -> int:
+    """Fix SRL->SLI tag typo, disable 4 DHGE-duplicated base formables, and rename colliding cosmetic tags."""
+    patched = 0
+
+    # 12c-1. common/decisions/categories/03_military_decision_categories.txt (tag = SRL -> tag = SLI)
+    fp_mil = out_mod / "common/decisions/categories/03_military_decision_categories.txt"
+    if fp_mil.is_file():
+        text, _, nl = _read_text_meta(fp_mil)
+        new_text = re.sub(r"\btag\s*=\s*SRL\b", "tag = SLI", text)
+        if new_text != text:
+            _write_text_meta(fp_mil, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # 12c-2. common/decisions/_Formable_Nations_decisions.txt
+    fp_form = out_mod / "common/decisions/_Formable_Nations_decisions.txt"
+    if fp_form.is_file():
+        text, _, nl = _read_text_meta(fp_form)
+        new_text = text
+
+        # Disable the 4 DH base formables duplicated by DHGE (also removes duplicate original_tag = AZR in Formable_TRC)
+        for dec_id in DISABLED_DUPLICATE_BASE_FORMABLES:
+            m = re.search(rf"(?m)^[ \t]*{dec_id}\s*=\s*\{{", new_text)
+            if not m:
+                continue
+            d_open = new_text.index("{", m.start())
+            d_close = _find_matching_brace(new_text, d_open)
+            if d_close < 0:
+                continue
+            dblk = new_text[m.start() : d_close + 1]
+            ma = re.search(r"(?m)^([ \t]*)allowed\s*=\s*\{", dblk)
+            if not ma:
+                continue
+            a_open = dblk.index("{", ma.start())
+            a_close = _find_matching_brace(dblk, a_open)
+            if a_close < 0:
+                continue
+            indent = ma.group(1)
+            old_allowed = dblk[ma.start() : a_close + 1]
+            new_allowed = f"{indent}allowed = {{ always = no }}"
+            if old_allowed != new_allowed:
+                new_dblk = dblk[: ma.start()] + new_allowed + dblk[a_close + 1 :]
+                new_text = new_text[: m.start()] + new_dblk + new_text[d_close + 1 :]
+
+        # Rename colliding 3-letter cosmetic tags (CAT -> DHGE_FORM_CATALONIA, YUG -> DHGE_FORM_YUGOSLAVIA_REFORMED)
+        new_text = re.sub(r"\b(set_cosmetic_tag|has_cosmetic_tag)\s*=\s*CAT\b", r"\1 = DHGE_FORM_CATALONIA", new_text)
+        new_text = re.sub(
+            r"\b(set_cosmetic_tag|has_cosmetic_tag)\s*=\s*YUG\b",
+            r"\1 = DHGE_FORM_YUGOSLAVIA_REFORMED",
+            new_text,
+        )
+
+        if new_text != text:
+            _write_text_meta(fp_form, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # 12c-3. events/SOV_Soviet_CW_events.txt (set_cosmetic_tag = SOV -> DHGE_GOV_SOV_RESTORED)
+    fp_sov = out_mod / "events/SOV_Soviet_CW_events.txt"
+    if fp_sov.is_file():
+        text, _, nl = _read_text_meta(fp_sov)
+        new_text = re.sub(r"\bset_cosmetic_tag\s*=\s*SOV\b", "set_cosmetic_tag = DHGE_GOV_SOV_RESTORED", text)
+        if new_text != text:
+            _write_text_meta(fp_sov, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    return patched
+
+
+def _verify_base_tag_typos_and_formable_dups(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+
+    fp_mil = out_mod / "common/decisions/categories/03_military_decision_categories.txt"
+    if fp_mil.is_file():
+        text, has_bom, _ = _read_text_meta(fp_mil)
+        if has_bom:
+            errs.append("common/decisions/categories/03_military_decision_categories.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        if re.search(r"\btag\s*=\s*SRL\b", nc):
+            errs.append("Unpatched 03_military_decision_categories.txt: invalid tag = SRL still present")
+
+    fp_form = out_mod / "common/decisions/_Formable_Nations_decisions.txt"
+    if fp_form.is_file():
+        text, has_bom, _ = _read_text_meta(fp_form)
+        if has_bom:
+            errs.append("common/decisions/_Formable_Nations_decisions.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        for dec_id in DISABLED_DUPLICATE_BASE_FORMABLES:
+            m = re.search(rf"(?m)^[ \t]*{dec_id}\s*=\s*\{{", nc)
+            if m:
+                d_close = _find_matching_brace(nc, nc.index("{", m.start()))
+                if d_close > 0:
+                    dblk = nc[m.start() : d_close + 1]
+                    if not re.search(r"\ballowed\s*=\s*\{\s*always\s*=\s*no\s*\}", dblk):
+                        errs.append(f"Unpatched _Formable_Nations_decisions.txt: {dec_id} not disabled via allowed = {{ always = no }}")
+                    if dec_id == "Formable_TRC" and len(re.findall(r"\boriginal_tag\s*=\s*AZR\b", dblk)) > 1:
+                        errs.append("Unpatched _Formable_Nations_decisions.txt: Formable_TRC still has duplicate original_tag = AZR")
+        if re.search(r"\b(set_cosmetic_tag|has_cosmetic_tag)\s*=\s*(CAT|YUG)\b", nc):
+            errs.append("Unpatched _Formable_Nations_decisions.txt: colliding cosmetic tag CAT or YUG still present")
+
+    fp_sov = out_mod / "events/SOV_Soviet_CW_events.txt"
+    if fp_sov.is_file():
+        text, has_bom, _ = _read_text_meta(fp_sov)
+        if has_bom:
+            errs.append("events/SOV_Soviet_CW_events.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        if re.search(r"\bset_cosmetic_tag\s*=\s*SOV\b", nc):
+            errs.append("Unpatched events/SOV_Soviet_CW_events.txt: colliding set_cosmetic_tag = SOV still present")
+
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 13 (v2.1.0 East Asia U2): Disable 3 duplicate DH China collab decisions
+#   + guard JAP_decisions.txt L1710 RNG scope (fixes 182x Invalid Scope)
+# ---------------------------------------------------------------------------
+
+_JAP_COLLAB_DISABLED_DECISIONS: tuple[tuple[str, str], ...] = (
+    (
+        "JAP_Establish_the_Provisional_Government_of_ROC",
+        "DHGE v2.1.0 U2: superseded by static NCG event DHGE_chi_detail.20",
+    ),
+    (
+        "JAP_Establish_the_Reformed_Government_of_ROC",
+        "DHGE v2.1.0 U2: superseded by static NRG event DHGE_chi_detail.21 (eliminates D02 duplicate)",
+    ),
+    (
+        "JAP_Establish_the_Reorganized_Government_of_ROC",
+        "DHGE v2.1.0 U2: superseded by static WJW event DHGE_chi_detail.22",
+    ),
+)
+
+_JAP_RNG_SCOPE_OLD = (
+    "\t\t\t\tRNG = {\n"
+    "\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\t\thas_character = CHI_Zhou_Fohai\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\tactivate_advisor = CHI_Zhou_Fohai_Deputy\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tset_politics = {\n"
+    "\t\t\t\t\t\truling_party = fascist\n"
+    "\t\t\t\t\t\telections_allowed = no\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tadd_popularity = {\n"
+    "\t\t\t\t\t\tideology = fascist\n"
+    "\t\t\t\t\t\tpopularity = 0.5\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}"
+)
+
+_JAP_RNG_SCOPE_NEW = (
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tcountry_exists = RNG\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tRNG = {\n"
+    "\t\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\t\t\thas_character = CHI_Zhou_Fohai\n"
+    "\t\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\t\tactivate_advisor = CHI_Zhou_Fohai_Deputy\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\tset_politics = {\n"
+    "\t\t\t\t\t\t\truling_party = fascist\n"
+    "\t\t\t\t\t\t\telections_allowed = no\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\tadd_popularity = {\n"
+    "\t\t\t\t\t\t\tideology = fascist\n"
+    "\t\t\t\t\t\t\tpopularity = 0.5\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}"
+)
+
+
+def _patch_jap_collab_decisions_and_rng_scope(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/JAP_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, _, nl = _read_text_meta(fp)
+    new_text = text
+
+    for dec_id, comment in _JAP_COLLAB_DISABLED_DECISIONS:
+        old_blk = (
+            f"\t{dec_id} = {{\n"
+            f"\t\ticon = eng_trade_unions_support\n"
+            f"\t\tfire_only_once = yes\n"
+            f"\t\tvisible = {{"
+        )
+        new_blk = (
+            f"\t{dec_id} = {{\n"
+            f"\t\ticon = eng_trade_unions_support\n"
+            f"\t\tfire_only_once = yes\n"
+            f"\t\tallowed = {{ always = no }} # {comment}\n"
+            f"\t\tvisible = {{"
+        )
+        if old_blk in new_text:
+            new_text = new_text.replace(old_blk, new_blk, 1)
+
+    if _JAP_RNG_SCOPE_NEW not in new_text and _JAP_RNG_SCOPE_OLD in new_text:
+        new_text = new_text.replace(_JAP_RNG_SCOPE_OLD, _JAP_RNG_SCOPE_NEW, 1)
+
+    if new_text == text:
+        return 0
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_jap_collab_decisions_and_rng_scope(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/decisions/JAP_decisions.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("common/decisions/JAP_decisions.txt must not have UTF-8 BOM")
+    nc = _strip_comments(text)
+    for dec_id, _ in _JAP_COLLAB_DISABLED_DECISIONS:
+        m = re.search(rf"\b{dec_id}\s*=\s*\{{(.{{0,240}})", nc, re.S)
+        if m and not re.search(r"\ballowed\s*=\s*\{\s*always\s*=\s*no\s*\}", m.group(1)):
+            errs.append(f"Unpatched common/decisions/JAP_decisions.txt: {dec_id} missing allowed = {{ always = no }}")
+    if "CHI_Zhou_Fohai" in nc and not re.search(
+        r"country_exists\s*=\s*RNG\s*\}\s*RNG\s*=\s*\{\s*if\s*=\s*\{\s*limit\s*=\s*\{\s*has_character\s*=\s*CHI_Zhou_Fohai\b",
+        nc,
+        re.S,
+    ):
+        errs.append("Unpatched common/decisions/JAP_decisions.txt: L1710 RNG scope missing country_exists = RNG guard")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 14 (v2.1.0 Europe & Act-II E1-E5):
+#   - E1: GER_Anschluss.6 adds GER cores on all 12 verified Austrian states
+#   - E2: operation_barbarossa_decision_launch_operation date > 1941.6.15 & add = 1000
+#   - E3: YUG_Capitulation.1 transfers CRO/SER/MNT/MAC states BEFORE set_autonomy
+#   - E4: ITA_Invite_Spain_to_the_Latin_Axis guards dynamic tag_alias SPN
+#   - E5: USA_Operation_Husky.0 hoists Operation_Torch_Successful & country_exists = FFL
+# ---------------------------------------------------------------------------
+
+_AUS_CORE_STATES_1933: tuple[int, ...] = (4, 152, 153, 774, 973, 974, 977, 1197, 1201, 1416, 1651, 1732)
+
+_BARBAROSSA_LAUNCH_AI_V221 = (
+    "\t\t# [Shattered Dawn v2.2.1] Autonomous June 1941 Barbarossa War Room launch (prep cutoff at 1941.5.15 prevents pipeline starvation)\n"
+    "\t\tai_will_do = {\n"
+    "\t\t\tbase = 0\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 2500\n"
+    "\t\t\t\tset_temp_variable = { operation_id = 7 }\n"
+    "\t\t\t\tis_war_room_operation_progress_phase_4_active = yes\n"
+    "\t\t\t\tdate > 1941.6.1\n"
+    "\t\t\t\tNOT = { surrender_progress > 0.05 }\n"
+    "\t\t\t}\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 2500\n"
+    "\t\t\t\tdate > 1941.6.15\n"
+    "\t\t\t\tNOT = { surrender_progress > 0.05 }\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+
+_BARBAROSSA_LAUNCH_AI_RAW = (
+    "\t\tai_will_do = {\n"
+    "\t\t\tbase = 0\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 100\n"
+    "\t\t\t\tset_temp_variable = { operation_id = 7 }\n"
+    "\t\t\t\tis_war_room_operation_progress_phase_4_active = yes\n"
+    "\t\t\t\tNOT = { surrender_progress > 0.05 }\n"
+    "\t\t\t}\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 100\n"
+    "\t\t\t\tdate > 1941.8.1\n"
+    "\t\t\t\tNOT = { surrender_progress > 0.05 }\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+
+_BARBAROSSA_LAUNCH_AI_V210_WITH_CMT = (
+    "\t\t# [Shattered Dawn v2.1.0] Autonomous June 1941 Barbarossa War Room launch (outranks 600-weight prep decisions)\n"
+    "\t\tai_will_do = {\n"
+    "\t\t\tbase = 0\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 1000\n"
+    "\t\t\t\tset_temp_variable = { operation_id = 7 }\n"
+    "\t\t\t\tis_war_room_operation_progress_phase_4_active = yes\n"
+    "\t\t\t\tdate > 1941.6.1\n"
+    "\t\t\t\tNOT = { surrender_progress > 0.05 }\n"
+    "\t\t\t}\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 1000\n"
+    "\t\t\t\tdate > 1941.6.15\n"
+    "\t\t\t\tNOT = { surrender_progress > 0.05 }\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+
+_BARBAROSSA_LAUNCH_AI_V210_BARE = (
+    "\t\tai_will_do = {\n"
+    "\t\t\tbase = 0\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 1000\n"
+    "\t\t\t\tset_temp_variable = { operation_id = 7 }\n"
+    "\t\t\t\tis_war_room_operation_progress_phase_4_active = yes\n"
+    "\t\t\t\tdate > 1941.6.1\n"
+    "\t\t\t\tNOT = { surrender_progress > 0.05 }\n"
+    "\t\t\t}\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 1000\n"
+    "\t\t\t\tdate > 1941.6.15\n"
+    "\t\t\t\tNOT = { surrender_progress > 0.05 }\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+
+
+def _upgrade_barbarossa_launch_ai(text: str) -> str:
+    """Upgrade operation_barbarossa_decision_launch_operation ai_will_do from base (100) or v2.1.0 (1000) to v2.2.1 (2500)."""
+    m_bar = re.search(r"(?m)^[ \t]*operation_barbarossa_decision_launch_operation\s*=\s*\{", text)
+    if not m_bar:
+        return text
+    b_open = text.index("{", m_bar.start())
+    b_close = _find_matching_brace(text, b_open)
+    if b_close <= 0:
+        return text
+    blk = text[m_bar.start() : b_close + 1]
+    if _BARBAROSSA_LAUNCH_AI_V221 in blk:
+        return text
+    for old_ai in (
+        _BARBAROSSA_LAUNCH_AI_V210_WITH_CMT,
+        _BARBAROSSA_LAUNCH_AI_V210_BARE,
+        _BARBAROSSA_LAUNCH_AI_RAW,
+    ):
+        if old_ai in blk:
+            return text[: m_bar.start()] + blk.replace(old_ai, _BARBAROSSA_LAUNCH_AI_V221, 1) + text[b_close + 1 :]
+    return text
+
+
+def _patch_v210_europe_and_act2_fixes(out_mod: Path) -> int:
+    patched = 0
+
+    # E1: events/GER_events.txt (GER_Anschluss.6 — grant GER cores on all 12 Austrian states before annex_country)
+    fp_ger = out_mod / "events/GER_events.txt"
+    if fp_ger.is_file():
+        text, _, nl = _read_text_meta(fp_ger)
+        m_ans = re.search(r"(?m)^news_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Anschluss\.6\b", text)
+        if m_ans:
+            e_open = text.index("{", m_ans.start())
+            e_close = _find_matching_brace(text, e_open)
+            if e_close > 0:
+                eblk = text[m_ans.start() : e_close + 1]
+                if "add_core_of = GER" not in _strip_comments(eblk):
+                    old_ans = (
+                        "\t\tAUS = {\n"
+                        "\t\t\tremove_state_claim = 39\n"
+                        "\t\t}\n"
+                        "\t\tannex_country = {\n"
+                        "\t\t\ttarget = AUS\n"
+                        "\t\t\ttransfer_troops = no\n"
+                        "\t\t}"
+                    )
+                    state_lines = "".join(f"\t\t\t\t\tstate = {sid}\n" for sid in _AUS_CORE_STATES_1933)
+                    new_ans = (
+                        "\t\tAUS = {\n"
+                        "\t\t\tremove_state_claim = 39\n"
+                        "\t\t}\n"
+                        "\t\t# [Shattered Dawn v2.1.0 U4] Grant German cores on all 12 historical Austrian states (matching DHGE_aus.50.b)\n"
+                        "\t\tevery_state = {\n"
+                        "\t\t\tlimit = {\n"
+                        "\t\t\t\tOR = {\n"
+                        "\t\t\t\t\tis_owned_by = AUS\n"
+                        f"{state_lines}"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tNOT = { state = 39 }\n"
+                        "\t\t\t}\n"
+                        "\t\t\tadd_core_of = GER\n"
+                        "\t\t}\n"
+                        "\t\tannex_country = {\n"
+                        "\t\t\ttarget = AUS\n"
+                        "\t\t\ttransfer_troops = no\n"
+                        "\t\t}"
+                    )
+                    if old_ans in eblk:
+                        new_text = text[: m_ans.start()] + eblk.replace(old_ans, new_ans, 1) + text[e_close + 1 :]
+                        _write_text_meta(fp_ger, new_text, force_bom=False, nl=nl)
+                        patched += 1
+
+    # E2: common/decisions/_War_Room_Operations_decisions.txt (operation_barbarossa_decision_launch_operation)
+    fp_wr = out_mod / "common/decisions/_War_Room_Operations_decisions.txt"
+    if fp_wr.is_file():
+        text, _, nl = _read_text_meta(fp_wr)
+        new_text = _upgrade_barbarossa_launch_ai(text)
+        if new_text != text:
+            _write_text_meta(fp_wr, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # E3: events/YUG_events.txt (YUG_Capitulation.1 — transfer MNT/MAC/CRO/SER states BEFORE set_autonomy)
+    fp_yug = out_mod / "events/YUG_events.txt"
+    if fp_yug.is_file():
+        text, _, nl = _read_text_meta(fp_yug)
+        m_yug = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*YUG_Capitulation\.1\b", text)
+        if m_yug:
+            e_open = text.index("{", m_yug.start())
+            e_close = _find_matching_brace(text, e_open)
+            if e_close > 0:
+                eblk = text[m_yug.start() : e_close + 1]
+                new_eblk = eblk
+                yug_swaps = (
+                    (
+                        "\t\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\t\ttarget = MNT\n"
+                        "\t\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t\tMNT = {\n"
+                        "\t\t\t\t\t\tevery_core_state = {\n"
+                        "\t\t\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t\t\ttransfer_state_to = MNT\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t}",
+                        "\t\t\t\t\tMNT = {\n"
+                        "\t\t\t\t\t\tevery_core_state = {\n"
+                        "\t\t\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t\t\ttransfer_state_to = MNT\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\t\ttarget = MNT\n"
+                        "\t\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+                        "\t\t\t\t\t}",
+                    ),
+                    (
+                        "\t\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\t\ttarget = MAC\n"
+                        "\t\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t\tMAC = {\n"
+                        "\t\t\t\t\t\tevery_core_state = {\n"
+                        "\t\t\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t\t\ttransfer_state_to = MAC\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t}",
+                        "\t\t\t\t\tMAC = {\n"
+                        "\t\t\t\t\t\tevery_core_state = {\n"
+                        "\t\t\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t\t\ttransfer_state_to = MAC\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\t\ttarget = MAC\n"
+                        "\t\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+                        "\t\t\t\t\t}",
+                    ),
+                    (
+                        "\t\t\t\t# Croatia\n"
+                        "\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\ttarget = CRO\n"
+                        "\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tevery_state = {\n"
+                        "\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\tOR = {\n"
+                        "\t\t\t\t\t\t\tis_core_of = CRO\n"
+                        "\t\t\t\t\t\t\tis_core_of = BOS\n"
+                        "\t\t\t\t\t\t\tstate = 819\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t\ttransfer_state_to = CRO\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\t# Serbia\n"
+                        "\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\ttarget = SER\n"
+                        "\t\t\t\t\tautonomy_state = AUTONOMY_Militarverwaltung\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tSER = {\n"
+                        "\t\t\t\t\ttransfer_state = 107 # Contested tags need at least 1 state\n"
+                        "\t\t\t\t\tevery_core_state = {\n"
+                        "\t\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t\tset_state_controller_to = SER\n"
+                        "\t\t\t\t\t\tadd_contested_owner = SER\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t}",
+                        "\t\t\t\t# [Shattered Dawn v2.1.0] Transfer CRO/SER territory BEFORE set_autonomy (fixes 0-state loser=SER winner=LUX capitulation)\n"
+                        "\t\t\t\t# Croatia\n"
+                        "\t\t\t\tevery_state = {\n"
+                        "\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\tOR = {\n"
+                        "\t\t\t\t\t\t\tis_core_of = CRO\n"
+                        "\t\t\t\t\t\t\tis_core_of = BOS\n"
+                        "\t\t\t\t\t\t\tstate = 819\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t\ttransfer_state_to = CRO\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\ttarget = CRO\n"
+                        "\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\t# Serbia\n"
+                        "\t\t\t\tSER = {\n"
+                        "\t\t\t\t\ttransfer_state = 107 # Contested tags need at least 1 state\n"
+                        "\t\t\t\t\t107 = { set_state_controller_to = SER }\n"
+                        "\t\t\t\t\tevery_core_state = {\n"
+                        "\t\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t\tset_state_controller_to = SER\n"
+                        "\t\t\t\t\t\tadd_contested_owner = SER\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\ttarget = SER\n"
+                        "\t\t\t\t\tautonomy_state = AUTONOMY_Militarverwaltung\n"
+                        "\t\t\t\t}",
+                    ),
+                    (
+                        "\t\t\t\t# Croatia\n"
+                        "\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\ttarget = CRO\n"
+                        "\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tevery_state = {\n"
+                        "\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\tOR = {\n"
+                        "\t\t\t\t\t\t\tis_core_of = CRO\n"
+                        "\t\t\t\t\t\t\tis_core_of = BOS\n"
+                        "\t\t\t\t\t\t\tstate = 819\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t\ttransfer_state_to = CRO\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\t# Serbia\n"
+                        "\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\ttarget = SER\n"
+                        "\t\t\t\t\tautonomy_state = AUTONOMY_Militarverwaltung\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tSER = {\n"
+                        "\t\t\t\t\tevery_core_state = {\n"
+                        "\t\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t\ttransfer_state_to = SER\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t}",
+                        "\t\t\t\t# [Shattered Dawn v2.1.0] Transfer CRO/SER territory BEFORE set_autonomy (non-Allies branch)\n"
+                        "\t\t\t\t# Croatia\n"
+                        "\t\t\t\tevery_state = {\n"
+                        "\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\tOR = {\n"
+                        "\t\t\t\t\t\t\tis_core_of = CRO\n"
+                        "\t\t\t\t\t\t\tis_core_of = BOS\n"
+                        "\t\t\t\t\t\t\tstate = 819\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t\ttransfer_state_to = CRO\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\ttarget = CRO\n"
+                        "\t\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\t# Serbia\n"
+                        "\t\t\t\tSER = {\n"
+                        "\t\t\t\t\tevery_core_state = {\n"
+                        "\t\t\t\t\t\tlimit = {\n"
+                        "\t\t\t\t\t\t\tis_owned_by = YUG\n"
+                        "\t\t\t\t\t\t}\n"
+                        "\t\t\t\t\t\ttransfer_state_to = SER\n"
+                        "\t\t\t\t\t}\n"
+                        "\t\t\t\t}\n"
+                        "\t\t\t\tset_autonomy = {\n"
+                        "\t\t\t\t\ttarget = SER\n"
+                        "\t\t\t\t\tautonomy_state = AUTONOMY_Militarverwaltung\n"
+                        "\t\t\t\t}",
+                    ),
+                )
+                for old_s, new_s in yug_swaps:
+                    if old_s in new_eblk:
+                        new_eblk = new_eblk.replace(old_s, new_s)
+                if new_eblk != eblk:
+                    new_text = text[: m_yug.start()] + new_eblk + text[e_close + 1 :]
+                    _write_text_meta(fp_yug, new_text, force_bom=False, nl=nl)
+                    patched += 1
+
+    # E4: common/decisions/ITA_decisions.txt (ITA_Invite_Spain_to_the_Latin_Axis — guard dynamic tag_alias SPN)
+    fp_ita = out_mod / "common/decisions/ITA_decisions.txt"
+    if fp_ita.is_file():
+        text, _, nl = _read_text_meta(fp_ita)
+        m_ita = re.search(r"(?m)^[ \t]*ITA_Invite_Spain_to_the_Latin_Axis\s*=\s*\{", text)
+        if m_ita:
+            d_open = text.index("{", m_ita.start())
+            d_close = _find_matching_brace(text, d_open)
+            if d_close > 0:
+                dblk = text[m_ita.start() : d_close + 1]
+                old_spn = (
+                    "\t\tavailable = {\n"
+                    "\t\t\tis_faction_leader = yes\n"
+                    "\t\t\tNOT = {\n"
+                    "\t\t\t\tSPN = {\n"
+                    "\t\t\t\t\tis_in_faction = yes\n"
+                    "\t\t\t\t}\n"
+                    "\t\t\t}\n"
+                    "\t\t\tSPN = {\n"
+                    "\t\t\t\tis_subject = no\n"
+                    "\t\t\t}\n"
+                    "\t\t}\n"
+                    "\t\tcost = 30\n"
+                    "\t\tdays_remove = 10\n"
+                    "\t\tremove_effect = {\n"
+                    "\t\t\tSPN = {\n"
+                    "\t\t\t\tcountry_event = {\n"
+                    "\t\t\t\t\tid = ITA_Political_Tree.10\n"
+                    "\t\t\t\t}\n"
+                    "\t\t\t}\n"
+                    "\t\t}"
+                )
+                new_spn = (
+                    "\t\tavailable = {\n"
+                    "\t\t\tis_faction_leader = yes\n"
+                    "\t\t\t# [Shattered Dawn v2.1.0] Guard dynamic tag_alias SPN before scoping (fixes 200x Act-II Invalid Scope)\n"
+                    "\t\t\tcountry_exists = SPN\n"
+                    "\t\t\tNOT = {\n"
+                    "\t\t\t\tSPN = {\n"
+                    "\t\t\t\t\tis_in_faction = yes\n"
+                    "\t\t\t\t}\n"
+                    "\t\t\t}\n"
+                    "\t\t\tSPN = {\n"
+                    "\t\t\t\tis_subject = no\n"
+                    "\t\t\t}\n"
+                    "\t\t}\n"
+                    "\t\tcost = 30\n"
+                    "\t\tdays_remove = 10\n"
+                    "\t\tremove_effect = {\n"
+                    "\t\t\tif = {\n"
+                    "\t\t\t\tlimit = { country_exists = SPN }\n"
+                    "\t\t\t\tSPN = {\n"
+                    "\t\t\t\t\tcountry_event = {\n"
+                    "\t\t\t\t\t\tid = ITA_Political_Tree.10\n"
+                    "\t\t\t\t\t}\n"
+                    "\t\t\t\t}\n"
+                    "\t\t\t}\n"
+                    "\t\t}"
+                )
+                if old_spn in dblk:
+                    new_text = text[: m_ita.start()] + dblk.replace(old_spn, new_spn, 1) + text[d_close + 1 :]
+                    _write_text_meta(fp_ita, new_text, force_bom=False, nl=nl)
+                    patched += 1
+
+    # E5: events/USA_events.txt (USA_Operation_Husky.0 — hoist Operation_Torch_Successful + country_exists = FFL)
+    fp_usa = out_mod / "events/USA_events.txt"
+    if fp_usa.is_file():
+        text, _, nl = _read_text_meta(fp_usa)
+        m_usa = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*USA_Operation_Husky\.0\b", text)
+        if m_usa:
+            e_open = text.index("{", m_usa.start())
+            e_close = _find_matching_brace(text, e_open)
+            if e_close > 0:
+                eblk = text[m_usa.start() : e_close + 1]
+                old_trig = (
+                    "\ttrigger = {\n"
+                    "\t\tOR = {\n"
+                    "\t\t\ttag = USA\n"
+                    "\t\t\ttag = ENG\n"
+                    "\t\t\ttag = FFL\n"
+                    "\t\t}\n"
+                    "\t\tUSA = {\n"
+                    "\t\t\tis_in_faction_with = ENG\n"
+                    "\t\t}\n"
+                    "\t\tFFL = {\n"
+                    "\t\t\tis_in_faction_with = ENG\n"
+                    "\t\t}\n"
+                    "\t\tis_faction_leader = yes\n"
+                    "\t\thas_war_with = GER\n"
+                    "\t\thas_war_with = ITA\n"
+                    "\t\thas_global_flag = Operation_Torch_Successful\n"
+                    "\t}"
+                )
+                new_trig = (
+                    "\ttrigger = {\n"
+                    "\t\t# [Shattered Dawn v2.1.0] Short-circuit on Operation_Torch_Successful & guard tag_alias FFL (fixes 46x Act-II Invalid Scope)\n"
+                    "\t\thas_global_flag = Operation_Torch_Successful\n"
+                    "\t\tis_faction_leader = yes\n"
+                    "\t\thas_war_with = GER\n"
+                    "\t\thas_war_with = ITA\n"
+                    "\t\tcountry_exists = FFL\n"
+                    "\t\tOR = {\n"
+                    "\t\t\ttag = USA\n"
+                    "\t\t\ttag = ENG\n"
+                    "\t\t\ttag = FFL\n"
+                    "\t\t}\n"
+                    "\t\tUSA = {\n"
+                    "\t\t\tis_in_faction_with = ENG\n"
+                    "\t\t}\n"
+                    "\t\tFFL = {\n"
+                    "\t\t\tis_in_faction_with = ENG\n"
+                    "\t\t}\n"
+                    "\t}"
+                )
+                if old_trig in eblk:
+                    new_text = text[: m_usa.start()] + eblk.replace(old_trig, new_trig, 1) + text[e_close + 1 :]
+                    _write_text_meta(fp_usa, new_text, force_bom=False, nl=nl)
+                    patched += 1
+
+    return patched
+
+
+def _verify_v210_europe_and_act2_fixes(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+
+    # E1: GER_Anschluss.6
+    fp_ger = out_mod / "events/GER_events.txt"
+    if fp_ger.is_file():
+        text, has_bom, _ = _read_text_meta(fp_ger)
+        if has_bom:
+            errs.append("events/GER_events.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        m_ans = re.search(r"(?m)^news_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Anschluss\.6\b", nc)
+        if m_ans:
+            e_close = _find_matching_brace(nc, nc.index("{", m_ans.start()))
+            if e_close > 0:
+                eblk = nc[m_ans.start() : e_close + 1]
+                ann_idx = eblk.find("annex_country")
+                core_idx = eblk.find("add_core_of = GER")
+                if ann_idx < 0 or core_idx < 0 or core_idx > ann_idx:
+                    errs.append("Unpatched events/GER_events.txt: GER_Anschluss.6 missing add_core_of = GER before annex_country")
+                else:
+                    pre_ann = eblk[:ann_idx]
+                    missing_st = [str(sid) for sid in _AUS_CORE_STATES_1933 if not re.search(rf"\bstate\s*=\s*{sid}\b", pre_ann)]
+                    if missing_st:
+                        errs.append(f"Unpatched events/GER_events.txt: GER_Anschluss.6 missing Austrian core states: {', '.join(missing_st)}")
+
+    # E2: _War_Room_Operations_decisions.txt
+    fp_wr = out_mod / "common/decisions/_War_Room_Operations_decisions.txt"
+    if fp_wr.is_file():
+        text, has_bom, _ = _read_text_meta(fp_wr)
+        if has_bom:
+            errs.append("common/decisions/_War_Room_Operations_decisions.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        m_bar = re.search(r"(?m)^[ \t]*operation_barbarossa_decision_launch_operation\s*=\s*\{", nc)
+        if m_bar:
+            b_close = _find_matching_brace(nc, nc.index("{", m_bar.start()))
+            if b_close > 0:
+                blk = nc[m_bar.start() : b_close + 1]
+                if "date > 1941.8.1" in blk or "date > 1941.6.15" not in blk or "add = 2500" not in blk:
+                    errs.append(
+                        "Unpatched _War_Room_Operations_decisions.txt: operation_barbarossa_decision_launch_operation missing June 1941 / add = 2500"
+                    )
+
+    # E3: events/YUG_events.txt
+    fp_yug = out_mod / "events/YUG_events.txt"
+    if fp_yug.is_file():
+        text, has_bom, _ = _read_text_meta(fp_yug)
+        if has_bom:
+            errs.append("events/YUG_events.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        m_yug = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*YUG_Capitulation\.1\b", nc)
+        if m_yug:
+            e_close = _find_matching_brace(nc, nc.index("{", m_yug.start()))
+            if e_close > 0:
+                eblk = nc[m_yug.start() : e_close + 1]
+                if re.search(r"set_autonomy\s*=\s*\{\s*target\s*=\s*CRO\b[^{}]*\}\s*every_state\s*=\s*\{", eblk, re.S):
+                    errs.append("Unpatched events/YUG_events.txt: YUG_Capitulation.1 still calls set_autonomy(CRO) before state transfer")
+                if re.search(r"set_autonomy\s*=\s*\{\s*target\s*=\s*SER\b[^{}]*\}\s*SER\s*=\s*\{", eblk, re.S):
+                    errs.append("Unpatched events/YUG_events.txt: YUG_Capitulation.1 still calls set_autonomy(SER) before state transfer")
+                if re.search(r"set_autonomy\s*=\s*\{\s*target\s*=\s*MNT\b[^{}]*\}\s*MNT\s*=\s*\{", eblk, re.S):
+                    errs.append("Unpatched events/YUG_events.txt: YUG_Capitulation.1 still calls set_autonomy(MNT) before state transfer")
+                if re.search(r"set_autonomy\s*=\s*\{\s*target\s*=\s*MAC\b[^{}]*\}\s*MAC\s*=\s*\{", eblk, re.S):
+                    errs.append("Unpatched events/YUG_events.txt: YUG_Capitulation.1 still calls set_autonomy(MAC) before state transfer")
+
+    # E4: common/decisions/ITA_decisions.txt
+    fp_ita = out_mod / "common/decisions/ITA_decisions.txt"
+    if fp_ita.is_file():
+        text, has_bom, _ = _read_text_meta(fp_ita)
+        if has_bom:
+            errs.append("common/decisions/ITA_decisions.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        m_ita = re.search(r"(?m)^[ \t]*ITA_Invite_Spain_to_the_Latin_Axis\s*=\s*\{", nc)
+        if m_ita:
+            d_close = _find_matching_brace(nc, nc.index("{", m_ita.start()))
+            if d_close > 0:
+                dblk = nc[m_ita.start() : d_close + 1]
+                m_av = re.search(r"\bavailable\s*=\s*\{", dblk)
+                if m_av:
+                    av_close = _find_matching_brace(dblk, dblk.index("{", m_av.start()))
+                    if av_close > 0:
+                        av_blk = dblk[m_av.start() : av_close + 1]
+                        guard_i = av_blk.find("country_exists = SPN")
+                        spn_i = av_blk.find("SPN = {")
+                        if guard_i < 0 or (spn_i >= 0 and guard_i > spn_i):
+                            errs.append(
+                                "Unpatched common/decisions/ITA_decisions.txt: ITA_Invite_Spain_to_the_Latin_Axis missing country_exists = SPN before SPN = {"
+                            )
+
+    # E5: events/USA_events.txt
+    fp_usa = out_mod / "events/USA_events.txt"
+    if fp_usa.is_file():
+        text, has_bom, _ = _read_text_meta(fp_usa)
+        if has_bom:
+            errs.append("events/USA_events.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        m_usa = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*USA_Operation_Husky\.0\b", nc)
+        if m_usa:
+            e_close = _find_matching_brace(nc, nc.index("{", m_usa.start()))
+            if e_close > 0:
+                eblk = nc[m_usa.start() : e_close + 1]
+                m_tr = re.search(r"\btrigger\s*=\s*\{", eblk)
+                if m_tr:
+                    tr_close = _find_matching_brace(eblk, eblk.index("{", m_tr.start()))
+                    if tr_close > 0:
+                        tr_blk = eblk[m_tr.start() : tr_close + 1]
+                        torch_i = tr_blk.find("has_global_flag = Operation_Torch_Successful")
+                        ffl_guard_i = tr_blk.find("country_exists = FFL")
+                        ffl_scope_i = tr_blk.find("FFL = {")
+                        if (
+                            torch_i < 0
+                            or ffl_guard_i < 0
+                            or (ffl_scope_i >= 0 and (torch_i > ffl_scope_i or ffl_guard_i > ffl_scope_i))
+                        ):
+                            errs.append(
+                                "Unpatched events/USA_events.txt: USA_Operation_Husky.0 missing hoisted Operation_Torch_Successful / country_exists = FFL before FFL = {"
+                            )
+
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 15 (v2.1.0 Autonomy Loc): Disambiguate shadowed replace/autonomy_l_*.yml
+# ---------------------------------------------------------------------------
+
+_AUTONOMY_REPLACE_LOC_PATCHES: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
+    (
+        "localisation/simp_chinese/replace/autonomy_l_simp_chinese.yml",
+        (
+            (' AUTONOMY_Marionettenstaat: "傀儡国"', ' AUTONOMY_Marionettenstaat: "轴心附庸政权"'),
+            (' AUTONOMY_Clique: "军阀"', ' AUTONOMY_Clique: "军阀派系"'),
+        ),
+    ),
+    (
+        "localisation/english/replace/autonomy_l_english.yml",
+        (
+            (' AUTONOMY_Clique: "Clique"', ' AUTONOMY_Clique: "Warlord Clique"'),
+        ),
+    ),
+)
+
+
+def _patch_autonomy_replace_loc(out_mod: Path) -> int:
+    """Update shadowed autonomy keys directly in DH replace/autonomy_l_*.yml (preserves UTF-8 BOM)."""
+    patched = 0
+    for rel, pairs in _AUTONOMY_REPLACE_LOC_PATCHES:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, _, nl = _read_text_meta(fp)
+        new_text = text
+        for old_ln, new_ln in pairs:
+            if old_ln in new_text:
+                new_text = new_text.replace(old_ln, new_ln, 1)
+        if new_text != text:
+            _write_text_meta(fp, new_text, force_bom=True, nl=nl)
+            patched += 1
+    return patched
+
+
+def _verify_autonomy_replace_loc(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, pairs in _AUTONOMY_REPLACE_LOC_PATCHES:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if not has_bom:
+            errs.append(f"{rel} missing UTF-8 BOM")
+        for old_ln, new_ln in pairs:
+            if old_ln in text:
+                key = old_ln.strip().split(":", 1)[0]
+                errs.append(f"Unpatched {rel}: {key} still shadowed by legacy duplicate string")
+            elif new_ln not in text:
+                key = new_ln.strip().split(":", 1)[0]
+                errs.append(f"{rel}: missing disambiguated value for {key}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 17 (v2.2.0 Colonial Split Compatibility):
+#   Idempotent adaptation of upstream DH events so 1933 colonial subjects
+#   (ALG, SYR, LBA, ERI, SOM, AEF, SUD, PGR, ADN, TWG, KWT, NYO, BNB, BRM)
+#   never break historical DH triggers or effects:
+#     17a. events/FRA_events.txt (4 hunks: FRA_Front_Populaire_1936.8, FRA_Hatay.1,
+#          FRA_Africa_Commission.3, FFL_Operation_Torch.4)
+#     17b. events/ITA_events.txt (5 hunks: ITA_Ethiopian_War.33, ITA_Colonial.4,
+#          ITA_Colonial.5, ITA_Libyan_Concessions.1, ITA_Libyan_Concessions.2)
+#     17c. events/_UN_events.txt (2 hunks: PGR & ADN liberation + UN membership)
+#     17d. events/JAP_events.txt (2 hunks: JAP_Surrender.1 TWG/KWT/NYO,
+#          JAP_Surrender.2 BNB)
+#     17e. events/ENG_events.txt (1 hunk: ENG_Indian_Reform.2 BRM exists guard)
+# ---------------------------------------------------------------------------
+
+def _locate_event_span(text: str, event_id: str) -> tuple[int, int] | None:
+    """Locate (start_idx, end_idx_inclusive) of top-level country_event/news_event definition by id."""
+    pat = re.compile(
+        rf"(?m)^(?:country_event|news_event|state_event)\s*=\s*\{{[^\n]*\n[ \t]*id\s*=\s*{re.escape(event_id)}\b"
+    )
+    m = pat.search(text)
+    if not m:
+        return None
+    open_idx = text.index("{", m.start())
+    close_idx = _find_matching_brace(text, open_idx)
+    if close_idx < 0:
+        return None
+    return m.start(), close_idx
+
+
+def _transform_event_block(text: str, event_id: str, fn) -> str:
+    span = _locate_event_span(text, event_id)
+    if span is None:
+        return text
+    s, e = span
+    blk = text[s : e + 1]
+    new_blk = fn(blk)
+    if new_blk == blk:
+        return text
+    return text[:s] + new_blk + text[e + 1 :]
+
+
+def _patch_v220_colonial_events(out_mod: Path) -> int:
+    patched = 0
+
+    # --- 17a. events/FRA_events.txt (4 hunks) ---
+    fp_fra = out_mod / "events/FRA_events.txt"
+    if fp_fra.is_file():
+        text, _, nl = _read_text_meta(fp_fra)
+        new_text = text
+
+        def _fra_fp8(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"([ \t]*)every_owned_state\s*=\s*\{\s*\n"
+                r"[ \t]*limit\s*=\s*\{\s*\n"
+                r"[ \t]*is_core_of\s*=\s*ALG\s*\n"
+                r"[ \t]*\}\s*\n"
+                r"[ \t]*add_dynamic_modifier\s*=\s*\{\s*modifier\s*=\s*FRA_Integrated_Algeria\s*\}\s*\n"
+                r"[ \t]*\}",
+                (
+                    r"\1# [DHGE-v220-col] Support ALG as colonial subject of FRA\n"
+                    r"\1every_state = {\n"
+                    r"\1\tlimit = {\n"
+                    r"\1\t\tis_core_of = ALG\n"
+                    r"\1\t\tOR = {\n"
+                    r"\1\t\t\tis_owned_by = ROOT\n"
+                    r"\1\t\t\tOWNER = { is_subject_of = ROOT }\n"
+                    r"\1\t\t}\n"
+                    r"\1\t}\n"
+                    r"\1\tadd_dynamic_modifier = { modifier = FRA_Integrated_Algeria }\n"
+                    r"\1}"
+                ),
+                blk,
+                count=1,
+            )
+
+        def _fra_hatay1(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"(?m)^([ \t]*)owns_state\s*=\s*803[ \t]*$",
+                (
+                    r"\1# [DHGE-v220-col] Support SYR holding 803 as French subject\n"
+                    r"\1OR = {\n"
+                    r"\1\towns_state = 803\n"
+                    r"\1\tSYR = { is_subject_of = FRA owns_state = 803 }\n"
+                    r"\1}"
+                ),
+                blk,
+                count=1,
+            )
+
+        def _fra_ac3(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"([ \t]*)annex_country\s*=\s*\{\s*\n"
+                r"[ \t]*target\s*=\s*ALG\s*\n"
+                r"[ \t]*transfer_troops\s*=\s*yes\s*\n"
+                r"[ \t]*\}\s*\n"
+                r"[ \t]*set_capital\s*=\s*\{\s*state\s*=\s*459\s*\}",
+                (
+                    r"\1# [DHGE-v220-col] Guard ALG annex for CPU-Saver compatibility\n"
+                    r"\1if = {\n"
+                    r"\1\tlimit = { country_exists = ALG }\n"
+                    r"\1\tannex_country = {\n"
+                    r"\1\t\ttarget = ALG\n"
+                    r"\1\t\ttransfer_troops = yes\n"
+                    r"\1\t}\n"
+                    r"\1}\n"
+                    r"\1if = {\n"
+                    r"\1\tlimit = { owns_state = 459 }\n"
+                    r"\1\tset_capital = { state = 459 }\n"
+                    r"\1}"
+                ),
+                blk,
+                count=1,
+            )
+
+        def _fra_torch4(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"([ \t]*)set_capital\s*=\s*\{\s*\n"
+                r"[ \t]*state\s*=\s*459[^\n]*\n"
+                r"[ \t]*\}",
+                (
+                    r"\1# [DHGE-v220-col] Ensure FFL owns 459 before moving capital to Algiers\n"
+                    r"\1if = {\n"
+                    r"\1\tlimit = { ALG = { exists = yes OR = { is_subject_of = VIC is_subject_of = FFL } } }\n"
+                    r"\1\tannex_country = { target = ALG transfer_troops = yes }\n"
+                    r"\1}\n"
+                    r"\1if = {\n"
+                    r"\1\tlimit = { owns_state = 459 }\n"
+                    r"\1\tset_capital = { state = 459 }\n"
+                    r"\1}"
+                ),
+                blk,
+                count=1,
+            )
+
+        new_text = _transform_event_block(new_text, "FRA_Front_Populaire_1936.8", _fra_fp8)
+        new_text = _transform_event_block(new_text, "FRA_Hatay.1", _fra_hatay1)
+        new_text = _transform_event_block(new_text, "FRA_Africa_Commission.3", _fra_ac3)
+        new_text = _transform_event_block(new_text, "FFL_Operation_Torch.4", _fra_torch4)
+        if new_text != text:
+            _write_text_meta(fp_fra, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 17b. events/ITA_events.txt (5 hunks) ---
+    fp_ita = out_mod / "events/ITA_events.txt"
+    if fp_ita.is_file():
+        text, _, nl = _read_text_meta(fp_ita)
+        new_text = text
+
+        def _ita_eth33(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"([ \t]*)every_owned_state\s*=\s*\{\s*\n"
+                r"[ \t]*limit\s*=\s*\{\s*\n"
+                r"[ \t]*is_core_of\s*=\s*SOM[ \t]*\n"
+                r"[ \t]*\}",
+                (
+                    r"\1# [DHGE-v220-col] Support SOM as Italian Governatorato subject\n"
+                    r"\1every_state = {\n"
+                    r"\1\tlimit = {\n"
+                    r"\1\t\tis_core_of = SOM\n"
+                    r"\1\t\tOR = {\n"
+                    r"\1\t\t\tis_owned_by = ROOT\n"
+                    r"\1\t\t\tOWNER = { is_subject_of = ROOT }\n"
+                    r"\1\t\t}\n"
+                    r"\1\t}"
+                ),
+                blk,
+                count=1,
+            )
+
+        def _ita_col4(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"([ \t]*)every_owned_state\s*=\s*\{\s*\n"
+                r"[ \t]*limit\s*=\s*\{\s*\n"
+                r"[ \t]*is_core_of\s*=\s*LBA[ \t]*\n"
+                r"[ \t]*impassable\s*=\s*no[ \t]*\n"
+                r"[ \t]*\}\s*\n"
+                r"[ \t]*add_compliance\s*=\s*10[ \t]*\n"
+                r"[ \t]*\}",
+                (
+                    r"\1# [DHGE-v220-col] Support LBA as Italian Governatorato subject\n"
+                    r"\1every_state = {\n"
+                    r"\1\tlimit = {\n"
+                    r"\1\t\tis_core_of = LBA\n"
+                    r"\1\t\timpassable = no\n"
+                    r"\1\t\tOR = {\n"
+                    r"\1\t\t\tis_owned_by = ROOT\n"
+                    r"\1\t\t\tOWNER = { is_subject_of = ROOT }\n"
+                    r"\1\t\t}\n"
+                    r"\1\t}\n"
+                    r"\1\tadd_compliance = 10\n"
+                    r"\1}\n"
+                    r"\1if = {\n"
+                    r"\1\tlimit = { LBA = { is_subject_of = ROOT } }\n"
+                    r"\1\tLBA = { add_stability = 0.05 }\n"
+                    r"\1}"
+                ),
+                blk,
+                count=1,
+            )
+
+        def _ita_col5(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"([ \t]*)if\s*=\s*\{\s*\n"
+                r"[ \t]*limit\s*=\s*\{\s*\n"
+                r"[ \t]*is_owned_by\s*=\s*ITA[ \t]*\n"
+                r"[ \t]*\}\s*\n"
+                r"[ \t]*transfer_state_to\s*=\s*AOI",
+                (
+                    r"\1if = {\n"
+                    r"\1\tlimit = {\n"
+                    r"\1\t\t# [DHGE-v220-col] Merge ERI & SOM subjects into AOI on Ethiopia victory\n"
+                    r"\1\t\tOR = {\n"
+                    r"\1\t\t\tis_owned_by = ITA\n"
+                    r"\1\t\t\tis_owned_by = ERI\n"
+                    r"\1\t\t\tis_owned_by = SOM\n"
+                    r"\1\t\t}\n"
+                    r"\1\t\tOWNER = {\n"
+                    r"\1\t\t\tOR = {\n"
+                    r"\1\t\t\t\ttag = ITA\n"
+                    r"\1\t\t\t\tis_subject_of = ITA\n"
+                    r"\1\t\t\t}\n"
+                    r"\1\t\t}\n"
+                    r"\1\t}\n"
+                    r"\1\ttransfer_state_to = AOI"
+                ),
+                blk,
+                count=1,
+            )
+
+        def _ita_lib1(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            blk2 = re.sub(
+                r"([ \t]*)ENG\s*=\s*\{\s*\n"
+                r"[ \t]*owns_state\s*=\s*853[ \t]*\n"
+                r"[ \t]*\}",
+                (
+                    r"\1# [DHGE-v220-col] Support SUD holding 853 as British subject\n"
+                    r"\1OR = {\n"
+                    r"\1\tENG = { owns_state = 853 }\n"
+                    r"\1\tSUD = { is_subject_of = ENG owns_state = 853 }\n"
+                    r"\1}"
+                ),
+                blk,
+                count=1,
+            )
+            blk2 = re.sub(
+                r"(?m)^([ \t]*)transfer_state\s*=\s*853[ \t]*$",
+                (
+                    r"\1# [DHGE-v220-col] Route Sarra (853) to LBA when active as ITA subject\n"
+                    r"\1if = {\n"
+                    r"\1\tlimit = { LBA = { exists = yes is_subject_of = ITA } }\n"
+                    r"\1\tLBA = { transfer_state = 853 }\n"
+                    r"\1}\n"
+                    r"\1else = {\n"
+                    r"\1\ttransfer_state = 853\n"
+                    r"\1}"
+                ),
+                blk2,
+                count=1,
+            )
+            return blk2
+
+        def _ita_lib2(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            blk2 = re.sub(
+                r"([ \t]*)FRA\s*=\s*\{\s*\n"
+                r"[ \t]*owns_state\s*=\s*854[ \t]*\n"
+                r"[ \t]*\}",
+                (
+                    r"\1# [DHGE-v220-col] Support AEF holding 854 as French subject\n"
+                    r"\1OR = {\n"
+                    r"\1\tFRA = { owns_state = 854 }\n"
+                    r"\1\tAEF = { is_subject_of = FRA owns_state = 854 }\n"
+                    r"\1}"
+                ),
+                blk,
+                count=1,
+            )
+            blk2 = re.sub(
+                r"(?m)^([ \t]*)transfer_state\s*=\s*854[ \t]*$",
+                (
+                    r"\1# [DHGE-v220-col] Route Aouzou (854) to LBA when active as ITA subject\n"
+                    r"\1if = {\n"
+                    r"\1\tlimit = { LBA = { exists = yes is_subject_of = ITA } }\n"
+                    r"\1\tLBA = { transfer_state = 854 }\n"
+                    r"\1}\n"
+                    r"\1else = {\n"
+                    r"\1\ttransfer_state = 854\n"
+                    r"\1}"
+                ),
+                blk2,
+                count=1,
+            )
+            return blk2
+
+        new_text = _transform_event_block(new_text, "ITA_Ethiopian_War.33", _ita_eth33)
+        new_text = _transform_event_block(new_text, "ITA_Colonial.4", _ita_col4)
+        new_text = _transform_event_block(new_text, "ITA_Colonial.5", _ita_col5)
+        new_text = _transform_event_block(new_text, "ITA_Libyan_Concessions.1", _ita_lib1)
+        new_text = _transform_event_block(new_text, "ITA_Libyan_Concessions.2", _ita_lib2)
+        if new_text != text:
+            _write_text_meta(fp_ita, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 17c. events/_UN_events.txt (2 hunks: PGR & ADN parity) ---
+    fp_un = out_mod / "events/_UN_events.txt"
+    if fp_un.is_file():
+        text, _, nl = _read_text_meta(fp_un)
+        new_text = text
+        if "[DHGE-v220-col]" not in new_text:
+            # Both UN decolonization OR blocks list BHR / KUW / QAT / UAE sequentially
+            new_text = re.sub(
+                r"(?m)^([ \t]*tag\s*=\s*BHR[ \t]*\n"
+                r"[ \t]*tag\s*=\s*KUW[ \t]*\n"
+                r"[ \t]*tag\s*=\s*QAT[ \t]*\n"
+                r"([ \t]*)tag\s*=\s*UAE[ \t]*)$",
+                (
+                    r"\1\n"
+                    r"\2# [DHGE-v220-col] Consolidated Gulf (PGR) & Aden (ADN) UN parity\n"
+                    r"\2tag = PGR\n"
+                    r"\2tag = ADN"
+                ),
+                new_text,
+            )
+        if new_text != text:
+            _write_text_meta(fp_un, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 17d. events/JAP_events.txt (2 hunks: JAP_Surrender.1 & JAP_Surrender.2) ---
+    fp_jap = out_mod / "events/JAP_events.txt"
+    if fp_jap.is_file():
+        text, _, nl = _read_text_meta(fp_jap)
+        new_text = text
+
+        def _jap_surr1(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"(?m)^([ \t]*)# Kuril Islands and Sakhalin[ \t]*$",
+                (
+                    r"\1# [DHGE-v220-col] Resolve Japanese colonial subjects (TWG, KWT, NYO) on surrender\n"
+                    r"\1hidden_effect = {\n"
+                    r"\1\tif = {\n"
+                    r"\1\t\tlimit = { TWG = { exists = yes is_subject_of = JAP } CHI = { exists = yes } }\n"
+                    r"\1\t\tCHI = { annex_country = { target = TWG transfer_troops = no } }\n"
+                    r"\1\t}\n"
+                    r"\1\tif = {\n"
+                    r"\1\t\tlimit = { KWT = { exists = yes is_subject_of = JAP } CHI = { exists = yes } }\n"
+                    r"\1\t\tCHI = { transfer_state = 745 }\n"
+                    r"\1\t}\n"
+                    r"\1\tif = {\n"
+                    r"\1\t\tlimit = { NYO = { exists = yes is_subject_of = JAP } USA = { exists = yes has_war_with = JAP } }\n"
+                    r"\1\t\tUSA = { set_autonomy = { target = NYO autonomy_state = DHGE_AUTONOMY_UN_Trusteeship end_wars = no end_civil_wars = no } }\n"
+                    r"\1\t}\n"
+                    r"\1}\n"
+                    r"\1# Kuril Islands and Sakhalin"
+                ),
+                blk,
+                count=1,
+            )
+
+        def _jap_surr2(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"([ \t]*if\s*=\s*\{\s*\n"
+                r"[ \t]*limit\s*=\s*\{\s*\n"
+                r"[ \t]*SWK\s*=\s*\{\s*is_subject_of\s*=\s*ROOT\s*\}\s*\n"
+                r"[ \t]*\}\s*\n"
+                r"[ \t]*country_event\s*=\s*\{\s*id\s*=\s*SWK_Dissolution\.1[^\n]*\}\s*\n"
+                r"([ \t]*)\})",
+                (
+                    r"\1\n"
+                    r"\2# [DHGE-v220-col] Restore BNB if seized by JAP before surrender\n"
+                    r"\2if = {\n"
+                    r"\2\tlimit = { BNB = { exists = yes is_subject_of = JAP } }\n"
+                    r"\2\tset_autonomy = { target = BNB autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no }\n"
+                    r"\2}"
+                ),
+                blk,
+                count=1,
+            )
+
+        new_text = _transform_event_block(new_text, "JAP_Surrender.1", _jap_surr1)
+        new_text = _transform_event_block(new_text, "JAP_Surrender.2", _jap_surr2)
+        if new_text != text:
+            _write_text_meta(fp_jap, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 17e. events/ENG_events.txt (1 hunk: ENG_Indian_Reform.2 BRM guard) ---
+    fp_eng = out_mod / "events/ENG_events.txt"
+    if fp_eng.is_file():
+        text, _, nl = _read_text_meta(fp_eng)
+        new_text = text
+
+        def _eng_ind2(blk: str) -> str:
+            if "[DHGE-v220-col]" in blk:
+                return blk
+            return re.sub(
+                r"([ \t]*)set_autonomy\s*=\s*\{\s*\n"
+                r"[ \t]*target\s*=\s*BRM\s*\n"
+                r"[ \t]*autonomy_state\s*=\s*AUTONOMY_Colony\s*\n"
+                r"[ \t]*\}\s*\n"
+                r"[ \t]*BRM\s*=\s*\{\s*\n"
+                r"[ \t]*every_core_state\s*=\s*\{\s*\n"
+                r"[ \t]*limit\s*=\s*\{\s*\n"
+                r"[ \t]*is_owned_by\s*=\s*RAJ\s*\n"
+                r"[ \t]*\}\s*\n"
+                r"[ \t]*transfer_state_to\s*=\s*BRM\s*\n"
+                r"[ \t]*\}\s*\n"
+                r"[ \t]*\}",
+                (
+                    r"\1# [DHGE-v220-col] Guard Burma separation when already split by DHGE_col.1\n"
+                    r"\1if = {\n"
+                    r"\1\tlimit = { BRM = { exists = no } }\n"
+                    r"\1\tBRM = {\n"
+                    r"\1\t\tevery_core_state = {\n"
+                    r"\1\t\t\tlimit = {\n"
+                    r"\1\t\t\t\tis_owned_by = RAJ\n"
+                    r"\1\t\t\t}\n"
+                    r"\1\t\t\ttransfer_state_to = BRM\n"
+                    r"\1\t\t}\n"
+                    r"\1\t}\n"
+                    r"\1\tset_autonomy = {\n"
+                    r"\1\t\ttarget = BRM\n"
+                    r"\1\t\tautonomy_state = AUTONOMY_Colony\n"
+                    r"\1\t}\n"
+                    r"\1}"
+                ),
+                blk,
+                count=1,
+            )
+
+        new_text = _transform_event_block(new_text, "ENG_Indian_Reform.2", _eng_ind2)
+        if new_text != text:
+            _write_text_meta(fp_eng, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    return patched
+
+
+def _verify_v220_colonial_events(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+
+    def _ev_nc(text: str, event_id: str) -> str | None:
+        span = _locate_event_span(text, event_id)
+        if span is None:
+            return None
+        return _strip_comments(text[span[0] : span[1] + 1])
+
+    # 17a. events/FRA_events.txt
+    fp_fra = out_mod / "events/FRA_events.txt"
+    if fp_fra.is_file():
+        text, has_bom, _ = _read_text_meta(fp_fra)
+        if has_bom:
+            errs.append("events/FRA_events.txt must not have UTF-8 BOM")
+        b = _ev_nc(text, "FRA_Front_Populaire_1936.8")
+        if b is not None and "OWNER = { is_subject_of = ROOT }" not in b:
+            errs.append("Unpatched FRA_events.txt: FRA_Front_Populaire_1936.8 missing ALG subject scope")
+        b = _ev_nc(text, "FRA_Hatay.1")
+        if b is not None and "SYR = { is_subject_of = FRA owns_state = 803 }" not in b:
+            errs.append("Unpatched FRA_events.txt: FRA_Hatay.1 missing SYR 803 subject trigger")
+        b = _ev_nc(text, "FRA_Africa_Commission.3")
+        if b is not None and "country_exists = ALG" not in b:
+            errs.append("Unpatched FRA_events.txt: FRA_Africa_Commission.3 missing country_exists = ALG guard")
+        b = _ev_nc(text, "FFL_Operation_Torch.4")
+        if b is not None and "owns_state = 459" not in b:
+            errs.append("Unpatched FRA_events.txt: FFL_Operation_Torch.4 missing ALG/459 capital guard")
+
+    # 17b. events/ITA_events.txt
+    fp_ita = out_mod / "events/ITA_events.txt"
+    if fp_ita.is_file():
+        text, has_bom, _ = _read_text_meta(fp_ita)
+        if has_bom:
+            errs.append("events/ITA_events.txt must not have UTF-8 BOM")
+        b = _ev_nc(text, "ITA_Ethiopian_War.33")
+        if b is not None and "OWNER = { is_subject_of = ROOT }" not in b:
+            errs.append("Unpatched ITA_events.txt: ITA_Ethiopian_War.33 missing SOM subject scope")
+        b = _ev_nc(text, "ITA_Colonial.4")
+        if b is not None and "OWNER = { is_subject_of = ROOT }" not in b:
+            errs.append("Unpatched ITA_events.txt: ITA_Colonial.4 missing LBA subject scope")
+        b = _ev_nc(text, "ITA_Colonial.5")
+        if b is not None and ("is_owned_by = ERI" not in b or "is_owned_by = SOM" not in b):
+            errs.append("Unpatched ITA_events.txt: ITA_Colonial.5 missing ERI/SOM AOI merge")
+        b = _ev_nc(text, "ITA_Libyan_Concessions.1")
+        if b is not None and ("SUD = { is_subject_of = ENG owns_state = 853 }" not in b or "LBA = { transfer_state = 853 }" not in b):
+            errs.append("Unpatched ITA_events.txt: ITA_Libyan_Concessions.1 missing SUD/LBA 853 support")
+        b = _ev_nc(text, "ITA_Libyan_Concessions.2")
+        if b is not None and ("AEF = { is_subject_of = FRA owns_state = 854 }" not in b or "LBA = { transfer_state = 854 }" not in b):
+            errs.append("Unpatched ITA_events.txt: ITA_Libyan_Concessions.2 missing AEF/LBA 854 support")
+
+    # 17c. events/_UN_events.txt
+    fp_un = out_mod / "events/_UN_events.txt"
+    if fp_un.is_file():
+        text, has_bom, _ = _read_text_meta(fp_un)
+        if has_bom:
+            errs.append("events/_UN_events.txt must not have UTF-8 BOM")
+        nc = _strip_comments(text)
+        bhr_blocks = len(re.findall(r"tag\s*=\s*BHR\s+tag\s*=\s*KUW\s+tag\s*=\s*QAT\s+tag\s*=\s*UAE", nc))
+        if bhr_blocks > 0:
+            pgr_cnt = len(re.findall(r"\btag\s*=\s*PGR\b", nc))
+            adn_cnt = len(re.findall(r"\btag\s*=\s*ADN\b", nc))
+            if pgr_cnt < bhr_blocks or adn_cnt < bhr_blocks:
+                errs.append(
+                    f"Unpatched events/_UN_events.txt: expected >= {bhr_blocks} PGR/ADN entries, found PGR={pgr_cnt}, ADN={adn_cnt}"
+                )
+
+    # 17d. events/JAP_events.txt
+    fp_jap = out_mod / "events/JAP_events.txt"
+    if fp_jap.is_file():
+        text, has_bom, _ = _read_text_meta(fp_jap)
+        if has_bom:
+            errs.append("events/JAP_events.txt must not have UTF-8 BOM")
+        b = _ev_nc(text, "JAP_Surrender.1")
+        if b is not None and "# Kuril Islands and Sakhalin" in text:
+            if "target = TWG" not in b or "transfer_state = 745" not in b or "target = NYO" not in b:
+                errs.append("Unpatched JAP_events.txt: JAP_Surrender.1 missing TWG/KWT/NYO surrender resolution")
+        b = _ev_nc(text, "JAP_Surrender.2")
+        if b is not None and "SWK_Dissolution.1" in b and "target = BNB" not in b:
+            errs.append("Unpatched JAP_events.txt: JAP_Surrender.2 missing BNB restoration guard")
+
+    # 17e. events/ENG_events.txt
+    fp_eng = out_mod / "events/ENG_events.txt"
+    if fp_eng.is_file():
+        text, has_bom, _ = _read_text_meta(fp_eng)
+        if has_bom:
+            errs.append("events/ENG_events.txt must not have UTF-8 BOM")
+        b = _ev_nc(text, "ENG_Indian_Reform.2")
+        if b is not None and "BRM = { exists = no }" not in b:
+            errs.append("Unpatched ENG_events.txt: ENG_Indian_Reform.2 missing BRM = { exists = no } guard")
+
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 18 (v2.2.1 Europe — Barbarossa War Room Launch & Greece Partition Guard):
+#   - 18a (E-1): common/decisions/_War_Room_Operations_decisions.txt
+#       * war_room_operation_category_7: cut off 33 optional prep decisions at
+#         1941.5.15 (1941.4.20 for 50d protracted war), raise mandatory
+#         otto & aufbau_ost to factor = 2000, launch_operation to add = 2500.
+#   - 18b (E-2): common/scripted_effects/_War_Room_Operations_scripted_effects.txt
+#       * log = "DHGE_WAR_ROOM_BARBAROSSA_LAUNCH date=[GetDateText]" on Op 7 launch.
+#   - 18c (E-3): events/ITA_events.txt
+#       * ITA_Invasion_of_Greece.4 trigger guard NOT = { has_global_flag = DHGE_greece_tripartite_partition_done }.
+#   - 18d (Patch 18-C, v2.2.2): common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt
+#       * Belt-and-suspenders OR = { is_ai = yes AND = { ... } } money guard on initiate_aufbau_ost (humans unaffected).
+# ---------------------------------------------------------------------------
+
+def _locate_named_block(text: str, key: str, *, indent_pattern: str = r"[ \t]*") -> tuple[int, int] | None:
+    m = re.search(rf"(?m)^{indent_pattern}{re.escape(key)}\s*=\s*\{{", text)
+    if not m:
+        return None
+    open_idx = text.index("{", m.start())
+    close_idx = _find_matching_brace(text, open_idx)
+    if close_idx < 0:
+        return None
+    return m.start(), close_idx
+
+
+def _replace_named_block(text: str, key: str, replacement: str, *, indent_pattern: str = "") -> str:
+    span = _locate_named_block(text, key, indent_pattern=indent_pattern)
+    if span is None:
+        return text
+    s, e = span
+    if text[s : e + 1] == replacement:
+        return text
+    return text[:s] + replacement + text[e + 1 :]
+
+
+def _patch_v221_europe_barbarossa_and_greece(out_mod: Path) -> int:
+    patched = 0
+
+    # --- 18a (E-1): common/decisions/_War_Room_Operations_decisions.txt ---
+    fp_wr = out_mod / "common/decisions/_War_Room_Operations_decisions.txt"
+    if fp_wr.is_file():
+        text, _, nl = _read_text_meta(fp_wr)
+        new_text = _upgrade_barbarossa_launch_ai(text)
+
+        cat7_span = _locate_named_block(new_text, "war_room_operation_category_7", indent_pattern="")
+        if cat7_span is not None:
+            c7_s, c7_e = cat7_span
+            cat7 = new_text[c7_s : c7_e + 1]
+            dec_matches = list(re.finditer(r"(?m)^\t(operation_barbarossa_decision_[A-Za-z0-9_]+)\s*=\s*\{", cat7))
+            for dm in reversed(dec_matches):
+                d_name = dm.group(1)
+                if d_name == "operation_barbarossa_decision_launch_operation":
+                    continue
+                d_open = cat7.index("{", dm.start())
+                d_close = _find_matching_brace(cat7, d_open)
+                if d_close < 0:
+                    continue
+                dblk = cat7[dm.start() : d_close + 1]
+                ai_m = re.search(r"\bai_will_do\s*=\s*\{", dblk)
+                if not ai_m:
+                    continue
+                ai_open = dblk.index("{", ai_m.start())
+                ai_close = _find_matching_brace(dblk, ai_open)
+                if ai_close < 0:
+                    continue
+                ai_blk = dblk[ai_m.start() : ai_close + 1]
+                new_ai = ai_blk
+                if d_name == "operation_barbarossa_decision_ready_the_reich_and_heer_for_a_protracted_war":
+                    new_ai = new_ai.replace("date > 1941.8.1", "date > 1941.4.20")
+                elif d_name in (
+                    "operation_barbarossa_decision_begin_preparations_for_unternehmen_otto",
+                    "operation_barbarossa_decision_initiate_aufbau_ost",
+                ):
+                    new_ai = re.sub(r"\bfactor\s*=\s*600\b", "factor = 2000", new_ai)
+                    new_ai = new_ai.replace("date > 1941.8.1", "date > 1941.5.15")
+                else:
+                    new_ai = new_ai.replace("date > 1941.8.1", "date > 1941.5.15")
+                if new_ai != ai_blk:
+                    new_dblk = dblk[: ai_m.start()] + new_ai + dblk[ai_close + 1 :]
+                    cat7 = cat7[: dm.start()] + new_dblk + cat7[d_close + 1 :]
+            new_text = new_text[:c7_s] + cat7 + new_text[c7_e + 1 :]
+
+        if new_text != text:
+            _write_text_meta(fp_wr, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 18b (E-2): common/scripted_effects/_War_Room_Operations_scripted_effects.txt ---
+    fp_eff = out_mod / "common/scripted_effects/_War_Room_Operations_scripted_effects.txt"
+    if fp_eff.is_file():
+        text, _, nl = _read_text_meta(fp_eff)
+        sym = "war_room_operation_decision_complete_effect_operation_barbarossa_decision_launch_operation"
+        span = _locate_named_block(text, sym, indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = text[s : e + 1]
+            if "DHGE_WAR_ROOM_BARBAROSSA_LAUNCH" not in _strip_comments(blk):
+                old_hdr = (
+                    f"{sym} = {{\n"
+                    "\tshow_complete_effect_war_room_operation_decision_general_tooltip = yes\n"
+                    "\tlaunch_war_room_operation = yes\n"
+                    "\tset_global_flag = Barbarossa_Initiated"
+                )
+                new_hdr = (
+                    f"{sym} = {{\n"
+                    "\tshow_complete_effect_war_room_operation_decision_general_tooltip = yes\n"
+                    "\tlaunch_war_room_operation = yes\n"
+                    "\tset_global_flag = Barbarossa_Initiated\n"
+                    '\tlog = "DHGE_WAR_ROOM_BARBAROSSA_LAUNCH date=[GetDateText]"'
+                )
+                if old_hdr in blk:
+                    new_text = text[:s] + blk.replace(old_hdr, new_hdr, 1) + text[e + 1 :]
+                    _write_text_meta(fp_eff, new_text, force_bom=False, nl=nl)
+                    patched += 1
+
+    # --- 18c (E-3): events/ITA_events.txt (ITA_Invasion_of_Greece.4 guard) ---
+    fp_ita = out_mod / "events/ITA_events.txt"
+    if fp_ita.is_file():
+        text, _, nl = _read_text_meta(fp_ita)
+
+        def _ita_gre4(blk: str) -> str:
+            if "DHGE_greece_tripartite_partition_done" in _strip_comments(blk):
+                return blk
+            old_tr = (
+                "\ttrigger = {\n"
+                "\t\ttag = ITA\n"
+                "\t\thas_government = fascist\n"
+                "\t\tis_in_faction_with = GER\n"
+                "\t\thas_global_flag = ITA_Historical_Invasion_of_Greece"
+            )
+            new_tr = (
+                "\ttrigger = {\n"
+                "\t\ttag = ITA\n"
+                "\t\thas_government = fascist\n"
+                "\t\tis_in_faction_with = GER\n"
+                "\t\thas_global_flag = ITA_Historical_Invasion_of_Greece\n"
+                "\t\tNOT = { has_global_flag = DHGE_greece_tripartite_partition_done }"
+            )
+            if old_tr in blk:
+                return blk.replace(old_tr, new_tr, 1)
+            return blk
+
+        new_text = _transform_event_block(text, "ITA_Invasion_of_Greece.4", _ita_gre4)
+        if new_text != text:
+            _write_text_meta(fp_ita, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 18d (Patch 18-C, v2.2.2): common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt ---
+    fp_trig = out_mod / "common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt"
+    if fp_trig.is_file():
+        text, _, nl = _read_text_meta(fp_trig)
+        sym = "war_room_operation_decision_available_trigger_operation_barbarossa_decision_initiate_aufbau_ost"
+        span = _locate_named_block(text, sym, indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = text[s : e + 1]
+            if "is_ai = yes" not in _strip_comments(blk):
+                old_blk = (
+                    f"{sym} = {{\n"
+                    "\thas_not_launched_war_room_operation = yes\n"
+                    "\thas_political_power > 49\n"
+                    "\tset_temp_variable = { amount_of_money_to_check = 200 }\n"
+                    "\thas_specific_amount_of_money_with_inflation_included = yes\n"
+                    "}"
+                )
+                new_blk = (
+                    f"{sym} = {{\n"
+                    "\thas_not_launched_war_room_operation = yes\n"
+                    "\thas_political_power > 49\n"
+                    "\tOR = {\n"
+                    "\t\tis_ai = yes\n"
+                    "\t\tAND = {\n"
+                    "\t\t\tset_temp_variable = { amount_of_money_to_check = 200 }\n"
+                    "\t\t\thas_specific_amount_of_money_with_inflation_included = yes\n"
+                    "\t\t}\n"
+                    "\t}\n"
+                    "}"
+                )
+                if blk == old_blk:
+                    new_text = text[:s] + new_blk + text[e + 1 :]
+                    _write_text_meta(fp_trig, new_text, force_bom=False, nl=nl)
+                    patched += 1
+
+    return patched
+
+
+def _verify_v221_europe_barbarossa_and_greece(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+
+    # 18a. _War_Room_Operations_decisions.txt
+    fp_wr = out_mod / "common/decisions/_War_Room_Operations_decisions.txt"
+    if fp_wr.is_file():
+        text, has_bom, _ = _read_text_meta(fp_wr)
+        if has_bom:
+            errs.append("common/decisions/_War_Room_Operations_decisions.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("common/decisions/_War_Room_Operations_decisions.txt has unbalanced braces")
+        nc = _strip_comments(text)
+        launch_span = _locate_named_block(nc, "operation_barbarossa_decision_launch_operation")
+        if launch_span is not None:
+            lblk = nc[launch_span[0] : launch_span[1] + 1]
+            if "add = 2500" not in lblk or "date > 1941.6.15" not in lblk or "date > 1941.8.1" in lblk:
+                errs.append(
+                    "Unpatched _War_Room_Operations_decisions.txt: operation_barbarossa_decision_launch_operation missing add = 2500 / date > 1941.6.15"
+                )
+        cat7_span = _locate_named_block(nc, "war_room_operation_category_7", indent_pattern="")
+        if cat7_span is not None:
+            cat7 = nc[cat7_span[0] : cat7_span[1] + 1]
+            if "date > 1941.8.1" in cat7:
+                errs.append(
+                    "Unpatched _War_Room_Operations_decisions.txt: war_room_operation_category_7 still has active 'date > 1941.8.1'"
+                )
+            pro_span = _locate_named_block(
+                cat7, "operation_barbarossa_decision_ready_the_reich_and_heer_for_a_protracted_war"
+            )
+            if pro_span is not None and "date > 1941.4.20" not in cat7[pro_span[0] : pro_span[1] + 1]:
+                errs.append(
+                    "Unpatched _War_Room_Operations_decisions.txt: protracted_war prep decision missing 'date > 1941.4.20'"
+                )
+            for req_dec in (
+                "operation_barbarossa_decision_begin_preparations_for_unternehmen_otto",
+                "operation_barbarossa_decision_initiate_aufbau_ost",
+            ):
+                r_span = _locate_named_block(cat7, req_dec)
+                if r_span is not None and "factor = 2000" not in cat7[r_span[0] : r_span[1] + 1]:
+                    errs.append(
+                        f"Unpatched _War_Room_Operations_decisions.txt: {req_dec} missing 'factor = 2000'"
+                    )
+
+    # 18b. _War_Room_Operations_scripted_effects.txt
+    fp_eff = out_mod / "common/scripted_effects/_War_Room_Operations_scripted_effects.txt"
+    if fp_eff.is_file():
+        text, has_bom, _ = _read_text_meta(fp_eff)
+        if has_bom:
+            errs.append("common/scripted_effects/_War_Room_Operations_scripted_effects.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("common/scripted_effects/_War_Room_Operations_scripted_effects.txt has unbalanced braces")
+        nc = _strip_comments(text)
+        sym = "war_room_operation_decision_complete_effect_operation_barbarossa_decision_launch_operation"
+        span = _locate_named_block(nc, sym, indent_pattern="")
+        if span is not None and "DHGE_WAR_ROOM_BARBAROSSA_LAUNCH" not in nc[span[0] : span[1] + 1]:
+            errs.append(
+                "Unpatched _War_Room_Operations_scripted_effects.txt: missing DHGE_WAR_ROOM_BARBAROSSA_LAUNCH telemetry log"
+            )
+
+    # 18c. events/ITA_events.txt
+    fp_ita = out_mod / "events/ITA_events.txt"
+    if fp_ita.is_file():
+        text, has_bom, _ = _read_text_meta(fp_ita)
+        if has_bom:
+            errs.append("events/ITA_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("events/ITA_events.txt has unbalanced braces")
+        span = _locate_event_span(text, "ITA_Invasion_of_Greece.4")
+        if span is not None:
+            blk = _strip_comments(text[span[0] : span[1] + 1])
+            if "DHGE_greece_tripartite_partition_done" not in blk:
+                errs.append(
+                    "Unpatched events/ITA_events.txt: ITA_Invasion_of_Greece.4 missing DHGE_greece_tripartite_partition_done guard"
+                )
+
+    # 18d (Patch 18-C, v2.2.2). common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt
+    fp_trig = out_mod / "common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt"
+    if fp_trig.is_file():
+        text, has_bom, _ = _read_text_meta(fp_trig)
+        if has_bom:
+            errs.append("common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt has unbalanced braces")
+        nc = _strip_comments(text)
+        sym = "war_room_operation_decision_available_trigger_operation_barbarossa_decision_initiate_aufbau_ost"
+        span = _locate_named_block(nc, sym, indent_pattern="")
+        if span is not None:
+            blk = nc[span[0] : span[1] + 1]
+            if (
+                "is_ai = yes" not in blk
+                or "has_specific_amount_of_money_with_inflation_included = yes" not in blk
+            ):
+                errs.append(
+                    "Unpatched _War_Room_Operations_scripted_triggers.txt: initiate_aufbau_ost missing OR = { is_ai = yes ... } money guard"
+                )
+
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 19 (v2.2.1 -> v2.2.2 East Asia — CHI Survival, PRC Long March, JAP SEA & Naval):
+#   - 19a (Patch A): events/Sino_Japanese_Conflict_events.txt (SJW_Japanese_Victory.1)
+#   - 19b (Patch B): events/PRC_events.txt (Long March telemetry + safe 901 guard)
+#   - 19c-v2: common/ai_strategy/JAP.txt (613 ally check, unblock simultaneous SEA,
+#       ratio > 0.25, clear MAL/DEI invade penalties, execute_order = yes on PHI front,
+#       add 364/377 naval_dominance, defer Protect_Our_Expansion / Stop_Invading /
+#       Protect_Home{_Less} until 1942.9.1 & lower island buffer ratios)
+#   - 19d-v2: common/ai_navy/{taskforce,fleet,goals}/*JAP*.txt (1.20 naval dominance,
+#       strip submarines from strike/invasion support, fit JAP OOB, raise dominance goal)
+#   - 19e (Patch E): events/JAP_events.txt (JAP_Indochina.2 VIN autonomy + log)
+# ---------------------------------------------------------------------------
+
+def _patch_v221_eastasia_fixes(out_mod: Path) -> int:
+    patched = 0
+
+    # --- 19a (Patch A): events/Sino_Japanese_Conflict_events.txt ---
+    fp_sjw = out_mod / "events/Sino_Japanese_Conflict_events.txt"
+    if fp_sjw.is_file():
+        text, _, nl = _read_text_meta(fp_sjw)
+
+        def _sjw_vic1(blk: str) -> str:
+            nc = _strip_comments(blk)
+            if "date > 1943.1.1" in nc and "surrender_progress > 0.88" in nc:
+                return blk
+            old_tr = (
+                "\ttrigger = {\n"
+                "\t\ttag = JAP\n"
+                "\t\thas_war_with = CHI\n"
+                "\t\tCHI = { is_faction_leader = yes }\n"
+                "\t\t# Shattered Dawn RC3: Normal surrender if BOTH Chongqing (605) & Chengdu (863) fall and CHI reaches 80% surrender (no 1945 last-tile deadlock!)\n"
+                "\t\t605 = { is_controlled_by_ROOT_or_ally = yes } # Chongqing\n"
+                "\t\t863 = { is_controlled_by_ROOT_or_ally = yes } # Chengdu\n"
+                "\t\tOR = {\n"
+                "\t\t\tCHI = { surrender_progress > 0.80 }\n"
+                "\t\t\t325 = { is_controlled_by_ROOT_or_ally = yes } # Kunming\n"
+                "\t\t}\n"
+                "\t}"
+            )
+            new_tr = (
+                "\ttrigger = {\n"
+                "\t\ttag = JAP\n"
+                "\t\thas_war_with = CHI\n"
+                "\t\tCHI = { is_faction_leader = yes }\n"
+                "\t\t# Shattered Dawn v2.2.1: Require Chongqing (605) + Chengdu (863) AND either Kunming (325) or post-1943 collapse for AI historical mode (players still win cleanly at 80%!)\n"
+                "\t\t605 = { is_controlled_by_ROOT_or_ally = yes } # Chongqing\n"
+                "\t\t863 = { is_controlled_by_ROOT_or_ally = yes } # Chengdu\n"
+                "\t\tOR = {\n"
+                "\t\t\t325 = { is_controlled_by_ROOT_or_ally = yes } # Kunming\n"
+                "\t\t\tAND = {\n"
+                "\t\t\t\tCHI = { surrender_progress > 0.80 }\n"
+                "\t\t\t\tOR = {\n"
+                "\t\t\t\t\tis_ai = no\n"
+                "\t\t\t\t\tis_historical_focus_on = no\n"
+                "\t\t\t\t\tAND = {\n"
+                "\t\t\t\t\t\tdate > 1943.1.1\n"
+                "\t\t\t\t\t\tCHI = { surrender_progress > 0.88 }\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t}\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t}"
+            )
+            if old_tr in blk:
+                return blk.replace(old_tr, new_tr, 1)
+            return blk
+
+        new_text = _transform_event_block(text, "SJW_Japanese_Victory.1", _sjw_vic1)
+        if new_text != text:
+            _write_text_meta(fp_sjw, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 19b (Patch B): events/PRC_events.txt ---
+    fp_prc = out_mod / "events/PRC_events.txt"
+    if fp_prc.is_file():
+        text, _, nl = _read_text_meta(fp_prc)
+        new_text = text
+
+        def _prc_lm1(blk: str) -> str:
+            if "DHGE_PRC_LONG_MARCH" in _strip_comments(blk):
+                return blk
+            old_b1 = (
+                "\toption = {\n"
+                "\t\tname = PRC_CSR_The_Long_March.1.A\n"
+                "\t\tset_country_flag = DHGE_prc_long_march_handled"
+            )
+            new_b1 = (
+                "\toption = {\n"
+                "\t\tname = PRC_CSR_The_Long_March.1.A\n"
+                "\t\tset_country_flag = DHGE_prc_long_march_handled\n"
+                '\t\tlog = "DHGE_PRC_LONG_MARCH event=PRC_CSR_The_Long_March.1 action=depart_jiangxi date=[GetDateText]"'
+            )
+            if old_b1 in blk:
+                return blk.replace(old_b1, new_b1, 1)
+            return blk
+
+        def _prc_lm2(blk: str) -> str:
+            if "DHGE_PRC_LONG_MARCH" in _strip_comments(blk):
+                return blk
+            old_b2 = (
+                "\t\t\t\tset_capital = { state = 622 }\n"
+                "\t\t\t}\n"
+                "\t\t\tSCP = {\n"
+                "\t\t\t\ttransfer_state = 901\n"
+                "\t\t\t}"
+            )
+            new_b2 = (
+                "\t\t\t\tset_capital = { state = 622 }\n"
+                "\t\t\t}\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = { PRC = { owns_state = 622 } 901 = { is_owned_by = PRC } country_exists = SCP }\n"
+                "\t\t\t\tSCP = {\n"
+                "\t\t\t\t\ttransfer_state = 901\n"
+                "\t\t\t\t}\n"
+                "\t\t\t}\n"
+                '\t\t\tlog = "DHGE_PRC_LONG_MARCH event=PRC_CSR_The_Long_March.2 action=arrive_yanan_622 date=[GetDateText]"'
+            )
+            if old_b2 in blk:
+                return blk.replace(old_b2, new_b2, 1)
+            return blk
+
+        new_text = _transform_event_block(new_text, "PRC_CSR_The_Long_March.1", _prc_lm1)
+        new_text = _transform_event_block(new_text, "PRC_CSR_The_Long_March.2", _prc_lm2)
+        if new_text != text:
+            _write_text_meta(fp_prc, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 19c-v2: common/ai_strategy/JAP.txt (idempotent on raw DH and v2.2.1) ---
+    fp_jap_ai = out_mod / "common/ai_strategy/JAP.txt"
+    if fp_jap_ai.is_file():
+        text, _, nl = _read_text_meta(fp_jap_ai)
+        new_text = text
+
+        # Hunk C1: JAP_Hold_Up_in_China (613 ally control)
+        span = _locate_named_block(new_text, "JAP_Hold_Up_in_China", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            old_c1 = "\t\t\t\t613 = { # Nanjing\n\t\t\t\t\tis_controlled_by = JAP\n\t\t\t\t}"
+            new_c1 = "\t\t\t\t613 = { # Nanjing\n\t\t\t\t\tis_controlled_by_ROOT_or_ally = yes\n\t\t\t\t}"
+            if old_c1 in blk:
+                new_text = new_text[:s] + blk.replace(old_c1, new_c1, 1) + new_text[e + 1 :]
+
+        # Hunk C2 (1.1): JAP_Invade_Philippines (remove invade = -200, execute_order = yes, add 364/377 dominance)
+        span = _locate_named_block(new_text, "JAP_Invade_Philippines", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            new_blk = blk
+            old_c2 = (
+                "\tai_strategy = {\n"
+                "\t\ttype = invade\n"
+                "\t\tid = MAL\n"
+                "\t\tvalue = -200\n"
+                "\t}\n"
+                "\tai_strategy = {\n"
+                "\t\ttype = invade\n"
+                "\t\tid = SWK\n"
+                "\t\tvalue = -200\n"
+                "\t}\n"
+                "\tai_strategy = {\n"
+                "\t\ttype = invade\n"
+                "\t\tid = BRU\n"
+                "\t\tvalue = -200\n"
+                "\t}\n"
+                "\tai_strategy = {\n"
+                "\t\ttype = invade\n"
+                "\t\tid = DEI\n"
+                "\t\tvalue = -200\n"
+                "\t}"
+            )
+            new_c2 = (
+                "\tai_strategy = {\n"
+                "\t\ttype = invade\n"
+                "\t\tid = MAL\n"
+                "\t\tvalue = 0\n"
+                "\t}\n"
+                "\tai_strategy = {\n"
+                "\t\ttype = invade\n"
+                "\t\tid = SWK\n"
+                "\t\tvalue = 0\n"
+                "\t}\n"
+                "\tai_strategy = {\n"
+                "\t\ttype = invade\n"
+                "\t\tid = BRU\n"
+                "\t\tvalue = 0\n"
+                "\t}\n"
+                "\tai_strategy = {\n"
+                "\t\ttype = invade\n"
+                "\t\tid = DEI\n"
+                "\t\tvalue = 0\n"
+                "\t}"
+            )
+            if old_c2 in new_blk:
+                new_blk = new_blk.replace(old_c2, new_c2, 1)
+            old_phi_fc = (
+                "\tai_strategy = {\n"
+                "\t\ttype = front_control\n"
+                "\t\ttag = PHI\n"
+                "\t\tordertype = front\n"
+                "\t\texecution_type = rush_weak\n"
+                "\t\texecute_order = no\n"
+                "\t\tmanual_attack = yes\n"
+                "\t}"
+            )
+            new_phi_fc = (
+                "\tai_strategy = {\n"
+                "\t\ttype = front_control\n"
+                "\t\ttag = PHI\n"
+                "\t\tordertype = front\n"
+                "\t\texecution_type = rush_weak\n"
+                "\t\texecute_order = yes\n"
+                "\t\tmanual_attack = yes\n"
+                "\t}"
+            )
+            if old_phi_fc in new_blk:
+                new_blk = new_blk.replace(old_phi_fc, new_phi_fc, 1)
+            if not re.search(r"\bid\s*=\s*364\b", _strip_comments(new_blk)):
+                ins_dom = (
+                    "\tai_strategy = {\n"
+                    "\t\ttype = naval_dominance\n"
+                    "\t\tid = 364 # Natuna Sea\n"
+                    "\t\tvalue = 75\n"
+                    "\t}\n"
+                    "\tai_strategy = {\n"
+                    "\t\ttype = naval_dominance\n"
+                    "\t\tid = 377 # Ryukyu Arc\n"
+                    "\t\tvalue = 75\n"
+                    "\t}"
+                )
+                new_blk = re.sub(
+                    r"(\tai_strategy\s*=\s*\{\n\t\ttype\s*=\s*naval_dominance\n\t\tid\s*=\s*486[^\n]*\n\t\tvalue\s*=\s*\d+\n\t\})",
+                    lambda m: m.group(1) + "\n" + ins_dom,
+                    new_blk,
+                    count=1,
+                )
+            if new_blk != blk:
+                new_text = new_text[:s] + new_blk + new_text[e + 1 :]
+
+        # Hunk C3a (1.2): JAP_Invade_South_Asia (remove PHI prereq, ratio > 0.25, clear MAL invade -200)
+        span = _locate_named_block(new_text, "JAP_Invade_South_Asia", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            new_blk = blk
+            old_c3a = (
+                "\tenable = {\n"
+                "\t\thas_war_with = DEI\n"
+                "\t\thas_war_with = ENG\n"
+                "\t\tOR = {\n"
+                "\t\t\tNOT = { has_war_with = PHI }\n"
+                "\t\t\tAND = {\n"
+                "\t\t\t\t623 = { is_controlled_by_ROOT_or_ally = yes }\n"
+                "\t\t\t\t327 = { is_controlled_by_ROOT_or_ally = yes }\n"
+                "\t\t\t\t627 = { is_controlled_by_ROOT_or_ally = yes }\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t\tnaval_strength_ratio = {\n"
+                "\t\t\ttag = USA\n"
+                "\t\t\tratio > 0.5\n"
+                "\t\t}\n"
+                "\t}"
+            )
+            new_c3a = (
+                "\tenable = {\n"
+                "\t\thas_war_with = DEI\n"
+                "\t\thas_war_with = ENG\n"
+                "\t\t# [Shattered Dawn v2.2.2] Unblock simultaneous Dec 1941 SEA invasions alongside Philippines\n"
+                "\t\tnaval_strength_ratio = {\n"
+                "\t\t\ttag = USA\n"
+                "\t\t\tratio > 0.25\n"
+                "\t\t}\n"
+                "\t}"
+            )
+            if old_c3a in new_blk:
+                new_blk = new_blk.replace(old_c3a, new_c3a, 1)
+            else:
+                en_span = _locate_named_block(new_blk, "enable")
+                if en_span is not None:
+                    es, ee = en_span
+                    eblk = new_blk[es : ee + 1]
+                    eblk2 = re.sub(
+                        r"(naval_strength_ratio\s*=\s*\{\s*tag\s*=\s*USA\s+ratio\s*>\s*)(?:0\.5|0\.35)\b",
+                        r"\g<1>0.25",
+                        eblk,
+                        count=1,
+                    )
+                    if eblk2 != eblk:
+                        new_blk = new_blk[:es] + eblk2 + new_blk[ee + 1 :]
+            old_mal = "\tai_strategy = {\n\t\ttype = invade\n\t\tid = MAL\n\t\tvalue = -200\n\t}"
+            new_mal = "\tai_strategy = {\n\t\ttype = invade\n\t\tid = MAL\n\t\tvalue = 0\n\t}"
+            if old_mal in new_blk:
+                new_blk = new_blk.replace(old_mal, new_mal, 1)
+            if new_blk != blk:
+                new_text = new_text[:s] + new_blk + new_text[e + 1 :]
+
+        # Hunk C3b (1.2): JAP_Invade_South_East_Asia (remove PHI prereq, ratio > 0.25, clear DEI invade -100)
+        span = _locate_named_block(new_text, "JAP_Invade_South_East_Asia", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            new_blk = blk
+            old_c3b = (
+                "\tenable = {\n"
+                "\t\thas_war_with = DEI\n"
+                "\t\thas_war_with = ENG\n"
+                "\t\tOR = {\n"
+                "\t\t\tis_ally_with = VIN\n"
+                "\t\t\tis_ally_with = SIA\n"
+                "\t\t}\n"
+                "\t\tOR = {\n"
+                "\t\t\tNOT = { has_war_with = PHI }\n"
+                "\t\t\tPHI = {\n"
+                "\t\t\t\tsurrender_progress > 0.5\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t\tnaval_strength_ratio = {\n"
+                "\t\t\ttag = USA\n"
+                "\t\t\tratio > 0.5\n"
+                "\t\t}\n"
+                "\t}"
+            )
+            new_c3b = (
+                "\tenable = {\n"
+                "\t\thas_war_with = DEI\n"
+                "\t\thas_war_with = ENG\n"
+                "\t\tOR = {\n"
+                "\t\t\tis_ally_with = VIN\n"
+                "\t\t\tis_ally_with = SIA\n"
+                "\t\t}\n"
+                "\t\t# [Shattered Dawn v2.2.2] Unblock simultaneous Dec 1941 SEA invasions alongside Philippines\n"
+                "\t\tnaval_strength_ratio = {\n"
+                "\t\t\ttag = USA\n"
+                "\t\t\tratio > 0.25\n"
+                "\t\t}\n"
+                "\t}"
+            )
+            if old_c3b in new_blk:
+                new_blk = new_blk.replace(old_c3b, new_c3b, 1)
+            else:
+                en_span = _locate_named_block(new_blk, "enable")
+                if en_span is not None:
+                    es, ee = en_span
+                    eblk = new_blk[es : ee + 1]
+                    eblk2 = re.sub(
+                        r"(naval_strength_ratio\s*=\s*\{\s*tag\s*=\s*USA\s+ratio\s*>\s*)(?:0\.5|0\.35)\b",
+                        r"\g<1>0.25",
+                        eblk,
+                        count=1,
+                    )
+                    if eblk2 != eblk:
+                        new_blk = new_blk[:es] + eblk2 + new_blk[ee + 1 :]
+            old_dei = "\tai_strategy = {\n\t\ttype = invade\n\t\tid = DEI\n\t\tvalue = -100\n\t}"
+            new_dei = "\tai_strategy = {\n\t\ttype = invade\n\t\tid = DEI\n\t\tvalue = 0\n\t}"
+            if old_dei in new_blk:
+                new_blk = new_blk.replace(old_dei, new_dei, 1)
+            if new_blk != blk:
+                new_text = new_text[:s] + new_blk + new_text[e + 1 :]
+
+        # Hunk C4 (1.3): lower naval_strength_ratio vs USA from 0.5 -> 0.25 on 5 SEA conquer/air blocks
+        for sname in (
+            "JAP_Conquer_Borneo",
+            "JAP_Conquer_Malaysia_Singapore",
+            "JAP_Conquer_South_Asia",
+            "JAP_Conquer_South_East_Asia",
+            "JAP_Southern_Air",
+        ):
+            span = _locate_named_block(new_text, sname, indent_pattern="")
+            if span is not None:
+                s, e = span
+                blk = new_text[s : e + 1]
+                en_span = _locate_named_block(blk, "enable")
+                if en_span is not None:
+                    es, ee = en_span
+                    eblk = blk[es : ee + 1]
+                    eblk2 = re.sub(
+                        r"(naval_strength_ratio\s*=\s*\{\s*tag\s*=\s*USA\s+ratio\s*>\s*)0\.5\b",
+                        r"\g<1>0.25",
+                        eblk,
+                        count=1,
+                    )
+                    if eblk2 != eblk:
+                        new_text = new_text[:s] + blk[:es] + eblk2 + blk[ee + 1 :] + new_text[e + 1 :]
+
+        # Hunk C5 (1.4): JAP_Protect_Our_Expansion (stop 50% army paralysis on 1942-01-01)
+        span = _locate_named_block(new_text, "JAP_Protect_Our_Expansion", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            new_blk = blk.replace("date > 1942.1.1", "date > 1942.9.1")
+            new_blk = re.sub(r"\bratio\s*=\s*0\.5\b", "ratio = 0.15", new_blk, count=1)
+            new_blk = new_blk.replace("subtract_fronts_from_need = no", "subtract_fronts_from_need = yes")
+            if new_blk != blk:
+                new_text = new_text[:s] + new_blk + new_text[e + 1 :]
+
+        # Hunk C6 (1.5): JAP_If_USA_Gets_Too_Strong_Stop_Invading (protect Dec 1941 - Aug 1942 Southern Ops)
+        span = _locate_named_block(new_text, "JAP_If_USA_Gets_Too_Strong_Stop_Invading", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            if "date > 1942.9.1" not in _strip_comments(blk):
+                old_en = "\tenable = {\n\t\thas_war_with = USA"
+                new_en = "\tenable = {\n\t\tdate > 1942.9.1\n\t\thas_war_with = USA"
+                if old_en in blk:
+                    new_text = new_text[:s] + blk.replace(old_en, new_en, 1) + new_text[e + 1 :]
+
+        # Hunk C7 (1.6): JAP_Protect_Home & JAP_Protect_Home_Less (defer buffer & strike force recall until 1942.9.1)
+        old_home_or = (
+            "\t\tOR = {\n"
+            "\t\t\tdate > 1941.10.1\n"
+            "\t\t\thas_war_with = USA\n"
+            "\t\t}"
+        )
+        new_home_gate = (
+            "\t\tdate > 1942.9.1\n"
+            "\t\thas_war_with = USA"
+        )
+        span = _locate_named_block(new_text, "JAP_Protect_Home", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            new_blk = blk.replace(old_home_or, new_home_gate, 1)
+            new_blk = re.sub(r"\bratio\s*=\s*0\.3\b", "ratio = 0.12", new_blk, count=1)
+            new_blk = re.sub(
+                r"(type\s*=\s*garrison\s+value\s*=\s*)60\b",
+                r"\g<1>25",
+                new_blk,
+                count=1,
+            )
+            if new_blk != blk:
+                new_text = new_text[:s] + new_blk + new_text[e + 1 :]
+
+        span = _locate_named_block(new_text, "JAP_Protect_Home_Less", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            new_blk = blk.replace(old_home_or, new_home_gate, 1)
+            new_blk = re.sub(r"\bratio\s*=\s*0\.2\b", "ratio = 0.10", new_blk, count=1)
+            if new_blk != blk:
+                new_text = new_text[:s] + new_blk + new_text[e + 1 :]
+
+        if new_text != text:
+            _write_text_meta(fp_jap_ai, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 19d-1 (Patch 19d-v2): common/ai_navy/taskforce/JAP_taskforce_templates.txt ---
+    fp_tf = out_mod / "common/ai_navy/taskforce/JAP_taskforce_templates.txt"
+    if fp_tf.is_file():
+        text, _, nl = _read_text_meta(fp_tf)
+        new_text = text
+
+        new_strike = (
+            "JAP_Naval_Strike = {\n"
+            "\tallowed = { original_tag = JAP }\n"
+            "\tai_will_do = { factor = 5 }\n"
+            "\tkeep_updated = yes\n"
+            "\n"
+            "\tmission = { naval_strike }\n"
+            "\n"
+            "\tmin_composition = {\n"
+            "\t\tbattleship = { amount = 1 }\n"
+            "\t\tdestroyer = { amount = 4 }\n"
+            "\t}\n"
+            "\toptimal_composition = {\n"
+            "\t\tcarrier = { amount = 2 }\n"
+            "\t\tbattleship = { amount = 2 }\n"
+            "\t\tbattle_cruiser = { amount = 1 }\n"
+            "\t\theavy_cruiser = { amount = 2 }\n"
+            "\t\tlight_cruiser = { amount = 2 }\n"
+            "\t\tdestroyer = { amount = 12 }\n"
+            "\t}\n"
+            "}"
+        )
+        new_patrol = (
+            "JAP_Naval_Patrol = {\n"
+            "\tallowed = { original_tag = JAP }\n"
+            "\tai_will_do = { factor = 10 }\n"
+            "\n"
+            "\tmission = { naval_patrol }\n"
+            "\n"
+            "\tmin_composition = {\n"
+            "\t\tdestroyer = { amount = 2 }\n"
+            "\t}\n"
+            "\toptimal_composition = {\n"
+            "\t\tlight_cruiser = { amount = 1 }\n"
+            "\t\tdestroyer = { amount = 3 }\n"
+            "\t}\n"
+            "}"
+        )
+        new_patrol_dom = (
+            "JAP_Patrol_Dominance = {\n"
+            "\tallowed = { original_tag = JAP }\n"
+            "\tai_will_do = { factor = 10 }\n"
+            "\n"
+            "\tmission = { naval_patrol }\n"
+            "\n"
+            "\tmin_composition = {\n"
+            "\t\theavy_cruiser = { amount = 1 }\n"
+            "\t\tdestroyer = { amount = 2 }\n"
+            "\t}\n"
+            "\toptimal_composition = {\n"
+            "\t\theavy_cruiser = { amount = 2 }\n"
+            "\t\tdestroyer = { amount = 6 }\n"
+            "\t}\n"
+            "}"
+        )
+        new_inv_sup = (
+            "JAP_Naval_Invasion_Support = {\n"
+            "\tallowed = { original_tag = JAP }\n"
+            "\tai_will_do = { factor = 5 }\n"
+            "\n"
+            "\tmission = { naval_invasion_support }\n"
+            "\n"
+            "\tmin_composition = {\n"
+            "\t\theavy_cruiser = { amount = 1 }\n"
+            "\t\tdestroyer = { amount = 2 }\n"
+            "\t}\n"
+            "\toptimal_composition = {\n"
+            "\t\tbattleship = { amount = 1 }\n"
+            "\t\theavy_cruiser = { amount = 2 }\n"
+            "\t\tdestroyer = { amount = 6 }\n"
+            "\t}\n"
+            "}"
+        )
+        new_raiding = (
+            "JAP_Convoy_Raiding = {\n"
+            "\tallowed = { original_tag = JAP }\n"
+            "\tai_will_do = { factor = 1 }\n"
+            "\n"
+            "\tmission = { convoy_raiding }\n"
+            "\n"
+            "\tmin_composition = {\n"
+            "\t\tsubmarine = { amount = 2 }\n"
+            "\t}\n"
+            "\toptimal_composition = {\n"
+            "\t\tsubmarine = { amount = 6 }\n"
+            "\t}\n"
+            "}"
+        )
+
+        new_text = _replace_named_block(new_text, "JAP_Naval_Strike", new_strike)
+        if _locate_named_block(new_text, "JAP_Patrol_Dominance", indent_pattern="") is not None:
+            new_text = _replace_named_block(new_text, "JAP_Naval_Patrol", new_patrol)
+            new_text = _replace_named_block(new_text, "JAP_Patrol_Dominance", new_patrol_dom)
+        else:
+            new_text = _replace_named_block(new_text, "JAP_Naval_Patrol", new_patrol + "\n\n" + new_patrol_dom)
+        new_text = _replace_named_block(new_text, "JAP_Naval_Invasion_Support", new_inv_sup)
+        new_text = _replace_named_block(new_text, "JAP_Convoy_Raiding", new_raiding)
+
+        if new_text != text:
+            _write_text_meta(fp_tf, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 19d-2 (Patch 19d-v2): common/ai_navy/fleet/JAP_fleet_templates.txt ---
+    fp_fl = out_mod / "common/ai_navy/fleet/JAP_fleet_templates.txt"
+    if fp_fl.is_file():
+        text, _, nl = _read_text_meta(fp_fl)
+        new_text = text
+
+        fleet_replacements = (
+            (
+                "JAP_dominance_fleet_1",
+                "JAP_dominance_fleet_1 = {\n"
+                "\trequired_taskforces = {\n"
+                "\t\tJAP_Naval_Strike = 1\n"
+                "\t\tJAP_Patrol_Dominance = 2\n"
+                "\t\tJAP_Naval_Patrol = 6\n"
+                "\t\tJAP_Naval_Invasion_Support = 1\n"
+                "\t}\n"
+                "\toptional_taskforces = {\n"
+                "\t\tJAP_Naval_Strike = 1\n"
+                "\t\tJAP_Patrol_Dominance = 2\n"
+                "\t\tJAP_Naval_Patrol = 4\n"
+                "\t\tJAP_Naval_Invasion_Support = 1\n"
+                "\t}\n"
+                "}",
+            ),
+            (
+                "JAP_raiding_fleet_2",
+                "JAP_raiding_fleet_2 = {\n"
+                "\trequired_taskforces = {\n"
+                "\t\tJAP_Convoy_Raiding = 2\n"
+                "\t}\n"
+                "\toptional_taskforces = {\n"
+                "\t\tJAP_Convoy_Raiding = 2\n"
+                "\t}\n"
+                "}",
+            ),
+            (
+                "JAP_escort_fleet_3",
+                "JAP_escort_fleet_3 = {\n"
+                "\trequired_taskforces = {\n"
+                "\t\tJAP_Convoy_Escort = 2\n"
+                "\t}\n"
+                "\toptional_taskforces = {\n"
+                "\t\tJAP_Convoy_Escort = 2\n"
+                "\t}\n"
+                "}",
+            ),
+            (
+                "JAP_minelaying_fleet_4",
+                "JAP_minelaying_fleet_4 = {\n"
+                "\toptional_taskforces = {\n"
+                "\t\tJAP_Mines_Planting = 1\n"
+                "\t}\n"
+                "}",
+            ),
+        )
+        for fkey, fblk in fleet_replacements:
+            new_text = _replace_named_block(new_text, fkey, fblk)
+
+        if new_text != text:
+            _write_text_meta(fp_fl, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 19d-3 (Patch 19d-v2): common/ai_navy/goals/goals_JAP.txt ---
+    fp_goals = out_mod / "common/ai_navy/goals/goals_JAP.txt"
+    if fp_goals.is_file():
+        text, _, nl = _read_text_meta(fp_goals)
+        new_text = text
+
+        span = _locate_named_block(new_text, "JAP_naval_invasion_support", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            new_blk = re.sub(r"\bmin_priority\s*=\s*50\b", "min_priority = 45", blk, count=1)
+            new_blk = re.sub(r"\bmax_priority\s*=\s*100\b", "max_priority = 85", new_blk, count=1)
+            if new_blk != blk:
+                new_text = new_text[:s] + new_blk + new_text[e + 1 :]
+
+        span = _locate_named_block(new_text, "JAP_naval_dominance", indent_pattern="")
+        if span is not None:
+            s, e = span
+            blk = new_text[s : e + 1]
+            new_blk = re.sub(r"\bmin_priority\s*=\s*30\b", "min_priority = 60", blk, count=1)
+            new_blk = re.sub(r"\bmax_priority\s*=\s*60\b", "max_priority = 100", new_blk, count=1)
+            if new_blk != blk:
+                new_text = new_text[:s] + new_blk + new_text[e + 1 :]
+
+        if new_text != text:
+            _write_text_meta(fp_goals, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    # --- 19e (Patch E): events/JAP_events.txt (JAP_Indochina.2) ---
+    fp_jap = out_mod / "events/JAP_events.txt"
+    if fp_jap.is_file():
+        text, _, nl = _read_text_meta(fp_jap)
+
+        def _jap_indo2(blk: str) -> str:
+            if "DHGE_JAP_INDOCHINA_OCCUPIED" in _strip_comments(blk):
+                return blk
+            old_e = (
+                "\toption = {\n"
+                "\t\tname = JAP_Indochina.2.A\n"
+                "\t\tJAP = {\n"
+                "\t\t\tset_autonomy = {\n"
+                "\t\t\t\ttarget = FRI\n"
+                "\t\t\t\tautonomy_state = AUTONOMY_Imperial_Associate\n"
+                "\t\t\t}\n"
+                "\t\t}"
+            )
+            new_e = (
+                "\toption = {\n"
+                "\t\tname = JAP_Indochina.2.A\n"
+                "\t\tJAP = {\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = { country_exists = VIN }\n"
+                "\t\t\t\tset_autonomy = {\n"
+                "\t\t\t\t\ttarget = VIN\n"
+                "\t\t\t\t\tautonomy_state = DHGE_AUTONOMY_JAP_Military_Admin\n"
+                "\t\t\t\t\tend_wars = no\n"
+                "\t\t\t\t}\n"
+                "\t\t\t\tdiplomatic_relation = { country = VIN relation = military_access active = yes }\n"
+                "\t\t\t\tdiplomatic_relation = { country = VIN relation = docking_rights active = yes }\n"
+                "\t\t\t\tVIN = {\n"
+                "\t\t\t\t\tdiplomatic_relation = { country = JAP relation = military_access active = yes }\n"
+                "\t\t\t\t\tdiplomatic_relation = { country = JAP relation = docking_rights active = yes }\n"
+                "\t\t\t\t}\n"
+                "\t\t\t}\n"
+                "\t\t\telse = {\n"
+                "\t\t\t\tset_autonomy = {\n"
+                "\t\t\t\t\ttarget = FRI\n"
+                "\t\t\t\t\tautonomy_state = AUTONOMY_Imperial_Associate\n"
+                "\t\t\t\t}\n"
+                "\t\t\t}\n"
+                "\t\t\tset_country_flag = DHGE_jap_indochina_done\n"
+                "\t\t\tset_global_flag = DHGE_jap_indochina_occupied\n"
+                '\t\t\tlog = "DHGE_JAP_INDOCHINA_OCCUPIED src=JAP_Indochina.2 date=[GetDateText]"\n'
+                "\t\t}"
+            )
+            if old_e in blk:
+                return blk.replace(old_e, new_e, 1)
+            return blk
+
+        new_text = _transform_event_block(text, "JAP_Indochina.2", _jap_indo2)
+        if new_text != text:
+            _write_text_meta(fp_jap, new_text, force_bom=False, nl=nl)
+            patched += 1
+
+    return patched
+
+
+def _verify_v221_eastasia_fixes(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+
+    # 19a. events/Sino_Japanese_Conflict_events.txt
+    fp_sjw = out_mod / "events/Sino_Japanese_Conflict_events.txt"
+    if fp_sjw.is_file():
+        text, has_bom, _ = _read_text_meta(fp_sjw)
+        if has_bom:
+            errs.append("events/Sino_Japanese_Conflict_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("events/Sino_Japanese_Conflict_events.txt has unbalanced braces")
+        span = _locate_event_span(text, "SJW_Japanese_Victory.1")
+        if span is not None:
+            blk = _strip_comments(text[span[0] : span[1] + 1])
+            if "date > 1943.1.1" not in blk or "surrender_progress > 0.88" not in blk:
+                errs.append(
+                    "Unpatched events/Sino_Japanese_Conflict_events.txt: SJW_Japanese_Victory.1 missing v2.2.1 post-1943/Kunming collapse guard"
+                )
+
+    # 19b. events/PRC_events.txt
+    fp_prc = out_mod / "events/PRC_events.txt"
+    if fp_prc.is_file():
+        text, has_bom, _ = _read_text_meta(fp_prc)
+        if has_bom:
+            errs.append("events/PRC_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("events/PRC_events.txt has unbalanced braces")
+        span1 = _locate_event_span(text, "PRC_CSR_The_Long_March.1")
+        if span1 is not None and "action=depart_jiangxi" not in _strip_comments(text[span1[0] : span1[1] + 1]):
+            errs.append("Unpatched events/PRC_events.txt: PRC_CSR_The_Long_March.1 missing DHGE_PRC_LONG_MARCH telemetry log")
+        span2 = _locate_event_span(text, "PRC_CSR_The_Long_March.2")
+        if span2 is not None:
+            b2 = _strip_comments(text[span2[0] : span2[1] + 1])
+            if "owns_state = 622" not in b2 or "action=arrive_yanan_622" not in b2:
+                errs.append("Unpatched events/PRC_events.txt: PRC_CSR_The_Long_March.2 missing safe 901 guard / telemetry log")
+
+    # 19c-v2. common/ai_strategy/JAP.txt
+    fp_jap_ai = out_mod / "common/ai_strategy/JAP.txt"
+    if fp_jap_ai.is_file():
+        text, has_bom, _ = _read_text_meta(fp_jap_ai)
+        if has_bom:
+            errs.append("common/ai_strategy/JAP.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("common/ai_strategy/JAP.txt has unbalanced braces")
+        nc = _strip_comments(text)
+        span = _locate_named_block(nc, "JAP_Hold_Up_in_China", indent_pattern="")
+        if span is not None:
+            blk = nc[span[0] : span[1] + 1]
+            if re.search(r"\b613\s*=\s*\{\s*is_controlled_by\s*=\s*JAP\b", blk):
+                errs.append("Unpatched common/ai_strategy/JAP.txt: JAP_Hold_Up_in_China still checks 613 is_controlled_by = JAP")
+        span = _locate_named_block(nc, "JAP_Invade_Philippines", indent_pattern="")
+        if span is not None:
+            blk = nc[span[0] : span[1] + 1]
+            if re.search(r"type\s*=\s*invade\s+id\s*=\s*(?:MAL|SWK|BRU|DEI)\s+value\s*=\s*-200\b", blk):
+                errs.append("Unpatched common/ai_strategy/JAP.txt: JAP_Invade_Philippines still blocks MAL/SWK/BRU/DEI with invade = -200")
+            if re.search(r"\bexecute_order\s*=\s*no\b", blk):
+                errs.append("Unpatched common/ai_strategy/JAP.txt: JAP_Invade_Philippines still has execute_order = no")
+            if re.search(r"\bid\s*=\s*486\b", blk) and (
+                not re.search(r"\bid\s*=\s*364\b", blk) or not re.search(r"\bid\s*=\s*377\b", blk)
+            ):
+                errs.append("Unpatched common/ai_strategy/JAP.txt: JAP_Invade_Philippines missing id = 364 / 377 naval_dominance")
+        for sname in ("JAP_Invade_South_Asia", "JAP_Invade_South_East_Asia"):
+            span = _locate_named_block(nc, sname, indent_pattern="")
+            if span is not None:
+                blk = nc[span[0] : span[1] + 1]
+                en_span = _locate_named_block(blk, "enable")
+                if en_span is not None:
+                    eblk = blk[en_span[0] : en_span[1] + 1]
+                    if "has_war_with = PHI" in eblk or "ratio > 0.25" not in eblk:
+                        errs.append(f"Unpatched common/ai_strategy/JAP.txt: {sname} still gated on PHI or ratio != 0.25")
+                if sname == "JAP_Invade_South_Asia" and re.search(
+                    r"type\s*=\s*invade\s+id\s*=\s*MAL\s+value\s*=\s*-200\b", blk
+                ):
+                    errs.append("Unpatched common/ai_strategy/JAP.txt: JAP_Invade_South_Asia still applies invade MAL = -200")
+                if sname == "JAP_Invade_South_East_Asia" and re.search(
+                    r"type\s*=\s*invade\s+id\s*=\s*DEI\s+value\s*=\s*-100\b", blk
+                ):
+                    errs.append("Unpatched common/ai_strategy/JAP.txt: JAP_Invade_South_East_Asia still applies invade DEI = -100")
+        for sname in (
+            "JAP_Conquer_Borneo",
+            "JAP_Conquer_Malaysia_Singapore",
+            "JAP_Conquer_South_Asia",
+            "JAP_Conquer_South_East_Asia",
+            "JAP_Southern_Air",
+        ):
+            span = _locate_named_block(nc, sname, indent_pattern="")
+            if span is not None:
+                blk = nc[span[0] : span[1] + 1]
+                en_span = _locate_named_block(blk, "enable")
+                if en_span is not None:
+                    eblk = blk[en_span[0] : en_span[1] + 1]
+                    if re.search(r"naval_strength_ratio\s*=\s*\{\s*tag\s*=\s*USA\s+ratio\s*>\s*0\.5\b", eblk):
+                        errs.append(f"Unpatched common/ai_strategy/JAP.txt: {sname} still requires ratio > 0.5 vs USA")
+        span = _locate_named_block(nc, "JAP_Protect_Our_Expansion", indent_pattern="")
+        if span is not None:
+            blk = nc[span[0] : span[1] + 1]
+            if (
+                "date > 1942.9.1" not in blk
+                or not re.search(r"\bratio\s*=\s*0\.15\b", blk)
+                or "subtract_fronts_from_need = yes" not in blk
+            ):
+                errs.append(
+                    "Unpatched common/ai_strategy/JAP.txt: JAP_Protect_Our_Expansion missing 1942.9.1 / ratio=0.15 / subtract_fronts_from_need=yes"
+                )
+        span = _locate_named_block(nc, "JAP_If_USA_Gets_Too_Strong_Stop_Invading", indent_pattern="")
+        if span is not None:
+            blk = nc[span[0] : span[1] + 1]
+            if "date > 1942.9.1" not in blk:
+                errs.append(
+                    "Unpatched common/ai_strategy/JAP.txt: JAP_If_USA_Gets_Too_Strong_Stop_Invading missing date > 1942.9.1"
+                )
+        span = _locate_named_block(nc, "JAP_Protect_Home", indent_pattern="")
+        if span is not None:
+            blk = nc[span[0] : span[1] + 1]
+            if (
+                "date > 1942.9.1" not in blk
+                or not re.search(r"\bratio\s*=\s*0\.12\b", blk)
+                or re.search(r"type\s*=\s*garrison\s+value\s*=\s*60\b", blk)
+            ):
+                errs.append("Unpatched common/ai_strategy/JAP.txt: JAP_Protect_Home missing 1942.9.1 / ratio=0.12 / garrison=25")
+        span = _locate_named_block(nc, "JAP_Protect_Home_Less", indent_pattern="")
+        if span is not None:
+            blk = nc[span[0] : span[1] + 1]
+            if "date > 1942.9.1" not in blk or not re.search(r"\bratio\s*=\s*0\.10\b", blk):
+                errs.append("Unpatched common/ai_strategy/JAP.txt: JAP_Protect_Home_Less missing 1942.9.1 / ratio=0.10")
+
+    # 19d-1. common/ai_navy/taskforce/JAP_taskforce_templates.txt
+    fp_tf = out_mod / "common/ai_navy/taskforce/JAP_taskforce_templates.txt"
+    if fp_tf.is_file():
+        text, has_bom, _ = _read_text_meta(fp_tf)
+        if has_bom:
+            errs.append("common/ai_navy/taskforce/JAP_taskforce_templates.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("common/ai_navy/taskforce/JAP_taskforce_templates.txt has unbalanced braces")
+        nc = _strip_comments(text)
+        if "JAP_Patrol_Dominance" not in nc:
+            errs.append("Unpatched JAP_taskforce_templates.txt: missing JAP_Patrol_Dominance template")
+        pat_span = _locate_named_block(nc, "JAP_Naval_Patrol", indent_pattern="")
+        if pat_span is not None and "factor = 10" not in nc[pat_span[0] : pat_span[1] + 1]:
+            errs.append("Unpatched JAP_taskforce_templates.txt: JAP_Naval_Patrol missing ai_will_do factor = 10")
+        st_span = _locate_named_block(nc, "JAP_Naval_Strike", indent_pattern="")
+        if st_span is not None and "submarine" in nc[st_span[0] : st_span[1] + 1]:
+            errs.append("Unpatched JAP_taskforce_templates.txt: JAP_Naval_Strike still contains submarine")
+        inv_span = _locate_named_block(nc, "JAP_Naval_Invasion_Support", indent_pattern="")
+        if inv_span is not None:
+            iblk = nc[inv_span[0] : inv_span[1] + 1]
+            if "submarine" in iblk or "carrier" in iblk:
+                errs.append("Unpatched JAP_taskforce_templates.txt: JAP_Naval_Invasion_Support still contains submarine or carrier")
+        raid_span = _locate_named_block(nc, "JAP_Convoy_Raiding", indent_pattern="")
+        if raid_span is not None:
+            rblk = nc[raid_span[0] : raid_span[1] + 1]
+            if "light_cruiser" in rblk or "destroyer" in rblk:
+                errs.append("Unpatched JAP_taskforce_templates.txt: JAP_Convoy_Raiding still contains light_cruiser or destroyer")
+
+    # 19d-2. common/ai_navy/fleet/JAP_fleet_templates.txt
+    fp_fl = out_mod / "common/ai_navy/fleet/JAP_fleet_templates.txt"
+    if fp_fl.is_file():
+        text, has_bom, _ = _read_text_meta(fp_fl)
+        if has_bom:
+            errs.append("common/ai_navy/fleet/JAP_fleet_templates.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("common/ai_navy/fleet/JAP_fleet_templates.txt has unbalanced braces")
+        nc = _strip_comments(text)
+        fl_span = _locate_named_block(nc, "JAP_dominance_fleet_1", indent_pattern="")
+        if fl_span is not None:
+            fblk = nc[fl_span[0] : fl_span[1] + 1]
+            if (
+                "JAP_Patrol_Dominance = 2" not in fblk
+                or "JAP_Naval_Patrol = 6" not in fblk
+                or "JAP_Naval_Invasion_Support = 1" not in fblk
+            ):
+                errs.append("Unpatched JAP_fleet_templates.txt: JAP_dominance_fleet_1 missing 1.20 patrol parity")
+        for aux_key in ("JAP_raiding_fleet_2", "JAP_escort_fleet_3", "JAP_minelaying_fleet_4"):
+            aux_span = _locate_named_block(nc, aux_key, indent_pattern="")
+            if aux_span is not None:
+                ablk = nc[aux_span[0] : aux_span[1] + 1]
+                if "JAP_Naval_Strike" in ablk or "JAP_Naval_Invasion_Support" in ablk:
+                    errs.append(f"Unpatched JAP_fleet_templates.txt: {aux_key} still leaks JAP_Naval_Strike/Invasion_Support")
+
+    # 19d-3. common/ai_navy/goals/goals_JAP.txt
+    fp_goals = out_mod / "common/ai_navy/goals/goals_JAP.txt"
+    if fp_goals.is_file():
+        text, has_bom, _ = _read_text_meta(fp_goals)
+        if has_bom:
+            errs.append("common/ai_navy/goals/goals_JAP.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("common/ai_navy/goals/goals_JAP.txt has unbalanced braces")
+        nc = _strip_comments(text)
+        dom_span = _locate_named_block(nc, "JAP_naval_dominance", indent_pattern="")
+        if dom_span is not None:
+            dblk = nc[dom_span[0] : dom_span[1] + 1]
+            if not re.search(r"\bmin_priority\s*=\s*60\b", dblk) or not re.search(r"\bmax_priority\s*=\s*100\b", dblk):
+                errs.append("Unpatched goals_JAP.txt: JAP_naval_dominance missing min_priority=60 / max_priority=100")
+        inv_span = _locate_named_block(nc, "JAP_naval_invasion_support", indent_pattern="")
+        if inv_span is not None:
+            iblk = nc[inv_span[0] : inv_span[1] + 1]
+            if not re.search(r"\bmin_priority\s*=\s*45\b", iblk) or not re.search(r"\bmax_priority\s*=\s*85\b", iblk):
+                errs.append("Unpatched goals_JAP.txt: JAP_naval_invasion_support missing min_priority=45 / max_priority=85")
+
+    # 19e. events/JAP_events.txt
+    fp_jap = out_mod / "events/JAP_events.txt"
+    if fp_jap.is_file():
+        text, has_bom, _ = _read_text_meta(fp_jap)
+        if has_bom:
+            errs.append("events/JAP_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("events/JAP_events.txt has unbalanced braces")
+        span = _locate_event_span(text, "JAP_Indochina.2")
+        if span is not None:
+            blk = _strip_comments(text[span[0] : span[1] + 1])
+            if "DHGE_AUTONOMY_JAP_Military_Admin" not in blk or "DHGE_JAP_INDOCHINA_OCCUPIED" not in blk:
+                errs.append(
+                    "Unpatched events/JAP_events.txt: JAP_Indochina.2 missing VIN Military_Admin upgrade / DHGE_JAP_INDOCHINA_OCCUPIED log"
+                )
+
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v2.1.0+ DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v2.2.2 DH-base surgical patches idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -1712,13 +4875,22 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_sov_aircraft_crash_node(out_mod)
     total += _patch_anschluss_historical_peace(out_mod)
     total += _patch_scw_faction_lock(out_mod)
-    total += _patch_aircraft_missing_nodes(out_mod)
+    total += _patch_entity_missing_nodes(out_mod)
     total += _patch_spa_zh_ideas(out_mod)
+    total += _patch_scw_residual_not_guards(out_mod)
+    total += _patch_factions_120_rules_and_manifests(out_mod)
+    total += _patch_base_tag_typos_and_formable_dups(out_mod)
+    total += _patch_jap_collab_decisions_and_rng_scope(out_mod)
+    total += _patch_v210_europe_and_act2_fixes(out_mod)
+    total += _patch_autonomy_replace_loc(out_mod)
+    total += _patch_v220_colonial_events(out_mod)
+    total += _patch_v221_europe_barbarossa_and_greece(out_mod)
+    total += _patch_v221_eastasia_fixes(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v2.1.1+ DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v2.2.2 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -1738,6 +4910,15 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_sov_aircraft_crash_node(out_mod))
     errs.extend(_verify_anschluss_historical_peace(out_mod))
     errs.extend(_verify_scw_faction_lock(out_mod))
-    errs.extend(_verify_aircraft_missing_nodes(out_mod))
+    errs.extend(_verify_entity_missing_nodes(out_mod))
     errs.extend(_verify_spa_zh_ideas(out_mod))
+    errs.extend(_verify_scw_residual_not_guards(out_mod))
+    errs.extend(_verify_factions_120_rules_and_manifests(out_mod))
+    errs.extend(_verify_base_tag_typos_and_formable_dups(out_mod))
+    errs.extend(_verify_jap_collab_decisions_and_rng_scope(out_mod))
+    errs.extend(_verify_v210_europe_and_act2_fixes(out_mod))
+    errs.extend(_verify_autonomy_replace_loc(out_mod))
+    errs.extend(_verify_v220_colonial_events(out_mod))
+    errs.extend(_verify_v221_europe_barbarossa_and_greece(out_mod))
+    errs.extend(_verify_v221_eastasia_fixes(out_mod))
     return errs

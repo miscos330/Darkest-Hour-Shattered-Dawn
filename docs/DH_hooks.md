@@ -83,6 +83,9 @@
 | `Spanish_Civil_War` | global_flag | DH 1936 西班牙内战爆发全局旗标（v3.0.3 西班牙历史线与国民军分支入口前置） | `events/SPA_events.txt:442` | 已启用（v3.0.3） |
 | `Fall_of_France` | global_flag | DH 法国陷落全局旗标（v3.0.3 日本南进/轴心战时分支入口前置） | `events/FRA_events.txt:3618` | 已启用（v3.0.3） |
 | `SPN` | country_tag | DH 1936 西班牙内战国民军标签（v3.0.3 共享西班牙 210 国策树并锁定历史佛朗哥线） | `events/SPA_events.txt:419` | 已启用（v3.0.3） |
+| `DH_Country_Optimised` | country_flag | DH 每周资金循环跳过旗标（v2.0.1 开局仅标记 12 个 1 州 0 IC 的 AI 微型国，玩家接管时由 `DH_on_weekly.txt` 自动清除） | `common/on_actions/DH_on_weekly.txt:7` | 已启用（v2.0.1） |
+| `ECON_SPHERE_LEADER` | variable | v2.2.0 经济势力圈宗主 TAG 国家变量（共享于经济势力圈地图模式与双边关税圈外交动作） | `common/map_modes/DHGE_map_modes.txt`, `common/scripted_diplomatic_actions/DHGE_v220_diplo_actions.txt` | 已启用（v2.2.0） |
+| `HAS_ECON_SPHERE` | country_flag | v2.2.0 经济势力圈核心圈主国家旗标（共享于经济势力圈地图模式与双边关税圈外交动作） | `common/on_actions/DHGE_v220_qol_on_actions.txt`, `common/scripted_diplomatic_actions/DHGE_v220_diplo_actions.txt` | 已启用（v2.2.0） |
 
 ## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
 

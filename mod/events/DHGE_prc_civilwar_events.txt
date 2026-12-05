@@ -262,7 +262,7 @@ country_event = {
 				add_manpower = 25000
 				if = {
 					limit = { PRC = { is_in_faction = no } is_in_faction = no }
-					PRC = { create_faction = DHGE_PRC_fujian_anti_chiang_front if = { limit = { is_faction_leader = yes country_exists = FUJ NOT = { tag = FUJ } NOT = { has_war_with = FUJ } NOT = { is_in_faction_with = FUJ } } add_to_faction = FUJ } }
+					PRC = { create_faction_from_template = { template = faction_template_FACTION_Second_United_Front name = DHGE_PRC_fujian_anti_chiang_front } if = { limit = { is_faction_leader = yes country_exists = FUJ NOT = { tag = FUJ } NOT = { has_war_with = FUJ } NOT = { is_in_faction_with = FUJ } } add_to_faction = FUJ } }
 				}
 			}
 		}
@@ -327,11 +327,19 @@ country_event = {
 	title = DHGE_prc_cw.15.t
 	desc = DHGE_prc_cw.15.d
 	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		NOT = { has_country_flag = DHGE_prc_long_march_started }
+		NOT = { has_country_flag = DHGE_prc_yanan_arrived }
+		NOT = { has_country_flag = DHGE_prc_yanan_event_done }
+		NOT = { owns_state = 622 }
+	}
 
 	option = {
 		name = DHGE_prc_cw.15.a
 		set_country_flag = DHGE_prc_long_march_handled
+		set_country_flag = DHGE_prc_long_march_started
 		set_country_flag = DHGE_prc_long_march_active
 		set_country_flag = DHGE_PRC_cab_chen_yi_unlocked
 		if = {
@@ -348,6 +356,7 @@ country_event = {
 			}
 		}
 		news_event = { id = DHGE_prc_cw_news.2 days = 2 }
+		log = "DHGE_PRC_LONG_MARCH event=DHGE_prc_cw.15 action=depart_jiangxi date=[GetDateText]"
 	}
 }
 
@@ -547,8 +556,17 @@ country_event = {
 			GUZ = { every_core_state = { remove_core_of = GUZ } }
 		}
 		if = {
-			limit = { 901 = { is_owned_by = PRC } country_exists = SCP NOT = { has_country_flag = DHGE_prc_fujian_saved_soviet } }
+			limit = {
+				901 = { is_owned_by = PRC }
+				622 = { is_owned_by = PRC }
+				country_exists = SCP
+				NOT = { has_country_flag = DHGE_prc_fujian_saved_soviet }
+			}
 			SCP = { transfer_state = 901 }
+			log = "DHGE_PRC_LONG_MARCH event=DHGE_prc_cw.21 action=transfer_901_to_SCP date=[GetDateText]"
+		}
+		else = {
+			log = "DHGE_PRC_LONG_MARCH event=DHGE_prc_cw.21 action=defer_901_until_622 date=[GetDateText]"
 		}
 	}
 }
@@ -672,11 +690,23 @@ country_event = {
 	title = DHGE_prc_cw.27.t
 	desc = DHGE_prc_cw.27.d
 	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		date > 1935.10.1
+		NOT = { has_country_flag = DHGE_prc_yanan_event_done }
+		OR = {
+			has_country_flag = DHGE_prc_long_march_started
+			has_country_flag = DHGE_prc_long_march_handled
+			has_country_flag = DHGE_prc_long_march_active
+			NOT = { owns_state = 862 }
+		}
+	}
 
 	option = {
 		name = DHGE_prc_cw.27.a
 		set_country_flag = DHGE_prc_yanan_arrived
+		set_country_flag = DHGE_prc_yanan_event_done
 		clr_country_flag = DHGE_prc_long_march_active
 		if = {
 			limit = { has_idea = DHGE_PRC_blockhouse_stranglehold }
@@ -691,14 +721,15 @@ country_event = {
 				transfer_state = 828
 			}
 			if = {
-				limit = { 862 = { is_owned_by = PRC } }
+				limit = { 622 = { is_owned_by = PRC } 862 = { is_owned_by = PRC } }
 				CHI = { transfer_state = 862 }
 			}
 			if = {
-				limit = { 901 = { is_owned_by = PRC } country_exists = SCP }
+				limit = { 622 = { is_owned_by = PRC } 901 = { is_owned_by = PRC } country_exists = SCP }
 				SCP = { transfer_state = 901 }
 			}
 		}
+		log = "DHGE_PRC_LONG_MARCH event=DHGE_prc_cw.27 action=arrive_yanan_622 date=[GetDateText]"
 		if = {
 			limit = { NOT = { has_template = "Red Army Long March Veterans" } }
 			division_template = {
@@ -906,10 +937,8 @@ country_event = {
 		if = {
 			limit = { NOT = { has_country_flag = DHGE_prc_act2_loaded } }
 			set_country_flag = DHGE_prc_act2_loaded
-			load_focus_tree = {
-				tree = DHGE_PRC_act2_yanan_resistance
-				keep_completed = no
-			}
+			set_country_flag = DHGE_prc_phase3_unlocked
+			mark_focus_tree_layout_dirty = yes
 		}
 		add_war_support = 0.08
 	}
@@ -1620,10 +1649,8 @@ country_event = {
 		if = {
 			limit = { NOT = { has_country_flag = DHGE_prc_act3_loaded } }
 			set_country_flag = DHGE_prc_act3_loaded
-			load_focus_tree = {
-				tree = DHGE_PRC_act3_liberation_war
-				keep_completed = no
-			}
+			set_country_flag = DHGE_prc_phase5_unlocked
+			mark_focus_tree_layout_dirty = yes
 		}
 		add_political_power = 50
 	}
@@ -2226,10 +2253,7 @@ country_event = {
 		if = {
 			limit = { NOT = { has_country_flag = DHGE_prc_act4_loaded } }
 			set_country_flag = DHGE_prc_act4_loaded
-			load_focus_tree = {
-				tree = DHGE_PRC_act4_new_china
-				keep_completed = no
-			}
+			mark_focus_tree_layout_dirty = yes
 		}
 		add_political_power = 80
 	}

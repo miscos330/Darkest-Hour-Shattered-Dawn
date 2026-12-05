@@ -265,7 +265,65 @@ country_event = {
 			}
 			add_ideas = DHGE_CHI_trading_space_for_time
 		}
-		log = "DHGE_CHI_CAPITAL moved=605_Chongqing buff=trading_space_for_time date=[GetDateText]"
+		if = {
+			limit = {
+				NOT = { has_idea = DHGE_CHI_chongqing_wartime_bastion }
+				OR = { 605 = { is_controlled_by_ROOT_or_ally = yes } 863 = { is_controlled_by_ROOT_or_ally = yes } }
+			}
+			add_ideas = DHGE_CHI_chongqing_wartime_bastion
+		}
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_chongqing_coal_added } }
+			set_global_flag = DHGE_chongqing_coal_added
+			605 = { add_resource = { type = coal amount = 18 } }
+		}
+		if = {
+			limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } }
+			605 = {
+				add_building_construction = { type = bunker level = 3 province = 6999 instant_build = yes }
+				add_building_construction = { type = bunker level = 2 province = 7948 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } }
+			863 = { add_building_construction = { type = bunker level = 2 province = 4925 instant_build = yes } }
+		}
+		if = {
+			limit = { 594 = { is_controlled_by_ROOT_or_ally = yes } }
+			594 = { add_building_construction = { type = bunker level = 2 province = 7137 instant_build = yes } }
+		}
+		if = {
+			limit = { 599 = { is_controlled_by_ROOT_or_ally = yes } }
+			599 = {
+				add_building_construction = { type = bunker level = 3 province = 10404 instant_build = yes }
+				add_building_construction = { type = bunker level = 2 province = 7095 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { 616 = { is_controlled_by_ROOT_or_ally = yes } }
+			616 = { add_building_construction = { type = bunker level = 2 province = 14831 instant_build = yes } }
+		}
+		if = {
+			limit = { 283 = { is_controlled_by_ROOT_or_ally = yes } }
+			283 = { add_building_construction = { type = bunker level = 3 province = 6638 instant_build = yes } }
+		}
+		if = {
+			limit = { 622 = { is_controlled_by_ROOT_or_ally = yes } }
+			622 = { add_building_construction = { type = bunker level = 2 province = 12356 instant_build = yes } }
+		}
+		every_country = {
+			limit = {
+				has_war_with = JAP
+				OR = { original_tag = GXC original_tag = SCP original_tag = YUN original_tag = GSU original_tag = NXA original_tag = XIJ original_tag = QIH }
+				NOT = { has_idea = DHGE_CHI_mountain_chokepoint_guard }
+			}
+			add_ideas = DHGE_CHI_mountain_chokepoint_guard
+		}
+		if = {
+			limit = { is_ai = yes has_manpower < 400000 }
+			add_manpower = 150000
+		}
+		log = "DHGE_CHI_CAPITAL moved=605_Chongqing buff=trading_space_for_time+chongqing_wartime_bastion coal_605=+18 date=[GetDateText]"
 	}
 }
 
@@ -342,7 +400,7 @@ country_event = {
 	}
 }
 
-# 14. PRC Behind-the-Lines Guerrillas
+# 14. PRC Behind-the-Lines Guerrillas & Yan'an Loess Plateau Redoubt
 country_event = {
 	id = DHGE_chi_detail.14
 	title = DHGE_chi_detail.14.t
@@ -357,10 +415,101 @@ country_event = {
 		name = DHGE_chi_detail.14.a
 		if = { limit = { NOT = { has_idea = DHGE_PRC_guerrilla_resistance } } add_ideas = DHGE_PRC_guerrilla_resistance }
 		add_war_support = 0.10
+		if = {
+			limit = { 622 = { is_controlled_by = PRC } }
+			622 = { add_building_construction = { type = bunker level = 3 province = 12356 instant_build = yes } }
+		}
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 producer = PRC }
+		log = "DHGE_PRC_GUERRILLA_ACTIVE date=[GetDateText] yanan_fort=1"
 	}
 }
 
-# 20. 1937-12-14+ North China Provisional Government (Static TAG NCG, occupied states ONLY)
+# 15. AI PRC Yan'an Wartime Guerrilla Resupply & Cadre Mobilization (v2.1.0 PRC 1942+ Survival)
+# Keeps 1-state Shaanbei base supplied with modest captured rifles and rural recruits while at war with JAP.
+country_event = {
+	id = DHGE_chi_detail.15
+	hidden = yes
+	trigger = {
+		original_tag = PRC
+		is_ai = yes
+		has_war_with = JAP
+		date < 1945.9.1
+		622 = { is_controlled_by = PRC }
+		num_divisions < 42
+		NOT = { has_country_flag = DHGE_prc_guerrilla_resupply_cd }
+	}
+	mean_time_to_happen = { days = 5 }
+	immediate = {
+		set_country_flag = { flag = DHGE_prc_guerrilla_resupply_cd days = 180 value = 1 }
+		if = { limit = { NOT = { has_idea = DHGE_PRC_guerrilla_resistance } } add_ideas = DHGE_PRC_guerrilla_resistance }
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1800 producer = PRC }
+		if = {
+			limit = { has_manpower < 80000 }
+			add_manpower = 40000
+		}
+		log = "DHGE_PRC_RESUPPLY date=[GetDateText] divs=[?num_divisions|0] mp_k=[?manpower_k|0]"
+	}
+}
+
+# 16. AI CHI Late-War Interior Stalemate & Sichuan-Yunnan Mobilization Floor (v2.1.0 CHI 1942+ Resilience)
+# Fires every 180 days while surrender_progress > 0.50 and Chongqing/Chengdu/Kunming stand, preventing 5k-MP collapse.
+country_event = {
+	id = DHGE_chi_detail.16
+	hidden = yes
+	trigger = {
+		original_tag = CHI
+		is_ai = yes
+		has_war_with = JAP
+		surrender_progress > 0.50
+		OR = {
+			605 = { is_controlled_by_ROOT_or_ally = yes }
+			863 = { is_controlled_by_ROOT_or_ally = yes }
+			325 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+		NOT = { has_country_flag = DHGE_chi_interior_resilience_cd }
+	}
+	mean_time_to_happen = { days = 5 }
+	immediate = {
+		set_country_flag = { flag = DHGE_chi_interior_resilience_cd days = 180 value = 1 }
+		if = {
+			limit = {
+				NOT = { has_idea = DHGE_CHI_trading_space_for_time }
+				OR = { 605 = { is_controlled_by_ROOT_or_ally = yes } 863 = { is_controlled_by_ROOT_or_ally = yes } }
+			}
+			add_ideas = DHGE_CHI_trading_space_for_time
+		}
+		if = {
+			limit = {
+				NOT = { has_idea = DHGE_CHI_chongqing_wartime_bastion }
+				OR = { 605 = { is_controlled_by_ROOT_or_ally = yes } 863 = { is_controlled_by_ROOT_or_ally = yes } }
+			}
+			add_ideas = DHGE_CHI_chongqing_wartime_bastion
+		}
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_chongqing_coal_added } }
+			set_global_flag = DHGE_chongqing_coal_added
+			605 = { add_resource = { type = coal amount = 18 } }
+		}
+		every_country = {
+			limit = {
+				has_war_with = JAP
+				OR = { original_tag = GXC original_tag = SCP original_tag = YUN original_tag = GSU original_tag = NXA original_tag = XIJ original_tag = QIH }
+				NOT = { has_idea = DHGE_CHI_mountain_chokepoint_guard }
+			}
+			add_ideas = DHGE_CHI_mountain_chokepoint_guard
+		}
+		if = {
+			limit = { has_manpower < 350000 }
+			add_manpower = 250000
+		}
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 3000 producer = CHI }
+		log = "DHGE_CHI_INTERIOR_STALEMATE date=[GetDateText] sp=[?surrender_progress|3] mp_k=[?manpower_k|0] divs=[?num_divisions|0]"
+	}
+}
+
+# 20. 1937-12-14+ North China Provisional Government (Static TAG NCG, expanded historical occupied North China)
+# Coordinates cleanly with U3: excludes Chanan (611->SCG), Jinbei (825->NSG), Mengjiang (612/826/827/621/746->MEN),
+# and preserves EHB (609) for its historical 1938-02-01 merger in DHGE_china_collab_events.txt.
 country_event = {
 	id = DHGE_chi_detail.20
 	title = DHGE_chi_detail.20.t
@@ -373,31 +522,70 @@ country_event = {
 		date > 1937.12.14
 		NOT = { country_exists = NCG }
 		NOT = { country_exists = WJW }
-		608 = { is_controlled_by_ROOT_or_ally = yes }
-		1559 = { is_controlled_by_ROOT_or_ally = yes }
+		608 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
+		1559 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
 	}
 	option = {
 		name = DHGE_chi_detail.20.a
 		ai_chance = { factor = 95 }
 		hidden_effect = {
+			set_global_flag = DHGE_NCG_established
 			every_state = {
 				limit = {
-					OR = { state = 608 state = 1559 state = 609 state = 614 state = 597 state = 1034 state = 1446 }
-					is_controlled_by_ROOT_or_ally = yes
+					OR = {
+						# Hebei (excluding 609 while EHB exists for 1938-02 merger)
+						state = 608 state = 1559 state = 614
+						# Shandong
+						state = 597 state = 743 state = 1034 state = 1446
+						# Shanxi (strictly excluding 825 Jinbei -> NSG)
+						state = 615 state = 905 state = 1541
+						# Henan
+						state = 607
+					}
+					OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } }
+					NOT = {
+						is_owned_by = EHB
+						is_owned_by = MEN
+						is_owned_by = SCG
+						is_owned_by = NSG
+						is_owned_by = MAN
+					}
 				}
 				add_core_of = NCG
 				transfer_state_to = NCG
 			}
+			# Transfer 609 (Jidong) directly only if EHB no longer exists
 			if = {
-				limit = { country_exists = EHB EHB = { is_subject_of = JAP } }
-				NCG = { annex_country = { target = EHB transfer_troops = yes } }
+				limit = {
+					NOT = { country_exists = EHB }
+					609 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
+				}
+				609 = {
+					add_core_of = NCG
+					transfer_state_to = NCG
+				}
+			}
+			# Safety guard: absorb any stray dynamic tag carrying PGC cosmetic tag
+			every_country = {
+				limit = {
+					exists = yes
+					has_cosmetic_tag = PGC
+					NOT = { original_tag = NCG }
+					NOT = { original_tag = EHB }
+				}
+				NCG = { annex_country = { target = PREV transfer_troops = yes } }
 			}
 			NCG = {
-				set_capital = { state = 608 }
+				if = { limit = { controls_state = 608 } set_capital = { state = 608 } }
 				set_cosmetic_tag = PGC
 				inherit_technology = CHI
 			}
 			set_autonomy = { target = NCG autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
+			every_country = {
+				limit = { is_ally_with = JAP NOT = { original_tag = NCG } }
+				give_military_access = NCG
+				NCG = { give_military_access = PREV }
+			}
 			log = "DHGE_COLLAB_FOUNDED tag=NCG cosmetic=PGC date=[GetDateText]"
 		}
 	}
@@ -408,7 +596,9 @@ country_event = {
 	}
 }
 
-# 21. 1938-03-28+ Nanjing Reformed Government (Static TAG NRG, suppresses DH dynamic D02!)
+# 21. 1938-03-28+ Nanjing Reformed Government (Static TAG NRG, expanded Lower Yangtze/East-Central handover)
+# Coordinates cleanly with U3: absorbs NAC (613) if JAP subject, preserves SDG (868) until 1938-04-28 merger,
+# and absorbs any stray dynamic RGC tag if one ever existed.
 country_event = {
 	id = DHGE_chi_detail.21
 	title = DHGE_chi_detail.21.t
@@ -421,27 +611,99 @@ country_event = {
 		date > 1938.3.28
 		NOT = { country_exists = NRG }
 		NOT = { country_exists = WJW }
-		613 = { is_controlled_by_ROOT_or_ally = yes }
-		868 = { is_controlled_by_ROOT_or_ally = yes }
+		613 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
+		868 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
 	}
 	option = {
 		name = DHGE_chi_detail.21.a
 		ai_chance = { factor = 95 }
 		hidden_effect = {
+			set_global_flag = DHGE_NRG_established
 			every_state = {
 				limit = {
-					OR = { state = 613 state = 598 state = 1621 state = 596 }
-					is_controlled_by_ROOT_or_ally = yes
+					OR = {
+						# Jiangsu (excluding 868 while SDG awaits 1938-04-28 Municipal Administration merger)
+						state = 613 state = 1620 state = 598 state = 1621
+						# Zhejiang
+						state = 596
+						# Anhui
+						state = 606 state = 749 state = 1525 state = 1622
+						# Adjacent occupied Central China pockets
+						state = 600 state = 620
+					}
+					OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } }
+					NOT = {
+						is_owned_by = NAC
+						is_owned_by = NCG
+						is_owned_by = EHB
+						is_owned_by = MEN
+						is_owned_by = SCG
+						is_owned_by = NSG
+						is_owned_by = MAN
+					}
 				}
 				add_core_of = NRG
 				transfer_state_to = NRG
 			}
+			# Ensure NRG exists even if NAC owned 613 and no other Yangtze state was transferred yet
+			if = {
+				limit = {
+					NOT = { country_exists = NRG }
+					613 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
+				}
+				613 = {
+					add_core_of = NRG
+					transfer_state_to = NRG
+				}
+			}
+			# Transfer 868 (Shanghai) directly only if SDG does not exist or already chose merger
+			if = {
+				limit = {
+					OR = {
+						NOT = { country_exists = SDG }
+						has_global_flag = DHGE_SDG_merged_into_NRG
+					}
+					868 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
+				}
+				868 = {
+					add_core_of = NRG
+					transfer_state_to = NRG
+				}
+			}
+			# Absorb Nanjing Autonomous Commission (NAC) cleanly on founding (preserving NAC divisions!)
+			if = {
+				limit = { country_exists = NRG country_exists = NAC NAC = { is_subject_of = JAP } }
+				613 = { add_core_of = NRG }
+				NRG = { annex_country = { target = NAC transfer_troops = yes } }
+			}
+			if = {
+				limit = {
+					has_global_flag = DHGE_SDG_merged_into_NRG
+					country_exists = SDG
+					SDG = { is_subject_of = JAP }
+				}
+				NRG = { annex_country = { target = SDG transfer_troops = yes } }
+			}
+			# Safety guard: absorb any stray dynamic tag carrying RGC cosmetic tag (eliminates D02 duplicate!)
+			every_country = {
+				limit = {
+					exists = yes
+					has_cosmetic_tag = RGC
+					NOT = { original_tag = NRG }
+				}
+				NRG = { annex_country = { target = PREV transfer_troops = yes } }
+			}
 			NRG = {
-				set_capital = { state = 613 }
+				if = { limit = { controls_state = 613 } set_capital = { state = 613 } }
 				set_cosmetic_tag = RGC
 				inherit_technology = CHI
 			}
 			set_autonomy = { target = NRG autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
+			every_country = {
+				limit = { is_ally_with = JAP NOT = { original_tag = NRG } }
+				give_military_access = NRG
+				NRG = { give_military_access = PREV }
+			}
 			log = "DHGE_COLLAB_FOUNDED tag=NRG cosmetic=RGC date=[GetDateText]"
 		}
 	}
@@ -453,6 +715,7 @@ country_event = {
 }
 
 # 22. 1940-03-30+ Wang Jingwei Reorganized National Government (Fixed Static TAG WJW, NEVER D02!)
+# Absorbs NRG/SDG/NAC/GWS; reorganizes NCG into North China Political Council (DHGE_GOV_NCG_NCPC) per U3!
 country_event = {
 	id = DHGE_chi_detail.22
 	title = DHGE_chi_detail.22.t
@@ -464,36 +727,104 @@ country_event = {
 		date > 1940.3.30
 		NOT = { country_exists = WJW }
 		OR = {
-			613 = { is_controlled_by_ROOT_or_ally = yes }
+			613 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
+			868 = { OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } } }
 			country_exists = NRG
-			country_exists = NCG
 		}
 	}
 	option = {
 		name = DHGE_chi_detail.22.a
 		ai_chance = { factor = 100 }
 		hidden_effect = {
+			set_global_flag = DHGE_WJW_established
 			every_state = {
 				limit = {
 					OR = {
-						state = 613 state = 608 state = 1559 state = 609 state = 614
-						state = 597 state = 1034 state = 1446 state = 598 state = 1621 state = 596
+						# Lower Yangtze, East, Central & South China occupied zones
+						state = 613 state = 868 state = 1620 state = 598 state = 1621 state = 596
+						state = 606 state = 749 state = 1525 state = 1622
+						state = 600 state = 620 state = 1768 state = 1769 state = 1770
+						state = 595 state = 1002 state = 592 state = 593 state = 1094 state = 1516
 					}
-					is_controlled_by_ROOT_or_ally = yes
+					OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } }
+					NOT = {
+						is_owned_by = NRG
+						is_owned_by = NCG
+						is_owned_by = MEN
+						is_owned_by = SCG
+						is_owned_by = NSG
+						is_owned_by = MAN
+					}
 				}
 				add_core_of = WJW
 				transfer_state_to = WJW
 			}
-			if = { limit = { country_exists = NCG NCG = { is_subject_of = JAP } } WJW = { annex_country = { target = NCG transfer_troops = yes } } }
+			# Ensure WJW exists on the map before annexing NRG so NRG troops transfer intact
+			if = {
+				limit = { NOT = { country_exists = WJW } country_exists = NRG }
+				if = {
+					limit = { 613 = { is_owned_by = NRG } }
+					613 = { add_core_of = WJW transfer_state_to = WJW }
+				}
+				else = {
+					NRG = { random_owned_state = { add_core_of = WJW transfer_state_to = WJW } }
+				}
+			}
+			# If NCG exists as JAP subject, reorganize it into autonomous North China Political Council instead of annexing
+			if = {
+				limit = { country_exists = NCG NCG = { is_subject_of = JAP } }
+				NCG = {
+					set_cosmetic_tag = DHGE_GOV_NCG_NCPC
+					if = {
+						limit = { country_exists = EHB EHB = { is_subject_of = JAP } }
+						annex_country = { target = EHB transfer_troops = yes }
+					}
+				}
+				set_global_flag = DHGE_NCG_reorganized_ncpc
+				log = "DHGE_NCG_REORGANIZED tag=NCG cosmetic=DHGE_GOV_NCG_NCPC date=[GetDateText]"
+			}
+			else = {
+				# If NCG was never established, hand occupied North China to WJW directly
+				every_state = {
+					limit = {
+						OR = {
+							state = 608 state = 1559 state = 609 state = 614
+							state = 597 state = 743 state = 1034 state = 1446
+							state = 615 state = 905 state = 1541 state = 607
+						}
+						OR = { is_controlled_by_ROOT_or_ally = yes controller = { is_subject_of = ROOT } }
+						NOT = { is_owned_by = MEN is_owned_by = SCG is_owned_by = NSG is_owned_by = MAN }
+					}
+					add_core_of = WJW
+					transfer_state_to = WJW
+				}
+				if = { limit = { country_exists = EHB EHB = { is_subject_of = JAP } } WJW = { annex_country = { target = EHB transfer_troops = yes } } }
+			}
 			if = { limit = { country_exists = NRG NRG = { is_subject_of = JAP } } WJW = { annex_country = { target = NRG transfer_troops = yes } } }
-			if = { limit = { country_exists = EHB EHB = { is_subject_of = JAP } } WJW = { annex_country = { target = EHB transfer_troops = yes } } }
+			if = { limit = { country_exists = SDG SDG = { is_subject_of = JAP } } WJW = { annex_country = { target = SDG transfer_troops = yes } } }
+			if = { limit = { country_exists = NAC NAC = { is_subject_of = JAP } } WJW = { annex_country = { target = NAC transfer_troops = yes } } }
 			if = { limit = { country_exists = GWS GWS = { is_subject_of = JAP } } WJW = { annex_country = { target = GWS transfer_troops = yes } } }
+			# Safety cleanup of any stray dynamic RGC/PGC tags (never touching static NCG!)
+			every_country = {
+				limit = {
+					exists = yes
+					OR = { has_cosmetic_tag = RGC has_cosmetic_tag = PGC }
+					NOT = { original_tag = WJW }
+					NOT = { original_tag = NCG }
+				}
+				WJW = { annex_country = { target = PREV transfer_troops = yes } }
+			}
 			WJW = {
 				if = { limit = { controls_state = 613 } set_capital = { state = 613 } }
 				set_cosmetic_tag = RNG
 				inherit_technology = CHI
 			}
 			set_autonomy = { target = WJW autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
+			every_country = {
+				limit = { is_ally_with = JAP NOT = { original_tag = WJW } }
+				give_military_access = WJW
+				WJW = { give_military_access = PREV }
+			}
 			log = "DHGE_WJW_FOUNDED tag=WJW cosmetic=RNG date=[GetDateText]"
 		}
 	}

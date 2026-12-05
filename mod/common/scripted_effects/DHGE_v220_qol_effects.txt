@@ -1,0 +1,217 @@
+# Darkest Hour: Shattered Dawn v2.2.0 — QoL Topbar Resources & Economic Sphere Scripted Effects
+
+# Copies HOI4 1.20 live resource@* (incl. resource@coal) & resource_imported@* into player-scoped
+# variables and bumps DHGE_topbar_res_dirty so the dirty-guarded topbar strip refreshes cleanly.
+DHGE_tbr_refresh_effect = {
+	if = {
+		limit = { is_ai = no }
+		set_variable = { DHGE_tbr_coal = resource@coal }
+		set_variable = { DHGE_tbr_steel = resource@steel }
+		set_variable = { DHGE_tbr_oil = resource@oil }
+		set_variable = { DHGE_tbr_rubber = resource@rubber }
+		set_variable = { DHGE_tbr_aluminium = resource@aluminium }
+		set_variable = { DHGE_tbr_tungsten = resource@tungsten }
+		set_variable = { DHGE_tbr_chromium = resource@chromium }
+
+		set_variable = { DHGE_tbr_imp_coal = resource_imported@coal }
+		set_variable = { DHGE_tbr_imp_steel = resource_imported@steel }
+		set_variable = { DHGE_tbr_imp_oil = resource_imported@oil }
+		set_variable = { DHGE_tbr_imp_rubber = resource_imported@rubber }
+		set_variable = { DHGE_tbr_imp_aluminium = resource_imported@aluminium }
+		set_variable = { DHGE_tbr_imp_tungsten = resource_imported@tungsten }
+		set_variable = { DHGE_tbr_imp_chromium = resource_imported@chromium }
+
+		add_to_variable = { DHGE_topbar_res_dirty = 1 }
+	}
+}
+
+# Syncs a subject country's Economic Sphere to its Overlord's sphere (O(1)).
+DHGE_v220_sync_subject_econ_sphere_effect = {
+	if = {
+		limit = {
+			is_subject = yes
+			OVERLORD = {
+				has_variable = ECON_SPHERE_LEADER
+				NOT = { check_variable = { ECON_SPHERE_LEADER = 0 } }
+			}
+		}
+		set_variable = { ECON_SPHERE_LEADER = OVERLORD.ECON_SPHERE_LEADER }
+		clr_country_flag = HAS_ECON_SPHERE
+	}
+}
+
+# Initializes Act-I 1933 Economic Tariff Spheres (Sterling, Franc, Dollar, Reichsmark Clearing,
+# Yen Bloc, Soviet Planned Trade, Mediterranean Lira) and propagates to all imperial subjects.
+DHGE_v220_init_econ_spheres_effect = {
+	# 1. Imperial Sterling Bloc (Ottawa Imperial Preference)
+	if = {
+		limit = { country_exists = ENG }
+		ENG = {
+			set_country_flag = HAS_ECON_SPHERE
+			set_variable = { ECON_SPHERE_LEADER = ENG }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = ENG
+					tag = CAN
+					tag = AST
+					tag = NZL
+					tag = SAF
+					tag = RAJ
+					tag = IRE
+					tag = EGY
+					tag = IRQ
+					tag = NEP
+					tag = BHU
+					tag = OMA
+					tag = POR
+				}
+			}
+			set_variable = { ECON_SPHERE_LEADER = ENG }
+		}
+	}
+
+	# 2. Franc Monetary & Tariff Zone (Gold Bloc)
+	if = {
+		limit = { country_exists = FRA }
+		FRA = {
+			set_country_flag = HAS_ECON_SPHERE
+			set_variable = { ECON_SPHERE_LEADER = FRA }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = FRA
+					tag = BEL
+					tag = LUX
+					tag = SWI
+				}
+			}
+			set_variable = { ECON_SPHERE_LEADER = FRA }
+		}
+	}
+
+	# 3. Dollar Clearing & Pan-American Bloc
+	if = {
+		limit = { country_exists = USA }
+		USA = {
+			set_country_flag = HAS_ECON_SPHERE
+			set_variable = { ECON_SPHERE_LEADER = USA }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = USA
+					tag = PHI
+					tag = CUB
+					tag = PAN
+					tag = MEX
+					tag = HAI
+					tag = DOM
+					tag = NIC
+					tag = HON
+					tag = GUA
+					tag = ELS
+					tag = COS
+					tag = LIB
+					tag = COL
+					tag = VEN
+				}
+			}
+			set_variable = { ECON_SPHERE_LEADER = USA }
+		}
+	}
+
+	# 4. Central European Clearing & Reichsmark Bloc
+	if = {
+		limit = { country_exists = GER }
+		GER = {
+			set_country_flag = HAS_ECON_SPHERE
+			set_variable = { ECON_SPHERE_LEADER = GER }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = GER
+					tag = AUS
+					tag = HUN
+					tag = BUL
+					tag = ROM
+					tag = YUG
+				}
+			}
+			set_variable = { ECON_SPHERE_LEADER = GER }
+		}
+	}
+
+	# 5. Yen Bloc (East Asian Monetary Zone)
+	if = {
+		limit = { country_exists = JAP }
+		JAP = {
+			set_country_flag = HAS_ECON_SPHERE
+			set_variable = { ECON_SPHERE_LEADER = JAP }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = JAP
+					tag = MAN
+					tag = MEN
+					tag = KOR
+				}
+			}
+			set_variable = { ECON_SPHERE_LEADER = JAP }
+		}
+	}
+
+	# 6. Soviet Planned Trade Bloc (Comecon Precursor)
+	if = {
+		limit = { country_exists = SOV }
+		SOV = {
+			set_country_flag = HAS_ECON_SPHERE
+			set_variable = { ECON_SPHERE_LEADER = SOV }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = SOV
+					tag = MON
+					tag = TAN
+				}
+			}
+			set_variable = { ECON_SPHERE_LEADER = SOV }
+		}
+	}
+
+	# 7. Mediterranean Lira Zone
+	if = {
+		limit = { country_exists = ITA }
+		ITA = {
+			set_country_flag = HAS_ECON_SPHERE
+			set_variable = { ECON_SPHERE_LEADER = ITA }
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = ITA
+					tag = ALB
+				}
+			}
+			set_variable = { ECON_SPHERE_LEADER = ITA }
+		}
+	}
+
+	# Propagate to any remaining subjects (incl. dynamically split 1933 colonial subjects)
+	every_country = {
+		limit = {
+			is_subject = yes
+			NOT = { has_variable = ECON_SPHERE_LEADER }
+		}
+		DHGE_v220_sync_subject_econ_sphere_effect = yes
+	}
+
+	force_update_map_mode = {
+		mapmode = DHGE_econ_sphere_map_mode
+	}
+}

@@ -1,0 +1,169 @@
+# Darkest Hour: Shattered Dawn (v2.2.1) - Staggered Multi-Period Pulses & Event-Driven Division Limit Hooks
+# Invariants:
+#   * ZERO on_daily hooks and ZERO on_weekly hooks.
+#   * ZERO unguarded every_country / every_state loops inside periodic pulses.
+#   * Singleton on_monthly dispatcher uses a 1-day global_flag lock so global counters advance strictly 1x/month.
+#   * Monthly DHGE_update_unit_limit (moved from on_weekly in v2.2.1 -> -75% every_collection_element load)
+#     skips DH_Country_Optimised micro-countries while event-driven hooks preserve immediate refresh on map changes.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			set_variable = { global.DHGE_pulse_month_counter = 0 }
+			set_variable = { global.DHGE_pulse_quarter_counter = 0 }
+			set_variable = { global.DHGE_pulse_halfyear_counter = 0 }
+			set_variable = { global.DHGE_pulse_year_counter = 0 }
+
+			# One-time 1933.1.1 initialization inside country scope (never bare in None scope)
+			every_country = {
+				DHGE_update_unit_limit = yes
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			# Singleton 1x/month global pulse dispatcher (1-day lock prevents Nx execution across N tags)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_pulse_monthly_lock }
+				}
+				set_global_flag = { flag = DHGE_pulse_monthly_lock value = 1 days = 1 }
+
+				add_to_variable = { global.DHGE_pulse_month_counter = 1 }
+				add_to_variable = { global.DHGE_pulse_quarter_counter = 1 }
+				add_to_variable = { global.DHGE_pulse_halfyear_counter = 1 }
+				add_to_variable = { global.DHGE_pulse_year_counter = 1 }
+
+				# 90-day quarterly pulse
+				if = {
+					limit = { check_variable = { global.DHGE_pulse_quarter_counter > 2 } }
+					set_variable = { global.DHGE_pulse_quarter_counter = 0 }
+					set_global_flag = { flag = DHGE_three_monthly_pulse value = 1 days = 2 }
+				}
+
+				# 180-day semi-annual pulse
+				if = {
+					limit = { check_variable = { global.DHGE_pulse_halfyear_counter > 5 } }
+					set_variable = { global.DHGE_pulse_halfyear_counter = 0 }
+					set_global_flag = { flag = DHGE_six_monthly_pulse value = 1 days = 2 }
+				}
+
+				# 365-day annual pulse
+				if = {
+					limit = { check_variable = { global.DHGE_pulse_year_counter > 11 } }
+					set_variable = { global.DHGE_pulse_year_counter = 0 }
+					set_global_flag = { flag = DHGE_annual_pulse value = 1 days = 2 }
+				}
+			}
+
+			# Per-country monthly division limit recalculation (moved from on_weekly -> -75% CPU load;
+			# skips DH_Country_Optimised micro-countries whose flat floor is set on_startup & event hooks)
+			if = {
+				limit = {
+					NOT = { has_country_flag = DH_Country_Optimised }
+				}
+				DHGE_update_unit_limit = yes
+			}
+		}
+	}
+
+	# ROOT = winner, FROM = annexed country
+	on_annex = {
+		effect = {
+			ROOT = {
+				if = {
+					limit = {
+						exists = yes
+						NOT = { has_country_flag = DH_Country_Optimised }
+					}
+					DHGE_update_unit_limit = yes
+				}
+				if = {
+					limit = { is_subject = yes }
+					overlord = {
+						if = {
+							limit = {
+								exists = yes
+								NOT = { has_country_flag = DH_Country_Optimised }
+							}
+							DHGE_update_unit_limit = yes
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# ROOT = country that finished peace conference, FROM = defeated side
+	on_peaceconference_ended = {
+		effect = {
+			ROOT = {
+				if = {
+					limit = {
+						exists = yes
+						NOT = { has_country_flag = DH_Country_Optimised }
+					}
+					DHGE_update_unit_limit = yes
+				}
+			}
+			FROM = {
+				if = {
+					limit = {
+						exists = yes
+						NOT = { has_country_flag = DH_Country_Optimised }
+					}
+					DHGE_update_unit_limit = yes
+				}
+			}
+		}
+	}
+
+	# ROOT = subject, FROM = overlord
+	on_subject_autonomy_level_change = {
+		effect = {
+			ROOT = {
+				if = {
+					limit = {
+						exists = yes
+						NOT = { has_country_flag = DH_Country_Optimised }
+					}
+					DHGE_update_unit_limit = yes
+				}
+			}
+			FROM = {
+				if = {
+					limit = {
+						exists = yes
+						NOT = { has_country_flag = DH_Country_Optimised }
+					}
+					DHGE_update_unit_limit = yes
+				}
+			}
+		}
+	}
+
+	# ROOT = newly released puppet, FROM = overlord
+	on_release_as_puppet = {
+		effect = {
+			ROOT = {
+				if = {
+					limit = {
+						exists = yes
+						NOT = { has_country_flag = DH_Country_Optimised }
+					}
+					DHGE_update_unit_limit = yes
+				}
+			}
+			FROM = {
+				if = {
+					limit = {
+						exists = yes
+						NOT = { has_country_flag = DH_Country_Optimised }
+					}
+					DHGE_update_unit_limit = yes
+				}
+			}
+		}
+	}
+}

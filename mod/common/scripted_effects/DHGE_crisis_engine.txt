@@ -1,0 +1,659 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — 4-Stage AI-Participating Act-I Multilateral Crisis Engine
+# Covers all 9 Act-I Historical Crises:
+#   1: Ethiopia League Sanctions
+#   2: Rhineland Remilitarization
+#   3: Spanish Non-Intervention Committee
+#   4: Rome Protocols & Austrian Crisis
+#   5: Munich Four-Power Conference
+#   6: Danzig & Molotov-Ribbentrop
+#   7: Balkan Arbitration & Montreux Straits
+#   8: North China Truce & Sino-Japanese Escalation
+#   9: Pacific ABCD Oil Embargo
+# Strictly event/decision-driven — ZERO on_daily hooks!
+# Dirty counter global.DHGE_crisis_gui_dirty increments ONLY on state change.
+
+DHGE_crisis_mark_dirty_effect = {
+	clamp_variable = { var = global.DHGE_crisis_escalation min = 0 max = 10 }
+	set_variable = { global.DHGE_crisis_escalation_frame = global.DHGE_crisis_escalation }
+	add_to_variable = { global.DHGE_crisis_escalation_frame = 1 }
+	clamp_variable = { var = global.DHGE_crisis_escalation_frame min = 1 max = 11 }
+	add_to_variable = { global.DHGE_crisis_gui_dirty = 1 }
+}
+
+DHGE_crisis_register_member_effect = {
+	if = {
+		limit = {
+			exists = yes
+			NOT = { is_in_array = { global.DHGE_crisis_members = THIS } }
+		}
+		add_to_array = { global.DHGE_crisis_members = THIS }
+		set_country_flag = DHGE_in_active_crisis
+	}
+}
+
+DHGE_crisis_clear_effect = {
+	for_each_scope_loop = {
+		array = global.DHGE_crisis_members
+		clr_country_flag = DHGE_in_active_crisis
+		clr_country_flag = DHGE_crisis_lead_power
+		clr_country_flag = DHGE_crisis_stage_voted
+		clr_country_flag = DHGE_crisis_action_cd
+	}
+	clear_array = global.DHGE_crisis_members
+	clr_global_flag = DHGE_crisis_action_pace_cd
+	set_variable = { global.DHGE_crisis_active_id = 0 }
+	set_variable = { global.DHGE_crisis_stage = 0 }
+	set_variable = { global.DHGE_crisis_escalation = 0 }
+	DHGE_crisis_mark_dirty_effect = yes
+}
+
+# Caller sets temp var DHGE_crisis_delta before invoking
+DHGE_crisis_shift_escalation_effect = {
+	if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id > 0 } }
+		add_to_variable = { global.DHGE_crisis_escalation = DHGE_crisis_delta }
+		clamp_variable = { var = global.DHGE_crisis_escalation min = 0 max = 10 }
+		# Auto-advance crisis stage when escalation crosses thresholds
+		if = {
+			limit = {
+				check_variable = { global.DHGE_crisis_stage = 1 }
+				check_variable = { global.DHGE_crisis_escalation > 3 }
+			}
+			set_variable = { global.DHGE_crisis_stage = 2 }
+			log = "DHGE_CRISIS_STAGE id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] cause=escalation date=[GetDateText]"
+			DHGE_crisis_broadcast_stage_events_effect = yes
+		}
+		else_if = {
+			limit = {
+				check_variable = { global.DHGE_crisis_stage = 2 }
+				check_variable = { global.DHGE_crisis_escalation > 6 }
+			}
+			set_variable = { global.DHGE_crisis_stage = 3 }
+			log = "DHGE_CRISIS_STAGE id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] cause=escalation date=[GetDateText]"
+			DHGE_crisis_broadcast_stage_events_effect = yes
+		}
+		else_if = {
+			limit = {
+				check_variable = { global.DHGE_crisis_escalation > 9 }
+				check_variable = { global.DHGE_crisis_stage < 4 }
+			}
+			set_variable = { global.DHGE_crisis_stage = 4 }
+			log = "DHGE_CRISIS_STAGE id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] cause=escalation_max date=[GetDateText]"
+			DHGE_crisis_resolve_breakdown_effect = yes
+		}
+		DHGE_crisis_mark_dirty_effect = yes
+	}
+}
+
+# Dispatches stage-appropriate multilateral events to all members in global.DHGE_crisis_members
+DHGE_crisis_broadcast_stage_events_effect = {
+	for_each_scope_loop = {
+		array = global.DHGE_crisis_members
+		clr_country_flag = DHGE_crisis_stage_voted
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 1 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.11 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.12 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.13 days = 14 } }
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 2 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.21 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.22 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.23 days = 14 } }
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 3 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.31 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.32 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.33 days = 14 } }
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 4 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.41 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.42 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.43 days = 14 } }
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 5 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.51 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.52 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.53 days = 14 } }
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 6 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.61 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.62 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.63 days = 14 } }
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 7 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.71 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.72 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.73 days = 14 } }
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 8 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.81 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.82 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.83 days = 14 } }
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_active_id = 9 } }
+			if = { limit = { check_variable = { global.DHGE_crisis_stage = 1 } } country_event = { id = DHGE_v220_crisis.91 days = 3 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 2 } } country_event = { id = DHGE_v220_crisis.92 days = 10 } }
+			else_if = { limit = { check_variable = { global.DHGE_crisis_stage = 3 } } country_event = { id = DHGE_v220_crisis.93 days = 14 } }
+		}
+	}
+}
+
+# Called by mission timeout or ultimatum push to step Stage 1 -> 2 -> 3 -> 4
+DHGE_crisis_advance_stage_effect = {
+	if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id > 0 } }
+		if = {
+			limit = { check_variable = { global.DHGE_crisis_stage = 1 } }
+			set_variable = { global.DHGE_crisis_stage = 2 }
+			log = "DHGE_CRISIS_STAGE id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] cause=advance date=[GetDateText]"
+			DHGE_crisis_broadcast_stage_events_effect = yes
+			DHGE_crisis_mark_dirty_effect = yes
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_stage = 2 } }
+			set_variable = { global.DHGE_crisis_stage = 3 }
+			log = "DHGE_CRISIS_STAGE id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] cause=advance date=[GetDateText]"
+			DHGE_crisis_broadcast_stage_events_effect = yes
+			DHGE_crisis_mark_dirty_effect = yes
+		}
+		else_if = {
+			limit = { check_variable = { global.DHGE_crisis_stage = 3 } }
+			set_variable = { global.DHGE_crisis_stage = 4 }
+			log = "DHGE_CRISIS_STAGE id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] cause=advance date=[GetDateText]"
+			if = {
+				limit = { check_variable = { global.DHGE_crisis_escalation < 7 } }
+				DHGE_crisis_resolve_compromise_effect = yes
+			}
+			else = {
+				DHGE_crisis_resolve_breakdown_effect = yes
+			}
+		}
+	}
+}
+
+# Stage 4 Outcome A: Multilateral Compromise
+DHGE_crisis_resolve_compromise_effect = {
+	# Apply crisis-specific diplomatic compromise consequences
+	if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 1 } }
+		set_global_flag = DHGE_crisis_1_resolved
+		ITA = {
+			add_political_power = 35
+			add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_compromise }
+			add_opinion_modifier = { target = FRA modifier = DHGE_op_crisis_compromise }
+		}
+		ENG = { add_opinion_modifier = { target = ITA modifier = DHGE_op_crisis_compromise } }
+		FRA = { add_opinion_modifier = { target = ITA modifier = DHGE_op_crisis_compromise } }
+		add_named_threat = { threat = -1 name = DHGE_crisis_1_compromise_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 2 } }
+		set_global_flag = DHGE_crisis_2_resolved
+		GER = { add_political_power = 40 add_stability = 0.03 }
+		FRA = { add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_compromise } add_political_power = 25 }
+		ENG = { add_opinion_modifier = { target = FRA modifier = DHGE_op_crisis_compromise } }
+		add_named_threat = { threat = 1 name = DHGE_crisis_2_compromise_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 3 } }
+		set_global_flag = DHGE_crisis_3_resolved
+		ENG = { add_political_power = 30 add_stability = 0.02 }
+		FRA = { add_political_power = 30 add_stability = 0.02 }
+		add_named_threat = { threat = -1 name = DHGE_crisis_3_compromise_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 4 } }
+		set_global_flag = DHGE_crisis_4_resolved
+		AUS = {
+			add_stability = 0.05
+			add_opinion_modifier = { target = ITA modifier = DHGE_op_crisis_compromise }
+		}
+		ITA = {
+			add_opinion_modifier = { target = AUS modifier = DHGE_op_crisis_compromise }
+			add_opinion_modifier = { target = HUN modifier = DHGE_op_crisis_compromise }
+		}
+		if = {
+			limit = { GER = { exists = yes NOT = { has_non_aggression_pact_with = AUS } } AUS = { exists = yes NOT = { has_war_with = GER } } }
+			GER = { diplomatic_relation = { country = AUS relation = non_aggression_pact active = yes } }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 5 } }
+		set_global_flag = DHGE_crisis_5_resolved
+		ENG = { add_stability = 0.03 add_political_power = 30 }
+		FRA = { add_stability = 0.03 add_political_power = 30 }
+		GER = { add_political_power = 40 add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_compromise } }
+		add_named_threat = { threat = 2 name = DHGE_crisis_5_compromise_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 6 } }
+		set_global_flag = DHGE_crisis_6_resolved
+		POL = { add_political_power = 35 add_stability = 0.03 }
+		if = {
+			limit = { GER = { exists = yes NOT = { has_non_aggression_pact_with = SOV } } SOV = { exists = yes NOT = { has_war_with = GER } } }
+			GER = { diplomatic_relation = { country = SOV relation = non_aggression_pact active = yes } }
+		}
+		add_named_threat = { threat = 1 name = DHGE_crisis_6_compromise_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 7 } }
+		set_global_flag = DHGE_crisis_7_resolved
+		set_global_flag = DHGE_montreux_signed
+		TUR = {
+			add_political_power = 45
+			add_stability = 0.04
+			if = { limit = { 341 = { is_owned_by = TUR } } 341 = { set_demilitarized_zone = no } }
+			if = { limit = { 1264 = { is_owned_by = TUR } } 1264 = { set_demilitarized_zone = no } }
+			add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_compromise }
+			add_opinion_modifier = { target = SOV modifier = DHGE_op_crisis_compromise }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 8 } }
+		set_global_flag = DHGE_crisis_8_resolved
+		CHI = { add_political_power = 35 add_stability = 0.03 }
+		JAP = { add_political_power = 25 }
+		if = {
+			limit = { CHI = { exists = yes NOT = { has_non_aggression_pact_with = JAP } NOT = { has_war_with = JAP } } JAP = { exists = yes } }
+			CHI = { diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes } }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 9 } }
+		set_global_flag = DHGE_crisis_9_resolved
+		USA = { add_political_power = 30 add_opinion_modifier = { target = JAP modifier = DHGE_op_crisis_compromise } }
+		JAP = { add_political_power = 30 add_opinion_modifier = { target = USA modifier = DHGE_op_crisis_compromise } }
+		add_named_threat = { threat = -1 name = DHGE_crisis_9_compromise_threat }
+	}
+	log = "DHGE_CRISIS_END id=[?global.DHGE_crisis_active_id] outcome=compromise esc=[?global.DHGE_crisis_escalation] date=[GetDateText]"
+	set_variable = { global.DHGE_crisis_last_id = global.DHGE_crisis_active_id }
+	for_each_scope_loop = {
+		array = global.DHGE_crisis_members
+		add_timed_idea = { idea = DHGE_idea_crisis_diplomatic_accord days = 180 }
+		country_event = { id = DHGE_v220_crisis.98 days = 1 }
+	}
+	DHGE_crisis_clear_effect = yes
+}
+
+# Stage 4 Outcome B: Armed Escalation / Sanctions Breakdown
+DHGE_crisis_resolve_breakdown_effect = {
+	if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 1 } }
+		set_global_flag = DHGE_crisis_1_resolved
+		ITA = {
+			add_timed_idea = { idea = DHGE_idea_crisis_sanctions_regime days = 365 }
+			add_war_support = 0.06
+			add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_breakdown }
+			add_opinion_modifier = { target = FRA modifier = DHGE_op_crisis_breakdown }
+		}
+		ENG = { if = { limit = { exists = yes NOT = { has_war_with = ITA } NOT = { is_embargoing = ITA } } send_embargo = ITA } }
+		FRA = { if = { limit = { exists = yes NOT = { has_war_with = ITA } NOT = { is_embargoing = ITA } } send_embargo = ITA } }
+		add_named_threat = { threat = 4 name = DHGE_crisis_1_breakdown_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 2 } }
+		set_global_flag = DHGE_crisis_2_resolved
+		GER = {
+			add_war_support = 0.08
+			add_opinion_modifier = { target = FRA modifier = DHGE_op_crisis_breakdown }
+			add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_breakdown }
+		}
+		FRA = { add_war_support = 0.06 add_timed_idea = { idea = DHGE_idea_crisis_war_mobilization days = 240 } }
+		ENG = { add_war_support = 0.05 add_timed_idea = { idea = DHGE_idea_crisis_war_mobilization days = 240 } }
+		add_named_threat = { threat = 5 name = DHGE_crisis_2_breakdown_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 3 } }
+		set_global_flag = DHGE_crisis_3_resolved
+		GER = { add_war_support = 0.04 army_experience = 10 }
+		ITA = { add_war_support = 0.04 army_experience = 10 }
+		SOV = { add_war_support = 0.04 army_experience = 10 }
+		FRA = { add_opinion_modifier = { target = GER modifier = DHGE_op_crisis_breakdown } }
+		add_named_threat = { threat = 4 name = DHGE_crisis_3_breakdown_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 4 } }
+		set_global_flag = DHGE_crisis_4_resolved
+		GER = {
+			add_war_support = 0.06
+			add_opinion_modifier = { target = ITA modifier = DHGE_op_crisis_breakdown }
+			add_opinion_modifier = { target = FRA modifier = DHGE_op_crisis_breakdown }
+		}
+		AUS = { add_war_support = 0.08 add_timed_idea = { idea = DHGE_idea_crisis_war_mobilization days = 240 } }
+		add_named_threat = { threat = 5 name = DHGE_crisis_4_breakdown_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 5 } }
+		set_global_flag = DHGE_crisis_5_resolved
+		GER = {
+			add_war_support = 0.08
+			add_opinion_modifier = { target = CZE modifier = DHGE_op_crisis_breakdown }
+			add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_breakdown }
+		}
+		CZE = { add_war_support = 0.10 add_timed_idea = { idea = DHGE_idea_crisis_war_mobilization days = 240 } }
+		ENG = { add_war_support = 0.08 }
+		FRA = { add_war_support = 0.08 }
+		add_named_threat = { threat = 6 name = DHGE_crisis_5_breakdown_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 6 } }
+		set_global_flag = DHGE_crisis_6_resolved
+		GER = {
+			add_war_support = 0.08
+			add_opinion_modifier = { target = POL modifier = DHGE_op_crisis_breakdown }
+		}
+		POL = {
+			add_war_support = 0.10
+			add_timed_idea = { idea = DHGE_idea_crisis_war_mobilization days = 240 }
+		}
+		if = {
+			limit = { ENG = { exists = yes NOT = { has_guaranteed = POL } NOT = { has_war_with = POL } } POL = { exists = yes } }
+			ENG = { diplomatic_relation = { country = POL relation = guarantee active = yes } }
+		}
+		add_named_threat = { threat = 6 name = DHGE_crisis_6_breakdown_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 7 } }
+		set_global_flag = DHGE_crisis_7_resolved
+		TUR = {
+			add_war_support = 0.06
+			add_opinion_modifier = { target = SOV modifier = DHGE_op_crisis_breakdown }
+		}
+		SOV = { add_war_support = 0.05 add_opinion_modifier = { target = TUR modifier = DHGE_op_crisis_breakdown } }
+		add_named_threat = { threat = 4 name = DHGE_crisis_7_breakdown_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 8 } }
+		set_global_flag = DHGE_crisis_8_resolved
+		JAP = {
+			add_war_support = 0.08
+			add_opinion_modifier = { target = CHI modifier = DHGE_op_crisis_breakdown }
+			add_opinion_modifier = { target = USA modifier = DHGE_op_crisis_breakdown }
+		}
+		CHI = { add_war_support = 0.10 add_timed_idea = { idea = DHGE_idea_crisis_war_mobilization days = 240 } }
+		PRC = { add_war_support = 0.08 }
+		add_named_threat = { threat = 5 name = DHGE_crisis_8_breakdown_threat }
+	}
+	else_if = {
+		limit = { check_variable = { global.DHGE_crisis_active_id = 9 } }
+		set_global_flag = DHGE_crisis_9_resolved
+		JAP = {
+			add_timed_idea = { idea = DHGE_idea_crisis_sanctions_regime days = 365 }
+			add_war_support = 0.10
+			add_opinion_modifier = { target = USA modifier = DHGE_op_crisis_breakdown }
+			add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_breakdown }
+		}
+		USA = { if = { limit = { exists = yes NOT = { has_war_with = JAP } NOT = { is_embargoing = JAP } } send_embargo = JAP } }
+		ENG = { if = { limit = { exists = yes NOT = { has_war_with = JAP } NOT = { is_embargoing = JAP } } send_embargo = JAP } }
+		HOL = { if = { limit = { exists = yes NOT = { has_war_with = JAP } NOT = { is_embargoing = JAP } } send_embargo = JAP } }
+		add_named_threat = { threat = 6 name = DHGE_crisis_9_breakdown_threat }
+	}
+	log = "DHGE_CRISIS_END id=[?global.DHGE_crisis_active_id] outcome=breakdown esc=[?global.DHGE_crisis_escalation] date=[GetDateText]"
+	set_variable = { global.DHGE_crisis_last_id = global.DHGE_crisis_active_id }
+	for_each_scope_loop = {
+		array = global.DHGE_crisis_members
+		add_timed_idea = { idea = DHGE_idea_crisis_war_mobilization days = 180 }
+		country_event = { id = DHGE_v220_crisis.99 days = 1 }
+	}
+	DHGE_crisis_clear_effect = yes
+}
+
+# =========================================================================
+# 9 Historical Act-I Crisis Launchers
+# =========================================================================
+
+DHGE_crisis_start_1_ethiopia_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_1_resolved }
+			date > 1935.9.1
+			OR = {
+				ITA = { has_war_with = ETH }
+				date > 1935.10.1
+			}
+			ITA = { exists = yes }
+			ETH = { exists = yes }
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 1 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 2 }
+		set_country_flag = DHGE_crisis_lead_power
+		ITA = { DHGE_crisis_register_member_effect = yes }
+		ETH = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		FRA = { DHGE_crisis_register_member_effect = yes }
+		SOV = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}
+
+DHGE_crisis_start_2_rhineland_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_2_resolved }
+			date > 1936.1.1
+			GER = { exists = yes }
+			FRA = { exists = yes }
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 2 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 2 }
+		set_country_flag = DHGE_crisis_lead_power
+		GER = { DHGE_crisis_register_member_effect = yes }
+		FRA = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		ITA = { DHGE_crisis_register_member_effect = yes }
+		POL = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}
+
+DHGE_crisis_start_3_spain_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_3_resolved }
+			has_global_flag = Spanish_Civil_War
+			date > 1936.7.15
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 3 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 2 }
+		set_country_flag = DHGE_crisis_lead_power
+		SPA = { DHGE_crisis_register_member_effect = yes }
+		GER = { DHGE_crisis_register_member_effect = yes }
+		ITA = { DHGE_crisis_register_member_effect = yes }
+		SOV = { DHGE_crisis_register_member_effect = yes }
+		FRA = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}
+
+DHGE_crisis_start_4_austria_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_4_resolved }
+			date > 1937.2.1
+			AUS = { exists = yes }
+			GER = { exists = yes }
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 4 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 2 }
+		set_country_flag = DHGE_crisis_lead_power
+		GER = { DHGE_crisis_register_member_effect = yes }
+		AUS = { DHGE_crisis_register_member_effect = yes }
+		ITA = { DHGE_crisis_register_member_effect = yes }
+		HUN = { DHGE_crisis_register_member_effect = yes }
+		FRA = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}
+
+DHGE_crisis_start_5_munich_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_5_resolved }
+			date > 1938.5.1
+			CZE = { exists = yes }
+			GER = { exists = yes }
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 5 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 3 }
+		set_country_flag = DHGE_crisis_lead_power
+		GER = { DHGE_crisis_register_member_effect = yes }
+		CZE = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		FRA = { DHGE_crisis_register_member_effect = yes }
+		ITA = { DHGE_crisis_register_member_effect = yes }
+		SOV = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}
+
+DHGE_crisis_start_6_danzig_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_6_resolved }
+			date > 1939.3.1
+			POL = { exists = yes }
+			GER = { exists = yes }
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 6 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 3 }
+		set_country_flag = DHGE_crisis_lead_power
+		GER = { DHGE_crisis_register_member_effect = yes }
+		POL = { DHGE_crisis_register_member_effect = yes }
+		SOV = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		FRA = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}
+
+DHGE_crisis_start_7_balkans_straits_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_7_resolved }
+			date > 1936.5.1
+			TUR = { exists = yes }
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 7 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 2 }
+		set_country_flag = DHGE_crisis_lead_power
+		TUR = { DHGE_crisis_register_member_effect = yes }
+		SOV = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		FRA = { DHGE_crisis_register_member_effect = yes }
+		ROM = { DHGE_crisis_register_member_effect = yes }
+		BUL = { DHGE_crisis_register_member_effect = yes }
+		YUG = { DHGE_crisis_register_member_effect = yes }
+		GRE = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}
+
+DHGE_crisis_start_8_north_china_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_8_resolved }
+			date > 1935.6.1
+			OR = {
+				JAP = { has_war_with = CHI }
+				date > 1935.11.1
+			}
+			CHI = { exists = yes }
+			JAP = { exists = yes }
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 8 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 2 }
+		set_country_flag = DHGE_crisis_lead_power
+		CHI = { DHGE_crisis_register_member_effect = yes }
+		JAP = { DHGE_crisis_register_member_effect = yes }
+		PRC = { DHGE_crisis_register_member_effect = yes }
+		SOV = { DHGE_crisis_register_member_effect = yes }
+		USA = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}
+
+DHGE_crisis_start_9_pacific_embargo_effect = {
+	if = {
+		limit = {
+			check_variable = { global.DHGE_crisis_active_id = 0 }
+			NOT = { has_global_flag = DHGE_crisis_9_resolved }
+			date > 1940.7.1
+			USA = { exists = yes }
+			JAP = { exists = yes }
+		}
+		clear_array = global.DHGE_crisis_members
+		set_variable = { global.DHGE_crisis_active_id = 9 }
+		set_variable = { global.DHGE_crisis_stage = 1 }
+		set_variable = { global.DHGE_crisis_escalation = 3 }
+		set_country_flag = DHGE_crisis_lead_power
+		USA = { DHGE_crisis_register_member_effect = yes }
+		JAP = { DHGE_crisis_register_member_effect = yes }
+		ENG = { DHGE_crisis_register_member_effect = yes }
+		HOL = { DHGE_crisis_register_member_effect = yes }
+		CHI = { DHGE_crisis_register_member_effect = yes }
+		DHGE_crisis_register_member_effect = yes
+		DHGE_crisis_mark_dirty_effect = yes
+		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
+		DHGE_crisis_broadcast_stage_events_effect = yes
+	}
+}

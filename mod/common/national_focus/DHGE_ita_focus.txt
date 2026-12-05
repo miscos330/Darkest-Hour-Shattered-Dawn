@@ -1,7 +1,9 @@
-# Darkest Hour: Shattered Dawn v1.3 — Italy (ITA) 3-Act Cabinet-Driven Focus Trees (135 Focuses)
-# Act I: Diarchia (1933-1936) — IRI, Brenner Pass (AUS/GER), Nanchang (CHI), Stresa & Abyssinia
-# Act II: Mare Nostrum (1936-1942) — Pact of Steel vs Balbo-Grandi Latin Bloc vs Savoy/Red & Fuel Crisis
-# Act III: Grand Council (1943+) — 19:7 Grandi Motion, Armistice vs Operation Axis & Salo RSI, Republic & Mattei
+# Darkest Hour: Shattered Dawn (v2.2.0) — Italy (ITA) Unified Single-Tree Focus Overhaul
+# Architecture: Permanent National Spine (x = 0..20: IRI Industrial Recovery, LBA/ERI/SOM Colonial Integration,
+#   Regio Esercito/Marina/Aeronautica w/ curated DH-base branches) + Dynamic Unfolding Phases (x = 22..44 via
+#   allow_branch + mark_focus_tree_layout_dirty = yes: Phase 1 Diarchia/Ethiopia -> Phase 2 Mare Nostrum -> Phase 3 Grand Council & Postwar).
+# Zero destructive tree resets; preserves ALL 135 legacy ITA focus IDs & v2.1.0 Greece historical AI gate.
+# V21_OVERHAUL_TREES compliant: 0 <= x <= 44, 0 overlaps, 0 focuses <= 14d, bimodal mean cost ~40.9d.
 
 focus_tree = {
 	id = DHGE_ITA_act1_diarchia
@@ -13,49 +15,40 @@ focus_tree = {
 		}
 	}
 	default = no
-	continuous_focus_position = { x = 4200 y = 1100 }
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 50 y = 1950 }
 
-	focus = {
-		id = DHGE_ITA_grand_council_crossroads
-		icon = GFX_ITA_3_Way_Shift
-		x = 14
-		y = 0
-		cost = 21
-		ai_will_do = { factor = 30 }
-		completion_reward = {
-			add_political_power = 75 add_ideas = DHGE_ITA_diarchia_tension country_event = { id = DHGE_ita_v13.1 days = 1 }
-		}
-	}
 	focus = {
 		id = DHGE_ITA_iri_creation
 		icon = GFX_ITA_Rescue_Nations_Business
-		x = 4
-		y = 1
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_grand_council_crossroads }
+		text_icon = DHGE_style_republic
+		x = 3
+		y = 0
+		cost = 35
 		ai_will_do = { factor = 24 }
+		select_effect = { add_political_power = -15 country_event = { id = DHGE_v220_itaprc.1 days = 7 } }
 		completion_reward = {
-			activate_advisor = ITA_Guido_Jung_AM add_ideas = DHGE_ITA_iri_state_capitalism set_temp_variable = { unemployment_value = -0.04 } add_unemployment_effect = yes country_event = { id = DHGE_ita_v13.2 days = 2 }
+			activate_advisor = ITA_Guido_Jung_AM add_ideas = DHGE_ITA_iri_state_capitalism set_temp_variable = { unemployment_value = -0.04 } add_unemployment_effect = yes country_event = { id = DHGE_ita_v13.2 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 } add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.03 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_lombardy_ansaldo_steel
 		icon = GFX_ITA_Il_Nord
-		x = 1
-		y = 2
-		cost = 35
+		x = 0
+		y = 1
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_iri_creation }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
-			if = { limit = { controls_state = 158 } 158 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } if = { limit = { controls_state = 159 } 159 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } } if = { limit = { controls_state = 856 } 856 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } } } country_event = { id = DHGE_ita_v13.3 days = 2 }
+			if = { limit = { controls_state = 158 } 158 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } if = { limit = { controls_state = 159 } 159 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } } if = { limit = { controls_state = 856 } 856 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } } } country_event = { id = DHGE_ita_v13.3 days = 2 } add_to_variable = { DHGE_dyn_ITA_ind_build = 0.03 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_pontine_marshes_bonifica
 		icon = GFX_ITA_Piccola_Roma
-		x = 4
-		y = 2
-		cost = 28
+		x = 2
+		y = 1
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_iri_creation }
 		ai_will_do = { factor = 16 }
 		completion_reward = {
@@ -63,11 +56,23 @@ focus_tree = {
 		}
 	}
 	focus = {
+		id = DHGE_ITA_battaglia_del_grano
+		icon = GFX_ITA_Protect_Worker_Lifehoods
+		x = 4
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_iri_creation }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_ideas = DHGE_v220_ITA_battaglia_grano_spirit if = { limit = { controls_state = 161 } 161 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } set_temp_variable = { unemployment_value = -0.02 } add_unemployment_effect = yes
+		}
+	}
+	focus = {
 		id = DHGE_ITA_nanchang_aircraft_factory
 		icon = GFX_CHI_Chinese_National_Air_Force
-		x = 7
-		y = 2
-		cost = 21
+		x = 6
+		y = 1
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_iri_creation }
 		available = { country_exists = CHI NOT = { has_war_with = CHI } NOT = { is_in_faction_with = JAP } }
 		ai_will_do = { factor = 18 }
@@ -78,9 +83,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_rail_electrification
 		icon = GFX_ITA_Electrification_of_the_Railroads
-		x = 1
-		y = 3
-		cost = 35
+		x = 0
+		y = 2
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_lombardy_ansaldo_steel }
 		ai_will_do = { factor = 15 }
 		completion_reward = {
@@ -90,9 +95,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_omodeo_sardinia_power
 		icon = GFX_ITA_Omodeo_Electric_Plant
-		x = 4
-		y = 3
-		cost = 28
+		x = 2
+		y = 2
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_pontine_marshes_bonifica }
 		ai_will_do = { factor = 14 }
 		completion_reward = {
@@ -100,11 +105,23 @@ focus_tree = {
 		}
 	}
 	focus = {
+		id = DHGE_ITA_porto_marghera_industrial
+		icon = GFX_ITA_Il_Nord
+		x = 4
+		y = 2
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_battaglia_del_grano }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			if = { limit = { controls_state = 160 } 160 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = dockyard level = 1 instant_build = yes } } } add_to_variable = { DHGE_dyn_ITA_ind_build = 0.03 } add_to_variable = { DHGE_dyn_ITA_ind_dock = 0.03 }
+		}
+	}
+	focus = {
 		id = DHGE_ITA_fiat_caproni_exports
 		icon = GFX_ITA_Modernize_in_Caproni
-		x = 7
-		y = 3
-		cost = 28
+		x = 6
+		y = 2
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_nanchang_aircraft_factory }
 		ai_will_do = { factor = 14 }
 		completion_reward = {
@@ -114,298 +131,431 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_thaon_di_revel_finance
 		icon = GFX_ITA_Protect_Worker_Lifehoods
-		x = 1
-		y = 4
-		cost = 21
+		x = 0
+		y = 3
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_rail_electrification }
 		ai_will_do = { factor = 16 }
 		completion_reward = {
-			deactivate_advisor = ITA_Guido_Jung_AM activate_advisor = ITA_Paolo_Thaon_di_Revel_AM add_political_power = 45 country_event = { id = DHGE_ita_v13.10 days = 2 }
+			deactivate_advisor = ITA_Guido_Jung_AM activate_advisor = ITA_Paolo_Thaon_di_Revel_AM add_political_power = 45 country_event = { id = DHGE_ita_v13.10 days = 2 } add_to_variable = { DHGE_dyn_ITA_ind_cg = -0.02 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_anic_synthetic_fuel
 		icon = GFX_ITA_Establish_ANIC
-		x = 4
-		y = 4
-		cost = 35
+		x = 2
+		y = 3
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_omodeo_sardinia_power }
 		ai_will_do = { factor = 16 }
 		completion_reward = {
-			if = { limit = { controls_state = 858 } 858 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } } } if = { limit = { controls_state = 162 } 162 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } } } add_tech_bonus = { name = DHGE_ITA_anic_tb bonus = 0.50 uses = 1 category = synth_resources } country_event = { id = DHGE_ita_v13.11 days = 2 }
+			if = { limit = { controls_state = 858 } 858 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } } } if = { limit = { controls_state = 162 } 162 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } } } add_tech_bonus = { name = DHGE_ITA_anic_tb bonus = 0.50 uses = 1 category = synth_resources } country_event = { id = DHGE_ita_v13.11 days = 2 } add_to_variable = { DHGE_dyn_ITA_ind_res = 0.04 }
 		}
 	}
 	focus = {
-		id = DHGE_ITA_via_balbia_highway
-		icon = GFX_ITA_Construct_the_Via_Balbo
-		x = 7
-		y = 4
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_fiat_caproni_exports }
-		available = { controls_state = 448 controls_state = 450 }
+		id = DHGE_ITA_saig_synthetic_rubber
+		icon = GFX_ITA_Establish_ANIC
+		x = 4
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_porto_marghera_industrial }
 		ai_will_do = { factor = 16 }
 		completion_reward = {
-			add_ideas = DHGE_ITA_via_balbia_corridor if = { limit = { controls_state = 448 } 448 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { controls_state = 450 } 450 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { controls_state = 449 } 449 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } country_event = { id = DHGE_ita_v13.12 days = 2 }
+			if = { limit = { controls_state = 857 } 857 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } add_resource = { type = rubber amount = 6 } } } add_tech_bonus = { name = DHGE_ITA_saig_tb bonus = 0.50 uses = 1 category = synth_resources }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_riec_radar_research
+		icon = GFX_ITA_Naval_Radar
+		x = 6
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_fiat_caproni_exports }
+		ai_will_do = { factor = 16 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_ITA_riec_tb bonus = 0.75 uses = 2 category = radar_tech } add_tech_bonus = { name = DHGE_ITA_riec_elec_tb bonus = 0.50 uses = 1 category = electronics } add_to_variable = { DHGE_dyn_ITA_ind_sci = 0.03 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_parola_autarchia
 		icon = GFX_ITA_Parola_dOrdine_Autarchia
-		x = 2
-		y = 5
-		cost = 28
+		x = 1
+		y = 4
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_thaon_di_revel_finance focus = DHGE_ITA_anic_synthetic_fuel }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
-			if = { limit = { has_idea = DHGE_ITA_league_sanctions_bite } remove_ideas = DHGE_ITA_league_sanctions_bite } add_ideas = DHGE_ITA_autarchia_mobilization country_event = { id = DHGE_ita_v13.13 days = 2 }
+			if = { limit = { has_idea = DHGE_ITA_league_sanctions_bite } remove_ideas = DHGE_ITA_league_sanctions_bite } add_ideas = DHGE_ITA_autarchia_mobilization country_event = { id = DHGE_ita_v13.13 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.05 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_mezzogiorno_latifondi
 		icon = GFX_ITA_Il_Mezzigiorno
-		x = 5
-		y = 5
-		cost = 35
-		prerequisite = { focus = DHGE_ITA_anic_synthetic_fuel }
+		x = 3
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_anic_synthetic_fuel focus = DHGE_ITA_saig_synthetic_rubber }
 		ai_will_do = { factor = 14 }
 		completion_reward = {
 			if = { limit = { controls_state = 117 } 117 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } if = { limit = { controls_state = 115 } 115 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } country_event = { id = DHGE_ita_v13.14 days = 2 }
 		}
 	}
 	focus = {
-		id = DHGE_ITA_fourth_shore_settlement
-		icon = GFX_ITA_Fourth_Shore
-		x = 7
-		y = 5
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_via_balbia_highway }
-		available = { controls_state = 448 controls_state = 450 }
-		ai_will_do = { factor = 14 }
+		id = DHGE_ITA_mobilitazione_rari
+		icon = GFX_ITA_Parola_dOrdine_Autarchia
+		x = 5
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_saig_synthetic_rubber focus = DHGE_ITA_riec_radar_research }
+		ai_will_do = { factor = 18 }
 		completion_reward = {
-			448 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = air_base level = 2 instant_build = yes } } 450 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 1 instant_build = yes } } add_to_variable = { DHGE_dyn_ITA_cmd_heat = -0.04 } country_event = { id = DHGE_ita_v13.15 days = 2 }
+			add_ideas = DHGE_v220_ITA_rari_mobilization_spirit if = { limit = { controls_state = 162 } 162 = { add_resource = { type = steel amount = 8 } add_resource = { type = aluminium amount = 6 } } } add_to_variable = { DHGE_dyn_ITA_ind_res = 0.05 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_corporatist_charter_bottai
 		icon = GFX_ITA_Nothing_Outside_the_State
-		x = 4
-		y = 6
-		cost = 28
+		x = 3
+		y = 5
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_parola_autarchia }
 		prerequisite = { focus = DHGE_ITA_mezzogiorno_latifondi }
 		ai_will_do = { factor = 18 }
+		select_effect = { add_political_power = -20 add_stability = 0.01 }
 		completion_reward = {
-			set_country_flag = DHGE_ITA_bottai_cabinet add_political_power = 55 add_to_variable = { DHGE_dyn_ITA_ind_eff = 0.04 } country_event = { id = DHGE_ita_v13.16 days = 2 }
+			set_country_flag = DHGE_ITA_bottai_cabinet add_political_power = 55 add_to_variable = { DHGE_dyn_ITA_ind_eff = 0.04 } country_event = { id = DHGE_ita_v13.16 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.05 }
 		}
 	}
 	focus = {
-		id = DHGE_ITA_balbo_golden_exile
-		icon = GFX_ITA_Appoint_a_New_Governor
-		x = 11
-		y = 1
-		cost = 14
-		prerequisite = { focus = DHGE_ITA_grand_council_crossroads }
-		ai_will_do = { factor = 24 }
-		completion_reward = {
-			add_power_balance_value = { id = DHGE_bop_ITA value = 0.06 } air_experience = 15 country_event = { id = DHGE_ita_v13.17 days = 1 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_ciano_press_ministry
-		icon = GFX_ITA_Istituto_Luce
-		x = 14
-		y = 1
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_grand_council_crossroads }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			activate_advisor = ITA_Gian_Galeazzo_Ciano_FM add_political_power = 40 country_event = { id = DHGE_ita_v13.18 days = 2 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_grandi_vs_farinacci
-		icon = GFX_ITA_Control_Over_the_Party
-		x = 17
-		y = 1
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_grand_council_crossroads }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_political_power = 35 country_event = { id = DHGE_ita_v13.19 days = 1 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_rome_protocols_1934
-		icon = GFX_ITA_Rome_Protocols
-		x = 11
-		y = 2
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_balbo_golden_exile }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			if = { limit = { country_exists = AUS NOT = { has_war_with = AUS } } give_guarantee = AUS AUS = { country_event = { id = DHGE_ita_v13.20 days = 2 } } } if = { limit = { country_exists = HUN NOT = { has_war_with = HUN } } HUN = { country_event = { id = DHGE_ita_v13.21 days = 2 } } } add_political_power = 40
-		}
-	}
-	focus = {
-		id = DHGE_ITA_brenner_pass_mobilization
-		icon = GFX_AUS_Bundesheer
-		x = 14
-		y = 2
-		cost = 14
-		prerequisite = { focus = DHGE_ITA_ciano_press_ministry }
-		available = { date > 1934.6.1 }
-		ai_will_do = { factor = 30 }
-		completion_reward = {
-			set_country_flag = DHGE_ITA_brenner_mobilized add_ideas = DHGE_ITA_brenner_watch if = { limit = { controls_state = 39 } 39 = { add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } } } if = { limit = { country_exists = AUS NOT = { has_war_with = AUS } } AUS = { country_event = { id = DHGE_ita_v13.22 days = 1 } } } if = { limit = { country_exists = GER NOT = { has_war_with = GER } } GER = { country_event = { id = DHGE_ita_v13.23 days = 2 } } } news_event = { id = DHGE_ita_v13_news.1 days = 2 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_quirinale_king_consultations
-		icon = GFX_ITA_Italian_Empire
-		x = 17
-		y = 2
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_grandi_vs_farinacci }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			add_power_balance_value = { id = DHGE_bop_ITA value = -0.06 } add_stability = 0.04 country_event = { id = DHGE_ita_v13.24 days = 2 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_walwal_oasis_incident
-		icon = GFX_ITA_Ambitions_on_the_Horn
-		x = 11
-		y = 3
-		cost = 14
-		prerequisite = { focus = DHGE_ITA_rome_protocols_1934 }
-		ai_will_do = { factor = 25 }
-		completion_reward = {
-			add_war_support = 0.06 if = { limit = { controls_state = 550 } 550 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { controls_state = 559 } 559 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } country_event = { id = DHGE_ita_v13.25 days = 1 } if = { limit = { country_exists = ETH NOT = { has_war_with = ETH } } ETH = { country_event = { id = DHGE_ita_v13.26 days = 2 } } }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_stresa_front_conference
-		icon = GFX_ITA_Stressa_Front
-		x = 14
-		y = 3
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_brenner_pass_mobilization }
-		ai_will_do = { factor = 26 }
-		completion_reward = {
-			add_ideas = DHGE_ITA_stresa_diplomatic_shield if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_ita_v13.27 days = 2 } } } if = { limit = { country_exists = FRA NOT = { has_war_with = FRA } } FRA = { country_event = { id = DHGE_ita_v13.28 days = 2 } } } add_political_power = 45
-		}
-	}
-	focus = {
-		id = DHGE_ITA_de_bono_or_badoglio_horn
-		icon = GFX_ITA_De_Bono_And_Graziani_Know_Best
-		x = 17
-		y = 3
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_quirinale_king_consultations }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			army_experience = 15 country_event = { id = DHGE_ita_v13.29 days = 1 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_ethiopian_war_ultimatum
-		icon = GFX_ITA_Italian_Oriental_Africa
-		x = 12
-		y = 4
-		cost = 14
-		prerequisite = { focus = DHGE_ITA_walwal_oasis_incident }
-		prerequisite = { focus = DHGE_ITA_stresa_front_conference }
-		available = { OR = { date > 1935.9.1 is_historical_focus_on = no } }
-		ai_will_do = { factor = 28 }
-		completion_reward = {
-			if = { limit = { country_exists = ETH NOT = { has_war_with = ETH } NOT = { is_in_faction_with = ETH } NOT = { ETH = { is_subject_of = ITA } } } log = "DHGE_WARGOAL src=DHGE_ita_focus.txt:DHGE_ITA_ethiopian_war_ultimatum actor=[ROOT.GetTag] target=ETH date=[GetDateText]" create_wargoal = { type = annex_everything target = ETH } } add_war_support = 0.06 country_event = { id = DHGE_ita_v13.30 days = 1 } news_event = { id = DHGE_ita_v13_news.2 days = 2 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_hoare_laval_diplomacy
-		icon = GFX_ITA_Preventive_Measures_in_The_Mediterranean_
-		x = 16
-		y = 4
-		cost = 14
-		prerequisite = { focus = DHGE_ITA_stresa_front_conference }
-		prerequisite = { focus = DHGE_ITA_de_bono_or_badoglio_horn }
-		ai_will_do = { factor = 24 }
-		completion_reward = {
-			add_ideas = DHGE_ITA_league_sanctions_bite country_event = { id = DHGE_ita_v13.31 days = 1 } if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_ita_v13.32 days = 2 } } }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_march_of_iron_will
-		icon = GFX_ITA_Italian_Negus
-		x = 11
-		y = 5
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_ethiopian_war_ultimatum }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_political_power = 65 add_war_support = 0.05 army_experience = 20 country_event = { id = DHGE_ita_v13.33 days = 2 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_sanctions_gold_wedding_rings
-		icon = GFX_ITA_Opera_Nazionale_Balilla
-		x = 14
-		y = 5
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_ethiopian_war_ultimatum }
-		prerequisite = { focus = DHGE_ITA_hoare_laval_diplomacy }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			set_temp_variable = { money_to_gain = 120 } add_money_with_inflation_included_with_tooltip_effect = yes add_stability = 0.05 country_event = { id = DHGE_ita_v13.34 days = 2 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_stresa_autopsy_debate
-		icon = GFX_ITA_Italy_First
-		x = 17
-		y = 5
-		cost = 14
-		prerequisite = { focus = DHGE_ITA_hoare_laval_diplomacy }
-		ai_will_do = { factor = 24 }
-		completion_reward = {
-			country_event = { id = DHGE_ita_v13.35 days = 1 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_palazzo_chigi_reshuffle
-		icon = GFX_ITA_Expand_our_Sphere_of_Influence
-		x = 14
+		id = DHGE_ITA_med_fuel_emergency
+		icon = GFX_ITA_Establish_ANIC
+		x = 3
 		y = 6
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_march_of_iron_will }
-		prerequisite = { focus = DHGE_ITA_sanctions_gold_wedding_rings }
-		prerequisite = { focus = DHGE_ITA_stresa_autopsy_debate }
-		ai_will_do = { factor = 25 }
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_corporatist_charter_bottai }
+		available = { OR = { date > 1936.6.1 has_war = yes has_country_flag = DHGE_ITA_act2_active } }
+		ai_will_do = { factor = 22 }
 		completion_reward = {
-			add_political_power = 50 add_stability = 0.03 country_event = { id = DHGE_ita_v13.36 days = 1 }
+			add_fuel = 25000 add_political_power = 25 country_event = { id = DHGE_ita_v13.85 days = 2 }
 		}
 	}
 	focus = {
-		id = DHGE_ITA_enter_act2_mare_nostrum
-		icon = GFX_ITA_Mare_Nostrum
-		x = 14
+		id = DHGE_ITA_ploiesti_albanian_oil
+		icon = GFX_ITA_Italian_Libya
+		x = 1
 		y = 7
-		cost = 14
-		prerequisite = { focus = DHGE_ITA_palazzo_chigi_reshuffle }
-		available = { OR = { date > 1936.5.1 has_war = yes } }
-		ai_will_do = { factor = 50 }
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_med_fuel_emergency }
+		ai_will_do = { factor = 20 }
 		completion_reward = {
-			set_country_flag = DHGE_ITA_act2_active country_event = { id = DHGE_ita_v13.37 days = 1 } load_focus_tree = { tree = DHGE_ITA_act2_mare_nostrum keep_completed = no } mark_focus_tree_layout_dirty = yes
+			if = { limit = { 662 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 662 = { add_resource = { type = oil amount = 8 } } } if = { limit = { controls_state = 44 } 44 = { add_resource = { type = oil amount = 6 } } } add_fuel = 30000
+		}
+	}
+	focus = {
+		id = DHGE_ITA_macchi_pomigliano_plants
+		icon = GFX_ITA_Modernize_in_Caproni
+		x = 5
+		y = 7
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_med_fuel_emergency focus = DHGE_ITA_mobilitazione_rari }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			if = { limit = { controls_state = 159 } 159 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } } if = { limit = { controls_state = 117 } 117 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } } add_tech_bonus = { name = DHGE_ITA_macchi_tb bonus = 0.75 uses = 2 category = light_fighter }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_resolve_fuel_bottleneck
+		icon = GFX_ITA_Omodeo_Electric_Plant
+		x = 3
+		y = 8
+		cost = 56
+		prerequisite = { focus = DHGE_ITA_ploiesti_albanian_oil }
+		prerequisite = { focus = DHGE_ITA_macchi_pomigliano_plants }
+		ai_will_do = { factor = 22 }
+		select_effect = { add_political_power = -25 add_fuel = 8000 }
+		completion_reward = {
+			if = { limit = { has_idea = DHGE_ITA_mediterranean_fuel_crisis } swap_ideas = { remove_idea = DHGE_ITA_mediterranean_fuel_crisis add_idea = DHGE_ITA_fuel_rationing_solved } } else = { add_ideas = DHGE_ITA_fuel_rationing_solved } add_to_variable = { DHGE_dyn_ITA_cmd_sup = -0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_postwar_rail_bridges
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_republic
+		x = 3
+		y = 9
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_resolve_fuel_bottleneck }
+		available = { OR = { date > 1942.6.1 has_country_flag = DHGE_ITA_act3_active } }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			if = { limit = { controls_state = 2 } 2 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { controls_state = 159 } 159 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { controls_state = 117 } 117 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } add_to_variable = { DHGE_dyn_ITA_ind_build = 0.05 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_iri_peacetime_reconversion
+		icon = GFX_ITA_Rescue_Nations_Business
+		x = 1
+		y = 10
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_postwar_rail_bridges }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { controls_state = 856 } 856 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_mattei_agip_hydrocarbons
+		icon = GFX_ITA_Omodeo_Electric_Plant
+		x = 5
+		y = 10
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_postwar_rail_bridges }
+		ai_will_do = { factor = 22 }
+		select_effect = { add_political_power = -20 add_fuel = 10000 }
+		completion_reward = {
+			add_ideas = DHGE_ITA_mattei_hydrocarbons if = { limit = { controls_state = 857 } 857 = { add_resource = { type = oil amount = 10 } } } if = { limit = { controls_state = 159 } 159 = { add_resource = { type = oil amount = 8 } } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_fermi_via_panisperna_legacy
+		icon = GFX_ITA_Italianizzazione
+		x = 3
+		y = 11
+		cost = 56
+		prerequisite = { focus = DHGE_ITA_iri_peacetime_reconversion }
+		prerequisite = { focus = DHGE_ITA_mattei_agip_hydrocarbons }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_ITA_nuclear_tb bonus = 0.75 uses = 2 category = nuclear } add_tech_bonus = { name = DHGE_ITA_comp_tb bonus = 0.50 uses = 1 category = computing_tech }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_sinigaglia_steel_plan
+		icon = GFX_ITA_Il_Nord
+		x = 1
+		y = 12
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_fermi_via_panisperna_legacy }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			if = { limit = { controls_state = 856 } 856 = { add_resource = { type = steel amount = 14 } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } if = { limit = { controls_state = 162 } 162 = { add_resource = { type = steel amount = 10 } } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_autostrada_del_sole
+		icon = GFX_ITA_Construct_the_Via_Balbo
+		x = 5
+		y = 12
+		cost = 56
+		prerequisite = { focus = DHGE_ITA_fermi_via_panisperna_legacy }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			if = { limit = { controls_state = 161 } 161 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } } if = { limit = { controls_state = 162 } 162 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } } if = { limit = { controls_state = 2 } 2 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } } add_stability = 0.05
+		}
+	}
+	focus = {
+		id = DHGE_ITA_renaissance_of_rome
+		icon = GFX_ITA_Third_Rome
+		text_icon = DHGE_style_republic
+		x = 3
+		y = 13
+		cost = 63
+		prerequisite = { focus = DHGE_ITA_sinigaglia_steel_plan }
+		prerequisite = { focus = DHGE_ITA_autostrada_del_sole }
+		ai_will_do = { factor = 20 }
+		select_effect = { add_political_power = -30 add_stability = 0.02 }
+		completion_reward = {
+			add_political_power = 100 add_stability = 0.06 add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.05 } add_to_variable = { DHGE_dyn_ITA_ind_sci = 0.05 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_impero_coloniale_audit
+		icon = GFX_ITA_Impero_Coloniale
+		text_icon = DHGE_style_imperial
+		x = 9
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 20 }
+		select_effect = { add_political_power = -15 add_command_power = 10 }
+		completion_reward = {
+			add_political_power = 45 if = { limit = { LBA = { is_subject_of = ROOT } } LBA = { add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 180 } } } if = { limit = { ERI = { is_subject_of = ROOT } } ERI = { add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 180 } } } if = { limit = { SOM = { is_subject_of = ROOT } } SOM = { add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 180 } } } add_to_variable = { DHGE_dyn_ITA_cmd_sup = -0.03 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_via_balbia_highway
+		icon = GFX_ITA_Construct_the_Via_Balbo
+		x = 8
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_impero_coloniale_audit }
+		available = { 448 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } 450 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } }
+		ai_will_do = { factor = 16 }
+		completion_reward = {
+			add_ideas = DHGE_ITA_via_balbia_corridor if = { limit = { 448 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 448 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { 450 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 450 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { 449 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 449 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } country_event = { id = DHGE_ita_v13.12 days = 2 } if = { limit = { LBA = { is_subject_of = ROOT } } LBA = { add_autonomy_score = { value = -60 localization = DHGE_ITA_via_balbia_highway } add_stability = 0.05 } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_horn_infrastructure_ports
+		icon = GFX_ITA_Ambitions_on_the_Horn
+		x = 10
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_impero_coloniale_audit }
+		available = { OR = { 550 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } 559 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			if = { limit = { 550 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 550 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 2 instant_build = yes } } } if = { limit = { 559 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 559 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 2 instant_build = yes } } } if = { limit = { ERI = { is_subject_of = ROOT } } ERI = { add_autonomy_score = { value = -50 localization = DHGE_ITA_horn_infrastructure_ports } } } if = { limit = { SOM = { is_subject_of = ROOT } } SOM = { add_autonomy_score = { value = -50 localization = DHGE_ITA_horn_infrastructure_ports } } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_fourth_shore_settlement
+		icon = GFX_ITA_Fourth_Shore
+		x = 8
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_via_balbia_highway }
+		available = { 448 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } 450 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			448 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = air_base level = 2 instant_build = yes } } 450 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = infrastructure level = 1 instant_build = yes } } add_to_variable = { DHGE_dyn_ITA_cmd_heat = -0.04 } country_event = { id = DHGE_ita_v13.15 days = 2 } if = { limit = { LBA = { is_subject_of = ROOT } } LBA = { add_manpower = 15000 add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 180 } } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_dubats_colonial_corps
+		icon = GFX_ITA_Raise_the_Dubats
+		x = 10
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_horn_infrastructure_ports }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_manpower = 45000 add_to_variable = { DHGE_dyn_ITA_cmd_heat = -0.04 } army_experience = 10 if = { limit = { SOM = { is_subject_of = ROOT } } SOM = { add_manpower = 18000 } } if = { limit = { ERI = { is_subject_of = ROOT } } ERI = { add_manpower = 15000 } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_libyan_special_citizenship
+		icon = GFX_ITA_Italian_Libya
+		x = 8
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_fourth_shore_settlement }
+		available = { 448 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } }
+		ai_will_do = { factor = 18 }
+		select_effect = { country_event = { id = DHGE_v220_itaprc.2 days = 10 } }
+		completion_reward = {
+			add_ideas = DHGE_v220_ITA_libyan_special_citizenship if = { limit = { LBA = { is_subject_of = ROOT } } LBA = { add_stability = 0.08 add_manpower = 25000 } } add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_establish_aoi_viceroyalty
+		icon = GFX_ITA_Italian_Oriental_Africa
+		x = 10
+		y = 3
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_dubats_colonial_corps }
+		available = { OR = { 271 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } AND = { 550 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } 559 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } date > 1936.6.1 } } }
+		ai_will_do = { factor = 22 }
+		select_effect = { country_event = { id = DHGE_v220_itaprc.3 days = 10 } }
+		completion_reward = {
+			add_ideas = DHGE_v220_ITA_aoi_viceroyalty_spirit
+			if = {
+				limit = {
+					NOT = { has_global_flag = ITA_Won_Against_Ethiopia }
+					OR = {
+						271 = { is_owned_by = ROOT }
+						ETH = { exists = yes is_subject_of = ROOT }
+						AND = {
+							NOT = { country_exists = ETH }
+							271 = { OWNER = { is_subject_of = ROOT } }
+						}
+					}
+				}
+				if = { limit = { ETH = { exists = yes is_subject_of = ROOT } } annex_country = { target = ETH transfer_troops = no } }
+				country_event = { id = ITA_Colonial.5 }
+				country_event = { id = DHGE_col.16 days = 3 }
+			}
+			if = { limit = { 271 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 271 = { add_compliance = 20 add_extra_state_shared_building_slots = 2 add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { AOI = { is_subject_of = ROOT } } AOI = { add_stability = 0.06 } }
+			if = { limit = { ERI = { is_subject_of = ROOT } } ERI = { add_stability = 0.06 } }
+			if = { limit = { SOM = { is_subject_of = ROOT } } SOM = { add_stability = 0.06 } }
+			add_political_power = 55
+		}
+	}
+	focus = {
+		id = DHGE_ITA_annex_quarta_sponda
+		icon = GFX_ITA_Fourth_Shore
+		x = 7
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_libyan_special_citizenship }
+		mutually_exclusive = { focus = DHGE_ITA_libyan_governatorato_charter }
+		available = { 448 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } 450 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } }
+		ai_will_do = { factor = 20 modifier = { factor = 4 is_historical_focus_on = yes } }
+		completion_reward = {
+			if = { limit = { LBA = { is_subject_of = ROOT is_ai = yes } } annex_country = { target = LBA transfer_troops = yes } } every_state = { limit = { OR = { state = 448 state = 449 state = 450 state = 451 } is_owned_by = ROOT } add_compliance = 25 add_extra_state_shared_building_slots = 1 } add_political_power = 40 add_power_balance_value = { id = DHGE_bop_ITA value = 0.05 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_libyan_governatorato_charter
+		icon = GFX_ITA_Appoint_a_New_Governor
+		x = 9
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_libyan_special_citizenship }
+		mutually_exclusive = { focus = DHGE_ITA_annex_quarta_sponda }
+		available = { 448 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } }
+		ai_will_do = { factor = 10 modifier = { factor = 0 is_historical_focus_on = yes } }
+		completion_reward = {
+			if = { limit = { LBA = { is_subject_of = ROOT } } LBA = { add_offsite_building = { type = industrial_complex level = 1 } add_manpower = 35000 add_stability = 0.10 } } add_offsite_building = { type = industrial_complex level = 1 } add_to_variable = { DHGE_dyn_ITA_ind_res = 0.04 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.05 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_linea_dell_impero
+		icon = GFX_ITA_Ex_Alto_Fulgor
+		x = 11
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_establish_aoi_viceroyalty }
+		available = { OR = { 448 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } 550 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_ideas = DHGE_v220_ITA_linea_impero_spirit if = { limit = { 450 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 450 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } } if = { limit = { 550 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 550 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } } air_experience = 20
+		}
+	}
+	focus = {
+		id = DHGE_ITA_suez_desert_corridor
+		icon = GFX_ITA_Construct_the_Via_Balbo
+		x = 8
+		y = 5
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_annex_quarta_sponda focus = DHGE_ITA_libyan_governatorato_charter }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_state_claim = 773 add_to_variable = { DHGE_dyn_ITA_cmd_sup = -0.05 } add_to_variable = { DHGE_dyn_ITA_cmd_heat = -0.05 } if = { limit = { 449 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 449 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } add_building_construction = { type = air_base level = 1 instant_build = yes } } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_ethiopian_hydro_highlands
+		icon = GFX_ITA_Omodeo_Electric_Plant
+		x = 10
+		y = 5
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_linea_dell_impero }
+		available = { OR = { 271 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } 550 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } }
+		ai_will_do = { factor = 16 }
+		completion_reward = {
+			if = { limit = { 271 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 271 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_resource = { type = tungsten amount = 6 } } } else_if = { limit = { 550 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 550 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } add_to_variable = { DHGE_dyn_ITA_ind_res = 0.04 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_supercomando_audit
 		icon = GFX_ITA_Regio_Esercito
-		x = 24
-		y = 1
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_grand_council_crossroads }
+		text_icon = DHGE_style_imperial
+		x = 16
+		y = 0
+		cost = 35
 		ai_will_do = { factor = 20 }
+		select_effect = { add_command_power = 15 }
 		completion_reward = {
 			army_experience = 15 navy_experience = 10 air_experience = 10 country_event = { id = DHGE_ita_v13.38 days = 2 }
 		}
@@ -413,9 +563,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_baistrocchi_motorization
 		icon = GFX_ITA_Baistrocchi_Reforms
-		x = 21
-		y = 2
-		cost = 28
+		x = 13
+		y = 1
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_supercomando_audit }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -425,21 +575,21 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_littorio_keels_taranto
 		icon = GFX_ITA_Regia_Marina
-		x = 24
-		y = 2
-		cost = 35
+		x = 16
+		y = 1
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_supercomando_audit }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
-			activate_advisor = ITA_Domenico_Cavagnari_CoNavy navy_experience = 25 if = { limit = { controls_state = 858 } 858 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } } } add_tech_bonus = { name = DHGE_ITA_littorio_tb bonus = 0.50 uses = 1 category = bb_tech } country_event = { id = DHGE_ita_v13.40 days = 2 }
+			activate_advisor = ITA_Domenico_Cavagnari_CoNavy navy_experience = 25 if = { limit = { controls_state = 858 } 858 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } } } add_tech_bonus = { name = DHGE_ITA_littorio_tb bonus = 0.50 uses = 1 category = bb_tech } country_event = { id = DHGE_ita_v13.40 days = 2 } add_to_variable = { DHGE_dyn_ITA_ind_dock = 0.04 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_sparviero_air_doctrine
 		icon = GFX_ITA_Regia_Aeronautica
-		x = 27
-		y = 2
-		cost = 28
+		x = 19
+		y = 1
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_supercomando_audit }
 		ai_will_do = { factor = 16 }
 		completion_reward = {
@@ -449,9 +599,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_pariani_binary_debate
 		icon = GFX_ITA_Lend_an_Ear_to_Pariani
-		x = 21
-		y = 3
-		cost = 21
+		x = 13
+		y = 2
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_baistrocchi_motorization }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -461,22 +611,45 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_alpini_brenner_divisions
 		icon = GFX_ITA_Alpini_Expansion
-		x = 24
-		y = 3
-		cost = 28
+		x = 15
+		y = 2
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_baistrocchi_motorization }
-		prerequisite = { focus = DHGE_ITA_littorio_keels_taranto }
 		ai_will_do = { factor = 16 }
 		completion_reward = {
 			add_tech_bonus = { name = DHGE_ITA_alpini_tb bonus = 0.50 uses = 1 category = mountaineers_tech } army_experience = 15 country_event = { id = DHGE_ita_v13.43 days = 2 }
 		}
 	}
 	focus = {
+		id = DHGE_ITA_taranto_queen_of_the_sea
+		icon = GFX_ITA_Regia_Marina
+		x = 17
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_littorio_keels_taranto }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			if = { limit = { controls_state = 858 } 858 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } } } if = { limit = { controls_state = 115 } 115 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } } } navy_experience = 25
+		}
+	}
+	focus = {
+		id = DHGE_ITA_citta_dell_aria_douhet
+		icon = GFX_ITA_Regia_Aeronautica
+		x = 19
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_sparviero_air_doctrine }
+		ai_will_do = { factor = 16 }
+		completion_reward = {
+			add_ideas = DHGE_v220_ITA_douhet_airpower_spirit add_tech_bonus = { name = DHGE_ITA_douhet_tb bonus = 0.75 uses = 2 category = air_doctrine } if = { limit = { controls_state = 2 } 2 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } } air_experience = 25
+		}
+	}
+	focus = {
 		id = DHGE_ITA_guerra_rapida_binary
 		icon = GFX_ITA_Fiats_Trusty_Trucks
-		x = 20
-		y = 4
-		cost = 28
+		x = 12
+		y = 3
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_pariani_binary_debate }
 		mutually_exclusive = { focus = DHGE_ITA_badoglio_ternary_corps }
 		ai_will_do = { factor = 20 modifier = { factor = 5 is_historical_focus_on = yes } }
@@ -487,9 +660,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_badoglio_ternary_corps
 		icon = GFX_ITA_Badoglios_Old_Ways
-		x = 22
-		y = 4
-		cost = 35
+		x = 14
+		y = 3
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_pariani_binary_debate }
 		mutually_exclusive = { focus = DHGE_ITA_guerra_rapida_binary }
 		ai_will_do = { factor = 12 modifier = { factor = 0 is_historical_focus_on = yes } }
@@ -498,60 +671,87 @@ focus_tree = {
 		}
 	}
 	focus = {
+		id = DHGE_ITA_cavagnari_battleship_fleet
+		icon = GFX_ITA_Mare_Nostrum
+		x = 16
+		y = 3
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_taranto_queen_of_the_sea }
+		mutually_exclusive = { focus = DHGE_ITA_riccardi_carrier_fleet }
+		ai_will_do = { factor = 20 modifier = { factor = 4 is_historical_focus_on = yes } }
+		select_effect = { country_event = { id = DHGE_v220_itaprc.4 days = 10 } }
+		completion_reward = {
+			add_ideas = DHGE_v220_ITA_cavagnari_battleships_spirit add_tech_bonus = { name = DHGE_ITA_cavagnari_bb_tb bonus = 0.75 uses = 2 category = bb_tech } add_tech_bonus = { name = DHGE_ITA_cavagnari_ca_tb bonus = 0.50 uses = 1 category = ca_tech } navy_experience = 25
+		}
+	}
+	focus = {
+		id = DHGE_ITA_riccardi_carrier_fleet
+		icon = GFX_ITA_Ex_Alto_Fulgor
+		x = 18
+		y = 3
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_taranto_queen_of_the_sea }
+		mutually_exclusive = { focus = DHGE_ITA_cavagnari_battleship_fleet }
+		ai_will_do = { factor = 10 modifier = { factor = 0 is_historical_focus_on = yes } }
+		select_effect = { country_event = { id = DHGE_v220_itaprc.4 days = 10 } }
+		completion_reward = {
+			add_ideas = DHGE_v220_ITA_riccardi_carriers_spirit add_tech_bonus = { name = DHGE_ITA_riccardi_cv_tb bonus = 1.0 uses = 2 category = cv_tech } add_tech_bonus = { name = DHGE_ITA_riccardi_nav_tb bonus = 0.50 uses = 1 category = naval_bomber } navy_experience = 25 air_experience = 15
+		}
+	}
+	focus = {
+		id = DHGE_ITA_guidonia_air_lab
+		icon = GFX_ITA_Il_Sparviero
+		x = 20
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_citta_dell_aria_douhet }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_ITA_guidonia_tb bonus = 0.50 uses = 2 category = air_equipment } air_experience = 15 country_event = { id = DHGE_ita_v13.45 days = 2 } add_to_variable = { DHGE_dyn_ITA_cmd_air = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_mvsn_blackshirt_integration
+		icon = GFX_ITA_MVSN_Legion
+		x = 13
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_guerra_rapida_binary focus = DHGE_ITA_badoglio_ternary_corps focus = DHGE_ITA_alpini_brenner_divisions }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_war_support = 0.04 add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 2200 producer = ITA } add_command_power = 20 add_power_balance_value = { id = DHGE_bop_ITA value = 0.05 }
+		}
+	}
+	focus = {
 		id = DHGE_ITA_navy_fleet_in_being
 		icon = GFX_ITA_Decima_Flottiglia_MAS
-		x = 25
+		x = 16
 		y = 4
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_littorio_keels_taranto }
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_cavagnari_battleship_fleet focus = DHGE_ITA_riccardi_carrier_fleet }
 		ai_will_do = { factor = 15 }
 		completion_reward = {
 			add_tech_bonus = { name = DHGE_ITA_sub_tb bonus = 0.50 uses = 1 category = ss_tech } navy_experience = 20 country_event = { id = DHGE_ita_v13.44 days = 2 }
 		}
 	}
 	focus = {
-		id = DHGE_ITA_guidonia_air_lab
-		icon = GFX_ITA_Il_Sparviero
-		x = 28
+		id = DHGE_ITA_san_marco_marines_sicilia
+		icon = GFX_ITA_Return_of_the_Arditi
+		x = 18
 		y = 4
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_sparviero_air_doctrine }
-		ai_will_do = { factor = 15 }
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_cavagnari_battleship_fleet focus = DHGE_ITA_riccardi_carrier_fleet }
+		ai_will_do = { factor = 16 }
 		completion_reward = {
-			add_tech_bonus = { name = DHGE_ITA_guidonia_tb bonus = 0.50 uses = 2 category = air_equipment } air_experience = 15 country_event = { id = DHGE_ita_v13.45 days = 2 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_dubats_colonial_corps
-		icon = GFX_ITA_Raise_the_Dubats
-		x = 21
-		y = 5
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_guerra_rapida_binary focus = DHGE_ITA_badoglio_ternary_corps }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_manpower = 45000 add_to_variable = { DHGE_dyn_ITA_cmd_heat = -0.04 } army_experience = 10
-		}
-	}
-	focus = {
-		id = DHGE_ITA_mvsn_blackshirt_integration
-		icon = GFX_ITA_MVSN_Legion
-		x = 24
-		y = 5
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_alpini_brenner_divisions }
-		ai_will_do = { factor = 14 }
-		completion_reward = {
-			add_war_support = 0.04 add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 2200 producer = ITA } add_command_power = 20
+			add_ideas = DHGE_v220_ITA_san_marco_amphibious_spirit add_tech_bonus = { name = DHGE_ITA_san_marco_tb bonus = 0.75 uses = 2 category = marine_tech } if = { limit = { controls_state = 115 } 115 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } } navy_experience = 15 army_experience = 15
 		}
 	}
 	focus = {
 		id = DHGE_ITA_naval_air_coordination
 		icon = GFX_ITA_Naval_Radar
-		x = 27
-		y = 5
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_navy_fleet_in_being }
+		x = 20
+		y = 4
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_guidonia_air_lab }
 		ai_will_do = { factor = 16 }
 		completion_reward = {
@@ -559,36 +759,397 @@ focus_tree = {
 		}
 	}
 	focus = {
+		id = DHGE_ITA_ariete_armored_doctrine
+		icon = GFX_ITA_Lariete
+		x = 13
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_mvsn_blackshirt_integration }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_ideas = DHGE_v220_ITA_ariete_armored_spirit add_tech_bonus = { name = DHGE_ITA_ariete_tb bonus = 0.75 uses = 2 category = armor } add_to_variable = { DHGE_dyn_ITA_cmd_atk = 0.04 } army_experience = 25
+		}
+	}
+	focus = {
+		id = DHGE_ITA_supermarina_convoy_escorts
+		icon = GFX_ITA_Naval_Radar
+		x = 16
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_navy_fleet_in_being }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			activate_advisor = ITA_Arturo_Riccardi_CoNavy add_tech_bonus = { name = DHGE_ITA_radar_gufo_tb bonus = 0.50 uses = 1 category = radar_tech } add_tech_bonus = { name = DHGE_ITA_dd_escort_tb bonus = 0.50 uses = 1 category = dd_tech } add_to_variable = { DHGE_dyn_ITA_cmd_nav = 0.04 }
+		}
+	}
+	focus = {
 		id = DHGE_ITA_three_services_readiness
 		icon = GFX_ITA_Veni_Vedi_Veci
-		x = 24
-		y = 6
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_dubats_colonial_corps }
-		prerequisite = { focus = DHGE_ITA_mvsn_blackshirt_integration }
+		x = 19
+		y = 5
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_san_marco_marines_sicilia }
 		prerequisite = { focus = DHGE_ITA_naval_air_coordination }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
 			add_to_variable = { DHGE_dyn_ITA_cmd_org = 0.03 } add_to_variable = { DHGE_dyn_ITA_cmd_air = 0.03 } add_tech_bonus = { name = DHGE_ITA_land_doc_tb bonus = 0.50 uses = 1 category = land_doctrine }
 		}
 	}
-}
-
-focus_tree = {
-	id = DHGE_ITA_act2_mare_nostrum
-	country = {
-		factor = 0
+	focus = {
+		id = DHGE_ITA_m13_to_p40_tanks
+		icon = GFX_ITA_M_Tanks
+		x = 13
+		y = 6
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_ariete_armored_doctrine }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_ITA_p40_tb bonus = 0.50 uses = 2 category = cat_medium_armor } add_equipment_to_stockpile = { type = Light_Tank_equipment_1936 amount = 120 producer = ITA }
+		}
 	}
-	default = no
-	continuous_focus_position = { x = 4200 y = 1100 }
-
+	focus = {
+		id = DHGE_ITA_semovente_dual_purpose
+		icon = GFX_ITA_Semovente
+		x = 15
+		y = 6
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_ariete_armored_doctrine }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_ITA_90mm_tb bonus = 0.50 uses = 1 category = artillery } add_tech_bonus = { name = DHGE_ITA_c202_tb bonus = 0.50 uses = 1 category = light_fighter }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_operation_c3_malta
+		icon = GFX_ITA_Decima_Flottiglia_MAS
+		x = 17
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_supermarina_convoy_escorts }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_ideas = DHGE_ITA_malta_suez_taskforce add_state_claim = 116 navy_experience = 20 air_experience = 15
+		}
+	}
+	focus = {
+		id = DHGE_ITA_impero_class_superbattleships
+		icon = GFX_ITA_Italia_Imperiale
+		x = 19
+		y = 6
+		cost = 56
+		prerequisite = { focus = DHGE_ITA_three_services_readiness }
+		ai_will_do = { factor = 16 }
+		completion_reward = {
+			if = { limit = { controls_state = 160 } 160 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } } } add_tech_bonus = { name = DHGE_ITA_impero_nav_doc bonus = 0.75 uses = 2 category = naval_doctrine } add_to_variable = { DHGE_dyn_ITA_ind_dock = 0.05 } navy_experience = 30
+		}
+	}
+	focus = {
+		id = DHGE_ITA_mediterranean_arsenal
+		icon = GFX_ITA_P_Tanks
+		x = 14
+		y = 7
+		cost = 56
+		prerequisite = { focus = DHGE_ITA_m13_to_p40_tanks }
+		prerequisite = { focus = DHGE_ITA_semovente_dual_purpose }
+		ai_will_do = { factor = 20 }
+		select_effect = { add_political_power = -25 add_war_support = 0.02 }
+		completion_reward = {
+			add_ideas = DHGE_ITA_modern_army if = { limit = { controls_state = 159 } 159 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_decima_mas_alexandria
+		icon = GFX_ITA_Decima_Flottiglia_MAS
+		x = 18
+		y = 7
+		cost = 42
+		prerequisite = { focus = DHGE_ITA_operation_c3_malta focus = DHGE_ITA_impero_class_superbattleships }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_ideas = DHGE_ITA_decima_mas_raiders navy_experience = 20
+		}
+	}
+	focus = {
+		id = DHGE_ITA_mechanized_alpine_brigades
+		icon = GFX_ITA_P_Tanks
+		x = 13
+		y = 8
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_mediterranean_arsenal }
+		available = { date > 1942.1.1 }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_ITA_mech_tb bonus = 0.50 uses = 2 category = cat_mechanized_equipment } army_experience = 25 add_to_variable = { DHGE_dyn_ITA_cmd_org = 0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_modern_escort_navy
+		icon = GFX_ITA_Naval_Radar
+		x = 16
+		y = 8
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_decima_mas_alexandria }
+		available = { date > 1942.1.1 }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_ITA_escort_nav_tb bonus = 0.50 uses = 2 category = cl_tech } add_tech_bonus = { name = DHGE_ITA_nav_doc_tb bonus = 0.50 uses = 1 category = naval_doctrine } navy_experience = 30
+		}
+	}
+	focus = {
+		id = DHGE_ITA_jet_age_aeronautica
+		icon = GFX_UN_Master_the_Jet_Engine
+		x = 19
+		y = 8
+		cost = 49
+		prerequisite = { focus = DHGE_ITA_impero_class_superbattleships }
+		available = { date > 1942.1.1 }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_ITA_jet_tb bonus = 0.75 uses = 2 category = jet_technology } air_experience = 30
+		}
+	}
+	focus = {
+		id = DHGE_ITA_tri_service_cold_war_command
+		icon = GFX_ITA_Veni_Vedi_Veci
+		text_icon = DHGE_style_imperial
+		x = 16
+		y = 9
+		cost = 56
+		prerequisite = { focus = DHGE_ITA_mechanized_alpine_brigades focus = DHGE_ITA_modern_escort_navy focus = DHGE_ITA_jet_age_aeronautica }
+		available = { date > 1944.1.1 }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_ITA_cmd_org = 0.05 } add_to_variable = { DHGE_dyn_ITA_cmd_plan = 0.05 } add_tech_bonus = { name = DHGE_ITA_cw_doc_tb bonus = 0.75 uses = 2 category = land_doctrine } army_experience = 35 navy_experience = 35 air_experience = 35
+		}
+	}
+	focus = {
+		id = DHGE_ITA_grand_council_crossroads
+		icon = GFX_ITA_3_Way_Shift
+		text_icon = DHGE_style_imperial
+		x = 33
+		y = 0
+		cost = 28
+		ai_will_do = { factor = 30 }
+		select_effect = { add_command_power = 10 }
+		completion_reward = {
+			add_political_power = 75 add_ideas = DHGE_ITA_diarchia_tension country_event = { id = DHGE_ita_v13.1 days = 1 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_balbo_golden_exile
+		icon = GFX_ITA_Appoint_a_New_Governor
+		x = 27
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_ITA_grand_council_crossroads }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			add_power_balance_value = { id = DHGE_bop_ITA value = 0.06 } air_experience = 15 country_event = { id = DHGE_ita_v13.17 days = 1 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_ciano_press_ministry
+		icon = GFX_ITA_Istituto_Luce
+		x = 33
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_grand_council_crossroads }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			activate_advisor = ITA_Gian_Galeazzo_Ciano_FM add_political_power = 40 country_event = { id = DHGE_ita_v13.18 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.05 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_grandi_vs_farinacci
+		icon = GFX_ITA_Control_Over_the_Party
+		x = 39
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_grand_council_crossroads }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			add_political_power = 35 country_event = { id = DHGE_ita_v13.19 days = 1 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_rome_protocols_1934
+		icon = GFX_ITA_Rome_Protocols
+		x = 27
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_balbo_golden_exile }
+		ai_will_do = { factor = 22 }
+		select_effect = { country_event = { id = DHGE_v220_itaprc.6 days = 7 } }
+		completion_reward = {
+			if = { limit = { country_exists = AUS NOT = { has_war_with = AUS } } give_guarantee = AUS AUS = { country_event = { id = DHGE_ita_v13.20 days = 2 } } } if = { limit = { country_exists = HUN NOT = { has_war_with = HUN } } HUN = { country_event = { id = DHGE_ita_v13.21 days = 2 } } } add_political_power = 40 DHGE_crisis_start_4_austria_effect = yes add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_brenner_pass_mobilization
+		icon = GFX_AUS_Bundesheer
+		x = 33
+		y = 2
+		cost = 28
+		prerequisite = { focus = DHGE_ITA_ciano_press_ministry }
+		available = { date > 1934.6.1 }
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			set_country_flag = DHGE_ITA_brenner_mobilized add_ideas = DHGE_ITA_brenner_watch if = { limit = { controls_state = 39 } 39 = { add_building_construction = { type = bunker level = 1 instant_build = yes province = { all_provinces = yes limit_to_border = yes } } } } if = { limit = { country_exists = AUS NOT = { has_war_with = AUS } } AUS = { country_event = { id = DHGE_ita_v13.22 days = 1 } } } if = { limit = { country_exists = GER NOT = { has_war_with = GER } } GER = { country_event = { id = DHGE_ita_v13.23 days = 2 } } } news_event = { id = DHGE_ita_v13_news.1 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_quirinale_king_consultations
+		icon = GFX_ITA_Italian_Empire
+		x = 39
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_grandi_vs_farinacci }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			add_power_balance_value = { id = DHGE_bop_ITA value = -0.06 } add_stability = 0.04 country_event = { id = DHGE_ita_v13.24 days = 2 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_walwal_oasis_incident
+		icon = GFX_ITA_Ambitions_on_the_Horn
+		x = 27
+		y = 3
+		cost = 28
+		prerequisite = { focus = DHGE_ITA_rome_protocols_1934 }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_war_support = 0.06 if = { limit = { 550 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 550 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { 559 = { controller = { OR = { tag = ROOT is_subject_of = ROOT } } } } 559 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } country_event = { id = DHGE_ita_v13.25 days = 1 } if = { limit = { country_exists = ETH NOT = { has_war_with = ETH } } ETH = { country_event = { id = DHGE_ita_v13.26 days = 2 } } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_stresa_front_conference
+		icon = GFX_ITA_Stressa_Front
+		x = 33
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_brenner_pass_mobilization }
+		ai_will_do = { factor = 26 }
+		completion_reward = {
+			add_ideas = DHGE_ITA_stresa_diplomatic_shield if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_ita_v13.27 days = 2 } } } if = { limit = { country_exists = FRA NOT = { has_war_with = FRA } } FRA = { country_event = { id = DHGE_ita_v13.28 days = 2 } } } add_political_power = 45 add_power_balance_value = { id = DHGE_bop_ITA value = -0.06 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_de_bono_or_badoglio_horn
+		icon = GFX_ITA_De_Bono_And_Graziani_Know_Best
+		x = 39
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_quirinale_king_consultations }
+		ai_will_do = { factor = 20 }
+		completion_reward = {
+			army_experience = 15 country_event = { id = DHGE_ita_v13.29 days = 1 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_ethiopian_war_ultimatum
+		icon = GFX_ITA_Italian_Oriental_Africa
+		text_icon = DHGE_style_imperial
+		x = 30
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_ITA_walwal_oasis_incident }
+		prerequisite = { focus = DHGE_ITA_stresa_front_conference }
+		available = { OR = { date > 1935.9.1 is_historical_focus_on = no } }
+		ai_will_do = { factor = 28 }
+		select_effect = { country_event = { id = DHGE_v220_itaprc.5 days = 7 } }
+		completion_reward = {
+			if = { limit = { country_exists = ETH NOT = { has_war_with = ETH } NOT = { is_in_faction_with = ETH } NOT = { ETH = { is_subject_of = ITA } } } log = "DHGE_WARGOAL src=DHGE_ita_focus.txt:DHGE_ITA_ethiopian_war_ultimatum actor=[ROOT.GetTag] target=ETH date=[GetDateText]" create_wargoal = { type = annex_everything target = ETH } } add_war_support = 0.06 country_event = { id = DHGE_ita_v13.30 days = 1 } news_event = { id = DHGE_ita_v13_news.2 days = 2 } DHGE_crisis_start_1_ethiopia_effect = yes add_power_balance_value = { id = DHGE_bop_ITA value = 0.08 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_hoare_laval_diplomacy
+		icon = GFX_ITA_Preventive_Measures_in_The_Mediterranean_
+		x = 36
+		y = 4
+		cost = 28
+		prerequisite = { focus = DHGE_ITA_stresa_front_conference }
+		prerequisite = { focus = DHGE_ITA_de_bono_or_badoglio_horn }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			add_ideas = DHGE_ITA_league_sanctions_bite country_event = { id = DHGE_ita_v13.31 days = 1 } if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_ita_v13.32 days = 2 } } }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_march_of_iron_will
+		icon = GFX_ITA_Italian_Negus
+		x = 27
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_ethiopian_war_ultimatum }
+		ai_will_do = { factor = 22 }
+		completion_reward = {
+			add_political_power = 65 add_war_support = 0.05 army_experience = 20 country_event = { id = DHGE_ita_v13.33 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.08 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_sanctions_gold_wedding_rings
+		icon = GFX_ITA_Opera_Nazionale_Balilla
+		x = 33
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_ethiopian_war_ultimatum }
+		prerequisite = { focus = DHGE_ITA_hoare_laval_diplomacy }
+		ai_will_do = { factor = 18 }
+		completion_reward = {
+			set_temp_variable = { money_to_gain = 120 } add_money_with_inflation_included_with_tooltip_effect = yes add_stability = 0.05 country_event = { id = DHGE_ita_v13.34 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.05 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_stresa_autopsy_debate
+		icon = GFX_ITA_Italy_First
+		x = 39
+		y = 5
+		cost = 28
+		prerequisite = { focus = DHGE_ITA_hoare_laval_diplomacy }
+		ai_will_do = { factor = 24 }
+		completion_reward = {
+			country_event = { id = DHGE_ita_v13.35 days = 1 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_palazzo_chigi_reshuffle
+		icon = GFX_ITA_Expand_our_Sphere_of_Influence
+		x = 33
+		y = 6
+		cost = 35
+		prerequisite = { focus = DHGE_ITA_march_of_iron_will }
+		prerequisite = { focus = DHGE_ITA_sanctions_gold_wedding_rings }
+		prerequisite = { focus = DHGE_ITA_stresa_autopsy_debate }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_political_power = 50 add_stability = 0.03 country_event = { id = DHGE_ita_v13.36 days = 1 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.04 }
+		}
+	}
+	focus = {
+		id = DHGE_ITA_enter_act2_mare_nostrum
+		icon = GFX_ITA_Mare_Nostrum
+		text_icon = DHGE_style_imperial
+		x = 33
+		y = 7
+		cost = 21
+		prerequisite = { focus = DHGE_ITA_palazzo_chigi_reshuffle }
+		available = { OR = { date > 1936.5.1 has_war = yes } }
+		ai_will_do = { factor = 50 }
+		completion_reward = {
+			set_country_flag = DHGE_ITA_act2_active country_event = { id = DHGE_ita_v13.37 days = 1 } mark_focus_tree_layout_dirty = yes custom_effect_tooltip = DHGE_v220_ITA_unfold_phase2_tt
+		}
+	}
 	focus = {
 		id = DHGE_ITA_act2_crossroads
 		icon = GFX_ITA_3_Way_Shift
-		x = 14
-		y = 0
-		cost = 14
+		text_icon = DHGE_style_imperial
+		x = 33
+		y = 8
+		cost = 28
+		allow_branch = { OR = { has_country_flag = DHGE_ITA_act2_active has_completed_focus = DHGE_ITA_enter_act2_mare_nostrum } }
+		prerequisite = { focus = DHGE_ITA_enter_act2_mare_nostrum }
 		ai_will_do = { factor = 30 }
+		select_effect = { add_political_power = 15 }
 		completion_reward = {
 			add_ideas = DHGE_ITA_mediterranean_fuel_crisis add_political_power = 60 country_event = { id = DHGE_ita_v13.46 days = 1 }
 		}
@@ -596,14 +1157,15 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_nova_roma
 		icon = GFX_ITA_Third_Rome
-		x = 4
-		y = 1
-		cost = 21
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 9
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_act2_crossroads }
 		mutually_exclusive = { focus = DHGE_ITA_balbo_latin_axis }
 		mutually_exclusive = { focus = DHGE_ITA_savoy_restoration }
 		mutually_exclusive = { focus = DHGE_ITA_red_italy }
-		available = { has_government = fascist }
+		available = { has_government = fascist date > 1936.9.1 }
 		ai_will_do = { factor = 28 modifier = { factor = 25 is_historical_focus_on = yes } modifier = { factor = 0 OR = { has_game_rule = { rule = DHGE_ITA_PATH option = BALBO_AXIS } has_game_rule = { rule = DHGE_ITA_PATH option = SAVOY_COUP } has_game_rule = { rule = DHGE_ITA_PATH option = RED_ITALY } has_game_rule = { rule = DHGE_ITA_PATH option = DEMO_REPUBLIC } } } }
 		completion_reward = {
 			set_country_flag = DHGE_ITA_novaroma_active set_politics = { ruling_party = fascist elections_allowed = no } activate_advisor = ITA_Gian_Galeazzo_Ciano_FM add_power_balance_value = { id = DHGE_bop_ITA value = 0.14 } if = { limit = { country_exists = GER NOT = { has_war_with = GER } } GER = { country_event = { id = DHGE_ita_v13.47 days = 2 } } } country_event = { id = DHGE_ita_v13.48 days = 1 } news_event = { id = DHGE_ita_news.1 days = 2 }
@@ -612,97 +1174,110 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_ctv_spanish_crusade
 		icon = GFX_ITA_Impero_Coloniale
-		x = 2
-		y = 2
-		cost = 21
+		x = 22
+		y = 10
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_nova_roma }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
-			add_ideas = DHGE_ITA_ctv_combat_lessons army_experience = 25 air_experience = 20 if = { limit = { country_exists = SPN NOT = { has_war_with = SPN } } SPN = { country_event = { id = DHGE_ita_v13.49 days = 2 } } } country_event = { id = DHGE_ita_v13.50 days = 2 }
+			add_ideas = DHGE_ITA_ctv_combat_lessons army_experience = 25 air_experience = 20 if = { limit = { country_exists = SPN NOT = { has_war_with = SPN } } SPN = { country_event = { id = DHGE_ita_v13.49 days = 2 } } } country_event = { id = DHGE_ita_v13.50 days = 2 } DHGE_crisis_start_3_spain_effect = yes add_power_balance_value = { id = DHGE_bop_ITA value = 0.05 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_anti_comintern_berlin_visit
 		icon = GFX_ITA_Rome_Berlin_Axis
-		x = 6
-		y = 2
-		cost = 21
+		x = 26
+		y = 10
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_nova_roma }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
-			add_war_support = 0.05 add_political_power = 45 if = { limit = { country_exists = GER } add_opinion_modifier = { target = GER modifier = medium_increase } } country_event = { id = DHGE_ita_v13.51 days = 2 }
+			add_war_support = 0.05 add_political_power = 45 if = { limit = { country_exists = GER } add_opinion_modifier = { target = GER modifier = medium_increase } } country_event = { id = DHGE_ita_v13.51 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.06 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_brenner_concession_anschluss
 		icon = GFX_ITA_Balkan_Strategy
-		x = 2
-		y = 3
-		cost = 14
+		x = 22
+		y = 11
+		cost = 28
 		prerequisite = { focus = DHGE_ITA_ctv_spanish_crusade }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
-			if = { limit = { has_idea = DHGE_ITA_brenner_watch } remove_ideas = DHGE_ITA_brenner_watch }
-			if = { limit = { country_exists = AUS has_guaranteed = AUS } diplomatic_relation = { country = AUS relation = guarantee active = no } }
-			add_stability = -0.03 add_political_power = 40 country_event = { id = DHGE_ita_v13.52 days = 1 }
+			if = { limit = { has_idea = DHGE_ITA_brenner_watch } remove_ideas = DHGE_ITA_brenner_watch } if = { limit = { country_exists = AUS has_guaranteed = AUS } diplomatic_relation = { country = AUS relation = guarantee active = no } } add_stability = -0.03 add_political_power = 40 country_event = { id = DHGE_ita_v13.52 days = 1 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.06 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_annex_albania_1939
 		icon = GFX_ITA_Integrate_Albania
-		x = 6
-		y = 3
-		cost = 14
+		x = 26
+		y = 11
+		cost = 28
 		prerequisite = { focus = DHGE_ITA_anti_comintern_berlin_visit }
+		available = { date > 1939.1.1 }
 		ai_will_do = { factor = 26 }
 		completion_reward = {
-			add_ideas = DHGE_ITA_albanian_personal_union add_state_claim = 44 add_state_claim = 1033 if = { limit = { country_exists = ALB NOT = { has_war_with = ALB } NOT = { ALB = { is_subject_of = ITA } } } ALB = { country_event = { id = DHGE_ita_v13.54 days = 1 } } } country_event = { id = DHGE_ita_v13.53 days = 2 } news_event = { id = DHGE_ita_v13_news.3 days = 3 }
+			add_ideas = DHGE_ITA_albanian_personal_union add_state_claim = 44 add_state_claim = 1033 if = { limit = { country_exists = ALB NOT = { has_war_with = ALB } NOT = { ALB = { is_subject_of = ITA } } } ALB = { country_event = { id = DHGE_ita_v13.54 days = 1 } } } country_event = { id = DHGE_ita_v13.53 days = 2 } news_event = { id = DHGE_ita_v13_news.3 days = 3 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.05 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_pact_of_steel_cavallero
 		icon = GFX_ITA_Italia_Imperiale
-		x = 4
-		y = 4
-		cost = 21
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 12
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_brenner_concession_anschluss }
 		prerequisite = { focus = DHGE_ITA_annex_albania_1939 }
 		ai_will_do = { factor = 28 }
+		select_effect = { add_war_support = 0.02 add_command_power = 15 }
 		completion_reward = {
-			activate_advisor = ITA_Ugo_Cavallero_CoStaff add_ideas = DHGE_ITA_pact_of_steel_war_machine if = { limit = { country_exists = GER NOT = { has_war_with = GER } } GER = { country_event = { id = DHGE_ita_v13.56 days = 2 } } } country_event = { id = DHGE_ita_v13.55 days = 1 }
+			activate_advisor = ITA_Ugo_Cavallero_CoStaff add_ideas = DHGE_ITA_pact_of_steel_war_machine if = { limit = { country_exists = GER NOT = { has_war_with = GER } } GER = { country_event = { id = DHGE_ita_v13.56 days = 2 } } } country_event = { id = DHGE_ita_v13.55 days = 1 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.08 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_non_belligerency_stall
 		icon = GFX_ITA_Expand_the_OND
-		x = 2
-		y = 5
-		cost = 21
+		x = 22
+		y = 13
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_pact_of_steel_cavallero }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
-			add_political_power = 55 add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.04 } country_event = { id = DHGE_ita_v13.57 days = 2 }
+			add_political_power = 55 add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.04 } country_event = { id = DHGE_ita_v13.57 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.06 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_parallel_war_greece_egypt
 		icon = GFX_ITA_Veni_Vedi_Veci
-		x = 6
-		y = 5
-		cost = 14
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 13
+		cost = 28
 		prerequisite = { focus = DHGE_ITA_pact_of_steel_cavallero }
-		available = { OR = { date > 1940.10.1 has_global_flag = Fall_of_France has_war_with = ENG has_war_with = FRA is_historical_focus_on = no } }
+		available = { OR = {
+				date > 1940.10.1
+				is_historical_focus_on = no
+				AND = {
+					is_ai = no
+					OR = {
+						has_global_flag = Fall_of_France
+						has_war_with = ENG
+						has_war_with = FRA
+					}
+				}
+			} }
 		ai_will_do = { factor = 24 }
 		completion_reward = {
-			activate_advisor = ITA_Rodolfo_Graziani_CoArmy add_war_support = 0.08 if = { limit = { country_exists = GRE NOT = { is_in_faction_with = GRE } NOT = { has_war_with = GRE } } log = "DHGE_WARGOAL src=DHGE_ita_focus.txt:DHGE_ITA_parallel_war_greece_egypt actor=[ROOT.GetTag] target=GRE date=[GetDateText]" create_wargoal = { type = annex_everything target = GRE } GRE = { country_event = { id = DHGE_ita_v13.58 days = 2 } } } country_event = { id = DHGE_ita_v13.59 days = 1 }
+			activate_advisor = ITA_Rodolfo_Graziani_CoArmy add_war_support = 0.08 if = { limit = { country_exists = GRE NOT = { is_in_faction_with = GRE } NOT = { has_war_with = GRE } } log = "DHGE_WARGOAL src=DHGE_ita_focus.txt:DHGE_ITA_parallel_war_greece_egypt actor=[ROOT.GetTag] target=GRE date=[GetDateText]" create_wargoal = { type = annex_everything target = GRE } GRE = { country_event = { id = DHGE_ita_v13.58 days = 2 } } } country_event = { id = DHGE_ita_v13.59 days = 1 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.07 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_messe_ariete_corps
 		icon = GFX_ITA_Give_Reign_To_Messe
-		x = 2
-		y = 6
-		cost = 28
+		x = 22
+		y = 14
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_non_belligerency_stall }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -712,9 +1287,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_folgore_semovente_assault
 		icon = GFX_ITA_La_Folgore
-		x = 6
-		y = 6
-		cost = 28
+		x = 26
+		y = 14
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_parallel_war_greece_egypt }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -724,51 +1299,54 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_act2_nova_roma_to_act3
 		icon = GFX_ITA_Nothing_Outside_the_State
-		x = 4
-		y = 7
-		cost = 14
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 15
+		cost = 21
 		prerequisite = { focus = DHGE_ITA_messe_ariete_corps }
 		prerequisite = { focus = DHGE_ITA_folgore_semovente_assault }
-		available = { OR = { date > 1942.10.1 AND = { has_war = yes OR = { surrender_progress > 0.15 NOT = { controls_state = 115 } NOT = { controls_state = 448 } } } } }
+		available = { OR = { date > 1942.10.1 AND = { has_war = yes OR = { surrender_progress > 0.15 NOT = { controls_state = 115 } 448 = { controller = { NOT = { tag = ROOT } NOT = { is_subject_of = ROOT } } } } } } }
 		ai_will_do = { factor = 50 }
 		completion_reward = {
-			set_country_flag = DHGE_ITA_act3_active country_event = { id = DHGE_ita_v13.62 days = 1 } load_focus_tree = { tree = DHGE_ITA_act3_grand_council keep_completed = no } mark_focus_tree_layout_dirty = yes
+			set_country_flag = DHGE_ITA_act3_active country_event = { id = DHGE_ita_v13.62 days = 1 } mark_focus_tree_layout_dirty = yes custom_effect_tooltip = DHGE_v220_ITA_unfold_phase3_tt
 		}
 	}
 	focus = {
 		id = DHGE_ITA_balbo_latin_axis
 		icon = GFX_ITA_Towards_a_Latin_Axis
-		x = 12
-		y = 1
-		cost = 21
+		text_icon = DHGE_style_republic
+		x = 30
+		y = 9
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_act2_crossroads }
 		mutually_exclusive = { focus = DHGE_ITA_nova_roma }
 		mutually_exclusive = { focus = DHGE_ITA_savoy_restoration }
 		mutually_exclusive = { focus = DHGE_ITA_red_italy }
 		available = { OR = { has_country_flag = DHGE_unlock_ITA_balbo has_country_flag = DHGE_ITA_stresa_advocated power_balance_value = { id = DHGE_bop_ITA value < -0.10 } AND = { is_ai = yes OR = { has_game_rule = { rule = DHGE_ITA_PATH option = BALBO_AXIS } is_historical_focus_on = no } } } }
 		ai_will_do = { factor = 14 modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_ITA_PATH option = BALBO_AXIS } } } modifier = { factor = 35 has_game_rule = { rule = DHGE_ITA_PATH option = BALBO_AXIS } } }
+		select_effect = { add_political_power = -15 add_stability = 0.02 }
 		completion_reward = {
-			set_country_flag = DHGE_ITA_balbo_active set_country_flag = DHGE_ITA_bottai_cabinet set_politics = { ruling_party = fascist elections_allowed = no } if = { limit = { ITA_Italo_Balbo = { can_be_country_leader = yes } } promote_character = { character = ITA_Italo_Balbo ideology = fascism } } else = { add_country_leader_role = { character = ITA_Italo_Balbo promote_leader = yes country_leader = { ideology = fascism traits = { DHGE_trait_modernizer_statesman } expire = "1965.1.1.1" } } } activate_advisor = ITA_Dino_Grandi_FM create_faction = DHGE_ITA_latin_axis_faction add_power_balance_value = { id = DHGE_bop_ITA value = -0.14 } country_event = { id = DHGE_ita_v13.63 days = 1 }
+			set_country_flag = DHGE_ITA_balbo_active set_country_flag = DHGE_ITA_bottai_cabinet set_politics = { ruling_party = fascist elections_allowed = no } if = { limit = { ITA_Italo_Balbo = { can_be_country_leader = yes } } promote_character = { character = ITA_Italo_Balbo ideology = fascism } } else = { add_country_leader_role = { character = ITA_Italo_Balbo promote_leader = yes country_leader = { ideology = fascism traits = { DHGE_trait_modernizer_statesman } expire = "1965.1.1.1" } } } activate_advisor = ITA_Dino_Grandi_FM create_faction_from_template = { template = faction_template_FACTION_Rome_Pact name = DHGE_ITA_latin_axis_faction } add_power_balance_value = { id = DHGE_bop_ITA value = -0.14 } country_event = { id = DHGE_ita_v13.63 days = 1 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_anglo_italian_gentlemens_pact
 		icon = GFX_ITA_Stressa_Front
-		x = 10
-		y = 2
-		cost = 21
+		x = 28
+		y = 10
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_balbo_latin_axis }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
-			if = { limit = { has_idea = DHGE_ITA_league_sanctions_bite } remove_ideas = DHGE_ITA_league_sanctions_bite } if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_ita_v13.64 days = 2 } } } if = { limit = { country_exists = FRA NOT = { has_war_with = FRA } } FRA = { country_event = { id = DHGE_ita_v13.65 days = 2 } } } add_political_power = 50
+			if = { limit = { has_idea = DHGE_ITA_league_sanctions_bite } remove_ideas = DHGE_ITA_league_sanctions_bite } if = { limit = { country_exists = ENG NOT = { has_war_with = ENG } } ENG = { country_event = { id = DHGE_ita_v13.64 days = 2 } } } if = { limit = { country_exists = FRA NOT = { has_war_with = FRA } } FRA = { country_event = { id = DHGE_ita_v13.65 days = 2 } } } add_political_power = 50 add_power_balance_value = { id = DHGE_bop_ITA value = -0.06 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_balbo_air_armada
 		icon = GFX_ITA_Ex_Alto_Fulgor
-		x = 14
-		y = 2
-		cost = 28
+		x = 32
+		y = 10
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_balbo_latin_axis }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -778,21 +1356,21 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_revive_stresa_danube_wall
 		icon = GFX_ITA_Rome_Protocols
-		x = 10
-		y = 3
-		cost = 21
+		x = 28
+		y = 11
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_anglo_italian_gentlemens_pact }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
-			add_ideas = DHGE_ITA_brenner_watch if = { limit = { country_exists = AUS NOT = { has_war_with = AUS } } give_guarantee = AUS AUS = { country_event = { id = DHGE_ita_v13.67 days = 2 } } } country_event = { id = DHGE_ita_v13.68 days = 2 }
+			add_ideas = DHGE_ITA_brenner_watch if = { limit = { country_exists = AUS NOT = { has_war_with = AUS } } give_guarantee = AUS AUS = { country_event = { id = DHGE_ita_v13.67 days = 2 } } } country_event = { id = DHGE_ita_v13.68 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.05 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_latin_sisters_iberia_paris
 		icon = GFX_ITA_Expand_our_Sphere_of_Influence
-		x = 14
-		y = 3
-		cost = 28
+		x = 32
+		y = 11
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_balbo_air_armada }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -802,9 +1380,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_alpine_wall_vallo_alpino
 		icon = GFX_ITA_Alpini_Expansion
-		x = 10
-		y = 4
-		cost = 28
+		x = 28
+		y = 12
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_revive_stresa_danube_wall }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -814,21 +1392,21 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_libyan_autonomy_balbo
 		icon = GFX_ITA_Italian_Libya
-		x = 14
-		y = 4
-		cost = 28
+		x = 32
+		y = 12
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_latin_sisters_iberia_paris }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
-			add_stability = 0.06 add_manpower = 60000 add_to_variable = { DHGE_dyn_ITA_ind_res = 0.05 } country_event = { id = DHGE_ita_v13.71 days = 2 }
+			add_stability = 0.06 add_manpower = 60000 add_to_variable = { DHGE_dyn_ITA_ind_res = 0.05 } country_event = { id = DHGE_ita_v13.71 days = 2 } if = { limit = { LBA = { is_subject_of = ROOT } } LBA = { add_stability = 0.08 add_political_power = 60 } } add_power_balance_value = { id = DHGE_bop_ITA value = -0.05 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_latin_modern_corps
 		icon = GFX_ITA_Lariete
-		x = 12
-		y = 5
-		cost = 28
+		x = 30
+		y = 13
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_alpine_wall_vallo_alpino }
 		prerequisite = { focus = DHGE_ITA_libyan_autonomy_balbo }
 		ai_will_do = { factor = 20 }
@@ -839,28 +1417,31 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_act2_balbo_to_act3
 		icon = GFX_ITA_Mare_Nostrum
-		x = 12
-		y = 6
-		cost = 14
+		text_icon = DHGE_style_republic
+		x = 30
+		y = 14
+		cost = 21
 		prerequisite = { focus = DHGE_ITA_latin_modern_corps }
-		available = { OR = { date > 1942.10.1 AND = { has_war = yes OR = { surrender_progress > 0.15 NOT = { controls_state = 115 } NOT = { controls_state = 448 } } } } }
+		available = { OR = { date > 1942.10.1 AND = { has_war = yes OR = { surrender_progress > 0.15 NOT = { controls_state = 115 } 448 = { controller = { NOT = { tag = ROOT } NOT = { is_subject_of = ROOT } } } } } } }
 		ai_will_do = { factor = 50 }
 		completion_reward = {
-			set_country_flag = DHGE_ITA_act3_active country_event = { id = DHGE_ita_v13.73 days = 1 } load_focus_tree = { tree = DHGE_ITA_act3_grand_council keep_completed = no } mark_focus_tree_layout_dirty = yes
+			set_country_flag = DHGE_ITA_act3_active country_event = { id = DHGE_ita_v13.73 days = 1 } mark_focus_tree_layout_dirty = yes custom_effect_tooltip = DHGE_v220_ITA_unfold_phase3_tt
 		}
 	}
 	focus = {
 		id = DHGE_ITA_savoy_restoration
 		icon = GFX_ITA_Italian_Empire
-		x = 19
-		y = 1
-		cost = 21
+		text_icon = DHGE_style_imperial
+		x = 36
+		y = 9
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_act2_crossroads }
 		mutually_exclusive = { focus = DHGE_ITA_nova_roma }
 		mutually_exclusive = { focus = DHGE_ITA_balbo_latin_axis }
 		mutually_exclusive = { focus = DHGE_ITA_red_italy }
 		available = { OR = { has_country_flag = DHGE_unlock_ITA_savoy has_country_flag = DHGE_ITA_v3_council_revolt_unlocked power_balance_value = { id = DHGE_bop_ITA value < -0.30 } AND = { is_ai = yes OR = { has_game_rule = { rule = DHGE_ITA_PATH option = SAVOY_COUP } is_historical_focus_on = no } } } }
 		ai_will_do = { factor = 12 modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_ITA_PATH option = SAVOY_COUP } } } modifier = { factor = 35 has_game_rule = { rule = DHGE_ITA_PATH option = SAVOY_COUP } } }
+		select_effect = { add_political_power = -15 add_stability = 0.02 }
 		completion_reward = {
 			set_country_flag = DHGE_ITA_savoy_active set_politics = { ruling_party = authoritarian elections_allowed = no } promote_character = ITA_Vittorio_Emanuele_III activate_advisor = ITA_Pietro_Conte_Acquarone_FM add_power_balance_value = { id = DHGE_bop_ITA value = -0.20 } add_stability = 0.08 country_event = { id = DHGE_ita_v13.74 days = 1 }
 		}
@@ -868,9 +1449,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_royal_carabinieri
 		icon = GFX_ITA_Bodoglios_Influence
-		x = 19
-		y = 2
-		cost = 28
+		x = 36
+		y = 10
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_savoy_restoration }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -880,21 +1461,21 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_statuto_albertino_council
 		icon = GFX_ITA_Reduce_Work_hours
-		x = 18
-		y = 3
-		cost = 28
+		x = 34
+		y = 11
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_royal_carabinieri }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
-			set_country_flag = DHGE_ITA_nitti_cabinet activate_advisor = ITA_Umberto_Ricci_MoS add_political_power = 60 add_stability = 0.05 country_event = { id = DHGE_ita_v13.76 days = 2 }
+			set_country_flag = DHGE_ITA_nitti_cabinet activate_advisor = ITA_Umberto_Ricci_MoS add_political_power = 60 add_stability = 0.05 country_event = { id = DHGE_ita_v13.76 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.08 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_crown_adriatic_entente
 		icon = GFX_ITA_Balkan_Strategy
-		x = 20
-		y = 3
-		cost = 28
+		x = 38
+		y = 11
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_royal_carabinieri }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -904,9 +1485,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_royal_army_professionalism
 		icon = GFX_ITA_Regio_Esercito
-		x = 19
-		y = 4
-		cost = 28
+		x = 36
+		y = 12
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_statuto_albertino_council }
 		prerequisite = { focus = DHGE_ITA_crown_adriatic_entente }
 		ai_will_do = { factor = 18 }
@@ -917,9 +1498,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_piedmont_industrial_crown
 		icon = GFX_ITA_Il_Nord
-		x = 19
-		y = 5
-		cost = 28
+		x = 36
+		y = 13
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_royal_army_professionalism }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -929,28 +1510,31 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_act2_savoy_to_act3
 		icon = GFX_ITA_Italia_Imperiale
-		x = 19
-		y = 6
-		cost = 14
+		text_icon = DHGE_style_imperial
+		x = 36
+		y = 14
+		cost = 21
 		prerequisite = { focus = DHGE_ITA_piedmont_industrial_crown }
-		available = { OR = { date > 1942.10.1 AND = { has_war = yes OR = { surrender_progress > 0.15 NOT = { controls_state = 115 } NOT = { controls_state = 448 } } } } }
+		available = { OR = { date > 1942.10.1 AND = { has_war = yes OR = { surrender_progress > 0.15 NOT = { controls_state = 115 } 448 = { controller = { NOT = { tag = ROOT } NOT = { is_subject_of = ROOT } } } } } } }
 		ai_will_do = { factor = 50 }
 		completion_reward = {
-			set_country_flag = DHGE_ITA_act3_active country_event = { id = DHGE_ita_v13.80 days = 1 } load_focus_tree = { tree = DHGE_ITA_act3_grand_council keep_completed = no } mark_focus_tree_layout_dirty = yes
+			set_country_flag = DHGE_ITA_act3_active country_event = { id = DHGE_ita_v13.80 days = 1 } mark_focus_tree_layout_dirty = yes custom_effect_tooltip = DHGE_v220_ITA_unfold_phase3_tt
 		}
 	}
 	focus = {
 		id = DHGE_ITA_red_italy
 		icon = GFX_UN_Combat_the_Rising_Red_Tide
-		x = 24
-		y = 1
-		cost = 21
+		text_icon = DHGE_style_crimson
+		x = 42
+		y = 9
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_act2_crossroads }
 		mutually_exclusive = { focus = DHGE_ITA_nova_roma }
 		mutually_exclusive = { focus = DHGE_ITA_balbo_latin_axis }
 		mutually_exclusive = { focus = DHGE_ITA_savoy_restoration }
 		available = { OR = { has_country_flag = DHGE_unlock_ITA_red AND = { OR = { communist > 0.18 socialist > 0.20 } has_stability < 0.55 } AND = { is_ai = yes OR = { has_game_rule = { rule = DHGE_ITA_PATH option = RED_ITALY } is_historical_focus_on = no } } } }
 		ai_will_do = { factor = 10 modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_ITA_PATH option = RED_ITALY } } } modifier = { factor = 35 has_game_rule = { rule = DHGE_ITA_PATH option = RED_ITALY } } }
+		select_effect = { add_political_power = -15 add_war_support = 0.02 }
 		completion_reward = {
 			set_country_flag = DHGE_ITA_red_active set_politics = { ruling_party = communist elections_allowed = no } promote_character = ITA_Palmiro_Togliatti activate_advisor = DHGE_ITA_bordiga_dep activate_advisor = ITA_Pietro_Nenni_FM add_power_balance_value = { id = DHGE_bop_ITA value = -0.25 } country_event = { id = DHGE_ita_v13.81 days = 1 } news_event = { id = DHGE_ita_news.2 days = 2 }
 		}
@@ -958,9 +1542,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_turin_councils
 		icon = GFX_ITA_Protect_Worker_Lifehoods
-		x = 24
-		y = 2
-		cost = 28
+		x = 42
+		y = 10
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_red_italy }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -970,9 +1554,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_garibaldi_brigades_spain
 		icon = GFX_SPA_International_Brigades
-		x = 23
-		y = 3
-		cost = 21
+		x = 40
+		y = 11
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_turin_councils }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -982,9 +1566,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_red_agrarian_south
 		icon = GFX_ITA_Il_Mezzigiorno
-		x = 25
-		y = 3
-		cost = 28
+		x = 44
+		y = 11
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_turin_councils }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -994,9 +1578,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_peoples_mediterranean_fleet
 		icon = GFX_ITA_Regia_Marina
-		x = 24
-		y = 4
-		cost = 28
+		x = 42
+		y = 12
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_garibaldi_brigades_spain }
 		prerequisite = { focus = DHGE_ITA_red_agrarian_south }
 		ai_will_do = { factor = 18 }
@@ -1007,9 +1591,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_anti_fascist_alpine_front
 		icon = GFX_ITA_Return_of_the_Arditi
-		x = 24
-		y = 5
-		cost = 28
+		x = 42
+		y = 13
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_peoples_mediterranean_fleet }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1019,156 +1603,27 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_act2_red_to_act3
 		icon = GFX_UN_No_Step_Back
-		x = 24
-		y = 6
-		cost = 14
+		text_icon = DHGE_style_crimson
+		x = 42
+		y = 14
+		cost = 21
 		prerequisite = { focus = DHGE_ITA_anti_fascist_alpine_front }
-		available = { OR = { date > 1942.10.1 AND = { has_war = yes OR = { surrender_progress > 0.15 NOT = { controls_state = 115 } NOT = { controls_state = 448 } } } } }
+		available = { OR = { date > 1942.10.1 AND = { has_war = yes OR = { surrender_progress > 0.15 NOT = { controls_state = 115 } 448 = { controller = { NOT = { tag = ROOT } NOT = { is_subject_of = ROOT } } } } } } }
 		ai_will_do = { factor = 50 }
 		completion_reward = {
-			set_country_flag = DHGE_ITA_act3_active country_event = { id = DHGE_ita_v13.84 days = 1 } load_focus_tree = { tree = DHGE_ITA_act3_grand_council keep_completed = no } mark_focus_tree_layout_dirty = yes
+			set_country_flag = DHGE_ITA_act3_active country_event = { id = DHGE_ita_v13.84 days = 1 } mark_focus_tree_layout_dirty = yes custom_effect_tooltip = DHGE_v220_ITA_unfold_phase3_tt
 		}
 	}
-	focus = {
-		id = DHGE_ITA_med_fuel_emergency
-		icon = GFX_ITA_Establish_ANIC
-		x = 32
-		y = 1
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_act2_crossroads }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_fuel = 25000 add_political_power = 25 country_event = { id = DHGE_ita_v13.85 days = 2 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_ploiesti_albanian_oil
-		icon = GFX_ITA_Italian_Libya
-		x = 30
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_med_fuel_emergency }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			if = { limit = { controls_state = 662 } 662 = { add_resource = { type = oil amount = 8 } } } if = { limit = { controls_state = 44 } 44 = { add_resource = { type = oil amount = 6 } } } add_fuel = 30000
-		}
-	}
-	focus = {
-		id = DHGE_ITA_supermarina_convoy_escorts
-		icon = GFX_ITA_Naval_Radar
-		x = 34
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_med_fuel_emergency }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			activate_advisor = ITA_Arturo_Riccardi_CoNavy add_tech_bonus = { name = DHGE_ITA_radar_gufo_tb bonus = 0.50 uses = 1 category = radar_tech } add_tech_bonus = { name = DHGE_ITA_dd_escort_tb bonus = 0.50 uses = 1 category = dd_tech }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_operation_c3_malta
-		icon = GFX_ITA_Decima_Flottiglia_MAS
-		x = 30
-		y = 3
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_ploiesti_albanian_oil }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_ideas = DHGE_ITA_malta_suez_taskforce add_state_claim = 116 navy_experience = 20 air_experience = 15
-		}
-	}
-	focus = {
-		id = DHGE_ITA_suez_desert_corridor
-		icon = GFX_ITA_Construct_the_Via_Balbo
-		x = 34
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_supermarina_convoy_escorts }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			add_state_claim = 773 add_to_variable = { DHGE_dyn_ITA_cmd_sup = -0.05 } add_to_variable = { DHGE_dyn_ITA_cmd_heat = -0.05 } if = { limit = { controls_state = 449 } 449 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } add_building_construction = { type = air_base level = 1 instant_build = yes } } }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_resolve_fuel_bottleneck
-		icon = GFX_ITA_Omodeo_Electric_Plant
-		x = 32
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ITA_operation_c3_malta }
-		prerequisite = { focus = DHGE_ITA_suez_desert_corridor }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			if = { limit = { has_idea = DHGE_ITA_mediterranean_fuel_crisis } swap_ideas = { remove_idea = DHGE_ITA_mediterranean_fuel_crisis add_idea = DHGE_ITA_fuel_rationing_solved } } else = { add_ideas = DHGE_ITA_fuel_rationing_solved }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_decima_mas_alexandria
-		icon = GFX_ITA_Decima_Flottiglia_MAS
-		x = 30
-		y = 5
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_resolve_fuel_bottleneck }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			add_ideas = DHGE_ITA_decima_mas_raiders navy_experience = 20
-		}
-	}
-	focus = {
-		id = DHGE_ITA_m13_to_p40_tanks
-		icon = GFX_ITA_M_Tanks
-		x = 32
-		y = 5
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_resolve_fuel_bottleneck }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_ITA_p40_tb bonus = 0.50 uses = 2 category = cat_medium_armor } add_equipment_to_stockpile = { type = Light_Tank_equipment_1936 amount = 120 producer = ITA }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_semovente_dual_purpose
-		icon = GFX_ITA_Semovente
-		x = 34
-		y = 5
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_resolve_fuel_bottleneck }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_ITA_90mm_tb bonus = 0.50 uses = 1 category = artillery } add_tech_bonus = { name = DHGE_ITA_c202_tb bonus = 0.50 uses = 1 category = light_fighter }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_mediterranean_arsenal
-		icon = GFX_ITA_P_Tanks
-		x = 32
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_ITA_decima_mas_alexandria }
-		prerequisite = { focus = DHGE_ITA_m13_to_p40_tanks }
-		prerequisite = { focus = DHGE_ITA_semovente_dual_purpose }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_ideas = DHGE_ITA_modern_army if = { limit = { controls_state = 159 } 159 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } } }
-		}
-	}
-}
-
-focus_tree = {
-	id = DHGE_ITA_act3_grand_council
-	country = {
-		factor = 0
-	}
-	default = no
-	continuous_focus_position = { x = 4200 y = 1100 }
-
 	focus = {
 		id = DHGE_ITA_act3_palazzo_venezia
 		icon = GFX_ITA_3_Way_Shift
-		x = 14
-		y = 0
-		cost = 14
+		text_icon = DHGE_style_imperial
+		x = 33
+		y = 16
+		cost = 28
+		allow_branch = { OR = { has_country_flag = DHGE_ITA_act3_active has_country_flag = DHGE_ITA_v3_council_revolt_unlocked has_country_flag = DHGE_ITA_v3_postwar_unlocked has_completed_focus = DHGE_ITA_act2_nova_roma_to_act3 has_completed_focus = DHGE_ITA_act2_balbo_to_act3 has_completed_focus = DHGE_ITA_act2_savoy_to_act3 has_completed_focus = DHGE_ITA_act2_red_to_act3 } }
 		ai_will_do = { factor = 30 }
+		select_effect = { country_event = { id = DHGE_v220_itaprc.7 days = 5 } }
 		completion_reward = {
 			add_political_power = 60 country_event = { id = DHGE_ita_v13.86 days = 1 }
 		}
@@ -1176,14 +1631,15 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_grandi_motion_19_7
 		icon = GFX_ITA_Control_Over_the_Party
-		x = 4
-		y = 1
-		cost = 14
+		text_icon = DHGE_style_republic
+		x = 24
+		y = 17
+		cost = 28
 		prerequisite = { focus = DHGE_ITA_act3_palazzo_venezia }
 		mutually_exclusive = { focus = DHGE_ITA_salo_republic_path }
 		mutually_exclusive = { focus = DHGE_ITA_demo_republic }
 		mutually_exclusive = { focus = DHGE_ITA_postwar_med_hegemony }
-		available = { OR = { AND = { date > 1943.5.1 has_war = yes OR = { surrender_progress > 0.10 NOT = { controls_state = 115 } NOT = { controls_state = 448 } } } AND = { is_historical_focus_on = no date > 1942.6.1 } }  NOT = { has_country_flag = DHGE_ITA_red_active } }
+		available = { OR = { AND = { date > 1943.5.1 has_war = yes OR = { surrender_progress > 0.10 NOT = { controls_state = 115 } 448 = { controller = { NOT = { tag = ROOT } NOT = { is_subject_of = ROOT } } } } } AND = { is_historical_focus_on = no date > 1942.6.1 } }  NOT = { has_country_flag = DHGE_ITA_red_active } }
 		ai_will_do = { factor = 28 modifier = { factor = 25 is_historical_focus_on = yes } modifier = { factor = 0 has_game_rule = { rule = DHGE_ITA_PATH option = DEMO_REPUBLIC } } }
 		completion_reward = {
 			set_country_flag = DHGE_ITA_grandi_19_7_passed set_politics = { ruling_party = authoritarian elections_allowed = no } promote_character = ITA_Vittorio_Emanuele_III activate_advisor = ITA_Pietro_Badoglio_CoStaff activate_advisor = ITA_Pietro_Conte_Acquarone_FM add_power_balance_value = { id = DHGE_bop_ITA value = -0.35 } country_event = { id = DHGE_ita_v13.87 days = 1 } news_event = { id = DHGE_ita_v13_news.4 days = 2 }
@@ -1192,21 +1648,21 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_badoglio_45_days
 		icon = GFX_ITA_Bodoglios_Influence
-		x = 2
-		y = 2
-		cost = 14
+		x = 22
+		y = 18
+		cost = 28
 		prerequisite = { focus = DHGE_ITA_grandi_motion_19_7 }
 		ai_will_do = { factor = 24 }
 		completion_reward = {
-			add_ideas = DHGE_ITA_badoglio_armistice_gov activate_advisor = ITA_Vittorio_Ambrosio_CoStaff add_stability = 0.05 country_event = { id = DHGE_ita_v13.88 days = 1 }
+			add_ideas = DHGE_ITA_badoglio_armistice_gov activate_advisor = ITA_Vittorio_Ambrosio_CoStaff add_stability = 0.05 country_event = { id = DHGE_ita_v13.88 days = 1 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.10 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_armistice_of_cassibile
 		icon = GFX_UN_Offer_Redemption
-		x = 6
-		y = 2
-		cost = 14
+		x = 26
+		y = 18
+		cost = 28
 		prerequisite = { focus = DHGE_ITA_grandi_motion_19_7 }
 		available = { OR = { date > 1943.7.1 AND = { has_war = yes date > 1942.10.1 } } }
 		ai_will_do = { factor = 28 }
@@ -1217,9 +1673,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_kingdom_of_the_south
 		icon = GFX_ITA_Italian_Empire
-		x = 2
-		y = 3
-		cost = 21
+		x = 22
+		y = 19
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_badoglio_45_days }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1229,9 +1685,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_cln_anti_fascist_partisans
 		icon = GFX_ITA_Return_of_the_Arditi
-		x = 6
-		y = 3
-		cost = 21
+		x = 26
+		y = 19
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_armistice_of_cassibile }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -1241,22 +1697,22 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_salerno_turn_unity
 		icon = GFX_UN_Together_for_Victory
-		x = 4
-		y = 4
-		cost = 21
+		x = 24
+		y = 20
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_kingdom_of_the_south }
 		prerequisite = { focus = DHGE_ITA_cln_anti_fascist_partisans }
 		ai_will_do = { factor = 24 }
 		completion_reward = {
-			activate_advisor = ITA_Ivanoe_Bonomi_FM activate_advisor = ITA_Alcide_de_Gasperi_MoS add_stability = 0.08 add_political_power = 60 country_event = { id = DHGE_ita_v13.93 days = 2 }
+			activate_advisor = ITA_Ivanoe_Bonomi_FM activate_advisor = ITA_Alcide_de_Gasperi_MoS add_stability = 0.08 add_political_power = 60 country_event = { id = DHGE_ita_v13.93 days = 2 } add_power_balance_value = { id = DHGE_bop_ITA value = -0.08 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_liberation_of_rome_north
 		icon = GFX_ITA_Piccola_Roma
-		x = 2
-		y = 5
-		cost = 28
+		x = 22
+		y = 21
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_salerno_turn_unity }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1266,9 +1722,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_1946_institutional_referendum
 		icon = GFX_UN_Expanded_Citizenship
-		x = 6
-		y = 5
-		cost = 21
+		x = 26
+		y = 21
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_salerno_turn_unity }
 		available = { date > 1946.1.1 }
 		ai_will_do = { factor = 24 }
@@ -1279,9 +1735,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_peace_treaty_rehabilitation
 		icon = GFX_UN_General_Assembly
-		x = 4
-		y = 6
-		cost = 28
+		x = 24
+		y = 22
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_liberation_of_rome_north }
 		prerequisite = { focus = DHGE_ITA_1946_institutional_referendum }
 		ai_will_do = { factor = 20 }
@@ -1292,9 +1748,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_atlantic_mediterranean_anchor
 		icon = GFX_UN_Our_Continental_Ally
-		x = 4
-		y = 7
-		cost = 35
+		text_icon = DHGE_style_republic
+		x = 24
+		y = 23
+		cost = 56
 		prerequisite = { focus = DHGE_ITA_peace_treaty_rehabilitation }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1304,9 +1761,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_salo_republic_path
 		icon = GFX_RSI_Return_of_Il_Duce
-		x = 12
-		y = 1
-		cost = 14
+		text_icon = DHGE_style_imperial
+		x = 30
+		y = 17
+		cost = 28
 		prerequisite = { focus = DHGE_ITA_act3_palazzo_venezia }
 		mutually_exclusive = { focus = DHGE_ITA_grandi_motion_19_7 }
 		mutually_exclusive = { focus = DHGE_ITA_demo_republic }
@@ -1320,21 +1778,21 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_verona_trial_purge
 		icon = GFX_ITA_Control_Over_the_Party
-		x = 10
-		y = 2
-		cost = 14
+		x = 28
+		y = 18
+		cost = 28
 		prerequisite = { focus = DHGE_ITA_salo_republic_path }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
-			add_stability = -0.04 add_war_support = 0.08 add_political_power = 65 country_event = { id = DHGE_ita_v13.99 days = 1 }
+			add_stability = -0.04 add_war_support = 0.08 add_political_power = 65 country_event = { id = DHGE_ita_v13.99 days = 1 } add_power_balance_value = { id = DHGE_bop_ITA value = 0.10 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_verona_charter_socialization
 		icon = GFX_ITA_Nothing_Outside_the_State
-		x = 14
-		y = 2
-		cost = 28
+		x = 32
+		y = 18
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_salo_republic_path }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1344,9 +1802,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_gnr_black_brigades
 		icon = GFX_RSI_Inaugurate_the_Guardia_Nazionale_Repubblicana
-		x = 10
-		y = 3
-		cost = 21
+		x = 28
+		y = 19
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_verona_trial_purge }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1356,9 +1814,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_graziani_rsi_divisions
 		icon = GFX_RSI_National_Republican_Army
-		x = 14
-		y = 3
-		cost = 28
+		x = 32
+		y = 19
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_verona_charter_socialization }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -1368,9 +1826,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_gothic_line_redoubt
 		icon = GFX_ITA_Alpini_Expansion
-		x = 10
-		y = 4
-		cost = 28
+		x = 28
+		y = 20
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_gnr_black_brigades }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1380,9 +1838,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_defend_alpine_zones_berlin
 		icon = GFX_ITA_Rome_Berlin_Axis
-		x = 14
-		y = 4
-		cost = 21
+		x = 32
+		y = 20
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_graziani_rsi_divisions }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -1392,9 +1850,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_reconquest_of_the_peninsula
 		icon = GFX_RSI_The_Reconquest
-		x = 12
-		y = 5
-		cost = 28
+		x = 30
+		y = 21
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_gothic_line_redoubt }
 		prerequisite = { focus = DHGE_ITA_defend_alpine_zones_berlin }
 		ai_will_do = { factor = 20 }
@@ -1405,9 +1863,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_mediterranean_new_order
 		icon = GFX_ITA_Third_Rome
-		x = 12
-		y = 6
-		cost = 35
+		text_icon = DHGE_style_imperial
+		x = 30
+		y = 22
+		cost = 56
 		prerequisite = { focus = DHGE_ITA_reconquest_of_the_peninsula }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1417,9 +1876,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_demo_republic
 		icon = GFX_UN_Expanded_Citizenship
-		x = 20
-		y = 1
-		cost = 21
+		text_icon = DHGE_style_republic
+		x = 36
+		y = 17
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_act3_palazzo_venezia }
 		mutually_exclusive = { focus = DHGE_ITA_grandi_motion_19_7 }
 		mutually_exclusive = { focus = DHGE_ITA_salo_republic_path }
@@ -1433,21 +1893,21 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_einaudi_monetary_miracle
 		icon = GFX_ITA_Rescue_Nations_Business
-		x = 18
-		y = 2
-		cost = 28
+		x = 34
+		y = 18
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_demo_republic }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
-			activate_advisor = ITA_Luigi_Einaudi_AM add_ideas = DHGE_ITA_demo_miracle set_temp_variable = { unemployment_value = -0.05 } add_unemployment_effect = yes country_event = { id = DHGE_ita_v13.106 days = 2 }
+			activate_advisor = ITA_Luigi_Einaudi_AM add_ideas = DHGE_ITA_demo_miracle set_temp_variable = { unemployment_value = -0.05 } add_unemployment_effect = yes country_event = { id = DHGE_ita_v13.106 days = 2 } add_to_variable = { DHGE_dyn_ITA_ind_cg = -0.03 }
 		}
 	}
 	focus = {
 		id = DHGE_ITA_pacciardi_republican_forces
 		icon = GFX_ITA_Regio_Esercito
-		x = 22
-		y = 2
-		cost = 28
+		x = 38
+		y = 18
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_demo_republic }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1457,9 +1917,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_republican_constitution_1948
 		icon = GFX_UN_Apply_the_Bretton_Woods_System
-		x = 20
-		y = 3
-		cost = 28
+		x = 36
+		y = 19
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_einaudi_monetary_miracle }
 		prerequisite = { focus = DHGE_ITA_pacciardi_republican_forces }
 		ai_will_do = { factor = 22 }
@@ -1470,9 +1930,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_cassa_per_il_mezzogiorno
 		icon = GFX_ITA_Il_Mezzigiorno
-		x = 18
-		y = 4
-		cost = 35
+		x = 34
+		y = 20
+		cost = 56
 		prerequisite = { focus = DHGE_ITA_republican_constitution_1948 }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -1482,9 +1942,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_european_coal_steel_pioneer
 		icon = GFX_UN_Reignite_the_Ruhr_Industrial_Zone
-		x = 22
-		y = 4
-		cost = 28
+		x = 38
+		y = 20
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_republican_constitution_1948 }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1494,9 +1954,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_italian_economic_miracle
 		icon = GFX_ITA_Il_Nord
-		x = 20
-		y = 5
-		cost = 35
+		x = 36
+		y = 21
+		cost = 56
 		prerequisite = { focus = DHGE_ITA_cassa_per_il_mezzogiorno }
 		prerequisite = { focus = DHGE_ITA_european_coal_steel_pioneer }
 		ai_will_do = { factor = 22 }
@@ -1507,9 +1967,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_democratic_med_hub
 		icon = GFX_UN_General_Assembly
-		x = 20
-		y = 6
-		cost = 35
+		text_icon = DHGE_style_republic
+		x = 36
+		y = 22
+		cost = 56
 		prerequisite = { focus = DHGE_ITA_italian_economic_miracle }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1519,15 +1980,16 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_postwar_med_hegemony
 		icon = GFX_ITA_Mare_Nostrum
-		x = 27
-		y = 1
-		cost = 21
+		text_icon = DHGE_style_vanguard
+		x = 42
+		y = 17
+		cost = 35
 		prerequisite = { focus = DHGE_ITA_act3_palazzo_venezia }
 		mutually_exclusive = { focus = DHGE_ITA_grandi_motion_19_7 }
 		mutually_exclusive = { focus = DHGE_ITA_salo_republic_path }
 		mutually_exclusive = { focus = DHGE_ITA_demo_republic }
 		available = { OR = { has_country_flag = DHGE_ITA_balbo_active has_country_flag = DHGE_ITA_savoy_active has_country_flag = DHGE_ITA_red_active } }
-		ai_will_do = { factor = 26 }
+		ai_will_do = { factor = 26 modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_country_flag = DHGE_ITA_balbo_active } NOT = { has_country_flag = DHGE_ITA_savoy_active } NOT = { has_country_flag = DHGE_ITA_red_active } } }
 		completion_reward = {
 			add_political_power = 65 add_stability = 0.05 country_event = { id = DHGE_ita_v13.109 days = 1 }
 		}
@@ -1535,9 +1997,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_salerno_red_industrial_plan
 		icon = GFX_ITA_Protect_Worker_Lifehoods
-		x = 25
-		y = 2
-		cost = 28
+		x = 40
+		y = 18
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_postwar_med_hegemony }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1547,9 +2009,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_mediterranean_trade_charter
 		icon = GFX_ITA_Towards_a_Latin_Axis
-		x = 29
-		y = 2
-		cost = 28
+		x = 44
+		y = 18
+		cost = 42
 		prerequisite = { focus = DHGE_ITA_postwar_med_hegemony }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1559,9 +2021,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_adriatic_danube_corridor
 		icon = GFX_ITA_Balkan_Strategy
-		x = 25
-		y = 3
-		cost = 28
+		x = 40
+		y = 19
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_salerno_red_industrial_plan }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -1571,9 +2033,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_north_african_partnership
 		icon = GFX_ITA_Italian_Libya
-		x = 29
-		y = 3
-		cost = 28
+		x = 44
+		y = 19
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_mediterranean_trade_charter }
 		ai_will_do = { factor = 18 }
 		completion_reward = {
@@ -1583,9 +2045,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_third_pole_deterrence
 		icon = GFX_ITA_Italia_Imperiale
-		x = 27
-		y = 4
-		cost = 28
+		x = 42
+		y = 20
+		cost = 49
 		prerequisite = { focus = DHGE_ITA_adriatic_danube_corridor }
 		prerequisite = { focus = DHGE_ITA_north_african_partnership }
 		ai_will_do = { factor = 20 }
@@ -1596,9 +2058,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_ITA_mare_nostrum_century
 		icon = GFX_ITA_Italian_Empire
-		x = 27
-		y = 5
-		cost = 35
+		text_icon = DHGE_style_vanguard
+		x = 42
+		y = 21
+		cost = 56
 		prerequisite = { focus = DHGE_ITA_third_pole_deterrence }
 		ai_will_do = { factor = 20 }
 		completion_reward = {
@@ -1606,125 +2069,18 @@ focus_tree = {
 		}
 	}
 	focus = {
-		id = DHGE_ITA_postwar_rail_bridges
-		icon = GFX_ITA_Electrification_of_the_Railroads
-		x = 34
-		y = 1
-		cost = 21
-		prerequisite = { focus = DHGE_ITA_act3_palazzo_venezia }
-		ai_will_do = { factor = 22 }
+		id = DHGE_ITA_postwar_bridge_1945
+		icon = GFX_UN_General_Assembly
+		text_icon = DHGE_style_republic
+		x = 33
+		y = 24
+		cost = 56
+		prerequisite = { focus = DHGE_ITA_atlantic_mediterranean_anchor focus = DHGE_ITA_mediterranean_new_order focus = DHGE_ITA_democratic_med_hub focus = DHGE_ITA_mare_nostrum_century }
+		available = { OR = { date > 1945.1.1 has_war = no } }
+		ai_will_do = { factor = 25 }
+		select_effect = { country_event = { id = DHGE_v220_itaprc.8 days = 10 } }
 		completion_reward = {
-			if = { limit = { controls_state = 2 } 2 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { controls_state = 159 } 159 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } if = { limit = { controls_state = 117 } 117 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } } add_to_variable = { DHGE_dyn_ITA_ind_build = 0.05 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_iri_peacetime_reconversion
-		icon = GFX_ITA_Rescue_Nations_Business
-		x = 32
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_postwar_rail_bridges }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			if = { limit = { controls_state = 856 } 856 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_mattei_agip_hydrocarbons
-		icon = GFX_ITA_Omodeo_Electric_Plant
-		x = 36
-		y = 2
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_postwar_rail_bridges }
-		ai_will_do = { factor = 22 }
-		completion_reward = {
-			add_ideas = DHGE_ITA_mattei_hydrocarbons if = { limit = { controls_state = 857 } 857 = { add_resource = { type = oil amount = 10 } } } if = { limit = { controls_state = 159 } 159 = { add_resource = { type = oil amount = 8 } } }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_jet_age_aeronautica
-		icon = GFX_UN_Master_the_Jet_Engine
-		x = 32
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_iri_peacetime_reconversion }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_ITA_jet_tb bonus = 0.75 uses = 2 category = jet_technology } air_experience = 30
-		}
-	}
-	focus = {
-		id = DHGE_ITA_modern_escort_navy
-		icon = GFX_ITA_Naval_Radar
-		x = 36
-		y = 3
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_mattei_agip_hydrocarbons }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_ITA_escort_nav_tb bonus = 0.50 uses = 2 category = cl_tech } add_tech_bonus = { name = DHGE_ITA_nav_doc_tb bonus = 0.50 uses = 1 category = naval_doctrine } navy_experience = 30
-		}
-	}
-	focus = {
-		id = DHGE_ITA_fermi_via_panisperna_legacy
-		icon = GFX_ITA_Italianizzazione
-		x = 34
-		y = 4
-		cost = 35
-		prerequisite = { focus = DHGE_ITA_jet_age_aeronautica }
-		prerequisite = { focus = DHGE_ITA_modern_escort_navy }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_ITA_nuclear_tb bonus = 0.75 uses = 2 category = nuclear } add_tech_bonus = { name = DHGE_ITA_comp_tb bonus = 0.50 uses = 1 category = computing_tech }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_sinigaglia_steel_plan
-		icon = GFX_ITA_Il_Nord
-		x = 32
-		y = 5
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_fermi_via_panisperna_legacy }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			if = { limit = { controls_state = 856 } 856 = { add_resource = { type = steel amount = 14 } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } } if = { limit = { controls_state = 162 } 162 = { add_resource = { type = steel amount = 10 } } }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_mechanized_alpine_brigades
-		icon = GFX_ITA_P_Tanks
-		x = 36
-		y = 5
-		cost = 28
-		prerequisite = { focus = DHGE_ITA_fermi_via_panisperna_legacy }
-		ai_will_do = { factor = 18 }
-		completion_reward = {
-			add_tech_bonus = { name = DHGE_ITA_mech_tb bonus = 0.50 uses = 2 category = cat_mechanized_equipment } army_experience = 25 add_to_variable = { DHGE_dyn_ITA_cmd_org = 0.04 }
-		}
-	}
-	focus = {
-		id = DHGE_ITA_autostrada_del_sole
-		icon = GFX_ITA_Construct_the_Via_Balbo
-		x = 34
-		y = 6
-		cost = 35
-		prerequisite = { focus = DHGE_ITA_sinigaglia_steel_plan }
-		prerequisite = { focus = DHGE_ITA_mechanized_alpine_brigades }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			if = { limit = { controls_state = 161 } 161 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } } if = { limit = { controls_state = 162 } 162 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } } if = { limit = { controls_state = 2 } 2 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } } add_stability = 0.05
-		}
-	}
-	focus = {
-		id = DHGE_ITA_renaissance_of_rome
-		icon = GFX_ITA_Third_Rome
-		x = 34
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_ITA_autostrada_del_sole }
-		ai_will_do = { factor = 20 }
-		completion_reward = {
-			add_political_power = 100 add_stability = 0.06 add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.05 } add_to_variable = { DHGE_dyn_ITA_ind_sci = 0.05 }
+			add_political_power = 100 add_stability = 0.08 add_to_variable = { DHGE_dyn_ITA_ind_sci = 0.05 } add_to_variable = { DHGE_dyn_ITA_ind_ic = 0.04 } set_country_flag = DHGE_ITA_postwar_bridge_completed
 		}
 	}
 }

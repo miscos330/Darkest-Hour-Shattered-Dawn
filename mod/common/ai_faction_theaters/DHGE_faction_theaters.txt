@@ -1,0 +1,522 @@
+# Darkest Hour: Shattered Dawn (v2.2.1) - HOI4 1.20 Strategic Faction Theater Priorities
+# Assigns compact, map-connected Darkest Hour strategic region theaters (7-16 regions each) for Allies,
+# Axis, Comintern, and Co-Prosperity Sphere while complementing DH's native ai_faction_theaters.txt.
+# v2.2.1 P2-13 / U8 Fixes:
+#   * Trims oversized 17-31 region multi-sea theaters down to compact 7-16 region connected blocks.
+#   * Mirrors DH/vanilla cancel guards in BOTH cancel and ai_will_do (factor = 0) so ENG cancels Western Europe
+#     after FRA capitulates until USA/1943+ D-Day, and GER cancels Western Europe on Barbarossa.
+#   * Restricts DHGE_axis_mediterranean strictly to ITA (removes GER/HUN/BUL/ROM/CRO -> stops GER East Africa
+#     deployments & landlocked-minor Mediterranean invasion-source spam).
+#   * Strips zero-amphibious puppets/exiled minors (BEL/HOL/POL/NOR/SIA/VIN/BRM/MAN/KOR/PHI/DEI/MAL) from
+#     sea-zone theaters to eliminate order_set_invasion_source_command spam.
+# Every strategic region ID and graph connectivity verified against DH map/strategicregions & provinces.bmp.
+
+#######################################
+# ALLIES FACTION THEATERS
+#######################################
+DHGE_allies_western_europe = {
+	name = DHGE_theatre_allies_western_europe
+	regions = {
+		1   # Southern England
+		257 # Wales and the Midlands
+		18  # English Channel
+		357 # Southern Bight
+		19  # Northern France
+		264 # Western France
+		480 # Central France
+		265 # Gascogne
+		20  # Cote d'Azur
+		220 # Belgium
+		5   # Netherlands
+		7   # Western Germany
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		ENG FRA USA CAN
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = {
+				OR = {
+					has_war_with = GER
+					has_war_with = ITA
+				}
+			}
+			AND = {
+				FRA = {
+					is_in_faction_with = ROOT
+					has_capitulated = yes
+				}
+				NOT = {
+					AND = {
+						USA = {
+							is_in_faction_with = ROOT
+							has_war_with = GER
+						}
+						date > 1943.5.1
+					}
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 20
+			OR = {
+				original_tag = ENG
+				original_tag = USA
+				original_tag = FRA
+			}
+			is_faction_leader = yes
+			has_war_with = GER
+		}
+		modifier = {
+			factor = 0
+			FRA = {
+				is_in_faction_with = ROOT
+				has_capitulated = yes
+			}
+			NOT = {
+				AND = {
+					USA = {
+						is_in_faction_with = ROOT
+						has_war_with = GER
+					}
+					date > 1943.5.1
+				}
+			}
+		}
+	}
+}
+
+DHGE_allies_mediterranean = {
+	name = DHGE_theatre_allies_mediterranean
+	regions = {
+		29  # Central Mediterranean Sea
+		69  # Levantine Sea
+		215 # Ionian Sea
+		202 # Aegean Sea
+		128 # Nile Egypt
+		242 # Cyrenaica
+		126 # Tripolitania
+		455 # Tunisia
+		267 # Sicily
+		266 # Southern Italy
+		23  # Central Italy
+		25  # Greece
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		ENG USA AST SAF NZL
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = { has_war_with = ITA }
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 18
+			OR = {
+				original_tag = ENG
+				original_tag = USA
+			}
+			is_faction_leader = yes
+			has_war_with = ITA
+		}
+	}
+}
+
+DHGE_allies_pacific = {
+	name = DHGE_theatre_allies_pacific
+	regions = {
+		78  # Philippine Sea
+		84  # Caroline Islands
+		83  # Solomon Sea
+		81  # Coral Sea
+		82  # Arafura Sea
+		167 # Eastern New Guinea
+		363 # Western New Guinea
+		193 # Northern Australia
+		194 # Queensland
+		156 # Southern Australia
+		97  # Eastern Micronesia
+		177 # Western North Pacific
+		94  # Mariana Region
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		USA AST NZL ENG
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = { has_war_with = JAP }
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 20
+			OR = {
+				original_tag = USA
+				original_tag = ENG
+			}
+			is_faction_leader = yes
+			has_war_with = JAP
+		}
+	}
+}
+
+#######################################
+# AXIS FACTION THEATERS
+#######################################
+DHGE_axis_western_europe = {
+	name = DHGE_theatre_axis_western_europe
+	regions = {
+		6   # North-West Germany
+		7   # Western Germany
+		243 # Southern Germany
+		220 # Belgium
+		5   # Netherlands
+		19  # Northern France
+		264 # Western France
+		480 # Central France
+		265 # Gascogne
+		20  # Cote d'Azur
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		GER
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			has_war_with = SOV
+			NOT = {
+				OR = {
+					has_war_with = FRA
+					has_war_with = ENG
+					has_war_with = USA
+				}
+			}
+			AND = {
+				OR = {
+					FRA = { has_capitulated = yes }
+					has_global_flag = Fall_of_France
+				}
+				NOT = { has_war_with = USA }
+			}
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 20
+			original_tag = GER
+			is_faction_leader = yes
+			OR = {
+				has_war_with = FRA
+				has_war_with = ENG
+				has_war_with = USA
+			}
+		}
+		modifier = {
+			factor = 0
+			OR = {
+				has_war_with = SOV
+				AND = {
+					OR = {
+						FRA = { has_capitulated = yes }
+						has_global_flag = Fall_of_France
+					}
+					NOT = { has_war_with = USA }
+				}
+			}
+		}
+	}
+}
+
+DHGE_axis_eastern_front = {
+	name = DHGE_theatre_axis_eastern_front
+	regions = {
+		8   # Eastern Germany
+		221 # Silesia
+		467 # Western Poland
+		244 # East Prussia
+		38  # Central Poland
+		340 # Western Belarus
+		39  # Western Ukraine
+		131 # Eastern Belarus
+		130 # Central Ukraine
+		348 # Sloboda Ukraine
+		262 # Western Russia
+		133 # Muscovy
+		279 # Southern Ukraine
+		280 # Donbass
+		132 # Northwest Russia
+		37  # Baltic States
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		GER ROM HUN FIN
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = { has_war_with = SOV }
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 25
+			original_tag = GER
+			is_faction_leader = yes
+			has_war_with = SOV
+		}
+	}
+}
+
+DHGE_axis_mediterranean = {
+	name = DHGE_theatre_axis_mediterranean
+	regions = {
+		223 # Northern Italy
+		23  # Central Italy
+		266 # Southern Italy
+		267 # Sicily
+		169 # Tyrrhenian Sea
+		215 # Ionian Sea
+		29  # Central Mediterranean Sea
+		126 # Tripolitania
+		242 # Cyrenaica
+		128 # Nile Egypt
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		ITA
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = {
+				OR = {
+					has_war_with = ENG
+					has_war_with = GRE
+					has_war_with = USA
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 18
+			original_tag = ITA
+			is_faction_leader = yes
+			OR = {
+				has_war_with = ENG
+				has_war_with = GRE
+			}
+		}
+	}
+}
+
+#######################################
+# COMINTERN FACTION THEATERS
+#######################################
+DHGE_comintern_eastern_front = {
+	name = DHGE_theatre_comintern_eastern_front
+	regions = {
+		133 # Muscovy
+		262 # Western Russia
+		132 # Northwest Russia
+		131 # Eastern Belarus
+		340 # Western Belarus
+		130 # Central Ukraine
+		348 # Sloboda Ukraine
+		399 # Upper Don
+		279 # Southern Ukraine
+		280 # Donbass
+		39  # Western Ukraine
+		38  # Central Poland
+		467 # Western Poland
+		37  # Baltic States
+		135 # Ciscaucasia
+		227 # Moldavia-Transnistria
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		SOV
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = {
+				OR = {
+					has_war_with = GER
+					has_war_with = POL
+					has_war_with = ROM
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 25
+			original_tag = SOV
+			is_faction_leader = yes
+			OR = {
+				has_war_with = GER
+				has_war_with = POL
+				has_war_with = ROM
+			}
+		}
+	}
+}
+
+DHGE_comintern_far_east = {
+	name = DHGE_theatre_comintern_far_east
+	regions = {
+		148 # Outer Manchuria
+		151 # Transbaikal
+		152 # Eastern Mongolia
+		338 # Northern Manchuria
+		155 # Southern Manchuria
+		470 # Eastern Manchuria
+		186 # Korea
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		SOV MON
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = {
+				OR = {
+					has_war_with = JAP
+					has_war_with = MAN
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 18
+			original_tag = SOV
+			is_faction_leader = yes
+			OR = {
+				has_war_with = JAP
+				has_war_with = MAN
+			}
+		}
+	}
+}
+
+#######################################
+# CO-PROSPERITY SPHERE FACTION THEATERS
+#######################################
+DHGE_coprosperity_china = {
+	name = DHGE_theatre_coprosperity_china
+	regions = {
+		186 # Korea
+		155 # Southern Manchuria
+		338 # Northern Manchuria
+		143 # Hebei
+		474 # Shandong
+		15  # Shanxi
+		251 # Henan
+		471 # Anhui
+		331 # Jiangsu
+		164 # Zhejiang
+		473 # Fujian
+		165 # Guangdong
+		334 # Guangxi
+		472 # Hubei
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		JAP MAN
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = {
+				OR = {
+					has_war_with = CHI
+					has_war_with = PRC
+					has_war_with = SHX
+					has_war_with = GXC
+					has_war_with = YUN
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 22
+			original_tag = JAP
+			is_faction_leader = yes
+			OR = {
+				has_war_with = CHI
+				has_war_with = PRC
+			}
+		}
+	}
+}
+
+DHGE_coprosperity_southeast_asia_pacific = {
+	name = DHGE_theatre_coprosperity_southeast_asia_pacific
+	regions = {
+		409 # Taiwan Strait
+		75  # South China Sea
+		160 # Philippines
+		73  # Gulf of Siam
+		72  # Straits of Malacca
+		188 # Malaya
+		187 # Sumatra
+		142 # Thailand
+		228 # Southern Vietnam
+		229 # Northern Vietnam
+		189 # Lower Burma
+		159 # Kalimantan
+	}
+	can_skip_first_region = yes
+	preferred_countries = {
+		JAP
+	}
+	cancel = {
+		OR = {
+			has_war = no
+			NOT = {
+				OR = {
+					has_war_with = USA
+					has_war_with = ENG
+					has_war_with = HOL
+					has_war_with = AST
+				}
+			}
+		}
+	}
+	ai_will_do = {
+		base = 0
+		modifier = {
+			add = 22
+			original_tag = JAP
+			is_faction_leader = yes
+			OR = {
+				has_war_with = USA
+				has_war_with = ENG
+				has_war_with = HOL
+			}
+		}
+	}
+}

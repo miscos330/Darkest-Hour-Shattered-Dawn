@@ -4,11 +4,54 @@
 # plus v3.0 stance flags (DHGE_ai_stance_JAP_*, CHI_*, PRC_*, MAN_*).
 
 #######################################
-# 1. Japan: Sequential Focused Amphibious Doctrine (v1.0.0 RC2)
-# - Removes brittle convoy > 70/100 gates, removes extreme 10k-18k strategic_air_importance spam,
-#   and removes MISSION_PATROL = -100 that broke patrol/dominance logic.
-# - Focuses strictly 1-2 targets at a time so AI executes rather than cancelling half-baked plans.
+# 1. Japan: Sequential Focused Amphibious Doctrine & Naval Dominance (v2.1.0 U1 Fix)
+# - Explicitly reclaims wasted Pacific/Japan Sea fleet weight during China-only war (1937-1941)
+#   and concentrates Patrol + Strike Force + Invasion Support onto Taiwan Strait (409),
+#   South China Sea (75), East China Sea (76), and Yellow Sea (77).
+# - Caps invasion_unit_request and suppresses Fujian coastal stacking (595/1002) so JAP never
+#   traps 40+ divisions in Penghu/Taiwan, while keeping an active overland push through
+#   Zhejiang (164), Fujian (473), Jiangxi (321), and Hunan (336).
 #######################################
+DHGE_AI_JAP_China_War_Naval_Focus = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		NOT = { has_war_with = USA }
+		NOT = { has_war_with = ENG }
+		NOT = { has_war_with = SOV }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+	}
+	abort_when_not_enabled = yes
+	# Reclaim taskforces pulled into empty outer/home seas (overcoming NAVAL_MISSION_PATROL_NEAR_OWNED = 500 & DHGE_AI_JAP_Naval_Doctrine)
+	ai_strategy = { type = naval_dominance id = 78 value = -450 }  # Philippine Sea
+	ai_strategy = { type = naval_dominance id = 79 value = -500 }  # Sea of Japan
+	ai_strategy = { type = naval_dominance id = 90 value = -480 }  # Coast of Japan
+	ai_strategy = { type = naval_dominance id = 87 value = -400 }  # Sea of Okhotsk
+	ai_strategy = { type = naval_dominance id = 94 value = -400 }  # Mariana Region
+	ai_strategy = { type = naval_dominance id = 95 value = -350 }  # West Emperor Chain
+	ai_strategy = { type = naval_dominance id = 177 value = -350 } # Western North Pacific
+	ai_strategy = { type = naval_dominance id = 365 value = -350 } # Caroline Basin
+	# Concentrate IJN patrol/strike/invasion-support dominance on the active China coastal sea lanes
+	ai_strategy = { type = naval_dominance id = 409 value = 900 } # Taiwan Strait (2 sea tiles; TWG-owned 524/1526 needs high explicit weight)
+	ai_strategy = { type = naval_dominance id = 75 value = 600 }  # South China Sea (Guangdong/Hainan)
+	ai_strategy = { type = naval_dominance id = 76 value = 450 }  # East China Sea (Shanghai/Zhejiang)
+	ai_strategy = { type = naval_dominance id = 377 value = 260 } # Ryukyu Arc (Keelung-Okinawa link)
+	ai_strategy = { type = naval_dominance id = 77 value = 220 }  # Yellow Sea (Qingdao/Shandong)
+	ai_strategy = { type = strike_force_home_base id = 409 value = 350 }
+	ai_strategy = { type = strike_force_home_base id = 75 value = 300 }
+	ai_strategy = { type = strike_force_home_base id = 76 value = 240 }
+	ai_strategy = { type = strike_force_home_base id = 77 value = 160 }
+	ai_strategy = { type = naval_invasion_support_priority id = 409 value = 450 }
+	ai_strategy = { type = naval_invasion_support_priority id = 75 value = 380 }
+	ai_strategy = { type = naval_invasion_support_priority id = 76 value = 280 }
+	ai_strategy = { type = naval_invasion_support_priority id = 77 value = 180 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 350 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_PATROL value = -250 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_CONVOY_ESCORT value = -120 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_MINES_PLANTING value = 400 }
+}
+
 DHGE_AI_JAP_East_China_Phase1A_Shanghai = {
 	allowed = { original_tag = JAP }
 	enable = {
@@ -18,19 +61,22 @@ DHGE_AI_JAP_East_China_Phase1A_Shanghai = {
 		NOT = { 868 = { is_controlled_by_ROOT_or_ally = yes } } # Shanghai
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = invade id = CHI value = 320 }
-	ai_strategy = { type = naval_invasion_focus value = 160 }
-	ai_strategy = { type = naval_invasion_dominance_weight value = 140 }
-	ai_strategy = { type = invasion_unit_request state = 868 value = 220 }
-	ai_strategy = { type = invasion_unit_request state = 596 value = 110 }
+	ai_strategy = { type = invade id = CHI value = 260 }
+	ai_strategy = { type = naval_invasion_focus value = 70 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 180 }
+	ai_strategy = { type = invasion_unit_request state = 868 value = 80 }
+	ai_strategy = { type = invasion_unit_request state = 596 value = 45 }
 	ai_strategy = { type = invade id = GND value = -600 }
 	ai_strategy = { type = invade id = GXC value = -600 }
 	ai_strategy = { type = invasion_unit_request state = 592 value = -700 }
 	ai_strategy = { type = invasion_unit_request state = 593 value = -700 }
 	ai_strategy = { type = invasion_unit_request state = 591 value = -700 }
-	ai_strategy = { type = strike_force_home_base id = 76 value = 150 }
-	ai_strategy = { type = naval_dominance id = 76 value = 240 }
-	ai_strategy = { type = naval_dominance id = 90 value = 150 }
+	ai_strategy = { type = invasion_unit_request state = 595 value = -500 }
+	ai_strategy = { type = invasion_unit_request state = 1002 value = -500 }
+	ai_strategy = { type = strike_force_home_base id = 76 value = 180 }
+	ai_strategy = { type = naval_dominance id = 76 value = 260 }
+	ai_strategy = { type = naval_invasion_support_priority id = 76 value = 220 }
+	ai_strategy = { type = naval_dominance id = 90 value = 120 }
 	ai_strategy = { type = garrison value = -80 }
 	ai_strategy = {
 		type = front_control
@@ -58,12 +104,14 @@ DHGE_AI_JAP_East_China_Phase1B_Qingdao = {
 		NOT = { 743 = { is_controlled_by_ROOT_or_ally = yes } } # Qingdao
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = invade id = SHD value = 280 }
-	ai_strategy = { type = invade id = CHI value = 180 }
-	ai_strategy = { type = naval_invasion_focus value = 140 }
-	ai_strategy = { type = invasion_unit_request state = 743 value = 200 }
-	ai_strategy = { type = strike_force_home_base id = 77 value = 150 }
-	ai_strategy = { type = naval_dominance id = 77 value = 240 }
+	ai_strategy = { type = invade id = SHD value = 240 }
+	ai_strategy = { type = invade id = CHI value = 120 }
+	ai_strategy = { type = naval_invasion_focus value = 55 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 160 }
+	ai_strategy = { type = invasion_unit_request state = 743 value = 70 }
+	ai_strategy = { type = strike_force_home_base id = 77 value = 180 }
+	ai_strategy = { type = naval_dominance id = 77 value = 260 }
+	ai_strategy = { type = naval_invasion_support_priority id = 77 value = 220 }
 	ai_strategy = { type = naval_dominance id = 210 value = 160 }
 	ai_strategy = {
 		type = front_control
@@ -77,12 +125,17 @@ DHGE_AI_JAP_East_China_Phase1B_Qingdao = {
 }
 
 # Phase 2: Focused Guangdong / Hainan Landing ONLY AFTER Shanghai (868) & Nanjing (613) are secured
+# - Caps invasion unit allocation (prevents 41-division Penghu/Taiwan trap), suppresses Fujian (473)
+#   naval stacking, ensures overwhelming naval dominance/support over Taiwan Strait (409) & South China Sea (75),
+#   and keeps overland armies pushing through Zhejiang/Fujian/Jiangxi/Hunan.
+# - Automatically aborts if DHGE_jap_south_landing_stalled fires (pivoting to overland push).
 DHGE_AI_JAP_South_China_Phase2_Guangdong = {
 	allowed = { original_tag = JAP }
 	enable = {
 		has_war_with = CHI
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_jap_south_landing_stalled }
 		868 = { is_controlled_by_ROOT_or_ally = yes }
 		613 = { is_controlled_by_ROOT_or_ally = yes }
 		OR = {
@@ -95,15 +148,27 @@ DHGE_AI_JAP_South_China_Phase2_Guangdong = {
 		}
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = invade id = CHI value = 180 }
-	ai_strategy = { type = invade id = GND value = 260 }
-	ai_strategy = { type = invade id = GXC value = 160 }
-	ai_strategy = { type = naval_invasion_focus value = 130 }
-	ai_strategy = { type = invasion_unit_request state = 592 value = 180 }
-	ai_strategy = { type = invasion_unit_request state = 591 value = 150 }
-	ai_strategy = { type = strike_force_home_base id = 75 value = 140 }
-	ai_strategy = { type = naval_dominance id = 75 value = 180 }
-	ai_strategy = { type = naval_dominance id = 409 value = 180 }
+	# Counter DH JAP_No_Early_Guanxi_Invasions (-200 GND, -100 SR 165) cleanly without over-stacking Penghu
+	ai_strategy = { type = invade id = GND value = 320 }
+	ai_strategy = { type = invade id = GXC value = 120 }
+	ai_strategy = { type = invade id = CHI value = -120 }
+	ai_strategy = { type = naval_invasion_focus value = 45 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 240 }
+	ai_strategy = { type = invasion_unit_request state = 592 value = 45 }
+	ai_strategy = { type = invasion_unit_request state = 591 value = 25 }
+	# Prevent 40-division naval invasion stacking against Fujian (595/1002) from Penghu/Taiwan
+	ai_strategy = { type = invasion_unit_request strategic_region = 473 value = -200 }
+	ai_strategy = { type = invasion_unit_request state = 595 value = -250 }
+	ai_strategy = { type = invasion_unit_request state = 1002 value = -250 }
+	ai_strategy = { type = invasion_unit_request state = 593 value = -120 }
+	# Guarantee IJN dominance, strike force basing, and invasion support across 409 (Taiwan Strait) & 75 (South China Sea)
+	ai_strategy = { type = strike_force_home_base id = 409 value = 220 }
+	ai_strategy = { type = strike_force_home_base id = 75 value = 220 }
+	ai_strategy = { type = naval_dominance id = 409 value = 360 }
+	ai_strategy = { type = naval_dominance id = 75 value = 320 }
+	ai_strategy = { type = naval_invasion_support_priority id = 409 value = 280 }
+	ai_strategy = { type = naval_invasion_support_priority id = 75 value = 260 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_PATROL value = -100 }
 	ai_strategy = {
 		type = front_control
 		tag = GND
@@ -113,6 +178,36 @@ DHGE_AI_JAP_South_China_Phase2_Guangdong = {
 		execute_order = yes
 		manual_attack = yes
 	}
+	# Keep main mainland armies advancing overland through Zhejiang -> Fujian/Jiangxi/Hunan instead of idling on islands
+	ai_strategy = { type = front_unit_request strategic_region = 164 value = 35 } # Zhejiang
+	ai_strategy = { type = front_unit_request strategic_region = 473 value = 40 } # Fujian
+	ai_strategy = { type = front_unit_request strategic_region = 321 value = 35 } # Jiangxi
+	ai_strategy = { type = front_unit_request strategic_region = 336 value = 40 } # Hunan
+	ai_strategy = { type = area_priority id = east_china value = 60 }
+	ai_strategy = { type = area_priority id = south_china value = 55 }
+}
+
+# Companion trigger if CHI directly controls Guangzhou (592) or Hainan (591) instead of GND
+DHGE_AI_JAP_South_China_Phase2_CHI_Direct = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_jap_south_landing_stalled }
+		868 = { is_controlled_by_ROOT_or_ally = yes }
+		613 = { is_controlled_by_ROOT_or_ally = yes }
+		OR = {
+			592 = { is_controlled_by = CHI }
+			591 = { is_controlled_by = CHI }
+		}
+		OR = {
+			NOT = { has_war_with = USA }
+			has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = invade id = CHI value = 260 }
 	ai_strategy = {
 		type = front_control
 		tag = CHI
@@ -122,7 +217,85 @@ DHGE_AI_JAP_South_China_Phase2_Guangdong = {
 		execute_order = yes
 		manual_attack = yes
 	}
-	ai_strategy = { type = area_priority id = south_china value = 55 }
+}
+
+# Phase 2B Fallback: Stalled-Landing Overland Pivot (cancels stalled Penghu/Taiwan invasion buildup & drives overland)
+DHGE_AI_JAP_South_China_Overland_Pivot = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		has_country_flag = DHGE_jap_south_landing_stalled
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = naval_invasion_focus value = -120 }
+	ai_strategy = { type = invade id = CHI value = -250 }
+	ai_strategy = { type = invade id = GND value = -180 }
+	ai_strategy = { type = invade id = GXC value = -180 }
+	ai_strategy = { type = invasion_unit_request strategic_region = 473 value = -300 }
+	ai_strategy = { type = invasion_unit_request strategic_region = 165 value = -200 }
+	ai_strategy = { type = invasion_unit_request state = 595 value = -300 }
+	ai_strategy = { type = invasion_unit_request state = 1002 value = -300 }
+	# Channel freed Penghu/Taiwan divisions into active overland drive through Zhejiang, Fujian, Jiangxi, Hunan & Guangdong
+	ai_strategy = { type = front_unit_request strategic_region = 164 value = 65 } # Zhejiang
+	ai_strategy = { type = front_unit_request strategic_region = 473 value = 75 } # Fujian
+	ai_strategy = { type = front_unit_request strategic_region = 321 value = 60 } # Jiangxi
+	ai_strategy = { type = front_unit_request strategic_region = 336 value = 75 } # Hunan
+	ai_strategy = { type = front_unit_request strategic_region = 165 value = 65 } # Guangdong
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 760
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = GND
+		priority = 760
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = HNN
+		priority = 720
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = area_priority id = east_china value = 70 }
+	ai_strategy = { type = area_priority id = south_china value = 75 }
+}
+
+# Historical IJA Focus Restraint: prioritize CHI coastal/Yangtze/Wuhan/Changsha fronts over barren Shaanbei mountains (1937-1943)
+DHGE_AI_JAP_Yanan_Mountain_Avoidance = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		has_war_with = PRC
+		CHI = { has_capitulated = no }
+		date < 1944.1.1
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request tag = PRC value = -40 }
+	ai_strategy = { type = front_unit_request state = 622 value = -45 }
+	ai_strategy = {
+		type = front_control
+		tag = PRC
+		priority = 500
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
 }
 
 # Override DH JAP_Hold_Up_in_China (priority 300) during active 1937-1941 offensive or Ichi-Go surge
@@ -175,9 +348,28 @@ DHGE_AI_JAP_Active_China_Offensive = {
 		execute_order = yes
 		manual_attack = yes
 	}
+	ai_strategy = {
+		type = front_control
+		tag = GND
+		priority = 650
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = HNN
+		priority = 620
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
 	ai_strategy = { type = force_concentration_front_factor tag = CHI value = 55 }
 	ai_strategy = { type = area_priority id = north_china value = 55 }
 	ai_strategy = { type = area_priority id = east_china value = 65 }
+	ai_strategy = { type = area_priority id = south_china value = 45 }
 }
 
 # Japan-Strong Game Rule Extra Pressure
@@ -196,28 +388,153 @@ DHGE_AI_JAP_Strong_Rule_Push = {
 	ai_strategy = { type = consider_weak id = CHI value = 35 }
 }
 
-# Protracted Quagmire + Pacific War Pivot: hold North/East China & shift offensive weight south
+# Historical IJA Focus Restraint: prevent ahistorical pushes into Xinjiang (617), Gansu (283), Qinghai & Ningxia (616)
+DHGE_AI_JAP_Deep_Inland_Restraint = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		date < 1944.4.1
+		NOT = { has_idea = DHGE_JAP_ichi_go_surge }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request tag = XIJ value = -140 }
+	ai_strategy = { type = front_unit_request tag = QIH value = -140 }
+	ai_strategy = { type = front_unit_request tag = GSU value = -120 }
+	ai_strategy = { type = front_unit_request tag = NXA value = -110 }
+	ai_strategy = { type = front_unit_request strategic_region = 145 value = -140 } # Dzungaria
+	ai_strategy = { type = front_unit_request strategic_region = 361 value = -140 } # Tarim Basin
+	ai_strategy = { type = front_unit_request strategic_region = 200 value = -140 } # Qinghai
+	ai_strategy = { type = front_unit_request strategic_region = 146 value = -140 } # Tibetan Plateau
+	ai_strategy = { type = front_unit_request strategic_region = 368 value = -120 } # Gansu
+	ai_strategy = { type = front_unit_request strategic_region = 319 value = -110 } # Ningxia
+	ai_strategy = { type = front_unit_request state = 617 value = -140 } # Aksu / Xinjiang
+	ai_strategy = { type = front_unit_request state = 283 value = -120 } # Lanzhou / Gansu
+	ai_strategy = { type = front_unit_request state = 616 value = -110 } # Ningxia
+	ai_strategy = {
+		type = front_control
+		tag = XIJ
+		priority = 850
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = QIH
+		priority = 850
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = GSU
+		priority = 850
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = NXA
+		priority = 820
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+# Post-Wuhan Southwest Mountain Restraint: hold Yangtze/Hunan perimeter instead of overrunning Sichuan/Guangxi/Yunnan before Ichi-Go
+DHGE_AI_JAP_Southwest_Stalemate_Hold = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		613 = { is_controlled_by_ROOT_or_ally = yes }
+		620 = { is_controlled_by_ROOT_or_ally = yes }
+		date < 1944.4.1
+		NOT = { has_idea = DHGE_JAP_ichi_go_surge }
+		NOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG } }
+		OR = {
+			has_war_with = USA
+			has_war_with = ENG
+			has_idea = DHGE_JAP_continental_quagmire
+			CHI = { surrender_progress > 0.68 }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request strategic_region = 144 value = -80 } # Sichuan
+	ai_strategy = { type = front_unit_request strategic_region = 334 value = -65 } # Guangxi
+	ai_strategy = { type = front_unit_request strategic_region = 320 value = -85 } # Yunnan
+	ai_strategy = { type = front_unit_request strategic_region = 335 value = -75 } # Guizhou
+	ai_strategy = { type = front_unit_request state = 605 value = -90 } # Chongqing
+	ai_strategy = { type = front_unit_request state = 863 value = -90 } # Chengdu
+	ai_strategy = {
+		type = front_control
+		tag = SCP
+		priority = 760
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = GXC
+		priority = 760
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = YUN
+		priority = 760
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+# Protracted Quagmire + Pacific War Pivot: hold North/East China & shift offensive weight south (fixed 613 ally check!)
 DHGE_AI_JAP_Quagmire_Pacific_Pivot = {
 	allowed = { original_tag = JAP }
 	enable = {
 		has_war_with = CHI
-		has_war_with = USA
-		has_idea = DHGE_JAP_continental_quagmire
+		613 = { is_controlled_by_ROOT_or_ally = yes }
 		NOT = { has_idea = DHGE_JAP_ichi_go_surge }
-		613 = { is_controlled_by = JAP }
+		NOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG } }
+		OR = {
+			has_war_with = USA
+			has_war_with = ENG
+			has_idea = DHGE_JAP_continental_quagmire
+			AND = {
+				date > 1939.6.1
+				CHI = { surrender_progress > 0.72 }
+			}
+		}
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
 		tag = CHI
-		priority = 450
+		priority = 780
 		ordertype = front
 		execution_type = careful
 		execute_order = no
-		manual_attack = yes
+		manual_attack = no
 	}
-	ai_strategy = { type = area_priority id = south_east_asia value = 50 }
-	ai_strategy = { type = area_priority id = pacific value = 40 }
+	ai_strategy = { type = front_unit_request tag = CHI value = -55 }
+	ai_strategy = { type = area_priority id = south_east_asia value = 150 }
+	ai_strategy = { type = area_priority id = east_asia_waters value = 130 }
+	ai_strategy = { type = area_priority id = pacific value = 75 }
 }
 
 #######################################
@@ -331,10 +648,42 @@ DHGE_AI_CHI_Reformed_Counteroffensive = {
 	ai_strategy = { type = force_concentration_front_factor tag = JAP value = 30 }
 }
 
+DHGE_AI_CHI_Chongqing_Bastion_Defense = {
+	allowed = { original_tag = CHI }
+	enable = {
+		has_war_with = JAP
+		surrender_progress > 0.45
+		OR = {
+			605 = { is_controlled_by_ROOT_or_ally = yes }
+			863 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 700
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 605 863 325 }
+		ratio = 0.25
+		area = south_china
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = yes
+	}
+	ai_strategy = { type = area_priority id = south_china value = 75 }
+}
+
 DHGE_AI_PRC_Guerrilla_Hold = {
 	allowed = { original_tag = PRC }
 	enable = {
 		OR = {
+			has_war_with = JAP
 			has_country_flag = DHGE_ai_stance_PRC_guerrilla_base
 			has_idea = DHGE_china_inadequate_army_1
 			has_idea = DHGE_china_inadequate_army_2
@@ -345,14 +694,24 @@ DHGE_AI_PRC_Guerrilla_Hold = {
 	ai_strategy = {
 		type = front_control
 		tag = JAP
-		priority = 400
+		priority = 800
 		ordertype = front
 		execution_type = careful
 		execute_order = no
 		manual_attack = yes
 	}
-	ai_strategy = { type = front_unit_request strategic_region = 15 value = 60 }
-	ai_strategy = { type = front_unit_request strategic_region = 367 value = 60 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 622 }
+		ratio = 0.45
+		area = north_china
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = no
+	}
+	ai_strategy = { type = front_unit_request state = 622 value = 120 }
+	ai_strategy = { type = front_unit_request strategic_region = 367 value = 90 }
+	ai_strategy = { type = front_unit_request strategic_region = 15 value = 45 }
+	ai_strategy = { type = area_priority id = north_china value = 80 }
 }
 
 DHGE_AI_PRC_Regular_Counter = {
@@ -411,6 +770,11 @@ DHGE_AI_JAP_Post_China_Pivot_South = {
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
 		OR = {
+			has_war_with = USA
+			has_war_with = ENG
+			has_war_with = PHI
+			has_war_with = MAL
+			has_war_with = DEI
 			has_global_flag = SJW_Japanese_Victory
 			has_global_flag = DHGE_jap_post_china_pivot_ready
 			AND = {
@@ -420,13 +784,338 @@ DHGE_AI_JAP_Post_China_Pivot_South = {
 		}
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = area_priority id = south_east_asia value = 90 }
-	ai_strategy = { type = area_priority id = pacific value = 80 }
-	ai_strategy = { type = naval_invasion_focus value = 120 }
-	ai_strategy = { type = invade id = PHI value = 220 }
-	ai_strategy = { type = invade id = INS value = 220 }
-	ai_strategy = { type = invade id = MAL value = 200 }
-	ai_strategy = { type = front_unit_request tag = SOV value = -80 }
+	ai_strategy = { type = area_priority id = south_east_asia value = 200 }
+	ai_strategy = { type = area_priority id = east_asia_waters value = 160 }
+	ai_strategy = { type = area_priority id = pacific value = 100 }
+	ai_strategy = { type = garrison value = -120 }
+	ai_strategy = { type = naval_invasion_focus value = 180 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 450 }
+	ai_strategy = { type = conquer id = PHI value = 420 }
+	ai_strategy = { type = conquer id = MAL value = 480 }
+	ai_strategy = { type = conquer id = DEI value = 450 }
+	ai_strategy = { type = conquer id = SWK value = 350 }
+	ai_strategy = { type = conquer id = BRU value = 350 }
+	ai_strategy = { type = conquer id = BNB value = 350 }
+	ai_strategy = { type = invade id = PHI value = 550 }
+	ai_strategy = { type = invade id = DEI value = 550 }
+	ai_strategy = { type = invade id = INS value = 260 }
+	ai_strategy = { type = invade id = MAL value = 550 }
+	ai_strategy = { type = invade id = SWK value = 360 }
+	ai_strategy = { type = invade id = BRU value = 360 }
+	ai_strategy = { type = invade id = BNB value = 360 }
+	ai_strategy = { type = front_unit_request tag = SOV value = -140 }
+}
+
+# v2.2.2 N2: Concentrated IJN Fleet Dominance across Pixel-Verified SEA Invasion Corridors
+# Stops 16-zone dilution by reclaiming non-priority outer/home seas and concentrating patrol + strike force
+# onto Taiwan Strait (409), South China Sea (75), Natuna Sea (364), Gulf of Siam (73), Philippine Sea (78),
+# Visayan Sea (487, Manila), Java Sea (93), Malacca (72), East China Sea (76), Ryukyu (377), Caroline Basin (365).
+DHGE_AI_JAP_SEA_Naval_Dominance = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		OR = {
+			has_war_with = USA
+			has_war_with = ENG
+			has_war_with = PHI
+			has_war_with = MAL
+			has_war_with = DEI
+		}
+	}
+	abort_when_not_enabled = yes
+	# Reclaim IJN taskforces from empty outer/home seas during Southern Operations (1941-12..1942-09+)
+	ai_strategy = { type = naval_dominance id = 79 value = -480 }  # Sea of Japan
+	ai_strategy = { type = naval_dominance id = 87 value = -450 }  # Sea of Okhotsk
+	ai_strategy = { type = naval_dominance id = 90 value = -420 }  # Coast of Japan
+	ai_strategy = { type = naval_dominance id = 95 value = -450 }  # West Emperor Chain
+	ai_strategy = { type = naval_dominance id = 177 value = -450 } # Western North Pacific
+	ai_strategy = { type = naval_dominance id = 180 value = -450 } # Micronesian Gap
+	ai_strategy = { type = naval_dominance id = 97 value = -400 }  # Marshall Islands
+	ai_strategy = { type = naval_dominance id = 94 value = -320 }  # Mariana Islands
+	ai_strategy = { type = naval_dominance id = 84 value = -350 }  # Caroline Islands
+	ai_strategy = { type = naval_dominance id = 91 value = -300 }  # Banda Sea
+	ai_strategy = { type = naval_dominance id = 360 value = -300 } # Andaman Sea
+	# Pixel-verified SEA port & invasion corridor dominance (map/provinces.bmp verified)
+	ai_strategy = { type = naval_dominance id = 409 value = 850 }  # Taiwan Strait (Kaohsiung 12068 / Penghu 14791)
+	ai_strategy = { type = naval_dominance id = 75 value = 850 }   # South China Sea (Saigon/Hainan -> Luzon/North Borneo)
+	ai_strategy = { type = naval_dominance id = 364 value = 780 }  # Natuna Sea (Kota Bharu/Sarawak/Palembang/Java bridge!)
+	ai_strategy = { type = naval_dominance id = 73 value = 650 }   # Gulf of Siam (Bangkok/Songkhla -> Kota Bharu)
+	ai_strategy = { type = naval_dominance id = 78 value = 680 }   # Philippine Sea (Lingayen/Davao)
+	ai_strategy = { type = naval_dominance id = 487 value = 620 }  # Visayan Sea (Manila 10265)
+	ai_strategy = { type = naval_dominance id = 93 value = 680 }   # Java Sea (Batavia/Surabaya/Balikpapan)
+	ai_strategy = { type = naval_dominance id = 72 value = 520 }   # Straits of Malacca (Singapore 12299 / Selangor 4412)
+	ai_strategy = { type = naval_dominance id = 76 value = 480 }   # East China Sea (Shanghai)
+	ai_strategy = { type = naval_dominance id = 377 value = 420 }  # Ryukyu Arc (Keelung-Okinawa)
+	ai_strategy = { type = naval_dominance id = 365 value = 420 }  # Caroline Basin (Palau 4357)
+	# Concentrate Strike Force basing onto the 5 core Southern Operations sea hubs
+	ai_strategy = { type = strike_force_home_base id = 409 value = 350 }
+	ai_strategy = { type = strike_force_home_base id = 75 value = 380 }
+	ai_strategy = { type = strike_force_home_base id = 364 value = 320 }
+	ai_strategy = { type = strike_force_home_base id = 78 value = 280 }
+	ai_strategy = { type = strike_force_home_base id = 93 value = 280 }
+	# Prioritize naval invasion support along active SEA landing sea zones
+	ai_strategy = { type = naval_invasion_support_priority id = 409 value = 450 }
+	ai_strategy = { type = naval_invasion_support_priority id = 75 value = 500 }
+	ai_strategy = { type = naval_invasion_support_priority id = 364 value = 460 }
+	ai_strategy = { type = naval_invasion_support_priority id = 73 value = 420 }
+	ai_strategy = { type = naval_invasion_support_priority id = 78 value = 400 }
+	ai_strategy = { type = naval_invasion_support_priority id = 487 value = 380 }
+	ai_strategy = { type = naval_invasion_support_priority id = 93 value = 400 }
+	ai_strategy = { type = naval_invasion_support_priority id = 72 value = 340 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 450 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_PATROL value = -250 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_CONVOY_ESCORT value = -150 }
+	ai_strategy = { type = naval_mission_threshold id = MISSION_MINES_PLANTING value = 500 }
+}
+
+# v2.2.2 N2: Historical Early Pacific War Allied Naval Pullback (Dec 1941 - Aug 1942, historical focus only)
+# Closes the exact sea-zone gaps in DH USA_Germany_First & ENG_Germany_First (409/75/76/364/486/487/365/377)
+# during Japan's historical 6-month Southern Operations window; expires 1942.9.1 for Guadalcanal counter-offensive.
+DHGE_AI_USA_Early_Pacific_Pullback = {
+	allowed = { original_tag = USA }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = JAP
+		date < 1942.9.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = naval_avoid_region id = 409 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 75 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 76 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 364 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 73 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 72 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 93 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 486 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 487 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 365 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 377 value = 2000 }
+}
+
+DHGE_AI_ENG_FarEast_Early_Pullback = {
+	allowed = { original_tag = ENG }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = JAP
+		has_war_with = GER
+		date < 1942.9.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = naval_avoid_region id = 409 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 364 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 72 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 486 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 487 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 365 value = 2000 }
+	ai_strategy = { type = naval_avoid_region id = 377 value = 2000 }
+}
+
+# v2.2.1 -> v2.2.2 U9/N2: Simultaneous Historical Amphibious Campaigns — Philippines (Manila/Luzon), Malaya/Singapore, DEI (Java/Borneo/Sumatra)
+DHGE_AI_JAP_SEA_Invasion_PHI = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = PHI
+		PHI = { has_capitulated = no }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = conquer id = PHI value = 450 }
+	ai_strategy = { type = invade id = PHI value = 650 }
+	ai_strategy = { type = invasion_unit_request state = 623 value = 75 } # Northern Luzon (Lingayen)
+	ai_strategy = { type = invasion_unit_request state = 327 value = 85 } # Southern Luzon (Manila)
+	ai_strategy = { type = invasion_unit_request state = 627 value = 35 } # Mindanao (Davao)
+	ai_strategy = { type = front_unit_request tag = PHI value = 140 }
+	ai_strategy = { type = front_unit_request strategic_region = 160 value = 120 }
+	ai_strategy = {
+		type = front_control
+		tag = PHI
+		priority = 1200
+		ordertype = invasion
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = PHI
+		priority = 1150
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+DHGE_AI_JAP_SEA_Invasion_MAL_Singapore = {
+	allowed = { original_tag = JAP }
+	enable = {
+		OR = {
+			has_war_with = MAL
+			has_war_with = ENG
+		}
+		OR = {
+			NOT = { 336 = { is_controlled_by_ROOT_or_ally = yes } } # Singapore (ENG)
+			NOT = { 1009 = { is_controlled_by_ROOT_or_ally = yes } } # Selangor / Malaya (MAL)
+		}
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+	}
+	abort_when_not_enabled = yes
+	# Overpower any residual negative MAL/ENG invasion modifiers and drive overland + amphibious to Singapore (336)
+	ai_strategy = { type = conquer id = MAL value = 500 }
+	ai_strategy = { type = conquer id = ENG value = 260 }
+	ai_strategy = { type = invade id = MAL value = 650 }
+	ai_strategy = { type = invade id = ENG value = 420 }
+	ai_strategy = { type = invasion_unit_request state = 1571 value = 60 } # Kota Bharu (Kelantan)
+	ai_strategy = { type = invasion_unit_request state = 1009 value = 65 } # Selangor / Malaya
+	ai_strategy = { type = invasion_unit_request state = 336 value = 75 }  # Singapore
+	ai_strategy = { type = front_unit_request tag = MAL value = 160 }
+	ai_strategy = { type = front_unit_request strategic_region = 188 value = 180 } # Malaya
+	ai_strategy = { type = front_unit_request strategic_region = 142 value = 75 }  # Thailand staging corridor
+	ai_strategy = {
+		type = front_control
+		tag = MAL
+		priority = 1200
+		ordertype = invasion
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = MAL
+		priority = 1150
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		strategic_region = 188
+		priority = 1150
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+DHGE_AI_JAP_SEA_Invasion_DEI_Borneo_Java = {
+	allowed = { original_tag = JAP }
+	enable = {
+		OR = {
+			has_war_with = DEI
+			has_war_with = INS
+			has_war_with = SWK
+			has_war_with = BRU
+			has_war_with = BNB
+		}
+		OR = {
+			NOT = { 335 = { is_controlled_by_ROOT_or_ally = yes } } # Jakarta / Java
+			NOT = { 672 = { is_controlled_by_ROOT_or_ally = yes } } # Palembang / Sumatra
+		}
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = conquer id = DEI value = 500 }
+	ai_strategy = { type = conquer id = SWK value = 360 }
+	ai_strategy = { type = conquer id = BRU value = 360 }
+	ai_strategy = { type = conquer id = BNB value = 360 }
+	ai_strategy = { type = invade id = DEI value = 650 }
+	ai_strategy = { type = invade id = INS value = 350 }
+	ai_strategy = { type = invade id = SWK value = 480 }
+	ai_strategy = { type = invade id = BRU value = 480 }
+	ai_strategy = { type = invade id = BNB value = 480 }
+	ai_strategy = { type = invasion_unit_request strategic_region = 465 value = 55 } # North Borneo / Sarawak / Brunei
+	ai_strategy = { type = invasion_unit_request strategic_region = 159 value = 50 } # Kalimantan (Balikpapan 334)
+	ai_strategy = { type = invasion_unit_request state = 334 value = 55 } # Balikpapan
+	ai_strategy = { type = invasion_unit_request state = 672 value = 75 } # Palembang
+	ai_strategy = { type = invasion_unit_request state = 335 value = 90 } # Jakarta / Java
+	ai_strategy = { type = front_unit_request tag = DEI value = 140 }
+	ai_strategy = { type = front_unit_request strategic_region = 317 value = 110 } # Java
+	ai_strategy = { type = front_unit_request strategic_region = 187 value = 85 }  # Sumatra
+	ai_strategy = {
+		type = front_control
+		tag = DEI
+		priority = 1180
+		ordertype = invasion
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = DEI
+		priority = 1120
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+# v2.2.1 -> v2.2.2 U10/N2: Thailand Overland Corridor Drive into Malaya & Burma once SIA grants transit / joins Co-Prosperity Sphere
+DHGE_AI_JAP_Thailand_SEA_Corridor = {
+	allowed = { original_tag = JAP }
+	enable = {
+		OR = {
+			is_in_faction_with = SIA
+			has_global_flag = DHGE_sia_transit_agreed
+		}
+		OR = {
+			has_war_with = ENG
+			has_war_with = MAL
+			has_war_with = BRM
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_defend_ally_borders id = SIA value = 350 }
+	ai_strategy = { type = conquer id = MAL value = 450 }
+	ai_strategy = { type = front_unit_request tag = MAL value = 160 }
+	ai_strategy = { type = front_unit_request state = 1004 value = 90 }  # Kedah (SIA border)
+	ai_strategy = { type = front_unit_request state = 1571 value = 90 }  # Kelantan / Kota Bharu (SIA border)
+	ai_strategy = { type = front_unit_request state = 1009 value = 120 } # Selangor / Kuala Lumpur
+	ai_strategy = { type = front_unit_request state = 336 value = 150 }  # Singapore
+	ai_strategy = { type = front_unit_request strategic_region = 188 value = 180 } # Malaya
+	ai_strategy = { type = front_unit_request strategic_region = 189 value = 75 }  # Lower Burma
+	ai_strategy = { type = area_priority id = south_east_asia value = 220 }
+}
+
+DHGE_AI_SIA_Malaya_Offensive = {
+	allowed = { original_tag = SIA }
+	enable = {
+		is_in_faction_with = JAP
+		OR = {
+			has_war_with = MAL
+			has_war_with = ENG
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = conquer id = MAL value = 350 }
+	ai_strategy = { type = front_unit_request tag = MAL value = 140 }
+	ai_strategy = { type = front_unit_request strategic_region = 188 value = 140 }
+	ai_strategy = {
+		type = front_control
+		tag = MAL
+		priority = 950
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		strategic_region = 188
+		priority = 950
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
 }
 
 DHGE_AI_JAP_Post_China_Pivot_North = {
@@ -450,14 +1139,15 @@ DHGE_AI_JAP_Home_Port_Defense = {
 	allowed = { original_tag = JAP }
 	enable = {
 		OR = { has_war_with = USA has_war_with = ENG }
+		date > 1942.9.1
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = put_unit_buffers
 		states = { 282 531 528 529 }
-		ratio = 0.14
+		ratio = 0.10
 		area = japan
-		subtract_invasions_from_need = no
+		subtract_invasions_from_need = yes
 		subtract_fronts_from_need = yes
 	}
 }

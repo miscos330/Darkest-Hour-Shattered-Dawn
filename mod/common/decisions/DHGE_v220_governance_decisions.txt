@@ -1,0 +1,148 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Parliament Chamber & 7-Region Patronage Governance Decisions
+DHGE_parliament_chamber_cat = {
+	DHGE_parl_recount_seats_dec = {
+		icon = GFX_decision_generic_decision
+		allowed = { always = yes }
+		visible = { has_country_flag = DHGE_parliament_active }
+		available = { has_political_power > 9 }
+		cost = 10
+		days_re_enable = 90
+		complete_effect = {
+			DHGE_parl_sync_from_popularity_effect = yes
+			DHGE_refresh_coalition_strip_effect = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	DHGE_parl_broad_coalition_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			has_country_flag = DHGE_parliament_active
+			OR = {
+				has_government = democratic
+				has_government = socialist
+				has_government = authoritarian
+			}
+		}
+		available = { has_political_power > 34 }
+		cost = 35
+		days_re_enable = 240
+		complete_effect = {
+			if = {
+				limit = { has_government = democratic }
+				set_country_flag = DHGE_coalition_partner_soc
+				set_country_flag = DHGE_coalition_partner_auth
+			}
+			else_if = {
+				limit = { has_government = socialist }
+				set_country_flag = DHGE_coalition_partner_dem
+				set_country_flag = DHGE_coalition_partner_com
+			}
+			else = {
+				set_country_flag = DHGE_coalition_partner_dem
+			}
+			add_stability = 0.04
+			DHGE_parl_sync_from_popularity_effect = yes
+			DHGE_refresh_coalition_strip_effect = yes
+		}
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 2 has_stability < 0.55 }
+		}
+	}
+}
+
+DHGE_regional_patronage_cat = {
+	DHGE_pat_strengthen_admin_dec = {
+		icon = GFX_decision_generic_decision
+		allowed = {
+			OR = {
+				original_tag = PRC
+				original_tag = CHI
+				original_tag = SOV
+				original_tag = ENG
+			}
+		}
+		visible = { has_country_flag = DHGE_patronage_active }
+		available = {
+			has_political_power > 29
+			check_variable = { DHGE_pat_admin_cap < 95 }
+		}
+		cost = 30
+		days_re_enable = 180
+		complete_effect = {
+			add_to_variable = { DHGE_pat_admin_cap = 10 }
+			clamp_variable = { var = DHGE_pat_admin_cap min = 0 max = 100 }
+			set_temp_variable = { DHGE_pat_delta = 4 }
+			DHGE_pat_shift_all_effect = yes
+		}
+		ai_will_do = {
+			base = 15
+			modifier = { factor = 3 check_variable = { DHGE_pat_admin_cap < 45 } }
+		}
+	}
+
+	DHGE_pat_pacify_defiant_regions_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = {
+			OR = {
+				original_tag = PRC
+				original_tag = CHI
+				original_tag = SOV
+				original_tag = ENG
+			}
+		}
+		visible = {
+			has_country_flag = DHGE_patronage_active
+			check_variable = { DHGE_pat_defiant_count > 0 }
+		}
+		available = { has_political_power > 34 }
+		cost = 35
+		days_remove = 30
+		days_re_enable = 120
+		remove_effect = {
+			set_temp_variable = { DHGE_pat_delta = 14 }
+			DHGE_pat_shift_all_effect = yes
+			add_stability = 0.02
+		}
+		ai_will_do = { factor = 50 }
+	}
+
+	DHGE_pat_grant_autonomy_charter_dec = {
+		icon = GFX_decision_generic_decision
+		allowed = {
+			OR = {
+				original_tag = PRC
+				original_tag = CHI
+				original_tag = SOV
+				original_tag = ENG
+			}
+		}
+		visible = {
+			has_country_flag = DHGE_patronage_active
+			any_owned_state = {
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_autonomy_charter_flag }
+			}
+		}
+		available = { has_political_power > 24 }
+		cost = 25
+		days_re_enable = 180
+		complete_effect = {
+			random_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_autonomy_charter_flag }
+				}
+				set_state_flag = DHGE_autonomy_charter_flag
+				add_dynamic_modifier = { modifier = DHGE_regional_autonomy_charter }
+			}
+			set_temp_variable = { DHGE_pat_delta = 5 }
+			DHGE_pat_shift_all_effect = yes
+		}
+		ai_will_do = { factor = 15 }
+	}
+}

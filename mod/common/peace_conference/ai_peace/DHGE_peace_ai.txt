@@ -1,0 +1,970 @@
+###############################################################################
+# Shattered Dawn v2.1.0 Foundation C — Peace Conference AI Overhaul
+# Covers global anti-bordergore discipline, socialist/authoritarian parity,
+# and tailored spheres for 16 key powers:
+# ENG, FRA, USA, SOV, GER, ITA, JAP, CHI, PRC, POL, TUR, BRA, SPA, HUN, ROM, YUG.
+# All continents (map/continent.txt), ideologies (00_ideologies.txt), and
+# state IDs (history/states/) are verified against Shattered Dawn.
+###############################################################################
+
+peace_ai_desires = {
+
+	# =========================================================================
+	# GLOBAL ANTI-BORDERGORE & IDEOLOGY DISCIPLINE
+	# =========================================================================
+
+	DHGE_pc_no_cross_continent_bordergore = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = { tag = ROOT.FROM }
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = ROOT.FROM }
+				NOT = { is_claimed_by = ROOT.FROM }
+				NOT = {
+					any_neighbor_state = {
+						OR = {
+							is_owned_by = ROOT.FROM
+							pc_is_state_claimed_by = ROOT.FROM
+						}
+					}
+				}
+			}
+			OR = {
+				AND = {
+					ROOT = { capital_scope = { is_on_continent = europe } }
+					ROOT.FROM.FROM.FROM = {
+						OR = {
+							is_on_continent = north_america
+							is_on_continent = south_america
+							is_on_continent = australia
+							is_on_continent = asia
+						}
+					}
+				}
+				AND = {
+					ROOT = { capital_scope = { is_on_continent = asia } }
+					ROOT.FROM.FROM.FROM = {
+						OR = {
+							is_on_continent = europe
+							is_on_continent = north_america
+							is_on_continent = south_america
+							is_on_continent = africa
+						}
+					}
+				}
+				AND = {
+					ROOT = {
+						capital_scope = {
+							OR = {
+								is_on_continent = north_america
+								is_on_continent = south_america
+							}
+						}
+					}
+					ROOT.FROM.FROM.FROM = {
+						OR = {
+							is_on_continent = europe
+							is_on_continent = africa
+							is_on_continent = middle_east
+							is_on_continent = asia
+						}
+					}
+				}
+			}
+		}
+		ai_desire = -400
+	}
+
+	DHGE_pc_socialist_prefer_liberation = {
+		peace_action_type = { liberate force_government }
+		enable = {
+			ROOT = { has_government = socialist }
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = ROOT }
+			}
+		}
+		ai_desire = 70
+	}
+
+	DHGE_pc_socialist_avoid_uncored_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				has_government = socialist
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+			}
+		}
+		ai_desire = -130
+	}
+
+	DHGE_pc_authoritarian_buffer_puppet = {
+		peace_action_type = { puppet }
+		enable = {
+			ROOT = { has_government = authoritarian }
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				any_neighbor_state = {
+					OR = {
+						is_owned_by = ROOT
+						pc_is_state_claimed_by = ROOT
+					}
+				}
+			}
+		}
+		ai_desire = 135
+	}
+
+	# =========================================================================
+	# 1. UNITED KINGDOM (ENG)
+	# =========================================================================
+
+	DHGE_pc_ENG_no_continental_europe_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = ENG
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				is_on_continent = europe
+				NOT = { is_core_of = ENG }
+				NOT = { is_claimed_by = ENG }
+				NOT = { state = 118 } # Gibraltar
+				NOT = { state = 116 } # Malta
+				NOT = { state = 183 } # Cyprus
+			}
+		}
+		ai_desire = -350
+	}
+
+	DHGE_pc_ENG_liberate_europe_and_chokepoints = {
+		peace_action_type = { liberate force_government }
+		enable = {
+			ROOT = {
+				original_tag = ENG
+				has_government = democratic
+			}
+			ROOT.FROM.FROM.FROM = {
+				is_on_continent = europe
+				NOT = { is_core_of = ENG }
+			}
+		}
+		ai_desire = 85
+	}
+
+	DHGE_pc_ENG_secure_imperial_chokepoints = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = ENG
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					state = 118 # Gibraltar
+					state = 116 # Malta
+					state = 183 # Cyprus
+					state = 773 # Suez
+					state = 659 # Aden
+					state = 336 # Singapore
+					state = 326 # Hong Kong
+				}
+			}
+		}
+		ai_desire = 140
+	}
+
+	# =========================================================================
+	# 2. FRANCE (FRA)
+	# =========================================================================
+
+	DHGE_pc_FRA_reclaim_alsace_lorraine = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = { original_tag = FRA }
+			ROOT.FROM = { original_tag = FRA }
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = FRA
+					state = 28 # Alsace
+					state = 763 # Lorraine
+				}
+			}
+		}
+		ai_desire = 180
+	}
+
+	DHGE_pc_FRA_no_distant_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = FRA
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = FRA }
+				NOT = { is_claimed_by = FRA }
+				NOT = {
+					any_neighbor_state = { is_owned_by = FRA }
+				}
+				OR = {
+					is_on_continent = europe
+					is_on_continent = asia
+					is_on_continent = north_america
+					is_on_continent = south_america
+					is_on_continent = australia
+				}
+			}
+		}
+		ai_desire = -350
+	}
+
+	DHGE_pc_FRA_liberate_western_europe = {
+		peace_action_type = { liberate force_government }
+		enable = {
+			ROOT = {
+				original_tag = FRA
+				OR = {
+					has_government = democratic
+					has_government = socialist
+				}
+			}
+			ROOT.FROM.FROM.FROM = {
+				is_on_continent = europe
+				NOT = { is_core_of = FRA }
+			}
+		}
+		ai_desire = 75
+	}
+
+	# =========================================================================
+	# 3. UNITED STATES (USA)
+	# =========================================================================
+
+	DHGE_pc_USA_no_old_world_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = USA
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = USA }
+				NOT = { is_claimed_by = USA }
+				NOT = { state = 526 } # Okinawa
+				NOT = { state = 629 } # Hawaii
+				NOT = { state = 631 } # Midway Atoll
+				NOT = { state = 685 } # Panama Canal Zone
+				OR = {
+					is_on_continent = europe
+					is_on_continent = africa
+					is_on_continent = middle_east
+					is_on_continent = asia
+				}
+			}
+		}
+		ai_desire = -500
+	}
+
+	DHGE_pc_USA_pacific_bases = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = USA
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					state = 526 # Okinawa
+					state = 629 # Hawaii
+					state = 631 # Midway Atoll
+					state = 685 # Panama Canal Zone
+				}
+			}
+		}
+		ai_desire = 180
+	}
+
+	DHGE_pc_USA_liberate_and_democratize = {
+		peace_action_type = { liberate force_government }
+		enable = {
+			ROOT = {
+				original_tag = USA
+				has_government = democratic
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_on_continent = europe
+					is_on_continent = asia
+				}
+				NOT = { state = 526 }
+			}
+		}
+		ai_desire = 115
+	}
+
+	# =========================================================================
+	# 4. SOVIET UNION (SOV)
+	# =========================================================================
+
+	DHGE_pc_SOV_strategic_border_claims = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = SOV
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = SOV
+					is_claimed_by = SOV
+					state = 5 # Konigsberg
+					state = 188 # Klaipeda
+					state = 78 # Bessarabia
+					state = 537 # Minamikarafuto (South Sakhalin)
+					state = 555 # Kuriru (Kurils)
+				}
+			}
+		}
+		ai_desire = 140
+	}
+
+	DHGE_pc_SOV_eastern_europe_sister_states = {
+		peace_action_type = { puppet }
+		enable = {
+			ROOT = {
+				original_tag = SOV
+				has_government = communist
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = SOV }
+				NOT = { is_claimed_by = SOV }
+				OR = {
+					is_core_of = POL
+					is_core_of = ROM
+					is_core_of = HUN
+					is_core_of = BUL
+					is_core_of = CZE
+					is_core_of = YUG
+				}
+			}
+		}
+		ai_desire = 95
+	}
+
+	DHGE_pc_SOV_no_overseas_or_west_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = SOV
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = SOV }
+				NOT = { is_claimed_by = SOV }
+				NOT = { state = 5 }
+				NOT = { state = 188 }
+				NOT = { state = 537 }
+				NOT = { state = 555 }
+				OR = {
+					is_on_continent = north_america
+					is_on_continent = south_america
+					is_on_continent = africa
+					is_on_continent = australia
+					is_core_of = FRA
+					is_core_of = ENG
+					is_core_of = SPA
+					is_core_of = ITA
+				}
+			}
+		}
+		ai_desire = -450
+	}
+
+	# =========================================================================
+	# 5. GERMANY (GER)
+	# =========================================================================
+
+	DHGE_pc_GER_continental_cores_and_claims = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = GER
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = GER
+					is_claimed_by = GER
+					state = 28 # Alsace
+					state = 763 # Lorraine
+					state = 85 # Danzig
+					state = 86 # Poznan
+					state = 9 # Bohemia
+					state = 1651 # Vienna
+				}
+			}
+		}
+		ai_desire = 150
+	}
+
+	DHGE_pc_GER_no_cross_ocean_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = GER
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = GER }
+				NOT = { is_claimed_by = GER }
+				OR = {
+					is_on_continent = north_america
+					is_on_continent = south_america
+					is_on_continent = australia
+					is_on_continent = asia
+				}
+			}
+		}
+		ai_desire = -450
+	}
+
+	DHGE_pc_GER_european_client_order = {
+		peace_action_type = { puppet }
+		enable = {
+			ROOT = {
+				original_tag = GER
+				OR = {
+					has_government = fascist
+					has_government = authoritarian
+				}
+			}
+			ROOT.FROM.FROM.FROM = {
+				is_on_continent = europe
+				NOT = { is_core_of = GER }
+				NOT = { is_claimed_by = GER }
+			}
+		}
+		ai_desire = 70
+	}
+
+	# =========================================================================
+	# 6. ITALY (ITA)
+	# =========================================================================
+
+	DHGE_pc_ITA_mediterranean_sphere = {
+		peace_action_type = { take_states puppet }
+		enable = {
+			ROOT = { original_tag = ITA }
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = ITA
+					is_claimed_by = ITA
+					state = 116 # Malta
+					state = 182 # Crete
+					state = 183 # Cyprus
+					state = 773 # Suez
+					is_on_continent = africa
+				}
+			}
+		}
+		ai_desire = 115
+	}
+
+	DHGE_pc_ITA_no_northern_or_overseas_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = ITA
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = ITA }
+				NOT = { is_claimed_by = ITA }
+				OR = {
+					is_on_continent = north_america
+					is_on_continent = south_america
+					is_on_continent = australia
+					is_on_continent = asia
+					is_core_of = SOV
+					is_core_of = POL
+					is_core_of = ENG
+					is_core_of = SWE
+				}
+			}
+		}
+		ai_desire = -450
+	}
+
+	# =========================================================================
+	# 7. JAPAN (JAP)
+	# =========================================================================
+
+	DHGE_pc_JAP_pacific_rim_and_islands = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = JAP
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = JAP
+					is_claimed_by = JAP
+					state = 524 # Taiwan
+					state = 526 # Okinawa
+					state = 537 # Minamikarafuto
+					state = 555 # Kuriru
+					state = 591 # Hainan
+					state = 336 # Singapore
+					state = 327 # Southern Luzon
+					state = 868 # Shanghai
+				}
+			}
+		}
+		ai_desire = 120
+	}
+
+	DHGE_pc_JAP_prefer_asian_puppets = {
+		peace_action_type = { puppet }
+		enable = {
+			ROOT = { original_tag = JAP }
+			ROOT.FROM.FROM.FROM = {
+				is_on_continent = asia
+				NOT = { is_core_of = JAP }
+				NOT = { is_claimed_by = JAP }
+			}
+		}
+		ai_desire = 75
+	}
+
+	DHGE_pc_JAP_no_west_hemisphere_or_europe_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = JAP
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = JAP }
+				NOT = { is_claimed_by = JAP }
+				OR = {
+					is_on_continent = europe
+					is_on_continent = africa
+					is_on_continent = middle_east
+					is_on_continent = north_america
+					is_on_continent = south_america
+				}
+			}
+		}
+		ai_desire = -500
+	}
+
+	# =========================================================================
+	# 8. REPUBLIC OF CHINA (CHI)
+	# =========================================================================
+
+	DHGE_pc_CHI_unify_china = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = CHI
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = CHI
+					state = 524 # Taiwan
+					state = 326 # Hong Kong
+				}
+			}
+		}
+		ai_desire = 200
+	}
+
+	DHGE_pc_CHI_no_foreign_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = CHI
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = CHI }
+				NOT = { is_claimed_by = CHI }
+				NOT = { state = 524 }
+				NOT = { state = 326 }
+			}
+		}
+		ai_desire = -400
+	}
+
+	DHGE_pc_CHI_liberate_korea = {
+		peace_action_type = { liberate }
+		enable = {
+			ROOT = { original_tag = CHI }
+			ROOT.FROM = { original_tag = KOR }
+		}
+		ai_desire = 80
+	}
+
+	# =========================================================================
+	# 9. COMMUNIST CHINA (PRC)
+	# =========================================================================
+
+	DHGE_pc_PRC_unify_china = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = PRC
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = PRC
+					is_core_of = CHI
+					state = 524 # Taiwan
+					state = 326 # Hong Kong
+				}
+			}
+		}
+		ai_desire = 200
+	}
+
+	DHGE_pc_PRC_no_non_asian_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = PRC
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = PRC }
+				NOT = { is_core_of = CHI }
+				NOT = { is_claimed_by = PRC }
+			}
+		}
+		ai_desire = -450
+	}
+
+	DHGE_pc_PRC_liberate_east_asia = {
+		peace_action_type = { liberate puppet }
+		enable = {
+			ROOT = { original_tag = PRC }
+			ROOT.FROM.FROM.FROM = {
+				is_on_continent = asia
+				NOT = { is_core_of = PRC }
+				NOT = { is_core_of = CHI }
+			}
+		}
+		ai_desire = 80
+	}
+
+	# =========================================================================
+	# 10. POLAND (POL)
+	# =========================================================================
+
+	DHGE_pc_POL_cores_and_baltic_corridor = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = POL
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = POL
+					is_claimed_by = POL
+					state = 85 # Danzig
+					state = 86 # Poznan
+					state = 5 # Konigsberg
+				}
+			}
+		}
+		ai_desire = 140
+	}
+
+	DHGE_pc_POL_no_distant_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = POL
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = POL }
+				NOT = { is_claimed_by = POL }
+				NOT = {
+					any_neighbor_state = { is_owned_by = POL }
+				}
+			}
+		}
+		ai_desire = -400
+	}
+
+	# =========================================================================
+	# 11. TURKEY (TUR)
+	# =========================================================================
+
+	DHGE_pc_TUR_straits_and_mosul = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = TUR
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = TUR
+					is_claimed_by = TUR
+					state = 341 # Istanbul
+					state = 1264 # Dardanelles
+					state = 183 # Cyprus
+					state = 676 # Mosul
+					state = 1014 # Kirkuk
+				}
+			}
+		}
+		ai_desire = 130
+	}
+
+	DHGE_pc_TUR_no_distant_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = TUR
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = TUR }
+				NOT = { is_claimed_by = TUR }
+				NOT = { is_on_continent = middle_east }
+				NOT = {
+					any_neighbor_state = { is_owned_by = TUR }
+				}
+			}
+		}
+		ai_desire = -450
+	}
+
+	# =========================================================================
+	# 12. BRAZIL (BRA)
+	# =========================================================================
+
+	DHGE_pc_BRA_no_overseas_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = BRA
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_on_continent = south_america }
+				NOT = { is_core_of = BRA }
+				NOT = { is_claimed_by = BRA }
+			}
+		}
+		ai_desire = -500
+	}
+
+	DHGE_pc_BRA_liberate_overseas = {
+		peace_action_type = { liberate force_government }
+		enable = {
+			ROOT = {
+				original_tag = BRA
+				OR = {
+					has_government = democratic
+					has_government = socialist
+				}
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_on_continent = south_america }
+			}
+		}
+		ai_desire = 90
+	}
+
+	# =========================================================================
+	# 13. SPAIN (SPA)
+	# =========================================================================
+
+	DHGE_pc_SPA_iberia_and_gibraltar = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = SPA
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = SPA
+					is_claimed_by = SPA
+					state = 118 # Gibraltar
+					state = 41 # Madrid
+					state = 165 # Cataluna
+				}
+			}
+		}
+		ai_desire = 140
+	}
+
+	DHGE_pc_SPA_no_distant_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = SPA
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = SPA }
+				NOT = { is_claimed_by = SPA }
+				NOT = { state = 118 }
+				NOT = {
+					any_neighbor_state = { is_owned_by = SPA }
+				}
+			}
+		}
+		ai_desire = -450
+	}
+
+	# =========================================================================
+	# 14. HUNGARY (HUN)
+	# =========================================================================
+
+	DHGE_pc_HUN_carpathian_cores = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = HUN
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = HUN
+					is_claimed_by = HUN
+					state = 43 # Budapest
+				}
+			}
+		}
+		ai_desire = 150
+	}
+
+	DHGE_pc_HUN_no_distant_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = HUN
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = HUN }
+				NOT = { is_claimed_by = HUN }
+				NOT = {
+					any_neighbor_state = { is_owned_by = HUN }
+				}
+			}
+		}
+		ai_desire = -450
+	}
+
+	# =========================================================================
+	# 15. ROMANIA (ROM)
+	# =========================================================================
+
+	DHGE_pc_ROM_danube_and_bessarabia = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = ROM
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = ROM
+					is_claimed_by = ROM
+					state = 46 # Muntenia
+					state = 78 # Bessarabia
+				}
+			}
+		}
+		ai_desire = 150
+	}
+
+	DHGE_pc_ROM_no_distant_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = ROM
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = ROM }
+				NOT = { is_claimed_by = ROM }
+				NOT = {
+					any_neighbor_state = { is_owned_by = ROM }
+				}
+			}
+		}
+		ai_desire = -450
+	}
+
+	# =========================================================================
+	# 16. YUGOSLAVIA (YUG)
+	# =========================================================================
+
+	DHGE_pc_YUG_balkan_cores = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = YUG
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = YUG
+					is_claimed_by = YUG
+					state = 107 # Beograd
+				}
+			}
+		}
+		ai_desire = 150
+	}
+
+	DHGE_pc_YUG_no_distant_annex = {
+		peace_action_type = { take_states }
+		enable = {
+			ROOT = {
+				original_tag = YUG
+				tag = ROOT.FROM
+			}
+			ROOT.FROM.FROM.FROM = {
+				NOT = { is_core_of = YUG }
+				NOT = { is_claimed_by = YUG }
+				NOT = {
+					any_neighbor_state = { is_owned_by = YUG }
+				}
+			}
+		}
+		ai_desire = -450
+	}
+
+	DHGE_pc_YUG_liberate_balkan_neighbors = {
+		peace_action_type = { liberate }
+		enable = {
+			ROOT = { original_tag = YUG }
+			ROOT.FROM.FROM.FROM = {
+				OR = {
+					is_core_of = GRE
+					is_core_of = ALB
+					is_core_of = BUL
+				}
+			}
+		}
+		ai_desire = 70
+	}
+}

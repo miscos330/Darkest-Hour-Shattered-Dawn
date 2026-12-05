@@ -311,8 +311,24 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = DHGE_annex.14.a
-		ai_chance = { factor = 75 }
+		ai_chance = {
+			factor = 75
+			modifier = {
+				factor = 0
+				original_tag = GER
+				OR = {
+					has_global_flag = Anschluss
+					1651 = { is_core_of = GER }
+				}
+			}
+		}
 		release_puppet = AUS
+		if = {
+			limit = { original_tag = GER }
+			AUS = {
+				set_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+			}
+		}
 		add_stability = 0.03
 		add_political_power = 40
 	}
@@ -366,5 +382,203 @@ country_event = {
 		add_political_power = -35
 		add_war_support = 0.03
 		112 = { if = { limit = { has_resistance = yes } add_compliance = 15 } }
+	}
+}
+
+# =============================================================================
+# Hidden One-Shot Telemetry Snapshot Events (ZERO on_daily overhead!)
+#   DHGE_annex.98: 1933-01-02 startup foreign-policy & faction verification
+#   DHGE_annex.99: 1941-06-22 Barbarossa exact-date milestone snapshot
+# =============================================================================
+country_event = {
+	id = DHGE_annex.98
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+	immediate = {
+		set_variable = { global.DHGE_fp_total = 0 }
+		set_variable = { global.DHGE_fp_iso = 0 }
+		set_variable = { global.DHGE_fp_neu = 0 }
+		set_variable = { global.DHGE_fp_coop = 0 }
+		set_variable = { global.DHGE_fp_int = 0 }
+		set_variable = { global.DHGE_fp_int_jap = 0 }
+		set_variable = { global.DHGE_fp_war = 0 }
+		set_variable = { global.DHGE_fp_war_jap = 0 }
+		set_variable = { global.DHGE_fp_other = 0 }
+		set_variable = { global.DHGE_opt_cnt = 0 }
+		every_country = {
+			add_to_variable = { global.DHGE_fp_total = 1 }
+			set_temp_variable = { DHGE_opt = 0 }
+			if = {
+				limit = { has_country_flag = DH_Country_Optimised }
+				set_temp_variable = { DHGE_opt = 1 }
+				add_to_variable = { global.DHGE_opt_cnt = 1 }
+			}
+			if = {
+				limit = { has_idea = isolationism }
+				add_to_variable = { global.DHGE_fp_iso = 1 }
+				log = "DHGE_TELEMETRY_DIPLO_1933 date=[GetDateText] tag=[THIS.GetTag] fp=isolationism opt=[?DHGE_opt]"
+			}
+			else_if = {
+				limit = { has_idea = neutrality }
+				add_to_variable = { global.DHGE_fp_neu = 1 }
+				log = "DHGE_TELEMETRY_DIPLO_1933 date=[GetDateText] tag=[THIS.GetTag] fp=neutrality opt=[?DHGE_opt]"
+			}
+			else_if = {
+				limit = { has_idea = cooperation }
+				add_to_variable = { global.DHGE_fp_coop = 1 }
+				log = "DHGE_TELEMETRY_DIPLO_1933 date=[GetDateText] tag=[THIS.GetTag] fp=cooperation opt=[?DHGE_opt]"
+			}
+			else_if = {
+				limit = { has_idea = interventionism }
+				add_to_variable = { global.DHGE_fp_int = 1 }
+				log = "DHGE_TELEMETRY_DIPLO_1933 date=[GetDateText] tag=[THIS.GetTag] fp=interventionism opt=[?DHGE_opt]"
+			}
+			else_if = {
+				limit = { has_idea = interventionism_japan }
+				add_to_variable = { global.DHGE_fp_int_jap = 1 }
+				log = "DHGE_TELEMETRY_DIPLO_1933 date=[GetDateText] tag=[THIS.GetTag] fp=interventionism_japan opt=[?DHGE_opt]"
+			}
+			else_if = {
+				limit = { has_idea = warmonger }
+				add_to_variable = { global.DHGE_fp_war = 1 }
+				log = "DHGE_TELEMETRY_DIPLO_1933 date=[GetDateText] tag=[THIS.GetTag] fp=warmonger opt=[?DHGE_opt]"
+			}
+			else_if = {
+				limit = { has_idea = warmonger_japan }
+				add_to_variable = { global.DHGE_fp_war_jap = 1 }
+				log = "DHGE_TELEMETRY_DIPLO_1933 date=[GetDateText] tag=[THIS.GetTag] fp=warmonger_japan opt=[?DHGE_opt]"
+			}
+			else = {
+				add_to_variable = { global.DHGE_fp_other = 1 }
+				log = "DHGE_TELEMETRY_DIPLO_1933 date=[GetDateText] tag=[THIS.GetTag] fp=none opt=[?DHGE_opt]"
+			}
+			if = {
+				limit = { is_faction_leader = yes }
+				set_temp_variable = { DHGE_mf_hi = 0 }
+				if = { limit = { faction_manifest_fulfillment > 0.50 } set_temp_variable = { DHGE_mf_hi = 1 } }
+				log = "DHGE_TELEMETRY_DIPLO_1933_FACTION date=[GetDateText] leader=[THIS.GetTag] members=[?num_faction_members] manifest_gt50=[?DHGE_mf_hi]"
+			}
+		}
+		log = "DHGE_TELEMETRY_DIPLO_1933_SUMMARY date=[GetDateText] total=[?global.DHGE_fp_total] iso=[?global.DHGE_fp_iso] neu=[?global.DHGE_fp_neu] coop=[?global.DHGE_fp_coop] int=[?global.DHGE_fp_int] int_jap=[?global.DHGE_fp_int_jap] war=[?global.DHGE_fp_war] war_jap=[?global.DHGE_fp_war_jap] other=[?global.DHGE_fp_other] optimised=[?global.DHGE_opt_cnt]"
+		clear_variable = global.DHGE_fp_total
+		clear_variable = global.DHGE_fp_iso
+		clear_variable = global.DHGE_fp_neu
+		clear_variable = global.DHGE_fp_coop
+		clear_variable = global.DHGE_fp_int
+		clear_variable = global.DHGE_fp_int_jap
+		clear_variable = global.DHGE_fp_war
+		clear_variable = global.DHGE_fp_war_jap
+		clear_variable = global.DHGE_fp_other
+		clear_variable = global.DHGE_opt_cnt
+	}
+	option = {
+		name = DHGE_annex.98.a
+	}
+}
+
+country_event = {
+	id = DHGE_annex.99
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+	immediate = {
+		GER = {
+			set_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@fighter_equipment }
+			add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@fighter_bomber_equipment }
+			add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@heavy_fighter_equipment }
+			add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@cv_fighter_equipment }
+			set_temp_variable = { DHGE_cas = num_deployed_planes_with_type@Attacker_equipment }
+			add_to_temp_variable = { DHGE_cas = num_deployed_planes_with_type@cv_Attacker_equipment }
+			set_temp_variable = { DHGE_coal = resource@coal }
+			set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+			set_temp_variable = { DHGE_war_sov = 0 }
+			if = { limit = { has_war_with = SOV } set_temp_variable = { DHGE_war_sov = 1 } }
+			log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] GER divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] ftr=[?DHGE_ftr] cas=[?DHGE_cas] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p] war_sov=[?DHGE_war_sov]"
+		}
+		SOV = {
+			set_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@fighter_equipment }
+			add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@fighter_bomber_equipment }
+			add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@heavy_fighter_equipment }
+			add_to_temp_variable = { DHGE_ftr = num_deployed_planes_with_type@cv_fighter_equipment }
+			set_temp_variable = { DHGE_cas = num_deployed_planes_with_type@Attacker_equipment }
+			add_to_temp_variable = { DHGE_cas = num_deployed_planes_with_type@cv_Attacker_equipment }
+			set_temp_variable = { DHGE_coal = resource@coal }
+			set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+			log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] SOV divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] ftr=[?DHGE_ftr] cas=[?DHGE_cas] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p] sp=[?surrender_progress|3]"
+		}
+		ENG = {
+			set_temp_variable = { DHGE_coal = resource@coal }
+			set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+			log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] ENG divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+		}
+		FRA = {
+			set_temp_variable = { DHGE_coal = resource@coal }
+			set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+			log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] FRA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+		}
+		ITA = {
+			set_temp_variable = { DHGE_coal = resource@coal }
+			set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+			log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] ITA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+		}
+		USA = {
+			set_temp_variable = { DHGE_coal = resource@coal }
+			set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+			log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] USA divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+		}
+		JAP = {
+			set_temp_variable = { DHGE_coal = resource@coal }
+			set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+			log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] JAP divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p]"
+		}
+		CHI = {
+			set_temp_variable = { DHGE_coal = resource@coal }
+			set_temp_variable = { DHGE_coal_p = resource_produced@coal }
+			log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] CHI divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] dock=[?num_of_naval_factories] mp=[?manpower_k] air=[?num_deployed_planes] coal=[?DHGE_coal] coal_p=[?DHGE_coal_p] sp=[?surrender_progress|3]"
+		}
+		if = {
+			limit = { country_exists = PRC }
+			PRC = {
+				set_temp_variable = { DHGE_coal = resource@coal }
+				log = "DHGE_TELEMETRY_MILESTONE milestone=1941-06-22 date=[GetDateText] PRC divs=[?num_divisions] mil=[?num_of_military_factories] civ=[?num_of_civilian_factories] mp=[?manpower_k] coal=[?DHGE_coal] sp=[?surrender_progress|3]"
+			}
+		}
+		set_variable = { global.DHGE_world_divs = 0 }
+		set_variable = { global.DHGE_minor_divs = 0 }
+		set_variable = { global.DHGE_subj_divs = 0 }
+		set_variable = { global.DHGE_active_tags = 0 }
+		every_country = {
+			limit = { exists = yes }
+			add_to_variable = { global.DHGE_world_divs = num_divisions }
+			add_to_variable = { global.DHGE_active_tags = 1 }
+			if = {
+				limit = {
+					NOT = {
+						original_tag = GER
+						original_tag = SOV
+						original_tag = ENG
+						original_tag = FRA
+						original_tag = ITA
+						original_tag = USA
+						original_tag = JAP
+						original_tag = CHI
+					}
+				}
+				add_to_variable = { global.DHGE_minor_divs = num_divisions }
+			}
+			if = {
+				limit = { is_subject = yes }
+				add_to_variable = { global.DHGE_subj_divs = num_divisions }
+			}
+		}
+		log = "DHGE_TELEMETRY_WORLD date=[GetDateText] world_divs=[?global.DHGE_world_divs] minor_divs=[?global.DHGE_minor_divs] subj_divs=[?global.DHGE_subj_divs] active_tags=[?global.DHGE_active_tags]"
+		clear_variable = global.DHGE_world_divs
+		clear_variable = global.DHGE_minor_divs
+		clear_variable = global.DHGE_subj_divs
+		clear_variable = global.DHGE_active_tags
+	}
+	option = {
+		name = DHGE_annex.99.a
 	}
 }

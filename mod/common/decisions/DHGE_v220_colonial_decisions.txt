@@ -1,0 +1,416 @@
+# Darkest Hour: Shattered Dawn (v2.2.0) — Colonial Governance, Subsidies, Unrest,
+# LAO/CAM Separation, Japanese 4-Track Functional Administration & Decolonization Decisions.
+
+DHGE_colonial_governance_cat = {
+	# =========================================================================
+	# 1. OVERLORD INVESTMENT SUBSIDY (Reduces Colonial Unrest + Offsite CIV)
+	# =========================================================================
+	DHGE_col_invest_colony = {
+		icon = generic_industry
+		target_trigger = {
+			FROM = {
+				is_subject_of = ROOT
+				has_country_flag = DHGE_colonial_origin_flag
+				NOT = { has_idea = DHGE_col_overlord_subsidy }
+			}
+		}
+		visible = {
+			num_subjects > 0
+		}
+		available = {
+			has_political_power > 34
+		}
+		cost = 35
+		days_re_enable = 180
+		ai_will_do = {
+			base = 5
+			modifier = {
+				factor = 6
+				FROM = {
+					OR = {
+						has_idea = DHGE_col_unrest_med
+						has_idea = DHGE_col_unrest_high
+					}
+				}
+			}
+		}
+		complete_effect = {
+			add_timed_idea = { idea = DHGE_col_overlord_investment_cost days = 180 }
+			FROM = {
+				add_timed_idea = { idea = DHGE_col_overlord_subsidy days = 180 }
+				add_stability = 0.05
+				if = {
+					limit = { has_idea = DHGE_col_unrest_high }
+					swap_ideas = { remove_idea = DHGE_col_unrest_high add_idea = DHGE_col_unrest_med }
+				}
+				else_if = {
+					limit = { has_idea = DHGE_col_unrest_med }
+					swap_ideas = { remove_idea = DHGE_col_unrest_med add_idea = DHGE_col_unrest_low }
+				}
+				else_if = {
+					limit = { has_idea = DHGE_col_unrest_low }
+					remove_ideas = DHGE_col_unrest_low
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 2. OVERLORD COLONIAL MANPOWER LEVY (Draws Troops vs Escalates Unrest)
+	# =========================================================================
+	DHGE_col_raise_colonial_levy = {
+		icon = generic_army_support
+		target_trigger = {
+			FROM = {
+				is_subject_of = ROOT
+				has_country_flag = DHGE_colonial_origin_flag
+				NOT = { has_country_flag = DH_Country_Optimised }
+				NOT = { has_idea = DHGE_col_unrest_high }
+			}
+		}
+		visible = {
+			num_subjects > 0
+			OR = {
+				has_war = yes
+				threat > 0.35
+			}
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_re_enable = 180
+		ai_will_do = {
+			base = 3
+			modifier = {
+				factor = 4
+				has_war = yes
+				has_manpower < 150000
+			}
+			modifier = {
+				factor = 0
+				FROM = { has_idea = DHGE_col_unrest_med }
+			}
+		}
+		complete_effect = {
+			add_manpower = 18000
+			FROM = {
+				add_timed_idea = { idea = DHGE_col_imperial_levy_spirit days = 180 }
+				if = {
+					limit = { has_idea = DHGE_col_unrest_med }
+					swap_ideas = { remove_idea = DHGE_col_unrest_med add_idea = DHGE_col_unrest_high }
+				}
+				else_if = {
+					limit = { has_idea = DHGE_col_unrest_low }
+					swap_ideas = { remove_idea = DHGE_col_unrest_low add_idea = DHGE_col_unrest_med }
+				}
+				else = {
+					add_ideas = DHGE_col_unrest_low
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 3. PACIFY COLONIAL UNREST (Policing & Equipment Deployment)
+	# =========================================================================
+	DHGE_col_pacify_unrest = {
+		icon = generic_political_actions
+		target_trigger = {
+			FROM = {
+				is_subject_of = ROOT
+				OR = {
+					has_idea = DHGE_col_unrest_low
+					has_idea = DHGE_col_unrest_med
+					has_idea = DHGE_col_unrest_high
+				}
+			}
+		}
+		visible = {
+			num_subjects > 0
+		}
+		available = {
+			has_political_power > 24
+			has_equipment = { infantry_equipment > 399 }
+		}
+		cost = 25
+		days_re_enable = 120
+		ai_will_do = {
+			base = 12
+			modifier = {
+				factor = 3
+				FROM = { has_idea = DHGE_col_unrest_high }
+			}
+		}
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -400 }
+			FROM = {
+				if = {
+					limit = { has_idea = DHGE_col_unrest_high }
+					swap_ideas = { remove_idea = DHGE_col_unrest_high add_idea = DHGE_col_unrest_med }
+				}
+				else_if = {
+					limit = { has_idea = DHGE_col_unrest_med }
+					swap_ideas = { remove_idea = DHGE_col_unrest_med add_idea = DHGE_col_unrest_low }
+				}
+				else_if = {
+					limit = { has_idea = DHGE_col_unrest_low }
+					remove_ideas = DHGE_col_unrest_low
+				}
+				add_stability = 0.04
+			}
+		}
+	}
+
+	# =========================================================================
+	# 4. JAPANESE 4-FUNCTIONAL OCCUPATION AUTONOMY ASSIGNMENT (JAP ONLY)
+	# =========================================================================
+	DHGE_col_jap_assign_civil_admin = {
+		icon = generic_political_actions
+		allowed = { original_tag = JAP }
+		target_trigger = {
+			FROM = {
+				is_subject_of = JAP
+				NOT = { has_autonomy_state = DHGE_AUTONOMY_JAP_Civil_Admin }
+				NOT = { tag = MAN }
+			}
+		}
+		visible = {
+			original_tag = JAP
+			num_subjects > 0
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_re_enable = 180
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			set_autonomy = {
+				target = FROM
+				autonomy_state = DHGE_AUTONOMY_JAP_Civil_Admin
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+	}
+
+	DHGE_col_jap_assign_zaibatsu_zone = {
+		icon = generic_industry
+		allowed = { original_tag = JAP }
+		target_trigger = {
+			FROM = {
+				is_subject_of = JAP
+				NOT = { has_autonomy_state = DHGE_AUTONOMY_JAP_Zaibatsu_Zone }
+				NOT = { tag = MAN }
+			}
+		}
+		visible = {
+			original_tag = JAP
+			num_subjects > 0
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_re_enable = 180
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			set_autonomy = {
+				target = FROM
+				autonomy_state = DHGE_AUTONOMY_JAP_Zaibatsu_Zone
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+	}
+
+	DHGE_col_jap_assign_military_admin = {
+		icon = generic_army_support
+		allowed = { original_tag = JAP }
+		target_trigger = {
+			FROM = {
+				is_subject_of = JAP
+				NOT = { has_autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin }
+				NOT = { tag = MAN }
+			}
+		}
+		visible = {
+			original_tag = JAP
+			num_subjects > 0
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_re_enable = 180
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			set_autonomy = {
+				target = FROM
+				autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+	}
+
+	DHGE_col_jap_assign_naval_base = {
+		icon = GFX_decision_generic_fortification
+		allowed = { original_tag = JAP }
+		target_trigger = {
+			FROM = {
+				is_subject_of = JAP
+				NOT = { has_autonomy_state = DHGE_AUTONOMY_JAP_Naval_Base }
+				NOT = { tag = MAN }
+			}
+		}
+		visible = {
+			original_tag = JAP
+			num_subjects > 0
+		}
+		available = {
+			has_political_power > 24
+		}
+		cost = 25
+		days_re_enable = 180
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			set_autonomy = {
+				target = FROM
+				autonomy_state = DHGE_AUTONOMY_JAP_Naval_Base
+				end_wars = no
+				end_civil_wars = no
+			}
+		}
+	}
+
+	# =========================================================================
+	# 5. INDOCHINA AUTONOMOUS PROTECTORATES: LAOS (LAO) & CAMBODIA (CAM) SPLIT
+	# =========================================================================
+	DHGE_col_split_laos = {
+		icon = generic_political_actions
+		visible = {
+			LAO = { exists = no }
+			OR = {
+				AND = {
+					tag = VIN
+					owns_state = 670
+				}
+				AND = {
+					VIN = { is_subject_of = ROOT owns_state = 670 }
+				}
+			}
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 15
+				date > 1945.3.1
+			}
+		}
+		complete_effect = {
+			LAO = {
+				if = { limit = { 670 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 670 }
+				if = { limit = { 870 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 870 }
+				if = { limit = { 871 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 871 }
+				if = { limit = { 1001 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 1001 }
+				if = { limit = { 1003 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 1003 }
+				set_capital = { state = 670 remember_old_capital = no }
+				set_country_flag = DHGE_colonial_origin_flag
+			}
+			if = {
+				limit = { tag = VIN is_subject = yes }
+				OVERLORD = {
+					set_autonomy = { target = LAO autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no }
+				}
+			}
+			else = {
+				set_autonomy = { target = LAO autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no }
+			}
+		}
+	}
+
+	DHGE_col_split_cambodia = {
+		icon = generic_political_actions
+		visible = {
+			CAM = { exists = no }
+			OR = {
+				AND = {
+					tag = VIN
+					owns_state = 741
+				}
+				AND = {
+					VIN = { is_subject_of = ROOT owns_state = 741 }
+				}
+			}
+		}
+		available = {
+			has_political_power > 29
+		}
+		cost = 30
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 15
+				date > 1945.3.1
+			}
+		}
+		complete_effect = {
+			CAM = {
+				if = { limit = { 741 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 741 }
+				if = { limit = { 872 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 872 }
+				if = { limit = { 998 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 998 }
+				if = { limit = { 1000 = { OR = { is_owned_by = VIN is_owned_by = ROOT } } } transfer_state = 1000 }
+				set_capital = { state = 741 remember_old_capital = no }
+				set_country_flag = DHGE_colonial_origin_flag
+			}
+			if = {
+				limit = { tag = VIN is_subject = yes }
+				OVERLORD = {
+					set_autonomy = { target = CAM autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no }
+				}
+			}
+			else = {
+				set_autonomy = { target = CAM autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no }
+			}
+		}
+	}
+
+	# =========================================================================
+	# 6. POST-1945 DECOLONIZATION INITIATIVE (Honors DHGE_rule_africa_decol)
+	# =========================================================================
+	DHGE_col_initiate_decolonization = {
+		icon = generic_political_actions
+		visible = {
+			has_country_flag = DHGE_colonial_origin_flag
+			is_subject = yes
+			date > 1945.1.1
+			NOT = { has_country_flag = DHGE_col_decolonization_requested }
+		}
+		available = {
+			has_war = no
+			has_political_power > 49
+		}
+		cost = 50
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				date > 1947.1.1
+				has_war = no
+			}
+		}
+		complete_effect = {
+			set_country_flag = DHGE_col_decolonization_requested
+			country_event = { id = DHGE_col.30 days = 2 }
+		}
+	}
+}

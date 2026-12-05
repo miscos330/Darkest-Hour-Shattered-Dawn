@@ -1,0 +1,87 @@
+# Darkest Hour: Shattered Dawn (v2.1.0) - 1933 Hydroelectric Coal & PRC Resource Relief
+# Eliminates Day-1 energy blackouts in hydro-heavy 1933 nations (ITA, SWE, FIN, BRA)
+# and grants PRC baseline coal/steel in 1933 Ruijin (862) + post-Long-March Shaanbei/Yan'an (622).
+# All state IDs verified directly against release_standalone/ShatteredDawn/history/states/.
+# Strictly event-driven (on_startup + one-shot on_monthly_PRC). ZERO on_daily.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v210_resource_relief_applied } }
+				set_global_flag = DHGE_v210_resource_relief_applied
+
+				# ITA (+20 coal equivalent: Northern Alpine hydroelectricity)
+				159 = { # Lombardia (owner=ITA)
+					add_resource = { type = coal amount = 12 }
+				}
+				158 = { # Piemonte (owner=ITA)
+					add_resource = { type = coal amount = 8 }
+				}
+
+				# SWE (+12 coal equivalent: Trollhattan & Porjus/Lule River hydro)
+				140 = { # Vastergotland (owner=SWE)
+					add_resource = { type = coal amount = 6 }
+				}
+				1711 = { # Norrbotten (owner=SWE)
+					add_resource = { type = coal amount = 6 }
+				}
+
+				# FIN (+10 coal equivalent: inland hydro states retained post-Winter War)
+				1135 = { # Hame (owner=FIN)
+					add_resource = { type = coal amount = 5 }
+				}
+				149 = { # Pohjanmaa (owner=FIN)
+					add_resource = { type = coal amount = 5 }
+				}
+
+				# BRA (+15 coal equivalent: Cubatao/Sao Paulo & Minas Gerais hydro)
+				501 = { # Sao Paulo (owner=BRA)
+					add_resource = { type = coal amount = 9 }
+				}
+				496 = { # Minas Gerais (owner=BRA)
+					add_resource = { type = coal amount = 6 }
+				}
+
+				# PRC 1933 starting capital (+6 coal, +4 steel: Jiangxi Soviet / Ruijin)
+				if = {
+					limit = { 862 = { is_owned_by = PRC } }
+					862 = { # Ruijin (owner=PRC in 1933.1.1)
+						add_resource = { type = coal amount = 6 }
+						add_resource = { type = steel amount = 4 }
+					}
+				}
+
+				# PRC post-Long-March capital (in case a later bookmark starts with PRC in Shaanbei)
+				if = {
+					limit = {
+						622 = { is_owned_by = PRC }
+						NOT = { has_global_flag = DHGE_v210_prc_shaanbei_relief_applied }
+					}
+					set_global_flag = DHGE_v210_prc_shaanbei_relief_applied
+					622 = { # Shaanbei / Yan'an
+						add_resource = { type = coal amount = 6 }
+						add_resource = { type = steel amount = 4 }
+					}
+				}
+			}
+		}
+	}
+
+	on_monthly_PRC = {
+		effect = {
+			# One-shot relief when PRC establishes its Yan'an / Shaanbei base (622) after the Long March
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v210_prc_shaanbei_relief_applied }
+					owns_state = 622
+				}
+				set_global_flag = DHGE_v210_prc_shaanbei_relief_applied
+				622 = { # Shaanbei / Yan'an (Shenfu coalfield & local arsenals)
+					add_resource = { type = coal amount = 6 }
+					add_resource = { type = steel amount = 4 }
+				}
+			}
+		}
+	}
+}

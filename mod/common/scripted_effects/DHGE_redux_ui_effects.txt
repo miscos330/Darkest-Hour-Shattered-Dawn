@@ -12,42 +12,65 @@ DHGE_fire_super_event_effect = {
 	if = {
 		limit = { check_variable = { global.DHGE_se_pending > 0 } }
 		log = "DHGE_SE_FIRED id=[?global.DHGE_se_pending]"
-		every_country = {
+		# Respect 3-way Game Rule DHGE_rule_super_events (DHGE_SE_FULL / DHGE_SE_MUTED / DHGE_SE_OFF)
+		# without skipping any gameplay effects triggered by the calling event/focus.
+		if = {
 			limit = {
-				is_ai = no
-				NOT = { check_variable = { DHGE_se_muted = 1 } }
+				NOT = {
+					has_game_rule = {
+						rule = DHGE_rule_super_events
+						option = DHGE_SE_OFF
+					}
+				}
 			}
-			if = {
-				limit = { check_variable = { DHGE_se_active = 1 } }
+			every_country = {
+				limit = {
+					is_ai = no
+					NOT = { check_variable = { DHGE_se_muted = 1 } }
+				}
 				if = {
-					limit = { NOT = { check_variable = { DHGE_se_q1 > 0 } } }
-					set_variable = { DHGE_se_q1 = global.DHGE_se_pending }
+					limit = { check_variable = { DHGE_se_active = 1 } }
+					if = {
+						limit = { NOT = { check_variable = { DHGE_se_q1 > 0 } } }
+						set_variable = { DHGE_se_q1 = global.DHGE_se_pending }
+					}
+					else_if = {
+						limit = { NOT = { check_variable = { DHGE_se_q2 > 0 } } }
+						set_variable = { DHGE_se_q2 = global.DHGE_se_pending }
+					}
+					else_if = {
+						limit = { NOT = { check_variable = { DHGE_se_q3 > 0 } } }
+						set_variable = { DHGE_se_q3 = global.DHGE_se_pending }
+					}
+					else_if = {
+						limit = { NOT = { check_variable = { DHGE_se_q4 > 0 } } }
+						set_variable = { DHGE_se_q4 = global.DHGE_se_pending }
+					}
+					else_if = {
+						limit = { NOT = { check_variable = { DHGE_se_q5 > 0 } } }
+						set_variable = { DHGE_se_q5 = global.DHGE_se_pending }
+					}
 				}
-				else_if = {
-					limit = { NOT = { check_variable = { DHGE_se_q2 > 0 } } }
-					set_variable = { DHGE_se_q2 = global.DHGE_se_pending }
+				else = {
+					set_variable = { DHGE_redux_dash_open = 0 }
+					add_to_variable = { DHGE_dash_dirty = 1 }
+					set_variable = { DHGE_se_id = global.DHGE_se_pending }
+					set_variable = { DHGE_se_gallery_idx = global.DHGE_se_pending }
+					set_variable = { DHGE_se_manual_preview = 0 }
+					set_variable = { DHGE_se_active = 1 }
+					add_to_variable = { DHGE_se_dirty = 1 }
+					if = {
+						limit = {
+							NOT = {
+								has_game_rule = {
+									rule = DHGE_rule_super_events
+									option = DHGE_SE_MUTED
+								}
+							}
+						}
+						DHGE_play_super_event_sound_effect = yes
+					}
 				}
-				else_if = {
-					limit = { NOT = { check_variable = { DHGE_se_q3 > 0 } } }
-					set_variable = { DHGE_se_q3 = global.DHGE_se_pending }
-				}
-				else_if = {
-					limit = { NOT = { check_variable = { DHGE_se_q4 > 0 } } }
-					set_variable = { DHGE_se_q4 = global.DHGE_se_pending }
-				}
-				else_if = {
-					limit = { NOT = { check_variable = { DHGE_se_q5 > 0 } } }
-					set_variable = { DHGE_se_q5 = global.DHGE_se_pending }
-				}
-			}
-			else = {
-				set_variable = { DHGE_redux_dash_open = 0 }
-				add_to_variable = { DHGE_dash_dirty = 1 }
-				set_variable = { DHGE_se_id = global.DHGE_se_pending }
-				set_variable = { DHGE_se_gallery_idx = global.DHGE_se_pending }
-				set_variable = { DHGE_se_active = 1 }
-				add_to_variable = { DHGE_se_dirty = 1 }
-				DHGE_play_super_event_sound_effect = yes
 			}
 		}
 		clear_variable = global.DHGE_se_pending
@@ -56,45 +79,62 @@ DHGE_fire_super_event_effect = {
 
 # Plays a verified thematic Darkest Hour EVENTSOUND_* effect for each Super-Event (1..40).
 DHGE_play_super_event_sound_effect = {
-	if = { limit = { check_variable = { DHGE_se_id = 1 } } scoped_sound_effect = "EVENTSOUND_Reichstag_Fire" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 2 } } scoped_sound_effect = "EVENTSOUND_Germany_Anschluss" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 3 } } scoped_sound_effect = "EVENTSOUND_UN_assembles" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 4 } } scoped_sound_effect = "EVENTSOUND_CaptureEvent_SOV_Berlin" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 5 } } scoped_sound_effect = "EVENTSOUND_Operation_Valkyrie_Fails" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 6 } } scoped_sound_effect = "EVENTSOUND_SOV_Birth_Cominform" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 7 } } scoped_sound_effect = "EVENTSOUND_SOV_Operation_Groza" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 8 } } scoped_sound_effect = "EVENTSOUND_UN_soviet_union_collapses" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 9 } } scoped_sound_effect = "EVENTSOUND_Soviet_Palace_Constructed" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 10 } } scoped_sound_effect = "EVENTSOUND_SOV_CHI_Intervention_Start" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 11 } } scoped_sound_effect = "EVENTSOUND_Second_Sino_Japanese_War" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 12 } } scoped_sound_effect = "EVENTSOUND_CZE_red_dawn_A" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 13 } } scoped_sound_effect = "EVENTSOUND_Hitler_Visits_Paris" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 14 } } scoped_sound_effect = "EVENTSOUND_Death_of_King_George_the_Fifth" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 15 } } scoped_sound_effect = "EVENTSOUND_German_Troops_Land_On_UK_Soil" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 16 } } scoped_sound_effect = "EVENTSOUND_Bombing_of_Washington" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 17 } } scoped_sound_effect = "EVENTSOUND_Attack_on_Pearl_Harbor" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 18 } } scoped_sound_effect = "EVENTSOUND_Invasion_of_Ethiopia" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 19 } } scoped_sound_effect = "EVENTSOUND_Second_Sino_Japanese_War" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 20 } } scoped_sound_effect = "EVENTSOUND_Bombing_of_Washington" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 21 } } scoped_sound_effect = "EVENTSOUND_We_Shall_Never_Surrender" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 22 } } scoped_sound_effect = "EVENTSOUND_URAA" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 23 } } scoped_sound_effect = "EVENTSOUND_SOV_elections_crackdown" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 24 } } scoped_sound_effect = "EVENTSOUND_UN_soviet_union_collapses" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 25 } } scoped_sound_effect = "EVENTSOUND_We_Shall_Never_Surrender" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 26 } } scoped_sound_effect = "EVENTSOUND_GER_Danzig_or_War" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 27 } } scoped_sound_effect = "EVENTSOUND_GER_ITA_Stahlpakt" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 28 } } scoped_sound_effect = "EVENTSOUND_Spanish_Civil_War" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 29 } } scoped_sound_effect = "EVENTSOUND_Attack_on_Pearl_Harbor" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 30 } } scoped_sound_effect = "EVENTSOUND_Third_Treaty_of_Versailles" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 31 } } scoped_sound_effect = "EVENTSOUND_Second_Sino_Japanese_War" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 32 } } scoped_sound_effect = "EVENTSOUND_Long_Clapping" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 33 } } scoped_sound_effect = "EVENTSOUND_Germany_Anschluss" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 34 } } scoped_sound_effect = "EVENTSOUND_Death_Of_Pilsudski" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 35 } } scoped_sound_effect = "EVENTSOUND_Dramatic_Bass" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 36 } } scoped_sound_effect = "EVENTSOUND_Long_Clapping" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 37 } } scoped_sound_effect = "EVENTSOUND_Winter_War_Starts" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 38 } } scoped_sound_effect = "EVENTSOUND_Dramatic_Bass" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 39 } } scoped_sound_effect = "EVENTSOUND_SOV_Liberates_Europe" }
-	else_if = { limit = { check_variable = { DHGE_se_id = 40 } } scoped_sound_effect = "EVENTSOUND_UN_assembles" }
-	else = { scoped_sound_effect = "focus_event_sound" }
+	if = {
+		limit = {
+			NOT = {
+				has_game_rule = {
+					rule = DHGE_rule_super_events
+					option = DHGE_SE_MUTED
+				}
+			}
+			NOT = {
+				has_game_rule = {
+					rule = DHGE_rule_super_events
+					option = DHGE_SE_OFF
+				}
+			}
+			NOT = { check_variable = { DHGE_se_muted = 1 } }
+		}
+		if = { limit = { check_variable = { DHGE_se_id = 1 } } scoped_sound_effect = "EVENTSOUND_Reichstag_Fire" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 2 } } scoped_sound_effect = "EVENTSOUND_Germany_Anschluss" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 3 } } scoped_sound_effect = "EVENTSOUND_UN_assembles" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 4 } } scoped_sound_effect = "EVENTSOUND_CaptureEvent_SOV_Berlin" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 5 } } scoped_sound_effect = "EVENTSOUND_Operation_Valkyrie_Fails" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 6 } } scoped_sound_effect = "EVENTSOUND_SOV_Birth_Cominform" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 7 } } scoped_sound_effect = "EVENTSOUND_SOV_Operation_Groza" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 8 } } scoped_sound_effect = "EVENTSOUND_UN_soviet_union_collapses" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 9 } } scoped_sound_effect = "EVENTSOUND_Soviet_Palace_Constructed" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 10 } } scoped_sound_effect = "EVENTSOUND_SOV_CHI_Intervention_Start" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 11 } } scoped_sound_effect = "EVENTSOUND_Second_Sino_Japanese_War" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 12 } } scoped_sound_effect = "EVENTSOUND_CZE_red_dawn_A" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 13 } } scoped_sound_effect = "EVENTSOUND_Hitler_Visits_Paris" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 14 } } scoped_sound_effect = "EVENTSOUND_Death_of_King_George_the_Fifth" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 15 } } scoped_sound_effect = "EVENTSOUND_German_Troops_Land_On_UK_Soil" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 16 } } scoped_sound_effect = "EVENTSOUND_Bombing_of_Washington" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 17 } } scoped_sound_effect = "EVENTSOUND_Attack_on_Pearl_Harbor" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 18 } } scoped_sound_effect = "EVENTSOUND_Invasion_of_Ethiopia" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 19 } } scoped_sound_effect = "EVENTSOUND_Second_Sino_Japanese_War" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 20 } } scoped_sound_effect = "EVENTSOUND_Bombing_of_Washington" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 21 } } scoped_sound_effect = "EVENTSOUND_We_Shall_Never_Surrender" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 22 } } scoped_sound_effect = "EVENTSOUND_URAA" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 23 } } scoped_sound_effect = "EVENTSOUND_SOV_elections_crackdown" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 24 } } scoped_sound_effect = "EVENTSOUND_UN_soviet_union_collapses" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 25 } } scoped_sound_effect = "EVENTSOUND_We_Shall_Never_Surrender" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 26 } } scoped_sound_effect = "EVENTSOUND_GER_Danzig_or_War" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 27 } } scoped_sound_effect = "EVENTSOUND_GER_ITA_Stahlpakt" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 28 } } scoped_sound_effect = "EVENTSOUND_Spanish_Civil_War" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 29 } } scoped_sound_effect = "EVENTSOUND_Attack_on_Pearl_Harbor" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 30 } } scoped_sound_effect = "EVENTSOUND_Third_Treaty_of_Versailles" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 31 } } scoped_sound_effect = "EVENTSOUND_Second_Sino_Japanese_War" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 32 } } scoped_sound_effect = "EVENTSOUND_Long_Clapping" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 33 } } scoped_sound_effect = "EVENTSOUND_Germany_Anschluss" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 34 } } scoped_sound_effect = "EVENTSOUND_Death_Of_Pilsudski" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 35 } } scoped_sound_effect = "EVENTSOUND_Dramatic_Bass" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 36 } } scoped_sound_effect = "EVENTSOUND_Long_Clapping" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 37 } } scoped_sound_effect = "EVENTSOUND_Winter_War_Starts" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 38 } } scoped_sound_effect = "EVENTSOUND_Dramatic_Bass" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 39 } } scoped_sound_effect = "EVENTSOUND_SOV_Liberates_Europe" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 40 } } scoped_sound_effect = "EVENTSOUND_UN_assembles" }
+		else = { scoped_sound_effect = "focus_event_sound" }
+	}
 }

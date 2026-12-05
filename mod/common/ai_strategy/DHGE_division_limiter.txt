@@ -1,0 +1,231 @@
+# Darkest Hour: Shattered Dawn (v2.2.2) - Full-Role AI Division Limiter, Colonial Naval-Invasion Suppressor & Early Minor Civ Focus
+# Blocks ALL 16 verified common/ai_templates/ roles (DH base + mod, including colonial_infantry) + force_build_armies
+# when AI reaches DHGE_unit_limit, overriding additive DH _DH_Production_Ground (+500/+300/+200) strategies cleanly.
+# v2.2.2 (N3):
+#   * Hardens hard-cap weights (-10000 force_build_armies, -2000 build_army across all 16 roles).
+#   * Adds non-major wartime approach damping (80%-100% cap) & strengthens peacetime approach damping
+#     to stop parallel training-queue overshoot past cap.
+#   * Preserves 5% homeland-defense bypass for the 8 majors while raising minor/colonial bypass to 35% SP.
+#   * Suppresses naval-invasion planning on peacetime coastal minors with <3 dockyards.
+
+#######################################
+# 1. Full-Role AI Division Cap (All 16 Verified Roles + force_build_armies)
+#######################################
+DHGE_division_limiter = {
+	enable = {
+		NOT = {
+			has_game_rule = {
+				rule = DHGE_rule_unit_limit
+				option = DHGE_UNIT_LIMIT_NONE
+			}
+		}
+		check_variable = { DHGE_unit_limit > 0 }
+		check_variable = {
+			var = num_divisions
+			value = DHGE_unit_limit
+			compare = greater_than_or_equals
+		}
+		OR = {
+			NOT = { surrender_progress > 0.05 }
+			AND = {
+				NOT = {
+					original_tag = GER
+					original_tag = SOV
+					original_tag = ENG
+					original_tag = FRA
+					original_tag = ITA
+					original_tag = USA
+					original_tag = JAP
+					original_tag = CHI
+				}
+				NOT = { surrender_progress > 0.35 }
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = force_build_armies value = -10000 }
+	ai_strategy = { type = build_army id = infantry value = -2000 }
+	ai_strategy = { type = build_army id = armor value = -2000 }
+	ai_strategy = { type = build_army id = motorized value = -2000 }
+	ai_strategy = { type = build_army id = mobile value = -2000 }
+	ai_strategy = { type = build_army id = cavalry value = -2000 }
+	ai_strategy = { type = build_army id = garrison value = -2000 }
+	ai_strategy = { type = build_army id = suppression value = -2000 }
+	ai_strategy = { type = build_army id = militias value = -2000 }
+	ai_strategy = { type = build_army id = mountaineers value = -2000 }
+	ai_strategy = { type = build_army id = marines value = -2000 }
+	ai_strategy = { type = build_army id = paratroopers value = -2000 }
+	ai_strategy = { type = build_army id = rangers_role value = -2000 }
+	ai_strategy = { type = build_army id = super_heavy_breakthrough_role value = -2000 }
+	ai_strategy = { type = build_army id = mega_heavy_breakthrough_role value = -2000 }
+	ai_strategy = { type = build_army id = hq_role value = -2000 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -2000 }
+}
+
+#######################################
+# 2. Peacetime & Non-Major Wartime Approach Damping (Prevents Training-Queue Overshoot)
+#######################################
+DHGE_division_limiter_approach_damp = {
+	enable = {
+		NOT = {
+			has_game_rule = {
+				rule = DHGE_rule_unit_limit
+				option = DHGE_UNIT_LIMIT_NONE
+			}
+		}
+		has_war = no
+		check_variable = { DHGE_unit_limit > 0 }
+		check_variable = { DHGE_unit_limit_ratio > 0.75 }
+		check_variable = { num_divisions < DHGE_unit_limit }
+		NOT = { surrender_progress > 0.05 }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = force_build_armies value = -250 }
+	ai_strategy = { type = build_army id = infantry value = -100 }
+	ai_strategy = { type = build_army id = cavalry value = -100 }
+	ai_strategy = { type = build_army id = garrison value = -100 }
+	ai_strategy = { type = build_army id = militias value = -100 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -100 }
+}
+
+DHGE_division_limiter_minor_wartime_damp = {
+	enable = {
+		NOT = {
+			has_game_rule = {
+				rule = DHGE_rule_unit_limit
+				option = DHGE_UNIT_LIMIT_NONE
+			}
+		}
+		has_war = yes
+		NOT = {
+			original_tag = GER
+			original_tag = SOV
+			original_tag = ENG
+			original_tag = FRA
+			original_tag = ITA
+			original_tag = USA
+			original_tag = JAP
+			original_tag = CHI
+		}
+		check_variable = { DHGE_unit_limit > 0 }
+		check_variable = { DHGE_unit_limit_ratio > 0.80 }
+		check_variable = { num_divisions < DHGE_unit_limit }
+		NOT = { surrender_progress > 0.25 }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = force_build_armies value = -400 }
+	ai_strategy = { type = build_army id = infantry value = -200 }
+	ai_strategy = { type = build_army id = cavalry value = -200 }
+	ai_strategy = { type = build_army id = garrison value = -200 }
+	ai_strategy = { type = build_army id = militias value = -200 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -200 }
+}
+
+#######################################
+# 2B. Colonial, Optimised Microstate & Peacetime Minor Naval-Invasion Suppressor
+# Prevents 27+ colonial protectorates and non-naval peacetime minors from spamming
+# invalid order_set_invasion_source_command orders and overseas pathfinding ticks.
+#######################################
+DHGE_colonial_no_overseas_invasions = {
+	enable = {
+		is_major = no
+		OR = {
+			has_country_flag = DH_Country_Optimised
+			has_idea = DHGE_colonial_passive_admin
+			AND = {
+				is_subject = yes
+				has_country_flag = DHGE_colonial_origin_flag
+				NOT = {
+					original_tag = MAL
+					original_tag = DEI
+					original_tag = PHI
+				}
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = naval_invasion_focus value = -500 }
+}
+
+DHGE_peacetime_minor_no_overseas_invasions = {
+	enable = {
+		has_war = no
+		is_major = no
+		num_of_naval_factories < 3
+		NOT = {
+			original_tag = GER
+			original_tag = SOV
+			original_tag = ENG
+			original_tag = FRA
+			original_tag = ITA
+			original_tag = USA
+			original_tag = JAP
+			original_tag = CHI
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = naval_invasion_focus value = -500 }
+}
+
+#######################################
+# 3. Pre-1938 Peaceful Minor Civilian-Factory Focus
+# Prevents small peacetime minors and colonies from overbuilding early military factories
+# and fueling unnecessary early division bloat. Excludes major rearmament tracks.
+#######################################
+DHGE_we_need_civ_factories_pre1938 = {
+	allowed = {
+		NOT = {
+			original_tag = GER
+			original_tag = SOV
+			original_tag = JAP
+			original_tag = ITA
+			original_tag = FRA
+			original_tag = ENG
+			original_tag = USA
+			original_tag = CHI
+		}
+	}
+	enable = {
+		date < 1938.1.1
+		num_of_civilian_factories < 40
+		has_war = no
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = added_military_to_civilian_factory_ratio
+		value = -500
+	}
+}
+
+DHGE_we_need_civ_factories_micro = {
+	allowed = {
+		NOT = {
+			original_tag = GER
+			original_tag = SOV
+			original_tag = JAP
+			original_tag = ITA
+			original_tag = FRA
+			original_tag = ENG
+			original_tag = USA
+			original_tag = CHI
+			original_tag = PRC
+			original_tag = SPA
+		}
+	}
+	enable = {
+		num_of_civilian_factories < 8
+		has_war = no
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = added_military_to_civilian_factory_ratio
+		value = -1000
+	}
+}
