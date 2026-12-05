@@ -1,4 +1,4 @@
-"""Idempotent post-merge base-layer patches for Darkest Hour: Shattered Dawn (v2.3.0).
+"""Idempotent post-merge base-layer patches for Darkest Hour: Shattered Dawn (v2.5.0).
 
 Called automatically by ``tools/build_standalone_release.py``:
   - ``apply_all_base_patches(out_mod: Path) -> int``
@@ -5578,11 +5578,446 @@ def _verify_v241_sov_econ_policy_unlock(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 28 (v2.5.0, TD-06): localisation/*/_Money_l_*.yml
+#   Add itemized Navy & Air Upkeep row (expenses_from_our_navy_air_spending)
+#   to MONEY_TOOLTIP so listed rows match Patch 22's total_expenses_temp.
+# ---------------------------------------------------------------------------
+
+V250_MONEY_TT_SPECS = (
+    (
+        "localisation/english/_Money_l_english.yml",
+        r"Military Spending: [?expenses_from_our_army_spending|2+] £money_icon£ \n   Used Military Factories:",
+        (
+            r"Military Spending: [?expenses_from_our_army_spending|2+] £money_icon£ "
+            r"\n   Navy & Air Upkeep: [?expenses_from_our_navy_air_spending|2+] £money_icon£ "
+            r"\n   Used Military Factories:"
+        ),
+    ),
+    (
+        "localisation/simp_chinese/_Money_l_simp_chinese.yml",
+        r"军事开支：[?expenses_from_our_army_spending|2+]£money_icon£\n已用军用工厂：",
+        (
+            r"军事开支：[?expenses_from_our_army_spending|2+]£money_icon£"
+            r"\n海空军维护开支：[?expenses_from_our_navy_air_spending|2+]£money_icon£"
+            r"\n已用军用工厂："
+        ),
+    ),
+)
+
+
+def _patch_v250_money_tooltip_navy_air(out_mod: Path) -> int:
+    changed = 0
+    for rel, anchor, replacement in V250_MONEY_TT_SPECS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        if "expenses_from_our_navy_air_spending" in text:
+            if not has_bom:
+                _write_text_meta(fp, text, force_bom=True, nl=nl)
+                changed += 1
+            continue
+        if anchor not in text:
+            continue
+        new_text = text.replace(anchor, replacement, 1)
+        if new_text != text or not has_bom:
+            _write_text_meta(fp, new_text, force_bom=True, nl=nl)
+            changed += 1
+    return changed
+
+
+def _verify_v250_money_tooltip_navy_air(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, _, _ in V250_MONEY_TT_SPECS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if not has_bom:
+            errs.append(f"[Patch 28] {rel}: missing UTF-8 BOM")
+        if "MONEY_TOOLTIP:" in text and "expenses_from_our_navy_air_spending" not in text:
+            errs.append(
+                f"[Patch 28] {rel}: MONEY_TOOLTIP missing itemized expenses_from_our_navy_air_spending row"
+            )
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 29 (v2.5.0, TD-07): common/scripted_effects/_money_scripted_effects.txt
+#   Clamp current_loans_sum to [0, 1500000] with signed-wraparound guard inside
+#   take_loan_effect (matching the existing money +/-2,000,000 clamp at L35-56).
+# ---------------------------------------------------------------------------
+
+V250_LOANS_CLAMP_MARKER = "# [Shattered Dawn v2.5.0 Patch 29]"
+V250_LOANS_CLAMP_OLD = (
+    "\t\tadd_to_variable = { current_loans_sum = money_to_gain }\n"
+    "\t\tadd_money_with_tooltip_effect = yes"
+)
+V250_LOANS_CLAMP_NEW = (
+    "\t\t# [Shattered Dawn v2.5.0 Patch 29] Clamp current_loans_sum to [0, 1500000] against 32-bit fixed-point overflow\n"
+    "\t\tset_temp_variable = { current_loans_sum_temp = current_loans_sum }\n"
+    "\t\tset_variable = {\n"
+    "\t\t\tcurrent_loans_sum = {\n"
+    "\t\t\t\tvalue = current_loans_sum\n"
+    "\t\t\t\tadd = money_to_gain\n"
+    "\t\t\t\tclamp = { min = 0 max = 1500000 }\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\tif = {\n"
+    "\t\t\tlimit = {\n"
+    "\t\t\t\tcheck_expr = { value = money_to_gain greater_than = 0 }\n"
+    "\t\t\t\tcheck_expr = { value = current_loans_sum less_than = current_loans_sum_temp }\n"
+    "\t\t\t}\n"
+    "\t\t\tset_variable = { current_loans_sum = 1500000 }\n"
+    "\t\t}\n"
+    "\t\tadd_money_with_tooltip_effect = yes"
+)
+
+
+def _patch_v250_clamp_current_loans_sum(out_mod: Path) -> int:
+    fp = out_mod / "common/scripted_effects/_money_scripted_effects.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V250_LOANS_CLAMP_MARKER in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    if V250_LOANS_CLAMP_OLD not in text:
+        return 0
+    new_text = text.replace(V250_LOANS_CLAMP_OLD, V250_LOANS_CLAMP_NEW, 1)
+    assert _check_braces_balanced(new_text), "common/scripted_effects/_money_scripted_effects.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v250_clamp_current_loans_sum(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/scripted_effects/_money_scripted_effects.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 29] common/scripted_effects/_money_scripted_effects.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 29] common/scripted_effects/_money_scripted_effects.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if "take_loan_effect" in nc and "max = 1500000" not in nc:
+        errs.append(
+            "[Patch 29] common/scripted_effects/_money_scripted_effects.txt missing current_loans_sum [0, 1500000] clamp"
+        )
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 30 (v2.5.0): history/countries/*.txt (16 DH-base non-overridden tags)
+#   Idempotently inject 37 recruit_character entries (19 scientists + 18 advisors)
+#   into history files (required by HOI4 1.20 engine; runtime recruit_character forbidden).
+# ---------------------------------------------------------------------------
+
+V250_BASE_COUNTRY_CHARACTERS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "history/countries/POL - Poland.txt",
+        "recruit_character = POL_Zygmunt_Berling",
+        (
+            "DHGE_sci_POL_Marian_Rejewski",
+            "DHGE_sci_POL_Zygmunt_Pulawski",
+            "DHGE_sci_POL_Stefan_Banach",
+            "DHGE_v250_POL_Stanislaw_Sosabowski",
+            "DHGE_v250_POL_Zygmunt_Bohusz_Szyszko",
+            "DHGE_v250_POL_Stefan_Frankowski",
+            "DHGE_v250_POL_Xawery_Czernicki",
+            "DHGE_v250_POL_Wlodzimierz_Steyer",
+            "DHGE_v250_POL_Stanislaw_Mikolajczyk",
+            "DHGE_v250_POL_Edward_Raczynski",
+            "DHGE_v250_POL_Stanislaw_Ujejski",
+        ),
+    ),
+    (
+        "history/countries/TUR - Turkey.txt",
+        "recruit_character = TUR_Sukru_Saracoglu",
+        (
+            "DHGE_sci_TUR_Nuri_Demirag",
+            "DHGE_sci_TUR_Cahit_Arf",
+            "DHGE_v250_TUR_Fahrettin_Altay",
+            "DHGE_v250_TUR_Kazim_Orbay",
+            "DHGE_v250_TUR_Salih_Omurtak",
+            "DHGE_v250_TUR_Sukru_Okan",
+            "DHGE_v250_TUR_Sadik_Altincan",
+            "DHGE_v250_TUR_Ali_Fuat_Cebesoy",
+            "DHGE_v250_TUR_Adnan_Menderes",
+            "DHGE_v250_TUR_Hasan_Saka",
+            "DHGE_v250_TUR_Saffet_Arikan",
+            "DHGE_v250_TUR_Sabiha_Gokcen",
+        ),
+    ),
+    (
+        "history/countries/CAN - Canada.txt",
+        "recruit_character = CAN_Harry_DeWolf",
+        ("DHGE_sci_CAN_George_Volkoff",),
+    ),
+    (
+        "history/countries/AST - Australia.txt",
+        "recruit_character = AST_Harold_Farncomb",
+        ("DHGE_sci_AST_Mark_Oliphant",),
+    ),
+    (
+        "history/countries/SWE - Sweden.txt",
+        "recruit_character = SWE_Jens_Stefenson",
+        ("DHGE_sci_SWE_Lise_Meitner",),
+    ),
+    (
+        "history/countries/HOL - Holland.txt",
+        "recruit_character = HOL_Pieter_Sjoerds_Gerbrandy",
+        ("DHGE_sci_HOL_Anthony_Fokker",),
+    ),
+    (
+        "history/countries/BEL - Belgium.txt",
+        "recruit_character = BEL_Georges_Timmermans",
+        ("DHGE_sci_BEL_Georges_Lemaitre",),
+    ),
+    (
+        "history/countries/SWI - Switzerland.txt",
+        "recruit_character = SWI_Ernst_Wetter",
+        ("DHGE_sci_SWI_Wolfgang_Pauli",),
+    ),
+    (
+        "history/countries/CZE - Czechia.txt",
+        "recruit_character = CZE_Zdenek_Fierlinger",
+        ("DHGE_sci_CZE_Georg_Placzek",),
+    ),
+    (
+        "history/countries/HUN - Hungary.txt",
+        "recruit_character = HUN_Zoltan_Tildy",
+        ("DHGE_sci_HUN_John_von_Neumann",),
+    ),
+    (
+        "history/countries/ROM - Romania.txt",
+        "recruit_character = ROM_Petru_Groza",
+        ("DHGE_sci_ROM_Henri_Coanda",),
+    ),
+    (
+        "history/countries/FIN - Finland.txt",
+        "recruit_character = FIN_Woldemar_Hagglund",
+        ("DHGE_sci_FIN_Aimo_Lahti",),
+    ),
+    (
+        "history/countries/YUG - Yugoslavia.txt",
+        "recruit_character = YUG_Arso_Jovanovic",
+        ("DHGE_sci_YUG_Pavle_Savic",),
+    ),
+    (
+        "history/countries/BRA - Brazil.txt",
+        "recruit_character = BRA_Augusto_Rademaker",
+        ("DHGE_sci_BRA_Cesar_Lattes",),
+    ),
+    (
+        "history/countries/ARG - Argentina.txt",
+        "recruit_character = ARG_Alberto_Teisaire",
+        ("DHGE_sci_ARG_Enrique_Gaviola",),
+    ),
+    (
+        "history/countries/RAJ - India.txt",
+        "recruit_character = RAJ_Victor_Hope",
+        ("DHGE_sci_RAJ_Homi_Bhabha",),
+    ),
+)
+
+V250_CHAR_PATCH_MARKER = "# [Shattered Dawn v2.5.0 Patch 30] Scientists & Advisors"
+
+
+def _patch_v250_base_country_characters(out_mod: Path) -> int:
+    changed = 0
+    for rel, anchor, char_ids in V250_BASE_COUNTRY_CHARACTERS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        missing = [cid for cid in char_ids if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", text)]
+        if not missing:
+            if has_bom:
+                _write_text_meta(fp, text, force_bom=False, nl=nl)
+                changed += 1
+            continue
+        if anchor not in text:
+            continue
+        inject_lines = [anchor]
+        if V250_CHAR_PATCH_MARKER not in text:
+            inject_lines.append(V250_CHAR_PATCH_MARKER)
+        for cid in missing:
+            inject_lines.append(f"recruit_character = {cid}")
+        new_text = text.replace(anchor, "\n".join(inject_lines), 1)
+        assert _check_braces_balanced(new_text), f"{rel} brace balance failed"
+        _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+        changed += 1
+    return changed
+
+
+def _verify_v250_base_country_characters(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, anchor, char_ids in V250_BASE_COUNTRY_CHARACTERS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"[Patch 30] {rel} must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append(f"[Patch 30] {rel} has unbalanced braces")
+            continue
+        nc = _strip_comments(text)
+        if anchor in nc:
+            missing = [
+                cid for cid in char_ids
+                if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", nc)
+            ]
+            if missing:
+                errs.append(f"[Patch 30] {rel} missing recruit_character: {missing}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 31 (v2.5.0): Case mismatches (ITA/SAF), duplicate recall_volunteers,
+#   and legacy ship_hull_carrier ref in _navy_policies.txt.
+# ---------------------------------------------------------------------------
+
+V250_RECALL_OLD = "\t\tallowed = {\n\t\t\tROOT = { is_ai = no }\n\t\t}"
+V250_RECALL_NEW = (
+    "\t\tallowed = {\n"
+    "\t\t\t# [Shattered Dawn v2.5.0 Patch 31] Superseded by DHGE_diplo_recall_volunteers (DHGE_v220_diplo_actions.txt)\n"
+    "\t\t\talways = no\n"
+    "\t\t}"
+)
+
+V250_NAVY_CARRIER_OLD = "\t\tship_hull_carrier = {\n\t\t\tcarrier_size = 1\n\t\t}"
+V250_NAVY_CARRIER_NEW = (
+    "\t\t# [Shattered Dawn v2.5.0 Patch 31] Replace vanilla MtG ship_hull_carrier with verified DH carrier archetypes\n"
+    "\t\tCV_equipment = {\n"
+    "\t\t\tcarrier_size = 1\n"
+    "\t\t}\n"
+    "\t\tCVL_equipment = {\n"
+    "\t\t\tcarrier_size = 1\n"
+    "\t\t}\n"
+    "\t\tCVE_equipment = {\n"
+    "\t\t\tcarrier_size = 1\n"
+    "\t\t}"
+)
+
+V250_CASE_FIX_SPECS = (
+    (
+        "history/countries/ITA - Italy.txt",
+        "recruit_character = ITA_Alcide_de_Gasperi",
+        "recruit_character = ITA_Alcide_De_Gasperi",
+    ),
+    (
+        "history/countries/SAF - South Africa.txt",
+        "recruit_character = SAF_Johannes_van_Rensburg",
+        "recruit_character = SAF_Johannes_Van_Rensburg",
+    ),
+)
+
+
+def _patch_v250_case_recall_and_navy_policy(out_mod: Path) -> int:
+    changed = 0
+    for rel, old_s, new_s in V250_CASE_FIX_SPECS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        if old_s in text:
+            new_text = text.replace(old_s, new_s, 1)
+            assert _check_braces_balanced(new_text), f"{rel} brace balance failed"
+            _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom and new_s in text:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    rec_fp = out_mod / "common/scripted_diplomatic_actions/recall_volunteers_diplomatic_action.txt"
+    if rec_fp.is_file():
+        text, has_bom, nl = _read_text_meta(rec_fp)
+        if V250_RECALL_OLD in text:
+            new_text = text.replace(V250_RECALL_OLD, V250_RECALL_NEW, 1)
+            assert _check_braces_balanced(new_text), "recall_volunteers_diplomatic_action.txt brace balance failed"
+            _write_text_meta(rec_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom:
+            _write_text_meta(rec_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    nav_fp = out_mod / "common/military_industrial_organization/policies/_navy_policies.txt"
+    if nav_fp.is_file():
+        text, has_bom, nl = _read_text_meta(nav_fp)
+        if V250_NAVY_CARRIER_OLD in text:
+            new_text = text.replace(V250_NAVY_CARRIER_OLD, V250_NAVY_CARRIER_NEW, 1)
+            assert _check_braces_balanced(new_text), "_navy_policies.txt brace balance failed"
+            _write_text_meta(nav_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom:
+            _write_text_meta(nav_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    return changed
+
+
+def _verify_v250_case_recall_and_navy_policy(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, old_s, new_s in V250_CASE_FIX_SPECS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"[Patch 31] {rel} must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append(f"[Patch 31] {rel} has unbalanced braces")
+            continue
+        nc = _strip_comments(text)
+        if old_s in nc:
+            errs.append(f"[Patch 31] {rel} still contains case-mismatched '{old_s}' (expected '{new_s}')")
+
+    rec_fp = out_mod / "common/scripted_diplomatic_actions/recall_volunteers_diplomatic_action.txt"
+    if rec_fp.is_file():
+        text, has_bom, _ = _read_text_meta(rec_fp)
+        if has_bom:
+            errs.append("[Patch 31] recall_volunteers_diplomatic_action.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 31] recall_volunteers_diplomatic_action.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            if "recall_volunteers" in nc and not re.search(r"\ballowed\s*=\s*\{\s*always\s*=\s*no\s*\}", nc):
+                errs.append(
+                    "[Patch 31] recall_volunteers_diplomatic_action.txt must disable duplicate recall_volunteers with allowed = { always = no }"
+                )
+
+    nav_fp = out_mod / "common/military_industrial_organization/policies/_navy_policies.txt"
+    if nav_fp.is_file():
+        text, has_bom, _ = _read_text_meta(nav_fp)
+        if has_bom:
+            errs.append("[Patch 31] _navy_policies.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 31] _navy_policies.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            if "ship_hull_carrier" in nc:
+                errs.append(
+                    "[Patch 31] _navy_policies.txt still references non-DH archetype 'ship_hull_carrier'"
+                )
+            elif "mio_policy_navy_space_efficient_design" in nc and "CV_equipment" not in nc:
+                errs.append(
+                    "[Patch 31] _navy_policies.txt missing verified DH carrier archetype 'CV_equipment'"
+                )
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v2.4.1 DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v2.5.0 DH-base surgical patches idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -5623,11 +6058,15 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v241_script_enums_equipment(out_mod)
     total += _patch_v241_sov_antitank_oob(out_mod)
     total += _patch_v241_sov_econ_policy_unlock(out_mod)
+    total += _patch_v250_money_tooltip_navy_air(out_mod)
+    total += _patch_v250_clamp_current_loans_sum(out_mod)
+    total += _patch_v250_base_country_characters(out_mod)
+    total += _patch_v250_case_recall_and_navy_policy(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v2.4.1 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v2.5.0 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -5665,4 +6104,8 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v241_script_enums_equipment(out_mod))
     errs.extend(_verify_v241_sov_antitank_oob(out_mod))
     errs.extend(_verify_v241_sov_econ_policy_unlock(out_mod))
+    errs.extend(_verify_v250_money_tooltip_navy_air(out_mod))
+    errs.extend(_verify_v250_clamp_current_loans_sum(out_mod))
+    errs.extend(_verify_v250_base_country_characters(out_mod))
+    errs.extend(_verify_v250_case_recall_and_navy_policy(out_mod))
     return errs

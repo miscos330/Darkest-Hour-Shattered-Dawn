@@ -1,0 +1,116 @@
+# Darkest Hour: Shattered Dawn v2.5.0 — Exile Scientist Event Dispatch (Event-Driven, 0 on_daily!)
+# NOTE: Does NOT call recruit_character (forbidden outside history/ by HOI4 1.20.1.0 & check_mod.py).
+# All events are one-shot global_flag gated and triggered strictly via per-tag on_monthly_<TAG>
+# or on_capitulation.
+
+on_actions = {
+	on_monthly_GER = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v250_einstein_exodus_fired }
+					original_tag = GER
+					has_government = fascist
+					date > 1933.03.01
+				}
+				set_global_flag = DHGE_v250_einstein_exodus_fired
+				country_event = { id = DHGE_v250_sci.1 days = 5 }
+			}
+		}
+	}
+
+	on_monthly_ITA = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v250_fermi_exile_fired }
+					original_tag = ITA
+					has_government = fascist
+					date > 1938.10.01
+				}
+				set_global_flag = DHGE_v250_fermi_exile_fired
+				country_event = { id = DHGE_v250_sci.3 days = 7 }
+			}
+		}
+	}
+
+	on_monthly_SWE = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v250_meitner_fission_fired }
+					original_tag = SWE
+					date > 1938.12.01
+					GER = { has_government = fascist }
+				}
+				set_global_flag = DHGE_v250_meitner_fission_fired
+				country_event = { id = DHGE_v250_sci.5 days = 6 }
+			}
+		}
+	}
+
+	on_monthly_PRC = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v250_qian_return_fired }
+					original_tag = PRC
+					date > 1955.09.01
+					num_of_controlled_states > 10
+				}
+				set_global_flag = DHGE_v250_qian_return_fired
+				country_event = { id = DHGE_v250_sci.10 days = 5 }
+			}
+		}
+	}
+
+	on_capitulation = {
+		effect = {
+			# ROOT = capitulating country, FROM = victor
+			if = {
+				limit = {
+					ROOT = { original_tag = GER }
+					NOT = { has_global_flag = DHGE_v250_paperclip_fired }
+					date > 1941.01.01
+				}
+				set_global_flag = DHGE_v250_paperclip_fired
+				if = {
+					limit = {
+						USA = {
+							exists = yes
+							has_war_with = ROOT
+						}
+					}
+					USA = { country_event = { id = DHGE_v250_sci.7 days = 10 } }
+				}
+				if = {
+					limit = {
+						SOV = {
+							exists = yes
+							has_war_with = ROOT
+						}
+					}
+					SOV = { country_event = { id = DHGE_v250_sci.8 days = 14 } }
+				}
+			}
+			if = {
+				limit = {
+					ROOT = { original_tag = POL }
+					NOT = { has_global_flag = DHGE_v250_rejewski_escape_fired }
+					FROM = {
+						OR = {
+							original_tag = GER
+							original_tag = SOV
+						}
+					}
+					ENG = {
+						exists = yes
+						has_war_with = GER
+					}
+				}
+				set_global_flag = DHGE_v250_rejewski_escape_fired
+				ENG = { country_event = { id = DHGE_v250_sci.9 days = 8 } }
+			}
+		}
+	}
+}

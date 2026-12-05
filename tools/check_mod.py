@@ -54,6 +54,10 @@ V11_QUALITY_TREES = {
     "DHGE_man_focus.txt",
     "DHGE_aus_focus.txt",
     "DHGE_cze_focus.txt",
+    # v2.5.0 Danube overhaul trees meeting CN desc min>=40c & median>=70c
+    "DHGE_hun_focus.txt",
+    "DHGE_rom_focus.txt",
+    "DHGE_yug_focus.txt",
 }
 V21_OVERHAUL_TREES = {
     "DHGE_china_collab_focus.txt",
@@ -75,6 +79,21 @@ V21_OVERHAUL_TREES = {
     "DHGE_mil_focus.txt",
     "DHGE_sa_focus.txt",
     "DHGE_red_focus.txt",
+    # v2.5.0: Danube 4 + Balkans/Finland/Baltics/New ALB/UKR/BLR + 2 shared modules (32 total)
+    "DHGE_hun_focus.txt",
+    "DHGE_rom_focus.txt",
+    "DHGE_cze_focus.txt",
+    "DHGE_yug_focus.txt",
+    "DHGE_gre_focus.txt",
+    "DHGE_finland_focus.txt",
+    "DHGE_bul_focus.txt",
+    "DHGE_aus_focus.txt",
+    "DHGE_baltic_shared_focus.txt",
+    "DHGE_alb_focus.txt",
+    "DHGE_ukr_focus.txt",
+    "DHGE_blr_focus.txt",
+    "DHGE_shared_intermarium.txt",
+    "DHGE_ger_vassal_shared_focus.txt",
 }
 V22_ZERO_SHORT_TREES = V21_OVERHAUL_TREES - {"DHGE_china_collab_focus.txt"}
 MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
@@ -92,19 +111,31 @@ SGUI_V220_STRICT_FILES = frozenset(
         "DHGE_state_transfer_gui.txt",
         # v2.4.0 HTD Historical Blueprint Presets strict dirty-guard GUI
         "DHGE_htd_presets_gui.txt",
+        # v2.5.0 TD-08 strict dirty-guard GUIs (_Diplomatic_action_scripted_gui.txt intentionally excluded)
+        "DHGE_startup_gui.txt",
+        "DHGE_v3_core_gui.txt",
+        "DHGE_v3_med_gui.txt",
+        "DHGE_v3_west_gui.txt",
     }
 )
-SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v300_")
+SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v300_")
 STATE_DYNMOD_STRICT_FILES = frozenset(
     {
         "DHGE_annexation_modifiers.txt",
         "DHGE_patronage_modifiers.txt",
         "DHGE_v230_governance_modifiers.txt",
+        # v2.5.0 dynamic modifiers (all carry explicit remove_trigger)
+        "DHGE_v250_danube_dynmod.txt",
+        "DHGE_v250_balk_dynmod.txt",
+        "DHGE_v250_tur_dynmod.txt",
+        "DHGE_v250_raid_dynmod.txt",
     }
 )
 ALLOWED_REPLACE_LOC_PATHS = {
     "localisation/english/replace/zzz_dhge_frontend_replace_l_english.yml",
     "localisation/simp_chinese/replace/zzz_dhge_frontend_replace_l_simp_chinese.yml",
+    "localisation/english/replace/zzz_dhge_tech_cn_fill_l_english.yml",
+    "localisation/simp_chinese/replace/zzz_dhge_tech_cn_fill_l_simp_chinese.yml",
 }
 ALLOWED_COLLISION_PATHS = {
     "descriptor.mod",
@@ -296,6 +327,10 @@ ALLOWED_COLLISION_PATHS = {
     "common/units/equipment/land_armor_medium.txt",
     "common/units/equipment/land_armor_heavy_super.txt",
     "common/units/equipment/zzz_dhge_v240_postwar_tiers_eq.txt",
+    # v2.5.0 P0-2: Clean legacy BBA/NSB *_airframe* / *_tank_chassis* MIO policy overrides (51 -> 0)
+    "common/military_industrial_organization/policies/_air_policies.txt",
+    "common/military_industrial_organization/policies/_general_policies.txt",
+    "common/military_industrial_organization/policies/_land_policies.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -3135,6 +3170,183 @@ def check_mod(
                                 )
                             else:
                                 seen_grp[grp] = tok
+
+    # 8g. v2.5.0 Permanent AST Regression Gates:
+    #     [mio-archetype-whitelist], [sp-complexity-guard], [scientist-traits-parity],
+    #     [orphan-tag-routing], [loc-zero-dup], [tech-bare-subunit-mod], [subunit-bare-movement]
+
+    # 8g-1. [mio-archetype-whitelist]: forbid legacy BBA/NSB *_airframe* / *_tank_chassis* in MIO equipment slots
+    _re_banned_mio_arch = re.compile(r"^(?:[A-Za-z0-9_]*_)?(?:airframe|tank_chassis)(?:_[A-Za-z0-9_]+)?$", re.I)
+    _mio_list_keys = frozenset({"equipment_type", "limit_to_equipment_type", "research_categories"})
+    _mio_bonus_keys = frozenset({"equipment_bonus", "production_bonus"})
+    mio_root = mod_dir / "common" / "military_industrial_organization"
+    if mio_root.is_dir():
+        for mfp in sorted(mio_root.rglob("*.txt")):
+            mrel = rel_posix(mfp, mod_dir)
+            bad_toks: set[str] = set()
+            for wn in walk_nodes(parse_file(mfp)):
+                if wn.key == "has_mio_equipment_type" and isinstance(wn.value, str):
+                    tok = strip_quotes(wn.value)
+                    if _re_banned_mio_arch.match(tok):
+                        bad_toks.add(tok)
+                elif wn.key in _mio_list_keys and isinstance(wn.value, list):
+                    for ch in children_of(wn):
+                        tok = ch.key if ch.op is None and ch.key else None
+                        if tok and _re_banned_mio_arch.match(strip_quotes(tok)):
+                            bad_toks.add(strip_quotes(tok))
+                elif wn.key in _mio_bonus_keys and isinstance(wn.value, list):
+                    for ch in children_of(wn):
+                        if ch.key and isinstance(ch.value, list) and _re_banned_mio_arch.match(strip_quotes(ch.key)):
+                            bad_toks.add(strip_quotes(ch.key))
+            if bad_toks:
+                errors.append(
+                    f"[mio-archetype-whitelist] {mrel}: forbidden BBA/NSB designer archetype(s) in DH fixed-line MIO: {sorted(bad_toks)[:8]}"
+                )
+
+    # 8g-2. [sp-complexity-guard]: enforce sp_complexity.* constant (no inline { min max } blocks)
+    sp_proj_dir = mod_dir / "common" / "special_projects" / "projects"
+    if sp_proj_dir.is_dir():
+        for spfp in sorted(sp_proj_dir.glob("*.txt")):
+            sprel = rel_posix(spfp, mod_dir)
+            for proj_node in parse_file(spfp):
+                if not proj_node.key or not isinstance(proj_node.value, list):
+                    continue
+                for cnode in get_nodes(children_of(proj_node), "complexity"):
+                    if isinstance(cnode.value, list):
+                        errors.append(
+                            f"[sp-complexity-guard] {sprel} ({proj_node.key}): inline complexity block forbidden; use sp_complexity.<level>"
+                        )
+                    else:
+                        cval = strip_quotes(str(cnode.value or ""))
+                        if not re.match(r"^sp_complexity\.[A-Za-z0-9_]+$", cval):
+                            errors.append(
+                                f"[sp-complexity-guard] {sprel} ({proj_node.key}): invalid complexity '{cval}'; must match sp_complexity.<level>"
+                            )
+
+    # 8g-3. [scientist-traits-parity]: every trait used in DHGE_v250_scientists.txt must exist in mod/common/scientist_traits/*.txt
+    sci_fp = mod_dir / "common" / "characters" / "DHGE_v250_scientists.txt"
+    if sci_fp.is_file():
+        defined_sci_traits: set[str] = set()
+        sci_trait_dir = mod_dir / "common" / "scientist_traits"
+        if sci_trait_dir.is_dir():
+            for stfp in sorted(sci_trait_dir.glob("*.txt")):
+                for stn in parse_file(stfp):
+                    if stn.key and isinstance(stn.value, list):
+                        defined_sci_traits.add(stn.key)
+        for root_n in parse_file(sci_fp):
+            if root_n.key != "characters" or not isinstance(root_n.value, list):
+                continue
+            for char_n in children_of(root_n):
+                if not char_n.key or not isinstance(char_n.value, list):
+                    continue
+                for sci_blk in get_nodes(children_of(char_n), "scientist"):
+                    for tr_blk in get_nodes(children_of(sci_blk), "traits"):
+                        if not isinstance(tr_blk.value, list):
+                            continue
+                        for tn in children_of(tr_blk):
+                            tok = tn.key if tn.op is None and tn.key else None
+                            if tok and tok not in defined_sci_traits:
+                                errors.append(
+                                    f"[scientist-traits-parity] common/characters/DHGE_v250_scientists.txt ({char_n.key}): "
+                                    f"undefined scientist trait '{tok}' (not in mod/common/scientist_traits/*.txt)"
+                                )
+
+    # 8g-4. [orphan-tag-routing]: every active static source=='dhge_v230' TAG in tools/tag_registry.json
+    #       must appear in a non-universal focus_tree under mod/common/national_focus/*.txt
+    v230_tags_fp = mod_dir / "common" / "country_tags" / "DHGE_v230_expansion_tags.txt"
+    reg_fp = PROJECT_ROOT / "tools" / "tag_registry.json"
+    if v230_tags_fp.is_file() and reg_fp.is_file() and nf_dir.is_dir():
+        try:
+            reg_data = json.loads(reg_fp.read_text(encoding="utf-8"))
+        except Exception:
+            reg_data = {}
+        expected_v230 = sorted(
+            tag
+            for tag, meta in reg_data.get("static_tags", {}).items()
+            if isinstance(meta, dict) and meta.get("source") == "dhge_v230" and meta.get("status") == "active"
+        )
+        routed_tags: set[str] = set()
+        for nfp in sorted(nf_dir.glob("*.txt")):
+            if nfp.name.lower() in ("dhge_universal_sovereign_focus.txt", "dhge_titlebar_styles.txt"):
+                continue
+            for tn in parse_file(nfp):
+                if tn.key != "focus_tree" or not isinstance(tn.value, list):
+                    continue
+                for c_blk in get_nodes(children_of(tn), "country"):
+                    for wn in walk_nodes(children_of(c_blk)):
+                        if wn.key in ("tag", "original_tag") and isinstance(wn.value, str):
+                            routed_tags.add(strip_quotes(wn.value).upper())
+        unrouted = [t for t in expected_v230 if t not in routed_tags]
+        if unrouted:
+            errors.append(
+                f"[orphan-tag-routing] {len(unrouted)} active dhge_v230 TAG(s) lack a non-universal focus tree route: {unrouted[:12]}"
+            )
+
+    # 8g-5. [loc-zero-dup]: forbid intra-file and cross-file duplicate .yml keys in english/ and simp_chinese/
+    for loc_sub, loc_glob in (("english", "*_l_english.yml"), ("simp_chinese", "*_l_simp_chinese.yml")):
+        sub_dir = loc_dir / loc_sub
+        if not sub_dir.is_dir():
+            continue
+        seen_loc: dict[str, str] = {}
+        dup_hits: list[str] = []
+        for lfp in sorted(sub_dir.rglob(loc_glob)):
+            lrel = rel_posix(lfp, mod_dir)
+            raw_b = lfp.read_bytes()
+            try:
+                ltxt = (raw_b[3:] if raw_b.startswith(b"\xef\xbb\xbf") else raw_b).decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            for lineno, line in enumerate(ltxt.splitlines(), 1):
+                st_l = line.strip()
+                if not st_l or st_l.startswith("#") or LOC_HDR_LINE_RE.match(line):
+                    continue
+                m_dup = LOC_STRICT_LINE_RE.match(line)
+                if not m_dup:
+                    break
+                lk = m_dup.group(1)
+                loc_ref = f"{lrel}:{lineno}"
+                if lk in seen_loc:
+                    dup_hits.append(f"{lk} ({seen_loc[lk]} vs {loc_ref})")
+                else:
+                    seen_loc[lk] = loc_ref
+        if dup_hits:
+            for dh_msg in dup_hits[:12]:
+                errors.append(f"[loc-zero-dup] localisation/{loc_sub}: duplicate key {dh_msg}")
+            if len(dup_hits) > 12:
+                errors.append(
+                    f"[loc-zero-dup] localisation/{loc_sub}: ...and {len(dup_hits) - 12} more duplicate key(s)"
+                )
+
+    # 8g-6. [tech-bare-subunit-mod] & [subunit-bare-movement]:
+    #       forbid bare top-level sub_visibility or bare movement = outside terrain adjusters in common/technologies/*.txt
+    tech_dir = mod_dir / "common" / "technologies"
+    if tech_dir.is_dir():
+        for tfp in sorted(tech_dir.glob("*.txt")):
+            trel = rel_posix(tfp, mod_dir)
+            for root_n in parse_file(tfp):
+                if root_n.key != "technologies" or not isinstance(root_n.value, list):
+                    continue
+                for tech_n in children_of(root_n):
+                    if not tech_n.key or not isinstance(tech_n.value, list):
+                        continue
+                    for ch in children_of(tech_n):
+                        if ch.key == "sub_visibility" and not isinstance(ch.value, list):
+                            errors.append(
+                                f"[tech-bare-subunit-mod] {trel} ({tech_n.key}): bare top-level 'sub_visibility = {ch.value}' "
+                                f"must be nested inside a subunit block (e.g. submarine = {{ ... }})"
+                            )
+                        elif ch.key == "movement" and not isinstance(ch.value, list):
+                            errors.append(
+                                f"[subunit-bare-movement] {trel} ({tech_n.key}): bare top-level 'movement = {ch.value}' "
+                                f"must be nested inside a subunit terrain adjuster block"
+                            )
+                        elif isinstance(ch.value, list):
+                            for gc in children_of(ch):
+                                if gc.key == "movement" and not isinstance(gc.value, list):
+                                    errors.append(
+                                        f"[subunit-bare-movement] {trel} ({tech_n.key}.{ch.key}): bare 'movement = {gc.value}' "
+                                        f"outside terrain adjuster block (use maximum_speed or <terrain> = {{ movement = ... }})"
+                                    )
 
     return {
         "ok": len(errors) == 0,

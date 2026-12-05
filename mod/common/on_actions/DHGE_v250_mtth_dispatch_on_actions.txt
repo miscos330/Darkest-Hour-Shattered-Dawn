@@ -1,0 +1,339 @@
+# Darkest Hour: Shattered Dawn (v2.5.0) — Zero-MTTH Event Dispatcher & Human-Only Decision-Board Dirty Pulse
+# Replaces all 15 legacy mod/events/*.txt mean_time_to_happen checks with TAG-scoped on_weekly_<TAG> / on_war gates (0 on_daily!).
+# Also initializes & weakly refreshes dirty flags for the 7 v3 decision-category scripted GUIs (is_ai = no ONLY).
+
+on_actions = {
+	on_startup = {
+		effect = {
+			every_country = {
+				limit = { is_ai = no }
+				if = { limit = { original_tag = GER } set_variable = { DHGE_ger_fc_dirty = 1 } }
+				else_if = { limit = { original_tag = SOV } set_variable = { DHGE_sov_kc_dirty = 1 } }
+				else_if = { limit = { original_tag = SPA } set_variable = { DHGE_v3_spa_board_dirty = 1 } }
+				else_if = { limit = { original_tag = POL } set_variable = { DHGE_v3_pol_board_dirty = 1 } }
+				else_if = { limit = { original_tag = JAP } set_variable = { DHGE_v3_jap_council_dirty = 1 } }
+				else_if = { limit = { original_tag = USA } set_variable = { DHGE_v3_usa_congress_dirty = 1 } }
+				else_if = { limit = { original_tag = ENG } set_variable = { DHGE_v3_eng_dominions_dirty = 1 } }
+			}
+		}
+	}
+
+	# Immediate war-start dispatch for 1-day MTTH Pacific/Thailand events
+	on_war = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = JAP
+					NOT = { has_country_flag = DHGE_mtth_jap_land_16_done }
+					date > 1941.11.1
+					OR = {
+						has_war_with = USA
+						has_war_with = ENG
+						has_war_with = PHI
+						has_war_with = MAL
+						has_war_with = DEI
+					}
+				}
+				set_country_flag = DHGE_mtth_jap_land_16_done
+				country_event = { id = DHGE_jap_land.16 days = 1 }
+			}
+			if = {
+				limit = {
+					original_tag = JAP
+					NOT = { has_country_flag = DHGE_mtth_jap_land_13_done }
+					date > 1941.12.7
+					OR = {
+						has_war_with = ENG
+						has_war_with = USA
+						has_war_with = MAL
+					}
+					NOT = { has_global_flag = DHGE_sia_transit_agreed }
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+					country_exists = SIA
+					SIA = {
+						NOT = { has_war_with = JAP }
+						NOT = { is_in_faction_with = ENG }
+						NOT = { is_in_faction_with = USA }
+					}
+				}
+				set_country_flag = DHGE_mtth_jap_land_13_done
+				country_event = { id = DHGE_jap_land.13 days = 1 }
+			}
+		}
+	}
+
+	# Germany: 7 converted MTTH events (DHGE_sa.2/12/33, DHGE_mil.2, DHGE_wei.2, DHGE_red.2, DHGE_fin.2) + human dirty refresh
+	on_weekly_GER = {
+		effect = {
+			if = {
+				limit = { is_ai = no }
+				add_to_variable = { DHGE_ger_fc_dirty = 1 }
+			}
+			# DHGE_sa.2 (ex-MTTH 3d)
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_mtth_sa_2_done }
+					date > 1934.3.5
+					has_start_date < 1934.6.15
+					has_completed_focus = GER_Establish_The_Gestapo
+					NOT = { has_completed_focus = GER_Unternehmen_Kolibri }
+					NOT = { has_completed_focus = GER_The_Brown_Revolution }
+					NOT = { has_country_flag = DHGE_sa_crisis_decided }
+				}
+				set_country_flag = DHGE_mtth_sa_2_done
+				country_event = { id = DHGE_sa.2 }
+			}
+			# DHGE_sa.12 (ex-MTTH 2d)
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_mtth_sa_12_done }
+					date > 1934.8.1
+					has_country_flag = DHGE_sa_coup_active
+					OR = {
+						has_character = GER_Paul_von_Hindenburg
+						has_idea = GER_Destroyed_German_Spirit
+						has_idea = GER_Destroyed_German_Spirit_1
+					}
+				}
+				set_country_flag = DHGE_mtth_sa_12_done
+				country_event = { id = DHGE_sa.12 }
+			}
+			# DHGE_sa.33 (ex-MTTH 10d)
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_mtth_sa_33_done }
+					has_country_flag = DHGE_sa_coup_active
+					has_country_flag = DHGE_sa_balance_initialized
+					NOT = { has_country_flag = DHGE_sa_constitution_ratified }
+					check_variable = { var = DHGE_sa_bal_army value = 20 compare = less_than }
+				}
+				set_country_flag = DHGE_mtth_sa_33_done
+				country_event = { id = DHGE_sa.33 days = 3 }
+			}
+			# AI Game-Rule Alt-Path triggers (DHGE_mil.2, DHGE_wei.2, DHGE_red.2, DHGE_fin.2)
+			if = {
+				limit = { is_ai = yes }
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_mtth_mil_2_done }
+						has_completed_focus = GER_Chancellor_Hitler
+						NOT = { has_country_flag = DHGE_mil_crisis_decided }
+						NOT = { has_country_flag = DHGE_sa_coup_active }
+						OR = {
+							has_game_rule = { rule = DHGE_GER_PATH option = MILITARY_JUNTA }
+							has_game_rule = { rule = DHGE_GER_PATH option = KAISER_RESTORATION }
+							has_game_rule = { rule = DHGE_GER_PATH option = VICTORIA_EMPIRE }
+							has_game_rule = { rule = DHGE_GER_PATH option = WELTPOLITIK }
+						}
+					}
+					set_country_flag = DHGE_mtth_mil_2_done
+					country_event = { id = DHGE_mil.2 days = 5 }
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_mtth_wei_2_done }
+						has_game_rule = { rule = DHGE_GER_PATH option = WEIMAR_REPUBLIC }
+						NOT = { has_country_flag = DHGE_wei_crisis_decided }
+					}
+					set_country_flag = DHGE_mtth_wei_2_done
+					country_event = { id = DHGE_wei.2 days = 3 }
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_mtth_red_2_done }
+						has_game_rule = { rule = DHGE_GER_PATH option = RED_GERMANY }
+						NOT = { has_country_flag = DHGE_red_crisis_decided }
+					}
+					set_country_flag = DHGE_mtth_red_2_done
+					country_event = { id = DHGE_red.2 days = 3 }
+				}
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_mtth_fin_2_done }
+						date > 1941.1.1
+						has_game_rule = { rule = DHGE_GER_PATH option = FINAL_STRUGGLE }
+						has_completed_focus = GER_Unternehmen_Kolibri
+						NOT = { has_country_flag = DHGE_fin_crisis_decided }
+					}
+					set_country_flag = DHGE_mtth_fin_2_done
+					country_event = { id = DHGE_fin.2 days = 5 }
+				}
+			}
+		}
+	}
+
+	# Japan: 6 converted MTTH events (DHGE_jap_land.6/7/13/16/17/18) + human dirty refresh
+	on_weekly_JAP = {
+		effect = {
+			if = {
+				limit = { is_ai = no }
+				add_to_variable = { DHGE_v3_jap_council_dirty = 1 }
+			}
+			# DHGE_jap_land.6 (ex-MTTH 15d, AI southern China flanking fallback)
+			if = {
+				limit = {
+					is_ai = yes
+					NOT = { has_country_flag = DHGE_mtth_jap_land_6_done }
+					has_war_with = CHI
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+					868 = { is_controlled_by_ROOT_or_ally = yes }
+					613 = { is_controlled_by_ROOT_or_ally = yes }
+					OR = {
+						524 = { is_controlled_by_ROOT_or_ally = yes }
+						1526 = { is_controlled_by_ROOT_or_ally = yes }
+					}
+					OR = {
+						NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } }
+						NOT = { 591 = { is_controlled_by_ROOT_or_ally = yes } }
+					}
+					OR = {
+						check_variable = { DHGE_jap_south_stall_ticks > 1 }
+						date > 1939.2.1
+					}
+				}
+				set_country_flag = DHGE_mtth_jap_land_6_done
+				country_event = { id = DHGE_jap_land.6 days = 5 }
+			}
+			# DHGE_jap_land.7 (ex-MTTH 1d, 90d cooldown naval landing telemetry)
+			if = {
+				limit = {
+					date < 1944.1.1
+					NOT = { has_country_flag = DHGE_jap_land_tel_cd }
+					OR = {
+						has_war_with = CHI
+						has_war_with = USA
+						has_war_with = ENG
+					}
+				}
+				country_event = { id = DHGE_jap_land.7 }
+			}
+			# DHGE_jap_land.13 (ex-MTTH 1d, Siam transit event fallback)
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_mtth_jap_land_13_done }
+					date > 1941.12.7
+					OR = {
+						has_war_with = ENG
+						has_war_with = USA
+						has_war_with = MAL
+					}
+					NOT = { has_global_flag = DHGE_sia_transit_agreed }
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+					country_exists = SIA
+					SIA = {
+						NOT = { has_war_with = JAP }
+						NOT = { is_in_faction_with = ENG }
+						NOT = { is_in_faction_with = USA }
+					}
+				}
+				set_country_flag = DHGE_mtth_jap_land_13_done
+				country_event = { id = DHGE_jap_land.13 }
+			}
+			# DHGE_jap_land.16 (ex-MTTH 1d, Pacific subject call-to-arms fallback)
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_mtth_jap_land_16_done }
+					date > 1941.11.1
+					OR = {
+						has_war_with = USA
+						has_war_with = ENG
+						has_war_with = PHI
+						has_war_with = MAL
+						has_war_with = DEI
+					}
+				}
+				set_country_flag = DHGE_mtth_jap_land_16_done
+				country_event = { id = DHGE_jap_land.16 }
+			}
+			# DHGE_jap_land.17 (ex-MTTH 3d, AI SEA phase 1 landing fallback)
+			if = {
+				limit = {
+					is_ai = yes
+					NOT = { has_country_flag = DHGE_mtth_jap_land_17_done }
+					NOT = { has_country_flag = DHGE_jap_sea_phase1_launched }
+					date > 1941.12.22
+					OR = {
+						has_war_with = PHI
+						has_war_with = MAL
+						has_war_with = ENG
+					}
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+					has_manpower > 60000
+					num_divisions < 190
+				}
+				country_event = { id = DHGE_jap_land.17 }
+				if = {
+					limit = { has_country_flag = DHGE_jap_sea_phase1_launched }
+					set_country_flag = DHGE_mtth_jap_land_17_done
+				}
+			}
+			# DHGE_jap_land.18 (ex-MTTH 4d, AI SEA phase 2 DEI landing fallback)
+			if = {
+				limit = {
+					is_ai = yes
+					NOT = { has_country_flag = DHGE_mtth_jap_land_18_done }
+					NOT = { has_country_flag = DHGE_jap_sea_phase2_launched }
+					date > 1942.2.15
+					has_war_with = DEI
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+					NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+					has_manpower > 50000
+					num_divisions < 195
+				}
+				country_event = { id = DHGE_jap_land.18 }
+				if = {
+					limit = { has_country_flag = DHGE_jap_sea_phase2_launched }
+					set_country_flag = DHGE_mtth_jap_land_18_done
+				}
+			}
+		}
+	}
+
+	# PRC: 1 converted MTTH event (DHGE_chi_detail.15, ex-MTTH 5d, 180d cooldown)
+	on_weekly_PRC = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = JAP
+					date < 1945.9.1
+					622 = { is_controlled_by = PRC }
+					num_divisions < 42
+					NOT = { has_country_flag = DHGE_prc_guerrilla_resupply_cd }
+				}
+				country_event = { id = DHGE_chi_detail.15 }
+			}
+		}
+	}
+
+	# CHI: 1 converted MTTH event (DHGE_chi_detail.16, ex-MTTH 5d, 180d cooldown)
+	on_weekly_CHI = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					has_war_with = JAP
+					surrender_progress > 0.50
+					NOT = { has_country_flag = DHGE_chi_interior_resilience_cd }
+					OR = {
+						605 = { is_controlled_by_ROOT_or_ally = yes }
+						863 = { is_controlled_by_ROOT_or_ally = yes }
+						325 = { is_controlled_by_ROOT_or_ally = yes }
+					}
+				}
+				country_event = { id = DHGE_chi_detail.16 }
+			}
+		}
+	}
+
+	# Human-only weekly dirty refreshes for remaining 5 v3 decision-category boards (0 AI cost, 0 on_daily)
+	on_weekly_SOV = { effect = { if = { limit = { is_ai = no } add_to_variable = { DHGE_sov_kc_dirty = 1 } } } }
+	on_weekly_SPA = { effect = { if = { limit = { is_ai = no } add_to_variable = { DHGE_v3_spa_board_dirty = 1 } } } }
+	on_weekly_POL = { effect = { if = { limit = { is_ai = no } add_to_variable = { DHGE_v3_pol_board_dirty = 1 } } } }
+	on_weekly_USA = { effect = { if = { limit = { is_ai = no } add_to_variable = { DHGE_v3_usa_congress_dirty = 1 } } } }
+	on_weekly_ENG = { effect = { if = { limit = { is_ai = no } add_to_variable = { DHGE_v3_eng_dominions_dirty = 1 } } } }
+}

@@ -115,6 +115,15 @@
 - **Patch 26 (`_patch_v241_sov_antitank_oob`)**：修复 `history/units/SOV_antitank.txt:34` 非法占位符 `location = XXX # Narofominsk` 为已核实省份 `6348`（Naro-Fominsk，属州 `219-Moskva`），并移除多余 UTF-8 BOM。
 - **Patch 27 (`_patch_v241_sov_econ_policy_unlock`)**：在 `common/ideas/_Economic_Policy.txt`（`mixed_economy` / `planned_economy`）中将已移除的 DH 原生国策 `SOV_Pragmatic_Approach_to_Target_Figures` 替换为 `date > 1936.1.1`，解除玩家苏联被永久锁死在 `industrializing_economy` 的问题。
 
+## 已登记的 v2.5.0 受控 DH 覆写与 `dh_base_patch_specs.py` 幂等底层补丁
+
+- **MIO 政策受控覆写（3 项，登记于 `ALLOWED_COLLISION_PATHS`）**：`common/military_industrial_organization/policies/_air_policies.txt`、`_general_policies.txt`、`_land_policies.txt`，将全部 `51` 处旧 BBA/NSB `*_airframe*` / `*_tank_chassis*`（及不存在的 `flame` 类型、`fighter_equipment_0`）替换为已核实的 DH 固定线装备原型，并将 `production_efficiency_cap_factor` 移入 `production_bonus`。
+- **科技中文补全 `replace/` 本地化（2 项，登记于 `ALLOWED_REPLACE_LOC_PATHS`）**：`localisation/{english,simp_chinese}/replace/zzz_DHGE_tech_cn_fill_l_*.yml`，补全全部 `172` 项未汉化科技名（`loc_cn_has_cjk: 483/655 -> 655/655`，`loc_cn_same_as_en: 0`）。
+- **Patch 28 (`_patch_v250_money_tooltip_navy_air`)**：在 `localisation/{english,simp_chinese}/_Money_l_*.yml` 的 `MONEY_TOOLTIP` 中补齐分项海空军维护开支 `expenses_from_our_navy_air_spending`（与 Patch 22 `total_expenses_temp` 一致），严格保留 UTF-8 **WITH BOM** 与原始 CRLF/LF 行尾。
+- **Patch 29 (`_patch_v250_clamp_current_loans_sum`)**：在 `common/scripted_effects/_money_scripted_effects.txt` 的 `take_loan_effect` 内将 `current_loans_sum` 夹紧至 `[0, 1500000]` 并附带符号回绕保护，避免 1945–1965 长局 32 位定点数溢出（与 L35–56 `money` `[-2000000, 2000000]` 夹紧一致）。
+- **Patch 30 (`_patch_v250_base_country_characters`)**：向 16 个未覆写的 DH 原生国家历史文件（`POL/TUR/CAN/AST/SWE/HOL/BEL/SWI/CZE/HUN/ROM/FIN/YUG/BRA/ARG/RAJ`）幂等注入 `37` 条 `recruit_character`（`19` 名科学家 + `18` 名顾问将领；其余 10 个核心大国 `72` 条通过 `tools/history_patches.json` + `tools/build_history_override.py` 注入 `mod/history/countries/`，合计 `109` 名），满足 HOI4 `1.20` 仅允许历史文件招募角色的引擎约束，输出 UTF-8 NO-BOM。
+- **Patch 31 (`_patch_v250_case_recall_and_navy_policy`)**：修复两处 `recruit_character` 大小写不一致（`ITA - Italy.txt` `ITA_Alcide_de_Gasperi -> ITA_Alcide_De_Gasperi`［保留 `idea_token` 小写］、`SAF - South Africa.txt` `SAF_Johannes_van_Rensburg -> SAF_Johannes_Van_Rensburg`）；在 `common/scripted_diplomatic_actions/recall_volunteers_diplomatic_action.txt` 以 `allowed = { always = no }` 屏蔽与 `DHGE_diplo_recall_volunteers` 重复的旧版撤回志愿军外交动作；将 `common/military_industrial_organization/policies/_navy_policies.txt:39` 的非 DH 原型 `ship_hull_carrier` 替换为 `CV_equipment` / `CVL_equipment` / `CVE_equipment`。
+
 ## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
 
 - **右上角点击死区（M1A rc4 Run A/B/C 实测）**：纯 DH+CN 在 2560×1440 分辨率下，屏幕右侧约 550px、上半屏存在原生 HUD 拦截死区。顶栏入口 `DHGE_auto_topbar_entry` 固定位于 `position = { x = -760 y = 8 }`（Run C 10/10 必中）；M2–M4 新增国策优先排在 `x <= 42` 安全区（`DHGE_GER_brown_revolution` 全部 86 国策位于 `x ∈ [0, 40]`）。

@@ -2811,7 +2811,7 @@ class TestV230IntegrationGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         reg = json.loads((repo / "tools" / "tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.3.0")
+        self.assertEqual(reg["mod_version"], "v2.5.0")
         self.assertIn("mod/common/country_tags/DHGE_v230_expansion_tags.txt", reg["sources"])
         summary = reg["summary"]
         self.assertEqual(summary["dhge_v230_expansion_static"], 49)
@@ -2852,8 +2852,8 @@ class TestV230IntegrationGates(unittest.TestCase):
             "DHGE_sa_focus.txt",
             "DHGE_red_focus.txt",
         }
-        self.assertEqual(len(V21_OVERHAUL_TREES), 18)
-        self.assertEqual(len(V22_ZERO_SHORT_TREES), 17)
+        self.assertEqual(len(V21_OVERHAUL_TREES), 32)
+        self.assertEqual(len(V22_ZERO_SHORT_TREES), 31)
         self.assertTrue(v230_trees.issubset(V21_OVERHAUL_TREES))
         self.assertTrue(v230_trees.issubset(V22_ZERO_SHORT_TREES))
         self.assertIn("DHGE_v230_governance_modifiers.txt", STATE_DYNMOD_STRICT_FILES)
@@ -2945,9 +2945,9 @@ class TestV230IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.4.1")
+        self.assertEqual(bsr.VERSION, "2.5.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.4.1"', desc)
+        self.assertIn('version="2.5.0"', desc)
         for fp in (repo / "mod").rglob("*.txt"):
             nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
@@ -3181,9 +3181,9 @@ class TestV240IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.4.1")
+        self.assertEqual(bsr.VERSION, "2.5.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.4.1"', desc)
+        self.assertIn('version="2.5.0"', desc)
 
         for rel in (
             "mod/localisation/english/DHGE_cosmetic_l_english.yml",
@@ -3198,7 +3198,8 @@ class TestV240IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             text = raw[3:].decode("utf-8")
-            self.assertIn("v2.4.1", text, f"Missing v2.4.1 banner in {rel}")
+            self.assertIn("v2.5.0", text, f"Missing v2.5.0 banner in {rel}")
+            self.assertNotIn("v2.4.1", text, f"Stale v2.4.1 banner in {rel}")
             self.assertNotIn("v2.4.0", text, f"Stale v2.4.0 banner in {rel}")
             self.assertNotIn("v2.3.0", text, f"Stale v2.3.0 banner in {rel}")
 
@@ -3459,14 +3460,15 @@ class TestV241FixGates(unittest.TestCase):
         from pdx_parser import children_of, get_nodes, parse_text
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.4.1")
+        self.assertEqual(bsr.VERSION, "2.5.0")
         desc = (repo / "mod/descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.4.1"', desc)
+        self.assertIn('version="2.5.0"', desc)
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.4.1", txt, f"Missing v2.4.1 in {rel}")
+            self.assertIn("v2.5.0", txt, f"Missing v2.5.0 in {rel}")
+            self.assertNotIn("v2.4.1", txt, f"Stale v2.4.1 in {rel}")
             self.assertNotIn("v2.4.0", txt, f"Stale v2.4.0 in {rel}")
 
         ger_fp = repo / "mod/common/ai_strategy_plans/GER.txt"
@@ -3500,6 +3502,367 @@ class TestV241FixGates(unittest.TestCase):
         bma = plans["GER_Berlin_Moscow_Alliance"]
         i_bma = bma.index("GER_Secure_the_North")
         self.assertEqual(bma[i_bma : i_bma + 2], ["GER_Secure_the_North", "GER_Around_the_Maginot"])
+
+
+class TestV250IntegrationGates(unittest.TestCase):
+    """v2.5.0 integration gates: 109 chars wiring, Patches 28-31, CN tech sync, AST guards, telemetry parser, version."""
+
+    ACTIVE_VERSION_YMLS = (
+        "mod/localisation/english/DHGE_cosmetic_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_redux_ui_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_redux_ui_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_startup_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_startup_l_simp_chinese.yml",
+        "mod/localisation/english/replace/zzz_DHGE_frontend_replace_l_english.yml",
+        "mod/localisation/simp_chinese/replace/zzz_DHGE_frontend_replace_l_simp_chinese.yml",
+    )
+
+    def test_v250_history_receipt_and_109_characters_wired(self) -> None:
+        import hashlib
+        import re
+
+        from dh_base_patch_specs import V250_BASE_COUNTRY_CHARACTERS
+
+        repo = Path(__file__).resolve().parent.parent
+        receipt = json.loads((repo / "baseline/history_build_receipt.json").read_text(encoding="utf-8"))
+        hp = json.loads((repo / "tools/history_patches.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(receipt["files"]), 10)
+        self.assertEqual(receipt["total_characters"], 142)
+
+        hp_chars: set[str] = set()
+        for spec in hp["countries"]:
+            rel = spec["source_relpath"]
+            fp = repo / "mod" / rel
+            raw = fp.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"Unexpected BOM in {rel}")
+            rec = receipt["files"][rel.lower()]
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), rec["output_sha256"], f"Receipt SHA mismatch for {rel}")
+            txt = raw.decode("utf-8")
+            for cid in spec["recruit_characters"]:
+                self.assertIn(f"recruit_character = {cid}", txt)
+                hp_chars.add(cid)
+
+        for rel in ("ENG - Britain.txt", "FRA - France.txt"):
+            txt = (repo / "mod/history/countries" / rel).read_text(encoding="utf-8")
+            self.assertIn("set_research_slots = 4", txt, f"{rel} lost v2.4.0 set_research_slots = 4")
+        ita_txt = (repo / "mod/history/countries/ITA - Italy.txt").read_text(encoding="utf-8")
+        self.assertIn("recruit_character = ITA_Alcide_De_Gasperi", ita_txt)
+        self.assertNotIn("recruit_character = ITA_Alcide_de_Gasperi", ita_txt)
+
+        base_chars = [cid for _, _, cids in V250_BASE_COUNTRY_CHARACTERS for cid in cids]
+        self.assertEqual(len(V250_BASE_COUNTRY_CHARACTERS), 16)
+        self.assertEqual(len(base_chars), 37)
+        self.assertEqual(len(set(base_chars)), 37)
+
+        sci_txt = (repo / "mod/common/characters/DHGE_v250_scientists.txt").read_text(encoding="utf-8")
+        adv_txt = (repo / "mod/common/characters/DHGE_v250_major_advisors.txt").read_text(encoding="utf-8")
+        defined_v250 = set(re.findall(r"(?m)^\t(DHGE_[A-Za-z0-9_]+)\s*=\s*\{", sci_txt)) | set(
+            re.findall(r"(?m)^\t(DHGE_[A-Za-z0-9_]+)\s*=\s*\{", adv_txt)
+        )
+        self.assertEqual(len(defined_v250), 109)
+        wired_all = hp_chars | set(base_chars)
+        self.assertEqual(sorted(defined_v250 - wired_all), [], "Unwired v2.5.0 characters found")
+
+    def test_v250_patches_28_to_31_idempotent_and_bom(self) -> None:
+        from dh_base_patch_specs import (
+            UTF8_BOM,
+            V250_BASE_COUNTRY_CHARACTERS,
+            _patch_v250_base_country_characters,
+            _patch_v250_case_recall_and_navy_policy,
+            _patch_v250_clamp_current_loans_sum,
+            _patch_v250_money_tooltip_navy_air,
+            _verify_v250_base_country_characters,
+            _verify_v250_case_recall_and_navy_policy,
+            _verify_v250_clamp_current_loans_sum,
+            _verify_v250_money_tooltip_navy_air,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Patch 28 fixtures (EN CRLF + CN LF, both UTF-8 BOM)
+            en_m = root / "localisation/english/_Money_l_english.yml"
+            cn_m = root / "localisation/simp_chinese/_Money_l_simp_chinese.yml"
+            en_m.parent.mkdir(parents=True, exist_ok=True)
+            cn_m.parent.mkdir(parents=True, exist_ok=True)
+            en_m.write_bytes(
+                UTF8_BOM
+                + (
+                    'l_english:\r\n'
+                    ' MONEY_TOOLTIP:0 "Military Spending: [?expenses_from_our_army_spending|2+] £money_icon£ '
+                    '\\n   Used Military Factories: 0"\r\n'
+                ).encode("utf-8")
+            )
+            cn_m.write_bytes(
+                UTF8_BOM
+                + (
+                    'l_simp_chinese:\n'
+                    ' MONEY_TOOLTIP:0 "军事开支：[?expenses_from_our_army_spending|2+]£money_icon£'
+                    '\\n已用军用工厂：0"\n'
+                ).encode("utf-8")
+            )
+            self.assertEqual(len(_verify_v250_money_tooltip_navy_air(root)), 2)
+            self.assertEqual(_patch_v250_money_tooltip_navy_air(root), 2)
+            self.assertEqual(_patch_v250_money_tooltip_navy_air(root), 0)
+            self.assertEqual(_verify_v250_money_tooltip_navy_air(root), [])
+            self.assertTrue(en_m.read_bytes().startswith(UTF8_BOM))
+            self.assertIn(b"\r\n", en_m.read_bytes())
+            self.assertTrue(cn_m.read_bytes().startswith(UTF8_BOM))
+            self.assertNotIn(b"\r\n", cn_m.read_bytes())
+
+            # Patch 29 fixture
+            me = root / "common/scripted_effects/_money_scripted_effects.txt"
+            me.parent.mkdir(parents=True, exist_ok=True)
+            me.write_bytes(
+                (
+                    "take_loan_effect = {\r\n"
+                    "\thidden_effect = {\r\n"
+                    "\t\tadd_to_variable = { current_loans_sum = money_to_gain }\r\n"
+                    "\t\tadd_money_with_tooltip_effect = yes\r\n"
+                    "\t}\r\n"
+                    "}\r\n"
+                ).encode("utf-8")
+            )
+            self.assertEqual(len(_verify_v250_clamp_current_loans_sum(root)), 1)
+            self.assertEqual(_patch_v250_clamp_current_loans_sum(root), 1)
+            self.assertEqual(_patch_v250_clamp_current_loans_sum(root), 0)
+            self.assertEqual(_verify_v250_clamp_current_loans_sum(root), [])
+            self.assertFalse(me.read_bytes().startswith(UTF8_BOM))
+            self.assertTrue(check_brace_balance(me.read_text(encoding="utf-8"))[0])
+
+            # Patch 30 fixtures (simulate upstream DH UTF-8 BOM on .txt)
+            for rel, anchor, _ in V250_BASE_COUNTRY_CHARACTERS:
+                fp = root / rel
+                fp.parent.mkdir(parents=True, exist_ok=True)
+                fp.write_bytes(UTF8_BOM + f"capital = 1\r\n{anchor}\r\n".encode("utf-8"))
+            self.assertTrue(_verify_v250_base_country_characters(root))
+            self.assertEqual(_patch_v250_base_country_characters(root), 16)
+            self.assertEqual(_patch_v250_base_country_characters(root), 0)
+            self.assertEqual(_verify_v250_base_country_characters(root), [])
+            for rel, _, cids in V250_BASE_COUNTRY_CHARACTERS:
+                raw = (root / rel).read_bytes()
+                self.assertFalse(raw.startswith(UTF8_BOM), f"BOM remained on {rel}")
+                txt = raw.decode("utf-8")
+                for cid in cids:
+                    self.assertIn(f"recruit_character = {cid}", txt)
+
+            # Patch 31 fixtures
+            ita = root / "history/countries/ITA - Italy.txt"
+            saf = root / "history/countries/SAF - South Africa.txt"
+            rec = root / "common/scripted_diplomatic_actions/recall_volunteers_diplomatic_action.txt"
+            nav = root / "common/military_industrial_organization/policies/_navy_policies.txt"
+            for fp in (ita, saf, rec, nav):
+                fp.parent.mkdir(parents=True, exist_ok=True)
+            ita.write_bytes(b"recruit_character = ITA_Alcide_de_Gasperi\r\n")
+            saf.write_bytes(UTF8_BOM + b"recruit_character = SAF_Johannes_van_Rensburg\r\n")
+            rec.write_bytes(
+                b"scripted_diplomatic_actions = {\r\n"
+                b"\trecall_volunteers = {\r\n"
+                b"\t\tallowed = {\r\n"
+                b"\t\t\tROOT = { is_ai = no }\r\n"
+                b"\t\t}\r\n"
+                b"\t}\r\n"
+                b"}\r\n"
+            )
+            nav.write_bytes(
+                b"mio_policy_navy_space_efficient_design = {\r\n"
+                b"\tequipment_bonus = {\r\n"
+                b"\t\tship_hull_carrier = {\r\n"
+                b"\t\t\tcarrier_size = 1\r\n"
+                b"\t\t}\r\n"
+                b"\t}\r\n"
+                b"}\r\n"
+            )
+            self.assertGreaterEqual(len(_verify_v250_case_recall_and_navy_policy(root)), 4)
+            self.assertEqual(_patch_v250_case_recall_and_navy_policy(root), 4)
+            self.assertEqual(_patch_v250_case_recall_and_navy_policy(root), 0)
+            self.assertEqual(_verify_v250_case_recall_and_navy_policy(root), [])
+            for fp in (ita, saf, rec, nav):
+                raw = fp.read_bytes()
+                self.assertFalse(raw.startswith(UTF8_BOM), f"BOM remained on {fp.name}")
+                self.assertTrue(check_brace_balance(raw.decode("utf-8"))[0])
+
+    def test_v250_auto_research_cn_sync_and_registries(self) -> None:
+        from check_mod import (
+            ALLOWED_COLLISION_PATHS,
+            ALLOWED_REPLACE_LOC_PATHS,
+            SGUI_V220_STRICT_FILES,
+            STATE_DYNMOD_STRICT_FILES,
+            V11_QUALITY_TREES,
+            V21_OVERHAUL_TREES,
+            V22_ZERO_SHORT_TREES,
+        )
+
+        repo = Path(__file__).resolve().parent.parent
+        manifest = json.loads((repo / "baseline/auto_research_manifest.json").read_text(encoding="utf-8"))
+        s = manifest["stats"]
+        self.assertEqual(s["eligible"], 655)
+        self.assertEqual(s["loc_cn_has_cjk"], 655)
+        self.assertEqual(s["loc_cn_same_as_en"], 0)
+
+        for rel in (
+            "localisation/english/replace/zzz_dhge_tech_cn_fill_l_english.yml",
+            "localisation/simp_chinese/replace/zzz_dhge_tech_cn_fill_l_simp_chinese.yml",
+        ):
+            self.assertIn(rel, ALLOWED_REPLACE_LOC_PATHS)
+        for rel in (
+            "common/military_industrial_organization/policies/_air_policies.txt",
+            "common/military_industrial_organization/policies/_general_policies.txt",
+            "common/military_industrial_organization/policies/_land_policies.txt",
+        ):
+            self.assertIn(rel, ALLOWED_COLLISION_PATHS)
+        for fn in (
+            "DHGE_hun_focus.txt",
+            "DHGE_rom_focus.txt",
+            "DHGE_cze_focus.txt",
+            "DHGE_yug_focus.txt",
+            "DHGE_gre_focus.txt",
+            "DHGE_finland_focus.txt",
+            "DHGE_bul_focus.txt",
+            "DHGE_aus_focus.txt",
+            "DHGE_baltic_shared_focus.txt",
+            "DHGE_alb_focus.txt",
+            "DHGE_ukr_focus.txt",
+            "DHGE_blr_focus.txt",
+            "DHGE_shared_intermarium.txt",
+            "DHGE_ger_vassal_shared_focus.txt",
+        ):
+            self.assertIn(fn, V21_OVERHAUL_TREES)
+            self.assertIn(fn, V22_ZERO_SHORT_TREES)
+        for fn in ("DHGE_hun_focus.txt", "DHGE_rom_focus.txt", "DHGE_yug_focus.txt"):
+            self.assertIn(fn, V11_QUALITY_TREES)
+        for fn in (
+            "DHGE_v250_danube_dynmod.txt",
+            "DHGE_v250_balk_dynmod.txt",
+            "DHGE_v250_tur_dynmod.txt",
+            "DHGE_v250_raid_dynmod.txt",
+        ):
+            self.assertIn(fn, STATE_DYNMOD_STRICT_FILES)
+        for fn in (
+            "DHGE_startup_gui.txt",
+            "DHGE_v3_core_gui.txt",
+            "DHGE_v3_med_gui.txt",
+            "DHGE_v3_west_gui.txt",
+        ):
+            self.assertIn(fn, SGUI_V220_STRICT_FILES)
+        self.assertNotIn("_Diplomatic_action_scripted_gui.txt", SGUI_V220_STRICT_FILES)
+
+    def test_v250_ast_guards_negative_cases(self) -> None:
+        tc = TestCheckMod()
+        with tempfile.TemporaryDirectory() as td:
+            mod, dh, hooks, receipt = tc._create_base_fixture(Path(td))
+            # 1. [mio-archetype-whitelist]
+            mio_fp = mod / "common/military_industrial_organization/policies/DHGE_bad_mio.txt"
+            mio_fp.parent.mkdir(parents=True, exist_ok=True)
+            mio_fp.write_text(
+                "DHGE_bad_pol = {\n\tallowed = { has_mio_equipment_type = small_plane_airframe }\n"
+                "\tequipment_bonus = { heavy_tank_chassis = { armor_value = 0.05 } }\n}\n",
+                encoding="utf-8",
+            )
+            # 2. [sp-complexity-guard]
+            sp_fp = mod / "common/special_projects/projects/DHGE_bad_sp.txt"
+            sp_fp.parent.mkdir(parents=True, exist_ok=True)
+            sp_fp.write_text("DHGE_sp_test = {\n\tcomplexity = { min = 1 max = 2 }\n}\n", encoding="utf-8")
+            # 3. [scientist-traits-parity]
+            st_fp = mod / "common/scientist_traits/DHGE_st.txt"
+            st_fp.parent.mkdir(parents=True, exist_ok=True)
+            st_fp.write_text("scientist_trait_real = {\n\tmodifier = {}\n}\n", encoding="utf-8")
+            sc_fp = mod / "common/characters/DHGE_v250_scientists.txt"
+            sc_fp.parent.mkdir(parents=True, exist_ok=True)
+            sc_fp.write_text(
+                "characters = {\n\tDHGE_sci_bad = {\n\t\tscientist = {\n\t\t\ttraits = { scientist_trait_missing }\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            # 4. [orphan-tag-routing]
+            ct_fp = mod / "common/country_tags/DHGE_v230_expansion_tags.txt"
+            ct_fp.parent.mkdir(parents=True, exist_ok=True)
+            ct_fp.write_text('RFR = "countries/France.txt"\n', encoding="utf-8")
+            # 5. [loc-zero-dup]
+            en_dup = mod / "localisation/english/DHGE_dup_l_english.yml"
+            cn_dup = mod / "localisation/simp_chinese/DHGE_dup_l_simp_chinese.yml"
+            en_dup.write_bytes(b'\xef\xbb\xbfl_english:\n DHGE_DUP_KEY:0 "A"\n DHGE_DUP_KEY:0 "B"\n')
+            cn_dup.write_bytes(b'\xef\xbb\xbfl_simp_chinese:\n DHGE_DUP_KEY:0 "\xe7\x94\xb2"\n DHGE_DUP_KEY:0 "\xe4\xb9\x99"\n')
+            # 6. [tech-bare-subunit-mod] & [subunit-bare-movement]
+            tech_fp = mod / "common/technologies/DHGE_bad_tech.txt"
+            tech_fp.parent.mkdir(parents=True, exist_ok=True)
+            tech_fp.write_text(
+                "technologies = {\n"
+                "\tDHGE_t1 = {\n"
+                "\t\tsub_visibility = -0.1\n"
+                "\t\tinfantry = { movement = 0.05 }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            res = check_mod(mod, dh, None, hooks, receipt)
+            errs = "\n".join(res["errors"])
+            for tag in (
+                "[mio-archetype-whitelist]",
+                "[sp-complexity-guard]",
+                "[scientist-traits-parity]",
+                "[orphan-tag-routing]",
+                "[loc-zero-dup]",
+                "[tech-bare-subunit-mod]",
+                "[subunit-bare-movement]",
+            ):
+                self.assertIn(tag, errs, f"Expected AST guard {tag} to fire; errors={res['errors']}")
+
+    def test_v250_parse_live_telemetry_synthetic(self) -> None:
+        import parse_live_telemetry as plt
+
+        with tempfile.TemporaryDirectory() as td:
+            run = Path(td)
+            (run / "observe_monitor.tsv").write_text(
+                "wall\tgame_date\terr_new\n"
+                "23:59:00\t1933.01.01\t0\n"
+                "00:01:00\t1933.03.02\t5\n",
+                encoding="utf-8",
+            )
+            (run / "logs_startup").mkdir()
+            (run / "logs_startup/error.log").write_text(
+                "[23:58:00][no_game_date]: Sample startup warning\n", encoding="utf-8"
+            )
+            (run / "logs_final").mkdir()
+            (run / "logs_final/error.log").write_text(
+                "[23:59:10][1933.01.05.01]: AI tried to post an invalid command: order_assign_command\n"
+                "[23:59:12][1933.01.06.01]: Dropped command: naval_mission_move_command, tick: 123\n",
+                encoding="utf-8",
+            )
+            (run / "logs_final/game.log").write_text(
+                "[00:00:10][1934.01.01.01]: DHGE_TELEMETRY_ANNUAL date= 1934 GER divs=25 mil=30 civ=60 dock=15 mp=200 air=100 coal=2000 coal_p=4000\n"
+                "[00:00:11][1934.01.01.01]: DHGE_TELEMETRY_MONEY date= 1934 tag=GER money=500.0 inf=0.010 ships=20 planes=100\n"
+                "[00:00:12][1934.02.01.01]: DHGE_SE_FIRED id=19\n"
+                "[00:00:13][1934.03.01.01]: DHGE_CAPITULATION loser=ETH winner=ITA date= 1934\n",
+                encoding="utf-8",
+            )
+            md = plt.render_markdown(run)
+            self.assertIn("30.00 d/min", md)
+            self.assertIn("| 1934 | GER | 25 | 30 |", md)
+            self.assertIn("| 1934.01.01 | GER | 500.0 |", md)
+            self.assertIn("#19", md)
+            self.assertIn("| 1934.03.01 | ETH | ITA |", md)
+            self.assertIn("invalid:order_assign_command", md)
+            self.assertIn("dropped:naval_mission_move_command", md)
+
+    def test_v250_version_parity_jap_opt_d_and_photo_credits(self) -> None:
+        import build_standalone_release as bsr
+
+        repo = Path(__file__).resolve().parent.parent
+        self.assertEqual(bsr.VERSION, "2.5.0")
+        self.assertIn('version="2.5.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v2.5.0")
+        credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
+        self.assertIn("## Current Release Status (`v2.5.0`)", credits_txt)
+        jap_ev = (repo / "mod/events/DHGE_jap_v13_events.txt").read_text(encoding="utf-8")
+        self.assertIn("name = DHGE_jap_v13.22.opt_d", jap_ev)
+        self.assertNotIn("name = DHGE_jap_v13.22.d", jap_ev)
+        for rel in self.ACTIVE_VERSION_YMLS:
+            raw = (repo / rel).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
+            txt = raw[3:].decode("utf-8")
+            self.assertIn("v2.5.0", txt, f"Missing v2.5.0 in {rel}")
+            self.assertNotIn("v2.4.1", txt, f"Stale v2.4.1 in {rel}")
 
 
 if __name__ == "__main__":

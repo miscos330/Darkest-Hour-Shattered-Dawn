@@ -1,0 +1,1334 @@
+# Darkest Hour: Shattered Dawn v2.5.0 — +4 Iconic WW2 Strategic Raids (6 -> 10 total raids)
+# Follows hardened v2.4.1 anti-spam create_raid_command schema verbatim (see DHGE_v240_raids.txt):
+#   - allowed = { has_dlc = "Gotterdammerung" }, allow_faction_buildings = yes
+#   - days_re_enable = 240, ai_min_success_chance = 0.65
+#   - var:target_state control + building/resource guards in show_target / available / launchable / ai_will_do
+#   - Zero province-less provincial damage_building inside state raids (naval_base uses province = var:ROOT.target_province)
+#   - Disjoint AI target priority matrix across all 9 dhge_classic_raids (v2.4.0 + v2.5.0); players unrestricted!
+# Verified air equipment type tokens: strategic_bomber, tactical_bomber, naval_bomber, cas.
+# Verified state building keys: dockyard, industrial_complex, synthetic_refinery, fuel_silo, infrastructure.
+# Verified provincial building key: naval_base (province_max = 10).
+
+types = {
+	# 1. St. Nazaire Drydock Strike (Operation Chariot — State Raid on Naval Dockyards)
+	dhge_raid_st_nazaire = {
+		category = dhge_classic_raids
+		days_to_prepare = 55
+		days_re_enable = 240
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1941.6.1
+			}
+			modifier = {
+				factor = 0
+				FROM = { is_major = no }
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = strategic_bomber size > 79 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 99 }
+						has_deployed_air_force_size = { type = naval_bomber size > 99 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						is_coastal = yes
+						dockyard > 2
+					}
+				}
+			}
+			# Disjoint AI state-target priority (yield to all v2.4.0 state raids to avoid duplicate-target create_raid_command)
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+						radar_station > 1
+					}
+				}
+			}
+			modifier = {
+				factor = 2
+				original_tag = ENG
+				FROM = { original_tag = GER }
+				date > 1941.12.1
+			}
+		}
+
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 1
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 1
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 1
+			}
+		}
+
+		target_type = {
+			state = {
+				is_coastal = yes
+				dockyard > 1
+			}
+		}
+		target_icon = GFX_naval_base_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_raid_st_nazaire
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 40 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 50 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { naval_bomber }
+				amount = { min = 50 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.56
+				experience = {
+					weight = 0.18
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.08
+				}
+				air_defence = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.05
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.05
+					start_weight = -0.08
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.15
+					start_weight = -0.15
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.24
+				}
+				interception = {
+					reference = 500
+					weight = -0.20
+				}
+				intel = {
+					weight = 0.22
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.36
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = dhge_raid_st_nazaire_fail_tt
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.22
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.10
+					var:actor_country = {
+						air_experience = 5
+						navy_experience = 4
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { dockyard > 0 }
+							damage_building = {
+								type = dockyard
+								damage = 1.00
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 0.40
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.14
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.20
+					var:actor_country = {
+						air_experience = 10
+						navy_experience = 10
+						add_war_support = 0.01
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { dockyard > 0 }
+							damage_building = {
+								type = dockyard
+								damage = 2.25
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 0.80
+						}
+					}
+					var:victim_country = {
+						add_war_support = -0.01
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.07
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.28
+					var:actor_country = {
+						air_experience = 16
+						navy_experience = 18
+						add_war_support = 0.02
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { dockyard > 0 }
+							damage_building = {
+								type = dockyard
+								damage = 3.50
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 1.50
+						}
+					}
+					var:victim_country = {
+						add_war_support = -0.02
+						add_political_power = -25
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+
+	# 2. Fleet Anchorage Torpedo Strike (Taranto / Pearl Harbor — Building/Province Raid on naval_base)
+	dhge_raid_port_strike = {
+		category = dhge_classic_raids
+		days_to_prepare = 45
+		days_re_enable = 240
+		command_power = 20
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1940.10.1
+			}
+			modifier = {
+				factor = 0
+				FROM = { is_major = no }
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = naval_bomber size > 79 }
+						has_deployed_air_force_size = { type = cas size > 99 }
+					}
+				}
+			}
+			# Disjoint AI provincial target priority: restrict AI to states with total naval_base 4..5
+			# so it cannot collide with dhge_raid_uboat_pens (level min = 6). Players remain unrestricted (min = 4..10).
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						is_coastal = yes
+						naval_base > 3
+						NOT = { naval_base > 5 }
+					}
+				}
+			}
+			modifier = {
+				factor = 2
+				OR = {
+					AND = {
+						original_tag = ENG
+						FROM = { original_tag = ITA }
+					}
+					AND = {
+						original_tag = JAP
+						FROM = { original_tag = USA }
+					}
+				}
+			}
+		}
+
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_coastal = yes
+				naval_base > 0
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_coastal = yes
+				naval_base > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_coastal = yes
+				naval_base > 0
+			}
+		}
+
+		target_type = {
+			building = {
+				type = naval_base
+				level = { min = 4 }
+			}
+		}
+		target_icon = GFX_naval_base_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_raid_port_strike
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { naval_bomber }
+				amount = { min = 40 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { cas }
+				amount = { min = 50 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.58
+				experience = {
+					weight = 0.20
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.12
+					start_weight = -0.08
+				}
+				air_defence = {
+					reference = 100.0
+					weight = 0.06
+					start_weight = -0.05
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.05
+					start_weight = -0.08
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.14
+					start_weight = -0.14
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.22
+				}
+				interception = {
+					reference = 450
+					weight = -0.22
+				}
+				intel = {
+					weight = 0.22
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.16
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.34
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = dhge_raid_port_strike_fail_tt
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.20
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.12
+					var:actor_country = {
+						air_experience = 6
+						navy_experience = 6
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = {
+							type = naval_base
+							damage = 1.25
+							province = var:ROOT.target_province
+						}
+					}
+					var:victim_country = {
+						add_fuel = -4000
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_naval_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.12
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.20
+					var:actor_country = {
+						air_experience = 12
+						navy_experience = 12
+						add_war_support = 0.01
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = {
+							type = naval_base
+							damage = 2.50
+							province = var:ROOT.target_province
+						}
+					}
+					var:victim_country = {
+						add_fuel = -12000
+						add_war_support = -0.02
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_naval_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.06
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.30
+					var:actor_country = {
+						air_experience = 18
+						navy_experience = 20
+						add_war_support = 0.02
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = {
+							type = naval_base
+							damage = 4.00
+							province = var:ROOT.target_province
+						}
+						if = {
+							limit = { dockyard > 0 }
+							damage_building = {
+								type = dockyard
+								damage = 1.00
+							}
+						}
+					}
+					var:victim_country = {
+						add_fuel = -24000
+						add_war_support = -0.03
+						add_political_power = -25
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_naval_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+
+	# 3. Long-Range Morale Raid (Doolittle Raid — State Raid on Enemy Core Industrial Heartland)
+	dhge_raid_doolittle = {
+		category = dhge_classic_raids
+		days_to_prepare = 65
+		days_re_enable = 240
+		command_power = 25
+		range_factor = 2.0
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1942.1.1
+			}
+			modifier = {
+				factor = 0
+				FROM = { is_major = no }
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = tactical_bomber size > 59 }
+						has_deployed_air_force_size = { type = strategic_bomber size > 59 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						is_core_of = FROM
+						industrial_complex > 4
+					}
+				}
+			}
+			# Disjoint AI state-target priority (yield to all higher-value v2.4.0 & v2.5.0 state raids)
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+						radar_station > 1
+						dockyard > 1
+						oil > 11
+					}
+				}
+			}
+			modifier = {
+				factor = 2
+				original_tag = USA
+				FROM = { original_tag = JAP }
+				date > 1942.3.1
+			}
+		}
+
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_core_of = FROM
+				industrial_complex > 3
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_core_of = FROM
+				industrial_complex > 3
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_core_of = FROM
+				industrial_complex > 3
+			}
+		}
+
+		target_type = {
+			state = {
+				industrial_complex > 3
+			}
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_raid_doolittle
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 30 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 30 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.54
+				experience = {
+					weight = 0.20
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.08
+				}
+				air_defence = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.05
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.10
+					start_weight = -0.10
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.12
+					start_weight = -0.12
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.20
+				}
+				interception = {
+					reference = 500
+					weight = -0.22
+				}
+				intel = {
+					weight = 0.20
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.45
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.06
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = dhge_raid_doolittle_fail_tt
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.30
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.12
+					var:actor_country = {
+						air_experience = 8
+						add_war_support = 0.01
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { industrial_complex > 0 }
+							damage_building = {
+								type = industrial_complex
+								damage = 0.50
+							}
+						}
+					}
+					var:victim_country = {
+						add_war_support = -0.01
+						add_political_power = -15
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.18
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.22
+					var:actor_country = {
+						air_experience = 15
+						add_war_support = 0.03
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { industrial_complex > 0 }
+							damage_building = {
+								type = industrial_complex
+								damage = 1.00
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 0.50
+						}
+					}
+					var:victim_country = {
+						add_war_support = -0.03
+						add_political_power = -30
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.10
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.32
+					var:actor_country = {
+						air_experience = 24
+						add_war_support = 0.05
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { industrial_complex > 0 }
+							damage_building = {
+								type = industrial_complex
+								damage = 1.50
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 1.00
+						}
+					}
+					var:victim_country = {
+						add_war_support = -0.05
+						add_political_power = -50
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+
+	# 4. Low-Level Oilfield Strike (Operation Tidal Wave / Ploesti — Timed local_resources_factor disruption)
+	dhge_raid_ploesti = {
+		category = dhge_classic_raids
+		days_to_prepare = 70
+		days_re_enable = 240
+		command_power = 30
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				date < 1942.6.1
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 65
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = strategic_bomber size > 119 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 159 }
+					}
+				}
+			}
+			# Disjoint AI target priority: natural oilfields (oil > 11) with NO synthetic_refinery / fuel_silo,
+			# yielding cleanly to dhge_raid_fuel_refinery & all higher-priority state raids.
+			# FROM is_major not required so Allies can historically strike ROM (Ploesti, state 46).
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						is_core_of = FROM
+						oil > 11
+						NOT = { has_state_flag = DHGE_ploesti_oil_disrupted_flag }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+						radar_station > 1
+						dockyard > 1
+					}
+				}
+			}
+			modifier = {
+				factor = 2.5
+				OR = {
+					AND = {
+						OR = {
+							original_tag = USA
+							original_tag = ENG
+						}
+						FROM = { original_tag = ROM }
+					}
+					AND = {
+						original_tag = GER
+						FROM = { original_tag = SOV }
+					}
+				}
+			}
+		}
+
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_core_of = FROM
+				OR = {
+					oil > 11
+					synthetic_refinery > 0
+				}
+				NOT = { has_state_flag = DHGE_ploesti_oil_disrupted_flag }
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_core_of = FROM
+				OR = {
+					oil > 11
+					synthetic_refinery > 0
+				}
+				NOT = { has_state_flag = DHGE_ploesti_oil_disrupted_flag }
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_core_of = FROM
+				OR = {
+					oil > 11
+					synthetic_refinery > 0
+				}
+				NOT = { has_state_flag = DHGE_ploesti_oil_disrupted_flag }
+			}
+		}
+
+		target_type = {
+			state = {
+				OR = {
+					oil > 11
+					synthetic_refinery > 0
+				}
+				NOT = { has_state_flag = DHGE_ploesti_oil_disrupted_flag }
+			}
+		}
+		target_icon = GFX_oilfield_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_raid_ploesti
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 60 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 80 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.52
+				experience = {
+					weight = 0.20
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_defence = {
+					reference = 100.0
+					weight = 0.10
+					start_weight = -0.05
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.08
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.06
+					start_weight = -0.08
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.16
+					start_weight = -0.16
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.26
+				}
+				interception = {
+					reference = 500
+					weight = -0.24
+				}
+				intel = {
+					weight = 0.22
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.42
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.06
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = dhge_raid_ploesti_fail_tt
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.28
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.12
+					var:actor_country = {
+						air_experience = 8
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						set_state_flag = {
+							flag = DHGE_ploesti_oil_disrupted_flag
+							value = 1
+							days = 90
+						}
+						if = {
+							limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_ploesti_oil_disrupted_mod } } }
+							add_dynamic_modifier = { modifier = DHGE_ploesti_oil_disrupted_mod }
+						}
+						if = {
+							limit = { synthetic_refinery > 0 }
+							damage_building = {
+								type = synthetic_refinery
+								damage = 0.75
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 0.50
+						}
+					}
+					var:victim_country = {
+						add_fuel = -10000
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.18
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.22
+					var:actor_country = {
+						air_experience = 16
+						add_war_support = 0.01
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						set_state_flag = {
+							flag = DHGE_ploesti_oil_disrupted_flag
+							value = 1
+							days = 150
+						}
+						if = {
+							limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_ploesti_oil_disrupted_mod } } }
+							add_dynamic_modifier = { modifier = DHGE_ploesti_oil_disrupted_mod }
+						}
+						if = {
+							limit = { synthetic_refinery > 0 }
+							damage_building = {
+								type = synthetic_refinery
+								damage = 1.75
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 1.00
+						}
+					}
+					var:victim_country = {
+						add_fuel = -25000
+						add_war_support = -0.01
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.09
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.32
+					var:actor_country = {
+						air_experience = 24
+						add_war_support = 0.02
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						set_state_flag = {
+							flag = DHGE_ploesti_oil_disrupted_flag
+							value = 1
+							days = 210
+						}
+						if = {
+							limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_ploesti_oil_disrupted_mod } } }
+							add_dynamic_modifier = { modifier = DHGE_ploesti_oil_disrupted_mod }
+						}
+						if = {
+							limit = { synthetic_refinery > 0 }
+							damage_building = {
+								type = synthetic_refinery
+								damage = 2.75
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 1.75
+						}
+					}
+					var:victim_country = {
+						add_fuel = -45000
+						add_war_support = -0.02
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+}

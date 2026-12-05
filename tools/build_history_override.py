@@ -42,6 +42,20 @@ def apply_history_patches(source_bytes: bytes, spec: dict) -> bytes:
     for cid in chars:
         inject_lines.append(f"recruit_character = {cid}")
     out_text = text.replace(anchor, nl.join(inject_lines), 1)
+    for rep in spec.get("text_replacements", []):
+        old = rep["old"]
+        new = rep["new"]
+        if old not in out_text:
+            raise ValueError(
+                f"text_replacements target not found in {spec['source_relpath']}: {old!r}"
+            )
+        count = out_text.count(old)
+        if count != 1:
+            raise ValueError(
+                f"text_replacements target matched {count} times (expected 1) in "
+                f"{spec['source_relpath']}: {old!r}"
+            )
+        out_text = out_text.replace(old, new, 1)
     return out_text.encode("utf-8")
 
 

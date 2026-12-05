@@ -1,0 +1,864 @@
+# Darkest Hour: Shattered Dawn (v2.5.0) — Additive Super-Event Dispatcher (TD-02)
+# Wires all 21 previously dormant Super-Events (#06-#09, #11-#18, #20-#25, #27-#29)
+# alongside existing #01-#05, #10, #19, #26, #30-#40 for full 40/40 live coverage.
+#
+# Rules enforced:
+#   - 0 on_daily hooks; event-driven hooks fire on the exact day + O(1) TAG-scoped on_monthly_<TAG> for focus-flag paths.
+#   - Every slot guarded by a one-shot global_flag (DHGE_se_fired_XX) so it fires at most once per campaign.
+#   - All calls route through DHGE_fire_super_event_effect (5-slot queue, DHGE_SE_FIRED log, 3-state Game Rule DHGE_rule_super_events).
+#   - Semantic overlaps explicitly disambiguated:
+#       * #08 (Romanov Tsar restoration) vs #24 (White Army military/nationalist victory; excludes tsar/republic)
+#       * #10 (Yan'an Red Star, existing focus in DHGE_prc_focus.txt) vs #22 (Dawn of New China: PRC holds Beijing 608 + Nanjing 613 post-CHI collapse)
+#       * #16 (1936/37 US constitutional/political crisis, has_civil_war = no) vs #20 (Second American Civil War outbreak, has_civil_war = yes)
+
+on_actions = {
+	# Day-1 player country auto-highlight for Path Guide + dirty initialization (0 AI cost)
+	on_startup = {
+		effect = {
+			every_country = {
+				limit = { is_ai = no }
+				set_variable = { DHGE_guide_route = 0 }
+				if = { limit = { original_tag = GER } set_variable = { DHGE_guide_tab = 1 } }
+				else_if = { limit = { original_tag = SOV } set_variable = { DHGE_guide_tab = 2 } }
+				else_if = { limit = { original_tag = PRC } set_variable = { DHGE_guide_tab = 3 } }
+				else_if = { limit = { original_tag = CHI } set_variable = { DHGE_guide_tab = 4 } }
+				else_if = { limit = { original_tag = JAP } set_variable = { DHGE_guide_tab = 5 } }
+				else_if = { limit = { original_tag = USA } set_variable = { DHGE_guide_tab = 6 } }
+				else_if = { limit = { original_tag = ENG } set_variable = { DHGE_guide_tab = 7 } }
+				else_if = { limit = { original_tag = FRA } set_variable = { DHGE_guide_tab = 8 } }
+				else_if = { limit = { original_tag = ITA } set_variable = { DHGE_guide_tab = 9 } }
+				else_if = { limit = { original_tag = SPA } set_variable = { DHGE_guide_tab = 10 } }
+				else_if = { limit = { original_tag = MAN } set_variable = { DHGE_guide_tab = 11 } }
+				else_if = {
+					limit = { OR = { original_tag = SHX original_tag = GXC original_tag = YUN original_tag = SCP original_tag = GND original_tag = XIJ original_tag = QIH original_tag = NXA original_tag = TIB } }
+					set_variable = { DHGE_guide_tab = 12 }
+				}
+				else_if = {
+					limit = { OR = { original_tag = RAJ original_tag = CAN original_tag = AST original_tag = NZL original_tag = SAF original_tag = PHI original_tag = DEI original_tag = MAL original_tag = SIA original_tag = KOR original_tag = VIN } }
+					set_variable = { DHGE_guide_tab = 13 }
+				}
+				else_if = { limit = { original_tag = POL } set_variable = { DHGE_guide_tab = 14 } set_variable = { DHGE_guide_ee_sub = 1 } set_variable = { DHGE_guide_route = 1 } }
+				else_if = { limit = { original_tag = HUN } set_variable = { DHGE_guide_tab = 14 } set_variable = { DHGE_guide_ee_sub = 2 } set_variable = { DHGE_guide_route = 1 } }
+				else_if = { limit = { original_tag = ROM } set_variable = { DHGE_guide_tab = 14 } set_variable = { DHGE_guide_ee_sub = 3 } set_variable = { DHGE_guide_route = 1 } }
+				else_if = { limit = { original_tag = CZE } set_variable = { DHGE_guide_tab = 14 } set_variable = { DHGE_guide_ee_sub = 4 } set_variable = { DHGE_guide_route = 1 } }
+				else_if = { limit = { original_tag = YUG } set_variable = { DHGE_guide_tab = 14 } set_variable = { DHGE_guide_ee_sub = 5 } set_variable = { DHGE_guide_route = 1 } }
+				else_if = { limit = { original_tag = GRE } set_variable = { DHGE_guide_tab = 14 } set_variable = { DHGE_guide_ee_sub = 6 } set_variable = { DHGE_guide_route = 1 } }
+				else_if = { limit = { original_tag = FIN } set_variable = { DHGE_guide_tab = 14 } set_variable = { DHGE_guide_ee_sub = 7 } set_variable = { DHGE_guide_route = 1 } }
+				else_if = {
+					limit = { OR = { original_tag = BUL original_tag = AUS original_tag = BEL original_tag = HOL original_tag = SWE original_tag = NOR original_tag = DEN original_tag = POR original_tag = SWI original_tag = IRE original_tag = ALB original_tag = LIT original_tag = LAT original_tag = EST } }
+					set_variable = { DHGE_guide_tab = 14 }
+					set_variable = { DHGE_guide_ee_sub = 1 }
+				}
+				else_if = {
+					limit = { OR = { original_tag = BRA original_tag = ARG original_tag = MEX original_tag = TUR original_tag = PER original_tag = IRQ original_tag = EGY original_tag = SAU original_tag = ETH } }
+					set_variable = { DHGE_guide_tab = 15 }
+				}
+				else = { set_variable = { DHGE_guide_tab = 16 } }
+				add_to_variable = { DHGE_guides_dirty = 1 }
+				add_to_variable = { DHGE_sw_dirty = 1 }
+			}
+		}
+	}
+
+	# Immediate event-driven triggers on war outbreak
+	on_war = {
+		effect = {
+			# #18: Fire Across the Mediterranean (ITA at war with a major Mediterranean/European opponent)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_18 }
+					original_tag = ITA
+					date > 1936.1.1
+					OR = {
+						has_war_with = ENG
+						has_war_with = FRA
+						has_war_with = GRE
+						has_war_with = YUG
+						has_war_with = TUR
+					}
+				}
+				set_global_flag = DHGE_se_fired_18
+				set_variable = { global.DHGE_se_pending = 18 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #20: The Second American Crisis (full armed Second American Civil War; distinct from #16 pre-war crisis)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_20 }
+					original_tag = USA
+					has_civil_war = yes
+				}
+				set_global_flag = DHGE_se_fired_20
+				set_variable = { global.DHGE_se_pending = 20 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #23: The Kremlin Power Showdown (Soviet civil war outbreak)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_23 }
+					original_tag = SOV
+					has_civil_war = yes
+				}
+				set_global_flag = DHGE_se_fired_23
+				set_variable = { global.DHGE_se_pending = 23 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #29: Tempest Over the Pacific (JAP war with USA, or JAP vs ENG in Southeast Asia / post-1941)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_29 }
+					original_tag = JAP
+					OR = {
+						has_war_with = USA
+						AND = {
+							has_war_with = ENG
+							OR = {
+								has_war_with = PHI
+								has_war_with = MAL
+								has_war_with = DEI
+								date > 1941.1.1
+							}
+						}
+					}
+				}
+				set_global_flag = DHGE_se_fired_29
+				set_variable = { global.DHGE_se_pending = 29 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	# Immediate event-driven triggers on strategic state capture (FROM.FROM = state, ROOT = new controller)
+	on_state_control_changed = {
+		effect = {
+			# #21: The Protracted War of Resistance (Nanjing 613 or Hubei/Wuhan 620 falls to JAP/ally while CHI holds Chongqing 605)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_21 }
+					FROM.FROM = {
+						OR = {
+							state = 613
+							state = 620
+						}
+					}
+					ROOT = {
+						OR = {
+							original_tag = JAP
+							is_in_faction_with = JAP
+							is_subject_of = JAP
+						}
+					}
+					country_exists = CHI
+					CHI = {
+						has_war_with = JAP
+						controls_state = 605
+					}
+				}
+				set_global_flag = DHGE_se_fired_21
+				set_variable = { global.DHGE_se_pending = 21 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #22: Dawn of New China (PRC captures Beijing 608 + Nanjing 613; distinct from #10 Yan'an consolidation)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_22 }
+					FROM.FROM = {
+						OR = {
+							state = 608
+							state = 613
+						}
+					}
+					ROOT = {
+						original_tag = PRC
+						controls_state = 608
+						controls_state = 613
+						OR = {
+							NOT = { country_exists = CHI }
+							CHI = { has_capitulated = yes }
+							has_country_flag = DHGE_prc_act4_started
+						}
+					}
+				}
+				set_global_flag = DHGE_se_fired_22
+				set_variable = { global.DHGE_se_pending = 22 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	# Immediate triggers on capitulation (ROOT = capitulated country, FROM = victor)
+	on_capitulation = {
+		effect = {
+			# #22: Dawn of New China if CHI capitulates while PRC holds Beijing 608 + Nanjing 613
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_22 }
+					original_tag = CHI
+					country_exists = PRC
+					PRC = {
+						controls_state = 608
+						controls_state = 613
+					}
+				}
+				set_global_flag = DHGE_se_fired_22
+				set_variable = { global.DHGE_se_pending = 22 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #11: Awakening of the Chinese Republic if JAP or PRC capitulates to a resurgent CHI holding Nanjing/Beijing/Shanghai
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_11 }
+					OR = {
+						original_tag = JAP
+						original_tag = PRC
+					}
+					country_exists = CHI
+					CHI = {
+						controls_state = 613
+						controls_state = 608
+						controls_state = 868
+						OR = {
+							has_country_flag = DHGE_CHI_chiang_active
+							has_country_flag = DHGE_CHI_soong_active
+							has_country_flag = DHGE_CHI_liberal_active
+						}
+					}
+				}
+				set_global_flag = DHGE_se_fired_11
+				set_variable = { global.DHGE_se_pending = 11 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	# Immediate triggers on annexation (ROOT = annexer, FROM = annexed)
+	on_annex = {
+		effect = {
+			# #22: PRC annexes CHI
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_22 }
+					original_tag = PRC
+					FROM = { original_tag = CHI }
+					controls_state = 608
+					controls_state = 613
+				}
+				set_global_flag = DHGE_se_fired_22
+				set_variable = { global.DHGE_se_pending = 22 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #11: CHI annexes PRC after surviving/avoiding Japanese invasion
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_11 }
+					original_tag = CHI
+					FROM = { original_tag = PRC }
+					date > 1940.1.1
+					NOT = { has_war_with = JAP }
+					controls_state = 613
+					controls_state = 608
+					controls_state = 868
+				}
+				set_global_flag = DHGE_se_fired_11
+				set_variable = { global.DHGE_se_pending = 11 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #24: Triumph of White Russia (military/nationalist victory in Russian civil war; distinct from #08 Tsar & #09 Republic)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_24 }
+					original_tag = SOV
+					controls_state = 219
+					has_civil_war = no
+					NOT = { has_country_flag = DHGE_sov_white_path_tsar }
+					NOT = { has_country_flag = DHGE_sov_white_path_republic }
+					OR = {
+						has_country_flag = DHGE_sov_white_path_denikin
+						has_country_flag = DHGE_sov_white_path_rodzaevsky
+						has_country_flag = DHGE_SOV_white_active
+					}
+				}
+				set_global_flag = DHGE_se_fired_24
+				set_variable = { global.DHGE_se_pending = 24 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #25: The Imperial Federation upon Dominion annexation/integration
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_25 }
+					original_tag = ENG
+					OR = {
+						has_country_flag = DHGE_v3_eng_impfed_ratified
+						has_completed_focus = DHGE_ENG_imperial_federation
+						has_completed_focus = DHGE_ENG_crown_federal_constitution
+					}
+				}
+				set_global_flag = DHGE_se_fired_25
+				set_variable = { global.DHGE_se_pending = 25 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #28: Destiny of the Iberian Peninsula (SCW victor absorbs rival Spain)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_28 }
+					original_tag = SPA
+					FROM = { original_tag = SPA }
+					controls_state = 41
+					has_civil_war = no
+					date > 1936.7.1
+				}
+				set_global_flag = DHGE_se_fired_28
+				set_variable = { global.DHGE_se_pending = 28 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	# Immediate triggers on civil war resolution (ROOT = victor)
+	on_civil_war_end = {
+		effect = {
+			# #24: White Russia civil war triumph (excludes Romanov #08 and Republic #09)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_24 }
+					original_tag = SOV
+					controls_state = 219
+					NOT = { has_country_flag = DHGE_sov_white_path_tsar }
+					NOT = { has_country_flag = DHGE_sov_white_path_republic }
+					OR = {
+						has_country_flag = DHGE_sov_white_path_denikin
+						has_country_flag = DHGE_sov_white_path_rodzaevsky
+						has_country_flag = DHGE_SOV_white_active
+						NOT = { has_government = communism }
+					}
+				}
+				set_global_flag = DHGE_se_fired_24
+				set_variable = { global.DHGE_se_pending = 24 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #28: Iberian Peninsula civil war settled
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_28 }
+					original_tag = SPA
+					controls_state = 41
+					date > 1936.7.1
+				}
+				set_global_flag = DHGE_se_fired_28
+				set_variable = { global.DHGE_se_pending = 28 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	# Immediate triggers on peace conference completion (ROOT = winner)
+	on_peaceconference_ended = {
+		effect = {
+			# #11: Awakening of the Chinese Republic
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_11 }
+					original_tag = CHI
+					date > 1940.1.1
+					NOT = { has_war_with = JAP }
+					controls_state = 613
+					controls_state = 608
+					controls_state = 868
+					OR = {
+						has_global_flag = DHGE_se_fired_19
+						NOT = { country_exists = PRC }
+					}
+				}
+				set_global_flag = DHGE_se_fired_11
+				set_variable = { global.DHGE_se_pending = 11 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #22: Dawn of New China
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_22 }
+					original_tag = PRC
+					controls_state = 608
+					controls_state = 613
+					OR = {
+						NOT = { country_exists = CHI }
+						CHI = { has_capitulated = yes }
+						has_country_flag = DHGE_prc_act4_started
+					}
+				}
+				set_global_flag = DHGE_se_fired_22
+				set_variable = { global.DHGE_se_pending = 22 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #28: Iberian Peninsula postwar settlement
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_28 }
+					original_tag = SPA
+					controls_state = 41
+					has_civil_war = no
+					date > 1936.7.1
+					OR = {
+						has_country_flag = DHGE_SPA_nationalist_victory
+						has_country_flag = DHGE_SPA_republican_victory
+						has_country_flag = DHGE_SPA_v3_civil_war_settled
+						has_country_flag = DHGE_SPA_v3_postwar_unlocked
+					}
+				}
+				set_global_flag = DHGE_se_fired_28
+				set_variable = { global.DHGE_se_pending = 28 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	# Immediate event-driven triggers on ruling party / regime shift
+	on_ruling_party_change = {
+		effect = {
+			# #08: Coronation in the Kremlin (Romanov Tsar restoration; distinct from #24)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_08 }
+					original_tag = SOV
+					has_country_flag = DHGE_sov_white_path_tsar
+					NOT = { has_country_flag = DHGE_sov_white_path_denikin }
+					NOT = { has_country_flag = DHGE_sov_white_path_rodzaevsky }
+				}
+				set_global_flag = DHGE_se_fired_08
+				set_variable = { global.DHGE_se_pending = 8 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #09: Rebirth of the Russian Republic
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_09 }
+					original_tag = SOV
+					has_country_flag = DHGE_sov_white_path_republic
+				}
+				set_global_flag = DHGE_se_fired_09
+				set_variable = { global.DHGE_se_pending = 9 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #12: The Second Paris Commune
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_12 }
+					original_tag = FRA
+					has_country_flag = DHGE_FRA_commune_active
+				}
+				set_global_flag = DHGE_se_fired_12
+				set_variable = { global.DHGE_se_pending = 12 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #13: Return of the Lilies
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_13 }
+					original_tag = FRA
+					has_country_flag = DHGE_FRA_kingdom_active
+				}
+				set_global_flag = DHGE_se_fired_13
+				set_variable = { global.DHGE_se_pending = 13 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #14: The King's Party Ascendant
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_14 }
+					original_tag = ENG
+					OR = {
+						has_country_flag = DHGE_ENG_edward_active
+						has_country_flag = DHGE_ENG_path_edward
+					}
+				}
+				set_global_flag = DHGE_se_fired_14
+				set_variable = { global.DHGE_se_pending = 14 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #15: Birth of the Union of Britain
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_15 }
+					original_tag = ENG
+					OR = {
+						has_country_flag = DHGE_ENG_union_active
+						has_country_flag = DHGE_ENG_path_union
+					}
+				}
+				set_global_flag = DHGE_se_fired_15
+				set_variable = { global.DHGE_se_pending = 15 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #27: Reckoning in Palazzo Venezia
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_27 }
+					original_tag = ITA
+					OR = {
+						has_country_flag = DHGE_ITA_balbo_active
+						has_country_flag = DHGE_ITA_savoy_active
+						has_country_flag = DHGE_ITA_red_active
+						has_country_flag = DHGE_ITA_demo_active
+						has_country_flag = DHGE_ITA_rsi_active
+					}
+				}
+				set_global_flag = DHGE_se_fired_27
+				set_variable = { global.DHGE_se_pending = 27 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	# O(1) TAG-scoped monthly checks for focus-driven political path flags (matches DHGE_sd_on_actions.txt #01-#05; 0 on_daily)
+	on_monthly_SOV = {
+		effect = {
+			# #06: Triumph of the Fourth International (Trotsky)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_06 }
+					has_country_flag = DHGE_sov_path_trotsky
+				}
+				set_global_flag = DHGE_se_fired_06
+				set_variable = { global.DHGE_se_pending = 6 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #07: The Red Bonaparte of Moscow (Red Army / Tukhachevsky)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_07 }
+					has_country_flag = DHGE_sov_path_redarmy
+				}
+				set_global_flag = DHGE_se_fired_07
+				set_variable = { global.DHGE_se_pending = 7 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #08: Coronation in the Kremlin (Romanov Tsar restoration; distinct from #24)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_08 }
+					has_country_flag = DHGE_sov_white_path_tsar
+					NOT = { has_country_flag = DHGE_sov_white_path_denikin }
+					NOT = { has_country_flag = DHGE_sov_white_path_rodzaevsky }
+				}
+				set_global_flag = DHGE_se_fired_08
+				set_variable = { global.DHGE_se_pending = 8 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #09: Rebirth of the Russian Republic
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_09 }
+					has_country_flag = DHGE_sov_white_path_republic
+				}
+				set_global_flag = DHGE_se_fired_09
+				set_variable = { global.DHGE_se_pending = 9 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #23: The Kremlin Power Showdown (Bukharin/Kirov succession struggle or Soviet civil war)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_23 }
+					OR = {
+						has_civil_war = yes
+						has_country_flag = DHGE_sov_path_bukharin
+						has_country_flag = DHGE_sov_kirov_bukharin_path
+					}
+				}
+				set_global_flag = DHGE_se_fired_23
+				set_variable = { global.DHGE_se_pending = 23 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #24: Triumph of White Russia (White Army military/nationalist victory; excludes Tsar #08 & Republic #09)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_24 }
+					controls_state = 219
+					has_civil_war = no
+					NOT = { has_country_flag = DHGE_sov_white_path_tsar }
+					NOT = { has_country_flag = DHGE_sov_white_path_republic }
+					OR = {
+						has_country_flag = DHGE_sov_white_path_denikin
+						has_country_flag = DHGE_sov_white_path_rodzaevsky
+					}
+				}
+				set_global_flag = DHGE_se_fired_24
+				set_variable = { global.DHGE_se_pending = 24 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	on_monthly_CHI = {
+		effect = {
+			# #21: The Protracted War of Resistance (fallback when capital moved to Chongqing)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_21 }
+					has_war_with = JAP
+					controls_state = 605
+					OR = {
+						has_country_flag = DHGE_chi_moved_to_chongqing
+						NOT = { controls_state = 613 }
+					}
+				}
+				set_global_flag = DHGE_se_fired_21
+				set_variable = { global.DHGE_se_pending = 21 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #11: Awakening of the Chinese Republic (unified post-war Nationalist/Constitutional China)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_11 }
+					date > 1940.1.1
+					NOT = { has_war_with = JAP }
+					controls_state = 613
+					controls_state = 608
+					controls_state = 868
+					OR = {
+						has_country_flag = DHGE_CHI_chiang_active
+						has_country_flag = DHGE_CHI_soong_active
+						has_country_flag = DHGE_CHI_liberal_active
+					}
+					OR = {
+						has_global_flag = DHGE_se_fired_19
+						NOT = { country_exists = PRC }
+					}
+				}
+				set_global_flag = DHGE_se_fired_11
+				set_variable = { global.DHGE_se_pending = 11 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	on_monthly_PRC = {
+		effect = {
+			# #22: Dawn of New China (distinct from #10 Red Star Over Yan'an)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_22 }
+					controls_state = 608
+					controls_state = 613
+					OR = {
+						NOT = { country_exists = CHI }
+						CHI = { has_capitulated = yes }
+						has_country_flag = DHGE_prc_act4_started
+					}
+				}
+				set_global_flag = DHGE_se_fired_22
+				set_variable = { global.DHGE_se_pending = 22 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	on_monthly_FRA = {
+		effect = {
+			# #12: The Second Paris Commune
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_12 }
+					has_country_flag = DHGE_FRA_commune_active
+				}
+				set_global_flag = DHGE_se_fired_12
+				set_variable = { global.DHGE_se_pending = 12 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #13: Return of the Lilies
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_13 }
+					has_country_flag = DHGE_FRA_kingdom_active
+				}
+				set_global_flag = DHGE_se_fired_13
+				set_variable = { global.DHGE_se_pending = 13 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	on_monthly_ENG = {
+		effect = {
+			# #14: The King's Party Ascendant
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_14 }
+					OR = {
+						has_country_flag = DHGE_ENG_edward_active
+						has_country_flag = DHGE_ENG_path_edward
+					}
+				}
+				set_global_flag = DHGE_se_fired_14
+				set_variable = { global.DHGE_se_pending = 14 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #15: Birth of the Union of Britain
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_15 }
+					OR = {
+						has_country_flag = DHGE_ENG_union_active
+						has_country_flag = DHGE_ENG_path_union
+					}
+				}
+				set_global_flag = DHGE_se_fired_15
+				set_variable = { global.DHGE_se_pending = 15 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #25: The Imperial Federation
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_25 }
+					OR = {
+						has_country_flag = DHGE_v3_eng_impfed_ratified
+						has_completed_focus = DHGE_ENG_imperial_federation
+						has_completed_focus = DHGE_ENG_crown_federal_constitution
+					}
+				}
+				set_global_flag = DHGE_se_fired_25
+				set_variable = { global.DHGE_se_pending = 25 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	on_monthly_USA = {
+		effect = {
+			# #16: Shattering of the American Consensus (political/constitutional rupture prior to civil war; distinct from #20)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_16 }
+					has_civil_war = no
+					OR = {
+						has_country_flag = DHGE_USA_court_crisis_begun
+						has_country_flag = DHGE_USA_long_active
+						has_country_flag = DHGE_USA_macarthur_active
+						has_country_flag = DHGE_USA_asr_active
+						has_country_flag = DHGE_USA_security_active
+						has_country_flag = DHGE_USA_garner_revolt_active
+					}
+				}
+				set_global_flag = DHGE_se_fired_16
+				set_variable = { global.DHGE_se_pending = 16 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #20: The Second American Crisis (fallback for armed Second ACW)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_20 }
+					has_civil_war = yes
+				}
+				set_global_flag = DHGE_se_fired_20
+				set_variable = { global.DHGE_se_pending = 20 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	on_monthly_JAP = {
+		effect = {
+			# #17: The Showa Storm (political transformation of Empire of Japan)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_17 }
+					OR = {
+						has_country_flag = DHGE_JAP_kodoha_active
+						has_country_flag = DHGE_JAP_red_active
+						has_country_flag = DHGE_JAP_tohokai_active
+						has_country_flag = DHGE_JAP_taisho_active
+						AND = {
+							has_country_flag = DHGE_JAP_toseiha_active
+							date > 1936.2.1
+						}
+					}
+				}
+				set_global_flag = DHGE_se_fired_17
+				set_variable = { global.DHGE_se_pending = 17 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #29: Tempest Over the Pacific (fallback if joined war via faction call)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_29 }
+					OR = {
+						has_war_with = USA
+						AND = {
+							has_war_with = ENG
+							OR = {
+								has_war_with = PHI
+								has_war_with = MAL
+								has_war_with = DEI
+								date > 1941.1.1
+							}
+						}
+					}
+				}
+				set_global_flag = DHGE_se_fired_29
+				set_variable = { global.DHGE_se_pending = 29 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	on_monthly_ITA = {
+		effect = {
+			# #18: Fire Across the Mediterranean (fallback if joined war via faction call)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_18 }
+					date > 1936.1.1
+					OR = {
+						has_war_with = ENG
+						has_war_with = FRA
+						has_war_with = GRE
+						has_war_with = YUG
+						has_war_with = TUR
+					}
+				}
+				set_global_flag = DHGE_se_fired_18
+				set_variable = { global.DHGE_se_pending = 18 }
+				DHGE_fire_super_event_effect = yes
+			}
+			# #27: Reckoning in Palazzo Venezia (Grand Council showdown / regime shift)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_27 }
+					OR = {
+						has_country_flag = DHGE_ITA_balbo_active
+						has_country_flag = DHGE_ITA_savoy_active
+						has_country_flag = DHGE_ITA_red_active
+						has_country_flag = DHGE_ITA_demo_active
+						has_country_flag = DHGE_ITA_rsi_active
+					}
+				}
+				set_global_flag = DHGE_se_fired_27
+				set_variable = { global.DHGE_se_pending = 27 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+
+	on_monthly_SPA = {
+		effect = {
+			# #28: Destiny of the Iberian Peninsula (post-war or peaceful republic victory)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_fired_28 }
+					controls_state = 41
+					has_civil_war = no
+					date > 1936.7.1
+					OR = {
+						has_country_flag = DHGE_SPA_nationalist_victory
+						has_country_flag = DHGE_SPA_republican_victory
+						has_country_flag = DHGE_SPA_v3_civil_war_settled
+						has_country_flag = DHGE_SPA_v3_postwar_unlocked
+						has_country_flag = DHGE_SPA_peaceful_republic_survived
+					}
+				}
+				set_global_flag = DHGE_se_fired_28
+				set_variable = { global.DHGE_se_pending = 28 }
+				DHGE_fire_super_event_effect = yes
+			}
+		}
+	}
+}
