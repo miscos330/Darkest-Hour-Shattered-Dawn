@@ -2945,12 +2945,261 @@ class TestV230IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.3.0")
+        self.assertEqual(bsr.VERSION, "2.4.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.3.0"', desc)
+        self.assertIn('version="2.4.0"', desc)
         for fp in (repo / "mod").rglob("*.txt"):
             nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
+
+
+class TestV240IntegrationGates(unittest.TestCase):
+    """Wave B v2.4.0 integration gates: tech DAG, 12-bucket auto-research, units, SP/raids, SGUI, version."""
+
+    LOCKED_SUBUNITS = (
+        "dhge_div_hq_foot",
+        "dhge_div_hq_mot",
+        "dhge_div_hq_mech",
+        "dhge_div_hq_para",
+        "dhge_jungle_support",
+        "dhge_assault_pioneer",
+        "jaeger",
+        "jungletroop",
+        "desertinfantry",
+        "light_sp_artillery_battalion",
+        "heavy_sp_artillery_battalion",
+        "light_tank_destroyer_battalion",
+        "heavy_tank_destroyer_battalion",
+        "light_sp_anti_air_battalion",
+        "heavy_sp_anti_air_battalion",
+        "dhge_sam_battery",
+        "dhge_heli_recon",
+        "dhge_heli_medevac",
+        "dhge_heli_logistics",
+    )
+
+    LOCKED_EQUIPMENTS = (
+        "light_sp_artillery_equipment_1938",
+        "light_sp_artillery_equipment_1942",
+        "heavy_sp_artillery_equipment_1942",
+        "heavy_sp_artillery_equipment_1945",
+        "light_tank_destroyer_equipment_1939",
+        "light_tank_destroyer_equipment_1942",
+        "heavy_tank_destroyer_equipment_1943",
+        "heavy_tank_destroyer_equipment_1945",
+        "light_sp_anti_air_equipment_1939",
+        "light_sp_anti_air_equipment_1943",
+        "heavy_sp_anti_air_equipment_1943",
+        "heavy_sp_anti_air_equipment_1945",
+        "sam_equipment_1952",
+        "sam_equipment_1956",
+        "dhge_ifv_equipment_1955",
+        "dhge_mbt_equipment_1950",
+        "dhge_mbt_equipment_1956",
+        "dhge_ssn_equipment_1956",
+    )
+
+    EXPECTED_SP_PROJECTS = (
+        "sp_dhge_proximity_fuze",
+        "sp_dhge_radar_chain",
+        "sp_dhge_jet_turbine",
+        "sp_dhge_heavy_water_reactor",
+        "sp_dhge_thermonuclear_device",
+        "sp_dhge_ballistic_missile",
+        "sp_dhge_nuclear_submarine",
+        "sp_dhge_sam_network",
+        "sp_dhge_utility_helicopter",
+    )
+
+    EXPECTED_RAIDS = (
+        "dhge_raid_ruhr_dams",
+        "dhge_raid_heavy_water",
+        "dhge_raid_uboat_pens",
+        "dhge_raid_radar_station",
+        "dhge_raid_fuel_refinery",
+    )
+
+    def test_v240_tech_count_and_zero_dag_cycles(self) -> None:
+        from collections import defaultdict, deque
+
+        import extract_dh_catalog as edc
+
+        repo = Path(__file__).resolve().parent.parent
+        base_dir = repo / "release_standalone" / "ShatteredDawn"
+        mod_dir = repo / "mod"
+        if base_dir.is_dir():
+            techs = edc.extract_technologies(base_dir, mod_dir=mod_dir)
+        else:
+            techs = json.loads((repo / "baseline" / "dh_catalog.json").read_text(encoding="utf-8"))["technologies"]
+
+        self.assertEqual(len(techs), 681)
+        indeg = {tid: 0 for tid in techs}
+        children: dict[str, list[str]] = defaultdict(list)
+        for tid, info in techs.items():
+            for pre in info.get("prerequisites") or []:
+                if pre in techs:
+                    children[pre].append(tid)
+                    indeg[tid] += 1
+        q = deque(tid for tid, d in indeg.items() if d == 0)
+        visited = 0
+        while q:
+            cur = q.popleft()
+            visited += 1
+            for nxt in children[cur]:
+                indeg[nxt] -= 1
+                if indeg[nxt] == 0:
+                    q.append(nxt)
+        self.assertEqual(visited, 681, f"DAG cycle detected: {681 - visited} nodes stuck")
+
+        # Verify DHGE_SSN_Nuclear_Submarine_1956 wraps sub_visibility inside submarine = { ... }
+        sea_txt = (mod_dir / "common" / "technologies" / "SEA_Screens.txt").read_text(encoding="utf-8")
+        self.assertNotRegex(sea_txt, r"(?m)^\t\tsub_visibility\s*=")
+        self.assertRegex(sea_txt, r"submarine\s*=\s*\{\s*sub_visibility\s*=\s*-0\.10\s*\}")
+
+    def test_v240_gen_auto_research_12_domains_and_bucket_cap(self) -> None:
+        import re
+
+        import gen_auto_research as gar
+
+        repo = Path(__file__).resolve().parent.parent
+        self.assertEqual(gar.BASE_TECH_COST_DAYS, 90.0)
+        self.assertLessEqual(gar.BUCKET_SIZE, 50)
+        self.assertEqual(gar.DOMAIN_COUNT, 12)
+        self.assertEqual(len(gar.FILE_TO_DOMAIN), 12)
+        self.assertEqual(set(gar.FILE_TO_DOMAIN.values()), set(range(1, 13)))
+
+        manifest = json.loads((repo / "baseline" / "auto_research_manifest.json").read_text(encoding="utf-8"))
+        st = manifest["stats"]
+        self.assertEqual(st["total_catalog"], 681)
+        self.assertEqual(st["eligible"], 655)
+        self.assertEqual(st["skipped_xor"], 0)
+        self.assertEqual(st["self_loops_cleaned"], 0)
+        self.assertEqual(st["domain_count"], 12)
+        self.assertLessEqual(st["bucket_size"], 50)
+
+        gen_txt = (repo / "mod" / "common" / "scripted_effects" / "DHGE_auto_research_gen_effects.txt").read_text(
+            encoding="utf-8"
+        )
+        caller_txt = (repo / "mod" / "common" / "scripted_effects" / "DHGE_auto_research_effects.txt").read_text(
+            encoding="utf-8"
+        )
+        for d in range(1, 13):
+            self.assertIn(f"DHGE_ar_pick_b{d}_normal = {{", gen_txt)
+            self.assertIn(f"DHGE_ar_pick_b{d}_normal = yes", caller_txt)
+
+        cur_chain = 0
+        max_chain = 0
+        for line in gen_txt.splitlines():
+            s = line.lstrip()
+            if s.startswith("if = {") and "DHGE_ar_pid = 0" not in s and "greater_than_or_equals" not in s:
+                cur_chain = 1
+            elif s.startswith("else_if = {") and "greater_than_or_equals" not in s:
+                cur_chain += 1
+            elif s == "}":
+                cur_chain = 0
+            if cur_chain > max_chain:
+                max_chain = cur_chain
+        self.assertLessEqual(max_chain, 50, f"Auto-research if/else_if leaf chain exceeded 50: {max_chain}")
+
+    def test_v240_locked_subunits_and_equipments_present_and_unlocked(self) -> None:
+        import extract_dh_catalog as edc
+
+        repo = Path(__file__).resolve().parent.parent
+        mod_dir = repo / "mod"
+        self.assertEqual(len(self.LOCKED_SUBUNITS), 19)
+        self.assertEqual(len(self.LOCKED_EQUIPMENTS), 18)
+
+        subunits = edc.extract_sub_units(mod_dir)
+        equipments = edc.extract_equipments(mod_dir)
+        techs = edc.extract_technologies(mod_dir)
+
+        unlocked_sub = {s for info in techs.values() for s in info.get("enable_subunits", [])}
+        unlocked_eq = {e for info in techs.values() for e in info.get("enable_equipments", [])}
+
+        missing_su = [s for s in self.LOCKED_SUBUNITS if s not in subunits]
+        missing_eq = [e for e in self.LOCKED_EQUIPMENTS if e not in equipments]
+        unwired_su = [s for s in self.LOCKED_SUBUNITS if s not in unlocked_sub]
+        unwired_eq = [e for e in self.LOCKED_EQUIPMENTS if e not in unlocked_eq]
+        self.assertEqual(missing_su, [], f"Missing locked subunits: {missing_su}")
+        self.assertEqual(missing_eq, [], f"Missing locked equipments: {missing_eq}")
+        self.assertEqual(unwired_su, [], f"Subunits not unlocked by tech: {unwired_su}")
+        self.assertEqual(unwired_eq, [], f"Equipments not unlocked by tech: {unwired_eq}")
+
+    def test_v240_check_mod_allowlists_and_strict_sgui(self) -> None:
+        from check_mod import ALLOWED_COLLISION_PATHS, SGUI_V220_STRICT_FILES
+
+        self.assertIn("DHGE_htd_presets_gui.txt", SGUI_V220_STRICT_FILES)
+        for rel in (
+            "common/technologies/air_heavy_aircraft.txt",
+            "common/technologies/air_light_aircraft.txt",
+            "common/technologies/land_armor.txt",
+            "common/technologies/land_artillery.txt",
+            "common/technologies/land_infantry.txt",
+            "common/technologies/land_special_forces.txt",
+            "common/technologies/land_support_companies.txt",
+            "common/technologies/rocketry_and_nuclear.txt",
+            "common/units/unit_anit_tank.txt",
+            "common/units/unit_anti_air.txt",
+            "common/units/equipment/land_artillery.txt",
+            "common/units/equipment/land_armor_medium.txt",
+            "common/units/equipment/land_armor_heavy_super.txt",
+            "common/units/equipment/zzz_dhge_v240_postwar_tiers_eq.txt",
+        ):
+            self.assertIn(rel, ALLOWED_COLLISION_PATHS)
+
+    def test_v240_doctrine_special_projects_and_raids_present(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod_dir = repo / "mod"
+
+        gd_txt = (mod_dir / "common" / "doctrines" / "grand_doctrines" / "DHGE_v240_land_grand_doctrines.txt").read_text(
+            encoding="utf-8"
+        )
+        self.assertRegex(gd_txt, r"(?m)^guerilla_warfare\s*=\s*\{")
+
+        sp_const = (mod_dir / "common" / "script_constants" / "DHGE_v240_sp_constants.txt").read_text(encoding="utf-8")
+        self.assertRegex(sp_const, r"(?m)^sp_complexity\s*=\s*\{")
+        for tier in ("small", "medium", "large", "insane"):
+            self.assertRegex(sp_const, rf"(?m)^\t{tier}\s*=\s*\{{")
+
+        sp_txt = (mod_dir / "common" / "special_projects" / "projects" / "DHGE_v240_projects.txt").read_text(
+            encoding="utf-8"
+        )
+        found_sp = re.findall(r"(?m)^(sp_dhge_[a-z0-9_]+)\s*=\s*\{", sp_txt)
+        self.assertEqual(len(found_sp), 9)
+        self.assertEqual(set(found_sp), set(self.EXPECTED_SP_PROJECTS))
+        self.assertNotIn("complexity = {", sp_txt)
+        self.assertEqual(len(re.findall(r"(?m)^\tcomplexity\s*=\s*sp_complexity\.(small|medium|large|insane)\b", sp_txt)), 9)
+
+        raids_txt = (mod_dir / "common" / "raids" / "DHGE_v240_raids.txt").read_text(encoding="utf-8")
+        found_raids = re.findall(r"(?m)^\t(dhge_raid_[a-z0-9_]+)\s*=\s*\{", raids_txt)
+        self.assertEqual(len(found_raids), 5)
+        self.assertEqual(set(found_raids), set(self.EXPECTED_RAIDS))
+
+    def test_v240_version_parity_and_yml_bom(self) -> None:
+        import build_standalone_release as bsr
+
+        repo = Path(__file__).resolve().parent.parent
+        self.assertEqual(bsr.VERSION, "2.4.0")
+        desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
+        self.assertIn('version="2.4.0"', desc)
+
+        for rel in (
+            "mod/localisation/english/DHGE_cosmetic_l_english.yml",
+            "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml",
+            "mod/localisation/english/DHGE_redux_ui_l_english.yml",
+            "mod/localisation/simp_chinese/DHGE_redux_ui_l_simp_chinese.yml",
+            "mod/localisation/english/DHGE_startup_l_english.yml",
+            "mod/localisation/simp_chinese/DHGE_startup_l_simp_chinese.yml",
+            "mod/localisation/english/replace/zzz_DHGE_frontend_replace_l_english.yml",
+            "mod/localisation/simp_chinese/replace/zzz_DHGE_frontend_replace_l_simp_chinese.yml",
+        ):
+            raw = (repo / rel).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
+            text = raw[3:].decode("utf-8")
+            self.assertIn("v2.4.0", text, f"Missing v2.4.0 banner in {rel}")
+            self.assertNotIn("v2.3.0", text, f"Stale v2.3.0 banner in {rel}")
 
 
 if __name__ == "__main__":

@@ -90,6 +90,8 @@ SGUI_V220_STRICT_FILES = frozenset(
         "DHGE_usa_contracts_gui.txt",
         "DHGE_construction_speed_gui.txt",
         "DHGE_state_transfer_gui.txt",
+        # v2.4.0 HTD Historical Blueprint Presets strict dirty-guard GUI
+        "DHGE_htd_presets_gui.txt",
     }
 )
 SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v300_")
@@ -278,6 +280,22 @@ ALLOWED_COLLISION_PATHS = {
     "common/scripted_effects/_subject_manager_scripted_effects.txt",
     "common/scripted_localisation/_subject_manager_scripted_localisation.txt",
     "common/continuous_focus/generic.txt",
+    # v2.4.0 Track 1 (Tech Tree Expansion) DH-base overrides (8 additional files; 4 + countrytechtreeview.gui listed in v2.1.0 above)
+    "common/technologies/air_heavy_aircraft.txt",
+    "common/technologies/air_light_aircraft.txt",
+    "common/technologies/land_armor.txt",
+    "common/technologies/land_artillery.txt",
+    "common/technologies/land_infantry.txt",
+    "common/technologies/land_special_forces.txt",
+    "common/technologies/land_support_companies.txt",
+    "common/technologies/rocketry_and_nuclear.txt",
+    # v2.4.0 Track 2 (Units & Combat Rebalance) DH-base overrides (5 files) + load-order suffix file
+    "common/units/unit_anit_tank.txt",
+    "common/units/unit_anti_air.txt",
+    "common/units/equipment/land_artillery.txt",
+    "common/units/equipment/land_armor_medium.txt",
+    "common/units/equipment/land_armor_heavy_super.txt",
+    "common/units/equipment/zzz_dhge_v240_postwar_tiers_eq.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -970,7 +988,7 @@ def check_mod(
     valid_subunits: set[str] = set()
     if (dh_dir / "common" / "units").is_dir():
         for uf in (dh_dir / "common" / "units").glob("*.txt"):
-            if is_standalone_base and uf.name.lower().startswith("dhge_"):
+            if is_standalone_base and uf.name.lower().startswith(("dhge_", "zzz_dhge_")):
                 continue
             for m_su in re.finditer(r"^\t([a-z][a-z0-9_]+)\s*=\s*\{", uf.read_text(encoding="utf-8", errors="ignore"), re.M):
                 valid_subunits.add(m_su.group(1))
@@ -1009,28 +1027,32 @@ def check_mod(
                             valid_sub_ideologies.add(tok_m.group(1))
                         d_in += 1
     valid_equipment_ids: set[str] = set()
-    if (dh_dir / "common" / "units" / "equipment").is_dir():
-        for efp in (dh_dir / "common" / "units" / "equipment").rglob("*.txt"):
-            if is_standalone_base and efp.name.lower().startswith("dhge_"):
-                continue
-            etxt = re.sub(r"#[^\n]*", "", efp.read_text(encoding="utf-8-sig", errors="ignore"))
-            m_eq_root = re.search(r"\bequipments\s*=\s*\{", etxt)
-            if not m_eq_root:
-                continue
-            body_eq = etxt[m_eq_root.end():]
-            d_in = 0
-            for tok_m in re.finditer(r"([A-Za-z0-9_]+)\s*=\s*\{|\{|\}", body_eq):
-                s_tok = tok_m.group(0)
-                if s_tok == "{":
-                    d_in += 1
-                elif s_tok == "}":
-                    d_in -= 1
-                    if d_in < 0:
-                        break
-                else:
-                    if d_in == 0:
-                        valid_equipment_ids.add(tok_m.group(1))
-                    d_in += 1
+    for eq_root, is_dh_eq in (
+        (dh_dir / "common" / "units" / "equipment", True),
+        (mod_dir / "common" / "units" / "equipment", False),
+    ):
+        if eq_root.is_dir():
+            for efp in eq_root.rglob("*.txt"):
+                if is_dh_eq and is_standalone_base and efp.name.lower().startswith(("dhge_", "zzz_dhge_")):
+                    continue
+                etxt = re.sub(r"#[^\n]*", "", efp.read_text(encoding="utf-8-sig", errors="ignore"))
+                m_eq_root = re.search(r"\bequipments\s*=\s*\{", etxt)
+                if not m_eq_root:
+                    continue
+                body_eq = etxt[m_eq_root.end():]
+                d_in = 0
+                for tok_m in re.finditer(r"([A-Za-z0-9_]+)\s*=\s*\{|\{|\}", body_eq):
+                    s_tok = tok_m.group(0)
+                    if s_tok == "{":
+                        d_in += 1
+                    elif s_tok == "}":
+                        d_in -= 1
+                        if d_in < 0:
+                            break
+                    else:
+                        if d_in == 0:
+                            valid_equipment_ids.add(tok_m.group(1))
+                        d_in += 1
     # Index recruited characters and DHGE advisor idea_tokens
     recruited_chars: set[str] = set()
     for r_dir in (

@@ -1,0 +1,1264 @@
+# Darkest Hour: Shattered Dawn v2.4.0 — 5 Curated Classic WW2 Strategic Air Raids
+# All equipment type tokens verified against release_standalone/ShatteredDawn/common/units/equipment/AIR_*.txt:
+#   strategic_bomber (strat_bomber_equipment)
+#   tactical_bomber  (tac_bomber_equipment)
+#   naval_bomber     (nav_bomber_equipment / cv_nav_bomber_equipment)
+#   cas              (Attacker_equipment / fighter_bomber_equipment)
+# All building keys verified against mod/common/buildings/00_buildings.txt.
+# Reuses DHGE_blow_hydro_dam_state_effect (applies DHGE_dam_blown_mod + 270d DHGE_dam_blown_flag).
+
+types = {
+	# 1. Hydroelectric Dam Buster Strike (Operation Chastise / Ruhr Dams)
+	dhge_raid_ruhr_dams = {
+		category = dhge_classic_raids
+		days_to_prepare = 60
+		days_re_enable = 180
+		command_power = 25
+		ai_min_success_chance = 0.40
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				date < 1940.1.1
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 3
+				original_tag = ENG
+				FROM = { original_tag = GER }
+				date > 1942.6.1
+			}
+		}
+
+		allowed = { }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+		}
+		available = {
+			has_war_with = FROM
+		}
+		launchable = {
+			has_war_with = FROM
+		}
+
+		target_type = {
+			state = {
+				hydro_power > 0
+				NOT = { has_state_flag = DHGE_dam_blown_flag }
+			}
+		}
+		target_icon = GFX_dam_icon
+		custom_map_icon = GFX_raid_type_icon_dam_bombing_raid
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 40 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 60 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = {
+					weight = 0.20
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.08
+				}
+				air_defence = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.05
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.05
+					start_weight = -0.08
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.15
+					start_weight = -0.15
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.22
+				}
+				interception = {
+					reference = 500
+					weight = -0.20
+				}
+				intel = {
+					weight = 0.20
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.40
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = dhge_raid_ruhr_dams_fail_tt
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.25
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.10
+					var:actor_country = {
+						air_experience = 5
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { hydro_power > 0 }
+							damage_building = {
+								type = hydro_power
+								damage = 0.50
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 0.50
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.15
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.20
+					var:actor_country = {
+						air_experience = 12
+						add_war_support = 0.01
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						DHGE_blow_hydro_dam_state_effect = yes
+						damage_building = {
+							type = infrastructure
+							damage = 1.00
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.08
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.30
+					var:actor_country = {
+						air_experience = 20
+						add_war_support = 0.02
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						DHGE_blow_hydro_dam_state_effect = yes
+						damage_building = {
+							type = infrastructure
+							damage = 2.00
+						}
+						if = {
+							limit = { industrial_complex > 0 }
+							damage_building = {
+								type = industrial_complex
+								damage = 1.00
+							}
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+
+	# 2. Heavy Water & Nuclear Facility Strike (Operation Gunnerside / Vemork)
+	dhge_raid_heavy_water = {
+		category = dhge_classic_raids
+		days_to_prepare = 75
+		days_re_enable = 180
+		command_power = 30
+		ai_min_success_chance = 0.40
+
+		ai_will_do = {
+			base = 2
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+		}
+
+		allowed = { }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+		}
+		available = {
+			has_war_with = FROM
+		}
+		launchable = {
+			has_war_with = FROM
+		}
+
+		target_type = {
+			state = {
+				OR = {
+					nuclear_reactor > 0
+					nuclear_reactor_heavy_water > 0
+					any_province_building_level = {
+						province = { all_provinces = yes }
+						building = nuclear_facility
+						level > 0
+					}
+				}
+			}
+		}
+		target_icon = GFX_facility_icon
+		custom_map_icon = GFX_raid_type_icon_facility_raid_nuclear_facility
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 40 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 50 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = {
+					weight = 0.20
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.08
+				}
+				air_defence = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.05
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.05
+					start_weight = -0.08
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.15
+					start_weight = -0.15
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.25
+				}
+				interception = {
+					reference = 500
+					weight = -0.20
+				}
+				intel = {
+					weight = 0.25
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.35
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = dhge_raid_heavy_water_fail_tt
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.22
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.10
+					var:actor_country = {
+						air_experience = 6
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { nuclear_reactor > 0 }
+							damage_building = {
+								type = nuclear_reactor
+								damage = 0.30
+							}
+						}
+						if = {
+							limit = { nuclear_reactor_heavy_water > 0 }
+							damage_building = {
+								type = nuclear_reactor_heavy_water
+								damage = 0.35
+							}
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 0.40
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.12
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.20
+					var:actor_country = {
+						air_experience = 15
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { nuclear_reactor > 0 }
+							damage_building = {
+								type = nuclear_reactor
+								damage = 0.65
+							}
+						}
+						if = {
+							limit = { nuclear_reactor_heavy_water > 0 }
+							damage_building = {
+								type = nuclear_reactor_heavy_water
+								damage = 0.75
+							}
+						}
+						if = {
+							limit = {
+								any_province_building_level = {
+									province = { all_provinces = yes }
+									building = nuclear_facility
+									level > 0
+								}
+							}
+							damage_building = {
+								type = nuclear_facility
+								damage = 0.40
+							}
+						}
+					}
+					var:victim_country = {
+						add_political_power = -25
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.06
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.30
+					var:actor_country = {
+						air_experience = 25
+						add_war_support = 0.02
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { nuclear_reactor > 0 }
+							damage_building = {
+								type = nuclear_reactor
+								damage = 1.00
+							}
+						}
+						if = {
+							limit = { nuclear_reactor_heavy_water > 0 }
+							damage_building = {
+								type = nuclear_reactor_heavy_water
+								damage = 1.00
+							}
+						}
+						if = {
+							limit = {
+								any_province_building_level = {
+									province = { all_provinces = yes }
+									building = nuclear_facility
+									level > 0
+								}
+							}
+							damage_building = {
+								type = nuclear_facility
+								damage = 0.80
+							}
+						}
+					}
+					var:victim_country = {
+						add_political_power = -50
+						add_war_support = -0.02
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+
+	# 3. U-Boat Pens & Naval Dockyard Strike (Brest / Lorient / St. Nazaire)
+	dhge_raid_uboat_pens = {
+		category = dhge_classic_raids
+		days_to_prepare = 50
+		days_re_enable = 120
+		command_power = 20
+		ai_min_success_chance = 0.40
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 2
+				OR = {
+					original_tag = ENG
+					original_tag = USA
+				}
+				FROM = { original_tag = GER }
+			}
+		}
+
+		allowed = { }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+		}
+		available = {
+			has_war_with = FROM
+		}
+		launchable = {
+			has_war_with = FROM
+		}
+
+		target_type = {
+			building = {
+				type = naval_base
+				level = { min = 4 }
+			}
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_commando_port_raid
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 50 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 60 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { naval_bomber }
+				amount = { min = 60 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.60
+				experience = {
+					weight = 0.15
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_defence = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.05
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.08
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.05
+					start_weight = -0.08
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.15
+					start_weight = -0.15
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.22
+				}
+				interception = {
+					reference = 500
+					weight = -0.20
+				}
+				intel = {
+					weight = 0.18
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.32
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = {
+							type = naval_base
+							damage = 0.25
+							province = var:ROOT.target_province
+						}
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.20
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.10
+					var:actor_country = {
+						air_experience = 5
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = {
+							type = naval_base
+							damage = 1.00
+							province = var:ROOT.target_province
+						}
+						if = {
+							limit = { dockyard > 0 }
+							damage_building = {
+								type = dockyard
+								damage = 0.50
+							}
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.12
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.18
+					var:actor_country = {
+						air_experience = 10
+						navy_experience = 5
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = {
+							type = naval_base
+							damage = 2.00
+							province = var:ROOT.target_province
+						}
+						if = {
+							limit = { dockyard > 0 }
+							damage_building = {
+								type = dockyard
+								damage = 1.50
+							}
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.06
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.25
+					var:actor_country = {
+						air_experience = 16
+						navy_experience = 10
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = {
+							type = naval_base
+							damage = 3.50
+							province = var:ROOT.target_province
+						}
+						if = {
+							limit = { dockyard > 0 }
+							damage_building = {
+								type = dockyard
+								damage = 2.50
+							}
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+
+	# 4. Radar Station & Air Research Facility Strike (Chain Home / Bruneval)
+	dhge_raid_radar_station = {
+		category = dhge_classic_raids
+		days_to_prepare = 40
+		days_re_enable = 120
+		command_power = 15
+		ai_min_success_chance = 0.40
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+		}
+
+		allowed = { }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+		}
+		available = {
+			has_war_with = FROM
+		}
+		launchable = {
+			has_war_with = FROM
+		}
+
+		target_type = {
+			state = {
+				OR = {
+					radar_station > 0
+					any_province_building_level = {
+						province = { all_provinces = yes }
+						building = air_facility
+						level > 0
+					}
+				}
+			}
+		}
+		target_icon = GFX_facility_icon
+		custom_map_icon = GFX_raid_type_icon_airfield_raid
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { cas }
+				amount = { min = 40 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 40 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.62
+				experience = {
+					weight = 0.18
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.12
+					start_weight = -0.08
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.05
+					start_weight = -0.08
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.18
+					start_weight = -0.18
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.20
+				}
+				interception = {
+					reference = 400
+					weight = -0.22
+				}
+				intel = {
+					weight = 0.20
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.18
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.30
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = dhge_raid_radar_station_fail_tt
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.18
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.10
+					var:actor_country = {
+						air_experience = 5
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { radar_station > 0 }
+							damage_building = {
+								type = radar_station
+								damage = 0.60
+							}
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.10
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.18
+					var:actor_country = {
+						air_experience = 10
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { radar_station > 0 }
+							damage_building = {
+								type = radar_station
+								damage = 1.50
+							}
+						}
+						if = {
+							limit = {
+								any_province_building_level = {
+									province = { all_provinces = yes }
+									building = air_facility
+									level > 0
+								}
+							}
+							damage_building = {
+								type = air_facility
+								damage = 0.45
+							}
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.05
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.25
+					var:actor_country = {
+						air_experience = 15
+						add_tech_bonus = {
+							name = dhge_raid_radar_station
+							bonus = 0.15
+							uses = 1
+							category = radar_tech
+						}
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { radar_station > 0 }
+							damage_building = {
+								type = radar_station
+								damage = 2.50
+							}
+						}
+						if = {
+							limit = {
+								any_province_building_level = {
+									province = { all_provinces = yes }
+									building = air_facility
+									level > 0
+								}
+							}
+							damage_building = {
+								type = air_facility
+								damage = 0.80
+							}
+						}
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_2_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+
+	# 5. Synthetic Fuel Refinery & Depot Strike (Leuna / Ploesti)
+	dhge_raid_fuel_refinery = {
+		category = dhge_classic_raids
+		days_to_prepare = 55
+		days_re_enable = 150
+		command_power = 20
+		ai_min_success_chance = 0.40
+
+		ai_will_do = {
+			base = 1.5
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 2.5
+				OR = {
+					original_tag = USA
+					original_tag = ENG
+				}
+				FROM = {
+					OR = {
+						original_tag = GER
+						original_tag = ROM
+					}
+				}
+			}
+		}
+
+		allowed = { }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+		}
+		available = {
+			has_war_with = FROM
+		}
+		launchable = {
+			has_war_with = FROM
+		}
+
+		target_type = {
+			state = {
+				OR = {
+					synthetic_refinery > 0
+					fuel_silo > 0
+				}
+			}
+		}
+		target_icon = GFX_oilfield_target_icon
+		custom_map_icon = GFX_raid_type_icon_oilfield_raid
+		launch_sound = raid_launch_air
+
+		arrow = {
+			type = air
+		}
+		starting_point = {
+			types = { air_base }
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 50 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 60 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.58
+				experience = {
+					weight = 0.18
+					start_weight = -0.15
+					reference = 1.0
+				}
+				air_defence = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.05
+				}
+				air_agility = {
+					reference = 100.0
+					weight = 0.08
+					start_weight = -0.08
+				}
+				reliability = {
+					reference = 1.0
+					weight = 0.05
+					start_weight = -0.08
+				}
+				air_superiority = {
+					reference = 1.0
+					weight = 0.16
+					start_weight = -0.16
+				}
+				anti_air = {
+					reference = 5
+					weight = -0.24
+				}
+				interception = {
+					reference = 500
+					weight = -0.22
+				}
+				intel = {
+					weight = 0.20
+					reference = 100
+				}
+			}
+			critical = {
+				base = 0.15
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.35
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = dhge_raid_fuel_refinery_fail_tt
+					}
+				}
+				visual_effect = {
+					entity = "raid_failed_entity"
+					animation = "attack"
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.22
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.10
+					var:actor_country = {
+						air_experience = 6
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { synthetic_refinery > 0 }
+							damage_building = {
+								type = synthetic_refinery
+								damage = 0.60
+							}
+						}
+						if = {
+							limit = { fuel_silo > 0 }
+							damage_building = {
+								type = fuel_silo
+								damage = 0.60
+							}
+						}
+					}
+					var:victim_country = {
+						add_fuel = -5000
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_limited_success_entity"
+					animation = "attack"
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.12
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.20
+					var:actor_country = {
+						air_experience = 12
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { synthetic_refinery > 0 }
+							damage_building = {
+								type = synthetic_refinery
+								damage = 1.50
+							}
+						}
+						if = {
+							limit = { fuel_silo > 0 }
+							damage_building = {
+								type = fuel_silo
+								damage = 1.50
+							}
+						}
+					}
+					var:victim_country = {
+						add_fuel = -15000
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_success_entity"
+					animation = "attack"
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.06
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.28
+					var:actor_country = {
+						air_experience = 18
+						add_war_support = 0.01
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { synthetic_refinery > 0 }
+							damage_building = {
+								type = synthetic_refinery
+								damage = 2.50
+							}
+						}
+						if = {
+							limit = { fuel_silo > 0 }
+							damage_building = {
+								type = fuel_silo
+								damage = 2.50
+							}
+						}
+					}
+					var:victim_country = {
+						add_fuel = -30000
+					}
+				}
+				visual_effect = {
+					entity = "air_raids_1_critical_success_entity"
+					animation = "attack"
+				}
+			}
+		}
+	}
+}

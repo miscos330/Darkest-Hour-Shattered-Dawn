@@ -36,9 +36,11 @@ BASE_TECH_COST_DAYS = 90.0
 AHEAD1_COST_MULT = 2.8
 BUCKET_SIZE = 50
 
-# 8 domain buckets:
-# 1=Industry/Energy, 2=Electronics/Radar/Trains, 3=Land Infantry, 4=Land Artillery/AT/AA,
-# 5=Land Armor/Mot/Mech, 6=Support & Special Forces, 7=Air & Rocketry, 8=Naval
+# 12 domain buckets (v2.4.0 — 1:1 with the 12 visible tech files, chunked <= BUCKET_SIZE = 50):
+# 1=Industry/Resources, 2=Electronics/Radar/Rail, 3=Land Infantry, 4=Land Artillery/AT/AA/SAM,
+# 5=Land Armor/Mot/Mech, 6=Support Companies, 7=Special Forces, 8=Light Aircraft,
+# 9=Heavy Aircraft, 10=Rocketry & Nuclear, 11=Naval Screens & Subs, 12=Naval Capital Ships
+DOMAIN_COUNT = 12
 FILE_TO_DOMAIN: dict[str, int] = {
     "Industry_And_Resources.txt": 1,
     "Electronics.txt": 2,
@@ -46,12 +48,12 @@ FILE_TO_DOMAIN: dict[str, int] = {
     "LAND_Artillery.txt": 4,
     "LAND_Armor.txt": 5,
     "LAND_Support_Companies.txt": 6,
-    "LAND_Special_Forces.txt": 6,
-    "AIR_Light_Aircraft.txt": 7,
-    "AIR_Heavy_Aircraft.txt": 7,
-    "Rocketry_And_Nuclear.txt": 7,
-    "SEA_Screens.txt": 8,
-    "SEA_Capital_Ships.txt": 8,
+    "LAND_Special_Forces.txt": 7,
+    "AIR_Light_Aircraft.txt": 8,
+    "AIR_Heavy_Aircraft.txt": 9,
+    "Rocketry_And_Nuclear.txt": 10,
+    "SEA_Screens.txt": 11,
+    "SEA_Capital_Ships.txt": 12,
 }
 
 # Verified DH 1.1.1.6 strategic XOR techs -> policy trigger condition.
@@ -89,6 +91,10 @@ HIGH_ROI_TECH_PREFIXES = (
     "APC_",
     "Fighter_19",
     "Attacker_19",
+    "DHGE_MBT_Gen",
+    "DHGE_SAM_Battery_",
+    "DHGE_IFV_",
+    "DHGE_SSN_",
 )
 
 CORE_SUPPORT_TECHS = {
@@ -352,6 +358,7 @@ def select_eligible_techs(
     for idx, item in enumerate(eligible, 1):
         item["num_id"] = idx
 
+    domain_counts = {str(d): sum(1 for x in eligible if x["domain"] == d) for d in range(1, DOMAIN_COUNT + 1)}
     stats = {
         "total_catalog": len(techs_map),
         "eligible": len(eligible),
@@ -361,6 +368,9 @@ def select_eligible_techs(
         "skipped_allow": skipped_allow,
         "skipped_no_cost": skipped_no_cost,
         "self_loops_cleaned": self_loops,
+        "domain_count": DOMAIN_COUNT,
+        "bucket_size": BUCKET_SIZE,
+        "domain_counts": domain_counts,
     }
     return eligible, stats
 
@@ -425,32 +435,59 @@ def _emit_compact_picker(
         "\tset_temp_variable = { DHGE_ar_pid = 0 }",
         "\tset_temp_variable = { DHGE_ar_pc = 0 }",
     ]
-    for idx, item in enumerate(items):
-        kw = "if" if idx == 0 else "else_if"
-        tid = item["tech_id"]
-        nid = item["num_id"]
-        cost = int(math.ceil(item["base_days"] * cost_mult))
-        gate = _date_gate_inline(item["start_year"], date_mode)
-        xcond = f"{item['xor_cond']} " if item.get("xor_cond") else ""
-        lines.append(
-            f"\t{kw} = {{ limit = {{ "
-            f"NOT = {{ has_tech = {tid} }} "
-            f"NOT = {{ is_researching_technology = {tid} }} "
-            f"NOT = {{ check_variable = {{ DHGE_ar_x1 = {nid} }} }} "
-            f"NOT = {{ check_variable = {{ DHGE_ar_x2 = {nid} }} }} "
-            f"NOT = {{ check_variable = {{ DHGE_ar_x3 = {nid} }} }} "
-            f"{xcond}{gate}can_research = {tid} }} "
-            f"set_temp_variable = {{ DHGE_ar_pid = {nid} }} "
-            f"set_temp_variable = {{ DHGE_ar_pc = {cost} }} }}"
-        )
+    if len(items) <= BUCKET_SIZE:
+        for idx, item in enumerate(items):
+            kw = "if" if idx == 0 else "else_if"
+            tid = item["tech_id"]
+            nid = item["num_id"]
+            cost = int(math.ceil(item["base_days"] * cost_mult))
+            gate = _date_gate_inline(item["start_year"], date_mode)
+            xcond = f"{item['xor_cond']} " if item.get("xor_cond") else ""
+            lines.append(
+                f"\t{kw} = {{ limit = {{ "
+                f"NOT = {{ has_tech = {tid} }} "
+                f"NOT = {{ is_researching_technology = {tid} }} "
+                f"NOT = {{ check_variable = {{ DHGE_ar_x1 = {nid} }} }} "
+                f"NOT = {{ check_variable = {{ DHGE_ar_x2 = {nid} }} }} "
+                f"NOT = {{ check_variable = {{ DHGE_ar_x3 = {nid} }} }} "
+                f"{xcond}{gate}can_research = {tid} }} "
+                f"set_temp_variable = {{ DHGE_ar_pid = {nid} }} "
+                f"set_temp_variable = {{ DHGE_ar_pc = {cost} }} }}"
+            )
+    else:
+        chunks = [items[i : i + BUCKET_SIZE] for i in range(0, len(items), BUCKET_SIZE)]
+        for c_idx, chunk in enumerate(chunks):
+            indent = "\t" if c_idx == 0 else "\t\t"
+            if c_idx > 0:
+                lines.append("\tif = { limit = { check_variable = { DHGE_ar_pid = 0 } }")
+            for idx, item in enumerate(chunk):
+                kw = "if" if idx == 0 else "else_if"
+                tid = item["tech_id"]
+                nid = item["num_id"]
+                cost = int(math.ceil(item["base_days"] * cost_mult))
+                gate = _date_gate_inline(item["start_year"], date_mode)
+                xcond = f"{item['xor_cond']} " if item.get("xor_cond") else ""
+                lines.append(
+                    f"{indent}{kw} = {{ limit = {{ "
+                    f"NOT = {{ has_tech = {tid} }} "
+                    f"NOT = {{ is_researching_technology = {tid} }} "
+                    f"NOT = {{ check_variable = {{ DHGE_ar_x1 = {nid} }} }} "
+                    f"NOT = {{ check_variable = {{ DHGE_ar_x2 = {nid} }} }} "
+                    f"NOT = {{ check_variable = {{ DHGE_ar_x3 = {nid} }} }} "
+                    f"{xcond}{gate}can_research = {tid} }} "
+                    f"set_temp_variable = {{ DHGE_ar_pid = {nid} }} "
+                    f"set_temp_variable = {{ DHGE_ar_pc = {cost} }} }}"
+                )
+            if c_idx > 0:
+                lines.append("\t}")
     lines.append("}")
     return lines
 
 
 def build_effects_text(eligible: list[dict]) -> str:
     parts: list[str] = [
-        "# Auto-generated v3 by tools/gen_auto_research.py from baseline/dh_catalog.json.",
-        "# 8 domain buckets + 18 strategic XOR gates + DAG topological order + compact footprint.",
+        "# Auto-generated v3 (v2.4.0) by tools/gen_auto_research.py from baseline/dh_catalog.json.",
+        "# 12 domain buckets (chunked <= 50) + 18 strategic XOR gates + DAG topological order + compact footprint.",
         "# Do not hand-edit; regenerate whenever Darkest Hour updates.",
         "",
     ]
@@ -482,8 +519,8 @@ def build_effects_text(eligible: list[dict]) -> str:
     )
     parts.append("")
 
-    # 3. 8 Domain bucket pickers (each tech appears ONCE across B1..B8)
-    for dom in range(1, 9):
+    # 3. 12 Domain bucket pickers (each tech appears ONCE across B1..B12, chunked <= BUCKET_SIZE)
+    for dom in range(1, DOMAIN_COUNT + 1):
         sub = [x for x in eligible if x["domain"] == dom]
         sub.sort(
             key=lambda x: (
@@ -548,10 +585,14 @@ def generate_auto_research(
     manifest_out: Path,
     dh_dir: Path | None = None,
     dh_cn_dir: Path | None = None,
+    mod_dir: Path | None = None,
 ) -> dict:
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     en_map = load_loc_map(dh_dir / "localisation" / "english") if dh_dir else {}
     cn_map = load_loc_map(dh_cn_dir / "localisation" / "simp_chinese") if dh_cn_dir else {}
+    if mod_dir:
+        en_map.update(load_loc_map(mod_dir / "localisation" / "english"))
+        cn_map.update(load_loc_map(mod_dir / "localisation" / "simp_chinese"))
     en_keys = set(en_map.keys())
     cn_keys = set(cn_map.keys())
     eligible, stats = select_eligible_techs(catalog, en_keys=en_keys, cn_keys=cn_keys)
@@ -609,6 +650,7 @@ def main() -> int:
     parser.add_argument("--catalog", type=Path, default=PROJECT_ROOT / "baseline" / "dh_catalog.json")
     parser.add_argument("--dh-dir", type=Path, default=DEFAULT_DH_DIR)
     parser.add_argument("--dh-cn-dir", type=Path, default=DEFAULT_DH_CN_DIR)
+    parser.add_argument("--mod-dir", type=Path, default=None, help="Optional mod overlay directory for localisation keys.")
     parser.add_argument(
         "--write-mod",
         action="store_true",
@@ -625,7 +667,9 @@ def main() -> int:
         loc_out = preview / "DHGE_auto_research_gen_loc.txt"
 
     manifest_out = PROJECT_ROOT / "baseline" / "auto_research_manifest.json"
-    manifest = generate_auto_research(args.catalog, effects_out, loc_out, manifest_out, args.dh_dir, args.dh_cn_dir)
+    manifest = generate_auto_research(
+        args.catalog, effects_out, loc_out, manifest_out, args.dh_dir, args.dh_cn_dir, args.mod_dir
+    )
     s = manifest["stats"]
     print(
         f"[OK] Generated v3 auto-research scripts (mode={'mod' if args.write_mod else 'preview'}, "

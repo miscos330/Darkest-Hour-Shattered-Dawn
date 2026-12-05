@@ -69,13 +69,28 @@ def extract_defines(dh_dir: Path) -> dict[str, int | float | str]:
     return out
 
 
-def extract_technologies(dh_dir: Path) -> dict[str, dict]:
-    tech_dir = dh_dir / "common" / "technologies"
+def _iter_merged_txt(dh_dir: Path, rel_subdir: str, mod_dir: Path | None = None) -> list[Path]:
+    """Return sorted .txt paths from dh_dir/rel_subdir overlaid by mod_dir/rel_subdir (case-insensitive filename override)."""
+    merged: dict[str, Path] = {}
+    base_sub = dh_dir / rel_subdir
+    if base_sub.is_dir():
+        for fp in sorted(base_sub.glob("*.txt")):
+            merged[fp.name.lower()] = fp
+    if mod_dir is not None:
+        mod_sub = mod_dir / rel_subdir
+        if mod_sub.is_dir():
+            for fp in sorted(mod_sub.glob("*.txt")):
+                merged[fp.name.lower()] = fp
+    return sorted(merged.values(), key=lambda p: p.name.lower())
+
+
+def extract_technologies(dh_dir: Path, mod_dir: Path | None = None) -> dict[str, dict]:
     techs: dict[str, dict] = {}
-    if not tech_dir.is_dir():
+    files = _iter_merged_txt(dh_dir, "common/technologies", mod_dir)
+    if not files:
         return techs
 
-    for fp in sorted(tech_dir.glob("*.txt")):
+    for fp in files:
         nodes = parse_file(fp)
         is_hidden_file = fp.name.startswith("_")
         for block in get_nodes(nodes, "technologies"):
@@ -184,13 +199,13 @@ def extract_technologies(dh_dir: Path) -> dict[str, dict]:
     return techs
 
 
-def extract_sub_units(dh_dir: Path) -> dict[str, dict]:
-    units_dir = dh_dir / "common" / "units"
+def extract_sub_units(dh_dir: Path, mod_dir: Path | None = None) -> dict[str, dict]:
     units: dict[str, dict] = {}
-    if not units_dir.is_dir():
+    files = _iter_merged_txt(dh_dir, "common/units", mod_dir)
+    if not files:
         return units
 
-    for fp in sorted(units_dir.glob("*.txt")):
+    for fp in files:
         nodes = parse_file(fp)
         for block in get_nodes(nodes, "sub_units"):
             for item in children_of(block):
@@ -228,13 +243,13 @@ def extract_sub_units(dh_dir: Path) -> dict[str, dict]:
     return units
 
 
-def extract_equipments(dh_dir: Path) -> dict[str, dict]:
-    eq_dir = dh_dir / "common" / "units" / "equipment"
+def extract_equipments(dh_dir: Path, mod_dir: Path | None = None) -> dict[str, dict]:
     equipments: dict[str, dict] = {}
-    if not eq_dir.is_dir():
+    files = _iter_merged_txt(dh_dir, "common/units/equipment", mod_dir)
+    if not files:
         return equipments
 
-    for fp in sorted(eq_dir.glob("*.txt")):
+    for fp in files:
         nodes = parse_file(fp)
         for block in get_nodes(nodes, "equipments"):
             for item in children_of(block):
@@ -296,36 +311,29 @@ def extract_terrains(dh_dir: Path) -> dict[str, dict]:
     return terrains
 
 
-def extract_doctrines(dh_dir: Path) -> dict[str, dict]:
-    doc_dir = dh_dir / "common" / "doctrines"
+def extract_doctrines(dh_dir: Path, mod_dir: Path | None = None) -> dict[str, dict]:
     out: dict[str, dict] = {"grand_doctrines": {}, "tracks": {}}
-    if not doc_dir.is_dir():
-        return out
+    for fp in _iter_merged_txt(dh_dir, "common/doctrines/grand_doctrines", mod_dir):
+        for n in parse_file(fp):
+            if n.key and isinstance(n.value, list):
+                kids = children_of(n)
+                out["grand_doctrines"][n.key] = {
+                    "id": n.key,
+                    "file": fp.name,
+                    "folder": first_scalar(kids, "folder"),
+                }
 
-    gd_dir = doc_dir / "grand_doctrines"
-    if gd_dir.is_dir():
-        for fp in sorted(gd_dir.glob("*.txt")):
-            for n in parse_file(fp):
-                if n.key and isinstance(n.value, list):
-                    kids = children_of(n)
-                    out["grand_doctrines"][n.key] = {
-                        "id": n.key,
-                        "file": fp.name,
-                        "folder": first_scalar(kids, "folder"),
-                    }
-
-    tr_dir = doc_dir / "tracks"
-    if tr_dir.is_dir():
-        for fp in sorted(tr_dir.glob("*.txt")):
-            for n in parse_file(fp):
-                if n.key and isinstance(n.value, list):
-                    out["tracks"][n.key] = {"id": n.key, "file": fp.name}
+    for fp in _iter_merged_txt(dh_dir, "common/doctrines/tracks", mod_dir):
+        for n in parse_file(fp):
+            if n.key and isinstance(n.value, list):
+                out["tracks"][n.key] = {"id": n.key, "file": fp.name}
 
     return out
 
 
-def extract_buildings(dh_dir: Path) -> dict[str, dict]:
-    b_path = dh_dir / "common" / "buildings" / "00_buildings.txt"
+def extract_buildings(dh_dir: Path, mod_dir: Path | None = None) -> dict[str, dict]:
+    mod_b = (mod_dir / "common" / "buildings" / "00_buildings.txt") if mod_dir else None
+    b_path = mod_b if (mod_b and mod_b.is_file()) else (dh_dir / "common" / "buildings" / "00_buildings.txt")
     buildings: dict[str, dict] = {}
     if not b_path.is_file():
         return buildings
@@ -352,14 +360,14 @@ def extract_buildings(dh_dir: Path) -> dict[str, dict]:
     return buildings
 
 
-def extract_catalog(dh_dir: Path) -> dict:
+def extract_catalog(dh_dir: Path, mod_dir: Path | None = None) -> dict:
     defines = extract_defines(dh_dir)
-    technologies = extract_technologies(dh_dir)
-    sub_units = extract_sub_units(dh_dir)
-    equipments = extract_equipments(dh_dir)
+    technologies = extract_technologies(dh_dir, mod_dir=mod_dir)
+    sub_units = extract_sub_units(dh_dir, mod_dir=mod_dir)
+    equipments = extract_equipments(dh_dir, mod_dir=mod_dir)
     terrains = extract_terrains(dh_dir)
-    doctrines = extract_doctrines(dh_dir)
-    buildings = extract_buildings(dh_dir)
+    doctrines = extract_doctrines(dh_dir, mod_dir=mod_dir)
+    buildings = extract_buildings(dh_dir, mod_dir=mod_dir)
 
     visible_techs = sum(1 for t in technologies.values() if not t["is_hidden_file"])
     reg_support = sum(1 for u in sub_units.values() if u["is_regimental_support"])
@@ -393,10 +401,11 @@ def extract_catalog(dh_dir: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Extract Darkest Hour tech/unit/equipment/terrain/doctrine/building/define catalog.")
     parser.add_argument("--dh-dir", type=Path, default=DEFAULT_DH_DIR)
+    parser.add_argument("--mod-dir", type=Path, default=None, help="Optional mod overlay directory merged on top of --dh-dir.")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "baseline" / "dh_catalog.json")
     args = parser.parse_args()
 
-    catalog = extract_catalog(args.dh_dir)
+    catalog = extract_catalog(args.dh_dir, mod_dir=args.mod_dir)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     s = catalog["summary"]

@@ -100,6 +100,14 @@
 - **Patch 22 (`_patch_v230_naval_air_money_upkeep`)**：向 `common/scripted_triggers/_money_scripted_triggers.txt` 的 `calculate_money_expenses`（`calculate_army_spending_modifiers = yes` 之后）幂等注入 `hidden_trigger` 包裹的保守海空军维护费（`num_ships` / `num_deployed_planes`）。严格保留 v2.2.2 AI 财政兜底：对 `DH_Country_Optimised`、`DHGE_colonial_passive_admin` 以及 `money <= 300` 的 AI 收取 `0`；AI 仅按平时 `0.20x` / 战时 `0.12x` 计费且上限 `12%` 总收入；玩家上限 `35%` 总收入且硬底 `-45/wk`。
 - **Patch 23 (`_patch_v230_postwar_fiscal_decisions`)**：向 `common/decisions/_Money_decisions_decisions.txt` 的 `economy_decisions` 块末尾幂等追加 `DHGE_postwar_debt_retirement_dec`（和平期偿还 200 贷款并降通胀 1.5%，180d 冷却）与 `DHGE_postwar_demob_dividend_dec`（1945 后和平复员红利 +200 资金 / -1% 通胀 / +2% 稳定，365d 冷却）。
 
+## 已登记的 v2.4.0 受控 DH 覆写与新增引擎兼容文件
+
+- **科技树扩展（8 项新增覆写，与 v2.1.0 原有 4 项及 `interface/countrytechtreeview.gui` 共同覆盖全部 12 个可见分页，`524 -> 681` 项科技、`0` 环）**：`AIR_Heavy_Aircraft.txt`、`AIR_Light_Aircraft.txt`、`LAND_Armor.txt`、`LAND_Artillery.txt`、`LAND_Infantry.txt`、`LAND_Special_Forces.txt`、`LAND_Support_Companies.txt`、`Rocketry_And_Nuclear.txt`；与 `dh_base_patch_specs.py` 中 `POWER_GRID_TECHS`、`LAND_Special_Forces.txt` 去重边及 `countrytechtreeview.gui` 补丁完全兼容且幂等（`apply=0, verify=[]`）。
+- **兵种与装备数值平衡（5 项最小化覆写 + 1 项尾缀加载文件）**：`common/units/UNIT_Anit_Tank.txt`、`common/units/UNIT_Anti_Air.txt`、`common/units/equipment/LAND_Artillery.txt`、`common/units/equipment/LAND_Armor_Medium.txt`、`common/units/equipment/LAND_Armor_Heavy_Super.txt`（共 21 处单数值调整：线列 AT/AA 宽度 `3 -> 1`、牵引炮软攻上调、SPG 软攻回调、1944 超重坦 IC `150 -> 240`），以及 `common/units/equipment/zzz_DHGE_v240_postwar_tiers_eq.txt`（按字典序加载于 `LAND_*`/`SEA_*` 之后，扩展 `APC_equipment`/`medium_armor_equipment`/`SS_equipment`，`0` 前向引用）。
+- **特别项目脚本常量（增量 `DHGE_` 文件，0 碰撞）**：`common/script_constants/DHGE_v240_sp_constants.txt` 恢复原版 HOI4 `1.20.1.0` `sp_complexity`（`small`/`medium`/`large`/`insane`），因 `descriptor.mod` 启用 `replace_path="common/script_constants"`，供 `DHGE_v240_projects.txt` 使用原版 `complexity = sp_complexity.*` 语法。
+- **开局科研槽微调（复用既有 `mod/history/countries/` 覆写）**：`ENG - Britain.txt` 与 `FRA - France.txt` 的 `set_research_slots` 由 `3 -> 4`，匹配 `+157` 项科技扩展并与 `GER`/`USA`/`JAP` 持平；`SOV`（`3` 槽 + `industrializing_economy` `-30%`）与 `ITA`（`3` 槽 + `5` 国策槽）保持不变，确保 `v2.2.2` 巴巴罗萨平衡零回归。
+- **冷战 Stage-5 AI 编制挂钩说明**：`common/ai_templates/DHGE_v240_ai_templates.txt` 中 `CW_Stage5_*` 对未锁编制核心国（`CHI`/`PRC`/`SPA`/`TUR`）在 `1948.1.1` 后自动生效；对预制锁编 8 大国保留 `DHGE_ai_tpl_stage_5` 旗标门控，未在 `DHGE_ai_templates_on_actions.txt` 中盲目置位以避免与 `country_lock_all_division_template = yes` 冲突。
+
 ## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
 
 - **右上角点击死区（M1A rc4 Run A/B/C 实测）**：纯 DH+CN 在 2560×1440 分辨率下，屏幕右侧约 550px、上半屏存在原生 HUD 拦截死区。顶栏入口 `DHGE_auto_topbar_entry` 固定位于 `position = { x = -760 y = 8 }`（Run C 10/10 必中）；M2–M4 新增国策优先排在 `x <= 42` 安全区（`DHGE_GER_brown_revolution` 全部 86 国策位于 `x ∈ [0, 40]`）。

@@ -1,0 +1,1187 @@
+# Darkest Hour: Shattered Dawn v2.4.0 — HTD Historical Blueprint Presets Effects
+# Contains:
+#   1. DHGE_htd_rebuild_list_effect: populates DHGE_htd_list array from filter/scope.
+#   2. DHGE_htd_apply_preset_effect: creates one of 36 curated historical variants:
+#        IDs  1..24: 24 Man the Guns ship presets (verified against SEA_*.txt + 00_ship_modules.txt)
+#        IDs 25..36: 12 fixed-line Land/Air XP upgrade presets (verified against land/air_upgrades.txt)
+#   3. DHGE_v240_ai_consolidate_ships_effect: startup AI legacy ship variant consolidation using
+#      HOI4 1.20 native create_equipment_variant + mark_older_equipment_obsolete = yes.
+
+DHGE_htd_rebuild_list_effect = {
+	clear_array = DHGE_htd_list
+
+	# Determine effective scope: if player clicked "All 12" (DHGE_htd_scope = 1) OR is not one of the 12 core majors
+	set_temp_variable = { DHGE_htd_show_all = 0 }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_htd_scope = 1 }
+				NOT = {
+					OR = {
+						original_tag = GER
+						original_tag = ENG
+						original_tag = USA
+						original_tag = JAP
+						original_tag = SOV
+						original_tag = ITA
+						original_tag = FRA
+						original_tag = CHI
+						original_tag = PRC
+						original_tag = POL
+						original_tag = SPA
+						original_tag = TUR
+					}
+				}
+			}
+		}
+		set_temp_variable = { DHGE_htd_show_all = 1 }
+	}
+
+	# --- 24 MtG Ship Presets (shown when filter == 0 [All] or 1 [Naval]) ---
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_htd_filter = 0 }
+				check_variable = { DHGE_htd_filter = 1 }
+			}
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = GER } }
+			add_to_array = { DHGE_htd_list = 1 }
+			add_to_array = { DHGE_htd_list = 2 }
+			add_to_array = { DHGE_htd_list = 3 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = ENG } }
+			add_to_array = { DHGE_htd_list = 4 }
+			add_to_array = { DHGE_htd_list = 5 }
+			add_to_array = { DHGE_htd_list = 6 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = USA } }
+			add_to_array = { DHGE_htd_list = 7 }
+			add_to_array = { DHGE_htd_list = 8 }
+			add_to_array = { DHGE_htd_list = 9 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = JAP } }
+			add_to_array = { DHGE_htd_list = 10 }
+			add_to_array = { DHGE_htd_list = 11 }
+			add_to_array = { DHGE_htd_list = 12 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = SOV } }
+			add_to_array = { DHGE_htd_list = 13 }
+			add_to_array = { DHGE_htd_list = 14 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = ITA } }
+			add_to_array = { DHGE_htd_list = 15 }
+			add_to_array = { DHGE_htd_list = 16 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = FRA } }
+			add_to_array = { DHGE_htd_list = 17 }
+			add_to_array = { DHGE_htd_list = 18 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = CHI } }
+			add_to_array = { DHGE_htd_list = 19 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = PRC } }
+			add_to_array = { DHGE_htd_list = 20 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = POL } }
+			add_to_array = { DHGE_htd_list = 21 }
+			add_to_array = { DHGE_htd_list = 22 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = SPA } }
+			add_to_array = { DHGE_htd_list = 23 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = TUR } }
+			add_to_array = { DHGE_htd_list = 24 }
+		}
+	}
+
+	# --- 12 Land & Air Fixed-Line XP Presets (shown when filter == 0 [All] or 2 [Land/Air]) ---
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_htd_filter = 0 }
+				check_variable = { DHGE_htd_filter = 2 }
+			}
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = GER } }
+			add_to_array = { DHGE_htd_list = 25 }
+			add_to_array = { DHGE_htd_list = 26 }
+			add_to_array = { DHGE_htd_list = 27 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = SOV original_tag = PRC } }
+			add_to_array = { DHGE_htd_list = 28 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = USA } }
+			add_to_array = { DHGE_htd_list = 29 }
+			add_to_array = { DHGE_htd_list = 30 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = ENG original_tag = TUR } }
+			add_to_array = { DHGE_htd_list = 31 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = JAP } }
+			add_to_array = { DHGE_htd_list = 32 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = ITA } }
+			add_to_array = { DHGE_htd_list = 33 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = FRA } }
+			add_to_array = { DHGE_htd_list = 34 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = POL } }
+			add_to_array = { DHGE_htd_list = 35 }
+		}
+		if = {
+			limit = { OR = { check_variable = { DHGE_htd_show_all = 1 } original_tag = CHI } }
+			add_to_array = { DHGE_htd_list = 36 }
+		}
+		# Historical license-built fighter entry shown for SPA in My Nation view
+		if = {
+			limit = {
+				check_variable = { DHGE_htd_show_all = 0 }
+				original_tag = SPA
+			}
+			add_to_array = { DHGE_htd_list = 27 }
+		}
+	}
+}
+
+DHGE_htd_apply_preset_effect = {
+	# ======================== 24 MtG SHIP PRESETS ========================
+	# 1. GER — Bismarck Class (BB_equipment_1940)
+	if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 1 }
+			has_dlc = "Man the Guns"
+			has_tech = BB_1940
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Bismarck Class"
+			type = BB_equipment_1940
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_3
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_2
+				fixed_ship_radar_slot = ship_radar_2
+				fixed_ship_engine_slot = heavy_ship_engine_3
+				fixed_ship_secondaries_slot = ship_secondaries_2
+				fixed_ship_armor_slot = ship_armor_bb_3
+				front_1_custom_slot = ship_heavy_battery_3
+				mid_1_custom_slot = ship_anti_air_2
+				rear_1_custom_slot = ship_heavy_battery_3
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #1 Bismarck Class"
+	}
+	# 2. GER — Scharnhorst Class (BC_equipment_1933)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 2 }
+			has_dlc = "Man the Guns"
+			has_tech = BC_1933
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Scharnhorst Class"
+			type = BC_equipment_1933
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_radar_slot = ship_radar_1
+				fixed_ship_engine_slot = heavy_ship_engine_2
+				fixed_ship_secondaries_slot = ship_secondaries_2
+				fixed_ship_armor_slot = ship_armor_bc_2
+				front_1_custom_slot = ship_heavy_battery_2
+				mid_1_custom_slot = ship_torpedo_2
+				rear_1_custom_slot = ship_anti_air_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #2 Scharnhorst Class"
+	}
+	# 3. GER — Type VIIC U-Boat (SS_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 3 }
+			has_dlc = "Man the Guns"
+			has_tech = SS_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Type VIIC U-Boat"
+			type = SS_equipment_1936
+			modules = {
+				fixed_ship_torpedo_slot = ship_torpedo_sub_2
+				fixed_ship_engine_slot = sub_ship_engine_2
+				rear_1_custom_slot = ship_torpedo_sub_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #3 Type VIIC U-Boat"
+	}
+	# 4. ENG — King George V Class (BB_equipment_1940)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 4 }
+			has_dlc = "Man the Guns"
+			has_tech = BB_1940
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "King George V Class"
+			type = BB_equipment_1940
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_3
+				fixed_ship_anti_air_slot = ship_anti_air_3
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_2
+				fixed_ship_radar_slot = ship_radar_2
+				fixed_ship_engine_slot = heavy_ship_engine_3
+				fixed_ship_secondaries_slot = dp_ship_secondaries
+				fixed_ship_armor_slot = ship_armor_bb_3
+				front_1_custom_slot = ship_heavy_battery_3
+				mid_1_custom_slot = ship_anti_air_3
+				rear_1_custom_slot = ship_anti_air_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #4 King George V Class"
+	}
+	# 5. ENG — Illustrious Class (CV_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 5 }
+			has_dlc = "Man the Guns"
+			has_tech = CV_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Illustrious Class"
+			type = CV_equipment_1936
+			modules = {
+				fixed_ship_deck_slot_1 = ship_deck_space
+				fixed_ship_deck_slot_2 = ship_armor_carrier_deck
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_radar_slot = ship_radar_2
+				fixed_ship_engine_slot = carrier_ship_engine_2
+				fixed_ship_secondaries_slot = dp_ship_secondaries
+				front_1_custom_slot = ship_deck_space
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #5 Illustrious Class"
+	}
+	# 6. ENG — Tribal Class (DD_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 6 }
+			has_dlc = "Man the Guns"
+			has_tech = DD_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Tribal Class"
+			type = DD_equipment_1936
+			modules = {
+				fixed_ship_battery_slot = ship_light_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_radar_slot = ship_sonar_2
+				fixed_ship_torpedo_slot = ship_torpedo_2
+				fixed_ship_engine_slot = light_ship_engine_2
+				mid_1_custom_slot = ship_depth_charge_2
+				rear_1_custom_slot = ship_anti_air_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #6 Tribal Class"
+	}
+	# 7. USA — Iowa Class (BB_equipment_1940)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 7 }
+			has_dlc = "Man the Guns"
+			has_tech = BB_1940
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Iowa Class"
+			type = BB_equipment_1940
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_4
+				fixed_ship_anti_air_slot = ship_anti_air_3
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_3
+				fixed_ship_radar_slot = ship_radar_3
+				fixed_ship_engine_slot = heavy_ship_engine_4
+				fixed_ship_secondaries_slot = dp_ship_secondaries
+				fixed_ship_armor_slot = ship_armor_bb_3
+				front_1_custom_slot = ship_heavy_battery_4
+				mid_1_custom_slot = ship_anti_air_3
+				rear_1_custom_slot = ship_heavy_battery_4
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #7 Iowa Class"
+	}
+	# 8. USA — Yorktown Class (CV_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 8 }
+			has_dlc = "Man the Guns"
+			has_tech = CV_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Yorktown Class"
+			type = CV_equipment_1936
+			modules = {
+				fixed_ship_deck_slot_1 = ship_deck_space
+				fixed_ship_deck_slot_2 = ship_deck_space
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_radar_slot = ship_radar_2
+				fixed_ship_engine_slot = carrier_ship_engine_3
+				fixed_ship_secondaries_slot = dp_ship_secondaries
+				front_1_custom_slot = ship_deck_space
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #8 Yorktown Class"
+	}
+	# 9. USA — Fletcher Class (DD_equipment_1940)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 9 }
+			has_dlc = "Man the Guns"
+			has_tech = DD_1940
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Fletcher Class"
+			type = DD_equipment_1940
+			modules = {
+				fixed_ship_battery_slot = dp_light_battery
+				fixed_ship_anti_air_slot = ship_anti_air_3
+				fixed_ship_fire_control_system_slot = ship_sonar_2
+				fixed_ship_radar_slot = ship_radar_2
+				fixed_ship_torpedo_slot = ship_torpedo_3
+				fixed_ship_engine_slot = light_ship_engine_3
+				mid_1_custom_slot = ship_anti_air_3
+				rear_1_custom_slot = ship_depth_charge_3
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #9 Fletcher Class"
+	}
+	# 10. JAP — Yamato Class (SHBB_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 10 }
+			has_dlc = "Man the Guns"
+			has_tech = SHBB_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Yamato Class"
+			type = SHBB_equipment_1936
+			modules = {
+				fixed_ship_battery_slot = ship_super_heavy_battery_1
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_2
+				fixed_ship_radar_slot = ship_radar_1
+				fixed_ship_engine_slot = heavy_ship_engine_3
+				fixed_ship_secondaries_slot = ship_secondaries_2
+				fixed_ship_armor_slot = ship_armor_shbb
+				front_1_custom_slot = ship_super_heavy_battery_1
+				mid_1_custom_slot = ship_secondaries_2
+				rear_1_custom_slot = ship_super_heavy_battery_1
+				rear_2_custom_slot = ship_airplane_launcher_1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #10 Yamato Class"
+	}
+	# 11. JAP — Shokaku Class (CV_equipment_1940)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 11 }
+			has_dlc = "Man the Guns"
+			has_tech = CV_1940
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Shokaku Class"
+			type = CV_equipment_1940
+			modules = {
+				fixed_ship_deck_slot_1 = ship_deck_space
+				fixed_ship_deck_slot_2 = ship_deck_space
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_radar_slot = ship_radar_1
+				fixed_ship_engine_slot = carrier_ship_engine_3
+				fixed_ship_secondaries_slot = dp_ship_secondaries
+				front_1_custom_slot = ship_deck_space
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #11 Shokaku Class"
+	}
+	# 12. JAP — Kagero Class (DD_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 12 }
+			has_dlc = "Man the Guns"
+			has_tech = DD_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Kagero Class"
+			type = DD_equipment_1936
+			modules = {
+				fixed_ship_battery_slot = ship_light_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_1
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_radar_slot = ship_sonar_1
+				fixed_ship_torpedo_slot = ship_torpedo_3
+				fixed_ship_engine_slot = light_ship_engine_3
+				mid_1_custom_slot = ship_torpedo_3
+				rear_1_custom_slot = ship_depth_charge_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #12 Kagero Class"
+	}
+	# 13. SOV — Sovetsky Soyuz Class (BB_equipment_1940)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 13 }
+			has_dlc = "Man the Guns"
+			has_tech = BB_1940
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Sovetsky Soyuz Class"
+			type = BB_equipment_1940
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_3
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_2
+				fixed_ship_radar_slot = ship_radar_1
+				fixed_ship_engine_slot = heavy_ship_engine_3
+				fixed_ship_secondaries_slot = ship_secondaries_2
+				fixed_ship_armor_slot = ship_armor_bb_3
+				front_1_custom_slot = ship_heavy_battery_3
+				mid_1_custom_slot = ship_secondaries_2
+				rear_1_custom_slot = ship_heavy_battery_3
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #13 Sovetsky Soyuz Class"
+	}
+	# 14. SOV — Kirov Class (CA_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 14 }
+			has_dlc = "Man the Guns"
+			has_tech = CA_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Kirov Class"
+			type = CA_equipment_1936
+			modules = {
+				fixed_ship_battery_slot = ship_medium_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_radar_slot = ship_radar_1
+				fixed_ship_engine_slot = cruiser_ship_engine_3
+				fixed_ship_secondaries_slot = ship_secondaries_1
+				fixed_ship_armor_slot = ship_armor_cruiser_2
+				mid_1_custom_slot = ship_torpedo_2
+				mid_2_custom_slot = ship_airplane_launcher_1
+				rear_1_custom_slot = ship_medium_battery_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #14 Kirov Class"
+	}
+	# 15. ITA — Littorio Class (BB_equipment_1933)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 15 }
+			has_dlc = "Man the Guns"
+			has_tech = BB_1933
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Littorio Class"
+			type = BB_equipment_1933
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_3
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_2
+				fixed_ship_engine_slot = heavy_ship_engine_3
+				fixed_ship_secondaries_slot = ship_secondaries_2
+				fixed_ship_armor_slot = ship_armor_bb_2
+				front_1_custom_slot = ship_heavy_battery_3
+				mid_1_custom_slot = ship_anti_air_2
+				rear_1_custom_slot = ship_heavy_battery_3
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #15 Littorio Class"
+	}
+	# 16. ITA — Zara Class (CA_equipment_1933)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 16 }
+			has_dlc = "Man the Guns"
+			has_tech = CA_1933
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Zara Class"
+			type = CA_equipment_1933
+			modules = {
+				fixed_ship_battery_slot = ship_medium_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_engine_slot = cruiser_ship_engine_2
+				fixed_ship_secondaries_slot = ship_secondaries_2
+				fixed_ship_armor_slot = ship_armor_cruiser_3
+				mid_1_custom_slot = ship_anti_air_2
+				mid_2_custom_slot = ship_airplane_launcher_1
+				rear_1_custom_slot = ship_medium_battery_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #16 Zara Class"
+	}
+	# 17. FRA — Richelieu Class (BB_equipment_1940)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 17 }
+			has_dlc = "Man the Guns"
+			has_tech = BB_1940
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Richelieu Class"
+			type = BB_equipment_1940
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_3
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_2
+				fixed_ship_radar_slot = ship_radar_1
+				fixed_ship_engine_slot = heavy_ship_engine_3
+				fixed_ship_secondaries_slot = dp_ship_secondaries
+				fixed_ship_armor_slot = ship_armor_bb_3
+				front_1_custom_slot = ship_heavy_battery_3
+				mid_1_custom_slot = ship_anti_air_2
+				rear_1_custom_slot = ship_anti_air_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #17 Richelieu Class"
+	}
+	# 18. FRA — Dunkerque Class (BC_equipment_1933)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 18 }
+			has_dlc = "Man the Guns"
+			has_tech = BC_1933
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Dunkerque Class"
+			type = BC_equipment_1933
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_engine_slot = heavy_ship_engine_2
+				fixed_ship_secondaries_slot = dp_ship_secondaries
+				fixed_ship_armor_slot = ship_armor_bc_2
+				front_1_custom_slot = ship_heavy_battery_2
+				mid_1_custom_slot = ship_anti_air_2
+				rear_1_custom_slot = ship_anti_air_1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #18 Dunkerque Class"
+	}
+	# 19. CHI — Ning Hai Class (CL_equipment_1933)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 19 }
+			has_dlc = "Man the Guns"
+			has_tech = CL_1933
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Ning Hai Class"
+			type = CL_equipment_1933
+			modules = {
+				fixed_ship_battery_slot = ship_light_medium_battery_1
+				fixed_ship_anti_air_slot = ship_anti_air_1
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+				fixed_ship_radar_slot = ship_sonar_1
+				fixed_ship_engine_slot = cruiser_ship_engine_1
+				fixed_ship_armor_slot = ship_armor_cruiser_1
+				mid_1_custom_slot = ship_torpedo_1
+				rear_1_custom_slot = ship_airplane_launcher_1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #19 Ning Hai Class"
+	}
+	# 20. PRC — Type 03 Coastal Submarine (SS_equipment_1933)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 20 }
+			has_dlc = "Man the Guns"
+			has_tech = SS_1933
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Type 03 Coastal Class"
+			type = SS_equipment_1933
+			modules = {
+				fixed_ship_torpedo_slot = ship_torpedo_sub_2
+				fixed_ship_engine_slot = sub_ship_engine_2
+				rear_1_custom_slot = ship_mine_layer_sub
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #20 Type 03 Coastal Class"
+	}
+	# 21. POL — Grom Class (DD_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 21 }
+			has_dlc = "Man the Guns"
+			has_tech = DD_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Grom Class"
+			type = DD_equipment_1936
+			modules = {
+				fixed_ship_battery_slot = ship_light_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_radar_slot = ship_sonar_1
+				fixed_ship_torpedo_slot = ship_torpedo_2
+				fixed_ship_engine_slot = light_ship_engine_3
+				mid_1_custom_slot = ship_mine_layer_1
+				rear_1_custom_slot = ship_depth_charge_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #21 Grom Class"
+	}
+	# 22. POL — Orzel Class (SS_equipment_1936)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 22 }
+			has_dlc = "Man the Guns"
+			has_tech = SS_1936
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Orzel Class"
+			type = SS_equipment_1936
+			modules = {
+				fixed_ship_torpedo_slot = ship_torpedo_sub_2
+				fixed_ship_engine_slot = sub_ship_engine_2
+				rear_1_custom_slot = ship_torpedo_sub_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #22 Orzel Class"
+	}
+	# 23. SPA — Canarias Class (CA_equipment_1933)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 23 }
+			has_dlc = "Man the Guns"
+			has_tech = CA_1933
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Canarias Class"
+			type = CA_equipment_1933
+			modules = {
+				fixed_ship_battery_slot = ship_medium_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_engine_slot = cruiser_ship_engine_2
+				fixed_ship_secondaries_slot = ship_secondaries_1
+				fixed_ship_armor_slot = ship_armor_cruiser_2
+				mid_1_custom_slot = ship_torpedo_2
+				mid_2_custom_slot = ship_anti_air_1
+				rear_1_custom_slot = ship_medium_battery_2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #23 Canarias Class"
+	}
+	# 24. TUR — Yavuz Refit Class (BC_equipment_1933)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 24 }
+			has_dlc = "Man the Guns"
+			has_tech = BC_1933
+			has_navy_experience > 4
+		}
+		navy_experience = -5
+		create_equipment_variant = {
+			name = "Yavuz Refit Class"
+			type = BC_equipment_1933
+			modules = {
+				fixed_ship_battery_slot = ship_heavy_battery_2
+				fixed_ship_anti_air_slot = ship_anti_air_2
+				fixed_ship_fire_control_system_slot = ship_fire_control_system_1
+				fixed_ship_engine_slot = heavy_ship_engine_2
+				fixed_ship_secondaries_slot = ship_secondaries_1
+				fixed_ship_armor_slot = ship_armor_bc_2
+				front_1_custom_slot = ship_heavy_battery_1
+				mid_1_custom_slot = ship_anti_air_1
+				rear_1_custom_slot = ship_anti_air_1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #24 Yavuz Refit Class"
+	}
+
+	# ============== 12 FIXED-LINE LAND & AIR XP UPGRADE PRESETS ==============
+	# 25. GER — Pz.Kpfw. VI Tiger I
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 25 }
+			has_tech = Heavy_Tank_1941
+			has_army_experience > 4
+		}
+		army_experience = -5
+		create_equipment_variant = {
+			name = "Pz.Kpfw. VI Tiger I"
+			type = Heavy_Tank_equipment_1941
+			upgrades = {
+				tank_gun_upgrade = 4
+				tank_armor_upgrade = 4
+				tank_engine_upgrade = 1
+				tank_reliability_upgrade = 1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #25 Pz.Kpfw. VI Tiger I"
+	}
+	# 26. GER — Pz.Kpfw. V Panther
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 26 }
+			has_tech = Medium_Tank_1943
+			has_army_experience > 4
+		}
+		army_experience = -5
+		create_equipment_variant = {
+			name = "Pz.Kpfw. V Panther"
+			type = Medium_Tank_equipment_1943
+			upgrades = {
+				tank_gun_upgrade = 4
+				tank_armor_upgrade = 3
+				tank_engine_upgrade = 3
+				tank_reliability_upgrade = 1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #26 Pz.Kpfw. V Panther"
+	}
+	# 27. GER — Bf 109G Gustav
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 27 }
+			has_tech = Fighter_1943
+			has_air_experience > 4
+		}
+		air_experience = -5
+		create_equipment_variant = {
+			name = "Bf 109G Gustav"
+			type = Fighter_equipment_1943
+			upgrades = {
+				plane_engine_upgrade = 4
+				plane_gun_upgrade = 3
+				plane_reliability_upgrade = 2
+				plane_range_upgrade = 1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #27 Bf 109G Gustav"
+	}
+	# 28. SOV — T-34/85
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 28 }
+			has_tech = Medium_Tank_1943
+			has_army_experience > 4
+		}
+		army_experience = -5
+		create_equipment_variant = {
+			name = "T-34/85"
+			type = Medium_Tank_equipment_1943
+			upgrades = {
+				tank_gun_upgrade = 4
+				tank_armor_upgrade = 2
+				tank_engine_upgrade = 2
+				tank_reliability_upgrade = 3
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #28 T-34/85"
+	}
+	# 29. USA — M4A3E8 Easy Eight
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 29 }
+			has_tech = Medium_Tank_1943
+			has_army_experience > 4
+		}
+		army_experience = -5
+		create_equipment_variant = {
+			name = "M4A3E8 Easy Eight"
+			type = Medium_Tank_equipment_1943
+			upgrades = {
+				tank_gun_upgrade = 3
+				tank_armor_upgrade = 2
+				tank_engine_upgrade = 2
+				tank_reliability_upgrade = 4
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #29 M4A3E8 Easy Eight"
+	}
+	# 30. USA — P-51D Mustang
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 30 }
+			has_tech = Fighter_1943
+			has_air_experience > 4
+		}
+		air_experience = -5
+		create_equipment_variant = {
+			name = "P-51D Mustang"
+			type = Fighter_equipment_1943
+			upgrades = {
+				plane_range_upgrade = 5
+				plane_engine_upgrade = 3
+				plane_gun_upgrade = 2
+				plane_reliability_upgrade = 2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #30 P-51D Mustang"
+	}
+	# 31. ENG — Spitfire Mk IX
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 31 }
+			has_tech = Fighter_1943
+			has_air_experience > 4
+		}
+		air_experience = -5
+		create_equipment_variant = {
+			name = "Spitfire Mk IX"
+			type = Fighter_equipment_1943
+			upgrades = {
+				plane_engine_upgrade = 4
+				plane_gun_upgrade = 3
+				plane_range_upgrade = 2
+				plane_reliability_upgrade = 2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #31 Spitfire Mk IX"
+	}
+	# 32. JAP — A6M5 Zero
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 32 }
+			has_tech = CV_Fighter_1943
+			has_air_experience > 4
+		}
+		air_experience = -5
+		create_equipment_variant = {
+			name = "A6M5 Zero"
+			type = CV_Fighter_equipment_1943
+			upgrades = {
+				cv_plane_range_upgrade = 4
+				plane_engine_upgrade = 3
+				cv_plane_gun_upgrade = 2
+				plane_reliability_upgrade = 2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #32 A6M5 Zero"
+	}
+	# 33. ITA — C.205 Veltro
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 33 }
+			has_tech = Fighter_1943
+			has_air_experience > 4
+		}
+		air_experience = -5
+		create_equipment_variant = {
+			name = "C.205 Veltro"
+			type = Fighter_equipment_1943
+			upgrades = {
+				plane_engine_upgrade = 3
+				plane_gun_upgrade = 3
+				plane_reliability_upgrade = 2
+				plane_range_upgrade = 1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #33 C.205 Veltro"
+	}
+	# 34. FRA — Somua S35
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 34 }
+			has_tech = Medium_Tank_1936
+			has_army_experience > 4
+		}
+		army_experience = -5
+		create_equipment_variant = {
+			name = "Somua S35"
+			type = Medium_Tank_equipment_1936
+			upgrades = {
+				tank_armor_upgrade = 3
+				tank_gun_upgrade = 2
+				tank_engine_upgrade = 2
+				tank_reliability_upgrade = 1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #34 Somua S35"
+	}
+	# 35. POL — 7TP jw
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 35 }
+			has_tech = Light_Tank_1936
+			has_army_experience > 4
+		}
+		army_experience = -5
+		create_equipment_variant = {
+			name = "7TP jw"
+			type = Light_Tank_equipment_1936
+			upgrades = {
+				tank_gun_upgrade = 2
+				tank_engine_upgrade = 2
+				tank_reliability_upgrade = 2
+				tank_armor_upgrade = 1
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #35 7TP jw"
+	}
+	# 36. CHI — Hawk III
+	else_if = {
+		limit = {
+			check_variable = { DHGE_htd_target_id = 36 }
+			has_tech = Fighter_1936
+			has_air_experience > 4
+		}
+		air_experience = -5
+		create_equipment_variant = {
+			name = "Hawk III"
+			type = Fighter_equipment_1936
+			upgrades = {
+				plane_engine_upgrade = 2
+				plane_gun_upgrade = 2
+				plane_range_upgrade = 2
+				plane_reliability_upgrade = 2
+			}
+		}
+		log = "[HTD] [This.GetTag] applied preset #36 Hawk III"
+	}
+}
+
+# ======================== STARTUP AI SHIP CONSOLIDATION ========================
+# Note: HOI4 1.20 has no standalone delete_variant/obsolete_variant effect.
+# Using verified native create_equipment_variant + mark_older_equipment_obsolete = yes
+# retires pre-1922 legacy hulls cleanly so AI naval majors build standardized interwar designs.
+DHGE_v240_ai_consolidate_ships_effect = {
+	if = {
+		limit = {
+			is_ai = yes
+			has_dlc = "Man the Guns"
+			NOT = { has_country_flag = DHGE_v240_ai_ship_consolidated }
+			OR = {
+				original_tag = GER
+				original_tag = ENG
+				original_tag = USA
+				original_tag = JAP
+				original_tag = SOV
+				original_tag = ITA
+				original_tag = FRA
+				original_tag = SPA
+				original_tag = TUR
+				original_tag = POL
+			}
+		}
+		set_country_flag = DHGE_v240_ai_ship_consolidated
+
+		# Standardize Destroyer line (retiring pre-1922 legacy hulls)
+		if = {
+			limit = { has_tech = DD_1933 }
+			create_equipment_variant = {
+				name = "Standard 1933 Destroyer"
+				type = DD_equipment_1933
+				mark_older_equipment_obsolete = yes
+				modules = {
+					fixed_ship_battery_slot = ship_light_battery_1
+					fixed_ship_anti_air_slot = ship_anti_air_1
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_radar_slot = ship_sonar_1
+					fixed_ship_torpedo_slot = ship_torpedo_1
+					fixed_ship_engine_slot = light_ship_engine_1
+					mid_1_custom_slot = ship_torpedo_1
+					rear_1_custom_slot = ship_depth_charge_1
+				}
+			}
+		}
+		else_if = {
+			limit = { has_tech = DD_1922 }
+			create_equipment_variant = {
+				name = "Standard 1922 Destroyer"
+				type = DD_equipment_1922
+				mark_older_equipment_obsolete = yes
+				modules = {
+					fixed_ship_battery_slot = ship_light_battery_1
+					fixed_ship_anti_air_slot = ship_anti_air_1
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_radar_slot = ship_sonar_1
+					fixed_ship_torpedo_slot = ship_torpedo_1
+					fixed_ship_engine_slot = light_ship_engine_1
+					mid_1_custom_slot = ship_torpedo_1
+					rear_1_custom_slot = ship_depth_charge_1
+				}
+			}
+		}
+
+		# Standardize Light Cruiser line
+		if = {
+			limit = { has_tech = CL_1933 }
+			create_equipment_variant = {
+				name = "Standard 1933 Light Cruiser"
+				type = CL_equipment_1933
+				mark_older_equipment_obsolete = yes
+				modules = {
+					fixed_ship_battery_slot = ship_light_medium_battery_1
+					fixed_ship_anti_air_slot = ship_anti_air_1
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_radar_slot = ship_sonar_1
+					fixed_ship_engine_slot = cruiser_ship_engine_1
+					fixed_ship_armor_slot = ship_armor_cruiser_1
+					mid_1_custom_slot = ship_torpedo_1
+					rear_1_custom_slot = ship_anti_air_1
+				}
+			}
+		}
+		else_if = {
+			limit = { has_tech = CL_1922 }
+			create_equipment_variant = {
+				name = "Standard 1922 Light Cruiser"
+				type = CL_equipment_1922
+				mark_older_equipment_obsolete = yes
+				modules = {
+					fixed_ship_battery_slot = ship_light_medium_battery_1
+					fixed_ship_anti_air_slot = ship_anti_air_1
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_radar_slot = ship_sonar_1
+					fixed_ship_engine_slot = cruiser_ship_engine_1
+					fixed_ship_armor_slot = ship_armor_cruiser_1
+					mid_1_custom_slot = ship_torpedo_1
+					rear_1_custom_slot = ship_anti_air_1
+				}
+			}
+		}
+
+		# Standardize Submarine line
+		if = {
+			limit = { has_tech = SS_1933 }
+			create_equipment_variant = {
+				name = "Standard 1933 Submarine"
+				type = SS_equipment_1933
+				mark_older_equipment_obsolete = yes
+				modules = {
+					fixed_ship_torpedo_slot = ship_torpedo_sub_1
+					fixed_ship_engine_slot = sub_ship_engine_1
+					rear_1_custom_slot = ship_torpedo_sub_1
+				}
+			}
+		}
+		else_if = {
+			limit = { has_tech = SS_1922 }
+			create_equipment_variant = {
+				name = "Standard 1922 Submarine"
+				type = SS_equipment_1922
+				mark_older_equipment_obsolete = yes
+				modules = {
+					fixed_ship_torpedo_slot = ship_torpedo_sub_1
+					fixed_ship_engine_slot = sub_ship_engine_1
+					rear_1_custom_slot = ship_torpedo_sub_1
+				}
+			}
+		}
+
+		# Standardize Heavy Cruiser line (for treaty navies)
+		if = {
+			limit = { has_tech = CA_1933 }
+			create_equipment_variant = {
+				name = "Standard 1933 Heavy Cruiser"
+				type = CA_equipment_1933
+				mark_older_equipment_obsolete = yes
+				modules = {
+					fixed_ship_battery_slot = ship_medium_battery_1
+					fixed_ship_anti_air_slot = ship_anti_air_1
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_engine_slot = cruiser_ship_engine_1
+					fixed_ship_secondaries_slot = ship_secondaries_1
+					fixed_ship_armor_slot = ship_armor_cruiser_1
+					mid_1_custom_slot = ship_torpedo_1
+					mid_2_custom_slot = ship_anti_air_1
+					rear_1_custom_slot = ship_medium_battery_1
+				}
+			}
+		}
+		else_if = {
+			limit = { has_tech = CA_1922 }
+			create_equipment_variant = {
+				name = "Standard 1922 Heavy Cruiser"
+				type = CA_equipment_1922
+				mark_older_equipment_obsolete = yes
+				modules = {
+					fixed_ship_battery_slot = ship_medium_battery_1
+					fixed_ship_anti_air_slot = ship_anti_air_1
+					fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+					fixed_ship_engine_slot = cruiser_ship_engine_1
+					fixed_ship_secondaries_slot = ship_secondaries_1
+					fixed_ship_armor_slot = ship_armor_cruiser_1
+					mid_1_custom_slot = ship_torpedo_1
+					mid_2_custom_slot = ship_anti_air_1
+					rear_1_custom_slot = ship_medium_battery_1
+				}
+			}
+		}
+	}
+}

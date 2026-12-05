@@ -1,0 +1,189 @@
+# Darkest Hour: Shattered Dawn v2.4.0 — 5th Land Grand Doctrine: Guerrilla Warfare
+# Additive HOI4 1.20.1.0 grand doctrine matched against DH base land_doctrine_tracks.txt
+# Tracks: infantry, combat_support, armor, operations.
+
+guerilla_warfare = {
+	folder = land
+
+	name = GRAND_DOCTRINE_GUERILLA_WARFARE
+	description = GRAND_DOCTRINE_GUERILLA_WARFARE_DESC
+	icon = GFX_doctrine_guerilla_warfare_medium
+	available = {
+		always = yes
+	}
+
+	xp_cost = 100
+	xp_type = army
+
+	ai_will_do = {
+		base = 1
+
+		modifier = {
+			factor = 120
+			original_tag = PRC
+		}
+
+		modifier = {
+			factor = 4
+			original_tag = CHI
+			has_war = yes
+			surrender_progress > 0.25
+		}
+
+		modifier = {
+			factor = 2.5
+			is_major = no
+		}
+
+		modifier = {
+			factor = 1.8
+			is_major = no
+			OR = {
+				has_government = communist
+				has_government = socialist
+			}
+		}
+
+		modifier = {
+			factor = 0.05
+			is_major = yes
+			NOT = { original_tag = PRC }
+			NOT = { original_tag = CHI }
+		}
+	}
+
+	tracks = {
+		infantry
+		combat_support
+		armor
+		operations
+	}
+
+	# BASE EFFECTS (Asymmetric Warfare Core)
+	resistance_growth_on_our_occupied_states = 0.25
+	out_of_supply_factor = -0.25
+	cas_damage_reduction = 0.10
+	no_supply_grace = 36
+	enable_tactic = tactic_guerrilla_tactics
+
+	category_light_infantry = {
+		default_morale = 0.10
+	}
+
+	milestones = {
+		{
+			# Infantry: protracted irregular defence & rough-terrain mastery
+			enable_tactic = tactic_ambush
+			category_light_infantry = {
+				defense = 0.10
+				default_morale = 0.10
+				forest = {
+					defence = 0.10
+				}
+				hills = {
+					defence = 0.10
+				}
+				mountain = {
+					defence = 0.10
+				}
+			}
+			category_militia = {
+				max_organisation = 8
+				supply_consumption = -0.02
+			}
+
+			effect = {
+				if = {
+					limit = {
+						NOT = {
+							has_variable = DHGE_gw_infantry_milestone_var
+						}
+					}
+					set_variable = { DHGE_gw_infantry_milestone_var = 1 }
+				}
+				else = {
+					add_to_variable = { DHGE_gw_infantry_milestone_var = 1 }
+				}
+			}
+		}
+		{
+			# Combat Support: improvised logistics, recon & camouflage
+			enable_tactic = tactic_elastic_defense
+			additional_brigade_column_size = 1
+			supply_consumption_factor = -0.10
+			category_support_battalions = {
+				entrenchment = 0.15
+				default_morale = 0.10
+			}
+			category_recon = {
+				recon = 1
+			}
+
+			effect = {
+				if = {
+					limit = {
+						NOT = {
+							has_variable = DHGE_gw_support_milestone_var
+						}
+					}
+					set_variable = { DHGE_gw_support_milestone_var = 1 }
+				}
+				else = {
+					add_to_variable = { DHGE_gw_support_milestone_var = 1 }
+				}
+			}
+		}
+		{
+			# Armor / Mobile Raiding: captured materiel & hit-and-run screening
+			enable_tactic = tactic_delay
+			category_army = {
+				equipment_capture_factor = 0.03
+			}
+			category_cavalry = {
+				breakthrough = 0.10
+				maximum_speed = 0.10
+			}
+			category_anti_tank = {
+				hard_attack = 0.10
+				ap_attack = 0.10
+			}
+
+			effect = {
+				if = {
+					limit = {
+						NOT = {
+							has_variable = DHGE_gw_armor_milestone_var
+						}
+					}
+					set_variable = { DHGE_gw_armor_milestone_var = 1 }
+				}
+				else = {
+					add_to_variable = { DHGE_gw_armor_milestone_var = 1 }
+				}
+			}
+		}
+		{
+			# Operations: strategic depth, intel denial & occupied-zone attrition
+			enable_tactic = tactic_tactical_withdrawal
+			resistance_damage_to_garrison_on_our_occupied_states = 0.20
+			resistance_target_on_our_occupied_states = 0.15
+			army_intel_to_others = -15.0
+			pocket_penalty = -0.15
+			land_night_attack = 0.10
+
+			effect = {
+				if = {
+					limit = {
+						NOT = {
+							has_variable = DHGE_gw_operations_milestone_var
+						}
+					}
+					set_variable = { DHGE_gw_operations_milestone_var = 1 }
+				}
+				else = {
+					add_to_variable = { DHGE_gw_operations_milestone_var = 1 }
+				}
+			}
+		}
+	}
+}
