@@ -1,0 +1,388 @@
+# Darkest Hour: Shattered Dawn v2.3.0 — Zero-Daily-Tick State/Puppet Transfer & Resource-Rights GUI
+# Player-only (ai_enabled = no), dirty-guarded (DHGE_stt_dirty), gated by DHGE_rule_state_transfer.
+# Cooldowns expire automatically via native timed state flags (DHGE_stt_cd, 45 days) — ZERO daily hooks.
+# Logs every transfer/resource-rights operation with DHGE_STT_TRANSFER.
+
+scripted_gui = {
+	DHGE_state_transfer_toggle_window = {
+		context_type = selected_state_context
+		window_name = "DHGE_state_transfer_toggle_window"
+		parent_window_token = selected_state_view
+		dirty = DHGE_stt_dirty
+
+		visible = {
+			has_game_rule = {
+				rule = DHGE_rule_state_transfer
+				option = DHGE_STT_PLAYER_ONLY
+			}
+			ROOT = { is_ai = no }
+		}
+
+		effects = {
+			DHGE_stt_toggle_btn_click = {
+				ROOT = {
+					if = {
+						limit = { check_variable = { DHGE_stt_open = 1 } }
+						set_variable = { DHGE_stt_open = 0 }
+					}
+					else = {
+						set_variable = { DHGE_stt_open = 1 }
+					}
+					add_to_variable = { DHGE_stt_dirty = 1 }
+				}
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	DHGE_state_transfer_panel_window = {
+		context_type = selected_state_context
+		window_name = "DHGE_state_transfer_panel_window"
+		parent_window_token = selected_state_view
+		dirty = DHGE_stt_dirty
+
+		visible = {
+			has_game_rule = {
+				rule = DHGE_rule_state_transfer
+				option = DHGE_STT_PLAYER_ONLY
+			}
+			ROOT = {
+				is_ai = no
+				check_variable = { DHGE_stt_open = 1 }
+			}
+		}
+
+		triggers = {
+			DHGE_stt_mark_btn_click_enabled = {
+				if = {
+					limit = { has_state_flag = DHGE_stt_marked }
+					always = yes
+				}
+				else = {
+					NOT = { has_state_flag = DHGE_stt_cd }
+					owner = {
+						OR = {
+							tag = ROOT
+							is_subject_of = ROOT
+						}
+					}
+					controller = {
+						OR = {
+							tag = ROOT
+							is_subject_of = ROOT
+							is_in_faction_with = ROOT
+						}
+					}
+					ROOT = {
+						check_variable = {
+							var = DHGE_stt_marked_states^num
+							value = 40
+							compare = less_than
+						}
+					}
+				}
+			}
+
+			DHGE_stt_clear_marks_btn_click_enabled = {
+				ROOT = {
+					check_variable = {
+						var = DHGE_stt_marked_states^num
+						value = 0
+						compare = greater_than
+					}
+				}
+			}
+
+			DHGE_stt_transfer_btn_click_enabled = {
+				ROOT = {
+					check_variable = {
+						var = DHGE_stt_marked_states^num
+						value = 0
+						compare = greater_than
+					}
+				}
+				owner = {
+					OR = {
+						tag = ROOT
+						is_subject_of = ROOT
+						is_in_faction_with = ROOT
+						ROOT = { is_subject_of = PREV }
+					}
+				}
+			}
+
+			DHGE_stt_reclaim_btn_click_enabled = {
+				NOT = { has_state_flag = DHGE_stt_cd }
+				is_capital = no
+				owner = { is_subject_of = ROOT }
+				controller = {
+					OR = {
+						tag = ROOT
+						is_subject_of = ROOT
+						is_in_faction_with = ROOT
+					}
+				}
+			}
+
+			DHGE_stt_set_partner_btn_click_enabled = {
+				owner = {
+					NOT = { tag = ROOT }
+					OR = {
+						is_subject_of = ROOT
+						is_in_faction_with = ROOT
+						ROOT = { is_subject_of = PREV }
+					}
+				}
+			}
+
+			DHGE_stt_grant_rr_btn_click_enabled = {
+				NOT = { has_state_flag = DHGE_stt_cd }
+				NOT = { has_state_flag = DHGE_stt_rr_active }
+				OR = {
+					owner = { is_subject_of = ROOT }
+					AND = {
+						is_owned_by = ROOT
+						ROOT = {
+							has_variable = DHGE_stt_partner
+							var:DHGE_stt_partner = {
+								exists = yes
+								NOT = { tag = ROOT }
+								OR = {
+									is_subject_of = ROOT
+									is_in_faction_with = ROOT
+									ROOT = { is_subject_of = PREV }
+								}
+							}
+						}
+					}
+				}
+			}
+
+			DHGE_stt_revoke_rr_btn_click_enabled = {
+				NOT = { has_state_flag = DHGE_stt_cd }
+				has_state_flag = DHGE_stt_rr_active
+				owner = {
+					OR = {
+						tag = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+		}
+
+		effects = {
+			DHGE_stt_close_btn_click = {
+				ROOT = {
+					set_variable = { DHGE_stt_open = 0 }
+					add_to_variable = { DHGE_stt_dirty = 1 }
+				}
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+
+			DHGE_stt_mark_btn_click = {
+				if = {
+					limit = { has_state_flag = DHGE_stt_marked }
+					clr_state_flag = DHGE_stt_marked
+					remove_from_array = {
+						array = ROOT.DHGE_stt_marked_states
+						value = THIS.id
+					}
+				}
+				else = {
+					set_state_flag = DHGE_stt_marked
+					if = {
+						limit = {
+							NOT = {
+								is_in_array = {
+									array = ROOT.DHGE_stt_marked_states
+									value = THIS.id
+								}
+							}
+						}
+						add_to_array = {
+							array = ROOT.DHGE_stt_marked_states
+							value = THIS.id
+						}
+					}
+				}
+				ROOT = { add_to_variable = { DHGE_stt_dirty = 1 } }
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+
+			DHGE_stt_clear_marks_btn_click = {
+				for_each_scope_loop = {
+					array = ROOT.DHGE_stt_marked_states
+					clr_state_flag = DHGE_stt_marked
+				}
+				clear_array = ROOT.DHGE_stt_marked_states
+				ROOT = { add_to_variable = { DHGE_stt_dirty = 1 } }
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+
+			DHGE_stt_transfer_btn_click = {
+				owner = {
+					set_temp_variable = { DHGE_stt_target_owner = THIS.id }
+				}
+				for_each_scope_loop = {
+					array = ROOT.DHGE_stt_marked_states
+					clr_state_flag = DHGE_stt_marked
+					if = {
+						limit = {
+							NOT = { has_state_flag = DHGE_stt_cd }
+							var:DHGE_stt_target_owner = {
+								NOT = { owns_state = PREV }
+							}
+							owner = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+									is_in_faction_with = ROOT
+								}
+							}
+							OR = {
+								is_capital = no
+								is_owned_by = ROOT
+							}
+						}
+						if = {
+							limit = { has_state_flag = DHGE_stt_rr_active }
+							owner = { remove_resource_rights = PREV }
+							clr_state_flag = DHGE_stt_rr_active
+						}
+						var:DHGE_stt_target_owner = {
+							transfer_state = PREV
+						}
+						set_state_flag = {
+							flag = DHGE_stt_cd
+							value = 1
+							days = 45
+						}
+						var:DHGE_stt_target_owner = {
+							DHGE_stt_log_transfer_effect = yes
+						}
+					}
+				}
+				clear_array = ROOT.DHGE_stt_marked_states
+				ROOT = { add_to_variable = { DHGE_stt_dirty = 1 } }
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+
+			DHGE_stt_reclaim_btn_click = {
+				if = {
+					limit = {
+						NOT = { has_state_flag = DHGE_stt_cd }
+						is_capital = no
+						owner = { is_subject_of = ROOT }
+					}
+					if = {
+						limit = { has_state_flag = DHGE_stt_marked }
+						clr_state_flag = DHGE_stt_marked
+						remove_from_array = {
+							array = ROOT.DHGE_stt_marked_states
+							value = THIS.id
+						}
+					}
+					if = {
+						limit = { has_state_flag = DHGE_stt_rr_active }
+						owner = { remove_resource_rights = PREV }
+						clr_state_flag = DHGE_stt_rr_active
+					}
+					transfer_state_to = ROOT
+					set_state_flag = {
+						flag = DHGE_stt_cd
+						value = 1
+						days = 45
+					}
+					DHGE_stt_log_reclaim_effect = yes
+				}
+				ROOT = { add_to_variable = { DHGE_stt_dirty = 1 } }
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+
+			DHGE_stt_set_partner_btn_click = {
+				owner = {
+					set_temp_variable = { DHGE_stt_picked = THIS.id }
+				}
+				ROOT = {
+					set_variable = { DHGE_stt_partner = DHGE_stt_picked }
+					add_to_variable = { DHGE_stt_dirty = 1 }
+				}
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+
+			DHGE_stt_grant_rr_btn_click = {
+				if = {
+					limit = { owner = { is_subject_of = ROOT } }
+					owner = {
+						give_resource_rights = {
+							receiver = ROOT
+							state = PREV
+						}
+					}
+					set_state_flag = DHGE_stt_rr_active
+					set_state_flag = {
+						flag = DHGE_stt_cd
+						value = 1
+						days = 45
+					}
+					DHGE_stt_log_grant_rr_overlord_effect = yes
+				}
+				else_if = {
+					limit = {
+						is_owned_by = ROOT
+						ROOT = { has_variable = DHGE_stt_partner }
+					}
+					ROOT = {
+						give_resource_rights = {
+							receiver = var:DHGE_stt_partner
+							state = PREV
+						}
+					}
+					set_state_flag = DHGE_stt_rr_active
+					set_state_flag = {
+						flag = DHGE_stt_cd
+						value = 1
+						days = 45
+					}
+					var:ROOT.DHGE_stt_partner = {
+						DHGE_stt_log_grant_rr_partner_effect = yes
+					}
+				}
+				ROOT = { add_to_variable = { DHGE_stt_dirty = 1 } }
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+
+			DHGE_stt_revoke_rr_btn_click = {
+				if = {
+					limit = { has_state_flag = DHGE_stt_rr_active }
+					owner = {
+						remove_resource_rights = PREV
+					}
+					clr_state_flag = DHGE_stt_rr_active
+					set_state_flag = {
+						flag = DHGE_stt_cd
+						value = 1
+						days = 45
+					}
+					DHGE_stt_log_revoke_rr_effect = yes
+				}
+				ROOT = { add_to_variable = { DHGE_stt_dirty = 1 } }
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+}

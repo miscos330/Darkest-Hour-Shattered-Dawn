@@ -1,4 +1,4 @@
-"""Idempotent post-merge base-layer patches for Darkest Hour: Shattered Dawn (v2.2.2).
+"""Idempotent post-merge base-layer patches for Darkest Hour: Shattered Dawn (v2.3.0).
 
 Called automatically by ``tools/build_standalone_release.py``:
   - ``apply_all_base_patches(out_mod: Path) -> int``
@@ -4848,11 +4848,435 @@ def _verify_v221_eastasia_fixes(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 21 (v2.3.0): common/ideologies/00_ideologies.txt — +47 curated historical sub-ideologies
+#   Preserves 41/41 existing DH base sub-ideologies -> 88 total (all added carry
+#   can_be_randomly_selected = no; 45 localized in DHGE_v230_laws_mio_l_*.yml,
+#   2 reuse existing DH base parties_l_*.yml keys: national_bolshevism, metaxism).
+# ---------------------------------------------------------------------------
+
+V230_SUBIDEOLOGY_INSERTIONS: dict[str, tuple[tuple[str, str | None], ...]] = {
+    "fascist": (
+        ("austro_fascism", "85 72 60"),
+        ("national_bolshevism", "110 28 32"),
+        ("metaxism", "68 78 96"),
+        ("showa_statism", "128 38 38"),
+        ("esoteric_militarism", "42 36 48"),
+        ("national_syndicalism", "96 48 36"),
+        ("corporatist_fascism", "82 68 54"),
+        ("ustashism", "64 46 42"),
+        ("neo_imperial_militarism", "76 62 48"),
+        ("integral_nationalism", "72 56 64"),
+    ),
+    "authoritarian": (
+        ("kemalist_etatism", "155 110 92"),
+        ("peronism", "105 142 168"),
+        ("nasserism", "130 108 78"),
+        ("military_junta", "84 94 58"),
+        ("oligarchic_republic", "146 146 154"),
+        ("guided_democracy", "124 138 148"),
+        ("colonial_technocracy", "136 126 108"),
+        ("sanationism", "132 104 104"),
+        ("salazarism", "98 112 96"),
+        ("paternal_autocracy", "122 114 136"),
+    ),
+    "democratic": (
+        ("new_deal_liberalism", "42 112 204"),
+        ("market_liberalism", "218 182 58"),
+        ("progressive_democracy", "64 148 214"),
+        ("one_nation_conservatism", "28 68 158"),
+        ("christian_democracy", "54 96 176"),
+        ("gaullism", "32 76 146"),
+        ("constitutional_monarchism", "74 88 172"),
+        ("agrarian_democracy", "92 152 98"),
+        ("nordic_social_democracy", "214 96 112"),
+        ("radical_republicanism", "196 122 52"),
+        ("welfare_liberalism", "78 138 198"),
+    ),
+    "socialist": (
+        ("agrarian_socialism", "184 92 72"),
+        ("fabianism", "198 104 98"),
+        ("anarcho_syndicalism", "168 44 44"),
+        ("guild_socialism", "194 94 84"),
+        ("council_communism", "186 58 62"),
+        ("baathism_left", "162 88 64"),
+        ("reformist_socialism", "218 106 96"),
+        ("popular_frontism", "204 82 88"),
+    ),
+    "communist": (
+        ("titoism", "166 42 46"),
+        ("bukharinism", "188 66 52"),
+        ("eurocommunism", "196 62 76"),
+        ("hoxhaism", "132 18 22"),
+        ("khrushchevism", "174 48 38"),
+        ("leninism_orthodox", "168 20 20"),
+        ("left_communism", "158 32 42"),
+        ("guevarism", "172 34 26"),
+    ),
+}
+
+
+def _patch_v230_curated_subideologies(out_mod: Path) -> int:
+    fp = out_mod / "common/ideologies/00_ideologies.txt"
+    if not fp.is_file():
+        return 0
+    text, _, nl = _read_text_meta(fp)
+    orig = text
+    for group, entries in V230_SUBIDEOLOGY_INSERTIONS.items():
+        m_grp = re.search(rf"(?m)^\t{group}\s*=\s*\{{", text)
+        if not m_grp:
+            continue
+        grp_end = _find_matching_brace(text, m_grp.end() - 1)
+        if grp_end < 0:
+            continue
+        m_types = re.search(r"(?m)^\t\ttypes\s*=\s*\{", text[m_grp.start() : grp_end])
+        if not m_types:
+            continue
+        types_open = m_grp.start() + m_types.end() - 1
+        types_close = _find_matching_brace(text, types_open)
+        if types_close < 0:
+            continue
+        types_body = text[types_open:types_close]
+        types_body_nc = _strip_comments(types_body)
+        add_chunks: list[str] = []
+        for sub_id, rgb in entries:
+            if re.search(rf"(?m)^\t\t\t{re.escape(sub_id)}\s*=\s*\{{", types_body_nc):
+                continue
+            if rgb:
+                add_chunks.append(
+                    f"\t\t\t{sub_id} = {{\n"
+                    f"\t\t\t\tcan_be_randomly_selected = no\n"
+                    f"\t\t\t\tcolor = {{ {rgb} }}\n"
+                    f"\t\t\t}}\n"
+                )
+            else:
+                add_chunks.append(
+                    f"\t\t\t{sub_id} = {{\n"
+                    f"\t\t\t\tcan_be_randomly_selected = no\n"
+                    f"\t\t\t}}\n"
+                )
+        if add_chunks:
+            marker = "\t\t\t# [Shattered Dawn v2.3.0] Curated historical sub-ideologies\n"
+            prefix = "" if marker in types_body else marker
+            insert_at = text.rfind("\n", types_open, types_close)
+            insert_pos = insert_at + 1 if insert_at != -1 else types_close
+            text = text[:insert_pos] + prefix + "".join(add_chunks) + text[insert_pos:]
+    if text != orig:
+        assert _check_braces_balanced(text), "common/ideologies/00_ideologies.txt brace balance failed"
+        _write_text_meta(fp, text, force_bom=False, nl=nl)
+        return 1
+    return 0
+
+
+def _verify_v230_curated_subideologies(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/ideologies/00_ideologies.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("common/ideologies/00_ideologies.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("common/ideologies/00_ideologies.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    for group, entries in V230_SUBIDEOLOGY_INSERTIONS.items():
+        m_grp = re.search(rf"(?m)^\t{group}\s*=\s*\{{", nc)
+        if not m_grp:
+            continue
+        grp_end = _find_matching_brace(nc, m_grp.end() - 1)
+        if grp_end < 0:
+            continue
+        m_types = re.search(r"(?m)^\t\ttypes\s*=\s*\{", nc[m_grp.start() : grp_end])
+        if not m_types:
+            continue
+        types_open = m_grp.start() + m_types.end() - 1
+        types_close = _find_matching_brace(nc, types_open)
+        if types_close < 0:
+            continue
+        types_body = nc[types_open:types_close]
+        missing = [
+            sub_id
+            for sub_id, _ in entries
+            if not re.search(rf"(?m)^\t\t\t{re.escape(sub_id)}\s*=\s*\{{", types_body)
+        ]
+        if missing:
+            errs.append(
+                f"Unpatched common/ideologies/00_ideologies.txt: group '{group}' missing {len(missing)} sub-ideologies ({', '.join(missing[:5])})"
+            )
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 22 (v2.3.0): common/scripted_triggers/_money_scripted_triggers.txt
+#   Conservative, AI-safe naval & air force money upkeep inside calculate_money_expenses.
+#   Preserves v2.2.2 AI money stabilization; AI pays 0 when money <= 300,
+#   DH_Country_Optimised, or DHGE_colonial_passive_admin.
+# ---------------------------------------------------------------------------
+
+V230_NAVAL_AIR_UPKEEP_ANCHOR = (
+    "\t# Army Spending Affecting Modifiers:\n"
+    "\tcalculate_army_spending_modifiers = yes\n"
+)
+
+V230_NAVAL_AIR_UPKEEP_BLOCK = (
+    "\n"
+    "\t# [Shattered Dawn v2.3.0] Conservative Naval & Air Force Upkeep (AI-spiral guarded)\n"
+    "\tset_temp_variable = { expenses_from_our_navy_air_spending = 0 }\n"
+    "\thidden_trigger = {\n"
+    "\t\tif = {\n"
+    "\t\t\tlimit = {\n"
+    "\t\t\t\tNOT = { has_country_flag = DH_Country_Optimised }\n"
+    "\t\t\t\tNOT = { has_idea = DHGE_colonial_passive_admin }\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tis_ai = no\n"
+    "\t\t\t\t\tcheck_expr = { value = money greater_than = 300 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tset_temp_variable = {\n"
+    "\t\t\t\tdhge_naval_upkeep_tmp = {\n"
+    "\t\t\t\t\tvalue = num_ships\n"
+    "\t\t\t\t\tmultiply = -0.012\n"
+    "\t\t\t\t\tmultiply = 7\n"
+    "\t\t\t\t\tmin = 0\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tset_temp_variable = {\n"
+    "\t\t\t\tdhge_air_upkeep_tmp = {\n"
+    "\t\t\t\t\tvalue = num_deployed_planes\n"
+    "\t\t\t\t\tmultiply = -0.0006\n"
+    "\t\t\t\t\tmultiply = 7\n"
+    "\t\t\t\t\tmin = 0\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tset_temp_variable = {\n"
+    "\t\t\t\texpenses_from_our_navy_air_spending = {\n"
+    "\t\t\t\t\tvalue = dhge_naval_upkeep_tmp\n"
+    "\t\t\t\t\tadd = dhge_air_upkeep_tmp\n"
+    "\t\t\t\t\tmin = 0\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { is_ai = yes }\n"
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = { has_war = yes }\n"
+    "\t\t\t\t\tmultiply_temp_variable = { expenses_from_our_navy_air_spending = 0.12 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\telse = {\n"
+    "\t\t\t\t\tmultiply_temp_variable = { expenses_from_our_navy_air_spending = 0.20 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tset_temp_variable = {\n"
+    "\t\t\t\t\tdhge_na_floor_tmp = {\n"
+    "\t\t\t\t\t\tvalue = total_income_temp\n"
+    "\t\t\t\t\t\tmultiply = -0.12\n"
+    "\t\t\t\t\t\tmin = 0\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = { check_expr = { value = expenses_from_our_navy_air_spending less_than = dhge_na_floor_tmp } }\n"
+    "\t\t\t\t\tset_temp_variable = { expenses_from_our_navy_air_spending = dhge_na_floor_tmp }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\telse = {\n"
+    "\t\t\t\tset_temp_variable = {\n"
+    "\t\t\t\t\tdhge_na_floor_tmp = {\n"
+    "\t\t\t\t\t\tvalue = total_income_temp\n"
+    "\t\t\t\t\t\tmultiply = -0.35\n"
+    "\t\t\t\t\t\tmax = -45\n"
+    "\t\t\t\t\t\tmin = 0\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = { check_expr = { value = expenses_from_our_navy_air_spending less_than = dhge_na_floor_tmp } }\n"
+    "\t\t\t\t\tset_temp_variable = { expenses_from_our_navy_air_spending = dhge_na_floor_tmp }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tadd_to_temp_variable = { total_expenses_temp = expenses_from_our_navy_air_spending }\n"
+    "\t\t}\n"
+    "\t}\n"
+)
+
+
+def _patch_v230_naval_air_money_upkeep(out_mod: Path) -> int:
+    fp = out_mod / "common/scripted_triggers/_money_scripted_triggers.txt"
+    if not fp.is_file():
+        return 0
+    text, _, nl = _read_text_meta(fp)
+    if "expenses_from_our_navy_air_spending" in _strip_comments(text):
+        return 0
+    if text.count(V230_NAVAL_AIR_UPKEEP_ANCHOR) != 1:
+        return 0
+    new_text = text.replace(
+        V230_NAVAL_AIR_UPKEEP_ANCHOR,
+        V230_NAVAL_AIR_UPKEEP_ANCHOR + V230_NAVAL_AIR_UPKEEP_BLOCK,
+        1,
+    )
+    assert _check_braces_balanced(new_text), "_money_scripted_triggers.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v230_naval_air_money_upkeep(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/scripted_triggers/_money_scripted_triggers.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("common/scripted_triggers/_money_scripted_triggers.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("common/scripted_triggers/_money_scripted_triggers.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if "calculate_money_expenses" in nc:
+        required_tokens = (
+            "expenses_from_our_navy_air_spending",
+            "num_ships",
+            "num_deployed_planes",
+            "DH_Country_Optimised",
+            "DHGE_colonial_passive_admin",
+            "greater_than = 300",
+            "multiply = -0.12",
+            "max = -45",
+        )
+        missing = [tok for tok in required_tokens if tok not in nc]
+        if missing:
+            errs.append(
+                f"Unpatched _money_scripted_triggers.txt: missing naval/air upkeep tokens ({', '.join(missing)})"
+            )
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 23 (v2.3.0): common/decisions/_Money_decisions_decisions.txt
+#   Append 2 conservative 1933-1962 post-war peacetime fiscal exit decisions
+#   (EN/CN localization keys live in DHGE_v230_laws_mio_l_*.yml).
+# ---------------------------------------------------------------------------
+
+V230_POSTWAR_FISCAL_DECISIONS: tuple[tuple[str, str], ...] = (
+    (
+        "DHGE_postwar_debt_retirement_dec",
+        "\t# [Shattered Dawn v2.3.0] Post-War Peacetime Debt Retirement\n"
+        "\tDHGE_postwar_debt_retirement_dec = {\n"
+        "\t\ticon = GFX_decision_GENERIC_Deflation_Measures\n"
+        "\t\tcost = 20\n"
+        "\t\tdays_re_enable = 180\n"
+        "\t\tvisible = {\n"
+        "\t\t\thas_war = no\n"
+        "\t\t\tcheck_expr = { value = current_loans_sum greater_than_or_equals = 200 }\n"
+        "\t\t}\n"
+        "\t\tavailable = {\n"
+        "\t\t\thas_war = no\n"
+        "\t\t\tcheck_expr = { value = current_loans_sum greater_than_or_equals = 200 }\n"
+        "\t\t\tcheck_expr = { value = money greater_than_or_equals = 250 }\n"
+        "\t\t}\n"
+        "\t\tcomplete_effect = {\n"
+        "\t\t\tset_temp_variable = { money_to_gain = -200 }\n"
+        "\t\t\tadd_money_with_tooltip_effect = yes\n"
+        "\t\t\tadd_to_variable = { current_loans_sum = -200 }\n"
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = { check_expr = { value = current_loans_sum less_than = 0 } }\n"
+        "\t\t\t\tset_variable = { current_loans_sum = 0 }\n"
+        "\t\t\t}\n"
+        "\t\t\tset_temp_variable = { inflation_to_gain = -0.015 }\n"
+        "\t\t\tadd_inflation_with_tooltip_effect = yes\n"
+        "\t\t\tupdate_money_gui_effect = yes\n"
+        "\t\t}\n"
+        "\t\tai_will_do = {\n"
+        "\t\t\tbase = 0\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\tadd = 20\n"
+        "\t\t\t\tcheck_expr = { value = money greater_than = 600 }\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t}\n",
+    ),
+    (
+        "DHGE_postwar_demob_dividend_dec",
+        "\t# [Shattered Dawn v2.3.0] Post-War Demobilization Dividend (1945-1962)\n"
+        "\tDHGE_postwar_demob_dividend_dec = {\n"
+        "\t\ticon = GFX_decision_GENERIC_Issue_Currency\n"
+        "\t\tcost = 25\n"
+        "\t\tdays_re_enable = 365\n"
+        "\t\tvisible = {\n"
+        "\t\t\thas_war = no\n"
+        "\t\t\tdate > 1945.1.1\n"
+        "\t\t}\n"
+        "\t\tavailable = {\n"
+        "\t\t\thas_war = no\n"
+        "\t\t\tdate > 1945.1.1\n"
+        "\t\t\tOR = {\n"
+        "\t\t\t\thas_idea = law_civilian_economy\n"
+        "\t\t\t\thas_idea = law_early_mobilisation\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\tcomplete_effect = {\n"
+        "\t\t\tset_temp_variable = { money_to_gain = 200 }\n"
+        "\t\t\tadd_money_with_tooltip_effect = yes\n"
+        "\t\t\tset_temp_variable = { inflation_to_gain = -0.01 }\n"
+        "\t\t\tadd_inflation_with_tooltip_effect = yes\n"
+        "\t\t\tadd_stability = 0.02\n"
+        "\t\t}\n"
+        "\t\tai_will_do = {\n"
+        "\t\t\tbase = 15\n"
+        "\t\t}\n"
+        "\t}\n",
+    ),
+)
+
+
+def _patch_v230_postwar_fiscal_decisions(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/_Money_decisions_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, _, nl = _read_text_meta(fp)
+    m_cat = re.search(r"(?m)^economy_decisions\s*=\s*\{", text)
+    if not m_cat:
+        return 0
+    cat_open = m_cat.end() - 1
+    cat_close = _find_matching_brace(text, cat_open)
+    if cat_close < 0:
+        return 0
+    cat_body_nc = _strip_comments(text[cat_open:cat_close])
+    add_chunks = [
+        chunk
+        for dec_id, chunk in V230_POSTWAR_FISCAL_DECISIONS
+        if not re.search(rf"(?m)^\t{re.escape(dec_id)}\s*=\s*\{{", cat_body_nc)
+    ]
+    if not add_chunks:
+        return 0
+    insert_at = text.rfind("\n", cat_open, cat_close)
+    insert_pos = insert_at + 1 if insert_at != -1 else cat_close
+    new_text = text[:insert_pos] + "".join(add_chunks) + text[insert_pos:]
+    assert _check_braces_balanced(new_text), "_Money_decisions_decisions.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v230_postwar_fiscal_decisions(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/decisions/_Money_decisions_decisions.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("common/decisions/_Money_decisions_decisions.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("common/decisions/_Money_decisions_decisions.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if re.search(r"(?m)^economy_decisions\s*=\s*\{", nc):
+        for dec_id, _ in V230_POSTWAR_FISCAL_DECISIONS:
+            if not re.search(rf"(?m)^\t{re.escape(dec_id)}\s*=\s*\{{", nc):
+                errs.append(f"Unpatched _Money_decisions_decisions.txt: missing {dec_id}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v2.2.2 DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v2.3.0 DH-base surgical patches idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -4886,11 +5310,14 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v220_colonial_events(out_mod)
     total += _patch_v221_europe_barbarossa_and_greece(out_mod)
     total += _patch_v221_eastasia_fixes(out_mod)
+    total += _patch_v230_curated_subideologies(out_mod)
+    total += _patch_v230_naval_air_money_upkeep(out_mod)
+    total += _patch_v230_postwar_fiscal_decisions(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v2.2.2 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v2.3.0 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -4921,4 +5348,7 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v220_colonial_events(out_mod))
     errs.extend(_verify_v221_europe_barbarossa_and_greece(out_mod))
     errs.extend(_verify_v221_eastasia_fixes(out_mod))
+    errs.extend(_verify_v230_curated_subideologies(out_mod))
+    errs.extend(_verify_v230_naval_air_money_upkeep(out_mod))
+    errs.extend(_verify_v230_postwar_fiscal_decisions(out_mod))
     return errs

@@ -2805,5 +2805,153 @@ class TestV222IntegrationGates(unittest.TestCase):
             self.assertEqual(res_after["unresolved_meshes"], [])
 
 
+class TestV230IntegrationGates(unittest.TestCase):
+    def test_v230_tag_registry_408_active_and_colors_unique(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        reg = json.loads((repo / "tools" / "tag_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v2.3.0")
+        self.assertIn("mod/common/country_tags/DHGE_v230_expansion_tags.txt", reg["sources"])
+        summary = reg["summary"]
+        self.assertEqual(summary["dhge_v230_expansion_static"], 49)
+        self.assertEqual(summary["active_static_total"], 408)
+        self.assertEqual(summary["planned_v230_static"], 0)
+        self.assertEqual(summary["planned_v300_static"], 19)
+        self.assertEqual(summary["planned_post_v200_total"], 19)
+        self.assertEqual(summary["total_unique_3char_codes_registered"], 513)
+        self.assertEqual(summary["collisions"], 0)
+
+        active = [k for k, v in reg["static_tags"].items() if v.get("status") == "active"]
+        v230 = {k for k, v in reg["static_tags"].items() if v.get("source") == "dhge_v230" and v.get("status") == "active"}
+        self.assertEqual(len(active), 408)
+        self.assertEqual(len(v230), 49)
+        self.assertEqual(sum(1 for v in reg["static_tags"].values() if v.get("status") == "planned_v230"), 0)
+
+        colors_txt = (repo / "mod" / "common" / "countries" / "colors.txt").read_text(encoding="utf-8")
+        color_tags = re.findall(r"(?m)^([A-Z0-9]{3})\s*=\s*\{", colors_txt)
+        self.assertEqual(len(color_tags), len(set(color_tags)), "Duplicate TAG in mod/common/countries/colors.txt")
+        self.assertTrue(v230.issubset(set(color_tags)), f"Missing v2.3.0 color blocks: {sorted(v230 - set(color_tags))}")
+
+    def test_v230_check_mod_18_overhaul_trees_and_strict_lists(self) -> None:
+        from check_mod import (
+            SGUI_V220_STRICT_FILES,
+            STATE_DYNMOD_STRICT_FILES,
+            V21_OVERHAUL_TREES,
+            V22_ZERO_SHORT_TREES,
+        )
+
+        v230_trees = {
+            "DHGE_usa_focus.txt",
+            "DHGE_jap_focus.txt",
+            "DHGE_chi_focus.txt",
+            "DHGE_pol_focus.txt",
+            "DHGE_spa_focus.txt",
+            "DHGE_wei_focus.txt",
+            "DHGE_mil_focus.txt",
+            "DHGE_sa_focus.txt",
+            "DHGE_red_focus.txt",
+        }
+        self.assertEqual(len(V21_OVERHAUL_TREES), 18)
+        self.assertEqual(len(V22_ZERO_SHORT_TREES), 17)
+        self.assertTrue(v230_trees.issubset(V21_OVERHAUL_TREES))
+        self.assertTrue(v230_trees.issubset(V22_ZERO_SHORT_TREES))
+        self.assertIn("DHGE_v230_governance_modifiers.txt", STATE_DYNMOD_STRICT_FILES)
+        for sgui in ("DHGE_usa_contracts_gui.txt", "DHGE_construction_speed_gui.txt", "DHGE_state_transfer_gui.txt"):
+            self.assertIn(sgui, SGUI_V220_STRICT_FILES)
+
+    def test_v230_patch21_subideologies_idempotent(self) -> None:
+        from dh_base_patch_specs import (
+            V230_SUBIDEOLOGY_INSERTIONS,
+            _patch_v230_curated_subideologies,
+            _verify_v230_curated_subideologies,
+        )
+
+        self.assertEqual(sum(len(v) for v in V230_SUBIDEOLOGY_INSERTIONS.values()), 47)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fp = root / "common" / "ideologies" / "00_ideologies.txt"
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_bytes(
+                (
+                    "ideologies = {\r\n"
+                    "\tfascist = {\r\n\t\ttypes = {\r\n\t\t\tfascism = {\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n"
+                    "\tauthoritarian = {\r\n\t\ttypes = {\r\n\t\t\tdespotism = {\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n"
+                    "\tdemocratic = {\r\n\t\ttypes = {\r\n\t\t\tliberalism = {\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n"
+                    "\tsocialist = {\r\n\t\ttypes = {\r\n\t\t\tsocial_democracy = {\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n"
+                    "\tcommunist = {\r\n\t\ttypes = {\r\n\t\t\tstalinism = {\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n"
+                    "}\r\n"
+                ).encode("utf-8")
+            )
+            self.assertEqual(len(_verify_v230_curated_subideologies(root)), 5)
+            self.assertEqual(_patch_v230_curated_subideologies(root), 1)
+            self.assertEqual(_patch_v230_curated_subideologies(root), 0)
+            self.assertEqual(_verify_v230_curated_subideologies(root), [])
+            raw = fp.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
+            self.assertIn(b"\r\n", raw)
+            txt = raw.decode("utf-8")
+            self.assertEqual(txt.count("can_be_randomly_selected = no"), 47)
+            for base_id in ("fascism", "despotism", "liberalism", "social_democracy", "stalinism"):
+                self.assertIn(f"{base_id} = {{", txt)
+            ok, errs = check_brace_balance(txt)
+            self.assertTrue(ok, errs)
+
+    def test_v230_patch22_upkeep_and_patch23_fiscal_decisions_idempotent(self) -> None:
+        from dh_base_patch_specs import (
+            _patch_v230_naval_air_money_upkeep,
+            _patch_v230_postwar_fiscal_decisions,
+            _verify_v230_naval_air_money_upkeep,
+            _verify_v230_postwar_fiscal_decisions,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            trig_fp = root / "common" / "scripted_triggers" / "_money_scripted_triggers.txt"
+            trig_fp.parent.mkdir(parents=True, exist_ok=True)
+            trig_fp.write_text(
+                "calculate_money_expenses = {\n"
+                "\tset_temp_variable = { total_expenses_temp = 0 }\n"
+                "\t# Army Spending Affecting Modifiers:\n"
+                "\tcalculate_army_spending_modifiers = yes\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            dec_fp = root / "common" / "decisions" / "_Money_decisions_decisions.txt"
+            dec_fp.parent.mkdir(parents=True, exist_ok=True)
+            dec_fp.write_text(
+                "economy_decisions = {\n"
+                "\treduce_inflation = {\n\t\tcost = 50\n\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            self.assertTrue(_verify_v230_naval_air_money_upkeep(root))
+            self.assertEqual(len(_verify_v230_postwar_fiscal_decisions(root)), 2)
+            self.assertEqual(_patch_v230_naval_air_money_upkeep(root), 1)
+            self.assertEqual(_patch_v230_naval_air_money_upkeep(root), 0)
+            self.assertEqual(_verify_v230_naval_air_money_upkeep(root), [])
+            self.assertEqual(_patch_v230_postwar_fiscal_decisions(root), 1)
+            self.assertEqual(_patch_v230_postwar_fiscal_decisions(root), 0)
+            self.assertEqual(_verify_v230_postwar_fiscal_decisions(root), [])
+            for fp in (trig_fp, dec_fp):
+                txt = fp.read_text(encoding="utf-8")
+                self.assertFalse(fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+                ok, errs = check_brace_balance(txt)
+                self.assertTrue(ok, f"{fp.name}: {errs}")
+
+    def test_v230_version_and_man_single_canonical_bop(self) -> None:
+        import re
+
+        import build_standalone_release as bsr
+
+        repo = Path(__file__).resolve().parent.parent
+        self.assertEqual(bsr.VERSION, "2.3.0")
+        desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
+        self.assertIn('version="2.3.0"', desc)
+        for fp in (repo / "mod").rglob("*.txt"):
+            nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
+            self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

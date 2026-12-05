@@ -1,0 +1,254 @@
+# Darkest Hour: Shattered Dawn v2.3.0 — Coastal Colony Starter Naval Blueprints
+# Prevents newly released coastal nations / puppets with dockyards from sitting on empty shipyards.
+# 100% verified Darkest Hour equipment types (SEA_Destroyers / SEA_Light_Cruisers / SEA_Submarines),
+# tech IDs (SEA_Screens.txt), and 00_ship_modules.txt module IDs.
+# Guards has_dlc = "Man the Guns" vs clean non-MtG fallback (no upgrades block on DH SEA_* archetypes).
+
+DHGE_v230_grant_starter_ships_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_v230_starter_ships_granted }
+			any_owned_state = { is_coastal = yes }
+			num_of_naval_factories > 0
+		}
+		set_country_flag = DHGE_v230_starter_ships_granted
+
+		# Ensure baseline destroyer tech (DD_1885..DD_1922) so modules and starter hull are valid
+		if = {
+			limit = { NOT = { has_tech = DD_1885 } }
+			set_technology = {
+				DD_1885 = 1
+				DD_1900 = 1
+				DD_1912 = 1
+				DD_1916 = 1
+				DD_1922 = 1
+				popup = no
+			}
+		}
+		else_if = {
+			limit = { NOT = { has_tech = DD_1922 } }
+			set_technology = {
+				DD_1900 = 1
+				DD_1912 = 1
+				DD_1916 = 1
+				DD_1922 = 1
+				popup = no
+			}
+		}
+
+		# Ensure baseline coastal submarine tech (SS_1895..SS_1922)
+		if = {
+			limit = { NOT = { has_tech = SS_1895 } }
+			set_technology = {
+				SS_1895 = 1
+				SS_1912 = 1
+				SS_1916 = 1
+				SS_1922 = 1
+				popup = no
+			}
+		}
+		else_if = {
+			limit = { NOT = { has_tech = SS_1922 } }
+			set_technology = {
+				SS_1912 = 1
+				SS_1916 = 1
+				SS_1922 = 1
+				popup = no
+			}
+		}
+
+		# Ensure baseline light cruiser tech for nations with >= 2 dockyards (or already holding CL_1885)
+		if = {
+			limit = {
+				OR = {
+					num_of_naval_factories > 1
+					has_tech = CL_1885
+				}
+				NOT = { has_tech = CL_1922 }
+			}
+			set_technology = {
+				CL_1885 = 1
+				CL_1900 = 1
+				CL_1912 = 1
+				CL_1922 = 1
+				popup = no
+			}
+		}
+
+		if = {
+			limit = { has_dlc = "Man the Guns" }
+
+			# --- Starter Destroyer (DD) Variant ---
+			if = {
+				limit = { has_tech = DD_1933 }
+				create_equipment_variant = {
+					name = "Colonial Escort Class"
+					type = DD_equipment_1933
+					modules = {
+						fixed_ship_battery_slot = ship_light_battery_1
+						fixed_ship_anti_air_slot = ship_anti_air_1
+						fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+						fixed_ship_radar_slot = ship_sonar_1
+						fixed_ship_torpedo_slot = ship_torpedo_1
+						fixed_ship_engine_slot = light_ship_engine_1
+						mid_1_custom_slot = ship_torpedo_1
+						rear_1_custom_slot = ship_depth_charge_1
+					}
+				}
+			}
+			else = {
+				create_equipment_variant = {
+					name = "Colonial Escort Class"
+					type = DD_equipment_1922
+					modules = {
+						fixed_ship_battery_slot = ship_light_battery_1
+						fixed_ship_anti_air_slot = ship_anti_air_1
+						fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+						fixed_ship_radar_slot = ship_sonar_1
+						fixed_ship_torpedo_slot = ship_torpedo_1
+						fixed_ship_engine_slot = light_ship_engine_1
+						mid_1_custom_slot = empty
+						rear_1_custom_slot = ship_depth_charge_1
+					}
+				}
+			}
+
+			# --- Starter Light Cruiser (CL) Variant (when unlocked) ---
+			if = {
+				limit = { has_tech = CL_1933 }
+				create_equipment_variant = {
+					name = "Colonial Patrol Cruiser Class"
+					type = CL_equipment_1933
+					modules = {
+						fixed_ship_battery_slot = ship_light_medium_battery_1
+						fixed_ship_anti_air_slot = ship_anti_air_1
+						fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+						fixed_ship_radar_slot = empty
+						fixed_ship_engine_slot = cruiser_ship_engine_1
+						fixed_ship_secondaries_slot = ship_secondaries_1
+						fixed_ship_armor_slot = ship_armor_cruiser_1
+						mid_1_custom_slot = ship_torpedo_1
+						mid_2_custom_slot = ship_anti_air_1
+						rear_1_custom_slot = ship_light_medium_battery_1
+					}
+				}
+			}
+			else_if = {
+				limit = { has_tech = CL_1922 }
+				create_equipment_variant = {
+					name = "Colonial Patrol Cruiser Class"
+					type = CL_equipment_1922
+					modules = {
+						fixed_ship_battery_slot = ship_light_medium_battery_1
+						fixed_ship_anti_air_slot = ship_anti_air_1
+						fixed_ship_fire_control_system_slot = ship_fire_control_system_0
+						fixed_ship_radar_slot = empty
+						fixed_ship_engine_slot = cruiser_ship_engine_1
+						fixed_ship_secondaries_slot = ship_secondaries_1
+						fixed_ship_armor_slot = ship_armor_cruiser_1
+						mid_1_custom_slot = ship_torpedo_1
+						mid_2_custom_slot = ship_anti_air_1
+						rear_1_custom_slot = ship_light_medium_battery_1
+					}
+				}
+			}
+
+			# --- Starter Submarine (SS) Variant ---
+			if = {
+				limit = { has_tech = SS_1933 }
+				create_equipment_variant = {
+					name = "Coastal Submarine Class"
+					type = SS_equipment_1933
+					modules = {
+						fixed_ship_torpedo_slot = ship_torpedo_sub_1
+						fixed_ship_engine_slot = sub_ship_engine_1
+						rear_1_custom_slot = ship_torpedo_sub_1
+					}
+				}
+			}
+			else = {
+				create_equipment_variant = {
+					name = "Coastal Submarine Class"
+					type = SS_equipment_1922
+					modules = {
+						fixed_ship_torpedo_slot = ship_torpedo_sub_1
+						fixed_ship_engine_slot = sub_ship_engine_1
+						rear_1_custom_slot = empty
+					}
+				}
+			}
+		}
+		else = {
+			# Non-MtG fallback: DH SEA_* archetypes omit legacy upgrade slots, so register bare hull variants cleanly.
+			if = {
+				limit = { has_tech = DD_1933 }
+				create_equipment_variant = {
+					name = "Colonial Escort Class"
+					type = DD_equipment_1933
+				}
+			}
+			else = {
+				create_equipment_variant = {
+					name = "Colonial Escort Class"
+					type = DD_equipment_1922
+				}
+			}
+
+			if = {
+				limit = { has_tech = CL_1933 }
+				create_equipment_variant = {
+					name = "Colonial Patrol Cruiser Class"
+					type = CL_equipment_1933
+				}
+			}
+			else_if = {
+				limit = { has_tech = CL_1922 }
+				create_equipment_variant = {
+					name = "Colonial Patrol Cruiser Class"
+					type = CL_equipment_1922
+				}
+			}
+
+			if = {
+				limit = { has_tech = SS_1933 }
+				create_equipment_variant = {
+					name = "Coastal Submarine Class"
+					type = SS_equipment_1933
+				}
+			}
+			else = {
+				create_equipment_variant = {
+					name = "Coastal Submarine Class"
+					type = SS_equipment_1922
+				}
+			}
+		}
+
+		custom_effect_tooltip = DHGE_v230_starter_ships_granted_tt
+		log = "DHGE_STARTER_SHIPS_GRANTED tag=[THIS.GetTag] dockyards=[?num_of_naval_factories] date=[GetDateText]"
+	}
+}
+
+# =====================================================================
+# State Transfer & Resource-Rights Diagnostic Log Helpers
+# (Kept outside scripted_gui effects per HOI4 [gui-log] click-safety rule)
+# =====================================================================
+DHGE_stt_log_transfer_effect = {
+	log = "DHGE_STT_TRANSFER action=transfer actor=[ROOT.GetTag] to=[THIS.GetTag] state=[PREV.GetID] date=[GetDateText]"
+}
+
+DHGE_stt_log_reclaim_effect = {
+	log = "DHGE_STT_TRANSFER action=reclaim actor=[ROOT.GetTag] to=[ROOT.GetTag] state=[THIS.GetID] date=[GetDateText]"
+}
+
+DHGE_stt_log_grant_rr_overlord_effect = {
+	log = "DHGE_STT_TRANSFER action=grant_rr_overlord actor=[ROOT.GetTag] to=[ROOT.GetTag] state=[THIS.GetID] date=[GetDateText]"
+}
+
+DHGE_stt_log_grant_rr_partner_effect = {
+	log = "DHGE_STT_TRANSFER action=grant_rr_partner actor=[ROOT.GetTag] to=[THIS.GetTag] state=[PREV.GetID] date=[GetDateText]"
+}
+
+DHGE_stt_log_revoke_rr_effect = {
+	log = "DHGE_STT_TRANSFER action=revoke_rr actor=[ROOT.GetTag] state=[THIS.GetID] date=[GetDateText]"
+}

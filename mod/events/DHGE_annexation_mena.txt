@@ -140,6 +140,172 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.1.e
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 95
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.1 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = TUR
+					state = 49
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.1.f
+		trigger = {
+			NOT = { original_tag = TUR }
+			1263 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			OR = {
+				NOT = { country_exists = THR }
+				THR = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 20
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.1 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = THR }
+					THR = { is_subject_of = ROOT }
+				}
+				1263 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+							state = 1263
+							state = 184
+							state = 1109
+					}
+					NOT = { is_core_of = ROOT }
+						NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				add_core_of = THR
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = THR
+			}
+			if = {
+				limit = {
+					country_exists = THR
+					NOT = { THR = { is_subject_of = ROOT } }
+				}
+				puppet = THR
+				THR = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+			if = {
+				limit = { 1263 = { is_owned_by = THR } }
+				THR = { set_capital = { state = 1263 } }
+			}
+		}
+		if = {
+			limit = {
+				any_owned_state = {
+					is_core_of = TUR
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				OR = {
+					NOT = { country_exists = TUR }
+					TUR = { is_subject_of = ROOT }
+				}
+			}
+			every_owned_state = {
+				limit = {
+					is_core_of = TUR
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = TUR
+			}
+			if = {
+				limit = {
+					country_exists = TUR
+					NOT = { TUR = { is_subject_of = ROOT } }
+				}
+				puppet = TUR
+				TUR = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 20
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.2: Fate of Persia (PER, anchor state 266)
@@ -281,6 +447,278 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.2.e
+		trigger = {
+			original_tag = SOV
+			OR = {
+				has_government = communist
+				has_government = socialist
+			}
+			419 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			OR = {
+				NOT = { country_exists = AZS }
+				AZS = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.2 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = AZS }
+					AZS = { is_subject_of = ROOT }
+				}
+				419 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+							state = 419
+							state = 895
+					}
+					NOT = { is_core_of = ROOT }
+						NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				add_core_of = AZS
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = AZS
+			}
+			if = {
+				limit = {
+					country_exists = AZS
+					NOT = { AZS = { is_subject_of = ROOT } }
+				}
+				set_autonomy = { target = AZS autonomy_state = DHGE_AUTONOMY_Peoples_Republic }
+				AZS = {
+					set_politics = { ruling_party = communist elections_allowed = no }
+				}
+			}
+			if = {
+				limit = { 419 = { is_owned_by = AZS } }
+				AZS = { set_capital = { state = 419 } }
+			}
+		}
+		if = {
+			limit = {
+				any_owned_state = {
+					is_core_of = PER
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				OR = {
+					NOT = { country_exists = PER }
+					PER = { is_subject_of = ROOT }
+				}
+			}
+			every_owned_state = {
+				limit = {
+					is_core_of = PER
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = PER
+			}
+			if = {
+				limit = {
+					country_exists = PER
+					NOT = { PER = { is_subject_of = ROOT } }
+				}
+				puppet = PER
+				PER = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 20
+	}
+
+	option = {
+		name = DHGE_annex_mena.2.f
+		trigger = {
+			NOT = { original_tag = PER }
+			413 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			OR = {
+				NOT = { country_exists = KHU }
+				KHU = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 25
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.2 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = KHU }
+					KHU = { is_subject_of = ROOT }
+				}
+				413 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+							state = 413
+							state = 1815
+					}
+					NOT = { is_core_of = ROOT }
+						NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				add_core_of = KHU
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = KHU
+			}
+			if = {
+				limit = {
+					country_exists = KHU
+					NOT = { KHU = { is_subject_of = ROOT } }
+				}
+				puppet = KHU
+				KHU = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+			if = {
+				limit = { 413 = { is_owned_by = KHU } }
+				KHU = { set_capital = { state = 413 } }
+			}
+		}
+		if = {
+			limit = {
+				any_owned_state = {
+					is_core_of = PER
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				OR = {
+					NOT = { country_exists = PER }
+					PER = { is_subject_of = ROOT }
+				}
+			}
+			every_owned_state = {
+				limit = {
+					is_core_of = PER
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = PER
+			}
+			if = {
+				limit = {
+					country_exists = PER
+					NOT = { PER = { is_subject_of = ROOT } }
+				}
+				puppet = PER
+				PER = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 20
+	}
+
+	option = {
+		name = DHGE_annex_mena.2.g
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 95
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.2 actor=[ROOT.GetTag] choice=g date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = PER
+					state = 266
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.3: Fate of Iraq (IRQ, anchor state 291)
@@ -422,6 +860,125 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.3.e
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 115
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.3 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = IRQ
+					state = 291
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		if = {
+			limit = { 291 = { is_owned_by = RME } }
+			RME = { set_capital = { state = 291 } }
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.3.f
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = ILV }
+				ILV = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 95
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.3 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = IRQ
+					state = 291
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = ILV
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = ILV
+		}
+		if = {
+			limit = {
+				country_exists = ILV
+				NOT = { ILV = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = ILV autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			ILV = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.4: Fate of Syria (SYR, anchor state 554)
@@ -563,6 +1120,228 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.4.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = ILV }
+				ILV = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 115
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.4 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = SYR
+					state = 554
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = ILV
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = ILV
+		}
+		if = {
+			limit = {
+				country_exists = ILV
+				NOT = { ILV = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = ILV autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			ILV = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		if = {
+			limit = { 554 = { is_owned_by = ILV } }
+			ILV = { set_capital = { state = 554 } }
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.4.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.4 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = SYR
+					state = 554
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.4.g
+		trigger = {
+			NOT = { original_tag = SYR }
+			945 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			OR = {
+				NOT = { country_exists = DRU }
+				DRU = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 25
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.4 actor=[ROOT.GetTag] choice=g date=[GetDateText]"
+		if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = DRU }
+					DRU = { is_subject_of = ROOT }
+				}
+				945 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+							state = 945
+							state = 943
+					}
+					NOT = { is_core_of = ROOT }
+						NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				add_core_of = DRU
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = DRU
+			}
+			if = {
+				limit = {
+					country_exists = DRU
+					NOT = { DRU = { is_subject_of = ROOT } }
+				}
+				puppet = DRU
+				DRU = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+			if = {
+				limit = { 945 = { is_owned_by = DRU } }
+				DRU = { set_capital = { state = 945 } }
+			}
+		}
+		if = {
+			limit = {
+				any_owned_state = {
+					is_core_of = SYR
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				OR = {
+					NOT = { country_exists = SYR }
+					SYR = { is_subject_of = ROOT }
+				}
+			}
+			every_owned_state = {
+				limit = {
+					is_core_of = SYR
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = SYR
+			}
+			if = {
+				limit = {
+					country_exists = SYR
+					NOT = { SYR = { is_subject_of = ROOT } }
+				}
+				puppet = SYR
+				SYR = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 20
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.5: Fate of Lebanon (LEB, anchor state 553)
@@ -704,6 +1483,121 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.5.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = ILV }
+				ILV = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 110
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.5 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = LEB
+					state = 553
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = ILV
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = ILV
+		}
+		if = {
+			limit = {
+				country_exists = ILV
+				NOT = { ILV = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = ILV autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			ILV = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.5.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.5 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = LEB
+					state = 553
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.6: Fate of Palestine (PAL, anchor state 823)
@@ -845,6 +1739,121 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.6.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = ILV }
+				ILV = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 110
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.6 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = PAL
+					state = 823
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = ILV
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = ILV
+		}
+		if = {
+			limit = {
+				country_exists = ILV
+				NOT = { ILV = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = ILV autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			ILV = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.6.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.6 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = PAL
+					state = 823
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.7: Fate of Transjordan (JOR, anchor state 455)
@@ -986,6 +1995,121 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.7.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = ILV }
+				ILV = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 110
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.7 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = JOR
+					state = 455
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = ILV
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = ILV
+		}
+		if = {
+			limit = {
+				country_exists = ILV
+				NOT = { ILV = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = ILV autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			ILV = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.7.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.7 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = JOR
+					state = 455
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.8: Fate of Arabia (SAU, anchor state 292)
@@ -1127,6 +2251,173 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.8.e
+		trigger = {
+			NOT = { original_tag = SAU }
+			679 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			OR = {
+				NOT = { country_exists = HEJ }
+				HEJ = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 35
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.8 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = HEJ }
+					HEJ = { is_subject_of = ROOT }
+				}
+				679 = { is_owned_by = ROOT NOT = { is_core_of = ROOT } }
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+							state = 679
+							state = 1077
+							state = 1075
+							state = 1074
+					}
+					NOT = { is_core_of = ROOT }
+						NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				add_core_of = HEJ
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = HEJ
+			}
+			if = {
+				limit = {
+					country_exists = HEJ
+					NOT = { HEJ = { is_subject_of = ROOT } }
+				}
+				puppet = HEJ
+				HEJ = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+			if = {
+				limit = { 679 = { is_owned_by = HEJ } }
+				HEJ = { set_capital = { state = 679 } }
+			}
+		}
+		if = {
+			limit = {
+				any_owned_state = {
+					is_core_of = SAU
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				OR = {
+					NOT = { country_exists = SAU }
+					SAU = { is_subject_of = ROOT }
+				}
+			}
+			every_owned_state = {
+				limit = {
+					is_core_of = SAU
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = SAU
+			}
+			if = {
+				limit = {
+					country_exists = SAU
+					NOT = { SAU = { is_subject_of = ROOT } }
+				}
+				puppet = SAU
+				SAU = {
+					DHGE_post_release_puppet_effect = yes
+				}
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 20
+	}
+
+	option = {
+		name = DHGE_annex_mena.8.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 95
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.8 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = SAU
+					state = 292
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.9: Fate of Yemen (YEM, anchor state 293)
@@ -1550,6 +2841,121 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.11.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = IAF }
+				IAF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 115
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.11 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = EGY
+					state = 446
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = IAF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = IAF
+		}
+		if = {
+			limit = {
+				country_exists = IAF
+				NOT = { IAF = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = IAF autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			IAF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.11.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RME }
+				RME = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.11 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = EGY
+					state = 446
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RME
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RME
+		}
+		if = {
+			limit = {
+				country_exists = RME
+				NOT = { RME = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RME autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RME autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RME = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.12: Fate of Libya (LBA, anchor state 448)
@@ -1691,6 +3097,125 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.12.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = IAF }
+				IAF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 115
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.12 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = LBA
+					state = 448
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = IAF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = IAF
+		}
+		if = {
+			limit = {
+				country_exists = IAF
+				NOT = { IAF = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = IAF autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			IAF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		if = {
+			limit = { 448 = { is_owned_by = IAF } }
+			IAF = { set_capital = { state = 448 } }
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.12.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RNF }
+				RNF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 110
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.12 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = LBA
+					state = 448
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RNF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RNF
+		}
+		if = {
+			limit = {
+				country_exists = RNF
+				NOT = { RNF = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RNF autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RNF autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RNF autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RNF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.13: Fate of Tunisia (TUN, anchor state 458)
@@ -1832,6 +3357,121 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.13.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = IAF }
+				IAF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 115
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.13 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = TUN
+					state = 458
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = IAF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = IAF
+		}
+		if = {
+			limit = {
+				country_exists = IAF
+				NOT = { IAF = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = IAF autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			IAF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.13.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RNF }
+				RNF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 110
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.13 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = TUN
+					state = 458
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RNF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RNF
+		}
+		if = {
+			limit = {
+				country_exists = RNF
+				NOT = { RNF = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RNF autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RNF autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RNF autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RNF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.14: Fate of Algeria (ALG, anchor state 459)
@@ -1973,6 +3613,125 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.14.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = IAF }
+				IAF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 110
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.14 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = ALG
+					state = 459
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = IAF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = IAF
+		}
+		if = {
+			limit = {
+				country_exists = IAF
+				NOT = { IAF = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = IAF autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			IAF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.14.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RNF }
+				RNF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 115
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.14 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = ALG
+					state = 459
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RNF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RNF
+		}
+		if = {
+			limit = {
+				country_exists = RNF
+				NOT = { RNF = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RNF autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RNF autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RNF autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RNF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		if = {
+			limit = { 459 = { is_owned_by = RNF } }
+			RNF = { set_capital = { state = 459 } }
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.15: Fate of Morocco (MOR, anchor state 1142)
@@ -2114,6 +3873,121 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.15.e
+		trigger = {
+			original_tag = ITA
+			OR = {
+				has_government = fascist
+				has_government = authoritarian
+			}
+			OR = {
+				NOT = { country_exists = IAF }
+				IAF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.15 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = MOR
+					state = 1142
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = IAF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = IAF
+		}
+		if = {
+			limit = {
+				country_exists = IAF
+				NOT = { IAF = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = IAF autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
+			IAF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+
+	option = {
+		name = DHGE_annex_mena.15.f
+		trigger = {
+			original_tag = GER
+			has_government = fascist
+			OR = {
+				NOT = { country_exists = RNF }
+				RNF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 115
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.15 actor=[ROOT.GetTag] choice=f date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = MOR
+					state = 1142
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_claim_by = RNF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = RNF
+		}
+		if = {
+			limit = {
+				country_exists = RNF
+				NOT = { RNF = { is_subject_of = ROOT } }
+			}
+			if = {
+				limit = { has_country_flag = DHGE_sa_coup_active }
+				set_autonomy = { target = RNF autonomy_state = DHGE_AUTONOMY_Sturmkommissariat }
+			}
+			else_if = {
+				limit = { has_country_flag = DHGE_fin_crisis_active }
+				set_autonomy = { target = RNF autonomy_state = DHGE_AUTONOMY_Ordensstaat_Provinz }
+			}
+			else = {
+				set_autonomy = { target = RNF autonomy_state = AUTONOMY_Reichskommissariat }
+			}
+			RNF = {
+				set_politics = { ruling_party = fascist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.16: Fate of Afghanistan (AFG, anchor state 267)
@@ -2537,6 +4411,62 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.18.e
+		trigger = {
+			original_tag = SOV
+			has_government = communist
+			OR = {
+				NOT = { country_exists = TCF }
+				TCF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.18 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = GEO
+					state = 231
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_core_of = TCF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = TCF
+		}
+		if = {
+			limit = {
+				country_exists = TCF
+				NOT = { TCF = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = TCF autonomy_state = AUTONOMY_SSR }
+			TCF = {
+				set_politics = { ruling_party = communist elections_allowed = no }
+			}
+		}
+		if = {
+			limit = { 231 = { is_owned_by = TCF } }
+			TCF = { set_capital = { state = 231 } }
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.19: Fate of Azerbaijan (AZR, anchor state 229)
@@ -2678,6 +4608,58 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.19.e
+		trigger = {
+			original_tag = SOV
+			has_government = communist
+			OR = {
+				NOT = { country_exists = TCF }
+				TCF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.19 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = AZR
+					state = 229
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_core_of = TCF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = TCF
+		}
+		if = {
+			limit = {
+				country_exists = TCF
+				NOT = { TCF = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = TCF autonomy_state = AUTONOMY_SSR }
+			TCF = {
+				set_politics = { ruling_party = communist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }
 
 # DHGE_annex_mena.20: Fate of Armenia (ARM, anchor state 230)
@@ -2819,4 +4801,56 @@ country_event = {
 			DHGE_apply_annexation_penalty_effect = yes
 		}
 	}
+
+	# [v2.3.0-expansion-start]
+	option = {
+		name = DHGE_annex_mena.20.e
+		trigger = {
+			original_tag = SOV
+			has_government = communist
+			OR = {
+				NOT = { country_exists = TCF }
+				TCF = { is_subject_of = ROOT }
+			}
+		}
+		ai_chance = {
+			factor = 105
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_mena.20 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = ARM
+					state = 230
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { is_claimed_by = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_core_of = TCF
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = TCF
+		}
+		if = {
+			limit = {
+				country_exists = TCF
+				NOT = { TCF = { is_subject_of = ROOT } }
+			}
+			set_autonomy = { target = TCF autonomy_state = AUTONOMY_SSR }
+			TCF = {
+				set_politics = { ruling_party = communist elections_allowed = no }
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
+	# [v2.3.0-expansion-end]
 }

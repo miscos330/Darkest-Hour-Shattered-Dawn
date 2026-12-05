@@ -1,0 +1,553 @@
+# Darkest Hour: Shattered Dawn (v2.3.0) — Governance, Overextension, Pilot/Crew Quality,
+# Gradual Mobilization Transition, Hydro Dam & USA Corporate Contracts Scripted Effects
+# ZERO global every_country / every_state polling! All effects operate strictly in single country/state scope.
+
+##################################################
+# 1. Step-Function Annexation Overextension
+#    Formula: floor((non_core_states - 4.5) / 10)
+#    Triggered ONLY on on_annex / on_peaceconference_ended / on_release_as_puppet / on_release_as_free
+##################################################
+DHGE_update_overextension_effect = {
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = DH_Country_Optimised
+				has_idea = DHGE_colonial_passive_admin
+				exists = no
+			}
+		}
+		set_variable = { DHGE_overext_tier = 0 }
+		if = {
+			limit = { has_dynamic_modifier = { modifier = DHGE_annex_overextension_mod } }
+			remove_dynamic_modifier = { modifier = DHGE_annex_overextension_mod }
+		}
+	}
+	else = {
+		set_temp_variable = { DHGE_nc_count = 0 }
+		every_owned_state = {
+			limit = {
+				NOT = { is_core_of = PREV }
+			}
+			add_to_temp_variable = { DHGE_nc_count = 1 }
+		}
+		set_variable = { DHGE_overext_non_core_count = DHGE_nc_count }
+
+		# Exact floor((non_core_states - 4.5) / 10) via half-away-from-zero round(x - 0.499)
+		set_temp_variable = { DHGE_ox_raw = DHGE_nc_count }
+		subtract_from_temp_variable = { DHGE_ox_raw = 4.5 }
+		divide_temp_variable = { DHGE_ox_raw = 10 }
+		subtract_from_temp_variable = { DHGE_ox_raw = 0.499 }
+		round_temp_variable = DHGE_ox_raw
+
+		# Colonial autonomy law eases administrative burden by 1 tier
+		if = {
+			limit = { has_idea = DHGE_law_colonial_autonomy }
+			subtract_from_temp_variable = { DHGE_ox_raw = 1 }
+		}
+		# Puppets receive halved burden so regional occupation tags stay functional
+		if = {
+			limit = {
+				is_subject = yes
+				check_variable = { DHGE_ox_raw > 0 }
+			}
+			divide_temp_variable = { DHGE_ox_raw = 2 }
+			round_temp_variable = DHGE_ox_raw
+		}
+
+		# Gentle clamp: player [0, 7], AI [0, 4] so AI majors never starve PP
+		if = {
+			limit = { is_ai = yes }
+			clamp_temp_variable = { var = DHGE_ox_raw min = 0 max = 4 }
+		}
+		else = {
+			clamp_temp_variable = { var = DHGE_ox_raw min = 0 max = 7 }
+		}
+
+		set_variable = { DHGE_overext_tier = DHGE_ox_raw }
+
+		if = {
+			limit = { check_variable = { DHGE_overext_tier > 0 } }
+			set_variable = { DHGE_overext_pp_factor = DHGE_overext_tier }
+			multiply_variable = { DHGE_overext_pp_factor = -0.04 }
+			set_variable = { DHGE_overext_stab_factor = DHGE_overext_tier }
+			multiply_variable = { DHGE_overext_stab_factor = -0.02 }
+			set_variable = { DHGE_overext_comp_growth = DHGE_overext_tier }
+			multiply_variable = { DHGE_overext_comp_growth = -0.015 }
+			set_variable = { DHGE_overext_garrison = DHGE_overext_tier }
+			multiply_variable = { DHGE_overext_garrison = 0.03 }
+			set_variable = { DHGE_overext_cg_factor = DHGE_overext_tier }
+			multiply_variable = { DHGE_overext_cg_factor = 0.01 }
+
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_annex_overextension_mod } } }
+				add_dynamic_modifier = { modifier = DHGE_annex_overextension_mod }
+			}
+			else = {
+				force_update_dynamic_modifier = yes
+			}
+		}
+		else = {
+			clear_variable = DHGE_overext_pp_factor
+			clear_variable = DHGE_overext_stab_factor
+			clear_variable = DHGE_overext_comp_growth
+			clear_variable = DHGE_overext_garrison
+			clear_variable = DHGE_overext_cg_factor
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annex_overextension_mod } }
+				remove_dynamic_modifier = { modifier = DHGE_annex_overextension_mod }
+			}
+		}
+	}
+}
+
+##################################################
+# 2. Monthly Single-Major Pilot & Naval Crew Quality
+##################################################
+DHGE_update_pilot_crew_quality_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+		}
+		# Training law baseline (-15 / +5 / +18 / +30)
+		set_temp_variable = { DHGE_law_q_bonus = 5 }
+		if = {
+			limit = { has_idea = DHGE_law_training_minimal }
+			set_temp_variable = { DHGE_law_q_bonus = -15 }
+		}
+		else_if = {
+			limit = { has_idea = DHGE_law_training_thorough }
+			set_temp_variable = { DHGE_law_q_bonus = 18 }
+		}
+		else_if = {
+			limit = { has_idea = DHGE_law_training_elite }
+			set_temp_variable = { DHGE_law_q_bonus = 30 }
+		}
+
+		# Air score (0..100): base 35 + air_experience/10 (max 50) + law + combat (+8)
+		set_temp_variable = { DHGE_air_xp_part = air_experience }
+		divide_temp_variable = { DHGE_air_xp_part = 10 }
+		clamp_temp_variable = { var = DHGE_air_xp_part min = 0 max = 50 }
+		set_temp_variable = { DHGE_air_score = 35 }
+		add_to_temp_variable = { DHGE_air_score = DHGE_air_xp_part }
+		add_to_temp_variable = { DHGE_air_score = DHGE_law_q_bonus }
+		if = {
+			limit = { has_war = yes }
+			add_to_temp_variable = { DHGE_air_score = 8 }
+		}
+		clamp_temp_variable = { var = DHGE_air_score min = 0 max = 100 }
+		round_temp_variable = DHGE_air_score
+		set_variable = { DHGE_air_quality_score = DHGE_air_score }
+
+		# Naval score (0..100): base 35 + navy_experience/10 (max 50) + law + combat (+8)
+		set_temp_variable = { DHGE_nav_xp_part = navy_experience }
+		divide_temp_variable = { DHGE_nav_xp_part = 10 }
+		clamp_temp_variable = { var = DHGE_nav_xp_part min = 0 max = 50 }
+		set_temp_variable = { DHGE_nav_score = 35 }
+		add_to_temp_variable = { DHGE_nav_score = DHGE_nav_xp_part }
+		add_to_temp_variable = { DHGE_nav_score = DHGE_law_q_bonus }
+		if = {
+			limit = { has_war = yes }
+			add_to_temp_variable = { DHGE_nav_score = 8 }
+		}
+		clamp_temp_variable = { var = DHGE_nav_score min = 0 max = 100 }
+		round_temp_variable = DHGE_nav_score
+		set_variable = { DHGE_naval_quality_score = DHGE_nav_score }
+
+		# Centered delta around 40 => [-40, +60]
+		set_temp_variable = { DHGE_air_delta = DHGE_air_score }
+		subtract_from_temp_variable = { DHGE_air_delta = 40 }
+		set_temp_variable = { DHGE_nav_delta = DHGE_nav_score }
+		subtract_from_temp_variable = { DHGE_nav_delta = 40 }
+
+		# Bounded realistic modifiers
+		set_variable = { DHGE_pcq_air_eff = DHGE_air_delta }
+		multiply_variable = { DHGE_pcq_air_eff = 0.0012 }
+		clamp_variable = { var = DHGE_pcq_air_eff min = -0.04 max = 0.08 }
+
+		set_variable = { DHGE_pcq_ace_chance = DHGE_air_delta }
+		multiply_variable = { DHGE_pcq_ace_chance = 0.003 }
+		clamp_variable = { var = DHGE_pcq_ace_chance min = -0.10 max = 0.20 }
+
+		set_variable = { DHGE_pcq_air_accidents = DHGE_air_delta }
+		multiply_variable = { DHGE_pcq_air_accidents = -0.0022 }
+		clamp_variable = { var = DHGE_pcq_air_accidents min = -0.15 max = 0.08 }
+
+		set_variable = { DHGE_pcq_sortie_eff = DHGE_nav_delta }
+		multiply_variable = { DHGE_pcq_sortie_eff = 0.0012 }
+		clamp_variable = { var = DHGE_pcq_sortie_eff min = -0.04 max = 0.08 }
+
+		set_variable = { DHGE_pcq_naval_pos = DHGE_nav_delta }
+		multiply_variable = { DHGE_pcq_naval_pos = 0.0015 }
+		clamp_variable = { var = DHGE_pcq_naval_pos min = -0.04 max = 0.10 }
+
+		set_variable = { DHGE_pcq_naval_coord = DHGE_nav_delta }
+		multiply_variable = { DHGE_pcq_naval_coord = 0.0012 }
+		clamp_variable = { var = DHGE_pcq_naval_coord min = -0.04 max = 0.08 }
+
+		set_country_flag = DHGE_pcq_active
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_pilot_crew_quality_mod } } }
+			add_dynamic_modifier = { modifier = DHGE_pilot_crew_quality_mod }
+		}
+		else = {
+			force_update_dynamic_modifier = yes
+		}
+	}
+}
+
+##################################################
+# 3. 90-Day Gradual Mobilization Transition Detector
+##################################################
+DHGE_record_mob_law_tier_effect = {
+	set_temp_variable = { DHGE_cur_mob_tier = 1 }
+	if = {
+		limit = { has_idea = law_early_mobilisation }
+		set_temp_variable = { DHGE_cur_mob_tier = 2 }
+	}
+	else_if = {
+		limit = { has_idea = law_partial_mobilisation }
+		set_temp_variable = { DHGE_cur_mob_tier = 3 }
+	}
+	else_if = {
+		limit = { has_idea = law_war_economy }
+		set_temp_variable = { DHGE_cur_mob_tier = 4 }
+	}
+	else_if = {
+		limit = { has_idea = law_total_mobilisation }
+		set_temp_variable = { DHGE_cur_mob_tier = 5 }
+	}
+	set_variable = { DHGE_last_mob_law_tier = DHGE_cur_mob_tier }
+}
+
+DHGE_check_gradual_mobilization_effect = {
+	set_temp_variable = { DHGE_cur_mob_tier = 1 }
+	if = {
+		limit = { has_idea = law_early_mobilisation }
+		set_temp_variable = { DHGE_cur_mob_tier = 2 }
+	}
+	else_if = {
+		limit = { has_idea = law_partial_mobilisation }
+		set_temp_variable = { DHGE_cur_mob_tier = 3 }
+	}
+	else_if = {
+		limit = { has_idea = law_war_economy }
+		set_temp_variable = { DHGE_cur_mob_tier = 4 }
+	}
+	else_if = {
+		limit = { has_idea = law_total_mobilisation }
+		set_temp_variable = { DHGE_cur_mob_tier = 5 }
+	}
+
+	if = {
+		limit = { check_variable = { DHGE_last_mob_law_tier = 0 } }
+		set_variable = { DHGE_last_mob_law_tier = DHGE_cur_mob_tier }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_cur_mob_tier > DHGE_last_mob_law_tier } }
+		set_variable = { DHGE_last_mob_law_tier = DHGE_cur_mob_tier }
+		if = {
+			limit = { NOT = { has_idea = DHGE_gradual_mob_transition } }
+			add_timed_idea = {
+				idea = DHGE_gradual_mob_transition
+				days = 90
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_cur_mob_tier < DHGE_last_mob_law_tier } }
+		set_variable = { DHGE_last_mob_law_tier = DHGE_cur_mob_tier }
+	}
+}
+
+##################################################
+# 4. Expanded Native Law Axis Clear Helpers
+##################################################
+DHGE_clear_fuel_laws_effect = {
+	if = { limit = { has_idea = DHGE_law_fuel_unrestricted } remove_ideas = DHGE_law_fuel_unrestricted }
+	if = { limit = { has_idea = DHGE_law_fuel_voluntary } remove_ideas = DHGE_law_fuel_voluntary }
+	if = { limit = { has_idea = DHGE_law_fuel_rationed } remove_ideas = DHGE_law_fuel_rationed }
+	if = { limit = { has_idea = DHGE_law_fuel_emergency } remove_ideas = DHGE_law_fuel_emergency }
+}
+
+DHGE_clear_training_laws_effect = {
+	if = { limit = { has_idea = DHGE_law_training_minimal } remove_ideas = DHGE_law_training_minimal }
+	if = { limit = { has_idea = DHGE_law_training_standard } remove_ideas = DHGE_law_training_standard }
+	if = { limit = { has_idea = DHGE_law_training_thorough } remove_ideas = DHGE_law_training_thorough }
+	if = { limit = { has_idea = DHGE_law_training_elite } remove_ideas = DHGE_law_training_elite }
+}
+
+DHGE_clear_press_laws_effect = {
+	if = { limit = { has_idea = DHGE_law_press_free } remove_ideas = DHGE_law_press_free }
+	if = { limit = { has_idea = DHGE_law_press_wartime_censor } remove_ideas = DHGE_law_press_wartime_censor }
+	if = { limit = { has_idea = DHGE_law_press_state_security } remove_ideas = DHGE_law_press_state_security }
+}
+
+DHGE_clear_colonial_laws_effect = {
+	if = { limit = { has_idea = DHGE_law_colonial_autonomy } remove_ideas = DHGE_law_colonial_autonomy }
+	if = { limit = { has_idea = DHGE_law_colonial_direct_rule } remove_ideas = DHGE_law_colonial_direct_rule }
+	if = { limit = { has_idea = DHGE_law_colonial_extraction } remove_ideas = DHGE_law_colonial_extraction }
+}
+
+DHGE_clear_labor_laws_effect = {
+	if = { limit = { has_idea = DHGE_law_labor_peacetime } remove_ideas = DHGE_law_labor_peacetime }
+	if = { limit = { has_idea = DHGE_law_labor_extended_shifts } remove_ideas = DHGE_law_labor_extended_shifts }
+	if = { limit = { has_idea = DHGE_law_labor_total_conscription } remove_ideas = DHGE_law_labor_total_conscription }
+}
+
+##################################################
+# 5. Hydroelectric Dam State Helpers (hydro_power <-> DHGE_dam_blown_mod)
+##################################################
+DHGE_blow_hydro_dam_state_effect = {
+	if = {
+		limit = { hydro_power > 0 }
+		damage_building = {
+			type = hydro_power
+			damage = 1.0
+		}
+	}
+	set_state_flag = {
+		flag = DHGE_dam_blown_flag
+		value = 1
+		days = 270
+	}
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dam_blown_mod } } }
+		add_dynamic_modifier = { modifier = DHGE_dam_blown_mod }
+	}
+}
+
+DHGE_repair_hydro_dam_state_effect = {
+	clr_state_flag = DHGE_dam_blown_flag
+	if = {
+		limit = { has_dynamic_modifier = { modifier = DHGE_dam_blown_mod } }
+		remove_dynamic_modifier = { modifier = DHGE_dam_blown_mod }
+	}
+}
+
+##################################################
+# 6. USA Private Enterprise Corporate Defense Contracts
+#    6 iconic contractors: 1=GM, 2=Ford, 3=Boeing, 4=Lockheed, 5=Newport News, 6=Chrysler
+##################################################
+DHGE_usa_corp_init_effect = {
+	if = {
+		limit = { check_variable = { DHGE_usa_corp_ids^num = 0 } }
+		add_to_array = { DHGE_usa_corp_ids = 1 }
+		add_to_array = { DHGE_usa_corp_ids = 2 }
+		add_to_array = { DHGE_usa_corp_ids = 3 }
+		add_to_array = { DHGE_usa_corp_ids = 4 }
+		add_to_array = { DHGE_usa_corp_ids = 5 }
+		add_to_array = { DHGE_usa_corp_ids = 6 }
+
+		add_to_array = { DHGE_usa_corp_tier = 0 }
+		add_to_array = { DHGE_usa_corp_tier = 0 }
+		add_to_array = { DHGE_usa_corp_tier = 0 }
+		add_to_array = { DHGE_usa_corp_tier = 0 }
+		add_to_array = { DHGE_usa_corp_tier = 0 }
+		add_to_array = { DHGE_usa_corp_tier = 0 }
+
+		set_variable = { DHGE_usa_corp_total_tiers = 0 }
+		set_variable = { DHGE_usa_corp_civ_use = 0 }
+		set_variable = { DHGE_usa_war_bonds_issued = 0 }
+		set_variable = { DHGE_usa_contracts_dirty = 1 }
+	}
+}
+
+DHGE_usa_corp_recalc_effect = {
+	set_temp_variable = { DHGE_t_sum = 0 }
+	add_to_temp_variable = { DHGE_t_sum = DHGE_usa_corp_tier^0 }
+	add_to_temp_variable = { DHGE_t_sum = DHGE_usa_corp_tier^1 }
+	add_to_temp_variable = { DHGE_t_sum = DHGE_usa_corp_tier^2 }
+	add_to_temp_variable = { DHGE_t_sum = DHGE_usa_corp_tier^3 }
+	add_to_temp_variable = { DHGE_t_sum = DHGE_usa_corp_tier^4 }
+	add_to_temp_variable = { DHGE_t_sum = DHGE_usa_corp_tier^5 }
+	set_variable = { DHGE_usa_corp_total_tiers = DHGE_t_sum }
+
+	if = {
+		limit = {
+			check_variable = { DHGE_usa_corp_total_tiers > 0 }
+			NOT = { has_government = communist }
+		}
+		# Safe cap: never reserve more than (num_of_civilian_factories - 4) so USA never soft-locks construction
+		set_temp_variable = { DHGE_max_civ_cap = num_of_civilian_factories }
+		subtract_from_temp_variable = { DHGE_max_civ_cap = 4 }
+		clamp_temp_variable = { var = DHGE_max_civ_cap min = 0 max = 18 }
+
+		set_variable = { DHGE_usa_corp_civ_use = DHGE_usa_corp_total_tiers }
+		if = {
+			limit = { check_variable = { DHGE_usa_corp_civ_use > DHGE_max_civ_cap } }
+			set_variable = { DHGE_usa_corp_civ_use = DHGE_max_civ_cap }
+		}
+
+		# Escalating industrial efficiency bonuses (max 18 total tiers)
+		set_variable = { DHGE_usa_corp_eff_cap = DHGE_usa_corp_total_tiers }
+		multiply_variable = { DHGE_usa_corp_eff_cap = 0.012 }
+
+		set_variable = { DHGE_usa_corp_eff_gain = DHGE_usa_corp_total_tiers }
+		multiply_variable = { DHGE_usa_corp_eff_gain = 0.015 }
+
+		set_variable = { DHGE_usa_corp_ic_fac = DHGE_usa_corp_total_tiers }
+		multiply_variable = { DHGE_usa_corp_ic_fac = 0.012 }
+
+		# Dockyard output boosted extra by Newport News (index 4)
+		set_variable = { DHGE_usa_corp_ic_dock = DHGE_usa_corp_tier^4 }
+		multiply_variable = { DHGE_usa_corp_ic_dock = 0.05 }
+
+		# Military factory build speed scaled by GM (0) + Ford (1) + Chrysler (5)
+		set_temp_variable = { DHGE_auto_tiers = DHGE_usa_corp_tier^0 }
+		add_to_temp_variable = { DHGE_auto_tiers = DHGE_usa_corp_tier^1 }
+		add_to_temp_variable = { DHGE_auto_tiers = DHGE_usa_corp_tier^5 }
+		set_variable = { DHGE_usa_corp_mil_speed = DHGE_auto_tiers }
+		multiply_variable = { DHGE_usa_corp_mil_speed = 0.015 }
+
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_usa_corporate_contracts_mod } } }
+			add_dynamic_modifier = { modifier = DHGE_usa_corporate_contracts_mod }
+		}
+		else = {
+			force_update_dynamic_modifier = yes
+		}
+	}
+	else = {
+		set_variable = { DHGE_usa_corp_civ_use = 0 }
+		clear_variable = DHGE_usa_corp_eff_cap
+		clear_variable = DHGE_usa_corp_eff_gain
+		clear_variable = DHGE_usa_corp_ic_fac
+		clear_variable = DHGE_usa_corp_ic_dock
+		clear_variable = DHGE_usa_corp_mil_speed
+		if = {
+			limit = { has_dynamic_modifier = { modifier = DHGE_usa_corporate_contracts_mod } }
+			remove_dynamic_modifier = { modifier = DHGE_usa_corporate_contracts_mod }
+		}
+	}
+	add_to_variable = { DHGE_usa_contracts_dirty = 1 }
+}
+
+# Input temp_variable: DHGE_corp_target (1..6)
+DHGE_usa_corp_upgrade_effect = {
+	DHGE_usa_corp_init_effect = yes
+	if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 1 }
+			check_variable = { DHGE_usa_corp_tier^0 < 3 }
+		}
+		add_to_variable = { DHGE_usa_corp_tier^0 = 1 }
+		if = {
+			limit = { has_dlc = "Arms Against Tyranny" }
+			mio:DHGE_usa_gm_mio = { add_mio_funds = 150 }
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 2 }
+			check_variable = { DHGE_usa_corp_tier^1 < 3 }
+		}
+		add_to_variable = { DHGE_usa_corp_tier^1 = 1 }
+		if = {
+			limit = { has_dlc = "Arms Against Tyranny" }
+			mio:DHGE_usa_ford_mio = { add_mio_funds = 150 }
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 3 }
+			check_variable = { DHGE_usa_corp_tier^2 < 3 }
+		}
+		add_to_variable = { DHGE_usa_corp_tier^2 = 1 }
+		if = {
+			limit = { has_dlc = "Arms Against Tyranny" }
+			mio:DHGE_usa_boeing_mio = { add_mio_funds = 150 }
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 4 }
+			check_variable = { DHGE_usa_corp_tier^3 < 3 }
+		}
+		add_to_variable = { DHGE_usa_corp_tier^3 = 1 }
+		if = {
+			limit = { has_dlc = "Arms Against Tyranny" }
+			mio:DHGE_usa_lockheed_mio = { add_mio_funds = 150 }
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 5 }
+			check_variable = { DHGE_usa_corp_tier^4 < 3 }
+		}
+		add_to_variable = { DHGE_usa_corp_tier^4 = 1 }
+		if = {
+			limit = { has_dlc = "Arms Against Tyranny" }
+			mio:DHGE_usa_newport_news_mio = { add_mio_funds = 150 }
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 6 }
+			check_variable = { DHGE_usa_corp_tier^5 < 3 }
+		}
+		add_to_variable = { DHGE_usa_corp_tier^5 = 1 }
+		if = {
+			limit = { has_dlc = "Arms Against Tyranny" }
+			mio:DHGE_usa_chrysler_mio = { add_mio_funds = 150 }
+		}
+	}
+	DHGE_usa_corp_recalc_effect = yes
+}
+
+# Input temp_variable: DHGE_corp_target (1..6)
+DHGE_usa_corp_downgrade_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 1 }
+			check_variable = { DHGE_usa_corp_tier^0 > 0 }
+		}
+		subtract_from_variable = { DHGE_usa_corp_tier^0 = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 2 }
+			check_variable = { DHGE_usa_corp_tier^1 > 0 }
+		}
+		subtract_from_variable = { DHGE_usa_corp_tier^1 = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 3 }
+			check_variable = { DHGE_usa_corp_tier^2 > 0 }
+		}
+		subtract_from_variable = { DHGE_usa_corp_tier^2 = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 4 }
+			check_variable = { DHGE_usa_corp_tier^3 > 0 }
+		}
+		subtract_from_variable = { DHGE_usa_corp_tier^3 = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 5 }
+			check_variable = { DHGE_usa_corp_tier^4 > 0 }
+		}
+		subtract_from_variable = { DHGE_usa_corp_tier^4 = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_corp_target = 6 }
+			check_variable = { DHGE_usa_corp_tier^5 > 0 }
+		}
+		subtract_from_variable = { DHGE_usa_corp_tier^5 = 1 }
+	}
+	DHGE_usa_corp_recalc_effect = yes
+}
+
+DHGE_usa_corp_reset_all_effect = {
+	set_variable = { DHGE_usa_corp_tier^0 = 0 }
+	set_variable = { DHGE_usa_corp_tier^1 = 0 }
+	set_variable = { DHGE_usa_corp_tier^2 = 0 }
+	set_variable = { DHGE_usa_corp_tier^3 = 0 }
+	set_variable = { DHGE_usa_corp_tier^4 = 0 }
+	set_variable = { DHGE_usa_corp_tier^5 = 0 }
+	DHGE_usa_corp_recalc_effect = yes
+}

@@ -86,6 +86,19 @@
 | `DH_Country_Optimised` | country_flag | DH 每周资金循环跳过旗标（v2.0.1 开局仅标记 12 个 1 州 0 IC 的 AI 微型国，玩家接管时由 `DH_on_weekly.txt` 自动清除） | `common/on_actions/DH_on_weekly.txt:7` | 已启用（v2.0.1） |
 | `ECON_SPHERE_LEADER` | variable | v2.2.0 经济势力圈宗主 TAG 国家变量（共享于经济势力圈地图模式与双边关税圈外交动作） | `common/map_modes/DHGE_map_modes.txt`, `common/scripted_diplomatic_actions/DHGE_v220_diplo_actions.txt` | 已启用（v2.2.0） |
 | `HAS_ECON_SPHERE` | country_flag | v2.2.0 经济势力圈核心圈主国家旗标（共享于经济势力圈地图模式与双边关税圈外交动作） | `common/on_actions/DHGE_v220_qol_on_actions.txt`, `common/scripted_diplomatic_actions/DHGE_v220_diplo_actions.txt` | 已启用（v2.2.0） |
+| `War_Exhaustion_Modifier` | dynamic_modifier | DH 三战战争疲惫动态修正（v2.3.0 `DH_on_weekly.txt` 在和平或进入第四幕/1946–1962 后平滑清理残留疲惫及配套变量/旗标） | `common/dynamic_modifiers/DH_UN_dynamic_modifiers.txt:53`, `common/scripted_effects/_UN_scripted_effects.txt:1122` | 已启用（v2.3.0） |
+| `current_loans_sum` | variable | DH 国家未偿债务总额（v2.3.0 Patch 23 战后还债决议 `DHGE_postwar_debt_retirement_dec` 读取并扣减本金） | `common/scripted_effects/_money_scripted_effects.txt:280`, `common/decisions/_Money_decisions_decisions.txt` | 已启用（v2.3.0） |
+| `current_inflation` | variable | DH 通胀率变量（v2.3.0 Patch 23 通过 `add_inflation_with_tooltip_effect` 在战后财政退出决议中平滑压降通胀） | `common/scripted_effects/_money_scripted_effects.txt:80`, `common/on_actions/DH_on_weekly.txt:59` | 已启用（v2.3.0） |
+| `add_money_with_tooltip_effect` | scripted_effect | DH 资金增减标准接口（不含通胀倍率，v2.3.0 战后财政退出决议与美国 90 天战争债券复用） | `common/scripted_effects/_money_scripted_effects.txt:23` | 已启用（v2.3.0） |
+| `add_inflation_with_tooltip_effect` | scripted_effect | DH 通胀变更标准接口（自带下限夹紧，v2.3.0 Patch 23 战后财政退出决议复用） | `common/scripted_effects/_money_scripted_effects.txt:80` | 已启用（v2.3.0） |
+| `economy_decisions` | decision_category | DH 原生财政经济决议分类（v2.3.0 Patch 23 幂等追加 `DHGE_postwar_debt_retirement_dec` 与 `DHGE_postwar_demob_dividend_dec`） | `common/decisions/_Money_decisions_decisions.txt:4` | 已启用（v2.3.0） |
+| `law_civilian_economy` / `law_early_mobilisation` | idea | DH 民用经济 / 早期动员法案（v2.3.0 Patch 23 战后复员红利决议前置与渐进动员追踪） | `common/ideas/_Economic_Policy.txt` | 已启用（v2.3.0） |
+
+## 已登记的 `dh_base_patch_specs.py` v2.3.0 幂等底层补丁
+
+- **Patch 21 (`_patch_v230_curated_subideologies`)**：向 `common/ideologies/00_ideologies.txt` 五大意识形态组幂等追加 **47** 个精选历史子意识形态（`fascist +10 / authoritarian +10 / democratic +11 / socialist +8 / communist +8`，保留全部 41/41 DH 原生子意识形态，合计 **88** 个；全部标记 `can_be_randomly_selected = no`；其中 45 个由 `DHGE_v230_laws_mio_l_*.yml` 本地化，`national_bolshevism` 与 `metaxism` 复用 DH 原生 `parties_l_*.yml`）。
+- **Patch 22 (`_patch_v230_naval_air_money_upkeep`)**：向 `common/scripted_triggers/_money_scripted_triggers.txt` 的 `calculate_money_expenses`（`calculate_army_spending_modifiers = yes` 之后）幂等注入 `hidden_trigger` 包裹的保守海空军维护费（`num_ships` / `num_deployed_planes`）。严格保留 v2.2.2 AI 财政兜底：对 `DH_Country_Optimised`、`DHGE_colonial_passive_admin` 以及 `money <= 300` 的 AI 收取 `0`；AI 仅按平时 `0.20x` / 战时 `0.12x` 计费且上限 `12%` 总收入；玩家上限 `35%` 总收入且硬底 `-45/wk`。
+- **Patch 23 (`_patch_v230_postwar_fiscal_decisions`)**：向 `common/decisions/_Money_decisions_decisions.txt` 的 `economy_decisions` 块末尾幂等追加 `DHGE_postwar_debt_retirement_dec`（和平期偿还 200 贷款并降通胀 1.5%，180d 冷却）与 `DHGE_postwar_demob_dividend_dec`（1945 后和平复员红利 +200 资金 / -1% 通胀 / +2% 稳定，365d 冷却）。
 
 ## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
 

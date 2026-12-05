@@ -1,9 +1,12 @@
-# Darkest Hour: Shattered Dawn (v1.2) — Republic of China (CHI) 4-Act Dynamic Focus Tree
-# Act I   (DHGE_CHI_act1_nanjing):          54 focuses — 1933-1937 Pre-War Military, Diplomacy, Economy, Fortifications & Politics
-# Act II  (DHGE_CHI_act2_protracted_war):   38 focuses — 1937-1941 War of Resistance: Trading Space for Time
-# Act III (DHGE_CHI_act3_counteroffensive): 38 focuses — 1942-1945 Allied Partnership, Cairo, Ichigo & Counteroffensive
-# Act IV  (DHGE_CHI_act4_postwar):          38 focuses — 1945+ Postwar Takeover, Anti-Hyperinflation & 3 Endgames
-# Total: 168 focuses across 4 dynamic acts loaded via load_focus_tree.
+# Darkest Hour: Shattered Dawn (v2.3.0) — Republic of China (CHI) Single-Tree Dynamic Overhaul
+# Architecture: Permanent National Spine (x = 0..20: Nanjing Decade NRC Industrialization,
+#   German/Soviet/US Advisory Army Reform, Whampoa Academy, Air/Navy, 7-Region Provincial Patronage)
+#   + 4-Phase Dynamic Unfolding (x = 22..44 via allow_branch + mark_focus_tree_layout_dirty = yes):
+#   Phase 1 Nanjing Decade & Xi'an (1933-36) -> Phase 2 United Front & Trading Space (1937-41)
+#   -> Phase 3 Chongqing Bastion & Counteroffensive (1941-45) -> Phase 4 Postwar Assembly/Civil War (1945+).
+# Preserves 100% (168/168) legacy CHI focus IDs, all DHGE_dyn_CHI_* writes, and exact v2.2.1 U6 gate
+#   on DHGE_CHI_act2_wang_hanoi_crisis (OR = { date > 1938.12.18 has_global_flag = DHGE_act2_active }).
+# ZERO keep_completed = no / load_focus_tree inside file; reuses existing DHGE_bop_CHI.
 
 focus_tree = {
 	id = DHGE_CHI_act1_nanjing
@@ -15,14 +18,812 @@ focus_tree = {
 		}
 	}
 	default = no
-	continuous_focus_position = { x = 50 y = 1350 }
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 50 y = 1800 }
+
+	focus = {
+		id = DHGE_CHI_whampoa_central_bank
+		icon = GFX_USA_Abandon_the_Gold_Standard
+		text_icon = DHGE_style_republic
+		x = 3
+		y = 0
+		cost = 35
+		available_if_capitulated = yes
+		ai_will_do = {
+			factor = 70
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_fabi_reformed
+			if = { limit = { has_idea = DHGE_CHI_pre_fabi_silver_chaos } remove_ideas = DHGE_CHI_pre_fabi_silver_chaos }
+			add_ideas = DHGE_CHI_fabi_stability
+			subtract_from_variable = { DHGE_dyn_CHI_fabi_cg = 0.04 }
+			add_to_variable = { DHGE_dyn_CHI_fabi_stab = 0.03 }
+			country_event = { id = DHGE_chi_exp.41 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_soong_fiscal_discipline
+		icon = GFX_FRA_Sanitize_Finances
+		x = 2
+		y = 1
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_whampoa_central_bank }
+		mutually_exclusive = { focus = DHGE_CHI_kung_four_bank_credit }
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_fabi_soong_sound
+			subtract_from_variable = { DHGE_chi_fabi_inflation = 10 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			add_to_variable = { DHGE_dyn_CHI_fabi_eff = 0.04 }
+			country_event = { id = DHGE_chi_exp.42 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_kung_four_bank_credit
+		icon = GFX_USA_Restore_Confidence_in_the_Banks
+		x = 4
+		y = 1
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_whampoa_central_bank }
+		mutually_exclusive = { focus = DHGE_CHI_soong_fiscal_discipline }
+		ai_will_do = {
+			factor = 20
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_fabi_kung_expansion
+			set_temp_variable = { money_to_gain = 180 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_to_variable = { DHGE_chi_fabi_inflation = 12 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			country_event = { id = DHGE_chi_exp.43 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_canton_hankow_zhegan_rail
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		x = 6
+		y = 1
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_whampoa_central_bank }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_canton_rail_done
+			add_ideas = DHGE_CHI_rail_spine
+			if = { limit = { 620 = { is_controlled_by_ROOT_or_ally = yes } } 620 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 592 = { is_controlled_by_ROOT_or_ally = yes } } 592 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 600 = { is_controlled_by_ROOT_or_ally = yes } } 600 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 35 producer = CHI }
+			country_event = { id = DHGE_chi_exp.46 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_national_resources
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		text_icon = DHGE_style_republic
+		x = 2
+		y = 2
+		cost = 56
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_soong_fiscal_discipline focus = DHGE_CHI_kung_four_bank_credit }
+		ai_will_do = {
+			factor = 60
+		}
+		select_effect = {
+			add_political_power = -25
+			country_event = { id = DHGE_v230_cps.1 days = 10 }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_cab_weng_wenhao_unlocked
+			add_ideas = DHGE_CHI_v12_nrc_three_year
+			DHGE_CHI_step_down_agrarian_effect = yes
+			if = {
+				limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } }
+				602 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 613 = { is_controlled_by = CHI } }
+				613 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { 605 = { is_controlled_by = CHI } }
+				605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			}
+			if = {
+				limit = { 620 = { is_controlled_by_ROOT_or_ally = yes } }
+				620 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			}
+			if = {
+				limit = { 600 = { is_controlled_by_ROOT_or_ally = yes } }
+				600 = { add_resource = { type = tungsten amount = 12 } }
+			}
+			country_event = { id = DHGE_chi_exp.44 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.08 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_longhai_southwest_arteries
+		icon = GFX_ENG_Burma_Road
+		x = 6
+		y = 2
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_canton_hankow_zhegan_rail }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_rail_done
+			if = { limit = { has_idea = DHGE_CHI_porter_logistics } remove_ideas = DHGE_CHI_porter_logistics }
+			add_ideas = DHGE_CHI_v12_trunk_railways
+			if = { limit = { 607 = { is_controlled_by_ROOT_or_ally = yes } } 607 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 744 = { is_controlled_by_ROOT_or_ally = yes } } 744 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 603 = { is_controlled_by_ROOT_or_ally = yes } } 603 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			country_event = { id = DHGE_chi_exp.47 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_yumen_oil_survey
+		icon = GFX_FRA_Create_the_Bureau_de_Petrole
+		x = 2
+		y = 3
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_national_resources }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			if = {
+				limit = { 860 = { is_controlled_by_ROOT_or_ally = yes } }
+				860 = { add_resource = { type = oil amount = 8 } }
+			}
+			else_if = {
+				limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } }
+				605 = { add_resource = { type = oil amount = 4 } }
+			}
+			if = { limit = { country_exists = GSU } GSU = { add_opinion_modifier = { target = CHI modifier = medium_increase } } }
+			add_tech_bonus = { name = DHGE_CHI_yumen_tech bonus = 0.6 uses = 1 category = excavation_tech }
+			country_event = { id = DHGE_chi_exp.45 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_national_mobilization_planning
+		icon = GFX_ENG_The_Homefront
+		x = 6
+		y = 3
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_longhai_southwest_arteries }
+		prerequisite = { focus = DHGE_CHI_national_resources }
+		ai_will_do = {
+			factor = 42
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_chi_cave_prep = 2 }
+			add_to_variable = { DHGE_dyn_CHI_build = 0.04 }
+			add_political_power = 35
+			country_event = { id = DHGE_chi_exp.48 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_yellow_river_rent_reduction
+		icon = GFX_SPA_1933_Combat_Rural_Desolation
+		x = 2
+		y = 4
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_yumen_oil_survey focus = DHGE_CHI_national_mobilization_planning }
+		mutually_exclusive = { focus = DHGE_CHI_baojia_new_life_order }
+		ai_will_do = {
+			factor = 20
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_rent_reduction_25
+			DHGE_CHI_step_down_agrarian_effect = yes
+			add_stability = -0.03
+			country_event = { id = DHGE_chi_exp.49 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.08 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_baojia_new_life_order
+		icon = GFX_CHI_Ban_Opium_Trade
+		x = 4
+		y = 4
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_yumen_oil_survey focus = DHGE_CHI_national_mobilization_planning }
+		mutually_exclusive = { focus = DHGE_CHI_yellow_river_rent_reduction }
+		ai_will_do = {
+			factor = 35
+			modifier = { factor = 8 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_baojia_new_life
+			add_ideas = DHGE_CHI_p1_new_life_order
+			add_to_variable = { DHGE_dyn_CHI_pp = 0.04 }
+			country_event = { id = DHGE_chi_exp.50 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.08 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_seeckt_advisory_plan
+		icon = GFX_CHI_Hans_von_Seeckt_Visit
+		text_icon = DHGE_style_imperial
+		x = 11
+		y = 0
+		cost = 35
+		available_if_capitulated = yes
+		ai_will_do = {
+			factor = 65
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_cab_seeckt_unlocked
+			add_ideas = DHGE_CHI_v12_seeckt_60div_1
+			army_experience = 20
+			country_event = { id = DHGE_chi_exp.25 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_sino_german_corps
+		icon = GFX_CHI_Sino_German_Cooperation
+		x = 8
+		y = 1
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_seeckt_advisory_plan }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_seeckt_departed
+			CHI_Alexander_von_Falkenhausen = {
+				add_advisor_role = {
+					advisor = {
+						slot = Chief_of_Army
+						idea_token = DHGE_CHI_falkenhausen_coarmy
+						traits = { CoArmy_Decisive_Battle_Doctrine }
+					}
+					activate = yes
+				}
+			}
+			swap_ideas = { remove_idea = DHGE_CHI_v12_seeckt_60div_1 add_idea = DHGE_CHI_v12_falkenhausen_60div_2 }
+			add_ideas = DHGE_CHI_german_trained_corps
+			DHGE_CHI_spawn_whampoa_guards_effect = yes
+			country_event = { id = DHGE_chi_exp.26 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_yu_dawei_ordnance
+		icon = GFX_ENG_Royal_Army_Ordnance_Corps
+		x = 10
+		y = 1
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_seeckt_advisory_plan }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_cab_yu_dawei_unlocked
+			if = { limit = { has_idea = DHGE_CHI_fragmented_arsenals } remove_ideas = DHGE_CHI_fragmented_arsenals }
+			add_ideas = DHGE_CHI_v12_zhongzheng_ordnance
+			if = { limit = { 620 = { is_controlled_by = CHI } } 620 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			if = { limit = { 607 = { is_controlled_by = CHI } } 607 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			if = { limit = { 613 = { is_controlled_by = CHI } } 613 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 3500 producer = CHI }
+			country_event = { id = DHGE_chi_exp.27 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_jianqiao_air_academy
+		icon = GFX_CHI_Chinese_National_Air_Force
+		x = 12
+		y = 1
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_seeckt_advisory_plan }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_cab_zhou_zhirou_unlocked
+			air_experience = 25
+			if = { limit = { 596 = { is_controlled_by = CHI } } 596 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+			country_event = { id = DHGE_chi_exp.30 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_chen_shaokun_jiangyin
+		icon = GFX_CHI_Chinese_National_Navy
+		x = 14
+		y = 1
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_seeckt_advisory_plan }
+		ai_will_do = {
+			factor = 36
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_jiangyin_plan_ready
+			set_portraits = { character = CHI_Chen_Shaokun civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
+			CHI_Chen_Shaokun = {
+				add_advisor_role = {
+					advisor = {
+						slot = Chief_of_Navy
+						idea_token = DHGE_CHI_chen_shaokun_conavy
+						traits = { CoNavy_Base_Control_Doctrine }
+					}
+					activate = yes
+				}
+			}
+			add_ideas = DHGE_CHI_v12_jiangyin_fleet_plan
+			if = { limit = { 1620 = { is_controlled_by = CHI } } 1620 = { add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 10034 } } }
+			if = { limit = { 596 = { is_controlled_by = CHI } } 596 = { add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 7191 } } }
+			if = { limit = { 595 = { is_controlled_by = CHI } } 595 = { add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 4196 } } }
+			navy_experience = 20
+			country_event = { id = DHGE_chi_exp.33 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_conscription_lushan_corps
+		icon = GFX_CHI_Chinese_National_Army
+		x = 8
+		y = 2
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_sino_german_corps }
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			if = { limit = { has_idea = DHGE_CHI_uneven_officer_corps } remove_ideas = DHGE_CHI_uneven_officer_corps }
+			add_ideas = DHGE_CHI_v12_conscription_lushan
+			add_manpower = 150000
+			army_experience = 18
+			country_event = { id = DHGE_chi_exp.28 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_nanjing_mechanized_school
+		icon = GFX_GER_Mechanized_Infantry
+		x = 10
+		y = 2
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_sino_german_corps }
+		prerequisite = { focus = DHGE_CHI_yu_dawei_ordnance }
+		ai_will_do = {
+			factor = 42
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_central_artillery
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 180 producer = CHI }
+			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 120 producer = CHI }
+			add_tech_bonus = { name = DHGE_CHI_mech_tech bonus = 0.6 uses = 2 category = artillery }
+			country_event = { id = DHGE_chi_exp.29 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_defense_strategy_council
+		icon = GFX_FRA_The_Supreme_War_Council
+		text_icon = DHGE_style_vanguard
+		x = 8
+		y = 3
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_conscription_lushan_corps focus = DHGE_CHI_nanjing_mechanized_school }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			add_command_power = 25
+			army_experience = 15
+			country_event = { id = DHGE_chi_exp.34 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_us_hawk_hangzhou
+		icon = GFX_USA_Flying_Fortresses
+		x = 10
+		y = 3
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_camco_aviation_works }
+		mutually_exclusive = { focus = DHGE_CHI_ita_nanchang_factory }
+		ai_will_do = {
+			factor = 35
+			modifier = { factor = 8 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_air_us_hawk
+			add_equipment_to_stockpile = { type = Fighter_equipment_1933 amount = 90 producer = USA }
+			add_tech_bonus = { name = DHGE_CHI_us_air bonus = 0.65 uses = 1 category = light_fighter }
+			USA = { add_opinion_modifier = { target = CHI modifier = small_increase } }
+			country_event = { id = DHGE_chi_exp.31 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_ita_nanchang_factory
+		icon = GFX_ITA_Ex_Alto_Fulgor
+		x = 12
+		y = 3
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_camco_aviation_works }
+		mutually_exclusive = { focus = DHGE_CHI_us_hawk_hangzhou }
+		ai_will_do = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_air_ita_nanchang
+			if = { limit = { 600 = { is_controlled_by = CHI } } 600 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Tactical_Bomber_equipment_1933 amount = 45 producer = ITA }
+			add_equipment_to_stockpile = { type = Fighter_equipment_1933 amount = 45 producer = ITA }
+			ITA = { country_event = { id = DHGE_chi_exp.32 days = 2 } }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_east_hindenburg_line
+		icon = GFX_GER_Westwall
+		x = 8
+		y = 4
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_defense_strategy_council }
+		mutually_exclusive = { focus = DHGE_CHI_early_southwest_caves }
+		ai_will_do = {
+			factor = 45
+			modifier = { factor = 8 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_hindenburg_built
+			add_to_variable = { DHGE_chi_fort_score = 3 }
+			set_temp_variable = { money_to_gain = -70 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_ideas = DHGE_CHI_v12_hindenburg_east
+			if = {
+				limit = { 1620 = { is_controlled_by = CHI } }
+				1620 = {
+					add_building_construction = { type = bunker level = 3 instant_build = yes province = 10034 }
+					add_building_construction = { type = bunker level = 3 instant_build = yes province = 10076 }
+				}
+			}
+			if = { limit = { 596 = { is_controlled_by = CHI } } 596 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 7191 } } }
+			if = { limit = { 613 = { is_controlled_by = CHI } } 613 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 11913 } } }
+			country_event = { id = DHGE_chi_exp.37 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_early_southwest_caves
+		icon = GFX_GER_Disperse_Military_Industry
+		x = 10
+		y = 4
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_defense_strategy_council }
+		mutually_exclusive = { focus = DHGE_CHI_east_hindenburg_line }
+		ai_will_do = {
+			factor = 20
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_cave_prep_done
+			add_to_variable = { DHGE_chi_cave_prep = 3 }
+			set_temp_variable = { money_to_gain = -65 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_ideas = DHGE_CHI_v12_southwest_caves
+			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			if = { limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } } 863 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			country_event = { id = DHGE_chi_exp.39 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_north_yellow_river_works
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 8
+		y = 5
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_east_hindenburg_line }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			if = { limit = { 614 = { is_controlled_by_ROOT_or_ally = yes } } 614 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 4093 } } }
+			if = { limit = { 607 = { is_controlled_by_ROOT_or_ally = yes } } 607 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 9958 } } }
+			if = { limit = { 615 = { is_controlled_by_ROOT_or_ally = yes } } 615 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 4174 } } }
+			SHX = { add_opinion_modifier = { target = CHI modifier = medium_increase } }
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.04 }
+			country_event = { id = DHGE_chi_exp.38 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_interior_ordnance_stockpile
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		x = 10
+		y = 5
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_early_southwest_caves }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_chi_cave_prep = 2 }
+			if = { limit = { 603 = { is_controlled_by_ROOT_or_ally = yes } } 603 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 2500 producer = CHI }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = CHI }
+			country_event = { id = DHGE_chi_exp.40 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_sino_german_hapro
+		icon = GFX_GER_Economic_Recovery_Policy
+		x = 16
+		y = 4
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_pat_northeast_recovery }
+		ai_will_do = {
+			factor = 60
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_hapro_active
+			add_to_variable = { DHGE_chi_hapro_level = 1 }
+			add_ideas = DHGE_CHI_v12_hapro_barter
+			if = {
+				limit = { country_exists = GER NOT = { has_war_with = GER } }
+				GER = { country_event = { id = DHGE_chi_exp.51 days = 2 } }
+			}
+			else = {
+				country_event = { id = DHGE_chi_exp.52 days = 2 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_counter_us_silver_act
+		icon = GFX_ENG_London_Economic_Conference
+		x = 18
+		y = 4
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_pat_northeast_recovery }
+		ai_will_do = {
+			factor = 58
+		}
+		completion_reward = {
+			if = { limit = { has_idea = DHGE_CHI_v12_silver_drain_shock } remove_ideas = DHGE_CHI_v12_silver_drain_shock }
+			subtract_from_variable = { DHGE_chi_fabi_inflation = 6 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = { country_event = { id = DHGE_chi_exp.55 days = 2 } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_resist_while_negotiating
+		icon = GFX_JAP_Negotiate_with_the_Dragon
+		x = 20
+		y = 4
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_pat_northeast_recovery }
+		ai_will_do = {
+			factor = 55
+		}
+		select_effect = {
+			DHGE_crisis_start_8_north_china_effect = yes
+		}
+		completion_reward = {
+			add_political_power = 40
+			add_war_support = 0.04
+			country_event = { id = DHGE_chi_exp.58 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_hapro_heavy_credit
+		icon = GFX_GER_Mobile_Artillery
+		x = 16
+		y = 5
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_sino_german_hapro }
+		ai_will_do = {
+			factor = 48
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_chi_hapro_level = 1 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 3000 producer = GER }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 160 producer = GER }
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 220 producer = GER }
+			if = { limit = { 613 = { is_controlled_by = CHI } } 613 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			country_event = { id = DHGE_chi_exp.53 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_leith_ross_mission
+		icon = GFX_ENG_London_Economic_Conference
+		x = 18
+		y = 5
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_counter_us_silver_act }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			set_temp_variable = { money_to_gain = 90 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			subtract_from_variable = { DHGE_dyn_CHI_fabi_trd = 0.04 }
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				ENG = { country_event = { id = DHGE_chi_exp.56 days = 2 } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_hebei_chahar_buffer
+		icon = GFX_JAP_Hirota_Diplomacy
+		x = 20
+		y = 5
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_resist_while_negotiating }
+		ai_will_do = {
+			factor = 48
+		}
+		completion_reward = {
+			if = { limit = { country_exists = HCP } HCP = { add_opinion_modifier = { target = CHI modifier = medium_increase } } }
+			add_command_power = 20
+			country_event = { id = DHGE_chi_exp.59 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_sino_soviet_rapprochement
+		icon = GFX_SOV_Expand_The_Aviation_Industry
+		x = 16
+		y = 6
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_hapro_heavy_credit }
+		ai_will_do = {
+			factor = 42
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_soviet_thaw_ready
+			add_ideas = DHGE_CHI_v12_sino_soviet_thaw
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = { id = DHGE_chi_exp.54 days = 2 } }
+			}
+			if = { limit = { country_exists = GSU } GSU = { add_opinion_modifier = { target = CHI modifier = small_increase } } }
+			if = { limit = { country_exists = XIJ } XIJ = { add_opinion_modifier = { target = CHI modifier = small_increase } } }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_hongkong_burma_survey
+		icon = GFX_ENG_Mines_Mills_and_Plantations
+		x = 18
+		y = 6
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_leith_ross_mission }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_burma_survey_done
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			ENG = { add_opinion_modifier = { target = CHI modifier = small_increase } }
+			country_event = { id = DHGE_chi_exp.57 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_suiyuan_bailingmiao
+		icon = GFX_JAP_Operation_Nekka
+		x = 20
+		y = 6
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_hebei_chahar_buffer }
+		available = { OR = { date > 1936.9.1 has_war_with = JAP } }
+		ai_will_do = {
+			factor = 58
+		}
+		completion_reward = {
+			add_war_support = 0.08
+			army_experience = 18
+			if = { limit = { country_exists = SHX } SHX = { add_opinion_modifier = { target = CHI modifier = large_increase } army_experience = 15 } }
+			if = { limit = { country_exists = MEN } MEN = { add_war_support = -0.06 } }
+			country_event = { id = DHGE_chi_exp.60 days = 1 }
+			news_event = { id = DHGE_chi_news.3 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_prewar_general_staff_review
+		icon = GFX_USA_A_Unified_High_Command
+		x = 18
+		y = 7
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_sino_soviet_rapprochement }
+		prerequisite = { focus = DHGE_CHI_hongkong_burma_survey }
+		prerequisite = { focus = DHGE_CHI_suiyuan_bailingmiao }
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_prewar_review_done
+			add_to_variable = { DHGE_dyn_CHI_org = 0.04 }
+			add_to_variable = { DHGE_dyn_CHI_war_ws = 0.05 }
+			add_command_power = 35
+			country_event = { id = DHGE_chi_exp.61 days = 2 }
+		}
+	}
 
 	focus = {
 		id = DHGE_CHI_nanjing_crossroads
 		icon = GFX_CHI_Three_Principles_of_the_People
-		x = 14
+		text_icon = DHGE_style_republic
+		x = 32
 		y = 0
-		cost = 14
+		cost = 28
 		available_if_capitulated = yes
 		ai_will_do = {
 			factor = 100
@@ -57,9 +858,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_chiang_whampoa
 		icon = GFX_CHI_Single_Party
-		x = 1
+		text_icon = DHGE_style_vanguard
+		x = 24
 		y = 1
-		cost = 21
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
 		mutually_exclusive = { focus = DHGE_CHI_wang_reorg focus = DHGE_CHI_soong_progressive focus = DHGE_CHI_hu_shih_liberal }
@@ -85,88 +887,12 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_fujian_crisis_response
-		icon = GFX_CHI_Treat_The_Heart_Disease
-		x = 0
-		y = 2
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_chiang_whampoa }
-		ai_will_do = {
-			factor = 35
-		}
-		completion_reward = {
-			army_experience = 12
-			add_command_power = 20
-			country_event = { id = DHGE_chi_exp.7 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_pursuit_guizhou_sichuan
-		icon = GFX_PRC_The_Long_March
-		x = 2
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_chiang_whampoa }
-		ai_will_do = {
-			factor = 32
-		}
-		completion_reward = {
-			add_to_variable = { global.DHGE_wl_scp = 18 }
-			clamp_variable = { var = global.DHGE_wl_scp min = 0 max = 100 }
-			add_power_balance_value = { id = DHGE_bop_CHI value = -0.08 }
-			country_event = { id = DHGE_chi_exp.8 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_centralize_provinces
-		icon = GFX_CHI_Promote_Competent_Officers
-		x = 1
-		y = 3
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_fujian_crisis_response }
-		prerequisite = { focus = DHGE_CHI_pursuit_guizhou_sichuan }
-		ai_will_do = {
-			factor = 35
-		}
-		completion_reward = {
-			add_to_variable = { global.DHGE_wl_gnd = 22 }
-			clamp_variable = { var = global.DHGE_wl_gnd min = 0 max = 100 }
-			add_to_variable = { global.DHGE_wl_gxc = 14 }
-			clamp_variable = { var = global.DHGE_wl_gxc min = 0 max = 100 }
-			if = { limit = { has_idea = DHGE_CHI_writ_limited_provinces } remove_ideas = DHGE_CHI_writ_limited_provinces }
-			country_event = { id = DHGE_chi_exp.9 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_may_fifth_draft_debate
-		icon = GFX_FRA_Constitution
-		x = 1
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_centralize_provinces }
-		ai_will_do = {
-			factor = 28
-		}
-		completion_reward = {
-			add_political_power = 45
-			add_stability = 0.04
-			country_event = { id = DHGE_chi_exp.23 days = 2 }
-		}
-	}
-
-	focus = {
 		id = DHGE_CHI_wang_reorg
 		icon = GFX_CHI_Limit_Kuomintang_Membership
-		x = 4
+		text_icon = DHGE_style_imperial
+		x = 29
 		y = 1
-		cost = 21
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
 		mutually_exclusive = { focus = DHGE_CHI_chiang_whampoa focus = DHGE_CHI_soong_progressive focus = DHGE_CHI_hu_shih_liberal }
@@ -181,15 +907,105 @@ focus_tree = {
 			if = { limit = { has_character = CHI_Wang_Jingwei } if = { limit = { CHI_Wang_Jingwei = { can_be_country_leader = yes } } promote_character = { character = CHI_Wang_Jingwei ideology = tridemism } } else = { add_country_leader_role = { character = CHI_Wang_Jingwei promote_leader = yes country_leader = { ideology = tridemism expire = "1965.1.1.1" } } } }
 			add_ideas = DHGE_CHI_v12_wang_party_state
 			country_event = { id = DHGE_chi_exp.10 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.06 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_soong_progressive
+		icon = GFX_CHI_Minsheng
+		text_icon = DHGE_style_crimson
+		x = 34
+		y = 1
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
+		mutually_exclusive = { focus = DHGE_CHI_chiang_whampoa focus = DHGE_CHI_wang_reorg focus = DHGE_CHI_hu_shih_liberal }
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_CHI_PATH option = SOONG_PROGRESSIVE } } }
+			modifier = { add = 80 has_game_rule = { rule = DHGE_CHI_PATH option = SOONG_PROGRESSIVE } }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_soong_active
+			set_politics = { ruling_party = socialist elections_allowed = yes }
+			add_popularity = { ideology = socialist popularity = 0.28 }
+			if = { limit = { has_character = DHGE_CHI_Soong_Ching_ling } promote_character = DHGE_CHI_Soong_Ching_ling }
+			country_event = { id = DHGE_chi_exp.14 days = 2 }
+			news_event = { id = DHGE_chi_news.2 days = 3 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.10 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_hu_shih_liberal
+		icon = GFX_CHI_Minquan
+		text_icon = DHGE_style_republic
+		x = 40
+		y = 1
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
+		mutually_exclusive = { focus = DHGE_CHI_chiang_whampoa focus = DHGE_CHI_wang_reorg focus = DHGE_CHI_soong_progressive }
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_CHI_PATH option = HU_SHIH_LIBERAL } } }
+			modifier = { add = 80 has_game_rule = { rule = DHGE_CHI_PATH option = HU_SHIH_LIBERAL } }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_liberal_active
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			add_popularity = { ideology = democratic popularity = 0.30 }
+			if = { limit = { has_character = DHGE_CHI_Hu_Shih } promote_character = DHGE_CHI_Hu_Shih }
+			country_event = { id = DHGE_chi_exp.19 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.10 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_fujian_crisis_response
+		icon = GFX_CHI_Treat_The_Heart_Disease
+		x = 22
+		y = 2
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_chiang_whampoa }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			army_experience = 12
+			add_command_power = 20
+			country_event = { id = DHGE_chi_exp.7 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_pursuit_guizhou_sichuan
+		icon = GFX_PRC_The_Long_March
+		x = 26
+		y = 2
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_chiang_whampoa }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_to_variable = { global.DHGE_wl_scp = 18 }
+			clamp_variable = { var = global.DHGE_wl_scp min = 0 max = 100 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.08 }
+			country_event = { id = DHGE_chi_exp.8 days = 2 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_state_guild_industry
 		icon = GFX_POL_Central_Industrial_Region
-		x = 4
+		x = 29
 		y = 2
-		cost = 28
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_wang_reorg }
 		ai_will_do = {
@@ -209,72 +1025,11 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_party_army_reform
-		icon = GFX_CHI_Chinese_National_Army
-		x = 4
-		y = 3
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_state_guild_industry }
-		ai_will_do = {
-			factor = 30
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_reorg_army
-			if = { limit = { has_idea = DHGE_CHI_writ_limited_provinces } remove_ideas = DHGE_CHI_writ_limited_provinces }
-			add_power_balance_value = { id = DHGE_bop_CHI value = -0.10 }
-			country_event = { id = DHGE_chi_exp.12 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_independent_asia
-		icon = GFX_JAP_Propose_the_East_Asian_League
-		x = 4
-		y = 4
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_party_army_reform }
-		ai_will_do = {
-			factor = 25
-		}
-		completion_reward = {
-			add_political_power = 65
-			add_war_support = 0.06
-			country_event = { id = DHGE_chi_exp.13 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_soong_progressive
-		icon = GFX_CHI_Minsheng
-		x = 6
-		y = 1
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
-		mutually_exclusive = { focus = DHGE_CHI_chiang_whampoa focus = DHGE_CHI_wang_reorg focus = DHGE_CHI_hu_shih_liberal }
-		ai_will_do = {
-			factor = 10
-			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_CHI_PATH option = SOONG_PROGRESSIVE } } }
-			modifier = { add = 80 has_game_rule = { rule = DHGE_CHI_PATH option = SOONG_PROGRESSIVE } }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_soong_active
-			set_politics = { ruling_party = socialist elections_allowed = yes }
-			add_popularity = { ideology = socialist popularity = 0.28 }
-			if = { limit = { has_character = DHGE_CHI_Soong_Ching_ling } promote_character = DHGE_CHI_Soong_Ching_ling }
-			country_event = { id = DHGE_chi_exp.14 days = 2 }
-			news_event = { id = DHGE_chi_news.2 days = 3 }
-		}
-	}
-
-	focus = {
 		id = DHGE_CHI_minsheng_land
 		icon = GFX_SPA_1933_The_Agrarian_Reform
-		x = 6
+		x = 34
 		y = 2
-		cost = 28
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_soong_progressive }
 		ai_will_do = {
@@ -288,72 +1043,11 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_united_national_front
-		icon = GFX_PRC_War_of_National_Liberation
-		x = 6
-		y = 3
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_minsheng_land }
-		ai_will_do = {
-			factor = 35
-		}
-		completion_reward = {
-			if = { limit = { has_idea = DHGE_CHI_writ_limited_provinces } remove_ideas = DHGE_CHI_writ_limited_provinces }
-			add_war_support = 0.08
-			add_stability = 0.05
-			PRC = { add_opinion_modifier = { target = CHI modifier = large_increase } }
-			country_event = { id = DHGE_chi_exp.16 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_peoples_republic_sun
-		icon = GFX_CHI_Dragon_Awakens
-		x = 6
-		y = 4
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_united_national_front }
-		ai_will_do = {
-			factor = 28
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_grand_commonwealth
-			add_to_variable = { DHGE_dyn_CHI_stab = 0.05 }
-			country_event = { id = DHGE_chi_exp.17 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_hu_shih_liberal
-		icon = GFX_CHI_Minquan
-		x = 9
-		y = 1
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
-		mutually_exclusive = { focus = DHGE_CHI_chiang_whampoa focus = DHGE_CHI_wang_reorg focus = DHGE_CHI_soong_progressive }
-		ai_will_do = {
-			factor = 10
-			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_game_rule = { rule = DHGE_CHI_PATH option = HU_SHIH_LIBERAL } } }
-			modifier = { add = 80 has_game_rule = { rule = DHGE_CHI_PATH option = HU_SHIH_LIBERAL } }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_liberal_active
-			set_politics = { ruling_party = democratic elections_allowed = yes }
-			add_popularity = { ideology = democratic popularity = 0.30 }
-			if = { limit = { has_character = DHGE_CHI_Hu_Shih } promote_character = DHGE_CHI_Hu_Shih }
-			country_event = { id = DHGE_chi_exp.19 days = 2 }
-		}
-	}
-
-	focus = {
 		id = DHGE_CHI_shanghai_trade_boom
 		icon = GFX_CHI_Coerce_Shanghai_Merchants
-		x = 8
+		x = 38
 		y = 2
-		cost = 28
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_hu_shih_liberal }
 		ai_will_do = {
@@ -372,9 +1066,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_academia_sinica
 		icon = GFX_BUL_Compulsory_Education
-		x = 10
+		x = 42
 		y = 2
-		cost = 28
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_hu_shih_liberal }
 		ai_will_do = {
@@ -388,11 +1082,77 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_centralize_provinces
+		icon = GFX_CHI_Promote_Competent_Officers
+		x = 24
+		y = 3
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_fujian_crisis_response }
+		prerequisite = { focus = DHGE_CHI_pursuit_guizhou_sichuan }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			add_to_variable = { global.DHGE_wl_gnd = 22 }
+			clamp_variable = { var = global.DHGE_wl_gnd min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_gxc = 14 }
+			clamp_variable = { var = global.DHGE_wl_gxc min = 0 max = 100 }
+			if = { limit = { has_idea = DHGE_CHI_writ_limited_provinces } remove_ideas = DHGE_CHI_writ_limited_provinces }
+			country_event = { id = DHGE_chi_exp.9 days = 2 }
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_admin_cap = 8 }
+			DHGE_pat_refresh_hysteresis_effect = yes
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.10 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_party_army_reform
+		icon = GFX_CHI_Chinese_National_Army
+		x = 29
+		y = 3
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_state_guild_industry }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_reorg_army
+			if = { limit = { has_idea = DHGE_CHI_writ_limited_provinces } remove_ideas = DHGE_CHI_writ_limited_provinces }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.10 }
+			country_event = { id = DHGE_chi_exp.12 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_united_national_front
+		icon = GFX_PRC_War_of_National_Liberation
+		x = 34
+		y = 3
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_minsheng_land }
+		ai_will_do = {
+			factor = 35
+		}
+		completion_reward = {
+			if = { limit = { has_idea = DHGE_CHI_writ_limited_provinces } remove_ideas = DHGE_CHI_writ_limited_provinces }
+			add_war_support = 0.08
+			add_stability = 0.05
+			PRC = { add_opinion_modifier = { target = CHI modifier = large_increase } }
+			country_event = { id = DHGE_chi_exp.16 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.08 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_constitutional_assembly
 		icon = GFX_FRA_The_Constitution_of_Front_de_la_Liberte
-		x = 9
+		x = 40
 		y = 3
-		cost = 28
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_shanghai_trade_boom }
 		prerequisite = { focus = DHGE_CHI_academia_sinica }
@@ -403,15 +1163,75 @@ focus_tree = {
 			if = { limit = { has_idea = DHGE_CHI_writ_limited_provinces } remove_ideas = DHGE_CHI_writ_limited_provinces }
 			add_political_power = 60
 			country_event = { id = DHGE_chi_exp.2 days = 2 }
+			DHGE_parl_sync_from_popularity_effect = yes
+			DHGE_refresh_coalition_strip_effect = yes
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.10 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_may_fifth_draft_debate
+		icon = GFX_FRA_Constitution
+		x = 24
+		y = 4
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_centralize_provinces }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_political_power = 45
+			add_stability = 0.04
+			country_event = { id = DHGE_chi_exp.23 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_independent_asia
+		icon = GFX_JAP_Propose_the_East_Asian_League
+		x = 29
+		y = 4
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_party_army_reform }
+		ai_will_do = {
+			factor = 25
+		}
+		completion_reward = {
+			add_political_power = 65
+			add_war_support = 0.06
+			country_event = { id = DHGE_chi_exp.13 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_peoples_republic_sun
+		icon = GFX_CHI_Dragon_Awakens
+		x = 34
+		y = 4
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_united_national_front }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_grand_commonwealth
+			add_to_variable = { DHGE_dyn_CHI_stab = 0.05 }
+			country_event = { id = DHGE_chi_exp.17 days = 2 }
+			set_country_flag = DHGE_coalition_partner_soc
+			DHGE_parl_sync_from_popularity_effect = yes
+			DHGE_refresh_coalition_strip_effect = yes
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_pacific_democracy_pact
 		icon = GFX_ENG_Defenders_of_Democracy
-		x = 9
+		x = 40
 		y = 4
-		cost = 35
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_constitutional_assembly }
 		ai_will_do = {
@@ -428,819 +1248,47 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_xian_incident_watershed
 		icon = GFX_CHI_Xian_Incident
-		x = 5
+		text_icon = DHGE_style_crimson
+		x = 32
 		y = 5
-		cost = 14
+		cost = 21
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_may_fifth_draft_debate focus = DHGE_CHI_independent_asia focus = DHGE_CHI_peoples_republic_sun focus = DHGE_CHI_pacific_democracy_pact }
 		ai_will_do = {
 			factor = 60
 		}
 		completion_reward = {
+			set_country_flag = DHGE_CHI_act2_loaded
+			mark_focus_tree_layout_dirty = yes
 			add_war_support = 0.08
 			add_stability = 0.04
 			if = { limit = { has_idea = DHGE_CHI_writ_limited_provinces } remove_ideas = DHGE_CHI_writ_limited_provinces }
 			country_event = { id = DHGE_chi_exp.24 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.08 }
 		}
 	}
-
-	focus = {
-		id = DHGE_CHI_seeckt_advisory_plan
-		icon = GFX_CHI_Hans_von_Seeckt_Visit
-		x = 14
-		y = 1
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
-		ai_will_do = {
-			factor = 65
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_cab_seeckt_unlocked
-			add_ideas = DHGE_CHI_v12_seeckt_60div_1
-			army_experience = 20
-			country_event = { id = DHGE_chi_exp.25 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_sino_german_corps
-		icon = GFX_CHI_Sino_German_Cooperation
-		x = 13
-		y = 2
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_seeckt_advisory_plan }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_seeckt_departed
-			CHI_Alexander_von_Falkenhausen = {
-				add_advisor_role = {
-					advisor = {
-						slot = Chief_of_Army
-						idea_token = DHGE_CHI_falkenhausen_coarmy
-						traits = { CoArmy_Decisive_Battle_Doctrine }
-					}
-					activate = yes
-				}
-			}
-			swap_ideas = { remove_idea = DHGE_CHI_v12_seeckt_60div_1 add_idea = DHGE_CHI_v12_falkenhausen_60div_2 }
-			add_ideas = DHGE_CHI_german_trained_corps
-			DHGE_CHI_spawn_whampoa_guards_effect = yes
-			country_event = { id = DHGE_chi_exp.26 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_yu_dawei_ordnance
-		icon = GFX_ENG_Royal_Army_Ordnance_Corps
-		x = 15
-		y = 2
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_seeckt_advisory_plan }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_cab_yu_dawei_unlocked
-			if = { limit = { has_idea = DHGE_CHI_fragmented_arsenals } remove_ideas = DHGE_CHI_fragmented_arsenals }
-			add_ideas = DHGE_CHI_v12_zhongzheng_ordnance
-			if = { limit = { 620 = { is_controlled_by = CHI } } 620 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			if = { limit = { 607 = { is_controlled_by = CHI } } 607 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			if = { limit = { 613 = { is_controlled_by = CHI } } 613 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 3500 producer = CHI }
-			country_event = { id = DHGE_chi_exp.27 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_conscription_lushan_corps
-		icon = GFX_CHI_Chinese_National_Army
-		x = 12
-		y = 3
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_sino_german_corps }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			if = { limit = { has_idea = DHGE_CHI_uneven_officer_corps } remove_ideas = DHGE_CHI_uneven_officer_corps }
-			add_ideas = DHGE_CHI_v12_conscription_lushan
-			add_manpower = 150000
-			army_experience = 18
-			country_event = { id = DHGE_chi_exp.28 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_nanjing_mechanized_school
-		icon = GFX_GER_Mechanized_Infantry
-		x = 14
-		y = 3
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_sino_german_corps }
-		prerequisite = { focus = DHGE_CHI_yu_dawei_ordnance }
-		ai_will_do = {
-			factor = 42
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_central_artillery
-			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 180 producer = CHI }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 120 producer = CHI }
-			add_tech_bonus = { name = DHGE_CHI_mech_tech bonus = 0.6 uses = 2 category = artillery }
-			country_event = { id = DHGE_chi_exp.29 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_jianqiao_air_academy
-		icon = GFX_CHI_Chinese_National_Air_Force
-		x = 17
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_seeckt_advisory_plan }
-		ai_will_do = {
-			factor = 40
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_cab_zhou_zhirou_unlocked
-			air_experience = 25
-			if = { limit = { 596 = { is_controlled_by = CHI } } 596 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
-			country_event = { id = DHGE_chi_exp.30 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_us_hawk_hangzhou
-		icon = GFX_USA_Flying_Fortresses
-		x = 16
-		y = 3
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_jianqiao_air_academy }
-		mutually_exclusive = { focus = DHGE_CHI_ita_nanchang_factory }
-		ai_will_do = {
-			factor = 35
-			modifier = { factor = 8 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_air_us_hawk
-			add_equipment_to_stockpile = { type = Fighter_equipment_1933 amount = 90 producer = USA }
-			add_tech_bonus = { name = DHGE_CHI_us_air bonus = 0.65 uses = 1 category = light_fighter }
-			USA = { add_opinion_modifier = { target = CHI modifier = small_increase } }
-			country_event = { id = DHGE_chi_exp.31 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_ita_nanchang_factory
-		icon = GFX_ITA_Ex_Alto_Fulgor
-		x = 18
-		y = 3
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_jianqiao_air_academy }
-		mutually_exclusive = { focus = DHGE_CHI_us_hawk_hangzhou }
-		ai_will_do = {
-			factor = 15
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_air_ita_nanchang
-			if = { limit = { 600 = { is_controlled_by = CHI } } 600 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			add_equipment_to_stockpile = { type = Tactical_Bomber_equipment_1933 amount = 45 producer = ITA }
-			add_equipment_to_stockpile = { type = Fighter_equipment_1933 amount = 45 producer = ITA }
-			ITA = { country_event = { id = DHGE_chi_exp.32 days = 2 } }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_chen_shaokun_jiangyin
-		icon = GFX_CHI_Chinese_National_Navy
-		x = 19
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_seeckt_advisory_plan }
-		ai_will_do = {
-			factor = 36
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_jiangyin_plan_ready
-			set_portraits = { character = CHI_Chen_Shaokun civilian = { small = "GFX_idea_Generic_Minister" } army = { small = "GFX_idea_Generic_Minister" } }
-			CHI_Chen_Shaokun = {
-				add_advisor_role = {
-					advisor = {
-						slot = Chief_of_Navy
-						idea_token = DHGE_CHI_chen_shaokun_conavy
-						traits = { CoNavy_Base_Control_Doctrine }
-					}
-					activate = yes
-				}
-			}
-			add_ideas = DHGE_CHI_v12_jiangyin_fleet_plan
-			if = { limit = { 1620 = { is_controlled_by = CHI } } 1620 = { add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = 10034 } } }
-			if = { limit = { 596 = { is_controlled_by = CHI } } 596 = { add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 7191 } } }
-			if = { limit = { 595 = { is_controlled_by = CHI } } 595 = { add_building_construction = { type = coastal_bunker level = 1 instant_build = yes province = 4196 } } }
-			navy_experience = 20
-			country_event = { id = DHGE_chi_exp.33 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_defense_strategy_council
-		icon = GFX_FRA_The_Supreme_War_Council
-		x = 15
-		y = 4
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_conscription_lushan_corps focus = DHGE_CHI_nanjing_mechanized_school }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			add_command_power = 25
-			army_experience = 15
-			country_event = { id = DHGE_chi_exp.34 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_east_hindenburg_line
-		icon = GFX_GER_Westwall
-		x = 13
-		y = 5
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_defense_strategy_council }
-		mutually_exclusive = { focus = DHGE_CHI_early_southwest_caves }
-		ai_will_do = {
-			factor = 45
-			modifier = { factor = 8 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_hindenburg_built
-			add_to_variable = { DHGE_chi_fort_score = 3 }
-			set_temp_variable = { money_to_gain = -70 }
-			add_money_with_inflation_included_with_tooltip_effect = yes
-			add_ideas = DHGE_CHI_v12_hindenburg_east
-			if = {
-				limit = { 1620 = { is_controlled_by = CHI } }
-				1620 = {
-					add_building_construction = { type = bunker level = 3 instant_build = yes province = 10034 }
-					add_building_construction = { type = bunker level = 3 instant_build = yes province = 10076 }
-				}
-			}
-			if = { limit = { 596 = { is_controlled_by = CHI } } 596 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 7191 } } }
-			if = { limit = { 613 = { is_controlled_by = CHI } } 613 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 11913 } } }
-			country_event = { id = DHGE_chi_exp.37 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_north_yellow_river_works
-		icon = GFX_CHI_Defense_of_the_Great_Wall
-		x = 13
-		y = 6
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_east_hindenburg_line }
-		ai_will_do = {
-			factor = 35
-		}
-		completion_reward = {
-			if = { limit = { 614 = { is_controlled_by_ROOT_or_ally = yes } } 614 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 4093 } } }
-			if = { limit = { 607 = { is_controlled_by_ROOT_or_ally = yes } } 607 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 9958 } } }
-			if = { limit = { 615 = { is_controlled_by_ROOT_or_ally = yes } } 615 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 4174 } } }
-			SHX = { add_opinion_modifier = { target = CHI modifier = medium_increase } }
-			add_to_variable = { DHGE_dyn_CHI_war_def = 0.04 }
-			country_event = { id = DHGE_chi_exp.38 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_early_southwest_caves
-		icon = GFX_GER_Disperse_Military_Industry
-		x = 17
-		y = 5
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_defense_strategy_council }
-		mutually_exclusive = { focus = DHGE_CHI_east_hindenburg_line }
-		ai_will_do = {
-			factor = 20
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_cave_prep_done
-			add_to_variable = { DHGE_chi_cave_prep = 3 }
-			set_temp_variable = { money_to_gain = -65 }
-			add_money_with_inflation_included_with_tooltip_effect = yes
-			add_ideas = DHGE_CHI_v12_southwest_caves
-			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			if = { limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } } 863 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			country_event = { id = DHGE_chi_exp.39 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_interior_ordnance_stockpile
-		icon = GFX_ENG_Heavy_Industry_Expansion
-		x = 17
-		y = 6
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_early_southwest_caves }
-		ai_will_do = {
-			factor = 30
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_chi_cave_prep = 2 }
-			if = { limit = { 603 = { is_controlled_by_ROOT_or_ally = yes } } 603 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 2500 producer = CHI }
-			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = CHI }
-			country_event = { id = DHGE_chi_exp.40 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_whampoa_central_bank
-		icon = GFX_USA_Abandon_the_Gold_Standard
-		x = 22
-		y = 1
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
-		ai_will_do = {
-			factor = 70
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_fabi_reformed
-			if = { limit = { has_idea = DHGE_CHI_pre_fabi_silver_chaos } remove_ideas = DHGE_CHI_pre_fabi_silver_chaos }
-			add_ideas = DHGE_CHI_fabi_stability
-			subtract_from_variable = { DHGE_dyn_CHI_fabi_cg = 0.04 }
-			add_to_variable = { DHGE_dyn_CHI_fabi_stab = 0.03 }
-			country_event = { id = DHGE_chi_exp.41 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_soong_fiscal_discipline
-		icon = GFX_FRA_Sanitize_Finances
-		x = 21
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_whampoa_central_bank }
-		mutually_exclusive = { focus = DHGE_CHI_kung_four_bank_credit }
-		ai_will_do = {
-			factor = 40
-			modifier = { factor = 4 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_fabi_soong_sound
-			subtract_from_variable = { DHGE_chi_fabi_inflation = 10 }
-			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
-			add_to_variable = { DHGE_dyn_CHI_fabi_eff = 0.04 }
-			country_event = { id = DHGE_chi_exp.42 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_kung_four_bank_credit
-		icon = GFX_USA_Restore_Confidence_in_the_Banks
-		x = 23
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_whampoa_central_bank }
-		mutually_exclusive = { focus = DHGE_CHI_soong_fiscal_discipline }
-		ai_will_do = {
-			factor = 20
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_fabi_kung_expansion
-			set_temp_variable = { money_to_gain = 180 }
-			add_money_with_inflation_included_with_tooltip_effect = yes
-			add_to_variable = { DHGE_chi_fabi_inflation = 12 }
-			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
-			country_event = { id = DHGE_chi_exp.43 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_national_resources
-		icon = GFX_CHI_Commission_for_Industry_and_Mining
-		x = 22
-		y = 3
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_soong_fiscal_discipline focus = DHGE_CHI_kung_four_bank_credit }
-		ai_will_do = {
-			factor = 60
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_cab_weng_wenhao_unlocked
-			add_ideas = DHGE_CHI_v12_nrc_three_year
-			DHGE_CHI_step_down_agrarian_effect = yes
-			if = {
-				limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } }
-				602 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-			}
-			else_if = {
-				limit = { 613 = { is_controlled_by = CHI } }
-				613 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			}
-			else_if = {
-				limit = { 605 = { is_controlled_by = CHI } }
-				605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			}
-			if = {
-				limit = { 620 = { is_controlled_by_ROOT_or_ally = yes } }
-				620 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
-			}
-			if = {
-				limit = { 600 = { is_controlled_by_ROOT_or_ally = yes } }
-				600 = { add_resource = { type = tungsten amount = 12 } }
-			}
-			country_event = { id = DHGE_chi_exp.44 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_yumen_oil_survey
-		icon = GFX_FRA_Create_the_Bureau_de_Petrole
-		x = 21
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_national_resources }
-		ai_will_do = {
-			factor = 30
-		}
-		completion_reward = {
-			if = {
-				limit = { 860 = { is_controlled_by_ROOT_or_ally = yes } }
-				860 = { add_resource = { type = oil amount = 8 } }
-			}
-			else_if = {
-				limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } }
-				605 = { add_resource = { type = oil amount = 4 } }
-			}
-			if = { limit = { country_exists = GSU } GSU = { add_opinion_modifier = { target = CHI modifier = medium_increase } } }
-			add_tech_bonus = { name = DHGE_CHI_yumen_tech bonus = 0.6 uses = 1 category = excavation_tech }
-			country_event = { id = DHGE_chi_exp.45 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_canton_hankow_zhegan_rail
-		icon = GFX_ITA_Electrification_of_the_Railroads
-		x = 25
-		y = 2
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_whampoa_central_bank }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_canton_rail_done
-			add_ideas = DHGE_CHI_rail_spine
-			if = { limit = { 620 = { is_controlled_by_ROOT_or_ally = yes } } 620 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 592 = { is_controlled_by_ROOT_or_ally = yes } } 592 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 600 = { is_controlled_by_ROOT_or_ally = yes } } 600 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 35 producer = CHI }
-			country_event = { id = DHGE_chi_exp.46 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_longhai_southwest_arteries
-		icon = GFX_ENG_Burma_Road
-		x = 25
-		y = 3
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_canton_hankow_zhegan_rail }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_rail_done
-			if = { limit = { has_idea = DHGE_CHI_porter_logistics } remove_ideas = DHGE_CHI_porter_logistics }
-			add_ideas = DHGE_CHI_v12_trunk_railways
-			if = { limit = { 607 = { is_controlled_by_ROOT_or_ally = yes } } 607 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 744 = { is_controlled_by_ROOT_or_ally = yes } } 744 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 603 = { is_controlled_by_ROOT_or_ally = yes } } 603 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			country_event = { id = DHGE_chi_exp.47 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_national_mobilization_planning
-		icon = GFX_ENG_The_Homefront
-		x = 25
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_longhai_southwest_arteries }
-		prerequisite = { focus = DHGE_CHI_national_resources }
-		ai_will_do = {
-			factor = 42
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_chi_cave_prep = 2 }
-			add_to_variable = { DHGE_dyn_CHI_build = 0.04 }
-			add_political_power = 35
-			country_event = { id = DHGE_chi_exp.48 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_yellow_river_rent_reduction
-		icon = GFX_SPA_1933_Combat_Rural_Desolation
-		x = 21
-		y = 5
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_yumen_oil_survey focus = DHGE_CHI_national_mobilization_planning }
-		mutually_exclusive = { focus = DHGE_CHI_baojia_new_life_order }
-		ai_will_do = {
-			factor = 20
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_rent_reduction_25
-			DHGE_CHI_step_down_agrarian_effect = yes
-			add_stability = -0.03
-			country_event = { id = DHGE_chi_exp.49 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_baojia_new_life_order
-		icon = GFX_CHI_Ban_Opium_Trade
-		x = 24
-		y = 5
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_yumen_oil_survey focus = DHGE_CHI_national_mobilization_planning }
-		mutually_exclusive = { focus = DHGE_CHI_yellow_river_rent_reduction }
-		ai_will_do = {
-			factor = 35
-			modifier = { factor = 8 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_baojia_new_life
-			add_ideas = DHGE_CHI_p1_new_life_order
-			add_to_variable = { DHGE_dyn_CHI_pp = 0.04 }
-			country_event = { id = DHGE_chi_exp.50 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_sino_german_hapro
-		icon = GFX_GER_Economic_Recovery_Policy
-		x = 28
-		y = 1
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
-		ai_will_do = {
-			factor = 60
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_hapro_active
-			add_to_variable = { DHGE_chi_hapro_level = 1 }
-			add_ideas = DHGE_CHI_v12_hapro_barter
-			if = {
-				limit = { country_exists = GER NOT = { has_war_with = GER } }
-				GER = { country_event = { id = DHGE_chi_exp.51 days = 2 } }
-			}
-			else = {
-				country_event = { id = DHGE_chi_exp.52 days = 2 }
-			}
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_hapro_heavy_credit
-		icon = GFX_GER_Mobile_Artillery
-		x = 28
-		y = 2
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_sino_german_hapro }
-		ai_will_do = {
-			factor = 48
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_chi_hapro_level = 1 }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 3000 producer = GER }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 160 producer = GER }
-			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 220 producer = GER }
-			if = { limit = { 613 = { is_controlled_by = CHI } } 613 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			country_event = { id = DHGE_chi_exp.53 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_sino_soviet_rapprochement
-		icon = GFX_SOV_Expand_The_Aviation_Industry
-		x = 28
-		y = 3
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_hapro_heavy_credit }
-		ai_will_do = {
-			factor = 42
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_soviet_thaw_ready
-			add_ideas = DHGE_CHI_v12_sino_soviet_thaw
-			if = {
-				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
-				SOV = { country_event = { id = DHGE_chi_exp.54 days = 2 } }
-			}
-			if = { limit = { country_exists = GSU } GSU = { add_opinion_modifier = { target = CHI modifier = small_increase } } }
-			if = { limit = { country_exists = XIJ } XIJ = { add_opinion_modifier = { target = CHI modifier = small_increase } } }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_counter_us_silver_act
-		icon = GFX_ENG_London_Economic_Conference
-		x = 30
-		y = 1
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
-		ai_will_do = {
-			factor = 58
-		}
-		completion_reward = {
-			if = { limit = { has_idea = DHGE_CHI_v12_silver_drain_shock } remove_ideas = DHGE_CHI_v12_silver_drain_shock }
-			subtract_from_variable = { DHGE_chi_fabi_inflation = 6 }
-			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
-			if = {
-				limit = { country_exists = USA NOT = { has_war_with = USA } }
-				USA = { country_event = { id = DHGE_chi_exp.55 days = 2 } }
-			}
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_leith_ross_mission
-		icon = GFX_ENG_London_Economic_Conference
-		x = 30
-		y = 2
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_counter_us_silver_act }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			set_temp_variable = { money_to_gain = 90 }
-			add_money_with_inflation_included_with_tooltip_effect = yes
-			subtract_from_variable = { DHGE_dyn_CHI_fabi_trd = 0.04 }
-			if = {
-				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
-				ENG = { country_event = { id = DHGE_chi_exp.56 days = 2 } }
-			}
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_hongkong_burma_survey
-		icon = GFX_ENG_Mines_Mills_and_Plantations
-		x = 30
-		y = 3
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_leith_ross_mission }
-		ai_will_do = {
-			factor = 40
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_burma_survey_done
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			ENG = { add_opinion_modifier = { target = CHI modifier = small_increase } }
-			country_event = { id = DHGE_chi_exp.57 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_resist_while_negotiating
-		icon = GFX_JAP_Negotiate_with_the_Dragon
-		x = 32
-		y = 1
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_nanjing_crossroads }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			add_political_power = 40
-			add_war_support = 0.04
-			country_event = { id = DHGE_chi_exp.58 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_hebei_chahar_buffer
-		icon = GFX_JAP_Hirota_Diplomacy
-		x = 32
-		y = 2
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_resist_while_negotiating }
-		ai_will_do = {
-			factor = 48
-		}
-		completion_reward = {
-			if = { limit = { country_exists = HCP } HCP = { add_opinion_modifier = { target = CHI modifier = medium_increase } } }
-			add_command_power = 20
-			country_event = { id = DHGE_chi_exp.59 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_suiyuan_bailingmiao
-		icon = GFX_JAP_Operation_Nekka
-		x = 32
-		y = 3
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_hebei_chahar_buffer }
-		available = { OR = { date > 1936.9.1 has_war_with = JAP } }
-		ai_will_do = {
-			factor = 58
-		}
-		completion_reward = {
-			add_war_support = 0.08
-			army_experience = 18
-			if = { limit = { country_exists = SHX } SHX = { add_opinion_modifier = { target = CHI modifier = large_increase } army_experience = 15 } }
-			if = { limit = { country_exists = MEN } MEN = { add_war_support = -0.06 } }
-			country_event = { id = DHGE_chi_exp.60 days = 1 }
-			news_event = { id = DHGE_chi_news.3 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_prewar_general_staff_review
-		icon = GFX_USA_A_Unified_High_Command
-		x = 30
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_sino_soviet_rapprochement }
-		prerequisite = { focus = DHGE_CHI_hongkong_burma_survey }
-		prerequisite = { focus = DHGE_CHI_suiyuan_bailingmiao }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_prewar_review_done
-			add_to_variable = { DHGE_dyn_CHI_org = 0.04 }
-			add_to_variable = { DHGE_dyn_CHI_war_ws = 0.05 }
-			add_command_power = 35
-			country_event = { id = DHGE_chi_exp.61 days = 2 }
-		}
-	}
-
-}
-
-focus_tree = {
-	id = DHGE_CHI_act2_protracted_war
-	country = {
-		factor = 0
-	}
-	default = no
-	continuous_focus_position = { x = 50 y = 1350 }
 
 	focus = {
 		id = DHGE_CHI_act2_lushan_declaration
 		icon = GFX_CHI_Dragon_Awakens
-		x = 12
-		y = 0
-		cost = 7
+		text_icon = DHGE_style_crimson
+		x = 32
+		y = 6
+		cost = 21
+		allow_branch = {
+			OR = {
+				has_country_flag = DHGE_CHI_act2_loaded
+				has_completed_focus = DHGE_CHI_xian_incident_watershed
+				has_war_with = JAP
+				date > 1937.7.1
+			}
+		}
 		available_if_capitulated = yes
 		ai_will_do = {
 			factor = 100
+		}
+		select_effect = {
+			country_event = { id = DHGE_v230_cps.5 days = 7 }
 		}
 		completion_reward = {
 			set_country_flag = DHGE_CHI_fought_japan
@@ -1258,9 +1306,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act2_national_war_zones
 		icon = GFX_USA_A_Unified_High_Command
-		x = 10
-		y = 1
-		cost = 14
+		x = 26
+		y = 7
+		cost = 28
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_lushan_declaration }
 		ai_will_do = {
@@ -1271,15 +1319,16 @@ focus_tree = {
 			army_experience = 20
 			add_to_variable = { DHGE_dyn_CHI_war_org = 0.04 }
 			country_event = { id = DHGE_chi_exp.64 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.05 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act2_shanghai_second_front
 		icon = GFX_CHI_Defense_of_the_Great_Wall
-		x = 12
-		y = 1
-		cost = 14
+		x = 30
+		y = 7
+		cost = 28
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_lushan_declaration }
 		ai_will_do = {
@@ -1295,9 +1344,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act2_jiangyin_scuttling
 		icon = GFX_CHI_Chinese_National_Navy
-		x = 14
-		y = 1
-		cost = 14
+		x = 34
+		y = 7
+		cost = 28
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_lushan_declaration }
 		ai_will_do = {
@@ -1319,11 +1368,34 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act2_trautmann_dilemma
+		icon = GFX_CHI_Sino_German_Cooperation
+		x = 40
+		y = 7
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_lushan_declaration }
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = GER NOT = { has_war_with = GER } }
+				GER = { country_event = { id = DHGE_chi_exp.89 days = 2 } }
+			}
+			else = {
+				add_political_power = 35
+				add_war_support = 0.04
+			}
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act2_songhu_sihang
 		icon = GFX_SOV_From_Cities_to_Fortresses
-		x = 2
-		y = 2
-		cost = 14
+		x = 24
+		y = 8
+		cost = 28
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_shanghai_second_front }
 		prerequisite = { focus = DHGE_CHI_act2_national_war_zones }
@@ -1344,9 +1416,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act2_taierzhuang_xuzhou
 		icon = GFX_ENG_Expand_the_Royal_Artillery
-		x = 5
-		y = 2
-		cost = 14
+		x = 28
+		y = 8
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_national_war_zones }
 		ai_will_do = {
@@ -1362,185 +1434,11 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_act2_huayuankou_dilemma
-		icon = GFX_SPA_1933_Combat_Rural_Desolation
-		x = 5
-		y = 3
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_taierzhuang_xuzhou }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			country_event = { id = DHGE_chi_exp.69 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_wuhan_defense
-		icon = GFX_FIN_Mannerheim_Line
-		x = 2
-		y = 3
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_songhu_sihang }
-		prerequisite = { focus = DHGE_CHI_act2_jiangyin_scuttling }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			if = { limit = { 620 = { is_controlled_by = CHI } } 620 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 4619 } } }
-			add_to_variable = { DHGE_dyn_CHI_war_def = 0.04 }
-			country_event = { id = DHGE_chi_exp.70 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_shanghai_gudao
-		icon = GFX_ENG_Bletchley_Park
-		x = 0
-		y = 3
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_songhu_sihang }
-		ai_will_do = {
-			factor = 32
-		}
-		completion_reward = {
-			set_temp_variable = { money_to_gain = 65 }
-			add_money_with_inflation_included_with_tooltip_effect = yes
-			add_command_power = 25
-			country_event = { id = DHGE_chi_exp.71 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_xue_yue_changsha
-		icon = GFX_FRA_Expand_the_Maginot
-		x = 2
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_wuhan_defense }
-		ai_will_do = {
-			factor = 58
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_changsha_furnace
-			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 7097 } } }
-			country_event = { id = DHGE_chi_exp.72 days = 2 }
-			news_event = { id = DHGE_chi_news.6 days = 3 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_zaoyi_winter_off
-		icon = GFX_ENG_British_Army
-		x = 5
-		y = 4
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_huayuankou_dilemma }
-		prerequisite = { focus = DHGE_CHI_act2_wuhan_defense }
-		ai_will_do = {
-			factor = 42
-		}
-		completion_reward = {
-			army_experience = 25
-			add_war_support = 0.06
-			add_to_variable = { DHGE_dyn_CHI_war_org = 0.04 }
-			country_event = { id = DHGE_chi_exp.73 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_provincial_armies_front
-		icon = GFX_ENG_Develop_the_British_Indian_Army
-		x = 0
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_wuhan_defense }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			add_manpower = 240000
-			add_to_variable = { global.DHGE_wl_scp = 18 }
-			clamp_variable = { var = global.DHGE_wl_scp min = 0 max = 100 }
-			add_to_variable = { global.DHGE_wl_gxc = 18 }
-			clamp_variable = { var = global.DHGE_wl_gxc min = 0 max = 100 }
-			add_to_variable = { global.DHGE_wl_yun = 18 }
-			clamp_variable = { var = global.DHGE_wl_yun min = 0 max = 100 }
-			country_event = { id = DHGE_chi_exp.74 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_guerrilla_war_zones
-		icon = GFX_ENG_Home_Defence
-		x = 0
-		y = 5
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_provincial_armies_front }
-		ai_will_do = {
-			factor = 36
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.04 }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 3500 producer = CHI }
-			country_event = { id = DHGE_chi_exp.75 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_second_changsha_iron
-		icon = GFX_SOV_Defense_of_the_Union
-		x = 3
-		y = 5
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_xue_yue_changsha }
-		prerequisite = { focus = DHGE_CHI_act2_zaoyi_winter_off }
-		ai_will_do = {
-			factor = 42
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_CHI_war_def = 0.05 }
-			add_to_variable = { DHGE_dyn_CHI_war_ent = 0.05 }
-			DHGE_CHI_step_down_army_effect = yes
-			country_event = { id = DHGE_chi_exp.76 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_trading_space_doctrine
-		icon = GFX_FRA_Girauds_Defensive_Approach
-		x = 3
-		y = 6
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_second_changsha_iron }
-		prerequisite = { focus = DHGE_CHI_act2_guerrilla_war_zones }
-		ai_will_do = {
-			factor = 40
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_CHI_war_rec = 0.06 }
-			add_to_variable = { DHGE_dyn_CHI_war_ws = 0.06 }
-			add_tech_bonus = { name = DHGE_CHI_protracted_doc bonus = 0.75 uses = 2 category = land_doctrine }
-			country_event = { id = DHGE_chi_exp.77 days = 2 }
-		}
-	}
-
-	focus = {
 		id = DHGE_CHI_act2_lu_zuofu_yichang
 		icon = GFX_ENG_British_Shipbuilding_Loans
-		x = 10
-		y = 2
-		cost = 14
+		x = 31
+		y = 8
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_shanghai_second_front }
 		prerequisite = { focus = DHGE_CHI_act2_jiangyin_scuttling }
@@ -1575,13 +1473,17 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act2_chongqing_capital
 		icon = GFX_ENG_Fortify_the_Rock
-		x = 12
-		y = 2
-		cost = 21
+		text_icon = DHGE_style_vanguard
+		x = 34
+		y = 8
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_shanghai_second_front }
 		ai_will_do = {
 			factor = 68
+		}
+		select_effect = {
+			country_event = { id = DHGE_v230_cps.6 days = 10 }
 		}
 		completion_reward = {
 			set_country_flag = DHGE_chi_moved_to_chongqing
@@ -1592,133 +1494,16 @@ focus_tree = {
 				605 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 6999 } }
 			}
 			country_event = { id = DHGE_chi_exp.5 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_cave_arsenals_21st
-		icon = GFX_GER_Disperse_Military_Industry
-		x = 10
-		y = 3
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_lu_zuofu_yichang }
-		prerequisite = { focus = DHGE_CHI_act2_chongqing_capital }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } } }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 4000 producer = CHI }
-			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 300 producer = CHI }
-			country_event = { id = DHGE_chi_exp.79 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_southwest_uni
-		icon = GFX_SOV_OKBs
-		x = 12
-		y = 3
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_chongqing_capital }
-		ai_will_do = {
-			factor = 48
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_CHI_sci = 0.06 }
-			add_tech_bonus = { name = DHGE_CHI_swu_tech bonus = 0.65 uses = 2 category = electronics }
-			country_event = { id = DHGE_chi_exp.4 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_air_raid_shelters
-		icon = GFX_SOV_Soviet_Air_Defence_Forces
-		x = 10
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_cave_arsenals_21st }
-		ai_will_do = {
-			factor = 45
-		}
-		completion_reward = {
-			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = anti_air_building level = 3 instant_build = yes } } }
-			if = { limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } } 863 = { add_building_construction = { type = anti_air_building level = 2 instant_build = yes } } }
-			add_war_support = 0.05
-			country_event = { id = DHGE_chi_exp.80 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_wartime_rail_salvage
-		icon = GFX_POL_Open_the_Warsaw_Cross_City_Line
-		x = 10
-		y = 5
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_air_raid_shelters }
-		ai_will_do = {
-			factor = 40
-		}
-		completion_reward = {
-			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 603 = { is_controlled_by_ROOT_or_ally = yes } } 603 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			if = { limit = { 599 = { is_controlled_by_ROOT_or_ally = yes } } 599 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 25 producer = CHI }
-			country_event = { id = DHGE_chi_exp.88 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_grain_tax_in_kind
-		icon = GFX_SOV_Compulsory_Government_Loans
-		x = 12
-		y = 4
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_chongqing_capital }
-		prerequisite = { focus = DHGE_CHI_act2_southwest_uni }
-		ai_will_do = {
-			factor = 52
-		}
-		completion_reward = {
-			subtract_from_variable = { DHGE_chi_fabi_inflation = 14 }
-			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
-			subtract_from_variable = { DHGE_dyn_CHI_fabi_cg = 0.03 }
-			add_stability = -0.02
-			country_event = { id = DHGE_chi_exp.81 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_overseas_bonds
-		icon = GFX_USA_Fiscal_Conservatism
-		x = 12
-		y = 5
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_grain_tax_in_kind }
-		ai_will_do = {
-			factor = 44
-		}
-		completion_reward = {
-			set_temp_variable = { money_to_gain = 110 }
-			add_money_with_inflation_included_with_tooltip_effect = yes
-			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 180 producer = CHI }
-			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.03 }
-			country_event = { id = DHGE_chi_exp.82 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act2_wang_hanoi_crisis
 		icon = GFX_JAP_A_Deal_with_the_Reform_Bureaucrats
-		x = 14
-		y = 2
-		cost = 14
+		x = 37
+		y = 8
+		cost = 21
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_jiangyin_scuttling }
 		available = {
@@ -1737,11 +1522,144 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act2_sino_soviet_pact
+		icon = GFX_DDR_German_Soviet_Rep
+		x = 40
+		y = 8
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_trautmann_dilemma }
+		ai_will_do = {
+			factor = 62
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_operation_z_avg
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = { id = DHGE_chi_exp.90 days = 2 } }
+			}
+			else = {
+				add_equipment_to_stockpile = { type = Fighter_equipment_1936 amount = 60 producer = CHI }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_burma_road_carve
+		icon = GFX_ENG_Burma_Road
+		x = 43
+		y = 8
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_trautmann_dilemma }
+		ai_will_do = {
+			factor = 65
+		}
+		completion_reward = {
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+			if = { limit = { has_country_flag = DHGE_CHI_burma_survey_done } add_to_variable = { DHGE_dyn_CHI_war_sup = -0.04 } }
+			country_event = { id = DHGE_chi_exp.3 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_shanghai_gudao
+		icon = GFX_ENG_Bletchley_Park
+		x = 22
+		y = 9
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_songhu_sihang }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			set_temp_variable = { money_to_gain = 65 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_command_power = 25
+			country_event = { id = DHGE_chi_exp.71 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_wuhan_defense
+		icon = GFX_FIN_Mannerheim_Line
+		x = 25
+		y = 9
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_songhu_sihang }
+		prerequisite = { focus = DHGE_CHI_act2_jiangyin_scuttling }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			if = { limit = { 620 = { is_controlled_by = CHI } } 620 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 4619 } } }
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.04 }
+			country_event = { id = DHGE_chi_exp.70 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_huayuankou_dilemma
+		icon = GFX_SPA_1933_Combat_Rural_Desolation
+		x = 28
+		y = 9
+		cost = 21
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_taierzhuang_xuzhou }
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			country_event = { id = DHGE_chi_exp.69 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_cave_arsenals_21st
+		icon = GFX_GER_Disperse_Military_Industry
+		x = 31
+		y = 9
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_lu_zuofu_yichang }
+		prerequisite = { focus = DHGE_CHI_act2_chongqing_capital }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 4000 producer = CHI }
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = 300 producer = CHI }
+			country_event = { id = DHGE_chi_exp.79 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_southwest_uni
+		icon = GFX_SOV_OKBs
+		x = 34
+		y = 9
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_chongqing_capital }
+		ai_will_do = {
+			factor = 48
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_CHI_sci = 0.06 }
+			add_tech_bonus = { name = DHGE_CHI_swu_tech bonus = 0.65 uses = 2 category = electronics }
+			country_event = { id = DHGE_chi_exp.4 days = 2 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act2_anti_puppet_intel
 		icon = GFX_ENG_The_Double_Cross_System
-		x = 14
-		y = 3
-		cost = 21
+		x = 37
+		y = 9
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_wang_hanoi_crisis }
 		ai_will_do = {
@@ -1763,116 +1681,16 @@ focus_tree = {
 			if = { limit = { country_exists = NCG } NCG = { add_stability = -0.08 } }
 			if = { limit = { country_exists = NRG } NRG = { add_stability = -0.08 } }
 			country_event = { id = DHGE_chi_exp.83 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_united_front_friction
-		icon = GFX_CHI_Treat_The_Heart_Disease
-		x = 14
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_anti_puppet_intel }
-		ai_will_do = {
-			factor = 44
-		}
-		completion_reward = {
-			country_event = { id = DHGE_chi_exp.84 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_peoples_political_council
-		icon = GFX_FRA_Safeguard_the_Republic
-		x = 14
-		y = 5
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_united_front_friction }
-		ai_will_do = {
-			factor = 38
-		}
-		completion_reward = {
-			add_stability = 0.05
-			add_political_power = 50
-			add_to_variable = { DHGE_dyn_CHI_stab = 0.03 }
-			country_event = { id = DHGE_chi_exp.86 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_youth_volunteer_army
-		icon = GFX_ENG_Harsh_Colonial_Conscription
-		x = 12
-		y = 6
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_overseas_bonds }
-		prerequisite = { focus = DHGE_CHI_act2_peoples_political_council }
-		ai_will_do = {
-			factor = 48
-		}
-		completion_reward = {
-			add_manpower = 180000
-			army_experience = 20
-			add_to_variable = { DHGE_dyn_CHI_org = 0.04 }
-			country_event = { id = DHGE_chi_exp.87 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_trautmann_dilemma
-		icon = GFX_CHI_Sino_German_Cooperation
-		x = 18
-		y = 1
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_lushan_declaration }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			if = {
-				limit = { country_exists = GER NOT = { has_war_with = GER } }
-				GER = { country_event = { id = DHGE_chi_exp.89 days = 2 } }
-			}
-			else = {
-				add_political_power = 35
-				add_war_support = 0.04
-			}
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act2_sino_soviet_pact
-		icon = GFX_DDR_German_Soviet_Rep
-		x = 18
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_trautmann_dilemma }
-		ai_will_do = {
-			factor = 62
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_operation_z_avg
-			if = {
-				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
-				SOV = { country_event = { id = DHGE_chi_exp.90 days = 2 } }
-			}
-			else = {
-				add_equipment_to_stockpile = { type = Fighter_equipment_1936 amount = 60 producer = CHI }
-			}
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act2_ganxin_lanzhou_hub
 		icon = GFX_ITA_Fiats_Trusty_Trucks
-		x = 18
-		y = 3
-		cost = 28
+		x = 40
+		y = 9
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_sino_soviet_pact }
 		ai_will_do = {
@@ -1888,29 +1706,11 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_act2_burma_road_carve
-		icon = GFX_ENG_Burma_Road
-		x = 21
-		y = 2
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_trautmann_dilemma }
-		ai_will_do = {
-			factor = 65
-		}
-		completion_reward = {
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
-			if = { limit = { has_country_flag = DHGE_CHI_burma_survey_done } add_to_variable = { DHGE_dyn_CHI_war_sup = -0.04 } }
-			country_event = { id = DHGE_chi_exp.3 days = 1 }
-		}
-	}
-
-	focus = {
 		id = DHGE_CHI_act2_soong_washington
 		icon = GFX_USA_Expand_the_RFC
-		x = 21
-		y = 3
-		cost = 21
+		x = 42
+		y = 9
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_burma_road_carve }
 		ai_will_do = {
@@ -1927,11 +1727,173 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act2_british_stabilization
+		icon = GFX_ENG_London_Economic_Conference
+		x = 44
+		y = 9
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_burma_road_carve }
+		ai_will_do = {
+			factor = 42
+		}
+		completion_reward = {
+			subtract_from_variable = { DHGE_chi_fabi_inflation = 10 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			ENG = { add_opinion_modifier = { target = CHI modifier = medium_increase } }
+			country_event = { id = DHGE_chi_exp.95 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_provincial_armies_front
+		icon = GFX_ENG_Develop_the_British_Indian_Army
+		x = 22
+		y = 10
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_wuhan_defense }
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			add_manpower = 240000
+			add_to_variable = { global.DHGE_wl_scp = 18 }
+			clamp_variable = { var = global.DHGE_wl_scp min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_gxc = 18 }
+			clamp_variable = { var = global.DHGE_wl_gxc min = 0 max = 100 }
+			add_to_variable = { global.DHGE_wl_yun = 18 }
+			clamp_variable = { var = global.DHGE_wl_yun min = 0 max = 100 }
+			country_event = { id = DHGE_chi_exp.74 days = 2 }
+			DHGE_pat_init_effect = yes
+			set_temp_variable = { DHGE_pat_delta = 5 }
+			DHGE_pat_shift_all_effect = yes
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.08 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_xue_yue_changsha
+		icon = GFX_FRA_Expand_the_Maginot
+		x = 25
+		y = 10
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_wuhan_defense }
+		ai_will_do = {
+			factor = 58
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_changsha_furnace
+			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 7097 } } }
+			country_event = { id = DHGE_chi_exp.72 days = 2 }
+			news_event = { id = DHGE_chi_news.6 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_zaoyi_winter_off
+		icon = GFX_ENG_British_Army
+		x = 28
+		y = 10
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_huayuankou_dilemma }
+		prerequisite = { focus = DHGE_CHI_act2_wuhan_defense }
+		ai_will_do = {
+			factor = 42
+		}
+		completion_reward = {
+			army_experience = 25
+			add_war_support = 0.06
+			add_to_variable = { DHGE_dyn_CHI_war_org = 0.04 }
+			country_event = { id = DHGE_chi_exp.73 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_air_raid_shelters
+		icon = GFX_SOV_Soviet_Air_Defence_Forces
+		x = 31
+		y = 10
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_cave_arsenals_21st }
+		ai_will_do = {
+			factor = 45
+		}
+		completion_reward = {
+			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = anti_air_building level = 3 instant_build = yes } } }
+			if = { limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } } 863 = { add_building_construction = { type = anti_air_building level = 2 instant_build = yes } } }
+			add_war_support = 0.05
+			country_event = { id = DHGE_chi_exp.80 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_grain_tax_in_kind
+		icon = GFX_SOV_Compulsory_Government_Loans
+		x = 34
+		y = 10
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_chongqing_capital }
+		prerequisite = { focus = DHGE_CHI_act2_southwest_uni }
+		ai_will_do = {
+			factor = 52
+		}
+		completion_reward = {
+			subtract_from_variable = { DHGE_chi_fabi_inflation = 14 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			subtract_from_variable = { DHGE_dyn_CHI_fabi_cg = 0.03 }
+			add_stability = -0.02
+			country_event = { id = DHGE_chi_exp.81 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_united_front_friction
+		icon = GFX_CHI_Treat_The_Heart_Disease
+		x = 37
+		y = 10
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_anti_puppet_intel }
+		ai_will_do = {
+			factor = 44
+		}
+		completion_reward = {
+			country_event = { id = DHGE_chi_exp.84 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_kunming_air_network
+		icon = GFX_ENG_Empire_Air_Training_Scheme
+		x = 40
+		y = 10
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_ganxin_lanzhou_hub }
+		prerequisite = { focus = DHGE_CHI_act2_soong_washington }
+		ai_will_do = {
+			factor = 44
+		}
+		completion_reward = {
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = air_base level = 3 instant_build = yes } } }
+			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+			if = { limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } } 863 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+			country_event = { id = DHGE_chi_exp.94 days = 2 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act2_flying_tigers_avg
 		icon = GFX_ENG_Fighter_Command
-		x = 21
-		y = 4
-		cost = 28
+		x = 43
+		y = 10
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_soong_washington }
 		ai_will_do = {
@@ -1953,50 +1915,111 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_act2_kunming_air_network
-		icon = GFX_ENG_Empire_Air_Training_Scheme
-		x = 18
-		y = 4
-		cost = 21
+		id = DHGE_CHI_act2_guerrilla_war_zones
+		icon = GFX_ENG_Home_Defence
+		x = 22
+		y = 11
+		cost = 42
 		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_ganxin_lanzhou_hub }
-		prerequisite = { focus = DHGE_CHI_act2_soong_washington }
+		prerequisite = { focus = DHGE_CHI_act2_provincial_armies_front }
 		ai_will_do = {
-			factor = 44
+			factor = 36
 		}
 		completion_reward = {
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = air_base level = 3 instant_build = yes } } }
-			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
-			if = { limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } } 863 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
-			country_event = { id = DHGE_chi_exp.94 days = 2 }
+			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.04 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 3500 producer = CHI }
+			country_event = { id = DHGE_chi_exp.75 days = 2 }
 		}
 	}
 
 	focus = {
-		id = DHGE_CHI_act2_british_stabilization
-		icon = GFX_ENG_London_Economic_Conference
-		x = 23
-		y = 3
-		cost = 21
+		id = DHGE_CHI_act2_second_changsha_iron
+		icon = GFX_SOV_Defense_of_the_Union
+		x = 26
+		y = 11
+		cost = 49
 		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act2_burma_road_carve }
+		prerequisite = { focus = DHGE_CHI_act2_xue_yue_changsha }
+		prerequisite = { focus = DHGE_CHI_act2_zaoyi_winter_off }
 		ai_will_do = {
 			factor = 42
 		}
 		completion_reward = {
-			subtract_from_variable = { DHGE_chi_fabi_inflation = 10 }
-			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
-			ENG = { add_opinion_modifier = { target = CHI modifier = medium_increase } }
-			country_event = { id = DHGE_chi_exp.95 days = 2 }
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.05 }
+			add_to_variable = { DHGE_dyn_CHI_war_ent = 0.05 }
+			DHGE_CHI_step_down_army_effect = yes
+			country_event = { id = DHGE_chi_exp.76 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_wartime_rail_salvage
+		icon = GFX_POL_Open_the_Warsaw_Cross_City_Line
+		x = 31
+		y = 11
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_air_raid_shelters }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 603 = { is_controlled_by_ROOT_or_ally = yes } } 603 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			if = { limit = { 599 = { is_controlled_by_ROOT_or_ally = yes } } 599 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 25 producer = CHI }
+			country_event = { id = DHGE_chi_exp.88 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_overseas_bonds
+		icon = GFX_USA_Fiscal_Conservatism
+		x = 34
+		y = 11
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_grain_tax_in_kind }
+		ai_will_do = {
+			factor = 44
+		}
+		completion_reward = {
+			set_temp_variable = { money_to_gain = 110 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 180 producer = CHI }
+			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.03 }
+			country_event = { id = DHGE_chi_exp.82 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_peoples_political_council
+		icon = GFX_FRA_Safeguard_the_Republic
+		x = 37
+		y = 11
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_united_front_friction }
+		ai_will_do = {
+			factor = 38
+		}
+		completion_reward = {
+			add_stability = 0.05
+			add_political_power = 50
+			add_to_variable = { DHGE_dyn_CHI_stab = 0.03 }
+			country_event = { id = DHGE_chi_exp.86 days = 2 }
+			DHGE_parl_sync_from_popularity_effect = yes
+			DHGE_refresh_coalition_strip_effect = yes
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.08 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act2_lend_lease_eligibility
 		icon = GFX_USA_A_Defence_against_Aggression
-		x = 21
-		y = 5
-		cost = 21
+		x = 43
+		y = 11
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_flying_tigers_avg }
 		prerequisite = { focus = DHGE_CHI_act2_british_stabilization }
@@ -2012,11 +2035,54 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act2_trading_space_doctrine
+		icon = GFX_FRA_Girauds_Defensive_Approach
+		text_icon = DHGE_style_vanguard
+		x = 25
+		y = 12
+		cost = 56
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_second_changsha_iron }
+		prerequisite = { focus = DHGE_CHI_act2_guerrilla_war_zones }
+		ai_will_do = {
+			factor = 40
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_CHI_war_rec = 0.06 }
+			add_to_variable = { DHGE_dyn_CHI_war_ws = 0.06 }
+			add_tech_bonus = { name = DHGE_CHI_protracted_doc bonus = 0.75 uses = 2 category = land_doctrine }
+			country_event = { id = DHGE_chi_exp.77 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act2_youth_volunteer_army
+		icon = GFX_ENG_Harsh_Colonial_Conscription
+		x = 35
+		y = 12
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act2_overseas_bonds }
+		prerequisite = { focus = DHGE_CHI_act2_peoples_political_council }
+		ai_will_do = {
+			factor = 48
+		}
+		completion_reward = {
+			add_manpower = 180000
+			army_experience = 20
+			add_to_variable = { DHGE_dyn_CHI_org = 0.04 }
+			country_event = { id = DHGE_chi_exp.87 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.05 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act2_pacific_storm_pivot
 		icon = GFX_CHI_Three_Principles_of_the_People
-		x = 18
-		y = 6
-		cost = 21
+		text_icon = DHGE_style_republic
+		x = 41
+		y = 12
+		cost = 28
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act2_kunming_air_network }
 		prerequisite = { focus = DHGE_CHI_act2_lend_lease_eligibility }
@@ -2024,28 +2090,29 @@ focus_tree = {
 			factor = 60
 		}
 		completion_reward = {
+			set_country_flag = DHGE_CHI_act3_loaded
+			set_variable = { DHGE_chi_act = 3 }
+			mark_focus_tree_layout_dirty = yes
 			add_war_support = 0.08
 			add_political_power = 60
 			country_event = { id = DHGE_chi_exp.97 days = 1 }
 		}
 	}
 
-}
-
-focus_tree = {
-	id = DHGE_CHI_act3_counteroffensive
-	country = {
-		factor = 0
-	}
-	default = no
-	continuous_focus_position = { x = 50 y = 1450 }
-
 	focus = {
 		id = DHGE_CHI_act3_united_nations_decl
 		icon = GFX_ENG_A_Special_Relationship
-		x = 12
-		y = 0
-		cost = 14
+		text_icon = DHGE_style_republic
+		x = 32
+		y = 13
+		cost = 21
+		allow_branch = {
+			OR = {
+				has_country_flag = DHGE_CHI_act3_loaded
+				has_completed_focus = DHGE_CHI_act2_pacific_storm_pivot
+				date > 1941.12.1
+			}
+		}
 		available_if_capitulated = yes
 		available = { OR = { date > 1941.12.1 has_country_flag = DHGE_CHI_act3_loaded } }
 		ai_will_do = {
@@ -2062,9 +2129,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_abolish_unequal_treaties
 		icon = GFX_CHI_Minzu
-		x = 3
-		y = 1
-		cost = 21
+		x = 25
+		y = 14
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_united_nations_decl }
 		available = { date > 1942.10.1 }
@@ -2081,11 +2148,69 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act3_hump_airlift
+		icon = GFX_ENG_Bomber_Command
+		x = 32
+		y = 14
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_united_nations_decl }
+		ai_will_do = {
+			factor = 78
+		}
+		completion_reward = {
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3000 producer = USA }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 140 producer = USA }
+			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.05 }
+			country_event = { id = DHGE_chi_exp.107 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_ichigo_alarm
+		icon = GFX_SOV_State_Defense_Committee
+		x = 40
+		y = 14
+		cost = 21
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_united_nations_decl }
+		ai_will_do = {
+			factor = 85
+		}
+		completion_reward = {
+			set_country_flag = DHGE_CHI_ichigo_alarm_fired
+			add_command_power = 40
+			add_war_support = 0.06
+			country_event = { id = DHGE_chi_exp.85 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_soong_meiling_congress
+		icon = GFX_ENG_Defenders_of_Democracy
+		x = 22
+		y = 15
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_abolish_unequal_treaties }
+		ai_will_do = {
+			factor = 42
+		}
+		completion_reward = {
+			USA = { add_opinion_modifier = { target = CHI modifier = large_increase } }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3200 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 220 producer = USA }
+			country_event = { id = DHGE_chi_exp.100 days = 2 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act3_cairo_declaration
 		icon = GFX_JAP_The_Taiwanese_Project
-		x = 3
-		y = 2
-		cost = 21
+		x = 25
+		y = 15
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_abolish_unequal_treaties }
 		ai_will_do = {
@@ -2101,34 +2226,16 @@ focus_tree = {
 			919 = { add_core_of = CHI }
 			if = { limit = { country_exists = USA } USA = { country_event = { id = DHGE_chi_exp.99 days = 2 } } }
 			if = { limit = { country_exists = ENG } ENG = { add_opinion_modifier = { target = CHI modifier = medium_increase } } }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_soong_meiling_congress
-		icon = GFX_ENG_Defenders_of_Democracy
-		x = 0
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_abolish_unequal_treaties }
-		ai_will_do = {
-			factor = 42
-		}
-		completion_reward = {
-			USA = { add_opinion_modifier = { target = CHI modifier = large_increase } }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3200 producer = USA }
-			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 220 producer = USA }
-			country_event = { id = DHGE_chi_exp.100 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.05 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act3_sino_indian_liaison
 		icon = GFX_ENG_Cut_and_Polish_the_Jewel
-		x = 6
-		y = 2
-		cost = 21
+		x = 28
+		y = 15
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_abolish_unequal_treaties }
 		ai_will_do = {
@@ -2143,11 +2250,106 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act3_expeditionary_force
+		icon = GFX_ENG_Independent_Commonwealth_Divisions
+		x = 31
+		y = 15
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_hump_airlift }
+		ai_will_do = {
+			factor = 60
+		}
+		completion_reward = {
+			if = { limit = { NOT = { has_idea = DHGE_CHI_expeditionary_force } } add_ideas = DHGE_CHI_expeditionary_force }
+			army_experience = 25
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = USA }
+			country_event = { id = DHGE_chi_exp.108 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_ramgarh_xforce
+		icon = GFX_ENG_Fund_the_Medical_Corps
+		x = 35
+		y = 15
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_hump_airlift }
+		ai_will_do = {
+			factor = 62
+		}
+		completion_reward = {
+			DHGE_CHI_spawn_whampoa_guards_effect = yes
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4500 producer = USA }
+			add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 180 producer = USA }
+			country_event = { id = DHGE_chi_exp.109 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_hengyang_47_days
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 38
+		y = 15
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_ichigo_alarm }
+		ai_will_do = {
+			factor = 72
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_ichigo_bulwark
+			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 7097 } } }
+			army_experience = 25
+			country_event = { id = DHGE_chi_exp.119 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_guilin_dushan_line
+		icon = GFX_ENG_Fortify_the_Rock
+		x = 41
+		y = 15
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_ichigo_alarm }
+		ai_will_do = {
+			factor = 70
+		}
+		completion_reward = {
+			if = { limit = { 603 = { is_controlled_by_ROOT_or_ally = yes } } 603 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 10616 } } }
+			if = { limit = { 599 = { is_controlled_by_ROOT_or_ally = yes } } 599 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 10404 } } }
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.05 }
+			country_event = { id = DHGE_chi_exp.120 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_fiscal_gold_emergency
+		icon = GFX_POL_Strengthen_the_Zloty
+		x = 44
+		y = 15
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_ichigo_alarm }
+		ai_will_do = {
+			factor = 60
+		}
+		completion_reward = {
+			subtract_from_variable = { DHGE_chi_fabi_inflation = 12 }
+			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			add_stability = 0.04
+			country_event = { id = DHGE_chi_exp.121 days = 1 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act3_currency_stabilization_fund
 		icon = GFX_USA_Restore_Confidence_in_the_Banks
-		x = 0
-		y = 3
-		cost = 28
+		x = 22
+		y = 16
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_soong_meiling_congress }
 		ai_will_do = {
@@ -2166,9 +2368,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_cryptology_signals
 		icon = GFX_ENG_Bletchley_Park
-		x = 3
-		y = 3
-		cost = 21
+		x = 25
+		y = 16
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_cairo_declaration }
 		ai_will_do = {
@@ -2184,9 +2386,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_saco_coastal_recon
 		icon = GFX_ENG_Expand_the_Royal_Corps_of_Signals
-		x = 6
-		y = 3
-		cost = 28
+		x = 28
+		y = 16
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_sino_indian_liaison }
 		ai_will_do = {
@@ -2201,107 +2403,11 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_act3_korean_provisional_aid
-		icon = GFX_JAP_The_Chosen_Project
-		x = 0
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_currency_stabilization_fund }
-		ai_will_do = {
-			factor = 30
-		}
-		completion_reward = {
-			add_political_power = 45
-			add_war_support = 0.04
-			country_event = { id = DHGE_chi_exp.106 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_four_policemen_charter
-		icon = GFX_ENG_A_Commitment_To_Peace
-		x = 3
-		y = 4
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_currency_stabilization_fund }
-		prerequisite = { focus = DHGE_CHI_act3_cryptology_signals }
-		prerequisite = { focus = DHGE_CHI_act3_saco_coastal_recon }
-		ai_will_do = {
-			factor = 48
-		}
-		completion_reward = {
-			add_political_power = 85
-			add_stability = 0.05
-			country_event = { id = DHGE_chi_exp.105 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_hump_airlift
-		icon = GFX_ENG_Bomber_Command
-		x = 12
-		y = 1
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_united_nations_decl }
-		ai_will_do = {
-			factor = 78
-		}
-		completion_reward = {
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3000 producer = USA }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 140 producer = USA }
-			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.05 }
-			country_event = { id = DHGE_chi_exp.107 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_expeditionary_force
-		icon = GFX_ENG_Independent_Commonwealth_Divisions
-		x = 10
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_hump_airlift }
-		ai_will_do = {
-			factor = 60
-		}
-		completion_reward = {
-			if = { limit = { NOT = { has_idea = DHGE_CHI_expeditionary_force } } add_ideas = DHGE_CHI_expeditionary_force }
-			army_experience = 25
-			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = USA }
-			country_event = { id = DHGE_chi_exp.108 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_ramgarh_xforce
-		icon = GFX_ENG_Fund_the_Medical_Corps
-		x = 14
-		y = 2
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_hump_airlift }
-		ai_will_do = {
-			factor = 62
-		}
-		completion_reward = {
-			DHGE_CHI_spawn_whampoa_guards_effect = yes
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4500 producer = USA }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 180 producer = USA }
-			country_event = { id = DHGE_chi_exp.109 days = 2 }
-		}
-	}
-
-	focus = {
 		id = DHGE_CHI_act3_command_crisis
 		icon = GFX_USA_A_Unified_High_Command
-		x = 12
-		y = 3
-		cost = 14
+		x = 33
+		y = 16
+		cost = 21
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_expeditionary_force }
 		prerequisite = { focus = DHGE_CHI_act3_ramgarh_xforce }
@@ -2311,267 +2417,16 @@ focus_tree = {
 		completion_reward = {
 			add_political_power = -25
 			country_event = { id = DHGE_chi_exp.110 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_stilwell_alpha_plan
-		icon = GFX_ENG_Cruiser_Tank
-		x = 10
-		y = 4
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_command_crisis }
-		mutually_exclusive = { focus = DHGE_CHI_act3_chennault_air_offensive }
-		ai_will_do = {
-			factor = 45
-			modifier = { factor = 4 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_stilwell_alpha
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 6000 producer = USA }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 220 producer = USA }
-			DHGE_CHI_step_down_army_effect = yes
-			country_event = { id = DHGE_chi_exp.111 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_myitkyina_ledo_road
-		icon = GFX_ENG_Burma_Road
-		x = 10
-		y = 5
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_stilwell_alpha_plan }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
-			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
-			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.06 }
-			add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 250 producer = USA }
-			country_event = { id = DHGE_chi_exp.112 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_chennault_air_offensive
-		icon = GFX_USA_Flying_Fortresses
-		x = 14
-		y = 4
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_command_crisis }
-		mutually_exclusive = { focus = DHGE_CHI_act3_stilwell_alpha_plan }
-		ai_will_do = {
-			factor = 30
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_chennault_14af
-			add_equipment_to_stockpile = { type = Fighter_equipment_1943 amount = 120 producer = USA }
-			add_equipment_to_stockpile = { type = Tactical_Bomber_equipment_1940 amount = 75 producer = USA }
-			air_experience = 40
-			country_event = { id = DHGE_chi_exp.113 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_chengdu_b29_bases
-		icon = GFX_ENG_V_Bombers
-		x = 14
-		y = 5
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_chennault_air_offensive }
-		ai_will_do = {
-			factor = 48
-		}
-		completion_reward = {
-			if = { limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } } 863 = { add_building_construction = { type = air_base level = 4 instant_build = yes } } }
-			add_tech_bonus = { name = DHGE_CHI_b29_tech bonus = 0.75 uses = 2 category = heavy_air }
-			add_war_support = 0.06
-			country_event = { id = DHGE_chi_exp.114 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_oil_pipeline_yunnan
-		icon = GFX_FRA_Create_the_Bureau_de_Petrole
-		x = 12
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_command_crisis }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_resource = { type = oil amount = 10 } } }
-			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.04 }
-			country_event = { id = DHGE_chi_exp.117 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_wedemeyer_alpha_corps
-		icon = GFX_GER_Mechanized_Infantry
-		x = 12
-		y = 5
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_stilwell_alpha_plan focus = DHGE_CHI_act3_chennault_air_offensive }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_CHI_org = 0.05 }
-			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 160 producer = USA }
-			country_event = { id = DHGE_chi_exp.115 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_salween_songshan
-		icon = GFX_CHI_Defense_of_the_Great_Wall
-		x = 8
-		y = 4
-		cost = 21
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_expeditionary_force }
-		ai_will_do = {
-			factor = 48
-		}
-		completion_reward = {
-			army_experience = 25
-			add_war_support = 0.05
-			add_to_variable = { DHGE_dyn_CHI_war_def = 0.03 }
-			country_event = { id = DHGE_chi_exp.116 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_wartime_arsenal_peak
-		icon = GFX_ENG_Royal_Army_Ordnance_Corps
-		x = 8
-		y = 5
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_salween_songshan }
-		ai_will_do = {
-			factor = 45
-		}
-		completion_reward = {
-			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } } }
-			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			add_to_variable = { DHGE_dyn_CHI_ic = 0.05 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_unified_counterstrike_hq
-		icon = GFX_USA_Attack_Attack_and_Attack_Some_More
-		x = 12
-		y = 6
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_wedemeyer_alpha_corps }
-		prerequisite = { focus = DHGE_CHI_act3_myitkyina_ledo_road focus = DHGE_CHI_act3_chengdu_b29_bases }
-		ai_will_do = {
-			factor = 55
-		}
-		completion_reward = {
-			add_command_power = 50
-			army_experience = 35
-			add_to_variable = { DHGE_dyn_CHI_org = 0.05 }
-			country_event = { id = DHGE_chi_exp.118 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_ichigo_alarm
-		icon = GFX_SOV_State_Defense_Committee
-		x = 20
-		y = 1
-		cost = 7
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_united_nations_decl }
-		ai_will_do = {
-			factor = 85
-		}
-		completion_reward = {
-			set_country_flag = DHGE_CHI_ichigo_alarm_fired
-			add_command_power = 40
-			add_war_support = 0.06
-			country_event = { id = DHGE_chi_exp.85 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_hengyang_47_days
-		icon = GFX_SOV_From_Cities_to_Fortresses
-		x = 18
-		y = 2
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_ichigo_alarm }
-		ai_will_do = {
-			factor = 72
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_ichigo_bulwark
-			if = { limit = { 602 = { is_controlled_by_ROOT_or_ally = yes } } 602 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 7097 } } }
-			army_experience = 25
-			country_event = { id = DHGE_chi_exp.119 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_guilin_dushan_line
-		icon = GFX_ENG_Fortify_the_Rock
-		x = 20
-		y = 2
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_ichigo_alarm }
-		ai_will_do = {
-			factor = 70
-		}
-		completion_reward = {
-			if = { limit = { 603 = { is_controlled_by_ROOT_or_ally = yes } } 603 = { add_building_construction = { type = bunker level = 3 instant_build = yes province = 10616 } } }
-			if = { limit = { 599 = { is_controlled_by_ROOT_or_ally = yes } } 599 = { add_building_construction = { type = bunker level = 2 instant_build = yes province = 10404 } } }
-			add_to_variable = { DHGE_dyn_CHI_war_def = 0.05 }
-			country_event = { id = DHGE_chi_exp.120 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act3_fiscal_gold_emergency
-		icon = GFX_POL_Strengthen_the_Zloty
-		x = 22
-		y = 2
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act3_ichigo_alarm }
-		ai_will_do = {
-			factor = 60
-		}
-		completion_reward = {
-			subtract_from_variable = { DHGE_chi_fabi_inflation = 12 }
-			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
-			add_stability = 0.04
-			country_event = { id = DHGE_chi_exp.121 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act3_west_hunan_xuefeng
 		icon = GFX_ENG_Expand_the_Royal_Artillery
-		x = 19
-		y = 3
-		cost = 14
+		x = 39
+		y = 16
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_hengyang_47_days }
 		prerequisite = { focus = DHGE_CHI_act3_guilin_dushan_line }
@@ -2591,9 +2446,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_conscript_reform_1944
 		icon = GFX_ENG_Fund_the_Medical_Corps
-		x = 22
-		y = 3
-		cost = 21
+		x = 43
+		y = 16
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_fiscal_gold_emergency }
 		ai_will_do = {
@@ -2604,15 +2459,139 @@ focus_tree = {
 			add_to_variable = { DHGE_dyn_CHI_war_rec = 0.05 }
 			if = { limit = { has_idea = DHGE_CHI_bureaucratic_corruption } remove_ideas = DHGE_CHI_bureaucratic_corruption }
 			country_event = { id = DHGE_chi_exp.123 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_korean_provisional_aid
+		icon = GFX_JAP_The_Chosen_Project
+		x = 22
+		y = 17
+		cost = 35
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_currency_stabilization_fund }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_political_power = 45
+			add_war_support = 0.04
+			country_event = { id = DHGE_chi_exp.106 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_four_policemen_charter
+		icon = GFX_ENG_A_Commitment_To_Peace
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 17
+		cost = 56
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_currency_stabilization_fund }
+		prerequisite = { focus = DHGE_CHI_act3_cryptology_signals }
+		prerequisite = { focus = DHGE_CHI_act3_saco_coastal_recon }
+		ai_will_do = {
+			factor = 48
+		}
+		select_effect = {
+			add_political_power = -25
+		}
+		completion_reward = {
+			add_political_power = 85
+			add_stability = 0.05
+			country_event = { id = DHGE_chi_exp.105 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_salween_songshan
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 29
+		y = 17
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_expeditionary_force }
+		ai_will_do = {
+			factor = 48
+		}
+		completion_reward = {
+			army_experience = 25
+			add_war_support = 0.05
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.03 }
+			country_event = { id = DHGE_chi_exp.116 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_stilwell_alpha_plan
+		icon = GFX_ENG_Cruiser_Tank
+		x = 31
+		y = 17
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_command_crisis }
+		mutually_exclusive = { focus = DHGE_CHI_act3_chennault_air_offensive }
+		ai_will_do = {
+			factor = 45
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_stilwell_alpha
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 6000 producer = USA }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 220 producer = USA }
+			DHGE_CHI_step_down_army_effect = yes
+			country_event = { id = DHGE_chi_exp.111 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_oil_pipeline_yunnan
+		icon = GFX_FRA_Create_the_Bureau_de_Petrole
+		x = 34
+		y = 17
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_command_crisis }
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_resource = { type = oil amount = 10 } } }
+			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.04 }
+			country_event = { id = DHGE_chi_exp.117 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_chennault_air_offensive
+		icon = GFX_USA_Flying_Fortresses
+		x = 37
+		y = 17
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_command_crisis }
+		mutually_exclusive = { focus = DHGE_CHI_act3_stilwell_alpha_plan }
+		ai_will_do = {
+			factor = 30
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_chennault_14af
+			add_equipment_to_stockpile = { type = Fighter_equipment_1943 amount = 120 producer = USA }
+			add_equipment_to_stockpile = { type = Tactical_Bomber_equipment_1940 amount = 75 producer = USA }
+			air_experience = 40
+			country_event = { id = DHGE_chi_exp.113 days = 2 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act3_general_counteroffensive
 		icon = GFX_CHI_Dragon_Awakens
-		x = 20
-		y = 4
-		cost = 21
+		x = 41
+		y = 17
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_west_hunan_xuefeng }
 		prerequisite = { focus = DHGE_CHI_act3_conscript_reform_1944 }
@@ -2629,11 +2608,86 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act3_wartime_arsenal_peak
+		icon = GFX_ENG_Royal_Army_Ordnance_Corps
+		x = 28
+		y = 18
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_salween_songshan }
+		ai_will_do = {
+			factor = 45
+		}
+		completion_reward = {
+			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } } }
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_dyn_CHI_ic = 0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_myitkyina_ledo_road
+		icon = GFX_ENG_Burma_Road
+		x = 31
+		y = 18
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_stilwell_alpha_plan }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			if = { limit = { 325 = { is_controlled_by_ROOT_or_ally = yes } } 325 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+			if = { limit = { 605 = { is_controlled_by_ROOT_or_ally = yes } } 605 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.06 }
+			add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 250 producer = USA }
+			country_event = { id = DHGE_chi_exp.112 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_wedemeyer_alpha_corps
+		icon = GFX_GER_Mechanized_Infantry
+		x = 34
+		y = 18
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_stilwell_alpha_plan focus = DHGE_CHI_act3_chennault_air_offensive }
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_CHI_org = 0.05 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 160 producer = USA }
+			country_event = { id = DHGE_chi_exp.115 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act3_chengdu_b29_bases
+		icon = GFX_ENG_V_Bombers
+		x = 36
+		y = 18
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_chennault_air_offensive }
+		ai_will_do = {
+			factor = 48
+		}
+		completion_reward = {
+			if = { limit = { 863 = { is_controlled_by_ROOT_or_ally = yes } } 863 = { add_building_construction = { type = air_base level = 4 instant_build = yes } } }
+			add_tech_bonus = { name = DHGE_CHI_b29_tech bonus = 0.75 uses = 2 category = heavy_air }
+			add_war_support = 0.06
+			country_event = { id = DHGE_chi_exp.114 days = 2 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act3_operation_carbonado
 		icon = GFX_USA_Attack_Attack_and_Attack_Some_More
-		x = 17
-		y = 5
-		cost = 28
+		x = 38
+		y = 18
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_general_counteroffensive }
 		ai_will_do = {
@@ -2649,9 +2703,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_yangtze_liberation
 		icon = GFX_GER_Mobile_Artillery
-		x = 19
-		y = 5
-		cost = 28
+		x = 40
+		y = 18
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_general_counteroffensive }
 		ai_will_do = {
@@ -2667,9 +2721,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_north_china_drive
 		icon = GFX_CHI_Chinese_National_Army
-		x = 21
-		y = 5
-		cost = 28
+		x = 42
+		y = 18
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_general_counteroffensive }
 		ai_will_do = {
@@ -2685,9 +2739,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_manchurian_underground
 		icon = GFX_MAN_Promote_A_Manchurian_Identity
-		x = 23
-		y = 5
-		cost = 21
+		x = 44
+		y = 18
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_general_counteroffensive }
 		ai_will_do = {
@@ -2701,11 +2755,32 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act3_unified_counterstrike_hq
+		icon = GFX_USA_Attack_Attack_and_Attack_Some_More
+		text_icon = DHGE_style_vanguard
+		x = 33
+		y = 19
+		cost = 56
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act3_wedemeyer_alpha_corps }
+		prerequisite = { focus = DHGE_CHI_act3_myitkyina_ledo_road focus = DHGE_CHI_act3_chengdu_b29_bases }
+		ai_will_do = {
+			factor = 55
+		}
+		completion_reward = {
+			add_command_power = 50
+			army_experience = 35
+			add_to_variable = { DHGE_dyn_CHI_org = 0.05 }
+			country_event = { id = DHGE_chi_exp.118 days = 2 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act3_coastal_amphib_prep
 		icon = GFX_ENG_Assault_Landing_Crafts
-		x = 17
-		y = 6
-		cost = 28
+		x = 37
+		y = 19
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_operation_carbonado }
 		ai_will_do = {
@@ -2721,9 +2796,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_sino_allied_air_umbrella
 		icon = GFX_ENG_RAF_Armys_Best_Friend
-		x = 19
-		y = 6
-		cost = 21
+		x = 40
+		y = 19
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_yangtze_liberation }
 		ai_will_do = {
@@ -2739,9 +2814,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_war_crimes_commission
 		icon = GFX_FRA_Constitution
-		x = 21
-		y = 6
-		cost = 21
+		x = 42
+		y = 19
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_north_china_drive }
 		ai_will_do = {
@@ -2756,9 +2831,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act3_dawn_of_victory
 		icon = GFX_CHI_Three_Principles_of_the_People
-		x = 23
-		y = 7
-		cost = 21
+		text_icon = DHGE_style_republic
+		x = 43
+		y = 20
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act3_manchurian_underground }
 		prerequisite = { focus = DHGE_CHI_act3_war_crimes_commission }
@@ -2766,29 +2842,33 @@ focus_tree = {
 			factor = 70
 		}
 		completion_reward = {
+			set_country_flag = DHGE_CHI_act4_loaded
+			set_variable = { DHGE_chi_act = 4 }
+			mark_focus_tree_layout_dirty = yes
 			add_stability = 0.08
 			add_political_power = 75
 			country_event = { id = DHGE_chi_exp.129 days = 1 }
 		}
 	}
 
-}
-
-focus_tree = {
-	id = DHGE_CHI_act4_postwar
-	country = {
-		factor = 0
-	}
-	default = no
-	continuous_focus_position = { x = 50 y = 1500 }
-
 	focus = {
 		id = DHGE_CHI_act4_return_to_nanjing
 		icon = GFX_CHI_Dragon_Awakens
-		x = 12
-		y = 0
-		cost = 14
+		text_icon = DHGE_style_republic
+		x = 32
+		y = 21
+		cost = 28
+		allow_branch = {
+			OR = {
+				has_country_flag = DHGE_CHI_act4_loaded
+				has_completed_focus = DHGE_CHI_act3_dawn_of_victory
+				date > 1945.1.1
+			}
+		}
 		available_if_capitulated = yes
+		available = {
+			OR = { date > 1944.6.1 has_country_flag = DHGE_CHI_act4_loaded has_completed_focus = DHGE_CHI_act3_dawn_of_victory }
+		}
 		ai_will_do = {
 			factor = 100
 		}
@@ -2798,15 +2878,16 @@ focus_tree = {
 			add_political_power = 75
 			country_event = { id = DHGE_chi.28 days = 1 }
 			news_event = { id = DHGE_chi_news.12 days = 2 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act4_taiwan_penghu_recovery
 		icon = GFX_JAP_The_Taiwanese_Project
-		x = 8
-		y = 1
-		cost = 14
+		x = 26
+		y = 22
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_return_to_nanjing }
 		ai_will_do = {
@@ -2824,9 +2905,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_coastal_airlift_takeover
 		icon = GFX_CHI_Coerce_Shanghai_Merchants
-		x = 10
-		y = 1
-		cost = 14
+		x = 29
+		y = 22
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_return_to_nanjing }
 		ai_will_do = {
@@ -2843,9 +2924,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_manchuria_takeover
 		icon = GFX_MAN_Five_Races_under_One_Union
-		x = 12
-		y = 1
-		cost = 21
+		x = 32
+		y = 22
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_return_to_nanjing }
 		ai_will_do = {
@@ -2864,9 +2945,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_collaborator_trials
 		icon = GFX_FRA_Constitution
-		x = 14
-		y = 1
-		cost = 14
+		x = 35
+		y = 22
+		cost = 28
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_return_to_nanjing }
 		ai_will_do = {
@@ -2885,9 +2966,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_demobilize_rebuild_rails
 		icon = GFX_ITA_Electrification_of_the_Railroads
-		x = 16
-		y = 1
-		cost = 21
+		x = 38
+		y = 22
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_return_to_nanjing }
 		ai_will_do = {
@@ -2905,9 +2986,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_unrra_relief_rehab
 		icon = GFX_USA_Civil_Works_Administration
-		x = 6
-		y = 2
-		cost = 21
+		x = 24
+		y = 23
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_taiwan_penghu_recovery }
 		ai_will_do = {
@@ -2923,33 +3004,11 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_act4_hyperinflation_reckoning
-		icon = GFX_USA_Abandon_the_Gold_Standard
-		x = 12
-		y = 2
-		cost = 14
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_coastal_airlift_takeover }
-		prerequisite = { focus = DHGE_CHI_act4_manchuria_takeover }
-		prerequisite = { focus = DHGE_CHI_act4_collaborator_trials }
-		ai_will_do = {
-			factor = 80
-		}
-		completion_reward = {
-			if = {
-				limit = { NOT = { has_idea = DHGE_CHI_v12_sound_postwar_currency } }
-				add_ideas = DHGE_CHI_v12_gold_yuan_crisis
-			}
-			country_event = { id = DHGE_chi.34 days = 1 }
-		}
-	}
-
-	focus = {
 		id = DHGE_CHI_act4_sound_reserve_currency
 		icon = GFX_FRA_Sanitize_Finances
-		x = 9
-		y = 2
-		cost = 28
+		x = 28
+		y = 23
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_taiwan_penghu_recovery }
 		prerequisite = { focus = DHGE_CHI_act4_coastal_airlift_takeover }
@@ -2975,11 +3034,33 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act4_hyperinflation_reckoning
+		icon = GFX_USA_Abandon_the_Gold_Standard
+		x = 32
+		y = 23
+		cost = 28
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_coastal_airlift_takeover }
+		prerequisite = { focus = DHGE_CHI_act4_manchuria_takeover }
+		prerequisite = { focus = DHGE_CHI_act4_collaborator_trials }
+		ai_will_do = {
+			factor = 80
+		}
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_idea = DHGE_CHI_v12_sound_postwar_currency } }
+				add_ideas = DHGE_CHI_v12_gold_yuan_crisis
+			}
+			country_event = { id = DHGE_chi.34 days = 1 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act4_deficit_gold_yuan_gamble
 		icon = GFX_JAP_The_Yen_Bloc
-		x = 15
-		y = 2
-		cost = 21
+		x = 36
+		y = 23
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_collaborator_trials }
 		prerequisite = { focus = DHGE_CHI_act4_demobilize_rebuild_rails }
@@ -3001,13 +3082,17 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_postwar_crossroads
 		icon = GFX_CHI_Three_Principles_of_the_People
-		x = 12
-		y = 3
-		cost = 21
+		text_icon = DHGE_style_vanguard
+		x = 32
+		y = 24
+		cost = 35
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_hyperinflation_reckoning }
 		ai_will_do = {
 			factor = 80
+		}
+		select_effect = {
+			country_event = { id = DHGE_v230_cps.7 days = 10 }
 		}
 		completion_reward = {
 			add_political_power = 65
@@ -3018,9 +3103,10 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_pcc_peaceful_accord
 		icon = GFX_ENG_A_Commitment_To_Peace
-		x = 3
-		y = 4
-		cost = 28
+		text_icon = DHGE_style_republic
+		x = 25
+		y = 25
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_postwar_crossroads }
 		mutually_exclusive = { focus = DHGE_CHI_act4_constitutional_suppression focus = DHGE_CHI_act4_asian_four_power_lead }
@@ -3034,15 +3120,62 @@ focus_tree = {
 			add_ideas = DHGE_CHI_v12_pcc_coalition
 			if = { limit = { country_exists = PRC NOT = { has_war_with = PRC } } if = { limit = { country_exists = PRC NOT = { tag = PRC } NOT = { has_non_aggression_pact_with = PRC } NOT = { has_war_with = PRC } } diplomatic_relation = { country = PRC relation = non_aggression_pact active = yes } } PRC = { add_opinion_modifier = { target = CHI modifier = large_increase } } }
 			country_event = { id = DHGE_chi.39 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.12 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act4_constitutional_suppression
+		icon = GFX_CHI_Single_Party
+		text_icon = DHGE_style_vanguard
+		x = 33
+		y = 25
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_postwar_crossroads }
+		mutually_exclusive = { focus = DHGE_CHI_act4_pcc_peaceful_accord focus = DHGE_CHI_act4_asian_four_power_lead }
+		ai_will_do = {
+			factor = 45
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_constitutional_suppression
+			add_war_support = 0.08
+			add_command_power = 45
+			country_event = { id = DHGE_chi.42 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.12 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act4_asian_four_power_lead
+		icon = GFX_CHI_Minzu
+		text_icon = DHGE_style_imperial
+		x = 41
+		y = 25
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_postwar_crossroads }
+		mutually_exclusive = { focus = DHGE_CHI_act4_pcc_peaceful_accord focus = DHGE_CHI_act4_constitutional_suppression }
+		ai_will_do = {
+			factor = 25
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v12_four_powers_pillar
+			add_ideas = DHGE_CHI_p1_four_policemen_asia
+			add_political_power = 80
+			country_event = { id = DHGE_chi.44 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.08 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act4_army_nationalization
 		icon = GFX_ENG_British_Army
-		x = 1
-		y = 5
-		cost = 28
+		x = 22
+		y = 26
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_pcc_peaceful_accord }
 		ai_will_do = {
@@ -3059,9 +3192,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_coalition_constitution
 		icon = GFX_FRA_The_Constitution_of_Front_de_la_Liberte
-		x = 3
-		y = 5
-		cost = 28
+		x = 24
+		y = 26
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_pcc_peaceful_accord }
 		ai_will_do = {
@@ -3071,19 +3204,24 @@ focus_tree = {
 			add_political_power = 90
 			add_to_variable = { DHGE_dyn_CHI_stab = 0.06 }
 			add_to_variable = { DHGE_dyn_CHI_pp = 0.06 }
+			DHGE_parl_sync_from_popularity_effect = yes
+			DHGE_refresh_coalition_strip_effect = yes
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act4_ten_thousand_mile_rail
 		icon = GFX_ITA_Electrification_of_the_Railroads
-		x = 5
-		y = 5
-		cost = 35
+		x = 26
+		y = 26
+		cost = 56
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_pcc_peaceful_accord }
 		ai_will_do = {
 			factor = 45
+		}
+		select_effect = {
+			add_political_power = -25
 		}
 		completion_reward = {
 			if = { limit = { 605 = { is_controlled_by = CHI } } 605 = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } } }
@@ -3095,9 +3233,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_pacific_reconstruction_trade
 		icon = GFX_ENG_London_Economic_Conference
-		x = 7
-		y = 5
-		cost = 21
+		x = 28
+		y = 26
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_pcc_peaceful_accord }
 		ai_will_do = {
@@ -3111,109 +3249,11 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_CHI_act4_three_gorges_survey
-		icon = GFX_ITA_Omodeo_Electric_Plant
-		x = 1
-		y = 6
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_army_nationalization }
-		ai_will_do = {
-			factor = 42
-		}
-		completion_reward = {
-			if = { limit = { 620 = { is_controlled_by = CHI } } 620 = { add_extra_state_shared_building_slots = 3 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } } }
-			if = { limit = { 605 = { is_controlled_by = CHI } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } } }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_cooperative_land_charter
-		icon = GFX_SPA_1933_The_Agrarian_Reform
-		x = 3
-		y = 6
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_army_nationalization }
-		prerequisite = { focus = DHGE_CHI_act4_coalition_constitution }
-		ai_will_do = {
-			factor = 45
-		}
-		completion_reward = {
-			DHGE_CHI_step_down_agrarian_effect = yes
-			DHGE_CHI_step_down_agrarian_effect = yes
-			add_manpower = 250000
-			add_stability = 0.06
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_civic_universities_revival
-		icon = GFX_BUL_Compulsory_Education
-		x = 5
-		y = 6
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_coalition_constitution }
-		prerequisite = { focus = DHGE_CHI_act4_ten_thousand_mile_rail }
-		ai_will_do = {
-			factor = 45
-		}
-		completion_reward = {
-			add_to_variable = { DHGE_dyn_CHI_sci = 0.08 }
-			add_tech_bonus = { name = DHGE_CHI_postwar_sci bonus = 0.75 uses = 2 category = industry }
-			add_tech_bonus = { name = DHGE_CHI_postwar_elec bonus = 0.75 uses = 2 category = electronics }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_peaceful_modern_republic
-		icon = GFX_CHI_Minsheng
-		x = 3
-		y = 7
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_three_gorges_survey }
-		prerequisite = { focus = DHGE_CHI_act4_cooperative_land_charter }
-		prerequisite = { focus = DHGE_CHI_act4_civic_universities_revival }
-		ai_will_do = {
-			factor = 60
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_reborn_dragon
-			add_stability = 0.10
-			add_political_power = 120
-			country_event = { id = DHGE_chi.41 days = 1 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_constitutional_suppression
-		icon = GFX_CHI_Single_Party
-		x = 12
-		y = 4
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_postwar_crossroads }
-		mutually_exclusive = { focus = DHGE_CHI_act4_pcc_peaceful_accord focus = DHGE_CHI_act4_asian_four_power_lead }
-		ai_will_do = {
-			factor = 45
-			modifier = { factor = 10 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_constitutional_suppression
-			add_war_support = 0.08
-			add_command_power = 45
-			country_event = { id = DHGE_chi.42 days = 1 }
-		}
-	}
-
-	focus = {
 		id = DHGE_CHI_act4_northeast_rail_garrison
 		icon = GFX_POL_Open_the_Warsaw_Cross_City_Line
-		x = 9
-		y = 5
-		cost = 21
+		x = 30
+		y = 26
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_constitutional_suppression }
 		ai_will_do = {
@@ -3229,9 +3269,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_central_plains_armor
 		icon = GFX_GER_Mechanized_Infantry
-		x = 11
-		y = 5
-		cost = 28
+		x = 32
+		y = 26
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_constitutional_suppression }
 		ai_will_do = {
@@ -3247,9 +3287,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_land_to_tiller_national
 		icon = GFX_SPA_1933_The_Agrarian_Reform
-		x = 13
-		y = 5
-		cost = 28
+		x = 34
+		y = 26
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_constitutional_suppression }
 		ai_will_do = {
@@ -3265,9 +3305,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_anticorruption_tiger_hunt
 		icon = GFX_CHI_Ban_Opium_Trade
-		x = 15
-		y = 5
-		cost = 21
+		x = 36
+		y = 26
+		cost = 42
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_constitutional_suppression }
 		ai_will_do = {
@@ -3278,113 +3318,16 @@ focus_tree = {
 			subtract_from_variable = { DHGE_chi_fabi_inflation = 20 }
 			clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
 			add_stability = 0.06
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_consolidated_national_army
-		icon = GFX_CHI_Promote_Competent_Officers
-		x = 10
-		y = 6
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_northeast_rail_garrison }
-		prerequisite = { focus = DHGE_CHI_act4_central_plains_armor }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			DHGE_CHI_step_down_army_effect = yes
-			add_to_variable = { DHGE_dyn_CHI_org = 0.06 }
-			army_experience = 40
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_heavy_steel_triangles
-		icon = GFX_ENG_Heavy_Industry_Expansion
-		x = 12
-		y = 6
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_central_plains_armor }
-		prerequisite = { focus = DHGE_CHI_act4_land_to_tiller_national }
-		ai_will_do = {
-			factor = 50
-		}
-		completion_reward = {
-			if = { limit = { 716 = { is_controlled_by = CHI } } 716 = { add_extra_state_shared_building_slots = 3 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			if = { limit = { 620 = { is_controlled_by = CHI } } 620 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
-			if = { limit = { 605 = { is_controlled_by = CHI } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } } }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_five_power_rule_of_law
-		icon = GFX_CHI_Minquan
-		x = 14
-		y = 6
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_land_to_tiller_national }
-		prerequisite = { focus = DHGE_CHI_act4_anticorruption_tiger_hunt }
-		ai_will_do = {
-			factor = 48
-		}
-		completion_reward = {
-			add_stability = 0.08
-			add_political_power = 85
-			country_event = { id = DHGE_chi.43 days = 2 }
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_unified_republic_triumph
-		icon = GFX_CHI_Dragon_Awakens
-		x = 12
-		y = 7
-		cost = 35
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_consolidated_national_army }
-		prerequisite = { focus = DHGE_CHI_act4_heavy_steel_triangles }
-		prerequisite = { focus = DHGE_CHI_act4_five_power_rule_of_law }
-		ai_will_do = {
-			factor = 60
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_reborn_dragon
-			add_political_power = 120
-			add_stability = 0.08
-		}
-	}
-
-	focus = {
-		id = DHGE_CHI_act4_asian_four_power_lead
-		icon = GFX_CHI_Minzu
-		x = 21
-		y = 4
-		cost = 28
-		available_if_capitulated = yes
-		prerequisite = { focus = DHGE_CHI_act4_postwar_crossroads }
-		mutually_exclusive = { focus = DHGE_CHI_act4_pcc_peaceful_accord focus = DHGE_CHI_act4_constitutional_suppression }
-		ai_will_do = {
-			factor = 25
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			add_ideas = DHGE_CHI_v12_four_powers_pillar
-			add_ideas = DHGE_CHI_p1_four_policemen_asia
-			add_political_power = 80
-			country_event = { id = DHGE_chi.44 days = 1 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = +0.06 }
 		}
 	}
 
 	focus = {
 		id = DHGE_CHI_act4_security_council_pillar
 		icon = GFX_ENG_Defenders_of_Democracy
-		x = 18
-		y = 5
-		cost = 28
+		x = 38
+		y = 26
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_asian_four_power_lead }
 		ai_will_do = {
@@ -3402,9 +3345,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_asian_decolonization
 		icon = GFX_USA_Encourage_Decolonization
-		x = 20
-		y = 5
-		cost = 28
+		x = 40
+		y = 26
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_asian_four_power_lead }
 		ai_will_do = {
@@ -3422,9 +3365,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_jiangnan_bluewater_fleet
 		icon = GFX_ENG_Pacific_Fleet_Carriers
-		x = 22
-		y = 5
-		cost = 35
+		x = 42
+		y = 26
+		cost = 56
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_asian_four_power_lead }
 		ai_will_do = {
@@ -3443,9 +3386,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_atomic_physics_academy
 		icon = GFX_ENG_Assist_the_Manhattan_Project
-		x = 24
-		y = 5
-		cost = 28
+		x = 44
+		y = 26
+		cost = 56
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_asian_four_power_lead }
 		ai_will_do = {
@@ -3459,11 +3402,130 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act4_three_gorges_survey
+		icon = GFX_ITA_Omodeo_Electric_Plant
+		x = 22
+		y = 27
+		cost = 56
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_army_nationalization }
+		ai_will_do = {
+			factor = 42
+		}
+		select_effect = {
+			add_political_power = -25
+		}
+		completion_reward = {
+			if = { limit = { 620 = { is_controlled_by = CHI } } 620 = { add_extra_state_shared_building_slots = 3 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } } }
+			if = { limit = { 605 = { is_controlled_by = CHI } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } } }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act4_cooperative_land_charter
+		icon = GFX_SPA_1933_The_Agrarian_Reform
+		x = 24
+		y = 27
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_army_nationalization }
+		prerequisite = { focus = DHGE_CHI_act4_coalition_constitution }
+		ai_will_do = {
+			factor = 45
+		}
+		completion_reward = {
+			DHGE_CHI_step_down_agrarian_effect = yes
+			DHGE_CHI_step_down_agrarian_effect = yes
+			add_manpower = 250000
+			add_stability = 0.06
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act4_civic_universities_revival
+		icon = GFX_BUL_Compulsory_Education
+		x = 26
+		y = 27
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_coalition_constitution }
+		prerequisite = { focus = DHGE_CHI_act4_ten_thousand_mile_rail }
+		ai_will_do = {
+			factor = 45
+		}
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_CHI_sci = 0.08 }
+			add_tech_bonus = { name = DHGE_CHI_postwar_sci bonus = 0.75 uses = 2 category = industry }
+			add_tech_bonus = { name = DHGE_CHI_postwar_elec bonus = 0.75 uses = 2 category = electronics }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act4_consolidated_national_army
+		icon = GFX_CHI_Promote_Competent_Officers
+		x = 30
+		y = 27
+		cost = 56
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_northeast_rail_garrison }
+		prerequisite = { focus = DHGE_CHI_act4_central_plains_armor }
+		ai_will_do = {
+			factor = 50
+		}
+		completion_reward = {
+			DHGE_CHI_step_down_army_effect = yes
+			add_to_variable = { DHGE_dyn_CHI_org = 0.06 }
+			army_experience = 40
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act4_heavy_steel_triangles
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		x = 33
+		y = 27
+		cost = 56
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_central_plains_armor }
+		prerequisite = { focus = DHGE_CHI_act4_land_to_tiller_national }
+		ai_will_do = {
+			factor = 50
+		}
+		select_effect = {
+			add_political_power = -25
+		}
+		completion_reward = {
+			if = { limit = { 716 = { is_controlled_by = CHI } } 716 = { add_extra_state_shared_building_slots = 3 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			if = { limit = { 620 = { is_controlled_by = CHI } } 620 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			if = { limit = { 605 = { is_controlled_by = CHI } } 605 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } } }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act4_five_power_rule_of_law
+		icon = GFX_CHI_Minquan
+		x = 36
+		y = 27
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_land_to_tiller_national }
+		prerequisite = { focus = DHGE_CHI_act4_anticorruption_tiger_hunt }
+		ai_will_do = {
+			factor = 48
+		}
+		completion_reward = {
+			add_stability = 0.08
+			add_political_power = 85
+			country_event = { id = DHGE_chi.43 days = 2 }
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act4_overseas_chinese_capital
 		icon = GFX_ENG_Mines_Mills_and_Plantations
-		x = 19
-		y = 6
-		cost = 28
+		x = 39
+		y = 27
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_security_council_pillar }
 		prerequisite = { focus = DHGE_CHI_act4_asian_decolonization }
@@ -3481,9 +3543,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_asian_aviation_corridor
 		icon = GFX_USA_F86
-		x = 21
-		y = 6
-		cost = 28
+		x = 41
+		y = 27
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_asian_decolonization }
 		prerequisite = { focus = DHGE_CHI_act4_jiangnan_bluewater_fleet }
@@ -3500,9 +3562,9 @@ focus_tree = {
 	focus = {
 		id = DHGE_CHI_act4_pacific_naval_aviation
 		icon = GFX_ENG_Fleet_Air_Arm
-		x = 23
-		y = 6
-		cost = 28
+		x = 43
+		y = 27
+		cost = 49
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_jiangnan_bluewater_fleet }
 		prerequisite = { focus = DHGE_CHI_act4_atomic_physics_academy }
@@ -3517,17 +3579,70 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_CHI_act4_peaceful_modern_republic
+		icon = GFX_CHI_Minsheng
+		text_icon = DHGE_style_republic
+		x = 24
+		y = 28
+		cost = 63
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_three_gorges_survey }
+		prerequisite = { focus = DHGE_CHI_act4_cooperative_land_charter }
+		prerequisite = { focus = DHGE_CHI_act4_civic_universities_revival }
+		ai_will_do = {
+			factor = 60
+		}
+		select_effect = {
+			add_political_power = -25
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_reborn_dragon
+			add_stability = 0.10
+			add_political_power = 120
+			country_event = { id = DHGE_chi.41 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_act4_unified_republic_triumph
+		icon = GFX_CHI_Dragon_Awakens
+		text_icon = DHGE_style_vanguard
+		x = 33
+		y = 28
+		cost = 63
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_act4_consolidated_national_army }
+		prerequisite = { focus = DHGE_CHI_act4_heavy_steel_triangles }
+		prerequisite = { focus = DHGE_CHI_act4_five_power_rule_of_law }
+		ai_will_do = {
+			factor = 60
+		}
+		select_effect = {
+			add_political_power = -25
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_reborn_dragon
+			add_political_power = 120
+			add_stability = 0.08
+		}
+	}
+
+	focus = {
 		id = DHGE_CHI_act4_sovereign_asian_sphere
 		icon = GFX_CHI_Dragon_Awakens
-		x = 21
-		y = 7
-		cost = 35
+		text_icon = DHGE_style_imperial
+		x = 41
+		y = 28
+		cost = 63
 		available_if_capitulated = yes
 		prerequisite = { focus = DHGE_CHI_act4_overseas_chinese_capital }
 		prerequisite = { focus = DHGE_CHI_act4_asian_aviation_corridor }
 		prerequisite = { focus = DHGE_CHI_act4_pacific_naval_aviation }
 		ai_will_do = {
 			factor = 60
+		}
+		select_effect = {
+			add_political_power = -25
 		}
 		completion_reward = {
 			add_ideas = DHGE_CHI_reborn_dragon
@@ -3537,4 +3652,459 @@ focus_tree = {
 		}
 	}
 
+	focus = {
+		id = DHGE_CHI_v23_commission_mining
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		x = 0
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_whampoa_central_bank }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_CHI_v23_commission_mining bonus = 0.50 uses = 1 category = excavation_tech }
+			if = {
+				limit = { 620 = { is_controlled_by = ROOT } }
+				620 = { add_resource = { type = steel amount = 6 } add_extra_state_shared_building_slots = 1 }
+			}
+			else = { capital_scope = { add_resource = { type = steel amount = 6 } add_extra_state_shared_building_slots = 1 } }
+			add_to_variable = { DHGE_dyn_CHI_res = 0.04 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_monopolize_tungsten
+		icon = GFX_focus_generic_tungsten
+		x = 0
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_v23_commission_mining }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v23_tungsten_monopoly_idea
+			if = {
+				limit = { 600 = { is_controlled_by = ROOT } }
+				600 = { add_resource = { type = tungsten amount = 10 } }
+			}
+			else = { capital_scope = { add_resource = { type = tungsten amount = 8 } } }
+			add_to_variable = { DHGE_dyn_CHI_fabi_trd = -0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_nationalize_banks
+		icon = GFX_GENERIC_Nationalize_Banks
+		x = 4
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_soong_fiscal_discipline focus = DHGE_CHI_kung_four_bank_credit }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_dyn_CHI_fabi_cg = -0.02 }
+			add_to_variable = { DHGE_dyn_CHI_fabi_stab = 0.03 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_develop_power_grid
+		icon = GFX_GENERIC_Electric_Grid
+		x = 0
+		y = 3
+		cost = 49
+		prerequisite = { focus = DHGE_CHI_v23_monopolize_tungsten }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v23_national_power_grid_idea
+			if = {
+				limit = { 613 = { is_controlled_by = ROOT } }
+				613 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			}
+			else = { capital_scope = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_dyn_CHI_build = 0.04 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_rural_reconstruction_jcrr
+		icon = GFX_GENERIC_Support_for_Agriculture
+		x = 0
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_v23_develop_power_grid }
+		prerequisite = { focus = DHGE_CHI_yellow_river_rent_reduction focus = DHGE_CHI_baojia_new_life_order }
+		ai_will_do = {
+			factor = 26
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v23_jcrr_rural_revival_idea
+			add_stability = 0.04
+			DHGE_pat_init_effect = yes
+			set_temp_variable = { DHGE_pat_delta = 5 }
+			DHGE_pat_shift_all_effect = yes
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_mass_literacy_drive
+		icon = GFX_GENERIC_Expand_the_University
+		x = 4
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_yellow_river_rent_reduction focus = DHGE_CHI_baojia_new_life_order }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_CHI_v23_mass_literacy_drive bonus = 0.50 uses = 2 category = electronics }
+			add_to_variable = { DHGE_dyn_CHI_sci = 0.04 }
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_three_year_heavy_plan
+		icon = GFX_CHI_Minsheng
+		text_icon = DHGE_style_republic
+		x = 2
+		y = 6
+		cost = 63
+		prerequisite = { focus = DHGE_CHI_v23_rural_reconstruction_jcrr }
+		prerequisite = { focus = DHGE_CHI_v23_mass_literacy_drive }
+		ai_will_do = {
+			factor = 40
+		}
+		select_effect = {
+			add_political_power = -25
+			country_event = { id = DHGE_v230_cps.2 days = 12 }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v23_three_year_heavy_plan_idea
+			add_tech_bonus = { name = DHGE_CHI_v23_three_year_heavy_plan bonus = 0.50 uses = 2 category = industry }
+			random_owned_controlled_state = {
+				prioritize = { 620 605 600 613 }
+				limit = { free_building_slots = { building = arms_factory size > 1 include_locked = yes } }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_CHI_ic = 0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_camco_aviation_works
+		icon = GFX_CHI_Chinese_National_Air_Force
+		x = 12
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_jianqiao_air_academy }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v23_camco_aviation_idea
+			air_experience = 20
+			add_tech_bonus = { name = DHGE_CHI_v23_camco_aviation_works bonus = 0.50 uses = 1 category = light_fighter }
+			if = {
+				limit = { 596 = { is_controlled_by = ROOT } }
+				596 = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+			}
+			else = { capital_scope = { add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_renovate_kiangnan_dockyard
+		icon = GFX_CHI_Chinese_National_Navy
+		x = 14
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_chen_shaokun_jiangyin }
+		ai_will_do = {
+			factor = 18
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v23_kiangnan_fleet_idea
+			navy_experience = 25
+			if = {
+				limit = { 868 = { is_controlled_by = ROOT } }
+				868 = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
+			}
+			else = { random_owned_controlled_state = { limit = { is_coastal = yes } add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } } }
+			add_tech_bonus = { name = DHGE_CHI_v23_renovate_kiangnan_dockyard bonus = 0.50 uses = 1 category = dd_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_coastal_defense_marines
+		icon = GFX_GENERIC_Coastal_Defense
+		x = 14
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_v23_renovate_kiangnan_dockyard }
+		ai_will_do = {
+			factor = 16
+		}
+		completion_reward = {
+			navy_experience = 20
+			add_tech_bonus = { name = DHGE_CHI_v23_coastal_defense_marines bonus = 0.50 uses = 1 category = marine_tech }
+			add_doctrine_cost_reduction = { name = DHGE_CHI_v23_coastal_defense_marines cost_reduction = 0.40 uses = 1 category = naval_doctrine }
+			add_to_variable = { DHGE_dyn_CHI_war_def = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_eurasia_air_corridor
+		icon = GFX_GENERIC_Import_Fighters
+		x = 12
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_CHI_us_hawk_hangzhou focus = DHGE_CHI_ita_nanchang_factory }
+		ai_will_do = {
+			factor = 24
+		}
+		completion_reward = {
+			air_experience = 25
+			add_tech_bonus = { name = DHGE_CHI_v23_eurasia_air_corridor bonus = 0.50 uses = 1 category = tactical_bomber }
+			add_doctrine_cost_reduction = { name = DHGE_CHI_v23_eurasia_air_corridor cost_reduction = 0.40 uses = 1 category = air_doctrine }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_taiyuan_qishuyuan_arsenals
+		icon = GFX_GENERIC_Military_Industrial_Complexes
+		x = 9
+		y = 6
+		cost = 49
+		prerequisite = { focus = DHGE_CHI_north_yellow_river_works focus = DHGE_CHI_interior_ordnance_stockpile }
+		ai_will_do = {
+			factor = 32
+		}
+		completion_reward = {
+			army_experience = 20
+			add_tech_bonus = { name = DHGE_CHI_v23_taiyuan_qishuyuan_arsenals bonus = 0.50 uses = 1 category = artillery }
+			random_owned_controlled_state = {
+				prioritize = { 620 607 605 615 }
+				limit = { free_building_slots = { building = arms_factory size > 1 include_locked = yes } }
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+			}
+			add_to_variable = { DHGE_dyn_CHI_war_sup = -0.02 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_whampoa_staff_college
+		icon = GFX_CHI_Promote_Competent_Officers
+		text_icon = DHGE_style_imperial
+		x = 11
+		y = 7
+		cost = 56
+		prerequisite = { focus = DHGE_CHI_v23_taiyuan_qishuyuan_arsenals }
+		prerequisite = { focus = DHGE_CHI_v23_eurasia_air_corridor }
+		ai_will_do = {
+			factor = 38
+		}
+		select_effect = {
+			country_event = { id = DHGE_v230_cps.4 days = 10 }
+		}
+		completion_reward = {
+			add_ideas = DHGE_CHI_v23_whampoa_general_staff_idea
+			army_experience = 35
+			add_doctrine_cost_reduction = { name = DHGE_CHI_v23_whampoa_staff_college cost_reduction = 0.50 uses = 2 category = land_doctrine }
+			add_to_variable = { DHGE_dyn_CHI_org = 0.04 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.06 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_provincial_patronage_bureau
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_vanguard
+		x = 18
+		y = 0
+		cost = 35
+		available_if_capitulated = yes
+		ai_will_do = {
+			factor = 35
+		}
+		select_effect = {
+			country_event = { id = DHGE_v230_cps.3 days = 7 }
+		}
+		completion_reward = {
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_admin_cap = 10 }
+			DHGE_pat_refresh_hysteresis_effect = yes
+			add_political_power = 50
+			add_power_balance_value = { id = DHGE_bop_CHI value = 0.05 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_pat_east_yangtze
+		icon = GFX_CHI_Coerce_Shanghai_Merchants
+		x = 16
+		y = 1
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_provincial_patronage_bureau }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_r3 = 14 }
+			add_to_variable = { DHGE_pat_admin_cap = 4 }
+			DHGE_pat_refresh_hysteresis_effect = yes
+			if = { limit = { 613 = { is_controlled_by = ROOT } } 613 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_dyn_CHI_fabi_eff = 0.03 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.04 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_pat_central_hubei
+		icon = GFX_GENERIC_Road_Construction
+		x = 18
+		y = 1
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_provincial_patronage_bureau }
+		ai_will_do = {
+			factor = 28
+		}
+		completion_reward = {
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_r4 = 14 }
+			add_to_variable = { DHGE_pat_admin_cap = 4 }
+			DHGE_pat_refresh_hysteresis_effect = yes
+			if = { limit = { 620 = { is_controlled_by = ROOT } } 620 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_dyn_CHI_stab = 0.02 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = -0.04 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_pat_north_beiping
+		icon = GFX_CHI_Defense_of_the_Great_Wall
+		x = 20
+		y = 1
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_provincial_patronage_bureau }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_r2 = 14 }
+			DHGE_pat_refresh_hysteresis_effect = yes
+			if = { limit = { country_exists = SHX } SHX = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			add_to_variable = { DHGE_dyn_CHI_war_ent = 0.04 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = 0.04 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_pat_south_liangguang
+		icon = GFX_GENERIC_Economic_Cooperation
+		x = 16
+		y = 2
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_pat_east_yangtze }
+		ai_will_do = {
+			factor = 26
+		}
+		completion_reward = {
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_r5 = 14 }
+			DHGE_pat_refresh_hysteresis_effect = yes
+			if = { limit = { country_exists = GXC } GXC = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			if = { limit = { country_exists = GND } GND = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			add_manpower = 35000
+			add_power_balance_value = { id = DHGE_bop_CHI value = 0.04 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_pat_southwest_bastion
+		icon = GFX_goal_generic_fortify_city
+		x = 18
+		y = 2
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_pat_central_hubei }
+		ai_will_do = {
+			factor = 30
+		}
+		completion_reward = {
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_r6 = 14 }
+			DHGE_pat_refresh_hysteresis_effect = yes
+			if = { limit = { country_exists = YUN } YUN = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			if = { limit = { country_exists = SCP } SCP = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			add_to_variable = { DHGE_dyn_CHI_war_rec = 0.04 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = 0.04 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_pat_northwest_frontier
+		icon = GFX_goal_generic_improve_relations
+		x = 20
+		y = 2
+		cost = 42
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_pat_north_beiping }
+		ai_will_do = {
+			factor = 26
+		}
+		completion_reward = {
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_r7 = 14 }
+			DHGE_pat_refresh_hysteresis_effect = yes
+			if = { limit = { country_exists = GSU } GSU = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			if = { limit = { country_exists = QIH } QIH = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			if = { limit = { country_exists = NXA } NXA = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			if = { limit = { country_exists = XIJ } XIJ = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			add_to_variable = { DHGE_dyn_CHI_war_org = 0.03 }
+			add_power_balance_value = { id = DHGE_bop_CHI value = 0.04 }
+		}
+	}
+
+	focus = {
+		id = DHGE_CHI_v23_pat_northeast_recovery
+		icon = GFX_CHI_Minzu
+		text_icon = DHGE_style_vanguard
+		x = 18
+		y = 3
+		cost = 49
+		available_if_capitulated = yes
+		prerequisite = { focus = DHGE_CHI_v23_pat_south_liangguang }
+		prerequisite = { focus = DHGE_CHI_v23_pat_southwest_bastion }
+		prerequisite = { focus = DHGE_CHI_v23_pat_northwest_frontier }
+		ai_will_do = {
+			factor = 36
+		}
+		completion_reward = {
+			DHGE_pat_init_effect = yes
+			add_to_variable = { DHGE_pat_r1 = 16 }
+			add_to_variable = { DHGE_pat_admin_cap = 8 }
+			set_temp_variable = { DHGE_pat_delta = 6 }
+			DHGE_pat_shift_all_effect = yes
+			add_ideas = DHGE_CHI_v23_seven_regions_charter_idea
+			add_war_support = 0.05
+			add_to_variable = { DHGE_dyn_CHI_pp = 0.05 }
+		}
+	}
 }

@@ -1,685 +1,36 @@
 #!gfx:interface\_Goals.gfx
-# M2+ Brown Revolution Dedicated Focus Tree (loaded via GER_The_Brown_Revolution)
-# Stage 3A (Part 1): Pillar 1 Politics (18, x=0..8) + Pillar 2 Economy (16, x=10..16) + Pillar 3 Military (18, x=18..24) = 52 focuses
-# Stage 3B (Part 2) extends cleanly into x=26..40 (Expansion 18 + Diplomacy/Commissariats 16 = 86 total).
-# All costs are in days (DH NDefines.NFocus.FOCUS_POINT_DAYS = 1).
+# Darkest Hour: Shattered Dawn (v2.3.0) — Rohm / SA Second Revolution Unified Single-Tree Focus Architecture
+# Permanent National Spine (x = 0..20): Volksgemeinschaft Corporatist Industry, People's Militia SA-Army, Air & Naval Wings
+# Dynamic Era Panel (x = 22..44, allow_branch + offset + mark_focus_tree_layout_dirty, 0 keep_completed = no):
+#   Phase 1 (y = 0..7):  1933-1936 Second Revolution Purges, Leadership Struggle & Breaking Versailles
+#   Phase 2 (y = 8..15): 1936-1939 Revolutionary Foreign Office & Strasserist Anti-Capitalism vs Rohm Revolutionary Army
+#   Phase 3 (y = 16..20): 1939-1944 Continental Revolutionary War & Total Mobilization
+#   Phase 4 (y = 21..25): 1945+ Continental Syndicate Order & Cold War Bridge
 
 focus_tree = {
 	id = DHGE_GER_brown_revolution
 	country = {
 		factor = 0
 	}
-	continuous_focus_position = { x = 4500 y = 900 }
 	default = no
+	continuous_focus_position = { x = 100 y = 2700 }
 
-	# ==========================================================================
-	# PILLAR 1: POLITICS — REGIME CONSOLIDATION & 3-WAY LEADERSHIP STRUGGLE (18)
-	# x in [0, 8], y in [0, 6]
-	# ==========================================================================
-
-	focus = {
-		id = DHGE_sa_secure_the_chancellery
-		icon = GFX_GER_Day_of_the_Rope
-		x = 4
-		y = 0
-		cost = 21
-		ai_will_do = { factor = 90 }
-		continue_if_invalid = yes
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-		}
-		completion_reward = {
-			# DHGE_V12_CABINET
-			activate_advisor = GER_Ernst_Rohm_CoStaff
-			activate_advisor = GER_Gregor_Strasser_Deputy
-			add_stability = 0.05
-			add_political_power = 50
-			DHGE_sa_init_power_balance_effect = yes
-			add_to_variable = { DHGE_sa_bal_sa = 5 }
-			add_to_variable = { DHGE_sa_bal_party = 5 }
-			DHGE_sa_clamp_balance_effect = yes
-			hidden_effect = {
-				DHGE_sa_ensure_rohm_leader_effect = yes
-			}
-			country_event = { id = DHGE_sa.11 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 3 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_mefo_debt = 2 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			set_variable = { DHGE_content_recommended_profile = 2 }
-			set_variable = { DHGE_content_recommended_war_year = 1939 }
-			set_variable = { DHGE_content_war_urgency_bias = 10 }
-			set_country_flag = DHGE_ai_stance_GER_west_first
-			country_event = { id = DHGE_v3_core.31 days = 3 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_day_of_the_rope
-		icon = GFX_GER_The_Brown_Revolution
-		prerequisite = { focus = DHGE_sa_secure_the_chancellery }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = -2
-		y = 1
-		cost = 35
-		ai_will_do = { factor = 60 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			if = {
-				limit = { has_idea = DHGE_sa_revolutionary_turmoil }
-				swap_ideas = {
-					remove_idea = DHGE_sa_revolutionary_turmoil
-					add_idea = DHGE_sa_iron_order
-				}
-			}
-			else = {
-				add_ideas = DHGE_sa_iron_order
-			}
-			set_temp_variable = { reserve_or_militia_id = 11 }
-			remove_possible_reserve_or_militia_effect = yes
-			add_to_variable = { DHGE_sa_bal_sa = 10 }
-			DHGE_sa_clamp_balance_effect = yes
-			country_event = { id = DHGE_sa.15 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-			subtract_from_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-			subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_new_party_chancellor
-		icon = GFX_GER_New_Party_Chancellor
-		prerequisite = { focus = DHGE_sa_secure_the_chancellery }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 2
-		y = 1
-		cost = 35
-		ai_will_do = { factor = 55 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			add_political_power = 75
-			add_ideas = DHGE_sa_party_chancellery
-			set_temp_variable = { faction_id = 30 }
-			set_temp_variable = { loyalty_to_add = 15 }
-			change_faction_loyalty = yes
-			add_to_variable = { DHGE_sa_bal_party = 10 }
-			DHGE_sa_clamp_balance_effect = yes
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-			subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_rearm_index = 1 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_rohm_supremacy
-		icon = GFX_GENERIC_Ideology_Legionarism
-		prerequisite = { focus = DHGE_sa_day_of_the_rope }
-		mutually_exclusive = {
-			focus = DHGE_sa_strasser_ascendancy
-			focus = DHGE_sa_otto_black_front
-		}
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = -4
-		y = 2
-		cost = 35
-		available = {
-			has_country_flag = DHGE_sa_coup_active
-		}
-		ai_will_do = {
-			factor = 55
-		}
-		continue_if_invalid = yes
-
-		completion_reward = {
-			# DHGE_V12_CABINET
-			activate_advisor = GER_Ernst_Rohm_CoStaff
-			activate_advisor = DHGE_sa_edmund_heines_mos
-			set_country_flag = DHGE_sa_rohm_leader
-			add_ideas = DHGE_sa_rohm_state
-			set_temp_variable = { faction_id = 16 }
-			set_temp_variable = { influence_to_add = 15 }
-			change_faction_influence = yes
-			set_temp_variable = { faction_id = 16 }
-			set_temp_variable = { loyalty_to_add = 15 }
-			change_faction_loyalty = yes
-			add_to_variable = { DHGE_sa_bal_sa = 15 }
-			add_to_variable = { DHGE_sa_bal_army = -5 }
-			DHGE_sa_clamp_balance_effect = yes
-			add_field_marshal_role = {
-				character = GER_Ernst_Rohm
-				traits = {
-					offensive_doctrine
-					politically_connected
-					aggressive_assaulter
-				}
-				skill = 4
-				attack_skill = 4
-				defense_skill = 2
-				planning_skill = 3
-				logistics_skill = 3
-			}
-			country_event = { id = DHGE_sa.13 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 2 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-			country_event = { id = DHGE_v3_core.34 days = 3 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_strasser_ascendancy
-		icon = GFX_GENERIC_Meeting_with_the_Comintern
-		prerequisite = { focus = DHGE_sa_day_of_the_rope focus = DHGE_sa_new_party_chancellor }
-		mutually_exclusive = {
-			focus = DHGE_sa_rohm_supremacy
-			focus = DHGE_sa_otto_black_front
-		}
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 0
-		y = 2
-		cost = 35
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_GER_sa_strasser_tt
-					has_country_flag = DHGE_unlock_GER_sa_strasser
-				}
-				AND = {
-					check_variable = { DHGE_sa_bal_sa > 55 }
-					has_stability > 0.45
-				}
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1933.9.1 }
-					}
-				}
-			}
-		}
-		ai_will_do = {
-			factor = 25
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_GER_sa_strasser }
-		}
-		continue_if_invalid = yes
-
-		completion_reward = {
-			# DHGE_V12_CABINET
-			activate_advisor = GER_Gregor_Strasser_Deputy
-			activate_advisor = GER_Gregor_Strasser_AM
-			set_country_flag = DHGE_sa_strasser_leader
-			set_country_flag = DHGE_sa_leader_normalized
-			set_portraits = {
-				character = GER_Gregor_Strasser
-				civilian = { large = "GFX_P_GER_Gregor_Strasser_0" }
-			}
-			if = { limit = { GER_Gregor_Strasser = { can_be_country_leader = yes } } promote_character = { character = GER_Gregor_Strasser ideology = strasserism } } else = { add_country_leader_role = {
-				character = GER_Gregor_Strasser
-				promote_leader = yes
-				country_leader = {
-					ideology = strasserism
-					desc = DHGE_sa_strasser_leader_desc
-					traits = {
-						POSITION_Reichskanzler
-						SUBIDEOLOGY_Strasserism
-						L_Revolutionary_Leader
-					}
-				}
-			} }
-			add_ideas = DHGE_sa_strasser_state
-			set_temp_variable = { faction_id = 29 }
-			set_temp_variable = { loyalty_to_add = 15 }
-			change_faction_loyalty = yes
-			add_to_variable = { DHGE_sa_bal_party = 15 }
-			add_to_variable = { DHGE_sa_bal_army = 5 }
-			DHGE_sa_clamp_balance_effect = yes
-			country_event = { id = DHGE_sa.14 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-			add_to_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			subtract_from_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_otto_black_front
-		icon = GFX_GER_Empower_the_Junkers
-		prerequisite = { focus = DHGE_sa_new_party_chancellor }
-		mutually_exclusive = {
-			focus = DHGE_sa_rohm_supremacy
-			focus = DHGE_sa_strasser_ascendancy
-		}
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 4
-		y = 2
-		cost = 35
-		available = {
-			OR = {
-				custom_trigger_tooltip = {
-					tooltip = DHGE_unlock_GER_sa_otto_tt
-					has_country_flag = DHGE_unlock_GER_sa_otto
-				}
-				AND = {
-					check_variable = { DHGE_sa_bal_army < 40 }
-					date > 1934.6.1
-				}
-				hidden_trigger = {
-					is_ai = yes
-					OR = {
-						AND = { is_historical_focus_on = no date > 1933.9.1 }
-					}
-				}
-			}
-		}
-		ai_will_do = {
-			factor = 12
-			modifier = { factor = 5 has_country_flag = DHGE_unlock_GER_sa_otto }
-		}
-		continue_if_invalid = yes
-
-		completion_reward = {
-			# DHGE_V12_CABINET
-			deactivate_advisor = GER_Gregor_Strasser_Deputy
-			activate_advisor = DHGE_sa_otto_strasser_deputy
-			activate_advisor = DHGE_sa_herbert_blank_fm
-			set_country_flag = DHGE_sa_otto_leader
-			set_country_flag = DHGE_sa_leader_normalized
-			if = { limit = { DHGE_sa_otto_strasser = { can_be_country_leader = yes } } promote_character = { character = DHGE_sa_otto_strasser ideology = strasserism } } else = { add_country_leader_role = {
-				character = DHGE_sa_otto_strasser
-				promote_leader = yes
-				country_leader = {
-					ideology = strasserism
-					desc = DHGE_sa_otto_leader_desc
-					traits = {
-						POSITION_Reichskanzler
-						SUBIDEOLOGY_Strasserism
-						L_Revolutionary_Leader
-					}
-				}
-			} }
-			add_ideas = DHGE_sa_black_front_state
-			add_to_variable = { DHGE_sa_bal_party = 15 }
-			add_to_variable = { DHGE_sa_bal_army = -10 }
-			DHGE_sa_clamp_balance_effect = yes
-			country_event = { id = DHGE_sa.28 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 2 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_sturmstaat_decree
-		icon = GFX_GER_Establish_the_Bundesrepublik
-		prerequisite = { focus = DHGE_sa_rohm_supremacy }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = -4
-		y = 3
-		cost = 35
-		ai_will_do = { factor = 40 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			add_ideas = DHGE_sa_sturmstaat_spirit
-			add_to_variable = { DHGE_sa_bal_sa = 10 }
-			DHGE_sa_clamp_balance_effect = yes
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 3 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_mefo_debt = 2 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			country_event = { id = DHGE_v3_core.37 days = 3 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_purge_old_fighters
-		icon = GFX_GENERIC_Purge_the_Old_Guard
-		prerequisite = { focus = DHGE_sa_rohm_supremacy focus = DHGE_sa_strasser_ascendancy }
-		mutually_exclusive = { focus = DHGE_sa_forgive_old_fighters }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = -2
-		y = 3
-		cost = 35
-		ai_will_do = { factor = 18 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			add_political_power = 60
-			add_ideas = DHGE_sa_ideological_purity
-			set_temp_variable = { faction_id = 16 }
-			set_temp_variable = { loyalty_to_add = 10 }
-			change_faction_loyalty = yes
-			country_event = { id = DHGE_sa.16 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-			subtract_from_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-			subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_forgive_old_fighters
-		icon = GFX_GER_Forgive_the_Alter_Kampfer
-		prerequisite = { focus = DHGE_sa_rohm_supremacy focus = DHGE_sa_strasser_ascendancy focus = DHGE_sa_otto_black_front }
-		mutually_exclusive = { focus = DHGE_sa_purge_old_fighters }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 0
-		y = 3
-		cost = 35
-		ai_will_do = { factor = 35 }
-		continue_if_invalid = yes
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		}
-		completion_reward = {
-			add_stability = 0.05
-			add_ideas = DHGE_sa_broad_front_unity
-			set_temp_variable = { faction_id = 29 }
-			set_temp_variable = { loyalty_to_add = 15 }
-			change_faction_loyalty = yes
-			country_event = { id = DHGE_sa.16 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-			subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_rearm_index = 1 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_black_front_councils
-		icon = GFX_GER_A_Workers_Struggle
-		prerequisite = { focus = DHGE_sa_otto_black_front }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 4
-		y = 3
-		cost = 35
-		ai_will_do = { factor = 30 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			add_ideas = DHGE_sa_black_front_councils_spirit
-			add_to_variable = { DHGE_sa_bal_party = 10 }
-			DHGE_sa_clamp_balance_effect = yes
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 2 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-			country_event = { id = DHGE_v3_core.40 days = 3 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_revolutionary_youth
-		icon = GFX_GER_A_Union_of_Equals
-		prerequisite = { focus = DHGE_sa_sturmstaat_decree focus = DHGE_sa_purge_old_fighters }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = -4
-		y = 4
-		cost = 35
-		ai_will_do = { factor = 30 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			if = {
-				limit = { has_idea = GER_Hitler_Youth }
-				swap_ideas = {
-					remove_idea = GER_Hitler_Youth
-					add_idea = DHGE_sa_revolutionary_youth_spirit
-				}
-			}
-			else = {
-				add_ideas = DHGE_sa_revolutionary_youth_spirit
-			}
-			add_manpower = 25000
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-			add_to_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			subtract_from_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_the_hangman_apparatus
-		icon = GFX_GER_The_Hangman
-		prerequisite = { focus = DHGE_sa_purge_old_fighters focus = DHGE_sa_forgive_old_fighters }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = -2
-		y = 4
-		cost = 42
-		ai_will_do = { factor = 28 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			# DHGE_V12_CABINET
-			activate_advisor = DHGE_sa_karl_ernst_hoi
-			activate_advisor = DHGE_sa_walter_stennes_coarmy
-			add_ideas = DHGE_sa_security_committee
-			add_tech_bonus = {
-				name = DHGE_sa_the_hangman_apparatus
-				bonus = 0.5
-				uses = 1
-				category = military_police_tech
-			}
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 2 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_strasser_goebbels_doctrine
-		icon = GFX_GER_Strasser_Goebbels_Doctrine
-		prerequisite = { focus = DHGE_sa_strasser_ascendancy focus = DHGE_sa_forgive_old_fighters }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 0
-		y = 4
-		cost = 42
-		ai_will_do = { factor = 32 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			# DHGE_V12_CABINET
-			activate_advisor = GER_Joseph_Goebbels_MoS
-			activate_advisor = GER_Joseph_Goebbels_FM
-			add_war_support = 0.06
-			add_popularity = {
-				ideology = fascist
-				popularity = 0.08
-			}
-			add_ideas = DHGE_sa_revolutionary_propaganda
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 3 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_mefo_debt = 2 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			country_event = { id = DHGE_v3_core.43 days = 3 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_break_reactionary_bureaucracy
-		icon = GFX_GER_Lesson_of_the_Weltkrieg
-		prerequisite = { focus = DHGE_sa_black_front_councils }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 4
-		y = 4
-		cost = 42
-		ai_will_do = { factor = 25 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			add_ideas = DHGE_sa_anti_reactionary_state
-			set_temp_variable = { faction_id = 30 }
-			set_temp_variable = { loyalty_to_add = 10 }
-			change_faction_loyalty = yes
-			country_event = { id = DHGE_sa.29 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
-			subtract_from_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-			subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_nation_in_brownshirts
-		icon = GFX_GENERIC_Ideology_Military_Dictatorship
-		prerequisite = { focus = DHGE_sa_revolutionary_youth }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = -4
-		y = 5
-		cost = 42
-		ai_will_do = { factor = 35 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			add_ideas = DHGE_sa_brownshirt_nation
-			add_war_support = 0.05
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-			subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_rearm_index = 1 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_palingenesis_doctrine
-		icon = GFX_GER_Advocate_for_Paligenesis
-		prerequisite = { focus = DHGE_sa_strasser_goebbels_doctrine }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 0
-		y = 5
-		cost = 42
-		ai_will_do = { factor = 30 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			add_ideas = DHGE_sa_palingenesis
-			add_stability = 0.04
-			set_temp_variable = { faction_id = 36 }
-			set_temp_variable = { loyalty_to_add = 10 }
-			change_faction_loyalty = yes
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 2 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-			country_event = { id = DHGE_v3_core.46 days = 3 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_guild_federation_charter
-		icon = GFX_GER_Tripartite_Pact
-		prerequisite = { focus = DHGE_sa_break_reactionary_bureaucracy }
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 4
-		y = 5
-		cost = 42
-		ai_will_do = { factor = 25 }
-		continue_if_invalid = yes
-
-		completion_reward = {
-			add_ideas = DHGE_sa_black_front_charter
-			add_stability = 0.05
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-			add_to_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			subtract_from_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_workers_state_constitution
-		icon = GFX_GENERIC_New_Constitution
-		prerequisite = {
-			focus = DHGE_sa_nation_in_brownshirts
-			focus = DHGE_sa_palingenesis_doctrine
-			focus = DHGE_sa_guild_federation_charter
-		}
-		relative_position_id = DHGE_sa_secure_the_chancellery
-		x = 0
-		y = 6
-		cost = 49
-		ai_will_do = { factor = 50 }
-		continue_if_invalid = yes
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		}
-		completion_reward = {
-			set_country_flag = DHGE_sa_constitution_ratified
-			add_ideas = DHGE_sa_sovereign_workers_state
-			add_political_power = 100
-			country_event = { id = DHGE_sa.30 days = 2 }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 2 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-		}
-	}
-
-	# ==========================================================================
-	# PILLAR 2: ECONOMY — SECOND REVOLUTION INDUSTRIAL & AGRARIAN OVERHAUL (16)
-	# x in [10, 16], y in [0, 6]
-	# ==========================================================================
+	# ===========================================================================
+	# PERMANENT SPINE — ECONOMY, INDUSTRY, AUTOBAHN, ENERGY & RESEARCH (x = 0..8)
+	# ===========================================================================
 
 	focus = {
 		id = DHGE_sa_second_revolution
 		icon = GFX_GER_The_Second_Revolution
-		x = 13
+		text_icon = DHGE_style_crimson
+		x = 4
 		y = 0
 		cost = 28
-		ai_will_do = { factor = 70 }
 		available = {
 			has_completed_focus = DHGE_sa_secure_the_chancellery
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 70 }
 		completion_reward = {
 			add_political_power = 50
 			set_temp_variable = { unemployment_value = -0.02 }
@@ -700,14 +51,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_socialist_outlook
 		icon = GFX_GER_A_Socialist_Outlook
-		prerequisite = { focus = DHGE_sa_second_revolution }
-		relative_position_id = DHGE_sa_second_revolution
-		x = -3
+		text_icon = DHGE_style_crimson
+		x = 0
 		y = 1
 		cost = 35
-		ai_will_do = { factor = 45 }
+		prerequisite = { focus = DHGE_sa_second_revolution }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 45 }
 		completion_reward = {
 			set_temp_variable = { unemployment_value = -0.02 }
 			add_unemployment_effect = yes
@@ -733,16 +83,34 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_labour_front
-		icon = GFX_GER_Strasserist_Labour_Front
-		prerequisite = { focus = DHGE_sa_second_revolution }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 0
+		id = DHGE_sa_v230_corporatist_guild_chambers
+		icon = GFX_GER_Deutsche_Arbeitsfront
+		text_icon = DHGE_style_crimson
+		x = 2
 		y = 1
 		cost = 35
-		ai_will_do = { factor = 45 }
-		continue_if_invalid = yes
+		prerequisite = { focus = DHGE_sa_second_revolution }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			country_event = { id = DHGE_v230_ger_alt.22 days = 5 }
+		}
+		completion_reward = {
+			add_ideas = DHGE_sa_v230_corporatist_guild_chambers_idea
+			add_to_variable = { DHGE_sa_bal_party = 5 }
+			DHGE_sa_clamp_balance_effect = yes
+		}
+	}
 
+	focus = {
+		id = DHGE_sa_labour_front
+		icon = GFX_GER_Strasserist_Labour_Front
+		text_icon = DHGE_style_crimson
+		x = 4
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_sa_second_revolution }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 45 }
 		completion_reward = {
 			# DHGE_V12_CABINET
 			activate_advisor = GER_Robert_Ley_AM
@@ -759,16 +127,31 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_public_credit_bank
-		icon = GFX_GER_Reposition_the_Reichsmark
-		prerequisite = { focus = DHGE_sa_second_revolution }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 3
+		id = DHGE_sa_v230_abolish_department_chains
+		icon = GFX_GENERIC_Dissolve_Small_Corporations
+		text_icon = DHGE_style_crimson
+		x = 6
 		y = 1
 		cost = 35
-		ai_will_do = { factor = 40 }
-		continue_if_invalid = yes
+		prerequisite = { focus = DHGE_sa_second_revolution }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_stability = 0.03
+			add_political_power = 35
+			random_owned_controlled_state = { prioritize = { 54 50 60 1044 } limit = { free_building_slots = { building = industrial_complex size > 0 include_locked = yes } } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		}
+	}
 
+	focus = {
+		id = DHGE_sa_public_credit_bank
+		icon = GFX_GER_Reposition_the_Reichsmark
+		text_icon = DHGE_style_vanguard
+		x = 8
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_sa_second_revolution }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 40 }
 		completion_reward = {
 			set_temp_variable = { money_to_gain = 120 }
 			add_money_with_inflation_included_with_tooltip_effect = yes
@@ -786,15 +169,17 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_nationalize_heavy_industry
 		icon = GFX_GER_Establish_SUTAG
-		prerequisite = { focus = DHGE_sa_socialist_outlook }
-		mutually_exclusive = { focus = DHGE_sa_guild_corporatism }
-		relative_position_id = DHGE_sa_second_revolution
-		x = -3
+		text_icon = DHGE_style_crimson
+		x = 0
 		y = 2
 		cost = 49
-		ai_will_do = { factor = 40 }
+		prerequisite = { focus = DHGE_sa_socialist_outlook }
+		mutually_exclusive = { focus = DHGE_sa_guild_corporatism }
 		continue_if_invalid = yes
-
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
 		completion_reward = {
 			add_ideas = DHGE_sa_nationalization_shock
 			set_temp_variable = { faction_id = 31 }
@@ -826,15 +211,17 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_guild_corporatism
 		icon = GFX_GER_Encourage_Christian_Trade_Unions
-		prerequisite = { focus = DHGE_sa_socialist_outlook focus = DHGE_sa_labour_front }
-		mutually_exclusive = { focus = DHGE_sa_nationalize_heavy_industry }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 0
+		text_icon = DHGE_style_crimson
+		x = 4
 		y = 2
 		cost = 49
-		ai_will_do = { factor = 25 }
+		prerequisite = { focus = DHGE_sa_socialist_outlook focus = DHGE_sa_labour_front }
+		mutually_exclusive = { focus = DHGE_sa_nationalize_heavy_industry }
 		continue_if_invalid = yes
-
+		ai_will_do = {
+			factor = 25
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
+		}
 		completion_reward = {
 			# DHGE_V12_CABINET
 			activate_advisor = DHGE_sa_gottfried_feder_am
@@ -863,14 +250,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_break_junker_estates
 		icon = GFX_GER_Aristocratic_Land_Base
-		prerequisite = { focus = DHGE_sa_labour_front focus = DHGE_sa_public_credit_bank }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 3
+		text_icon = DHGE_style_crimson
+		x = 8
 		y = 2
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_labour_front focus = DHGE_sa_public_credit_bank }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			set_temp_variable = { unemployment_value = -0.03 }
 			add_unemployment_effect = yes
@@ -898,14 +284,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_state_armaments_trust
 		icon = GFX_GER_The_Reichsmarschall
-		prerequisite = { focus = DHGE_sa_nationalize_heavy_industry }
-		relative_position_id = DHGE_sa_second_revolution
-		x = -3
+		text_icon = DHGE_style_vanguard
+		x = 0
 		y = 3
 		cost = 49
-		ai_will_do = { factor = 45 }
+		prerequisite = { focus = DHGE_sa_nationalize_heavy_industry }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 45 }
 		completion_reward = {
 			if = {
 				limit = { has_idea = DHGE_sa_nationalization_shock }
@@ -932,16 +317,33 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_workers_welfare_council
-		icon = GFX_GER_The_Reichstag
-		prerequisite = { focus = DHGE_sa_nationalize_heavy_industry focus = DHGE_sa_guild_corporatism }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 0
+		id = DHGE_sa_v230_anti_trust_expropriation
+		icon = GFX_GENERIC_Nationalize_Industry
+		text_icon = DHGE_style_crimson
+		x = 2
 		y = 3
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_nationalize_heavy_industry focus = DHGE_sa_guild_corporatism }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			add_political_power = -20
+		}
+		completion_reward = {
+			add_ideas = DHGE_sa_v230_anti_trust_expropriation_idea
+			add_resource = { type = steel amount = 12 state = 809 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_workers_welfare_council
+		icon = GFX_GER_The_Reichstag
+		text_icon = DHGE_style_crimson
+		x = 4
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_sa_nationalize_heavy_industry focus = DHGE_sa_guild_corporatism }
 		continue_if_invalid = yes
-		
+		ai_will_do = { factor = 35 }
 		select_effect = {
 			add_political_power = -5
 			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
@@ -968,16 +370,31 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_autarkic_agrarian_front
-		icon = GFX_GER_Blood_and_Soil
-		prerequisite = { focus = DHGE_sa_break_junker_estates }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 3
+		id = DHGE_sa_v230_volksauto_motor_pools
+		icon = GFX_GER_KdF_Wagon
+		text_icon = DHGE_style_vanguard
+		x = 6
 		y = 3
 		cost = 42
-		ai_will_do = { factor = 32 }
-		continue_if_invalid = yes
+		prerequisite = { focus = DHGE_sa_guild_corporatism focus = DHGE_sa_break_junker_estates }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_ideas = DHGE_sa_v230_volksauto_motor_pools_idea
+			random_owned_controlled_state = { prioritize = { 1044 59 64 } limit = { free_building_slots = { building = infrastructure size > 0 include_locked = yes } } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_sa_v230_mot_b bonus = 0.5 uses = 1 category = motorized_equipment }
+		}
+	}
 
+	focus = {
+		id = DHGE_sa_autarkic_agrarian_front
+		icon = GFX_GER_Blood_and_Soil
+		text_icon = DHGE_style_crimson
+		x = 8
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_sa_break_junker_estates }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 32 }
 		completion_reward = {
 			add_ideas = DHGE_sa_agrarian_autarky
 			add_tech_bonus = {
@@ -1004,14 +421,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_ruhr_silesia_arsenal
 		icon = GFX_GER_Rheinmetall_Merger
-		prerequisite = { focus = DHGE_sa_state_armaments_trust focus = DHGE_sa_workers_welfare_council }
-		relative_position_id = DHGE_sa_second_revolution
-		x = -3
+		text_icon = DHGE_style_vanguard
+		x = 0
 		y = 4
 		cost = 49
-		ai_will_do = { factor = 40 }
+		prerequisite = { focus = DHGE_sa_state_armaments_trust focus = DHGE_sa_workers_welfare_council }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 40 }
 		completion_reward = {
 			random_owned_controlled_state = {
 				limit = { is_core_of = ROOT }
@@ -1044,16 +460,30 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_peoples_railways_autobahn
-		icon = GFX_GER_Deutsches_Reichbahn
-		prerequisite = { focus = DHGE_sa_workers_welfare_council }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 0
+		id = DHGE_sa_v230_lignite_power_stations
+		icon = GFX_GENERIC_Electric_Grid
+		text_icon = DHGE_style_crimson
+		x = 2
 		y = 4
 		cost = 42
-		ai_will_do = { factor = 32 }
-		continue_if_invalid = yes
+		prerequisite = { focus = DHGE_sa_v230_anti_trust_expropriation }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			random_owned_controlled_state = { prioritize = { 65 812 67 } limit = { free_building_slots = { building = energy_infrastructure size > 0 include_locked = yes } } add_building_construction = { type = energy_infrastructure level = 1 instant_build = yes } }
+			add_resource = { type = aluminium amount = 10 state = 812 }
+		}
+	}
 
+	focus = {
+		id = DHGE_sa_peoples_railways_autobahn
+		icon = GFX_GER_Deutsches_Reichbahn
+		text_icon = DHGE_style_vanguard
+		x = 4
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_sa_workers_welfare_council }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 32 }
 		completion_reward = {
 			set_temp_variable = { unemployment_value = -0.02 }
 			add_unemployment_effect = yes
@@ -1081,16 +511,33 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_interest_slavery_decree
+		icon = GFX_GENERIC_Tax_the_Rich
+		text_icon = DHGE_style_crimson
+		x = 6
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_sa_v230_volksauto_motor_pools }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_to_variable = { DHGE_ger_mefo_debt = -8 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_inflation = -3 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+			add_political_power = 40
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_synthetic_energy_grid
 		icon = GFX_GER_Coal_Liquefaction
-		prerequisite = { focus = DHGE_sa_autarkic_agrarian_front }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 3
+		text_icon = DHGE_style_vanguard
+		x = 8
 		y = 4
 		cost = 42
-		ai_will_do = { factor = 34 }
+		prerequisite = { focus = DHGE_sa_autarkic_agrarian_front }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 34 }
 		completion_reward = {
 			add_tech_bonus = {
 				name = DHGE_sa_synthetic_energy_grid
@@ -1132,14 +579,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_wartime_rationing_communes
 		icon = GFX_GER_Synchretic_Economics
-		prerequisite = { focus = DHGE_sa_ruhr_silesia_arsenal focus = DHGE_sa_peoples_railways_autobahn }
-		relative_position_id = DHGE_sa_second_revolution
-		x = -2
+		text_icon = DHGE_style_crimson
+		x = 2
 		y = 5
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_ruhr_silesia_arsenal focus = DHGE_sa_peoples_railways_autobahn }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			add_ideas = DHGE_sa_rationing_communes
 		
@@ -1154,14 +600,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_workers_technical_institutes
 		icon = GFX_GER_Reichsverein_zur_Erforschung_des_Universums
-		prerequisite = { focus = DHGE_sa_peoples_railways_autobahn focus = DHGE_sa_synthetic_energy_grid }
-		relative_position_id = DHGE_sa_second_revolution
-		x = 2
+		text_icon = DHGE_style_crimson
+		x = 6
 		y = 5
 		cost = 49
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_peoples_railways_autobahn focus = DHGE_sa_synthetic_energy_grid }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			add_ideas = DHGE_sa_technical_institutes
 			add_tech_bonus = {
@@ -1180,17 +625,31 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_peoples_socialist_economy
-		icon = GFX_GER_Strong_Homefront
-		prerequisite = { focus = DHGE_sa_wartime_rationing_communes }
-		prerequisite = { focus = DHGE_sa_workers_technical_institutes }
-		relative_position_id = DHGE_sa_second_revolution
+		id = DHGE_sa_v230_underground_sturm_works
+		icon = GFX_GER_Underground_Factories
+		text_icon = DHGE_style_vanguard
 		x = 0
 		y = 6
-		cost = 56
-		ai_will_do = { factor = 50 }
-		continue_if_invalid = yes
+		cost = 42
+		prerequisite = { focus = DHGE_sa_ruhr_silesia_arsenal focus = DHGE_sa_wartime_rationing_communes }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			random_owned_controlled_state = { prioritize = { 60 53 66 } limit = { free_building_slots = { building = arms_factory size > 1 include_locked = yes } } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_GER_build = 0.02 }
+		}
+	}
 
+	focus = {
+		id = DHGE_sa_peoples_socialist_economy
+		icon = GFX_GER_Strong_Homefront
+		text_icon = DHGE_style_crimson
+		x = 4
+		y = 6
+		cost = 56
+		prerequisite = { focus = DHGE_sa_wartime_rationing_communes }
+		prerequisite = { focus = DHGE_sa_workers_technical_institutes }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 50 }
 		completion_reward = {
 			add_ideas = DHGE_sa_socialist_powerhouse
 			random_owned_controlled_state = {
@@ -1218,23 +677,145 @@ focus_tree = {
 		}
 	}
 
-	# ==========================================================================
-	# PILLAR 3: MILITARY — GENERAL PURGE, VOLKSHEER & TRI-SERVICE REBUILD (18)
-	# x in [18, 24], y in [0, 6]
-	# ==========================================================================
+	focus = {
+		id = DHGE_sa_v230_peoples_polytechnic_labs
+		icon = GFX_GENERIC_Expand_the_University
+		text_icon = DHGE_style_crimson
+		x = 8
+		y = 6
+		cost = 49
+		prerequisite = { focus = DHGE_sa_synthetic_energy_grid focus = DHGE_sa_workers_technical_institutes }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			add_political_power = -25
+		}
+		completion_reward = {
+			add_research_slot = 1
+			add_tech_bonus = { name = DHGE_sa_v230_ind_b bonus = 0.5 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_f_strasser_guild_apex
+		icon = GFX_GER_Disperse_Military_Industry
+		text_icon = DHGE_style_crimson
+		x = 4
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_sa_peoples_socialist_economy }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 2 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_synthetic_rubber_drive
+		icon = GFX_GER_Coal_Liquefaction
+		text_icon = DHGE_style_vanguard
+		x = 2
+		y = 8
+		cost = 49
+		prerequisite = { focus = DHGE_sa_f_strasser_guild_apex }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			random_owned_controlled_state = { prioritize = { 812 67 809 } limit = { free_building_slots = { building = synthetic_refinery size > 1 include_locked = yes } } add_extra_state_shared_building_slots = 2 add_building_construction = { type = synthetic_refinery level = 2 instant_build = yes } }
+			add_resource = { type = oil amount = 8 state = 812 }
+			add_to_variable = { DHGE_dyn_GER_fuel = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_volkswohlfahrt_clinics
+		icon = GFX_GER_Volkswohlfahrt
+		text_icon = DHGE_style_crimson
+		x = 6
+		y = 8
+		cost = 35
+		prerequisite = { focus = DHGE_sa_f_strasser_guild_apex }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_stability = 0.04
+			add_manpower = 55000
+			add_to_variable = { DHGE_dyn_GER_eff = 0.02 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_central_plan_computer
+		icon = GFX_GER_Plankalkul
+		text_icon = DHGE_style_crimson
+		x = 4
+		y = 9
+		cost = 49
+		prerequisite = { focus = DHGE_sa_v230_synthetic_rubber_drive }
+		prerequisite = { focus = DHGE_sa_v230_volkswohlfahrt_clinics }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_elec_b bonus = 0.65 uses = 2 category = electronics }
+			random_owned_controlled_state = { prioritize = { 64 65 57 } limit = { free_building_slots = { building = industrial_infrastructure size > 0 include_locked = yes } } add_building_construction = { type = industrial_infrastructure level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_GER_ic = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_revolutionary_atomics
+		icon = GFX_GER_Reichsverein_zur_Erforschung_des_Universums
+		text_icon = DHGE_style_vanguard
+		x = 2
+		y = 10
+		cost = 56
+		prerequisite = { focus = DHGE_sa_v230_central_plan_computer }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_nuc_b bonus = 0.75 uses = 2 category = nuclear }
+			add_command_power = 25
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_strasser_economy_triumph
+		icon = GFX_GER_Kraft_durch_Freude
+		text_icon = DHGE_style_crimson
+		x = 6
+		y = 10
+		cost = 63
+		prerequisite = { focus = DHGE_sa_v230_central_plan_computer }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			add_political_power = -25
+		}
+		completion_reward = {
+			add_stability = 0.04
+			random_owned_controlled_state = { prioritize = { 809 65 52 } limit = { free_building_slots = { building = industrial_complex size > 1 include_locked = yes } } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_GER_eff = 0.03 }
+			add_to_variable = { DHGE_dyn_GER_ord_civ = 0.03 }
+		}
+	}
+
+	# ===========================================================================
+	# PERMANENT SPINE — TRI-SERVICE ARMED FORCES: ARMY, AIR & NAVY (x = 10..20)
+	# ===========================================================================
 
 	focus = {
 		id = DHGE_sa_military_question
 		icon = GFX_GER_Reichswehr
-		x = 21
+		text_icon = DHGE_style_vanguard
+		x = 14
 		y = 0
 		cost = 28
-		ai_will_do = { factor = 75 }
 		available = {
 			has_completed_focus = DHGE_sa_secure_the_chancellery
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 75 }
 		completion_reward = {
 			army_experience = 20
 			country_event = { id = DHGE_sa.31 days = 1 }
@@ -1248,17 +829,37 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_sa_peoples_militia_act
+		icon = GFX_GER_Sturmabteilung
+		text_icon = DHGE_style_vanguard
+		x = 10
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_sa_military_question }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			country_event = { id = DHGE_v230_ger_alt.23 days = 5 }
+		}
+		completion_reward = {
+			add_ideas = DHGE_sa_v230_sa_peoples_militia
+			add_manpower = 60000
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_purge_reactionary_generals
 		icon = GFX_GER_Rohms_Private_Army
-		prerequisite = { focus = DHGE_sa_military_question }
-		mutually_exclusive = { focus = DHGE_sa_reconcile_general_staff }
-		relative_position_id = DHGE_sa_military_question
-		x = -2
+		text_icon = DHGE_style_vanguard
+		x = 12
 		y = 1
 		cost = 42
-		ai_will_do = { factor = 45 }
+		prerequisite = { focus = DHGE_sa_military_question }
+		mutually_exclusive = { focus = DHGE_sa_reconcile_general_staff }
 		continue_if_invalid = yes
-		
+		ai_will_do = {
+			factor = 45
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
 		select_effect = {
 			add_political_power = -5
 			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
@@ -1308,15 +909,17 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_reconcile_general_staff
 		icon = GFX_GER_Reward_von_Schleicher
-		prerequisite = { focus = DHGE_sa_military_question }
-		mutually_exclusive = { focus = DHGE_sa_purge_reactionary_generals }
-		relative_position_id = DHGE_sa_military_question
-		x = 2
+		text_icon = DHGE_style_imperial
+		x = 16
 		y = 1
 		cost = 42
-		ai_will_do = { factor = 30 }
+		prerequisite = { focus = DHGE_sa_military_question }
+		mutually_exclusive = { focus = DHGE_sa_purge_reactionary_generals }
 		continue_if_invalid = yes
-
+		ai_will_do = {
+			factor = 30
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
+		}
 		completion_reward = {
 			set_country_flag = DHGE_sa_army_reconciled
 			add_ideas = DHGE_sa_army_concordat
@@ -1359,16 +962,30 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_kuestensturm_yards
+		icon = GFX_GER_Kriegsmarine
+		text_icon = DHGE_style_imperial
+		x = 20
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_sa_military_question }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			navy_experience = 25
+			random_owned_controlled_state = { prioritize = { 58 56 61 } limit = { is_coastal = yes free_building_slots = { building = dockyard size > 1 include_locked = yes } } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_reestablish_freikorps
 		icon = GFX_GER_Reestablish_the_Freikorps
-		prerequisite = { focus = DHGE_sa_purge_reactionary_generals }
-		relative_position_id = DHGE_sa_military_question
-		x = -3
+		text_icon = DHGE_style_vanguard
+		x = 10
 		y = 2
 		cost = 35
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_purge_reactionary_generals }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			if = {
 				limit = { has_idea = DHGE_sa_volksheer_doctrine }
@@ -1403,14 +1020,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_volksheer_commissars
 		icon = GFX_GER_Auf_zum_Marsch
-		prerequisite = { focus = DHGE_sa_purge_reactionary_generals }
-		relative_position_id = DHGE_sa_military_question
-		x = -1
+		text_icon = DHGE_style_vanguard
+		x = 12
 		y = 2
 		cost = 35
-		ai_will_do = { factor = 45 }
+		prerequisite = { focus = DHGE_sa_purge_reactionary_generals }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 45 }
 		completion_reward = {
 			if = {
 				limit = { has_idea = DHGE_sa_officer_purge_aftermath }
@@ -1432,14 +1048,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_reform_oberkommando
 		icon = GFX_GER_Reform_the_Oberkommando
-		prerequisite = { focus = DHGE_sa_purge_reactionary_generals focus = DHGE_sa_reconcile_general_staff }
-		relative_position_id = DHGE_sa_military_question
-		x = 1
+		text_icon = DHGE_style_vanguard
+		x = 14
 		y = 2
 		cost = 42
-		ai_will_do = { factor = 45 }
+		prerequisite = { focus = DHGE_sa_purge_reactionary_generals focus = DHGE_sa_reconcile_general_staff }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 45 }
 		completion_reward = {
 			if = {
 				limit = { has_idea = DHGE_sa_officer_purge_aftermath }
@@ -1465,16 +1080,31 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_sturm_flieger_schools
+		icon = GFX_GENERIC_Flight_School
+		text_icon = DHGE_style_vanguard
+		x = 16
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_sa_purge_reactionary_generals focus = DHGE_sa_reconcile_general_staff }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			air_experience = 25
+			random_owned_controlled_state = { prioritize = { 64 51 52 } limit = { free_building_slots = { building = air_base size > 1 include_locked = yes } } add_building_construction = { type = air_base level = 2 instant_build = yes } }
+			add_tech_bonus = { name = DHGE_sa_v230_cas_b bonus = 0.6 uses = 1 category = cas_bomber }
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_mechanized_spearhead
 		icon = GFX_GER_Panzertruppen
-		prerequisite = { focus = DHGE_sa_reconcile_general_staff }
-		relative_position_id = DHGE_sa_military_question
-		x = 3
+		text_icon = DHGE_style_imperial
+		x = 18
 		y = 2
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_reconcile_general_staff }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			add_ideas = DHGE_sa_armored_spearhead
 			add_tech_bonus = {
@@ -1499,16 +1129,30 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_schnellboot_flotillas
+		icon = GFX_GENERIC_Torpedo_Boat
+		text_icon = DHGE_style_imperial
+		x = 20
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_sa_v230_kuestensturm_yards }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_dd_b bonus = 0.65 uses = 2 category = dd_tech }
+			navy_experience = 15
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_sturm_artillery_doctrine
 		icon = GFX_GER_Mobile_Artillery
-		prerequisite = { focus = DHGE_sa_reestablish_freikorps focus = DHGE_sa_volksheer_commissars }
-		relative_position_id = DHGE_sa_military_question
-		x = -3
+		text_icon = DHGE_style_vanguard
+		x = 10
 		y = 3
 		cost = 35
-		ai_will_do = { factor = 30 }
+		prerequisite = { focus = DHGE_sa_reestablish_freikorps focus = DHGE_sa_volksheer_commissars }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 30 }
 		completion_reward = {
 			army_experience = 20
 			add_tech_bonus = {
@@ -1535,14 +1179,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_mass_motorization
 		icon = GFX_GER_Mechanized_Infantry
-		prerequisite = { focus = DHGE_sa_volksheer_commissars focus = DHGE_sa_reform_oberkommando }
-		relative_position_id = DHGE_sa_military_question
-		x = -1
+		text_icon = DHGE_style_vanguard
+		x = 12
 		y = 3
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_volksheer_commissars focus = DHGE_sa_reform_oberkommando }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			add_ideas = DHGE_sa_motorized_volksheer
 			add_tech_bonus = {
@@ -1568,16 +1211,30 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_sturm_infantry_rifles
+		icon = GFX_GENERIC_Design_Contemporary_Equipment_Standards
+		text_icon = DHGE_style_vanguard
+		x = 14
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_sa_reform_oberkommando }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_inf_b bonus = 0.65 uses = 2 category = infantry_weapons }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 3000 producer = GER }
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_flieger_corps
 		icon = GFX_GER_SA_Flieger
-		prerequisite = { focus = DHGE_sa_reform_oberkommando }
-		relative_position_id = DHGE_sa_military_question
-		x = 1
+		text_icon = DHGE_style_vanguard
+		x = 16
 		y = 3
 		cost = 42
-		ai_will_do = { factor = 28 }
+		prerequisite = { focus = DHGE_sa_reform_oberkommando }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 28 }
 		completion_reward = {
 			air_experience = 25
 			add_ideas = DHGE_sa_flieger_spirit
@@ -1605,14 +1262,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_marine_corps
 		icon = GFX_GER_SA_Marine
-		prerequisite = { focus = DHGE_sa_reform_oberkommando focus = DHGE_sa_mechanized_spearhead }
-		relative_position_id = DHGE_sa_military_question
-		x = 3
+		text_icon = DHGE_style_imperial
+		x = 18
 		y = 3
 		cost = 42
-		ai_will_do = { factor = 25 }
+		prerequisite = { focus = DHGE_sa_reform_oberkommando focus = DHGE_sa_mechanized_spearhead }
 		continue_if_invalid = yes
-		
+		ai_will_do = { factor = 25 }
 		select_effect = {
 			add_political_power = -5
 			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
@@ -1642,16 +1298,30 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_uboot_wolfpacks
+		icon = GFX_GER_Donitz_UBoot_Fleet
+		text_icon = DHGE_style_imperial
+		x = 20
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v230_schnellboot_flotillas }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_ideas = DHGE_sa_v230_kuestensturm_marine
+			add_tech_bonus = { name = DHGE_sa_v230_ss_b bonus = 0.65 uses = 2 category = ss_tech }
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_peoples_militia_forts
 		icon = GFX_GER_Volkssturm
-		prerequisite = { focus = DHGE_sa_sturm_artillery_doctrine }
-		relative_position_id = DHGE_sa_military_question
-		x = -3
+		text_icon = DHGE_style_vanguard
+		x = 10
 		y = 4
 		cost = 35
-		ai_will_do = { factor = 24 }
+		prerequisite = { focus = DHGE_sa_sturm_artillery_doctrine }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 24 }
 		completion_reward = {
 			add_ideas = DHGE_sa_peoples_defense
 			add_tech_bonus = {
@@ -1673,14 +1343,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_revolutionary_panzerkorps
 		icon = GFX_GER_Panzerkorps
-		prerequisite = { focus = DHGE_sa_mass_motorization }
-		relative_position_id = DHGE_sa_military_question
-		x = -1
+		text_icon = DHGE_style_vanguard
+		x = 12
 		y = 4
 		cost = 49
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_mass_motorization }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			army_experience = 30
 			add_tech_bonus = {
@@ -1705,16 +1374,30 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_tactical_air_armada
-		icon = GFX_GER_Frontline_Flight
-		prerequisite = { focus = DHGE_sa_flieger_corps }
-		relative_position_id = DHGE_sa_military_question
-		x = 1
+		id = DHGE_sa_v230_close_air_storm_doctrine
+		icon = GFX_GER_Fw190
+		text_icon = DHGE_style_vanguard
+		x = 14
 		y = 4
 		cost = 42
-		ai_will_do = { factor = 28 }
-		continue_if_invalid = yes
+		prerequisite = { focus = DHGE_sa_flieger_corps }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_ideas = DHGE_sa_v230_sturm_flieger_doctrine
+			add_tech_bonus = { name = DHGE_sa_v230_ftr_b bonus = 0.6 uses = 1 category = light_fighter }
+		}
+	}
 
+	focus = {
+		id = DHGE_sa_tactical_air_armada
+		icon = GFX_GER_Frontline_Flight
+		text_icon = DHGE_style_vanguard
+		x = 16
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_sa_flieger_corps }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 28 }
 		completion_reward = {
 			if = {
 				limit = { has_idea = DHGE_sa_flieger_spirit }
@@ -1744,14 +1427,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_atlantic_raider_fleet
 		icon = GFX_GER_U_Boat_Krieg
-		prerequisite = { focus = DHGE_sa_marine_corps }
-		relative_position_id = DHGE_sa_military_question
-		x = 3
+		text_icon = DHGE_style_imperial
+		x = 18
 		y = 4
 		cost = 42
-		ai_will_do = { factor = 25 }
+		prerequisite = { focus = DHGE_sa_marine_corps }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 25 }
 		completion_reward = {
 			if = {
 				limit = { has_idea = DHGE_sa_marine_spirit }
@@ -1791,16 +1473,30 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_marine_raider_brigades
+		icon = GFX_GENERIC_Marines
+		text_icon = DHGE_style_imperial
+		x = 20
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_sa_marine_corps focus = DHGE_sa_v230_uboot_wolfpacks }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_mar_b bonus = 0.7 uses = 1 category = marine_tech }
+			add_tech_bonus = { name = DHGE_sa_v230_nb_b bonus = 0.6 uses = 1 category = naval_bomber }
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_peoples_total_mobilization
 		icon = GFX_GER_Totalen_Krieg
-		prerequisite = { focus = DHGE_sa_peoples_militia_forts focus = DHGE_sa_revolutionary_panzerkorps }
-		relative_position_id = DHGE_sa_military_question
-		x = -2
+		text_icon = DHGE_style_vanguard
+		x = 12
 		y = 5
 		cost = 49
-		ai_will_do = { factor = 38 }
+		prerequisite = { focus = DHGE_sa_peoples_militia_forts focus = DHGE_sa_revolutionary_panzerkorps }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 38 }
 		completion_reward = {
 			add_ideas = DHGE_sa_total_peoples_war
 			add_manpower = 100000
@@ -1816,14 +1512,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_jet_and_rocket_vanguard
 		icon = GFX_GER_Dusenprojekt
-		prerequisite = { focus = DHGE_sa_tactical_air_armada focus = DHGE_sa_atlantic_raider_fleet }
-		relative_position_id = DHGE_sa_military_question
-		x = 2
+		text_icon = DHGE_style_vanguard
+		x = 16
 		y = 5
 		cost = 49
-		ai_will_do = { factor = 32 }
+		prerequisite = { focus = DHGE_sa_tactical_air_armada focus = DHGE_sa_atlantic_raider_fleet }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 32 }
 		completion_reward = {
 			air_experience = 25
 			add_tech_bonus = {
@@ -1848,17 +1543,31 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_air_raid_flak_towers
+		icon = GFX_GER_Flakabwehr
+		text_icon = DHGE_style_vanguard
+		x = 18
+		y = 5
+		cost = 35
+		prerequisite = { focus = DHGE_sa_tactical_air_armada focus = DHGE_sa_atlantic_raider_fleet }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			random_owned_controlled_state = { prioritize = { 1057 809 1183 } limit = { free_building_slots = { building = anti_air_building size > 0 include_locked = yes } } add_building_construction = { type = anti_air_building level = 1 instant_build = yes } }
+			random_owned_controlled_state = { prioritize = { 1057 809 } limit = { free_building_slots = { building = radar_station size > 0 include_locked = yes } } add_building_construction = { type = radar_station level = 1 instant_build = yes } }
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_invincible_volksheer
 		icon = GFX_GER_Wehrmacht
-		prerequisite = { focus = DHGE_sa_peoples_total_mobilization }
-		prerequisite = { focus = DHGE_sa_jet_and_rocket_vanguard }
-		relative_position_id = DHGE_sa_military_question
-		x = 0
+		text_icon = DHGE_style_vanguard
+		x = 14
 		y = 6
 		cost = 56
-		ai_will_do = { factor = 50 }
+		prerequisite = { focus = DHGE_sa_peoples_total_mobilization }
+		prerequisite = { focus = DHGE_sa_jet_and_rocket_vanguard }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 50 }
 		completion_reward = {
 			add_ideas = DHGE_sa_invincible_volksheer_spirit
 			army_experience = 50
@@ -1872,23 +1581,138 @@ focus_tree = {
 		}
 	}
 
-	# ==========================================================================
-	# PILLAR 4: EXPANSION — ANTI-VERSAILLES STORM & EUROPEAN CAMPAIGNS (18)
-	# x in [26, 32], y in [0, 6]
-	# ==========================================================================
+	focus = {
+		id = DHGE_sa_f_volksheer_general_staff
+		icon = GFX_GER_Found_The_Jano_Automobile_Industry
+		text_icon = DHGE_style_vanguard
+		x = 14
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_sa_invincible_volksheer }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_ideas = DHGE_ger_sa_volksheer_apex
+			army_experience = 35
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
+			add_to_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			subtract_from_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_assault_panzer_divisions
+		icon = GFX_GER_Panther_Panzer
+		text_icon = DHGE_style_vanguard
+		x = 12
+		y = 8
+		cost = 49
+		prerequisite = { focus = DHGE_sa_f_volksheer_general_staff }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_arm_b bonus = 0.75 uses = 2 category = cat_medium_armor }
+			add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_volksjager_jet_program
+		icon = GFX_GER_Volksjager
+		text_icon = DHGE_style_vanguard
+		x = 16
+		y = 8
+		cost = 49
+		prerequisite = { focus = DHGE_sa_f_volksheer_general_staff }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_jet_b bonus = 0.75 uses = 2 category = jet_technology }
+			air_experience = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_rocket_barrage_corps
+		icon = GFX_GER_Vergeltungswaffen
+		text_icon = DHGE_style_vanguard
+		x = 14
+		y = 9
+		cost = 56
+		prerequisite = { focus = DHGE_sa_v230_assault_panzer_divisions }
+		prerequisite = { focus = DHGE_sa_v230_volksjager_jet_program }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_rkt_b bonus = 0.75 uses = 2 category = rocketry }
+			add_to_variable = { DHGE_dyn_GER_doc_atk = 0.03 }
+			add_command_power = 35
+		}
+	}
+
+	# ===========================================================================
+	# DYNAMIC ERA PHASE 1 — 1933-1936 CONSOLIDATION & VERSAILLES REVISION (x = 22..44, y = 0..7)
+	# ===========================================================================
+
+	focus = {
+		id = DHGE_sa_secure_the_chancellery
+		icon = GFX_GER_Day_of_the_Rope
+		text_icon = DHGE_style_vanguard
+		x = 26
+		y = 0
+		cost = 21
+		continue_if_invalid = yes
+		ai_will_do = { factor = 90 }
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
+			country_event = { id = DHGE_v230_ger_alt.21 days = 5 }
+		}
+		completion_reward = {
+			# DHGE_V12_CABINET
+			activate_advisor = GER_Ernst_Rohm_CoStaff
+			activate_advisor = GER_Gregor_Strasser_Deputy
+			add_stability = 0.05
+			add_political_power = 50
+			DHGE_sa_init_power_balance_effect = yes
+			add_to_variable = { DHGE_sa_bal_sa = 5 }
+			add_to_variable = { DHGE_sa_bal_party = 5 }
+			DHGE_sa_clamp_balance_effect = yes
+			hidden_effect = {
+				DHGE_sa_ensure_rohm_leader_effect = yes
+			}
+			country_event = { id = DHGE_sa.11 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 3 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_mefo_debt = 2 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			set_variable = { DHGE_content_recommended_profile = 2 }
+			set_variable = { DHGE_content_recommended_war_year = 1939 }
+			set_variable = { DHGE_content_war_urgency_bias = 10 }
+			set_country_flag = DHGE_ai_stance_GER_west_first
+			country_event = { id = DHGE_v3_core.31 days = 3 }
+			set_country_flag = DHGE_sa_phase2_open
+			DHGE_refresh_coalition_strip_effect = yes
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
 
 	focus = {
 		id = DHGE_sa_break_versailles_chains
 		icon = GFX_GER_Renounce_the_Disarmament_Clauses
-		x = 29
+		text_icon = DHGE_style_vanguard
+		x = 38
 		y = 0
 		cost = 28
-		ai_will_do = { factor = 70 }
 		available = {
 			has_completed_focus = DHGE_sa_secure_the_chancellery
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 70 }
+		select_effect = {
+			DHGE_crisis_start_2_rhineland_effect = yes
+		}
 		completion_reward = {
 			add_war_support = 0.05
 			add_political_power = 50
@@ -1903,16 +1727,94 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_storm_the_saar
-		icon = GFX_GER_Storm_The_Saar
-		prerequisite = { focus = DHGE_sa_break_versailles_chains }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = -3
+		id = DHGE_sa_day_of_the_rope
+		icon = GFX_GER_The_Brown_Revolution
+		text_icon = DHGE_style_vanguard
+		x = 24
 		y = 1
 		cost = 35
-		ai_will_do = { factor = 40 }
+		prerequisite = { focus = DHGE_sa_secure_the_chancellery }
 		continue_if_invalid = yes
+		ai_will_do = { factor = 60 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = DHGE_sa_revolutionary_turmoil }
+				swap_ideas = {
+					remove_idea = DHGE_sa_revolutionary_turmoil
+					add_idea = DHGE_sa_iron_order
+				}
+			}
+			else = {
+				add_ideas = DHGE_sa_iron_order
+			}
+			set_temp_variable = { reserve_or_militia_id = 11 }
+			remove_possible_reserve_or_militia_effect = yes
+			add_to_variable = { DHGE_sa_bal_sa = 10 }
+			DHGE_sa_clamp_balance_effect = yes
+			country_event = { id = DHGE_sa.15 days = 2 }
 		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
+			subtract_from_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+			subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_new_party_chancellor
+		icon = GFX_GER_New_Party_Chancellor
+		text_icon = DHGE_style_crimson
+		x = 28
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_sa_secure_the_chancellery }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 55 }
+		completion_reward = {
+			add_political_power = 75
+			add_ideas = DHGE_sa_party_chancellery
+			set_temp_variable = { faction_id = 30 }
+			set_temp_variable = { loyalty_to_add = 15 }
+			change_faction_loyalty = yes
+			add_to_variable = { DHGE_sa_bal_party = 10 }
+			DHGE_sa_clamp_balance_effect = yes
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+			subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_rearm_index = 1 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_ss_liquidation_tribunals
+		icon = GFX_GER_Night_of_the_Long_Knives
+		text_icon = DHGE_style_vanguard
+		x = 32
+		y = 1
+		cost = 28
+		prerequisite = { focus = DHGE_sa_secure_the_chancellery }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_stability = 0.03
+			add_to_variable = { DHGE_sa_bal_sa = 8 }
+			DHGE_sa_clamp_balance_effect = yes
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_storm_the_saar
+		icon = GFX_GER_Storm_The_Saar
+		text_icon = DHGE_style_vanguard
+		x = 34
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_sa_break_versailles_chains }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 40 }
 		select_effect = {
 			add_political_power = -5
 			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
@@ -1938,17 +1840,16 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_rhineland_march
 		icon = GFX_GER_Rhineland_Remilitarization
-		prerequisite = { focus = DHGE_sa_break_versailles_chains }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 0
+		text_icon = DHGE_style_vanguard
+		x = 38
 		y = 1
 		cost = 35
-		ai_will_do = { factor = 55 }
+		prerequisite = { focus = DHGE_sa_break_versailles_chains }
 		available = {
 			date > 1935.6.1
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 55 }
 		completion_reward = {
 			add_political_power = 75
 			army_experience = 15
@@ -1969,14 +1870,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_nationalist_movement
 		icon = GFX_GER_Nationalist_Movement
-		prerequisite = { focus = DHGE_sa_break_versailles_chains }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 3
+		text_icon = DHGE_style_vanguard
+		x = 42
 		y = 1
 		cost = 35
-		ai_will_do = { factor = 38 }
+		prerequisite = { focus = DHGE_sa_break_versailles_chains }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 38 }
 		completion_reward = {
 			add_war_support = 0.05
 			add_ideas = DHGE_sa_pan_german_fervor
@@ -1990,16 +1890,259 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_westwall_bulwark
-		icon = GFX_GER_Westwall
-		prerequisite = { focus = DHGE_sa_storm_the_saar focus = DHGE_sa_rhineland_march }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = -3
+		id = DHGE_sa_v230_iberian_storm_legion
+		icon = GFX_GER_Auf_zum_Marsch
+		text_icon = DHGE_style_vanguard
+		x = 44
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_sa_break_versailles_chains }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			DHGE_crisis_start_3_spain_effect = yes
+		}
+		completion_reward = {
+			army_experience = 25
+			air_experience = 20
+			add_war_support = 0.04
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_rohm_supremacy
+		icon = GFX_GENERIC_Ideology_Legionarism
+		text_icon = DHGE_style_vanguard
+		x = 22
 		y = 2
 		cost = 35
-		ai_will_do = { factor = 30 }
+		prerequisite = { focus = DHGE_sa_day_of_the_rope }
+		mutually_exclusive = {
+			focus = DHGE_sa_strasser_ascendancy
+			focus = DHGE_sa_otto_black_front
+		}
+		available = {
+			has_country_flag = DHGE_sa_coup_active
+		}
 		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 55
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			# DHGE_V12_CABINET
+			activate_advisor = GER_Ernst_Rohm_CoStaff
+			activate_advisor = DHGE_sa_edmund_heines_mos
+			set_country_flag = DHGE_sa_rohm_leader
+			add_ideas = DHGE_sa_rohm_state
+			set_temp_variable = { faction_id = 16 }
+			set_temp_variable = { influence_to_add = 15 }
+			change_faction_influence = yes
+			set_temp_variable = { faction_id = 16 }
+			set_temp_variable = { loyalty_to_add = 15 }
+			change_faction_loyalty = yes
+			add_to_variable = { DHGE_sa_bal_sa = 15 }
+			add_to_variable = { DHGE_sa_bal_army = -5 }
+			DHGE_sa_clamp_balance_effect = yes
+			add_field_marshal_role = {
+				character = GER_Ernst_Rohm
+				traits = {
+					offensive_doctrine
+					politically_connected
+					aggressive_assaulter
+				}
+				skill = 4
+				attack_skill = 4
+				defense_skill = 2
+				planning_skill = 3
+				logistics_skill = 3
+			}
+			country_event = { id = DHGE_sa.13 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 2 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.34 days = 3 }
+		}
+	}
 
+	focus = {
+		id = DHGE_sa_strasser_ascendancy
+		icon = GFX_GENERIC_Meeting_with_the_Comintern
+		text_icon = DHGE_style_crimson
+		x = 26
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_sa_day_of_the_rope focus = DHGE_sa_new_party_chancellor }
+		mutually_exclusive = {
+			focus = DHGE_sa_rohm_supremacy
+			focus = DHGE_sa_otto_black_front
+		}
+		available = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = DHGE_unlock_GER_sa_strasser_tt
+					has_country_flag = DHGE_unlock_GER_sa_strasser
+				}
+				AND = {
+					check_variable = { DHGE_sa_bal_sa > 55 }
+					has_stability > 0.45
+				}
+				hidden_trigger = {
+					is_ai = yes
+					OR = {
+						AND = { is_historical_focus_on = no date > 1933.9.1 }
+					}
+				}
+			}
+		}
+		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 25
+			modifier = { factor = 5 has_country_flag = DHGE_unlock_GER_sa_strasser }
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			# DHGE_V12_CABINET
+			activate_advisor = GER_Gregor_Strasser_Deputy
+			activate_advisor = GER_Gregor_Strasser_AM
+			set_country_flag = DHGE_sa_strasser_leader
+			set_country_flag = DHGE_sa_leader_normalized
+			set_portraits = {
+				character = GER_Gregor_Strasser
+				civilian = { large = "GFX_P_GER_Gregor_Strasser_0" }
+			}
+			if = { limit = { GER_Gregor_Strasser = { can_be_country_leader = yes } } promote_character = { character = GER_Gregor_Strasser ideology = strasserism } } else = { add_country_leader_role = {
+				character = GER_Gregor_Strasser
+				promote_leader = yes
+				country_leader = {
+					ideology = strasserism
+					desc = DHGE_sa_strasser_leader_desc
+					traits = {
+						POSITION_Reichskanzler
+						SUBIDEOLOGY_Strasserism
+						L_Revolutionary_Leader
+					}
+				}
+			} }
+			add_ideas = DHGE_sa_strasser_state
+			set_temp_variable = { faction_id = 29 }
+			set_temp_variable = { loyalty_to_add = 15 }
+			change_faction_loyalty = yes
+			add_to_variable = { DHGE_sa_bal_party = 15 }
+			add_to_variable = { DHGE_sa_bal_army = 5 }
+			DHGE_sa_clamp_balance_effect = yes
+			country_event = { id = DHGE_sa.14 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
+			add_to_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			subtract_from_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_otto_black_front
+		icon = GFX_GER_Empower_the_Junkers
+		text_icon = DHGE_style_crimson
+		x = 30
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_sa_new_party_chancellor }
+		mutually_exclusive = {
+			focus = DHGE_sa_rohm_supremacy
+			focus = DHGE_sa_strasser_ascendancy
+		}
+		available = {
+			OR = {
+				custom_trigger_tooltip = {
+					tooltip = DHGE_unlock_GER_sa_otto_tt
+					has_country_flag = DHGE_unlock_GER_sa_otto
+				}
+				AND = {
+					check_variable = { DHGE_sa_bal_army < 40 }
+					date > 1934.6.1
+				}
+				hidden_trigger = {
+					is_ai = yes
+					OR = {
+						AND = { is_historical_focus_on = no date > 1933.9.1 }
+					}
+				}
+			}
+		}
+		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 12
+			modifier = { factor = 5 has_country_flag = DHGE_unlock_GER_sa_otto }
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			# DHGE_V12_CABINET
+			deactivate_advisor = GER_Gregor_Strasser_Deputy
+			activate_advisor = DHGE_sa_otto_strasser_deputy
+			activate_advisor = DHGE_sa_herbert_blank_fm
+			set_country_flag = DHGE_sa_otto_leader
+			set_country_flag = DHGE_sa_leader_normalized
+			if = { limit = { DHGE_sa_otto_strasser = { can_be_country_leader = yes } } promote_character = { character = DHGE_sa_otto_strasser ideology = strasserism } } else = { add_country_leader_role = {
+				character = DHGE_sa_otto_strasser
+				promote_leader = yes
+				country_leader = {
+					ideology = strasserism
+					desc = DHGE_sa_otto_leader_desc
+					traits = {
+						POSITION_Reichskanzler
+						SUBIDEOLOGY_Strasserism
+						L_Revolutionary_Leader
+					}
+				}
+			} }
+			add_ideas = DHGE_sa_black_front_state
+			add_to_variable = { DHGE_sa_bal_party = 15 }
+			add_to_variable = { DHGE_sa_bal_army = -10 }
+			DHGE_sa_clamp_balance_effect = yes
+			country_event = { id = DHGE_sa.28 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 2 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_rohm_army_concordat
+		icon = GFX_GER_Talks_with_Strasser
+		text_icon = DHGE_style_crimson
+		x = 32
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_sa_v230_ss_liquidation_tribunals }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			country_event = { id = DHGE_v230_ger_alt.24 days = 5 }
+		}
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_sa_bal_army = 6 }
+			add_to_variable = { DHGE_sa_bal_party = 4 }
+			DHGE_sa_clamp_balance_effect = yes
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_westwall_bulwark
+		icon = GFX_GER_Westwall
+		text_icon = DHGE_style_vanguard
+		x = 34
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_sa_storm_the_saar focus = DHGE_sa_rhineland_march }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 30 }
 		completion_reward = {
 			army_experience = 10
 			add_tech_bonus = {
@@ -2026,17 +2169,19 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_austrian_workers_uprising
 		icon = GFX_GER_Heim_Ins_Reich
-		prerequisite = { focus = DHGE_sa_rhineland_march }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 0
+		text_icon = DHGE_style_crimson
+		x = 38
 		y = 2
 		cost = 42
-		ai_will_do = { factor = 60 }
+		prerequisite = { focus = DHGE_sa_rhineland_march }
 		available = {
 			date > 1937.1.1
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 60 }
+		select_effect = {
+			DHGE_crisis_start_4_austria_effect = yes
+		}
 		completion_reward = {
 			every_state = {
 				limit = { is_core_of = AUS }
@@ -2059,14 +2204,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_revolutionary_intelligence
 		icon = GFX_GER_Abwehr
-		prerequisite = { focus = DHGE_sa_rhineland_march focus = DHGE_sa_nationalist_movement }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 3
+		text_icon = DHGE_style_vanguard
+		x = 42
 		y = 2
 		cost = 35
-		ai_will_do = { factor = 30 }
+		prerequisite = { focus = DHGE_sa_rhineland_march focus = DHGE_sa_nationalist_movement }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 30 }
 		completion_reward = {
 			add_political_power = 40
 			add_tech_bonus = {
@@ -2091,19 +2235,149 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_sturmstaat_decree
+		icon = GFX_GER_Establish_the_Bundesrepublik
+		text_icon = DHGE_style_vanguard
+		x = 22
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_sa_rohm_supremacy }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_ideas = DHGE_sa_sturmstaat_spirit
+			add_to_variable = { DHGE_sa_bal_sa = 10 }
+			DHGE_sa_clamp_balance_effect = yes
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 3 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_mefo_debt = 2 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.37 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_purge_old_fighters
+		icon = GFX_GENERIC_Purge_the_Old_Guard
+		text_icon = DHGE_style_vanguard
+		x = 24
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_sa_rohm_supremacy focus = DHGE_sa_strasser_ascendancy }
+		mutually_exclusive = { focus = DHGE_sa_forgive_old_fighters }
+		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 18
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_political_power = 60
+			add_ideas = DHGE_sa_ideological_purity
+			set_temp_variable = { faction_id = 16 }
+			set_temp_variable = { loyalty_to_add = 10 }
+			change_faction_loyalty = yes
+			country_event = { id = DHGE_sa.16 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
+			subtract_from_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+			subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_forgive_old_fighters
+		icon = GFX_GER_Forgive_the_Alter_Kampfer
+		text_icon = DHGE_style_crimson
+		x = 26
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_sa_rohm_supremacy focus = DHGE_sa_strasser_ascendancy focus = DHGE_sa_otto_black_front }
+		mutually_exclusive = { focus = DHGE_sa_purge_old_fighters }
+		continue_if_invalid = yes
+		ai_will_do = {
+			factor = 35
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
+		}
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+		}
+		completion_reward = {
+			add_stability = 0.05
+			add_ideas = DHGE_sa_broad_front_unity
+			set_temp_variable = { faction_id = 29 }
+			set_temp_variable = { loyalty_to_add = 15 }
+			change_faction_loyalty = yes
+			country_event = { id = DHGE_sa.16 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+			subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_rearm_index = 1 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_black_front_councils
+		icon = GFX_GER_A_Workers_Struggle
+		text_icon = DHGE_style_crimson
+		x = 30
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_sa_otto_black_front }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_ideas = DHGE_sa_black_front_councils_spirit
+			add_to_variable = { DHGE_sa_bal_party = 10 }
+			DHGE_sa_clamp_balance_effect = yes
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 2 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.40 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_smash_reactionary_clubs
+		icon = GFX_GENERIC_Mass_Arrest_Political_Enemies
+		text_icon = DHGE_style_crimson
+		x = 32
+		y = 3
+		cost = 35
+		prerequisite = { focus = DHGE_sa_v230_rohm_army_concordat }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_popularity = { ideology = fascist popularity = 0.04 }
+			add_popularity = { ideology = authoritarian popularity = -0.05 }
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_sudeten_workers_ultimatum
 		icon = GFX_GER_Walk_in_the_Backyard
-		prerequisite = { focus = DHGE_sa_austrian_workers_uprising }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = -3
+		text_icon = DHGE_style_vanguard
+		x = 34
 		y = 3
 		cost = 42
-		ai_will_do = { factor = 55 }
+		prerequisite = { focus = DHGE_sa_austrian_workers_uprising }
 		available = {
 			OR = { date > 1938.1.1 is_historical_focus_on = no }
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 55 }
+		select_effect = {
+			DHGE_crisis_start_5_munich_effect = yes
+		}
 		completion_reward = {
 			if = {
 				limit = { country_exists = CZE NOT = { is_in_faction_with = CZE } NOT = { has_war_with = CZE } }
@@ -2127,17 +2401,19 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_danzig_corridor_crisis
 		icon = GFX_GER_Germany_Could_No_Longer_Remain_Idle
-		prerequisite = { focus = DHGE_sa_austrian_workers_uprising }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 0
+		text_icon = DHGE_style_vanguard
+		x = 38
 		y = 3
 		cost = 42
-		ai_will_do = { factor = 60 }
+		prerequisite = { focus = DHGE_sa_austrian_workers_uprising }
 		available = {
 			OR = { date > 1939.1.1 is_historical_focus_on = no }
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 60 }
+		select_effect = {
+			DHGE_crisis_start_6_danzig_effect = yes
+		}
 		completion_reward = {
 			85 = { add_core_of = GER }
 			if = {
@@ -2161,17 +2437,19 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_danube_revolutionary_front
 		icon = GFX_GER_Rule_over_the_Danube
-		prerequisite = { focus = DHGE_sa_austrian_workers_uprising focus = DHGE_sa_revolutionary_intelligence }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 3
+		text_icon = DHGE_style_crimson
+		x = 42
 		y = 3
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_austrian_workers_uprising focus = DHGE_sa_revolutionary_intelligence }
 		available = {
 			date > 1938.6.1
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
+		select_effect = {
+			DHGE_crisis_start_7_balkans_straits_effect = yes
+		}
 		completion_reward = {
 			add_political_power = 50
 			if = {
@@ -2196,20 +2474,135 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_crush_western_plutocracy
-		icon = GFX_GER_Around_the_Maginot
-		prerequisite = { focus = DHGE_sa_westwall_bulwark }
-		prerequisite = { focus = DHGE_sa_sudeten_workers_ultimatum focus = DHGE_sa_danzig_corridor_crisis }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = -3
+		id = DHGE_sa_revolutionary_youth
+		icon = GFX_GER_A_Union_of_Equals
+		text_icon = DHGE_style_vanguard
+		x = 22
+		y = 4
+		cost = 35
+		prerequisite = { focus = DHGE_sa_sturmstaat_decree focus = DHGE_sa_purge_old_fighters }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { has_idea = GER_Hitler_Youth }
+				swap_ideas = {
+					remove_idea = GER_Hitler_Youth
+					add_idea = DHGE_sa_revolutionary_youth_spirit
+				}
+			}
+			else = {
+				add_ideas = DHGE_sa_revolutionary_youth_spirit
+			}
+			add_manpower = 25000
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
+			add_to_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			subtract_from_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_the_hangman_apparatus
+		icon = GFX_GER_The_Hangman
+		text_icon = DHGE_style_vanguard
+		x = 24
 		y = 4
 		cost = 42
-		ai_will_do = { factor = 55 }
+		prerequisite = { focus = DHGE_sa_purge_old_fighters focus = DHGE_sa_forgive_old_fighters }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 28 }
+		completion_reward = {
+			# DHGE_V12_CABINET
+			activate_advisor = DHGE_sa_karl_ernst_hoi
+			activate_advisor = DHGE_sa_walter_stennes_coarmy
+			add_ideas = DHGE_sa_security_committee
+			add_tech_bonus = {
+				name = DHGE_sa_the_hangman_apparatus
+				bonus = 0.5
+				uses = 1
+				category = military_police_tech
+			}
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 2 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_strasser_goebbels_doctrine
+		icon = GFX_GER_Strasser_Goebbels_Doctrine
+		text_icon = DHGE_style_crimson
+		x = 26
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_sa_strasser_ascendancy focus = DHGE_sa_forgive_old_fighters }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 32 }
+		completion_reward = {
+			# DHGE_V12_CABINET
+			activate_advisor = GER_Joseph_Goebbels_MoS
+			activate_advisor = GER_Joseph_Goebbels_FM
+			add_war_support = 0.06
+			add_popularity = {
+				ideology = fascist
+				popularity = 0.08
+			}
+			add_ideas = DHGE_sa_revolutionary_propaganda
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 3 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_mefo_debt = 2 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.43 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_break_reactionary_bureaucracy
+		icon = GFX_GER_Lesson_of_the_Weltkrieg
+		text_icon = DHGE_style_crimson
+		x = 30
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_sa_black_front_councils }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_ideas = DHGE_sa_anti_reactionary_state
+			set_temp_variable = { faction_id = 30 }
+			set_temp_variable = { loyalty_to_add = 10 }
+			change_faction_loyalty = yes
+			country_event = { id = DHGE_sa.29 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.01 }
+			subtract_from_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+			subtract_from_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_crush_western_plutocracy
+		icon = GFX_GER_Around_the_Maginot
+		text_icon = DHGE_style_vanguard
+		x = 34
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_sa_westwall_bulwark }
+		prerequisite = { focus = DHGE_sa_sudeten_workers_ultimatum focus = DHGE_sa_danzig_corridor_crisis }
 		available = {
 			OR = { date > 1939.9.1 has_war_with = FRA is_historical_focus_on = no }
 		}
 		continue_if_invalid = yes
-		
+		ai_will_do = { factor = 55 }
 		select_effect = {
 			add_political_power = -5
 			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
@@ -2231,17 +2624,16 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_liberate_scandinavia
 		icon = GFX_GER_Secure_the_North
-		prerequisite = { focus = DHGE_sa_danzig_corridor_crisis }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 0
+		text_icon = DHGE_style_vanguard
+		x = 38
 		y = 4
 		cost = 35
-		ai_will_do = { factor = 40 }
+		prerequisite = { focus = DHGE_sa_danzig_corridor_crisis }
 		available = {
 			OR = { date > 1939.9.1 is_historical_focus_on = no }
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 40 }
 		completion_reward = {
 			if = { limit = { country_exists = DEN NOT = { is_in_faction_with = DEN } NOT = { has_war_with = DEN } } log = "DHGE_WARGOAL src=DHGE_sa_focus.txt:DHGE_sa_liberate_scandinavia actor=[ROOT.GetTag] target=DEN date=[GetDateText]" create_wargoal = { type = annex_everything target = DEN } }
 			if = { limit = { country_exists = NOR NOT = { is_in_faction_with = NOR } NOT = { has_war_with = NOR } } log = "DHGE_WARGOAL src=DHGE_sa_focus.txt:DHGE_sa_liberate_scandinavia actor=[ROOT.GetTag] target=NOR date=[GetDateText]" create_wargoal = { type = annex_everything target = NOR } }
@@ -2258,17 +2650,16 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_balkan_oil_campaign
 		icon = GFX_GER_Afrika_Korps
-		prerequisite = { focus = DHGE_sa_danube_revolutionary_front }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 3
+		text_icon = DHGE_style_vanguard
+		x = 42
 		y = 4
 		cost = 35
-		ai_will_do = { factor = 30 }
+		prerequisite = { focus = DHGE_sa_danube_revolutionary_front }
 		available = {
 			OR = { date > 1940.1.1 is_historical_focus_on = no }
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 30 }
 		completion_reward = {
 			if = { limit = { country_exists = YUG NOT = { is_in_faction_with = YUG } NOT = { has_war_with = YUG } } log = "DHGE_WARGOAL src=DHGE_sa_focus.txt:DHGE_sa_balkan_oil_campaign actor=[ROOT.GetTag] target=YUG date=[GetDateText]" create_wargoal = { type = annex_everything target = YUG } }
 			if = { limit = { country_exists = GRE NOT = { is_in_faction_with = GRE } NOT = { has_war_with = GRE } } log = "DHGE_WARGOAL src=DHGE_sa_focus.txt:DHGE_sa_balkan_oil_campaign actor=[ROOT.GetTag] target=GRE date=[GetDateText]" create_wargoal = { type = annex_everything target = GRE } }
@@ -2283,19 +2674,105 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_operation_revolutionary_seelowe
-		icon = GFX_GER_Invade_the_British_Isles
-		prerequisite = { focus = DHGE_sa_crush_western_plutocracy }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = -3
+		id = DHGE_sa_nation_in_brownshirts
+		icon = GFX_GENERIC_Ideology_Military_Dictatorship
+		text_icon = DHGE_style_vanguard
+		x = 22
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_sa_revolutionary_youth }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_sa_brownshirt_nation
+			add_war_support = 0.05
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+			subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_rearm_index = 1 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_palingenesis_doctrine
+		icon = GFX_GER_Advocate_for_Paligenesis
+		text_icon = DHGE_style_crimson
+		x = 26
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_sa_strasser_goebbels_doctrine }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_ideas = DHGE_sa_palingenesis
+			add_stability = 0.04
+			set_temp_variable = { faction_id = 36 }
+			set_temp_variable = { loyalty_to_add = 10 }
+			change_faction_loyalty = yes
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 2 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+			country_event = { id = DHGE_v3_core.46 days = 3 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_guild_federation_charter
+		icon = GFX_GER_Tripartite_Pact
+		text_icon = DHGE_style_crimson
+		x = 30
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_sa_break_reactionary_bureaucracy }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_ideas = DHGE_sa_black_front_charter
+			add_stability = 0.05
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
+			add_to_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			subtract_from_variable = { DHGE_ger_inflation = 1 }
+			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_second_rev_consolidated
+		icon = GFX_GER_Volksgemeinschaft_2
+		text_icon = DHGE_style_vanguard
+		x = 32
 		y = 5
 		cost = 49
-		ai_will_do = { factor = 45 }
+		prerequisite = { focus = DHGE_sa_v230_smash_reactionary_clubs }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_stability = 0.05
+			add_war_support = 0.04
+			add_to_variable = { DHGE_dyn_GER_ord_pp = 0.04 }
+			add_political_power = 65
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_operation_revolutionary_seelowe
+		icon = GFX_GER_Invade_the_British_Isles
+		text_icon = DHGE_style_vanguard
+		x = 34
+		y = 5
+		cost = 49
+		prerequisite = { focus = DHGE_sa_crush_western_plutocracy }
 		available = {
 			OR = { date > 1940.5.1 has_war_with = ENG is_historical_focus_on = no }
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 45 }
 		completion_reward = {
 			add_ideas = DHGE_sa_seelowe_readiness
 			if = { limit = { country_exists = ENG NOT = { is_in_faction_with = ENG } NOT = { has_war_with = ENG } } log = "DHGE_WARGOAL src=DHGE_sa_focus.txt:DHGE_sa_operation_revolutionary_seelowe actor=[ROOT.GetTag] target=ENG date=[GetDateText]" create_wargoal = { type = annex_everything target = ENG } }
@@ -2311,14 +2788,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_atlantic_fortress_belt
 		icon = GFX_GER_Atlantikwall
-		prerequisite = { focus = DHGE_sa_crush_western_plutocracy focus = DHGE_sa_liberate_scandinavia }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 0
+		text_icon = DHGE_style_vanguard
+		x = 38
 		y = 5
 		cost = 42
-		ai_will_do = { factor = 30 }
+		prerequisite = { focus = DHGE_sa_crush_western_plutocracy focus = DHGE_sa_liberate_scandinavia }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 30 }
 		completion_reward = {
 			navy_experience = 25
 			army_experience = 20
@@ -2338,18 +2814,17 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_great_eastern_expedition
 		icon = GFX_GER_Eye_to_The_East
-		prerequisite = { focus = DHGE_sa_danzig_corridor_crisis focus = DHGE_sa_balkan_oil_campaign }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 3
+		text_icon = DHGE_style_vanguard
+		x = 42
 		y = 5
 		cost = 49
-		ai_will_do = { factor = 50 }
+		prerequisite = { focus = DHGE_sa_danzig_corridor_crisis focus = DHGE_sa_balkan_oil_campaign }
 		available = {
 			OR = { date > 1941.1.1 has_war_with = SOV is_historical_focus_on = no }
 			NOT = { has_completed_focus = DHGE_sa_eastern_pragmatic_accord }
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 50 }
 		completion_reward = {
 			if = {
 				limit = { country_exists = SOV NOT = { is_in_faction_with = SOV } NOT = { has_war_with = SOV } }
@@ -2370,16 +2845,47 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_hegemony_of_western_europe
-		icon = GFX_GER_Battle_of_the_Atlantic
-		prerequisite = { focus = DHGE_sa_operation_revolutionary_seelowe focus = DHGE_sa_atlantic_fortress_belt }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = -2
+		id = DHGE_sa_workers_state_constitution
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_crimson
+		x = 26
 		y = 6
 		cost = 49
-		ai_will_do = { factor = 40 }
+		prerequisite = {
+			focus = DHGE_sa_nation_in_brownshirts
+			focus = DHGE_sa_palingenesis_doctrine
+			focus = DHGE_sa_guild_federation_charter
+		}
 		continue_if_invalid = yes
+		ai_will_do = { factor = 50 }
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+		}
+		completion_reward = {
+			set_country_flag = DHGE_sa_constitution_ratified
+			add_ideas = DHGE_sa_sovereign_workers_state
+			add_political_power = 100
+			country_event = { id = DHGE_sa.30 days = 2 }
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 2 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		}
+	}
 
+	focus = {
+		id = DHGE_sa_hegemony_of_western_europe
+		icon = GFX_GER_Battle_of_the_Atlantic
+		text_icon = DHGE_style_vanguard
+		x = 36
+		y = 6
+		cost = 49
+		prerequisite = { focus = DHGE_sa_operation_revolutionary_seelowe focus = DHGE_sa_atlantic_fortress_belt }
+		continue_if_invalid = yes
+		ai_will_do = { factor = 40 }
 		completion_reward = {
 			add_political_power = 100
 			add_war_support = 0.05
@@ -2397,14 +2903,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_masters_of_the_east
 		icon = GFX_GER_Generalplan_Ost
-		prerequisite = { focus = DHGE_sa_great_eastern_expedition }
-		relative_position_id = DHGE_sa_break_versailles_chains
-		x = 2
+		text_icon = DHGE_style_vanguard
+		x = 42
 		y = 6
 		cost = 49
-		ai_will_do = { factor = 40 }
+		prerequisite = { focus = DHGE_sa_great_eastern_expedition }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 40 }
 		completion_reward = {
 			add_political_power = 100
 			army_experience = 50
@@ -2418,23 +2923,69 @@ focus_tree = {
 		}
 	}
 
-	# ==========================================================================
-	# PILLAR 5: DIPLOMACY & EXCLUSIVE SA STURMKOMMISSARIAT NETWORK (16)
-	# x in [34, 40], y in [0, 6]
-	# ==========================================================================
+	focus = {
+		id = DHGE_sa_f_second_rev_parliament
+		icon = GFX_GENERIC_Mass_Assault_Soviets
+		text_icon = DHGE_style_crimson
+		x = 26
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_sa_workers_state_constitution }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_political_power = 90
+			add_stability = 0.06
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+			subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_rearm_index = 1 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_f_brown_eastern_rail
+		icon = GFX_GENERIC_Draw_Borders
+		text_icon = DHGE_style_vanguard
+		x = 42
+		y = 7
+		cost = 35
+		prerequisite = { focus = DHGE_sa_masters_of_the_east }
+		ai_will_do = { factor = 15 }
+		select_effect = {
+			add_political_power = -5
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+		}
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 3 instant_build = yes } }
+			add_command_power = 35
+		
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
+			add_to_variable = { DHGE_ger_rearm_index = 2 }
+			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
+			add_to_variable = { DHGE_ger_mefo_debt = 1 }
+			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		}
+	}
+
+	# ===========================================================================
+	# DYNAMIC ERA PHASE 2 — 1936-1939 STRATEGIC ALIGNMENT, FACTIONS & CRISES (x = 22..44, y = 8..14)
+	# ===========================================================================
 
 	focus = {
 		id = DHGE_sa_revolutionary_foreign_office
 		icon = GFX_GER_The_Foreign_Offices_Deals
-		x = 37
-		y = 0
+		text_icon = DHGE_style_vanguard
+		allow_branch = { OR = { has_country_flag = DHGE_sa_phase2_open has_completed_focus = DHGE_sa_secure_the_chancellery date > 1935.6.1 has_war = yes } }
+		x = 26
+		y = 8
 		cost = 28
-		ai_will_do = { factor = 60 }
 		available = {
 			has_completed_focus = DHGE_sa_secure_the_chancellery
 		}
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 60 }
 		completion_reward = {
 			add_political_power = 50
 			unlock_decision_category_tooltip = DHGE_sa_commissariat_cat
@@ -2448,20 +2999,41 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_revolution_crossroads
+		icon = GFX_GER_The_Second_Revolution
+		text_icon = DHGE_style_crimson
+		allow_branch = { OR = { has_country_flag = DHGE_sa_phase2_open has_completed_focus = DHGE_sa_secure_the_chancellery date > 1935.6.1 has_war = yes } }
+		x = 38
+		y = 8
+		cost = 35
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			country_event = { id = DHGE_v230_ger_alt.25 days = 5 }
+		}
+		completion_reward = {
+			add_political_power = 50
+			add_war_support = 0.03
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_ultranationalist_crusade
 		icon = GFX_GER_Embrace_Ultranationalism
+		text_icon = DHGE_style_vanguard
+		x = 22
+		y = 9
+		cost = 42
 		prerequisite = { focus = DHGE_sa_revolutionary_foreign_office }
 		mutually_exclusive = {
 			focus = DHGE_sa_european_confederation
 			focus = DHGE_sa_eastern_pragmatic_accord
 		}
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = -3
-		y = 1
-		cost = 42
-		ai_will_do = { factor = 45 }
 		continue_if_invalid = yes
-		
+		ai_will_do = {
+			factor = 45
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
+		}
 		select_effect = {
 			add_political_power = -5
 			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
@@ -2481,23 +3053,25 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_european_confederation
 		icon = GFX_GER_Europaischer_Staatenbund
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 9
+		cost = 42
 		prerequisite = { focus = DHGE_sa_revolutionary_foreign_office }
 		mutually_exclusive = {
 			focus = DHGE_sa_ultranationalist_crusade
 			focus = DHGE_sa_eastern_pragmatic_accord
 		}
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 0
-		y = 1
-		cost = 42
 		available = {
 			is_subject = no
 			is_in_faction = no
 			OR = { date > 1936.6.1 threat > 0.20 }
 		}
-		ai_will_do = { factor = 30 }
 		continue_if_invalid = yes
-
+		ai_will_do = {
+			factor = 30
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
 		completion_reward = {
 			add_ideas = DHGE_sa_confederation_diplomacy
 			add_political_power = 50
@@ -2518,18 +3092,20 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_eastern_pragmatic_accord
 		icon = GFX_GER_Berlin_Moscow_Axis
+		text_icon = DHGE_style_crimson
+		x = 30
+		y = 9
+		cost = 42
 		prerequisite = { focus = DHGE_sa_revolutionary_foreign_office }
 		mutually_exclusive = {
 			focus = DHGE_sa_ultranationalist_crusade
 			focus = DHGE_sa_european_confederation
 		}
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 3
-		y = 1
-		cost = 42
-		ai_will_do = { factor = 20 }
 		continue_if_invalid = yes
-
+		ai_will_do = {
+			factor = 20
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
+		}
 		completion_reward = {
 			add_political_power = 50
 			if = {
@@ -2549,16 +3125,51 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_strasser_program
+		icon = GFX_GENERIC_Ideology_Strasserism
+		text_icon = DHGE_style_crimson
+		x = 36
+		y = 9
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v230_revolution_crossroads }
+		mutually_exclusive = { focus = DHGE_sa_v230_rohm_army_state }
+		ai_will_do = { factor = 18 modifier = { factor = 3 is_historical_focus_on = yes } }
+		completion_reward = {
+			set_country_flag = DHGE_sa_wing_strasser
+			add_ideas = DHGE_sa_v230_strasser_anti_capital_law
+			add_power_balance_value = { id = DHGE_bop_GER value = -0.05 }
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_rohm_army_state
+		icon = GFX_GER_Rohms_Private_Army
+		text_icon = DHGE_style_vanguard
+		x = 40
+		y = 9
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v230_revolution_crossroads }
+		mutually_exclusive = { focus = DHGE_sa_v230_strasser_program }
+		ai_will_do = { factor = 16 modifier = { factor = 0.25 is_historical_focus_on = yes } }
+		completion_reward = {
+			set_country_flag = DHGE_sa_wing_rohm
+			add_ideas = DHGE_sa_v230_rohm_revolutionary_army
+			add_power_balance_value = { id = DHGE_bop_GER value = 0.06 }
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_sturmkommissariat_charter
 		icon = GFX_GER_Germanisierung
-		prerequisite = { focus = DHGE_sa_ultranationalist_crusade focus = DHGE_sa_european_confederation focus = DHGE_sa_eastern_pragmatic_accord }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = -3
-		y = 2
+		text_icon = DHGE_style_vanguard
+		x = 22
+		y = 10
 		cost = 35
-		ai_will_do = { factor = 55 }
+		prerequisite = { focus = DHGE_sa_ultranationalist_crusade focus = DHGE_sa_european_confederation focus = DHGE_sa_eastern_pragmatic_accord }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 55 }
 		completion_reward = {
 			add_ideas = DHGE_sa_sturmkommissariat_network
 			custom_effect_tooltip = DHGE_sa_commissariat_unlocked_tt
@@ -2575,14 +3186,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_continental_partners
 		icon = GFX_GER_A_Union_Under_Germany
-		prerequisite = { focus = DHGE_sa_european_confederation }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 0
-		y = 2
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 10
 		cost = 35
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_european_confederation }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			if = { limit = { country_exists = ITA NOT = { has_war_with = ITA } } ITA = { add_opinion_modifier = { target = GER modifier = DHGE_sa_confederation_partner } } }
 			if = { limit = { country_exists = SPA NOT = { has_war_with = SPA } } SPA = { add_opinion_modifier = { target = GER modifier = DHGE_sa_confederation_partner } } }
@@ -2600,14 +3210,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_soviet_resource_exchange
 		icon = GFX_GER_The_Unthinkable
-		prerequisite = { focus = DHGE_sa_eastern_pragmatic_accord }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 3
-		y = 2
+		text_icon = DHGE_style_crimson
+		x = 30
+		y = 10
 		cost = 35
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_eastern_pragmatic_accord }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			add_ideas = DHGE_sa_eastern_accord_industry
 			set_temp_variable = { money_to_gain = 80 }
@@ -2622,16 +3231,46 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_guild_international_link
+		icon = GFX_GER_Synchretic_Economics
+		text_icon = DHGE_style_crimson
+		x = 34
+		y = 10
+		cost = 35
+		prerequisite = { focus = DHGE_sa_v230_strasser_program }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_GER_ord_comp = 0.03 }
+			add_political_power = 45
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_permanent_storm_readiness
+		icon = GFX_GENERIC_Mass_Assault_Germany
+		text_icon = DHGE_style_vanguard
+		x = 42
+		y = 10
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v230_rohm_army_state }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_manpower = 80000
+			add_command_power = 30
+			army_experience = 25
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_sa_colonial_settlement
 		icon = GFX_GER_Radical_Pan_Germanism
-		prerequisite = { focus = DHGE_sa_sturmkommissariat_charter }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = -3
-		y = 3
+		text_icon = DHGE_style_vanguard
+		x = 22
+		y = 11
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_sturmkommissariat_charter }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			add_war_support = 0.05
 			add_manpower = 50000
@@ -2648,14 +3287,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_staatenbund_parliament
 		icon = GFX_GER_Reichstag
-		prerequisite = { focus = DHGE_sa_continental_partners }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 0
-		y = 3
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 11
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_continental_partners }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			add_political_power = 60
 			add_stability = 0.05
@@ -2671,14 +3309,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_partition_spheres_east
 		icon = GFX_GER_Realpolitik
-		prerequisite = { focus = DHGE_sa_soviet_resource_exchange }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 3
-		y = 3
+		text_icon = DHGE_style_crimson
+		x = 30
+		y = 11
 		cost = 42
-		ai_will_do = { factor = 30 }
+		prerequisite = { focus = DHGE_sa_soviet_resource_exchange }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 30 }
 		completion_reward = {
 			add_political_power = 75
 			add_stability = 0.04
@@ -2692,16 +3329,49 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_baltic_danube_guilds
+		icon = GFX_GER_A_Union_of_Equals
+		text_icon = DHGE_style_crimson
+		allow_branch = { has_country_flag = DHGE_sa_wing_strasser }
+		x = 34
+		y = 11
+		offset = { x = 2 y = 0 trigger = { has_country_flag = DHGE_sa_wing_strasser NOT = { has_country_flag = DHGE_sa_wing_rohm } } }
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v230_guild_international_link }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			every_country = { limit = { OR = { tag = HUN tag = ROM tag = BUL tag = YUG } country_exists = THIS } add_opinion_modifier = { target = GER modifier = small_increase } }
+			add_to_variable = { DHGE_dyn_GER_res = 0.02 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_military_gau_districts
+		icon = GFX_GENERIC_Military_State
+		text_icon = DHGE_style_vanguard
+		allow_branch = { has_country_flag = DHGE_sa_wing_rohm }
+		x = 42
+		y = 11
+		offset = { x = -2 y = 0 trigger = { has_country_flag = DHGE_sa_wing_rohm NOT = { has_country_flag = DHGE_sa_wing_strasser } } }
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v230_permanent_storm_readiness }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			random_owned_controlled_state = { prioritize = { 5 67 51 } limit = { free_building_slots = { building = arms_factory size > 0 include_locked = yes } } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_GER_build = 0.03 }
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_foreign_volksheer_legions
 		icon = GFX_GER_Osttruppen
-		prerequisite = { focus = DHGE_sa_sa_colonial_settlement }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = -3
-		y = 4
+		text_icon = DHGE_style_vanguard
+		x = 22
+		y = 12
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_sa_colonial_settlement }
 		continue_if_invalid = yes
-		
+		ai_will_do = { factor = 35 }
 		select_effect = {
 			add_political_power = -5
 			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
@@ -2722,14 +3392,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_european_customs_union
 		icon = GFX_GER_Hire_Leading_Economists
-		prerequisite = { focus = DHGE_sa_staatenbund_parliament }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 0
-		y = 4
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 12
 		cost = 42
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_staatenbund_parliament }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			set_temp_variable = { money_to_gain = 120 }
 			add_money_with_inflation_included_with_tooltip_effect = yes
@@ -2750,14 +3419,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_anti_plutocrat_front
 		icon = GFX_GER_Two_Allies_in_the_Far_East
-		prerequisite = { focus = DHGE_sa_partition_spheres_east }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 3
-		y = 4
+		text_icon = DHGE_style_crimson
+		x = 30
+		y = 12
 		cost = 42
-		ai_will_do = { factor = 30 }
+		prerequisite = { focus = DHGE_sa_partition_spheres_east }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 30 }
 		completion_reward = {
 			navy_experience = 25
 			air_experience = 25
@@ -2772,16 +3440,51 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_strasser_sphere_sync
+		icon = GFX_GER_Establish_SUTAG
+		text_icon = DHGE_style_crimson
+		allow_branch = { has_country_flag = DHGE_sa_wing_strasser }
+		x = 36
+		y = 12
+		offset = { x = 2 y = 0 trigger = { has_country_flag = DHGE_sa_wing_strasser NOT = { has_country_flag = DHGE_sa_wing_rohm } } }
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v230_baltic_danube_guilds }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			every_subject_country = { DHGE_v220_sync_subject_econ_sphere_effect = yes }
+			random_owned_controlled_state = { prioritize = { 809 65 51 } limit = { free_building_slots = { building = industrial_complex size > 0 include_locked = yes } } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_GER_eff = 0.02 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_veteran_officer_caste
+		icon = GFX_GER_The_Brute
+		text_icon = DHGE_style_vanguard
+		allow_branch = { has_country_flag = DHGE_sa_wing_rohm }
+		x = 40
+		y = 12
+		offset = { x = -2 y = 0 trigger = { has_country_flag = DHGE_sa_wing_rohm NOT = { has_country_flag = DHGE_sa_wing_strasser } } }
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v230_military_gau_districts }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_GER_doc_org = 0.02 }
+			add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.02 }
+			army_experience = 25
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_continental_industrial_pool
 		icon = GFX_GER_Neuordnung_Europa
-		prerequisite = { focus = DHGE_sa_foreign_volksheer_legions focus = DHGE_sa_european_customs_union }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = -2
-		y = 5
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 13
 		cost = 49
-		ai_will_do = { factor = 40 }
+		prerequisite = { focus = DHGE_sa_foreign_volksheer_legions focus = DHGE_sa_european_customs_union }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 40 }
 		completion_reward = {
 			random_owned_controlled_state = {
 				limit = { is_core_of = ROOT }
@@ -2805,14 +3508,13 @@ focus_tree = {
 	focus = {
 		id = DHGE_sa_global_revolutionary_reach
 		icon = GFX_GER_Across_the_Pond
-		prerequisite = { focus = DHGE_sa_european_customs_union focus = DHGE_sa_anti_plutocrat_front }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 2
-		y = 5
+		text_icon = DHGE_style_vanguard
+		x = 28
+		y = 13
 		cost = 49
-		ai_will_do = { factor = 35 }
+		prerequisite = { focus = DHGE_sa_european_customs_union focus = DHGE_sa_anti_plutocrat_front }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 35 }
 		completion_reward = {
 			navy_experience = 40
 			air_experience = 40
@@ -2827,16 +3529,31 @@ focus_tree = {
 	}
 
 	focus = {
+		id = DHGE_sa_v230_continental_rev_charter
+		icon = GFX_GER_Europaischer_Staatenbund
+		text_icon = DHGE_style_crimson
+		x = 38
+		y = 13
+		cost = 49
+		prerequisite = { focus = DHGE_sa_v230_guild_international_link focus = DHGE_sa_v230_permanent_storm_readiness }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_war_support = 0.05
+			add_political_power = 50
+			add_to_variable = { DHGE_dyn_GER_ord_pp = 0.02 }
+		}
+	}
+
+	focus = {
 		id = DHGE_sa_new_european_order
 		icon = GFX_GER_Weltpolitik
-		prerequisite = { focus = DHGE_sa_continental_industrial_pool focus = DHGE_sa_global_revolutionary_reach }
-		relative_position_id = DHGE_sa_revolutionary_foreign_office
-		x = 0
-		y = 6
+		text_icon = DHGE_style_vanguard
+		x = 26
+		y = 14
 		cost = 56
-		ai_will_do = { factor = 50 }
+		prerequisite = { focus = DHGE_sa_continental_industrial_pool focus = DHGE_sa_global_revolutionary_reach }
 		continue_if_invalid = yes
-
+		ai_will_do = { factor = 50 }
 		completion_reward = {
 			add_ideas = DHGE_sa_new_order_mandate
 			add_political_power = 100
@@ -2855,95 +3572,32 @@ focus_tree = {
 	}
 
 	focus = {
-		id = DHGE_sa_f_second_rev_parliament
-		icon = GFX_GENERIC_Mass_Assault_Soviets
-		x = 4
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_sa_workers_state_constitution }
-		ai_will_do = { factor = 15 }
+		id = DHGE_sa_v230_sturm_war_directives
+		icon = GFX_GER_Totalen_Krieg
+		text_icon = DHGE_style_vanguard
+		x = 38
+		y = 14
+		cost = 49
+		prerequisite = { focus = DHGE_sa_v230_continental_rev_charter }
+		ai_will_do = { factor = 14 }
 		completion_reward = {
-			add_political_power = 90
-			add_stability = 0.06
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-			subtract_from_variable = { DHGE_ger_mefo_debt = 2 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_rearm_index = 1 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_f_strasser_guild_apex
-		icon = GFX_GER_Disperse_Military_Industry
-		x = 13
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_sa_peoples_socialist_economy }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } }
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 2 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_f_volksheer_general_staff
-		icon = GFX_GER_Found_The_Jano_Automobile_Industry
-		x = 21
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_sa_invincible_volksheer }
-		ai_will_do = { factor = 15 }
-		completion_reward = {
-			add_ideas = DHGE_ger_sa_volksheer_apex
-			army_experience = 35
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = 0.01 }
-			add_to_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
-			subtract_from_variable = { DHGE_ger_inflation = 1 }
-			clamp_variable = { var = DHGE_ger_inflation min = 0 max = 100 }
-		}
-	}
-
-	focus = {
-		id = DHGE_sa_f_brown_eastern_rail
-		icon = GFX_GENERIC_Draw_Borders
-		x = 31
-		y = 7
-		cost = 35
-		prerequisite = { focus = DHGE_sa_masters_of_the_east }
-		ai_will_do = { factor = 15 }
-		
-		select_effect = {
-			add_political_power = -5
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-		}
-		completion_reward = {
-			random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 3 instant_build = yes } }
+			set_country_flag = DHGE_sa_phase3_open
 			add_command_power = 35
-		
-			add_power_balance_value = { id = DHGE_bop_GER value = -0.02 }
-			add_to_variable = { DHGE_ger_rearm_index = 2 }
-			clamp_variable = { var = DHGE_ger_rearm_index min = 0 max = 100 }
-			add_to_variable = { DHGE_ger_mefo_debt = 1 }
-			clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+			army_experience = 25
+			mark_focus_tree_layout_dirty = yes
 		}
 	}
+
+	# ===========================================================================
+	# DYNAMIC ERA PHASE 3 — 1939-1944 GREAT EUROPEAN WAR & MOBILIZATION (x = 22..44, y = 15..20)
+	# ===========================================================================
 
 	focus = {
 		id = DHGE_sa_f_rohm_century_crown
 		icon = GFX_GER_German_Empire
-		x = 37
-		y = 7
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 15
 		cost = 35
 		prerequisite = { focus = DHGE_sa_new_european_order }
 		ai_will_do = { factor = 15 }
@@ -2960,13 +3614,13 @@ focus_tree = {
 		}
 	}
 
-	# DHGE_V3_APPEND_START
 	focus = {
 		id = DHGE_sa_v3_war_01
 		icon = GFX_GENERIC_Ideology_Integralism
-		allow_branch = { OR = { has_war = yes date > 1939.1.1 } }
-		x = 7
-		y = 8
+		text_icon = DHGE_style_vanguard
+		allow_branch = { OR = { has_country_flag = DHGE_sa_phase3_open has_war = yes date > 1939.1.1 } }
+		x = 32
+		y = 16
 		cost = 35
 		available = { has_war = yes }
 		ai_will_do = { factor = 22 }
@@ -2984,11 +3638,31 @@ focus_tree = {
 			set_variable = { DHGE_content_war_urgency_bias = 20 }
 		}
 	}
+
+	focus = {
+		id = DHGE_sa_v230_total_guild_mobilization
+		icon = GFX_GENERIC_Military_Production
+		text_icon = DHGE_style_crimson
+		x = 24
+		y = 17
+		cost = 49
+		prerequisite = { focus = DHGE_sa_v3_war_01 }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			country_event = { id = DHGE_v230_ger_alt.26 days = 4 }
+		}
+		completion_reward = {
+			random_owned_controlled_state = { prioritize = { 809 65 52 } limit = { free_building_slots = { building = arms_factory size > 1 include_locked = yes } } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+			add_to_variable = { DHGE_dyn_GER_ic = 0.03 }
+		}
+	}
+
 	focus = {
 		id = DHGE_sa_v3_war_02
 		icon = GFX_GER_Blitzbomber
-		x = 4
-		y = 9
+		text_icon = DHGE_style_vanguard
+		x = 28
+		y = 17
 		cost = 35
 		prerequisite = { focus = DHGE_sa_v3_war_01 }
 		ai_will_do = { factor = 22 }
@@ -3002,11 +3676,13 @@ focus_tree = {
 			add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.03 }
 		}
 	}
+
 	focus = {
 		id = DHGE_sa_v3_war_03
 		icon = GFX_GENERIC_Expand_the_Canal
-		x = 7
-		y = 9
+		text_icon = DHGE_style_vanguard
+		x = 32
+		y = 17
 		cost = 35
 		prerequisite = { focus = DHGE_sa_v3_war_01 }
 		ai_will_do = { factor = 22 }
@@ -3020,11 +3696,13 @@ focus_tree = {
 			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 }
 		}
 	}
+
 	focus = {
 		id = DHGE_sa_v3_war_04
 		icon = GFX_GENERIC_Air_Assault_Units
-		x = 10
-		y = 9
+		text_icon = DHGE_style_vanguard
+		x = 36
+		y = 17
 		cost = 35
 		prerequisite = { focus = DHGE_sa_v3_war_01 }
 		ai_will_do = { factor = 22 }
@@ -3038,12 +3716,30 @@ focus_tree = {
 			add_to_variable = { DHGE_dyn_GER_mefo_stab = 0.03 }
 		}
 	}
+
+	focus = {
+		id = DHGE_sa_v230_plutocrat_reckoning
+		icon = GFX_GER_Around_the_Maginot
+		text_icon = DHGE_style_vanguard
+		x = 40
+		y = 17
+		cost = 49
+		prerequisite = { focus = DHGE_sa_v3_war_01 }
+		available = { OR = { date > 1939.6.1 has_war = yes } }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_GER_doc_atk = 0.02 }
+			if = { limit = { country_exists = FRA NOT = { is_in_faction_with = FRA } NOT = { has_war_with = FRA } } log = "DHGE_WARGOAL src=DHGE_sa_focus.txt:DHGE_sa_v230_plutocrat_reckoning actor=[ROOT.GetTag] target=FRA date=[GetDateText]" create_wargoal = { type = annex_everything target = FRA } }
+		}
+	}
+
 	focus = {
 		id = DHGE_sa_v3_war_05
 		icon = GFX_GENERIC_Mobile_Artillery
-		x = 4
-		y = 10
-		cost = 35
+		text_icon = DHGE_style_vanguard
+		x = 28
+		y = 18
+		cost = 42
 		prerequisite = { focus = DHGE_sa_v3_war_02 }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -3056,12 +3752,14 @@ focus_tree = {
 			add_to_variable = { DHGE_dyn_GER_build = 0.03 }
 		}
 	}
+
 	focus = {
 		id = DHGE_sa_v3_war_06
 		icon = GFX_GER_Rocket_Artillery
-		x = 7
-		y = 10
-		cost = 35
+		text_icon = DHGE_style_vanguard
+		x = 32
+		y = 18
+		cost = 42
 		prerequisite = { focus = DHGE_sa_v3_war_03 }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -3074,13 +3772,83 @@ focus_tree = {
 			add_to_variable = { DHGE_dyn_GER_eff = 0.03 }
 		}
 	}
+
+	focus = {
+		id = DHGE_sa_v230_eastern_peoples_legions
+		icon = GFX_GER_Osttruppen
+		text_icon = DHGE_style_crimson
+		x = 36
+		y = 18
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v3_war_04 focus = DHGE_sa_v230_plutocrat_reckoning }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_manpower = 85000
+			add_to_variable = { DHGE_dyn_GER_ord_comp = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_occupied_factory_councils
+		icon = GFX_GENERIC_Factory_Takeover
+		text_icon = DHGE_style_crimson
+		x = 28
+		y = 19
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v3_war_05 focus = DHGE_sa_v230_total_guild_mobilization }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_to_variable = { DHGE_dyn_GER_res = 0.03 }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 350 producer = GER }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_sturm_air_umbrella
+		icon = GFX_GER_Frontline_Flight
+		text_icon = DHGE_style_vanguard
+		x = 36
+		y = 19
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v3_war_06 focus = DHGE_sa_v230_eastern_peoples_legions }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			random_owned_controlled_state = { prioritize = { 51 809 1057 } limit = { free_building_slots = { building = air_base size > 1 include_locked = yes } } add_building_construction = { type = air_base level = 2 instant_build = yes } }
+			air_experience = 30
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_triumph_of_volksheer
+		icon = GFX_GER_Wehrmacht
+		text_icon = DHGE_style_vanguard
+		x = 32
+		y = 20
+		cost = 56
+		prerequisite = { focus = DHGE_sa_v230_occupied_factory_councils }
+		prerequisite = { focus = DHGE_sa_v230_sturm_air_umbrella }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			set_country_flag = DHGE_sa_phase4_open
+			add_stability = 0.06
+			add_war_support = 0.05
+			add_political_power = 90
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+
+	# ===========================================================================
+	# DYNAMIC ERA PHASE 4 — 1945+ POSTWAR SETTLEMENT & COLD WAR BRIDGE (x = 22..44, y = 21..25)
+	# ===========================================================================
+
 	focus = {
 		id = DHGE_sa_v3_post_01
 		icon = GFX_GER_Kaiserliche_Marine
-		allow_branch = { OR = { date > 1942.1.1 num_of_controlled_states > 36 } }
-		x = 21
-		y = 8
-		cost = 35
+		text_icon = DHGE_style_crimson
+		allow_branch = { OR = { has_country_flag = DHGE_sa_phase4_open date > 1942.1.1 num_of_controlled_states > 36 } }
+		x = 32
+		y = 21
+		cost = 42
 		available = { OR = { has_war = no num_of_controlled_states > 36 } }
 		ai_will_do = { factor = 22 }
 		select_effect = {
@@ -3098,12 +3866,30 @@ focus_tree = {
 			set_variable = { DHGE_content_war_urgency_bias = -15 }
 		}
 	}
+
+	focus = {
+		id = DHGE_sa_v230_veteran_homestead_act
+		icon = GFX_GENERIC_Agrarian_Reform
+		text_icon = DHGE_style_crimson
+		x = 24
+		y = 22
+		cost = 42
+		prerequisite = { focus = DHGE_sa_v3_post_01 }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_stability = 0.05
+			add_manpower = 50000
+			add_to_variable = { DHGE_dyn_GER_ord_civ = 0.03 }
+		}
+	}
+
 	focus = {
 		id = DHGE_sa_v3_post_02
 		icon = GFX_GENERIC_Austerity_Measures
-		x = 18
-		y = 9
-		cost = 35
+		text_icon = DHGE_style_crimson
+		x = 28
+		y = 22
+		cost = 42
 		prerequisite = { focus = DHGE_sa_v3_post_01 }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -3116,12 +3902,14 @@ focus_tree = {
 			add_to_variable = { DHGE_dyn_GER_ord_comp = 0.04 }
 		}
 	}
+
 	focus = {
 		id = DHGE_sa_v3_post_03
 		icon = GFX_GENERIC_Housing_Campaign
-		x = 21
-		y = 9
-		cost = 35
+		text_icon = DHGE_style_crimson
+		x = 32
+		y = 22
+		cost = 42
 		prerequisite = { focus = DHGE_sa_v3_post_01 }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -3133,12 +3921,14 @@ focus_tree = {
 			subtract_from_variable = { DHGE_ger_mefo_debt = 15 }
 		}
 	}
+
 	focus = {
 		id = DHGE_sa_v3_post_04
 		icon = GFX_GENERIC_League_of_Nations
-		x = 24
-		y = 9
-		cost = 35
+		text_icon = DHGE_style_crimson
+		x = 36
+		y = 22
+		cost = 42
 		prerequisite = { focus = DHGE_sa_v3_post_01 }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -3151,12 +3941,29 @@ focus_tree = {
 			add_to_variable = { DHGE_dyn_GER_eff = 0.03 }
 		}
 	}
+
+	focus = {
+		id = DHGE_sa_v230_continental_syndicate_act
+		icon = GFX_GER_Neuordnung_Europa
+		text_icon = DHGE_style_crimson
+		x = 40
+		y = 22
+		cost = 49
+		prerequisite = { focus = DHGE_sa_v3_post_01 }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_ideas = DHGE_sa_v230_continental_syndicate_1945
+			every_subject_country = { DHGE_v220_sync_subject_econ_sphere_effect = yes }
+		}
+	}
+
 	focus = {
 		id = DHGE_sa_v3_post_05
 		icon = GFX_GENERIC_Lessons_from_the_War_British
-		x = 18
-		y = 10
-		cost = 35
+		text_icon = DHGE_style_crimson
+		x = 28
+		y = 23
+		cost = 42
 		prerequisite = { focus = DHGE_sa_v3_post_02 }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -3169,12 +3976,14 @@ focus_tree = {
 			army_experience = 25
 		}
 	}
+
 	focus = {
 		id = DHGE_sa_v3_post_06
 		icon = GFX_GENERIC_Communist_Revolution
-		x = 21
-		y = 10
-		cost = 35
+		text_icon = DHGE_style_crimson
+		x = 32
+		y = 23
+		cost = 42
 		prerequisite = { focus = DHGE_sa_v3_post_03 }
 		ai_will_do = { factor = 22 }
 		completion_reward = {
@@ -3187,5 +3996,62 @@ focus_tree = {
 			add_stability = 0.05
 		}
 	}
-	# DHGE_V3_APPEND_END
+
+	focus = {
+		id = DHGE_sa_v230_atomic_storm_deterrent
+		icon = GFX_GENERIC_HBomb
+		text_icon = DHGE_style_vanguard
+		x = 36
+		y = 23
+		cost = 56
+		prerequisite = { focus = DHGE_sa_v3_post_04 focus = DHGE_sa_v230_continental_syndicate_act }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_sa_v230_post_nuc bonus = 0.75 uses = 1 category = nuclear }
+			add_tech_bonus = { name = DHGE_sa_v230_post_rkt bonus = 0.75 uses = 1 category = rocketry }
+			add_command_power = 30
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_nuremberg_1945_congress
+		icon = GFX_GER_The_Architect
+		text_icon = DHGE_style_vanguard
+		x = 32
+		y = 24
+		cost = 56
+		prerequisite = { focus = DHGE_sa_v3_post_05 focus = DHGE_sa_v3_post_06 focus = DHGE_sa_v230_atomic_storm_deterrent }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			country_event = { id = DHGE_v230_ger_alt.27 days = 5 }
+		}
+		completion_reward = {
+			add_political_power = 100
+			add_stability = 0.05
+			add_to_variable = { DHGE_dyn_GER_ord_comp = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_sa_v230_1945_cold_war_bridge
+		icon = GFX_GENERIC_CONTINOUOUS_Scientific_Renaissance
+		text_icon = DHGE_style_crimson
+		x = 32
+		y = 25
+		cost = 70
+		prerequisite = { focus = DHGE_sa_v230_nuremberg_1945_congress }
+		ai_will_do = { factor = 14 }
+		select_effect = {
+			add_political_power = -25
+		}
+		completion_reward = {
+			set_country_flag = DHGE_sa_1945_bridge_complete
+			add_stability = 0.05
+			add_political_power = 120
+			add_to_variable = { DHGE_dyn_GER_ic = 0.03 }
+			add_to_variable = { DHGE_dyn_GER_doc_brkt = 0.03 }
+			add_to_variable = { DHGE_dyn_GER_ord_pp = 0.04 }
+		}
+	}
+
 }

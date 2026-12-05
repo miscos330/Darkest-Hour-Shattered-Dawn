@@ -65,6 +65,16 @@ V21_OVERHAUL_TREES = {
     "DHGE_prc_focus.txt",
     "DHGE_fra_focus.txt",
     "DHGE_eng_focus.txt",
+    # v2.3.0: remaining 5 core major trees + 4 GER alternate-history trees (18 total)
+    "DHGE_usa_focus.txt",
+    "DHGE_jap_focus.txt",
+    "DHGE_chi_focus.txt",
+    "DHGE_pol_focus.txt",
+    "DHGE_spa_focus.txt",
+    "DHGE_wei_focus.txt",
+    "DHGE_mil_focus.txt",
+    "DHGE_sa_focus.txt",
+    "DHGE_red_focus.txt",
 }
 V22_ZERO_SHORT_TREES = V21_OVERHAUL_TREES - {"DHGE_china_collab_focus.txt"}
 MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
@@ -76,6 +86,10 @@ SGUI_V220_STRICT_FILES = frozenset(
         "DHGE_crisis_council_gui.txt",
         "DHGE_parliament_gui.txt",
         "DHGE_coalition_gui.txt",
+        # v2.3.0 QoL & USA Corporate Contracts strict dirty-guard GUIs
+        "DHGE_usa_contracts_gui.txt",
+        "DHGE_construction_speed_gui.txt",
+        "DHGE_state_transfer_gui.txt",
     }
 )
 SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v300_")
@@ -83,6 +97,7 @@ STATE_DYNMOD_STRICT_FILES = frozenset(
     {
         "DHGE_annexation_modifiers.txt",
         "DHGE_patronage_modifiers.txt",
+        "DHGE_v230_governance_modifiers.txt",
     }
 )
 ALLOWED_REPLACE_LOC_PATHS = {

@@ -1,0 +1,413 @@
+# Darkest Hour: Shattered Dawn v2.3.0 — Player-Only 10 CP Ally / Puppet Strategic Directives
+# Strictly human-only (is_ai = no, ai_will_do = { base = 0 }), one-click Hide/Show toggle,
+# 180-day auto-expiring country flags driving clean ai_strategy blocks (ZERO daily hooks).
+# Also includes a zero-cost player fallback decision for coastal starter ship blueprints.
+
+DHGE_v230_ally_directives_cat = {
+	# -----------------------------------------------------------------
+	# One-Click Collapse / Expand Toggle (keeps Decision tab spotless)
+	# -----------------------------------------------------------------
+	DHGE_ally_dir_toggle_hide = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		cost = 0
+		fire_only_once = no
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			set_country_flag = DHGE_ally_dir_hidden
+		}
+	}
+
+	DHGE_ally_dir_toggle_show = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			is_ai = no
+			has_country_flag = DHGE_ally_dir_hidden
+		}
+		cost = 0
+		fire_only_once = no
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			clr_country_flag = DHGE_ally_dir_hidden
+		}
+	}
+
+	# -----------------------------------------------------------------
+	# 1. Defensive Holding Directive (10 CP, 180 days)
+	# -----------------------------------------------------------------
+	DHGE_ally_dir_cmd_defensive = {
+		icon = GFX_decision_generic_fortification
+		allowed = { always = yes }
+		target_root_trigger = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		target_trigger = {
+			FROM = {
+				is_ai = yes
+				exists = yes
+				NOT = { tag = ROOT }
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+			}
+		}
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+			FROM = {
+				NOT = { has_country_flag = DHGE_ally_dir_defensive }
+			}
+		}
+		available = {
+			FROM = { has_capitulated = no }
+		}
+		custom_cost_trigger = {
+			NOT = { command_power < 10 }
+		}
+		custom_cost_text = DHGE_v230_cost_cp_10
+		days_re_enable = 15
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			hidden_effect = { add_command_power = -10 }
+			FROM = {
+				clr_country_flag = DHGE_ally_dir_offensive
+				clr_country_flag = DHGE_ally_dir_air
+				clr_country_flag = DHGE_ally_dir_naval
+				clr_country_flag = DHGE_ally_dir_industry
+				set_country_flag = {
+					flag = DHGE_ally_dir_defensive
+					value = 1
+					days = 180
+				}
+			}
+			custom_effect_tooltip = DHGE_ally_dir_defensive_tt
+			log = "DHGE_ALLY_DIRECTIVE actor=[ROOT.GetTag] target=[FROM.GetTag] mode=defensive days=180 date=[GetDateText]"
+		}
+	}
+
+	# -----------------------------------------------------------------
+	# 2. Offensive Push Directive (10 CP, 180 days)
+	# -----------------------------------------------------------------
+	DHGE_ally_dir_cmd_offensive = {
+		icon = GFX_decision_generic_operation
+		allowed = { always = yes }
+		target_root_trigger = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		target_trigger = {
+			FROM = {
+				is_ai = yes
+				exists = yes
+				NOT = { tag = ROOT }
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+			}
+		}
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+			FROM = {
+				NOT = { has_country_flag = DHGE_ally_dir_offensive }
+			}
+		}
+		available = {
+			FROM = { has_capitulated = no }
+		}
+		custom_cost_trigger = {
+			NOT = { command_power < 10 }
+		}
+		custom_cost_text = DHGE_v230_cost_cp_10
+		days_re_enable = 15
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			hidden_effect = { add_command_power = -10 }
+			FROM = {
+				clr_country_flag = DHGE_ally_dir_defensive
+				clr_country_flag = DHGE_ally_dir_air
+				clr_country_flag = DHGE_ally_dir_naval
+				clr_country_flag = DHGE_ally_dir_industry
+				set_country_flag = {
+					flag = DHGE_ally_dir_offensive
+					value = 1
+					days = 180
+				}
+			}
+			custom_effect_tooltip = DHGE_ally_dir_offensive_tt
+			log = "DHGE_ALLY_DIRECTIVE actor=[ROOT.GetTag] target=[FROM.GetTag] mode=offensive days=180 date=[GetDateText]"
+		}
+	}
+
+	# -----------------------------------------------------------------
+	# 3. Air Force Support Directive (10 CP, 180 days)
+	# -----------------------------------------------------------------
+	DHGE_ally_dir_cmd_air = {
+		icon = GFX_decision_generic_air
+		allowed = { always = yes }
+		target_root_trigger = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		target_trigger = {
+			FROM = {
+				is_ai = yes
+				exists = yes
+				NOT = { tag = ROOT }
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+			}
+		}
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+			FROM = {
+				NOT = { has_country_flag = DHGE_ally_dir_air }
+			}
+		}
+		available = {
+			FROM = { has_capitulated = no }
+		}
+		custom_cost_trigger = {
+			NOT = { command_power < 10 }
+		}
+		custom_cost_text = DHGE_v230_cost_cp_10
+		days_re_enable = 15
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			hidden_effect = { add_command_power = -10 }
+			FROM = {
+				clr_country_flag = DHGE_ally_dir_defensive
+				clr_country_flag = DHGE_ally_dir_offensive
+				clr_country_flag = DHGE_ally_dir_naval
+				clr_country_flag = DHGE_ally_dir_industry
+				set_country_flag = {
+					flag = DHGE_ally_dir_air
+					value = 1
+					days = 180
+				}
+			}
+			custom_effect_tooltip = DHGE_ally_dir_air_tt
+			log = "DHGE_ALLY_DIRECTIVE actor=[ROOT.GetTag] target=[FROM.GetTag] mode=air days=180 date=[GetDateText]"
+		}
+	}
+
+	# -----------------------------------------------------------------
+	# 4. Naval Escort & Patrol Directive (10 CP, 180 days, coastal only)
+	# -----------------------------------------------------------------
+	DHGE_ally_dir_cmd_naval = {
+		icon = GFX_decision_generic_naval
+		allowed = { always = yes }
+		target_root_trigger = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		target_trigger = {
+			FROM = {
+				is_ai = yes
+				exists = yes
+				NOT = { tag = ROOT }
+				any_owned_state = { is_coastal = yes }
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+			}
+		}
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+			FROM = {
+				NOT = { has_country_flag = DHGE_ally_dir_naval }
+			}
+		}
+		available = {
+			FROM = { has_capitulated = no }
+		}
+		custom_cost_trigger = {
+			NOT = { command_power < 10 }
+		}
+		custom_cost_text = DHGE_v230_cost_cp_10
+		days_re_enable = 15
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			hidden_effect = { add_command_power = -10 }
+			FROM = {
+				clr_country_flag = DHGE_ally_dir_defensive
+				clr_country_flag = DHGE_ally_dir_offensive
+				clr_country_flag = DHGE_ally_dir_air
+				clr_country_flag = DHGE_ally_dir_industry
+				set_country_flag = {
+					flag = DHGE_ally_dir_naval
+					value = 1
+					days = 180
+				}
+			}
+			custom_effect_tooltip = DHGE_ally_dir_naval_tt
+			log = "DHGE_ALLY_DIRECTIVE actor=[ROOT.GetTag] target=[FROM.GetTag] mode=naval days=180 date=[GetDateText]"
+		}
+	}
+
+	# -----------------------------------------------------------------
+	# 5. Military Industry Directive (10 CP, 180 days)
+	# -----------------------------------------------------------------
+	DHGE_ally_dir_cmd_industry = {
+		icon = GFX_decision_generic_factory
+		allowed = { always = yes }
+		target_root_trigger = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		target_trigger = {
+			FROM = {
+				is_ai = yes
+				exists = yes
+				NOT = { tag = ROOT }
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+			}
+		}
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+			FROM = {
+				NOT = { has_country_flag = DHGE_ally_dir_industry }
+			}
+		}
+		available = {
+			FROM = { has_capitulated = no }
+		}
+		custom_cost_trigger = {
+			NOT = { command_power < 10 }
+		}
+		custom_cost_text = DHGE_v230_cost_cp_10
+		days_re_enable = 15
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			hidden_effect = { add_command_power = -10 }
+			FROM = {
+				clr_country_flag = DHGE_ally_dir_defensive
+				clr_country_flag = DHGE_ally_dir_offensive
+				clr_country_flag = DHGE_ally_dir_air
+				clr_country_flag = DHGE_ally_dir_naval
+				set_country_flag = {
+					flag = DHGE_ally_dir_industry
+					value = 1
+					days = 180
+				}
+			}
+			custom_effect_tooltip = DHGE_ally_dir_industry_tt
+			log = "DHGE_ALLY_DIRECTIVE actor=[ROOT.GetTag] target=[FROM.GetTag] mode=industry days=180 date=[GetDateText]"
+		}
+	}
+
+	# -----------------------------------------------------------------
+	# 6. Rescind Active Directive (0 CP)
+	# -----------------------------------------------------------------
+	DHGE_ally_dir_cmd_clear = {
+		icon = GFX_decision_generic_army_support
+		allowed = { always = yes }
+		target_root_trigger = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		target_trigger = {
+			FROM = {
+				is_ai = yes
+				exists = yes
+				NOT = { tag = ROOT }
+				OR = {
+					is_subject_of = ROOT
+					is_in_faction_with = ROOT
+				}
+				OR = {
+					has_country_flag = DHGE_ally_dir_defensive
+					has_country_flag = DHGE_ally_dir_offensive
+					has_country_flag = DHGE_ally_dir_air
+					has_country_flag = DHGE_ally_dir_naval
+					has_country_flag = DHGE_ally_dir_industry
+				}
+			}
+		}
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			FROM = {
+				clr_country_flag = DHGE_ally_dir_defensive
+				clr_country_flag = DHGE_ally_dir_offensive
+				clr_country_flag = DHGE_ally_dir_air
+				clr_country_flag = DHGE_ally_dir_naval
+				clr_country_flag = DHGE_ally_dir_industry
+			}
+			custom_effect_tooltip = DHGE_ally_dir_clear_tt
+			log = "DHGE_ALLY_DIRECTIVE actor=[ROOT.GetTag] target=[FROM.GetTag] mode=clear date=[GetDateText]"
+		}
+	}
+
+	# -----------------------------------------------------------------
+	# 7. Manual Coastal Colony Starter Naval Blueprints (Self & Subject)
+	# -----------------------------------------------------------------
+	DHGE_v230_starter_ships_self_dec = {
+		icon = GFX_decision_generic_naval
+		allowed = { always = yes }
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+			NOT = { has_country_flag = DHGE_v230_starter_ships_granted }
+			any_owned_state = { is_coastal = yes }
+			num_of_naval_factories > 0
+		}
+		cost = 0
+		fire_only_once = yes
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			DHGE_v230_grant_starter_ships_effect = yes
+		}
+	}
+
+	DHGE_v230_starter_ships_subject_dec = {
+		icon = GFX_decision_generic_naval
+		allowed = { always = yes }
+		target_root_trigger = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+			num_subjects > 0
+		}
+		target_trigger = {
+			FROM = {
+				is_subject_of = ROOT
+				exists = yes
+				any_owned_state = { is_coastal = yes }
+				num_of_naval_factories > 0
+				NOT = { has_country_flag = DHGE_v230_starter_ships_granted }
+			}
+		}
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DHGE_ally_dir_hidden }
+		}
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			FROM = {
+				DHGE_v230_grant_starter_ships_effect = yes
+			}
+		}
+	}
+}
