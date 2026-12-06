@@ -1,0 +1,842 @@
+# Darkest Hour: Shattered Dawn (v2.8.0) — Additive Cold War Nuclear Triad Raids (+3 -> 22 total raids)
+# Strictly additive: does NOT overwrite base common/raids/nuclear_raids.txt (nuclear_strike remains intact).
+# Reuses verified HOI4 1.20 category `nuclear_raids`, DH missile archetype `guided_missile_equipment`
+# (SA/common/units/equipment/AIR_Ballistic_Missiles.txt), and verified dynamic modifier `fallout_atomic`
+# (SA/common/dynamic_modifiers/0_dynamic_modifiers.txt).
+#
+# ==============================================================================
+# CRITICAL AI DEFCON 1 MAD HARD-LOCK (applied in ai_will_do, available, launchable)
+# ==============================================================================
+# In Clausewitz, an UNSET variable evaluates to 0, so a naive `check_variable < 2`
+# would FALSELY unlock nuclear raids when `global.DHGE_defcon_level` is unset!
+# Therefore every AI gate requires:
+#   OR = {
+#       has_global_flag = DHGE_defcon_1_mad_authorized
+#       AND = {
+#           has_variable = global.DHGE_defcon_level
+#           check_variable = { global.DHGE_defcon_level = 1 }
+#           check_variable = { global.DHGE_defcon_level > 0 }
+#           check_variable = { global.DHGE_defcon_level < 2 }
+#       }
+#   }
+# Truth table for AI (flag unset):
+#   unset (0) -> BLOCKED | -1 -> BLOCKED | 0 -> BLOCKED | 0.5 -> BLOCKED |
+#   1 -> ALLOWED         | 1.5 -> BLOCKED | 2 -> BLOCKED | 3 -> BLOCKED |
+#   4 -> BLOCKED         | 5 -> BLOCKED
+# Human players (`is_ai = no`) retain manual deterrence/launch control.
+# Zero Clausewitz `>=` or `<=` operators.
+
+types = {
+	# 1. Silo-Launched MRBM / ICBM Nuclear Strike (Land-Based Leg of the Triad)
+	dhge_raid_mrbm_icbm = {
+		category = nuclear_raids
+		days_to_prepare = 14
+		days_re_enable = 180
+		speed_multiplier = 0.08
+		command_power = 15
+		ai_min_success_chance = 0.60
+
+		ai_will_do = {
+			base = 1
+			# --- STRICT DEFCON 1 AI MAD HARD-LOCK (unset = 0 MUST block!) ---
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_global_flag = DHGE_defcon_1_mad_authorized
+						AND = {
+							has_variable = global.DHGE_defcon_level
+							check_variable = { global.DHGE_defcon_level = 1 }
+							check_variable = { global.DHGE_defcon_level > 0 }
+							check_variable = { global.DHGE_defcon_level < 2 }
+						}
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				FROM = { is_major = no }
+			}
+			modifier = {
+				factor = 0
+				command_power < 40
+			}
+			# Disjoint AI triad target slice: high-value enemy core industrial centers (industrial_complex > 4)
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_core_of = FROM
+						industrial_complex > 4
+					}
+				}
+			}
+			modifier = {
+				factor = 2
+				OR = {
+					original_tag = USA
+					original_tag = SOV
+					original_tag = GER
+				}
+			}
+		}
+
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
+
+		visible = {
+			has_tech = Nuclear_Bomb_Tech
+			OR = {
+				has_tech = DHGE_MRBM_1950
+				has_tech = Ballistic_Missile_Tech
+				has_tech = DHGE_ICBM_1956
+			}
+		}
+
+		show_target = {
+			NOT = {
+				is_in_faction_with = FROM
+			}
+		}
+
+		available = {
+			OR = {
+				is_ai = no
+				has_global_flag = DHGE_defcon_1_mad_authorized
+				AND = {
+					has_variable = global.DHGE_defcon_level
+					check_variable = { global.DHGE_defcon_level = 1 }
+					check_variable = { global.DHGE_defcon_level > 0 }
+					check_variable = { global.DHGE_defcon_level < 2 }
+				}
+			}
+		}
+
+		launchable = {
+			has_war_with = FROM
+			OR = {
+				is_ai = no
+				has_global_flag = DHGE_defcon_1_mad_authorized
+				AND = {
+					has_variable = global.DHGE_defcon_level
+					check_variable = { global.DHGE_defcon_level = 1 }
+					check_variable = { global.DHGE_defcon_level > 0 }
+					check_variable = { global.DHGE_defcon_level < 2 }
+				}
+			}
+		}
+
+		launch_sound = raid_launch_nuclear_missile
+
+		target_type = {
+			province = any
+		}
+		target_icon = GFX_other_target_icon
+
+		unit_requirements = {
+			equipment = {
+				type = { guided_missile_equipment }
+				amount = { min = 1 }
+			}
+		}
+
+		essential_equipment = {
+			nukes = 1
+		}
+
+		starting_point = {
+			types = {
+				rocket_site
+			}
+		}
+
+		arrow = {
+			type = ballistic
+		}
+
+		unit_model = {
+			scale = 0.5
+		}
+
+		unit_animations = {
+			stage = { state = "idle" }
+			stage = { state = "idle2" intro = "idle2_intro" at_progress = 0.33 }
+			stage = { state = "idle3" intro = "idle3_intro" at_progress = 0.66 }
+		}
+
+		success_factors = {
+			success = {
+				base = 0.78
+				intel = {
+					weight = 0.18
+					reference = 100
+				}
+				radar = {
+					weight = -0.04
+				}
+				anti_air = {
+					weight = -0.02
+				}
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = dhge_raid_mrbm_icbm_fail_tt
+						add_political_power = -35
+					}
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					var:actor_country = {
+						air_experience = 10
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 240
+						}
+					}
+					var:actor_country = {
+						launch_nuke = {
+							state = var:ROOT.target_state
+							use_nuke = no
+						}
+					}
+				}
+			}
+			success = {
+				custom_sound = raid_result_success_nuclear
+				actor_effects = {
+					var:actor_country = {
+						air_experience = 20
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 450
+						}
+					}
+					var:actor_country = {
+						launch_nuke = {
+							province = var:ROOT.target_province
+							use_nuke = no
+						}
+					}
+				}
+			}
+			critical_success = {
+				custom_sound = raid_result_critical_success_nuclear
+				actor_effects = {
+					var:actor_country = {
+						air_experience = 30
+					}
+				}
+				victim_effects = {
+					var:actor_country = {
+						launch_nuke = {
+							province = var:ROOT.target_province
+							use_nuke = no
+						}
+					}
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 730
+						}
+						if = {
+							limit = { rocket_site > 0 }
+							damage_building = {
+								type = rocket_site
+								damage = 2.00
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# 2. Submarine-Launched Ballistic Missile (SSBN / SLBM Second-Strike Leg of the Triad)
+	dhge_raid_ssbn_slbm = {
+		category = nuclear_raids
+		days_to_prepare = 14
+		days_re_enable = 180
+		speed_multiplier = 0.08
+		command_power = 20
+		ai_min_success_chance = 0.60
+
+		ai_will_do = {
+			base = 1
+			# --- STRICT DEFCON 1 AI MAD HARD-LOCK (unset = 0 MUST block!) ---
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_global_flag = DHGE_defcon_1_mad_authorized
+						AND = {
+							has_variable = global.DHGE_defcon_level
+							check_variable = { global.DHGE_defcon_level = 1 }
+							check_variable = { global.DHGE_defcon_level > 0 }
+							check_variable = { global.DHGE_defcon_level < 2 }
+						}
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				FROM = { is_major = no }
+			}
+			modifier = {
+				factor = 0
+				command_power < 45
+			}
+			# Disjoint AI triad target slice: coastal naval ports (NOT industrial_complex > 4, yielding to mrbm_icbm)
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_coastal = yes
+						naval_base > 2
+						NOT = { industrial_complex > 4 }
+					}
+				}
+			}
+			modifier = {
+				factor = 2
+				OR = {
+					original_tag = USA
+					original_tag = SOV
+					original_tag = ENG
+					original_tag = FRA
+				}
+			}
+		}
+
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
+
+		visible = {
+			has_tech = Nuclear_Bomb_Tech
+			OR = {
+				has_tech = DHGE_SSN_Nuclear_Submarine_1956
+				has_tech = SS_1950
+			}
+			OR = {
+				has_tech = DHGE_MRBM_1950
+				has_tech = Ballistic_Missile_Tech
+			}
+		}
+
+		show_target = {
+			NOT = {
+				is_in_faction_with = FROM
+			}
+		}
+
+		available = {
+			OR = {
+				is_ai = no
+				has_global_flag = DHGE_defcon_1_mad_authorized
+				AND = {
+					has_variable = global.DHGE_defcon_level
+					check_variable = { global.DHGE_defcon_level = 1 }
+					check_variable = { global.DHGE_defcon_level > 0 }
+					check_variable = { global.DHGE_defcon_level < 2 }
+				}
+			}
+		}
+
+		launchable = {
+			has_war_with = FROM
+			OR = {
+				is_ai = no
+				has_global_flag = DHGE_defcon_1_mad_authorized
+				AND = {
+					has_variable = global.DHGE_defcon_level
+					check_variable = { global.DHGE_defcon_level = 1 }
+					check_variable = { global.DHGE_defcon_level > 0 }
+					check_variable = { global.DHGE_defcon_level < 2 }
+				}
+			}
+		}
+
+		launch_sound = raid_launch_nuclear_missile
+
+		target_type = {
+			province = any
+		}
+		target_icon = GFX_other_target_icon
+
+		unit_requirements = {
+			equipment = {
+				type = { guided_missile_equipment }
+				amount = { min = 1 }
+			}
+		}
+
+		essential_equipment = {
+			nukes = 1
+		}
+
+		starting_point = {
+			types = {
+				submarine
+			}
+		}
+
+		arrow = {
+			type = ballistic
+		}
+
+		unit_model = {
+			scale = 0.5
+		}
+
+		unit_animations = {
+			stage = { state = "idle" }
+			stage = { state = "idle2" intro = "idle2_intro" at_progress = 0.33 }
+			stage = { state = "idle3" intro = "idle3_intro" at_progress = 0.66 }
+		}
+
+		success_factors = {
+			success = {
+				base = 0.80
+				intel = {
+					weight = 0.16
+					reference = 100
+				}
+				radar = {
+					weight = -0.03
+				}
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = dhge_raid_ssbn_slbm_fail_tt
+						add_political_power = -30
+					}
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					var:actor_country = {
+						navy_experience = 15
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 240
+						}
+					}
+					var:actor_country = {
+						launch_nuke = {
+							state = var:ROOT.target_state
+							use_nuke = no
+						}
+					}
+				}
+			}
+			success = {
+				custom_sound = raid_result_success_nuclear
+				actor_effects = {
+					var:actor_country = {
+						navy_experience = 25
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 420
+						}
+					}
+					var:actor_country = {
+						launch_nuke = {
+							province = var:ROOT.target_province
+							use_nuke = no
+						}
+					}
+				}
+			}
+			critical_success = {
+				custom_sound = raid_result_critical_success_nuclear
+				actor_effects = {
+					var:actor_country = {
+						navy_experience = 35
+					}
+				}
+				victim_effects = {
+					var:actor_country = {
+						launch_nuke = {
+							province = var:ROOT.target_province
+							use_nuke = no
+						}
+					}
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 680
+						}
+						if = {
+							limit = { dockyard > 0 }
+							damage_building = {
+								type = dockyard
+								damage = 2.00
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# 3. Tactical Battlefield Nuclear Strike (Theater Air Interdiction Leg)
+	dhge_raid_tactical_nuke = {
+		category = nuclear_raids
+		days_to_prepare = 21
+		days_re_enable = 120
+		command_power = 15
+		ai_min_success_chance = 0.55
+
+		ai_will_do = {
+			base = 1
+			# --- STRICT DEFCON 1 AI MAD HARD-LOCK (unset = 0 MUST block!) ---
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_global_flag = DHGE_defcon_1_mad_authorized
+						AND = {
+							has_variable = global.DHGE_defcon_level
+							check_variable = { global.DHGE_defcon_level = 1 }
+							check_variable = { global.DHGE_defcon_level > 0 }
+							check_variable = { global.DHGE_defcon_level < 2 }
+						}
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				is_major = no
+			}
+			modifier = {
+				factor = 0
+				has_war = no
+			}
+			modifier = {
+				factor = 0
+				NOT = { has_war_with = FROM }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				command_power < 40
+			}
+			# Disjoint AI triad target slice: inland theater staging states (NOT industrial_complex > 4, is_coastal = no)
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_coastal = no
+						arms_factory > 0
+						NOT = { industrial_complex > 4 }
+					}
+				}
+			}
+			modifier = {
+				factor = 1.5
+				FROM = { is_major = yes }
+			}
+		}
+
+		allowed = {
+			has_dlc = "Gotterdammerung"
+		}
+
+		visible = {
+			has_tech = Nuclear_Bomb_Tech
+			OR = {
+				has_tech = Tactical_Bomber_1945
+				has_tech = Fighter_Bomber_1945
+				has_tech = Strategic_Bomber_1945
+			}
+		}
+
+		show_target = {
+			NOT = {
+				is_in_faction_with = FROM
+			}
+		}
+
+		available = {
+			OR = {
+				is_ai = no
+				has_global_flag = DHGE_defcon_1_mad_authorized
+				AND = {
+					has_variable = global.DHGE_defcon_level
+					check_variable = { global.DHGE_defcon_level = 1 }
+					check_variable = { global.DHGE_defcon_level > 0 }
+					check_variable = { global.DHGE_defcon_level < 2 }
+				}
+			}
+		}
+
+		launchable = {
+			has_war_with = FROM
+			OR = {
+				is_ai = no
+				has_global_flag = DHGE_defcon_1_mad_authorized
+				AND = {
+					has_variable = global.DHGE_defcon_level
+					check_variable = { global.DHGE_defcon_level = 1 }
+					check_variable = { global.DHGE_defcon_level > 0 }
+					check_variable = { global.DHGE_defcon_level < 2 }
+				}
+			}
+		}
+
+		launch_sound = raid_launch_nuclear_strike
+
+		target_type = {
+			province = any
+		}
+		target_icon = GFX_other_target_icon
+
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 6 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { cas }
+				amount = { min = 8 }
+			}
+		}
+
+		essential_equipment = {
+			nukes = 1
+		}
+
+		starting_point = {
+			types = {
+				air_base
+			}
+		}
+
+		arrow = {
+			type = air
+		}
+
+		success_factors = {
+			success = {
+				base = 0.60
+				experience = {
+					weight = 0.10
+					start_weight = -0.08
+					reference = 1
+				}
+				air_agility = {
+					reference = 100
+					start_weight = -0.08
+					weight = 0.10
+				}
+				air_superiority = {
+					reference = 1
+					start_weight = -0.20
+					weight = 0.22
+				}
+				interception = {
+					reference = 10
+					weight = -0.20
+				}
+				anti_air = {
+					weight = -0.05
+				}
+				radar = {
+					weight = -0.04
+				}
+				intel = {
+					weight = 0.15
+					reference = 100
+				}
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					var:actor_country = {
+						custom_effect_tooltip = dhge_raid_tactical_nuke_fail_tt
+						add_political_power = -25
+					}
+					raid_damage_units = {
+						plane_loss = 0.60
+						ratio = yes
+					}
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.35
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.15
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 90
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 1.00
+						}
+					}
+					var:actor_country = {
+						launch_nuke = {
+							province = var:ROOT.target_province
+							use_nuke = no
+						}
+					}
+				}
+			}
+			success = {
+				custom_sound = raid_result_success_nuclear
+				actor_effects = {
+					raid_damage_units = {
+						plane_loss = 0.10
+						ratio = yes
+					}
+					raid_add_unit_experience = 0.30
+				}
+				victim_effects = {
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 180
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 2.00
+						}
+					}
+					var:actor_country = {
+						launch_nuke = {
+							province = var:ROOT.target_province
+							use_nuke = no
+						}
+					}
+				}
+			}
+			critical_success = {
+				custom_sound = raid_result_critical_success_nuclear
+				actor_effects = {
+					raid_add_unit_experience = 0.45
+				}
+				victim_effects = {
+					var:actor_country = {
+						launch_nuke = {
+							province = var:ROOT.target_province
+							use_nuke = no
+						}
+					}
+					var:target_state = {
+						custom_effect_tooltip = raid_nuclear_strike_tt
+						add_dynamic_modifier = {
+							modifier = fallout_atomic
+							days = 365
+						}
+						damage_building = {
+							type = infrastructure
+							damage = 3.00
+						}
+						if = {
+							limit = { air_base > 0 }
+							damage_building = {
+								type = air_base
+								damage = 2.00
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

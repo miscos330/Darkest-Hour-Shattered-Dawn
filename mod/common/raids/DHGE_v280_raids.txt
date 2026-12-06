@@ -1,0 +1,1062 @@
+# Darkest Hour: Shattered Dawn (v2.8.0) — Cold War Covert Raids (+5 -> 18 classic/covert, 22 total w/ 4 nuclear)
+# Strictly follows hardened v2.4.1/v2.5.0/v2.6.0 anti-spam create_raid_command schema:
+#   - allowed = { has_dlc = "Gotterdammerung" }, allow_faction_buildings = yes
+#   - days_re_enable = 240, ai_min_success_chance = 0.65
+#   - var:target_state control + building guards in show_target / available / launchable / ai_will_do
+#   - ONLY state-level damage_building targets (zero province-less provincial damage_building)
+#   - Mathematically DISJOINT AI target priority matrix across ALL 18 dhge_classic_raids
+#     (13 existing v2.4.0/v2.5.0/v2.6.0 + 5 new v2.8.0 Cold War covert raids):
+#       All 5 yield to ALL 10 existing state raid predicates:
+#         nuclear_reactor>0, nuclear_reactor_heavy_water>0, hydro_power>0,
+#         synthetic_refinery>0, fuel_silo>0, radar_station>1, dockyard>1,
+#         oil>11, industrial_complex>4, arms_factory>2, AND(is_coastal=yes, radar_station>0)
+#       Plus strict priority order among the 5 new v2.8.0 raids:
+#         14. dhge_raid_missile_silo_sabotage  : rocket_site > 0
+#         15. dhge_raid_signals_intercept_tap  : is_coastal = no, radar_station == 1 (rocket_site == 0)
+#         16. dhge_raid_power_grid_sabotage    : energy_infrastructure > 0 OR commercial_nuclear_reactor > 0
+#                                                (rocket_site == 0, radar_station == 0)
+#         17. dhge_raid_u2_high_alt_recon      : air_base > 5
+#                                                (rocket_site == 0, radar_station == 0, energy/comm_nuc == 0)
+#         18. dhge_raid_covert_sam_suppression : anti_air_building > 2
+#                                                (rocket_site == 0, radar_station == 0, energy/comm_nuc == 0, air_base <= 5)
+#       Provincial naval_base raids (uboat_pens >=6, port_strike 4..5, tirpitz 2..3) target buildings, not states.
+#   - Zero Clausewitz `>=` or `<=` operators.
+
+types = {
+	# 1. Covert Missile Silo Sabotage (State Raid — rocket_site)
+	dhge_raid_missile_silo_sabotage = {
+		category = dhge_classic_raids
+		days_to_prepare = 55
+		days_re_enable = 240
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1946.1.1 }
+			modifier = { factor = 0 FROM = { is_major = no } }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = strategic_bomber size > 79 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 99 }
+					}
+				}
+			}
+			# Disjoint AI slice #14: rocket_site > 0, yielding to all 10 existing classic state raids
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						rocket_site > 0
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+						radar_station > 1
+						AND = { is_coastal = yes radar_station > 0 }
+						dockyard > 1
+						oil > 11
+						industrial_complex > 4
+						arms_factory > 2
+					}
+				}
+			}
+			modifier = {
+				factor = 2.5
+				OR = {
+					original_tag = USA
+					original_tag = SOV
+					original_tag = ENG
+					original_tag = GER
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				rocket_site > 0
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				rocket_site > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				rocket_site > 0
+			}
+		}
+
+		target_type = {
+			state = {
+				rocket_site > 0
+			}
+		}
+		target_icon = GFX_facility_icon
+		launch_sound = raid_launch_air
+
+		arrow = { type = air }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 25 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 40 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.58
+				experience = { weight = 0.12 start_weight = -0.08 reference = 1 }
+				air_agility = { reference = 100 start_weight = -0.06 weight = 0.08 }
+				air_superiority = { reference = 1 start_weight = -0.18 weight = 0.22 }
+				interception = { reference = 10 weight = -0.18 }
+				anti_air = { weight = -0.04 }
+				radar = { weight = -0.04 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.45 ratio = yes }
+					var:actor_country = {
+						custom_effect_tooltip = dhge_raid_missile_silo_sabotage_fail_tt
+						add_political_power = -15
+					}
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.25 ratio = yes }
+					raid_add_unit_experience = 0.15
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { rocket_site > 0 }
+							damage_building = { type = rocket_site damage = 0.60 }
+						}
+						damage_building = { type = infrastructure damage = 0.40 }
+					}
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.10 ratio = yes }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { air_experience = 15 }
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { rocket_site > 0 }
+							damage_building = { type = rocket_site damage = 1.50 }
+						}
+						damage_building = { type = infrastructure damage = 0.80 }
+					}
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_add_unit_experience = 0.45
+					var:actor_country = {
+						air_experience = 25
+						add_tech_bonus = {
+							name = dhge_raid_missile_silo_sabotage
+							bonus = 0.25
+							uses = 1
+							category = rocketry
+						}
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { rocket_site > 0 }
+							damage_building = { type = rocket_site damage = 2.50 }
+						}
+						damage_building = { type = infrastructure damage = 1.40 }
+					}
+				}
+			}
+		}
+	}
+
+	# 2. Inland Signals Intercept & Relay Tap (State Raid — inland radar_station == 1)
+	dhge_raid_signals_intercept_tap = {
+		category = dhge_classic_raids
+		days_to_prepare = 45
+		days_re_enable = 240
+		command_power = 20
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1946.1.1 }
+			modifier = { factor = 0 FROM = { is_major = no } }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = heavy_fighter size > 59 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 79 }
+					}
+				}
+			}
+			# Disjoint AI slice #15: INLAND (is_coastal = no) radar_station == 1
+			# (radar > 1 -> radar_station; coastal radar == 1 -> bruneval; coastal_commando/supply_hub require radar == 0)
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						is_coastal = no
+						radar_station > 0
+						NOT = { radar_station > 1 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+						dockyard > 1
+						oil > 11
+						industrial_complex > 4
+						arms_factory > 2
+						rocket_site > 0
+					}
+				}
+			}
+			modifier = {
+				factor = 2.0
+				OR = {
+					original_tag = ENG
+					original_tag = USA
+					original_tag = SOV
+					original_tag = FRA
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_coastal = no
+				radar_station > 0
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = no
+				radar_station > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = no
+				radar_station > 0
+			}
+		}
+
+		target_type = {
+			state = {
+				is_coastal = no
+				radar_station > 0
+			}
+		}
+		target_icon = GFX_facility_icon
+		launch_sound = raid_launch_air
+
+		arrow = { type = air }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 20 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { heavy_fighter }
+				amount = { min = 20 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.62
+				experience = { weight = 0.12 start_weight = -0.08 reference = 1 }
+				air_agility = { reference = 100 start_weight = -0.05 weight = 0.10 }
+				air_superiority = { reference = 1 start_weight = -0.15 weight = 0.18 }
+				interception = { reference = 10 weight = -0.16 }
+				radar = { weight = -0.05 }
+				intel = { weight = 0.22 reference = 100 }
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.35 ratio = yes }
+					var:actor_country = {
+						custom_effect_tooltip = dhge_raid_signals_intercept_tap_fail_tt
+						add_political_power = -15
+					}
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.15 ratio = yes }
+					raid_add_unit_experience = 0.15
+					var:actor_country = {
+						army_experience = 10
+						air_experience = 10
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { radar_station > 0 }
+							damage_building = { type = radar_station damage = 0.35 }
+						}
+					}
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.05 ratio = yes }
+					raid_add_unit_experience = 0.30
+					var:actor_country = {
+						army_experience = 15
+						navy_experience = 15
+						air_experience = 15
+						add_political_power = 20
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { radar_station > 0 }
+							damage_building = { type = radar_station damage = 0.80 }
+						}
+					}
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_add_unit_experience = 0.45
+					var:actor_country = {
+						army_experience = 25
+						navy_experience = 20
+						air_experience = 25
+						add_tech_bonus = {
+							name = dhge_raid_signals_intercept_tap
+							bonus = 0.30
+							uses = 1
+							category = decryption_tech
+						}
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { radar_station > 0 }
+							damage_building = { type = radar_station damage = 1.00 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# 3. High-Voltage Power Grid & Commercial Reactor Sabotage (State Raid)
+	dhge_raid_power_grid_sabotage = {
+		category = dhge_classic_raids
+		days_to_prepare = 50
+		days_re_enable = 240
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1946.1.1 }
+			modifier = { factor = 0 FROM = { is_major = no } }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = strategic_bomber size > 79 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 99 }
+					}
+				}
+			}
+			# Disjoint AI slice #16: energy_infrastructure > 0 OR commercial_nuclear_reactor > 0
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						OR = {
+							energy_infrastructure > 0
+							commercial_nuclear_reactor > 0
+						}
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+						radar_station > 0
+						dockyard > 1
+						oil > 11
+						industrial_complex > 4
+						arms_factory > 2
+						rocket_site > 0
+					}
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				OR = {
+					energy_infrastructure > 0
+					commercial_nuclear_reactor > 0
+				}
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				OR = {
+					energy_infrastructure > 0
+					commercial_nuclear_reactor > 0
+				}
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				OR = {
+					energy_infrastructure > 0
+					commercial_nuclear_reactor > 0
+				}
+			}
+		}
+
+		target_type = {
+			state = {
+				OR = {
+					energy_infrastructure > 0
+					commercial_nuclear_reactor > 0
+				}
+			}
+		}
+		target_icon = GFX_other_target_icon
+		launch_sound = raid_launch_air
+
+		arrow = { type = air }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 25 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 35 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.60
+				experience = { weight = 0.12 start_weight = -0.08 reference = 1 }
+				air_superiority = { reference = 1 start_weight = -0.18 weight = 0.22 }
+				interception = { reference = 10 weight = -0.18 }
+				anti_air = { weight = -0.04 }
+				radar = { weight = -0.04 }
+				intel = { weight = 0.18 reference = 100 }
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.40 ratio = yes }
+					var:actor_country = {
+						custom_effect_tooltip = dhge_raid_power_grid_sabotage_fail_tt
+						add_political_power = -15
+					}
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.20 ratio = yes }
+					raid_add_unit_experience = 0.15
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { energy_infrastructure > 0 }
+							damage_building = { type = energy_infrastructure damage = 0.75 }
+						}
+						if = {
+							limit = { commercial_nuclear_reactor > 0 }
+							damage_building = { type = commercial_nuclear_reactor damage = 0.40 }
+						}
+					}
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.08 ratio = yes }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { air_experience = 15 }
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { energy_infrastructure > 0 }
+							damage_building = { type = energy_infrastructure damage = 1.60 }
+						}
+						if = {
+							limit = { commercial_nuclear_reactor > 0 }
+							damage_building = { type = commercial_nuclear_reactor damage = 1.00 }
+						}
+						damage_building = { type = infrastructure damage = 0.80 }
+					}
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_add_unit_experience = 0.45
+					var:actor_country = { air_experience = 25 }
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { energy_infrastructure > 0 }
+							damage_building = { type = energy_infrastructure damage = 2.60 }
+						}
+						if = {
+							limit = { commercial_nuclear_reactor > 0 }
+							damage_building = { type = commercial_nuclear_reactor damage = 1.80 }
+						}
+						damage_building = { type = infrastructure damage = 1.50 }
+					}
+				}
+			}
+		}
+	}
+
+	# 4. High-Altitude Photo-Reconnaissance Overflight (U-2 / RB-57 Strike-Recon)
+	dhge_raid_u2_high_alt_recon = {
+		category = dhge_classic_raids
+		days_to_prepare = 35
+		days_re_enable = 240
+		command_power = 15
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1948.1.1 }
+			modifier = { factor = 0 FROM = { is_major = no } }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = heavy_fighter size > 49 }
+						has_deployed_air_force_size = { type = strategic_bomber size > 59 }
+					}
+				}
+			}
+			# Disjoint AI slice #17: air_base > 5, yielding to all 10 classic + slices #14..16
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						air_base > 5
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+						radar_station > 0
+						dockyard > 1
+						oil > 11
+						industrial_complex > 4
+						arms_factory > 2
+						rocket_site > 0
+						energy_infrastructure > 0
+						commercial_nuclear_reactor > 0
+					}
+				}
+			}
+			modifier = {
+				factor = 2.0
+				OR = {
+					original_tag = USA
+					original_tag = ENG
+					original_tag = SOV
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				air_base > 2
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				air_base > 2
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				air_base > 2
+			}
+		}
+
+		target_type = {
+			state = {
+				air_base > 2
+			}
+		}
+		target_icon = GFX_other_target_icon
+		launch_sound = raid_launch_air
+
+		arrow = { type = air }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { strategic_bomber }
+				amount = { min = 10 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { heavy_fighter }
+				amount = { min = 15 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.68
+				experience = { weight = 0.10 start_weight = -0.05 reference = 1 }
+				air_agility = { reference = 100 start_weight = -0.05 weight = 0.08 }
+				interception = { reference = 10 weight = -0.14 }
+				anti_air = { weight = -0.04 }
+				radar = { weight = -0.04 }
+				intel = { weight = 0.16 reference = 100 }
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.30 ratio = yes }
+					var:actor_country = {
+						custom_effect_tooltip = dhge_raid_u2_high_alt_recon_fail_tt
+						add_political_power = -20
+					}
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.10 ratio = yes }
+					raid_add_unit_experience = 0.15
+					var:actor_country = {
+						air_experience = 12
+						army_experience = 8
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { air_base > 0 }
+							damage_building = { type = air_base damage = 0.40 }
+						}
+					}
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_add_unit_experience = 0.30
+					var:actor_country = {
+						air_experience = 20
+						army_experience = 15
+						add_command_power = 15
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { air_base > 0 }
+							damage_building = { type = air_base damage = 1.00 }
+						}
+					}
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_add_unit_experience = 0.45
+					var:actor_country = {
+						air_experience = 30
+						army_experience = 20
+						navy_experience = 15
+						add_command_power = 25
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { air_base > 0 }
+							damage_building = { type = air_base damage = 1.80 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# 5. Covert SEAD / SAM Belt Suppression ("Wild Weasel" Corridor Opening)
+	dhge_raid_covert_sam_suppression = {
+		category = dhge_classic_raids
+		days_to_prepare = 40
+		days_re_enable = 240
+		command_power = 20
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1948.1.1 }
+			modifier = { factor = 0 FROM = { is_major = no } }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = {
+					is_in_array = {
+						array = potential_and_current_enemies
+						value = FROM
+					}
+				}
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = {
+					OR = {
+						has_deployed_air_force_size = { type = cas size > 79 }
+						has_deployed_air_force_size = { type = tactical_bomber size > 79 }
+					}
+				}
+			}
+			# Disjoint AI slice #18: anti_air_building > 2, yielding to all 10 classic + slices #14..17
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						anti_air_building > 2
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						nuclear_reactor > 0
+						nuclear_reactor_heavy_water > 0
+						hydro_power > 0
+						synthetic_refinery > 0
+						fuel_silo > 0
+						radar_station > 0
+						dockyard > 1
+						oil > 11
+						industrial_complex > 4
+						arms_factory > 2
+						rocket_site > 0
+						energy_infrastructure > 0
+						commercial_nuclear_reactor > 0
+						air_base > 5
+					}
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				anti_air_building > 0
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				anti_air_building > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				anti_air_building > 0
+			}
+		}
+
+		target_type = {
+			state = {
+				anti_air_building > 0
+			}
+		}
+		target_icon = GFX_other_target_icon
+		launch_sound = raid_launch_air
+
+		arrow = { type = air }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+
+		unit_requirements = {
+			equipment = {
+				type = { cas }
+				amount = { min = 25 }
+			}
+		}
+		unit_requirements = {
+			equipment = {
+				type = { tactical_bomber }
+				amount = { min = 25 }
+			}
+		}
+
+		success_factors = {
+			success = {
+				base = 0.62
+				experience = { weight = 0.12 start_weight = -0.06 reference = 1 }
+				air_agility = { reference = 100 start_weight = -0.06 weight = 0.10 }
+				air_superiority = { reference = 1 start_weight = -0.16 weight = 0.22 }
+				interception = { reference = 10 weight = -0.16 }
+				anti_air = { weight = -0.05 }
+				intel = { weight = 0.16 reference = 100 }
+			}
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.40 ratio = yes }
+					var:actor_country = {
+						custom_effect_tooltip = dhge_raid_covert_sam_suppression_fail_tt
+						add_political_power = -10
+					}
+				}
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.20 ratio = yes }
+					raid_add_unit_experience = 0.15
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { anti_air_building > 0 }
+							damage_building = { type = anti_air_building damage = 0.80 }
+						}
+					}
+				}
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { plane_loss = 0.08 ratio = yes }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { air_experience = 15 }
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { anti_air_building > 0 }
+							damage_building = { type = anti_air_building damage = 2.00 }
+						}
+					}
+				}
+			}
+			critical_success = {
+				actor_effects = {
+					raid_add_unit_experience = 0.45
+					var:actor_country = {
+						air_experience = 25
+						add_tech_bonus = {
+							name = dhge_raid_covert_sam_suppression
+							bonus = 0.25
+							uses = 1
+							category = electronics
+						}
+					}
+				}
+				victim_effects = {
+					var:target_state = {
+						if = {
+							limit = { anti_air_building > 0 }
+							damage_building = { type = anti_air_building damage = 3.50 }
+						}
+					}
+				}
+			}
+		}
+	}
+}

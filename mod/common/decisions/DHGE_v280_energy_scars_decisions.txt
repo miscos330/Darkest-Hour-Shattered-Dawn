@@ -1,0 +1,558 @@
+# Darkest Hour: Shattered Dawn (v2.8.0) — War-Scar / Depression Reconstruction & 1948+ Energy Development Decisions
+# STRICT GUARDRAILS:
+#   - ZERO include_locked = yes on non-shared buildings (hydro_power, energy_infrastructure, police_station, pillbox).
+#   - commercial_nuclear_reactor strictly gated via can_construct_building = commercial_nuclear_reactor.
+#   - NO >= or <= operators (strictly > / <). Skips DH_Country_Optimised micro-tags.
+
+DHGE_v280_scars_repair_cat = {
+
+	# 1. Relief for Great Depression Industrial Scarring (Targeted State)
+	DHGE_v280_repair_depression_scar = {
+		icon = generic_industry
+		state_target = yes
+		target_array = owned_states
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				has_state_flag = DHGE_v280_depression_scar
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 1
+		}
+		cost = 25
+		days_remove = 60
+		modifier = {
+			civilian_factory_use = 1
+		}
+		on_map_mode = map_and_decisions_view
+		remove_effect = {
+			FROM = {
+				clr_state_flag = DHGE_v280_depression_scar
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+					remove_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod }
+				}
+			}
+			add_stability = 0.01
+		}
+		ai_will_do = {
+			base = 12
+			modifier = {
+				factor = 2.0
+				date > 1935.6.1
+			}
+			modifier = {
+				factor = 0.2
+				has_political_power < 60
+			}
+		}
+	}
+
+	# 2. Repair Heavy War Devastation (Targeted State)
+	DHGE_v280_repair_war_devastation = {
+		icon = generic_construction
+		state_target = yes
+		target_array = owned_states
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				has_state_flag = DHGE_v280_war_devastation_scar
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 1
+		}
+		cost = 35
+		days_remove = 75
+		modifier = {
+			civilian_factory_use = 2
+		}
+		on_map_mode = map_and_decisions_view
+		remove_effect = {
+			FROM = {
+				clr_state_flag = DHGE_v280_war_devastation_scar
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod } }
+					remove_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod }
+				}
+			}
+			add_stability = 0.01
+		}
+		ai_will_do = {
+			base = 8
+			modifier = {
+				factor = 3.0
+				has_war = no
+			}
+			modifier = {
+				factor = 0.1
+				has_war = yes
+			}
+		}
+	}
+
+	# 3. Restore Scorched Earth & Rail Wreckage (Targeted State)
+	DHGE_v280_repair_scorched_earth = {
+		icon = generic_construction
+		state_target = yes
+		target_array = owned_states
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				has_state_flag = DHGE_v280_scorched_earth_scar
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 1
+		}
+		cost = 30
+		days_remove = 65
+		modifier = {
+			civilian_factory_use = 2
+		}
+		on_map_mode = map_and_decisions_view
+		remove_effect = {
+			FROM = {
+				clr_state_flag = DHGE_v280_scorched_earth_scar
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod } }
+					remove_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod }
+				}
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 2.5
+				has_war = no
+			}
+		}
+	}
+
+	# 4. Reconstruct Strategic Bombing & Blitz Rubble (Targeted State)
+	DHGE_v280_repair_urban_blitz = {
+		icon = generic_construction
+		state_target = yes
+		target_array = owned_states
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				has_state_flag = DHGE_v280_urban_blitz_scar
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 2
+		}
+		cost = 45
+		days_remove = 90
+		modifier = {
+			civilian_factory_use = 3
+		}
+		on_map_mode = map_and_decisions_view
+		remove_effect = {
+			FROM = {
+				clr_state_flag = DHGE_v280_urban_blitz_scar
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod } }
+					remove_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod }
+				}
+			}
+			add_stability = 0.02
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 3.0
+				has_war = no
+			}
+		}
+	}
+
+	# 5. National Peacetime Reconstruction Sweep (Clears up to 3 scarred owned states at once)
+	DHGE_v280_national_reconstruction_drive = {
+		icon = generic_industry
+		visible = {
+			has_war = no
+			any_owned_state = {
+				is_controlled_by = ROOT
+				OR = {
+					has_state_flag = DHGE_v280_war_devastation_scar
+					has_state_flag = DHGE_v280_scorched_earth_scar
+					has_state_flag = DHGE_v280_urban_blitz_scar
+				}
+			}
+		}
+		available = {
+			has_war = no
+			num_of_civilian_factories_available_for_projects > 3
+		}
+		cost = 75
+		days_remove = 90
+		days_re_enable = 120
+		modifier = {
+			civilian_factory_use = 4
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					OR = {
+						has_state_flag = DHGE_v280_war_devastation_scar
+						has_state_flag = DHGE_v280_scorched_earth_scar
+						has_state_flag = DHGE_v280_urban_blitz_scar
+					}
+				}
+				clr_state_flag = DHGE_v280_war_devastation_scar
+				clr_state_flag = DHGE_v280_scorched_earth_scar
+				clr_state_flag = DHGE_v280_urban_blitz_scar
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod } }
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod } }
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod } }
+			}
+			random_owned_controlled_state = {
+				limit = {
+					OR = {
+						has_state_flag = DHGE_v280_war_devastation_scar
+						has_state_flag = DHGE_v280_scorched_earth_scar
+						has_state_flag = DHGE_v280_urban_blitz_scar
+					}
+				}
+				clr_state_flag = DHGE_v280_war_devastation_scar
+				clr_state_flag = DHGE_v280_scorched_earth_scar
+				clr_state_flag = DHGE_v280_urban_blitz_scar
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod } }
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod } }
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod } }
+			}
+			random_owned_controlled_state = {
+				limit = {
+					OR = {
+						has_state_flag = DHGE_v280_war_devastation_scar
+						has_state_flag = DHGE_v280_scorched_earth_scar
+						has_state_flag = DHGE_v280_urban_blitz_scar
+					}
+				}
+				clr_state_flag = DHGE_v280_war_devastation_scar
+				clr_state_flag = DHGE_v280_scorched_earth_scar
+				clr_state_flag = DHGE_v280_urban_blitz_scar
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod } }
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod } }
+				if = { limit = { has_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod } } remove_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod } }
+			}
+			add_stability = 0.03
+		}
+		ai_will_do = {
+			base = 25
+			modifier = {
+				factor = 0
+				has_political_power < 100
+			}
+		}
+	}
+}
+
+DHGE_v280_energy_dev_cat = {
+
+	# 1. Postwar Deep-Seam Coal Excavation (+8 coal in an eligible owned core state)
+	DHGE_v280_dev_deep_coal_seam = {
+		icon = generic_industry
+		visible = {
+			date > 1947.12.31
+			any_owned_state = {
+				is_core_of = ROOT
+				is_controlled_by = ROOT
+				NOT = { has_state_flag = DHGE_v280_coal_dev_done }
+				infrastructure > 2
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 2
+		}
+		cost = 40
+		days_remove = 90
+		days_re_enable = 150
+		modifier = {
+			civilian_factory_use = 3
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					NOT = { has_state_flag = DHGE_v280_coal_dev_done }
+					infrastructure > 2
+				}
+				set_state_flag = DHGE_v280_coal_dev_done
+				add_resource = {
+					type = coal
+					amount = 8
+				}
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 2.0
+				num_of_factories > 35
+			}
+			modifier = {
+				factor = 0.1
+				has_political_power < 80
+			}
+		}
+	}
+
+	# 2. Mechanized Strip-Mining & Lignite Expansion (1952+, +12 coal)
+	DHGE_v280_dev_mechanized_lignite = {
+		icon = generic_industry
+		visible = {
+			date > 1951.12.31
+			any_owned_state = {
+				is_core_of = ROOT
+				is_controlled_by = ROOT
+				has_state_flag = DHGE_v280_coal_dev_done
+				NOT = { has_state_flag = DHGE_v280_coal_dev_t2_done }
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 3
+		}
+		cost = 55
+		days_remove = 110
+		days_re_enable = 180
+		modifier = {
+			civilian_factory_use = 4
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					has_state_flag = DHGE_v280_coal_dev_done
+					NOT = { has_state_flag = DHGE_v280_coal_dev_t2_done }
+				}
+				set_state_flag = DHGE_v280_coal_dev_t2_done
+				add_resource = {
+					type = coal
+					amount = 12
+				}
+			}
+		}
+		ai_will_do = {
+			base = 8
+			modifier = {
+				factor = 2.0
+				num_of_factories > 60
+			}
+		}
+	}
+
+	# 3. Postwar Hydroelectric Dam Program (NO include_locked = yes!)
+	DHGE_v280_dev_hydro_dam = {
+		icon = generic_construction
+		visible = {
+			date > 1947.12.31
+			any_owned_state = {
+				is_core_of = ROOT
+				is_controlled_by = ROOT
+				free_building_slots = {
+					building = hydro_power
+					size > 0
+				}
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 3
+		}
+		cost = 50
+		days_remove = 120
+		days_re_enable = 180
+		modifier = {
+			civilian_factory_use = 4
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					free_building_slots = {
+						building = hydro_power
+						size > 0
+					}
+				}
+				add_building_construction = {
+					type = hydro_power
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 12
+			modifier = {
+				factor = 2.0
+				num_of_factories > 30
+			}
+			modifier = {
+				factor = 0.2
+				has_war = yes
+			}
+		}
+	}
+
+	# 4. High-Voltage Energy Infrastructure Grid (NO include_locked = yes!)
+	DHGE_v280_dev_energy_grid = {
+		icon = generic_construction
+		visible = {
+			date > 1947.12.31
+			any_owned_state = {
+				is_core_of = ROOT
+				is_controlled_by = ROOT
+				infrastructure > 3
+				free_building_slots = {
+					building = energy_infrastructure
+					size > 0
+				}
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 4
+		}
+		cost = 60
+		days_remove = 135
+		days_re_enable = 210
+		modifier = {
+			civilian_factory_use = 5
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					infrastructure > 3
+					free_building_slots = {
+						building = energy_infrastructure
+						size > 0
+					}
+				}
+				add_building_construction = {
+					type = energy_infrastructure
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 2.0
+				num_of_factories > 50
+			}
+		}
+	}
+
+	# 5. Commercial Nuclear Power Station (strictly gated via can_construct_building = commercial_nuclear_reactor)
+	DHGE_v280_dev_commercial_nuclear = {
+		icon = generic_industry
+		visible = {
+			date > 1947.12.31
+			any_owned_state = {
+				is_core_of = ROOT
+				is_controlled_by = ROOT
+				can_construct_building = commercial_nuclear_reactor
+				free_building_slots = {
+					building = commercial_nuclear_reactor
+					size > 0
+					include_locked = no
+				}
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 5
+		}
+		cost = 90
+		days_remove = 180
+		days_re_enable = 360
+		modifier = {
+			civilian_factory_use = 6
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					can_construct_building = commercial_nuclear_reactor
+					free_building_slots = {
+						building = commercial_nuclear_reactor
+						size > 0
+						include_locked = no
+					}
+				}
+				add_building_construction = {
+					type = commercial_nuclear_reactor
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 15
+			modifier = {
+				factor = 2.0
+				is_major = yes
+			}
+		}
+	}
+
+	# 6. Dual-Use Atomic Power Reactor (1950+, base DH fallback gated via can_construct_building = nuclear_reactor)
+	DHGE_v280_dev_nuclear_power_reactor = {
+		icon = generic_industry
+		visible = {
+			date > 1949.12.31
+			any_owned_state = {
+				is_core_of = ROOT
+				is_controlled_by = ROOT
+				can_construct_building = nuclear_reactor
+				free_building_slots = {
+					building = nuclear_reactor
+					size > 0
+					include_locked = no
+				}
+			}
+		}
+		available = {
+			num_of_civilian_factories_available_for_projects > 5
+		}
+		cost = 85
+		days_remove = 180
+		days_re_enable = 360
+		modifier = {
+			civilian_factory_use = 6
+		}
+		remove_effect = {
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					can_construct_building = nuclear_reactor
+					free_building_slots = {
+						building = nuclear_reactor
+						size > 0
+						include_locked = no
+					}
+				}
+				add_building_construction = {
+					type = nuclear_reactor
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 2.0
+				is_major = yes
+				num_of_civilian_factories > 40
+			}
+			modifier = {
+				factor = 0
+				num_of_civilian_factories < 25
+			}
+		}
+	}
+}

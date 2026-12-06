@@ -1,10 +1,8 @@
-# Darkest Hour: Shattered Dawn (v2.1.0) - Dedicated Focus Trees for All 9 Historical Chinese Collaboration Regimes
-# Priority add = 30 cleanly overrides DHGE_asia_regional_tree (18) and DHGE_china_warlords_tree (18).
-# DHGE_WJW_act1_focus_tree yields cleanly to DHGE_act2_wjw_liberation (add = 200) once DHGE_act2_active is set.
+# Darkest Hour: Shattered Dawn (v2.8.0) — Chinese Collaborationist Regimes Focus Trees (9 Trees, 327 Focuses)
+# Expanded from 237 -> 327f (+90f, +10f per regime across EHB/SDG/NAC/SCG/NSG/MEN/NCG/NRG/WJW).
+# Preserves 100% of legacy focus IDs (237/237) and all WJW/NCG/MEN/EHB/SDG/NRG bootstrap hooks.
+# Enriched with 36 new triggered-only events (DHGE_v280_china.1..36), 9 dynamic modifiers, 18 ideas, and non-generic effects.
 
-# =========================================================================
-# DHGE_EHB_focus_tree (EHB - 22 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_EHB_focus_tree
 	country = {
@@ -17,6 +15,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_EHB_tongzhou_council
 		icon = GFX_MAN_Five_Races_under_One_Union
@@ -27,6 +26,9 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			set_variable = { DHGE_ehb_cg = -0.02 }
+			set_variable = { DHGE_ehb_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_EHB_smuggling_zone }
 			add_political_power = 80
 			add_stability = 0.04
 		}
@@ -155,6 +157,7 @@ focus_tree = {
 			factor = 35
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			if = { limit = { has_idea = DHGE_EHB_mutiny_aftermath } remove_ideas = DHGE_EHB_mutiny_aftermath }
 			add_stability = 0.06
 			add_political_power = 40
@@ -172,6 +175,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			if = { limit = { has_character = DHGE_EHB_Chi_Zongmo } promote_character = { character = DHGE_EHB_Chi_Zongmo ideology = authoritarian_conservatism } }
 			add_political_power = 55
 			add_stability = 0.05
@@ -208,6 +212,7 @@ focus_tree = {
 			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = EHB }
 			set_country_flag = DHGE_EHB_merger_path
 			add_political_power = 45
 		}
@@ -224,6 +229,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = EHB }
 			add_political_power = 40
 			add_stability = 0.04
 		}
@@ -240,6 +246,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			add_political_power = 50
 			609 = { add_core_of = NCG }
 		}
@@ -276,6 +283,7 @@ focus_tree = {
 			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			set_country_flag = DHGE_EHB_autonomy_path
 			add_political_power = 40
 			add_war_support = 0.04
@@ -372,16 +380,187 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_opinion_modifier = { target = JAP modifier = small_increase }
 			add_stability = 0.05
 			add_political_power = 45
 		}
 	}
 
+	focus = {
+		id = DHGE_EHB_v280_special_trade_ledger
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_ehb_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.1 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_tangshan_kailuan_share
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_EHB_v280_special_trade_ledger }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 609 } add_resource = { type = coal amount = 4 state = 609 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = coal amount = 4 } } }
+			add_tech_bonus = { name = DHGE_EHB_v280_tangshan_kailuan_share bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_security_corps_audit
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_EHB_v280_special_trade_ledger }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_EHB_v280_admin_order
+			country_event = { id = DHGE_v280_china.2 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_yin_rugeng_bureau
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_EHB_v280_special_trade_ledger }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_ehb_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_qinhuangdao_salt_wharf
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_EHB_v280_tangshan_kailuan_share }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 609 } 609 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_ehb_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_tongzhou_currency_bank
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_EHB_v280_security_corps_audit }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.3 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_shanhaiguan_rail_guard
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_EHB_v280_yin_rugeng_bureau }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 609 } 609 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = EHB }
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_jidong_cotton_monopoly
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_EHB_v280_qinhuangdao_salt_wharf }
+		prerequisite = { focus = DHGE_EHB_v280_tongzhou_currency_bank }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = EHB }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = EHB }
+			add_to_variable = { DHGE_ehb_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_quiet_contacts_beiping
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_imperial
+		x = 30
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_EHB_v280_tongzhou_currency_bank }
+		prerequisite = { focus = DHGE_EHB_v280_shanhaiguan_rail_guard }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_EHB_v280_quiet_contacts_beiping bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_EHB_v280_model_buffer_statute
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_EHB_v280_jidong_cotton_monopoly }
+		prerequisite = { focus = DHGE_EHB_v280_quiet_contacts_beiping }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_EHB_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.4 days = 1 }
+		}
+	}
 }
 
-# =========================================================================
-# DHGE_SDG_focus_tree (SDG - 22 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_SDG_focus_tree
 	country = {
@@ -394,6 +573,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_SDG_pudong_proclamation
 		icon = GFX_CHI_Coerce_Shanghai_Merchants
@@ -404,6 +584,9 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			set_variable = { DHGE_sdg_cg = -0.02 }
+			set_variable = { DHGE_sdg_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_SDG_pudong_regime }
 			add_political_power = 80
 			add_stability = 0.04
 		}
@@ -467,6 +650,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			if = { limit = { has_idea = DHGE_SDG_pudong_provisional_admin } remove_ideas = DHGE_SDG_pudong_provisional_admin }
 			add_stability = 0.08
 		}
@@ -516,6 +700,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			add_political_power = 60
 			add_stability = 0.04
 		}
@@ -532,6 +717,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = SDG }
 			add_stability = 0.06
 			add_political_power = 35
 		}
@@ -582,6 +768,7 @@ focus_tree = {
 			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = SDG }
 			set_country_flag = DHGE_SDG_merger_path
 			set_cosmetic_tag = DHGE_GOV_SDG_SMA
 			add_political_power = 45
@@ -599,6 +786,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			if = { limit = { has_character = DHGE_SDG_Fu_Xiaoan } promote_character = { character = DHGE_SDG_Fu_Xiaoan ideology = authoritarian_conservatism } }
 			add_stability = 0.05
 			add_political_power = 45
@@ -616,6 +804,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			add_political_power = 50
 			868 = { add_core_of = NRG }
 		}
@@ -652,6 +841,7 @@ focus_tree = {
 			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_opinion_modifier = { target = JAP modifier = small_increase }
 			set_country_flag = DHGE_SDG_autonomy_path
 			add_political_power = 45
 			add_war_support = 0.04
@@ -669,6 +859,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_collab_doc_t cost_reduction = 0.25 uses = 1 category = land_doctrine }
 			add_stability = 0.08
 			add_political_power = 55
 		}
@@ -753,11 +944,181 @@ focus_tree = {
 		}
 	}
 
+	focus = {
+		id = DHGE_SDG_v280_pudong_dock_order
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_sdg_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.5 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_taoist_taiji_propaganda
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SDG_v280_pudong_dock_order }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 868 } add_resource = { type = steel amount = 4 state = 868 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = steel amount = 4 } } }
+			add_tech_bonus = { name = DHGE_SDG_v280_taoist_taiji_propaganda bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_whangpoo_rice_rations
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_SDG_v280_pudong_dock_order }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_SDG_v280_admin_order
+			country_event = { id = DHGE_v280_china.6 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_concession_border_passes
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SDG_v280_pudong_dock_order }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_sdg_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_hongkou_tram_power
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_SDG_v280_taoist_taiji_propaganda }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 868 } 868 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_sdg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_green_gang_arrangements
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SDG_v280_whangpoo_rice_rations }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.7 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_nanshi_clinic_stations
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_SDG_v280_concession_border_passes }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 868 } 868 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = SDG }
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_wusong_scrap_salvage
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_SDG_v280_hongkou_tram_power }
+		prerequisite = { focus = DHGE_SDG_v280_green_gang_arrangements }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = SDG }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = SDG }
+			add_to_variable = { DHGE_sdg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_fu_xiaoan_banker_talks
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_imperial
+		x = 30
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_SDG_v280_green_gang_arrangements }
+		prerequisite = { focus = DHGE_SDG_v280_nanshi_clinic_stations }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_SDG_v280_fu_xiaoan_banker_talks bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_SDG_v280_greater_shanghai_handover
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_SDG_v280_wusong_scrap_salvage }
+		prerequisite = { focus = DHGE_SDG_v280_fu_xiaoan_banker_talks }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_SDG_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.8 days = 1 }
+		}
+	}
 }
 
-# =========================================================================
-# DHGE_NAC_focus_tree (NAC - 20 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_NAC_focus_tree
 	country = {
@@ -770,6 +1131,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_NAC_drum_tower_assembly
 		icon = GFX_GENERIC_Cabinet
@@ -780,6 +1142,9 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			set_variable = { DHGE_nac_cg = -0.02 }
+			set_variable = { DHGE_nac_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_NAC_nanjing_board }
 			add_political_power = 80
 			add_stability = 0.04
 		}
@@ -828,6 +1193,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			add_stability = 0.07
 			add_manpower = 4000
 		}
@@ -925,6 +1291,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			add_political_power = 60
 			add_stability = 0.05
 		}
@@ -943,6 +1310,7 @@ focus_tree = {
 			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = NAC }
 			set_country_flag = DHGE_NAC_merger_path
 			add_political_power = 45
 		}
@@ -959,6 +1327,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = NAC }
 			add_political_power = 45
 			613 = { add_core_of = NRG }
 		}
@@ -995,6 +1364,7 @@ focus_tree = {
 			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			set_country_flag = DHGE_NAC_autonomy_path
 			add_political_power = 45
 			add_stability = 0.04
@@ -1092,16 +1462,187 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			add_political_power = 45
 			add_stability = 0.04
 		}
 	}
 
+	focus = {
+		id = DHGE_NAC_v280_safety_zone_liaison
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_nac_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.9 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_xiaguan_ferry_clearing
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_NAC_v280_safety_zone_liaison }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } add_resource = { type = steel amount = 4 state = 613 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = steel amount = 4 } } }
+			add_tech_bonus = { name = DHGE_NAC_v280_xiaguan_ferry_clearing bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_drum_tower_registry
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_NAC_v280_safety_zone_liaison }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_NAC_v280_admin_order
+			country_event = { id = DHGE_v280_china.10 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_ming_wall_police_posts
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_NAC_v280_safety_zone_liaison }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_nac_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_nanjing_waterworks_fix
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_NAC_v280_xiaguan_ferry_clearing }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } 613 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_nac_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_fuzimiao_market_revival
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_NAC_v280_drum_tower_registry }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.11 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_pukou_coal_stockyard
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_NAC_v280_ming_wall_police_posts }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } 613 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = NAC }
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_jinling_orphan_schools
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_NAC_v280_nanjing_waterworks_fix }
+		prerequisite = { focus = DHGE_NAC_v280_fuzimiao_market_revival }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = NAC }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = NAC }
+			add_to_variable = { DHGE_nac_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_preserve_archives_books
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_imperial
+		x = 30
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_NAC_v280_fuzimiao_market_revival }
+		prerequisite = { focus = DHGE_NAC_v280_pukou_coal_stockyard }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_NAC_v280_preserve_archives_books bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_NAC_v280_commission_transition
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_NAC_v280_jinling_orphan_schools }
+		prerequisite = { focus = DHGE_NAC_v280_preserve_archives_books }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_NAC_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.12 days = 1 }
+		}
+	}
 }
 
-# =========================================================================
-# DHGE_SCG_focus_tree (SCG - 22 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_SCG_focus_tree
 	country = {
@@ -1114,6 +1655,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_SCG_kalgan_inauguration
 		icon = GFX_MAN_Five_Races_under_One_Union
@@ -1124,6 +1666,9 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			set_variable = { DHGE_scg_cg = -0.02 }
+			set_variable = { DHGE_scg_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_SCG_chahar_iron }
 			add_political_power = 80
 			add_stability = 0.04
 		}
@@ -1172,6 +1717,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			add_political_power = 55
 			add_stability = 0.05
 		}
@@ -1205,6 +1751,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			add_political_power = 60
 			add_stability = 0.05
 		}
@@ -1304,6 +1851,7 @@ focus_tree = {
 			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = SCG }
 			set_country_flag = DHGE_SCG_merger_path
 			add_political_power = 45
 		}
@@ -1320,6 +1868,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = SCG }
 			add_political_power = 45
 			add_stability = 0.04
 		}
@@ -1336,6 +1885,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			add_political_power = 50
 			611 = { add_core_of = MEN }
 		}
@@ -1372,6 +1922,7 @@ focus_tree = {
 			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			set_country_flag = DHGE_SCG_autonomy_path
 			add_political_power = 45
 			add_war_support = 0.04
@@ -1389,6 +1940,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_opinion_modifier = { target = JAP modifier = small_increase }
 			add_manpower = 15000
 			army_experience = 20
 		}
@@ -1421,6 +1973,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_collab_doc_t cost_reduction = 0.25 uses = 1 category = land_doctrine }
 			add_political_power = 80
 			add_stability = 0.08
 			add_autonomy_ratio = { value = 0.15 localization = DHGE_SCG_kalgan_commercial_republic }
@@ -1453,6 +2006,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			add_stability = 0.05
 			add_manpower = 6000
 		}
@@ -1474,11 +2028,181 @@ focus_tree = {
 		}
 	}
 
+	focus = {
+		id = DHGE_SCG_v280_longyan_iron_restart
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_scg_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.13 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_kalgan_customs_gate
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SCG_v280_longyan_iron_restart }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 611 } add_resource = { type = steel amount = 4 state = 611 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = steel amount = 4 } } }
+			add_tech_bonus = { name = DHGE_SCG_v280_kalgan_customs_gate bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_chahar_bank_merger
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_SCG_v280_longyan_iron_restart }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_SCG_v280_admin_order
+			country_event = { id = DHGE_v280_china.14 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_xuanhua_grain_depots
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_SCG_v280_longyan_iron_restart }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_scg_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_nankou_pass_rail_fix
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_SCG_v280_kalgan_customs_gate }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 611 } 611 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_scg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_yu_pinqing_police
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_SCG_v280_chahar_bank_merger }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.15 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_zhangbei_wool_tannery
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_SCG_v280_xuanhua_grain_depots }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 611 } 611 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = SCG }
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_kalgan_technical_school
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_SCG_v280_nankou_pass_rail_fix }
+		prerequisite = { focus = DHGE_SCG_v280_yu_pinqing_police }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = SCG }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = SCG }
+			add_to_variable = { DHGE_scg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_three_league_talks
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_imperial
+		x = 30
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_SCG_v280_yu_pinqing_police }
+		prerequisite = { focus = DHGE_SCG_v280_zhangbei_wool_tannery }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_SCG_v280_three_league_talks bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_SCG_v280_iron_gate_of_chahar
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_SCG_v280_kalgan_technical_school }
+		prerequisite = { focus = DHGE_SCG_v280_three_league_talks }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_SCG_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.16 days = 1 }
+		}
+	}
 }
 
-# =========================================================================
-# DHGE_NSG_focus_tree (NSG - 22 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_NSG_focus_tree
 	country = {
@@ -1491,6 +2215,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_NSG_datong_establishment
 		icon = GFX_MAN_Five_Races_under_One_Union
@@ -1501,6 +2226,9 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			set_variable = { DHGE_nsg_cg = -0.02 }
+			set_variable = { DHGE_nsg_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_NSG_datong_coal }
 			add_political_power = 80
 			add_stability = 0.04
 		}
@@ -1563,6 +2291,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			add_political_power = 60
 			add_stability = 0.05
 		}
@@ -1628,6 +2357,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			add_stability = 0.05
 			add_political_power = 45
 		}
@@ -1678,6 +2408,7 @@ focus_tree = {
 			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = NSG }
 			set_country_flag = DHGE_NSG_merger_path
 			add_political_power = 45
 		}
@@ -1694,6 +2425,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = NSG }
 			add_political_power = 45
 			add_stability = 0.04
 		}
@@ -1710,6 +2442,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			add_political_power = 50
 			825 = { add_core_of = MEN }
 		}
@@ -1796,6 +2529,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			add_political_power = 80
 			add_stability = 0.08
 			add_autonomy_ratio = { value = 0.15 localization = DHGE_NSG_sovereign_jinbei_province }
@@ -1828,6 +2562,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_opinion_modifier = { target = JAP modifier = small_increase }
 			add_stability = 0.06
 			add_political_power = 40
 		}
@@ -1849,11 +2584,181 @@ focus_tree = {
 		}
 	}
 
+	focus = {
+		id = DHGE_NSG_v280_datong_kouquan_surge
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_nsg_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.17 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_datong_rail_junction
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_NSG_v280_datong_kouquan_surge }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 825 } add_resource = { type = coal amount = 4 state = 825 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = coal amount = 4 } } }
+			add_tech_bonus = { name = DHGE_NSG_v280_datong_rail_junction bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_yanmenguan_watch_line
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_NSG_v280_datong_kouquan_surge }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_NSG_v280_admin_order
+			country_event = { id = DHGE_v280_china.18 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_yungang_heritage_guard
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_NSG_v280_datong_kouquan_surge }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_nsg_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_xia_gong_county_tax
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_imperial
+		x = 24
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_NSG_v280_datong_rail_junction }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 825 } 825 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_nsg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_sanggan_valley_millet
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_NSG_v280_yanmenguan_watch_line }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.19 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_datong_power_cement
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_imperial
+		x = 32
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_NSG_v280_yungang_heritage_guard }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 825 } 825 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = NSG }
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_jinbei_mounted_police
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_imperial
+		x = 26
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_NSG_v280_xia_gong_county_tax }
+		prerequisite = { focus = DHGE_NSG_v280_sanggan_valley_millet }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = NSG }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = NSG }
+			add_to_variable = { DHGE_nsg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_datong_coking_ovens
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_imperial
+		x = 30
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_NSG_v280_sanggan_valley_millet }
+		prerequisite = { focus = DHGE_NSG_v280_datong_power_cement }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_NSG_v280_datong_coking_ovens bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_NSG_v280_northern_coal_capital
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_imperial
+		x = 28
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_NSG_v280_jinbei_mounted_police }
+		prerequisite = { focus = DHGE_NSG_v280_datong_coking_ovens }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_NSG_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.20 days = 1 }
+		}
+	}
 }
 
-# =========================================================================
-# DHGE_MEN_focus_tree (MEN - 32 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_MEN_focus_tree
 	country = {
@@ -1866,6 +2771,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_MEN_prince_de_banners
 		icon = GFX_MEN_Inner_Mongolian_Army
@@ -1876,6 +2782,9 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			set_variable = { DHGE_men_cg = -0.02 }
+			set_variable = { DHGE_men_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_MEN_steppe_regime }
 			add_political_power = 85
 			add_stability = 0.05
 		}
@@ -1892,6 +2801,7 @@ focus_tree = {
 			factor = 35
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			add_political_power = 60
 			add_stability = 0.05
 			every_state = { limit = { OR = { state = 612 state = 826 state = 827 state = 621 state = 746 } } add_core_of = MEN }
@@ -1925,6 +2835,7 @@ focus_tree = {
 			factor = 35
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			set_global_flag = DHGE_mengjiang_joint_committee
 			if = { limit = { NOT = { has_global_flag = DHGE_mengjiang_united } } set_cosmetic_tag = DHGE_GOV_MEN_JOINT }
 			add_political_power = 55
@@ -1959,6 +2870,7 @@ focus_tree = {
 			factor = 45
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = MEN }
 			every_state = { limit = { OR = { state = 611 state = 825 state = 612 state = 826 state = 827 state = 621 state = 746 } } add_core_of = MEN }
 			if = { limit = { country_exists = SCG SCG = { is_subject_of = JAP NOT = { has_country_flag = DHGE_SCG_autonomy_path } } } annex_country = { target = SCG transfer_troops = yes } }
 			if = { limit = { country_exists = NSG NSG = { is_subject_of = JAP NOT = { has_country_flag = DHGE_NSG_autonomy_path } } } annex_country = { target = NSG transfer_troops = yes } }
@@ -1995,6 +2907,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = MEN }
 			add_political_power = 70
 			add_stability = 0.06
 			add_war_support = 0.05
@@ -2077,6 +2990,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			add_manpower = 12000
 			add_stability = 0.05
 		}
@@ -2227,6 +3141,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			add_political_power = 50
 			add_stability = 0.04
 		}
@@ -2275,6 +3190,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_opinion_modifier = { target = JAP modifier = small_increase }
 			add_manpower = 15000
 			army_experience = 25
 		}
@@ -2326,6 +3242,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_collab_doc_t cost_reduction = 0.25 uses = 1 category = land_doctrine }
 			add_political_power = 65
 			add_autonomy_ratio = { value = 0.10 localization = DHGE_MEN_limit_japanese_advisors }
 		}
@@ -2342,6 +3259,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			add_stability = 0.08
 			add_manpower = 15000
 		}
@@ -2358,6 +3276,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			add_political_power = 90
 			add_war_support = 0.08
 			add_autonomy_ratio = { value = 0.15 localization = DHGE_MEN_mongolian_self_determination }
@@ -2396,11 +3315,181 @@ focus_tree = {
 		}
 	}
 
+	focus = {
+		id = DHGE_MEN_v280_banner_prince_diet
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_imperial
+		x = 38
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_men_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.21 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_hohhot_modern_capital
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_imperial
+		x = 34
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_MEN_v280_banner_prince_diet }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 827 } add_resource = { type = steel amount = 4 state = 827 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = steel amount = 4 } } }
+			add_tech_bonus = { name = DHGE_MEN_v280_hohhot_modern_capital bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_mengjiang_central_bank
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_imperial
+		x = 38
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_MEN_v280_banner_prince_diet }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_MEN_v280_admin_order
+			country_event = { id = DHGE_v280_china.22 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_chahar_steppe_cavalry
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_imperial
+		x = 42
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_MEN_v280_banner_prince_diet }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_men_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_bayan_obo_iron_probes
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_imperial
+		x = 34
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_MEN_v280_hohhot_modern_capital }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 827 } 827 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_men_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_baotou_wool_leather
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_imperial
+		x = 38
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_MEN_v280_mengjiang_central_bank }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.23 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_mongol_script_academy
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_imperial
+		x = 42
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_MEN_v280_chahar_steppe_cavalry }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 827 } 827 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = MEN }
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_opium_to_livestock
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_imperial
+		x = 36
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_MEN_v280_bayan_obo_iron_probes }
+		prerequisite = { focus = DHGE_MEN_v280_baotou_wool_leather }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = MEN }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = MEN }
+			add_to_variable = { DHGE_men_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_gobi_well_telegraph
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_imperial
+		x = 40
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_MEN_v280_baotou_wool_leather }
+		prerequisite = { focus = DHGE_MEN_v280_mongol_script_academy }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_MEN_v280_gobi_well_telegraph bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_MEN_v280_steppe_autonomy_charter
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_imperial
+		x = 38
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_MEN_v280_opium_to_livestock }
+		prerequisite = { focus = DHGE_MEN_v280_gobi_well_telegraph }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_MEN_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.24 days = 1 }
+		}
+	}
 }
 
-# =========================================================================
-# DHGE_NCG_focus_tree (NCG - 34 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_NCG_focus_tree
 	country = {
@@ -2413,6 +3502,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_NCG_jurentang_proclamation
 		icon = GFX_MAN_Five_Races_under_One_Union
@@ -2423,6 +3513,9 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			set_variable = { DHGE_ncg_cg = -0.02 }
+			set_variable = { DHGE_ncg_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_NCG_beiping_board }
 			add_political_power = 85
 			add_stability = 0.05
 		}
@@ -2439,6 +3532,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			add_political_power = 55
 			add_stability = 0.04
 		}
@@ -2455,6 +3549,7 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			609 = { add_core_of = NCG }
 			if = { limit = { country_exists = EHB EHB = { is_subject_of = JAP NOT = { has_country_flag = DHGE_EHB_autonomy_path } } } annex_country = { target = EHB transfer_troops = yes } set_global_flag = DHGE_EHB_merged_into_NCG }
 			add_political_power = 50
@@ -2488,6 +3583,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = NCG }
 			every_state = { limit = { OR = { state = 608 state = 1559 state = 609 state = 614 state = 597 state = 743 state = 1034 state = 1446 state = 615 state = 905 state = 1541 state = 607 } } add_core_of = NCG }
 			add_political_power = 45
 		}
@@ -2681,6 +3777,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = NCG }
 			add_manpower = 20000
 			add_war_support = 0.05
 		}
@@ -2732,6 +3829,7 @@ focus_tree = {
 			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			set_country_flag = DHGE_NCG_ncpc_path
 			add_political_power = 45
 		}
@@ -2766,6 +3864,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			add_political_power = 55
 			add_stability = 0.05
 		}
@@ -2782,6 +3881,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_opinion_modifier = { target = JAP modifier = small_increase }
 			if = { limit = { has_character = DHGE_NCG_Wang_Yitang } promote_character = { character = DHGE_NCG_Wang_Yitang ideology = authoritarian_conservatism } }
 			add_political_power = 50
 			add_stability = 0.04
@@ -2799,6 +3899,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_collab_doc_t cost_reduction = 0.25 uses = 1 category = land_doctrine }
 			add_political_power = 75
 			add_stability = 0.06
 		}
@@ -2817,6 +3918,7 @@ focus_tree = {
 			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			set_country_flag = DHGE_NCG_beiyang_path
 			add_political_power = 50
 			add_war_support = 0.05
@@ -2834,6 +3936,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			add_political_power = 60
 			add_stability = 0.04
 		}
@@ -2883,6 +3986,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = NCG }
 			add_political_power = 90
 			add_stability = 0.08
 			add_autonomy_ratio = { value = 0.15 localization = DHGE_NCG_rival_beiping_government }
@@ -2932,6 +4036,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = NCG }
 			add_stability = 0.06
 			add_political_power = 40
 		}
@@ -2969,11 +4074,181 @@ focus_tree = {
 		}
 	}
 
+	focus = {
+		id = DHGE_NCG_v280_beiping_xinhuamen_code
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_ncg_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.25 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_frb_beiping_bank
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_republic
+		x = 34
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_NCG_v280_beiping_xinhuamen_code }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 608 } add_resource = { type = coal amount = 4 state = 608 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = coal amount = 4 } } }
+			add_tech_bonus = { name = DHGE_NCG_v280_frb_beiping_bank bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_north_china_dev_company
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_NCG_v280_beiping_xinhuamen_code }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_NCG_v280_admin_order
+			country_event = { id = DHGE_v280_china.26 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_xinminhui_civic_guilds
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_republic
+		x = 42
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_NCG_v280_beiping_xinhuamen_code }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_ncg_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_jinghan_jinpu_repairs
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_republic
+		x = 34
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_NCG_v280_frb_beiping_bank }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 608 } 608 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_ncg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_tianjin_tanggu_dredging
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_NCG_v280_north_china_dev_company }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.27 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_north_china_pacif_army
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_republic
+		x = 42
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_NCG_v280_xinminhui_civic_guilds }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 608 } 608 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = NCG }
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_shijingshan_blast_furnace
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_republic
+		x = 36
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_NCG_v280_jinghan_jinpu_repairs }
+		prerequisite = { focus = DHGE_NCG_v280_tianjin_tanggu_dredging }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = NCG }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = NCG }
+			add_to_variable = { DHGE_ncg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_beiping_palace_schools
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_republic
+		x = 40
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_NCG_v280_tianjin_tanggu_dredging }
+		prerequisite = { focus = DHGE_NCG_v280_north_china_pacif_army }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_NCG_v280_beiping_palace_schools bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_NCG_v280_autonomous_north_council
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_NCG_v280_shijingshan_blast_furnace }
+		prerequisite = { focus = DHGE_NCG_v280_beiping_palace_schools }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_NCG_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.28 days = 1 }
+		}
+	}
 }
 
-# =========================================================================
-# DHGE_NRG_focus_tree (NRG - 29 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_NRG_focus_tree
 	country = {
@@ -2986,6 +4261,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_NRG_nanjing_reformed_charter
 		icon = GFX_MAN_Five_Races_under_One_Union
@@ -2996,6 +4272,9 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			set_variable = { DHGE_nrg_cg = -0.02 }
+			set_variable = { DHGE_nrg_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_NRG_reformed_gov }
 			add_political_power = 85
 			add_stability = 0.05
 		}
@@ -3012,6 +4291,7 @@ focus_tree = {
 			factor = 35
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			613 = { add_core_of = NRG }
 			if = { limit = { country_exists = NAC NAC = { is_subject_of = JAP NOT = { has_country_flag = DHGE_NAC_autonomy_path } } } annex_country = { target = NAC transfer_troops = yes } }
 			add_political_power = 50
@@ -3029,6 +4309,7 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			868 = { add_core_of = NRG }
 			if = { limit = { country_exists = SDG SDG = { is_subject_of = JAP NOT = { has_country_flag = DHGE_SDG_autonomy_path } } } annex_country = { target = SDG transfer_troops = yes } set_global_flag = DHGE_SDG_merged_into_NRG }
 			add_political_power = 55
@@ -3062,6 +4343,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = NRG }
 			every_state = { limit = { OR = { state = 613 state = 868 state = 1620 state = 1621 state = 598 state = 596 state = 606 state = 749 state = 1622 } } add_core_of = NRG }
 			add_political_power = 50
 		}
@@ -3078,6 +4360,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = NRG }
 			add_stability = 0.06
 			add_political_power = 40
 		}
@@ -3238,6 +4521,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			add_manpower = 12000
 			army_experience = 15
 		}
@@ -3256,6 +4540,7 @@ focus_tree = {
 			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			set_country_flag = DHGE_NRG_merger_path
 			add_political_power = 45
 		}
@@ -3272,6 +4557,7 @@ focus_tree = {
 			factor = 35
 		}
 		completion_reward = {
+			add_opinion_modifier = { target = JAP modifier = small_increase }
 			add_political_power = 50
 			add_stability = 0.04
 		}
@@ -3288,6 +4574,7 @@ focus_tree = {
 			factor = 40
 		}
 		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_collab_doc_t cost_reduction = 0.25 uses = 1 category = land_doctrine }
 			every_owned_state = { add_core_of = WJW }
 			add_political_power = 55
 		}
@@ -3324,6 +4611,7 @@ focus_tree = {
 			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			set_country_flag = DHGE_NRG_autonomy_path
 			add_political_power = 50
 			add_war_support = 0.05
@@ -3357,6 +4645,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			add_manpower = 20000
 			add_political_power = 65
 			add_war_support = 0.05
@@ -3374,6 +4663,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = NRG }
 			add_political_power = 90
 			add_stability = 0.08
 			add_autonomy_ratio = { value = 0.15 localization = DHGE_NRG_southern_five_color_regime }
@@ -3423,6 +4713,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = NRG }
 			add_stability = 0.05
 			add_manpower = 12000
 		}
@@ -3460,11 +4751,181 @@ focus_tree = {
 		}
 	}
 
+	focus = {
+		id = DHGE_NRG_v280_lower_yangtze_customs
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_nrg_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.29 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_huaxing_commercial_bank
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_republic
+		x = 34
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_NRG_v280_lower_yangtze_customs }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } add_resource = { type = steel amount = 4 state = 613 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = steel amount = 4 } } }
+			add_tech_bonus = { name = DHGE_NRG_v280_huaxing_commercial_bank bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_central_china_dev_audit
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_NRG_v280_lower_yangtze_customs }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_NRG_v280_admin_order
+			country_event = { id = DHGE_v280_china.30 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_huainan_coal_maanshan
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_republic
+		x = 42
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_NRG_v280_lower_yangtze_customs }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_nrg_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_grand_canal_dikes
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_republic
+		x = 34
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_NRG_v280_huaxing_commercial_bank }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } 613 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_nrg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_su_zhe_wan_pacification
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_NRG_v280_central_china_dev_audit }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.31 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_wuxi_silk_flour_revival
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_republic
+		x = 42
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_NRG_v280_huainan_coal_maanshan }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } 613 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = NRG }
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_nanjing_shanghai_express
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_republic
+		x = 36
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_NRG_v280_grand_canal_dikes }
+		prerequisite = { focus = DHGE_NRG_v280_su_zhe_wan_pacification }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = NRG }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = NRG }
+			add_to_variable = { DHGE_nrg_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_five_bar_old_diplomacy
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_republic
+		x = 40
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_NRG_v280_su_zhe_wan_pacification }
+		prerequisite = { focus = DHGE_NRG_v280_wuxi_silk_flour_revival }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_NRG_v280_five_bar_old_diplomacy bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_NRG_v280_jiangnan_civic_charter
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_NRG_v280_nanjing_shanghai_express }
+		prerequisite = { focus = DHGE_NRG_v280_five_bar_old_diplomacy }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_NRG_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.32 days = 1 }
+		}
+	}
 }
 
-# =========================================================================
-# DHGE_WJW_act1_focus_tree (WJW - 34 focuses)
-# =========================================================================
 focus_tree = {
 	id = DHGE_WJW_act1_focus_tree
 	country = {
@@ -3478,6 +4939,7 @@ focus_tree = {
 	default = no
 	continuous_focus_position = { x = 50 y = 1150 }
 
+
 	focus = {
 		id = DHGE_WJW_return_to_capital
 		icon = GFX_CHI_Three_Principles_of_the_People
@@ -3488,6 +4950,9 @@ focus_tree = {
 			factor = 50
 		}
 		completion_reward = {
+			set_variable = { DHGE_wjw_cg = -0.02 }
+			set_variable = { DHGE_wjw_civ = 0.03 }
+			add_dynamic_modifier = { modifier = DHGE_dyn_WJW_reorganized_roc }
 			if = { limit = { NOT = { has_idea = DHGE_WJW_peace_movement_mandate } } add_ideas = DHGE_WJW_peace_movement_mandate }
 			add_political_power = 90
 			add_stability = 0.05
@@ -3505,6 +4970,7 @@ focus_tree = {
 			factor = 35
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			if = { limit = { country_exists = NRG NRG = { is_subject_of = JAP NOT = { has_country_flag = DHGE_NRG_autonomy_path } } } annex_country = { target = NRG transfer_troops = yes } }
 			add_political_power = 55
 			add_stability = 0.04
@@ -3522,6 +4988,7 @@ focus_tree = {
 			factor = 35
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			if = { limit = { country_exists = NCG NCG = { is_subject_of = JAP NOT = { has_country_flag = DHGE_NCG_beiyang_path } } } NCG = { set_cosmetic_tag = DHGE_GOV_NCG_NCPC } set_global_flag = DHGE_NCG_reorganized_ncpc }
 			add_political_power = 55
 		}
@@ -3538,6 +5005,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = WJW }
 			add_political_power = 60
 			add_stability = 0.05
 		}
@@ -3733,6 +5201,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = WJW }
 			add_political_power = 45
 			add_stability = 0.04
 		}
@@ -3801,6 +5270,7 @@ focus_tree = {
 			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			set_country_flag = DHGE_WJW_gea_treaty_path
 			add_political_power = 55
 		}
@@ -3817,6 +5287,7 @@ focus_tree = {
 			factor = 30
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			add_political_power = 55
 			add_stability = 0.04
 		}
@@ -3833,6 +5304,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_opinion_modifier = { target = JAP modifier = small_increase }
 			add_war_support = 0.08
 			add_political_power = 50
 		}
@@ -3849,6 +5321,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_collab_doc_t cost_reduction = 0.25 uses = 1 category = land_doctrine }
 			add_political_power = 75
 			add_stability = 0.05
 		}
@@ -3883,6 +5356,7 @@ focus_tree = {
 			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 		completion_reward = {
+			add_autonomy_score = { value = 20 localization = DHGE_collab_autonomy_step }
 			set_country_flag = DHGE_WJW_autonomy_path
 			add_political_power = 50
 			add_stability = 0.04
@@ -3900,6 +5374,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_ind_t bonus = 0.35 uses = 1 category = industry }
 			add_political_power = 60
 			add_autonomy_ratio = { value = 0.08 localization = DHGE_WJW_limit_japanese_advisors }
 		}
@@ -3916,6 +5391,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 120 producer = WJW }
 			add_manpower = 30000
 			army_experience = 25
 		}
@@ -3948,6 +5424,7 @@ focus_tree = {
 			factor = 15
 		}
 		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 45 producer = WJW }
 			add_political_power = 90
 			add_stability = 0.08
 			add_autonomy_ratio = { value = 0.15 localization = DHGE_WJW_prepare_postwar_sovereignty }
@@ -4013,6 +5490,7 @@ focus_tree = {
 			factor = 20
 		}
 		completion_reward = {
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 3 }
 			add_political_power = 65
 			add_stability = 0.05
 		}
@@ -4032,6 +5510,7 @@ focus_tree = {
 			factor = 25
 		}
 		completion_reward = {
+			add_tech_bonus = { name = DHGE_collab_inf_t bonus = 0.35 uses = 1 category = infantry_weapons }
 			set_country_flag = DHGE_wjw_act1_bridge_ready
 			add_political_power = 80
 			add_stability = 0.06
@@ -4039,4 +5518,177 @@ focus_tree = {
 		}
 	}
 
+	focus = {
+		id = DHGE_WJW_v280_central_reserve_bank_crb
+		icon = GFX_GENERIC_Centralization
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_to_variable = { DHGE_wjw_cg = -0.02 }
+			random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_compliance = 5 }
+			country_event = { id = DHGE_v280_china.33 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_peace_national_army
+		icon = GFX_GENERIC_Coal_Mining
+		text_icon = DHGE_style_republic
+		x = 34
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_WJW_v280_central_reserve_bank_crb }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } add_resource = { type = steel amount = 4 state = 613 } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_resource = { type = steel amount = 4 } } }
+			add_tech_bonus = { name = DHGE_WJW_v280_peace_national_army bonus = 0.40 uses = 1 category = excavation_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_rural_pacification_zones
+		icon = GFX_GENERIC_Cabinet
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_WJW_v280_central_reserve_bank_crb }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.03
+			add_ideas = DHGE_WJW_v280_admin_order
+			country_event = { id = DHGE_v280_china.34 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_concession_rendition_talks
+		icon = GFX_GENERIC_Gold
+		text_icon = DHGE_style_republic
+		x = 42
+		y = 1
+		cost = 35
+		prerequisite = { focus = DHGE_WJW_v280_central_reserve_bank_crb }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_to_variable = { DHGE_wjw_cg = -0.02 }
+			add_autonomy_score = { value = 35 localization = DHGE_collab_autonomy_step }
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_new_citizens_movement
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		text_icon = DHGE_style_republic
+		x = 34
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_WJW_v280_peace_national_army }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } 613 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+			add_to_variable = { DHGE_wjw_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_national_material_control
+		icon = GFX_GENERIC_Nationalize_Banks
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 2
+		cost = 35
+		prerequisite = { focus = DHGE_WJW_v280_rural_pacification_zones }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.03
+			add_offsite_building = { type = industrial_complex level = 1 }
+			country_event = { id = DHGE_v280_china.35 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_three_provinces_rail_hub
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		text_icon = DHGE_style_republic
+		x = 42
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_WJW_v280_concession_rendition_talks }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = { limit = { controls_state = 613 } 613 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			else = { random_owned_controlled_state = { limit = { is_fully_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 producer = WJW }
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_chen_gongbo_shanghai_city
+		icon = GFX_GENERIC_Opening_New_Industrial_Jobs
+		text_icon = DHGE_style_republic
+		x = 36
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_WJW_v280_new_citizens_movement }
+		prerequisite = { focus = DHGE_WJW_v280_national_material_control }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 220 producer = WJW }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = WJW }
+			add_to_variable = { DHGE_wjw_civ = 0.03 }
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_secret_wartime_insurance
+		icon = GFX_GENERIC_Seek_International_Recognition
+		text_icon = DHGE_style_republic
+		x = 40
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_WJW_v280_national_material_control }
+		prerequisite = { focus = DHGE_WJW_v280_three_provinces_rail_hub }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			add_autonomy_score = { value = 45 localization = DHGE_collab_autonomy_step }
+			add_tech_bonus = { name = DHGE_WJW_v280_secret_wartime_insurance bonus = 0.40 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_WJW_v280_reorganized_act2_bridge
+		icon = GFX_GENERIC_New_Constitution
+		text_icon = DHGE_style_republic
+		x = 38
+		y = 4
+		cost = 49
+		prerequisite = { focus = DHGE_WJW_v280_chen_gongbo_shanghai_city }
+		prerequisite = { focus = DHGE_WJW_v280_secret_wartime_insurance }
+		ai_will_do = { factor = 10 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_WJW_v280_regime_charter
+			add_political_power = 75
+			add_stability = 0.04
+			country_event = { id = DHGE_v280_china.36 days = 1 }
+		}
+	}
 }

@@ -1,0 +1,56 @@
+# Darkest Hour: Shattered Dawn (v2.8.0) — Nuclear Upkeep & Postwar Demobilization On-Actions
+# STRICTLY ZERO on_daily, ZERO GER-bound monthly/weekly hooks!
+# Uses:
+#   - on_startup: safe default initialization of global.DHGE_defcon_level = 5 (NEVER unset 0!)
+#   - on_monthly: O(1) singleton 25-day mutex dispatcher for nuclear upkeep & peacetime demob
+#   - on_war: instant peacetime reset + automatic reserve manpower muster + mobilization boost
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { NOT = { has_variable = global.DHGE_defcon_level } }
+				set_variable = { global.DHGE_defcon_level = 5 }
+			}
+			# Initialize country nuclear upkeep display var cleanly to 0 for MONEY_TOOLTIP safety
+			every_country = {
+				set_variable = { expenses_from_our_nuclear_upkeep = 0 }
+				set_variable = { DHGE_peacetime_months = 0 }
+				set_variable = { DHGE_demob_reserve_manpower = 0 }
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			# Singleton 25-day mutex — fires ONCE globally per month, tag-agnostic (never GER-bound!)
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v280_demob_upkeep_monthly_lock } }
+				set_global_flag = { flag = DHGE_v280_demob_upkeep_monthly_lock value = 1 days = 25 }
+
+				# Safety floor: keep global.DHGE_defcon_level valid in [1, 5] if unset or corrupted
+				if = {
+					limit = { NOT = { has_variable = global.DHGE_defcon_level } }
+					set_variable = { global.DHGE_defcon_level = 5 }
+				}
+
+				every_country = {
+					limit = {
+						exists = yes
+						check_variable = { num_owned_states > 0 }
+						NOT = { has_country_flag = DH_Country_Optimised }
+						NOT = { has_idea = DHGE_colonial_passive_admin }
+					}
+					DHGE_v280_calc_nuclear_upkeep_effect = yes
+					DHGE_v280_update_peacetime_demob_effect = yes
+				}
+			}
+		}
+	}
+
+	on_war = {
+		effect = {
+			DHGE_v280_mobilize_reserves_effect = yes
+		}
+	}
+}

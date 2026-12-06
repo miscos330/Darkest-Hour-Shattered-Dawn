@@ -133,8 +133,35 @@ V21_OVERHAUL_TREES = {
     "DHGE_afg_focus.txt",
     "DHGE_mena_africa_focus.txt",
     "DHGE_shared_mena_oil.txt",
+    # v2.8.0: China (4 single-tree + 7 new Tier 2B/2C + warlords regional + shared_china_unification = 13;
+    #         DHGE_china_collab_focus.txt is already registered above and now has 0 <=14d focuses)
+    #         + SEA/East Asia (4 Tier 2A/2B incl. DEI+INS single-tree + 5 new Tier 2B/2C + asia regional = 10)
+    #         -> 90 total
+    "DHGE_man_focus.txt",
+    "DHGE_nea_focus.txt",
+    "DHGE_naj_focus.txt",
+    "DHGE_gsu_focus.txt",
+    "DHGE_shx_focus.txt",
+    "DHGE_gxc_focus.txt",
+    "DHGE_gnd_focus.txt",
+    "DHGE_yun_focus.txt",
+    "DHGE_scp_focus.txt",
+    "DHGE_xij_focus.txt",
+    "DHGE_ma_clique_focus.txt",
+    "DHGE_china_warlords_focus.txt",
+    "DHGE_shared_china_unification.txt",
+    "DHGE_sia_focus.txt",
+    "DHGE_phi_focus.txt",
+    "DHGE_dei_focus.txt",
+    "DHGE_vin_focus.txt",
+    "DHGE_kor_focus.txt",
+    "DHGE_brm_focus.txt",
+    "DHGE_mal_focus.txt",
+    "DHGE_mon_focus.txt",
+    "DHGE_tib_focus.txt",
+    "DHGE_asia_regional_focus.txt",
 }
-V22_ZERO_SHORT_TREES = V21_OVERHAUL_TREES - {"DHGE_china_collab_focus.txt"}
+V22_ZERO_SHORT_TREES = set(V21_OVERHAUL_TREES)
 MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
 SGUI_V220_STRICT_FILES = frozenset(
     {
@@ -162,7 +189,7 @@ SGUI_V220_STRICT_FILES = frozenset(
         "DHGE_theater_warroom_gui.txt",
     }
 )
-SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v260_", "DHGE_v270_", "DHGE_v300_")
+SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v260_", "DHGE_v270_", "DHGE_v280_", "DHGE_v300_")
 STATE_DYNMOD_STRICT_FILES = frozenset(
     {
         "DHGE_annexation_modifiers.txt",
@@ -181,6 +208,10 @@ STATE_DYNMOD_STRICT_FILES = frozenset(
         "DHGE_v270_amer_dynmod.txt",
         "DHGE_v270_mena_dynmod.txt",
         "DHGE_v270_landmarks_dynmod.txt",
+        # v2.8.0 dynamic modifiers (21 China + 21 SEA + 4 Scars = 46, all with remove_trigger)
+        "DHGE_v280_china_dynmod.txt",
+        "DHGE_v280_sea_dynmod.txt",
+        "DHGE_v280_scars_dynmod.txt",
     }
 )
 ALLOWED_REPLACE_LOC_PATHS = {
@@ -379,6 +410,8 @@ ALLOWED_COLLISION_PATHS = {
     "common/units/equipment/land_armor_medium.txt",
     "common/units/equipment/land_armor_heavy_super.txt",
     "common/units/equipment/zzz_dhge_v240_postwar_tiers_eq.txt",
+    # v2.8.0 Track 3 (Late Cold War 1958-1964 equipment) tail-loaded suffix file (0 forward refs)
+    "common/units/equipment/zzz_dhge_v280_late_coldwar_eq.txt",
     # v2.5.0 P0-2: Clean legacy BBA/NSB *_airframe* / *_tank_chassis* MIO policy overrides (51 -> 0)
     "common/military_industrial_organization/policies/_air_policies.txt",
     "common/military_industrial_organization/policies/_general_policies.txt",
@@ -3422,6 +3455,14 @@ def check_mod(
     #        in `common/on_actions/DHGE_act2*_on_actions.txt` (P0-4 v2.7.0 singleton dispatcher regression guard).
     errors.extend(check_act2_no_ger_singleton(mod_dir))
 
+    # 8g-11. [v280-single-tree-guard]: enforce single focus_tree + zero `keep_completed = no` in
+    #        MAN/NEA/NAJ/GSU focus files and unified DEI+INS routing in DHGE_dei_focus.txt.
+    errors.extend(check_v280_single_tree_guard(mod_dir))
+
+    # 8g-12. [nuclear-raid-defcon-guard]: enforce DEFCON 1 MAD hard-lock (`DHGE_defcon_1_mad_authorized`
+    #        AND `has_variable = global.DHGE_defcon_level`) in every raid of DHGE_v280_nuclear_raids.txt.
+    errors.extend(check_nuclear_raid_defcon_guard(mod_dir))
+
     return {
         "ok": len(errors) == 0,
         "errors": errors,
@@ -3461,6 +3502,12 @@ META_TRIGGER_EXACT_WAR_ROOM = (
     "common/scripted_triggers/_War_Room_Operations_Spy_Operations_scripted_triggers.txt",
 )
 ACT2_FORBIDDEN_GER_SINGLETON_HOOKS = frozenset({"on_monthly_GER", "on_weekly_GER"})
+V280_SINGLE_TREE_FILES = (
+    "DHGE_man_focus.txt",
+    "DHGE_nea_focus.txt",
+    "DHGE_naj_focus.txt",
+    "DHGE_gsu_focus.txt",
+)
 
 
 def check_ideology_tokens(mod_dir: Path) -> list[str]:
@@ -3587,6 +3634,112 @@ def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
     for fp in sorted(oa_dir.glob("DHGE_act2*_on_actions.txt")):
         rel = rel_posix(fp, mod_dir)
         _walk(parse_file(fp), rel)
+    return errors
+
+
+def check_v280_single_tree_guard(mod_dir: Path) -> list[str]:
+    """AST guard: reject `keep_completed = no` and enforce single `focus_tree` in MAN/NEA/NAJ/GSU + unified DEI+INS."""
+    errors: list[str] = []
+    nf_dir = mod_dir / "common" / "national_focus"
+    if not nf_dir.is_dir():
+        return errors
+
+    def _walk_keep_no(nodes: list, rel: str) -> None:
+        for node in nodes:
+            if node.key == "keep_completed" and str(node.value).strip() == "no":
+                errors.append(
+                    f"[v280-single-tree-guard] {rel}:{node.line}: forbidden 'keep_completed = no' in v2.8.0 single-tree file"
+                )
+            if isinstance(node.value, list):
+                _walk_keep_no(node.value, rel)
+
+    def _collect_tags(nodes: list, out: set[str]) -> None:
+        for node in nodes:
+            if node.key in ("original_tag", "tag") and not isinstance(node.value, list):
+                out.add(str(node.value).strip().strip('"'))
+            if isinstance(node.value, list):
+                _collect_tags(node.value, out)
+
+    for fname in V280_SINGLE_TREE_FILES:
+        fp = nf_dir / fname
+        if not fp.is_file():
+            continue
+        rel = rel_posix(fp, mod_dir)
+        ast_nodes = parse_file(fp)
+        trees = [n for n in ast_nodes if n.key == "focus_tree" and isinstance(n.value, list)]
+        if len(trees) != 1:
+            errors.append(
+                f"[v280-single-tree-guard] {rel}: expected exactly 1 top-level 'focus_tree' block, found {len(trees)}"
+            )
+        _walk_keep_no(ast_nodes, rel)
+
+    dei_fp = nf_dir / "DHGE_dei_focus.txt"
+    if dei_fp.is_file():
+        rel = rel_posix(dei_fp, mod_dir)
+        ast_nodes = parse_file(dei_fp)
+        trees = [n for n in ast_nodes if n.key == "focus_tree" and isinstance(n.value, list)]
+        if len(trees) != 1:
+            errors.append(
+                f"[v280-single-tree-guard] {rel}: expected exactly 1 top-level 'focus_tree' block, found {len(trees)}"
+            )
+        _walk_keep_no(ast_nodes, rel)
+        routed_tags: set[str] = set()
+        for tnode in trees:
+            for cnode in get_nodes(children_of(tnode), "country"):
+                if isinstance(cnode.value, list):
+                    _collect_tags(cnode.value, routed_tags)
+        missing_tags = sorted({"DEI", "INS"} - routed_tags)
+        if missing_tags:
+            errors.append(
+                f"[v280-single-tree-guard] {rel}: unified DEI+INS single tree missing country routing tag(s): {', '.join(missing_tags)}"
+            )
+    return errors
+
+
+def check_nuclear_raid_defcon_guard(mod_dir: Path) -> list[str]:
+    """AST guard: every raid in DHGE_v280_nuclear_raids.txt must enforce DEFCON 1 MAD hard-lock."""
+    errors: list[str] = []
+    fp = mod_dir / "common" / "raids" / "DHGE_v280_nuclear_raids.txt"
+    if not fp.is_file():
+        return errors
+    rel = rel_posix(fp, mod_dir)
+    ast_nodes = parse_file(fp)
+
+    def _has_kv(nodes: list, target_key: str, target_val: str) -> bool:
+        for n in nodes:
+            if n.key == target_key and not isinstance(n.value, list) and str(n.value).strip().strip('"') == target_val:
+                return True
+            if isinstance(n.value, list) and _has_kv(n.value, target_key, target_val):
+                return True
+        return False
+
+    for tnode in get_nodes(ast_nodes, "types"):
+        if not isinstance(tnode.value, list):
+            continue
+        for rnode in children_of(tnode):
+            if not rnode.key or not isinstance(rnode.value, list):
+                continue
+            r_children = children_of(rnode)
+            for section in ("ai_will_do", "available", "launchable"):
+                sec_nodes = get_nodes(r_children, section)
+                if not sec_nodes or not isinstance(sec_nodes[0].value, list):
+                    errors.append(
+                        f"[nuclear-raid-defcon-guard] {rel}:{rnode.line}: raid '{rnode.key}' missing '{section}' block"
+                    )
+                    continue
+                s_children = children_of(sec_nodes[0])
+                has_flag = _has_kv(s_children, "has_global_flag", "DHGE_defcon_1_mad_authorized")
+                has_var = _has_kv(s_children, "has_variable", "global.DHGE_defcon_level")
+                if not has_flag or not has_var:
+                    missing = []
+                    if not has_flag:
+                        missing.append("DHGE_defcon_1_mad_authorized")
+                    if not has_var:
+                        missing.append("has_variable = global.DHGE_defcon_level")
+                    errors.append(
+                        f"[nuclear-raid-defcon-guard] {rel}:{rnode.line}: raid '{rnode.key}.{section}' missing "
+                        + " and ".join(missing)
+                    )
     return errors
 
 

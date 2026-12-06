@@ -1,0 +1,376 @@
+# Darkest Hour: Shattered Dawn (v2.8.0) — Late-Game Performance, DH_Country_Optimised Expansion & State Scar Hooks
+#   1. DH_Country_Optimised dynamic coverage: 86 verified isolated <5-factory AI micro-tags
+#      (strictly excludes majors, active war participants, and human players; auto-wakes on war / player / >=6 factories!).
+#   2. Yearly (360-day singleton mutex on on_monthly — note HOI4 1.20 has no native 'on_yearly' token!)
+#      post-1946 peacetime AI obsolete 1900-1936 equipment cleanup with strict positive reserve clamps (never drops below 0!).
+#   3. Lightweight zero-tick state scar hooks (1933 Great Depression seeding on 10 verified belts + wartime control/nuke scars).
+# STRICT GUARDRAILS: ZERO on_daily, ZERO meta_trigger, ZERO >= or <= (strictly > / <).
+
+on_actions = {
+	on_startup = {
+		effect = {
+			# Seed 1933 Great Depression industrial scars on 10 classic rust/coal belts (once globally)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v280_scars_seeded }
+					date < 1936.1.1
+				}
+				set_global_flag = DHGE_v280_scars_seeded
+				395 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				359 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				809 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				65 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				130 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				762 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				1197 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				276 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				964 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+				75 = { set_state_flag = DHGE_v280_depression_scar add_dynamic_modifier = { modifier = DHGE_v280_depression_scar_mod } }
+			}
+
+			# Apply DH_Country_Optimised at startup to isolated existing <5-factory AI micro-tags
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v280_perf_startup_done } }
+				set_global_flag = DHGE_v280_perf_startup_done
+				every_country = {
+					limit = {
+						exists = yes
+						is_ai = yes
+						is_major = no
+						has_war = no
+						num_of_factories < 5
+						NOT = { has_country_flag = DH_Country_Optimised }
+						OR = {
+							original_tag = ACE
+							original_tag = ADN
+							original_tag = ADO
+							original_tag = AGU
+							original_tag = ALN
+							original_tag = ANT
+							original_tag = ASY
+							original_tag = BAH
+							original_tag = BEN
+							original_tag = BGV
+							original_tag = BHR
+							original_tag = BHU
+							original_tag = BLZ
+							original_tag = BNB
+							original_tag = BRB
+							original_tag = BRD
+							original_tag = BRU
+							original_tag = BWI
+							original_tag = CKI
+							original_tag = COM
+							original_tag = COS
+							original_tag = CVE
+							original_tag = CYP
+							original_tag = DJI
+							original_tag = DMN
+							original_tag = DOM
+							original_tag = DWI
+							original_tag = ELS
+							original_tag = EQG
+							original_tag = FAR
+							original_tag = FIJ
+							original_tag = FWI
+							original_tag = GAB
+							original_tag = GAM
+							original_tag = GLP
+							original_tag = GNA
+							original_tag = GNB
+							original_tag = GRD
+							original_tag = GUA
+							original_tag = HAI
+							original_tag = HON
+							original_tag = ICE
+							original_tag = JBO
+							original_tag = JOR
+							original_tag = KAW
+							original_tag = KBY
+							original_tag = KUW
+							original_tag = LEB
+							original_tag = LES
+							original_tag = LIB
+							original_tag = LIE
+							original_tag = MCO
+							original_tag = MHL
+							original_tag = MLD
+							original_tag = MLT
+							original_tag = MLW
+							original_tag = MNP
+							original_tag = MRI
+							original_tag = MRQ
+							original_tag = NAU
+							original_tag = NEP
+							original_tag = NFL
+							original_tag = NIC
+							original_tag = NIU
+							original_tag = OMA
+							original_tag = PAN
+							original_tag = PAR
+							original_tag = PRT
+							original_tag = QAT
+							original_tag = RWA
+							original_tag = SAH
+							original_tag = SAM
+							original_tag = SEY
+							original_tag = SIE
+							original_tag = SKK
+							original_tag = SKN
+							original_tag = SLI
+							original_tag = SMK
+							original_tag = SMR
+							original_tag = SWK
+							original_tag = SWZ
+							original_tag = TIZ
+							original_tag = TON
+							original_tag = UAE
+							original_tag = YEM
+							original_tag = ZNB
+						}
+					}
+					set_country_flag = DH_Country_Optimised
+					set_country_flag = DHGE_v280_auto_optimised
+				}
+			}
+		}
+	}
+
+	# Wake any v2.8.0 auto-optimised micro-tag immediately if pulled into war
+	on_war = {
+		effect = {
+			if = {
+				limit = {
+					has_country_flag = DH_Country_Optimised
+					has_country_flag = DHGE_v280_auto_optimised
+				}
+				clr_country_flag = DH_Country_Optimised
+				clr_country_flag = DHGE_v280_auto_optimised
+			}
+		}
+	}
+
+	# Wartime occupation state scarring (heavy combat/scorched earth on industrialized states)
+	on_state_control_changed = {
+		effect = {
+			FROM.FROM = {
+				if = {
+					limit = {
+						ROOT = { has_war = yes }
+						NOT = { is_owned_by = ROOT }
+						NOT = { has_state_flag = DHGE_v280_scar_recent }
+					}
+					if = {
+						limit = {
+							OR = {
+								industrial_complex > 3
+								arms_factory > 2
+							}
+							NOT = { has_state_flag = DHGE_v280_war_devastation_scar }
+						}
+						set_state_flag = { flag = DHGE_v280_scar_recent value = 1 days = 365 }
+						set_state_flag = DHGE_v280_war_devastation_scar
+						add_dynamic_modifier = { modifier = DHGE_v280_war_devastation_scar_mod }
+					}
+					else_if = {
+						limit = {
+							OR = {
+								industrial_complex > 1
+								arms_factory > 1
+							}
+							infrastructure > 4
+							NOT = { has_state_flag = DHGE_v280_scorched_earth_scar }
+						}
+						set_state_flag = { flag = DHGE_v280_scar_recent value = 1 days = 365 }
+						set_state_flag = DHGE_v280_scorched_earth_scar
+						add_dynamic_modifier = { modifier = DHGE_v280_scorched_earth_scar_mod }
+					}
+				}
+			}
+		}
+	}
+
+	# Atomic strike state blitz scar (FROM = targeted state)
+	on_nuke_drop = {
+		effect = {
+			FROM = {
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_v280_urban_blitz_scar } }
+					set_state_flag = DHGE_v280_urban_blitz_scar
+					add_dynamic_modifier = { modifier = DHGE_v280_urban_blitz_scar_mod }
+				}
+			}
+		}
+	}
+
+	# Yearly singleton pulse (360-day global_flag lock inside on_monthly — HOI4 1.20 native hook)
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v280_perf_year_lock }
+				}
+				set_global_flag = {
+					flag = DHGE_v280_perf_year_lock
+					value = 1
+					days = 360
+				}
+
+				# A. Re-evaluate DH_Country_Optimised on released/grown/human micro-tags
+				every_country = {
+					limit = { exists = yes }
+					if = {
+						limit = {
+							has_country_flag = DHGE_v280_auto_optimised
+							OR = {
+								is_ai = no
+								is_major = yes
+								has_war = yes
+								num_of_factories > 5
+							}
+						}
+						clr_country_flag = DH_Country_Optimised
+						clr_country_flag = DHGE_v280_auto_optimised
+					}
+					else_if = {
+						limit = {
+							is_ai = yes
+							is_major = no
+							has_war = no
+							num_of_factories < 5
+							NOT = { has_country_flag = DH_Country_Optimised }
+							OR = {
+								original_tag = ACE
+								original_tag = ADN
+								original_tag = ADO
+								original_tag = AGU
+								original_tag = ALN
+								original_tag = ANT
+								original_tag = ASY
+								original_tag = BAH
+								original_tag = BEN
+								original_tag = BGV
+								original_tag = BHR
+								original_tag = BHU
+								original_tag = BLZ
+								original_tag = BNB
+								original_tag = BRB
+								original_tag = BRD
+								original_tag = BRU
+								original_tag = BWI
+								original_tag = CKI
+								original_tag = COM
+								original_tag = COS
+								original_tag = CVE
+								original_tag = CYP
+								original_tag = DJI
+								original_tag = DMN
+								original_tag = DOM
+								original_tag = DWI
+								original_tag = ELS
+								original_tag = EQG
+								original_tag = FAR
+								original_tag = FIJ
+								original_tag = FWI
+								original_tag = GAB
+								original_tag = GAM
+								original_tag = GLP
+								original_tag = GNA
+								original_tag = GNB
+								original_tag = GRD
+								original_tag = GUA
+								original_tag = HAI
+								original_tag = HON
+								original_tag = ICE
+								original_tag = JBO
+								original_tag = JOR
+								original_tag = KAW
+								original_tag = KBY
+								original_tag = KUW
+								original_tag = LEB
+								original_tag = LES
+								original_tag = LIB
+								original_tag = LIE
+								original_tag = MCO
+								original_tag = MHL
+								original_tag = MLD
+								original_tag = MLT
+								original_tag = MLW
+								original_tag = MNP
+								original_tag = MRI
+								original_tag = MRQ
+								original_tag = NAU
+								original_tag = NEP
+								original_tag = NFL
+								original_tag = NIC
+								original_tag = NIU
+								original_tag = OMA
+								original_tag = PAN
+								original_tag = PAR
+								original_tag = PRT
+								original_tag = QAT
+								original_tag = RWA
+								original_tag = SAH
+								original_tag = SAM
+								original_tag = SEY
+								original_tag = SIE
+								original_tag = SKK
+								original_tag = SKN
+								original_tag = SLI
+								original_tag = SMK
+								original_tag = SMR
+								original_tag = SWK
+								original_tag = SWZ
+								original_tag = TIZ
+								original_tag = TON
+								original_tag = UAE
+								original_tag = YEM
+								original_tag = ZNB
+							}
+						}
+						set_country_flag = DH_Country_Optimised
+						set_country_flag = DHGE_v280_auto_optimised
+					}
+				}
+
+				# B. Post-1946 Peacetime AI Obsolete Equipment Stockpile Cleanup (clamped strictly > 0!)
+				if = {
+					limit = { date > 1946.1.1 }
+					every_country = {
+						limit = {
+							exists = yes
+							is_ai = yes
+							has_war = no
+							has_civil_war = no
+						}
+						if = { limit = { has_equipment = { Small_Arms_equipment_1900 > 1200 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1900 amount = -600 } }
+						if = { limit = { has_equipment = { Small_Arms_equipment_1916 > 2000 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -1000 } }
+						if = { limit = { has_equipment = { Small_Arms_equipment_1935 > 6000 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -2500 } }
+						if = { limit = { has_equipment = { Heavy_Weapons_equipment_1905 > 400 } } add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1905 amount = -200 } }
+						if = { limit = { has_equipment = { Heavy_Weapons_equipment_1916 > 800 } } add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1916 amount = -400 } }
+						if = { limit = { has_equipment = { Heavy_Weapons_equipment_1936 > 2400 } } add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = -1000 } }
+						if = { limit = { has_equipment = { Artillery_equipment_1910 > 400 } } add_equipment_to_stockpile = { type = Artillery_equipment_1910 amount = -200 } }
+						if = { limit = { has_equipment = { Artillery_equipment_1916 > 800 } } add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = -400 } }
+						if = { limit = { has_equipment = { Artillery_equipment_1935 > 2000 } } add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = -800 } }
+						if = { limit = { has_equipment = { Motorized_equipment_1916 > 400 } } add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = -200 } }
+						if = { limit = { has_equipment = { Motorized_equipment_1932 > 1600 } } add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = -600 } }
+						if = { limit = { has_equipment = { Light_Tank_equipment_1917 > 120 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1917 amount = -60 } }
+						if = { limit = { has_equipment = { Light_Tank_equipment_1919 > 150 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1919 amount = -75 } }
+						if = { limit = { has_equipment = { Light_Tank_equipment_1926 > 200 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1926 amount = -100 } }
+						if = { limit = { has_equipment = { Light_Tank_equipment_1934 > 400 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1934 amount = -180 } }
+						if = { limit = { has_equipment = { Light_Tank_equipment_1936 > 600 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1936 amount = -250 } }
+						if = { limit = { has_equipment = { Medium_Tank_equipment_1926 > 150 } } add_equipment_to_stockpile = { type = Medium_Tank_equipment_1926 amount = -75 } }
+						if = { limit = { has_equipment = { Medium_Tank_equipment_1936 > 500 } } add_equipment_to_stockpile = { type = Medium_Tank_equipment_1936 amount = -200 } }
+						if = { limit = { has_equipment = { Heavy_Tank_equipment_1916 > 80 } } add_equipment_to_stockpile = { type = Heavy_Tank_equipment_1916 amount = -40 } }
+						if = { limit = { has_equipment = { Heavy_Tank_equipment_1917 > 100 } } add_equipment_to_stockpile = { type = Heavy_Tank_equipment_1917 amount = -50 } }
+						if = { limit = { has_equipment = { Heavy_Tank_equipment_1936 > 300 } } add_equipment_to_stockpile = { type = Heavy_Tank_equipment_1936 amount = -120 } }
+						if = { limit = { has_equipment = { Armored_Car_equipment_1911 > 120 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1911 amount = -60 } }
+						if = { limit = { has_equipment = { Armored_Car_equipment_1916 > 150 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1916 amount = -75 } }
+						if = { limit = { has_equipment = { Armored_Car_equipment_1926 > 200 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1926 amount = -100 } }
+						if = { limit = { has_equipment = { Armored_Car_equipment_1936 > 400 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1936 amount = -160 } }
+					}
+				}
+			}
+		}
+	}
+}

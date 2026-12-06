@@ -1,0 +1,319 @@
+# Darkest Hour: Shattered Dawn (v2.8.0) — Nuclear Upkeep & Postwar Dynamic Demobilization Effects
+# Zero on_daily usage; strictly invoked from singleton on_monthly, on_war, and player/AI decisions.
+# Zero Clausewitz `>=` or `<=` operators.
+# Sign convention for `expenses_from_our_nuclear_upkeep`:
+#   NEGATIVE (e.g. -8.40) when charging upkeep, 0 when none — matching DH's Patch 22/28
+#   `expenses_from_our_navy_air_spending` convention for `MONEY_TOOLTIP` (`[?var|2+]`).
+
+# Pure read-only recalculation of weekly `expenses_from_our_nuclear_upkeep` (NO deduction).
+# Safe to invoke from UI/audit/retire decisions without double-charging.
+DHGE_v280_refresh_nuclear_upkeep_display_effect = {
+	set_variable = { expenses_from_our_nuclear_upkeep = 0 }
+	set_variable = { DHGE_nuc_upkeep_nukes = num_of_nukes }
+	set_temp_variable = { DHGE_reactors_tmp = 0 }
+	set_temp_variable = { DHGE_rockets_tmp = 0 }
+
+	every_controlled_state = {
+		if = {
+			limit = { nuclear_reactor > 0 }
+			add_to_temp_variable = { DHGE_reactors_tmp = building_level@nuclear_reactor }
+		}
+		if = {
+			limit = { nuclear_reactor_heavy_water > 0 }
+			add_to_temp_variable = { DHGE_reactors_tmp = building_level@nuclear_reactor_heavy_water }
+		}
+		if = {
+			limit = { rocket_site > 0 }
+			add_to_temp_variable = { DHGE_rockets_tmp = building_level@rocket_site }
+		}
+	}
+
+	set_variable = { DHGE_nuc_upkeep_reactors = DHGE_reactors_tmp }
+	set_variable = { DHGE_nuc_upkeep_rockets = DHGE_rockets_tmp }
+
+	if = {
+		limit = {
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+			OR = {
+				check_variable = { DHGE_nuc_upkeep_nukes > 0 }
+				check_variable = { DHGE_nuc_upkeep_reactors > 0 }
+				check_variable = { DHGE_nuc_upkeep_rockets > 0 }
+			}
+			OR = {
+				is_ai = no
+				check_variable = { money > 800 }
+			}
+		}
+		# Weekly base costs (negative, matching DH expenses_from_* sign convention):
+		#   Warhead        : -0.35 / week (-1.40 / month)
+		#   Nuclear Reactor: -1.25 / week (-5.00 / month)
+		#   Rocket Site    : -0.60 / week (-2.40 / month)
+		set_temp_variable = { DHGE_nuc_cost_w = DHGE_nuc_upkeep_nukes }
+		multiply_temp_variable = { DHGE_nuc_cost_w = -0.35 }
+
+		set_temp_variable = { DHGE_reac_cost_w = DHGE_nuc_upkeep_reactors }
+		multiply_temp_variable = { DHGE_reac_cost_w = -1.25 }
+
+		set_temp_variable = { DHGE_rock_cost_w = DHGE_nuc_upkeep_rockets }
+		multiply_temp_variable = { DHGE_rock_cost_w = -0.60 }
+
+		set_temp_variable = { DHGE_total_w = DHGE_nuc_cost_w }
+		add_to_temp_variable = { DHGE_total_w = DHGE_reac_cost_w }
+		add_to_temp_variable = { DHGE_total_w = DHGE_rock_cost_w }
+
+		# AI anti-bankruptcy scaling (mirrors Patch 22 navy/air upkeep philosophy)
+		if = {
+			limit = { is_ai = yes }
+			if = {
+				limit = { has_war = yes }
+				multiply_temp_variable = { DHGE_total_w = 0.10 }
+			}
+			else = {
+				multiply_temp_variable = { DHGE_total_w = 0.25 }
+			}
+		}
+
+		clamp_temp_variable = { var = DHGE_total_w min = -65 max = 0 }
+		set_variable = { expenses_from_our_nuclear_upkeep = DHGE_total_w }
+	}
+}
+
+# Monthly calculation + safe deduction called by singleton on_monthly dispatcher.
+DHGE_v280_calc_nuclear_upkeep_effect = {
+	DHGE_v280_refresh_nuclear_upkeep_display_effect = yes
+
+	if = {
+		limit = { check_variable = { expenses_from_our_nuclear_upkeep < 0 } }
+		# Convert weekly displayed figure into monthly deduction (x4 weeks)
+		set_temp_variable = { money_to_gain = expenses_from_our_nuclear_upkeep }
+		multiply_temp_variable = { money_to_gain = 4 }
+
+		if = {
+			limit = { is_ai = yes }
+			# Hard AI treasury floor at 600 so AI NEVER spirals into negative debt
+			if = {
+				limit = { check_variable = { money > 600 } }
+				set_temp_variable = { DHGE_ai_max_drain = 600 }
+				subtract_from_temp_variable = { DHGE_ai_max_drain = money }
+				if = {
+					limit = { check_variable = { money_to_gain < DHGE_ai_max_drain } }
+					set_temp_variable = { money_to_gain = DHGE_ai_max_drain }
+				}
+			}
+			else = {
+				set_temp_variable = { money_to_gain = 0 }
+			}
+		}
+		else = {
+			# Soft player insolvency cushion when already deep in debt (< -500)
+			if = {
+				limit = { check_variable = { money < -500 } }
+				multiply_temp_variable = { money_to_gain = 0.25 }
+			}
+			clamp_temp_variable = { var = money_to_gain min = -260 max = 0 }
+		}
+
+		if = {
+			limit = { check_variable = { money_to_gain < 0 } }
+			hidden_effect = {
+				add_money_with_tooltip_effect = yes
+			}
+		}
+	}
+}
+
+# Monthly Postwar Dynamic Demobilization check (Act II peacetime >= 6 months = 180d, NOT DEFCON 1-3).
+DHGE_v280_update_peacetime_demob_effect = {
+	# Track peak wartime / pre-demob standing divisions
+	if = {
+		limit = {
+			OR = {
+				has_war = yes
+				NOT = { has_global_flag = DHGE_act2_active }
+				NOT = { has_variable = DHGE_demob_peak_divisions }
+				check_variable = { DHGE_peacetime_months < 6 }
+			}
+			check_variable = { num_divisions > DHGE_demob_peak_divisions }
+		}
+		set_variable = { DHGE_demob_peak_divisions = num_divisions }
+	}
+
+	# Check Act II + Peacetime + Safe DEFCON (strictly NOT DEFCON 1-3; unset defaults to safe peacetime!)
+	if = {
+		limit = {
+			has_global_flag = DHGE_act2_active
+			has_war = no
+			NOT = { has_global_flag = DHGE_defcon_1_mad_authorized }
+			OR = {
+				NOT = { has_variable = global.DHGE_defcon_level }
+				check_variable = { global.DHGE_defcon_level > 3 }
+			}
+			OR = {
+				NOT = { has_variable = global.DHGE_act2_alert_level }
+				check_variable = { global.DHGE_act2_alert_level > 3 }
+			}
+		}
+		add_to_variable = { DHGE_peacetime_months = 1 }
+		clamp_variable = { var = DHGE_peacetime_months min = 0 max = 240 }
+
+		# Trigger soft x0.65 reserve cap once peacetime >= 6 months (180 days: > 5)
+		if = {
+			limit = { check_variable = { DHGE_peacetime_months > 5 } }
+			set_variable = { DHGE_demob_div_cap = DHGE_demob_peak_divisions }
+			multiply_variable = { DHGE_demob_div_cap = 0.65 }
+			round_variable = DHGE_demob_div_cap
+
+			if = {
+				limit = {
+					is_major = yes
+					check_variable = { DHGE_demob_div_cap < 16 }
+				}
+				set_variable = { DHGE_demob_div_cap = 16 }
+			}
+			else_if = {
+				limit = {
+					is_major = no
+					check_variable = { DHGE_demob_div_cap < 6 }
+				}
+				set_variable = { DHGE_demob_div_cap = 6 }
+			}
+
+			if = {
+				limit = {
+					check_variable = { num_divisions > DHGE_demob_div_cap }
+					NOT = { has_country_flag = DHGE_v280_demob_cadre_waiver }
+				}
+				set_variable = { DHGE_demob_excess_divs = num_divisions }
+				subtract_from_variable = { DHGE_demob_excess_divs = DHGE_demob_div_cap }
+				set_country_flag = DHGE_v280_demob_over_cap
+				if = {
+					limit = { NOT = { has_idea = DHGE_v280_peacetime_demob_idea } }
+					add_ideas = DHGE_v280_peacetime_demob_idea
+				}
+			}
+			else = {
+				set_variable = { DHGE_demob_excess_divs = 0 }
+				clr_country_flag = DHGE_v280_demob_over_cap
+				if = {
+					limit = { has_idea = DHGE_v280_peacetime_demob_idea }
+					remove_ideas = DHGE_v280_peacetime_demob_idea
+				}
+			}
+		}
+	}
+	else = {
+		# Reset peacetime counter on war, pre-Act-II, or DEFCON 1-3 escalation
+		set_variable = { DHGE_peacetime_months = 0 }
+		set_variable = { DHGE_demob_excess_divs = 0 }
+		clr_country_flag = DHGE_v280_demob_over_cap
+		if = {
+			limit = { has_idea = DHGE_v280_peacetime_demob_idea }
+			remove_ideas = DHGE_v280_peacetime_demob_idea
+		}
+	}
+}
+
+# Disband one garrison state's units into strategic stockpile + 85% net manpower & standby reserve pool.
+DHGE_v280_disband_batch_effect = {
+	set_temp_variable = { DHGE_divs_before = num_divisions }
+
+	if = {
+		limit = {
+			any_owned_state = {
+				is_controlled_by = ROOT
+				is_capital = no
+				ROOT = {
+					divisions_in_state = {
+						state = PREV
+						size > 0
+					}
+				}
+			}
+		}
+		random_owned_controlled_state = {
+			limit = {
+				is_capital = no
+				ROOT = {
+					divisions_in_state = {
+						state = PREV
+						size > 0
+					}
+				}
+			}
+			ROOT = {
+				delete_unit = {
+					state = PREV
+					disband = yes
+				}
+			}
+		}
+	}
+
+	set_temp_variable = { DHGE_disbanded_cnt = DHGE_divs_before }
+	subtract_from_temp_variable = { DHGE_disbanded_cnt = num_divisions }
+
+	if = {
+		limit = { check_variable = { DHGE_disbanded_cnt > 0 } }
+		# delete_unit with disband = yes refunds 100% equipment to stockpile & 100% division manpower;
+		# retire 15% (~1,500 per division) into civilian workforce for net 85% manpower return,
+		# and bank 2,000 veteran reservists per division into DHGE_demob_reserve_manpower for instant on_war recall.
+		set_temp_variable = { DHGE_mp_retire = DHGE_disbanded_cnt }
+		multiply_temp_variable = { DHGE_mp_retire = -1500 }
+		if = {
+			limit = { has_manpower > 15000 }
+			add_manpower = DHGE_mp_retire
+		}
+
+		set_temp_variable = { DHGE_mp_bank = DHGE_disbanded_cnt }
+		multiply_temp_variable = { DHGE_mp_bank = 2000 }
+		add_to_variable = { DHGE_demob_reserve_manpower = DHGE_mp_bank }
+		clamp_variable = { var = DHGE_demob_reserve_manpower min = 0 max = 500000 }
+
+		add_political_power = 15
+		set_temp_variable = { money_to_gain = 25 }
+		add_money_with_tooltip_effect = yes
+	}
+
+	# Recompute over-cap status immediately
+	if = {
+		limit = { check_variable = { num_divisions > DHGE_demob_div_cap } }
+		set_variable = { DHGE_demob_excess_divs = num_divisions }
+		subtract_from_variable = { DHGE_demob_excess_divs = DHGE_demob_div_cap }
+	}
+	else = {
+		set_variable = { DHGE_demob_excess_divs = 0 }
+		clr_country_flag = DHGE_v280_demob_over_cap
+		if = {
+			limit = { has_idea = DHGE_v280_peacetime_demob_idea }
+			remove_ideas = DHGE_v280_peacetime_demob_idea
+		}
+	}
+}
+
+# Instant war / crisis reserve mobilization (called from on_war and emergency recall decision).
+DHGE_v280_mobilize_reserves_effect = {
+	set_variable = { DHGE_peacetime_months = 0 }
+	set_variable = { DHGE_demob_excess_divs = 0 }
+	clr_country_flag = DHGE_v280_demob_over_cap
+	clr_country_flag = DHGE_v280_demob_cadre_waiver
+
+	if = {
+		limit = { has_idea = DHGE_v280_peacetime_demob_idea }
+		remove_ideas = DHGE_v280_peacetime_demob_idea
+	}
+
+	if = {
+		limit = { check_variable = { DHGE_demob_reserve_manpower > 0 } }
+		set_temp_variable = { DHGE_recall_mp = DHGE_demob_reserve_manpower }
+		add_manpower = DHGE_recall_mp
+		set_variable = { DHGE_demob_reserve_manpower = 0 }
+		if = {
+			limit = { NOT = { has_idea = DHGE_v280_reserve_muster_idea } }
+			add_timed_idea = {
+				idea = DHGE_v280_reserve_muster_idea
+				days = 180
+			}
+		}
+	}
+}

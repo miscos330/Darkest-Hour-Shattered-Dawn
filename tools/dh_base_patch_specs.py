@@ -5383,9 +5383,9 @@ def _verify_v241_map_modes_debounce(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Patch 25 (v2.4.1): common/script_enums.txt
-#   Register all 25 v2.4.0 additive equipment archetypes & tiers in
-#   script_enum_equipment_bonus_type to eliminate 25 startup warnings.
+# Patch 25 (v2.4.1 + v2.8.0): common/script_enums.txt
+#   Register all 25 v2.4.0 + 29 v2.8.0 (54 total) additive equipment archetypes
+#   & tiers in script_enum_equipment_bonus_type to eliminate startup warnings.
 # ---------------------------------------------------------------------------
 
 V241_SCRIPT_ENUM_EQUIPMENT_TOKENS: tuple[str, ...] = (
@@ -5416,6 +5416,42 @@ V241_SCRIPT_ENUM_EQUIPMENT_TOKENS: tuple[str, ...] = (
     "dhge_ssn_equipment_1956",
 )
 
+V280_SCRIPT_ENUM_EQUIPMENT_TOKENS: tuple[str, ...] = (
+    "dhge_attack_heli_equipment",
+    "dhge_attack_heli_equipment_1962",
+    "dhge_small_arms_equipment_1961",
+    "dhge_atgm_equipment_1960",
+    "sam_equipment_1961",
+    "sam_equipment_1964",
+    "dhge_heli_equipment_1961",
+    "dhge_ifv_equipment_1961",
+    "dhge_light_tank_equipment_1962",
+    "dhge_mbt_equipment_1958",
+    "dhge_mbt_equipment_1961",
+    "dhge_mbt_equipment_1964",
+    "dhge_fighter_equipment_1958",
+    "dhge_fighter_equipment_1961",
+    "dhge_fighter_equipment_1964",
+    "dhge_interceptor_equipment_1961",
+    "dhge_cas_equipment_1961",
+    "dhge_cv_fighter_equipment_1961",
+    "dhge_strat_bomber_equipment_1961",
+    "dhge_tac_bomber_equipment_1961",
+    "dhge_nav_bomber_equipment_1961",
+    "dhge_transport_plane_equipment_1961",
+    "dhge_cruise_missile_1962",
+    "dhge_guided_missile_5",
+    "dhge_ddg_equipment_1961",
+    "dhge_ssn_equipment_1961",
+    "dhge_ssbn_equipment_1962",
+    "dhge_cgn_equipment_1961",
+    "dhge_cvn_equipment_1961",
+)
+
+ALL_SCRIPT_ENUM_EQUIPMENT_TOKENS: tuple[str, ...] = (
+    V241_SCRIPT_ENUM_EQUIPMENT_TOKENS + V280_SCRIPT_ENUM_EQUIPMENT_TOKENS
+)
+
 
 def _patch_v241_script_enums_equipment(out_mod: Path) -> int:
     fp = out_mod / "common/script_enums.txt"
@@ -5431,21 +5467,35 @@ def _patch_v241_script_enums_equipment(out_mod: Path) -> int:
         return 0
     blk = text[blk_open : blk_close + 1]
     blk_nc = _strip_comments(blk)
-    missing = [
+    missing_v241 = [
         tok
         for tok in V241_SCRIPT_ENUM_EQUIPMENT_TOKENS
         if not re.search(rf"\b{re.escape(tok)}\b", blk_nc)
     ]
-    if not missing and not has_bom:
+    missing_v280 = [
+        tok
+        for tok in V280_SCRIPT_ENUM_EQUIPMENT_TOKENS
+        if not re.search(rf"\b{re.escape(tok)}\b", blk_nc)
+    ]
+    if not missing_v241 and not missing_v280 and not has_bom:
         return 0
 
     new_text = text
-    if missing:
-        injection = (
+    parts: list[str] = []
+    if missing_v241:
+        parts.append(
             "\t# [Shattered Dawn v2.4.1 Patch 25] v2.4.0 equipment archetypes & tiers\n"
-            + "".join(f"\t{tok}\n" for tok in missing)
+            + "".join(f"\t{tok}\n" for tok in missing_v241)
             + "\n"
         )
+    if missing_v280:
+        parts.append(
+            "\t# [Shattered Dawn v2.8.0 Patch 25] v2.8.0 late Cold War equipment archetype & tiers\n"
+            + "".join(f"\t{tok}\n" for tok in missing_v280)
+            + "\n"
+        )
+    if parts:
+        injection = "".join(parts)
         anchor = "\t# Unused (for now)"
         anchor_idx = blk.find(anchor)
         if anchor_idx != -1:
@@ -5481,7 +5531,7 @@ def _verify_v241_script_enums_equipment(out_mod: Path) -> list[str]:
     blk_nc = _strip_comments(text[blk_open : blk_close + 1])
     missing = [
         tok
-        for tok in V241_SCRIPT_ENUM_EQUIPMENT_TOKENS
+        for tok in ALL_SCRIPT_ENUM_EQUIPMENT_TOKENS
         if not re.search(rf"\b{re.escape(tok)}\b", blk_nc)
     ]
     if missing:
@@ -5596,9 +5646,10 @@ def _verify_v241_sov_econ_policy_unlock(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Patch 28 (v2.5.0, TD-06): localisation/*/_Money_l_*.yml
+# Patch 28 (v2.5.0 TD-06 + v2.8.0): localisation/*/_Money_l_*.yml
 #   Add itemized Navy & Air Upkeep row (expenses_from_our_navy_air_spending)
-#   to MONEY_TOOLTIP so listed rows match Patch 22's total_expenses_temp.
+#   and v2.8.0 Nuclear Arsenal Upkeep row (expenses_from_our_nuclear_upkeep)
+#   to MONEY_TOOLTIP. Idempotent on both fresh DH base and already-v2.5.0 files.
 # ---------------------------------------------------------------------------
 
 V250_MONEY_TT_SPECS = (
@@ -5622,22 +5673,42 @@ V250_MONEY_TT_SPECS = (
     ),
 )
 
+V280_MONEY_TT_NUCLEAR_SPECS = (
+    (
+        "localisation/english/_Money_l_english.yml",
+        r"Navy & Air Upkeep: [?expenses_from_our_navy_air_spending|2+] £money_icon£ \n   Used Military Factories:",
+        (
+            r"Navy & Air Upkeep: [?expenses_from_our_navy_air_spending|2+] £money_icon£ "
+            r"\n   Nuclear Arsenal Upkeep: [?expenses_from_our_nuclear_upkeep|2+] £money_icon£ "
+            r"\n   Used Military Factories:"
+        ),
+    ),
+    (
+        "localisation/simp_chinese/_Money_l_simp_chinese.yml",
+        r"海空军维护开支：[?expenses_from_our_navy_air_spending|2+]£money_icon£\n已用军用工厂：",
+        (
+            r"海空军维护开支：[?expenses_from_our_navy_air_spending|2+]£money_icon£"
+            r"\n核武库维护开支：[?expenses_from_our_nuclear_upkeep|2+]£money_icon£"
+            r"\n已用军用工厂："
+        ),
+    ),
+)
+
 
 def _patch_v250_money_tooltip_navy_air(out_mod: Path) -> int:
     changed = 0
+    nuc_by_rel = {rel: (anc, rep) for rel, anc, rep in V280_MONEY_TT_NUCLEAR_SPECS}
     for rel, anchor, replacement in V250_MONEY_TT_SPECS:
         fp = out_mod / rel
         if not fp.is_file():
             continue
         text, has_bom, nl = _read_text_meta(fp)
-        if "expenses_from_our_navy_air_spending" in text:
-            if not has_bom:
-                _write_text_meta(fp, text, force_bom=True, nl=nl)
-                changed += 1
-            continue
-        if anchor not in text:
-            continue
-        new_text = text.replace(anchor, replacement, 1)
+        new_text = text
+        if "expenses_from_our_navy_air_spending" not in new_text and anchor in new_text:
+            new_text = new_text.replace(anchor, replacement, 1)
+        nuc_anchor, nuc_replacement = nuc_by_rel[rel]
+        if "expenses_from_our_nuclear_upkeep" not in new_text and nuc_anchor in new_text:
+            new_text = new_text.replace(nuc_anchor, nuc_replacement, 1)
         if new_text != text or not has_bom:
             _write_text_meta(fp, new_text, force_bom=True, nl=nl)
             changed += 1
@@ -5653,10 +5724,19 @@ def _verify_v250_money_tooltip_navy_air(out_mod: Path) -> list[str]:
         text, has_bom, _ = _read_text_meta(fp)
         if not has_bom:
             errs.append(f"[Patch 28] {rel}: missing UTF-8 BOM")
-        if "MONEY_TOOLTIP:" in text and "expenses_from_our_navy_air_spending" not in text:
-            errs.append(
-                f"[Patch 28] {rel}: MONEY_TOOLTIP missing itemized expenses_from_our_navy_air_spending row"
-            )
+        if "MONEY_TOOLTIP:" in text:
+            missing_rows = [
+                var
+                for var in (
+                    "expenses_from_our_navy_air_spending",
+                    "expenses_from_our_nuclear_upkeep",
+                )
+                if var not in text
+            ]
+            if missing_rows:
+                errs.append(
+                    f"[Patch 28] {rel}: MONEY_TOOLTIP missing itemized {', '.join(missing_rows)} row(s)"
+                )
     return errs
 
 
@@ -6185,11 +6265,276 @@ def _verify_v251_special_projects_gui_unlock(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 34 (v2.8.0): history/countries/*.txt (17 DH-base non-overridden tags)
+#   Idempotently inject 95 recruit_character entries (6 China collab + 89 minor
+#   officers/advisors; remaining 32 live in 8 mod/history/countries/*.txt)
+#   so all 127 DHGE_v280_* characters are recruited at startup.
+# ---------------------------------------------------------------------------
+
+V280_BASE_COUNTRY_CHARACTERS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "history/countries/EHB - East Hebei.txt",
+        "recruit_character = EHB_Wang_Kemin",
+        (
+            "DHGE_v280_EHB_Zhang_Yantian",
+            "DHGE_v280_EHB_Li_Yunfeng",
+            "DHGE_v280_EHB_Wang_Xitong",
+        ),
+    ),
+    (
+        "history/countries/MEN - Mengjiang.txt",
+        "recruit_character = MEN_Namnansuren",
+        (
+            "DHGE_v280_MEN_Jodbajab",
+            "DHGE_v280_MEN_Altanochir",
+            "DHGE_v280_MEN_Wu_Heling",
+        ),
+    ),
+    (
+        "history/countries/PHI - Philippines.txt",
+        "recruit_character = PHI_Frank_Murphy",
+        (
+            "DHGE_v280_PHI_Basilio_Valdes",
+            "DHGE_v280_PHI_Mateo_Capinpin",
+            "DHGE_v280_PHI_Fidel_Segundo",
+            "DHGE_v280_PHI_Guillermo_Francisco",
+            "DHGE_v280_PHI_Jose_Andrada",
+            "DHGE_v280_PHI_Jesus_Villamor",
+        ),
+    ),
+    (
+        "history/countries/SIA - Siam.txt",
+        "recruit_character = SIA_Plaek_Phibunsongkhram",
+        (
+            "DHGE_v280_SIA_Charun_Rattanakun",
+            "DHGE_v280_SIA_Phin_Choonhavan",
+            "DHGE_v280_SIA_Sarit_Thanarat",
+            "DHGE_v280_SIA_Mangkon_Phromyothi",
+            "DHGE_v280_SIA_Sindhu_Kamalanavin",
+            "DHGE_v280_SIA_Fuen_Ronnaphagrad",
+        ),
+    ),
+    (
+        "history/countries/DEI - Dutch East Indies.txt",
+        "recruit_character = DEI_Hubertus_van_Mook",
+        (
+            "DHGE_v280_DEI_Gerardus_Berenschot",
+            "DHGE_v280_DEI_Wybrandus_Schilling",
+            "DHGE_v280_DEI_Pierre_Pesman",
+            "DHGE_v280_DEI_Gustav_Ilgen",
+            "DHGE_v280_DEI_Conrad_Helfrich",
+            "DHGE_v280_DEI_Ludolph_van_Oyen",
+        ),
+    ),
+    (
+        "history/countries/VIN - Vietnam.txt",
+        "recruit_character = VIN_Tran_Trong_Kim",
+        (
+            "DHGE_v280_VIN_Eugene_Mordant",
+            "DHGE_v280_VIN_Gabriel_Sabattier",
+            "DHGE_v280_VIN_Hoang_Van_Thai",
+            "DHGE_v280_VIN_Nguyen_Binh",
+            "DHGE_v280_VIN_Vuong_Thua_Vu",
+            "DHGE_v280_VIN_Pham_Van_Dong",
+        ),
+    ),
+    (
+        "history/countries/MON - Mongolia.txt",
+        "recruit_character = MON_Anandyn_Amar",
+        (
+            "DHGE_v280_MON_Khorloogiin_Choibalsan",
+            "DHGE_v280_MON_Gelegdorjiin_Demid",
+            "DHGE_v280_MON_Jamjangiin_Lhagvasuren",
+            "DHGE_v280_MON_Batyn_Dorj",
+            "DHGE_v280_MON_Lodongiin_Dandar",
+            "DHGE_v280_MON_Yumjaagiin_Tsedenbal",
+        ),
+    ),
+    (
+        "history/countries/TIB - Tibet.txt",
+        "recruit_character = TIB_Thubten_Gyatso",
+        (
+            "DHGE_v280_TIB_Tsarong_Dazang",
+            "DHGE_v280_TIB_Ngabo_Ngawang",
+            "DHGE_v280_TIB_Trimon_Norbu",
+            "DHGE_v280_TIB_Khyung_Ram",
+            "DHGE_v280_TIB_Lhalu_Tsewang",
+            "DHGE_v280_TIB_Shakabpa_Wangchuk",
+        ),
+    ),
+    (
+        "history/countries/PRU - Peru.txt",
+        "recruit_character = PRU_Manuel_Prado_Ugarteche",
+        (
+            "DHGE_v280_PRU_Eloy_Ureta",
+            "DHGE_v280_PRU_Manuel_Odria",
+            "DHGE_v280_PRU_Luis_Vinatea",
+            "DHGE_v280_PRU_Antonio_Silva",
+            "DHGE_v280_PRU_Federico_Diaz_Dulanto",
+            "DHGE_v280_PRU_Jose_Quinones",
+        ),
+    ),
+    (
+        "history/countries/VEN - Venezuela.txt",
+        "recruit_character = VEN_Isaias_Medina_Angarita",
+        (
+            "DHGE_v280_VEN_Eleazar_Lopez_Contreras",
+            "DHGE_v280_VEN_Marcos_Perez_Jimenez",
+            "DHGE_v280_VEN_Carlos_Delgado_Chalbaud",
+            "DHGE_v280_VEN_Luis_Llovera_Paez",
+            "DHGE_v280_VEN_Wolfgang_Larrazabal",
+            "DHGE_v280_VEN_Arturo_Uslar_Pietri",
+        ),
+    ),
+    (
+        "history/countries/COL - Colombia.txt",
+        "recruit_character = COL_Gustavo_Rojas_Pinilla",
+        (
+            "DHGE_v280_COL_Efrain_Rojas",
+            "DHGE_v280_COL_Alfredo_Vazquez_Cobo",
+            "DHGE_v280_COL_German_Ocampo",
+            "DHGE_v280_COL_Alberto_Ruiz_Novoa",
+            "DHGE_v280_COL_Ruben_Piedrahita",
+            "DHGE_v280_COL_Eduardo_Santos",
+        ),
+    ),
+    (
+        "history/countries/CHL - Chile.txt",
+        "recruit_character = CHL_Escudero_Oscar_Otarola",
+        (
+            "DHGE_v280_CHL_Carlos_Fuentes_Rabe",
+            "DHGE_v280_CHL_Ariosto_Herrera",
+            "DHGE_v280_CHL_Alfredo_Portales",
+            "DHGE_v280_CHL_Guillermo_Barrios_Tirado",
+            "DHGE_v280_CHL_Olegario_Reyes",
+            "DHGE_v280_CHL_Arturo_Merino_Benitez",
+        ),
+    ),
+    (
+        "history/countries/EGY - Egypt.txt",
+        "recruit_character = EGY_Abdel_Hakim_Amer",
+        (
+            "DHGE_v280_EGY_Ibrahim_Atallah",
+            "DHGE_v280_EGY_Ahmed_Ali_al_Mwawi",
+            "DHGE_v280_EGY_Muhammad_Haidar",
+            "DHGE_v280_EGY_Saad_el_Shazly",
+            "DHGE_v280_EGY_Mahmoud_Hamza",
+            "DHGE_v280_EGY_Abdel_Latif_Boghdadi",
+        ),
+    ),
+    (
+        "history/countries/SAU - Saudi Arabia.txt",
+        "recruit_character = SAU_Saud_al_Saud",
+        (
+            "DHGE_v280_SAU_Faisal_bin_Abdulaziz",
+            "DHGE_v280_SAU_Mansour_bin_Abdulaziz",
+            "DHGE_v280_SAU_Khalid_bin_Luway",
+            "DHGE_v280_SAU_Saeed_al_Kurdi",
+            "DHGE_v280_SAU_Abdullah_bin_Faisal",
+            "DHGE_v280_SAU_Abdullah_al_Sulaiman",
+        ),
+    ),
+    (
+        "history/countries/POR - Portugal.txt",
+        "recruit_character = POR_Jose_Vicente_de_Freitas",
+        (
+            "DHGE_v280_POR_Anibal_Passos_e_Sousa",
+            "DHGE_v280_POR_Julio_Botelho_Moniz",
+            "DHGE_v280_POR_Raul_Esteves",
+            "DHGE_v280_POR_Jose_Beleza_Ferraz",
+            "DHGE_v280_POR_Manuel_Ortigao_Bettencourt",
+            "DHGE_v280_POR_Alfredo_Sintra",
+        ),
+    ),
+    (
+        "history/countries/DEN - Denmark.txt",
+        "recruit_character = DEN_William_Wain_Prior",
+        (
+            "DHGE_v280_DEN_Ebbe_Gortz",
+            "DHGE_v280_DEN_Erik_With",
+            "DHGE_v280_DEN_Erik_Moller",
+            "DHGE_v280_DEN_Hans_Rolsted",
+            "DHGE_v280_DEN_Hjalmar_Rechnitzer",
+            "DHGE_v280_DEN_Aage_Vedel",
+        ),
+    ),
+    (
+        "history/countries/IRE - Ireland.txt",
+        "recruit_character = IRE_Michael_Costello",
+        (
+            "DHGE_v280_IRE_Michael_Brennan",
+            "DHGE_v280_IRE_Hugo_MacNeill",
+            "DHGE_v280_IRE_Liam_Archer",
+            "DHGE_v280_IRE_Sean_MacEoin",
+            "DHGE_v280_IRE_Jeremiah_Muirhead",
+        ),
+    ),
+)
+
+V280_CHAR_PATCH_MARKER = "# [Shattered Dawn v2.8.0 Patch 34] Minor & Collab Characters"
+
+
+def _patch_v280_base_country_characters(out_mod: Path) -> int:
+    changed = 0
+    for rel, anchor, char_ids in V280_BASE_COUNTRY_CHARACTERS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        missing = [
+            cid
+            for cid in char_ids
+            if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", text)
+        ]
+        if not missing:
+            if has_bom:
+                _write_text_meta(fp, text, force_bom=False, nl=nl)
+                changed += 1
+            continue
+        if anchor not in text:
+            continue
+        inject_lines = [anchor]
+        if V280_CHAR_PATCH_MARKER not in text:
+            inject_lines.append(V280_CHAR_PATCH_MARKER)
+        for cid in missing:
+            inject_lines.append(f"recruit_character = {cid}")
+        new_text = text.replace(anchor, "\n".join(inject_lines), 1)
+        assert _check_braces_balanced(new_text), f"{rel} brace balance failed"
+        _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+        changed += 1
+    return changed
+
+
+def _verify_v280_base_country_characters(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, anchor, char_ids in V280_BASE_COUNTRY_CHARACTERS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"[Patch 34] {rel} must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append(f"[Patch 34] {rel} has unbalanced braces")
+            continue
+        nc = _strip_comments(text)
+        if anchor in nc:
+            missing = [
+                cid
+                for cid in char_ids
+                if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", nc)
+            ]
+            if missing:
+                errs.append(f"[Patch 34] {rel} missing recruit_character: {missing}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v2.5.1 DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v2.8.0 DH-base surgical patches idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -6235,11 +6580,12 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v250_base_country_characters(out_mod)
     total += _patch_v250_case_recall_and_navy_policy(out_mod)
     total += _patch_v251_special_projects_gui_unlock(out_mod)
+    total += _patch_v280_base_country_characters(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v2.5.1 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v2.8.0 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -6282,4 +6628,5 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v250_base_country_characters(out_mod))
     errs.extend(_verify_v250_case_recall_and_navy_policy(out_mod))
     errs.extend(_verify_v251_special_projects_gui_unlock(out_mod))
+    errs.extend(_verify_v280_base_country_characters(out_mod))
     return errs

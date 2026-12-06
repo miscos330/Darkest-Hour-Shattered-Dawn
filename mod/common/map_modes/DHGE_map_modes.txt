@@ -1,4 +1,4 @@
-# Darkest Hour: Shattered Dawn v2.7.0 — 6 Zero-Tick Custom Scripted Map Modes (Wave 2A: 4 -> 6)
+# Darkest Hour: Shattered Dawn v2.8.0 — 7 Zero-Tick Custom Scripted Map Modes (6 -> 7)
 # All map modes use update_daily = no (evaluated strictly on player click or force_update_map_mode).
 
 scripted_map_modes = {
@@ -732,6 +732,159 @@ scripted_map_modes = {
 						OR = {
 							is_owned_by = ROOT
 							is_controlled_by = ROOT
+						}
+					}
+				}
+			}
+		}
+
+		bottom = {
+			type = country
+
+			color = {
+				set_temp_variable = { alpha = 0.35 }
+				set_temp_variable = { thickness = 8.0 }
+				set_temp_variable = { red = 0.05 }
+				set_temp_variable = { green = 0.05 }
+				set_temp_variable = { blue = 0.05 }
+			}
+
+			thickness = yes
+
+			targets = {
+				targets = { ROOT }
+			}
+		}
+
+		far_text = country
+		near_text = state
+		update_daily = no
+	}
+
+	# 7. Global Crisis & Flashpoint Map Mode (v2.8.0 — Active War / High-Tension Border / Unrest / Claimed Contested States)
+	DHGE_crisis_flashpoint = {
+		top = {
+			type = state
+
+			color = {
+				FROM = {
+					set_temp_variable = { alpha = 0.92 }
+					if = {
+						limit = {
+							NOT = { is_controlled_by = OWNER }
+						}
+						# Active wartime occupation / contested front: deep crimson red
+						set_temp_variable = { red = 0.92 }
+						set_temp_variable = { green = 0.08 }
+						set_temp_variable = { blue = 0.10 }
+					}
+					else_if = {
+						limit = {
+							has_resistance = yes
+							resistance > 34.9
+						}
+						# Severe insurgent flashpoint (resistance >= 35%): vivid scarlet-magenta
+						set_temp_variable = { red = 0.88 }
+						set_temp_variable = { green = 0.10 }
+						set_temp_variable = { blue = 0.42 }
+					}
+					else_if = {
+						limit = {
+							controller = {
+								has_war = yes
+								has_capitulated = no
+							}
+						}
+						# Belligerent war state: bright orange-red
+						set_temp_variable = { red = 0.94 }
+						set_temp_variable = { green = 0.30 }
+						set_temp_variable = { blue = 0.10 }
+					}
+					else_if = {
+						limit = {
+							OR = {
+								has_state_flag = DHGE_v280_war_devastation_scar
+								has_state_flag = DHGE_v280_scorched_earth_scar
+								has_state_flag = DHGE_v280_urban_blitz_scar
+							}
+						}
+						# Unrepaired war-scarred / devastated zone: burnt violet
+						set_temp_variable = { red = 0.58 }
+						set_temp_variable = { green = 0.18 }
+						set_temp_variable = { blue = 0.68 }
+					}
+					else_if = {
+						limit = {
+							owner = {
+								has_stability < 0.45
+							}
+						}
+						# Acute domestic instability flashpoint (stability < 45%): deep amber-orange
+						set_temp_variable = { red = 0.94 }
+						set_temp_variable = { green = 0.56 }
+						set_temp_variable = { blue = 0.08 }
+					}
+					else_if = {
+						limit = {
+							OR = {
+								is_claimed_by = ROOT
+								AND = {
+									is_core_of = ROOT
+									NOT = { is_owned_by = ROOT }
+								}
+								AND = {
+									threat > 0.39
+									any_neighbor_state = {
+										NOT = { is_owned_by = PREV.OWNER }
+									}
+								}
+							}
+						}
+						# Contested claim / foreign core / high-tension frontier: caution gold-yellow
+						set_temp_variable = { red = 0.95 }
+						set_temp_variable = { green = 0.82 }
+						set_temp_variable = { blue = 0.14 }
+					}
+					else = {
+						# Calm state fallback: cool slate-blue
+						set_temp_variable = { red = 0.16 }
+						set_temp_variable = { green = 0.46 }
+						set_temp_variable = { blue = 0.64 }
+					}
+				}
+			}
+
+			thickness = no
+
+			targets = {
+				target_array = global.states
+				target_trigger = {
+					FROM = {
+						OR = {
+							NOT = { is_controlled_by = OWNER }
+							AND = {
+								has_resistance = yes
+								resistance > 34.9
+							}
+							controller = {
+								has_war = yes
+								has_capitulated = no
+							}
+							has_state_flag = DHGE_v280_war_devastation_scar
+							has_state_flag = DHGE_v280_scorched_earth_scar
+							has_state_flag = DHGE_v280_urban_blitz_scar
+							owner = { has_stability < 0.45 }
+							is_claimed_by = ROOT
+							AND = {
+								is_core_of = ROOT
+								NOT = { is_owned_by = ROOT }
+							}
+							AND = {
+								threat > 0.39
+								any_neighbor_state = {
+									NOT = { is_owned_by = PREV.OWNER }
+								}
+							}
 						}
 					}
 				}
