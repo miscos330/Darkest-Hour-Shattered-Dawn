@@ -913,4 +913,357 @@ scripted_map_modes = {
 		near_text = state
 		update_daily = no
 	}
+
+	# 8. Cold War Blocs & Nuclear Status Map Mode (v2.9.0 — Strategic Blocs + Nuclear-Armed Border Highlight)
+	DHGE_coldwar_bloc_nuclear = {
+		top = {
+			type = country
+
+			color = {
+				set_temp_variable = { alpha = 0.96 }
+				if = {
+					limit = {
+						FROM = {
+							has_tech = DHGE_Thermonuclear_Weapon_1952
+							num_of_nukes > 0
+						}
+					}
+					# Thermonuclear-armed superpower border: vivid electric cyan
+					set_temp_variable = { thickness = 11.0 }
+					set_temp_variable = { red = 0.08 }
+					set_temp_variable = { green = 0.96 }
+					set_temp_variable = { blue = 1.00 }
+				}
+				else_if = {
+					limit = {
+						FROM = {
+							num_of_nukes > 0
+						}
+					}
+					# Nuclear-armed power border: bright gold
+					set_temp_variable = { thickness = 10.0 }
+					set_temp_variable = { red = 1.00 }
+					set_temp_variable = { green = 0.86 }
+					set_temp_variable = { blue = 0.12 }
+				}
+				else_if = {
+					limit = {
+						FROM = {
+							has_tech = Nuclear_Bomb_Tech
+						}
+					}
+					# Nuclear bomb tech researched (no warheads stockpiled yet): bright crimson border
+					set_temp_variable = { thickness = 8.5 }
+					set_temp_variable = { red = 0.98 }
+					set_temp_variable = { green = 0.20 }
+					set_temp_variable = { blue = 0.22 }
+				}
+				else = {
+					# Threshold nuclear reactor program: soft cyan border
+					set_temp_variable = { alpha = 0.72 }
+					set_temp_variable = { thickness = 5.5 }
+					set_temp_variable = { red = 0.36 }
+					set_temp_variable = { green = 0.82 }
+					set_temp_variable = { blue = 0.92 }
+				}
+			}
+
+			thickness = yes
+
+			targets = {
+				target_array = global.countries
+				target_trigger = {
+					FROM = {
+						exists = yes
+						OR = {
+							num_of_nukes > 0
+							has_tech = Nuclear_Bomb_Tech
+							has_tech = DHGE_Thermonuclear_Weapon_1952
+							has_tech = Nuclear_Reactor_Tech
+						}
+					}
+				}
+			}
+		}
+
+		bottom = {
+			type = state
+
+			color = {
+				FROM = {
+					set_temp_variable = { alpha = 0.88 }
+					if = {
+						limit = {
+							controller = {
+								NOT = { has_idea = DHGE_act2_bloc_continental_pact }
+								NOT = { has_idea = DHGE_act2_bloc_tofa }
+								OR = {
+									has_idea = DHGE_act2_bloc_coprosperity
+									AND = {
+										is_in_faction_with = JAP
+										JAP = {
+											is_faction_leader = yes
+											NOT = { has_government = communist }
+											NOT = { has_government = democratic }
+										}
+									}
+									AND = {
+										is_subject_of = JAP
+										JAP = {
+											NOT = { has_government = communist }
+											NOT = { has_government = democratic }
+										}
+									}
+									AND = {
+										original_tag = JAP
+										OR = {
+											has_government = fascist
+											has_government = authoritarian
+										}
+									}
+								}
+							}
+						}
+						# East Asian / Co-Prosperity bloc: amber (brightened for nuclear powers)
+						if = {
+							limit = {
+								controller = {
+									OR = {
+										num_of_nukes > 0
+										has_tech = Nuclear_Bomb_Tech
+									}
+								}
+							}
+							set_temp_variable = { red = 0.98 }
+							set_temp_variable = { green = 0.72 }
+							set_temp_variable = { blue = 0.14 }
+						}
+						else = {
+							set_temp_variable = { red = 0.86 }
+							set_temp_variable = { green = 0.56 }
+							set_temp_variable = { blue = 0.14 }
+						}
+					}
+					else_if = {
+						limit = {
+							controller = {
+								OR = {
+									has_idea = DHGE_act2_bloc_continental_pact
+									has_idea = DHGE_idea_ger_postwar_bloc
+									has_government = fascist
+									AND = {
+										is_in_faction_with = GER
+										GER = {
+											is_faction_leader = yes
+											OR = {
+												has_government = fascist
+												has_idea = DHGE_act2_bloc_continental_pact
+											}
+										}
+									}
+									AND = {
+										is_subject_of = GER
+										GER = {
+											OR = {
+												has_government = fascist
+												has_idea = DHGE_act2_bloc_continental_pact
+											}
+										}
+									}
+								}
+							}
+						}
+						# Axis / Fascist / Einheitspakt bloc: dark grey-brown (burnished for nuclear powers)
+						if = {
+							limit = {
+								controller = {
+									OR = {
+										num_of_nukes > 0
+										has_tech = Nuclear_Bomb_Tech
+									}
+								}
+							}
+							set_temp_variable = { red = 0.46 }
+							set_temp_variable = { green = 0.40 }
+							set_temp_variable = { blue = 0.34 }
+						}
+						else = {
+							set_temp_variable = { red = 0.30 }
+							set_temp_variable = { green = 0.27 }
+							set_temp_variable = { blue = 0.24 }
+						}
+					}
+					else_if = {
+						limit = {
+							controller = {
+								OR = {
+									has_government = communist
+									has_idea = DHGE_red_spartacist_bloc
+									AND = {
+										is_in_faction_with = SOV
+										SOV = {
+											is_faction_leader = yes
+											has_government = communist
+										}
+									}
+									AND = {
+										is_subject_of = SOV
+										SOV = { has_government = communist }
+									}
+									AND = {
+										is_in_faction_with = PRC
+										PRC = {
+											is_faction_leader = yes
+											has_government = communist
+										}
+									}
+									AND = {
+										is_subject_of = PRC
+										PRC = { has_government = communist }
+									}
+								}
+							}
+						}
+						# Soviet / Communist / Comintern bloc: red (vivid scarlet for nuclear powers)
+						if = {
+							limit = {
+								controller = {
+									OR = {
+										num_of_nukes > 0
+										has_tech = Nuclear_Bomb_Tech
+									}
+								}
+							}
+							set_temp_variable = { red = 0.96 }
+							set_temp_variable = { green = 0.14 }
+							set_temp_variable = { blue = 0.14 }
+						}
+						else = {
+							set_temp_variable = { red = 0.78 }
+							set_temp_variable = { green = 0.12 }
+							set_temp_variable = { blue = 0.14 }
+						}
+					}
+					else_if = {
+						limit = {
+							controller = {
+								OR = {
+									has_idea = DHGE_act2_bloc_tofa
+									has_government = democratic
+									AND = {
+										is_in_faction_with = USA
+										USA = {
+											is_faction_leader = yes
+											OR = {
+												has_government = democratic
+												has_government = socialist
+											}
+										}
+									}
+									AND = {
+										is_subject_of = USA
+										USA = {
+											OR = {
+												has_government = democratic
+												has_government = socialist
+											}
+										}
+									}
+									AND = {
+										is_in_faction_with = ENG
+										ENG = {
+											is_faction_leader = yes
+											OR = {
+												has_government = democratic
+												has_government = socialist
+											}
+										}
+									}
+									AND = {
+										is_subject_of = ENG
+										ENG = {
+											OR = {
+												has_government = democratic
+												has_government = socialist
+											}
+										}
+									}
+									AND = {
+										is_in_faction_with = FRA
+										FRA = {
+											is_faction_leader = yes
+											OR = {
+												has_government = democratic
+												has_government = socialist
+											}
+										}
+									}
+									AND = {
+										is_subject_of = FRA
+										FRA = {
+											OR = {
+												has_government = democratic
+												has_government = socialist
+											}
+										}
+									}
+								}
+							}
+						}
+						# Western / Allied / Democratic / TOFA bloc: blue (vivid for nuclear powers)
+						if = {
+							limit = {
+								controller = {
+									OR = {
+										num_of_nukes > 0
+										has_tech = Nuclear_Bomb_Tech
+									}
+								}
+							}
+							set_temp_variable = { red = 0.14 }
+							set_temp_variable = { green = 0.58 }
+							set_temp_variable = { blue = 0.96 }
+						}
+						else = {
+							set_temp_variable = { red = 0.18 }
+							set_temp_variable = { green = 0.42 }
+							set_temp_variable = { blue = 0.84 }
+						}
+					}
+					else_if = {
+						limit = {
+							controller = {
+								OR = {
+									has_idea = DHGE_act2_bloc_med_entente
+									is_in_faction = yes
+									has_government = socialist
+								}
+							}
+						}
+						# Regional Pact / Mediterranean Entente / Independent Socialist: teal
+						set_temp_variable = { red = 0.16 }
+						set_temp_variable = { green = 0.58 }
+						set_temp_variable = { blue = 0.56 }
+					}
+					else = {
+						# Non-Aligned / Neutral states: olive
+						set_temp_variable = { alpha = 0.78 }
+						set_temp_variable = { red = 0.44 }
+						set_temp_variable = { green = 0.52 }
+						set_temp_variable = { blue = 0.34 }
+					}
+				}
+			}
+
+			thickness = no
+
+			targets = {
+				target_array = global.states
+			}
+		}
+
+		far_text = country
+		near_text = state
+		update_daily = no
+	}
 }

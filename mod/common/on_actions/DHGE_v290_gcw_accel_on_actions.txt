@@ -1,0 +1,341 @@
+# Darkest Hour: Shattered Dawn (v2.9.0) — Singleton GCW <=24-Month Acceleration & Act-II BOP Hook
+# STRICTLY ZERO on_daily, ZERO on_monthly_GER, ZERO on_weekly_GER!
+# Runs inside global on_monthly protected by a 25-day global mutex (DHGE_v290_gcw_accel_lock)
+# using live host priority: USA -> SOV -> GER -> ENG -> JAP -> random_country.
+# Ensures the 4-way German Civil War NEVER stalls past 24 months and drains late-game FPS.
+
+on_actions = {
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = DHGE_act2_active
+					NOT = { has_global_flag = DHGE_v290_gcw_accel_lock }
+				}
+				set_global_flag = {
+					flag = DHGE_v290_gcw_accel_lock
+					value = 1
+					days = 25
+				}
+
+				# Select single live host so body executes strictly once per month
+				if = {
+					limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+					USA = { save_event_target_as = dhge_v290_gcw_host }
+				}
+				else_if = {
+					limit = { SOV = { exists = yes check_variable = { num_owned_states > 0 } } }
+					SOV = { save_event_target_as = dhge_v290_gcw_host }
+				}
+				else_if = {
+					limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } }
+					GER = { save_event_target_as = dhge_v290_gcw_host }
+				}
+				else_if = {
+					limit = { ENG = { exists = yes check_variable = { num_owned_states > 0 } } }
+					ENG = { save_event_target_as = dhge_v290_gcw_host }
+				}
+				else_if = {
+					limit = { JAP = { exists = yes check_variable = { num_owned_states > 0 } } }
+					JAP = { save_event_target_as = dhge_v290_gcw_host }
+				}
+				else = {
+					random_country = {
+						limit = { exists = yes check_variable = { num_owned_states > 0 } }
+						save_event_target_as = dhge_v290_gcw_host
+					}
+				}
+
+				event_target:dhge_v290_gcw_host = {
+					# 1. One-shot initialization of GER Act-II Succession BOP (DHGE_bop_GER_act2)
+					if = {
+						limit = {
+							GER = {
+								exists = yes
+								check_variable = { num_owned_states > 0 }
+								NOT = { has_country_flag = DHGE_v290_ger_bop_init }
+								NOT = { has_power_balance = { id = DHGE_bop_GER_act2 } }
+							}
+						}
+						GER = {
+							set_country_flag = DHGE_v290_ger_bop_init
+							set_power_balance = {
+								id = DHGE_bop_GER_act2
+								left_side = DHGE_bop_GER_act2_left
+								right_side = DHGE_bop_GER_act2_right
+								set_default = yes
+							}
+						}
+					}
+
+					# 2. Active GCW Duration Escalation & >24-Month Auto-Acceleration Guard
+					if = {
+						limit = {
+							has_global_flag = DHGE_act2_gcw_active
+							NOT = { has_global_flag = DHGE_act2_gcw_finished }
+						}
+						add_to_variable = { global.DHGE_v290_gcw_months = 1 }
+						clamp_variable = { var = global.DHGE_v290_gcw_months min = 0 max = 120 }
+
+						# Stage 1 (> 12 months): War Exhaustion & Supply Strain
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v290_gcw_stage1_fired }
+								OR = {
+									check_variable = { global.DHGE_act2_gcw_months > 12 }
+									check_variable = { global.DHGE_v290_gcw_months > 12 }
+								}
+							}
+							set_global_flag = DHGE_v290_gcw_stage1_fired
+							every_country = {
+								limit = {
+									exists = yes
+									OR = { tag = GER tag = GSP tag = GGR tag = GSS }
+								}
+								if = {
+									limit = { NOT = { has_idea = DHGE_v290_gcw_war_exhaustion } }
+									add_ideas = DHGE_v290_gcw_war_exhaustion
+								}
+								set_variable = { DHGE_v290_gcw_atk = 0.06 }
+								set_variable = { DHGE_v290_gcw_spd = 0.05 }
+								set_variable = { DHGE_v290_gcw_surr = -0.08 }
+								set_variable = { DHGE_v290_gcw_sup = 0.06 }
+								if = {
+									limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue } } }
+									add_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue }
+								}
+								if = {
+									limit = { is_ai = no }
+									country_event = { id = DHGE_v290_axis_ger.31 days = 1 }
+								}
+							}
+						}
+
+						# Stage 2 (> 18 months): Attrition Escalation & Front Thinning
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v290_gcw_stage2_fired }
+								OR = {
+									check_variable = { global.DHGE_act2_gcw_months > 18 }
+									check_variable = { global.DHGE_v290_gcw_months > 18 }
+								}
+							}
+							set_global_flag = DHGE_v290_gcw_stage2_fired
+							every_country = {
+								limit = {
+									exists = yes
+									OR = { tag = GER tag = GSP tag = GGR tag = GSS }
+								}
+								remove_ideas = DHGE_v290_gcw_war_exhaustion
+								if = {
+									limit = { NOT = { has_idea = DHGE_v290_gcw_attrition_escalation } }
+									add_ideas = DHGE_v290_gcw_attrition_escalation
+								}
+								set_variable = { DHGE_v290_gcw_atk = 0.15 }
+								set_variable = { DHGE_v290_gcw_spd = 0.12 }
+								set_variable = { DHGE_v290_gcw_surr = -0.18 }
+								set_variable = { DHGE_v290_gcw_sup = 0.12 }
+								if = {
+									limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue } } }
+									add_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue }
+								}
+								if = {
+									limit = { is_ai = no }
+									country_event = { id = DHGE_v290_axis_ger.32 days = 1 }
+								}
+							}
+						}
+
+						# Stage 3 (> 24 months): Mandatory Decisive Acceleration / Collapse
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v290_gcw_stage3_fired }
+								OR = {
+									check_variable = { global.DHGE_act2_gcw_months > 24 }
+									check_variable = { global.DHGE_v290_gcw_months > 24 }
+								}
+							}
+							set_global_flag = DHGE_v290_gcw_stage3_fired
+
+							# Pick front-runner contender: human player holding > 8 states -> Berlin (1057) controller -> fallback GER/GSP/GGR/GSS
+							if = {
+								limit = { GER = { exists = yes is_ai = no check_variable = { num_owned_states > 8 } } }
+								GER = { save_event_target_as = dhge_v290_gcw_leader }
+							}
+							else_if = {
+								limit = { GSP = { exists = yes is_ai = no check_variable = { num_owned_states > 8 } } }
+								GSP = { save_event_target_as = dhge_v290_gcw_leader }
+							}
+							else_if = {
+								limit = { GGR = { exists = yes is_ai = no check_variable = { num_owned_states > 8 } } }
+								GGR = { save_event_target_as = dhge_v290_gcw_leader }
+							}
+							else_if = {
+								limit = { GSS = { exists = yes is_ai = no check_variable = { num_owned_states > 8 } } }
+								GSS = { save_event_target_as = dhge_v290_gcw_leader }
+							}
+							else_if = {
+								limit = { 1057 = { controller = { OR = { tag = GER tag = GSP tag = GGR tag = GSS } } } }
+								1057 = { controller = { save_event_target_as = dhge_v290_gcw_leader } }
+							}
+							else_if = {
+								limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } }
+								GER = { save_event_target_as = dhge_v290_gcw_leader }
+							}
+							else_if = {
+								limit = { GSP = { exists = yes check_variable = { num_owned_states > 0 } } }
+								GSP = { save_event_target_as = dhge_v290_gcw_leader }
+							}
+							else_if = {
+								limit = { GGR = { exists = yes check_variable = { num_owned_states > 0 } } }
+								GGR = { save_event_target_as = dhge_v290_gcw_leader }
+							}
+							else = {
+								GSS = { save_event_target_as = dhge_v290_gcw_leader }
+							}
+
+							# Pure-AI GCW past 24 months: hard settle immediately to free 3 AI tags & protect FPS
+							if = {
+								limit = {
+									NOT = { GER = { is_ai = no } }
+									NOT = { GSP = { is_ai = no } }
+									NOT = { GGR = { is_ai = no } }
+									NOT = { GSS = { is_ai = no } }
+								}
+								event_target:dhge_v290_gcw_leader = {
+									DHGE_act2_gcw_consolidate_victor_effect = yes
+								}
+							}
+							else = {
+								# Apply massive blitz bonus to front-runner and collapse penalty to trailing rivals
+								event_target:dhge_v290_gcw_leader = {
+									set_country_flag = { flag = DHGE_v290_gcw_frontrunner days = 30 value = 1 }
+									remove_ideas = {
+										DHGE_v290_gcw_war_exhaustion
+										DHGE_v290_gcw_attrition_escalation
+									}
+									add_ideas = DHGE_v290_gcw_final_offensive
+									set_variable = { DHGE_v290_gcw_atk = 0.30 }
+									set_variable = { DHGE_v290_gcw_spd = 0.25 }
+									set_variable = { DHGE_v290_gcw_surr = 0.05 }
+									set_variable = { DHGE_v290_gcw_sup = -0.15 }
+									if = {
+										limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue } } }
+										add_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue }
+									}
+								}
+								every_country = {
+									limit = {
+										exists = yes
+										OR = { tag = GER tag = GSP tag = GGR tag = GSS }
+										NOT = { has_country_flag = DHGE_v290_gcw_frontrunner }
+									}
+									remove_ideas = {
+										DHGE_v290_gcw_war_exhaustion
+										DHGE_v290_gcw_attrition_escalation
+									}
+									add_ideas = DHGE_v290_gcw_terminal_collapse
+									set_variable = { DHGE_v290_gcw_atk = -0.18 }
+									set_variable = { DHGE_v290_gcw_spd = -0.15 }
+									set_variable = { DHGE_v290_gcw_surr = -0.40 }
+									set_variable = { DHGE_v290_gcw_sup = 0.25 }
+									if = {
+										limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue } } }
+										add_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue }
+									}
+								}
+								every_country = {
+									limit = {
+										is_ai = no
+										NOT = { tag = GER tag = GSP tag = GGR tag = GSS }
+									}
+									country_event = { id = DHGE_v290_axis_ger.33 days = 2 }
+								}
+								every_country = {
+									limit = {
+										is_ai = no
+										OR = { tag = GER tag = GSP tag = GGR tag = GSS }
+									}
+									country_event = { id = DHGE_v290_axis_ger.34 days = 1 }
+								}
+							}
+						}
+
+						# Stage 4 (> 30 months): Terminal Safety Net if player/AI remnant still stalled
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v290_gcw_stage4_fired }
+								OR = {
+									check_variable = { global.DHGE_act2_gcw_months > 30 }
+									check_variable = { global.DHGE_v290_gcw_months > 30 }
+								}
+							}
+							set_global_flag = DHGE_v290_gcw_stage4_fired
+							every_country = {
+								limit = {
+									is_ai = no
+									OR = { tag = GER tag = GSP tag = GGR tag = GSS }
+								}
+								country_event = { id = DHGE_v290_axis_ger.35 days = 1 }
+							}
+							if = {
+								limit = {
+									NOT = { GER = { is_ai = no } }
+									NOT = { GSP = { is_ai = no } }
+									NOT = { GGR = { is_ai = no } }
+									NOT = { GSS = { is_ai = no } }
+								}
+								if = { limit = { GER = { exists = yes } } GER = { DHGE_act2_gcw_consolidate_victor_effect = yes } }
+								else_if = { limit = { GSP = { exists = yes } } GSP = { DHGE_act2_gcw_consolidate_victor_effect = yes } }
+								else_if = { limit = { GGR = { exists = yes } } GGR = { DHGE_act2_gcw_consolidate_victor_effect = yes } }
+								else_if = { limit = { GSS = { exists = yes } } GSS = { DHGE_act2_gcw_consolidate_victor_effect = yes } }
+							}
+						}
+					}
+
+					# 3. Post-GCW One-Shot Cleanup & Post-War BOP Restoration
+					if = {
+						limit = {
+							has_global_flag = DHGE_act2_gcw_finished
+							NOT = { has_global_flag = DHGE_v290_gcw_accel_cleaned }
+						}
+						set_global_flag = DHGE_v290_gcw_accel_cleaned
+						set_variable = { global.DHGE_v290_gcw_months = 0 }
+						GER = {
+							if = {
+								limit = { exists = yes }
+								remove_ideas = {
+									DHGE_v290_gcw_war_exhaustion
+									DHGE_v290_gcw_attrition_escalation
+									DHGE_v290_gcw_final_offensive
+									DHGE_v290_gcw_terminal_collapse
+									DHGE_v290_gcw_emergency_conscription_spirit
+									DHGE_v290_gcw_rail_requisition
+									DHGE_v290_gcw_airlift_corridor_spirit
+								}
+								if = {
+									limit = { has_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue } }
+									remove_dynamic_modifier = { modifier = DHGE_dyn_GER_gcw_fatigue }
+								}
+								if = {
+									limit = { NOT = { has_power_balance = { id = DHGE_bop_GER_act2 } } }
+									set_power_balance = {
+										id = DHGE_bop_GER_act2
+										left_side = DHGE_bop_GER_act2_left
+										right_side = DHGE_bop_GER_act2_right
+										set_default = yes
+									}
+								}
+								if = {
+									limit = { is_ai = no NOT = { has_country_flag = DHGE_v290_post_gcw_ev_fired } }
+									set_country_flag = DHGE_v290_post_gcw_ev_fired
+									country_event = { id = DHGE_v290_axis_ger.36 days = 7 }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,153 @@
+# Darkest Hour: Shattered Dawn (v2.9.0) — 17-Flashpoint 10-Step Proxy Theater Scripted GUI
+# Lazy click-sampled modal opened from inside DHGE_act2_coldwar_gui (zero topbar clutter!) or decision.
+# Strict 1.20 hygiene: dirty = DHGE_proxy_dirty, ai_enabled = { always = no },
+# 0 click_to_front, 0 esc shortcuts, 0 direct GUI log = statements.
+# Clears player display arrays automatically on close.
+
+scripted_gui = {
+	DHGE_proxy_theater_window = {
+		context_type = player_context
+		window_name = "DHGE_proxy_theater_window"
+		dirty = DHGE_proxy_dirty
+
+		visible = {
+			is_ai = no
+			check_variable = { DHGE_proxy_open = 1 }
+		}
+
+		dynamic_lists = {
+			DHGE_proxy_list_grid = {
+				array = DHGE_px_display_ids
+				index = DHGE_px_idx
+				value = v
+				change_scope = no
+				entry_container = DHGE_proxy_list_entry
+			}
+		}
+
+		triggers = {
+			DHGE_px_list_empty_visible = {
+				check_variable = { DHGE_px_display_ids^num = 0 }
+			}
+
+			DHGE_px_escalate_btn_click_enabled = {
+				check_variable = { DHGE_px_sel_esc < 10 }
+				NOT = { has_country_flag = DHGE_v290_px_esc_cd }
+				OR = {
+					AND = {
+						check_variable = { DHGE_px_sel_esc < 3 }
+						has_political_power > 19
+						check_variable = { money > 14 }
+					}
+					AND = {
+						check_variable = { DHGE_px_sel_esc > 2 }
+						check_variable = { DHGE_px_sel_esc < 6 }
+						has_political_power > 24
+						check_variable = { money > 24 }
+						has_equipment = { infantry_equipment > 249 }
+					}
+					AND = {
+						check_variable = { DHGE_px_sel_esc > 5 }
+						has_political_power > 34
+						check_variable = { money > 39 }
+						has_equipment = { infantry_equipment > 499 }
+					}
+				}
+			}
+
+			DHGE_px_airlift_btn_click_enabled = {
+				check_variable = { DHGE_px_sel_esc > 0 }
+				NOT = { has_country_flag = DHGE_v290_px_airlift_cd }
+				has_political_power > 14
+				check_variable = { money > 19 }
+				has_equipment = { infantry_equipment > 299 }
+			}
+
+			DHGE_px_deescalate_btn_click_enabled = {
+				check_variable = { DHGE_px_sel_esc > 0 }
+				NOT = { has_country_flag = DHGE_v290_px_deesc_cd }
+				OR = {
+					AND = {
+						has_global_flag = DHGE_v290_treaty_hotline_signed
+						has_political_power > 14
+					}
+					has_political_power > 24
+				}
+			}
+
+			DHGE_px_resolve_btn_click_enabled = {
+				check_variable = { DHGE_px_sel_esc > 0 }
+				check_variable = { DHGE_px_sel_abs_bal > 59 }
+			}
+		}
+
+		effects = {
+			DHGE_px_close_btn_click = {
+				set_variable = { DHGE_proxy_open = 0 }
+				DHGE_v290_px_clear_arrays_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_back_ledger_btn_click = {
+				set_variable = { DHGE_proxy_open = 0 }
+				DHGE_v290_px_clear_arrays_effect = yes
+				set_variable = { DHGE_act2_ledger_open = 1 }
+				DHGE_v290_recalc_superpowers_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			DHGE_px_refresh_btn_click = {
+				DHGE_v290_px_rebuild_list_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_flt_all_btn_click = {
+				set_variable = { DHGE_px_filter = 0 }
+				DHGE_v290_px_rebuild_list_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_flt_act_btn_click = {
+				set_variable = { DHGE_px_filter = 1 }
+				DHGE_v290_px_rebuild_list_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_flt_hot_btn_click = {
+				set_variable = { DHGE_px_filter = 2 }
+				DHGE_v290_px_rebuild_list_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_select_btn_click = {
+				set_variable = { DHGE_px_sel_idx = v }
+				subtract_from_variable = { DHGE_px_sel_idx = 1 }
+				DHGE_v290_px_sync_selected_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_escalate_btn_click = {
+				DHGE_v290_px_escalate_selected_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_airlift_btn_click = {
+				DHGE_v290_px_airlift_selected_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_deescalate_btn_click = {
+				DHGE_v290_px_deescalate_selected_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			DHGE_px_resolve_btn_click = {
+				DHGE_v290_px_resolve_selected_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+		}
+
+		ai_enabled = { always = no }
+	}
+}

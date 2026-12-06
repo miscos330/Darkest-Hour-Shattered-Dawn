@@ -1,0 +1,677 @@
+# Darkest Hour: Shattered Dawn (v2.9.0) — Cold War Five-Engine Decisions
+# Zero meta_trigger, zero non-strict comparisons, verified icons only.
+# Synchronized with global.DHGE_defcon_level (5..1) & DHGE_defcon_1_mad_authorized.
+
+# =============================================================================
+# 1. COLD WAR COMMAND, PROXY THEATER & DECOLONIZATION SKELETON
+# =============================================================================
+DHGE_v290_cw_command_cat = {
+	DHGE_v290_open_cw_ledger_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = { is_ai = no }
+		available = { always = yes }
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			DHGE_v290_sync_legacy_alert_effect = yes
+			DHGE_v290_recalc_superpowers_effect = yes
+			DHGE_v290_px_recount_summary_effect = yes
+			if = {
+				limit = { check_variable = { DHGE_act2_ledger_open = 1 } }
+				set_variable = { DHGE_act2_ledger_open = 0 }
+				DHGE_v290_clear_cw_ledger_arrays_effect = yes
+			}
+			else = {
+				set_variable = { DHGE_proxy_open = 0 }
+				DHGE_v290_px_clear_arrays_effect = yes
+				set_variable = { DHGE_act2_ledger_open = 1 }
+				if = {
+					limit = {
+						OR = {
+							NOT = { has_variable = DHGE_act2_cw_tab }
+							check_variable = { DHGE_act2_cw_tab < 1 }
+						}
+					}
+					set_variable = { DHGE_act2_cw_tab = 1 }
+				}
+			}
+			add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			add_to_variable = { DHGE_proxy_dirty = 1 }
+		}
+	}
+
+	DHGE_v290_open_proxy_theater_dec = {
+		icon = GFX_decision_infiltrate_state
+		allowed = { always = yes }
+		visible = { is_ai = no }
+		available = { always = yes }
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			if = {
+				limit = { check_variable = { DHGE_proxy_open = 1 } }
+				set_variable = { DHGE_proxy_open = 0 }
+				DHGE_v290_px_clear_arrays_effect = yes
+			}
+			else = {
+				set_variable = { DHGE_act2_ledger_open = 0 }
+				DHGE_v290_clear_cw_ledger_arrays_effect = yes
+				set_variable = { DHGE_proxy_open = 1 }
+				DHGE_v290_px_rebuild_list_effect = yes
+			}
+			add_to_variable = { DHGE_proxy_dirty = 1 }
+			add_to_variable = { DHGE_act2_gui_dirty = 1 }
+		}
+	}
+
+	DHGE_v290_recall_volunteers_dec = {
+		icon = generic_army_support
+		allowed = { always = yes }
+		visible = {
+			any_other_country = {
+				has_volunteers_amount_from = { tag = ROOT count > 0 }
+			}
+		}
+		available = {
+			any_other_country = {
+				has_volunteers_amount_from = { tag = ROOT count > 0 }
+			}
+		}
+		cost = 0
+		days_re_enable = 30
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				any_other_country = {
+					has_war = no
+					has_volunteers_amount_from = { tag = ROOT count > 0 }
+				}
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_recall_volunteers_tt
+			if = {
+				limit = { is_ai = yes }
+				DHGE_v290_recall_own_peacetime_volunteers_effect = yes
+			}
+			else = {
+				DHGE_v290_recall_all_own_volunteers_effect = yes
+			}
+			add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			add_to_variable = { DHGE_proxy_dirty = 1 }
+		}
+	}
+
+	# Engine 5 Skeleton: Federated Decolonization Charter (active when DHGE_rule_decol_mode != OFF)
+	DHGE_v290_decol_federation_charter_dec = {
+		icon = generic_decision
+		allowed = { always = yes }
+		visible = {
+			NOT = { has_global_flag = DHGE_decol_mode_off }
+			NOT = { has_idea = DHGE_v290_idea_decol_federated_charter }
+			num_subjects > 0
+			OR = {
+				date > 1947.1.1
+				has_global_flag = DHGE_act2_active
+			}
+		}
+		available = {
+			has_war = no
+			has_political_power > 49
+			if = {
+				limit = { has_global_flag = DHGE_decol_mode_delayed }
+				date > 1955.1.1
+			}
+		}
+		cost = 50
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 15
+				has_global_flag = DHGE_decol_mode_federated
+				has_government = democratic
+				date > 1950.1.1
+				has_political_power > 150
+			}
+		}
+		complete_effect = {
+			add_ideas = DHGE_v290_idea_decol_federated_charter
+			add_stability = 0.03
+		}
+	}
+}
+
+# =============================================================================
+# 2. ENGINE 2 — 9-MILESTONE SPACE RACE (1950-1969)
+# =============================================================================
+DHGE_v290_space_race_cat = {
+	DHGE_v290_space_enroll_dec = {
+		icon = generic_research
+		allowed = { always = yes }
+		visible = {
+			NOT = { has_country_flag = DHGE_space_enrolled }
+		}
+		available = {
+			has_political_power > 34
+			check_variable = { money > 39 }
+			OR = {
+				num_of_factories > 99
+				AND = {
+					is_major = yes
+					num_of_factories > 59
+				}
+			}
+			OR = {
+				has_tech = DHGE_Two_Stage_Rocket_1948
+				has_tech = Ballistic_Missile_Tech
+				has_tech = DHGE_MRBM_1950
+				AND = {
+					has_global_flag = DHGE_act2_active
+					date > 1948.1.1
+				}
+				AND = {
+					has_tech = Experimental_Rocket_Engine
+					date > 1950.1.1
+				}
+			}
+		}
+		cost = 0
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 30
+				is_major = yes
+				num_of_factories > 99
+				date > 1950.1.1
+				check_variable = { money > 500 }
+				has_political_power > 100
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_space_enroll_tt
+			DHGE_v290_space_enroll_effect = yes
+		}
+	}
+
+	DHGE_v290_space_posture_safe_dec = {
+		icon = generic_decision
+		allowed = { always = yes }
+		visible = {
+			has_country_flag = DHGE_space_enrolled
+			check_variable = { DHGE_space_stage < 9 }
+			NOT = { check_variable = { DHGE_space_posture = 1 } }
+		}
+		available = { always = yes }
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_space_posture_safe_tt
+			DHGE_v290_space_set_posture_safe_effect = yes
+		}
+	}
+
+	DHGE_v290_space_posture_balanced_dec = {
+		icon = generic_decision
+		allowed = { always = yes }
+		visible = {
+			has_country_flag = DHGE_space_enrolled
+			check_variable = { DHGE_space_stage < 9 }
+			NOT = { check_variable = { DHGE_space_posture = 2 } }
+		}
+		available = { always = yes }
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_space_posture_bal_tt
+			DHGE_v290_space_set_posture_balanced_effect = yes
+		}
+	}
+
+	DHGE_v290_space_posture_aggressive_dec = {
+		icon = generic_prepare_civil_war
+		allowed = { always = yes }
+		visible = {
+			has_country_flag = DHGE_space_enrolled
+			check_variable = { DHGE_space_stage < 9 }
+			NOT = { check_variable = { DHGE_space_posture = 3 } }
+		}
+		available = { always = yes }
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_space_posture_agg_tt
+			DHGE_v290_space_set_posture_aggressive_effect = yes
+		}
+	}
+
+	DHGE_v290_space_fund_stage_dec = {
+		icon = generic_industry
+		allowed = { always = yes }
+		visible = {
+			has_country_flag = DHGE_space_enrolled
+			check_variable = { DHGE_space_stage < 9 }
+		}
+		available = {
+			check_variable = { DHGE_space_progress < 100 }
+			NOT = { has_country_flag = DHGE_v290_space_fund_cd }
+			OR = {
+				AND = {
+					check_variable = { DHGE_space_posture = 1 }
+					has_political_power > 29
+					check_variable = { money > 34 }
+				}
+				AND = {
+					check_variable = { DHGE_space_posture = 3 }
+					has_political_power > 14
+					check_variable = { money > 14 }
+				}
+				AND = {
+					NOT = { check_variable = { DHGE_space_posture = 1 } }
+					NOT = { check_variable = { DHGE_space_posture = 3 } }
+					has_political_power > 21
+					check_variable = { money > 24 }
+				}
+			}
+		}
+		cost = 0
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 15
+				is_major = yes
+				check_variable = { money > 600 }
+				has_political_power > 150
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_space_fund_tt
+			DHGE_v290_space_fund_stage_effect = yes
+		}
+	}
+
+	DHGE_v290_space_launch_dec = {
+		icon = generic_research
+		allowed = { always = yes }
+		visible = {
+			has_country_flag = DHGE_space_enrolled
+			check_variable = { DHGE_space_stage < 9 }
+		}
+		available = {
+			check_variable = { DHGE_space_progress > 99 }
+			NOT = { has_country_flag = DHGE_v290_space_launch_cd }
+			OR = {
+				AND = {
+					check_variable = { DHGE_space_posture = 1 }
+					has_political_power > 49
+					check_variable = { money > 44 }
+				}
+				AND = {
+					check_variable = { DHGE_space_posture = 3 }
+					has_political_power > 19
+					check_variable = { money > 17 }
+				}
+				AND = {
+					NOT = { check_variable = { DHGE_space_posture = 1 } }
+					NOT = { check_variable = { DHGE_space_posture = 3 } }
+					has_political_power > 34
+					check_variable = { money > 29 }
+				}
+			}
+		}
+		cost = 0
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 40
+				check_variable = { money > 300 }
+				has_political_power > 80
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_space_launch_tt
+			DHGE_v290_space_attempt_launch_effect = yes
+		}
+	}
+}
+
+# =============================================================================
+# 3. ENGINE 3 — DEFCON 5..1, ARMS CONTROL TREATIES, LIMITED_WW3 & DYNAMIC MAD
+# =============================================================================
+DHGE_v290_arms_control_cat = {
+	DHGE_v290_defcon_deescalate_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			check_variable = { global.DHGE_defcon_level < 5 }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_act2_cd_hotline }
+			OR = {
+				AND = {
+					has_global_flag = DHGE_v290_treaty_hotline_signed
+					has_political_power > 19
+				}
+				has_political_power > 34
+			}
+		}
+		cost = 0
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 30
+				has_war = no
+				check_variable = { global.DHGE_defcon_level < 4 }
+				has_political_power > 100
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_defcon_deesc_tt
+			if = {
+				limit = { has_global_flag = DHGE_v290_treaty_hotline_signed }
+				add_political_power = -20
+			}
+			else = {
+				add_political_power = -35
+			}
+			set_country_flag = { flag = DHGE_act2_cd_hotline days = 90 value = 1 }
+			DHGE_v290_deescalate_defcon_effect = yes
+			add_stability = 0.01
+		}
+	}
+
+	DHGE_v290_defcon_escalate_dec = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		visible = {
+			OR = {
+				check_variable = { global.DHGE_defcon_level > 2 }
+				AND = {
+					check_variable = { global.DHGE_defcon_level = 2 }
+					NOT = { has_global_flag = DHGE_conv_ww3_only }
+				}
+			}
+		}
+		available = {
+			command_power > 24
+			has_political_power > 24
+			NOT = { has_country_flag = DHGE_v290_cd_defcon_esc }
+			OR = {
+				check_variable = { global.DHGE_defcon_level > 2 }
+				AND = {
+					check_variable = { global.DHGE_defcon_level = 2 }
+					NOT = { has_global_flag = DHGE_conv_ww3_only }
+					OR = {
+						NOT = { has_global_flag = DHGE_limited_ww3_active }
+						has_global_flag = DHGE_v290_manual_defcon1_override
+					}
+				}
+			}
+		}
+		cost = 0
+		ai_will_do = {
+			base = 0
+			# AI never drops below DEFCON 2 autonomously while LIMITED_WW3 is active
+			modifier = {
+				add = 10
+				has_war = yes
+				any_enemy_country = { is_major = yes }
+				check_variable = { global.DHGE_defcon_level > 2 }
+				command_power > 60
+			}
+		}
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v290_defcon_esc_tt
+			add_command_power = -25
+			add_political_power = -25
+			set_country_flag = { flag = DHGE_v290_cd_defcon_esc days = 90 value = 1 }
+			DHGE_v290_escalate_defcon_effect = yes
+		}
+	}
+
+	# Treaty 1: Superpower Direct Hotline (boosts de-escalation & passive proxy cooling)
+	DHGE_v290_treaty_hotline_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			NOT = { has_global_flag = DHGE_v290_treaty_hotline_signed }
+			OR = {
+				is_major = yes
+				is_faction_leader = yes
+			}
+		}
+		available = {
+			has_political_power > 59
+			OR = {
+				has_global_flag = DHGE_act2_active
+				date > 1950.1.1
+				has_tech = Nuclear_Bomb_Tech
+			}
+		}
+		cost = 60
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				has_war = no
+				date > 1956.1.1
+				has_political_power > 150
+			}
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v290_treaty_hotline_signed
+			add_to_variable = { global.DHGE_v290_treaties_count = 1 }
+			add_named_threat = { threat = -2 name = DHGE_v290_treaty_detente_threat }
+			every_country = {
+				limit = {
+					exists = yes
+					check_variable = { num_owned_states > 0 }
+					OR = {
+						is_major = yes
+						is_in_array = { array = global.SD_superpowers value = THIS }
+					}
+					NOT = { has_idea = DHGE_v290_idea_treaty_abrogator }
+				}
+				add_ideas = DHGE_v290_idea_hotline_accord
+			}
+			news_event = { id = DHGE_v290_cw.40 days = 1 }
+			DHGE_v290_mark_all_guis_dirty_effect = yes
+		}
+	}
+
+	# Treaty 2: Partial Test Ban Treaty (PTBT — reduces nuclear upkeep & world tension)
+	DHGE_v290_treaty_ptbt_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			NOT = { has_global_flag = DHGE_v290_treaty_ptbt_signed }
+			OR = {
+				has_global_flag = DHGE_v290_treaty_hotline_signed
+				date > 1958.1.1
+			}
+			OR = {
+				is_major = yes
+				num_of_nukes > 0
+			}
+		}
+		available = {
+			has_political_power > 74
+			has_war = no
+			check_variable = { global.DHGE_defcon_level > 2 }
+			OR = {
+				has_tech = Nuclear_Bomb_Tech
+				num_of_nukes > 0
+				date > 1958.1.1
+			}
+		}
+		cost = 75
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				has_war = no
+				date > 1962.1.1
+				has_political_power > 180
+			}
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v290_treaty_ptbt_signed
+			add_to_variable = { global.DHGE_v290_treaties_count = 1 }
+			add_named_threat = { threat = -5 name = DHGE_v290_treaty_detente_threat }
+			add_stability = 0.03
+			every_country = {
+				limit = {
+					exists = yes
+					check_variable = { num_owned_states > 0 }
+					OR = {
+						is_major = yes
+						num_of_nukes > 0
+						is_in_array = { array = global.SD_superpowers value = THIS }
+					}
+					NOT = { has_idea = DHGE_v290_idea_treaty_abrogator }
+				}
+				add_ideas = DHGE_v290_idea_ptbt_signatory
+			}
+			news_event = { id = DHGE_v290_cw.41 days = 1 }
+			DHGE_v290_mark_all_guis_dirty_effect = yes
+		}
+	}
+
+	# Treaty 3: SALT I Strategic Arms Cap (requires PTBT — PP + stability + peace score)
+	DHGE_v290_treaty_salt1_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_v290_treaty_ptbt_signed
+			NOT = { has_global_flag = DHGE_v290_treaty_salt1_signed }
+			OR = {
+				is_major = yes
+				is_in_array = { array = global.SD_superpowers value = THIS }
+			}
+		}
+		available = {
+			has_political_power > 89
+			has_war = no
+			check_variable = { global.DHGE_defcon_level > 3 }
+			OR = {
+				has_tech = DHGE_ICBM_1956
+				has_tech = DHGE_MRBM_1950
+				date > 1962.1.1
+			}
+		}
+		cost = 90
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 18
+				has_war = no
+				date > 1966.1.1
+				has_political_power > 200
+			}
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v290_treaty_salt1_signed
+			add_to_variable = { global.DHGE_v290_treaties_count = 1 }
+			add_named_threat = { threat = -6 name = DHGE_v290_treaty_detente_threat }
+			add_political_power = 50
+			add_stability = 0.04
+			every_country = {
+				limit = {
+					exists = yes
+					check_variable = { num_owned_states > 0 }
+					has_idea = DHGE_v290_idea_ptbt_signatory
+					NOT = { has_idea = DHGE_v290_idea_treaty_abrogator }
+				}
+				add_ideas = DHGE_v290_idea_salt1_cap
+			}
+			news_event = { id = DHGE_v290_cw.42 days = 1 }
+			DHGE_v290_recalc_superpowers_effect = yes
+			DHGE_v290_mark_all_guis_dirty_effect = yes
+		}
+	}
+
+	# Withdraw / Abrogate Arms Control Treaties
+	DHGE_v290_abrogate_treaties_dec = {
+		icon = generic_prepare_civil_war
+		allowed = { always = yes }
+		visible = {
+			OR = {
+				has_idea = DHGE_v290_idea_ptbt_signatory
+				has_idea = DHGE_v290_idea_salt1_cap
+			}
+		}
+		available = {
+			has_political_power > 39
+		}
+		cost = 40
+		days_re_enable = 365
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			remove_ideas = {
+				DHGE_v290_idea_ptbt_signatory
+				DHGE_v290_idea_salt1_cap
+			}
+			add_timed_idea = { idea = DHGE_v290_idea_treaty_abrogator days = 365 }
+			add_named_threat = { threat = 5 name = DHGE_v290_treaty_abrogate_threat }
+			DHGE_v290_recalc_superpowers_effect = yes
+			DHGE_v290_mark_all_guis_dirty_effect = yes
+		}
+	}
+
+	# Playable LIMITED_WW3 Protocol Toggle / Manual DEFCON 1 Override Gate
+	DHGE_v290_toggle_limited_ww3_dec = {
+		icon = generic_decision
+		allowed = { always = yes }
+		visible = {
+			is_ai = no
+			NOT = { has_global_flag = DHGE_conv_ww3_only }
+		}
+		available = {
+			NOT = { has_country_flag = DHGE_v290_cd_ww3_toggle }
+		}
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			set_country_flag = { flag = DHGE_v290_cd_ww3_toggle days = 30 value = 1 }
+			country_event = { id = DHGE_v290_cw.30 }
+		}
+	}
+
+	# Dynamic `capital_scope` Strategic MAD Exchange (STRICTLY gated on DEFCON 1 + war!)
+	DHGE_v290_launch_dynamic_mad_dec = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		visible = {
+			is_ai = no
+			has_war = yes
+			num_of_nukes > 0
+			NOT = { has_global_flag = DHGE_conv_ww3_only }
+			NOT = { has_global_flag = DHGE_v290_mad_exchange_occurred }
+		}
+		available = {
+			has_global_flag = DHGE_defcon_1_mad_authorized
+			check_variable = { global.DHGE_defcon_level = 1 }
+			any_enemy_country = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				OR = {
+					is_major = yes
+					is_in_array = { array = global.SD_superpowers value = THIS }
+				}
+			}
+			command_power > 49
+		}
+		cost = 0
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			add_command_power = -50
+			custom_effect_tooltip = DHGE_v290_launch_dynamic_mad_tt
+			DHGE_v290_launch_dynamic_mad_effect = yes
+		}
+	}
+}

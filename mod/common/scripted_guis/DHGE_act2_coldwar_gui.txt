@@ -1,33 +1,309 @@
-# Darkest Hour: Shattered Dawn - Act II ("Shattered Order") Standalone O(1) Cold War Ledger & ALERT 5-1 HUD
-# Physically separate from DHGE_v20_boards.gui; [sgui-dirty-guard] compliant; zero log statements!
+# Darkest Hour: Shattered Dawn (v2.9.0) — Upgraded O(1) Cold War Ledger & Superpower Scoreboard GUI
+# Strict 1.20 hygiene: dirty = DHGE_act2_gui_dirty, ai_enabled = { always = no },
+# 0 click_to_front, 0 esc shortcuts, 0 direct GUI log = statements.
+# Syncs directly with global.DHGE_defcon_level (5..1) and global.SD_superpowers (top 3-5).
 
 scripted_gui = {
 	DHGE_act2_coldwar_ledger_window = {
 		context_type = player_context
 		window_name = "DHGE_act2_coldwar_ledger_window"
 		dirty = DHGE_act2_gui_dirty
+
 		visible = {
 			is_ai = no
 			check_variable = { DHGE_act2_ledger_open = 1 }
 		}
 
+		dynamic_lists = {
+			DHGE_cw_superpowers_grid = {
+				array = global.SD_superpowers
+				index = DHGE_cw_sp_idx
+				value = v
+				change_scope = yes
+				entry_container = DHGE_cw_sp_entry
+			}
+			DHGE_cw_roster_grid = {
+				array = DHGE_cw_roster_tags
+				index = DHGE_cw_roster_idx
+				value = v
+				change_scope = yes
+				entry_container = DHGE_cw_roster_entry
+			}
+		}
+
+		properties = {
+			DHGE_cw_sp_flag = {
+				image = "[THIS.GetFlag]"
+			}
+			DHGE_cw_roster_flag = {
+				image = "[THIS.GetFlag]"
+			}
+		}
+
+		triggers = {
+			DHGE_cw_tab1_box_visible = {
+				OR = {
+					NOT = { has_variable = DHGE_act2_cw_tab }
+					check_variable = { DHGE_act2_cw_tab < 2 }
+				}
+			}
+			DHGE_cw_tab2_box_visible = {
+				check_variable = { DHGE_act2_cw_tab = 2 }
+			}
+			DHGE_cw_tab3_box_visible = {
+				check_variable = { DHGE_act2_cw_tab = 3 }
+			}
+			DHGE_cw_roster_empty_visible = {
+				check_variable = { DHGE_cw_roster_tags^num = 0 }
+			}
+
+			# Space Race Tab 3 Buttons
+			DHGE_cw_space_enroll_btn_click_enabled = {
+				NOT = { has_country_flag = DHGE_space_enrolled }
+				has_political_power > 34
+				check_variable = { money > 39 }
+				OR = {
+					num_of_factories > 99
+					AND = {
+						is_major = yes
+						num_of_factories > 59
+					}
+				}
+				OR = {
+					has_tech = DHGE_Two_Stage_Rocket_1948
+					has_tech = Ballistic_Missile_Tech
+					has_tech = DHGE_MRBM_1950
+					AND = {
+						has_global_flag = DHGE_act2_active
+						date > 1948.1.1
+					}
+					AND = {
+						has_tech = Experimental_Rocket_Engine
+						date > 1950.1.1
+					}
+				}
+			}
+			DHGE_cw_space_fund_btn_click_enabled = {
+				has_country_flag = DHGE_space_enrolled
+				check_variable = { DHGE_space_stage < 9 }
+				check_variable = { DHGE_space_progress < 100 }
+				NOT = { has_country_flag = DHGE_v290_space_fund_cd }
+				OR = {
+					AND = {
+						check_variable = { DHGE_space_posture = 1 }
+						has_political_power > 29
+						check_variable = { money > 34 }
+					}
+					AND = {
+						check_variable = { DHGE_space_posture = 3 }
+						has_political_power > 14
+						check_variable = { money > 14 }
+					}
+					AND = {
+						NOT = { check_variable = { DHGE_space_posture = 1 } }
+						NOT = { check_variable = { DHGE_space_posture = 3 } }
+						has_political_power > 21
+						check_variable = { money > 24 }
+					}
+				}
+			}
+			DHGE_cw_space_launch_btn_click_enabled = {
+				has_country_flag = DHGE_space_enrolled
+				check_variable = { DHGE_space_stage < 9 }
+				check_variable = { DHGE_space_progress > 99 }
+				NOT = { has_country_flag = DHGE_v290_space_launch_cd }
+				OR = {
+					AND = {
+						check_variable = { DHGE_space_posture = 1 }
+						has_political_power > 49
+						check_variable = { money > 44 }
+					}
+					AND = {
+						check_variable = { DHGE_space_posture = 3 }
+						has_political_power > 19
+						check_variable = { money > 17 }
+					}
+					AND = {
+						NOT = { check_variable = { DHGE_space_posture = 1 } }
+						NOT = { check_variable = { DHGE_space_posture = 3 } }
+						has_political_power > 34
+						check_variable = { money > 29 }
+					}
+				}
+			}
+
+			# Persistent Action Row Buttons
+			DHGE_act2_cw_hotline_btn_click_enabled = {
+				check_variable = { global.DHGE_defcon_level < 5 }
+				NOT = { has_country_flag = DHGE_act2_cd_hotline }
+				OR = {
+					AND = {
+						has_global_flag = DHGE_v290_treaty_hotline_signed
+						has_political_power > 19
+					}
+					has_political_power > 34
+				}
+			}
+			DHGE_act2_cw_defcon_esc_btn_click_enabled = {
+				command_power > 24
+				has_political_power > 24
+				NOT = { has_country_flag = DHGE_v290_cd_defcon_esc }
+				OR = {
+					check_variable = { global.DHGE_defcon_level > 2 }
+					AND = {
+						check_variable = { global.DHGE_defcon_level = 2 }
+						NOT = { has_global_flag = DHGE_conv_ww3_only }
+						OR = {
+							NOT = { has_global_flag = DHGE_limited_ww3_active }
+							has_global_flag = DHGE_v290_manual_defcon1_override
+						}
+					}
+				}
+			}
+			DHGE_act2_cw_alert_drill_btn_click_enabled = {
+				command_power > 24
+				NOT = { has_country_flag = DHGE_act2_cd_drill }
+			}
+			DHGE_act2_cw_proxy_aid_btn_click_enabled = {
+				has_political_power > 29
+				NOT = { has_country_flag = DHGE_act2_cd_proxy_aid }
+			}
+			DHGE_act2_cw_recall_vol_btn_click_enabled = {
+				any_other_country = {
+					has_volunteers_amount_from = { tag = ROOT count > 0 }
+				}
+			}
+			DHGE_act2_cw_ww3_toggle_btn_click_enabled = {
+				NOT = { has_global_flag = DHGE_conv_ww3_only }
+				NOT = { has_country_flag = DHGE_v290_cd_ww3_toggle }
+			}
+		}
+
 		effects = {
 			DHGE_act2_cw_close_btn_click = {
 				set_variable = { DHGE_act2_ledger_open = 0 }
+				DHGE_v290_clear_cw_ledger_arrays_effect = yes
 				add_to_variable = { DHGE_act2_gui_dirty = 1 }
 			}
 
 			DHGE_act2_cw_refresh_btn_click = {
+				DHGE_v290_sync_legacy_alert_effect = yes
 				DHGE_act2_recalc_scoreboard_effect = yes
+				DHGE_v290_recalc_superpowers_effect = yes
+				DHGE_v290_px_recount_summary_effect = yes
+				if = {
+					limit = { check_variable = { DHGE_act2_cw_tab = 2 } }
+					DHGE_v290_sample_bloc_roster_effect = yes
+				}
 				add_to_variable = { DHGE_act2_gui_dirty = 1 }
 			}
 
+			DHGE_act2_cw_open_proxy_btn_click = {
+				set_variable = { DHGE_act2_ledger_open = 0 }
+				DHGE_v290_clear_cw_ledger_arrays_effect = yes
+				set_variable = { DHGE_proxy_open = 1 }
+				DHGE_v290_px_rebuild_list_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+			}
+
+			# Tabs
+			DHGE_act2_cw_tab1_btn_click = {
+				set_variable = { DHGE_act2_cw_tab = 1 }
+				DHGE_v290_clear_cw_ledger_arrays_effect = yes
+				DHGE_v290_recalc_superpowers_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_act2_cw_tab2_btn_click = {
+				set_variable = { DHGE_act2_cw_tab = 2 }
+				if = {
+					limit = {
+						OR = {
+							NOT = { has_variable = DHGE_cw_roster_mode }
+							check_variable = { DHGE_cw_roster_mode < 1 }
+						}
+					}
+					set_variable = { DHGE_cw_roster_mode = 1 }
+				}
+				DHGE_v290_recalc_superpowers_effect = yes
+				DHGE_v290_sample_bloc_roster_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_act2_cw_tab3_btn_click = {
+				set_variable = { DHGE_act2_cw_tab = 3 }
+				DHGE_v290_clear_cw_ledger_arrays_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			# Tab 2 Roster Mode Selectors
+			DHGE_cw_roster_unsc_btn_click = {
+				set_variable = { DHGE_cw_roster_mode = 1 }
+				DHGE_v290_sample_bloc_roster_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_cw_roster_nato_btn_click = {
+				set_variable = { DHGE_cw_roster_mode = 2 }
+				DHGE_v290_sample_bloc_roster_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_cw_roster_wto_btn_click = {
+				set_variable = { DHGE_cw_roster_mode = 3 }
+				DHGE_v290_sample_bloc_roster_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_cw_roster_reg_btn_click = {
+				set_variable = { DHGE_cw_roster_mode = 4 }
+				DHGE_v290_sample_bloc_roster_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			# Tab 3 Space Race Risk Postures & Actions
+			DHGE_cw_posture_safe_btn_click = {
+				DHGE_v290_space_set_posture_safe_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_cw_posture_bal_btn_click = {
+				DHGE_v290_space_set_posture_balanced_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_cw_posture_agg_btn_click = {
+				DHGE_v290_space_set_posture_aggressive_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_cw_space_enroll_btn_click = {
+				DHGE_v290_space_enroll_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_cw_space_fund_btn_click = {
+				DHGE_v290_space_fund_stage_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+			DHGE_cw_space_launch_btn_click = {
+				DHGE_v290_space_attempt_launch_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			# Persistent Action Row Effects
 			DHGE_act2_cw_hotline_btn_click = {
-				add_political_power = -35
+				if = {
+					limit = { has_global_flag = DHGE_v290_treaty_hotline_signed }
+					add_political_power = -20
+				}
+				else = {
+					add_political_power = -35
+				}
 				set_country_flag = { flag = DHGE_act2_cd_hotline days = 90 value = 1 }
-				DHGE_act2_deescalate_alert_effect = yes
+				DHGE_v290_deescalate_defcon_effect = yes
 				add_timed_idea = { idea = DHGE_act2_detente_accord days = 120 }
 				add_stability = 0.02
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			}
+
+			DHGE_act2_cw_defcon_esc_btn_click = {
+				add_command_power = -25
+				add_political_power = -25
+				set_country_flag = { flag = DHGE_v290_cd_defcon_esc days = 90 value = 1 }
+				DHGE_v290_escalate_defcon_effect = yes
 				add_to_variable = { DHGE_act2_gui_dirty = 1 }
 			}
 
@@ -35,12 +311,14 @@ scripted_gui = {
 				add_command_power = -25
 				set_country_flag = { flag = DHGE_act2_cd_drill days = 120 value = 1 }
 				add_war_support = 0.03
+				add_to_variable = { DHGE_cw_proxy_pts = 20 }
 				if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 25 } }
 				else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 25 } }
 				else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 25 } }
 				add_to_variable = { global.DHGE_act2_crisis_heat = 8 }
 				clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
 				DHGE_act2_recalc_scoreboard_effect = yes
+				DHGE_v290_recalc_superpowers_effect = yes
 				add_to_variable = { DHGE_act2_gui_dirty = 1 }
 			}
 
@@ -48,30 +326,24 @@ scripted_gui = {
 				add_political_power = -30
 				set_country_flag = { flag = DHGE_act2_cd_proxy_aid days = 90 value = 1 }
 				add_timed_idea = { idea = DHGE_act2_proxy_volunteer_corps days = 90 }
+				add_to_variable = { DHGE_cw_proxy_pts = 20 }
 				if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 20 } }
 				else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 20 } }
 				else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 20 } }
 				DHGE_act2_recalc_scoreboard_effect = yes
+				DHGE_v290_recalc_superpowers_effect = yes
 				add_to_variable = { DHGE_act2_gui_dirty = 1 }
 			}
-		}
 
-		triggers = {
-			DHGE_act2_cw_hotline_btn_click_enabled = {
-				has_global_flag = DHGE_act2_active
-				has_political_power > 34
-				check_variable = { global.DHGE_act2_alert_level < 5 }
-				NOT = { has_country_flag = DHGE_act2_cd_hotline }
+			DHGE_act2_cw_recall_vol_btn_click = {
+				DHGE_v290_recall_all_own_volunteers_effect = yes
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
 			}
-			DHGE_act2_cw_alert_drill_btn_click_enabled = {
-				has_global_flag = DHGE_act2_active
-				command_power > 24
-				NOT = { has_country_flag = DHGE_act2_cd_drill }
-			}
-			DHGE_act2_cw_proxy_aid_btn_click_enabled = {
-				has_global_flag = DHGE_act2_active
-				has_political_power > 29
-				NOT = { has_country_flag = DHGE_act2_cd_proxy_aid }
+
+			DHGE_act2_cw_ww3_toggle_btn_click = {
+				set_country_flag = { flag = DHGE_v290_cd_ww3_toggle days = 30 value = 1 }
+				country_event = { id = DHGE_v290_cw.30 }
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
 			}
 		}
 

@@ -1,0 +1,1757 @@
+# Darkest Hour: Shattered Dawn (v2.9.0) — All 5 O(1) Cold War Engine Scripted Effects
+# STRICTLY ZERO on_daily, ZERO meta_trigger/meta_effect, ZERO non-strict comparison operators,
+# ZERO `num_of_owned_states` (uses `check_variable = { num_owned_states > 0 }`).
+# Active 408 TAGs & 5 DH ideologies ONLY: fascist, authoritarian, democratic, socialist, communist.
+# DEFCON Single Source of Truth: `global.DHGE_defcon_level` (5..1) & `DHGE_defcon_1_mad_authorized`
+# (synchronized directly with v2.8.0 `DHGE_v280_nuclear_raids.txt` & `DHGE_v280_demob_upkeep_effects.txt`).
+
+# =============================================================================
+# 0. STARTUP / RULE INITIALIZATION (Engines 1-5)
+# =============================================================================
+DHGE_v290_init_all_engines_effect = {
+	# Guarantee DEFCON starts safely at 5 (Peace) if unset; sync legacy alert_level
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_defcon_level } }
+		set_variable = { global.DHGE_defcon_level = 5 }
+	}
+	if = {
+		limit = { check_variable = { global.DHGE_defcon_level < 1 } }
+		set_variable = { global.DHGE_defcon_level = 5 }
+	}
+	if = {
+		limit = { check_variable = { global.DHGE_defcon_level > 5 } }
+		set_variable = { global.DHGE_defcon_level = 5 }
+	}
+	set_variable = { global.DHGE_act2_alert_level = global.DHGE_defcon_level }
+	if = {
+		limit = { check_variable = { global.DHGE_defcon_level > 1 } }
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+	}
+
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_v290_volunteers_recalled_total } }
+		set_variable = { global.DHGE_v290_volunteers_recalled_total = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_space_world_best } }
+		set_variable = { global.DHGE_space_world_best = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_px_total_resolved } }
+		set_variable = { global.DHGE_px_total_resolved = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_v290_treaties_count } }
+		set_variable = { global.DHGE_v290_treaties_count = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_cw_track_id } }
+		set_variable = { global.DHGE_cw_track_id = 4 }
+	}
+
+	# Engine 5: Decolonization & WW3 Game Rule Skeleton Flags
+	DHGE_v290_sync_game_rules_effect = yes
+
+	# Engine 1: 17 Global Proxy Flashpoints Array Initialization
+	DHGE_v290_init_flashpoints_effect = yes
+
+	# Ensure SGUI dirty vars are initialized = 1 for all human players on startup
+	set_variable = { global.DHGE_act2_gui_dirty = 1 }
+	set_variable = { global.DHGE_proxy_dirty = 1 }
+	every_country = {
+		if = {
+			limit = { NOT = { has_variable = DHGE_space_stage } }
+			set_variable = { DHGE_space_stage = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = DHGE_space_progress } }
+			set_variable = { DHGE_space_progress = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = DHGE_space_posture } }
+			set_variable = { DHGE_space_posture = 2 }
+		}
+		if = {
+			limit = { NOT = { has_variable = DHGE_space_prestige } }
+			set_variable = { DHGE_space_prestige = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = DHGE_cw_proxy_wins } }
+			set_variable = { DHGE_cw_proxy_wins = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = DHGE_cw_proxy_pts } }
+			set_variable = { DHGE_cw_proxy_pts = 0 }
+		}
+		if = {
+			limit = { NOT = { has_variable = DHGE_triad_score } }
+			set_variable = { DHGE_triad_score = 0 }
+		}
+		if = {
+			limit = { is_ai = no }
+			set_variable = { DHGE_act2_gui_dirty = 1 }
+			set_variable = { DHGE_proxy_dirty = 1 }
+			set_variable = { DHGE_proxy_open = 0 }
+			set_variable = { DHGE_act2_cw_tab = 1 }
+			set_variable = { DHGE_cw_roster_mode = 1 }
+			set_variable = { DHGE_px_filter = 0 }
+			set_variable = { DHGE_px_sel_idx = 0 }
+			set_variable = { DHGE_px_sel_id = 1 }
+		}
+	}
+
+	# Initial lightweight 3-5 superpower snapshot
+	DHGE_v290_recalc_superpowers_effect = yes
+}
+
+# Engine 5 Skeleton: Sync DHGE_rule_decol_mode & DHGE_rule_ww3_mode flags & vars
+DHGE_v290_sync_game_rules_effect = {
+	clr_global_flag = DHGE_decol_mode_federated
+	clr_global_flag = DHGE_decol_mode_full
+	clr_global_flag = DHGE_decol_mode_delayed
+	clr_global_flag = DHGE_decol_mode_off
+
+	if = {
+		limit = {
+			has_game_rule = {
+				rule = DHGE_rule_decol_mode
+				option = FULL_HISTORICAL
+			}
+		}
+		set_global_flag = DHGE_decol_mode_full
+		set_variable = { global.DHGE_decol_target_tag_cap = 48 }
+		set_variable = { global.DHGE_decol_mode_id = 2 }
+	}
+	else_if = {
+		limit = {
+			has_game_rule = {
+				rule = DHGE_rule_decol_mode
+				option = DELAYED
+			}
+		}
+		set_global_flag = DHGE_decol_mode_delayed
+		set_variable = { global.DHGE_decol_target_tag_cap = 16 }
+		set_variable = { global.DHGE_decol_mode_id = 3 }
+	}
+	else_if = {
+		limit = {
+			has_game_rule = {
+				rule = DHGE_rule_decol_mode
+				option = OFF
+			}
+		}
+		set_global_flag = DHGE_decol_mode_off
+		set_variable = { global.DHGE_decol_target_tag_cap = 0 }
+		set_variable = { global.DHGE_decol_mode_id = 4 }
+	}
+	else = {
+		# Default: FEDERATED_FPS_SAFE (merges into regional federations, saving ~32 AI TAGs)
+		set_global_flag = DHGE_decol_mode_federated
+		set_variable = { global.DHGE_decol_target_tag_cap = 16 }
+		set_variable = { global.DHGE_decol_mode_id = 1 }
+	}
+
+	if = {
+		limit = {
+			has_game_rule = {
+				rule = DHGE_rule_ww3_mode
+				option = CONVENTIONAL_ONLY
+			}
+		}
+		set_global_flag = DHGE_conv_ww3_only
+		clr_global_flag = DHGE_limited_ww3_active
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+		set_variable = { global.DHGE_ww3_mode_id = 3 }
+	}
+	else_if = {
+		limit = {
+			has_game_rule = {
+				rule = DHGE_rule_ww3_mode
+				option = UNRESTRICTED_MAD
+			}
+		}
+		clr_global_flag = DHGE_conv_ww3_only
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_v290_ww3_player_toggled } }
+			clr_global_flag = DHGE_limited_ww3_active
+		}
+		set_variable = { global.DHGE_ww3_mode_id = 2 }
+	}
+	else = {
+		# Default playable mode: LIMITED_WW3 (caps DEFCON at 2 unless player manually unlocks DEFCON 1)
+		clr_global_flag = DHGE_conv_ww3_only
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_v290_ww3_player_toggled } }
+			set_global_flag = DHGE_limited_ww3_active
+		}
+		set_variable = { global.DHGE_ww3_mode_id = 1 }
+	}
+}
+
+# =============================================================================
+# 1. ENGINE 1 — 10-STEP PROXY CONFLICT ESCALATION (17 GLOBAL FLASHPOINTS)
+#    0-based index 0..16 corresponding to Flashpoint IDs 1..17:
+#      1 (0)  Korea                   - State 525 (Kyonggi)
+#      2 (1)  Indochina               - State 671 (Song Hong)
+#      3 (2)  Malaya                  - State 336 (Singapore)
+#      4 (3)  Indonesia               - State 335 (Jakarta)
+#      5 (4)  China Strait            - State 524 (Taiwan)
+#      6 (5)  Greece                  - State 47  (Attiki)
+#      7 (6)  Berlin / Central Europe - State 1057 (Berlin)
+#      8 (7)  Trieste / Adriatic      - State 811 (Trieste)
+#      9 (8)  Levant / Palestine      - State 454 (Galilee)
+#     10 (9)  Suez / Egypt            - State 773 (Suez)
+#     11 (10) Iran / Azerbaijan       - State 266 (Tehran)
+#     12 (11) Algeria                 - State 459 (Al-Jazair)
+#     13 (12) Congo                   - State 295 (Leopoldville)
+#     14 (13) South Africa / Schild   - State 275 (Transvaal)
+#     15 (14) Horn of Africa          - State 271 (Shewa)
+#     16 (15) Cuba / Caribbean        - State 315 (La Habana)
+#     17 (16) Andes / Central America - State 685 (Panama Canal Zone)
+#    Escalation ladder:
+#      0     = Dormant
+#      1..3  = Covert Aid
+#      4..6  = Advisors & Arms
+#      7..9  = Volunteers & Air Support
+#      10    = Direct Flashpoint -> DEFCON drop!
+# =============================================================================
+DHGE_v290_init_flashpoints_effect = {
+	if = {
+		limit = { check_variable = { global.DHGE_px_esc^num < 17 } }
+		clear_array = global.DHGE_px_esc
+		clear_array = global.DHGE_px_heat
+		clear_array = global.DHGE_px_bal
+		clear_array = global.DHGE_px_active
+		clear_array = global.DHGE_px_state
+
+		resize_array = { array = global.DHGE_px_esc value = 0 size = 17 }
+		resize_array = { array = global.DHGE_px_heat value = 0 size = 17 }
+		resize_array = { array = global.DHGE_px_bal value = 0 size = 17 }
+		resize_array = { array = global.DHGE_px_active value = 0 size = 17 }
+
+		add_to_array = { global.DHGE_px_state = 525 }
+		add_to_array = { global.DHGE_px_state = 671 }
+		add_to_array = { global.DHGE_px_state = 336 }
+		add_to_array = { global.DHGE_px_state = 335 }
+		add_to_array = { global.DHGE_px_state = 524 }
+		add_to_array = { global.DHGE_px_state = 47 }
+		add_to_array = { global.DHGE_px_state = 1057 }
+		add_to_array = { global.DHGE_px_state = 811 }
+		add_to_array = { global.DHGE_px_state = 454 }
+		add_to_array = { global.DHGE_px_state = 773 }
+		add_to_array = { global.DHGE_px_state = 266 }
+		add_to_array = { global.DHGE_px_state = 459 }
+		add_to_array = { global.DHGE_px_state = 295 }
+		add_to_array = { global.DHGE_px_state = 275 }
+		add_to_array = { global.DHGE_px_state = 271 }
+		add_to_array = { global.DHGE_px_state = 315 }
+		add_to_array = { global.DHGE_px_state = 685 }
+
+		set_variable = { global.DHGE_px_active_count = 0 }
+		set_variable = { global.DHGE_px_hot_count = 0 }
+		set_variable = { global.DHGE_px_peak_tier = 0 }
+	}
+}
+
+# Recompute cached summary counts across all 17 flashpoints in O(17)
+DHGE_v290_px_recount_summary_effect = {
+	DHGE_v290_init_flashpoints_effect = yes
+	set_temp_variable = { DHGE_t_px_act_cnt = 0 }
+	set_temp_variable = { DHGE_t_px_hot_cnt = 0 }
+	set_temp_variable = { DHGE_t_px_peak = 0 }
+
+	for_loop_effect = {
+		start = 0
+		end = 17
+		value = DHGE_t_px_i
+		set_temp_variable = { DHGE_t_px_t = global.DHGE_px_esc^DHGE_t_px_i }
+		if = {
+			limit = { check_variable = { DHGE_t_px_t > 0 } }
+			set_variable = { global.DHGE_px_active^DHGE_t_px_i = 1 }
+			add_to_temp_variable = { DHGE_t_px_act_cnt = 1 }
+		}
+		else = {
+			set_variable = { global.DHGE_px_active^DHGE_t_px_i = 0 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_t_px_t > 3 } }
+			add_to_temp_variable = { DHGE_t_px_hot_cnt = 1 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_t_px_t > DHGE_t_px_peak } }
+			set_temp_variable = { DHGE_t_px_peak = DHGE_t_px_t }
+		}
+	}
+
+	set_variable = { global.DHGE_px_active_count = DHGE_t_px_act_cnt }
+	set_variable = { global.DHGE_px_hot_count = DHGE_t_px_hot_cnt }
+	set_variable = { global.DHGE_px_peak_tier = DHGE_t_px_peak }
+	set_variable = { global.DHGE_act2_active_proxies = DHGE_t_px_act_cnt }
+}
+
+# Populate player display arrays lazily on GUI open / refresh / filter click
+DHGE_v290_px_rebuild_list_effect = {
+	DHGE_v290_px_recount_summary_effect = yes
+	clear_array = DHGE_px_display_ids
+	clear_array = DHGE_px_display_esc
+	clear_array = DHGE_px_display_bal
+
+	for_loop_effect = {
+		start = 0
+		end = 17
+		value = DHGE_t_px_i
+		set_temp_variable = { DHGE_t_px_t = global.DHGE_px_esc^DHGE_t_px_i }
+		set_temp_variable = { DHGE_t_px_b = global.DHGE_px_bal^DHGE_t_px_i }
+		set_temp_variable = { DHGE_t_px_id = DHGE_t_px_i }
+		add_to_temp_variable = { DHGE_t_px_id = 1 }
+		set_temp_variable = { DHGE_t_px_include = 0 }
+
+		if = {
+			limit = { check_variable = { DHGE_px_filter = 1 } }
+			if = {
+				limit = { check_variable = { DHGE_t_px_t > 0 } }
+				set_temp_variable = { DHGE_t_px_include = 1 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_px_filter = 2 } }
+			if = {
+				limit = { check_variable = { DHGE_t_px_t > 3 } }
+				set_temp_variable = { DHGE_t_px_include = 1 }
+			}
+		}
+		else = {
+			set_temp_variable = { DHGE_t_px_include = 1 }
+		}
+
+		if = {
+			limit = { check_variable = { DHGE_t_px_include = 1 } }
+			add_to_array = { DHGE_px_display_ids = DHGE_t_px_id }
+			add_to_array = { DHGE_px_display_esc = DHGE_t_px_t }
+			add_to_array = { DHGE_px_display_bal = DHGE_t_px_b }
+		}
+	}
+
+	DHGE_v290_px_sync_selected_effect = yes
+}
+
+# Clear player temporary display arrays immediately on GUI close (zero memory retention)
+DHGE_v290_px_clear_arrays_effect = {
+	clear_array = DHGE_px_display_ids
+	clear_array = DHGE_px_display_esc
+	clear_array = DHGE_px_display_bal
+}
+
+# Mirror selected flashpoint (DHGE_px_sel_idx in 0..16) into player scalar readout vars
+DHGE_v290_px_sync_selected_effect = {
+	DHGE_v290_init_flashpoints_effect = yes
+	clamp_variable = { var = DHGE_px_sel_idx min = 0 max = 16 }
+	set_variable = { DHGE_px_sel_id = DHGE_px_sel_idx }
+	add_to_variable = { DHGE_px_sel_id = 1 }
+
+	set_temp_variable = { DHGE_t_si = DHGE_px_sel_idx }
+	set_variable = { DHGE_px_sel_esc = global.DHGE_px_esc^DHGE_t_si }
+	set_variable = { DHGE_px_sel_heat = global.DHGE_px_heat^DHGE_t_si }
+	set_variable = { DHGE_px_sel_bal = global.DHGE_px_bal^DHGE_t_si }
+	set_variable = { DHGE_px_sel_active = global.DHGE_px_active^DHGE_t_si }
+	set_variable = { DHGE_px_sel_state = global.DHGE_px_state^DHGE_t_si }
+	set_variable = { DHGE_px_sel_abs_bal = DHGE_px_sel_bal }
+	if = {
+		limit = { check_variable = { DHGE_px_sel_abs_bal < 0 } }
+		multiply_variable = { DHGE_px_sel_abs_bal = -1 }
+	}
+	save_event_target_as = dhge_px_viewer
+	var:DHGE_px_sel_state = {
+		controller = {
+			event_target:dhge_px_viewer = {
+				set_variable = { DHGE_px_sel_owner = PREV }
+			}
+		}
+	}
+}
+
+# Helper: compute bloc balance delta sign (+1 for democratic/Western/TOFA, -1 for rival blocs)
+# Sets temp variable `DHGE_t_px_sign`
+DHGE_v290_px_get_bloc_sign_effect = {
+	if = {
+		limit = {
+			OR = {
+				has_government = democratic
+				is_in_faction_with = USA
+				tag = USA
+				AND = {
+					tag = ENG
+					has_government = democratic
+				}
+			}
+		}
+		set_temp_variable = { DHGE_t_px_sign = 1 }
+	}
+	else = {
+		set_temp_variable = { DHGE_t_px_sign = -1 }
+	}
+}
+
+# Concrete DH small arms variant deduction helpers (zero bare `infantry_equipment` archetype!)
+DHGE_v290_spend_250_rifles_effect = {
+	if = { limit = { has_equipment = { dhge_small_arms_equipment_1961 > 249 } } add_equipment_to_stockpile = { type = dhge_small_arms_equipment_1961 amount = -250 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1952 > 249 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1952 amount = -250 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1945 > 249 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1945 amount = -250 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1942 > 249 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = -250 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1939 > 249 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = -250 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1935 > 249 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -250 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1916 > 249 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -250 } }
+	else = { add_command_power = -5 }
+}
+
+DHGE_v290_spend_300_rifles_effect = {
+	if = { limit = { has_equipment = { dhge_small_arms_equipment_1961 > 299 } } add_equipment_to_stockpile = { type = dhge_small_arms_equipment_1961 amount = -300 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1952 > 299 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1952 amount = -300 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1945 > 299 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1945 amount = -300 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1942 > 299 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = -300 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1939 > 299 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = -300 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1935 > 299 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -300 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1916 > 299 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -300 } }
+	else = { add_command_power = -8 }
+}
+
+DHGE_v290_spend_500_rifles_effect = {
+	if = { limit = { has_equipment = { dhge_small_arms_equipment_1961 > 499 } } add_equipment_to_stockpile = { type = dhge_small_arms_equipment_1961 amount = -500 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1952 > 499 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1952 amount = -500 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1945 > 499 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1945 amount = -500 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1942 > 499 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = -500 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1939 > 499 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = -500 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1935 > 499 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -500 } }
+	else_if = { limit = { has_equipment = { Small_Arms_equipment_1916 > 499 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -500 } }
+	else = { add_command_power = -10 }
+}
+
+# Escalate selected flashpoint by +1 step (0..10), deducting PP / money / small arms by tier
+DHGE_v290_px_escalate_selected_effect = {
+	DHGE_v290_px_sync_selected_effect = yes
+	set_temp_variable = { DHGE_t_si = DHGE_px_sel_idx }
+	set_temp_variable = { DHGE_t_cur_esc = global.DHGE_px_esc^DHGE_t_si }
+
+	if = {
+		limit = { check_variable = { DHGE_t_cur_esc < 10 } }
+		# Determine tiered costs: 0..2 covert (20 PP, 15 money), 3..5 advisors (25 PP, 25 money, 250 rifles), 6..9 volunteers (35 PP, 40 money, 500 rifles)
+		if = {
+			limit = { check_variable = { DHGE_t_cur_esc < 3 } }
+			add_political_power = -20
+			set_temp_variable = { money_to_gain = -15 }
+			add_money_with_tooltip_effect = yes
+			add_timed_idea = { idea = DHGE_v290_idea_proxy_covert_net days = 90 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_t_cur_esc < 6 } }
+			add_political_power = -25
+			set_temp_variable = { money_to_gain = -25 }
+			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { has_equipment = { infantry_equipment > 249 } }
+				DHGE_v290_spend_250_rifles_effect = yes
+			}
+			add_timed_idea = { idea = DHGE_v290_idea_proxy_advisors days = 120 }
+		}
+		else = {
+			add_political_power = -35
+			set_temp_variable = { money_to_gain = -40 }
+			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { has_equipment = { infantry_equipment > 499 } }
+				DHGE_v290_spend_500_rifles_effect = yes
+			}
+			add_timed_idea = { idea = DHGE_v290_idea_proxy_airbridge days = 120 }
+		}
+
+		add_to_temp_variable = { DHGE_t_cur_esc = 1 }
+		set_variable = { global.DHGE_px_esc^DHGE_t_si = DHGE_t_cur_esc }
+		set_variable = { global.DHGE_px_active^DHGE_t_si = 1 }
+
+		set_temp_variable = { DHGE_t_cur_heat = global.DHGE_px_heat^DHGE_t_si }
+		add_to_temp_variable = { DHGE_t_cur_heat = 12 }
+		clamp_temp_variable = { var = DHGE_t_cur_heat min = 0 max = 100 }
+		set_variable = { global.DHGE_px_heat^DHGE_t_si = DHGE_t_cur_heat }
+
+		DHGE_v290_px_get_bloc_sign_effect = yes
+		set_temp_variable = { DHGE_t_bal_shift = 12 }
+		multiply_temp_variable = { DHGE_t_bal_shift = DHGE_t_px_sign }
+		set_temp_variable = { DHGE_t_cur_bal = global.DHGE_px_bal^DHGE_t_si }
+		add_to_temp_variable = { DHGE_t_cur_bal = DHGE_t_bal_shift }
+		clamp_temp_variable = { var = DHGE_t_cur_bal min = -100 max = 100 }
+		set_variable = { global.DHGE_px_bal^DHGE_t_si = DHGE_t_cur_bal }
+
+		add_to_variable = { DHGE_cw_proxy_pts = 15 }
+		if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 15 } }
+		else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 15 } }
+		else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 15 } }
+
+		add_to_variable = { global.DHGE_act2_crisis_heat = 5 }
+		clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+		add_named_threat = { threat = 1 name = DHGE_v290_proxy_escalate_threat }
+		set_country_flag = { flag = DHGE_v290_px_esc_cd days = 45 value = 1 }
+
+		# Tier 10 Direct Flashpoint -> Trigger DEFCON drop + crisis alert!
+		if = {
+			limit = { check_variable = { DHGE_t_cur_esc = 10 } }
+			set_variable = { global.DHGE_px_last_crisis_id = DHGE_px_sel_id }
+			DHGE_v290_trigger_tier10_flashpoint_effect = yes
+		}
+
+		DHGE_v290_px_rebuild_list_effect = yes
+		DHGE_v290_mark_all_guis_dirty_effect = yes
+	}
+}
+
+# Arms Airlift & Advisory Surge on selected active flashpoint (shifts balance +/-20 without raising tier)
+DHGE_v290_px_airlift_selected_effect = {
+	DHGE_v290_px_sync_selected_effect = yes
+	set_temp_variable = { DHGE_t_si = DHGE_px_sel_idx }
+	set_temp_variable = { DHGE_t_cur_esc = global.DHGE_px_esc^DHGE_t_si }
+	if = {
+		limit = { check_variable = { DHGE_t_cur_esc > 0 } }
+		add_political_power = -15
+		set_temp_variable = { money_to_gain = -20 }
+		add_money_with_tooltip_effect = yes
+		DHGE_v290_spend_300_rifles_effect = yes
+		army_experience = 5
+
+		DHGE_v290_px_get_bloc_sign_effect = yes
+		set_temp_variable = { DHGE_t_bal_shift = 20 }
+		multiply_temp_variable = { DHGE_t_bal_shift = DHGE_t_px_sign }
+		set_temp_variable = { DHGE_t_cur_bal = global.DHGE_px_bal^DHGE_t_si }
+		add_to_temp_variable = { DHGE_t_cur_bal = DHGE_t_bal_shift }
+		clamp_temp_variable = { var = DHGE_t_cur_bal min = -100 max = 100 }
+		set_variable = { global.DHGE_px_bal^DHGE_t_si = DHGE_t_cur_bal }
+
+		add_to_variable = { DHGE_cw_proxy_pts = 12 }
+		if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 12 } }
+		else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 12 } }
+		else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 12 } }
+
+		set_country_flag = { flag = DHGE_v290_px_airlift_cd days = 60 value = 1 }
+		DHGE_v290_px_rebuild_list_effect = yes
+		DHGE_v290_mark_all_guis_dirty_effect = yes
+	}
+}
+
+# De-escalate selected flashpoint by -1 step (reduces world tension & crisis heat)
+DHGE_v290_px_deescalate_selected_effect = {
+	DHGE_v290_px_sync_selected_effect = yes
+	set_temp_variable = { DHGE_t_si = DHGE_px_sel_idx }
+	set_temp_variable = { DHGE_t_cur_esc = global.DHGE_px_esc^DHGE_t_si }
+	if = {
+		limit = { check_variable = { DHGE_t_cur_esc > 0 } }
+		if = {
+			limit = { has_global_flag = DHGE_v290_treaty_hotline_signed }
+			add_political_power = -15
+		}
+		else = {
+			add_political_power = -25
+		}
+		subtract_from_temp_variable = { DHGE_t_cur_esc = 1 }
+		set_variable = { global.DHGE_px_esc^DHGE_t_si = DHGE_t_cur_esc }
+		if = {
+			limit = { check_variable = { DHGE_t_cur_esc = 0 } }
+			set_variable = { global.DHGE_px_active^DHGE_t_si = 0 }
+			set_variable = { global.DHGE_px_heat^DHGE_t_si = 0 }
+			set_variable = { global.DHGE_px_bal^DHGE_t_si = 0 }
+		}
+		else = {
+			set_temp_variable = { DHGE_t_cur_heat = global.DHGE_px_heat^DHGE_t_si }
+			subtract_from_temp_variable = { DHGE_t_cur_heat = 15 }
+			clamp_temp_variable = { var = DHGE_t_cur_heat min = 0 max = 100 }
+			set_variable = { global.DHGE_px_heat^DHGE_t_si = DHGE_t_cur_heat }
+		}
+		subtract_from_variable = { global.DHGE_act2_crisis_heat = 6 }
+		clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+		add_named_threat = { threat = -1 name = DHGE_v290_proxy_deescalate_threat }
+		add_stability = 0.01
+		set_country_flag = { flag = DHGE_v290_px_deesc_cd days = 45 value = 1 }
+		DHGE_v290_px_rebuild_list_effect = yes
+		DHGE_v290_mark_all_guis_dirty_effect = yes
+	}
+}
+
+# Claim settlement / proxy victory when abs(balance) > 59 on active flashpoint
+DHGE_v290_px_resolve_selected_effect = {
+	DHGE_v290_px_sync_selected_effect = yes
+	set_temp_variable = { DHGE_t_si = DHGE_px_sel_idx }
+	set_temp_variable = { DHGE_t_cur_esc = global.DHGE_px_esc^DHGE_t_si }
+	if = {
+		limit = {
+			check_variable = { DHGE_t_cur_esc > 0 }
+			check_variable = { DHGE_px_sel_abs_bal > 59 }
+		}
+		set_variable = { global.DHGE_px_last_resolved_id = DHGE_px_sel_id }
+		set_variable = { global.DHGE_px_esc^DHGE_t_si = 0 }
+		set_variable = { global.DHGE_px_heat^DHGE_t_si = 0 }
+		set_variable = { global.DHGE_px_bal^DHGE_t_si = 0 }
+		set_variable = { global.DHGE_px_active^DHGE_t_si = 0 }
+
+		add_to_variable = { DHGE_cw_proxy_wins = 1 }
+		add_to_variable = { DHGE_cw_proxy_pts = 50 }
+		add_to_variable = { global.DHGE_px_total_resolved = 1 }
+		if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 60 } }
+		else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 60 } }
+		else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 60 } }
+
+		add_political_power = 45
+		add_stability = 0.02
+		subtract_from_variable = { global.DHGE_act2_crisis_heat = 12 }
+		clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+		add_named_threat = { threat = -2 name = DHGE_v290_proxy_deescalate_threat }
+
+		# Cleanly recall any peacetime volunteers on anchor controller
+		var:DHGE_px_sel_state = {
+			controller = {
+				DHGE_v290_recall_volunteers_from_scope_effect = yes
+			}
+		}
+
+		country_event = { id = DHGE_v290_cw.11 days = 1 }
+		DHGE_v290_recalc_superpowers_effect = yes
+		DHGE_v290_px_rebuild_list_effect = yes
+		DHGE_v290_mark_all_guis_dirty_effect = yes
+	}
+}
+
+# Triggered when any flashpoint reaches Tier 10 (Direct Flashpoint -> DEFCON drop!)
+DHGE_v290_trigger_tier10_flashpoint_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v290_tier10_alert_cd } }
+		set_global_flag = { flag = DHGE_v290_tier10_alert_cd value = 1 days = 180 }
+		DHGE_v290_escalate_defcon_effect = yes
+		every_country = {
+			limit = { is_ai = no }
+			country_event = { id = DHGE_v290_cw.10 days = 1 }
+		}
+	}
+}
+
+# O(17) monthly organic proxy drift (invoked strictly by singleton on_monthly mutex)
+DHGE_v290_px_monthly_pulse_effect = {
+	DHGE_v290_init_flashpoints_effect = yes
+	if = {
+		limit = {
+			OR = {
+				has_global_flag = DHGE_act2_active
+				date > 1946.1.1
+			}
+		}
+		for_loop_effect = {
+			start = 0
+			end = 17
+			value = DHGE_t_px_i
+			set_temp_variable = { DHGE_t_px_st = global.DHGE_px_state^DHGE_t_px_i }
+			set_temp_variable = { DHGE_t_px_t = global.DHGE_px_esc^DHGE_t_px_i }
+			set_temp_variable = { DHGE_t_px_h = global.DHGE_px_heat^DHGE_t_px_i }
+			set_temp_variable = { DHGE_t_px_at_war = 0 }
+
+			var:DHGE_t_px_st = {
+				if = {
+					limit = {
+						controller = { has_war = yes }
+					}
+					set_temp_variable = { DHGE_t_px_at_war = 1 }
+				}
+			}
+
+			# Live war in the flashpoint state organically heats the theatre up
+			if = {
+				limit = {
+					check_variable = { DHGE_t_px_at_war = 1 }
+					has_global_flag = DHGE_act2_active
+				}
+				add_to_temp_variable = { DHGE_t_px_h = 8 }
+				if = {
+					limit = { check_variable = { DHGE_t_px_t = 0 } }
+					set_variable = { global.DHGE_px_esc^DHGE_t_px_i = 2 }
+					set_variable = { global.DHGE_px_active^DHGE_t_px_i = 1 }
+				}
+				else_if = {
+					limit = {
+						check_variable = { DHGE_t_px_h > 79 }
+						check_variable = { DHGE_t_px_t < 9 }
+					}
+					add_to_temp_variable = { DHGE_t_px_t = 1 }
+					set_variable = { global.DHGE_px_esc^DHGE_t_px_i = DHGE_t_px_t }
+					subtract_from_temp_variable = { DHGE_t_px_h = 40 }
+				}
+				clamp_temp_variable = { var = DHGE_t_px_h min = 0 max = 100 }
+				set_variable = { global.DHGE_px_heat^DHGE_t_px_i = DHGE_t_px_h }
+			}
+			else_if = {
+				# Peacetime passive cooling (faster if Hotline signed)
+				limit = { check_variable = { DHGE_t_px_h > 0 } }
+				if = {
+					limit = { has_global_flag = DHGE_v290_treaty_hotline_signed }
+					subtract_from_temp_variable = { DHGE_t_px_h = 5 }
+				}
+				else = {
+					subtract_from_temp_variable = { DHGE_t_px_h = 2 }
+				}
+				clamp_temp_variable = { var = DHGE_t_px_h min = 0 max = 100 }
+				set_variable = { global.DHGE_px_heat^DHGE_t_px_i = DHGE_t_px_h }
+			}
+		}
+	}
+	DHGE_v290_px_recount_summary_effect = yes
+}
+
+# Automatic Volunteer Recall Helpers (called by on_peace, on_peaceconference_ended, monthly sweep, & GUI)
+DHGE_v290_recall_volunteers_from_scope_effect = {
+	if = {
+		limit = {
+			exists = yes
+			has_war = no
+		}
+		save_event_target_as = dhge_v290_peace_host
+		every_country = {
+			limit = {
+				exists = yes
+				NOT = { tag = event_target:dhge_v290_peace_host }
+				event_target:dhge_v290_peace_host = {
+					has_volunteers_amount_from = {
+						tag = PREV
+						count > 0
+					}
+				}
+			}
+			recall_volunteers_from = event_target:dhge_v290_peace_host
+			add_to_variable = { global.DHGE_v290_volunteers_recalled_total = 1 }
+		}
+	}
+}
+
+# Recall any volunteers SENT by the current scope to countries now at peace (or all when clicked manually)
+DHGE_v290_recall_own_peacetime_volunteers_effect = {
+	save_event_target_as = dhge_v290_vol_sender
+	every_country = {
+		limit = {
+			exists = yes
+			has_war = no
+			NOT = { tag = event_target:dhge_v290_vol_sender }
+			has_volunteers_amount_from = {
+				tag = event_target:dhge_v290_vol_sender
+				count > 0
+			}
+		}
+		event_target:dhge_v290_vol_sender = {
+			recall_volunteers_from = PREV
+		}
+		add_to_variable = { global.DHGE_v290_volunteers_recalled_total = 1 }
+	}
+}
+
+DHGE_v290_recall_all_own_volunteers_effect = {
+	save_event_target_as = dhge_v290_vol_sender
+	every_country = {
+		limit = {
+			exists = yes
+			NOT = { tag = event_target:dhge_v290_vol_sender }
+			has_volunteers_amount_from = {
+				tag = event_target:dhge_v290_vol_sender
+				count > 0
+			}
+		}
+		event_target:dhge_v290_vol_sender = {
+			recall_volunteers_from = PREV
+		}
+		add_to_variable = { global.DHGE_v290_volunteers_recalled_total = 1 }
+	}
+}
+
+# =============================================================================
+# 2. ENGINE 2 — 9-MILESTONE SPACE RACE (1950-1969)
+#    Milestones 1..9:
+#      1: Ballistic Upper Stage          6: Extra-Vehicular Spacewalk
+#      2: Stratospheric Probe            7: Orbital Rendezvous & Docking
+#      3: First Artificial Satellite     8: Crewed Lunar Flyby
+#      4: Orbital Bio-Flight             9: Crewed Lunar Landing
+#      5: Crewed Orbital Flight
+#    Postures (DHGE_space_posture):
+#      1 = Safe       (90% success, 50 PP, 45 money, 150d CD)
+#      2 = Balanced   (75% success, 35 PP, 30 money, 120d CD)
+#      3 = Aggressive (55% success, 20 PP, 18 money, 90d CD, setback risk)
+# =============================================================================
+DHGE_v290_space_enroll_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_space_enrolled } }
+		set_country_flag = DHGE_space_enrolled
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = DHGE_space_posture }
+					check_variable = { DHGE_space_posture < 1 }
+					check_variable = { DHGE_space_posture > 3 }
+				}
+			}
+			set_variable = { DHGE_space_posture = 2 }
+		}
+		set_variable = { DHGE_space_stage = 0 }
+		set_variable = { DHGE_space_progress = 20 }
+		add_ideas = DHGE_v290_idea_space_program
+		add_political_power = -35
+		set_temp_variable = { money_to_gain = -40 }
+		add_money_with_tooltip_effect = yes
+		DHGE_v290_mark_all_guis_dirty_effect = yes
+	}
+}
+
+DHGE_v290_space_set_posture_safe_effect = {
+	set_variable = { DHGE_space_posture = 1 }
+	add_to_variable = { DHGE_act2_gui_dirty = 1 }
+}
+
+DHGE_v290_space_set_posture_balanced_effect = {
+	set_variable = { DHGE_space_posture = 2 }
+	add_to_variable = { DHGE_act2_gui_dirty = 1 }
+}
+
+DHGE_v290_space_set_posture_aggressive_effect = {
+	set_variable = { DHGE_space_posture = 3 }
+	add_to_variable = { DHGE_act2_gui_dirty = 1 }
+}
+
+# Deduct cost by posture and advance R&D milestone progress (+35% instant boost)
+DHGE_v290_space_fund_stage_effect = {
+	if = {
+		limit = { check_variable = { DHGE_space_stage < 9 } }
+		if = {
+			limit = { check_variable = { DHGE_space_posture = 1 } }
+			add_political_power = -30
+			set_temp_variable = { money_to_gain = -35 }
+			add_money_with_tooltip_effect = yes
+			add_to_variable = { DHGE_space_progress = 35 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_space_posture = 3 } }
+			add_political_power = -15
+			set_temp_variable = { money_to_gain = -15 }
+			add_money_with_tooltip_effect = yes
+			add_to_variable = { DHGE_space_progress = 40 }
+		}
+		else = {
+			add_political_power = -22
+			set_temp_variable = { money_to_gain = -25 }
+			add_money_with_tooltip_effect = yes
+			add_to_variable = { DHGE_space_progress = 35 }
+		}
+		clamp_variable = { var = DHGE_space_progress min = 0 max = 100 }
+		set_country_flag = { flag = DHGE_v290_space_fund_cd days = 60 value = 1 }
+		add_to_variable = { DHGE_act2_gui_dirty = 1 }
+	}
+}
+
+# Internal helper: record successful milestone achievement (1..9)
+DHGE_v290_space_on_launch_success_effect = {
+	add_to_variable = { DHGE_space_stage = 1 }
+	clamp_variable = { var = DHGE_space_stage min = 1 max = 9 }
+	set_variable = { DHGE_space_progress = 0 }
+	add_to_variable = { DHGE_space_launches = 1 }
+
+	set_temp_variable = { DHGE_t_is_world_first = 0 }
+	if = {
+		limit = { check_variable = { DHGE_space_stage = 1 } NOT = { has_global_flag = DHGE_space_first_1 } }
+		set_global_flag = DHGE_space_first_1
+		set_variable = { global.DHGE_space_winner_1 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 2 } NOT = { has_global_flag = DHGE_space_first_2 } }
+		set_global_flag = DHGE_space_first_2
+		set_variable = { global.DHGE_space_winner_2 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 3 } NOT = { has_global_flag = DHGE_space_first_3 } }
+		set_global_flag = DHGE_space_first_3
+		set_variable = { global.DHGE_space_winner_3 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 4 } NOT = { has_global_flag = DHGE_space_first_4 } }
+		set_global_flag = DHGE_space_first_4
+		set_variable = { global.DHGE_space_winner_4 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 5 } NOT = { has_global_flag = DHGE_space_first_5 } }
+		set_global_flag = DHGE_space_first_5
+		set_variable = { global.DHGE_space_winner_5 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 6 } NOT = { has_global_flag = DHGE_space_first_6 } }
+		set_global_flag = DHGE_space_first_6
+		set_variable = { global.DHGE_space_winner_6 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 7 } NOT = { has_global_flag = DHGE_space_first_7 } }
+		set_global_flag = DHGE_space_first_7
+		set_variable = { global.DHGE_space_winner_7 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 8 } NOT = { has_global_flag = DHGE_space_first_8 } }
+		set_global_flag = DHGE_space_first_8
+		set_variable = { global.DHGE_space_winner_8 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 9 } NOT = { has_global_flag = DHGE_space_first_9 } }
+		set_global_flag = DHGE_space_first_9
+		set_variable = { global.DHGE_space_winner_9 = THIS }
+		set_temp_variable = { DHGE_t_is_world_first = 1 }
+	}
+
+	if = {
+		limit = { check_variable = { DHGE_space_stage > global.DHGE_space_world_best } }
+		set_variable = { global.DHGE_space_world_best = DHGE_space_stage }
+		set_variable = { global.DHGE_space_leader = THIS }
+	}
+
+	# Upgrade Space Race national spirit at key milestones (3, 5, 9)
+	if = {
+		limit = { check_variable = { DHGE_space_stage = 3 } }
+		remove_ideas = DHGE_v290_idea_space_program
+		add_ideas = DHGE_v290_idea_space_orbital_net
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 5 } }
+		remove_ideas = { DHGE_v290_idea_space_program DHGE_v290_idea_space_orbital_net }
+		add_ideas = DHGE_v290_idea_space_crewed_vanguard
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage = 9 } }
+		remove_ideas = {
+			DHGE_v290_idea_space_program
+			DHGE_v290_idea_space_orbital_net
+			DHGE_v290_idea_space_crewed_vanguard
+		}
+		add_ideas = DHGE_v290_idea_space_lunar_triumph
+	}
+
+	if = {
+		limit = { check_variable = { DHGE_t_is_world_first = 1 } }
+		add_to_variable = { DHGE_space_prestige = 40 }
+		add_political_power = 40
+		add_stability = 0.02
+		set_variable = { global.DHGE_space_last_news_stage = DHGE_space_stage }
+		set_variable = { global.DHGE_space_last_news_tag = THIS }
+		news_event = { id = DHGE_v290_cw.21 days = 1 }
+	}
+	else = {
+		add_to_variable = { DHGE_space_prestige = 20 }
+		add_political_power = 20
+		add_stability = 0.01
+		if = {
+			limit = { is_ai = no }
+			country_event = { id = DHGE_v290_cw.22 days = 1 }
+		}
+	}
+
+	DHGE_v290_recalc_superpowers_effect = yes
+	DHGE_v290_mark_all_guis_dirty_effect = yes
+}
+
+# Attempt milestone launch according to selected Risk Posture (Safe / Balanced / Aggressive)
+DHGE_v290_space_attempt_launch_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_space_enrolled
+			check_variable = { DHGE_space_stage < 9 }
+			check_variable = { DHGE_space_progress > 99 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_space_posture = 1 } }
+			# Safe posture: 90% success, higher cost, 150d cooldown, minimal failure penalty
+			add_political_power = -50
+			set_temp_variable = { money_to_gain = -45 }
+			add_money_with_tooltip_effect = yes
+			set_country_flag = { flag = DHGE_v290_space_launch_cd days = 150 value = 1 }
+			random_list = {
+				90 = { DHGE_v290_space_on_launch_success_effect = yes }
+				10 = {
+					add_to_variable = { DHGE_space_failures = 1 }
+					subtract_from_variable = { DHGE_space_progress = 5 }
+					clamp_variable = { var = DHGE_space_progress min = 0 max = 100 }
+					if = { limit = { is_ai = no } country_event = { id = DHGE_v290_cw.23 days = 1 } }
+				}
+			}
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_space_posture = 3 } }
+			# Aggressive posture: 55% success, lower cost, 90d cooldown, steeper failure setback
+			add_political_power = -20
+			set_temp_variable = { money_to_gain = -18 }
+			add_money_with_tooltip_effect = yes
+			set_country_flag = { flag = DHGE_v290_space_launch_cd days = 90 value = 1 }
+			random_list = {
+				55 = { DHGE_v290_space_on_launch_success_effect = yes }
+				45 = {
+					add_to_variable = { DHGE_space_failures = 1 }
+					subtract_from_variable = { DHGE_space_progress = 18 }
+					clamp_variable = { var = DHGE_space_progress min = 0 max = 100 }
+					add_stability = -0.02
+					add_timed_idea = { idea = DHGE_v290_idea_space_launch_setback days = 60 }
+					if = { limit = { is_ai = no } country_event = { id = DHGE_v290_cw.23 days = 1 } }
+				}
+			}
+		}
+		else = {
+			# Balanced posture: 75% success, standard cost, 120d cooldown
+			add_political_power = -35
+			set_temp_variable = { money_to_gain = -30 }
+			add_money_with_tooltip_effect = yes
+			set_country_flag = { flag = DHGE_v290_space_launch_cd days = 120 value = 1 }
+			random_list = {
+				75 = { DHGE_v290_space_on_launch_success_effect = yes }
+				25 = {
+					add_to_variable = { DHGE_space_failures = 1 }
+					subtract_from_variable = { DHGE_space_progress = 10 }
+					clamp_variable = { var = DHGE_space_progress min = 0 max = 100 }
+					add_stability = -0.01
+					if = { limit = { is_ai = no } country_event = { id = DHGE_v290_cw.23 days = 1 } }
+				}
+			}
+		}
+		add_to_variable = { DHGE_act2_gui_dirty = 1 }
+	}
+}
+
+# Monthly passive Space Race R&D pulse (runs strictly inside singleton on_monthly)
+DHGE_v290_space_monthly_pulse_effect = {
+	if = {
+		limit = {
+			OR = {
+				date > 1949.1.1
+				has_global_flag = DHGE_act2_active
+			}
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				NOT = { has_country_flag = DH_Country_Optimised }
+				has_country_flag = DHGE_space_enrolled
+				check_variable = { DHGE_space_stage < 9 }
+			}
+			set_temp_variable = { DHGE_t_sp_gain = 9 }
+			if = {
+				limit = { check_variable = { DHGE_space_posture = 1 } }
+				set_temp_variable = { DHGE_t_sp_gain = 7 }
+			}
+			else_if = {
+				limit = { check_variable = { DHGE_space_posture = 3 } }
+				set_temp_variable = { DHGE_t_sp_gain = 12 }
+			}
+			if = { limit = { has_tech = DHGE_Nuclear_Rocket_Telemetry_1954 } add_to_temp_variable = { DHGE_t_sp_gain = 3 } }
+			if = { limit = { has_tech = DHGE_ICBM_1956 } add_to_temp_variable = { DHGE_t_sp_gain = 3 } }
+			if = { limit = { has_tech = DHGE_SATCOM_Relays_1961 } add_to_temp_variable = { DHGE_t_sp_gain = 4 } }
+			if = { limit = { has_tech = DHGE_Spy_Satellite_1961 } add_to_temp_variable = { DHGE_t_sp_gain = 3 } }
+
+			add_to_variable = { DHGE_space_progress = DHGE_t_sp_gain }
+			clamp_variable = { var = DHGE_space_progress min = 0 max = 100 }
+
+			# AI automatic launch when ready, solvent, and off cooldown
+			if = {
+				limit = {
+					is_ai = yes
+					check_variable = { DHGE_space_progress > 99 }
+					NOT = { has_country_flag = DHGE_v290_space_launch_cd }
+					has_political_power > 60
+					check_variable = { money > 300 }
+				}
+				DHGE_v290_space_attempt_launch_effect = yes
+			}
+		}
+		# Auto-enroll eligible AI superpowers once 1950 arrives
+		if = {
+			limit = { date > 1950.1.1 }
+			for_each_scope_loop = {
+				array = global.SD_superpowers
+				if = {
+					limit = {
+						is_ai = yes
+						NOT = { has_country_flag = DHGE_space_enrolled }
+						num_of_factories > 99
+						has_political_power > 80
+						check_variable = { money > 500 }
+						OR = {
+							has_tech = DHGE_Two_Stage_Rocket_1948
+							has_tech = Ballistic_Missile_Tech
+							has_tech = DHGE_MRBM_1950
+						}
+					}
+					DHGE_v290_space_enroll_effect = yes
+				}
+			}
+		}
+	}
+}
+
+# =============================================================================
+# 3. ENGINE 3 — NUCLEAR TRIAD, DEFCON 5->1 SYNC, ARMS CONTROL & DYNAMIC MAD
+#    CRITICAL: Strictly shares `global.DHGE_defcon_level` (5..1) and
+#    `DHGE_defcon_1_mad_authorized` with v2.8.0 nuclear raids & demob upkeep!
+# =============================================================================
+DHGE_v290_set_defcon_level_effect = {
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_defcon_level } }
+		set_variable = { global.DHGE_defcon_level = 5 }
+	}
+
+	# Enforce WW3 Mode floor: CONVENTIONAL_ONLY always blocks DEFCON 1;
+	# LIMITED_WW3 caps automatic/standard escalation at DEFCON 2 unless player unlocked override!
+	if = {
+		limit = {
+			OR = {
+				has_global_flag = DHGE_conv_ww3_only
+				has_game_rule = {
+					rule = DHGE_rule_ww3_mode
+					option = CONVENTIONAL_ONLY
+				}
+			}
+		}
+		clamp_variable = { var = global.DHGE_defcon_level min = 2 max = 5 }
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+	}
+	else_if = {
+		limit = {
+			has_global_flag = DHGE_limited_ww3_active
+			NOT = { has_global_flag = DHGE_v290_manual_defcon1_override }
+		}
+		clamp_variable = { var = global.DHGE_defcon_level min = 2 max = 5 }
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+	}
+	else = {
+		clamp_variable = { var = global.DHGE_defcon_level min = 1 max = 5 }
+		if = {
+			limit = {
+				check_variable = { global.DHGE_defcon_level = 1 }
+				check_variable = { global.DHGE_defcon_level > 0 }
+				check_variable = { global.DHGE_defcon_level < 2 }
+			}
+			set_global_flag = DHGE_defcon_1_mad_authorized
+		}
+		else = {
+			clr_global_flag = DHGE_defcon_1_mad_authorized
+		}
+	}
+
+	# Mirror cleanly to legacy Act II alert variable for full interoperability
+	set_variable = { global.DHGE_act2_alert_level = global.DHGE_defcon_level }
+
+	if = {
+		limit = { has_global_flag = DHGE_act2_active }
+		for_each_scope_loop = {
+			array = global.SD_superpowers
+			if = {
+				limit = { exists = yes }
+				DHGE_act2_apply_alert_idea_to_scope_effect = yes
+			}
+		}
+		if = { limit = { country_exists = GER } GER = { DHGE_act2_apply_alert_idea_to_scope_effect = yes } }
+		if = { limit = { country_exists = USA } USA = { DHGE_act2_apply_alert_idea_to_scope_effect = yes } }
+		if = { limit = { country_exists = JAP } JAP = { DHGE_act2_apply_alert_idea_to_scope_effect = yes } }
+	}
+
+	# If DEFCON dropped to 1-3, immediately suspend peacetime demob penalty (mirrors v2.8.0)
+	if = {
+		limit = { check_variable = { global.DHGE_defcon_level < 4 } }
+		every_country = {
+			limit = { has_idea = DHGE_v280_peacetime_demob_idea }
+			set_variable = { DHGE_peacetime_months = 0 }
+			clr_country_flag = DHGE_v280_demob_over_cap
+			remove_ideas = DHGE_v280_peacetime_demob_idea
+		}
+	}
+
+	DHGE_v290_mark_all_guis_dirty_effect = yes
+}
+
+DHGE_v290_escalate_defcon_effect = {
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_defcon_level } }
+		set_variable = { global.DHGE_defcon_level = 5 }
+	}
+	subtract_from_variable = { global.DHGE_defcon_level = 1 }
+	add_to_variable = { global.DHGE_act2_crisis_heat = 15 }
+	clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+	DHGE_v290_set_defcon_level_effect = yes
+}
+
+DHGE_v290_deescalate_defcon_effect = {
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_defcon_level } }
+		set_variable = { global.DHGE_defcon_level = 5 }
+	}
+	add_to_variable = { global.DHGE_defcon_level = 1 }
+	if = {
+		limit = { has_global_flag = DHGE_v290_treaty_hotline_signed }
+		subtract_from_variable = { global.DHGE_act2_crisis_heat = 20 }
+	}
+	else = {
+		subtract_from_variable = { global.DHGE_act2_crisis_heat = 15 }
+	}
+	clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+	# Stepping above DEFCON 1 clears manual override automatically
+	if = {
+		limit = { check_variable = { global.DHGE_defcon_level > 1 } }
+		clr_global_flag = DHGE_v290_manual_defcon1_override
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+	}
+	DHGE_v290_set_defcon_level_effect = yes
+}
+
+# Reconcile if legacy Act II event/decision mutated global.DHGE_act2_alert_level directly
+DHGE_v290_sync_legacy_alert_effect = {
+	if = {
+		limit = {
+			has_variable = global.DHGE_act2_alert_level
+			NOT = { check_variable = { global.DHGE_act2_alert_level = global.DHGE_defcon_level } }
+		}
+		if = {
+			limit = {
+				check_variable = { global.DHGE_act2_alert_level > 0 }
+				check_variable = { global.DHGE_act2_alert_level < 6 }
+			}
+			set_variable = { global.DHGE_defcon_level = global.DHGE_act2_alert_level }
+		}
+	}
+	DHGE_v290_set_defcon_level_effect = yes
+}
+
+# Dynamic `capital_scope` MAD Target Resolution (ZERO hardcoded state IDs!)
+# Resolves EVERY target dynamically via `capital_scope` on living major/superpower enemies.
+DHGE_v290_launch_dynamic_mad_effect = {
+	if = {
+		limit = {
+			OR = {
+				has_global_flag = DHGE_conv_ww3_only
+				has_game_rule = {
+					rule = DHGE_rule_ww3_mode
+					option = CONVENTIONAL_ONLY
+				}
+			}
+		}
+		# Blocked in CONVENTIONAL_ONLY mode
+		custom_effect_tooltip = DHGE_v290_mad_blocked_conv_tt
+	}
+	else_if = {
+		limit = {
+			has_global_flag = DHGE_limited_ww3_active
+			NOT = { has_global_flag = DHGE_v290_manual_defcon1_override }
+		}
+		# Diverted into playable Limited WW3 conventional + tactical stance (DEFCON capped at 2)
+		set_variable = { global.DHGE_defcon_level = 2 }
+		DHGE_v290_set_defcon_level_effect = yes
+		if = {
+			limit = { NOT = { has_idea = DHGE_v290_idea_limited_ww3_doctrine } }
+			add_ideas = DHGE_v290_idea_limited_ww3_doctrine
+		}
+		country_event = { id = DHGE_v290_cw.30 days = 1 }
+	}
+	else_if = {
+		limit = {
+			has_global_flag = DHGE_defcon_1_mad_authorized
+			check_variable = { global.DHGE_defcon_level = 1 }
+		}
+		save_event_target_as = dhge_v290_mad_initiator
+		set_temp_variable = { DHGE_t_mad_retaliation = 0 }
+		set_global_flag = DHGE_v290_mad_exchange_occurred
+
+		every_enemy_country = {
+			limit = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				OR = {
+					is_major = yes
+					is_in_array = { array = global.SD_superpowers value = THIS }
+				}
+			}
+			save_event_target_as = dhge_v290_mad_victim
+			capital_scope = {
+				set_temp_variable = { DHGE_t_mad_cap_state = THIS.id }
+				add_dynamic_modifier = {
+					modifier = fallout_atomic
+					days = 540
+				}
+				if = {
+					limit = { infrastructure > 0 }
+					damage_building = { type = infrastructure damage = 2.00 }
+				}
+			}
+			event_target:dhge_v290_mad_initiator = {
+				launch_nuke = {
+					state = var:DHGE_t_mad_cap_state
+					use_nuke = no
+				}
+			}
+			# If victim is nuclear-capable, flag retaliatory second strike against initiator's dynamic capital
+			if = {
+				limit = {
+					OR = {
+						num_of_nukes > 0
+						has_tech = Nuclear_Bomb_Tech
+					}
+				}
+				set_temp_variable = { DHGE_t_mad_retaliation = 1 }
+				save_event_target_as = dhge_v290_mad_retaliator
+			}
+		}
+
+		# Second-strike retaliation resolved dynamically against initiator's capital_scope
+		if = {
+			limit = {
+				check_variable = { DHGE_t_mad_retaliation = 1 }
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+			}
+			capital_scope = {
+				set_temp_variable = { DHGE_t_mad_init_cap = THIS.id }
+				add_dynamic_modifier = {
+					modifier = fallout_atomic
+					days = 540
+				}
+				if = {
+					limit = { infrastructure > 0 }
+					damage_building = { type = infrastructure damage = 2.00 }
+				}
+			}
+			event_target:dhge_v290_mad_retaliator = {
+				launch_nuke = {
+					state = var:DHGE_t_mad_init_cap
+					use_nuke = no
+				}
+			}
+		}
+
+		# Apply nuclear winter & ceasefire unless Sandbox Tactical mode is selected
+		if = {
+			limit = {
+				NOT = {
+					has_game_rule = {
+						rule = DHGE_ACT2_NUCLEAR_MODE
+						option = SANDBOX_TACTICAL
+					}
+				}
+			}
+			set_global_flag = DHGE_act2_nuclear_doomsday
+			every_country = {
+				limit = {
+					exists = yes
+					check_variable = { num_owned_states > 0 }
+					NOT = { has_idea = DHGE_act2_nuclear_winter_aftermath }
+				}
+				add_ideas = DHGE_act2_nuclear_winter_aftermath
+			}
+		}
+		news_event = { id = DHGE_v290_cw.31 days = 1 }
+		DHGE_v290_mark_all_guis_dirty_effect = yes
+	}
+}
+
+# Monthly PTBT upkeep rebate (refunds 25% of negative expenses_from_our_nuclear_upkeep x 4 weeks cleanly)
+DHGE_v290_arms_control_monthly_pulse_effect = {
+	if = {
+		limit = { has_global_flag = DHGE_v290_treaty_ptbt_signed }
+		every_country = {
+			limit = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				has_idea = DHGE_v290_idea_ptbt_signatory
+				check_variable = { expenses_from_our_nuclear_upkeep < 0 }
+			}
+			set_temp_variable = { money_to_gain = expenses_from_our_nuclear_upkeep }
+			# Negative * -1.0 = +1 week out of 4 weeks (exact 25% monthly rebate!)
+			multiply_temp_variable = { money_to_gain = -1.0 }
+			clamp_temp_variable = { var = money_to_gain min = 0 max = 65 }
+			if = {
+				limit = { check_variable = { money_to_gain > 0 } }
+				hidden_effect = {
+					add_money_with_tooltip_effect = yes
+				}
+			}
+		}
+	}
+}
+
+# =============================================================================
+# 4. ENGINE 4 — DYNAMIC 3-5 SUPERPOWER SCOREBOARD (`global.SD_superpowers`)
+#    Composite Score = IC + Divisions + Navy/Air + Nukes + Space Milestones + Proxy Wins
+#    Strictly O(5) insertion selection over non-subject major/industrial candidates.
+# =============================================================================
+DHGE_v290_calc_country_cw_score_effect = {
+	# IC component
+	set_temp_variable = { DHGE_t_ic = num_of_factories }
+	multiply_temp_variable = { DHGE_t_ic = 2.5 }
+	round_temp_variable = DHGE_t_ic
+	set_variable = { DHGE_sp_ic = DHGE_t_ic }
+
+	# Divisions component
+	set_temp_variable = { DHGE_t_div = num_divisions }
+	multiply_temp_variable = { DHGE_t_div = 1.5 }
+	clamp_temp_variable = { var = DHGE_t_div min = 0 max = 450 }
+	round_temp_variable = DHGE_t_div
+	set_variable = { DHGE_sp_divs = DHGE_t_div }
+
+	# Navy + Air component (uses verified DH air equipment archetypes!)
+	set_temp_variable = { DHGE_t_nav = num_ships }
+	multiply_temp_variable = { DHGE_t_nav = 0.8 }
+	clamp_temp_variable = { var = DHGE_t_nav min = 0 max = 350 }
+
+	set_temp_variable = { DHGE_t_air = num_deployed_planes_with_type@fighter_equipment }
+	add_to_temp_variable = { DHGE_t_air = num_deployed_planes_with_type@fighter_bomber_equipment }
+	add_to_temp_variable = { DHGE_t_air = num_deployed_planes_with_type@heavy_fighter_equipment }
+	add_to_temp_variable = { DHGE_t_air = num_deployed_planes_with_type@tac_bomber_equipment }
+	add_to_temp_variable = { DHGE_t_air = num_deployed_planes_with_type@strat_bomber_equipment }
+	add_to_temp_variable = { DHGE_t_air = num_deployed_planes_with_type@Attacker_equipment }
+	multiply_temp_variable = { DHGE_t_air = 0.08 }
+	clamp_temp_variable = { var = DHGE_t_air min = 0 max = 300 }
+
+	set_temp_variable = { DHGE_t_na = DHGE_t_nav }
+	add_to_temp_variable = { DHGE_t_na = DHGE_t_air }
+	round_temp_variable = DHGE_t_na
+	set_variable = { DHGE_sp_nav_air = DHGE_t_na }
+
+	# Nuclear Triad Score (DHGE_triad_score) + Nuke Score
+	set_temp_variable = { DHGE_t_nk = num_of_nukes }
+	set_variable = { DHGE_sp_nuke_cnt = DHGE_t_nk }
+	set_temp_variable = { DHGE_t_nk_pts = DHGE_t_nk }
+	multiply_temp_variable = { DHGE_t_nk_pts = 15 }
+	clamp_temp_variable = { var = DHGE_t_nk_pts min = 0 max = 600 }
+
+	set_temp_variable = { DHGE_t_triad = DHGE_t_nk }
+	multiply_temp_variable = { DHGE_t_triad = 5 }
+	if = { limit = { has_tech = Nuclear_Bomb_Tech } add_to_temp_variable = { DHGE_t_triad = 10 } }
+	if = { limit = { has_tech = DHGE_Thermonuclear_Weapon_1952 } add_to_temp_variable = { DHGE_t_triad = 20 } }
+	if = { limit = { has_tech = DHGE_MRBM_1950 } add_to_temp_variable = { DHGE_t_triad = 15 } }
+	if = { limit = { has_tech = DHGE_ICBM_1956 } add_to_temp_variable = { DHGE_t_triad = 25 } }
+	if = { limit = { has_tech = DHGE_Solid_Fuel_ICBM_1961 } add_to_temp_variable = { DHGE_t_triad = 25 } }
+	if = { limit = { has_tech = DHGE_SSN_Nuclear_Submarine_1956 } add_to_temp_variable = { DHGE_t_triad = 25 } }
+	set_temp_variable = { DHGE_t_sb = num_deployed_planes_with_type@strat_bomber_equipment }
+	multiply_temp_variable = { DHGE_t_sb = 0.1 }
+	clamp_temp_variable = { var = DHGE_t_sb min = 0 max = 50 }
+	add_to_temp_variable = { DHGE_t_triad = DHGE_t_sb }
+	round_temp_variable = DHGE_t_triad
+	set_variable = { DHGE_triad_score = DHGE_t_triad }
+	set_variable = { DHGE_sp_nukes = DHGE_t_nk_pts }
+
+	# Space Race Milestones + Prestige component
+	set_temp_variable = { DHGE_t_sp = DHGE_space_stage }
+	multiply_temp_variable = { DHGE_t_sp = 35 }
+	set_temp_variable = { DHGE_t_sp_p = DHGE_space_prestige }
+	multiply_temp_variable = { DHGE_t_sp_p = 0.5 }
+	add_to_temp_variable = { DHGE_t_sp = DHGE_t_sp_p }
+	round_temp_variable = DHGE_t_sp
+	set_variable = { DHGE_sp_space = DHGE_t_sp }
+
+	# Proxy Wins + Proxy Leverage + Legacy Act II proxy pts
+	set_temp_variable = { DHGE_t_px = DHGE_cw_proxy_wins }
+	multiply_temp_variable = { DHGE_t_px = 50 }
+	add_to_temp_variable = { DHGE_t_px = DHGE_cw_proxy_pts }
+	if = { limit = { tag = GER } add_to_temp_variable = { DHGE_t_px = global.DHGE_cw_ger_proxy_pts } }
+	else_if = { limit = { tag = USA } add_to_temp_variable = { DHGE_t_px = global.DHGE_cw_usa_proxy_pts } }
+	else_if = { limit = { tag = JAP } add_to_temp_variable = { DHGE_t_px = global.DHGE_cw_jap_proxy_pts } }
+	if = { limit = { has_idea = DHGE_v290_idea_salt1_cap } add_to_temp_variable = { DHGE_t_px = 60 } }
+	round_temp_variable = DHGE_t_px
+	set_variable = { DHGE_sp_proxy = DHGE_t_px }
+
+	# Faction / Subject bonus
+	set_temp_variable = { DHGE_t_dip = num_faction_members }
+	multiply_temp_variable = { DHGE_t_dip = 12 }
+	set_temp_variable = { DHGE_t_sub = num_subjects }
+	multiply_temp_variable = { DHGE_t_sub = 10 }
+	add_to_temp_variable = { DHGE_t_dip = DHGE_t_sub }
+
+	# Total Composite Score
+	set_temp_variable = { DHGE_t_tot = DHGE_t_ic }
+	add_to_temp_variable = { DHGE_t_tot = DHGE_t_div }
+	add_to_temp_variable = { DHGE_t_tot = DHGE_t_na }
+	add_to_temp_variable = { DHGE_t_tot = DHGE_t_nk_pts }
+	add_to_temp_variable = { DHGE_t_tot = DHGE_t_sp }
+	add_to_temp_variable = { DHGE_t_tot = DHGE_t_px }
+	add_to_temp_variable = { DHGE_t_tot = DHGE_t_dip }
+	round_temp_variable = DHGE_t_tot
+	set_variable = { DHGE_sp_score = DHGE_t_tot }
+}
+
+DHGE_v290_recalc_superpowers_effect = {
+	# Detect Track A / B / C geopolitical polarity for scoreboard banner
+	if = {
+		limit = { has_global_flag = DHGE_act2_tripolar }
+		set_variable = { global.DHGE_cw_track_id = 2 }
+	}
+	else_if = {
+		limit = { has_global_flag = DHGE_act2_bipolar }
+		set_variable = { global.DHGE_cw_track_id = 3 }
+	}
+	else_if = {
+		limit = {
+			NOT = { has_global_flag = GER_Victory_in_the_East }
+			USA = { exists = yes has_government = democratic }
+			SOV = { exists = yes OR = { has_government = communist has_government = socialist } }
+			OR = {
+				NOT = { country_exists = GER }
+				GER = { NOT = { has_government = fascist } }
+				date > 1945.5.1
+			}
+		}
+		set_variable = { global.DHGE_cw_track_id = 1 }
+	}
+	else = {
+		set_variable = { global.DHGE_cw_track_id = 4 }
+	}
+
+	# Clear previous ranking flags & array
+	for_each_scope_loop = {
+		array = global.SD_superpowers
+		set_variable = { DHGE_sp_rank = 0 }
+	}
+	clear_array = global.SD_superpowers
+	clear_temp_array = DHGE_t_sp_cands
+
+	every_country = {
+		limit = {
+			exists = yes
+			check_variable = { num_owned_states > 0 }
+			is_subject = no
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+			OR = {
+				is_major = yes
+				num_of_factories > 39
+				num_of_nukes > 0
+				check_variable = { DHGE_space_stage > 0 }
+			}
+		}
+		DHGE_v290_calc_country_cw_score_effect = yes
+		set_variable = { DHGE_sp_rank = 0 }
+		add_to_temp_array = { DHGE_t_sp_cands = THIS }
+	}
+
+	# O(5) descending selection into global.SD_superpowers
+	for_loop_effect = {
+		start = 1
+		end = 6
+		value = DHGE_t_rank_k
+		set_temp_variable = { DHGE_t_best_score = -1 }
+		set_temp_variable = { DHGE_t_best_tag = 0 }
+		for_each_scope_loop = {
+			array = DHGE_t_sp_cands
+			if = {
+				limit = {
+					check_variable = { DHGE_sp_rank = 0 }
+					check_variable = { DHGE_sp_score > DHGE_t_best_score }
+				}
+				set_temp_variable = { DHGE_t_best_score = DHGE_sp_score }
+				set_temp_variable = { DHGE_t_best_tag = THIS }
+			}
+		}
+		if = {
+			limit = { check_variable = { DHGE_t_best_score > -1 } }
+			var:DHGE_t_best_tag = {
+				set_variable = { DHGE_sp_rank = DHGE_t_rank_k }
+				add_to_array = { global.SD_superpowers = THIS }
+			}
+		}
+	}
+
+	set_variable = { global.DHGE_sp_count = global.SD_superpowers^num }
+
+	# Keep faction bloc summary counts crisp
+	set_variable = { global.DHGE_bloc_west_cnt = 0 }
+	set_variable = { global.DHGE_bloc_east_cnt = 0 }
+	set_variable = { global.DHGE_bloc_axis_cnt = 0 }
+	if = {
+		limit = { USA = { exists = yes is_in_faction = yes } }
+		USA = { set_variable = { global.DHGE_bloc_west_cnt = num_faction_members } }
+	}
+	else_if = {
+		limit = { ENG = { exists = yes is_in_faction = yes has_government = democratic } }
+		ENG = { set_variable = { global.DHGE_bloc_west_cnt = num_faction_members } }
+	}
+	if = {
+		limit = { SOV = { exists = yes is_in_faction = yes } }
+		SOV = { set_variable = { global.DHGE_bloc_east_cnt = num_faction_members } }
+	}
+	if = {
+		limit = { GER = { exists = yes is_in_faction = yes } }
+		GER = { set_variable = { global.DHGE_bloc_axis_cnt = num_faction_members } }
+	}
+	else_if = {
+		limit = { JAP = { exists = yes is_in_faction = yes } }
+		JAP = { set_variable = { global.DHGE_bloc_axis_cnt = num_faction_members } }
+	}
+}
+
+# Lazy click-sampled faction roster for Tab 2 of DHGE_act2_coldwar_gui (UNSC / NATO-TOFA / WTO / Regional)
+DHGE_v290_sample_bloc_roster_effect = {
+	save_event_target_as = dhge_roster_viewer
+	clear_array = DHGE_cw_roster_tags
+	set_temp_variable = { DHGE_t_added_cnt = 0 }
+
+	if = {
+		limit = { check_variable = { DHGE_cw_roster_mode = 2 } }
+		# NATO / TOFA Western Bloc
+		if = {
+			limit = { USA = { exists = yes is_in_faction = yes } }
+			USA = { save_event_target_as = dhge_roster_anchor }
+		}
+		else_if = {
+			limit = { ENG = { exists = yes is_in_faction = yes has_government = democratic } }
+			ENG = { save_event_target_as = dhge_roster_anchor }
+		}
+		else = {
+			random_country = {
+				limit = { exists = yes is_faction_leader = yes has_government = democratic }
+				save_event_target_as = dhge_roster_anchor
+			}
+		}
+		if = {
+			limit = { has_event_target = dhge_roster_anchor }
+			every_country = {
+				limit = {
+					exists = yes
+					check_variable = { num_owned_states > 0 }
+					OR = {
+						tag = event_target:dhge_roster_anchor
+						is_in_faction_with = event_target:dhge_roster_anchor
+					}
+					check_variable = { DHGE_t_added_cnt < 14 }
+				}
+				event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } }
+				add_to_temp_variable = { DHGE_t_added_cnt = 1 }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_cw_roster_mode = 3 } }
+		# WTO / Eastern Bloc
+		if = {
+			limit = { SOV = { exists = yes is_in_faction = yes } }
+			SOV = { save_event_target_as = dhge_roster_anchor }
+		}
+		else = {
+			random_country = {
+				limit = {
+					exists = yes
+					is_faction_leader = yes
+					OR = { has_government = communist has_government = socialist }
+				}
+				save_event_target_as = dhge_roster_anchor
+			}
+		}
+		if = {
+			limit = { has_event_target = dhge_roster_anchor }
+			every_country = {
+				limit = {
+					exists = yes
+					check_variable = { num_owned_states > 0 }
+					OR = {
+						tag = event_target:dhge_roster_anchor
+						is_in_faction_with = event_target:dhge_roster_anchor
+					}
+					check_variable = { DHGE_t_added_cnt < 14 }
+				}
+				event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } }
+				add_to_temp_variable = { DHGE_t_added_cnt = 1 }
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_cw_roster_mode = 4 } }
+		# Continental Pact / Co-Prosperity / Other Faction Leaders & Regional Pacts
+		every_country = {
+			limit = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				is_faction_leader = yes
+				check_variable = { DHGE_t_added_cnt < 14 }
+			}
+			event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } }
+			add_to_temp_variable = { DHGE_t_added_cnt = 1 }
+		}
+	}
+	else = {
+		# Mode 1 (default): UNSC / Security Council Top 5 Superpowers
+		for_each_scope_loop = {
+			array = global.SD_superpowers
+			if = {
+				limit = { exists = yes }
+				event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } }
+			}
+		}
+	}
+}
+
+DHGE_v290_clear_cw_ledger_arrays_effect = {
+	clear_array = DHGE_cw_roster_tags
+}
+
+# Dirty-flag bump helper (called only on discrete player clicks or monthly singleton pulse)
+DHGE_v290_mark_all_guis_dirty_effect = {
+	add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
+	add_to_variable = { global.DHGE_proxy_dirty = 1 }
+	every_country = {
+		limit = { is_ai = no }
+		add_to_variable = { DHGE_act2_gui_dirty = 1 }
+		add_to_variable = { DHGE_proxy_dirty = 1 }
+	}
+}
+
+# =============================================================================
+# 5. SINGLETON MONTHLY DISPATCHER BODY (called once/month via 25d mutex)
+# =============================================================================
+DHGE_v290_cw_monthly_master_effect = {
+	# 1. Reconcile game rules & DEFCON <-> legacy alert_level integrity
+	DHGE_v290_sync_game_rules_effect = yes
+	DHGE_v290_sync_legacy_alert_effect = yes
+
+	# 2. Engine 1: O(17) flashpoint monthly pulse + sweep stuck volunteers from peaceful nations
+	DHGE_v290_px_monthly_pulse_effect = yes
+	for_each_scope_loop = {
+		array = global.SD_superpowers
+		if = {
+			limit = { exists = yes }
+			DHGE_v290_recall_own_peacetime_volunteers_effect = yes
+		}
+	}
+
+	# 3. Engine 2: Space Race monthly R&D pulse
+	DHGE_v290_space_monthly_pulse_effect = yes
+
+	# 4. Engine 3: Arms control PTBT upkeep rebate
+	DHGE_v290_arms_control_monthly_pulse_effect = yes
+
+	# 5. Engine 4: Refresh global.SD_superpowers top 3-5 ranking & DHGE_triad_score
+	DHGE_v290_recalc_superpowers_effect = yes
+
+	# 6. Refresh dirty counters ONLY for players who currently have a panel open
+	every_country = {
+		limit = {
+			is_ai = no
+			OR = {
+				check_variable = { DHGE_act2_ledger_open = 1 }
+				check_variable = { DHGE_proxy_open = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { DHGE_proxy_open = 1 } }
+			DHGE_v290_px_rebuild_list_effect = yes
+			add_to_variable = { DHGE_proxy_dirty = 1 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_act2_ledger_open = 1 } }
+			if = {
+				limit = { check_variable = { DHGE_act2_cw_tab = 2 } }
+				DHGE_v290_sample_bloc_roster_effect = yes
+			}
+			add_to_variable = { DHGE_act2_gui_dirty = 1 }
+		}
+	}
+}

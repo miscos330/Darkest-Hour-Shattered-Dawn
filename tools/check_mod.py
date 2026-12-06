@@ -160,6 +160,28 @@ V21_OVERHAUL_TREES = {
     "DHGE_mon_focus.txt",
     "DHGE_tib_focus.txt",
     "DHGE_asia_regional_focus.txt",
+    # v2.9.0: Hist/OBG/Universal/2 Shared Modules (5) + Axis Act-II Core GER/JAP/WJW/GND/MED/TOFA (6)
+    #         + Axis Act-II Africa/Russia/Central Asia (7) + Track C Multipolar Alt-Cold War (1)
+    #         -> 109 total (all 0 <=14d focuses)
+    "DHGE_hist_focus.txt",
+    "DHGE_obg_focus.txt",
+    "DHGE_universal_sovereign_focus.txt",
+    "DHGE_shared_minor_mil_ind.txt",
+    "DHGE_shared_formable_epilogue.txt",
+    "DHGE_fin_focus.txt",
+    "DHGE_act2_jap_sphere_focus.txt",
+    "DHGE_act2_wjw_focus.txt",
+    "DHGE_act2_gnd_focus.txt",
+    "DHGE_act2_med_focus.txt",
+    "DHGE_act2_tofa_focus.txt",
+    "DHGE_act2_africa_rks_focus.txt",
+    "DHGE_act2_rus_west_focus.txt",
+    "DHGE_act2_rus_wsib_focus.txt",
+    "DHGE_act2_rus_csib_focus.txt",
+    "DHGE_act2_rus_fareast_focus.txt",
+    "DHGE_act2_rus_superregional_focus.txt",
+    "DHGE_act2_central_asia_focus.txt",
+    "DHGE_act2_trackc_alt_focus.txt",
 }
 V22_ZERO_SHORT_TREES = set(V21_OVERHAUL_TREES)
 MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
@@ -187,9 +209,12 @@ SGUI_V220_STRICT_FILES = frozenset(
         "DHGE_hog_and_warend_gui.txt",
         # v2.7.0 Theater War Room strict dirty-guard GUI
         "DHGE_theater_warroom_gui.txt",
+        # v2.9.0 Cold War Scoreboard & 17-Flashpoint Proxy Theater strict dirty-guard GUIs
+        "DHGE_act2_coldwar_gui.txt",
+        "DHGE_proxy_theater_gui.txt",
     }
 )
-SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v260_", "DHGE_v270_", "DHGE_v280_", "DHGE_v300_")
+SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v260_", "DHGE_v270_", "DHGE_v280_", "DHGE_v290_", "DHGE_v300_")
 STATE_DYNMOD_STRICT_FILES = frozenset(
     {
         "DHGE_annexation_modifiers.txt",
@@ -212,6 +237,10 @@ STATE_DYNMOD_STRICT_FILES = frozenset(
         "DHGE_v280_china_dynmod.txt",
         "DHGE_v280_sea_dynmod.txt",
         "DHGE_v280_scars_dynmod.txt",
+        # v2.9.0 dynamic modifiers (26 Majors + 8 Axis GER + 20 Axis RUS/Track C = 54, all with remove_trigger)
+        "DHGE_v290_maj_dynmod.txt",
+        "DHGE_v290_axis_ger_dynmod.txt",
+        "DHGE_v290_axis_rus_dynmod.txt",
     }
 )
 ALLOWED_REPLACE_LOC_PATHS = {
@@ -1934,7 +1963,6 @@ def check_mod(
         "DHGE_GER_military_empire",
         "DHGE_GER_weimar_republic",
         "DHGE_GER_red_germany",
-        "DHGE_GER_final_struggle",
     }
     focus_xy_map = index_focus_xy(dh_dir, exclude_relpaths=dh_excl_no_ger)
     if not ger_focus_mod.is_file():
@@ -3452,7 +3480,7 @@ def check_mod(
     errors.extend(check_meta_triggers(mod_dir))
 
     # 8g-10. [act2-no-ger-singleton]: AST guard forbidding active `on_monthly_GER` or `on_weekly_GER`
-    #        in `common/on_actions/DHGE_act2*_on_actions.txt` (P0-4 v2.7.0 singleton dispatcher regression guard).
+    #        in `common/on_actions/DHGE_act2*_on_actions.txt` and `DHGE_v290_*.txt` (P0-4 v2.7.0 / v2.9.0 singleton guard).
     errors.extend(check_act2_no_ger_singleton(mod_dir))
 
     # 8g-11. [v280-single-tree-guard]: enforce single focus_tree + zero `keep_completed = no` in
@@ -3615,7 +3643,7 @@ def check_meta_triggers(mod_dir: Path) -> list[str]:
 
 
 def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
-    """AST guard: reject any active `on_monthly_GER` or `on_weekly_GER` inside `common/on_actions/DHGE_act2*_on_actions.txt`."""
+    """AST guard: reject any active `on_monthly_GER` or `on_weekly_GER` inside `DHGE_act2*_on_actions.txt` and `DHGE_v290_*.txt`."""
     errors: list[str] = []
     oa_dir = mod_dir / "common" / "on_actions"
     if not oa_dir.is_dir():
@@ -3631,9 +3659,14 @@ def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
             if isinstance(node.value, list):
                 _walk(node.value, rel)
 
-    for fp in sorted(oa_dir.glob("DHGE_act2*_on_actions.txt")):
-        rel = rel_posix(fp, mod_dir)
-        _walk(parse_file(fp), rel)
+    seen_fps: set[Path] = set()
+    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt"):
+        for fp in sorted(oa_dir.glob(pat)):
+            if fp in seen_fps:
+                continue
+            seen_fps.add(fp)
+            rel = rel_posix(fp, mod_dir)
+            _walk(parse_file(fp), rel)
     return errors
 
 

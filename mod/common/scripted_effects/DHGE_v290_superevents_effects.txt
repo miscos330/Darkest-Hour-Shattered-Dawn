@@ -1,0 +1,319 @@
+# Darkest Hour: Shattered Dawn (v2.9.0) — Super Events Wave 1 (#41–#60, 40 -> 60)
+# Additive helper effects:
+#   - DHGE_fire_super_event_41 .. DHGE_fire_super_event_60 (strict one-shot DHGE_se_XX_fired guard)
+#   - DHGE_fire_super_event_v290_dispatch (shares the existing 5-slot DHGE_se_q1..q5 queue,
+#     respects 3-way Game Rule DHGE_rule_super_events & per-player DHGE_se_muted, updates DHGE_se_dirty)
+#   - DHGE_play_super_event_sound_v290_effect (plays verified existing EVENTSOUND_* tracks from
+#     sound/_DH_soundeffects_sound.asset; 0 B audio binary bloat)
+
+DHGE_fire_super_event_v290_dispatch = {
+	if = {
+		limit = { check_variable = { global.DHGE_se_pending > 40 } }
+		log = "DHGE_SE_FIRED id=[?global.DHGE_se_pending]"
+		if = {
+			limit = {
+				NOT = {
+					has_game_rule = {
+						rule = DHGE_rule_super_events
+						option = DHGE_SE_OFF
+					}
+				}
+			}
+			every_country = {
+				limit = {
+					is_ai = no
+					NOT = { check_variable = { DHGE_se_muted = 1 } }
+				}
+				if = {
+					limit = { check_variable = { DHGE_se_active = 1 } }
+					if = {
+						limit = { NOT = { check_variable = { DHGE_se_q1 > 0 } } }
+						set_variable = { DHGE_se_q1 = global.DHGE_se_pending }
+					}
+					else_if = {
+						limit = { NOT = { check_variable = { DHGE_se_q2 > 0 } } }
+						set_variable = { DHGE_se_q2 = global.DHGE_se_pending }
+					}
+					else_if = {
+						limit = { NOT = { check_variable = { DHGE_se_q3 > 0 } } }
+						set_variable = { DHGE_se_q3 = global.DHGE_se_pending }
+					}
+					else_if = {
+						limit = { NOT = { check_variable = { DHGE_se_q4 > 0 } } }
+						set_variable = { DHGE_se_q4 = global.DHGE_se_pending }
+					}
+					else_if = {
+						limit = { NOT = { check_variable = { DHGE_se_q5 > 0 } } }
+						set_variable = { DHGE_se_q5 = global.DHGE_se_pending }
+					}
+				}
+				else = {
+					set_variable = { DHGE_redux_dash_open = 0 }
+					add_to_variable = { DHGE_dash_dirty = 1 }
+					set_variable = { DHGE_se_id = global.DHGE_se_pending }
+					set_variable = { DHGE_se_gallery_idx = global.DHGE_se_pending }
+					set_variable = { DHGE_se_manual_preview = 0 }
+					set_variable = { DHGE_se_active = 1 }
+					add_to_variable = { DHGE_se_dirty = 1 }
+					DHGE_play_super_event_sound_v290_effect = yes
+				}
+			}
+		}
+		clear_variable = global.DHGE_se_pending
+	}
+}
+
+# Plays verified Darkest Hour EVENTSOUND_* audio for Super Events #41–#60
+# (Also delegated from DHGE_play_super_event_sound_effect when popping queued items.)
+DHGE_play_super_event_sound_v290_effect = {
+	if = {
+		limit = {
+			NOT = {
+				has_game_rule = {
+					rule = DHGE_rule_super_events
+					option = DHGE_SE_MUTED
+				}
+			}
+			NOT = {
+				has_game_rule = {
+					rule = DHGE_rule_super_events
+					option = DHGE_SE_OFF
+				}
+			}
+			NOT = { check_variable = { DHGE_se_muted = 1 } }
+		}
+		if = { limit = { check_variable = { DHGE_se_id = 41 } } scoped_sound_effect = "EVENTSOUND_Battle_Of_Stalingrad" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 42 } } scoped_sound_effect = "EVENTSOUND_Normandy_Invasion" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 43 } } scoped_sound_effect = "EVENTSOUND_CaptureEvent_SOV_Berlin" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 44 } } scoped_sound_effect = "EVENTSOUND_SOV_Red_Atom" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 45 } } scoped_sound_effect = "EVENTSOUND_Fall_of_Japan" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 46 } } scoped_sound_effect = "EVENTSOUND_German_Troops_Land_On_UK_Soil" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 47 } } scoped_sound_effect = "EVENTSOUND_CaptureEvent_Iwo_Jima" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 48 } } scoped_sound_effect = "EVENTSOUND_GER_ITA_Stahlpakt" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 49 } } scoped_sound_effect = "EVENTSOUND_UN_assembles" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 50 } } scoped_sound_effect = "EVENTSOUND_Remilitarization_of_the_Rhineland" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 51 } } scoped_sound_effect = "EVENTSOUND_Reichstag_Fire" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 52 } } scoped_sound_effect = "EVENTSOUND_SOV_Birth_Cominform" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 53 } } scoped_sound_effect = "EVENTSOUND_UN_soviet_union_collapses" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 54 } } scoped_sound_effect = "EVENTSOUND_Bombing_of_Washington" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 55 } } scoped_sound_effect = "EVENTSOUND_Pentagon_Built" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 56 } } scoped_sound_effect = "EVENTSOUND_Death_Of_Pilsudski" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 57 } } scoped_sound_effect = "EVENTSOUND_Hitlers_Suicide" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 58 } } scoped_sound_effect = "EVENTSOUND_Operation_Valkyrie_Fails" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 59 } } scoped_sound_effect = "EVENTSOUND_Attack_on_Pearl_Harbor" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 60 } } scoped_sound_effect = "EVENTSOUND_SOV_Operation_Groza" }
+		else = { scoped_sound_effect = "focus_event_sound" }
+	}
+}
+
+# =====================================================================
+# Individual One-Shot Helpers: WW2 Climax (#41–#48)
+# =====================================================================
+
+# #41: Battle of Stalingrad Turning Point
+DHGE_fire_super_event_41 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_41_fired } }
+		set_global_flag = DHGE_se_41_fired
+		set_variable = { global.DHGE_se_pending = 41 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #42: Operation Overlord / Normandy Landings
+DHGE_fire_super_event_42 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_42_fired } }
+		set_global_flag = DHGE_se_42_fired
+		set_variable = { global.DHGE_se_pending = 42 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #43: Fall of Berlin
+DHGE_fire_super_event_43 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_43_fired } }
+		set_global_flag = DHGE_se_43_fired
+		set_variable = { global.DHGE_se_pending = 43 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #44: First Atomic Detonation
+DHGE_fire_super_event_44 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_44_fired } }
+		set_global_flag = DHGE_se_44_fired
+		set_variable = { global.DHGE_se_pending = 44 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #45: Victory in the Pacific / Surrender of Japan
+DHGE_fire_super_event_45 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_45_fired } }
+		set_global_flag = DHGE_se_45_fired
+		set_variable = { global.DHGE_se_pending = 45 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #46: Operation Sea Lion / Fall of London
+DHGE_fire_super_event_46 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_46_fired } }
+		set_global_flag = DHGE_se_46_fired
+		set_variable = { global.DHGE_se_pending = 46 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #47: Turning Tide in the Pacific
+DHGE_fire_super_event_47 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_47_fired } }
+		set_global_flag = DHGE_se_47_fired
+		set_variable = { global.DHGE_se_pending = 47 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #48: Armistice of Cassibile / Collapse of Fascist Italy
+DHGE_fire_super_event_48 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_48_fired } }
+		set_global_flag = DHGE_se_48_fired
+		set_variable = { global.DHGE_se_pending = 48 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# =====================================================================
+# Individual One-Shot Helpers: Major Alt-History Victories (#49–#56)
+# =====================================================================
+
+# #49: Weimar European Federation Proclaimed
+DHGE_fire_super_event_49 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_49_fired } }
+		set_global_flag = DHGE_se_49_fired
+		set_variable = { global.DHGE_se_pending = 49 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #50: Imperial German Restoration Hegemony
+DHGE_fire_super_event_50 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_50_fired } }
+		set_global_flag = DHGE_se_50_fired
+		set_variable = { global.DHGE_se_pending = 50 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #51: SA Revolutionary New Order
+DHGE_fire_super_event_51 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_51_fired } }
+		set_global_flag = DHGE_se_51_fired
+		set_variable = { global.DHGE_se_pending = 51 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #52: Red Germany & The Western Comintern
+DHGE_fire_super_event_52 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_52_fired } }
+		set_global_flag = DHGE_se_52_fired
+		set_variable = { global.DHGE_se_pending = 52 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #53: White Tsar's Eurasian Restoration
+DHGE_fire_super_event_53 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_53_fired } }
+		set_global_flag = DHGE_se_53_fired
+		set_variable = { global.DHGE_se_pending = 53 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #54: Second American Civil War (Full Continental Escalation)
+DHGE_fire_super_event_54 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_54_fired } }
+		set_global_flag = DHGE_se_54_fired
+		set_variable = { global.DHGE_se_pending = 54 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #55: Pan-American / Technocratic Colossus
+DHGE_fire_super_event_55 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_55_fired } }
+		set_global_flag = DHGE_se_55_fired
+		set_variable = { global.DHGE_se_pending = 55 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #56: The Intermarium Shield
+DHGE_fire_super_event_56 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_56_fired } }
+		set_global_flag = DHGE_se_56_fired
+		set_variable = { global.DHGE_se_pending = 56 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# =====================================================================
+# Individual One-Shot Helpers: Axis Act-II & Cold War Openings (#57–#60)
+# =====================================================================
+
+# #57: Death of the Fuhrer / German Civil War Begins
+DHGE_fire_super_event_57 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_57_fired } }
+		set_global_flag = DHGE_se_57_fired
+		set_variable = { global.DHGE_se_pending = 57 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #58: Victory in the German Civil War (New Reich Chancellor)
+DHGE_fire_super_event_58 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_58_fired } }
+		set_global_flag = DHGE_se_58_fired
+		set_variable = { global.DHGE_se_pending = 58 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #59: Twilight of the Rising Sun / Co-Prosperity Cold War
+DHGE_fire_super_event_59 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_59_fired } }
+		set_global_flag = DHGE_se_59_fired
+		set_variable = { global.DHGE_se_pending = 59 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}
+
+# #60: Unification of Post-Collapse Russia (2WRW Dawns)
+DHGE_fire_super_event_60 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_60_fired } }
+		set_global_flag = DHGE_se_60_fired
+		set_variable = { global.DHGE_se_pending = 60 }
+		DHGE_fire_super_event_v290_dispatch = yes
+	}
+}

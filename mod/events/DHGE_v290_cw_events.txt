@@ -1,0 +1,212 @@
+# Darkest Hour: Shattered Dawn (v2.9.0) — Cold War Five-Engine Events
+# 100% is_triggered_only = yes | ZERO mean_time_to_happen (MTTH)!
+# Every event picture verified against DHGE_act2_engine_events.txt (0 B binary bloat).
+
+add_namespace = DHGE_v290_cw
+
+# =============================================================================
+# 10-11: Engine 1 — Proxy Flashpoint Tier-10 Brink & Settlement Events
+# =============================================================================
+country_event = {
+	id = DHGE_v290_cw.10
+	title = DHGE_v290_cw.10.t
+	desc = DHGE_v290_cw.10.d
+	picture = GFX_report_event_generic_battle
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.10.a
+		# Hold firm under current deterrence posture
+		add_war_support = 0.02
+		add_command_power = 15
+	}
+
+	option = {
+		name = DHGE_v290_cw.10.b
+		# Open emergency back-channel to step DEFCON back safely
+		trigger = {
+			has_political_power > 24
+			check_variable = { global.DHGE_defcon_level < 5 }
+		}
+		add_political_power = -25
+		DHGE_v290_deescalate_defcon_effect = yes
+		add_stability = 0.02
+	}
+
+	option = {
+		name = DHGE_v290_cw.10.c
+		# Contain conflict under Limited War rules
+		add_timed_idea = { idea = DHGE_v290_idea_proxy_limited_war days = 180 }
+		add_political_power = 10
+	}
+}
+
+country_event = {
+	id = DHGE_v290_cw.11
+	title = DHGE_v290_cw.11.t
+	desc = DHGE_v290_cw.11.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.11.a
+		add_political_power = 15
+		add_war_support = 0.01
+	}
+}
+
+# =============================================================================
+# 21-23: Engine 2 — 9-Milestone Space Race Events
+# =============================================================================
+news_event = {
+	id = DHGE_v290_cw.21
+	title = DHGE_v290_cw.21.t
+	desc = DHGE_v290_cw.21.d
+	picture = GFX_news_event_generic_sign_treaty1
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.21.a
+	}
+}
+
+country_event = {
+	id = DHGE_v290_cw.22
+	title = DHGE_v290_cw.22.t
+	desc = DHGE_v290_cw.22.d
+	picture = GFX_report_event_physics_lab_01
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.22.a
+		add_political_power = 10
+	}
+}
+
+country_event = {
+	id = DHGE_v290_cw.23
+	title = DHGE_v290_cw.23.t
+	desc = DHGE_v290_cw.23.d
+	picture = GFX_report_event_physics_lab_01
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.23.a
+		# Order safety review and switch to Safe posture
+		set_variable = { DHGE_space_posture = 1 }
+		add_to_variable = { DHGE_act2_gui_dirty = 1 }
+	}
+
+	option = {
+		name = DHGE_v290_cw.23.b
+		# Stay the course with current posture
+		add_political_power = -5
+	}
+}
+
+# =============================================================================
+# 30-31: Engine 3 — LIMITED_WW3 Protocol Toggle & Dynamic Capital MAD News
+# =============================================================================
+country_event = {
+	id = DHGE_v290_cw.30
+	title = DHGE_v290_cw.30.t
+	desc = DHGE_v290_cw.30.d
+	picture = GFX_report_event_bunker_01
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.30.a
+		# Enforce Playable LIMITED_WW3 (caps DEFCON at 2, conventional + tactical clash)
+		set_global_flag = DHGE_v290_ww3_player_toggled
+		set_global_flag = DHGE_limited_ww3_active
+		clr_global_flag = DHGE_v290_manual_defcon1_override
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+		if = {
+			limit = { check_variable = { global.DHGE_defcon_level < 2 } }
+			set_variable = { global.DHGE_defcon_level = 2 }
+		}
+		if = {
+			limit = { NOT = { has_idea = DHGE_v290_idea_limited_ww3_doctrine } }
+			add_ideas = DHGE_v290_idea_limited_ww3_doctrine
+		}
+		DHGE_v290_set_defcon_level_effect = yes
+	}
+
+	option = {
+		name = DHGE_v290_cw.30.b
+		# Manually unlock DEFCON 1 MAD Authorization (lifted safety cap!)
+		trigger = {
+			NOT = { has_global_flag = DHGE_conv_ww3_only }
+		}
+		set_global_flag = DHGE_v290_ww3_player_toggled
+		set_global_flag = DHGE_v290_manual_defcon1_override
+		clr_global_flag = DHGE_limited_ww3_active
+		if = {
+			limit = { has_idea = DHGE_v290_idea_limited_ww3_doctrine }
+			remove_ideas = DHGE_v290_idea_limited_ww3_doctrine
+		}
+		set_variable = { global.DHGE_defcon_level = 1 }
+		DHGE_v290_set_defcon_level_effect = yes
+	}
+
+	option = {
+		name = DHGE_v290_cw.30.c
+		# Keep current nuclear authorization unchanged
+	}
+}
+
+news_event = {
+	id = DHGE_v290_cw.31
+	title = DHGE_v290_cw.31.t
+	desc = DHGE_v290_cw.31.d
+	picture = GFX_news_event_nuke
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.31.a
+	}
+}
+
+# =============================================================================
+# 40-42: Engine 3 — Arms Control Treaty News Events (Hotline / PTBT / SALT I)
+# =============================================================================
+news_event = {
+	id = DHGE_v290_cw.40
+	title = DHGE_v290_cw.40.t
+	desc = DHGE_v290_cw.40.d
+	picture = GFX_news_event_generic_sign_treaty1
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.40.a
+	}
+}
+
+news_event = {
+	id = DHGE_v290_cw.41
+	title = DHGE_v290_cw.41.t
+	desc = DHGE_v290_cw.41.d
+	picture = GFX_news_event_generic_sign_treaty1
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.41.a
+	}
+}
+
+news_event = {
+	id = DHGE_v290_cw.42
+	title = DHGE_v290_cw.42.t
+	desc = DHGE_v290_cw.42.d
+	picture = GFX_news_event_generic_sign_treaty1
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v290_cw.42.a
+	}
+}

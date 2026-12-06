@@ -1,0 +1,105 @@
+# Darkest Hour: Shattered Dawn (v2.9.0) — Cold War 5-Engine On-Actions
+# STRICTLY ZERO `on_daily`! ZERO `on_monthly_GER` / `on_weekly_GER`!
+# Uses deterministic singleton `on_monthly` with 25-day mutex `DHGE_v290_cw_month_lock`
+# selecting live host priority: USA -> SOV -> GER -> ENG -> JAP -> random_country.
+# Includes `on_peace` & `on_peaceconference_ended` automatic `recall_volunteers_from` sweep.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+				USA = { DHGE_v290_init_all_engines_effect = yes }
+			}
+			else_if = {
+				limit = { SOV = { exists = yes check_variable = { num_owned_states > 0 } } }
+				SOV = { DHGE_v290_init_all_engines_effect = yes }
+			}
+			else_if = {
+				limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } }
+				GER = { DHGE_v290_init_all_engines_effect = yes }
+			}
+			else = {
+				random_country = {
+					limit = { exists = yes check_variable = { num_owned_states > 0 } }
+					DHGE_v290_init_all_engines_effect = yes
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v290_cw_month_lock } }
+				set_global_flag = {
+					flag = DHGE_v290_cw_month_lock
+					value = 1
+					days = 25
+				}
+
+				# Live host priority: USA -> SOV -> GER -> ENG -> JAP -> random_country
+				if = {
+					limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+					USA = { save_event_target_as = dhge_v290_cw_host }
+				}
+				else_if = {
+					limit = { SOV = { exists = yes check_variable = { num_owned_states > 0 } } }
+					SOV = { save_event_target_as = dhge_v290_cw_host }
+				}
+				else_if = {
+					limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } }
+					GER = { save_event_target_as = dhge_v290_cw_host }
+				}
+				else_if = {
+					limit = { ENG = { exists = yes check_variable = { num_owned_states > 0 } } }
+					ENG = { save_event_target_as = dhge_v290_cw_host }
+				}
+				else_if = {
+					limit = { JAP = { exists = yes check_variable = { num_owned_states > 0 } } }
+					JAP = { save_event_target_as = dhge_v290_cw_host }
+				}
+				else = {
+					random_country = {
+						limit = { exists = yes check_variable = { num_owned_states > 0 } }
+						save_event_target_as = dhge_v290_cw_host
+					}
+				}
+
+				event_target:dhge_v290_cw_host = {
+					DHGE_v290_cw_monthly_master_effect = yes
+				}
+			}
+		}
+	}
+
+	# Automatic volunteer recall whenever any country transitions from war to peace
+	on_peace = {
+		effect = {
+			ROOT = {
+				DHGE_v290_recall_volunteers_from_scope_effect = yes
+				DHGE_v290_recall_own_peacetime_volunteers_effect = yes
+			}
+		}
+	}
+
+	# Extra guarantee on peace conference completion (ROOT = winner, FROM = loser)
+	on_peaceconference_ended = {
+		effect = {
+			if = {
+				limit = { ROOT = { exists = yes has_war = no } }
+				ROOT = {
+					DHGE_v290_recall_volunteers_from_scope_effect = yes
+					DHGE_v290_recall_own_peacetime_volunteers_effect = yes
+				}
+			}
+			if = {
+				limit = { FROM = { exists = yes has_war = no } }
+				FROM = {
+					DHGE_v290_recall_volunteers_from_scope_effect = yes
+					DHGE_v290_recall_own_peacetime_volunteers_effect = yes
+				}
+			}
+		}
+	}
+}
