@@ -1,0 +1,53 @@
+# Darkest Hour: Shattered Dawn v2.6.0 — Monthly Puppet Occupation Garrison Manpower Floor
+# Also clears DHGE_v260_semi_integrated_flag in O(1) when an occupied semi-integrated state changes controller.
+# STRICT GUARDRAILS: ZERO on_daily hooks! ZERO unguarded global every_country / every_state loops!
+
+on_actions = {
+	on_monthly = {
+		effect = {
+			# Lightweight per-country monthly check: keeps major-overlord occupation puppets
+			# (e.g. the 49 v2.3.0 splinter/occupation TAGs) from stalling at 0 garrison manpower.
+			# Strictly bounded by a 90-day cooldown flag.
+			if = {
+				limit = {
+					is_subject = yes
+					NOT = { has_country_flag = DH_Country_Optimised }
+					NOT = { has_country_flag = DHGE_v260_garrison_floor_cd }
+					has_manpower < 5000
+					num_of_controlled_states > 0
+					OVERLORD = {
+						is_major = yes
+					}
+				}
+				add_manpower = 8000
+				set_country_flag = {
+					flag = DHGE_v260_garrison_floor_cd
+					value = 1
+					days = 90
+				}
+			}
+		}
+	}
+
+	# O(1) single-state cleanup if a semi-integrated non-core state changes hands
+	on_state_control_changed = {
+		effect = {
+			FROM.FROM = {
+				if = {
+					limit = {
+						has_state_flag = DHGE_v260_semi_integrated_flag
+						OR = {
+							is_core_of = ROOT
+							NOT = { is_owned_by = ROOT }
+						}
+					}
+					clr_state_flag = DHGE_v260_semi_integrated_flag
+					if = {
+						limit = { has_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod } }
+						remove_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod }
+					}
+				}
+			}
+		}
+	}
+}

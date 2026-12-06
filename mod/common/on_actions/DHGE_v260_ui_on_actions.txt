@@ -1,0 +1,81 @@
+# Darkest Hour: Shattered Dawn (v2.6.0) — UI Dirty-Flag Init & War-End Banner On-Actions
+# Purely event-driven: ZERO on_daily / on_weekly / on_monthly hooks!
+
+on_actions = {
+	# Day-1 human dirty-flag initialization so first-frame button & badge labels NEVER show raw keys
+	on_startup = {
+		effect = {
+			every_country = {
+				limit = { is_ai = no }
+				set_variable = { DHGE_almanac_open = 0 }
+				set_variable = { DHGE_almanac_tab = 1 }
+				set_variable = { DHGE_alm_ind_sort = 0 }
+				set_variable = { DHGE_alm_mil_sort = 0 }
+				set_variable = { DHGE_alm_nav_sort = 0 }
+				set_variable = { DHGE_alm_se_filter = 0 }
+				set_variable = { DHGE_almanac_dirty = 1 }
+				set_variable = { DHGE_hog_dirty = 1 }
+				set_variable = { DHGE_warend_dirty = 1 }
+			}
+		}
+	}
+
+	on_ruling_party_change = {
+		effect = {
+			if = {
+				limit = { is_ai = no }
+				add_to_variable = { DHGE_hog_dirty = 1 }
+			}
+		}
+	}
+
+	on_war = {
+		effect = {
+			if = {
+				limit = { is_ai = no }
+				add_to_variable = { DHGE_hog_dirty = 1 }
+			}
+		}
+	}
+
+	# Lightweight War-End Peace Banner popup for human players (ROOT = winner, FROM = loser)
+	on_peaceconference_ended = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						ROOT = { is_ai = no }
+						FROM = { is_ai = no }
+						AND = {
+							ROOT = { is_major = yes }
+							FROM = { is_major = yes }
+						}
+					}
+				}
+				every_country = {
+					limit = {
+						is_ai = no
+						NOT = { has_country_flag = DHGE_warend_cd }
+					}
+					set_variable = { DHGE_warend_winner = ROOT.id }
+					set_variable = { DHGE_warend_loser = FROM.id }
+					if = {
+						limit = { tag = ROOT }
+						set_variable = { DHGE_warend_player_role = 1 }
+					}
+					else_if = {
+						limit = { tag = FROM }
+						set_variable = { DHGE_warend_player_role = 2 }
+					}
+					else = {
+						set_variable = { DHGE_warend_player_role = 0 }
+					}
+					set_country_flag = DHGE_warend_banner_open
+					set_country_flag = { flag = DHGE_warend_cd days = 14 value = 1 }
+					add_to_variable = { DHGE_warend_dirty = 1 }
+					add_to_variable = { DHGE_hog_dirty = 1 }
+				}
+			}
+		}
+	}
+}

@@ -94,6 +94,24 @@ V21_OVERHAUL_TREES = {
     "DHGE_blr_focus.txt",
     "DHGE_shared_intermarium.txt",
     "DHGE_ger_vassal_shared_focus.txt",
+    # v2.6.0: West Europe/Nordics/Neutrals (8) + Commonwealth (5) + regional (2) + shared modules (2) (49 total)
+    "DHGE_swe_focus.txt",
+    "DHGE_hol_focus.txt",
+    "DHGE_bel_focus.txt",
+    "DHGE_por_focus.txt",
+    "DHGE_nor_focus.txt",
+    "DHGE_den_focus.txt",
+    "DHGE_swi_focus.txt",
+    "DHGE_ire_focus.txt",
+    "DHGE_can_focus.txt",
+    "DHGE_ast_focus.txt",
+    "DHGE_raj_focus.txt",
+    "DHGE_saf_focus.txt",
+    "DHGE_nzl_focus.txt",
+    "DHGE_west_nordic_focus.txt",
+    "DHGE_dominions_focus.txt",
+    "DHGE_shared_nordic.txt",
+    "DHGE_shared_commonwealth.txt",
 }
 V22_ZERO_SHORT_TREES = V21_OVERHAUL_TREES - {"DHGE_china_collab_focus.txt"}
 MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
@@ -116,9 +134,12 @@ SGUI_V220_STRICT_FILES = frozenset(
         "DHGE_v3_core_gui.txt",
         "DHGE_v3_med_gui.txt",
         "DHGE_v3_west_gui.txt",
+        # v2.6.0 World Almanac, HoG badge & War-End banner strict dirty-guard GUIs
+        "DHGE_almanac_gui.txt",
+        "DHGE_hog_and_warend_gui.txt",
     }
 )
-SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v300_")
+SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v260_", "DHGE_v300_")
 STATE_DYNMOD_STRICT_FILES = frozenset(
     {
         "DHGE_annexation_modifiers.txt",
@@ -129,6 +150,10 @@ STATE_DYNMOD_STRICT_FILES = frozenset(
         "DHGE_v250_balk_dynmod.txt",
         "DHGE_v250_tur_dynmod.txt",
         "DHGE_v250_raid_dynmod.txt",
+        # v2.6.0 dynamic modifiers (all 11 carry explicit remove_trigger)
+        "DHGE_v260_compliance_dynmod.txt",
+        "DHGE_v260_cw_dynmod.txt",
+        "DHGE_v260_wnord_dynmod.txt",
     }
 )
 ALLOWED_REPLACE_LOC_PATHS = {
@@ -3362,6 +3387,10 @@ def check_mod(
     #       depth-0 subdoctrine key in common/doctrines/subdoctrines/**/*.txt (not a rewards key).
     errors.extend(check_mastery_subdoctrines(mod_dir, dh_dir=dh_dir))
 
+    # 8g-9. [meta-trigger-guard]: forbid multi-thread-unsafe `meta_trigger` in DHGE scripted_triggers,
+    #       DHGE decisions, and War Room scripted_trigger overrides (v2.5.1 CTD regression guard).
+    errors.extend(check_meta_triggers(mod_dir))
+
     return {
         "ok": len(errors) == 0,
         "errors": errors,
@@ -3395,6 +3424,11 @@ RE_IDEO_GROUP_BLOCK = re.compile(
     re.S,
 )
 RE_SUBDOCTRINE_REF = re.compile(r"\bsub_doctrine\s*=\s*([A-Za-z0-9_]+)")
+RE_META_TRIGGER = re.compile(r"\bmeta_trigger\b")
+META_TRIGGER_EXACT_WAR_ROOM = (
+    "common/scripted_triggers/_War_Room_scripted_triggers.txt",
+    "common/scripted_triggers/_War_Room_Operations_Spy_Operations_scripted_triggers.txt",
+)
 
 
 def check_ideology_tokens(mod_dir: Path) -> list[str]:
@@ -3464,6 +3498,40 @@ def check_mastery_subdoctrines(mod_dir: Path, dh_dir: Path | None = None) -> lis
                 if val not in defined_subdocs:
                     hint = " (matches a rewards = { ... } entry, not a subdoctrine ID)" if val in defined_rewards else ""
                     errors.append(f"[mastery-subdoctrine-guard] {rel}:{lineno}: undefined sub_doctrine = {val}{hint}")
+    return errors
+
+
+def check_meta_triggers(mod_dir: Path) -> list[str]:
+    """Reject `meta_trigger` inside DHGE scripted_triggers/decisions and War Room scripted_trigger overrides."""
+    errors: list[str] = []
+    if not mod_dir.is_dir():
+        return errors
+    targets: list[Path] = []
+    seen: set[Path] = set()
+    st_dir = mod_dir / "common" / "scripted_triggers"
+    if st_dir.is_dir():
+        for fp in sorted(st_dir.glob("DHGE_*.txt")):
+            if fp not in seen:
+                seen.add(fp)
+                targets.append(fp)
+    dec_dir = mod_dir / "common" / "decisions"
+    if dec_dir.is_dir():
+        for fp in sorted(dec_dir.rglob("DHGE_*.txt")):
+            if fp not in seen:
+                seen.add(fp)
+                targets.append(fp)
+    for rel in META_TRIGGER_EXACT_WAR_ROOM:
+        fp = mod_dir / rel
+        if fp.is_file() and fp not in seen:
+            seen.add(fp)
+            targets.append(fp)
+    for fp in targets:
+        rel = rel_posix(fp, mod_dir)
+        raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+        for lineno, line in enumerate(raw.splitlines(), 1):
+            code = line.split("#", 1)[0]
+            if RE_META_TRIGGER.search(code):
+                errors.append(f"[meta-trigger-guard] {rel}:{lineno}: forbidden 'meta_trigger' (multi-thread CTD risk)")
     return errors
 
 

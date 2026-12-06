@@ -1,0 +1,277 @@
+# Darkest Hour: Shattered Dawn (v2.6.0) — World Almanac Lazy Click-Sampled Effects
+# Runs ONLY on explicit player clicks (topbar toggle, tab switch, sort toggle, refresh).
+# ZERO on_daily / on_weekly / on_monthly hooks; scratch sorting uses temp_variable only;
+# display arrays are cleared automatically when switching tabs or closing the modal.
+
+DHGE_v260_almanac_clear_arrays = {
+	for_each_scope_loop = {
+		array = DHGE_alm_ind_tags
+		clear_variable = DHGE_alm_row_coal
+	}
+	for_each_scope_loop = {
+		array = DHGE_alm_nav_tags
+		clear_variable = DHGE_alm_row_coal
+	}
+	clear_array = DHGE_alm_ind_tags
+	clear_array = DHGE_alm_mil_tags
+	clear_array = DHGE_alm_nav_tags
+	clear_array = DHGE_alm_se_ids
+	clear_variable = DHGE_alm_pick
+}
+
+DHGE_v260_almanac_refresh_active_tab = {
+	if = {
+		limit = { check_variable = { DHGE_almanac_tab = 2 } }
+		DHGE_v260_almanac_sample_mil = yes
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_almanac_tab = 3 } }
+		DHGE_v260_almanac_sample_nav = yes
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_almanac_tab = 4 } }
+		DHGE_v260_almanac_sample_se = yes
+	}
+	else = {
+		set_variable = { DHGE_almanac_tab = 1 }
+		DHGE_v260_almanac_sample_ind = yes
+	}
+}
+
+# Tab 1: Industry & Economy (Top-10; sort 0=total_fac, 1=civ, 2=mil, 3=coal, 4=money)
+DHGE_v260_almanac_sample_ind = {
+	DHGE_v260_almanac_clear_arrays = yes
+	set_variable = { DHGE_alm_world_nations = 0 }
+	set_variable = { DHGE_alm_world_facs = 0 }
+	set_variable = { DHGE_alm_world_coal = 0 }
+	every_country = {
+		limit = { exists = yes }
+		ROOT = {
+			add_to_variable = { DHGE_alm_world_nations = 1 }
+			add_to_variable = { DHGE_alm_world_facs = PREV.num_of_factories }
+			add_to_variable = { DHGE_alm_world_coal = PREV.resource_produced@coal }
+		}
+	}
+	set_temp_variable = { DHGE_alm_tmp_rank = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { DHGE_alm_tmp_rank < 10 } }
+		set_variable = { DHGE_alm_pick = 0 }
+		set_temp_variable = { DHGE_alm_best_sc = -9999999 }
+		every_country = {
+			limit = {
+				exists = yes
+				NOT = { is_in_array = { ROOT.DHGE_alm_ind_tags = THIS } }
+			}
+			if = { limit = { ROOT = { check_variable = { DHGE_alm_ind_sort = 1 } } } set_temp_variable = { DHGE_alm_sc = num_of_civilian_factories } }
+			else_if = { limit = { ROOT = { check_variable = { DHGE_alm_ind_sort = 2 } } } set_temp_variable = { DHGE_alm_sc = num_of_military_factories } }
+			else_if = { limit = { ROOT = { check_variable = { DHGE_alm_ind_sort = 3 } } } set_temp_variable = { DHGE_alm_sc = resource@coal } }
+			else_if = { limit = { ROOT = { check_variable = { DHGE_alm_ind_sort = 4 } } } set_temp_variable = { DHGE_alm_sc = money } }
+			else = { set_temp_variable = { DHGE_alm_sc = num_of_factories } }
+			if = {
+				limit = { check_variable = { DHGE_alm_sc > DHGE_alm_best_sc } }
+				set_temp_variable = { DHGE_alm_best_sc = DHGE_alm_sc }
+				ROOT = { set_variable = { DHGE_alm_pick = PREV.id } }
+			}
+		}
+		if = {
+			limit = { NOT = { check_variable = { DHGE_alm_pick = 0 } } }
+			var:DHGE_alm_pick = {
+				set_variable = { DHGE_alm_row_coal = resource@coal }
+				add_to_array = { ROOT.DHGE_alm_ind_tags = THIS }
+			}
+			add_to_temp_variable = { DHGE_alm_tmp_rank = 1 }
+		}
+		else = {
+			set_temp_variable = { DHGE_alm_tmp_rank = 10 }
+		}
+	}
+	clear_variable = DHGE_alm_pick
+}
+
+# Tab 2: Military & Wars (Top-10; sort 0=divisions, 1=manpower_k)
+DHGE_v260_almanac_sample_mil = {
+	DHGE_v260_almanac_clear_arrays = yes
+	set_variable = { DHGE_alm_world_nations = 0 }
+	set_variable = { DHGE_alm_world_divs = 0 }
+	set_variable = { DHGE_alm_world_wars = 0 }
+	every_country = {
+		limit = { exists = yes }
+		ROOT = {
+			add_to_variable = { DHGE_alm_world_nations = 1 }
+			add_to_variable = { DHGE_alm_world_divs = PREV.num_divisions }
+		}
+		if = {
+			limit = { has_war = yes }
+			ROOT = { add_to_variable = { DHGE_alm_world_wars = 1 } }
+		}
+	}
+	set_temp_variable = { DHGE_alm_tmp_rank = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { DHGE_alm_tmp_rank < 10 } }
+		set_variable = { DHGE_alm_pick = 0 }
+		set_temp_variable = { DHGE_alm_best_sc = -9999999 }
+		every_country = {
+			limit = {
+				exists = yes
+				NOT = { is_in_array = { ROOT.DHGE_alm_mil_tags = THIS } }
+			}
+			if = { limit = { ROOT = { check_variable = { DHGE_alm_mil_sort = 1 } } } set_temp_variable = { DHGE_alm_sc = manpower_k } }
+			else = { set_temp_variable = { DHGE_alm_sc = num_divisions } }
+			if = {
+				limit = { check_variable = { DHGE_alm_sc > DHGE_alm_best_sc } }
+				set_temp_variable = { DHGE_alm_best_sc = DHGE_alm_sc }
+				ROOT = { set_variable = { DHGE_alm_pick = PREV.id } }
+			}
+		}
+		if = {
+			limit = { NOT = { check_variable = { DHGE_alm_pick = 0 } } }
+			var:DHGE_alm_pick = { add_to_array = { ROOT.DHGE_alm_mil_tags = THIS } }
+			add_to_temp_variable = { DHGE_alm_tmp_rank = 1 }
+		}
+		else = {
+			set_temp_variable = { DHGE_alm_tmp_rank = 10 }
+		}
+	}
+	clear_variable = DHGE_alm_pick
+}
+
+# Tab 3: Naval, Air & Nuclear (Top-10; sort 0=ships, 1=planes, 2=nukes, 3=coal)
+DHGE_v260_almanac_sample_nav = {
+	DHGE_v260_almanac_clear_arrays = yes
+	set_variable = { DHGE_alm_world_ships = 0 }
+	set_variable = { DHGE_alm_world_planes = 0 }
+	set_variable = { DHGE_alm_world_nukes = 0 }
+	set_variable = { DHGE_alm_self_coal = resource@coal }
+	every_country = {
+		limit = { exists = yes }
+		ROOT = {
+			add_to_variable = { DHGE_alm_world_ships = PREV.num_ships }
+			add_to_variable = { DHGE_alm_world_planes = PREV.num_deployed_planes }
+			add_to_variable = { DHGE_alm_world_nukes = PREV.num_of_nukes }
+		}
+	}
+	set_temp_variable = { DHGE_alm_tmp_rank = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { DHGE_alm_tmp_rank < 10 } }
+		set_variable = { DHGE_alm_pick = 0 }
+		set_temp_variable = { DHGE_alm_best_sc = -9999999 }
+		every_country = {
+			limit = {
+				exists = yes
+				NOT = { is_in_array = { ROOT.DHGE_alm_nav_tags = THIS } }
+			}
+			if = { limit = { ROOT = { check_variable = { DHGE_alm_nav_sort = 1 } } } set_temp_variable = { DHGE_alm_sc = num_deployed_planes } }
+			else_if = { limit = { ROOT = { check_variable = { DHGE_alm_nav_sort = 2 } } } set_temp_variable = { DHGE_alm_sc = num_of_nukes } }
+			else_if = { limit = { ROOT = { check_variable = { DHGE_alm_nav_sort = 3 } } } set_temp_variable = { DHGE_alm_sc = resource@coal } }
+			else = { set_temp_variable = { DHGE_alm_sc = num_ships } }
+			if = {
+				limit = { check_variable = { DHGE_alm_sc > DHGE_alm_best_sc } }
+				set_temp_variable = { DHGE_alm_best_sc = DHGE_alm_sc }
+				ROOT = { set_variable = { DHGE_alm_pick = PREV.id } }
+			}
+		}
+		if = {
+			limit = { NOT = { check_variable = { DHGE_alm_pick = 0 } } }
+			var:DHGE_alm_pick = {
+				set_variable = { DHGE_alm_row_coal = resource@coal }
+				add_to_array = { ROOT.DHGE_alm_nav_tags = THIS }
+			}
+			add_to_temp_variable = { DHGE_alm_tmp_rank = 1 }
+		}
+		else = {
+			set_temp_variable = { DHGE_alm_tmp_rank = 10 }
+		}
+	}
+	clear_variable = DHGE_alm_pick
+}
+
+# Tab 4: Era Timeline (Super Events 1..40 using exact verified global flags)
+DHGE_v260_almanac_sample_se = {
+	DHGE_v260_almanac_clear_arrays = yes
+	set_variable = { DHGE_alm_se_fired_cnt = 0 }
+	# Pass 1: Fired Super Events first
+	if = { limit = { has_global_flag = DHGE_se_fired_ger_1 } add_to_array = { DHGE_alm_se_ids = 1 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_ger_2 } add_to_array = { DHGE_alm_se_ids = 2 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_ger_3 } add_to_array = { DHGE_alm_se_ids = 3 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_ger_4 } add_to_array = { DHGE_alm_se_ids = 4 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_ger_5 } add_to_array = { DHGE_alm_se_ids = 5 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_06 } add_to_array = { DHGE_alm_se_ids = 6 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_07 } add_to_array = { DHGE_alm_se_ids = 7 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_08 } add_to_array = { DHGE_alm_se_ids = 8 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_09 } add_to_array = { DHGE_alm_se_ids = 9 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_10 } add_to_array = { DHGE_alm_se_ids = 10 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_11 } add_to_array = { DHGE_alm_se_ids = 11 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_12 } add_to_array = { DHGE_alm_se_ids = 12 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_13 } add_to_array = { DHGE_alm_se_ids = 13 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_14 } add_to_array = { DHGE_alm_se_ids = 14 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_15 } add_to_array = { DHGE_alm_se_ids = 15 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_16 } add_to_array = { DHGE_alm_se_ids = 16 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_17 } add_to_array = { DHGE_alm_se_ids = 17 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_18 } add_to_array = { DHGE_alm_se_ids = 18 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_19 } add_to_array = { DHGE_alm_se_ids = 19 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_20 } add_to_array = { DHGE_alm_se_ids = 20 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_21 } add_to_array = { DHGE_alm_se_ids = 21 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_22 } add_to_array = { DHGE_alm_se_ids = 22 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_23 } add_to_array = { DHGE_alm_se_ids = 23 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_24 } add_to_array = { DHGE_alm_se_ids = 24 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_25 } add_to_array = { DHGE_alm_se_ids = 25 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_26 } add_to_array = { DHGE_alm_se_ids = 26 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_27 } add_to_array = { DHGE_alm_se_ids = 27 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_28 } add_to_array = { DHGE_alm_se_ids = 28 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_29 } add_to_array = { DHGE_alm_se_ids = 29 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_fired_30 } add_to_array = { DHGE_alm_se_ids = 30 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_31_fired } add_to_array = { DHGE_alm_se_ids = 31 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_32_fired } add_to_array = { DHGE_alm_se_ids = 32 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_33_fired } add_to_array = { DHGE_alm_se_ids = 33 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_34_fired } add_to_array = { DHGE_alm_se_ids = 34 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_35_fired } add_to_array = { DHGE_alm_se_ids = 35 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_36_fired } add_to_array = { DHGE_alm_se_ids = 36 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_37_fired } add_to_array = { DHGE_alm_se_ids = 37 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_38_fired } add_to_array = { DHGE_alm_se_ids = 38 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_39_fired } add_to_array = { DHGE_alm_se_ids = 39 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	if = { limit = { has_global_flag = DHGE_se_40_fired } add_to_array = { DHGE_alm_se_ids = 40 } add_to_variable = { DHGE_alm_se_fired_cnt = 1 } }
+	# Pass 2: Dormant Super Events (when filter = 0 / All 40)
+	if = {
+		limit = { NOT = { check_variable = { DHGE_alm_se_filter = 1 } } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_1 } } add_to_array = { DHGE_alm_se_ids = 1 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_2 } } add_to_array = { DHGE_alm_se_ids = 2 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_3 } } add_to_array = { DHGE_alm_se_ids = 3 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_4 } } add_to_array = { DHGE_alm_se_ids = 4 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_ger_5 } } add_to_array = { DHGE_alm_se_ids = 5 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_06 } } add_to_array = { DHGE_alm_se_ids = 6 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_07 } } add_to_array = { DHGE_alm_se_ids = 7 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_08 } } add_to_array = { DHGE_alm_se_ids = 8 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_09 } } add_to_array = { DHGE_alm_se_ids = 9 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_10 } } add_to_array = { DHGE_alm_se_ids = 10 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_11 } } add_to_array = { DHGE_alm_se_ids = 11 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_12 } } add_to_array = { DHGE_alm_se_ids = 12 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_13 } } add_to_array = { DHGE_alm_se_ids = 13 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_14 } } add_to_array = { DHGE_alm_se_ids = 14 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_15 } } add_to_array = { DHGE_alm_se_ids = 15 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_16 } } add_to_array = { DHGE_alm_se_ids = 16 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_17 } } add_to_array = { DHGE_alm_se_ids = 17 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_18 } } add_to_array = { DHGE_alm_se_ids = 18 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_19 } } add_to_array = { DHGE_alm_se_ids = 19 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_20 } } add_to_array = { DHGE_alm_se_ids = 20 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_21 } } add_to_array = { DHGE_alm_se_ids = 21 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_22 } } add_to_array = { DHGE_alm_se_ids = 22 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_23 } } add_to_array = { DHGE_alm_se_ids = 23 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_24 } } add_to_array = { DHGE_alm_se_ids = 24 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_25 } } add_to_array = { DHGE_alm_se_ids = 25 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_26 } } add_to_array = { DHGE_alm_se_ids = 26 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_27 } } add_to_array = { DHGE_alm_se_ids = 27 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_28 } } add_to_array = { DHGE_alm_se_ids = 28 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_29 } } add_to_array = { DHGE_alm_se_ids = 29 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_fired_30 } } add_to_array = { DHGE_alm_se_ids = 30 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_31_fired } } add_to_array = { DHGE_alm_se_ids = 31 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_32_fired } } add_to_array = { DHGE_alm_se_ids = 32 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_33_fired } } add_to_array = { DHGE_alm_se_ids = 33 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_34_fired } } add_to_array = { DHGE_alm_se_ids = 34 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_35_fired } } add_to_array = { DHGE_alm_se_ids = 35 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_36_fired } } add_to_array = { DHGE_alm_se_ids = 36 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_37_fired } } add_to_array = { DHGE_alm_se_ids = 37 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_38_fired } } add_to_array = { DHGE_alm_se_ids = 38 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_39_fired } } add_to_array = { DHGE_alm_se_ids = 39 } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_40_fired } } add_to_array = { DHGE_alm_se_ids = 40 } }
+	}
+}

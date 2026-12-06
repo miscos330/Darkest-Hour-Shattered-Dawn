@@ -1,0 +1,187 @@
+# Darkest Hour: Shattered Dawn v2.6.0 — 50%/80% Compliance Gradual State Integration Decisions
+# Strictly decision-driven via state_target on owned_states (ZERO on_daily polling).
+#   - At compliance >= 50 (compliance > 49.9): establish Semi-Integrated Civil Administration
+#     (applies state dynamic modifier DHGE_v260_semi_integrated_mod with explicit remove_trigger).
+#   - At compliance >= 80 (compliance > 79.9): grant full core status for PP and refresh
+#     Daybreak annexation overextension via DHGE_update_overextension_effect.
+
+DHGE_v260_compliance_cat = {
+	DHGE_v260_semi_integrate_state_dec = {
+		icon = GFX_decision_generic_political_discourse
+		state_target = yes
+		target_array = owned_states
+		target_root_trigger = {
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { is_core_of = ROOT }
+				is_controlled_by = ROOT
+				has_resistance = yes
+				compliance > 49.9
+				NOT = { has_state_flag = DHGE_v260_semi_integrated_flag }
+			}
+		}
+
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				has_resistance = yes
+				compliance > 49.9
+			}
+		}
+
+		visible = {
+			FROM = {
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_v260_semi_integrated_flag }
+			}
+		}
+
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+					has_resistance = no
+					compliance < 40
+				}
+			}
+		}
+
+		cost = 35
+		days_remove = 45
+		fire_only_once = no
+		on_map_mode = map_and_decisions_view
+
+		complete_effect = {
+			add_command_power = -5
+		}
+
+		remove_effect = {
+			FROM = {
+				if = {
+					limit = {
+						is_owned_and_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+						has_resistance = yes
+					}
+					set_state_flag = DHGE_v260_semi_integrated_flag
+					if = {
+						limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod } } }
+						add_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod }
+					}
+					add_resistance = -10
+					custom_effect_tooltip = DHGE_v260_semi_integrate_done_tt
+				}
+			}
+		}
+
+		ai_will_do = {
+			base = 12
+			modifier = {
+				factor = 0
+				has_political_power < 120
+			}
+			modifier = {
+				factor = 0
+				command_power < 20
+			}
+			modifier = {
+				factor = 2
+				FROM = {
+					state_population > 500000
+				}
+			}
+		}
+	}
+
+	DHGE_v260_core_integrate_state_dec = {
+		icon = GFX_decision_generic_nationalism
+		state_target = yes
+		target_array = owned_states
+		target_root_trigger = {
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { is_core_of = ROOT }
+				is_controlled_by = ROOT
+				has_resistance = yes
+				compliance > 79.9
+			}
+		}
+
+		available = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				has_resistance = yes
+				compliance > 79.9
+			}
+		}
+
+		visible = {
+			FROM = {
+				NOT = { is_core_of = ROOT }
+			}
+		}
+
+		cancel_trigger = {
+			FROM = {
+				OR = {
+					NOT = { is_owned_and_controlled_by = ROOT }
+					is_core_of = ROOT
+					compliance < 70
+				}
+			}
+		}
+
+		cost = 75
+		days_remove = 60
+		fire_only_once = no
+		on_map_mode = map_and_decisions_view
+
+		remove_effect = {
+			FROM = {
+				if = {
+					limit = {
+						is_owned_and_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+					}
+					if = {
+						limit = { has_state_flag = DHGE_v260_semi_integrated_flag }
+						ROOT = { add_political_power = 20 }
+					}
+					add_core_of = ROOT
+					clr_state_flag = DHGE_v260_semi_integrated_flag
+					if = {
+						limit = { has_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod } }
+						remove_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod }
+					}
+					custom_effect_tooltip = DHGE_v260_core_integrate_done_tt
+				}
+			}
+			ROOT = {
+				DHGE_update_overextension_effect = yes
+			}
+		}
+
+		ai_will_do = {
+			base = 25
+			modifier = {
+				factor = 0
+				has_political_power < 150
+			}
+			modifier = {
+				factor = 2
+				check_variable = { DHGE_overext_tier > 0 }
+			}
+			modifier = {
+				factor = 1.5
+				FROM = { has_state_flag = DHGE_v260_semi_integrated_flag }
+			}
+		}
+	}
+}

@@ -1,0 +1,174 @@
+# Darkest Hour: Shattered Dawn (v2.6.0) — World Almanac & 4-Tab Campaign Ledger Scripted GUI
+# Strict 1.20 hygiene: dirty = DHGE_almanac_dirty, ai_enabled = { always = no },
+# 0 click_to_front = yes, 0 shortcut = "ESCAPE", 0 direct GUI log =, lazy click-sampled only!
+
+scripted_gui = {
+	DHGE_almanac_topbar_entry = {
+		context_type = player_context
+		window_name = "DHGE_almanac_topbar_entry"
+		parent_window_token = top_bar
+		dirty = DHGE_almanac_dirty
+
+		visible = {
+			is_ai = no
+		}
+
+		effects = {
+			DHGE_almanac_topbar_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_almanac_open = 1 } }
+					set_variable = { DHGE_almanac_open = 0 }
+					DHGE_v260_almanac_clear_arrays = yes
+				}
+				else = {
+					if = {
+						limit = { NOT = { check_variable = { DHGE_almanac_tab > 0 } } }
+						set_variable = { DHGE_almanac_tab = 1 }
+					}
+					set_variable = { DHGE_almanac_open = 1 }
+					DHGE_v260_almanac_refresh_active_tab = yes
+				}
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	DHGE_almanac_window = {
+		context_type = player_context
+		window_name = "DHGE_almanac_window"
+		dirty = DHGE_almanac_dirty
+
+		visible = {
+			is_ai = no
+			check_variable = { DHGE_almanac_open = 1 }
+		}
+
+		dynamic_lists = {
+			DHGE_alm_ind_grid = {
+				array = DHGE_alm_ind_tags
+				index = DHGE_alm_rank_i
+				value = v
+				change_scope = yes
+				entry_container = DHGE_alm_ind_entry
+			}
+			DHGE_alm_mil_grid = {
+				array = DHGE_alm_mil_tags
+				index = DHGE_alm_rank_i
+				value = v
+				change_scope = yes
+				entry_container = DHGE_alm_mil_entry
+			}
+			DHGE_alm_nav_grid = {
+				array = DHGE_alm_nav_tags
+				index = DHGE_alm_rank_i
+				value = v
+				change_scope = yes
+				entry_container = DHGE_alm_nav_entry
+			}
+			DHGE_alm_se_grid = {
+				array = DHGE_alm_se_ids
+				index = DHGE_alm_se_i
+				value = v
+				change_scope = no
+				entry_container = DHGE_alm_se_entry
+			}
+		}
+
+		effects = {
+			DHGE_alm_close_btn_click = {
+				set_variable = { DHGE_almanac_open = 0 }
+				DHGE_v260_almanac_clear_arrays = yes
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+			}
+			DHGE_alm_refresh_btn_click = {
+				DHGE_v260_almanac_refresh_active_tab = yes
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+			}
+			DHGE_alm_tab_1_btn_click = {
+				set_variable = { DHGE_almanac_tab = 1 }
+				DHGE_v260_almanac_refresh_active_tab = yes
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+			}
+			DHGE_alm_tab_2_btn_click = {
+				set_variable = { DHGE_almanac_tab = 2 }
+				DHGE_v260_almanac_refresh_active_tab = yes
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+			}
+			DHGE_alm_tab_3_btn_click = {
+				set_variable = { DHGE_almanac_tab = 3 }
+				DHGE_v260_almanac_refresh_active_tab = yes
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+			}
+			DHGE_alm_tab_4_btn_click = {
+				set_variable = { DHGE_almanac_tab = 4 }
+				DHGE_v260_almanac_refresh_active_tab = yes
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+			}
+			DHGE_alm_sort_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_almanac_tab = 1 } }
+					add_to_variable = { DHGE_alm_ind_sort = 1 }
+					if = {
+						limit = { check_variable = { DHGE_alm_ind_sort > 4 } }
+						set_variable = { DHGE_alm_ind_sort = 0 }
+					}
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_almanac_tab = 2 } }
+					if = {
+						limit = { check_variable = { DHGE_alm_mil_sort = 1 } }
+						set_variable = { DHGE_alm_mil_sort = 0 }
+					}
+					else = {
+						set_variable = { DHGE_alm_mil_sort = 1 }
+					}
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_almanac_tab = 3 } }
+					add_to_variable = { DHGE_alm_nav_sort = 1 }
+					if = {
+						limit = { check_variable = { DHGE_alm_nav_sort > 3 } }
+						set_variable = { DHGE_alm_nav_sort = 0 }
+					}
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_almanac_tab = 4 } }
+					if = {
+						limit = { check_variable = { DHGE_alm_se_filter = 1 } }
+						set_variable = { DHGE_alm_se_filter = 0 }
+					}
+					else = {
+						set_variable = { DHGE_alm_se_filter = 1 }
+					}
+				}
+				DHGE_v260_almanac_refresh_active_tab = yes
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+			}
+			DHGE_alm_se_replay_btn_click = {
+				set_variable = { DHGE_almanac_open = 0 }
+				DHGE_v260_almanac_clear_arrays = yes
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+				set_variable = { DHGE_se_gallery_idx = v }
+				set_variable = { DHGE_se_id = v }
+				set_variable = { DHGE_se_manual_preview = 1 }
+				set_variable = { DHGE_se_active = 1 }
+				add_to_variable = { DHGE_se_dirty = 1 }
+			}
+		}
+
+		triggers = {
+			DHGE_alm_ind_panel_visible = { check_variable = { DHGE_almanac_tab = 1 } }
+			DHGE_alm_mil_panel_visible = { check_variable = { DHGE_almanac_tab = 2 } }
+			DHGE_alm_nav_panel_visible = { check_variable = { DHGE_almanac_tab = 3 } }
+			DHGE_alm_se_panel_visible = { check_variable = { DHGE_almanac_tab = 4 } }
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+}

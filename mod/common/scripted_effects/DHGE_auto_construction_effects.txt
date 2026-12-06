@@ -1,12 +1,14 @@
 # Automation Hub v3 — Auto-Construction Maximizer (Phase 2)
 # Building IDs (verified against DH 1.1.1.6 common/buildings/00_buildings.txt):
 #   1 = industrial_complex (4000)         2 = arms_factory (3200)
-#   3 = infrastructure (3000)             4 = energy_infrastructure (12000, keystone)
-#   5 = industrial_infrastructure (12000) 6 = synthetic_refinery (5400)
+#   3 = infrastructure (3000)             4 = energy_infrastructure (4800, keystone)
+#   5 = industrial_infrastructure (4800)  6 = synthetic_refinery (5400)
 #   7 = dockyard (2000, coastal)          8 = fuel_silo (3700)
 #   9 = anti_air_building (1000)         10 = radar_station (3375)
 #  11 = air_base (1800)                  12 = rail_way upgrade (450, via build_railway)
 #  13 = CIV -> MIL conversion (2400 base_cost_conversion)
+#  14 = hydro_power (2400, non-shared energy reduction)
+#  15 = commercial_nuclear_reactor (35000, keystone, DLC/SP gated)
 #
 # Key v3 upgrades:
 #   - True DH energy speed: 0.8 + 1.2 * energy_ratio (01_DH.lua:95,98)
@@ -187,12 +189,12 @@ DHGE_ac_pick_best_state_effect = {
 				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
 				ROOT = {
 					set_variable = { DHGE_ac_picked_state = PREV.id }
-					set_variable = { DHGE_ac_picked_cost = 12000 }
+					set_variable = { DHGE_ac_picked_cost = 4800 }
 				}
 			}
 		}
 	}
-	# 5: industrial_infrastructure (12,000 IC keystone: strictly >=25 strategic resources & infra >=4)
+	# 5: industrial_infrastructure (4,800 IC keystone: strictly >=25 strategic resources & infra >=4)
 	else_if = {
 		limit = {
 			check_variable = { DHGE_ac_want_btype = 5 }
@@ -222,7 +224,7 @@ DHGE_ac_pick_best_state_effect = {
 				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
 				ROOT = {
 					set_variable = { DHGE_ac_picked_state = PREV.id }
-					set_variable = { DHGE_ac_picked_cost = 12000 }
+					set_variable = { DHGE_ac_picked_cost = 4800 }
 				}
 			}
 		}
@@ -433,6 +435,70 @@ DHGE_ac_pick_best_state_effect = {
 			}
 		}
 	}
+	# 14: hydro_power (2,400 IC, state_max = 2, non-shared slot; -15% local energy consumption)
+	else_if = {
+		limit = { check_variable = { DHGE_ac_want_btype = 14 } }
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				can_construct_building = hydro_power
+				free_building_slots = { building = hydro_power size > 0 include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = industrial_complex_level }
+			add_to_temp_variable = { DHGE_ac_sc = arms_factory_level }
+			multiply_temp_variable = { DHGE_ac_sc = 4 }
+			add_to_temp_variable = { DHGE_ac_sc = infrastructure_level }
+			if = { limit = { days_since_last_strategic_bombing < 30 } subtract_from_temp_variable = { DHGE_ac_sc = 30 } }
+			if = {
+				limit = {
+					check_variable = { var = DHGE_ac_sc value = 16 compare = greater_than_or_equals }
+					check_variable = { DHGE_ac_sc > DHGE_ac_best_sc }
+				}
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 2400 }
+				}
+			}
+		}
+	}
+	# 15: commercial_nuclear_reactor (35,000 IC keystone, shared slot, DLC/SP gated via can_construct_building)
+	else_if = {
+		limit = {
+			check_variable = { DHGE_ac_want_btype = 15 }
+			check_variable = { DHGE_ac_keystone_enabled = 1 }
+			check_variable = { var = DHGE_ac_batch_civs value = 10 compare = greater_than_or_equals }
+			check_variable = { num_of_civilian_factories > 30 }
+		}
+		every_owned_state = {
+			limit = {
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other1 = PREV.id } } }
+				NOT = { ROOT = { check_variable = { DHGE_ac_tmp_other2 = PREV.id } } }
+				check_variable = { var = infrastructure_level value = 4 compare = greater_than_or_equals }
+				can_construct_building = commercial_nuclear_reactor
+				free_building_slots = { building = commercial_nuclear_reactor size > 0 include_locked = no include_constructions = yes }
+			}
+			set_temp_variable = { DHGE_ac_sc = industrial_complex_level }
+			add_to_temp_variable = { DHGE_ac_sc = arms_factory_level }
+			if = { limit = { days_since_last_strategic_bombing < 30 } subtract_from_temp_variable = { DHGE_ac_sc = 15 } }
+			if = {
+				limit = {
+					check_variable = { var = DHGE_ac_sc value = 10 compare = greater_than_or_equals }
+					check_variable = { DHGE_ac_sc > DHGE_ac_best_sc }
+				}
+				set_temp_variable = { DHGE_ac_best_sc = DHGE_ac_sc }
+				ROOT = {
+					set_variable = { DHGE_ac_picked_state = PREV.id }
+					set_variable = { DHGE_ac_picked_cost = 35000 }
+				}
+			}
+		}
+	}
 }
 
 # Dynamic Closed-Loop Inflection & Manual Preset Project Selector
@@ -448,6 +514,19 @@ DHGE_ac_select_project_effect = {
 		if = {
 			limit = { check_variable = { DHGE_sig_energy_crisis = 1 } check_variable = { DHGE_ac_rot = 0 } }
 			set_temp_variable = { DHGE_ac_want_btype = 4 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_sig_energy_crisis = 1 } check_variable = { DHGE_ac_rot = 5 } }
+			set_temp_variable = { DHGE_ac_want_btype = 14 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { DHGE_sig_energy_crisis = 1 }
+				check_variable = { DHGE_ac_keystone_enabled = 1 }
+				check_variable = { num_of_civilian_factories > 30 }
+				check_variable = { DHGE_ac_rot = 4 }
+			}
+			set_temp_variable = { DHGE_ac_want_btype = 15 }
 		}
 		else_if = {
 			limit = { check_variable = { DHGE_sig_air_threat = 1 } check_variable = { DHGE_ac_rot = 1 } }
@@ -518,8 +597,10 @@ DHGE_ac_select_project_effect = {
 	else_if = {
 		limit = { check_variable = { DHGE_ac_preset = 1 } }
 		if = { limit = { check_variable = { DHGE_ac_rot = 1 } } set_temp_variable = { DHGE_ac_want_btype = 3 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 2 } } set_temp_variable = { DHGE_ac_want_btype = 14 } }
 		else_if = { limit = { check_variable = { DHGE_ac_rot = 3 } } set_temp_variable = { DHGE_ac_want_btype = 4 } }
 		else_if = { limit = { check_variable = { DHGE_ac_rot = 4 } } set_temp_variable = { DHGE_ac_want_btype = 5 } }
+		else_if = { limit = { check_variable = { DHGE_ac_rot = 5 } check_variable = { num_of_civilian_factories > 30 } } set_temp_variable = { DHGE_ac_want_btype = 15 } }
 		else = { set_temp_variable = { DHGE_ac_want_btype = 1 } }
 	}
 	else_if = {
@@ -659,6 +740,14 @@ DHGE_ac_queue_native_building_effect = {
 				else_if = {
 					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 11 } } }
 					add_building_construction = { type = air_base level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 14 } } }
+					add_building_construction = { type = hydro_power level = 1 instant_build = no }
+				}
+				else_if = {
+					limit = { ROOT = { check_variable = { DHGE_ac_q_btype = 15 } } }
+					add_building_construction = { type = commercial_nuclear_reactor level = 1 instant_build = no }
 				}
 			}
 		}
@@ -855,6 +944,8 @@ DHGE_ac_compute_btype_spd_effect = {
 	if = { limit = { check_variable = { DHGE_ac_cur_bt = 1 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_industrial_complex_factor } }
 	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 2 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_arms_factory_factor } }
 	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 3 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_infrastructure_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 4 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_energy_infrastructure_factor } }
+	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 5 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_industrial_infrastructure_factor } }
 	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 6 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_synthetic_refinery_factor } }
 	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 7 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_dockyard_factor } }
 	else_if = { limit = { check_variable = { DHGE_ac_cur_bt = 9 } } add_to_temp_variable = { DHGE_ac_bspd = modifier@production_speed_anti_air_building_factor } }

@@ -2811,7 +2811,7 @@ class TestV230IntegrationGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         reg = json.loads((repo / "tools" / "tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.5.1")
+        self.assertEqual(reg["mod_version"], "v2.6.0")
         self.assertIn("mod/common/country_tags/DHGE_v230_expansion_tags.txt", reg["sources"])
         summary = reg["summary"]
         self.assertEqual(summary["dhge_v230_expansion_static"], 49)
@@ -2852,8 +2852,8 @@ class TestV230IntegrationGates(unittest.TestCase):
             "DHGE_sa_focus.txt",
             "DHGE_red_focus.txt",
         }
-        self.assertEqual(len(V21_OVERHAUL_TREES), 32)
-        self.assertEqual(len(V22_ZERO_SHORT_TREES), 31)
+        self.assertEqual(len(V21_OVERHAUL_TREES), 49)
+        self.assertEqual(len(V22_ZERO_SHORT_TREES), 48)
         self.assertTrue(v230_trees.issubset(V21_OVERHAUL_TREES))
         self.assertTrue(v230_trees.issubset(V22_ZERO_SHORT_TREES))
         self.assertIn("DHGE_v230_governance_modifiers.txt", STATE_DYNMOD_STRICT_FILES)
@@ -2945,9 +2945,9 @@ class TestV230IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.1")
+        self.assertEqual(bsr.VERSION, "2.6.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.5.1"', desc)
+        self.assertIn('version="2.6.0"', desc)
         for fp in (repo / "mod").rglob("*.txt"):
             nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
@@ -3181,9 +3181,9 @@ class TestV240IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.1")
+        self.assertEqual(bsr.VERSION, "2.6.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.5.1"', desc)
+        self.assertIn('version="2.6.0"', desc)
 
         for rel in (
             "mod/localisation/english/DHGE_cosmetic_l_english.yml",
@@ -3198,7 +3198,8 @@ class TestV240IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             text = raw[3:].decode("utf-8")
-            self.assertIn("v2.5.1", text, f"Missing v2.5.1 banner in {rel}")
+            self.assertIn("v2.6.0", text, f"Missing v2.6.0 banner in {rel}")
+            self.assertNotIn("v2.5.1", text, f"Stale v2.5.1 banner in {rel}")
             self.assertNotIn("v2.5.0", text, f"Stale v2.5.0 banner in {rel}")
             self.assertNotIn("v2.4.1", text, f"Stale v2.4.1 banner in {rel}")
             self.assertNotIn("v2.4.0", text, f"Stale v2.4.0 banner in {rel}")
@@ -3461,14 +3462,15 @@ class TestV241FixGates(unittest.TestCase):
         from pdx_parser import children_of, get_nodes, parse_text
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.1")
+        self.assertEqual(bsr.VERSION, "2.6.0")
         desc = (repo / "mod/descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.5.1"', desc)
+        self.assertIn('version="2.6.0"', desc)
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.5.1", txt, f"Missing v2.5.1 in {rel}")
+            self.assertIn("v2.6.0", txt, f"Missing v2.6.0 in {rel}")
+            self.assertNotIn("v2.5.1", txt, f"Stale v2.5.1 in {rel}")
             self.assertNotIn("v2.5.0", txt, f"Stale v2.5.0 in {rel}")
             self.assertNotIn("v2.4.1", txt, f"Stale v2.4.1 in {rel}")
             self.assertNotIn("v2.4.0", txt, f"Stale v2.4.0 in {rel}")
@@ -3850,12 +3852,12 @@ class TestV250IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.1")
-        self.assertIn('version="2.5.1"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "2.6.0")
+        self.assertIn('version="2.6.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.5.1")
+        self.assertEqual(reg["mod_version"], "v2.6.0")
         credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v2.5.1`)", credits_txt)
+        self.assertIn("## Current Release Status (`v2.6.0`)", credits_txt)
         jap_ev = (repo / "mod/events/DHGE_jap_v13_events.txt").read_text(encoding="utf-8")
         self.assertIn("name = DHGE_jap_v13.22.opt_d", jap_ev)
         self.assertNotIn("name = DHGE_jap_v13.22.d", jap_ev)
@@ -3863,7 +3865,8 @@ class TestV250IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.5.1", txt, f"Missing v2.5.1 in {rel}")
+            self.assertIn("v2.6.0", txt, f"Missing v2.6.0 in {rel}")
+            self.assertNotIn("v2.5.1", txt, f"Stale v2.5.1 in {rel}")
             self.assertNotIn("v2.5.0", txt, f"Stale v2.5.0 in {rel}")
             self.assertNotIn("v2.4.1", txt, f"Stale v2.4.1 in {rel}")
 
@@ -4114,16 +4117,362 @@ class TestV251HotfixGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.1")
-        self.assertIn('version="2.5.1"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "2.6.0")
+        self.assertIn('version="2.6.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.5.1")
+        self.assertEqual(reg["mod_version"], "v2.6.0")
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.5.1", txt)
+            self.assertIn("v2.6.0", txt)
+            self.assertNotIn("v2.5.1", txt)
             self.assertNotIn("v2.5.0", txt)
+
+
+class TestV260IntegrationGates(unittest.TestCase):
+    """v2.6.0 integration gates: shell TAGs, sub-ideology GFX, Wave-2 counts, endonyms, inlay windows, loc brackets, meta_trigger."""
+
+    ACTIVE_VERSION_YMLS = (
+        "mod/localisation/english/DHGE_cosmetic_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_redux_ui_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_redux_ui_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_startup_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_startup_l_simp_chinese.yml",
+        "mod/localisation/english/replace/zzz_DHGE_frontend_replace_l_english.yml",
+        "mod/localisation/simp_chinese/replace/zzz_DHGE_frontend_replace_l_simp_chinese.yml",
+    )
+
+    V260_OVERHAUL_TREES = (
+        "DHGE_swe_focus.txt",
+        "DHGE_hol_focus.txt",
+        "DHGE_bel_focus.txt",
+        "DHGE_por_focus.txt",
+        "DHGE_nor_focus.txt",
+        "DHGE_den_focus.txt",
+        "DHGE_swi_focus.txt",
+        "DHGE_ire_focus.txt",
+        "DHGE_can_focus.txt",
+        "DHGE_ast_focus.txt",
+        "DHGE_raj_focus.txt",
+        "DHGE_saf_focus.txt",
+        "DHGE_nzl_focus.txt",
+        "DHGE_west_nordic_focus.txt",
+        "DHGE_dominions_focus.txt",
+        "DHGE_shared_nordic.txt",
+        "DHGE_shared_commonwealth.txt",
+    )
+
+    def test_v260_shell_tags_have_at_least_3_characters(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        reg = json.loads((repo / "tools" / "tag_registry.json").read_text(encoding="utf-8"))
+        v230_tags = sorted(k for k, v in reg["static_tags"].items() if v.get("source") == "dhge_v230" and v.get("status") == "active")
+        v220_tags = sorted(k for k, v in reg["static_tags"].items() if v.get("source") == "dhge_v220" and v.get("status") == "active")
+        self.assertEqual(len(v230_tags), 49)
+        self.assertEqual(len(v220_tags), 17)
+
+        hc_dir = repo / "mod" / "history" / "countries"
+        failures: list[str] = []
+        for tag in v230_tags + v220_tags:
+            matches = sorted(list(hc_dir.glob(f"{tag} - *.txt")) + list(hc_dir.glob(f"{tag}-*.txt")))
+            if not matches:
+                failures.append(f"{tag}: missing history file")
+                continue
+            nc = re.sub(r"#[^\n]*", "", matches[0].read_text(encoding="utf-8-sig", errors="replace"))
+            cnt = len(re.findall(r"(?m)^\s*recruit_character\s*=\s*[A-Za-z0-9_]+", nc))
+            if cnt < 3:
+                failures.append(f"{tag}: only {cnt} recruit_character (< 3)")
+        self.assertEqual(failures, [], f"Empty/underfilled shell TAGs: {failures}")
+
+    def test_v260_subideology_gfx_88_of_88_coverage(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        sub_gfx = repo / "mod" / "interface" / "DHGE_subideologies.gfx"
+        self.assertTrue(sub_gfx.is_file(), "Missing mod/interface/DHGE_subideologies.gfx")
+        alias_names = re.findall(r'name\s*=\s*"(GFX_ideology_[^"]+)"', sub_gfx.read_text(encoding="utf-8-sig"))
+        self.assertEqual(len(alias_names), len(set(alias_names)), "Duplicate spriteType in DHGE_subideologies.gfx")
+        self.assertGreaterEqual(len(alias_names), 49)
+
+        standalone = repo / "release_standalone" / "ShatteredDawn"
+        ideo_fp = standalone / "common" / "ideologies" / "00_ideologies.txt"
+        if ideo_fp.is_file():
+            it = re.sub(r"#[^\n]*", "", ideo_fp.read_text(encoding="utf-8-sig", errors="replace"))
+            subideos: set[str] = set()
+            for m in re.finditer(r"\btypes\s*=\s*\{", it):
+                pos, depth = m.end(), 1
+                while pos < len(it) and depth > 0:
+                    ch = it[pos]
+                    if ch == "{":
+                        depth += 1
+                    elif ch == "}":
+                        depth -= 1
+                    elif depth == 1:
+                        km = re.match(r"([A-Za-z0-9_]+)\s*=\s*\{", it[pos:])
+                        if km:
+                            subideos.add(km.group(1))
+                            pos += km.end() - 1
+                            depth += 1
+                    pos += 1
+            self.assertEqual(len(subideos), 88, f"Expected 88 sub-ideologies, found {len(subideos)}")
+            sprites: set[str] = set()
+            for root in (repo / "mod", standalone):
+                for gfp in (root / "interface").rglob("*.gfx"):
+                    gt = gfp.read_text(encoding="utf-8-sig", errors="replace")
+                    sprites.update(re.findall(r'name\s*=\s*"(GFX_ideology_[^"]+)"', gt))
+            missing = sorted(s for s in subideos if f"GFX_ideology_{s}" not in sprites)
+            self.assertEqual(missing, [], f"Missing GFX_ideology_* sprites: {missing}")
+
+    def test_v260_wave2_counts_and_raid_aliases(self) -> None:
+        import re
+        from pdx_parser import children_of, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        standalone = repo / "release_standalone" / "ShatteredDawn"
+
+        ag_fp = repo / "mod/common/intelligence_agencies/DHGE_v260_agencies.txt"
+        ag_cnt = sum(1 for n in parse_file(ag_fp) if n.key == "intelligence_agency" and isinstance(n.value, list))
+        self.assertGreaterEqual(ag_cnt, 72)
+
+        op_fp = repo / "mod/common/operations/DHGE_v260_operations.txt"
+        op_cnt = sum(1 for n in parse_file(op_fp) if n.key and isinstance(n.value, list))
+        self.assertGreaterEqual(op_cnt, 16)
+
+        mio_dir = repo / "mod/common/military_industrial_organization/organizations"
+        mio_usa = sum(1 for n in parse_file(mio_dir / "DHGE_major_mios.txt") if n.key and isinstance(n.value, list))
+        mio_w1 = sum(1 for n in parse_file(mio_dir / "DHGE_v250_mios_wave1.txt") if n.key and isinstance(n.value, list))
+        mio_w2 = sum(1 for n in parse_file(mio_dir / "DHGE_v260_mios_wave2.txt") if n.key and isinstance(n.value, list))
+        self.assertEqual(mio_usa, 6)
+        self.assertEqual(mio_w1, 54)
+        self.assertGreaterEqual(mio_w2, 33)
+        self.assertGreaterEqual(mio_usa + mio_w1 + mio_w2, 93)
+
+        sp_dir = repo / "mod/common/special_projects/projects"
+        sp_cnt = sum(
+            1
+            for p in sorted(sp_dir.glob("DHGE_*.txt"))
+            for n in parse_file(p)
+            if n.key and isinstance(n.value, list)
+        )
+        self.assertGreaterEqual(sp_cnt, 15)
+
+        raid_ids: set[str] = set()
+        for rfp in sorted((repo / "mod/common/raids").glob("*.txt")):
+            for n in parse_file(rfp):
+                if n.key == "types" and isinstance(n.value, list):
+                    for ch in children_of(n):
+                        if ch.key and isinstance(ch.value, list):
+                            raid_ids.add(ch.key)
+        self.assertGreaterEqual(len(raid_ids), 13)
+        if (standalone / "common/raids").is_dir():
+            for rfp in sorted((standalone / "common/raids").glob("*.txt")):
+                for n in parse_file(rfp):
+                    if n.key == "types" and isinstance(n.value, list):
+                        for ch in children_of(n):
+                            if ch.key and isinstance(ch.value, list):
+                                raid_ids.add(ch.key)
+            self.assertGreaterEqual(len(raid_ids), 14)
+
+        mil_gfx = (repo / "mod/interface/DHGE_v250_mil.gfx").read_text(encoding="utf-8")
+        for rid in ("dhge_raid_bruneval", "dhge_raid_tirpitz", "dhge_raid_coastal_commando", "dhge_raid_supply_hub"):
+            self.assertIn(f'name = "GFX_raid_type_icon_{rid}"', mil_gfx)
+
+        htd_txt = (repo / "mod/common/scripted_effects/DHGE_v240_htd_effects.txt").read_text(encoding="utf-8-sig")
+        htd_ids = {int(x) for x in re.findall(r"add_to_array\s*=\s*\{\s*DHGE_htd_list\s*=\s*(\d+)\s*\}", htd_txt)}
+        self.assertGreaterEqual(len(htd_ids), 52)
+        self.assertTrue(set(range(1, 53)).issubset(htd_ids))
+
+    def test_v260_endonyms_state_provinces_and_exclusions(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        standalone = repo / "release_standalone" / "ShatteredDawn"
+        end_fp = repo / "mod/common/scripted_effects/DHGE_v260_endonyms_effects.txt"
+        raw = end_fp.read_bytes()
+        self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), "DHGE_v260_endonyms_effects.txt must be UTF-8 NO-BOM")
+        txt = raw.decode("utf-8")
+
+        # Verify PRU (Peru) is NOT inside Germanic (# DE) classifier; PRS (Prussia) is used instead.
+        m_de = re.search(r"limit\s*=\s*\{([^\n]+)\}\s*\n\s*set_temp_variable\s*=\s*\{\s*DHGE_endo_grp\s*=\s*1\s*\}", txt)
+        self.assertIsNotNone(m_de)
+        self.assertNotIn("original_tag = PRU", m_de.group(1))
+        self.assertIn("original_tag = PRS", m_de.group(1))
+
+        cur_state: int | None = None
+        pairs: set[tuple[int, int]] = set()
+        for line in txt.splitlines():
+            code = line.split("#", 1)[0]
+            sm = re.search(r"\bstate\s*=\s*(\d+)\b", code)
+            if sm:
+                cur_state = int(sm.group(1))
+            pm = re.search(r"set_province_name\s*=\s*\{\s*id\s*=\s*(\d+)", code)
+            if pm:
+                self.assertIsNotNone(cur_state, f"set_province_name outside state= block: {line}")
+                pairs.add((cur_state, int(pm.group(1))))
+
+        self.assertGreaterEqual(len(pairs), 217)
+        provs = {p for _, p in pairs}
+        self.assertNotIn(3151, provs, "Leningrad (3151) must be excluded from dynamic endonyms")
+        self.assertNotIn(3529, provs, "Stalingrad (3529) must be excluded from dynamic endonyms")
+
+        states_dir = standalone / "history" / "states"
+        if states_dir.is_dir():
+            state_provs: dict[int, set[int]] = {}
+            for base_dir in (states_dir, repo / "mod" / "history" / "states"):
+                if not base_dir.is_dir():
+                    continue
+                for sf in base_dir.glob("*.txt"):
+                    st = re.sub(r"#[^\n]*", "", sf.read_text(encoding="utf-8-sig", errors="replace"))
+                    idm = re.search(r"\bid\s*=\s*(\d+)", st)
+                    pm = re.search(r"\bprovinces\s*=\s*\{([^}]*)\}", st, re.S)
+                    if idm and pm:
+                        state_provs[int(idm.group(1))] = {int(x) for x in re.findall(r"\d+", pm.group(1))}
+            bad = sorted((s, p) for s, p in pairs if s not in state_provs or p not in state_provs[s])
+            self.assertEqual(bad, [], f"Invalid (state_id, prov_id) pairs in endonyms: {bad}")
+
+    def test_v260_eng_fra_inlay_windows_mounted(self) -> None:
+        import re
+        from pdx_parser import check_brace_balance, children_of, first_scalar, get_nodes, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        inlay_fp = repo / "mod/common/focus_inlay_windows/DHGE_eng_fra_inlay.txt"
+        gui_fp = repo / "mod/interface/DHGE_eng_fra_inlay.gui"
+        self.assertTrue(inlay_fp.is_file(), "Missing DHGE_eng_fra_inlay.txt")
+        self.assertTrue(gui_fp.is_file(), "Missing DHGE_eng_fra_inlay.gui")
+
+        for fp in (inlay_fp, gui_fp):
+            raw = fp.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"Unexpected BOM in {fp.name}")
+            ok, errs = check_brace_balance(raw.decode("utf-8"))
+            self.assertTrue(ok, f"Unbalanced braces in {fp.name}: {errs}")
+
+        inlay_nodes = {n.key: children_of(n) for n in parse_file(inlay_fp) if n.key and isinstance(n.value, list)}
+        gui_txt = gui_fp.read_text(encoding="utf-8")
+        self.assertNotRegex(re.sub(r"#[^\n]*", "", gui_txt), r"\bclick_to_front\s*=\s*yes\b")
+        self.assertNotIn("ESCAPE", re.sub(r"#[^\n]*", "", gui_txt))
+
+        for nf_name, win_id, gui_name in (
+            ("DHGE_eng_focus.txt", "DHGE_eng_cabinet_inlay_window", "DHGE_eng_cabinet_inlay_ui"),
+            ("DHGE_fra_focus.txt", "DHGE_fra_cabinet_inlay_window", "DHGE_fra_cabinet_inlay_ui"),
+        ):
+            self.assertIn(win_id, inlay_nodes)
+            self.assertEqual(first_scalar(inlay_nodes[win_id], "window_name"), gui_name)
+            self.assertEqual(first_scalar(inlay_nodes[win_id], "internal"), "yes")
+            self.assertIn(f'name = "{gui_name}"', gui_txt)
+
+            nf_nodes = parse_file(repo / "mod/common/national_focus" / nf_name)
+            mounted_ids = []
+            for tn in nf_nodes:
+                if tn.key == "focus_tree" and isinstance(tn.value, list):
+                    for iw in get_nodes(children_of(tn), "inlay_window"):
+                        mounted_ids.append(first_scalar(children_of(iw), "id"))
+            self.assertIn(win_id, mounted_ids, f"{nf_name} does not mount {win_id}")
+
+    def test_v260_loc_no_invalid_brackets_and_bom(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        defined_sloc: set[str] = set()
+        for sfp in (repo / "mod/common/scripted_localisation").glob("*.txt"):
+            st = re.sub(r"#[^\n]*", "", sfp.read_text(encoding="utf-8-sig", errors="replace"))
+            defined_sloc.update(re.findall(r"\bname\s*=\s*([A-Za-z0-9_]+)", st))
+
+        valid_var_re = re.compile(
+            r"^\[\?(?:(?:Root|ROOT|This|THIS|From|FROM|Prev|PREV)\.)?[A-Za-z0-9_]+(?:\.(?:Get[A-Za-z]+))?(?:\|[%+\-=*0-9A-Za-z]+)?\]$"
+        )
+        valid_scope_re = re.compile(
+            r"^\[(?:(?:Root|ROOT|This|THIS|From|FROM|Prev|PREV|[A-Z0-9]{3})\.)?([A-Za-z0-9_]+)\]$"
+        )
+        builtin_methods = {"leader_name_two", "leader_title_two"}
+
+        bad: list[str] = []
+        yml_files = []
+        for lang in ("english", "simp_chinese"):
+            yml_files.extend(sorted((repo / "mod/localisation" / lang).glob(f"DHGE_v260_*_l_{lang}.yml")))
+        self.assertGreaterEqual(len(yml_files), 10)
+
+        for yfp in yml_files:
+            raw = yfp.read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {yfp.name}")
+            txt = raw[3:].decode("utf-8")
+            for lineno, line in enumerate(txt.splitlines(), 1):
+                m = re.match(r'^\s*[A-Za-z0-9_.\-]+:\d*\s*"(.*)"\s*(?:#.*)?$', line)
+                if not m:
+                    continue
+                val = m.group(1)
+                if val.count("[") != val.count("]"):
+                    bad.append(f"{yfp.name}:{lineno}: unbalanced brackets")
+                    continue
+                for tok in re.findall(r"\[[^\]]*\]", val):
+                    if valid_var_re.match(tok):
+                        continue
+                    sm = valid_scope_re.match(tok)
+                    if sm:
+                        fn = sm.group(1)
+                        if fn.startswith("Get") or fn in builtin_methods or fn in defined_sloc:
+                            continue
+                    bad.append(f"{yfp.name}:{lineno}: {tok}")
+        self.assertEqual(bad, [], f"Invalid [...] brackets in v2.6.0 loc: {bad[:20]}")
+
+    def test_v260_zero_meta_triggers_and_strict_registrations(self) -> None:
+        import re
+
+        import build_standalone_release as bsr
+        import check_mod as cm
+
+        repo = Path(__file__).resolve().parent.parent
+        mod_dir = repo / "mod"
+
+        self.assertEqual(cm.check_meta_triggers(mod_dir), [])
+        hits: list[str] = []
+        for fp in sorted(mod_dir.rglob("*.txt")):
+            if fp.name.startswith("DHGE_") or fp.name.startswith("_War_Room"):
+                raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+                for lineno, line in enumerate(raw.splitlines(), 1):
+                    if re.search(r"\bmeta_trigger\b", line.split("#", 1)[0]):
+                        hits.append(f"{fp.relative_to(mod_dir).as_posix()}:{lineno}")
+        self.assertEqual(hits, [], f"Forbidden meta_trigger found: {hits}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmod = Path(tmp) / "mod"
+            (tmod / "common/scripted_triggers").mkdir(parents=True)
+            (tmod / "common/decisions").mkdir(parents=True)
+            (tmod / "common/scripted_triggers/DHGE_ok.txt").write_text("# meta_trigger = {}\nDHGE_t = { always = yes }\n", encoding="utf-8")
+            (tmod / "common/scripted_triggers/_War_Room_scripted_triggers.txt").write_text("# 0 meta_trigger\nwr_ok = { always = yes }\n", encoding="utf-8")
+            self.assertEqual(cm.check_meta_triggers(tmod), [])
+
+            (tmod / "common/scripted_triggers/DHGE_bad.txt").write_text("DHGE_b = { meta_trigger = { text = {} } }\n", encoding="utf-8")
+            (tmod / "common/decisions/DHGE_bad_dec.txt").write_text("cat = { d = { available = { meta_trigger = {} } } }\n", encoding="utf-8")
+            (tmod / "common/scripted_triggers/_War_Room_Operations_Spy_Operations_scripted_triggers.txt").write_text(
+                "wr_bad = { meta_trigger = {} }\n", encoding="utf-8"
+            )
+            errs = cm.check_meta_triggers(tmod)
+            self.assertEqual(len(errs), 3, f"Expected 3 [meta-trigger-guard] hits, got: {errs}")
+            for e in errs:
+                self.assertIn("[meta-trigger-guard]", e)
+
+        for fn in self.V260_OVERHAUL_TREES:
+            self.assertIn(fn, cm.V21_OVERHAUL_TREES)
+            self.assertIn(fn, cm.V22_ZERO_SHORT_TREES)
+        for fn in ("DHGE_v260_compliance_dynmod.txt", "DHGE_v260_cw_dynmod.txt", "DHGE_v260_wnord_dynmod.txt"):
+            self.assertIn(fn, cm.STATE_DYNMOD_STRICT_FILES)
+        for fn in ("DHGE_almanac_gui.txt", "DHGE_hog_and_warend_gui.txt"):
+            self.assertIn(fn, cm.SGUI_V220_STRICT_FILES)
+
+        self.assertEqual(bsr.VERSION, "2.6.0")
+        self.assertIn('version="2.6.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v2.6.0")
+        self.assertIn("## Current Release Status (`v2.6.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        for rel in self.ACTIVE_VERSION_YMLS:
+            raw = (repo / rel).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
+            txt = raw[3:].decode("utf-8")
+            self.assertIn("v2.6.0", txt, f"Missing v2.6.0 in {rel}")
+            self.assertNotIn("v2.5.1", txt, f"Stale v2.5.1 in {rel}")
 
 
 if __name__ == "__main__":
