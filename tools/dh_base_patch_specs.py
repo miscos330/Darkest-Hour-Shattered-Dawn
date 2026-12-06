@@ -5007,10 +5007,11 @@ def _verify_v230_curated_subideologies(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Patch 22 (v2.3.0): common/scripted_triggers/_money_scripted_triggers.txt
+# Patch 22 (v2.3.0; tuned v2.5.1): common/scripted_triggers/_money_scripted_triggers.txt
 #   Conservative, AI-safe naval & air force money upkeep inside calculate_money_expenses.
-#   Preserves v2.2.2 AI money stabilization; AI pays 0 when money <= 300,
-#   DH_Country_Optimised, or DHGE_colonial_passive_admin.
+#   Preserves v2.2.2 AI money stabilization; AI pays 0 when money <= 600 (v2.5.1 raised from 300),
+#   war mult 0.08 (v2.5.1 lowered from 0.12), player upkeep untouched; exempts
+#   DH_Country_Optimised and DHGE_colonial_passive_admin.
 # ---------------------------------------------------------------------------
 
 V230_NAVAL_AIR_UPKEEP_ANCHOR = (
@@ -5029,7 +5030,7 @@ V230_NAVAL_AIR_UPKEEP_BLOCK = (
     "\t\t\t\tNOT = { has_idea = DHGE_colonial_passive_admin }\n"
     "\t\t\t\tOR = {\n"
     "\t\t\t\t\tis_ai = no\n"
-    "\t\t\t\t\tcheck_expr = { value = money greater_than = 300 }\n"
+    "\t\t\t\t\tcheck_expr = { value = money greater_than = 600 }\n"
     "\t\t\t\t}\n"
     "\t\t\t}\n"
     "\t\t\tset_temp_variable = {\n"
@@ -5059,7 +5060,7 @@ V230_NAVAL_AIR_UPKEEP_BLOCK = (
     "\t\t\t\tlimit = { is_ai = yes }\n"
     "\t\t\t\tif = {\n"
     "\t\t\t\t\tlimit = { has_war = yes }\n"
-    "\t\t\t\t\tmultiply_temp_variable = { expenses_from_our_navy_air_spending = 0.12 }\n"
+    "\t\t\t\t\tmultiply_temp_variable = { expenses_from_our_navy_air_spending = 0.08 }\n"
     "\t\t\t\t}\n"
     "\t\t\t\telse = {\n"
     "\t\t\t\t\tmultiply_temp_variable = { expenses_from_our_navy_air_spending = 0.20 }\n"
@@ -5096,13 +5097,28 @@ V230_NAVAL_AIR_UPKEEP_BLOCK = (
 )
 
 
+V251_NAVAL_AIR_FLOOR_OLD = "\t\t\t\t\tcheck_expr = { value = money greater_than = 300 }\n"
+V251_NAVAL_AIR_FLOOR_NEW = "\t\t\t\t\tcheck_expr = { value = money greater_than = 600 }\n"
+V251_NAVAL_AIR_WAR_MULT_OLD = "\t\t\t\t\tmultiply_temp_variable = { expenses_from_our_navy_air_spending = 0.12 }\n"
+V251_NAVAL_AIR_WAR_MULT_NEW = "\t\t\t\t\tmultiply_temp_variable = { expenses_from_our_navy_air_spending = 0.08 }\n"
+
+
 def _patch_v230_naval_air_money_upkeep(out_mod: Path) -> int:
     fp = out_mod / "common/scripted_triggers/_money_scripted_triggers.txt"
     if not fp.is_file():
         return 0
     text, _, nl = _read_text_meta(fp)
     if "expenses_from_our_navy_air_spending" in _strip_comments(text):
-        return 0
+        new_text = text
+        if V251_NAVAL_AIR_FLOOR_OLD in new_text:
+            new_text = new_text.replace(V251_NAVAL_AIR_FLOOR_OLD, V251_NAVAL_AIR_FLOOR_NEW, 1)
+        if V251_NAVAL_AIR_WAR_MULT_OLD in new_text:
+            new_text = new_text.replace(V251_NAVAL_AIR_WAR_MULT_OLD, V251_NAVAL_AIR_WAR_MULT_NEW, 1)
+        if new_text == text:
+            return 0
+        assert _check_braces_balanced(new_text), "_money_scripted_triggers.txt brace balance failed"
+        _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+        return 1
     if text.count(V230_NAVAL_AIR_UPKEEP_ANCHOR) != 1:
         return 0
     new_text = text.replace(
@@ -5134,7 +5150,8 @@ def _verify_v230_naval_air_money_upkeep(out_mod: Path) -> list[str]:
             "num_deployed_planes",
             "DH_Country_Optimised",
             "DHGE_colonial_passive_admin",
-            "greater_than = 300",
+            "greater_than = 600",
+            "expenses_from_our_navy_air_spending = 0.08",
             "multiply = -0.12",
             "max = -45",
         )
@@ -6013,11 +6030,165 @@ def _verify_v250_case_recall_and_navy_policy(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 32 (v2.5.1): interface/countryconstructionsview.gui & interface/topbar.gui
+#   Remove DH base `hide = yes` gates on Special Projects companion widgets:
+#   - countryconstructionsview.gui: `possible_facility_constructions` (L402)
+#   - topbar.gui: `prototype_rewards_aquired_bg` (L940) & `prototype_rewards_aquired` (L953)
+# ---------------------------------------------------------------------------
+
+V251_CCV_FACILITY_OLD = (
+    '\t\t\tcontainerWindowType = {\n'
+    '\t\t\t\tname = "possible_facility_constructions"\n'
+    '\t\t\t\tposition = { x = 0 y = 400 }\n'
+    '\t\t\t\tsize = { width = 267 height = 100% }\n'
+    '\t\t\t\thide = yes\n'
+)
+V251_CCV_FACILITY_NEW = (
+    '\t\t\tcontainerWindowType = {\n'
+    '\t\t\t\tname = "possible_facility_constructions"\n'
+    '\t\t\t\tposition = { x = 0 y = 400 }\n'
+    '\t\t\t\tsize = { width = 267 height = 100% }\n'
+)
+
+V251_TOPBAR_BG_OLD = (
+    '\t\t\t\t\ticonType = {\n'
+    '\t\t\t\t\t\tname = "prototype_rewards_aquired_bg"\n'
+    '\t\t\t\t\t\tspriteType = "GFX_topbar_alert_bg"\n'
+    '\t\t\t\t\t\tposition = { x = -29 y = 20}\n'
+    '\t\t\t\t\t\talwaystransparent = yes\n'
+    '\t\t\t\t\t\tframe = 1\n'
+    '\t\t\t\t\t\thide = yes # Delete this line when you want facilities to work\n'
+    '\t\t\t\t\t}\n'
+)
+V251_TOPBAR_BG_NEW = (
+    '\t\t\t\t\ticonType = {\n'
+    '\t\t\t\t\t\tname = "prototype_rewards_aquired_bg"\n'
+    '\t\t\t\t\t\tspriteType = "GFX_topbar_alert_bg"\n'
+    '\t\t\t\t\t\tposition = { x = -29 y = 20}\n'
+    '\t\t\t\t\t\talwaystransparent = yes\n'
+    '\t\t\t\t\t\tframe = 1\n'
+    '\t\t\t\t\t}\n'
+)
+
+V251_TOPBAR_TXT_OLD = (
+    '\t\t\t\t\tinstantTextBoxType = {\n'
+    '\t\t\t\t\t\tname = "prototype_rewards_aquired"\n'
+    '\t\t\t\t\t\tposition = { x = -31 y = 20 }\n'
+    '\t\t\t\t\t\tfont = "hoi_16mbs"\n'
+    '\t\t\t\t\t\ttext = "999"\n'
+    '\t\t\t\t\t\tformat = center\n'
+    '\t\t\t\t\t\talwaystransparent = yes\n'
+    '\t\t\t\t\t\tmaxWidth = 20\n'
+    '\t\t\t\t\t\tmaxHeight = 24\n'
+    '\t\t\t\t\t\tfixedsize = yes\n'
+    '\t\t\t\t\t\thide = yes # Delete this line when you want facilities to work\n'
+    '\t\t\t\t\t}\n'
+)
+V251_TOPBAR_TXT_NEW = (
+    '\t\t\t\t\tinstantTextBoxType = {\n'
+    '\t\t\t\t\t\tname = "prototype_rewards_aquired"\n'
+    '\t\t\t\t\t\tposition = { x = -31 y = 20 }\n'
+    '\t\t\t\t\t\tfont = "hoi_16mbs"\n'
+    '\t\t\t\t\t\ttext = "999"\n'
+    '\t\t\t\t\t\tformat = center\n'
+    '\t\t\t\t\t\talwaystransparent = yes\n'
+    '\t\t\t\t\t\tmaxWidth = 20\n'
+    '\t\t\t\t\t\tmaxHeight = 24\n'
+    '\t\t\t\t\t\tfixedsize = yes\n'
+    '\t\t\t\t\t}\n'
+)
+
+
+def _patch_v251_special_projects_gui_unlock(out_mod: Path) -> int:
+    changed = 0
+    ccv_fp = out_mod / "interface/countryconstructionsview.gui"
+    if ccv_fp.is_file():
+        text, has_bom, nl = _read_text_meta(ccv_fp)
+        new_text = text
+        if V251_CCV_FACILITY_OLD in new_text:
+            new_text = new_text.replace(V251_CCV_FACILITY_OLD, V251_CCV_FACILITY_NEW, 1)
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "countryconstructionsview.gui brace balance failed"
+            _write_text_meta(ccv_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    tb_fp = out_mod / "interface/topbar.gui"
+    if tb_fp.is_file():
+        text, has_bom, nl = _read_text_meta(tb_fp)
+        new_text = text
+        if V251_TOPBAR_BG_OLD in new_text:
+            new_text = new_text.replace(V251_TOPBAR_BG_OLD, V251_TOPBAR_BG_NEW, 1)
+        if V251_TOPBAR_TXT_OLD in new_text:
+            new_text = new_text.replace(V251_TOPBAR_TXT_OLD, V251_TOPBAR_TXT_NEW, 1)
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "topbar.gui brace balance failed"
+            _write_text_meta(tb_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    return changed
+
+
+def _gui_widget_depth1_text(nc: str, widget_name: str) -> str | None:
+    """Return depth-1 text (excluding nested {...} children) inside the GUI widget named `widget_name`."""
+    m = re.search(rf'name\s*=\s*"{re.escape(widget_name)}"', nc)
+    if not m:
+        return None
+    open_idx = nc.rfind("{", 0, m.start())
+    if open_idx == -1:
+        return None
+    depth = 0
+    out: list[str] = []
+    for ch in nc[open_idx:]:
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                break
+        elif depth == 1:
+            out.append(ch)
+    return "".join(out)
+
+
+def _verify_v251_special_projects_gui_unlock(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    ccv_fp = out_mod / "interface/countryconstructionsview.gui"
+    if ccv_fp.is_file():
+        text, has_bom, _ = _read_text_meta(ccv_fp)
+        if has_bom:
+            errs.append("[Patch 32] interface/countryconstructionsview.gui must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 32] interface/countryconstructionsview.gui has unbalanced braces")
+        else:
+            body = _gui_widget_depth1_text(_strip_comments(text), "possible_facility_constructions")
+            if body is not None and re.search(r"\bhide\s*=\s*yes\b", body):
+                errs.append(
+                    "[Patch 32] interface/countryconstructionsview.gui still has hide = yes on possible_facility_constructions"
+                )
+
+    tb_fp = out_mod / "interface/topbar.gui"
+    if tb_fp.is_file():
+        text, has_bom, _ = _read_text_meta(tb_fp)
+        if has_bom:
+            errs.append("[Patch 32] interface/topbar.gui must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 32] interface/topbar.gui has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            for wname in ("prototype_rewards_aquired_bg", "prototype_rewards_aquired"):
+                body = _gui_widget_depth1_text(nc, wname)
+                if body is not None and re.search(r"\bhide\s*=\s*yes\b", body):
+                    errs.append(f"[Patch 32] interface/topbar.gui still has hide = yes on {wname}")
+
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v2.5.0 DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v2.5.1 DH-base surgical patches idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -6062,11 +6233,12 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v250_clamp_current_loans_sum(out_mod)
     total += _patch_v250_base_country_characters(out_mod)
     total += _patch_v250_case_recall_and_navy_policy(out_mod)
+    total += _patch_v251_special_projects_gui_unlock(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v2.5.0 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v2.5.1 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -6108,4 +6280,5 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v250_clamp_current_loans_sum(out_mod))
     errs.extend(_verify_v250_base_country_characters(out_mod))
     errs.extend(_verify_v250_case_recall_and_navy_policy(out_mod))
+    errs.extend(_verify_v251_special_projects_gui_unlock(out_mod))
     return errs

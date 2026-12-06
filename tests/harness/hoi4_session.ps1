@@ -98,7 +98,7 @@ switch ($Mode) {
     if (-not (Test-Path $Orig)) {
         New-Item -ItemType Directory -Force $Orig | Out-Null
         foreach ($n in $Cfg) { Copy-Item -LiteralPath "$User\$n" -Destination $Orig }
-        SaveList | ConvertTo-Json | ForEach-Object { WriteText "$Orig\savegames.json" $_ }
+        ConvertTo-Json -InputObject @(SaveList) | ForEach-Object { WriteText "$Orig\savegames.json" $_ }
     }
     foreach ($n in $Cfg) { Copy-Item -LiteralPath "$User\$n" -Destination "$Out\before" }
     $list = SaveList
@@ -106,7 +106,7 @@ switch ($Mode) {
         $c = Join-Path $Cache "$($s.Sha).hoi4"
         if (-not (Test-Path $c)) { Copy-Item -LiteralPath (Join-Path $Saves $s.Name) -Destination $c }
     }
-    $list | ConvertTo-Json | ForEach-Object { WriteText "$Out\before\savegames.json" $_ }
+    ConvertTo-Json -InputObject @($list) | ForEach-Object { WriteText "$Out\before\savegames.json" $_ }
     $Cfg | ForEach-Object { "{0}  {1}" -f (Sha "$Out\before\$_"), $_ } | Set-Content "$Out\before\hashes.txt" -Encoding utf8
 
     $created = @()
@@ -140,7 +140,14 @@ switch ($Mode) {
         if ((Sha "$User\$n") -ne (Sha "$Out\before\$n")) { throw "restore hash mismatch: $n" }
     }
     # saves: move what the test created or changed, put the user's versions back
-    $before = @(Get-Content "$Out\before\savegames.json" -Raw -Encoding utf8 | ConvertFrom-Json)
+    $beforeJson = Get-Content "$Out\before\savegames.json" -Raw -Encoding utf8
+    $before = @()
+    if (-not [string]::IsNullOrWhiteSpace($beforeJson)) {
+        $rawBefore = $beforeJson | ConvertFrom-Json
+        if ($null -ne $rawBefore) {
+            if ($rawBefore -is [System.Array]) { $before = $rawBefore } else { $before = @($rawBefore) }
+        }
+    }
     $moved = Join-Path $Out 'moved_saves'; $report = @()
     foreach ($f in Get-ChildItem -LiteralPath $Saves -File) {
         $b = $before | Where-Object Name -eq $f.Name

@@ -97,7 +97,7 @@
 ## 已登记的 `dh_base_patch_specs.py` v2.3.0 幂等底层补丁
 
 - **Patch 21 (`_patch_v230_curated_subideologies`)**：向 `common/ideologies/00_ideologies.txt` 五大意识形态组幂等追加 **47** 个精选历史子意识形态（`fascist +10 / authoritarian +10 / democratic +11 / socialist +8 / communist +8`，保留全部 41/41 DH 原生子意识形态，合计 **88** 个；全部标记 `can_be_randomly_selected = no`；其中 45 个由 `DHGE_v230_laws_mio_l_*.yml` 本地化，`national_bolshevism` 与 `metaxism` 复用 DH 原生 `parties_l_*.yml`）。
-- **Patch 22 (`_patch_v230_naval_air_money_upkeep`)**：向 `common/scripted_triggers/_money_scripted_triggers.txt` 的 `calculate_money_expenses`（`calculate_army_spending_modifiers = yes` 之后）幂等注入 `hidden_trigger` 包裹的保守海空军维护费（`num_ships` / `num_deployed_planes`）。严格保留 v2.2.2 AI 财政兜底：对 `DH_Country_Optimised`、`DHGE_colonial_passive_admin` 以及 `money <= 300` 的 AI 收取 `0`；AI 仅按平时 `0.20x` / 战时 `0.12x` 计费且上限 `12%` 总收入；玩家上限 `35%` 总收入且硬底 `-45/wk`。
+- **Patch 22 (`_patch_v230_naval_air_money_upkeep`，v2.5.1 调优)**：向 `common/scripted_triggers/_money_scripted_triggers.txt` 的 `calculate_money_expenses`（`calculate_army_spending_modifiers = yes` 之后）幂等注入（并支持 `--preserve-base` 从旧值原地升级）`hidden_trigger` 包裹的保守海空军维护费（`num_ships` / `num_deployed_planes`）。严格保留 AI 财政兜底：对 `DH_Country_Optimised`、`DHGE_colonial_passive_admin` 以及 `money <= 600`（v2.5.1 由 `300` 上调）的 AI 收取 `0`；AI 仅按平时 `0.20x` / 战时 `0.08x`（v2.5.1 由 `0.12x` 下调）计费且上限 `12%` 总收入；玩家维护费保持不变（上限 `35%` 总收入且硬底 `-45/wk`）。
 - **Patch 23 (`_patch_v230_postwar_fiscal_decisions`)**：向 `common/decisions/_Money_decisions_decisions.txt` 的 `economy_decisions` 块末尾幂等追加 `DHGE_postwar_debt_retirement_dec`（和平期偿还 200 贷款并降通胀 1.5%，180d 冷却）与 `DHGE_postwar_demob_dividend_dec`（1945 后和平复员红利 +200 资金 / -1% 通胀 / +2% 稳定，365d 冷却）。
 
 ## 已登记的 v2.4.0 受控 DH 覆写与新增引擎兼容文件
@@ -123,6 +123,14 @@
 - **Patch 29 (`_patch_v250_clamp_current_loans_sum`)**：在 `common/scripted_effects/_money_scripted_effects.txt` 的 `take_loan_effect` 内将 `current_loans_sum` 夹紧至 `[0, 1500000]` 并附带符号回绕保护，避免 1945–1965 长局 32 位定点数溢出（与 L35–56 `money` `[-2000000, 2000000]` 夹紧一致）。
 - **Patch 30 (`_patch_v250_base_country_characters`)**：向 16 个未覆写的 DH 原生国家历史文件（`POL/TUR/CAN/AST/SWE/HOL/BEL/SWI/CZE/HUN/ROM/FIN/YUG/BRA/ARG/RAJ`）幂等注入 `37` 条 `recruit_character`（`19` 名科学家 + `18` 名顾问将领；其余 10 个核心大国 `72` 条通过 `tools/history_patches.json` + `tools/build_history_override.py` 注入 `mod/history/countries/`，合计 `109` 名），满足 HOI4 `1.20` 仅允许历史文件招募角色的引擎约束，输出 UTF-8 NO-BOM。
 - **Patch 31 (`_patch_v250_case_recall_and_navy_policy`)**：修复两处 `recruit_character` 大小写不一致（`ITA - Italy.txt` `ITA_Alcide_de_Gasperi -> ITA_Alcide_De_Gasperi`［保留 `idea_token` 小写］、`SAF - South Africa.txt` `SAF_Johannes_van_Rensburg -> SAF_Johannes_Van_Rensburg`）；在 `common/scripted_diplomatic_actions/recall_volunteers_diplomatic_action.txt` 以 `allowed = { always = no }` 屏蔽与 `DHGE_diplo_recall_volunteers` 重复的旧版撤回志愿军外交动作；将 `common/military_industrial_organization/policies/_navy_policies.txt:39` 的非 DH 原型 `ship_hull_carrier` 替换为 `CV_equipment` / `CVL_equipment` / `CVE_equipment`。
+
+## 已登记的 v2.5.1 受控 DH 覆写与 `dh_base_patch_specs.py` 幂等底层补丁
+
+- **作战室 `meta_trigger` 静态展开覆写（2 项，登记于 `ALLOWED_COLLISION_PATHS`）**：`common/scripted_triggers/_war_room_scripted_triggers.txt`（`35 -> 0` `meta_trigger`，`operation_id` `1..8` 与 `108` 个 `decision_id` token 两级 `OR` 分桶展开，最长连续 `else_if` 链 `11`）与 `common/scripted_triggers/_war_room_operations_spy_operations_scripted_triggers.txt`（`4 -> 0` `meta_trigger`），消除 `1940-04-19` AI 决议多线程求值竞争崩溃（UTF-8 NO-BOM）。
+- **实验设施名册覆写（1 项，登记于 `ALLOWED_COLLISION_PATHS`）**：`interface/special_projects/facility_roster.gui`，恢复原版 HOI4 `1.20.1.0` 实验设施名册（移除 DH 占位图与 `3× hide = yes`，保留 `faction_icon` 与滚动条；与既有 `interface/countrytechnologyview.gui` / `interface/countrytechtreeview.gui` 配套）。
+- **Patch 22 调优（`_patch_v230_naval_air_money_upkeep`）**：针对 `v2.5.0` 遥测中 `ITA`/`JAP` 战时资金跌破 `300` 的情况，将 AI 免维护费资金底线由 `300 -> 600`、AI 战时倍率由 `0.12 -> 0.08`，玩家维护费完全不变；同时支持全新 DH 本体注入与 `--preserve-base` 原地幂等升级。
+- **Patch 32 (`_patch_v251_special_projects_gui_unlock`)**：幂等移除两处 DH 原生实验设施配套控件的 `hide = yes`：`interface/countryconstructionsview.gui:402`（`possible_facility_constructions`）与 `interface/topbar.gui:940,953`（`prototype_rewards_aquired_bg`、`prototype_rewards_aquired`），输出 UTF-8 NO-BOM 并校验括号配平。
+- **新增静态校验门禁（`tools/check_mod.py`）**：`[ideology-token-guard]`（拦截组级语境中的原版 `communism`/`fascism`/`neutrality`，放行合法子意识形态 `ideology = fascism` 与外交理念 `neutrality`）与 `[mastery-subdoctrine-guard]`（校验 `sub_doctrine = <key>` 属于 `dh_dir`/`mod_dir` 实际顶层子学说，拦截误填 `rewards` 键）。
 
 ## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
 

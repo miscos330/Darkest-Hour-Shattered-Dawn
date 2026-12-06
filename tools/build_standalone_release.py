@@ -33,7 +33,7 @@ OUT_ROOT = ROOT / "release_standalone"
 OUT_MOD = OUT_ROOT / "ShatteredDawn"
 OUT_DOTMOD = OUT_ROOT / "dhge_standalone.mod"
 
-VERSION = "2.5.0"
+VERSION = "2.5.1"
 MOD_NAME = "Darkest Hour: Shattered Dawn"
 SUPPORTED_VERSION = "1.20.*"
 
@@ -487,6 +487,7 @@ def verify_standalone(
     dh_base: Path = DH_BASE,
     receipt_path: Path | None = None,
     preserve_base: bool = False,
+    write_receipt: bool = True,
 ) -> int:
     errors: list[str] = []
     desc_fp = out_mod / "descriptor.mod"
@@ -572,6 +573,10 @@ def verify_standalone(
             print("  -", e)
         return 1
 
+    if not write_receipt:
+        print(f"[STANDALONE VERIFY] PASS (version={version}, overlay_sha256_checked={mod_checked}, replace_paths={len(replace_paths)}, dependencies=0)")
+        return 0
+
     # Write standalone packaging receipt
     if total_files is None or total_bytes is None:
         all_fs = [p for p in out_mod.rglob("*") if p.is_file()]
@@ -638,7 +643,7 @@ def main() -> int:
     ap.add_argument("--out-dotmod", type=Path, default=OUT_DOTMOD, help=f"Target .mod launcher stub (default: {OUT_DOTMOD})")
     args = ap.parse_args()
     if args.verify_only:
-        return verify_standalone(version=args.version, out_mod=args.out_mod, out_dotmod=args.out_dotmod)
+        return verify_standalone(version=args.version, out_mod=args.out_mod, out_dotmod=args.out_dotmod, write_receipt=False)
     return build_standalone(
         preserve_base=args.preserve_base,
         version=args.version,

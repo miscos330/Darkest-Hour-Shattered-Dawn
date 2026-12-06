@@ -2811,7 +2811,7 @@ class TestV230IntegrationGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         reg = json.loads((repo / "tools" / "tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.5.0")
+        self.assertEqual(reg["mod_version"], "v2.5.1")
         self.assertIn("mod/common/country_tags/DHGE_v230_expansion_tags.txt", reg["sources"])
         summary = reg["summary"]
         self.assertEqual(summary["dhge_v230_expansion_static"], 49)
@@ -2945,9 +2945,9 @@ class TestV230IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.0")
+        self.assertEqual(bsr.VERSION, "2.5.1")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.5.0"', desc)
+        self.assertIn('version="2.5.1"', desc)
         for fp in (repo / "mod").rglob("*.txt"):
             nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
@@ -3181,9 +3181,9 @@ class TestV240IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.0")
+        self.assertEqual(bsr.VERSION, "2.5.1")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.5.0"', desc)
+        self.assertIn('version="2.5.1"', desc)
 
         for rel in (
             "mod/localisation/english/DHGE_cosmetic_l_english.yml",
@@ -3198,7 +3198,8 @@ class TestV240IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             text = raw[3:].decode("utf-8")
-            self.assertIn("v2.5.0", text, f"Missing v2.5.0 banner in {rel}")
+            self.assertIn("v2.5.1", text, f"Missing v2.5.1 banner in {rel}")
+            self.assertNotIn("v2.5.0", text, f"Stale v2.5.0 banner in {rel}")
             self.assertNotIn("v2.4.1", text, f"Stale v2.4.1 banner in {rel}")
             self.assertNotIn("v2.4.0", text, f"Stale v2.4.0 banner in {rel}")
             self.assertNotIn("v2.3.0", text, f"Stale v2.3.0 banner in {rel}")
@@ -3460,14 +3461,15 @@ class TestV241FixGates(unittest.TestCase):
         from pdx_parser import children_of, get_nodes, parse_text
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.0")
+        self.assertEqual(bsr.VERSION, "2.5.1")
         desc = (repo / "mod/descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.5.0"', desc)
+        self.assertIn('version="2.5.1"', desc)
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.5.0", txt, f"Missing v2.5.0 in {rel}")
+            self.assertIn("v2.5.1", txt, f"Missing v2.5.1 in {rel}")
+            self.assertNotIn("v2.5.0", txt, f"Stale v2.5.0 in {rel}")
             self.assertNotIn("v2.4.1", txt, f"Stale v2.4.1 in {rel}")
             self.assertNotIn("v2.4.0", txt, f"Stale v2.4.0 in {rel}")
 
@@ -3848,12 +3850,12 @@ class TestV250IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.5.0")
-        self.assertIn('version="2.5.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "2.5.1")
+        self.assertIn('version="2.5.1"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.5.0")
+        self.assertEqual(reg["mod_version"], "v2.5.1")
         credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v2.5.0`)", credits_txt)
+        self.assertIn("## Current Release Status (`v2.5.1`)", credits_txt)
         jap_ev = (repo / "mod/events/DHGE_jap_v13_events.txt").read_text(encoding="utf-8")
         self.assertIn("name = DHGE_jap_v13.22.opt_d", jap_ev)
         self.assertNotIn("name = DHGE_jap_v13.22.d", jap_ev)
@@ -3861,8 +3863,267 @@ class TestV250IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.5.0", txt, f"Missing v2.5.0 in {rel}")
+            self.assertIn("v2.5.1", txt, f"Missing v2.5.1 in {rel}")
+            self.assertNotIn("v2.5.0", txt, f"Stale v2.5.0 in {rel}")
             self.assertNotIn("v2.4.1", txt, f"Stale v2.4.1 in {rel}")
+
+
+class TestV251HotfixGates(unittest.TestCase):
+    """v2.5.1 hotfix gates: War Room meta_trigger unroll, ideology/subdoctrine guards, SP GUI, verify-only, Patch 22 & 32."""
+
+    ACTIVE_VERSION_YMLS = (
+        "mod/localisation/english/DHGE_cosmetic_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_redux_ui_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_redux_ui_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_startup_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_startup_l_simp_chinese.yml",
+        "mod/localisation/english/replace/zzz_DHGE_frontend_replace_l_english.yml",
+        "mod/localisation/simp_chinese/replace/zzz_DHGE_frontend_replace_l_simp_chinese.yml",
+    )
+
+    def test_v251_war_room_zero_meta_triggers(self) -> None:
+        import re
+
+        import check_mod as cm
+        from pdx_parser import check_brace_balance
+
+        repo = Path(__file__).resolve().parent.parent
+        for rel in (
+            "common/scripted_triggers/_War_Room_scripted_triggers.txt",
+            "common/scripted_triggers/_War_Room_Operations_Spy_Operations_scripted_triggers.txt",
+        ):
+            self.assertIn(rel.lower(), cm.ALLOWED_COLLISION_PATHS)
+            fp = repo / "mod" / rel
+            self.assertTrue(fp.is_file(), f"Missing War Room override: {rel}")
+            raw = fp.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"Unexpected UTF-8 BOM in {rel}")
+            txt = raw.decode("utf-8")
+            ok, errs = check_brace_balance(txt)
+            self.assertTrue(ok, f"Unbalanced braces in {rel}: {errs}")
+            nc = re.sub(r"#[^\n]*", "", txt)
+            self.assertNotRegex(nc, r"\bmeta_trigger\b", f"Residual meta_trigger in {rel}")
+
+    def test_v251_ideology_and_mastery_subdoctrine_guards(self) -> None:
+        import re
+
+        import check_mod as cm
+
+        repo = Path(__file__).resolve().parent.parent
+        mod_dir = repo / "mod"
+        self.assertEqual(cm.check_ideology_tokens(mod_dir), [])
+
+        for fp in sorted(mod_dir.rglob("*.txt")):
+            rel = fp.relative_to(mod_dir).as_posix()
+            nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace"))
+            self.assertNotRegex(nc, r"\bsub_doctrine\s*=\s*mobile_guerrilla_columns\b", f"Invalid sub_doctrine ref in {rel}")
+            if not rel.startswith("common/doctrines/subdoctrines/"):
+                self.assertNotRegex(nc, r"\bmobile_guerrilla_columns\b", f"Stale reward key ref in {rel}")
+
+        dh_dir = repo / "release_standalone" / "ShatteredDawn"
+        if dh_dir.is_dir():
+            self.assertEqual(cm.check_mastery_subdoctrines(mod_dir, dh_dir=dh_dir), [])
+
+        # Synthetic positive + negative checks for both guards
+        with tempfile.TemporaryDirectory() as tmp:
+            tmod = Path(tmp) / "mod"
+            (tmod / "common" / "doctrines" / "subdoctrines").mkdir(parents=True, exist_ok=True)
+            (tmod / "common" / "doctrines" / "subdoctrines" / "test_sd.txt").write_text(
+                "dhge_subdoc_protracted_peoples_war = {\n"
+                "\trewards = {\n"
+                "\t\tmobile_guerrilla_columns = { army_org_factor = 0.05 }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (tmod / "events").mkdir(parents=True, exist_ok=True)
+            (tmod / "events" / "ok.txt").write_text(
+                "# has_government = communism\n"
+                "# add_popularity = { ideology = communism popularity = 0.1 }\n"
+                "country_leader = { ideology = fascism }\n"
+                "trigger = { has_government = communist has_idea = neutrality }\n"
+                "effect = { add_mastery = { amount = 10 sub_doctrine = dhge_subdoc_protracted_peoples_war } }\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(cm.check_ideology_tokens(tmod), [])
+            self.assertEqual(cm.check_mastery_subdoctrines(tmod), [])
+
+            (tmod / "events" / "bad.txt").write_text(
+                "trigger = { has_government = communism check_variable = { party_popularity@fascism > 0.1 } }\n"
+                "modifier = { communism_drift = 0.02 }\n"
+                "effect = {\n"
+                "\tadd_popularity = { ideology = neutrality popularity = 0.05 }\n"
+                "\tadd_mastery = { amount = 10 sub_doctrine = mobile_guerrilla_columns }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            ierrs = cm.check_ideology_tokens(tmod)
+            self.assertEqual(len(ierrs), 4, f"Expected 4 ideology hits, got: {ierrs}")
+            serrs = cm.check_mastery_subdoctrines(tmod)
+            self.assertEqual(len(serrs), 1, f"Expected 1 subdoctrine hit, got: {serrs}")
+            self.assertIn("rewards", serrs[0])
+
+    def test_v251_facility_roster_and_se28_scw_guard(self) -> None:
+        import re
+
+        import check_mod as cm
+        from pdx_parser import check_brace_balance
+
+        repo = Path(__file__).resolve().parent.parent
+        rel = "interface/special_projects/facility_roster.gui"
+        self.assertIn(rel, cm.ALLOWED_COLLISION_PATHS)
+        fr_fp = repo / "mod" / rel
+        self.assertTrue(fr_fp.is_file(), f"Missing {rel}")
+        fr_raw = fr_fp.read_bytes()
+        self.assertFalse(fr_raw.startswith(b"\xef\xbb\xbf"), "facility_roster.gui must not have BOM")
+        fr_txt = fr_raw.decode("utf-8")
+        ok, errs = check_brace_balance(fr_txt)
+        self.assertTrue(ok, f"facility_roster.gui unbalanced braces: {errs}")
+        self.assertNotRegex(re.sub(r"#[^\n]*", "", fr_txt), r"\bhide\s*=\s*yes\b")
+
+        se_fp = repo / "mod/common/on_actions/DHGE_v250_superevents_on_actions.txt"
+        se_raw = se_fp.read_bytes()
+        self.assertFalse(se_raw.startswith(b"\xef\xbb\xbf"), "DHGE_v250_superevents_on_actions.txt must not have BOM")
+        se_txt = se_raw.decode("utf-8")
+        ok_se, errs_se = check_brace_balance(se_txt)
+        self.assertTrue(ok_se, f"DHGE_v250_superevents_on_actions.txt unbalanced braces: {errs_se}")
+        self.assertGreaterEqual(
+            se_txt.count("NOT = { any_enemy_country = { original_tag = SPA } }"),
+            3,
+            "SE #28 SCW-end checks must guard against active dynamic-tag SPA war",
+        )
+
+    def test_v251_verify_only_no_receipt_write(self) -> None:
+        import build_standalone_release as bsr
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mod_dir = root / "mod"
+            out_mod = root / "out_mod"
+            out_dotmod = root / "dhge_standalone.mod"
+            receipt_fp = root / "docs" / "receipts" / "test_receipt.md"
+            (mod_dir / "common").mkdir(parents=True, exist_ok=True)
+            (out_mod / "common").mkdir(parents=True, exist_ok=True)
+            sample = b"# sample\n"
+            (mod_dir / "common" / "DHGE_sample.txt").write_bytes(sample)
+            (out_mod / "common" / "DHGE_sample.txt").write_bytes(sample)
+            desc = (
+                f'version="{bsr.VERSION}"\n'
+                f'name="{bsr.MOD_NAME}"\n'
+                f'supported_version="{bsr.SUPPORTED_VERSION}"\n'
+                'replace_path="common/scripted_guis"\n'
+            )
+            (out_mod / "descriptor.mod").write_text(desc, encoding="utf-8")
+            out_dotmod.write_text(desc, encoding="utf-8")
+
+            rc = bsr.verify_standalone(
+                replace_paths=["common/scripted_guis"],
+                version=bsr.VERSION,
+                mod_dir=mod_dir,
+                out_mod=out_mod,
+                out_dotmod=out_dotmod,
+                dh_base=root / "absent_dh",
+                receipt_path=receipt_fp,
+                write_receipt=False,
+            )
+            self.assertEqual(rc, 0)
+            self.assertFalse(receipt_fp.exists(), "verify_standalone(write_receipt=False) must not create receipt")
+
+            sentinel = "SENTINEL_UNTOUCHED\n"
+            receipt_fp.parent.mkdir(parents=True, exist_ok=True)
+            receipt_fp.write_text(sentinel, encoding="utf-8")
+            rc2 = bsr.verify_standalone(
+                replace_paths=["common/scripted_guis"],
+                version=bsr.VERSION,
+                mod_dir=mod_dir,
+                out_mod=out_mod,
+                out_dotmod=out_dotmod,
+                dh_base=root / "absent_dh",
+                receipt_path=receipt_fp,
+                write_receipt=False,
+            )
+            self.assertEqual(rc2, 0)
+            self.assertEqual(receipt_fp.read_text(encoding="utf-8"), sentinel)
+
+            src = (Path(__file__).resolve().parent / "build_standalone_release.py").read_text(encoding="utf-8")
+            self.assertIn("write_receipt=False", src)
+
+    def test_v251_patch22_tuned_and_patch32_idempotent(self) -> None:
+        from dh_base_patch_specs import (
+            V251_CCV_FACILITY_OLD,
+            V251_TOPBAR_BG_OLD,
+            V251_TOPBAR_TXT_OLD,
+            _patch_v230_naval_air_money_upkeep,
+            _patch_v251_special_projects_gui_unlock,
+            _verify_v230_naval_air_money_upkeep,
+            _verify_v251_special_projects_gui_unlock,
+            verify_all_base_patches,
+        )
+        from pdx_parser import check_brace_balance
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            trig_fp = root / "common" / "scripted_triggers" / "_money_scripted_triggers.txt"
+            trig_fp.parent.mkdir(parents=True, exist_ok=True)
+            trig_fp.write_text(
+                "calculate_money_expenses = {\n"
+                "\tset_temp_variable = { total_expenses_temp = 0 }\n"
+                "\t# Army Spending Affecting Modifiers:\n"
+                "\tcalculate_army_spending_modifiers = yes\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(_patch_v230_naval_air_money_upkeep(root), 1)
+            self.assertEqual(_patch_v230_naval_air_money_upkeep(root), 0)
+            self.assertEqual(_verify_v230_naval_air_money_upkeep(root), [])
+            patched = trig_fp.read_text(encoding="utf-8")
+            self.assertIn("greater_than = 600", patched)
+            self.assertIn("expenses_from_our_navy_air_spending = 0.08", patched)
+            self.assertIn("multiply = -0.35", patched)
+            self.assertIn("max = -45", patched)
+
+            # Simulate --preserve-base upgrade from legacy v2.5.0 values (300 / 0.12)
+            legacy = patched.replace("greater_than = 600", "greater_than = 300").replace(
+                "expenses_from_our_navy_air_spending = 0.08",
+                "expenses_from_our_navy_air_spending = 0.12",
+            )
+            trig_fp.write_text(legacy, encoding="utf-8")
+            self.assertTrue(_verify_v230_naval_air_money_upkeep(root))
+            self.assertEqual(_patch_v230_naval_air_money_upkeep(root), 1)
+            self.assertEqual(_patch_v230_naval_air_money_upkeep(root), 0)
+            self.assertEqual(_verify_v230_naval_air_money_upkeep(root), [])
+
+            # Patch 32: Special Projects GUI unlocks
+            ccv_fp = root / "interface" / "countryconstructionsview.gui"
+            tb_fp = root / "interface" / "topbar.gui"
+            ccv_fp.parent.mkdir(parents=True, exist_ok=True)
+            ccv_fp.write_text("guiTypes = {\n" + V251_CCV_FACILITY_OLD + "\t\t\t}\n}\n", encoding="utf-8")
+            tb_fp.write_text("guiTypes = {\n" + V251_TOPBAR_BG_OLD + V251_TOPBAR_TXT_OLD + "}\n", encoding="utf-8")
+            pre_errs = _verify_v251_special_projects_gui_unlock(root)
+            self.assertEqual(len(pre_errs), 3, f"Expected 3 hide=yes errors before Patch 32, got: {pre_errs}")
+            self.assertEqual(_patch_v251_special_projects_gui_unlock(root), 2)
+            self.assertEqual(_patch_v251_special_projects_gui_unlock(root), 0)
+            self.assertEqual(_verify_v251_special_projects_gui_unlock(root), [])
+            self.assertEqual(verify_all_base_patches(root), [])
+            for fp in (trig_fp, ccv_fp, tb_fp):
+                self.assertFalse(fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+                ok, errs = check_brace_balance(fp.read_text(encoding="utf-8"))
+                self.assertTrue(ok, f"{fp.name}: {errs}")
+
+    def test_v251_version_parity(self) -> None:
+        import build_standalone_release as bsr
+
+        repo = Path(__file__).resolve().parent.parent
+        self.assertEqual(bsr.VERSION, "2.5.1")
+        self.assertIn('version="2.5.1"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v2.5.1")
+        for rel in self.ACTIVE_VERSION_YMLS:
+            raw = (repo / rel).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
+            txt = raw[3:].decode("utf-8")
+            self.assertIn("v2.5.1", txt)
+            self.assertNotIn("v2.5.0", txt)
 
 
 if __name__ == "__main__":

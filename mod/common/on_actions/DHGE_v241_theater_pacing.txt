@@ -63,32 +63,52 @@ on_actions = {
 				}
 			}
 
-			# P2 #13: Spanish Civil War slow-tempo unplanned-offensive brake (BOTH AI factions immediately on day 1)
+			# P2 #10 (v2.5.1): Second Italo-Ethiopian War highland resistance (1935-10 .. 1936-04-01, AI ETH only)
 			if = {
 				limit = {
-					date < 1938.7.1
+					is_historical_focus_on = yes
+					date > 1935.9.1
+					date < 1936.4.1
+					OR = {
+						AND = {
+							ROOT = { original_tag = ITA }
+							FROM = { original_tag = ETH }
+						}
+						AND = {
+							ROOT = { original_tag = ETH }
+							FROM = { original_tag = ITA }
+						}
+					}
+					ETH = {
+						exists = yes
+						is_ai = yes
+						has_capitulated = no
+						NOT = { has_idea = DHGE_v251_ETH_highland_resistance }
+					}
+				}
+				ETH = {
+					add_ideas = DHGE_v251_ETH_highland_resistance
+					log = "DHGE_V251_ETH_STAND_ACTIVATED date=[GetDateText]"
+				}
+			}
+
+			# P1 #4 (v2.5.1): Spanish Civil War 3-phase tempo brake (BOTH AI factions via every_country immediately on day 1)
+			if = {
+				limit = {
+					date < 1938.5.1
 					ROOT = { original_tag = SPA }
 					FROM = { original_tag = SPA }
 				}
-				ROOT = {
-					if = {
-						limit = {
-							is_ai = yes
-							NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive }
-						}
-						add_ideas = DHGE_v241_SCW_unplanned_offensive
+				every_country = {
+					limit = {
+						original_tag = SPA
+						exists = yes
+						is_ai = yes
+						NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive }
 					}
+					add_ideas = DHGE_v241_SCW_unplanned_offensive
 				}
-				FROM = {
-					if = {
-						limit = {
-							is_ai = yes
-							NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive }
-						}
-						add_ideas = DHGE_v241_SCW_unplanned_offensive
-					}
-				}
-				log = "DHGE_V241_SCW_TEMPO_ACTIVATED date=[GetDateText]"
+				log = "DHGE_V241_SCW_TEMPO_ACTIVATED date=[GetDateText] root=[ROOT.GetTag] from=[FROM.GetTag]"
 			}
 
 			# P1 #9: Thailand homeland jungle defense when joining JAP war vs ENG/RAJ/BRM
@@ -117,6 +137,48 @@ on_actions = {
 					add_ideas = DHGE_v241_SIA_chao_phraya_defense
 					log = "DHGE_V241_SIA_DEFENSE_ACTIVATED date=[GetDateText]"
 				}
+			}
+		}
+	}
+
+	# Immediate SCW pacing cleanup on capitulation so winner (D01/SPN or SPA) sheds spirits on the exact day
+	on_capitulation = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v251_scw_pacing_done }
+					ROOT = { original_tag = SPA }
+					FROM = { original_tag = SPA }
+				}
+				set_global_flag = DHGE_v251_scw_pacing_done
+				every_country = {
+					limit = { original_tag = SPA }
+					if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
+					if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
+					if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
+				}
+			}
+		}
+	}
+
+	on_monthly_ETH = {
+		effect = {
+			if = {
+				limit = {
+					date > 1935.9.1
+					date < 1936.4.1
+					is_ai = yes
+					is_historical_focus_on = yes
+					has_war_with = ITA
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_v251_ETH_highland_resistance } }
+					add_ideas = DHGE_v251_ETH_highland_resistance
+				}
+			}
+			else_if = {
+				limit = { has_idea = DHGE_v251_ETH_highland_resistance }
+				remove_ideas = DHGE_v251_ETH_highland_resistance
 			}
 		}
 	}
@@ -235,51 +297,125 @@ on_actions = {
 		}
 	}
 
-	# Dynamic-tag-safe monthly SCW tempo lifecycle (covers both SPA and dynamic tag D01/SPN)
-	on_monthly = {
+	# TAG-scoped monthly SCW 3-phase tempo lifecycle (replaces global on_monthly across all 408 tags!)
+	# Both SPA and dynamic tag D01/SPN exist for the entire duration of SCW; idea cancel blocks + on_capitulation handle war end.
+	on_monthly_SPA = {
 		effect = {
 			if = {
-				limit = { original_tag = SPA }
+				limit = {
+					has_global_flag = Spanish_Civil_War
+					NOT = { has_global_flag = DHGE_v251_scw_pacing_done }
+				}
 				if = {
 					limit = {
-						is_ai = yes
-						has_global_flag = Spanish_Civil_War
+						NOT = { has_global_flag = DHGE_scw_ended_logged }
+						NOT = { has_global_flag = SCW_Nationalist_Victory }
+						NOT = { has_global_flag = SCW_Republican_Victory }
 						any_enemy_country = { original_tag = SPA }
-						date < 1938.7.1
 					}
 					if = {
-						limit = { NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive } }
-						add_ideas = DHGE_v241_SCW_unplanned_offensive
+						limit = { date < 1938.5.1 }
+						# Phase 1 (1936.7 - 1938.5): Heavy bilateral stalemate brake (AI only)
+						every_country = {
+							limit = {
+								original_tag = SPA
+								is_ai = yes
+								any_enemy_country = { original_tag = SPA }
+							}
+							if = {
+								limit = { NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive } }
+								add_ideas = DHGE_v241_SCW_unplanned_offensive
+							}
+							if = {
+								limit = { has_idea = DHGE_v241_SCW_attrition_waning }
+								remove_ideas = DHGE_v241_SCW_attrition_waning
+							}
+							if = {
+								limit = { has_idea = DHGE_v251_SCW_final_exhaustion }
+								remove_ideas = DHGE_v251_SCW_final_exhaustion
+							}
+						}
 					}
-					if = {
-						limit = { has_idea = DHGE_v241_SCW_attrition_waning }
-						remove_ideas = DHGE_v241_SCW_attrition_waning
+					else_if = {
+						limit = { date < 1938.11.1 }
+						# Phase 2 (1938.5 - 1938.11): Tapered attrition (AI only)
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_v251_scw_p2_logged } }
+							set_global_flag = DHGE_v251_scw_p2_logged
+							log = "DHGE_V251_SCW_PHASE2 date=[GetDateText]"
+						}
+						every_country = {
+							limit = {
+								original_tag = SPA
+								is_ai = yes
+								any_enemy_country = { original_tag = SPA }
+							}
+							if = {
+								limit = { has_idea = DHGE_v241_SCW_unplanned_offensive }
+								remove_ideas = DHGE_v241_SCW_unplanned_offensive
+							}
+							if = {
+								limit = { NOT = { has_idea = DHGE_v241_SCW_attrition_waning } }
+								add_ideas = DHGE_v241_SCW_attrition_waning
+							}
+							if = {
+								limit = { has_idea = DHGE_v251_SCW_final_exhaustion }
+								remove_ideas = DHGE_v251_SCW_final_exhaustion
+							}
+						}
 					}
-				}
-				else_if = {
-					limit = {
-						is_ai = yes
-						has_global_flag = Spanish_Civil_War
-						any_enemy_country = { original_tag = SPA }
-						date < 1938.11.15
+					else_if = {
+						limit = { date < 1939.7.1 }
+						# Phase 3 (1938.11 - 1939.7): Clear D01/SPN (Nationalists) completely; slight -0.10 exhaustion lingers on AI SPA
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_v251_scw_p3_logged } }
+							set_global_flag = DHGE_v251_scw_p3_logged
+							log = "DHGE_V251_SCW_PHASE3 date=[GetDateText]"
+						}
+						every_country = {
+							limit = { original_tag = SPA }
+							if = {
+								limit = { has_idea = DHGE_v241_SCW_unplanned_offensive }
+								remove_ideas = DHGE_v241_SCW_unplanned_offensive
+							}
+							if = {
+								limit = { has_idea = DHGE_v241_SCW_attrition_waning }
+								remove_ideas = DHGE_v241_SCW_attrition_waning
+							}
+							if = {
+								limit = {
+									is_ai = yes
+									NOT = { has_cosmetic_tag = SPN }
+									any_enemy_country = { original_tag = SPA }
+								}
+								if = {
+									limit = { NOT = { has_idea = DHGE_v251_SCW_final_exhaustion } }
+									add_ideas = DHGE_v251_SCW_final_exhaustion
+								}
+							}
+							else_if = {
+								limit = { has_idea = DHGE_v251_SCW_final_exhaustion }
+								remove_ideas = DHGE_v251_SCW_final_exhaustion
+							}
+						}
 					}
-					if = {
-						limit = { has_idea = DHGE_v241_SCW_unplanned_offensive }
-						remove_ideas = DHGE_v241_SCW_unplanned_offensive
-					}
-					if = {
-						limit = { NOT = { has_idea = DHGE_v241_SCW_attrition_waning } }
-						add_ideas = DHGE_v241_SCW_attrition_waning
+					else = {
+						set_global_flag = DHGE_v251_scw_pacing_done
+						every_country = {
+							limit = { original_tag = SPA }
+							if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
+							if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
+							if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
+						}
 					}
 				}
 				else = {
-					if = {
-						limit = { has_idea = DHGE_v241_SCW_unplanned_offensive }
-						remove_ideas = DHGE_v241_SCW_unplanned_offensive
-					}
-					if = {
-						limit = { has_idea = DHGE_v241_SCW_attrition_waning }
-						remove_ideas = DHGE_v241_SCW_attrition_waning
+					set_global_flag = DHGE_v251_scw_pacing_done
+					every_country = {
+						limit = { original_tag = SPA }
+						if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
+						if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
+						if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
 					}
 				}
 			}

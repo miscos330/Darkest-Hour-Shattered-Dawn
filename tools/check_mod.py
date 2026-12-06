@@ -331,6 +331,11 @@ ALLOWED_COLLISION_PATHS = {
     "common/military_industrial_organization/policies/_air_policies.txt",
     "common/military_industrial_organization/policies/_general_policies.txt",
     "common/military_industrial_organization/policies/_land_policies.txt",
+    # v2.5.1 P0 #1: Static unroll of War Room meta_trigger multi-thread race (35 + 4 -> 0)
+    "common/scripted_triggers/_war_room_scripted_triggers.txt",
+    "common/scripted_triggers/_war_room_operations_spy_operations_scripted_triggers.txt",
+    # v2.5.1 P1 #6: Restore HOI4 1.20.1.0 Experimental Facilities Roster (removes DH dog placeholder & hide=yes)
+    "interface/special_projects/facility_roster.gui",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -3348,6 +3353,15 @@ def check_mod(
                                         f"outside terrain adjuster block (use maximum_speed or <terrain> = {{ movement = ... }})"
                                     )
 
+    # 8g-7. [ideology-token-guard]: forbid vanilla ideology group tokens (communism/fascism/neutrality)
+    #       in group-level contexts; DH uses {fascist, authoritarian, democratic, socialist, communist}.
+    #       Preserves valid sub-ideology `ideology = fascism` and foreign-policy idea `neutrality`.
+    errors.extend(check_ideology_tokens(mod_dir))
+
+    # 8g-8. [mastery-subdoctrine-guard]: every `sub_doctrine = <key>` in mod/**/*.txt must be a
+    #       depth-0 subdoctrine key in common/doctrines/subdoctrines/**/*.txt (not a rewards key).
+    errors.extend(check_mastery_subdoctrines(mod_dir, dh_dir=dh_dir))
+
     return {
         "ok": len(errors) == 0,
         "errors": errors,
@@ -3367,6 +3381,90 @@ def check_mod(
             "hooks_registered": len(hooks),
         },
     }
+
+
+DH_IDEOLOGY_GROUPS = frozenset({"fascist", "authoritarian", "democratic", "socialist", "communist"})
+VANILLA_BAD_IDEOLOGY_GROUPS = frozenset({"communism", "fascism", "neutrality"})
+IDEOLOGY_SCOPE_TOKENS = frozenset({"ROOT", "FROM", "PREV", "THIS"})
+
+RE_GOV_OR_RULING = re.compile(r"\b(has_government|ruling_party)\s*=\s*([A-Za-z0-9_]+)")
+RE_IDEO_MOD = re.compile(r"\b(communism|fascism|neutrality)_(drift|acceptance)\b")
+RE_POP_AT = re.compile(r"party_popularity@([A-Za-z0-9_]+)")
+RE_IDEO_GROUP_BLOCK = re.compile(
+    r"\b(add_popularity|set_popularities|popularities|set_party_name|set_politics)\s*=\s*\{([^}]*)\}",
+    re.S,
+)
+RE_SUBDOCTRINE_REF = re.compile(r"\bsub_doctrine\s*=\s*([A-Za-z0-9_]+)")
+
+
+def check_ideology_tokens(mod_dir: Path) -> list[str]:
+    """Flag vanilla ideology group tokens (communism/fascism/neutrality) in DH group-level contexts."""
+    errors: list[str] = []
+    if not mod_dir.is_dir():
+        return errors
+    for fp in sorted(mod_dir.rglob("*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+        raw_lines = raw.splitlines()
+        nc_lines = [line.split("#", 1)[0] for line in raw_lines]
+        for lineno, code in enumerate(nc_lines, 1):
+            for m in RE_GOV_OR_RULING.finditer(code):
+                val = m.group(2)
+                if val not in DH_IDEOLOGY_GROUPS and val.upper() not in IDEOLOGY_SCOPE_TOKENS:
+                    errors.append(f"[ideology-token-guard] {rel}:{lineno}: invalid {m.group(1)} = {val}")
+            for m in RE_IDEO_MOD.finditer(code):
+                errors.append(f"[ideology-token-guard] {rel}:{lineno}: invalid vanilla modifier {m.group(0)}")
+            for m in RE_POP_AT.finditer(code):
+                val = m.group(1)
+                if val not in DH_IDEOLOGY_GROUPS and val != "ruling_ideology":
+                    errors.append(f"[ideology-token-guard] {rel}:{lineno}: invalid party_popularity@{val}")
+        raw_nc = "\n".join(nc_lines)
+        for m in RE_IDEO_GROUP_BLOCK.finditer(raw_nc):
+            kind, body_nc = m.group(1), m.group(2)
+            for bad in VANILLA_BAD_IDEOLOGY_GROUPS:
+                if re.search(rf"\b{bad}\b", body_nc):
+                    lineno = raw_nc[: m.start()].count("\n") + 1
+                    errors.append(f"[ideology-token-guard] {rel}:{lineno}: invalid '{bad}' inside {kind} = {{ ... }}")
+    return errors
+
+
+def check_mastery_subdoctrines(mod_dir: Path, dh_dir: Path | None = None) -> list[str]:
+    """Verify every `sub_doctrine = <key>` in mod/**/*.txt matches a depth-0 subdoctrine (DH + mod VFS)."""
+    errors: list[str] = []
+    if not mod_dir.is_dir():
+        return errors
+    defined_subdocs: set[str] = set()
+    defined_rewards: set[str] = set()
+    roots: list[Path] = []
+    if dh_dir is not None and dh_dir.is_dir():
+        roots.append(dh_dir)
+    roots.append(mod_dir)
+    for base in roots:
+        sd_dir = base / "common" / "doctrines" / "subdoctrines"
+        if not sd_dir.is_dir():
+            continue
+        for sfp in sorted(sd_dir.rglob("*.txt")):
+            for node in parse_file(sfp):
+                if node.key and isinstance(node.value, list):
+                    defined_subdocs.add(node.key)
+                    for rblk in get_nodes(children_of(node), "rewards"):
+                        if isinstance(rblk.value, list):
+                            for rnode in children_of(rblk):
+                                if rnode.key and isinstance(rnode.value, list):
+                                    defined_rewards.add(rnode.key)
+    if not defined_subdocs:
+        return errors
+    for fp in sorted(mod_dir.rglob("*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+        for lineno, line in enumerate(raw.splitlines(), 1):
+            code = line.split("#", 1)[0]
+            for m in RE_SUBDOCTRINE_REF.finditer(code):
+                val = m.group(1)
+                if val not in defined_subdocs:
+                    hint = " (matches a rewards = { ... } entry, not a subdoctrine ID)" if val in defined_rewards else ""
+                    errors.append(f"[mastery-subdoctrine-guard] {rel}:{lineno}: undefined sub_doctrine = {val}{hint}")
+    return errors
 
 
 def main() -> int:
