@@ -182,6 +182,28 @@ V21_OVERHAUL_TREES = {
     "DHGE_act2_rus_superregional_focus.txt",
     "DHGE_act2_central_asia_focus.txt",
     "DHGE_act2_trackc_alt_focus.txt",
+    # v3.0.0: Track A Yalta 6 Pillars (456f) + 11 Frontline (552f) + Decol/NAM shared (26f)
+    #         + Tier-2A Epilogues & 20 new-TAG suites (219f) + CSA (40f) -> +20 files, 129 total (all 0 <=14d)
+    "DHGE_act2_yalta_usa_focus.txt",
+    "DHGE_act2_yalta_sov_focus.txt",
+    "DHGE_act2_yalta_eng_focus.txt",
+    "DHGE_act2_yalta_fra_focus.txt",
+    "DHGE_act2_yalta_prc_focus.txt",
+    "DHGE_act2_yalta_chi_focus.txt",
+    "DHGE_act2_yalta_wgr_focus.txt",
+    "DHGE_act2_yalta_egr_focus.txt",
+    "DHGE_act2_yalta_jap_focus.txt",
+    "DHGE_act2_yalta_ita_focus.txt",
+    "DHGE_act2_yalta_pol_focus.txt",
+    "DHGE_act2_yalta_kor_focus.txt",
+    "DHGE_act2_yalta_dpr_focus.txt",
+    "DHGE_act2_yalta_raj_focus.txt",
+    "DHGE_act2_yalta_pak_focus.txt",
+    "DHGE_act2_yalta_isr_focus.txt",
+    "DHGE_act2_yalta_egy_focus.txt",
+    "DHGE_shared_decol_nam.txt",
+    "DHGE_v300_coldwar_minors_epilogues.txt",
+    "DHGE_csa_focus.txt",
 }
 V22_ZERO_SHORT_TREES = set(V21_OVERHAUL_TREES)
 MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
@@ -212,6 +234,8 @@ SGUI_V220_STRICT_FILES = frozenset(
         # v2.9.0 Cold War Scoreboard & 17-Flashpoint Proxy Theater strict dirty-guard GUIs
         "DHGE_act2_coldwar_gui.txt",
         "DHGE_proxy_theater_gui.txt",
+        # v3.0.0 60-Item Lazy Achievements Tracker strict dirty-guard GUI
+        "DHGE_achievements_gui.txt",
     }
 )
 SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v260_", "DHGE_v270_", "DHGE_v280_", "DHGE_v290_", "DHGE_v300_")
@@ -241,6 +265,10 @@ STATE_DYNMOD_STRICT_FILES = frozenset(
         "DHGE_v290_maj_dynmod.txt",
         "DHGE_v290_axis_ger_dynmod.txt",
         "DHGE_v290_axis_rus_dynmod.txt",
+        # v3.0.0 dynamic modifiers (18 Yalta Pillars + 22 Yalta Frontline + 12 Decol/Spheres = 52, all with remove_trigger)
+        "DHGE_v300_yalta_p_dynmod.txt",
+        "DHGE_v300_yalta_f_dynmod.txt",
+        "DHGE_v300_decol_dynmod.txt",
     }
 )
 ALLOWED_REPLACE_LOC_PATHS = {
@@ -2233,7 +2261,7 @@ def check_mod(
     #   (2) [sgui-dirty-guard]: interactive player_context scripted_guis with dirty=<var> must mutate <var> in effects
     #   (3) [frontend-weblink-guard]: zero DH Fandom Wiki / DH social web_links in interface/*.gui
     #   (4) [icon-flat-guard]: every mod/gfx/interface/ideas/DHGE_idea_*.png must have >= 900 unique RGB colors
-    #   (5) [loc-stale-guard]: zero DHSD / v2.0 / v3.0 / 10 Majors / 164 国策 stale text in mod/localisation/
+    #   (5) [loc-stale-guard]: zero DHSD / bare v2.0 / legacy v3.0(.x!=0) / 10 Majors / 164 国策 stale text in mod/localisation/
     if ai_tpl_dir.is_dir():
         dh_tpl_dir = dh_dir / "common" / "ai_templates"
         for tpl_fp in sorted(ai_tpl_dir.glob("*.txt")):
@@ -2370,7 +2398,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -3479,8 +3507,8 @@ def check_mod(
     #       DHGE decisions, and War Room scripted_trigger overrides (v2.5.1 CTD regression guard).
     errors.extend(check_meta_triggers(mod_dir))
 
-    # 8g-10. [act2-no-ger-singleton]: AST guard forbidding active `on_monthly_GER` or `on_weekly_GER`
-    #        in `common/on_actions/DHGE_act2*_on_actions.txt` and `DHGE_v290_*.txt` (P0-4 v2.7.0 / v2.9.0 singleton guard).
+    # 8g-10. [act2-no-ger-singleton]: AST guard forbidding active `on_monthly_GER`, `on_weekly_GER`, or `on_daily`
+    #        in `common/on_actions/DHGE_act2*_on_actions.txt`, `DHGE_v290_*.txt`, and `DHGE_v300_*.txt`.
     errors.extend(check_act2_no_ger_singleton(mod_dir))
 
     # 8g-11. [v280-single-tree-guard]: enforce single focus_tree + zero `keep_completed = no` in
@@ -3529,7 +3557,7 @@ META_TRIGGER_EXACT_WAR_ROOM = (
     "common/scripted_triggers/_War_Room_scripted_triggers.txt",
     "common/scripted_triggers/_War_Room_Operations_Spy_Operations_scripted_triggers.txt",
 )
-ACT2_FORBIDDEN_GER_SINGLETON_HOOKS = frozenset({"on_monthly_GER", "on_weekly_GER"})
+ACT2_FORBIDDEN_GER_SINGLETON_HOOKS = frozenset({"on_monthly_GER", "on_weekly_GER", "on_daily"})
 V280_SINGLE_TREE_FILES = (
     "DHGE_man_focus.txt",
     "DHGE_nea_focus.txt",
@@ -3643,7 +3671,7 @@ def check_meta_triggers(mod_dir: Path) -> list[str]:
 
 
 def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
-    """AST guard: reject any active `on_monthly_GER` or `on_weekly_GER` inside `DHGE_act2*_on_actions.txt` and `DHGE_v290_*.txt`."""
+    """AST guard: reject any active `on_monthly_GER`, `on_weekly_GER`, or `on_daily` inside Act-II / v2.9 / v3.0 on_actions."""
     errors: list[str] = []
     oa_dir = mod_dir / "common" / "on_actions"
     if not oa_dir.is_dir():
@@ -3654,13 +3682,13 @@ def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
             if node.key in ACT2_FORBIDDEN_GER_SINGLETON_HOOKS:
                 errors.append(
                     f"[act2-no-ger-singleton] {rel}:{node.line}: forbidden '{node.key}' "
-                    "(use global mutexed on_monthly/on_weekly singleton dispatcher instead of GER-bound hook)"
+                    "(use global mutexed on_monthly/on_weekly singleton dispatcher instead of GER-bound or daily hook)"
                 )
             if isinstance(node.value, list):
                 _walk(node.value, rel)
 
     seen_fps: set[Path] = set()
-    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt"):
+    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt", "DHGE_v300_*.txt"):
         for fp in sorted(oa_dir.glob(pat)):
             if fp in seen_fps:
                 continue

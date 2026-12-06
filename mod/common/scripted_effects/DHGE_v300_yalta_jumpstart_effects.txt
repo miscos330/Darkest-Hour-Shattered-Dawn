@@ -1,0 +1,1919 @@
+# Darkest Hour: Shattered Dawn (v3.0.0) — Yalta 1946 Day-2 Jumpstart, Postwar Partitions,
+# 8 O(1) Economic Spheres & 1945-1965 Decolonization / Federation Engine Scripted Effects.
+# STRICT GUARDRAILS:
+# - ZERO on_daily, ZERO meta_trigger/meta_effect, ZERO >= / <= operators, ZERO keep_completed = no.
+# - Uses check_variable = { num_owned_states > 0 } (never num_of_owned_states).
+# - 5 DH ideologies ONLY: fascist, authoritarian, democratic, socialist, communist.
+# - Active static TAGs ONLY: ADU (never AND), RAJ (never IND), SLI (never SRL),
+#   AOF/AEF/BWA/BEA/BHC/NRF/BWI/BNB/MAL/INS/ADN/PGR/WPC (no FWA/FEA), WGR/EGR/DPR/VNS (no FRG/DDR/NRK/DRV).
+# - Every state_id verified against release_standalone/ShatteredDawn/history/states/*.txt.
+
+# =============================================================================
+# 1. RESEARCH AHEAD-OF-TIME OFFSET (1933-calendar 1946 Day-2 Jumpstart Support)
+# =============================================================================
+DHGE_v300_apply_research_offset_effect = {
+	if = {
+		limit = {
+			exists = yes
+			check_variable = { num_owned_states > 0 }
+		}
+		if = {
+			limit = { NOT = { has_idea = DHGE_act2_jumpstart_research_offset } }
+			add_ideas = DHGE_act2_jumpstart_research_offset
+		}
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_v300_ahead_pack_granted } }
+			set_country_flag = { flag = DHGE_v300_ahead_pack_granted value = 1 days = 360 }
+			add_tech_bonus = { name = DHGE_v300_res_off_inf ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = infantry_weapons }
+			add_tech_bonus = { name = DHGE_v300_res_off_art ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = artillery }
+			add_tech_bonus = { name = DHGE_v300_res_off_arm ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = armor }
+			add_tech_bonus = { name = DHGE_v300_res_off_ind ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = industry }
+			add_tech_bonus = { name = DHGE_v300_res_off_ele ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = electronics }
+			add_tech_bonus = { name = DHGE_v300_res_off_air ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = light_air }
+			add_tech_bonus = { name = DHGE_v300_res_off_mair ahead_reduction = 13.0 bonus = 0.25 uses = 1 category = medium_air }
+			add_tech_bonus = { name = DHGE_v300_res_off_hair ahead_reduction = 13.0 bonus = 0.25 uses = 1 category = heavy_air }
+			add_tech_bonus = { name = DHGE_v300_res_off_nav ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = naval_equipment }
+			add_tech_bonus = { name = DHGE_v300_res_off_rck ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = rocketry }
+			add_tech_bonus = { name = DHGE_v300_res_off_nuc ahead_reduction = 13.0 bonus = 0.25 uses = 2 category = nuclear }
+		}
+	}
+}
+
+DHGE_v300_refresh_global_research_offset_effect = {
+	if = {
+		limit = {
+			has_global_flag = DHGE_act2_jumpstart
+			date < 1946.1.1
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				OR = {
+					is_major = yes
+					is_ai = no
+					original_tag = WGR
+					original_tag = EGR
+					original_tag = KOR
+					original_tag = DPR
+					original_tag = RAJ
+					original_tag = PAK
+					original_tag = ISR
+					original_tag = EGY
+					original_tag = PRC
+					original_tag = CHI
+					original_tag = POL
+					original_tag = CAN
+					original_tag = AST
+					original_tag = BRA
+					original_tag = SWE
+					original_tag = YUG
+					original_tag = CZE
+					original_tag = VIN
+					original_tag = VNS
+					original_tag = INS
+				}
+			}
+			DHGE_v300_apply_research_offset_effect = yes
+		}
+	}
+	else_if = {
+		limit = {
+			has_global_flag = DHGE_act2_jumpstart
+			date > 1945.12.31
+			NOT = { has_global_flag = DHGE_v300_research_offset_retired }
+		}
+		set_global_flag = DHGE_v300_research_offset_retired
+		every_country = {
+			limit = { has_idea = DHGE_act2_jumpstart_research_offset }
+			remove_ideas = DHGE_act2_jumpstart_research_offset
+		}
+	}
+}
+
+# =============================================================================
+# 2. GERMANY 4-ZONE PARTITION, ODER-NEISSE, BIZONE, TRIZONE (WGR/EGR), SAAR
+#    Verified 45/45 exact partition of 1933 GER (43) + DNZ (85) + SAR (806):
+#    - SOV (1):  5 (Konigsberg / Kaliningrad)
+#    - POL (8):  63, 66, 67, 68, 85, 768, 1120, 1436
+#    - SAR (1):  806 (Saarland Protectorate)
+#    - EGR (9):  60, 61, 62, 64, 65, 812, 1057 (Berlin), 1225, 1385
+#    - UOZ (9):  50, 52 (Bavaria), 53, 54, 55, 961, 1471, 1523 (Bremen), 1586
+#    - BOZ (11): 51, 56, 57, 58, 59, 809, 1044, 1182, 1183 (Hamburg), 1505, 1579
+#    - FOZ (6):  42, 807 (South Baden), 808, 962, 1160, 1498
+# =============================================================================
+DHGE_v300_setup_germany_4zone_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v300_germany_partitioned } }
+		set_global_flag = DHGE_v300_germany_partitioned
+
+		# US Occupation Zone (UOZ / OMGUS — 9 states, incl. Bremen enclave 1523)
+		every_state = {
+			limit = {
+				OR = {
+					state = 50 state = 52 state = 53 state = 54 state = 55
+					state = 961 state = 1471 state = 1523 state = 1586
+				}
+			}
+			add_core_of = UOZ
+			add_core_of = WGR
+			transfer_state_to = UOZ
+		}
+		# Protect human player if they selected GER on start screen
+		if = {
+			limit = { GER = { is_ai = no } }
+			UOZ = { change_tag_from = GER }
+		}
+
+		# British Occupation Zone (BOZ / BAOR — 11 states)
+		every_state = {
+			limit = {
+				OR = {
+					state = 51 state = 56 state = 57 state = 58 state = 59
+					state = 809 state = 1044 state = 1182 state = 1183 state = 1505 state = 1579
+				}
+			}
+			add_core_of = BOZ
+			add_core_of = WGR
+			transfer_state_to = BOZ
+		}
+
+		# French Occupation Zone (FOZ / ZFO — 6 states)
+		every_state = {
+			limit = {
+				OR = {
+					state = 42 state = 807 state = 808 state = 962 state = 1160 state = 1498
+				}
+			}
+			add_core_of = FOZ
+			add_core_of = WGR
+			transfer_state_to = FOZ
+		}
+
+		# Soviet Occupation Zone -> EGR (9 states, capital 1057 Berlin)
+		every_state = {
+			limit = {
+				OR = {
+					state = 60 state = 61 state = 62 state = 64 state = 65
+					state = 812 state = 1057 state = 1225 state = 1385
+				}
+			}
+			add_core_of = EGR
+			transfer_state_to = EGR
+		}
+
+		# Northern East Prussia -> SOV (Kaliningrad, 1 state)
+		5 = {
+			add_core_of = SOV
+			transfer_state_to = SOV
+		}
+
+		# Oder-Neisse Recovered Territories -> POL (8 states incl. 85 Danzig)
+		every_state = {
+			limit = {
+				OR = {
+					state = 63 state = 66 state = 67 state = 68
+					state = 85 state = 768 state = 1120 state = 1436
+				}
+			}
+			add_core_of = POL
+			transfer_state_to = POL
+		}
+
+		# Saar Protectorate -> SAR (1 state, under FRA protection until 1957 referendum)
+		806 = {
+			add_core_of = SAR
+			add_core_of = WGR
+			transfer_state_to = SAR
+		}
+
+		# Configure zone capitals, politics, overlords & baseline equipment
+		UOZ = {
+			set_capital = { state = 52 }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 58 socialist = 22 authoritarian = 12 communist = 5 fascist = 3 }
+			add_ideas = DHGE_v300_allied_occupation_zone
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2500 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 200 producer = USA }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 15 producer = USA }
+		}
+		BOZ = {
+			set_capital = { state = 1183 }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 52 socialist = 28 authoritarian = 12 communist = 5 fascist = 3 }
+			add_ideas = DHGE_v300_allied_occupation_zone
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2500 producer = ENG }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 200 producer = ENG }
+		}
+		FOZ = {
+			set_capital = { state = 807 }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 54 socialist = 20 authoritarian = 16 communist = 7 fascist = 3 }
+			add_ideas = DHGE_v300_allied_occupation_zone
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1800 producer = FRA }
+		}
+		EGR = {
+			set_capital = { state = 1057 }
+			set_politics = { ruling_party = communist elections_allowed = no }
+			set_popularities = { communist = 64 socialist = 18 democratic = 10 authoritarian = 6 fascist = 2 }
+			add_ideas = DHGE_v300_berlin_quadripartite_status
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4000 producer = SOV }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 250 producer = SOV }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 300 producer = SOV }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 20 producer = SOV }
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+		}
+		SAR = {
+			set_capital = { state = 806 }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 60 socialist = 22 authoritarian = 12 communist = 4 fascist = 2 }
+		}
+		if = { limit = { USA = { exists = yes } UOZ = { exists = yes } } USA = { puppet = UOZ } }
+		if = { limit = { ENG = { exists = yes } BOZ = { exists = yes } } ENG = { puppet = BOZ } }
+		if = { limit = { FRA = { exists = yes } FOZ = { exists = yes } } FRA = { puppet = FOZ } }
+		if = { limit = { FRA = { exists = yes } SAR = { exists = yes } } FRA = { puppet = SAR } }
+		if = { limit = { SOV = { exists = yes } EGR = { exists = yes } } SOV = { puppet = EGR } }
+	}
+}
+
+DHGE_v300_merge_bizone_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_bizone_formed }
+			NOT = { has_global_flag = DHGE_v300_wgr_formed }
+			country_exists = UOZ
+			country_exists = BOZ
+		}
+		set_global_flag = DHGE_v300_bizone_formed
+		if = {
+			limit = { BOZ = { is_ai = no } }
+			UOZ = { change_tag_from = BOZ }
+		}
+		every_state = {
+			limit = { is_owned_by = BOZ }
+			add_core_of = UOZ
+			add_core_of = WGR
+			transfer_state_to = UOZ
+		}
+		UOZ = {
+			add_political_power = 60
+			add_stability = 0.04
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1500 producer = ENG }
+		}
+	}
+}
+
+DHGE_v300_form_wgr_trizone_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v300_wgr_formed } }
+		set_global_flag = DHGE_v300_wgr_formed
+		set_global_flag = DHGE_v300_bizone_formed
+		# Ensure WGR owns Bonn/Nordrheinland (51) first so change_tag_from is always safe
+		every_state = {
+			limit = {
+				OR = {
+					is_owned_by = UOZ
+					is_owned_by = BOZ
+					is_owned_by = FOZ
+					state = 42 state = 50 state = 51 state = 52 state = 53 state = 54 state = 55
+					state = 56 state = 57 state = 58 state = 59 state = 807 state = 808 state = 809
+					state = 961 state = 962 state = 1044 state = 1160 state = 1182 state = 1183
+					state = 1471 state = 1498 state = 1505 state = 1523 state = 1579 state = 1586
+				}
+				OR = {
+					is_owned_by = UOZ
+					is_owned_by = BOZ
+					is_owned_by = FOZ
+					is_owned_by = GER
+					is_owned_by = USA
+					is_owned_by = ENG
+					is_owned_by = FRA
+				}
+			}
+			add_core_of = WGR
+		}
+		51 = {
+			if = {
+				limit = {
+					OR = {
+						is_owned_by = UOZ is_owned_by = BOZ is_owned_by = FOZ
+						is_owned_by = GER is_owned_by = USA is_owned_by = ENG is_owned_by = FRA
+					}
+				}
+				transfer_state_to = WGR
+			}
+		}
+		if = { limit = { UOZ = { is_ai = no } WGR = { exists = yes } } WGR = { change_tag_from = UOZ } }
+		if = { limit = { BOZ = { is_ai = no } WGR = { exists = yes } } WGR = { change_tag_from = BOZ } }
+		if = { limit = { FOZ = { is_ai = no } WGR = { exists = yes } } WGR = { change_tag_from = FOZ } }
+		every_state = {
+			limit = {
+				is_core_of = WGR
+				OR = { is_owned_by = UOZ is_owned_by = BOZ is_owned_by = FOZ is_owned_by = GER }
+			}
+			transfer_state_to = WGR
+		}
+		WGR = {
+			if = { limit = { owns_state = 51 } set_capital = { state = 51 } }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 58 socialist = 28 authoritarian = 8 communist = 4 fascist = 2 }
+			remove_ideas = DHGE_v300_allied_occupation_zone
+			add_ideas = DHGE_v300_berlin_quadripartite_status
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 5500 producer = USA }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 320 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 400 producer = USA }
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 30 producer = USA }
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+			DHGE_v300_apply_research_offset_effect = yes
+			mark_focus_tree_layout_dirty = yes
+		}
+		if = {
+			limit = { WGR = { is_subject = yes } }
+			WGR = { overlord = { end_puppet = WGR } }
+		}
+		if = {
+			limit = { USA = { exists = yes is_faction_leader = yes } WGR = { exists = yes is_in_faction = no } has_global_flag = DHGE_v300_nato_founded }
+			USA = { give_guarantee = WGR }
+		}
+	}
+}
+
+DHGE_v300_return_saar_to_wgr_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_saar_returned }
+			country_exists = WGR
+			806 = { OR = { is_owned_by = SAR is_owned_by = FRA is_owned_by = FOZ } }
+		}
+		set_global_flag = DHGE_v300_saar_returned
+		if = {
+			limit = { SAR = { is_ai = no } }
+			WGR = { change_tag_from = SAR }
+		}
+		806 = {
+			add_core_of = WGR
+			transfer_state_to = WGR
+		}
+		WGR = { add_stability = 0.03 add_political_power = 40 }
+		FRA = { add_political_power = 25 }
+	}
+}
+
+# =============================================================================
+# 3. EUROPEAN YALTA/POTSDAM BORDERS, AUSTRIA, TRIESTE (TRS)
+# =============================================================================
+DHGE_v300_setup_europe_yalta_borders_effect = {
+	# Poland Kresy (11 verified UKR/BLR/LIT core states) -> SOV
+	every_state = {
+		limit = {
+			OR = {
+				state = 89 state = 91 state = 93 state = 94 state = 95 state = 96
+				state = 805 state = 885 state = 1170 state = 1171 state = 1499
+			}
+		}
+		add_core_of = SOV
+		transfer_state_to = SOV
+	}
+
+	# Baltic States (EST, LAT, LIT incl. 188 Klaipeda) -> SOV (skip if player chose one)
+	every_state = {
+		limit = {
+			OR = {
+				AND = { is_owned_by = EST EST = { is_ai = yes } }
+				AND = { is_owned_by = LAT LAT = { is_ai = yes } }
+				AND = { is_owned_by = LIT LIT = { is_ai = yes } }
+			}
+		}
+		add_core_of = SOV
+		transfer_state_to = SOV
+	}
+
+	# Czechoslovakia Carpathian Ruthenia (73, 1106) -> SOV
+	73 = { add_core_of = SOV transfer_state_to = SOV }
+	1106 = { add_core_of = SOV transfer_state_to = SOV }
+
+	# Finland 1944 Moscow Armistice / 1947 Paris Peace (5 states) -> SOV
+	every_state = {
+		limit = { OR = { state = 146 state = 147 state = 722 state = 1129 state = 1130 } }
+		add_core_of = SOV
+		transfer_state_to = SOV
+	}
+
+	# Romania 1947 Paris Peace -> SOV (4 states) & BUL (77 Cadrilater)
+	every_state = {
+		limit = { OR = { state = 78 state = 80 state = 835 state = 836 } }
+		add_core_of = SOV
+		transfer_state_to = SOV
+	}
+	77 = { add_core_of = BUL transfer_state_to = BUL }
+
+	# Italy 1947 Paris Peace: Adriatic -> YUG, Dodecanese -> GRE, Saseno -> ALB, Trieste -> TRS
+	every_state = {
+		limit = { OR = { state = 163 state = 813 state = 814 state = 815 state = 1419 } }
+		add_core_of = YUG
+		transfer_state_to = YUG
+	}
+	164 = { add_core_of = GRE transfer_state_to = GRE }
+	980 = { add_core_of = ALB transfer_state_to = ALB }
+	811 = {
+		add_core_of = TRS
+		transfer_state_to = TRS
+	}
+	TRS = {
+		set_capital = { state = 811 }
+		set_politics = { ruling_party = democratic elections_allowed = yes }
+		set_popularities = { democratic = 50 socialist = 22 communist = 16 authoritarian = 10 fascist = 2 }
+		add_ideas = DHGE_v300_trieste_free_territory
+	}
+
+	# Austria (12 states verified: 4,152,153,774,973,974,977,1197,1201,1416,1651,1732) intact under 4-power occupation
+	every_state = {
+		limit = {
+			OR = {
+				state = 4 state = 152 state = 153 state = 774 state = 973 state = 974
+				state = 977 state = 1197 state = 1201 state = 1416 state = 1651 state = 1732
+			}
+			NOT = { is_owned_by = AUS }
+		}
+		transfer_state_to = AUS
+	}
+	AUS = {
+		set_capital = { state = 1651 }
+		set_politics = { ruling_party = democratic elections_allowed = yes }
+		set_popularities = { democratic = 48 socialist = 40 communist = 6 authoritarian = 4 fascist = 2 }
+		add_ideas = DHGE_v300_aus_four_power_occupation
+	}
+
+	# Postwar European Ideologies
+	ITA = {
+		set_politics = { ruling_party = democratic elections_allowed = yes }
+		set_popularities = { democratic = 46 communist = 24 socialist = 20 authoritarian = 6 fascist = 4 }
+	}
+	POL = {
+		set_politics = { ruling_party = communist elections_allowed = no }
+		set_popularities = { communist = 58 socialist = 18 democratic = 14 authoritarian = 8 fascist = 2 }
+	}
+	HUN = {
+		set_politics = { ruling_party = communist elections_allowed = no }
+		set_popularities = { communist = 52 socialist = 18 democratic = 20 authoritarian = 8 fascist = 2 }
+	}
+	ROM = {
+		set_politics = { ruling_party = communist elections_allowed = no }
+		set_popularities = { communist = 54 socialist = 18 democratic = 16 authoritarian = 10 fascist = 2 }
+	}
+	BUL = {
+		set_politics = { ruling_party = communist elections_allowed = no }
+		set_popularities = { communist = 60 socialist = 16 democratic = 14 authoritarian = 8 fascist = 2 }
+	}
+	ALB = {
+		set_politics = { ruling_party = communist elections_allowed = no }
+		set_popularities = { communist = 70 socialist = 12 authoritarian = 10 democratic = 6 fascist = 2 }
+	}
+	YUG = {
+		set_politics = { ruling_party = communist elections_allowed = no }
+		set_popularities = { communist = 66 socialist = 16 democratic = 10 authoritarian = 6 fascist = 2 }
+	}
+	CZE = {
+		set_politics = { ruling_party = socialist elections_allowed = yes }
+		set_popularities = { communist = 38 socialist = 24 democratic = 30 authoritarian = 6 fascist = 2 }
+	}
+	GRE = {
+		set_politics = { ruling_party = democratic elections_allowed = yes }
+		set_popularities = { democratic = 44 authoritarian = 24 communist = 18 socialist = 12 fascist = 2 }
+	}
+	FIN = {
+		set_politics = { ruling_party = democratic elections_allowed = yes }
+		set_popularities = { democratic = 46 socialist = 28 communist = 16 authoritarian = 8 fascist = 2 }
+	}
+}
+
+DHGE_v300_settle_trieste_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_trieste_settled }
+			811 = { is_owned_by = TRS }
+			country_exists = ITA
+		}
+		set_global_flag = DHGE_v300_trieste_settled
+		if = {
+			limit = { TRS = { is_ai = no } }
+			ITA = { change_tag_from = TRS }
+		}
+		811 = {
+			add_core_of = ITA
+			transfer_state_to = ITA
+		}
+		ITA = { add_stability = 0.03 add_political_power = 35 }
+		YUG = { add_political_power = 35 add_stability = 0.02 }
+	}
+}
+
+# =============================================================================
+# 4. KOREA 38TH PARALLEL (DPR vs KOR — 14 VERIFIED STATES)
+#    North of 38N (DPR, 5): 527 (Pyongan, cap), 816 (Sokcho), 979 (Kangwonbuk), 982 (Hamgyong), 983 (Hwanghae)
+#    South of 38N (KOR, 9): 525 (Kyonggi, cap), 817 (Kaesong), 984, 985, 986, 987, 988, 1356, 1357
+#    (1786 Posyetsky stays SOV Primorye!)
+# =============================================================================
+DHGE_v300_setup_korea_38n_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v300_korea_partitioned } }
+		set_global_flag = DHGE_v300_korea_partitioned
+		every_state = {
+			limit = { OR = { state = 527 state = 816 state = 979 state = 982 state = 983 } }
+			add_core_of = DPR
+			transfer_state_to = DPR
+		}
+		every_state = {
+			limit = {
+				OR = {
+					state = 525 state = 817 state = 984 state = 985 state = 986
+					state = 987 state = 988 state = 1356 state = 1357
+				}
+			}
+			add_core_of = KOR
+			transfer_state_to = KOR
+		}
+		DPR = {
+			set_capital = { state = 527 }
+			set_politics = { ruling_party = communist elections_allowed = no }
+			set_popularities = { communist = 76 socialist = 12 authoritarian = 8 democratic = 3 fascist = 1 }
+			add_ideas = DHGE_v300_parallel_38_standoff
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4500 producer = SOV }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 240 producer = SOV }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = SOV }
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+		}
+		KOR = {
+			set_capital = { state = 525 }
+			set_politics = { ruling_party = authoritarian elections_allowed = yes }
+			set_popularities = { authoritarian = 46 democratic = 34 socialist = 12 communist = 6 fascist = 2 }
+			add_ideas = DHGE_v300_parallel_38_standoff
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4500 producer = USA }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 220 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = USA }
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+		}
+		if = { limit = { SOV = { exists = yes } } SOV = { give_guarantee = DPR } }
+		if = { limit = { USA = { exists = yes } } USA = { give_guarantee = KOR } }
+	}
+}
+
+DHGE_v300_korea_armistice_1953_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_korea_armistice_signed }
+			country_exists = KOR
+			country_exists = DPR
+		}
+		set_global_flag = DHGE_v300_korea_armistice_signed
+		if = {
+			limit = { KOR = { has_war_with = DPR } }
+			KOR = { white_peace = DPR }
+		}
+		# Historical 1953 Military Demarcation Line swap: Sokcho (816) -> KOR, Kaesong (817) -> DPR
+		if = { limit = { 816 = { OR = { is_owned_by = DPR is_owned_by = KOR } } } 816 = { transfer_state_to = KOR } }
+		if = { limit = { 817 = { OR = { is_owned_by = DPR is_owned_by = KOR } } } 817 = { transfer_state_to = DPR } }
+		KOR = { set_truce = { target = DPR days = 1825 } add_stability = 0.04 }
+		DPR = { add_stability = 0.04 }
+	}
+}
+
+# =============================================================================
+# 5. INDOCHINA 17TH PARALLEL (VIN vs VNS + LAO + CAM — 17 VERIFIED STATES)
+#    North of 17N (VIN, 4): 671 (Song Hong, cap), 995 (Bac Trung Bo), 996 (Tai), 997 (Dong Bac)
+#    South of 17N (VNS, 4): 286 (Saigon, cap), 873 (Mekong Delta), 993 (Tay Nguyen), 994 (Nam Trung Bo)
+#    Laos (LAO, 5):         670, 870, 871, 1001, 1003
+#    Cambodia (CAM, 4):     741, 872, 998, 1000
+#    728 (Kouang-Tcheou-Wan) returned to China (PRC if founded else CHI).
+# =============================================================================
+DHGE_v300_setup_indochina_17n_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v300_indochina_partitioned } }
+		set_global_flag = DHGE_v300_indochina_partitioned
+		if = {
+			limit = { VIN = { is_subject = yes } }
+			VIN = { overlord = { end_puppet = VIN } }
+		}
+		every_state = {
+			limit = { OR = { state = 671 state = 995 state = 996 state = 997 } }
+			add_core_of = VIN
+			transfer_state_to = VIN
+		}
+		every_state = {
+			limit = { OR = { state = 286 state = 873 state = 993 state = 994 } }
+			add_core_of = VNS
+			transfer_state_to = VNS
+		}
+		every_state = {
+			limit = { OR = { state = 670 state = 870 state = 871 state = 1001 state = 1003 } }
+			add_core_of = LAO
+			transfer_state_to = LAO
+		}
+		every_state = {
+			limit = { OR = { state = 741 state = 872 state = 998 state = 1000 } }
+			add_core_of = CAM
+			transfer_state_to = CAM
+		}
+		if = {
+			limit = { 728 = { OR = { is_owned_by = VIN is_owned_by = FRA } } }
+			if = { limit = { has_global_flag = DHGE_v300_prc_founded country_exists = PRC } 728 = { transfer_state_to = PRC } }
+			else_if = { limit = { country_exists = CHI } 728 = { transfer_state_to = CHI } }
+		}
+		VIN = {
+			set_capital = { state = 671 }
+			set_politics = { ruling_party = communist elections_allowed = no }
+			set_popularities = { communist = 72 socialist = 16 authoritarian = 6 democratic = 4 fascist = 2 }
+			add_ideas = DHGE_v300_parallel_17_divide
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3200 producer = SOV }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 160 producer = SOV }
+		}
+		VNS = {
+			set_capital = { state = 286 }
+			set_politics = { ruling_party = authoritarian elections_allowed = yes }
+			set_popularities = { authoritarian = 48 democratic = 28 socialist = 10 communist = 12 fascist = 2 }
+			add_ideas = DHGE_v300_parallel_17_divide
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3200 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 200 producer = USA }
+		}
+		LAO = {
+			set_capital = { state = 670 }
+			set_politics = { ruling_party = authoritarian elections_allowed = yes }
+			set_popularities = { authoritarian = 45 democratic = 25 communist = 18 socialist = 10 fascist = 2 }
+		}
+		CAM = {
+			set_capital = { state = 741 }
+			set_politics = { ruling_party = authoritarian elections_allowed = yes }
+			set_popularities = { authoritarian = 52 democratic = 22 socialist = 14 communist = 10 fascist = 2 }
+		}
+		if = { limit = { USA = { exists = yes } } USA = { give_guarantee = VNS } }
+	}
+}
+
+# =============================================================================
+# 6. JAPAN & CHINA POSTWAR SETTLEMENT (1946 -> 1949)
+# =============================================================================
+DHGE_v300_setup_japan_postwar_effect = {
+	# Sakhalin (537) & Kurils (555) + Port Arthur/Dalian (745) -> SOV
+	537 = { add_core_of = SOV transfer_state_to = SOV }
+	555 = { add_core_of = SOV transfer_state_to = SOV }
+	745 = { transfer_state_to = SOV }
+	# Taiwan (524) -> CHI
+	524 = { add_core_of = CHI transfer_state_to = CHI }
+	# Okinawa (526), Iwo Jima (645), Minami-Tori-shima (648) & Pacific Mandates -> USA Trust Admin
+	every_state = {
+		limit = {
+			OR = {
+				state = 526 state = 633 state = 645 state = 646
+				state = 647 state = 648 state = 684 state = 1313
+			}
+			is_owned_by = JAP
+		}
+		transfer_state_to = USA
+	}
+	JAP = {
+		if = { limit = { is_faction_leader = yes } dismantle_faction = yes }
+		set_politics = { ruling_party = democratic elections_allowed = yes }
+		set_popularities = { democratic = 58 socialist = 24 authoritarian = 10 communist = 6 fascist = 2 }
+		add_ideas = DHGE_v300_jap_scap_mandate
+	}
+	if = { limit = { USA = { exists = yes } } USA = { give_guarantee = JAP } }
+}
+
+DHGE_v300_setup_china_1946_effect = {
+	# Consolidate Manchuria (MAN), Shaanbei (622), Rehe (610), Jidong (609) into PRC 1946 base
+	every_state = {
+		limit = {
+			OR = {
+				AND = { is_owned_by = MAN MAN = { is_ai = yes } }
+				state = 622 state = 609 state = 610
+			}
+		}
+		add_core_of = PRC
+		transfer_state_to = PRC
+	}
+	# Consolidate remaining AI Chinese warlords into CHI (preserve TIB until 1951 & HKG/MCU)
+	every_state = {
+		limit = {
+			OR = {
+				AND = { is_owned_by = NEA NEA = { is_ai = yes } }
+				AND = { is_owned_by = SHX SHX = { is_ai = yes } }
+				AND = { is_owned_by = GND GND = { is_ai = yes } }
+				AND = { is_owned_by = GUZ GUZ = { is_ai = yes } }
+				AND = { is_owned_by = YUN YUN = { is_ai = yes } }
+				AND = { is_owned_by = SCP SCP = { is_ai = yes } }
+				AND = { is_owned_by = XIK XIK = { is_ai = yes } }
+				AND = { is_owned_by = NXA NXA = { is_ai = yes } }
+				AND = { is_owned_by = SHD SHD = { is_ai = yes } }
+				AND = { is_owned_by = TNG TNG = { is_ai = yes } }
+				AND = { is_owned_by = GXC GXC = { is_ai = yes } }
+				AND = { is_owned_by = GSU GSU = { is_ai = yes } }
+				AND = { is_owned_by = NWB NWB = { is_ai = yes } }
+				AND = { is_owned_by = YUL YUL = { is_ai = yes } }
+				AND = { is_owned_by = HNN HNN = { is_ai = yes } }
+				AND = { is_owned_by = QIH QIH = { is_ai = yes } }
+				AND = { is_owned_by = XIJ XIJ = { is_ai = yes } }
+			}
+		}
+		add_core_of = CHI
+		transfer_state_to = CHI
+	}
+	PRC = {
+		if = { limit = { owns_state = 622 } set_capital = { state = 622 } }
+		set_politics = { ruling_party = communist elections_allowed = no }
+		set_popularities = { communist = 80 socialist = 12 democratic = 5 authoritarian = 2 fascist = 1 }
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 12000 producer = SOV }
+		add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 600 producer = SOV }
+		DHGE_act2_grant_1945_tech_pack_effect = yes
+	}
+	CHI = {
+		if = { limit = { owns_state = 613 } set_capital = { state = 613 } }
+		set_politics = { ruling_party = authoritarian elections_allowed = yes }
+		set_popularities = { authoritarian = 56 democratic = 24 socialist = 10 communist = 8 fascist = 2 }
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 12000 producer = USA }
+		add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 550 producer = USA }
+		DHGE_act2_grant_1945_tech_pack_effect = yes
+	}
+}
+
+DHGE_v300_consolidate_prc_1949_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v300_prc_founded } }
+		set_global_flag = DHGE_v300_prc_founded
+		# Keep Taiwan (524) under CHI; transfer mainland China cores to PRC (respect HKG 326 & MCU 729)
+		if = {
+			limit = { 524 = { NOT = { is_owned_by = CHI } } }
+			524 = { add_core_of = CHI transfer_state_to = CHI }
+		}
+		every_state = {
+			limit = {
+				OR = { is_core_of = CHI is_core_of = PRC }
+				NOT = { state = 524 state = 326 state = 729 }
+				OR = {
+					is_owned_by = CHI
+					is_owned_by = MAN
+					is_owned_by = NEA
+					is_owned_by = SHX
+					is_owned_by = GND
+					is_owned_by = GUZ
+					is_owned_by = YUN
+					is_owned_by = SCP
+					is_owned_by = XIK
+					is_owned_by = NXA
+					is_owned_by = SHD
+					is_owned_by = TNG
+					is_owned_by = GXC
+					is_owned_by = GSU
+					is_owned_by = NWB
+					is_owned_by = YUL
+					is_owned_by = HNN
+					is_owned_by = QIH
+					is_owned_by = XIJ
+				}
+			}
+			add_core_of = PRC
+			transfer_state_to = PRC
+		}
+		PRC = {
+			if = { limit = { owns_state = 608 } set_capital = { state = 608 } }
+			if = { limit = { has_war_with = CHI } white_peace = CHI }
+			set_politics = { ruling_party = communist elections_allowed = no }
+			add_stability = 0.08
+			add_political_power = 100
+		}
+		CHI = {
+			if = { limit = { owns_state = 524 } set_capital = { state = 524 } }
+			add_stability = 0.04
+		}
+		if = { limit = { USA = { exists = yes } CHI = { exists = yes } } USA = { give_guarantee = CHI } }
+	}
+}
+
+# =============================================================================
+# 7. NATO & WARSAW PACT FACTION SETUP (HOI4 1.20 NCNS TEMPLATES)
+# =============================================================================
+DHGE_v300_setup_nato_faction_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_nato_founded }
+			USA = { exists = yes check_variable = { num_owned_states > 0 } }
+		}
+		set_global_flag = DHGE_v300_nato_founded
+		every_country = {
+			limit = {
+				is_faction_leader = yes
+				OR = { tag = ENG tag = FRA tag = USA }
+			}
+			dismantle_faction = yes
+		}
+		USA = {
+			if = { limit = { is_in_faction = yes } leave_faction = yes }
+			create_faction_from_template = {
+				template = faction_template_dhge_nato
+				name = DHGE_V300_FACTION_NATO
+			}
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				NOT = { has_government = communist }
+				OR = {
+					tag = ENG tag = FRA tag = CAN tag = BEL tag = HOL
+					tag = LUX tag = NOR tag = DEN tag = ITA tag = POR tag = ICE
+				}
+			}
+			if = { limit = { is_in_faction = yes } leave_faction = yes }
+			USA = { add_to_faction = PREV }
+		}
+	}
+}
+
+DHGE_v300_setup_wto_faction_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_wto_founded }
+			SOV = { exists = yes check_variable = { num_owned_states > 0 } }
+		}
+		set_global_flag = DHGE_v300_wto_founded
+		SOV = {
+			if = { limit = { is_faction_leader = yes } dismantle_faction = yes }
+			else_if = { limit = { is_in_faction = yes } leave_faction = yes }
+			create_faction_from_template = {
+				template = faction_template_dhge_wto
+				name = DHGE_V300_FACTION_WTO
+			}
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				has_government = communist
+				OR = {
+					tag = POL tag = CZE tag = HUN tag = ROM tag = BUL tag = ALB tag = EGR
+				}
+			}
+			if = { limit = { is_in_faction = yes } leave_faction = yes }
+			SOV = { add_to_faction = PREV }
+		}
+	}
+}
+
+# =============================================================================
+# 8. TRACK A YALTA (14 EXISTING TAGS) & TIER-2A EPILOGUE (15 TAGS) TREE LOADERS
+#    Strictly keep_completed = yes! (WGR/EGR/DPR auto-bind on release via add = 250)
+# =============================================================================
+DHGE_v300_reload_yalta_track_a_trees_effect = {
+	# 6 Yalta Pillar Majors (DHGE_act2_yalta_{usa,sov,eng,fra,prc,chi}_focus.txt)
+	if = { limit = { country_exists = USA } USA = { load_focus_tree = { tree = DHGE_act2_yalta_usa_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = SOV } SOV = { load_focus_tree = { tree = DHGE_act2_yalta_sov_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = ENG } ENG = { load_focus_tree = { tree = DHGE_act2_yalta_eng_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = FRA } FRA = { load_focus_tree = { tree = DHGE_act2_yalta_fra_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = PRC } PRC = { load_focus_tree = { tree = DHGE_act2_yalta_prc_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = CHI } CHI = { load_focus_tree = { tree = DHGE_act2_yalta_chi_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	# 8 Existing-TAG Postwar & Frontline Nations (DHGE_act2_yalta_{jap,ita,pol,kor,raj,pak,isr,egy}_focus.txt)
+	if = { limit = { country_exists = JAP } JAP = { load_focus_tree = { tree = DHGE_act2_yalta_jap_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = ITA } ITA = { load_focus_tree = { tree = DHGE_act2_yalta_ita_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = POL } POL = { load_focus_tree = { tree = DHGE_act2_yalta_pol_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = KOR } KOR = { load_focus_tree = { tree = DHGE_act2_yalta_kor_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = RAJ } RAJ = { load_focus_tree = { tree = DHGE_act2_yalta_raj_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = PAK } PAK = { load_focus_tree = { tree = DHGE_act2_yalta_pak_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = ISR } ISR = { load_focus_tree = { tree = DHGE_act2_yalta_isr_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = EGY } EGY = { load_focus_tree = { tree = DHGE_act2_yalta_egy_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+}
+
+DHGE_v300_reload_tier2a_epilogue_trees_effect = {
+	every_country = {
+		limit = { exists = yes OR = { original_tag = CAN original_tag = AST original_tag = MEX } }
+		load_focus_tree = { tree = DHGE_v300_cw_epilogue_dominions_mex_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes OR = { original_tag = BRA original_tag = ARG original_tag = SWE } }
+		load_focus_tree = { tree = DHGE_v300_cw_epilogue_latam_nordic_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes OR = { original_tag = HUN original_tag = ROM original_tag = CZE } }
+		load_focus_tree = { tree = DHGE_v300_cw_epilogue_eastern_bloc_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes OR = { original_tag = FIN original_tag = YUG original_tag = GRE } }
+		load_focus_tree = { tree = DHGE_v300_cw_epilogue_balkans_nordic_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes OR = { original_tag = PER original_tag = INS original_tag = VIN } }
+		load_focus_tree = { tree = DHGE_v300_cw_epilogue_asia_mena_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+}
+
+# =============================================================================
+# 9. MASTER JUMPSTART EFFECTS: DIRECT_YALTA_1946 (1946 & 1949) & MULTIPOLAR_ALT
+# =============================================================================
+DHGE_v300_init_econ_sphere_vars_effect = {
+	if = { limit = { NOT = { has_variable = global.DHGE_sphere_marshall_cnt } } set_variable = { global.DHGE_sphere_marshall_cnt = 0 } }
+	if = { limit = { NOT = { has_variable = global.DHGE_sphere_comecon_cnt } } set_variable = { global.DHGE_sphere_comecon_cnt = 0 } }
+	if = { limit = { NOT = { has_variable = global.DHGE_sphere_eec_cnt } } set_variable = { global.DHGE_sphere_eec_cnt = 0 } }
+	if = { limit = { NOT = { has_variable = global.DHGE_sphere_nam_cnt } } set_variable = { global.DHGE_sphere_nam_cnt = 0 } }
+	if = { limit = { NOT = { has_variable = global.DHGE_sphere_opec_cnt } } set_variable = { global.DHGE_sphere_opec_cnt = 0 } }
+	if = { limit = { NOT = { has_variable = global.DHGE_sphere_sterling_cnt } } set_variable = { global.DHGE_sphere_sterling_cnt = 0 } }
+	if = { limit = { NOT = { has_variable = global.DHGE_sphere_franc_cnt } } set_variable = { global.DHGE_sphere_franc_cnt = 0 } }
+	if = { limit = { NOT = { has_variable = global.DHGE_sphere_aspac_cnt } } set_variable = { global.DHGE_sphere_aspac_cnt = 0 } }
+}
+
+DHGE_v300_jumpstart_yalta_1946_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v300_yalta_jumpstart_done } }
+		set_global_flag = DHGE_v300_yalta_jumpstart_done
+		set_global_flag = DHGE_act2_active
+		set_global_flag = DHGE_act2_yalta_active
+		set_global_flag = DHGE_act2_jumpstart
+		set_global_flag = DHGE_act2_1933_events_suppressed
+		set_variable = { global.DHGE_defcon_level = 5 }
+		set_variable = { global.DHGE_act2_alert_level = 5 }
+		set_variable = { global.DHGE_act2_months = 0 }
+		set_variable = { global.DHGE_yalta_months = 0 }
+		set_variable = { global.DHGE_cw_track_id = 1 }
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+		DHGE_v300_init_econ_sphere_vars_effect = yes
+		DHGE_v290_sync_game_rules_effect = yes
+
+		# Clear any active 1933 wars cleanly before carving 1946 borders
+		every_country = {
+			limit = { exists = yes has_war = yes }
+			every_enemy_country = {
+				limit = { exists = yes }
+				white_peace = PREV
+			}
+		}
+
+		# Superpower baseline politics & 1945 technology packs
+		USA = {
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 74 socialist = 12 authoritarian = 8 communist = 4 fascist = 2 }
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+		}
+		SOV = {
+			set_politics = { ruling_party = communist elections_allowed = no }
+			set_popularities = { communist = 84 socialist = 8 authoritarian = 5 democratic = 2 fascist = 1 }
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+		}
+		ENG = {
+			set_politics = { ruling_party = socialist elections_allowed = yes }
+			set_popularities = { socialist = 48 democratic = 40 authoritarian = 6 communist = 4 fascist = 2 }
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+		}
+		FRA = {
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 40 socialist = 26 communist = 24 authoritarian = 8 fascist = 2 }
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				OR = {
+					tag = JAP tag = ITA tag = POL tag = CAN tag = AST
+					tag = BRA tag = ARG tag = MEX tag = SWE tag = FIN
+					tag = YUG tag = HUN tag = ROM tag = CZE tag = GRE
+					tag = PER tag = TUR tag = RAJ tag = EGY tag = SAF
+				}
+			}
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+		}
+
+		# Execute verified postwar partitions
+		DHGE_v300_setup_germany_4zone_effect = yes
+		DHGE_v300_setup_europe_yalta_borders_effect = yes
+		DHGE_v300_setup_korea_38n_effect = yes
+		DHGE_v300_setup_indochina_17n_effect = yes
+		DHGE_v300_setup_japan_postwar_effect = yes
+		DHGE_v300_setup_china_1946_effect = yes
+
+		# Apply 1933-calendar research ahead-of-time offset to eliminate jumpstart penalty
+		DHGE_v300_refresh_global_research_offset_effect = yes
+
+		# Establish opening Sterling Area & Franc Zone economic spheres
+		ENG = { DHGE_v300_join_econ_sphere_sterling_effect = yes }
+		AST = { DHGE_v300_join_econ_sphere_sterling_effect = yes }
+		NZL = { DHGE_v300_join_econ_sphere_sterling_effect = yes }
+		RAJ = { DHGE_v300_join_econ_sphere_sterling_effect = yes }
+		FRA = { DHGE_v300_join_econ_sphere_franc_effect = yes }
+
+		# Reload Track A Yalta (14 existing TAGs) + Tier-2A epilogue (15 TAGs) focus trees cleanly (keep_completed = yes)
+		DHGE_v300_reload_yalta_track_a_trees_effect = yes
+		DHGE_v300_reload_tier2a_epilogue_trees_effect = yes
+		DHGE_v290_recalc_superpowers_effect = yes
+		add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
+	}
+}
+
+DHGE_v300_jumpstart_yalta_1949_effect = {
+	DHGE_v300_jumpstart_yalta_1946_effect = yes
+	DHGE_v300_form_wgr_trizone_effect = yes
+	DHGE_v300_consolidate_prc_1949_effect = yes
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_decol_mode_off } }
+		DHGE_v300_decol_wave_asia_1947_effect = yes
+		DHGE_v300_decol_wave_levant_1948_effect = yes
+	}
+	CZE = {
+		set_politics = { ruling_party = communist elections_allowed = no }
+		set_popularities = { communist = 64 socialist = 18 democratic = 12 authoritarian = 4 fascist = 2 }
+	}
+	set_global_flag = DHGE_v300_marshall_active
+	set_global_flag = DHGE_v300_comecon_active
+	USA = { DHGE_v300_join_econ_sphere_marshall_effect = yes }
+	ENG = { DHGE_v300_join_econ_sphere_marshall_effect = yes }
+	FRA = { DHGE_v300_join_econ_sphere_marshall_effect = yes }
+	WGR = { DHGE_v300_join_econ_sphere_marshall_effect = yes }
+	ITA = { DHGE_v300_join_econ_sphere_marshall_effect = yes }
+	SOV = { DHGE_v300_join_econ_sphere_comecon_effect = yes }
+	POL = { DHGE_v300_join_econ_sphere_comecon_effect = yes }
+	CZE = { DHGE_v300_join_econ_sphere_comecon_effect = yes }
+	HUN = { DHGE_v300_join_econ_sphere_comecon_effect = yes }
+	ROM = { DHGE_v300_join_econ_sphere_comecon_effect = yes }
+	BUL = { DHGE_v300_join_econ_sphere_comecon_effect = yes }
+	EGR = { DHGE_v300_join_econ_sphere_comecon_effect = yes }
+	DHGE_v300_setup_nato_faction_effect = yes
+	DHGE_v300_setup_wto_faction_effect = yes
+	set_variable = { global.DHGE_yalta_months = 42 }
+	DHGE_v300_reload_yalta_track_a_trees_effect = yes
+	DHGE_v300_reload_tier2a_epilogue_trees_effect = yes
+	DHGE_v290_recalc_superpowers_effect = yes
+}
+
+DHGE_v300_jumpstart_multipolar_alt_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v300_multipolar_jumpstart_done } }
+		set_global_flag = DHGE_v300_multipolar_jumpstart_done
+		set_global_flag = DHGE_act2_active
+		set_global_flag = DHGE_act2_multipolar_active
+		set_global_flag = DHGE_act2_jumpstart
+		set_global_flag = DHGE_act2_1933_events_suppressed
+		set_variable = { global.DHGE_defcon_level = 5 }
+		set_variable = { global.DHGE_act2_alert_level = 5 }
+		set_variable = { global.DHGE_act2_months = 0 }
+		set_variable = { global.DHGE_cw_track_id = 3 }
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+		DHGE_v300_init_econ_sphere_vars_effect = yes
+		DHGE_v290_sync_game_rules_effect = yes
+		every_country = {
+			limit = {
+				exists = yes
+				OR = { is_major = yes is_ai = no tag = POL tag = CHI tag = PRC tag = RAJ tag = CAN tag = AST }
+			}
+			DHGE_act2_grant_1945_tech_pack_effect = yes
+			DHGE_v300_apply_research_offset_effect = yes
+		}
+		DHGE_v290_recalc_superpowers_effect = yes
+		add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
+	}
+}
+
+# =============================================================================
+# 10. 1945-1965 DECOLONIZATION & FEDERATION ENGINE (reads DHGE_rule_decol_mode)
+#     Default FEDERATED_FPS_SAFE merges into active federal TAGs:
+#       AOF (French West Africa, saves 8), AEF (French Equatorial Africa, saves 4),
+#       BWA (British West Africa, saves 2), BEA (British East Africa, saves 2),
+#       NRF (Rhodesia & Nyasaland, saves 2), BHC (High Commission South, saves 2),
+#       BWI (British West Indies, saves 12) -> ~32 AI TAGs saved!
+# =============================================================================
+DHGE_v300_decol_wave_asia_1947_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_decol_asia_1947_done }
+			NOT = { has_global_flag = DHGE_decol_mode_off }
+		}
+		set_global_flag = DHGE_v300_decol_asia_1947_done
+
+		# Syria (SYR) & Lebanon (LEB) from FRA
+		every_state = {
+			limit = { is_owned_by = FRA is_core_of = SYR NOT = { state = 803 } }
+			transfer_state_to = SYR
+		}
+		if = { limit = { 803 = { is_owned_by = FRA } country_exists = TUR } 803 = { transfer_state_to = TUR } }
+		every_state = {
+			limit = { is_owned_by = FRA is_core_of = LEB }
+			transfer_state_to = LEB
+		}
+		if = { limit = { country_exists = SYR } SYR = { set_capital = { state = 554 } set_politics = { ruling_party = democratic elections_allowed = yes } } }
+		if = { limit = { country_exists = LEB } LEB = { set_capital = { state = 553 } set_politics = { ruling_party = democratic elections_allowed = yes } } }
+
+		# Philippines independence
+		if = { limit = { PHI = { is_subject = yes } } PHI = { overlord = { end_puppet = PHI } } }
+
+		# Partition of British India: RAJ independence + PAK (West + East Bengal) + BRM + SLI (422)
+		if = { limit = { RAJ = { is_subject = yes } } RAJ = { overlord = { end_puppet = RAJ } } }
+		every_state = {
+			limit = {
+				is_owned_by = RAJ
+				is_core_of = PAK
+				NOT = { state = 441 state = 1336 state = 1337 state = 1338 state = 1577 }
+			}
+			transfer_state_to = PAK
+		}
+		if = {
+			limit = { has_global_flag = DHGE_decol_mode_full }
+			every_state = {
+				limit = { OR = { is_owned_by = RAJ is_owned_by = PAK } is_core_of = BAN }
+				transfer_state_to = BAN
+			}
+			if = { limit = { country_exists = BAN } BAN = { set_capital = { state = 430 } set_politics = { ruling_party = democratic elections_allowed = yes } } }
+		}
+		every_state = {
+			limit = { is_owned_by = RAJ is_core_of = BRM }
+			transfer_state_to = BRM
+		}
+		if = {
+			limit = { 422 = { is_owned_by = ENG } }
+			422 = { add_core_of = SLI transfer_state_to = SLI }
+			SLI = { set_capital = { state = 422 } set_politics = { ruling_party = democratic elections_allowed = yes } }
+		}
+		if = {
+			limit = { country_exists = PAK }
+			PAK = {
+				if = { limit = { owns_state = 443 } set_capital = { state = 443 } }
+				set_politics = { ruling_party = democratic elections_allowed = yes }
+				set_popularities = { democratic = 46 authoritarian = 36 socialist = 12 communist = 4 fascist = 2 }
+				DHGE_act2_grant_1945_tech_pack_effect = yes
+			}
+		}
+		if = {
+			limit = { country_exists = RAJ }
+			RAJ = {
+				set_politics = { ruling_party = democratic elections_allowed = yes }
+				set_popularities = { democratic = 56 socialist = 24 authoritarian = 10 communist = 8 fascist = 2 }
+				set_country_flag = DHGE_dnam_shared_unlocked
+			}
+		}
+		if = {
+			limit = { country_exists = BRM }
+			BRM = {
+				set_politics = { ruling_party = socialist elections_allowed = yes }
+				set_country_flag = DHGE_dnam_shared_unlocked
+			}
+		}
+
+		# Indonesia (INS) from DEI (safe change_tag_from if human started as DEI)
+		if = {
+			limit = { country_exists = DEI }
+			335 = { add_core_of = INS transfer_state_to = INS }
+			if = { limit = { DEI = { is_ai = no } } INS = { change_tag_from = DEI } }
+			every_state = {
+				limit = { is_owned_by = DEI is_core_of = INS NOT = { state = 669 } }
+				transfer_state_to = INS
+			}
+			# In FEDERATED_FPS_SAFE also fold Irian Jaya (669) into INS cleanly
+			if = {
+				limit = { 669 = { is_owned_by = DEI } }
+				669 = { transfer_state_to = INS }
+			}
+			INS = {
+				if = { limit = { is_subject = yes } overlord = { end_puppet = INS } }
+				set_capital = { state = 335 }
+				set_politics = { ruling_party = socialist elections_allowed = yes }
+				set_popularities = { socialist = 44 authoritarian = 24 democratic = 18 communist = 12 fascist = 2 }
+				set_country_flag = DHGE_dnam_shared_unlocked
+				if = {
+					limit = { has_global_flag = DHGE_act2_yalta_active }
+					load_focus_tree = { tree = DHGE_v300_cw_epilogue_asia_mena_tree keep_completed = yes }
+					mark_focus_tree_layout_dirty = yes
+				}
+			}
+		}
+	}
+}
+
+DHGE_v300_decol_wave_levant_1948_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_decol_levant_1948_done }
+			NOT = { has_global_flag = DHGE_decol_mode_off }
+		}
+		set_global_flag = DHGE_v300_decol_levant_1948_done
+		if = { limit = { JOR = { is_subject = yes } } JOR = { overlord = { end_puppet = JOR } } }
+		if = { limit = { IRQ = { is_subject = yes } } IRQ = { overlord = { end_puppet = IRQ } } }
+		if = { limit = { EGY = { is_subject = yes } } EGY = { overlord = { end_puppet = EGY } } }
+
+		# Palestine Mandate -> Israel (454 Galilee, 822 Negev, 823 Sharon), Gaza (820) -> EGY, West Bank (821) -> JOR
+		every_state = {
+			limit = { is_owned_by = ENG OR = { state = 454 state = 822 state = 823 } }
+			add_core_of = ISR
+			transfer_state_to = ISR
+		}
+		if = { limit = { 820 = { is_owned_by = ENG } country_exists = EGY } 820 = { transfer_state_to = EGY } }
+		if = { limit = { 821 = { is_owned_by = ENG } country_exists = JOR } 821 = { transfer_state_to = JOR } }
+		if = {
+			limit = { country_exists = ISR }
+			ISR = {
+				if = { limit = { owns_state = 823 } set_capital = { state = 823 } }
+				set_politics = { ruling_party = socialist elections_allowed = yes }
+				set_popularities = { socialist = 48 democratic = 34 authoritarian = 10 communist = 6 fascist = 2 }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3000 producer = USA }
+				DHGE_act2_grant_1945_tech_pack_effect = yes
+			}
+		}
+
+		# Libya (LBA) independence from ITA
+		every_state = {
+			limit = { is_owned_by = ITA is_core_of = LBA }
+			transfer_state_to = LBA
+		}
+		if = {
+			limit = { country_exists = LBA }
+			LBA = { set_politics = { ruling_party = authoritarian elections_allowed = no } }
+		}
+		# Eritrea -> ETH federation (1952)
+		every_state = {
+			limit = { is_owned_by = ITA is_core_of = ERI }
+			transfer_state_to = ETH
+		}
+	}
+}
+
+DHGE_v300_decol_wave_maghreb_malaya_1956_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_decol_maghreb_1956_done }
+			NOT = { has_global_flag = DHGE_decol_mode_off }
+		}
+		set_global_flag = DHGE_v300_decol_maghreb_1956_done
+		# Morocco & Tunisia full sovereignty
+		if = { limit = { MOR = { is_subject = yes } } MOR = { overlord = { end_puppet = MOR } } }
+		if = { limit = { TUN = { is_subject = yes } } TUN = { overlord = { end_puppet = TUN } } }
+		every_state = {
+			limit = { is_owned_by = SPA is_core_of = MOR }
+			transfer_state_to = MOR
+		}
+		# Sudan independence
+		every_state = {
+			limit = { is_owned_by = ENG OR = { is_core_of = SUD is_core_of = SSD } }
+			transfer_state_to = SUD
+		}
+		if = { limit = { country_exists = SUD } SUD = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
+		# Suez (773) evacuation to EGY
+		if = { limit = { 773 = { is_owned_by = ENG } country_exists = EGY } 773 = { transfer_state_to = EGY } }
+		# Malaya (MAL) + Malaysia federation (SGP/BNB folded in FEDERATED_FPS_SAFE!)
+		if = { limit = { MAL = { is_subject = yes } } MAL = { overlord = { end_puppet = MAL } } }
+		every_state = {
+			limit = { is_owned_by = ENG is_core_of = MAL }
+			transfer_state_to = MAL
+		}
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_decol_mode_full } }
+			every_state = {
+				limit = {
+					OR = { is_owned_by = ENG is_owned_by = BRU }
+					OR = { state = 333 state = 336 is_core_of = SGP }
+				}
+				add_core_of = MAL
+				transfer_state_to = MAL
+			}
+		}
+		else = {
+			every_state = {
+				limit = { is_owned_by = ENG is_core_of = SGP }
+				transfer_state_to = SGP
+			}
+			if = { limit = { 333 = { is_owned_by = ENG } } 333 = { add_core_of = BNB transfer_state_to = BNB } }
+		}
+	}
+}
+
+DHGE_v300_decol_wave_africa_1960_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_decol_africa_1960_done }
+			NOT = { has_global_flag = DHGE_decol_mode_off }
+		}
+		set_global_flag = DHGE_v300_decol_africa_1960_done
+
+		# Congo (COG) independence from BEL
+		if = { limit = { COG = { is_subject = yes } } COG = { overlord = { end_puppet = COG } } }
+		if = { limit = { country_exists = COG } COG = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
+
+		# Nigeria (NGA) independence from ENG
+		every_state = {
+			limit = { is_owned_by = ENG is_core_of = NGA }
+			transfer_state_to = NGA
+		}
+		if = { limit = { country_exists = NGA } NGA = { set_capital = { state = 558 } set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
+
+		# Somalia (SOM) union from ITA + ENG
+		every_state = {
+			limit = { OR = { is_owned_by = ITA is_owned_by = ENG } is_core_of = SOM }
+			transfer_state_to = SOM
+		}
+		if = { limit = { country_exists = SOM } SOM = { set_politics = { ruling_party = democratic elections_allowed = yes } } }
+
+		# Madagascar (MAD) from FRA
+		every_state = {
+			limit = { is_owned_by = FRA is_core_of = MAD }
+			transfer_state_to = MAD
+		}
+		if = { limit = { country_exists = MAD } MAD = { set_politics = { ruling_party = democratic elections_allowed = yes } } }
+
+		# Cyprus (183) from ENG
+		if = {
+			limit = { 183 = { is_owned_by = ENG } }
+			183 = { add_core_of = CYP transfer_state_to = CYP }
+			CYP = { set_capital = { state = 183 } set_politics = { ruling_party = democratic elections_allowed = yes } }
+		}
+
+		if = {
+			limit = { has_global_flag = DHGE_decol_mode_full }
+			# FULL_HISTORICAL: release individual sovereign nations
+			every_state = { limit = { is_owned_by = FRA is_core_of = SEN } transfer_state_to = SEN }
+			every_state = { limit = { is_owned_by = FRA is_core_of = MLI } transfer_state_to = MLI }
+			every_state = { limit = { is_owned_by = FRA is_core_of = GNA } transfer_state_to = GNA }
+			every_state = { limit = { is_owned_by = FRA is_core_of = IVO } transfer_state_to = IVO }
+			every_state = { limit = { is_owned_by = FRA is_core_of = VOL } transfer_state_to = VOL }
+			every_state = { limit = { is_owned_by = FRA is_core_of = NGR } transfer_state_to = NGR }
+			every_state = { limit = { is_owned_by = FRA is_core_of = BEN } transfer_state_to = BEN }
+			every_state = { limit = { is_owned_by = FRA is_core_of = MRT } transfer_state_to = MRT }
+			every_state = { limit = { is_owned_by = FRA is_core_of = TOG } transfer_state_to = TOG }
+			every_state = { limit = { is_owned_by = FRA is_core_of = CHA } transfer_state_to = CHA }
+			every_state = { limit = { is_owned_by = FRA is_core_of = CAR } transfer_state_to = CAR }
+			every_state = { limit = { is_owned_by = FRA is_core_of = GAB } transfer_state_to = GAB }
+			every_state = { limit = { is_owned_by = FRA is_core_of = RCG } transfer_state_to = RCG }
+			every_state = { limit = { OR = { is_owned_by = FRA is_owned_by = ENG } is_core_of = CMR } transfer_state_to = CMR }
+			every_state = { limit = { is_owned_by = ENG is_core_of = GHA } transfer_state_to = GHA }
+			every_state = { limit = { is_owned_by = ENG is_core_of = SIE } transfer_state_to = SIE }
+			every_state = { limit = { is_owned_by = ENG is_core_of = GAM } transfer_state_to = GAM }
+			every_state = { limit = { is_owned_by = ENG is_core_of = KEN } transfer_state_to = KEN }
+			every_state = { limit = { is_owned_by = ENG is_core_of = UGA } transfer_state_to = UGA }
+			every_state = { limit = { is_owned_by = ENG is_core_of = TZN } transfer_state_to = TZN }
+			every_state = { limit = { is_owned_by = ENG is_core_of = ZAM } transfer_state_to = ZAM }
+			every_state = { limit = { is_owned_by = ENG is_core_of = MLW } transfer_state_to = MLW }
+			every_state = { limit = { is_owned_by = ENG is_core_of = BOT } transfer_state_to = BOT }
+			every_state = { limit = { is_owned_by = ENG is_core_of = LES } transfer_state_to = LES }
+			every_state = { limit = { is_owned_by = ENG is_core_of = SWZ } transfer_state_to = SWZ }
+			every_state = { limit = { is_owned_by = ENG is_core_of = JAM } transfer_state_to = JAM }
+			every_state = { limit = { is_owned_by = ENG is_core_of = GUY } transfer_state_to = GUY }
+			every_state = { limit = { is_owned_by = ENG is_core_of = TRT } transfer_state_to = TRT }
+		}
+		else = {
+			# FEDERATED_FPS_SAFE (default — consolidates into 7 active regional federal TAGs, saving ~32 AI TAGs!)
+			# 1. AOF (West African Federation: SEN/MLI/GNA/IVO/VOL/NGR/BEN/MRT/TOG -> 1 TAG, -8)
+			every_state = {
+				limit = {
+					is_owned_by = FRA
+					OR = {
+						is_core_of = SEN is_core_of = MLI is_core_of = GNA is_core_of = IVO
+						is_core_of = VOL is_core_of = NGR is_core_of = BEN is_core_of = MRT is_core_of = TOG
+					}
+				}
+				add_core_of = AOF
+				transfer_state_to = AOF
+			}
+			if = { limit = { country_exists = AOF } AOF = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
+
+			# 2. AEF (Equatorial African Federation: CHA/CAR/GAB/RCG/CMR -> 1 TAG, -4)
+			every_state = {
+				limit = {
+					OR = { is_owned_by = FRA is_owned_by = ENG }
+					OR = { is_core_of = CHA is_core_of = CAR is_core_of = GAB is_core_of = RCG is_core_of = CMR }
+				}
+				add_core_of = AEF
+				transfer_state_to = AEF
+			}
+			if = { limit = { country_exists = AEF } AEF = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
+
+			# 3. BWA (Gold Coast / West African Union: GHA/SIE/GAM -> 1 TAG, -2)
+			every_state = {
+				limit = {
+					is_owned_by = ENG
+					OR = { is_core_of = GHA is_core_of = SIE is_core_of = GAM }
+				}
+				add_core_of = BWA
+				transfer_state_to = BWA
+			}
+			if = { limit = { country_exists = BWA } BWA = { set_politics = { ruling_party = socialist elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
+
+			# 4. BEA (East African Federation: KEN/UGA/TZN -> 1 TAG, -2)
+			every_state = {
+				limit = {
+					is_owned_by = ENG
+					OR = { is_core_of = KEN is_core_of = UGA is_core_of = TZN }
+				}
+				add_core_of = BEA
+				transfer_state_to = BEA
+			}
+			if = { limit = { country_exists = BEA } BEA = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
+
+			# 5. NRF (Central African Federation: ZAM/MLW -> 1 TAG, -2)
+			every_state = {
+				limit = {
+					is_owned_by = ENG
+					OR = { is_core_of = ZAM is_core_of = MLW }
+				}
+				add_core_of = NRF
+				transfer_state_to = NRF
+			}
+			if = { limit = { country_exists = NRF } NRF = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
+
+			# 6. BHC (Southern High Commission Federation: BOT/LES/SWZ -> 1 TAG, -2)
+			every_state = {
+				limit = {
+					is_owned_by = ENG
+					OR = { is_core_of = BOT is_core_of = LES is_core_of = SWZ }
+				}
+				add_core_of = BHC
+				transfer_state_to = BHC
+			}
+			if = { limit = { country_exists = BHC } BHC = { set_politics = { ruling_party = democratic elections_allowed = yes } } }
+
+			# 7. BWI (West Indies Federation: JAM/BAH/BRB/TRT/GUY/BLZ/Lesser Antilles -> 1 TAG, -12)
+			every_state = {
+				limit = {
+					is_owned_by = ENG
+					OR = {
+						is_core_of = JAM is_core_of = BAH is_core_of = BRB is_core_of = TRT
+						is_core_of = GUY is_core_of = BLZ is_core_of = ANT is_core_of = DMN
+						is_core_of = GRD is_core_of = SKN is_core_of = STL is_core_of = SVG is_core_of = AGU
+					}
+				}
+				add_core_of = BWI
+				transfer_state_to = BWI
+			}
+			if = { limit = { country_exists = BWI } BWI = { set_politics = { ruling_party = democratic elections_allowed = yes } } }
+		}
+	}
+}
+
+DHGE_v300_decol_wave_algeria_late_1962_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_decol_algeria_1962_done }
+			NOT = { has_global_flag = DHGE_decol_mode_off }
+		}
+		set_global_flag = DHGE_v300_decol_algeria_1962_done
+		# Evian Accords: Algeria (ALG) independence
+		every_state = {
+			limit = { is_owned_by = FRA OR = { is_core_of = ALG is_core_of = KBY } }
+			add_core_of = ALG
+			transfer_state_to = ALG
+		}
+		if = {
+			limit = { country_exists = ALG }
+			ALG = {
+				set_politics = { ruling_party = socialist elections_allowed = no }
+				set_country_flag = DHGE_dnam_shared_unlocked
+			}
+		}
+		# Rwanda & Burundi (note BRD = Burundi in DH!)
+		every_state = { limit = { is_owned_by = BEL is_core_of = RWA } transfer_state_to = RWA }
+		every_state = { limit = { is_owned_by = BEL is_core_of = BRD } transfer_state_to = BRD }
+		# Malta (MLT)
+		every_state = { limit = { is_owned_by = ENG is_core_of = MLT } transfer_state_to = MLT }
+		# Aden (ADN) / South Arabia & Western Pacific (WPC)
+		every_state = {
+			limit = { is_owned_by = ENG is_core_of = YEM }
+			add_core_of = ADN
+			transfer_state_to = ADN
+		}
+		every_state = {
+			limit = { is_owned_by = ENG OR = { is_core_of = FIJ is_core_of = SOL is_core_of = VAN is_core_of = KIR is_core_of = TUV } }
+			add_core_of = WPC
+			transfer_state_to = WPC
+		}
+	}
+}
+
+# Katanga (1376, 1752, 1753 — NEVER Siberian 1660!) & Biafra (1408) Secession Helpers
+DHGE_v300_spawn_katanga_secession_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_katanga_seceded }
+			1376 = { is_owned_by = COG }
+		}
+		set_global_flag = DHGE_v300_katanga_seceded
+		every_state = {
+			limit = { OR = { state = 1376 state = 1752 state = 1753 } is_owned_by = COG }
+			add_core_of = KAT
+			transfer_state_to = KAT
+		}
+		KAT = {
+			set_capital = { state = 1376 }
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 58 democratic = 24 fascist = 8 socialist = 6 communist = 4 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1800 }
+		}
+	}
+}
+
+DHGE_v300_spawn_biafra_secession_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v300_biafra_seceded }
+			1408 = { is_owned_by = NGA }
+		}
+		set_global_flag = DHGE_v300_biafra_seceded
+		1408 = {
+			add_core_of = BIA
+			transfer_state_to = BIA
+		}
+		BIA = {
+			set_capital = { state = 1408 }
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 52 democratic = 30 socialist = 10 communist = 6 fascist = 2 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1800 }
+		}
+	}
+}
+
+# Hong Kong (326) & Macau (729) Autonomous SAR Helpers
+DHGE_v300_release_hkg_effect = {
+	if = {
+		limit = { 326 = { OR = { is_owned_by = ENG is_owned_by = PRC is_owned_by = CHI } } NOT = { country_exists = HKG } }
+		326 = { add_core_of = HKG transfer_state_to = HKG }
+		HKG = {
+			set_capital = { state = 326 }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+		}
+	}
+}
+
+DHGE_v300_release_mcu_effect = {
+	if = {
+		limit = { 729 = { OR = { is_owned_by = POR is_owned_by = PRC is_owned_by = CHI } } NOT = { country_exists = MCU } }
+		729 = { add_core_of = MCU transfer_state_to = MCU }
+		MCU = {
+			set_capital = { state = 729 }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+		}
+	}
+}
+
+# =============================================================================
+# 11. 8 O(1) ECONOMIC SPHERE ENROLLMENT & DYNAMIC MODIFIER SYNC EFFECTS
+#     (1) Marshall Plan (USA)  (2) Comecon (SOV)   (3) ECSC->EEC (FRA/WGR)
+#     (4) Bandung NAM          (5) OPEC            (6) Sterling Area (ENG)
+#     (7) Franc Zone (FRA)     (8) Asia-Pacific Industrial Bloc (JAP/USA)
+# =============================================================================
+DHGE_v300_join_econ_sphere_marshall_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sphere_marshall_member } }
+		set_country_flag = DHGE_sphere_marshall_member
+		add_to_variable = { global.DHGE_sphere_marshall_cnt = 1 }
+		add_ideas = DHGE_v300_sphere_marshall_idea
+		set_variable = { DHGE_v300_sph_mar_bld = 0.08 }
+		set_variable = { DHGE_v300_sph_mar_cg = -0.04 }
+		set_variable = { DHGE_v300_sph_mar_ic = 0.06 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_marshall } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_marshall }
+		}
+	}
+}
+
+DHGE_v300_join_econ_sphere_comecon_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sphere_comecon_member } }
+		set_country_flag = DHGE_sphere_comecon_member
+		add_to_variable = { global.DHGE_sphere_comecon_cnt = 1 }
+		add_ideas = DHGE_v300_sphere_comecon_idea
+		set_variable = { DHGE_v300_sph_com_mil = 0.08 }
+		set_variable = { DHGE_v300_sph_com_rsc = 0.08 }
+		set_variable = { DHGE_v300_sph_com_eff = 0.06 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_comecon } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_comecon }
+		}
+	}
+}
+
+DHGE_v300_join_econ_sphere_ecsc_eec_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sphere_eec_member } }
+		set_country_flag = DHGE_sphere_eec_member
+		add_to_variable = { global.DHGE_sphere_eec_cnt = 1 }
+		add_ideas = DHGE_v300_sphere_eec_idea
+		set_variable = { DHGE_v300_sph_eec_ic = 0.08 }
+		set_variable = { DHGE_v300_sph_eec_res = 0.05 }
+		set_variable = { DHGE_v300_sph_eec_trd = 0.12 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_eec } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_eec }
+		}
+	}
+}
+
+DHGE_v300_join_econ_sphere_bandung_nam_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sphere_nam_member } }
+		set_country_flag = DHGE_sphere_nam_member
+		set_country_flag = DHGE_dnam_shared_unlocked
+		add_to_variable = { global.DHGE_sphere_nam_cnt = 1 }
+		add_ideas = DHGE_v300_sphere_nam_idea
+		set_variable = { DHGE_v300_sph_nam_pp = 0.08 }
+		set_variable = { DHGE_v300_sph_nam_stab = 0.05 }
+		set_variable = { DHGE_v300_sph_nam_bld = 0.06 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_nam } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_nam }
+		}
+		mark_focus_tree_layout_dirty = yes
+	}
+}
+
+DHGE_v300_join_econ_sphere_opec_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sphere_opec_member } }
+		set_country_flag = DHGE_sphere_opec_member
+		add_to_variable = { global.DHGE_sphere_opec_cnt = 1 }
+		add_ideas = DHGE_v300_sphere_opec_idea
+		set_variable = { DHGE_v300_sph_opec_fuel = 0.15 }
+		set_variable = { DHGE_v300_sph_opec_rsc = 0.12 }
+		set_variable = { DHGE_v300_sph_opec_cg = -0.05 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_opec } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_opec }
+		}
+	}
+}
+
+DHGE_v300_join_econ_sphere_sterling_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sphere_sterling_member } }
+		set_country_flag = DHGE_sphere_sterling_member
+		add_to_variable = { global.DHGE_sphere_sterling_cnt = 1 }
+		add_ideas = DHGE_v300_sphere_sterling_idea
+		set_variable = { DHGE_v300_sph_stg_trd = 0.12 }
+		set_variable = { DHGE_v300_sph_stg_cg = -0.03 }
+		set_variable = { DHGE_v300_sph_stg_doc = 0.06 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_sterling } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_sterling }
+		}
+	}
+}
+
+DHGE_v300_join_econ_sphere_franc_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sphere_franc_member } }
+		set_country_flag = DHGE_sphere_franc_member
+		add_to_variable = { global.DHGE_sphere_franc_cnt = 1 }
+		add_ideas = DHGE_v300_sphere_franc_idea
+		set_variable = { DHGE_v300_sph_fra_stab = 0.04 }
+		set_variable = { DHGE_v300_sph_fra_rsc = 0.08 }
+		set_variable = { DHGE_v300_sph_fra_bld = 0.05 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_franc } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_franc }
+		}
+	}
+}
+
+DHGE_v300_join_econ_sphere_aspac_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_sphere_aspac_member } }
+		set_country_flag = DHGE_sphere_aspac_member
+		add_to_variable = { global.DHGE_sphere_aspac_cnt = 1 }
+		add_ideas = DHGE_v300_sphere_aspac_idea
+		set_variable = { DHGE_v300_sph_ap_ic = 0.08 }
+		set_variable = { DHGE_v300_sph_ap_eff = 0.08 }
+		set_variable = { DHGE_v300_sph_ap_res = 0.05 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_aspac } } }
+			add_dynamic_modifier = { modifier = DHGE_dyn_v300_sphere_aspac }
+		}
+	}
+}
+
+# =============================================================================
+# 12. SINGLETON MONTHLY DISPATCHER (1946-1964 HIGH COLD WAR TIMELINE, 0 MTTH!)
+#     Month index: global.DHGE_yalta_months (0 = Jan 1946, 12 = Jan 1947, ..., 228 = Jan 1965)
+#     Dispatches ALL DHGE_act2_yalta.4..110 strictly as is_triggered_only + fire_only_once!
+# =============================================================================
+DHGE_v300_yalta_monthly_dispatch_effect = {
+	# Maintain research offset in 1933-calendar jumpstart until 1946.1.1
+	if = {
+		limit = { has_global_flag = DHGE_act2_jumpstart }
+		DHGE_v300_refresh_global_research_offset_effect = yes
+	}
+
+	# Organic Yalta transition check (if ORGANIC rule and WWII defeated fascist GER past Sept 1945)
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_act2_active }
+			has_game_rule = { rule = DHGE_ACT2_SCENARIO option = ORGANIC }
+			date > 1945.9.1
+			USA = { exists = yes has_government = democratic }
+			SOV = { exists = yes OR = { has_government = communist has_government = socialist } }
+			OR = {
+				NOT = { country_exists = GER }
+				GER = { NOT = { has_government = fascist } }
+			}
+		}
+		set_global_flag = DHGE_act2_active
+		set_global_flag = DHGE_act2_yalta_active
+		set_variable = { global.DHGE_yalta_months = 0 }
+		set_variable = { global.DHGE_defcon_level = 5 }
+		set_variable = { global.DHGE_cw_track_id = 1 }
+		DHGE_v300_init_econ_sphere_vars_effect = yes
+		DHGE_v300_reload_yalta_track_a_trees_effect = yes
+		DHGE_v300_reload_tier2a_epilogue_trees_effect = yes
+		USA = { country_event = { id = DHGE_act2_yalta.3 days = 2 } }
+	}
+
+	if = {
+		limit = { has_global_flag = DHGE_act2_yalta_active }
+		add_to_variable = { global.DHGE_yalta_months = 1 }
+
+		# --- 1946 (months 1..12): Events .4 .. .14 ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 1 } } USA = { country_event = { id = DHGE_act2_yalta.4 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 2 } } SOV = { country_event = { id = DHGE_act2_yalta.5 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 3 } } ENG = { country_event = { id = DHGE_act2_yalta.6 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 4 } } PER = { country_event = { id = DHGE_act2_yalta.7 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 5 } } ITA = { country_event = { id = DHGE_act2_yalta.8 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 6 } } USA = { country_event = { id = DHGE_act2_yalta.9 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 7 } } PHI = { country_event = { id = DHGE_act2_yalta.10 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 8 } } TUR = { country_event = { id = DHGE_act2_yalta.11 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 9 } } FRA = { country_event = { id = DHGE_act2_yalta.12 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 10 } } UOZ = { country_event = { id = DHGE_act2_yalta.13 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 11 } } JAP = { country_event = { id = DHGE_act2_yalta.14 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 12 } } VIN = { country_event = { id = DHGE_act2_yalta.15 days = 3 } } }
+
+		# --- 1947 (months 13..24): Events .16 .. .26 + Asia Decol Wave ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 13 } } USA = { country_event = { id = DHGE_act2_yalta.16 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 14 } } POL = { country_event = { id = DHGE_act2_yalta.17 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 15 } } GRE = { country_event = { id = DHGE_act2_yalta.18 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 16 } } ENG = { country_event = { id = DHGE_act2_yalta.19 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 17 } } USA = { country_event = { id = DHGE_act2_yalta.20 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 18 } } SOV = { country_event = { id = DHGE_act2_yalta.21 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 19 } } RAJ = { country_event = { id = DHGE_act2_yalta.22 days = 3 } } }
+		if = {
+			limit = {
+				check_variable = { global.DHGE_yalta_months = 20 }
+				NOT = { has_global_flag = DHGE_decol_mode_delayed }
+			}
+			DHGE_v300_decol_wave_asia_1947_effect = yes
+			PAK = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.23 days = 3 } } }
+		}
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 21 } } SOV = { country_event = { id = DHGE_act2_yalta.24 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 22 } } RAJ = { country_event = { id = DHGE_act2_yalta.25 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 23 } } BRA = { country_event = { id = DHGE_act2_yalta.26 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 24 } } ROM = { country_event = { id = DHGE_act2_yalta.27 days = 3 } } }
+
+		# --- 1948 (months 25..36): Events .28 .. .37 + Levant Decol Wave ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 25 } } CZE = { country_event = { id = DHGE_act2_yalta.28 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 26 } } FIN = { country_event = { id = DHGE_act2_yalta.29 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 27 } } ITA = { country_event = { id = DHGE_act2_yalta.30 days = 3 } } }
+		if = {
+			limit = {
+				check_variable = { global.DHGE_yalta_months = 29 }
+				NOT = { has_global_flag = DHGE_decol_mode_delayed }
+			}
+			DHGE_v300_decol_wave_levant_1948_effect = yes
+			ISR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.31 days = 3 } } }
+		}
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 30 } } YUG = { country_event = { id = DHGE_act2_yalta.32 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 31 } } USA = { country_event = { id = DHGE_act2_yalta.33 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 32 } } KOR = { country_event = { id = DHGE_act2_yalta.34 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 33 } } DPR = { country_event = { id = DHGE_act2_yalta.35 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 34 } } MAL = { country_event = { id = DHGE_act2_yalta.36 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 36 } } USA = { country_event = { id = DHGE_act2_yalta.37 days = 3 } } }
+
+		# --- 1949 (months 37..48): Events .38 .. .46 ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 37 } } SOV = { country_event = { id = DHGE_act2_yalta.38 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 39 } } USA = { country_event = { id = DHGE_act2_yalta.39 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 40 } } USA = { country_event = { id = DHGE_act2_yalta.40 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 41 } } WGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.41 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 43 } } SOV = { country_event = { id = DHGE_act2_yalta.42 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 45 } } PRC = { country_event = { id = DHGE_act2_yalta.43 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 46 } } EGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.44 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 47 } } CHI = { country_event = { id = DHGE_act2_yalta.45 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 48 } } INS = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.46 days = 3 } } } }
+
+		# --- 1950 (months 49..60): Events .47 .. .53 ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 50 } } SOV = { country_event = { id = DHGE_act2_yalta.47 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 52 } } USA = { country_event = { id = DHGE_act2_yalta.48 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 53 } } FRA = { country_event = { id = DHGE_act2_yalta.49 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 54 } } DPR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.50 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 56 } } KOR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.51 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 58 } } PRC = { country_event = { id = DHGE_act2_yalta.52 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 60 } } RAJ = { country_event = { id = DHGE_act2_yalta.53 days = 3 } } }
+
+		# --- 1951-1952 (months 61..84): Events .54 .. .63 ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 63 } } PER = { country_event = { id = DHGE_act2_yalta.54 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 64 } } FRA = { country_event = { id = DHGE_act2_yalta.55 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 66 } } AST = { country_event = { id = DHGE_act2_yalta.56 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 69 } } JAP = { country_event = { id = DHGE_act2_yalta.57 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 71 } } LBA = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.58 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 74 } } TUR = { country_event = { id = DHGE_act2_yalta.59 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 76 } } SOV = { country_event = { id = DHGE_act2_yalta.60 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 79 } } EGY = { country_event = { id = DHGE_act2_yalta.61 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 81 } } ENG = { country_event = { id = DHGE_act2_yalta.62 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 83 } } USA = { country_event = { id = DHGE_act2_yalta.63 days = 3 } } }
+
+		# Delayed Asia/Levant decol hook (+60 months)
+		if = {
+			limit = {
+				check_variable = { global.DHGE_yalta_months = 80 }
+				has_global_flag = DHGE_decol_mode_delayed
+			}
+			DHGE_v300_decol_wave_asia_1947_effect = yes
+			DHGE_v300_decol_wave_levant_1948_effect = yes
+		}
+
+		# --- 1953-1954 (months 85..108): Events .64 .. .72 ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 87 } } SOV = { country_event = { id = DHGE_act2_yalta.64 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 90 } } EGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.65 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 91 } } KOR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.66 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 92 } } PER = { country_event = { id = DHGE_act2_yalta.67 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 94 } } SOV = { country_event = { id = DHGE_act2_yalta.68 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 100 } } VIN = { country_event = { id = DHGE_act2_yalta.69 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 102 } } VNS = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.70 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 104 } } CHI = { country_event = { id = DHGE_act2_yalta.71 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 106 } } ITA = { country_event = { id = DHGE_act2_yalta.72 days = 3 } } }
+
+		# --- 1955-1956 (months 109..132): Events .73 .. .81 + Maghreb/Malaya Decol Wave ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 111 } } INS = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.73 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 112 } } WGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.74 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 113 } } AUS = { country_event = { id = DHGE_act2_yalta.75 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 114 } } SOV = { country_event = { id = DHGE_act2_yalta.76 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 117 } } ARG = { country_event = { id = DHGE_act2_yalta.77 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 122 } } SOV = { country_event = { id = DHGE_act2_yalta.78 days = 3 } } }
+		if = {
+			limit = {
+				check_variable = { global.DHGE_yalta_months = 124 }
+				NOT = { has_global_flag = DHGE_decol_mode_delayed }
+			}
+			DHGE_v300_decol_wave_maghreb_malaya_1956_effect = yes
+		}
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 126 } } POL = { country_event = { id = DHGE_act2_yalta.79 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 129 } } HUN = { country_event = { id = DHGE_act2_yalta.80 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 130 } } EGY = { country_event = { id = DHGE_act2_yalta.81 days = 3 } } }
+
+		# --- 1957-1959 (months 133..168): Events .82 .. .91 ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 133 } } WGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.82 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 135 } } FRA = { country_event = { id = DHGE_act2_yalta.83 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 141 } } CAN = { country_event = { id = DHGE_act2_yalta.84 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 142 } } SOV = { country_event = { id = DHGE_act2_yalta.85 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 146 } } EGY = { country_event = { id = DHGE_act2_yalta.86 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 149 } } FRA = { country_event = { id = DHGE_act2_yalta.87 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 151 } } IRQ = { country_event = { id = DHGE_act2_yalta.88 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 153 } } PRC = { country_event = { id = DHGE_act2_yalta.89 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 157 } } CUB = { country_event = { id = DHGE_act2_yalta.90 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 164 } } USA = { country_event = { id = DHGE_act2_yalta.91 days = 3 } } }
+
+		# --- 1960-1961 (months 169..192): Events .92 .. .100 + Year of Africa Wave ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 169 } } FRA = { country_event = { id = DHGE_act2_yalta.92 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 172 } } SOV = { country_event = { id = DHGE_act2_yalta.93 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 174 } } JAP = { country_event = { id = DHGE_act2_yalta.94 days = 3 } } }
+		if = {
+			limit = {
+				check_variable = { global.DHGE_yalta_months = 175 }
+				NOT = { has_global_flag = DHGE_decol_mode_delayed }
+			}
+			DHGE_v300_decol_wave_africa_1960_effect = yes
+			COG = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.95 days = 3 } } }
+		}
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 177 } } IRQ = { country_event = { id = DHGE_act2_yalta.96 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 180 } } MEX = { country_event = { id = DHGE_act2_yalta.97 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 184 } } SOV = { country_event = { id = DHGE_act2_yalta.98 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 185 } } CUB = { country_event = { id = DHGE_act2_yalta.99 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 188 } } EGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.100 days = 3 } } } }
+
+		# Delayed Maghreb wave (+60m)
+		if = {
+			limit = {
+				check_variable = { global.DHGE_yalta_months = 184 }
+				has_global_flag = DHGE_decol_mode_delayed
+			}
+			DHGE_v300_decol_wave_maghreb_malaya_1956_effect = yes
+		}
+
+		# --- 1962-1964 (months 193..228): Events .101 .. .110 + Algeria/Late Wave ---
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 193 } } YUG = { country_event = { id = DHGE_act2_yalta.101 days = 3 } } }
+		if = {
+			limit = {
+				check_variable = { global.DHGE_yalta_months = 195 }
+				NOT = { has_global_flag = DHGE_decol_mode_delayed }
+			}
+			DHGE_v300_decol_wave_algeria_late_1962_effect = yes
+			FRA = { country_event = { id = DHGE_act2_yalta.102 days = 3 } }
+		}
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 202 } } USA = { country_event = { id = DHGE_act2_yalta.103 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 203 } } RAJ = { country_event = { id = DHGE_act2_yalta.104 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 208 } } SWE = { country_event = { id = DHGE_act2_yalta.105 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 212 } } USA = { country_event = { id = DHGE_act2_yalta.106 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 216 } } WGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.107 days = 3 } } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 224 } } USA = { country_event = { id = DHGE_act2_yalta.108 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 226 } } PRC = { country_event = { id = DHGE_act2_yalta.109 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 228 } } SOV = { country_event = { id = DHGE_act2_yalta.110 days = 3 } } }
+
+		# Delayed Africa/Algeria wave (+60m)
+		if = {
+			limit = {
+				check_variable = { global.DHGE_yalta_months = 235 }
+				has_global_flag = DHGE_decol_mode_delayed
+			}
+			DHGE_v300_decol_wave_africa_1960_effect = yes
+			DHGE_v300_decol_wave_algeria_late_1962_effect = yes
+		}
+	}
+}

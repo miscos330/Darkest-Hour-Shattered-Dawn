@@ -1,0 +1,681 @@
+# Darkest Hour: Shattered Dawn (v3.0.0) — Super Events Wave 2 (#61–#80) & Achievements Dirty-Flag Init
+# STRICT GUARDRAILS:
+#   - ZERO on_daily / on_daily_* hooks; ZERO on_monthly_GER / on_weekly_GER hooks!
+#   - ZERO periodic achievement polling (DHGE_ach_dirty initialized once on startup; evaluated ONLY on click!).
+#   - Event-driven hooks (on_nuke_drop, on_war_relation_added) fire on the exact day.
+#   - Singleton on_monthly with 25-day global flag mutex (DHGE_v300_se80_month_lock) evaluates
+#     at most ONCE per month globally (early-exits before 1944.1.1) using O(1) tag-scoped checks.
+#   - Every slot guarded by one-shot global flag DHGE_se_61_fired .. DHGE_se_80_fired AND
+#     explicit postwar date/war/controller checks preventing premature Day-1 firing.
+#   - NO Clausewitz >= or <= operators (strictly > / <). 5 DH ideologies ONLY.
+#   - TAG Safety: WGR/EGR/DPR/VNS/KAT paired with dynamic postwar state fallbacks; India = RAJ.
+#
+# Verified Darkest Hour state references:
+#   42 = Sudrheinland, 43 = Budapest, 51 = Nordrheinland, 55 = Kurhessen, 64 = Brandenburg,
+#   65 = Sachsen, 219 = Moskva, 286 = Saigon, 295 = Leopoldville, 315 = La Habana,
+#   525 = Kyonggi (Seoul), 527 = Pyongan (Pyongyang), 608 = Beijing, 613 = Nanjing,
+#   671 = Song Hong (Hanoi), 773 = Suez, 1057 = Berlin, 1376 = Haut-Katanga (Congo; NOT 1660!).
+
+on_actions = {
+	# Day-1 human dirty-flag initialization so Achievements topbar button & Gallery filter never show raw keys.
+	on_startup = {
+		effect = {
+			every_country = {
+				limit = { is_ai = no }
+				set_variable = { DHGE_ach_open = 0 }
+				set_variable = { DHGE_ach_tab = 0 }
+				set_variable = { DHGE_ach_filter = 0 }
+				set_variable = { DHGE_ach_unlocked_cnt = 0 }
+				set_variable = { DHGE_ach_c1_cnt = 0 }
+				set_variable = { DHGE_ach_c2_cnt = 0 }
+				set_variable = { DHGE_ach_c3_cnt = 0 }
+				set_variable = { DHGE_ach_c4_cnt = 0 }
+				set_variable = { DHGE_ach_c5_cnt = 0 }
+				set_variable = { DHGE_ach_c6_cnt = 0 }
+				set_variable = { DHGE_ach_pct = 0 }
+				set_variable = { DHGE_ach_dirty = 1 }
+				set_variable = { DHGE_se_cat_filter = 0 }
+			}
+		}
+	}
+
+	# Immediate event-driven trigger for #67: First Soviet Atomic Test (RDS-1) on nuclear deployment
+	on_nuke_drop = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_67_fired }
+					date > 1945.1.1
+					ROOT = {
+						original_tag = SOV
+						has_government = communist
+					}
+				}
+				DHGE_fire_super_event_67 = yes
+			}
+		}
+	}
+
+	# Immediate war-relation triggers for #68 (Korean War) & #80 (Third World War)
+	on_war_relation_added = {
+		effect = {
+			# #68: Korean War — Crossing the 38th Parallel
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_68_fired }
+					date > 1945.8.1
+					OR = {
+						AND = {
+							ROOT = { original_tag = DPR }
+							FROM = { original_tag = KOR }
+						}
+						AND = {
+							ROOT = { original_tag = KOR }
+							FROM = { original_tag = DPR }
+						}
+					}
+				}
+				DHGE_fire_super_event_68 = yes
+			}
+			# #80: Midnight on the Clock — Third World War (direct USA-SOV postwar clash)
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_se_80_fired }
+					date > 1946.1.1
+					OR = {
+						has_global_flag = DHGE_se_43_fired
+						has_global_flag = DHGE_se_61_fired
+						has_global_flag = DHGE_act2_active
+						has_global_flag = DHGE_limited_ww3_active
+						has_global_flag = DHGE_defcon_1_mad_authorized
+					}
+					OR = {
+						AND = {
+							ROOT = { original_tag = USA has_civil_war = no }
+							FROM = { original_tag = SOV has_civil_war = no }
+						}
+						AND = {
+							ROOT = { original_tag = SOV has_civil_war = no }
+							FROM = { original_tag = USA has_civil_war = no }
+						}
+					}
+				}
+				DHGE_fire_super_event_80 = yes
+			}
+		}
+	}
+
+	# Singleton O(1) monthly checker with 25-day mutex (evaluates AT MOST ONCE per month globally;
+	# skips 1933–1944 completely; ZERO on_daily, ZERO on_monthly_GER, ZERO unguarded loops!)
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v300_se80_month_lock }
+					date > 1944.1.1
+				}
+				set_global_flag = {
+					flag = DHGE_v300_se80_month_lock
+					value = 1
+					days = 25
+				}
+
+				# --- #61: Yalta & The Iron Curtain ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_61_fired }
+						date > 1945.1.1
+						OR = {
+							has_global_flag = DHGE_v270_conf_09_yalta
+							has_global_flag = DHGE_preset_yalta_cw
+							AND = {
+								date > 1945.5.1
+								check_variable = { global.DHGE_cw_track_id = 1 }
+								country_exists = SOV
+								country_exists = USA
+							}
+							AND = {
+								date > 1945.5.1
+								has_global_flag = DHGE_se_43_fired
+								country_exists = SOV
+								country_exists = USA
+								SOV = {
+									has_government = communist
+									check_variable = { num_owned_states > 0 }
+									NOT = { has_war_with = GER }
+								}
+								USA = {
+									check_variable = { num_owned_states > 0 }
+									NOT = { has_war_with = GER }
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_61 = yes
+				}
+
+				# --- #62: Partition of Germany (WGR & EGR) ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_62_fired }
+						date > 1945.5.1
+						OR = {
+							AND = {
+								country_exists = WGR
+								country_exists = EGR
+								WGR = { check_variable = { num_owned_states > 0 } }
+								EGR = { check_variable = { num_owned_states > 0 } }
+							}
+							AND = {
+								date > 1948.1.1
+								has_global_flag = DHGE_se_43_fired
+								country_exists = SOV
+								country_exists = USA
+								OR = {
+									65 = { controller = { OR = { original_tag = SOV is_subject_of = SOV is_in_faction_with = SOV } } }
+									64 = { controller = { OR = { original_tag = SOV is_subject_of = SOV is_in_faction_with = SOV } } }
+								}
+								OR = {
+									42 = { controller = { OR = { original_tag = USA original_tag = ENG original_tag = FRA is_in_faction_with = USA } } }
+									51 = { controller = { OR = { original_tag = USA original_tag = ENG original_tag = FRA is_in_faction_with = USA } } }
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_62 = yes
+				}
+
+				# --- #63: The Berlin Airlift ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_63_fired }
+						date > 1948.5.1
+						OR = {
+							has_global_flag = DHGE_se_61_fired
+							has_global_flag = DHGE_se_62_fired
+						}
+						country_exists = SOV
+						country_exists = USA
+						SOV = {
+							has_government = communist
+							NOT = { has_war_with = USA }
+						}
+						OR = {
+							64 = { controller = { OR = { original_tag = SOV original_tag = EGR is_subject_of = SOV is_in_faction_with = SOV } } }
+							65 = { controller = { OR = { original_tag = SOV original_tag = EGR is_subject_of = SOV is_in_faction_with = SOV } } }
+						}
+						OR = {
+							1057 = { controller = { OR = { original_tag = USA original_tag = ENG original_tag = FRA original_tag = WGR } } }
+							51 = { controller = { OR = { original_tag = USA original_tag = ENG original_tag = FRA original_tag = WGR } } }
+							55 = { controller = { OR = { original_tag = USA original_tag = ENG original_tag = FRA original_tag = WGR } } }
+						}
+					}
+					DHGE_fire_super_event_63 = yes
+				}
+
+				# --- #64: Founding of NATO ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_64_fired }
+						date > 1948.6.1
+						country_exists = USA
+						USA = {
+							has_government = democratic
+							has_capitulated = no
+							check_variable = { num_owned_states > 0 }
+							OR = {
+								has_global_flag = DHGE_act2_tofa_charter_signed
+								AND = {
+									is_faction_leader = yes
+									num_faction_members > 4
+									OR = {
+										is_in_faction_with = ENG
+										is_in_faction_with = FRA
+										is_in_faction_with = WGR
+										is_in_faction_with = CAN
+									}
+									OR = {
+										has_global_flag = DHGE_se_43_fired
+										has_global_flag = DHGE_se_61_fired
+										date > 1949.4.1
+									}
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_64 = yes
+				}
+
+				# --- #65: The Warsaw Pact ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_65_fired }
+						date > 1950.1.1
+						country_exists = SOV
+						SOV = {
+							has_government = communist
+							has_capitulated = no
+							is_faction_leader = yes
+							num_faction_members > 3
+							OR = {
+								is_in_faction_with = POL
+								is_in_faction_with = HUN
+								is_in_faction_with = EGR
+								is_in_faction_with = CZE
+								is_in_faction_with = ROM
+								is_in_faction_with = BUL
+							}
+						}
+						OR = {
+							has_global_flag = DHGE_se_64_fired
+							date > 1955.5.1
+						}
+					}
+					DHGE_fire_super_event_65 = yes
+				}
+
+				# --- #66: Founding of the People's Republic (PRC 1949) ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_66_fired }
+						date > 1945.8.1
+						country_exists = PRC
+						PRC = {
+							has_government = communist
+							has_capitulated = no
+							controls_state = 608
+							controls_state = 613
+							check_variable = { num_owned_states > 10 }
+							OR = {
+								date > 1949.9.1
+								NOT = { country_exists = CHI }
+								NOT = { has_war_with = CHI }
+							}
+						}
+					}
+					DHGE_fire_super_event_66 = yes
+				}
+
+				# --- #67: First Soviet Atomic Test (RDS-1) ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_67_fired }
+						date > 1945.1.1
+						country_exists = SOV
+						SOV = {
+							has_government = communist
+							has_capitulated = no
+							check_variable = { num_owned_states > 0 }
+							OR = {
+								has_tech = Nuclear_Bomb_Tech
+								num_of_nukes > 0
+								has_country_flag = The_Red_Atom
+							}
+						}
+					}
+					DHGE_fire_super_event_67 = yes
+				}
+
+				# --- #68: Korean War — Crossing the 38th Parallel (monthly fallback) ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_68_fired }
+						date > 1946.1.1
+						OR = {
+							AND = {
+								country_exists = DPR
+								country_exists = KOR
+								DPR = { has_war_with = KOR }
+							}
+							AND = {
+								date > 1950.6.1
+								country_exists = KOR
+								KOR = {
+									controls_state = 525
+									OR = {
+										has_war_with = PRC
+										has_war_with = SOV
+										has_war_with = DPR
+									}
+								}
+							}
+							AND = {
+								date > 1950.6.1
+								country_exists = DPR
+								DPR = {
+									controls_state = 527
+									OR = {
+										has_war_with = USA
+										has_war_with = KOR
+									}
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_68 = yes
+				}
+
+				# --- #69: Geneva Accords & The 17th Parallel ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_69_fired }
+						date > 1950.1.1
+						OR = {
+							AND = {
+								country_exists = VIN
+								country_exists = VNS
+								VIN = { check_variable = { num_owned_states > 0 } }
+								VNS = { check_variable = { num_owned_states > 0 } }
+							}
+							AND = {
+								date > 1954.6.1
+								country_exists = VIN
+								VIN = {
+									is_subject = no
+									controls_state = 671
+									OR = {
+										NOT = { controls_state = 286 }
+										country_exists = CAM
+										country_exists = LAO
+									}
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_69 = yes
+				}
+
+				# --- #70: The Bandung Conference (Non-Aligned Dawn) ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_70_fired }
+						date > 1952.1.1
+						OR = {
+							has_global_flag = DHGE_v270_conf_12_bandung
+							AND = {
+								date > 1955.4.1
+								country_exists = RAJ
+								RAJ = {
+									is_subject = no
+									check_variable = { num_owned_states > 0 }
+								}
+								OR = {
+									AND = { country_exists = INS INS = { is_subject = no } }
+									AND = { country_exists = EGY EGY = { is_subject = no } }
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_70 = yes
+				}
+
+				# --- #71: The Suez Crisis ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_71_fired }
+						date > 1952.1.1
+						OR = {
+							has_global_flag = DHGE_act2_nc4_suez_started
+							AND = {
+								country_exists = EGY
+								EGY = {
+									is_subject = no
+									controls_state = 773
+									OR = {
+										has_war_with = ENG
+										has_war_with = FRA
+										has_war_with = ISR
+										AND = {
+											date > 1956.10.1
+											country_exists = ENG
+										}
+									}
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_71 = yes
+				}
+
+				# --- #72: The Hungarian Uprising ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_72_fired }
+						date > 1953.1.1
+						country_exists = HUN
+						country_exists = SOV
+						SOV = { has_government = communist }
+						HUN = {
+							controls_state = 43
+							OR = {
+								has_war_with = SOV
+								has_civil_war = yes
+								AND = {
+									date > 1956.10.1
+									OR = {
+										is_in_faction_with = SOV
+										is_subject_of = SOV
+									}
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_72 = yes
+				}
+
+				# --- #73: Sputnik — Dawn of the Space Age ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_73_fired }
+						date > 1949.1.1
+						OR = {
+							has_global_flag = DHGE_space_first_3
+							check_variable = { global.DHGE_space_world_best > 2 }
+							AND = { country_exists = SOV SOV = { has_tech = DHGE_Orbital_Booster_1958 } }
+							AND = { country_exists = USA USA = { has_tech = DHGE_Orbital_Booster_1958 } }
+							AND = { country_exists = GER GER = { has_tech = DHGE_Orbital_Booster_1958 } }
+						}
+					}
+					DHGE_fire_super_event_73 = yes
+				}
+
+				# --- #74: The Year of Africa (1960) ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_74_fired }
+						date > 1958.1.1
+						OR = {
+							has_global_flag = DHGE_act2_afr_collapse_fired
+							AND = {
+								date > 1960.1.1
+								NOT = { has_global_flag = DHGE_decol_mode_off }
+								OR = {
+									AND = {
+										country_exists = NGA
+										NGA = { is_subject = no }
+										country_exists = COG
+										COG = { is_subject = no }
+									}
+									AND = {
+										country_exists = GHA
+										GHA = { is_subject = no }
+										country_exists = NGA
+										NGA = { is_subject = no }
+									}
+									AND = {
+										country_exists = ALG
+										ALG = { is_subject = no }
+										country_exists = KEN
+										KEN = { is_subject = no }
+									}
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_74 = yes
+				}
+
+				# --- #75: The Congo & Katanga Crisis (1376 = Haut-Katanga; 295 = Leopoldville) ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_75_fired }
+						date > 1958.1.1
+						OR = {
+							AND = {
+								country_exists = COG
+								country_exists = KAT
+								COG = { check_variable = { num_owned_states > 0 } }
+								KAT = { check_variable = { num_owned_states > 0 } }
+							}
+							AND = {
+								country_exists = COG
+								COG = {
+									is_subject = no
+									controls_state = 295
+									OR = {
+										has_civil_war = yes
+										NOT = { controls_state = 1376 }
+									}
+								}
+							}
+							AND = {
+								date > 1960.7.1
+								has_global_flag = DHGE_BEL_dyn_congo_dissolved
+							}
+						}
+					}
+					DHGE_fire_super_event_75 = yes
+				}
+
+				# --- #76: Construction of the Berlin Wall ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_76_fired }
+						date > 1961.8.1
+						OR = {
+							AND = {
+								country_exists = WGR
+								country_exists = EGR
+								WGR = { NOT = { has_war_with = EGR } }
+								EGR = { has_government = communist }
+							}
+							AND = {
+								has_global_flag = DHGE_se_62_fired
+								country_exists = SOV
+								country_exists = USA
+								SOV = {
+									has_government = communist
+									NOT = { has_war_with = USA }
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_76 = yes
+				}
+
+				# --- #77: The Cuban Missile Crisis ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_77_fired }
+						date > 1958.1.1
+						country_exists = USA
+						country_exists = SOV
+						USA = { NOT = { has_war_with = SOV } }
+						OR = {
+							AND = {
+								country_exists = CUB
+								CUB = {
+									controls_state = 315
+									has_government = communist
+									OR = {
+										is_in_faction_with = SOV
+										date > 1962.10.1
+									}
+								}
+							}
+							AND = {
+								date > 1962.10.1
+								check_variable = { global.DHGE_defcon_level < 3 }
+								check_variable = { global.DHGE_defcon_level > 0 }
+								SOV = { num_of_nukes > 0 }
+								USA = { num_of_nukes > 0 }
+							}
+						}
+					}
+					DHGE_fire_super_event_77 = yes
+				}
+
+				# --- #78: The Sino-Soviet Split ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_78_fired }
+						date > 1956.1.1
+						OR = {
+							has_global_flag = DHGE_trackc_sino_soviet
+							AND = {
+								country_exists = PRC
+								country_exists = SOV
+								PRC = {
+									has_government = communist
+									controls_state = 608
+									is_subject = no
+								}
+								SOV = {
+									has_government = communist
+									controls_state = 219
+								}
+								OR = {
+									PRC = { has_war_with = SOV }
+									AND = {
+										date > 1960.6.1
+										NOT = { PRC = { is_in_faction_with = SOV } }
+									}
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_78 = yes
+				}
+
+				# --- #79: First Crewed Moon Landing ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_79_fired }
+						date > 1955.1.1
+						OR = {
+							has_global_flag = DHGE_space_first_9
+							check_variable = { global.DHGE_space_world_best > 8 }
+						}
+					}
+					DHGE_fire_super_event_79 = yes
+				}
+
+				# --- #80: Midnight on the Clock — Third World War (LIMITED_WW3 / DEFCON 1) ---
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_se_80_fired }
+						date > 1946.1.1
+						OR = {
+							has_global_flag = DHGE_limited_ww3_active
+							has_global_flag = DHGE_defcon_1_mad_authorized
+							has_global_flag = DHGE_act2_nuclear_doomsday
+							check_variable = { global.DHGE_defcon_level = 1 }
+							AND = {
+								country_exists = USA
+								country_exists = SOV
+								USA = { has_war_with = SOV has_civil_war = no }
+								SOV = { has_civil_war = no }
+								OR = {
+									has_global_flag = DHGE_se_43_fired
+									has_global_flag = DHGE_se_61_fired
+									has_global_flag = DHGE_act2_active
+								}
+							}
+						}
+					}
+					DHGE_fire_super_event_80 = yes
+				}
+			}
+		}
+	}
+}

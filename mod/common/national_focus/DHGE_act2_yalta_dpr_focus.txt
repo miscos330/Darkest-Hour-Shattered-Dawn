@@ -1,0 +1,1304 @@
+# =============================================================================
+# Darkest Hour: Shattered Dawn - Track A Yalta Cold War Focus Tree: DPR (48 Focuses)
+# Democratic People's Republic of Korea (North Korea, 48f) - Soviet Civil Admin to Kim Il-sung, 1946 nationalization, Korean War drive, August 1956 Faction Incident fork, Chollima Movement, KPA fortification, Juche tightrope. Active whenever DPR exists.
+# =============================================================================
+
+focus_tree = {
+	id = DHGE_act2_yalta_dpr_tree
+	country = {
+		factor = 0
+		modifier = {
+			add = 250
+			original_tag = DPR
+		}
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 50 y = 1850 }
+
+	focus = {
+		id = DHGE_YF_DPR_soviet_civil_admin
+		icon = GFX_SOV_A_Meeting_in_Yalta
+		x = 8
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 40 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_YF_DPR_soviet_civil_admin_init_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state }
+				}
+				add_to_variable = { DHGE_yf_dpr_pp = 0.05 }
+				add_to_variable = { DHGE_yf_dpr_stab = 0.02 }
+				add_to_variable = { DHGE_yf_dpr_drift = 0.2 }
+				add_to_variable = { DHGE_yf_dpr_def = 0.04 }
+				add_to_variable = { DHGE_yf_dpr_ws = 0.03 }
+			}
+			add_political_power = 55
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = DHGE_red_fraternal_ally } }
+				add_opinion_modifier = { target = SOV modifier = DHGE_red_fraternal_ally }
+			}
+			country_event = { id = DHGE_v300_yalta_f.25 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_land_redistribution_1946
+		icon = GFX_GENERIC_Agrarian_Reform
+		x = 4
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_DPR_soviet_civil_admin }
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_MANPOWER FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_stability = 0.05
+			add_manpower = 35000
+			add_tech_bonus = { name = DHGE_YF_DPR_land_redistribution_1946 bonus = 0.45 uses = 1 category = agriculture_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_workers_party_merge
+		icon = GFX_SOV_For_the_Soviet_Union
+		x = 8
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_DPR_soviet_civil_admin }
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_popularity = { ideology = communist popularity = 0.08 }
+			add_political_power = 40
+			custom_effect_tooltip = DHGE_YF_DPR_workers_party_merge_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state }
+				}
+				add_to_variable = { DHGE_yf_dpr_pp = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_nationalize_colonial_works
+		icon = GFX_GENERIC_Nationalize_Industry
+		x = 12
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_DPR_soviet_civil_admin }
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_DPR_nationalize_colonial_works_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_res = 0.05 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_fatherland_war_drive
+		icon = GFX_SOV_For_the_Motherland
+		x = 8
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_land_redistribution_1946 }
+		prerequisite = { focus = DHGE_YF_DPR_workers_party_merge }
+		prerequisite = { focus = DHGE_YF_DPR_nationalize_colonial_works }
+		ai_will_do = { factor = 30 }
+		search_filters = { FOCUS_FILTER_WAR_SUPPORT }
+		completion_reward = {
+			add_war_support = 0.06
+			if = {
+				limit = { country_exists = PRC }
+				PRC = { add_opinion_modifier = { target = ROOT modifier = DHGE_red_fraternal_ally } }
+				add_opinion_modifier = { target = PRC modifier = DHGE_red_fraternal_ally }
+			}
+			country_event = { id = DHGE_v300_yalta_f.26 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_august_1956_plenum
+		icon = GFX_SOV_A_Second_Power_Struggle
+		x = 8
+		y = 3
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_fatherland_war_drive }
+		ai_will_do = { factor = 28 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 30
+			country_event = { id = DHGE_v300_yalta_f.27 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_kim_juche_consolidation
+		icon = GFX_GENERIC_Ideology_Juche
+		x = 4
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_august_1956_plenum }
+		mutually_exclusive = { focus = DHGE_YF_DPR_collective_faction_accord }
+		ai_will_do = {
+			factor = 20
+			modifier = {
+				factor = 8
+				is_historical_focus_on = yes
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			set_country_flag = DHGE_YF_DPR_path_juche
+			mark_focus_tree_layout_dirty = yes
+			set_politics = { ruling_party = communist elections_allowed = no }
+			add_ideas = DHGE_YF_DPR_idea_juche_creed
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_collective_faction_accord
+		icon = GFX_SOV_Peoples_Front_Theory
+		x = 12
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_august_1956_plenum }
+		mutually_exclusive = { focus = DHGE_YF_DPR_kim_juche_consolidation }
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			set_country_flag = DHGE_YF_DPR_path_coll
+			mark_focus_tree_layout_dirty = yes
+			add_ideas = DHGE_YF_DPR_idea_collective_line
+			add_stability = 0.06
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_partisan_faction_ascend
+		icon = GFX_GENERIC_Appoint_Loyal_Officials
+		x = 0
+		y = 5
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_coll }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_kim_juche_consolidation }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			custom_effect_tooltip = DHGE_YF_DPR_partisan_faction_ascend_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state }
+				}
+				add_to_variable = { DHGE_yf_dpr_pp = 0.05 }
+				add_to_variable = { DHGE_yf_dpr_ws = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_songbun_security_vetting
+		icon = GFX_SOV_Form_Mass_NKVD_Troikas
+		x = 4
+		y = 5
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_coll }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_kim_juche_consolidation }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_YF_DPR_songbun_security_vetting_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state }
+				}
+				add_to_variable = { DHGE_yf_dpr_drift = 0.2 }
+			}
+			add_tech_bonus = { name = DHGE_YF_DPR_songbun_security_vetting bonus = 0.5 uses = 1 category = encryption_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_self_reliance_creed
+		icon = GFX_GENERIC_Autarky
+		x = 6
+		y = 5
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_coll }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_kim_juche_consolidation }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_DPR_self_reliance_creed_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_ic = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_sino_soviet_tightrope
+		icon = GFX_GENERIC_An_Act_Of_Neutrality
+		x = 2
+		y = 6
+		cost = 44
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_coll }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_partisan_faction_ascend }
+		prerequisite = { focus = DHGE_YF_DPR_songbun_security_vetting }
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_YF_DPR_idea_sino_sov_bal
+			add_political_power = 45
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_monolithic_guidance
+		icon = GFX_GENERIC_Communist_Revolution
+		x = 6
+		y = 6
+		cost = 44
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_coll }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_songbun_security_vetting }
+		prerequisite = { focus = DHGE_YF_DPR_self_reliance_creed }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_WAR_SUPPORT }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 982 }
+				982 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_DPR_monolithic_guidance_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state }
+				}
+				add_to_variable = { DHGE_yf_dpr_def = 0.05 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_soviet_yanan_coalition
+		icon = GFX_GENERIC_Cabinet
+		x = 10
+		y = 5
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_juche }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_collective_faction_accord }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			custom_effect_tooltip = DHGE_YF_DPR_soviet_yanan_coalition_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state }
+				}
+				add_to_variable = { DHGE_yf_dpr_stab = 0.06 }
+				add_to_variable = { DHGE_yf_dpr_pp = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_consumer_light_pivot
+		icon = GFX_GENERIC_Anti_Poverty_Campaign
+		x = 12
+		y = 5
+		cost = 38
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_juche }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_collective_faction_accord }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 983 }
+				983 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_DPR_consumer_light_pivot_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_cg = -0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_thaw_party_congress
+		icon = GFX_UN_Expanded_Citizenship
+		x = 16
+		y = 5
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_juche }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_collective_faction_accord }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_YF_DPR_thaw_party_congress bonus = 0.5 uses = 1 category = industry }
+			add_stability = 0.04
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_comecon_asian_partner
+		icon = GFX_SOV_Expansion_of_the_Soviet_Sphere
+		x = 10
+		y = 6
+		cost = 42
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_juche }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_soviet_yanan_coalition }
+		prerequisite = { focus = DHGE_YF_DPR_consumer_light_pivot }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_ideas = DHGE_YF_DPR_idea_sino_sov_bal
+			if = {
+				limit = { country_exists = EGR }
+				EGR = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere } }
+				add_opinion_modifier = { target = EGR modifier = DHGE_op_econ_sphere }
+			}
+			if = {
+				limit = { country_exists = CZE }
+				CZE = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere } }
+				add_opinion_modifier = { target = CZE modifier = DHGE_op_econ_sphere }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_collective_peoples_state
+		icon = GFX_GENERIC_Ideology_Socialism
+		x = 14
+		y = 6
+		cost = 44
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_DPR_path_juche }
+		}
+		prerequisite = { focus = DHGE_YF_DPR_consumer_light_pivot }
+		prerequisite = { focus = DHGE_YF_DPR_thaw_party_congress }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			set_politics = { ruling_party = socialist elections_allowed = no }
+			add_stability = 0.06
+			custom_effect_tooltip = DHGE_YF_DPR_collective_peoples_state_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_ic = 0.05 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_moscow_friendship_treaty
+		icon = GFX_SOV_The_Workers_Economies
+		x = 4
+		y = 7
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_sino_soviet_tightrope focus = DHGE_YF_DPR_comecon_asian_partner }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_sphere_pact } }
+				add_opinion_modifier = { target = SOV modifier = DHGE_op_sphere_pact }
+			}
+			add_fuel = 3000
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 160 producer = SOV }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_beijing_mutual_treaty
+		icon = GFX_CHI_Three_Principles_of_the_People
+		x = 8
+		y = 7
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_sino_soviet_tightrope focus = DHGE_YF_DPR_comecon_asian_partner }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			if = {
+				limit = { country_exists = PRC }
+				PRC = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_sphere_pact } }
+				add_opinion_modifier = { target = PRC modifier = DHGE_op_sphere_pact }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2600 producer = PRC }
+			if = {
+				limit = { controls_state = 527 }
+				add_resource = { type = coal amount = 8 state = 527 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = coal amount = 8 } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_third_world_solidarity
+		icon = GFX_UN_Discuss_Decolonization
+		x = 12
+		y = 7
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_monolithic_guidance focus = DHGE_YF_DPR_collective_peoples_state }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			if = {
+				limit = { country_exists = EGY }
+				EGY = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_proxy_aid } }
+				add_opinion_modifier = { target = EGY modifier = DHGE_op_proxy_aid }
+			}
+			if = {
+				limit = { country_exists = INS }
+				INS = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere } }
+				add_opinion_modifier = { target = INS modifier = DHGE_op_econ_sphere }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_bastion_of_taedong
+		icon = GFX_SOV_Arise_Our_Mighty_Land
+		x = 8
+		y = 8
+		cost = 46
+		prerequisite = { focus = DHGE_YF_DPR_moscow_friendship_treaty }
+		prerequisite = { focus = DHGE_YF_DPR_beijing_mutual_treaty }
+		prerequisite = { focus = DHGE_YF_DPR_third_world_solidarity }
+		ai_will_do = { factor = 28 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 70
+			custom_effect_tooltip = DHGE_YF_DPR_bastion_of_taedong_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state }
+				}
+				add_to_variable = { DHGE_yf_dpr_pp = 0.05 }
+				add_to_variable = { DHGE_yf_dpr_ws = 0.04 }
+			}
+			country_event = { id = DHGE_v300_yalta_f.28 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_rebuild_pyongyang
+		icon = GFX_UN_Race_to_Rebuild
+		x = 24
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 36 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_YF_DPR_rebuild_pyongyang_init_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_ic = 0.04 }
+				add_to_variable = { DHGE_yf_dpr_bld = 0.05 }
+				add_to_variable = { DHGE_yf_dpr_res = 0.06 }
+				add_to_variable = { DHGE_yf_dpr_mil = 0.04 }
+				add_to_variable = { DHGE_yf_dpr_cg = -0.01 }
+			}
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_three_year_recovery_dpr
+		icon = GFX_SOV_Five_Year_Plan
+		x = 20
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_DPR_rebuild_pyongyang }
+		ai_will_do = { factor = 26 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 983 }
+				983 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_DPR_three_year_recovery_dpr_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_bld = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_supung_hydro_repair
+		icon = GFX_USA_Electrify_the_Countryside
+		x = 24
+		y = 1
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_rebuild_pyongyang }
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { controls_state = 982 }
+				982 = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_DPR_supung_hydro_repair bonus = 0.45 uses = 1 category = electronics }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_hungnam_fertilizer
+		icon = GFX_ITA_Establish_ANIC
+		x = 28
+		y = 1
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_rebuild_pyongyang }
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 982 }
+				982 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { controls_state = 982 }
+				add_resource = { type = coal amount = 10 state = 982 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = coal amount = 10 } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_kangson_steelworks
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		x = 20
+		y = 2
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_three_year_recovery_dpr }
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 527 }
+				add_resource = { type = steel amount = 12 state = 527 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = steel amount = 12 } }
+			}
+			if = {
+				limit = { controls_state = 983 }
+				add_resource = { type = steel amount = 8 state = 983 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = steel amount = 8 } }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_chollima_movement
+		icon = GFX_SOV_Stakhanovite_Movement
+		x = 24
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_three_year_recovery_dpr }
+		prerequisite = { focus = DHGE_YF_DPR_supung_hydro_repair }
+		prerequisite = { focus = DHGE_YF_DPR_hungnam_fertilizer }
+		ai_will_do = { factor = 30 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_ideas = DHGE_YF_DPR_idea_chollima_speed
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_chongjin_ore_mines
+		icon = GFX_GENERIC_Coal_Mining
+		x = 28
+		y = 2
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_hungnam_fertilizer }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 982 }
+				add_resource = { type = tungsten amount = 10 state = 982 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = tungsten amount = 10 } }
+			}
+			if = {
+				limit = { controls_state = 982 }
+				add_resource = { type = chromium amount = 8 state = 982 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = chromium amount = 8 } }
+			}
+			custom_effect_tooltip = DHGE_YF_DPR_chongjin_ore_mines_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_res = 0.07 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_vinalon_synthetic_fiber
+		icon = GFX_SOV_Transformation_of_Nature
+		x = 20
+		y = 3
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_kangson_steelworks }
+		prerequisite = { focus = DHGE_YF_DPR_chollima_movement }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 982 }
+				982 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = synthetic_refinery level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = synthetic_refinery level = 2 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_DPR_vinalon_synthetic_fiber_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_cg = -0.02 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_taean_work_system
+		icon = GFX_SOV_The_Workers_Economies
+		x = 24
+		y = 3
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_chollima_movement }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_YF_DPR_taean_work_system_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_ic = 0.05 }
+			}
+			add_tech_bonus = { name = DHGE_YF_DPR_taean_work_system bonus = 0.5 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_chongsanri_farms
+		icon = GFX_SOV_Breadbasket_of_the_Union
+		x = 28
+		y = 3
+		cost = 38
+		prerequisite = { focus = DHGE_YF_DPR_chollima_movement }
+		prerequisite = { focus = DHGE_YF_DPR_chongjin_ore_mines }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 983 }
+				983 = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			add_manpower = 25000
+			add_tech_bonus = { name = DHGE_YF_DPR_chongsanri_farms bonus = 0.45 uses = 1 category = agriculture_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_tractor_truck_plants
+		icon = GFX_SOV_Female_Tractor_Operators
+		x = 20
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_vinalon_synthetic_fiber }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_DPR_tractor_truck_plants bonus = 0.5 uses = 1 category = motorized_equipment }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_yongbyon_physics_center
+		icon = GFX_GENERIC_ABomb
+		x = 24
+		y = 4
+		cost = 44
+		prerequisite = { focus = DHGE_YF_DPR_taean_work_system }
+		ai_will_do = { factor = 28 }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		completion_reward = {
+			if = {
+				limit = { amount_research_slots < 5 }
+				add_research_slot = 1
+			}
+			else = {
+				add_political_power = 75
+			}
+			add_tech_bonus = { name = DHGE_YF_DPR_yongbyon_physics_center bonus = 0.65 uses = 2 category = nuclear }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_electrified_mountain_rail
+		icon = GFX_GENERIC_Road_Construction
+		x = 28
+		y = 4
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_chongsanri_farms }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 979 }
+				979 = {
+					add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = infrastructure level = 2 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 40 producer = ROOT }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_seven_year_heavy_plan
+		icon = GFX_POL_Five_Year_Plan
+		x = 22
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_tractor_truck_plants }
+		prerequisite = { focus = DHGE_YF_DPR_yongbyon_physics_center }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_DPR_seven_year_heavy_plan_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_mil = 0.06 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_industrial_fortress_north
+		icon = GFX_SOV_Second_Baku
+		x = 26
+		y = 5
+		cost = 46
+		prerequisite = { focus = DHGE_YF_DPR_yongbyon_physics_center }
+		prerequisite = { focus = DHGE_YF_DPR_electrified_mountain_rail }
+		ai_will_do = { factor = 26 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_political_power = 55
+			custom_effect_tooltip = DHGE_YF_DPR_industrial_fortress_north_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_chollima }
+				}
+				add_to_variable = { DHGE_yf_dpr_ic = 0.06 }
+				add_to_variable = { DHGE_yf_dpr_bld = 0.05 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_found_kpa_cadres
+		icon = GFX_SOV_The_Armies_Of_The_People
+		x = 36
+		y = 0
+		cost = 36
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			army_experience = 25
+			add_command_power = 25
+			add_manpower = 30000
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_underground_factories
+		icon = GFX_SOV_From_Cities_to_Fortresses
+		x = 34
+		y = 1
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_found_kpa_cadres }
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_INDUSTRY FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			add_ideas = DHGE_YF_DPR_idea_underground_ind
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_worker_peasant_red_guards
+		icon = GFX_UN_Preparing_the_Sling
+		x = 38
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_DPR_found_kpa_cadres }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_MANPOWER }
+		completion_reward = {
+			add_manpower = 55000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2800 producer = ROOT }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_armor_mechanized_corps
+		icon = GFX_GENERIC_Attack_Concentration
+		x = 32
+		y = 2
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_underground_factories }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_YF_DPR_armor_mechanized_corps bonus = 0.6 uses = 1 category = armor }
+			if = {
+				limit = { controls_state = 983 }
+				983 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_four_military_lines
+		icon = GFX_UN_No_Step_Back
+		x = 36
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_underground_factories }
+		prerequisite = { focus = DHGE_YF_DPR_worker_peasant_red_guards }
+		ai_will_do = { factor = 26 }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_WAR_SUPPORT }
+		completion_reward = {
+			add_ideas = DHGE_YF_DPR_idea_four_lines
+			add_war_support = 0.06
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_massed_tube_artillery
+		icon = GFX_ENG_Expand_the_Royal_Artillery
+		x = 40
+		y = 2
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_worker_peasant_red_guards }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 220 producer = ROOT }
+			add_tech_bonus = { name = DHGE_YF_DPR_massed_tube_artillery bonus = 0.55 uses = 1 category = artillery }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_fortify_the_whole_land
+		icon = GFX_FRA_Expand_the_Maginot
+		x = 32
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_armor_mechanized_corps }
+		prerequisite = { focus = DHGE_YF_DPR_four_military_lines }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 979 }
+				979 = {
+					add_building_construction = { type = bunker level = 3 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = bunker level = 3 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			if = {
+				limit = { controls_state = 983 }
+				983 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			if = {
+				limit = { controls_state = 979 }
+				979 = {
+					add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_coastal = yes }
+					add_building_construction = { type = coastal_bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_kpa_air_force_migs
+		icon = GFX_SOV_Aeroflot
+		x = 36
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_four_military_lines }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			air_experience = 25
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_building_construction = { type = air_base level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = air_base level = 2 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { controls_state = 527 }
+				527 = {
+					add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_DPR_kpa_air_force_migs bonus = 0.55 uses = 1 category = jet_technology }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_wonsan_nampo_submarines
+		icon = GFX_GENERIC_Attack_Sub
+		x = 40
+		y = 3
+		cost = 40
+		prerequisite = { focus = DHGE_YF_DPR_four_military_lines }
+		prerequisite = { focus = DHGE_YF_DPR_massed_tube_artillery }
+		ai_will_do = { factor = 16 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			navy_experience = 25
+			if = {
+				limit = { controls_state = 979 }
+				979 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_coastal = yes }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_DPR_wonsan_nampo_submarines bonus = 0.55 uses = 1 category = ss_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_jagang_mountain_arsenals
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		x = 34
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_YF_DPR_fortify_the_whole_land }
+		prerequisite = { focus = DHGE_YF_DPR_kpa_air_force_migs }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 982 }
+				982 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3000 producer = ROOT }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 220 producer = ROOT }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_DPR_iron_citadel_of_korea
+		icon = GFX_SOV_General_Winter
+		x = 38
+		y = 4
+		cost = 46
+		prerequisite = { focus = DHGE_YF_DPR_kpa_air_force_migs }
+		prerequisite = { focus = DHGE_YF_DPR_wonsan_nampo_submarines }
+		ai_will_do = { factor = 25 }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_WAR_SUPPORT }
+		completion_reward = {
+			add_command_power = 30
+			custom_effect_tooltip = DHGE_YF_DPR_iron_citadel_of_korea_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_DPR_state }
+				}
+				add_to_variable = { DHGE_yf_dpr_def = 0.06 }
+				add_to_variable = { DHGE_yf_dpr_ws = 0.05 }
+			}
+			army_experience = 25
+		}
+	}
+
+}

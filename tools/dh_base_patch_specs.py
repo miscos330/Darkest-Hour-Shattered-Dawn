@@ -6530,11 +6530,147 @@ def _verify_v280_base_country_characters(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 35 (v3.0.0): history/countries/*.txt (9 DH-base non-overridden tags)
+# Recruit 13 iconic postwar / Cold War statesmen defined in
+# mod/common/characters/DHGE_v300_coldwar_leaders.txt (advisor-only, gated on
+# date > 1945.1.1 or DHGE_act2_active so 1933 heads of state stay untouched).
+# Runs AFTER Patch 30 (RAJ/POL/YUG) and Patch 34 (EGY) so anchors exist on
+# both clean standalone rebuilds and incremental re-runs.
+# ---------------------------------------------------------------------------
+V300_BASE_COUNTRY_CHARACTERS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "history/countries/RAJ - India.txt",
+        "recruit_character = DHGE_sci_RAJ_Homi_Bhabha",
+        (
+            "DHGE_v300_RAJ_Jawaharlal_Nehru",
+            "DHGE_v300_RAJ_Vallabhbhai_Patel",
+        ),
+    ),
+    (
+        "history/countries/PAK - Pakistan.txt",
+        "recruit_character = PAK_Muhammad_Ali_Jinnah",
+        (
+            "DHGE_v300_PAK_Muhammad_Ali_Jinnah",
+            "DHGE_v300_PAK_Liaquat_Ali_Khan",
+        ),
+    ),
+    (
+        "history/countries/ISR - Israel.txt",
+        "recruit_character = ISR_Chaim_Weizmann",
+        (
+            "DHGE_v300_ISR_David_Ben_Gurion",
+        ),
+    ),
+    (
+        "history/countries/EGY - Egypt.txt",
+        "recruit_character = DHGE_v280_EGY_Abdel_Latif_Boghdadi",
+        (
+            "DHGE_v300_EGY_Gamal_Abdel_Nasser",
+            "DHGE_v300_EGY_Anwar_Sadat",
+        ),
+    ),
+    (
+        "history/countries/CUB - Cuba.txt",
+        "recruit_character = CUB_Fidel_Castro",
+        (
+            "DHGE_v300_CUB_Fidel_Castro",
+            "DHGE_v300_CUB_Che_Guevara",
+        ),
+    ),
+    (
+        "history/countries/COG - Congo-Leopoldville.txt",
+        "recruit_character = COG_Pierre_Ryckmans",
+        (
+            "DHGE_v300_COG_Patrice_Lumumba",
+        ),
+    ),
+    (
+        "history/countries/POL - Poland.txt",
+        "recruit_character = DHGE_v250_POL_Stanislaw_Ujejski",
+        (
+            "DHGE_v300_POL_Wladyslaw_Gomulka",
+        ),
+    ),
+    (
+        "history/countries/YUG - Yugoslavia.txt",
+        "recruit_character = DHGE_sci_YUG_Pavle_Savic",
+        (
+            "DHGE_v300_YUG_Josip_Broz_Tito",
+        ),
+    ),
+    (
+        "history/countries/INS - Indonesia.txt",
+        "recruit_character = INS_Sukarno",
+        (
+            "DHGE_v300_INS_Sukarno",
+        ),
+    ),
+)
+
+V300_CHAR_PATCH_MARKER = "# [Shattered Dawn v3.0.0 Patch 35] Cold War Postwar Characters"
+
+
+def _patch_v300_base_country_characters(out_mod: Path) -> int:
+    changed = 0
+    for rel, anchor, char_ids in V300_BASE_COUNTRY_CHARACTERS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        missing = [
+            cid
+            for cid in char_ids
+            if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", text)
+        ]
+        if not missing:
+            if has_bom:
+                _write_text_meta(fp, text, force_bom=False, nl=nl)
+                changed += 1
+            continue
+        if anchor not in text:
+            continue
+        inject_lines = [anchor]
+        if V300_CHAR_PATCH_MARKER not in text:
+            inject_lines.append(V300_CHAR_PATCH_MARKER)
+        for cid in missing:
+            inject_lines.append(f"recruit_character = {cid}")
+        new_text = text.replace(anchor, "\n".join(inject_lines), 1)
+        assert _check_braces_balanced(new_text), f"{rel} brace balance failed"
+        _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+        changed += 1
+    return changed
+
+
+def _verify_v300_base_country_characters(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, anchor, char_ids in V300_BASE_COUNTRY_CHARACTERS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"[Patch 35] {rel} must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append(f"[Patch 35] {rel} has unbalanced braces")
+            continue
+        nc = _strip_comments(text)
+        if anchor in nc:
+            missing = [
+                cid
+                for cid in char_ids
+                if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", nc)
+            ]
+            if missing:
+                errs.append(f"[Patch 35] {rel} missing recruit_character: {missing}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v2.8.0 DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v3.0.0 DH-base surgical patches idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -6581,11 +6717,12 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v250_case_recall_and_navy_policy(out_mod)
     total += _patch_v251_special_projects_gui_unlock(out_mod)
     total += _patch_v280_base_country_characters(out_mod)
+    total += _patch_v300_base_country_characters(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v2.8.0 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v3.0.0 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -6629,4 +6766,5 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v250_case_recall_and_navy_policy(out_mod))
     errs.extend(_verify_v251_special_projects_gui_unlock(out_mod))
     errs.extend(_verify_v280_base_country_characters(out_mod))
+    errs.extend(_verify_v300_base_country_characters(out_mod))
     return errs

@@ -1,0 +1,470 @@
+# Darkest Hour: Shattered Dawn (v3.0.0) — Super Events Wave 2 (#61–#80, 60 -> 80 FULL ROSTER)
+# Additive helper effects:
+#   - DHGE_fire_super_event_61 .. DHGE_fire_super_event_80 (strict one-shot DHGE_se_XX_fired guard)
+#   - DHGE_fire_super_event_v300_dispatch (shares the 5-slot DHGE_se_q1..q5 queue,
+#     respects 3-way Game Rule DHGE_rule_super_events & per-player DHGE_se_muted, updates DHGE_se_dirty)
+#   - DHGE_play_super_event_sound_v300_effect (20 distinct verified EVENTSOUND_* tracks from
+#     sound/_DH_soundeffects_sound.asset; 0 overlap with v2.9.0; 0 B audio binary bloat)
+#   - DHGE_v300_se_gallery_prev_effect / DHGE_v300_se_gallery_next_effect (6-tab disjoint category stepping)
+
+DHGE_fire_super_event_v300_dispatch = {
+	if = {
+		limit = { check_variable = { global.DHGE_se_pending > 60 } }
+		log = "DHGE_SE_FIRED id=[?global.DHGE_se_pending]"
+		if = {
+			limit = {
+				NOT = {
+					has_game_rule = {
+						rule = DHGE_rule_super_events
+						option = DHGE_SE_OFF
+					}
+				}
+			}
+			every_country = {
+				limit = {
+					is_ai = no
+					NOT = { check_variable = { DHGE_se_muted = 1 } }
+				}
+				if = {
+					limit = { check_variable = { DHGE_se_active = 1 } }
+					if = { limit = { NOT = { check_variable = { DHGE_se_q1 > 0 } } } set_variable = { DHGE_se_q1 = global.DHGE_se_pending } }
+					else_if = { limit = { NOT = { check_variable = { DHGE_se_q2 > 0 } } } set_variable = { DHGE_se_q2 = global.DHGE_se_pending } }
+					else_if = { limit = { NOT = { check_variable = { DHGE_se_q3 > 0 } } } set_variable = { DHGE_se_q3 = global.DHGE_se_pending } }
+					else_if = { limit = { NOT = { check_variable = { DHGE_se_q4 > 0 } } } set_variable = { DHGE_se_q4 = global.DHGE_se_pending } }
+					else_if = { limit = { NOT = { check_variable = { DHGE_se_q5 > 0 } } } set_variable = { DHGE_se_q5 = global.DHGE_se_pending } }
+				}
+				else = {
+					set_variable = { DHGE_redux_dash_open = 0 }
+					add_to_variable = { DHGE_dash_dirty = 1 }
+					set_variable = { DHGE_se_id = global.DHGE_se_pending }
+					set_variable = { DHGE_se_gallery_idx = global.DHGE_se_pending }
+					set_variable = { DHGE_se_manual_preview = 0 }
+					set_variable = { DHGE_se_active = 1 }
+					add_to_variable = { DHGE_se_dirty = 1 }
+					DHGE_play_super_event_sound_v300_effect = yes
+				}
+			}
+		}
+		clear_variable = global.DHGE_se_pending
+	}
+}
+
+# Plays verified Darkest Hour EVENTSOUND_* audio for Super Events #61–#80
+DHGE_play_super_event_sound_v300_effect = {
+	if = {
+		limit = {
+			NOT = { has_game_rule = { rule = DHGE_rule_super_events option = DHGE_SE_MUTED } }
+			NOT = { has_game_rule = { rule = DHGE_rule_super_events option = DHGE_SE_OFF } }
+			NOT = { check_variable = { DHGE_se_muted = 1 } }
+		}
+		if = { limit = { check_variable = { DHGE_se_id = 61 } } scoped_sound_effect = "EVENTSOUND_Victory_On_The_Eastern_Front" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 62 } } scoped_sound_effect = "EVENTSOUND_Denazification" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 63 } } scoped_sound_effect = "EVENTSOUND_Hindenburg_Zeppelin_Deployed" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 64 } } scoped_sound_effect = "EVENTSOUND_Golden_Gate_Opening" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 65 } } scoped_sound_effect = "EVENTSOUND_SOV_Yugo_Joins_Cominform" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 66 } } scoped_sound_effect = "EVENTSOUND_SOV_CHI_Intervention_Start" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 67 } } scoped_sound_effect = "EVENTSOUND_SOV_Reds_Have_Exploded_Atom" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 68 } } scoped_sound_effect = "EVENTSOUND_Winter_War_Starts" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 69 } } scoped_sound_effect = "EVENTSOUND_Munich_Agreement" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 70 } } scoped_sound_effect = "EVENTSOUND_1936_OL_Begins" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 71 } } scoped_sound_effect = "EVENTSOUND_Flooding" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 72 } } scoped_sound_effect = "EVENTSOUND_SOV_elections_crackdown" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 73 } } scoped_sound_effect = "EVENTSOUND_SOV_First_Reactor" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 74 } } scoped_sound_effect = "EVENTSOUND_Discovery_KZA" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 75 } } scoped_sound_effect = "EVENTSOUND_SOV_The_Yugoslav_Civil_War" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 76 } } scoped_sound_effect = "EVENTSOUND_Germany_Falls" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 77 } } scoped_sound_effect = "EVENTSOUND_Mount_Vesuvius_Eruption" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 78 } } scoped_sound_effect = "EVENTSOUND_SOV_Moscow_Belgrade_Schism" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 79 } } scoped_sound_effect = "EVENTSOUND_Amelia_Earhart_Success" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 80 } } scoped_sound_effect = "EVENTSOUND_UN_ww3_starts" }
+		else = { scoped_sound_effect = "focus_event_sound" }
+	}
+}
+
+# =====================================================================
+# Individual One-Shot Helpers: Super Events Wave 2 (#61–#80)
+# =====================================================================
+
+# #61: Yalta & The Iron Curtain
+DHGE_fire_super_event_61 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_61_fired } }
+		set_global_flag = DHGE_se_61_fired
+		set_variable = { global.DHGE_se_pending = 61 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #62: Partition of Germany (WGR & EGR)
+DHGE_fire_super_event_62 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_62_fired } }
+		set_global_flag = DHGE_se_62_fired
+		set_variable = { global.DHGE_se_pending = 62 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #63: The Berlin Airlift
+DHGE_fire_super_event_63 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_63_fired } }
+		set_global_flag = DHGE_se_63_fired
+		set_variable = { global.DHGE_se_pending = 63 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #64: Founding of NATO
+DHGE_fire_super_event_64 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_64_fired } }
+		set_global_flag = DHGE_se_64_fired
+		set_variable = { global.DHGE_se_pending = 64 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #65: The Warsaw Pact
+DHGE_fire_super_event_65 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_65_fired } }
+		set_global_flag = DHGE_se_65_fired
+		set_variable = { global.DHGE_se_pending = 65 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #66: Founding of the People's Republic (PRC 1949)
+DHGE_fire_super_event_66 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_66_fired } }
+		set_global_flag = DHGE_se_66_fired
+		set_variable = { global.DHGE_se_pending = 66 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #67: First Soviet Atomic Test (RDS-1)
+DHGE_fire_super_event_67 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_67_fired } }
+		set_global_flag = DHGE_se_67_fired
+		set_variable = { global.DHGE_se_pending = 67 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #68: Korean War — Crossing the 38th Parallel
+DHGE_fire_super_event_68 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_68_fired } }
+		set_global_flag = DHGE_se_68_fired
+		set_variable = { global.DHGE_se_pending = 68 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #69: Geneva Accords & The 17th Parallel
+DHGE_fire_super_event_69 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_69_fired } }
+		set_global_flag = DHGE_se_69_fired
+		set_variable = { global.DHGE_se_pending = 69 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #70: The Bandung Conference (Non-Aligned Dawn)
+DHGE_fire_super_event_70 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_70_fired } }
+		set_global_flag = DHGE_se_70_fired
+		set_variable = { global.DHGE_se_pending = 70 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #71: The Suez Crisis
+DHGE_fire_super_event_71 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_71_fired } }
+		set_global_flag = DHGE_se_71_fired
+		set_variable = { global.DHGE_se_pending = 71 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #72: The Hungarian Uprising
+DHGE_fire_super_event_72 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_72_fired } }
+		set_global_flag = DHGE_se_72_fired
+		set_variable = { global.DHGE_se_pending = 72 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #73: Sputnik — Dawn of the Space Age
+DHGE_fire_super_event_73 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_73_fired } }
+		set_global_flag = DHGE_se_73_fired
+		set_variable = { global.DHGE_se_pending = 73 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #74: The Year of Africa (1960)
+DHGE_fire_super_event_74 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_74_fired } }
+		set_global_flag = DHGE_se_74_fired
+		set_variable = { global.DHGE_se_pending = 74 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #75: The Congo & Katanga Crisis
+DHGE_fire_super_event_75 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_75_fired } }
+		set_global_flag = DHGE_se_75_fired
+		set_variable = { global.DHGE_se_pending = 75 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #76: Construction of the Berlin Wall
+DHGE_fire_super_event_76 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_76_fired } }
+		set_global_flag = DHGE_se_76_fired
+		set_variable = { global.DHGE_se_pending = 76 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #77: The Cuban Missile Crisis
+DHGE_fire_super_event_77 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_77_fired } }
+		set_global_flag = DHGE_se_77_fired
+		set_variable = { global.DHGE_se_pending = 77 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #78: The Sino-Soviet Split
+DHGE_fire_super_event_78 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_78_fired } }
+		set_global_flag = DHGE_se_78_fired
+		set_variable = { global.DHGE_se_pending = 78 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #79: First Crewed Moon Landing
+DHGE_fire_super_event_79 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_79_fired } }
+		set_global_flag = DHGE_se_79_fired
+		set_variable = { global.DHGE_se_pending = 79 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# #80: Midnight on the Clock — Third World War
+DHGE_fire_super_event_80 = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_se_80_fired } }
+		set_global_flag = DHGE_se_80_fired
+		set_variable = { global.DHGE_se_pending = 80 }
+		DHGE_fire_super_event_v300_dispatch = yes
+	}
+}
+
+# =====================================================================
+# 6-Category Gallery Filter Stepping (0=ALL, 1=ACT1, 2=HIST, 3=ALT, 4=CW, 5=WW3)
+# Disjoint partition: 18 + 15 + 23 + 17 + 7 = 80 posters.
+# =====================================================================
+DHGE_v300_se_gallery_prev_effect = {
+	if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 1 } }
+		if = { limit = { OR = { check_variable = { DHGE_se_gallery_idx < 2 } check_variable = { DHGE_se_gallery_idx > 18 } } } set_variable = { DHGE_se_gallery_idx = 18 } }
+		else = { subtract_from_variable = { DHGE_se_gallery_idx = 1 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 2 } }
+		if = { limit = { check_variable = { DHGE_se_gallery_idx = 19 } } set_variable = { DHGE_se_gallery_idx = 48 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 21 } } set_variable = { DHGE_se_gallery_idx = 19 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 22 } } set_variable = { DHGE_se_gallery_idx = 21 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 26 } } set_variable = { DHGE_se_gallery_idx = 22 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 27 } } set_variable = { DHGE_se_gallery_idx = 26 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 28 } } set_variable = { DHGE_se_gallery_idx = 27 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 29 } } set_variable = { DHGE_se_gallery_idx = 28 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 30 } } set_variable = { DHGE_se_gallery_idx = 29 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 41 } } set_variable = { DHGE_se_gallery_idx = 30 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 42 } } set_variable = { DHGE_se_gallery_idx = 41 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 43 } } set_variable = { DHGE_se_gallery_idx = 42 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 44 } } set_variable = { DHGE_se_gallery_idx = 43 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 45 } } set_variable = { DHGE_se_gallery_idx = 44 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 47 } } set_variable = { DHGE_se_gallery_idx = 45 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 48 } } set_variable = { DHGE_se_gallery_idx = 47 } }
+		else = { set_variable = { DHGE_se_gallery_idx = 48 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 3 } }
+		if = { limit = { check_variable = { DHGE_se_gallery_idx = 20 } } set_variable = { DHGE_se_gallery_idx = 56 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 23 } } set_variable = { DHGE_se_gallery_idx = 20 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 24 } } set_variable = { DHGE_se_gallery_idx = 23 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 25 } } set_variable = { DHGE_se_gallery_idx = 24 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 31 } } set_variable = { DHGE_se_gallery_idx = 25 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 32 } } set_variable = { DHGE_se_gallery_idx = 31 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 33 } } set_variable = { DHGE_se_gallery_idx = 32 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 34 } } set_variable = { DHGE_se_gallery_idx = 33 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 35 } } set_variable = { DHGE_se_gallery_idx = 34 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 36 } } set_variable = { DHGE_se_gallery_idx = 35 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 37 } } set_variable = { DHGE_se_gallery_idx = 36 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 38 } } set_variable = { DHGE_se_gallery_idx = 37 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 39 } } set_variable = { DHGE_se_gallery_idx = 38 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 40 } } set_variable = { DHGE_se_gallery_idx = 39 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 46 } } set_variable = { DHGE_se_gallery_idx = 40 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 49 } } set_variable = { DHGE_se_gallery_idx = 46 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 50 } } set_variable = { DHGE_se_gallery_idx = 49 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 51 } } set_variable = { DHGE_se_gallery_idx = 50 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 52 } } set_variable = { DHGE_se_gallery_idx = 51 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 53 } } set_variable = { DHGE_se_gallery_idx = 52 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 54 } } set_variable = { DHGE_se_gallery_idx = 53 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 55 } } set_variable = { DHGE_se_gallery_idx = 54 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 56 } } set_variable = { DHGE_se_gallery_idx = 55 } }
+		else = { set_variable = { DHGE_se_gallery_idx = 56 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 4 } }
+		if = { limit = { check_variable = { DHGE_se_gallery_idx = 57 } } set_variable = { DHGE_se_gallery_idx = 79 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 58 } } set_variable = { DHGE_se_gallery_idx = 57 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 59 } } set_variable = { DHGE_se_gallery_idx = 58 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 61 } } set_variable = { DHGE_se_gallery_idx = 59 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 62 } } set_variable = { DHGE_se_gallery_idx = 61 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 63 } } set_variable = { DHGE_se_gallery_idx = 62 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 64 } } set_variable = { DHGE_se_gallery_idx = 63 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 65 } } set_variable = { DHGE_se_gallery_idx = 64 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 66 } } set_variable = { DHGE_se_gallery_idx = 65 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 67 } } set_variable = { DHGE_se_gallery_idx = 66 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 69 } } set_variable = { DHGE_se_gallery_idx = 67 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 70 } } set_variable = { DHGE_se_gallery_idx = 69 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 73 } } set_variable = { DHGE_se_gallery_idx = 70 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 74 } } set_variable = { DHGE_se_gallery_idx = 73 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 76 } } set_variable = { DHGE_se_gallery_idx = 74 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 78 } } set_variable = { DHGE_se_gallery_idx = 76 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 79 } } set_variable = { DHGE_se_gallery_idx = 78 } }
+		else = { set_variable = { DHGE_se_gallery_idx = 79 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 5 } }
+		if = { limit = { check_variable = { DHGE_se_gallery_idx = 60 } } set_variable = { DHGE_se_gallery_idx = 80 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 68 } } set_variable = { DHGE_se_gallery_idx = 60 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 71 } } set_variable = { DHGE_se_gallery_idx = 68 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 72 } } set_variable = { DHGE_se_gallery_idx = 71 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 75 } } set_variable = { DHGE_se_gallery_idx = 72 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 77 } } set_variable = { DHGE_se_gallery_idx = 75 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 80 } } set_variable = { DHGE_se_gallery_idx = 77 } }
+		else = { set_variable = { DHGE_se_gallery_idx = 80 } }
+	}
+	else = {
+		if = { limit = { OR = { check_variable = { DHGE_se_gallery_idx < 2 } check_variable = { DHGE_se_gallery_idx > 80 } } } set_variable = { DHGE_se_gallery_idx = 80 } }
+		else = { subtract_from_variable = { DHGE_se_gallery_idx = 1 } }
+	}
+}
+
+DHGE_v300_se_gallery_next_effect = {
+	if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 1 } }
+		if = { limit = { OR = { check_variable = { DHGE_se_gallery_idx < 1 } check_variable = { DHGE_se_gallery_idx > 17 } } } set_variable = { DHGE_se_gallery_idx = 1 } }
+		else = { add_to_variable = { DHGE_se_gallery_idx = 1 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 2 } }
+		if = { limit = { check_variable = { DHGE_se_gallery_idx = 19 } } set_variable = { DHGE_se_gallery_idx = 21 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 21 } } set_variable = { DHGE_se_gallery_idx = 22 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 22 } } set_variable = { DHGE_se_gallery_idx = 26 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 26 } } set_variable = { DHGE_se_gallery_idx = 27 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 27 } } set_variable = { DHGE_se_gallery_idx = 28 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 28 } } set_variable = { DHGE_se_gallery_idx = 29 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 29 } } set_variable = { DHGE_se_gallery_idx = 30 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 30 } } set_variable = { DHGE_se_gallery_idx = 41 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 41 } } set_variable = { DHGE_se_gallery_idx = 42 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 42 } } set_variable = { DHGE_se_gallery_idx = 43 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 43 } } set_variable = { DHGE_se_gallery_idx = 44 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 44 } } set_variable = { DHGE_se_gallery_idx = 45 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 45 } } set_variable = { DHGE_se_gallery_idx = 47 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 47 } } set_variable = { DHGE_se_gallery_idx = 48 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 48 } } set_variable = { DHGE_se_gallery_idx = 19 } }
+		else = { set_variable = { DHGE_se_gallery_idx = 19 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 3 } }
+		if = { limit = { check_variable = { DHGE_se_gallery_idx = 20 } } set_variable = { DHGE_se_gallery_idx = 23 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 23 } } set_variable = { DHGE_se_gallery_idx = 24 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 24 } } set_variable = { DHGE_se_gallery_idx = 25 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 25 } } set_variable = { DHGE_se_gallery_idx = 31 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 31 } } set_variable = { DHGE_se_gallery_idx = 32 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 32 } } set_variable = { DHGE_se_gallery_idx = 33 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 33 } } set_variable = { DHGE_se_gallery_idx = 34 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 34 } } set_variable = { DHGE_se_gallery_idx = 35 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 35 } } set_variable = { DHGE_se_gallery_idx = 36 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 36 } } set_variable = { DHGE_se_gallery_idx = 37 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 37 } } set_variable = { DHGE_se_gallery_idx = 38 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 38 } } set_variable = { DHGE_se_gallery_idx = 39 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 39 } } set_variable = { DHGE_se_gallery_idx = 40 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 40 } } set_variable = { DHGE_se_gallery_idx = 46 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 46 } } set_variable = { DHGE_se_gallery_idx = 49 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 49 } } set_variable = { DHGE_se_gallery_idx = 50 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 50 } } set_variable = { DHGE_se_gallery_idx = 51 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 51 } } set_variable = { DHGE_se_gallery_idx = 52 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 52 } } set_variable = { DHGE_se_gallery_idx = 53 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 53 } } set_variable = { DHGE_se_gallery_idx = 54 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 54 } } set_variable = { DHGE_se_gallery_idx = 55 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 55 } } set_variable = { DHGE_se_gallery_idx = 56 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 56 } } set_variable = { DHGE_se_gallery_idx = 20 } }
+		else = { set_variable = { DHGE_se_gallery_idx = 20 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 4 } }
+		if = { limit = { check_variable = { DHGE_se_gallery_idx = 57 } } set_variable = { DHGE_se_gallery_idx = 58 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 58 } } set_variable = { DHGE_se_gallery_idx = 59 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 59 } } set_variable = { DHGE_se_gallery_idx = 61 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 61 } } set_variable = { DHGE_se_gallery_idx = 62 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 62 } } set_variable = { DHGE_se_gallery_idx = 63 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 63 } } set_variable = { DHGE_se_gallery_idx = 64 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 64 } } set_variable = { DHGE_se_gallery_idx = 65 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 65 } } set_variable = { DHGE_se_gallery_idx = 66 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 66 } } set_variable = { DHGE_se_gallery_idx = 67 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 67 } } set_variable = { DHGE_se_gallery_idx = 69 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 69 } } set_variable = { DHGE_se_gallery_idx = 70 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 70 } } set_variable = { DHGE_se_gallery_idx = 73 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 73 } } set_variable = { DHGE_se_gallery_idx = 74 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 74 } } set_variable = { DHGE_se_gallery_idx = 76 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 76 } } set_variable = { DHGE_se_gallery_idx = 78 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 78 } } set_variable = { DHGE_se_gallery_idx = 79 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 79 } } set_variable = { DHGE_se_gallery_idx = 57 } }
+		else = { set_variable = { DHGE_se_gallery_idx = 57 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_se_cat_filter = 5 } }
+		if = { limit = { check_variable = { DHGE_se_gallery_idx = 60 } } set_variable = { DHGE_se_gallery_idx = 68 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 68 } } set_variable = { DHGE_se_gallery_idx = 71 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 71 } } set_variable = { DHGE_se_gallery_idx = 72 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 72 } } set_variable = { DHGE_se_gallery_idx = 75 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 75 } } set_variable = { DHGE_se_gallery_idx = 77 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 77 } } set_variable = { DHGE_se_gallery_idx = 80 } }
+		else_if = { limit = { check_variable = { DHGE_se_gallery_idx = 80 } } set_variable = { DHGE_se_gallery_idx = 60 } }
+		else = { set_variable = { DHGE_se_gallery_idx = 60 } }
+	}
+	else = {
+		add_to_variable = { DHGE_se_gallery_idx = 1 }
+		if = { limit = { OR = { check_variable = { DHGE_se_gallery_idx > 80 } check_variable = { DHGE_se_gallery_idx < 1 } } } set_variable = { DHGE_se_gallery_idx = 1 } }
+	}
+}

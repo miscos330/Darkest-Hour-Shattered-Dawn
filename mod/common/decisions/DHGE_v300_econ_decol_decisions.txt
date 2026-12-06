@@ -1,0 +1,550 @@
+# Darkest Hour: Shattered Dawn (v3.0.0) — 8 O(1) Economic Spheres, Postwar Partitions & Decolonization Decisions
+# Zero on_daily polling; all counters maintained O(1) via global.DHGE_sphere_*_cnt.
+
+DHGE_v300_econ_spheres_cat = {
+	# 1. Marshall Plan (USA)
+	DHGE_v300_launch_marshall_plan = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		fire_only_once = yes
+		cost = 40
+		visible = {
+			original_tag = USA
+			has_government = democratic
+			NOT = { has_global_flag = DHGE_v300_marshall_active }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v300_marshall_active
+			DHGE_v300_join_econ_sphere_marshall_effect = yes
+			add_political_power = 60
+		}
+		ai_will_do = { factor = 80 }
+	}
+	DHGE_v300_join_marshall_plan = {
+		icon = GFX_decision_CHI_foreign_aid
+		cost = 25
+		visible = {
+			has_global_flag = DHGE_v300_marshall_active
+			NOT = { has_country_flag = DHGE_sphere_marshall_member }
+			NOT = { has_country_flag = DHGE_sphere_comecon_member }
+			NOT = { has_government = communist }
+			OR = {
+				capital_scope = { is_on_continent = europe }
+				original_tag = TUR
+				original_tag = CAN
+			}
+		}
+		complete_effect = {
+			DHGE_v300_join_econ_sphere_marshall_effect = yes
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = {
+			factor = 40
+			modifier = { factor = 0 has_government = fascist }
+		}
+	}
+
+	# 2. Comecon (SOV)
+	DHGE_v300_launch_comecon = {
+		icon = GFX_decision_SOV_Rebuild_the_Union
+		fire_only_once = yes
+		cost = 40
+		visible = {
+			original_tag = SOV
+			has_government = communist
+			NOT = { has_global_flag = DHGE_v300_comecon_active }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v300_comecon_active
+			DHGE_v300_join_econ_sphere_comecon_effect = yes
+			add_political_power = 60
+		}
+		ai_will_do = { factor = 80 }
+	}
+	DHGE_v300_join_comecon = {
+		icon = GFX_decision_SOV_Construction
+		cost = 25
+		visible = {
+			has_global_flag = DHGE_v300_comecon_active
+			NOT = { has_country_flag = DHGE_sphere_comecon_member }
+			NOT = { has_country_flag = DHGE_sphere_marshall_member }
+			has_government = communist
+		}
+		complete_effect = {
+			DHGE_v300_join_econ_sphere_comecon_effect = yes
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 }
+		}
+		ai_will_do = { factor = 45 }
+	}
+
+	# 3. ECSC 1951 -> EEC 1957 (FRA / WGR)
+	DHGE_v300_launch_ecsc_eec = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		fire_only_once = yes
+		cost = 50
+		visible = {
+			OR = { original_tag = FRA original_tag = WGR }
+			has_government = democratic
+			NOT = { has_global_flag = DHGE_v300_eec_active }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v300_eec_active
+			DHGE_v300_join_econ_sphere_ecsc_eec_effect = yes
+			add_stability = 0.04
+		}
+		ai_will_do = { factor = 70 }
+	}
+	DHGE_v300_join_ecsc_eec = {
+		icon = GFX_decision_generic_industry
+		cost = 30
+		visible = {
+			has_global_flag = DHGE_v300_eec_active
+			NOT = { has_country_flag = DHGE_sphere_eec_member }
+			capital_scope = { is_on_continent = europe }
+			OR = { has_government = democratic has_government = socialist }
+		}
+		complete_effect = {
+			DHGE_v300_join_econ_sphere_ecsc_eec_effect = yes
+		}
+		ai_will_do = {
+			factor = 35
+			modifier = {
+				factor = 4
+				OR = { original_tag = FRA original_tag = WGR original_tag = ITA original_tag = BEL original_tag = HOL original_tag = LUX }
+			}
+		}
+	}
+
+	# 4. Bandung Non-Aligned Economic Forum (RAJ / INS / EGY / YUG)
+	DHGE_v300_launch_bandung_nam = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			OR = { original_tag = RAJ original_tag = INS original_tag = EGY original_tag = YUG }
+			NOT = { has_global_flag = DHGE_v300_nam_active }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v300_nam_active
+			DHGE_v300_join_econ_sphere_bandung_nam_effect = yes
+			add_political_power = 65
+		}
+		ai_will_do = { factor = 70 }
+	}
+	DHGE_v300_join_bandung_nam = {
+		icon = GFX_decision_generic_political_discourse
+		cost = 20
+		visible = {
+			has_global_flag = DHGE_v300_nam_active
+			NOT = { has_country_flag = DHGE_sphere_nam_member }
+			is_in_faction = no
+		}
+		complete_effect = {
+			DHGE_v300_join_econ_sphere_bandung_nam_effect = yes
+		}
+		ai_will_do = {
+			factor = 20
+			modifier = {
+				factor = 4
+				OR = { original_tag = RAJ original_tag = INS original_tag = EGY original_tag = YUG original_tag = BRM original_tag = ALG original_tag = AOF original_tag = BWA original_tag = BEA }
+			}
+		}
+	}
+
+	# 5. OPEC 1960 (PER / IRQ / SAU / VEN)
+	DHGE_v300_launch_opec = {
+		icon = GFX_decision_GENERIC_Oil
+		fire_only_once = yes
+		cost = 40
+		visible = {
+			OR = { original_tag = PER original_tag = IRQ original_tag = SAU original_tag = VEN }
+			NOT = { has_global_flag = DHGE_v300_opec_active }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v300_opec_active
+			DHGE_v300_join_econ_sphere_opec_effect = yes
+			add_fuel = 5000
+		}
+		ai_will_do = { factor = 75 }
+	}
+	DHGE_v300_join_opec = {
+		icon = GFX_decision_GENERIC_Oil
+		cost = 25
+		visible = {
+			has_global_flag = DHGE_v300_opec_active
+			NOT = { has_country_flag = DHGE_sphere_opec_member }
+			OR = {
+				original_tag = PER original_tag = IRQ original_tag = SAU original_tag = VEN
+				original_tag = KUW original_tag = LBA original_tag = INS original_tag = ALG
+				original_tag = NGA original_tag = QAT original_tag = UAE
+			}
+		}
+		complete_effect = {
+			DHGE_v300_join_econ_sphere_opec_effect = yes
+			add_fuel = 3000
+		}
+		ai_will_do = { factor = 60 }
+	}
+
+	# 6. Sterling Area (ENG)
+	DHGE_v300_join_sterling_area = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		cost = 20
+		visible = {
+			ENG = { exists = yes NOT = { has_government = communist } }
+			NOT = { has_country_flag = DHGE_sphere_sterling_member }
+			OR = {
+				original_tag = ENG original_tag = AST original_tag = NZL original_tag = SAF
+				original_tag = RAJ original_tag = PAK original_tag = SLI original_tag = BRM
+				original_tag = MAL original_tag = SGP original_tag = HKG original_tag = IRE
+				original_tag = NGA original_tag = GHA original_tag = BWA original_tag = BEA
+				original_tag = BWI original_tag = NRF original_tag = BHC original_tag = CYP
+			}
+		}
+		complete_effect = {
+			DHGE_v300_join_econ_sphere_sterling_effect = yes
+		}
+		ai_will_do = { factor = 35 }
+	}
+
+	# 7. Franc Zone (FRA)
+	DHGE_v300_join_franc_zone = {
+		icon = GFX_decision_GENERIC_Open_New_Industrial_Jobs
+		cost = 20
+		visible = {
+			FRA = { exists = yes NOT = { has_government = communist } }
+			NOT = { has_country_flag = DHGE_sphere_franc_member }
+			OR = {
+				original_tag = FRA original_tag = AOF original_tag = AEF original_tag = MAD
+				original_tag = SEN original_tag = IVO original_tag = MLI original_tag = CMR
+				original_tag = GAB original_tag = CHA original_tag = CAR original_tag = RCG
+				original_tag = NGR original_tag = VOL original_tag = BEN original_tag = TOG
+				original_tag = MOR original_tag = TUN original_tag = ALG original_tag = SAR
+			}
+		}
+		complete_effect = {
+			DHGE_v300_join_econ_sphere_franc_effect = yes
+		}
+		ai_will_do = { factor = 35 }
+	}
+
+	# 8. Asian-Pacific Industrial Bloc (JAP / USA)
+	DHGE_v300_launch_aspac_bloc = {
+		icon = GFX_decision_GENERIC_Create_Public_Works
+		fire_only_once = yes
+		cost = 40
+		visible = {
+			OR = { original_tag = JAP original_tag = USA }
+			has_government = democratic
+			NOT = { has_global_flag = DHGE_v300_aspac_active }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v300_aspac_active
+			DHGE_v300_join_econ_sphere_aspac_effect = yes
+			add_political_power = 50
+		}
+		ai_will_do = { factor = 65 }
+	}
+	DHGE_v300_join_aspac_bloc = {
+		icon = GFX_decision_generic_industry
+		cost = 25
+		visible = {
+			has_global_flag = DHGE_v300_aspac_active
+			NOT = { has_country_flag = DHGE_sphere_aspac_member }
+			NOT = { has_government = communist }
+			OR = {
+				original_tag = JAP original_tag = USA original_tag = KOR original_tag = CHI
+				original_tag = PHI original_tag = SIA original_tag = AST original_tag = NZL
+				original_tag = VNS original_tag = HKG original_tag = SGP original_tag = MAL
+				original_tag = PSA
+			}
+		}
+		complete_effect = {
+			DHGE_v300_join_econ_sphere_aspac_effect = yes
+		}
+		ai_will_do = { factor = 40 }
+	}
+
+	# Shared Upgrade Decision: Deepen Current Sphere Integration (O(1) buff)
+	DHGE_v300_deepen_econ_sphere = {
+		icon = GFX_decision_GENERIC_Improve_Worker_Conditions
+		cost = 50
+		days_re_enable = 365
+		visible = {
+			OR = {
+				has_country_flag = DHGE_sphere_marshall_member
+				has_country_flag = DHGE_sphere_comecon_member
+				has_country_flag = DHGE_sphere_eec_member
+				has_country_flag = DHGE_sphere_nam_member
+				has_country_flag = DHGE_sphere_opec_member
+				has_country_flag = DHGE_sphere_sterling_member
+				has_country_flag = DHGE_sphere_franc_member
+				has_country_flag = DHGE_sphere_aspac_member
+			}
+		}
+		complete_effect = {
+			add_political_power = 25
+			add_stability = 0.02
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+			}
+		}
+		ai_will_do = { factor = 10 }
+	}
+}
+
+DHGE_v300_yalta_partitions_cat = {
+	DHGE_v300_dec_merge_bizone = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			OR = { original_tag = USA original_tag = ENG original_tag = UOZ original_tag = BOZ }
+			country_exists = UOZ
+			country_exists = BOZ
+			NOT = { has_global_flag = DHGE_v300_bizone_formed }
+		}
+		complete_effect = {
+			DHGE_v300_merge_bizone_effect = yes
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = { add = 50 check_variable = { global.DHGE_yalta_months > 11 } }
+		}
+	}
+	DHGE_v300_dec_form_wgr_trizone = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		fire_only_once = yes
+		cost = 40
+		visible = {
+			OR = { original_tag = USA original_tag = ENG original_tag = FRA original_tag = UOZ original_tag = BOZ original_tag = FOZ }
+			OR = { country_exists = UOZ country_exists = BOZ country_exists = FOZ }
+			NOT = { has_global_flag = DHGE_v300_wgr_formed }
+		}
+		complete_effect = {
+			DHGE_v300_form_wgr_trizone_effect = yes
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = { add = 60 check_variable = { global.DHGE_yalta_months > 39 } }
+		}
+	}
+	DHGE_v300_dec_saar_referendum = {
+		icon = GFX_decision_generic_political_discourse
+		fire_only_once = yes
+		cost = 30
+		visible = {
+			OR = { original_tag = FRA original_tag = WGR original_tag = SAR }
+			country_exists = WGR
+			806 = { OR = { is_owned_by = SAR is_owned_by = FRA } }
+			NOT = { has_global_flag = DHGE_v300_saar_returned }
+		}
+		complete_effect = {
+			DHGE_v300_return_saar_to_wgr_effect = yes
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = { add = 50 check_variable = { global.DHGE_yalta_months > 131 } }
+		}
+	}
+	DHGE_v300_dec_settle_trieste = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			OR = { original_tag = ITA original_tag = USA original_tag = ENG original_tag = TRS }
+			811 = { is_owned_by = TRS }
+			NOT = { has_global_flag = DHGE_v300_trieste_settled }
+		}
+		complete_effect = {
+			DHGE_v300_settle_trieste_effect = yes
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = { add = 50 check_variable = { global.DHGE_yalta_months > 104 } }
+		}
+	}
+	DHGE_v300_dec_found_nato = {
+		icon = GFX_decision_generic_military
+		fire_only_once = yes
+		cost = 40
+		visible = {
+			original_tag = USA
+			has_government = democratic
+			NOT = { has_global_flag = DHGE_v300_nato_founded }
+		}
+		complete_effect = {
+			DHGE_v300_setup_nato_faction_effect = yes
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = { add = 80 check_variable = { global.DHGE_yalta_months > 38 } }
+		}
+	}
+	DHGE_v300_dec_found_wto = {
+		icon = GFX_decision_SOV_Towards_the_Liberation
+		fire_only_once = yes
+		cost = 40
+		visible = {
+			original_tag = SOV
+			has_government = communist
+			NOT = { has_global_flag = DHGE_v300_wto_founded }
+		}
+		complete_effect = {
+			DHGE_v300_setup_wto_faction_effect = yes
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = { add = 80 check_variable = { global.DHGE_yalta_months > 110 } }
+		}
+	}
+	DHGE_v300_dec_korea_armistice = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			OR = { original_tag = USA original_tag = SOV original_tag = KOR original_tag = DPR }
+			country_exists = KOR
+			country_exists = DPR
+			NOT = { has_global_flag = DHGE_v300_korea_armistice_signed }
+			OR = {
+				KOR = { has_war_with = DPR }
+				check_variable = { global.DHGE_yalta_months > 89 }
+			}
+		}
+		complete_effect = {
+			DHGE_v300_korea_armistice_1953_effect = yes
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = { add = 60 check_variable = { global.DHGE_yalta_months > 90 } }
+		}
+	}
+	DHGE_v300_dec_partition_indochina_17n = {
+		icon = GFX_decision_GENERIC_Study_Plans
+		fire_only_once = yes
+		cost = 30
+		visible = {
+			OR = { original_tag = FRA original_tag = VIN original_tag = USA }
+			NOT = { has_global_flag = DHGE_v300_indochina_partitioned }
+		}
+		complete_effect = {
+			DHGE_v300_setup_indochina_17n_effect = yes
+		}
+		ai_will_do = { factor = 25 }
+	}
+}
+
+DHGE_v300_decol_federation_cat = {
+	DHGE_v300_dec_decol_asia_1947 = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			OR = { original_tag = ENG original_tag = FRA original_tag = HOL original_tag = RAJ }
+			NOT = { has_global_flag = DHGE_v300_decol_asia_1947_done }
+		}
+		complete_effect = {
+			DHGE_v300_decol_wave_asia_1947_effect = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v300_dec_decol_levant_1948 = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			OR = { original_tag = ENG original_tag = ITA }
+			NOT = { has_global_flag = DHGE_v300_decol_levant_1948_done }
+		}
+		complete_effect = {
+			DHGE_v300_decol_wave_levant_1948_effect = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v300_dec_decol_maghreb_1956 = {
+		icon = GFX_decision_generic_political_discourse
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			OR = { original_tag = ENG original_tag = FRA original_tag = SPA }
+			NOT = { has_global_flag = DHGE_v300_decol_maghreb_1956_done }
+		}
+		complete_effect = {
+			DHGE_v300_decol_wave_maghreb_malaya_1956_effect = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v300_dec_decol_africa_1960 = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		fire_only_once = yes
+		cost = 30
+		visible = {
+			OR = { original_tag = ENG original_tag = FRA original_tag = BEL original_tag = ITA }
+			NOT = { has_global_flag = DHGE_v300_decol_africa_1960_done }
+		}
+		complete_effect = {
+			DHGE_v300_decol_wave_africa_1960_effect = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v300_dec_decol_algeria_1962 = {
+		icon = GFX_decision_GENERIC_Surrender
+		fire_only_once = yes
+		cost = 30
+		visible = {
+			OR = { original_tag = FRA original_tag = ENG original_tag = BEL }
+			NOT = { has_global_flag = DHGE_v300_decol_algeria_1962_done }
+		}
+		complete_effect = {
+			DHGE_v300_decol_wave_algeria_late_1962_effect = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v300_dec_release_hkg = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		fire_only_once = yes
+		cost = 20
+		visible = {
+			owns_state = 326
+			NOT = { country_exists = HKG }
+			OR = { original_tag = ENG original_tag = PRC original_tag = CHI }
+		}
+		complete_effect = {
+			DHGE_v300_release_hkg_effect = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v300_dec_release_mcu = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		fire_only_once = yes
+		cost = 20
+		visible = {
+			owns_state = 729
+			NOT = { country_exists = MCU }
+			OR = { original_tag = POR original_tag = PRC original_tag = CHI }
+		}
+		complete_effect = {
+			DHGE_v300_release_mcu_effect = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v300_dec_unlock_nam_branch = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		fire_only_once = yes
+		cost = 15
+		visible = {
+			NOT = { has_country_flag = DHGE_dnam_shared_unlocked }
+			is_in_faction = no
+		}
+		complete_effect = {
+			set_country_flag = DHGE_dnam_shared_unlocked
+			mark_focus_tree_layout_dirty = yes
+		}
+		ai_will_do = { factor = 0 }
+	}
+}

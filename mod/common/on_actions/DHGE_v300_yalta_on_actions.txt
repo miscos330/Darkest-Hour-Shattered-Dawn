@@ -1,0 +1,115 @@
+# Darkest Hour: Shattered Dawn (v3.0.0) — Yalta 1946 Jumpstart & High Cold War On-Actions
+# STRICT GUARDRAIL: ZERO `on_daily`! ZERO `on_monthly_GER` / `on_weekly_GER`!
+# Day-2 jumpstart triggered via `on_startup` firing `DHGE_act2_yalta.1` (Yalta 1946) or
+# `DHGE_act2_yalta.2` (Multipolar Alt) with `days = 1`.
+# Monthly historical 1946-1964 event & decolonization dispatcher runs as a single deterministic
+# mutex-guarded global pulse (`DHGE_v300_yalta_month_lock`, 25 days).
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v300_startup_init_done } }
+				set_global_flag = DHGE_v300_startup_init_done
+				DHGE_v300_init_econ_sphere_vars_effect = yes
+
+				if = {
+					limit = {
+						has_game_rule = {
+							rule = DHGE_ACT2_SCENARIO
+							option = DIRECT_YALTA_1946
+						}
+					}
+					set_global_flag = DHGE_act2_jumpstart
+					set_global_flag = DHGE_act2_yalta_pending
+					if = {
+						limit = { any_country = { is_ai = no exists = yes check_variable = { num_owned_states > 0 } } }
+						random_country = {
+							limit = { is_ai = no exists = yes check_variable = { num_owned_states > 0 } }
+							country_event = { id = DHGE_act2_yalta.1 days = 1 }
+						}
+					}
+					else_if = {
+						limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+						USA = { country_event = { id = DHGE_act2_yalta.1 days = 1 } }
+					}
+					else = {
+						random_country = {
+							limit = { exists = yes check_variable = { num_owned_states > 0 } }
+							country_event = { id = DHGE_act2_yalta.1 days = 1 }
+						}
+					}
+				}
+				else_if = {
+					limit = {
+						has_game_rule = {
+							rule = DHGE_ACT2_SCENARIO
+							option = DIRECT_MULTIPOLAR_ALT
+						}
+					}
+					set_global_flag = DHGE_act2_jumpstart
+					set_global_flag = DHGE_act2_multipolar_pending
+					if = {
+						limit = { any_country = { is_ai = no exists = yes check_variable = { num_owned_states > 0 } } }
+						random_country = {
+							limit = { is_ai = no exists = yes check_variable = { num_owned_states > 0 } }
+							country_event = { id = DHGE_act2_yalta.2 days = 1 }
+						}
+					}
+					else_if = {
+						limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+						USA = { country_event = { id = DHGE_act2_yalta.2 days = 1 } }
+					}
+					else = {
+						random_country = {
+							limit = { exists = yes check_variable = { num_owned_states > 0 } }
+							country_event = { id = DHGE_act2_yalta.2 days = 1 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v300_yalta_month_lock } }
+				set_global_flag = {
+					flag = DHGE_v300_yalta_month_lock
+					value = 1
+					days = 25
+				}
+				if = {
+					limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+					USA = { save_event_target_as = dhge_v300_yalta_host }
+				}
+				else_if = {
+					limit = { SOV = { exists = yes check_variable = { num_owned_states > 0 } } }
+					SOV = { save_event_target_as = dhge_v300_yalta_host }
+				}
+				else_if = {
+					limit = { ENG = { exists = yes check_variable = { num_owned_states > 0 } } }
+					ENG = { save_event_target_as = dhge_v300_yalta_host }
+				}
+				else_if = {
+					limit = { FRA = { exists = yes check_variable = { num_owned_states > 0 } } }
+					FRA = { save_event_target_as = dhge_v300_yalta_host }
+				}
+				else_if = {
+					limit = { JAP = { exists = yes check_variable = { num_owned_states > 0 } } }
+					JAP = { save_event_target_as = dhge_v300_yalta_host }
+				}
+				else = {
+					random_country = {
+						limit = { exists = yes check_variable = { num_owned_states > 0 } }
+						save_event_target_as = dhge_v300_yalta_host
+					}
+				}
+				event_target:dhge_v300_yalta_host = {
+					DHGE_v300_yalta_monthly_dispatch_effect = yes
+				}
+			}
+		}
+	}
+}

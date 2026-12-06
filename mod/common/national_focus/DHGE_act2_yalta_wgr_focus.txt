@@ -1,0 +1,1584 @@
+# =============================================================================
+# Darkest Hour: Shattered Dawn - Track A Yalta Cold War Focus Tree: WGR (56 Focuses)
+# Federal Republic of Germany (West Germany) - Basic Law, Westbindung vs Ostpolitik, Wirtschaftswunder, Bundeswehr, Saar, Berlin. Active whenever WGR exists.
+# =============================================================================
+
+focus_tree = {
+	id = DHGE_act2_yalta_wgr_tree
+	country = {
+		factor = 0
+		modifier = {
+			add = 250
+			original_tag = WGR
+		}
+	}
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 50 y = 1850 }
+
+	focus = {
+		id = DHGE_YF_WGR_basic_law
+		icon = GFX_FRA_Constitution
+		x = 8
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 40 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_YF_WGR_basic_law_init_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_pp = 0.04 }
+				add_to_variable = { DHGE_yf_wgr_stab = 0.05 }
+				add_to_variable = { DHGE_yf_wgr_drift = 0.15 }
+				add_to_variable = { DHGE_yf_wgr_def = 0.02 }
+				add_to_variable = { DHGE_yf_wgr_org = 0.02 }
+			}
+			add_political_power = 60
+			add_popularity = { ideology = democratic popularity = 0.06 }
+			country_event = { id = DHGE_v300_yalta_f.1 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_bonn_capital
+		icon = GFX_GENERIC_Cabinet
+		x = 4
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_basic_law }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			add_stability = 0.04
+			custom_effect_tooltip = DHGE_YF_WGR_bonn_capital_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_pp = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_denazification_review
+		icon = GFX_UN_Addressing_our_Sins
+		x = 8
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_basic_law }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.05
+			add_popularity = { ideology = fascist popularity = -0.08 }
+			custom_effect_tooltip = DHGE_YF_WGR_denazification_review_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_drift = 0.15 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_expellee_ministry
+		icon = GFX_UN_Race_to_Rebuild
+		x = 12
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_basic_law }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_MANPOWER }
+		completion_reward = {
+			add_manpower = 45000
+			add_stability = 0.04
+			if = {
+				limit = { controls_state = 59 }
+				59 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_adenauer_westbindung
+		icon = GFX_ENG_Defenders_of_Democracy
+		x = 4
+		y = 2
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_bonn_capital }
+		prerequisite = { focus = DHGE_YF_WGR_denazification_review }
+		mutually_exclusive = { focus = DHGE_YF_WGR_spd_ostpolitik_wing }
+		ai_will_do = {
+			factor = 20
+			modifier = {
+				factor = 8
+				is_historical_focus_on = yes
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			set_country_flag = DHGE_YF_WGR_path_west
+			mark_focus_tree_layout_dirty = yes
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			add_ideas = DHGE_YF_WGR_idea_westbindung
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_sphere_pact } }
+				add_opinion_modifier = { target = USA modifier = DHGE_op_sphere_pact }
+			}
+			if = {
+				limit = { country_exists = FRA }
+				FRA = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_mediation } }
+				add_opinion_modifier = { target = FRA modifier = DHGE_op_crisis_mediation }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_spd_ostpolitik_wing
+		icon = GFX_GENERIC_Ideology_Social_Democracy
+		x = 12
+		y = 2
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_denazification_review }
+		prerequisite = { focus = DHGE_YF_WGR_expellee_ministry }
+		mutually_exclusive = { focus = DHGE_YF_WGR_adenauer_westbindung }
+		ai_will_do = {
+			factor = 12
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			set_country_flag = DHGE_YF_WGR_path_ost
+			mark_focus_tree_layout_dirty = yes
+			set_politics = { ruling_party = socialist elections_allowed = yes }
+			add_popularity = { ideology = socialist popularity = 0.14 }
+			add_ideas = DHGE_YF_WGR_idea_ostpolitik
+			if = {
+				limit = { has_variable = global.DHGE_defcon_level check_variable = { global.DHGE_defcon_level < 5 } }
+				add_to_variable = { global.DHGE_defcon_level = 1 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_petersberg_agreement
+		icon = GFX_UN_Offer_Redemption
+		x = 2
+		y = 3
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_ost }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_adenauer_westbindung }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			if = {
+				limit = { controls_state = 51 }
+				51 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_compromise } }
+				add_opinion_modifier = { target = ENG modifier = DHGE_op_crisis_compromise }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_cd_social_partnership
+		icon = GFX_GENERIC_Ideology_Conservatism
+		x = 6
+		y = 3
+		cost = 38
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_ost }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_adenauer_westbindung }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.05
+			custom_effect_tooltip = DHGE_YF_WGR_cd_social_partnership_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_stab = 0.04 }
+				add_to_variable = { DHGE_yf_wgr_pp = 0.03 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_general_treaty
+		icon = GFX_UN_General_Assembly
+		x = 0
+		y = 4
+		cost = 42
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_ost }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_petersberg_agreement }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 60
+			add_stability = 0.03
+			custom_effect_tooltip = DHGE_YF_WGR_general_treaty_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_pp = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_hallstein_doctrine
+		icon = GFX_UN_Combat_the_Rising_Red_Tide
+		x = 4
+		y = 4
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_ost }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_petersberg_agreement }
+		prerequisite = { focus = DHGE_YF_WGR_cd_social_partnership }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_war_support = 0.05
+			add_political_power = 40
+			if = {
+				limit = { country_exists = EGR }
+				EGR = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_pressure } }
+				add_opinion_modifier = { target = EGR modifier = DHGE_op_crisis_pressure }
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_timed_guarantee } }
+				add_opinion_modifier = { target = USA modifier = DHGE_op_timed_guarantee }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_paris_accords
+		icon = GFX_UN_Our_Continental_Ally
+		x = 2
+		y = 5
+		cost = 42
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_ost }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_general_treaty }
+		prerequisite = { focus = DHGE_YF_WGR_hallstein_doctrine }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_WAR_SUPPORT }
+		completion_reward = {
+			add_political_power = 55
+			add_war_support = 0.05
+			army_experience = 20
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_sphere_pact } }
+				add_opinion_modifier = { target = ENG modifier = DHGE_op_sphere_pact }
+			}
+			if = {
+				limit = { country_exists = FRA }
+				FRA = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_sphere_pact } }
+				add_opinion_modifier = { target = FRA modifier = DHGE_op_sphere_pact }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_ecsc_rome_pillar
+		icon = GFX_UN_Reignite_the_Ruhr_Industrial_Zone
+		x = 6
+		y = 5
+		cost = 42
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_ost }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_cd_social_partnership }
+		prerequisite = { focus = DHGE_YF_WGR_hallstein_doctrine }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_INDUSTRY FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_YF_WGR_idea_ecsc_ruhr
+			if = {
+				limit = { country_exists = ITA }
+				ITA = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere } }
+				add_opinion_modifier = { target = ITA modifier = DHGE_op_econ_sphere }
+			}
+			if = {
+				limit = { country_exists = BEL }
+				BEL = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere } }
+				add_opinion_modifier = { target = BEL modifier = DHGE_op_econ_sphere }
+			}
+			if = {
+				limit = { country_exists = HOL }
+				HOL = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere } }
+				add_opinion_modifier = { target = HOL modifier = DHGE_op_econ_sphere }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_elysee_reconciliation
+		icon = GFX_UN_Together_for_Victory
+		x = 2
+		y = 6
+		cost = 44
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_ost }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_paris_accords }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.05
+			add_political_power = 50
+			if = {
+				limit = { country_exists = FRA }
+				FRA = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_military_mission } }
+				add_opinion_modifier = { target = FRA modifier = DHGE_op_military_mission }
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_elysee_reconciliation bonus = 0.5 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_atlantic_anchor
+		icon = GFX_ENG_A_Special_Relationship
+		x = 6
+		y = 6
+		cost = 44
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_ost }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_ecsc_rome_pillar }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_YF_WGR_atlantic_anchor_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_def = 0.05 }
+				add_to_variable = { DHGE_yf_wgr_org = 0.04 }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2500 producer = USA }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_godesberg_program
+		icon = GFX_USA_Empower_Federation_of_Labour
+		x = 10
+		y = 3
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_west }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_spd_ostpolitik_wing }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 50
+			add_stability = 0.05
+			add_popularity = { ideology = socialist popularity = 0.08 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_schumacher_unity_call
+		icon = GFX_UN_Redrawing_the_Maps
+		x = 14
+		y = 3
+		cost = 38
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_west }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_spd_ostpolitik_wing }
+		ai_will_do = { factor = 16 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 45
+			if = {
+				limit = { has_variable = global.DHGE_defcon_level check_variable = { global.DHGE_defcon_level < 5 } }
+				add_to_variable = { global.DHGE_defcon_level = 1 }
+			}
+			custom_effect_tooltip = DHGE_YF_WGR_schumacher_unity_call_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_pp = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_change_through_trade
+		icon = GFX_ENG_London_Economic_Conference
+		x = 10
+		y = 4
+		cost = 40
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_west }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_godesberg_program }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 55 }
+				55 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_WGR_change_through_trade_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_trade = 0.12 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_neutral_corridor_talks
+		icon = GFX_GENERIC_An_Act_Of_Neutrality
+		x = 16
+		y = 4
+		cost = 42
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_west }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_schumacher_unity_call }
+		ai_will_do = { factor = 16 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.04
+			if = {
+				limit = { country_exists = AUS }
+				AUS = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_mediation } }
+				add_opinion_modifier = { target = AUS modifier = DHGE_op_crisis_mediation }
+			}
+			if = {
+				limit = { country_exists = POL }
+				POL = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_mediation } }
+				add_opinion_modifier = { target = POL modifier = DHGE_op_crisis_mediation }
+			}
+			if = {
+				limit = { has_variable = global.DHGE_defcon_level check_variable = { global.DHGE_defcon_level < 5 } }
+				add_to_variable = { global.DHGE_defcon_level = 1 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_moscow_renunciation
+		icon = GFX_ENG_A_Commitment_To_Peace
+		x = 10
+		y = 5
+		cost = 42
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_west }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_change_through_trade }
+		prerequisite = { focus = DHGE_YF_WGR_neutral_corridor_talks }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 55
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_compromise } }
+				add_opinion_modifier = { target = SOV modifier = DHGE_op_crisis_compromise }
+			}
+			if = {
+				limit = { controls_state = 51 }
+				add_resource = { type = oil amount = 6 state = 51 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = oil amount = 6 } }
+			}
+			if = {
+				limit = { has_variable = global.DHGE_defcon_level check_variable = { global.DHGE_defcon_level < 5 } }
+				add_to_variable = { global.DHGE_defcon_level = 1 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_warsaw_genuflection
+		icon = GFX_UN_Avert_Dispair
+		x = 14
+		y = 5
+		cost = 42
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_west }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_change_through_trade }
+		prerequisite = { focus = DHGE_YF_WGR_neutral_corridor_talks }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.06
+			if = {
+				limit = { country_exists = POL }
+				POL = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_compromise } }
+				add_opinion_modifier = { target = POL modifier = DHGE_op_crisis_compromise }
+			}
+			add_manpower = 20000
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_basic_treaty_detente
+		icon = GFX_UN_Sidestep_the_Issue
+		x = 10
+		y = 6
+		cost = 44
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_west }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_moscow_renunciation }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 50
+			if = {
+				limit = { country_exists = EGR }
+				EGR = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_compromise } }
+				add_opinion_modifier = { target = EGR modifier = DHGE_op_crisis_compromise }
+			}
+			custom_effect_tooltip = DHGE_YF_WGR_basic_treaty_detente_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_stab = 0.05 }
+				add_to_variable = { DHGE_yf_wgr_drift = 0.1 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_european_peace_house
+		icon = GFX_GENERIC_Anti_Poverty_Campaign
+		x = 14
+		y = 6
+		cost = 44
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_YF_WGR_path_west }
+		}
+		prerequisite = { focus = DHGE_YF_WGR_warsaw_genuflection }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_YF_WGR_idea_ecsc_ruhr
+			custom_effect_tooltip = DHGE_YF_WGR_european_peace_house_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_def = 0.04 }
+				add_to_variable = { DHGE_yf_wgr_org = 0.03 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_berlin_airlift_legacy
+		icon = GFX_USA_Flying_Fortresses
+		x = 4
+		y = 7
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_elysee_reconciliation focus = DHGE_YF_WGR_basic_treaty_detente }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_POLITICAL FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			add_ideas = DHGE_YF_WGR_idea_berlin_spirit
+			if = {
+				limit = { controls_state = 1057 }
+				1057 = {
+					add_building_construction = { type = air_base level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = air_base level = 2 instant_build = yes }
+				}
+			}
+			add_fuel = 2000
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_saar_referendum
+		icon = GFX_UN_Redrawing_the_Maps
+		x = 8
+		y = 7
+		cost = 42
+		prerequisite = { focus = DHGE_YF_WGR_atlantic_anchor focus = DHGE_YF_WGR_basic_treaty_detente }
+		ai_will_do = { factor = 25 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_state_core = 806
+			if = {
+				limit = { country_exists = SAR SAR = { is_ai = yes NOT = { has_war_with = ROOT } } }
+				SAR = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_mediation } }
+				add_political_power = 40
+			}
+			country_event = { id = DHGE_v300_yalta_f.3 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_berlin_transit_lifeline
+		icon = GFX_GENERIC_Road_Construction
+		x = 12
+		y = 7
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_atlantic_anchor focus = DHGE_YF_WGR_european_peace_house }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 59 }
+				59 = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 30 producer = ROOT }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 250 producer = ROOT }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_saar_economic_return
+		icon = GFX_GENERIC_Coal_Mining
+		x = 6
+		y = 8
+		cost = 44
+		prerequisite = { focus = DHGE_YF_WGR_berlin_airlift_legacy }
+		prerequisite = { focus = DHGE_YF_WGR_saar_referendum }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 806 }
+				add_resource = { type = steel amount = 10 state = 806 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = steel amount = 10 } }
+			}
+			if = {
+				limit = { controls_state = 806 }
+				add_resource = { type = coal amount = 8 state = 806 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = coal amount = 8 } }
+			}
+			if = {
+				limit = { controls_state = 42 }
+				42 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_sovereign_federal_republic
+		icon = GFX_GENERIC_Ideology_Liberalism
+		x = 10
+		y = 8
+		cost = 46
+		prerequisite = { focus = DHGE_YF_WGR_saar_referendum }
+		prerequisite = { focus = DHGE_YF_WGR_berlin_transit_lifeline }
+		ai_will_do = { factor = 30 }
+		search_filters = { FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_political_power = 80
+			add_stability = 0.05
+			custom_effect_tooltip = DHGE_YF_WGR_sovereign_federal_republic_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_pp = 0.05 }
+				add_to_variable = { DHGE_yf_wgr_stab = 0.04 }
+			}
+			country_event = { id = DHGE_v300_yalta_f.4 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_erhard_currency_reform
+		icon = GFX_GER_Reposition_the_Reichsmark
+		x = 24
+		y = 0
+		cost = 35
+		ai_will_do = { factor = 38 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_YF_WGR_erhard_currency_reform_init_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_ic = 0.04 }
+				add_to_variable = { DHGE_yf_wgr_cg = -0.02 }
+				add_to_variable = { DHGE_yf_wgr_civ = 0.05 }
+				add_to_variable = { DHGE_yf_wgr_trade = 0.1 }
+				add_to_variable = { DHGE_yf_wgr_res = 0.02 }
+			}
+			add_political_power = 35
+			country_event = { id = DHGE_v300_yalta_f.2 days = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_marshall_erp_counterpart
+		icon = GFX_USA_Begin_the_Marshall_Plan
+		x = 20
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_erhard_currency_reform }
+		ai_will_do = { factor = 28 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 57 }
+				57 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere } }
+				add_opinion_modifier = { target = USA modifier = DHGE_op_econ_sphere }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_ruhr_coal_authority
+		icon = GFX_UN_Reignite_the_Ruhr_Industrial_Zone
+		x = 24
+		y = 1
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_erhard_currency_reform }
+		ai_will_do = { factor = 26 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 809 }
+				add_resource = { type = coal amount = 14 state = 809 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = coal amount = 14 } }
+			}
+			if = {
+				limit = { controls_state = 809 }
+				add_resource = { type = steel amount = 10 state = 809 }
+			}
+			else = {
+				random_owned_controlled_state = { add_resource = { type = steel amount = 10 } }
+			}
+			if = {
+				limit = { controls_state = 809 }
+				809 = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_bundesbank_mandate
+		icon = GFX_UN_Apply_the_Bretton_Woods_System
+		x = 28
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_erhard_currency_reform }
+		ai_will_do = { factor = 25 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_ideas = DHGE_YF_WGR_idea_bundesbank
+			custom_effect_tooltip = DHGE_YF_WGR_bundesbank_mandate_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_cg = -0.02 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_ruhr_steel_revival
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		x = 20
+		y = 2
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_marshall_erp_counterpart }
+		prerequisite = { focus = DHGE_YF_WGR_ruhr_coal_authority }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 809 }
+				809 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_ruhr_steel_revival bonus = 0.5 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_codetermination_act
+		icon = GFX_GER_Hire_Leading_Economists
+		x = 24
+		y = 2
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_ruhr_coal_authority }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_INDUSTRY FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_stability = 0.04
+			custom_effect_tooltip = DHGE_YF_WGR_codetermination_act_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_ic = 0.05 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_rhine_chemical_belt
+		icon = GFX_ITA_Establish_ANIC
+		x = 28
+		y = 2
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_ruhr_coal_authority }
+		prerequisite = { focus = DHGE_YF_WGR_bundesbank_mandate }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 808 }
+				808 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = synthetic_refinery level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = synthetic_refinery level = 2 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_rhine_chemical_belt bonus = 0.5 uses = 1 category = synth_resources }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_wolfsburg_auto_boom
+		icon = GFX_GER_Economic_Recovery_Policy
+		x = 20
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_YF_WGR_ruhr_steel_revival }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 50 }
+				50 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_WGR_wolfsburg_auto_boom_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_ic = 0.04 }
+				add_to_variable = { DHGE_yf_wgr_trade = 0.08 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_autobahn_freight_grid
+		icon = GFX_GENERIC_Road_Construction
+		x = 24
+		y = 3
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_codetermination_act }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 51 }
+				51 = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { controls_state = 55 }
+				55 = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = Train_equipment_1 amount = 35 producer = ROOT }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_bavarian_electronics
+		icon = GFX_USA_Electrify_the_Countryside
+		x = 28
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_YF_WGR_rhine_chemical_belt }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_INDUSTRY FOCUS_FILTER_RESEARCH }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 52 }
+				52 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_bavarian_electronics bonus = 0.5 uses = 1 category = electronics }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_hamburg_bremen_ports
+		icon = GFX_ENG_British_Shipbuilding_Loans
+		x = 20
+		y = 4
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_wolfsburg_auto_boom }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_INDUSTRY FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 1183 }
+				1183 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_coastal = yes }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 2 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = convoy_1 amount = 40 producer = ROOT }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_gastarbeiter_accords
+		icon = GFX_GENERIC_Public_Works
+		x = 24
+		y = 4
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_autobahn_freight_grid }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_MANPOWER FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_manpower = 55000
+			custom_effect_tooltip = DHGE_YF_WGR_gastarbeiter_accords_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_civ = 0.05 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_kfw_export_credit
+		icon = GFX_USA_Expand_the_RFC
+		x = 28
+		y = 4
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_bavarian_electronics }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 54 }
+				54 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			custom_effect_tooltip = DHGE_YF_WGR_kfw_export_credit_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_trade = 0.12 }
+				add_to_variable = { DHGE_yf_wgr_cg = -0.02 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_max_planck_institutes
+		icon = GFX_GENERIC_CONTINOUOUS_Scientific_Renaissance
+		x = 22
+		y = 5
+		cost = 44
+		prerequisite = { focus = DHGE_YF_WGR_hamburg_bremen_ports }
+		prerequisite = { focus = DHGE_YF_WGR_gastarbeiter_accords }
+		ai_will_do = { factor = 30 }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		completion_reward = {
+			if = {
+				limit = { amount_research_slots < 5 }
+				add_research_slot = 1
+			}
+			else = {
+				add_political_power = 75
+			}
+			custom_effect_tooltip = DHGE_YF_WGR_max_planck_institutes_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_res = 0.04 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_civil_nuclear_karlsruhe
+		icon = GFX_GENERIC_ABomb
+		x = 26
+		y = 5
+		cost = 44
+		prerequisite = { focus = DHGE_YF_WGR_gastarbeiter_accords }
+		prerequisite = { focus = DHGE_YF_WGR_kfw_export_credit }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_RESEARCH }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_YF_WGR_civil_nuclear_karlsruhe bonus = 0.65 uses = 2 category = nuclear }
+			if = {
+				limit = { controls_state = 961 }
+				961 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_prosperity_for_all
+		icon = GFX_GENERIC_Gold
+		x = 24
+		y = 6
+		cost = 46
+		prerequisite = { focus = DHGE_YF_WGR_max_planck_institutes }
+		prerequisite = { focus = DHGE_YF_WGR_civil_nuclear_karlsruhe }
+		ai_will_do = { factor = 28 }
+		search_filters = { FOCUS_FILTER_INDUSTRY }
+		completion_reward = {
+			add_political_power = 60
+			add_stability = 0.05
+			custom_effect_tooltip = DHGE_YF_WGR_prosperity_for_all_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_wunder }
+				}
+				add_to_variable = { DHGE_yf_wgr_ic = 0.06 }
+				add_to_variable = { DHGE_yf_wgr_civ = 0.05 }
+				add_to_variable = { DHGE_yf_wgr_cg = -0.02 }
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_amt_blank_planning
+		icon = GFX_UN_Unified_High_Command
+		x = 36
+		y = 0
+		cost = 36
+		ai_will_do = { factor = 24 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			army_experience = 20
+			add_command_power = 25
+			add_political_power = 25
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_innere_fuehrung
+		icon = GFX_UN_Unified_Allied_Doctrine
+		x = 34
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_amt_blank_planning }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_POLITICAL }
+		completion_reward = {
+			add_ideas = DHGE_YF_WGR_idea_innere_fuehrung
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_border_guard_bgs
+		icon = GFX_UN_Preparing_the_Rock
+		x = 38
+		y = 1
+		cost = 38
+		prerequisite = { focus = DHGE_YF_WGR_amt_blank_planning }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_MANPOWER }
+		completion_reward = {
+			add_manpower = 20000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1800 producer = ROOT }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 150 producer = ROOT }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_found_bundeswehr
+		icon = GFX_UN_Arms_for_Free_Europe
+		x = 36
+		y = 2
+		cost = 42
+		prerequisite = { focus = DHGE_YF_WGR_innere_fuehrung }
+		prerequisite = { focus = DHGE_YF_WGR_border_guard_bgs }
+		ai_will_do = { factor = 28 }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_WAR_SUPPORT }
+		completion_reward = {
+			add_war_support = 0.06
+			if = {
+				limit = { controls_state = 57 }
+				57 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3000 producer = USA }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 150 producer = USA }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_nato_forward_defense
+		icon = GFX_USA_A_Defence_against_Aggression
+		x = 32
+		y = 3
+		cost = 42
+		prerequisite = { focus = DHGE_YF_WGR_found_bundeswehr }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_YF_WGR_nato_forward_defense_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_def = 0.04 }
+			}
+			army_experience = 20
+			add_tech_bonus = { name = DHGE_YF_WGR_nato_forward_defense bonus = 0.5 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_panzergrenadier_doctrine
+		icon = GFX_GENERIC_Army
+		x = 36
+		y = 3
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_found_bundeswehr }
+		ai_will_do = { factor = 20 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_YF_WGR_panzergrenadier_doctrine bonus = 0.55 uses = 1 category = cat_mechanized_equipment }
+			add_tech_bonus = { name = DHGE_YF_WGR_panzergrenadier_doctrine bonus = 0.5 uses = 1 category = artillery }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 160 producer = ROOT }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_bundesmarine_baltic
+		icon = GFX_GENERIC_Coastal_Defense
+		x = 40
+		y = 3
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_found_bundeswehr }
+		ai_will_do = { factor = 16 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			navy_experience = 25
+			if = {
+				limit = { controls_state = 58 }
+				58 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_coastal = yes }
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = dockyard level = 1 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_bundesmarine_baltic bonus = 0.5 uses = 1 category = dd_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_fulda_gap_forts
+		icon = GFX_FRA_Expand_the_Maginot
+		x = 32
+		y = 4
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_nato_forward_defense }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_ARMY_XP }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 55 }
+				55 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			if = {
+				limit = { controls_state = 59 }
+				59 = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = bunker level = 2 instant_build = yes province = { all_provinces = yes } }
+				}
+			}
+			if = {
+				limit = { controls_state = 55 }
+				55 = {
+					add_building_construction = { type = anti_air_building level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = anti_air_building level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_new_luftwaffe_wings
+		icon = GFX_USA_F86
+		x = 36
+		y = 4
+		cost = 42
+		prerequisite = { focus = DHGE_YF_WGR_panzergrenadier_doctrine }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_AIR_XP }
+		completion_reward = {
+			air_experience = 25
+			if = {
+				limit = { controls_state = 52 }
+				52 = {
+					add_building_construction = { type = air_base level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = air_base level = 2 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { controls_state = 59 }
+				59 = {
+					add_building_construction = { type = radar_station level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_building_construction = { type = radar_station level = 1 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_new_luftwaffe_wings bonus = 0.5 uses = 1 category = jet_technology }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_kiel_submarine_yards
+		icon = GFX_GENERIC_Attack_Sub
+		x = 40
+		y = 4
+		cost = 40
+		prerequisite = { focus = DHGE_YF_WGR_bundesmarine_baltic }
+		ai_will_do = { factor = 14 }
+		search_filters = { FOCUS_FILTER_NAVY_XP }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 1523 }
+				1523 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = dockyard level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_coastal = yes }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = dockyard level = 1 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_kiel_submarine_yards bonus = 0.6 uses = 1 category = ss_tech }
+			navy_experience = 15
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_leopard_armor_trials
+		icon = GFX_UN_Dust_Off_German_Designs
+		x = 34
+		y = 5
+		cost = 44
+		prerequisite = { focus = DHGE_YF_WGR_fulda_gap_forts }
+		prerequisite = { focus = DHGE_YF_WGR_new_luftwaffe_wings }
+		ai_will_do = { factor = 22 }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_RESEARCH }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 52 }
+				52 = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = { type = arms_factory level = 2 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_leopard_armor_trials bonus = 0.7 uses = 2 category = armor }
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_starfighter_air_shield
+		icon = GFX_UN_Master_the_Jet_Engine
+		x = 38
+		y = 5
+		cost = 42
+		prerequisite = { focus = DHGE_YF_WGR_new_luftwaffe_wings }
+		prerequisite = { focus = DHGE_YF_WGR_kiel_submarine_yards }
+		ai_will_do = { factor = 18 }
+		search_filters = { FOCUS_FILTER_AIR_XP FOCUS_FILTER_RESEARCH }
+		completion_reward = {
+			if = {
+				limit = { controls_state = 807 }
+				807 = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			add_tech_bonus = { name = DHGE_YF_WGR_starfighter_air_shield bonus = 0.6 uses = 1 category = light_fighter }
+			air_experience = 20
+		}
+	}
+
+	focus = {
+		id = DHGE_YF_WGR_pillar_of_central_front
+		icon = GFX_USA_Eisenhower_Grand_Battleplan
+		x = 36
+		y = 6
+		cost = 46
+		prerequisite = { focus = DHGE_YF_WGR_leopard_armor_trials }
+		prerequisite = { focus = DHGE_YF_WGR_starfighter_air_shield }
+		ai_will_do = { factor = 25 }
+		search_filters = { FOCUS_FILTER_ARMY_XP FOCUS_FILTER_WAR_SUPPORT }
+		completion_reward = {
+			army_experience = 30
+			add_command_power = 30
+			custom_effect_tooltip = DHGE_YF_WGR_pillar_of_central_front_dm_tt
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn } } }
+					add_dynamic_modifier = { modifier = DHGE_dyn_YF_WGR_bonn }
+				}
+				add_to_variable = { DHGE_yf_wgr_org = 0.06 }
+				add_to_variable = { DHGE_yf_wgr_def = 0.04 }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3000 producer = ROOT }
+		}
+	}
+
+}

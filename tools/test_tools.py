@@ -2811,20 +2811,20 @@ class TestV230IntegrationGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         reg = json.loads((repo / "tools" / "tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.9.0")
+        self.assertEqual(reg["mod_version"], "v3.0.0")
         self.assertIn("mod/common/country_tags/DHGE_v230_expansion_tags.txt", reg["sources"])
         summary = reg["summary"]
         self.assertEqual(summary["dhge_v230_expansion_static"], 49)
-        self.assertEqual(summary["active_static_total"], 408)
+        self.assertEqual(summary["active_static_total"], 432)
         self.assertEqual(summary["planned_v230_static"], 0)
-        self.assertEqual(summary["planned_v300_static"], 19)
-        self.assertEqual(summary["planned_post_v200_total"], 19)
-        self.assertEqual(summary["total_unique_3char_codes_registered"], 513)
+        self.assertEqual(summary["planned_v300_static"], 0)
+        self.assertEqual(summary["planned_post_v200_total"], 0)
+        self.assertEqual(summary["total_unique_3char_codes_registered"], 518)
         self.assertEqual(summary["collisions"], 0)
 
         active = [k for k, v in reg["static_tags"].items() if v.get("status") == "active"]
         v230 = {k for k, v in reg["static_tags"].items() if v.get("source") == "dhge_v230" and v.get("status") == "active"}
-        self.assertEqual(len(active), 408)
+        self.assertEqual(len(active), 432)
         self.assertEqual(len(v230), 49)
         self.assertEqual(sum(1 for v in reg["static_tags"].values() if v.get("status") == "planned_v230"), 0)
 
@@ -2852,8 +2852,8 @@ class TestV230IntegrationGates(unittest.TestCase):
             "DHGE_sa_focus.txt",
             "DHGE_red_focus.txt",
         }
-        self.assertEqual(len(V21_OVERHAUL_TREES), 109)
-        self.assertEqual(len(V22_ZERO_SHORT_TREES), 109)
+        self.assertEqual(len(V21_OVERHAUL_TREES), 129)
+        self.assertEqual(len(V22_ZERO_SHORT_TREES), 129)
         self.assertTrue(v230_trees.issubset(V21_OVERHAUL_TREES))
         self.assertTrue(v230_trees.issubset(V22_ZERO_SHORT_TREES))
         self.assertIn("DHGE_v230_governance_modifiers.txt", STATE_DYNMOD_STRICT_FILES)
@@ -2945,9 +2945,9 @@ class TestV230IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.9.0")
+        self.assertEqual(bsr.VERSION, "3.0.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.9.0"', desc)
+        self.assertIn('version="3.0.0"', desc)
         for fp in (repo / "mod").rglob("*.txt"):
             nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
@@ -3181,9 +3181,9 @@ class TestV240IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.9.0")
+        self.assertEqual(bsr.VERSION, "3.0.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.9.0"', desc)
+        self.assertIn('version="3.0.0"', desc)
 
         for rel in (
             "mod/localisation/english/DHGE_cosmetic_l_english.yml",
@@ -3198,7 +3198,7 @@ class TestV240IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             text = raw[3:].decode("utf-8")
-            self.assertIn("v2.9.0", text, f"Missing v2.9.0 banner in {rel}")
+            self.assertIn("v3.0.0", text, f"Missing v3.0.0 banner in {rel}")
             self.assertNotIn("v2.8.0", text, f"Stale v2.8.0 banner in {rel}")
             self.assertNotIn("v2.7.0", text, f"Stale v2.7.0 banner in {rel}")
             self.assertNotIn("v2.6.0", text, f"Stale v2.6.0 banner in {rel}")
@@ -3465,14 +3465,14 @@ class TestV241FixGates(unittest.TestCase):
         from pdx_parser import children_of, get_nodes, parse_text
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.9.0")
+        self.assertEqual(bsr.VERSION, "3.0.0")
         desc = (repo / "mod/descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.9.0"', desc)
+        self.assertIn('version="3.0.0"', desc)
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.9.0", txt, f"Missing v2.9.0 in {rel}")
+            self.assertIn("v3.0.0", txt, f"Missing v3.0.0 in {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
             self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
@@ -3538,7 +3538,7 @@ class TestV250IntegrationGates(unittest.TestCase):
         receipt = json.loads((repo / "baseline/history_build_receipt.json").read_text(encoding="utf-8"))
         hp = json.loads((repo / "tools/history_patches.json").read_text(encoding="utf-8"))
         self.assertEqual(len(receipt["files"]), 10)
-        self.assertEqual(receipt["total_characters"], 142)
+        self.assertEqual(receipt["total_characters"], 160)
 
         hp_chars: set[str] = set()
         for spec in hp["countries"]:
@@ -3858,12 +3858,12 @@ class TestV250IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.9.0")
-        self.assertIn('version="2.9.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "3.0.0")
+        self.assertIn('version="3.0.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.9.0")
+        self.assertEqual(reg["mod_version"], "v3.0.0")
         credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v2.9.0`)", credits_txt)
+        self.assertIn("## Current Release Status (`v3.0.0`)", credits_txt)
         jap_ev = (repo / "mod/events/DHGE_jap_v13_events.txt").read_text(encoding="utf-8")
         self.assertIn("name = DHGE_jap_v13.22.opt_d", jap_ev)
         self.assertNotIn("name = DHGE_jap_v13.22.d", jap_ev)
@@ -3871,7 +3871,7 @@ class TestV250IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.9.0", txt, f"Missing v2.9.0 in {rel}")
+            self.assertIn("v3.0.0", txt, f"Missing v3.0.0 in {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
             self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
@@ -4126,15 +4126,15 @@ class TestV251HotfixGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.9.0")
-        self.assertIn('version="2.9.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "3.0.0")
+        self.assertIn('version="3.0.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.9.0")
+        self.assertEqual(reg["mod_version"], "v3.0.0")
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.9.0", txt)
+            self.assertIn("v3.0.0", txt)
             self.assertNotIn("v2.8.0", txt)
             self.assertNotIn("v2.7.0", txt)
             self.assertNotIn("v2.6.0", txt)
@@ -4474,16 +4474,16 @@ class TestV260IntegrationGates(unittest.TestCase):
         for fn in ("DHGE_almanac_gui.txt", "DHGE_hog_and_warend_gui.txt"):
             self.assertIn(fn, cm.SGUI_V220_STRICT_FILES)
 
-        self.assertEqual(bsr.VERSION, "2.9.0")
-        self.assertIn('version="2.9.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "3.0.0")
+        self.assertIn('version="3.0.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.9.0")
-        self.assertIn("## Current Release Status (`v2.9.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v3.0.0")
+        self.assertIn("## Current Release Status (`v3.0.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.9.0", txt, f"Missing v2.9.0 in {rel}")
+            self.assertIn("v3.0.0", txt, f"Missing v3.0.0 in {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
             self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
@@ -4927,8 +4927,8 @@ class TestV270IntegrationGates(unittest.TestCase):
         import check_mod as cm
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(len(cm.V21_OVERHAUL_TREES), 109)
-        self.assertEqual(len(cm.V22_ZERO_SHORT_TREES), 109)
+        self.assertEqual(len(cm.V21_OVERHAUL_TREES), 129)
+        self.assertEqual(len(cm.V22_ZERO_SHORT_TREES), 129)
         for fn in self.V270_FOCUS_FILES:
             self.assertIn(fn, cm.V21_OVERHAUL_TREES)
             self.assertIn(fn, cm.V22_ZERO_SHORT_TREES)
@@ -4937,16 +4937,16 @@ class TestV270IntegrationGates(unittest.TestCase):
         self.assertIn("DHGE_theater_warroom_gui.txt", cm.SGUI_V220_STRICT_FILES)
         self.assertIn("DHGE_v270_", cm.SGUI_V220_STRICT_PREFIXES)
 
-        self.assertEqual(bsr.VERSION, "2.9.0")
-        self.assertIn('version="2.9.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "3.0.0")
+        self.assertIn('version="3.0.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.9.0")
-        self.assertIn("## Current Release Status (`v2.9.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v3.0.0")
+        self.assertIn("## Current Release Status (`v3.0.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.9.0", txt, f"Missing v2.9.0 in {rel}")
+            self.assertIn("v3.0.0", txt, f"Missing v3.0.0 in {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
             self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
@@ -5487,8 +5487,8 @@ class TestV280IntegrationGates(unittest.TestCase):
         import check_mod as cm
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(len(cm.V21_OVERHAUL_TREES), 109)
-        self.assertEqual(len(cm.V22_ZERO_SHORT_TREES), 109)
+        self.assertEqual(len(cm.V21_OVERHAUL_TREES), 129)
+        self.assertEqual(len(cm.V22_ZERO_SHORT_TREES), 129)
         self.assertIn("DHGE_china_collab_focus.txt", cm.V22_ZERO_SHORT_TREES)
         for fn in self.V280_CHINA_FOCUS_FILES + self.V280_SEA_FOCUS_FILES:
             self.assertIn(fn, cm.V21_OVERHAUL_TREES)
@@ -5498,16 +5498,16 @@ class TestV280IntegrationGates(unittest.TestCase):
         self.assertIn("DHGE_v280_", cm.SGUI_V220_STRICT_PREFIXES)
         self.assertIn("common/units/equipment/zzz_dhge_v280_late_coldwar_eq.txt", cm.ALLOWED_COLLISION_PATHS)
 
-        self.assertEqual(bsr.VERSION, "2.9.0")
-        self.assertIn('version="2.9.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "3.0.0")
+        self.assertIn('version="3.0.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.9.0")
-        self.assertIn("## Current Release Status (`v2.9.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v3.0.0")
+        self.assertIn("## Current Release Status (`v3.0.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.9.0", txt, f"Missing v2.9.0 in {rel}")
+            self.assertIn("v3.0.0", txt, f"Missing v3.0.0 in {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
         self.assertIn(
@@ -5515,7 +5515,7 @@ class TestV280IntegrationGates(unittest.TestCase):
             (repo / "mod/localisation/english/DHGE_cosmetic_l_english.yml").read_bytes()[3:].decode("utf-8"),
         )
         self.assertIn(
-            "780 项科技",
+            "780 科技",
             (repo / "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml").read_bytes()[3:].decode("utf-8"),
         )
 
@@ -5819,10 +5819,13 @@ class TestV290IntegrationGates(unittest.TestCase):
             self.assertIn(flag, alm_ef, f"Missing {flag} in DHGE_v260_almanac_effects.txt")
             self.assertIn(f"GFX_DHGE_se_{idx}", ui_loc, f"Missing GFX_DHGE_se_{idx} in DHGE_redux_ui_loc.txt")
 
-        # Gallery wraps at 60 in DHGE_redux_gui.txt
+        # Gallery delegates Prev/Next to DHGE_v300_se_gallery_{prev,next}_effect (wrapping at 80 in v3.0.0)
         redux_gui = re.sub(r"#[^\n]*", "", (mod / "common/scripted_guis/DHGE_redux_gui.txt").read_text(encoding="utf-8-sig"))
-        self.assertRegex(redux_gui, r"set_variable\s*=\s*\{\s*DHGE_se_gallery_idx\s*=\s*60\s*\}")
-        self.assertRegex(redux_gui, r"check_variable\s*=\s*\{\s*DHGE_se_gallery_idx\s*>\s*60\s*\}")
+        self.assertIn("DHGE_v300_se_gallery_prev_effect = yes", redux_gui)
+        self.assertIn("DHGE_v300_se_gallery_next_effect = yes", redux_gui)
+        se300_fx = re.sub(r"#[^\n]*", "", (mod / "common/scripted_effects/DHGE_v300_superevents_effects.txt").read_text(encoding="utf-8-sig"))
+        self.assertRegex(se300_fx, r"set_variable\s*=\s*\{\s*DHGE_se_gallery_idx\s*=\s*80\s*\}")
+        self.assertRegex(se300_fx, r"check_variable\s*=\s*\{\s*DHGE_se_gallery_idx\s*>\s*80\s*\}")
 
     def test_v290_loc_bom_parity_and_no_invalid_brackets(self) -> None:
         import re
@@ -5887,8 +5890,8 @@ class TestV290IntegrationGates(unittest.TestCase):
         repo = Path(__file__).resolve().parent.parent
         mod = repo / "mod"
 
-        self.assertEqual(len(cm.V21_OVERHAUL_TREES), 109)
-        self.assertEqual(len(cm.V22_ZERO_SHORT_TREES), 109)
+        self.assertEqual(len(cm.V21_OVERHAUL_TREES), 129)
+        self.assertEqual(len(cm.V22_ZERO_SHORT_TREES), 129)
         for fn in self.V290_NEW_OVERHAUL_TREES:
             self.assertIn(fn, cm.V21_OVERHAUL_TREES)
             self.assertIn(fn, cm.V22_ZERO_SHORT_TREES)
@@ -5899,7 +5902,7 @@ class TestV290IntegrationGates(unittest.TestCase):
         self.assertIn("DHGE_v290_", cm.SGUI_V220_STRICT_PREFIXES)
         self.assertNotIn("DHGE_GER_final_struggle", (repo / "tools/check_mod.py").read_text(encoding="utf-8"))
 
-        # Exact total non-GER mod focuses == 11,508
+        # Exact total non-GER mod focuses == 12,801 (11,508 v2.9.0 + 1,293 v3.0.0)
         def _count_focuses(nodes: list) -> int:
             tot = 0
             for n in nodes:
@@ -5914,23 +5917,503 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name != "GER_focus.txt"
         )
-        self.assertEqual(non_ger_focuses, 11508)
+        self.assertEqual(non_ger_focuses, 12801)
 
         # Version parity 2.9.0
-        self.assertEqual(bsr.VERSION, "2.9.0")
-        self.assertIn('version="2.9.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "3.0.0")
+        self.assertIn('version="3.0.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.9.0")
+        self.assertEqual(reg["mod_version"], "v3.0.0")
         credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v2.9.0`)", credits_txt)
+        self.assertIn("## Current Release Status (`v3.0.0`)", credits_txt)
         for idx in range(41, 61):
             self.assertIn(f"GFX_DHGE_se_{idx}", credits_txt)
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.9.0", txt, f"Missing v2.9.0 in {rel}")
+            self.assertIn("v3.0.0", txt, f"Missing v3.0.0 in {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
+
+
+class TestV300GoldIntegrationGates(unittest.TestCase):
+    """v3.0.0 GOLD integration gates: 432 TAGs, 72 RGBA TGAs, 112 chars + Patch 35, +1,293f Yalta/decol/CSA,
+    Day-2 jumpstart load_focus_tree, 110 triggered-only events, 60+20 achievements, 80/80 SE + 6-tab filter,
+    10 UTF-8 BOM loc files, strict check_mod registrations, and 3.0.0 version parity."""
+
+    V300_NEW_TAGS = (
+        "ADU", "BIA", "BOZ", "CSA", "DPR", "EGR", "EPI", "FOZ",
+        "GAL", "GLK", "HKG", "HOK", "KAT", "MCU", "NEN", "PAT",
+        "PAU", "PNJ", "PSA", "RGS", "UOZ", "VNS", "WGR", "YUC",
+    )
+    V300_YALTA_PILLAR_FILES = {
+        "DHGE_act2_yalta_usa_focus.txt": 90,
+        "DHGE_act2_yalta_sov_focus.txt": 90,
+        "DHGE_act2_yalta_eng_focus.txt": 68,
+        "DHGE_act2_yalta_fra_focus.txt": 68,
+        "DHGE_act2_yalta_prc_focus.txt": 72,
+        "DHGE_act2_yalta_chi_focus.txt": 68,
+    }
+    V300_YALTA_FRONT_FILES = {
+        "DHGE_act2_yalta_wgr_focus.txt": 56,
+        "DHGE_act2_yalta_egr_focus.txt": 52,
+        "DHGE_act2_yalta_jap_focus.txt": 60,
+        "DHGE_act2_yalta_ita_focus.txt": 52,
+        "DHGE_act2_yalta_pol_focus.txt": 52,
+        "DHGE_act2_yalta_kor_focus.txt": 48,
+        "DHGE_act2_yalta_dpr_focus.txt": 48,
+        "DHGE_act2_yalta_raj_focus.txt": 52,
+        "DHGE_act2_yalta_pak_focus.txt": 44,
+        "DHGE_act2_yalta_isr_focus.txt": 44,
+        "DHGE_act2_yalta_egy_focus.txt": 44,
+    }
+    V300_MINOR_DECOL_FILES = {
+        "DHGE_shared_decol_nam.txt": 26,
+        "DHGE_v300_coldwar_minors_epilogues.txt": 219,
+        "DHGE_csa_focus.txt": 40,
+    }
+    V300_EXISTING_TRACK_A_TREES = (
+        ("USA", "DHGE_act2_yalta_usa_tree"),
+        ("SOV", "DHGE_act2_yalta_sov_tree"),
+        ("ENG", "DHGE_act2_yalta_eng_tree"),
+        ("FRA", "DHGE_act2_yalta_fra_tree"),
+        ("PRC", "DHGE_act2_yalta_prc_tree"),
+        ("CHI", "DHGE_act2_yalta_chi_tree"),
+        ("JAP", "DHGE_act2_yalta_jap_tree"),
+        ("ITA", "DHGE_act2_yalta_ita_tree"),
+        ("POL", "DHGE_act2_yalta_pol_tree"),
+        ("KOR", "DHGE_act2_yalta_kor_tree"),
+        ("RAJ", "DHGE_act2_yalta_raj_tree"),
+        ("PAK", "DHGE_act2_yalta_pak_tree"),
+        ("ISR", "DHGE_act2_yalta_isr_tree"),
+        ("EGY", "DHGE_act2_yalta_egy_tree"),
+    )
+    ACTIVE_VERSION_YMLS = (
+        "mod/localisation/english/DHGE_cosmetic_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_redux_ui_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_redux_ui_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_startup_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_startup_l_simp_chinese.yml",
+        "mod/localisation/english/replace/zzz_DHGE_frontend_replace_l_english.yml",
+        "mod/localisation/simp_chinese/replace/zzz_DHGE_frontend_replace_l_simp_chinese.yml",
+    )
+
+    def test_v300_tag_registry_432_and_zero_orphan_routing(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v3.0.0")
+        self.assertIn("mod/common/country_tags/DHGE_v300_coldwar_tags.txt", reg["sources"])
+        s = reg["summary"]
+        self.assertEqual(s["dhge_v300_coldwar_static"], 24)
+        self.assertEqual(s["active_static_total"], 432)
+        self.assertEqual(s["active_1933_state_holders"], 119)
+        self.assertEqual(s["planned_v300_static"], 0)
+        self.assertEqual(s["planned_post_v200_total"], 0)
+        self.assertEqual(s["total_unique_3char_codes_registered"], 518)
+        self.assertEqual(s["collisions"], 0)
+
+        st = reg["static_tags"]
+        bl = reg["reserved_collision_blacklist"]
+        self.assertNotIn("AND", st)
+        self.assertIn("AND", bl)
+        self.assertIn("ADU", st)
+        self.assertEqual(st["ADU"]["status"], "active")
+        self.assertIn("SAH", st)
+        self.assertEqual(st["SAH"]["status"], "active")
+        self.assertNotIn("WSH", st)
+
+        active = [k for k, v in st.items() if v.get("status") == "active"]
+        v300 = sorted(k for k, v in st.items() if v.get("source") == "dhge_v300")
+        self.assertEqual(len(active), 432)
+        self.assertEqual(v300, list(self.V300_NEW_TAGS))
+        self.assertEqual(sum(1 for v in st.values() if v.get("status") == "planned_v300"), 0)
+        for code in self.V300_NEW_TAGS:
+            self.assertEqual(st[code]["states_1933"], 0, f"{code} must be dormant in 1933")
+
+        ds_keys = set(reg["dynamic_slots"].keys()) if isinstance(reg["dynamic_slots"], dict) else {x["code"] for x in reg["dynamic_slots"]}
+        ta_keys = set(reg["tag_aliases"].keys()) if isinstance(reg["tag_aliases"], dict) else {x["code"] for x in reg["tag_aliases"]}
+        st_keys = set(st.keys())
+        self.assertEqual((st_keys & ds_keys) | (st_keys & ta_keys) | (ds_keys & ta_keys), set())
+
+        tag_txt = (repo / "mod/common/country_tags/DHGE_v300_coldwar_tags.txt").read_text(encoding="utf-8")
+        disk_tags = sorted(re.findall(r"(?m)^([A-Z0-9]{3})\s*=", tag_txt))
+        self.assertEqual(disk_tags, list(self.V300_NEW_TAGS))
+        colors_txt = (repo / "mod/common/countries/colors.txt").read_text(encoding="utf-8")
+        color_tags = re.findall(r"(?m)^([A-Z0-9]{3})\s*=\s*\{", colors_txt)
+        self.assertEqual(len(color_tags), len(set(color_tags)))
+        self.assertTrue(set(self.V300_NEW_TAGS).issubset(set(color_tags)))
+
+        routed_src = "\n".join(
+            (repo / "mod/common/national_focus" / fn).read_text(encoding="utf-8")
+            for fn in (
+                "DHGE_act2_yalta_wgr_focus.txt",
+                "DHGE_act2_yalta_egr_focus.txt",
+                "DHGE_act2_yalta_dpr_focus.txt",
+                "DHGE_csa_focus.txt",
+                "DHGE_v300_coldwar_minors_epilogues.txt",
+            )
+        )
+        for code in self.V300_NEW_TAGS:
+            self.assertRegex(
+                routed_src,
+                rf"\b(?:original_tag|tag)\s*=\s*{code}\b",
+                f"Orphan v3.0.0 TAG without dedicated focus routing: {code}",
+            )
+
+    def test_v300_72_tga_flags_binary_header_and_size(self) -> None:
+        import struct
+
+        repo = Path(__file__).resolve().parent.parent
+        flag_root = repo / "mod/gfx/flags"
+        specs = (("", 82, 52, 17074), ("medium", 41, 26, 4282), ("small", 10, 7, 298))
+        total_bytes = 0
+        checked = 0
+        for code in self.V300_NEW_TAGS:
+            for sub, exp_w, exp_h, exp_sz in specs:
+                fp = (flag_root / sub / f"{code}.tga") if sub else (flag_root / f"{code}.tga")
+                self.assertTrue(fp.is_file(), f"Missing flag TGA: {fp}")
+                data = fp.read_bytes()
+                self.assertEqual(len(data), exp_sz, f"Unexpected size for {fp.name}: {len(data)}")
+                id_len, cmap_t, img_t, _c0, _cl, _cb, x0, y0, w, h, bpp, desc = struct.unpack_from(
+                    "<BBBHHBHHHHBB", data, 0
+                )
+                self.assertEqual((id_len, cmap_t, img_t, x0, y0, w, h, bpp, desc), (0, 0, 2, 0, 0, exp_w, exp_h, 32, 0x08))
+                alphas = data[21::4]
+                self.assertEqual(alphas, b"\xff" * (exp_w * exp_h), f"Non-opaque alpha in {fp}")
+                total_bytes += len(data)
+                checked += 1
+        self.assertEqual(checked, 72)
+        self.assertEqual(total_bytes, 519696)
+
+    def test_v300_112_characters_and_patch_35_idempotency(self) -> None:
+        import collections
+        import re
+        import shutil
+        import tempfile
+
+        import dh_base_patch_specs as pspec
+
+        repo = Path(__file__).resolve().parent.parent
+        char_txt = (repo / "mod/common/characters/DHGE_v300_coldwar_leaders.txt").read_text(encoding="utf-8")
+        defined = re.findall(r"(?m)^\t(DHGE_v300_[A-Za-z0-9_]+)\s*=\s*\{", char_txt)
+        self.assertEqual(len(defined), 112)
+        self.assertEqual(len(set(defined)), 112)
+
+        new_tag_recruits: list[str] = []
+        existing_mod_recruits: list[str] = []
+        new_tag_set = set(self.V300_NEW_TAGS)
+        for hfp in sorted((repo / "mod/history/countries").glob("*.txt")):
+            tag = hfp.name.split(" ", 1)[0]
+            nc = re.sub(r"#[^\n]*", "", hfp.read_text(encoding="utf-8-sig"))
+            all_recs = re.findall(r"(?m)^\s*recruit_character\s*=\s*([A-Za-z0-9_]+)", nc)
+            dups = [k for k, v in collections.Counter(all_recs).items() if v > 1]
+            self.assertEqual(dups, [], f"Duplicate recruit_character in {hfp.name}: {dups}")
+            v300_recs = [c for c in all_recs if c.startswith("DHGE_v300_")]
+            if tag in new_tag_set:
+                new_tag_recruits.extend(v300_recs)
+            else:
+                existing_mod_recruits.extend(v300_recs)
+
+        p35_recruits = [cid for _, _, cids in pspec.V300_BASE_COUNTRY_CHARACTERS for cid in cids]
+        self.assertEqual(len(pspec.V300_BASE_COUNTRY_CHARACTERS), 9)
+        self.assertEqual(len(new_tag_recruits), 80)
+        self.assertEqual(len(existing_mod_recruits), 19)
+        self.assertEqual(len(p35_recruits), 13)
+        self.assertEqual(set(new_tag_recruits) | set(existing_mod_recruits) | set(p35_recruits), set(defined))
+        self.assertEqual(len(new_tag_recruits) + len(existing_mod_recruits) + len(p35_recruits), 112)
+
+        with tempfile.TemporaryDirectory(prefix="dhge_test_p35_") as td:
+            tdp = Path(td)
+            sa = repo / "release_standalone/ShatteredDawn"
+            for rel, anchor, _ in pspec.V300_BASE_COUNTRY_CHARACTERS:
+                dst = tdp / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                src = sa / rel
+                if src.is_file():
+                    shutil.copy2(src, dst)
+                else:
+                    dst.write_text(f"capital = 1\n{anchor}\n", encoding="utf-8")
+            a1 = pspec._patch_v300_base_country_characters(tdp)
+            a2 = pspec._patch_v300_base_country_characters(tdp)
+            post_errs = pspec._verify_v300_base_country_characters(tdp)
+            self.assertEqual(a2, 0, "Patch 35 second run must be a no-op")
+            self.assertGreaterEqual(a1, 0)
+            self.assertEqual(post_errs, [], f"Patch 35 post-verify errors: {post_errs}")
+
+    def test_v300_focus_counts_1293_and_zero_keep_completed_no(self) -> None:
+        import re
+
+        from pdx_parser import children_of, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        nf = repo / "mod/common/national_focus"
+
+        def _count(nodes: list) -> int:
+            tot = 0
+            for n in nodes:
+                if n.key in ("focus", "shared_focus") and isinstance(n.value, list):
+                    tot += 1
+                elif n.key == "focus_tree" and isinstance(n.value, list):
+                    tot += _count(children_of(n))
+            return tot
+
+        p_sum = 0
+        for fn, exp in self.V300_YALTA_PILLAR_FILES.items():
+            got = _count(parse_file(nf / fn))
+            self.assertEqual(got, exp, f"Focus count mismatch in {fn}")
+            p_sum += got
+        self.assertEqual(p_sum, 456)
+
+        f_sum = 0
+        for fn, exp in self.V300_YALTA_FRONT_FILES.items():
+            got = _count(parse_file(nf / fn))
+            self.assertEqual(got, exp, f"Focus count mismatch in {fn}")
+            f_sum += got
+        self.assertEqual(f_sum, 552)
+        self.assertEqual(p_sum + f_sum, 1008)
+
+        m_sum = 0
+        for fn, exp in self.V300_MINOR_DECOL_FILES.items():
+            got = _count(parse_file(nf / fn))
+            self.assertEqual(got, exp, f"Focus count mismatch in {fn}")
+            m_sum += got
+        self.assertEqual(m_sum, 285)
+        self.assertEqual(p_sum + f_sum + m_sum, 1293)
+
+        all_v300_20 = (
+            list(self.V300_YALTA_PILLAR_FILES)
+            + list(self.V300_YALTA_FRONT_FILES)
+            + list(self.V300_MINOR_DECOL_FILES)
+        )
+        self.assertEqual(len(all_v300_20), 20)
+        for fn in all_v300_20:
+            nc = re.sub(r"#[^\n]*", "", (nf / fn).read_text(encoding="utf-8"))
+            self.assertNotRegex(nc, r"\bkeep_completed\s*=\s*no\b", f"keep_completed = no in {fn}")
+
+        non_ger_total = sum(
+            _count(parse_file(fp))
+            for fp in sorted(nf.glob("*.txt"))
+            if fp.name != "GER_focus.txt"
+        )
+        self.assertEqual(non_ger_total, 12801)
+
+    def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        rules = (mod / "common/game_rules/DHGE_act2_game_rules.txt").read_text(encoding="utf-8")
+        self.assertIn("DIRECT_YALTA_1946", rules)
+        self.assertIn("DIRECT_MULTIPOLAR_ALT", rules)
+
+        ideas = (mod / "common/ideas/DHGE_v300_econ_decol_ideas.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_act2_jumpstart_research_offset", ideas)
+
+        je_nc = re.sub(
+            r"#[^\n]*",
+            "",
+            (mod / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").read_text(encoding="utf-8"),
+        )
+        self.assertNotRegex(je_nc, r"\bkeep_completed\s*=\s*no\b")
+        for tag, tree_id in self.V300_EXISTING_TRACK_A_TREES:
+            self.assertRegex(
+                je_nc,
+                rf"country_exists\s*=\s*{tag}\b.*?\b{tag}\s*=\s*\{{[^}}]*load_focus_tree\s*=\s*\{{\s*tree\s*=\s*{tree_id}\s+keep_completed\s*=\s*yes\s*\}}",
+                f"Missing guarded keep_completed=yes load_focus_tree for {tag} -> {tree_id}",
+            )
+        self.assertGreaterEqual(je_nc.count("DHGE_v300_reload_yalta_track_a_trees_effect = yes"), 3)
+        self.assertGreaterEqual(je_nc.count("DHGE_v300_reload_tier2a_epilogue_trees_effect = yes"), 3)
+
+    def test_v300_110_yalta_events_and_singleton_on_actions(self) -> None:
+        import re
+        import tempfile
+
+        import check_mod as cm
+        from pdx_parser import children_of, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        ev_fp = repo / "mod/events/DHGE_act2_yalta_events.txt"
+        ev_nc = re.sub(r"#[^\n]*", "", ev_fp.read_text(encoding="utf-8"))
+        self.assertNotIn("mean_time_to_happen", ev_nc)
+        nodes = parse_file(ev_fp)
+        events = [n for n in nodes if n.key == "country_event" and isinstance(n.value, list)]
+        self.assertEqual(len(events), 110)
+        for ev in events:
+            trig = [c for c in children_of(ev) if c.key == "is_triggered_only" and str(c.value).strip() == "yes"]
+            self.assertEqual(len(trig), 1, f"Yalta event at line {ev.line} missing is_triggered_only = yes")
+
+        self.assertEqual(cm.check_act2_no_ger_singleton(repo / "mod"), [])
+        with tempfile.TemporaryDirectory(prefix="dhge_oa_v300_") as td:
+            oa = Path(td) / "common/on_actions"
+            oa.mkdir(parents=True)
+            (oa / "DHGE_v300_bad_test.txt").write_text(
+                "on_actions = { on_daily = { effect = { } } on_monthly_GER = { effect = { } } }\n",
+                encoding="utf-8",
+            )
+            errs = cm.check_act2_no_ger_singleton(Path(td))
+            self.assertEqual(len(errs), 2)
+
+    def test_v300_60_achievements_sgui_and_20_native_mirror(self) -> None:
+        import re
+
+        from pdx_parser import children_of, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        ach_fx = re.sub(r"#[^\n]*", "", (mod / "common/scripted_effects/DHGE_v300_ach_effects.txt").read_text(encoding="utf-8"))
+        done_flags = {int(m) for m in re.findall(r"\bDHGE_ach_(\d{2})_done\b", ach_fx)}
+        self.assertEqual(done_flags, set(range(1, 61)))
+
+        sgui_txt = re.sub(r"#[^\n]*", "", (mod / "common/scripted_guis/DHGE_achievements_gui.txt").read_text(encoding="utf-8"))
+        self.assertRegex(sgui_txt, r"\bdirty\s*=\s*DHGE_ach_dirty\b")
+        self.assertGreaterEqual(len(re.findall(r"ai_enabled\s*=\s*\{\s*always\s*=\s*no\s*\}", sgui_txt)), 2)
+
+        gui_txt = re.sub(r"#[^\n]*", "", (mod / "interface/DHGE_achievements.gui").read_text(encoding="utf-8"))
+        self.assertNotIn("ESCAPE", gui_txt)
+        self.assertNotIn("click_to_front", gui_txt)
+
+        nat_nodes = parse_file(mod / "common/achievements/DHGE_v300_achievements.txt")
+        uid_nodes = [n for n in nat_nodes if n.key == "unique_id"]
+        self.assertEqual(len(uid_nodes), 1)
+        self.assertEqual(str(uid_nodes[0].value).strip(), "DHGE_shattered_dawn_v300")
+        entries = [n for n in nat_nodes if n.key != "unique_id" and isinstance(n.value, list)]
+        self.assertEqual(len(entries), 20)
+        for ent in entries:
+            ckeys = {c.key for c in children_of(ent)}
+            self.assertEqual(ckeys, {"possible", "happened"}, f"Bad native achievement schema: {ent.key}")
+
+    def test_v300_80_super_events_gallery_filter_and_zero_escape(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        gfx_txt = (mod / "interface/DHGE_v300_superevents.gfx").read_text(encoding="utf-8")
+        se_texs: list[str] = []
+        for idx in range(61, 81):
+            m = re.search(
+                rf'name\s*=\s*"GFX_DHGE_se_{idx}"\s+texturefile\s*=\s*"([^"]+)"',
+                gfx_txt,
+                re.S | re.I,
+            )
+            self.assertIsNotNone(m, f"Missing GFX_DHGE_se_{idx} in DHGE_v300_superevents.gfx")
+            tex = m.group(1)
+            self.assertNotIn("DHGE_se_18_med_storm", tex)
+            self.assertTrue((mod / tex).is_file(), f"Missing SE texture on disk: {tex}")
+            se_texs.append(tex)
+        self.assertEqual(len(set(se_texs)), 20)
+
+        se_oa = (mod / "common/on_actions/DHGE_v300_superevents_on_actions.txt").read_text(encoding="utf-8")
+        se_fx = (mod / "common/scripted_effects/DHGE_v300_superevents_effects.txt").read_text(encoding="utf-8")
+        ui_loc = (mod / "common/scripted_localisation/DHGE_redux_ui_loc.txt").read_text(encoding="utf-8")
+        combined_se = se_oa + "\n" + se_fx
+        for idx in range(61, 81):
+            self.assertIn(f"DHGE_se_{idx}_fired", combined_se)
+            self.assertIn(f"GFX_DHGE_se_{idx}", ui_loc)
+
+        self.assertRegex(se_fx, r"DHGE_se_gallery_idx\s*=\s*80\b")
+        self.assertRegex(se_fx, r"DHGE_se_gallery_idx\s*>\s*80\b")
+        redux_gui = (mod / "common/scripted_guis/DHGE_redux_gui.txt").read_text(encoding="utf-8")
+        for tab in ("all", "act1", "hist", "alt", "cw", "ww3"):
+            self.assertIn(f"DHGE_dash_se_cat_{tab}_btn_click", redux_gui)
+        ui_gui = re.sub(r"#[^\n]*", "", (mod / "interface/DHGE_redux_ui.gui").read_text(encoding="utf-8"))
+        self.assertNotIn("ESCAPE", ui_gui)
+
+    def test_v300_loc_bom_brackets_strict_gates_and_version_parity(self) -> None:
+        import re
+
+        import build_standalone_release as bsr
+        import check_mod as cm
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        defined_sloc: set[str] = set()
+        for sfp in (mod / "common/scripted_localisation").glob("*.txt"):
+            st = re.sub(r"#[^\n]*", "", sfp.read_text(encoding="utf-8-sig", errors="replace"))
+            defined_sloc.update(re.findall(r"\bname\s*=\s*([A-Za-z0-9_]+)", st))
+
+        valid_var_re = re.compile(
+            r"^\[\?(?:(?:Root|ROOT|This|THIS|From|FROM|Prev|PREV|Controller|CONTROLLER|Owner|OWNER|Capital|CAPITAL|global)\.)*[A-Za-z0-9_]+(?:\^[A-Za-z0-9_]+)?(?:\.(?:Get[A-Za-z]+))?(?:\|[%+\-=*0-9A-Za-z]+)?\]$"
+        )
+        valid_scope_re = re.compile(
+            r"^\[(?:(?:Root|ROOT|This|THIS|From|FROM|Prev|PREV|Controller|CONTROLLER|Owner|OWNER|Capital|CAPITAL|[A-Z0-9]{3})\.)*([A-Za-z0-9_]+)\]$"
+        )
+        builtin_methods = {"leader_name_two", "leader_title_two"}
+
+        en_files = sorted((mod / "localisation/english").glob("DHGE_v300_*_l_english.yml"))
+        cn_files = sorted((mod / "localisation/simp_chinese").glob("DHGE_v300_*_l_simp_chinese.yml"))
+        self.assertEqual(len(en_files), 5)
+        self.assertEqual(len(cn_files), 5)
+
+        bad: list[str] = []
+        keys_by_file: dict[str, set[str]] = {}
+        for yfp in en_files + cn_files:
+            raw = yfp.read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {yfp.name}")
+            txt = raw[3:].decode("utf-8")
+            keys: set[str] = set()
+            for lineno, line in enumerate(txt.splitlines(), 1):
+                m = re.match(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"(.*)"\s*(?:#.*)?$', line)
+                if not m:
+                    continue
+                keys.add(m.group(1))
+                val = m.group(2)
+                if val.count("[") != val.count("]"):
+                    bad.append(f"{yfp.name}:{lineno}: unbalanced brackets")
+                    continue
+                for tok in re.findall(r"\[[^\]]*\]", val):
+                    if valid_var_re.match(tok):
+                        continue
+                    sm = valid_scope_re.match(tok)
+                    if sm:
+                        fn = sm.group(1)
+                        if fn.startswith("Get") or fn in builtin_methods or fn in defined_sloc:
+                            continue
+                    bad.append(f"{yfp.name}:{lineno}: {tok}")
+            keys_by_file[yfp.name] = keys
+        self.assertEqual(bad, [], f"Invalid [...] brackets in v3.0.0 loc: {bad[:20]}")
+        for efp in en_files:
+            cfp_name = efp.name.replace("_l_english.yml", "_l_simp_chinese.yml")
+            self.assertEqual(keys_by_file[efp.name], keys_by_file[cfp_name], f"EN/CN mismatch: {efp.name}")
+
+        self.assertEqual(len(cm.V21_OVERHAUL_TREES), 129)
+        self.assertEqual(len(cm.V22_ZERO_SHORT_TREES), 129)
+        for fn in (
+            list(self.V300_YALTA_PILLAR_FILES)
+            + list(self.V300_YALTA_FRONT_FILES)
+            + list(self.V300_MINOR_DECOL_FILES)
+        ):
+            self.assertIn(fn, cm.V21_OVERHAUL_TREES)
+            self.assertIn(fn, cm.V22_ZERO_SHORT_TREES)
+        self.assertEqual(len(cm.STATE_DYNMOD_STRICT_FILES), 22)
+        for fn in ("DHGE_v300_yalta_p_dynmod.txt", "DHGE_v300_yalta_f_dynmod.txt", "DHGE_v300_decol_dynmod.txt"):
+            self.assertIn(fn, cm.STATE_DYNMOD_STRICT_FILES)
+        self.assertEqual(len(cm.SGUI_V220_STRICT_FILES), 20)
+        self.assertIn("DHGE_achievements_gui.txt", cm.SGUI_V220_STRICT_FILES)
+        self.assertIn("DHGE_v300_", cm.SGUI_V220_STRICT_PREFIXES)
+
+        self.assertEqual(bsr.VERSION, "3.0.0")
+        self.assertIn('version="3.0.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
+        credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
+        self.assertIn("## Current Release Status (`v3.0.0`)", credits_txt)
+        for idx in range(61, 81):
+            self.assertIn(f"GFX_DHGE_se_{idx}", credits_txt)
+        self.assertIn("519,696", credits_txt)
+        hooks_txt = (repo / "docs/DH_hooks.md").read_text(encoding="utf-8")
+        self.assertIn("Patch 35", hooks_txt)
+        self.assertIn("72", hooks_txt)
+        for rel in self.ACTIVE_VERSION_YMLS:
+            raw = (repo / rel).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
+            t = raw[3:].decode("utf-8")
+            self.assertIn("v3.0.0", t, f"Missing v3.0.0 in {rel}")
+            self.assertNotIn("2.9.0", t, f"Stale 2.9.0 in {rel}")
 
 
 if __name__ == "__main__":
