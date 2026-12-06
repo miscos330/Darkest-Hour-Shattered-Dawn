@@ -1,5 +1,5 @@
 # Darkest Hour: Shattered Dawn - Act II ("Shattered Order", 1945-1962+) On-Actions
-# STRICTLY ZERO on_daily hooks: uses on_startup, on_monthly_GER, on_capitulation_immediate, and on_nuke_drop only!
+# STRICTLY ZERO on_daily / GER-bound monthly / GER-bound weekly hooks: uses on_startup, P0-4 singleton on_monthly dispatcher (25d mutex), on_capitulation_immediate, and on_nuke_drop only!
 
 on_actions = {
 	on_startup = {
@@ -58,249 +58,1071 @@ on_actions = {
 		}
 	}
 
-	on_monthly_GER = {
+	# =========================================================================
+	# v2.7.0 P0-4 Deterministic Singleton Monthly Dispatcher (ZERO GER-bound monthly!)
+	# Guarded by 25-day global flag mutex so the Cold War clock executes strictly
+	# once per month globally regardless of GER survival or annexation.
+	# Live host priority: USA -> SOV -> GER -> ENG -> JAP -> random_country.
+	# Order of execution: (1) Core clock & scoreboard -> (2) Global timeline ->
+	# (3) Europe / GCW tracker -> (4) Shattered Russia stage & 2WRW tracker.
+	# =========================================================================
+	on_monthly = {
 		effect = {
-			# Always repair DH upstream RTU/RUR/RSB owner=RKA bug if those RKs exist
-			DHGE_act2_repair_rk_garrisons_effect = yes
-
-			# Skip Act II automation if user explicitly disabled Act II
 			if = {
 				limit = {
-					NOT = {
-						has_game_rule = {
-							rule = DHGE_ACT2_SCENARIO
-							option = DISABLED
-						}
+					NOT = { has_global_flag = DHGE_act2_monthly_pulse_lock }
+				}
+				set_global_flag = {
+					flag = DHGE_act2_monthly_pulse_lock
+					value = 1
+					days = 25
+				}
+				if = {
+					limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+					USA = { save_event_target_as = dhge_act2_pulse_host }
+				}
+				else_if = {
+					limit = { SOV = { exists = yes check_variable = { num_owned_states > 0 } } }
+					SOV = { save_event_target_as = dhge_act2_pulse_host }
+				}
+				else_if = {
+					limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } }
+					GER = { save_event_target_as = dhge_act2_pulse_host }
+				}
+				else_if = {
+					limit = { ENG = { exists = yes check_variable = { num_owned_states > 0 } } }
+					ENG = { save_event_target_as = dhge_act2_pulse_host }
+				}
+				else_if = {
+					limit = { JAP = { exists = yes check_variable = { num_owned_states > 0 } } }
+					JAP = { save_event_target_as = dhge_act2_pulse_host }
+				}
+				else = {
+					random_country = {
+						limit = { exists = yes check_variable = { num_owned_states > 0 } }
+						save_event_target_as = dhge_act2_pulse_host
 					}
 				}
-				# -------------------------------------------------------------
-				# Phase A: Organic Victory Trigger Matrix (Scenario A / B / C)
-				# -------------------------------------------------------------
-				if = {
-					limit = {
-						NOT = { has_global_flag = DHGE_act2_active }
-						NOT = { has_global_flag = DHGE_act2_declined }
-						date > 1941.6.1
-					}
-					# Scenario A: Axis Global Victory -> Tripolar Cold War
+				event_target:dhge_act2_pulse_host = {
+					# --- [1/4] Core Act-II Victory Matrix, Clock & Superpower Scoreboard ---
+					# Always repair DH upstream RTU/RUR/RSB owner=RKA bug if those RKs exist
+					DHGE_act2_repair_rk_garrisons_effect = yes
+
+					# Skip Act II automation if user explicitly disabled Act II
 					if = {
 						limit = {
-							GER = {
-								exists = yes
-								has_government = fascist
-								has_capitulated = no
+							NOT = {
+								has_game_rule = {
+									rule = DHGE_ACT2_SCENARIO
+									option = DISABLED
+								}
 							}
-							has_global_flag = GER_Victory_in_the_East
-							OR = {
-								has_global_flag = GER_Victory_in_the_West
-								has_global_flag = Fall_of_the_UK
-								126 = {
-									controller = {
+						}
+						# -------------------------------------------------------------
+						# Phase A: Organic Victory Trigger Matrix (Scenario A / B / C)
+						# -------------------------------------------------------------
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_act2_active }
+								NOT = { has_global_flag = DHGE_act2_declined }
+								date > 1941.6.1
+							}
+							# Scenario A: Axis Global Victory -> Tripolar Cold War
+							if = {
+								limit = {
+									GER = {
+										exists = yes
+										check_variable = { num_owned_states > 0 }
+										has_government = fascist
+										has_capitulated = no
+									}
+									has_global_flag = GER_Victory_in_the_East
+									OR = {
+										has_global_flag = GER_Victory_in_the_West
+										has_global_flag = Fall_of_the_UK
+										126 = {
+											controller = {
+												OR = {
+													tag = GER
+													is_in_faction_with = GER
+													is_subject_of = GER
+												}
+											}
+										}
+									}
+									JAP = {
+										exists = yes
+										has_capitulated = no
 										OR = {
-											tag = GER
-											is_in_faction_with = GER
-											is_subject_of = GER
+											has_government = fascist
+											has_government = authoritarian
 										}
 									}
-								}
-							}
-							JAP = {
-								exists = yes
-								has_capitulated = no
-								OR = {
-									has_government = fascist
-									has_government = authoritarian
-								}
-							}
-							OR = {
-								AND = {
-									has_global_flag = SJW_Japanese_Victory
 									OR = {
 										AND = {
-											336 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
-											335 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
+											has_global_flag = SJW_Japanese_Victory
+											OR = {
+												AND = {
+													336 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
+													335 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
+												}
+												AND = {
+													336 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
+													327 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
+												}
+												AND = {
+													335 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
+													327 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
+												}
+											}
 										}
 										AND = {
-											336 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
-											327 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
-										}
-										AND = {
-											335 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
-											327 = { controller = { OR = { tag = JAP is_in_faction_with = JAP } } }
+											date > 1944.1.1
+											has_global_flag = Fall_of_the_UK
+											282 = { is_controlled_by = JAP }
+											526 = { is_controlled_by = JAP }
+											524 = { is_controlled_by = JAP }
+											646 = { is_controlled_by = JAP }
 										}
 									}
 								}
-								AND = {
-									date > 1944.1.1
-									has_global_flag = Fall_of_the_UK
-									282 = { is_controlled_by = JAP }
-									526 = { is_controlled_by = JAP }
-									524 = { is_controlled_by = JAP }
-									646 = { is_controlled_by = JAP }
+								GER = { country_event = { id = DHGE_act2.1 days = 2 } }
+							}
+							# Scenario B: European Axis Victory + Allied Pacific Victory -> Bipolar Cold War
+							else_if = {
+								limit = {
+									GER = {
+										exists = yes
+										check_variable = { num_owned_states > 0 }
+										has_government = fascist
+										has_capitulated = no
+									}
+									has_global_flag = GER_Victory_in_the_East
+									OR = {
+										has_global_flag = GER_Victory_in_the_West
+										has_global_flag = Fall_of_the_UK
+									}
+									OR = {
+										has_global_flag = Victory_Over_Japan_Day
+										NOT = { country_exists = JAP }
+										JAP = { is_subject_of = USA }
+									}
 								}
+								GER = { country_event = { id = DHGE_act2.2 days = 2 } }
+							}
+							# Scenario C1: East Victory, West Stalemate (Channel Deadlock)
+							else_if = {
+								limit = {
+									date > 1945.6.1
+									has_global_flag = GER_Victory_in_the_East
+									NOT = { has_global_flag = Fall_of_the_UK }
+									126 = { is_controlled_by = ENG }
+									GER = { exists = yes check_variable = { num_owned_states > 0 } has_war_with = ENG }
+								}
+								GER = { country_event = { id = DHGE_act2.3 days = 2 } }
+							}
+							# Scenario C2: West Victory, East Stalemate (Volga Deadlock)
+							else_if = {
+								limit = {
+									date > 1946.1.1
+									OR = {
+										has_global_flag = GER_Victory_in_the_West
+										has_global_flag = Fall_of_the_UK
+									}
+									NOT = { has_global_flag = GER_Victory_in_the_East }
+									GER = { exists = yes check_variable = { num_owned_states > 0 } }
+									SOV = {
+										exists = yes
+										has_war_with = GER
+										OR = {
+											controls_state = 219
+											controls_state = 653
+										}
+									}
+								}
+								GER = { country_event = { id = DHGE_act2.4 days = 2 } }
 							}
 						}
-						GER = { country_event = { id = DHGE_act2.1 days = 2 } }
+
+						# -------------------------------------------------------------
+						# Phase B: Active Act II Monthly Pulse (Strictly O(1))
+						# -------------------------------------------------------------
+						if = {
+							limit = { has_global_flag = DHGE_act2_active }
+							add_to_variable = { global.DHGE_act2_months = 1 }
+							DHGE_act2_recalc_scoreboard_effect = yes
+
+							# Escalate to ALERT 1 Ultimatum if nuclear superpowers enter direct war and homeland surrender > 15%
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_act2_nuclear_doomsday }
+									NOT = { has_global_flag = DHGE_act2_ultimatum_active }
+									NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+									OR = {
+										AND = {
+											GER = { has_war_with = USA }
+											OR = {
+												GER = { surrender_progress > 0.15 }
+												USA = { surrender_progress > 0.15 }
+											}
+										}
+										AND = {
+											JAP = { has_war_with = USA }
+											OR = {
+												JAP = { surrender_progress > 0.15 }
+												USA = { surrender_progress > 0.15 }
+											}
+										}
+									}
+								}
+								set_global_flag = DHGE_act2_ultimatum_active
+								set_variable = { global.DHGE_act2_alert_level = 1 }
+								DHGE_act2_set_alert_level_effect = yes
+								if = {
+									limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } }
+									GER = { country_event = { id = DHGE_act2.60 days = 1 } }
+								}
+								else_if = {
+									limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+									USA = { country_event = { id = DHGE_act2.60 days = 1 } }
+								}
+								else = {
+									country_event = { id = DHGE_act2.60 days = 1 }
+								}
+							}
+
+							# 4 Scheduled / Conditional Nuclear Escalation Crises
+							# Crisis 1: North Atlantic & Iceland (100) Standoff (Month >= 18)
+							if = {
+								limit = {
+									check_variable = { global.DHGE_act2_months > 17 }
+									NOT = { has_global_flag = DHGE_act2_crisis_iceland_fired }
+									country_exists = GER
+									country_exists = USA
+									NOT = { GER = { has_war_with = USA } }
+								}
+								set_global_flag = DHGE_act2_crisis_iceland_fired
+								USA = { country_event = { id = DHGE_act2.50 days = 5 } }
+							}
+							# Crisis 2: Honolulu & Mid-Pacific Fleet Standoff (Month >= 30, Tripolar)
+							if = {
+								limit = {
+									has_global_flag = DHGE_act2_tripolar
+									check_variable = { global.DHGE_act2_months > 29 }
+									NOT = { has_global_flag = DHGE_act2_crisis_honolulu_fired }
+									country_exists = JAP
+									country_exists = USA
+									NOT = { JAP = { has_war_with = USA } }
+								}
+								set_global_flag = DHGE_act2_crisis_honolulu_fired
+								JAP = { country_event = { id = DHGE_act2.51 days = 5 } }
+							}
+							# Crisis 3: South African Proxy Theater Activation (Month >= 36)
+							if = {
+								limit = {
+									check_variable = { global.DHGE_act2_months > 35 }
+									NOT = { has_global_flag = DHGE_act2_proxy_saf_fired }
+									country_exists = SAF
+									country_exists = RZA
+									country_exists = ROF
+									country_exists = RSW
+								}
+								set_global_flag = DHGE_act2_proxy_saf_fired
+								SAF = { country_event = { id = DHGE_act2.41 days = 4 } }
+							}
+							# Crisis 4: Strait of Hormuz (1545) Oil Blockade Crisis (Month >= 60)
+							if = {
+								limit = {
+									check_variable = { global.DHGE_act2_months > 59 }
+									NOT = { has_global_flag = DHGE_act2_crisis_hormuz_fired }
+									GER = { exists = yes check_variable = { num_owned_states > 0 } }
+									USA = { exists = yes check_variable = { num_owned_states > 0 } }
+								}
+								set_global_flag = DHGE_act2_crisis_hormuz_fired
+								GER = { country_event = { id = DHGE_act2.53 days = 5 } }
+							}
+							# Crisis 5 (Nuclear Crisis 3): Ural Nuclear Redline (Unified Russian warlord strikes GER)
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_act2_crisis_ural_fired }
+									GER = { exists = yes check_variable = { num_owned_states > 0 } }
+									any_country = {
+										has_country_flag = DHGE_act2_rus_warlord
+										has_war_with = GER
+										OR = {
+											controls_state = 219
+											controls_state = 202
+											controls_state = 12
+											controls_state = 5
+										}
+									}
+								}
+								set_global_flag = DHGE_act2_crisis_ural_fired
+								GER = { country_event = { id = DHGE_act2.52 days = 2 } }
+							}
+						}
 					}
-					# Scenario B: European Axis Victory + Allied Pacific Victory -> Bipolar Cold War
-					else_if = {
+
+
+					# --- [2/4] Global Act-II Timeline Scheduler (formerly DHGE_act2_global_on_actions) ---
+					if = {
 						limit = {
+							has_global_flag = DHGE_act2_active
+							NOT = { has_global_flag = DHGE_act2_nuclear_doomsday }
+						}
+						# Fallback tree-load sync in case monthly fires before weekly
+						if = {
+							limit = { country_exists = ITA ITA = { NOT = { has_country_flag = DHGE_act2_med_tree_loaded } } }
+							ITA = {
+								set_country_flag = DHGE_act2_med_tree_loaded
+								load_focus_tree = { tree = DHGE_act2_med_tree keep_completed = no }
+							}
+						}
+						if = {
+							limit = { country_exists = USA USA = { NOT = { has_country_flag = DHGE_act2_tofa_tree_loaded } } }
+							USA = {
+								set_country_flag = DHGE_act2_tofa_tree_loaded
+								load_focus_tree = { tree = DHGE_act2_tofa_tree keep_completed = no }
+							}
+						}
+						if = {
+							limit = { country_exists = SAF SAF = { NOT = { has_country_flag = DHGE_act2_saf_tree_loaded } } }
+							SAF = {
+								set_country_flag = DHGE_act2_saf_tree_loaded
+								load_focus_tree = { tree = DHGE_act2_saf_proxy_tree keep_completed = no }
+							}
+						}
+
+						# -------------------------------------------------------------
+						# A. Berlin-Rome Rift Trigger (Month >= 18)
+						# -------------------------------------------------------------
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 17 }
+								NOT = { has_global_flag = DHGE_act2_med_rift_scheduled }
+								country_exists = ITA
+							}
+							set_global_flag = DHGE_act2_med_rift_scheduled
+							ITA = { country_event = { id = DHGE_act2_global.1 days = 5 } }
+						}
+
+						# -------------------------------------------------------------
+						# B. Nuclear Crisis 1: Reykjavik Naval Standoff (Month >= 22)
+						# -------------------------------------------------------------
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 21 }
+								NOT = { has_global_flag = DHGE_act2_nc1_reykjavik_started }
+								country_exists = USA
+								country_exists = GER
+								NOT = { USA = { has_war_with = GER } }
+							}
+							set_global_flag = DHGE_act2_nc1_reykjavik_started
+							USA = { country_event = { id = DHGE_act2_global.100 days = 4 } }
+						}
+
+						# -------------------------------------------------------------
+						# C. Nuclear Crisis 2: Palembang Tanker Crisis (Month >= 34)
+						# -------------------------------------------------------------
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 33 }
+								NOT = { has_global_flag = DHGE_act2_nc2_palembang_started }
+								country_exists = USA
+								OR = {
+									AND = { has_global_flag = DHGE_act2_tripolar country_exists = JAP NOT = { USA = { has_war_with = JAP } } }
+									AND = { NOT = { has_global_flag = DHGE_act2_tripolar } country_exists = GER NOT = { USA = { has_war_with = GER } } }
+								}
+							}
+							set_global_flag = DHGE_act2_nc2_palembang_started
+							if = {
+								limit = { has_global_flag = DHGE_act2_tripolar country_exists = JAP }
+								JAP = { country_event = { id = DHGE_act2_global.111 days = 4 } }
+							}
+							else = {
+								USA = { country_event = { id = DHGE_act2_global.111 days = 4 } }
+							}
+						}
+
+						# -------------------------------------------------------------
+						# D. South African Proxy War Narrative Arc, Duration & 3 Outcomes
+						# -------------------------------------------------------------
+						if = {
+							limit = { has_global_flag = DHGE_act2_proxy_saf_active }
+							add_to_variable = { global.DHGE_act2_saf_war_months = 1 }
+							if = {
+								limit = { NOT = { has_global_flag = DHGE_act2_saf_arc_kicked } }
+								set_global_flag = DHGE_act2_saf_arc_kicked
+								if = { limit = { RZA = { exists = yes check_variable = { num_owned_states > 0 } } } RZA = { add_ideas = DHGE_act2_afrika_schild_attrition } }
+								if = { limit = { ROF = { exists = yes check_variable = { num_owned_states > 0 } } } ROF = { add_ideas = DHGE_act2_afrika_schild_attrition } }
+								if = { limit = { RSW = { exists = yes check_variable = { num_owned_states > 0 } } } RSW = { add_ideas = DHGE_act2_afrika_schild_attrition } }
+								if = { limit = { SAF = { exists = yes check_variable = { num_owned_states > 0 } } } SAF = { add_ideas = DHGE_act2_saf_tofa_lifeline } }
+								news_event = { id = DHGE_act2_global.66 days = 2 }
+							}
+							if = {
+								limit = {
+									check_variable = { global.DHGE_act2_saf_war_months > 11 }
+									NOT = { has_global_flag = DHGE_act2_saf_ceasefire_offered }
+								}
+								set_global_flag = DHGE_act2_saf_ceasefire_offered
+								SAF = { country_event = { id = DHGE_act2_global.61 days = 3 } }
+							}
+						}
+						# Post-war outcome detector (works seamlessly with v1.3 on_capitulation_immediate Proxy Engine!)
+						if = {
+							limit = {
+								has_global_flag = DHGE_act2_saf_arc_kicked
+								NOT = { has_global_flag = DHGE_act2_proxy_saf_active }
+								NOT = { has_global_flag = DHGE_act2_saf_war_settled }
+							}
+							set_global_flag = DHGE_act2_saf_war_settled
+							if = {
+								limit = {
+									country_exists = SAF
+									SAF = {
+										OR = {
+											owns_state = 295
+											owns_state = 546
+											owns_state = 541
+										}
+									}
+								}
+								set_global_flag = DHGE_act2_saf_outcome_tofa
+								SAF = { country_event = { id = DHGE_act2_global.55 days = 2 } }
+							}
+							else_if = {
+								limit = {
+									OR = {
+										RSW = { owns_state = 275 }
+										RSW = { owns_state = 681 }
+										ROF = { owns_state = 275 }
+									}
+								}
+								set_global_flag = DHGE_act2_saf_outcome_schild
+								set_variable = { global.DHGE_act2_schild_hold_months = 0 }
+								ROF = { country_event = { id = DHGE_act2_global.62 days = 2 } }
+							}
+						}
+						# Outcome 3: Afrika-Schild Hold -> Colonial Collapse Risk Countdown (24 months)
+						if = {
+							limit = {
+								has_global_flag = DHGE_act2_saf_outcome_schild
+								NOT = { has_global_flag = DHGE_act2_afr_collapse_averted }
+								NOT = { has_global_flag = DHGE_act2_afr_collapse_fired }
+							}
+							add_to_variable = { global.DHGE_act2_schild_hold_months = 1 }
+							if = {
+								limit = { check_variable = { global.DHGE_act2_schild_hold_months > 23 } }
+								set_global_flag = DHGE_act2_afr_collapse_fired
+								if = { limit = { country_exists = ROF } ROF = { country_event = { id = DHGE_act2_global.63 days = 2 } } }
+								else_if = { limit = { country_exists = RSW } RSW = { country_event = { id = DHGE_act2_global.63 days = 2 } } }
+								else_if = { limit = { country_exists = RZA } RZA = { country_event = { id = DHGE_act2_global.63 days = 2 } } }
+							}
+						}
+
+						# -------------------------------------------------------------
+						# E. Nuclear Crisis 3: Urals Rocket Crisis (Month >= 48)
+						# -------------------------------------------------------------
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 47 }
+								NOT = { has_global_flag = DHGE_act2_nc3_urals_started }
+								country_exists = GER
+								country_exists = USA
+							}
+							set_global_flag = DHGE_act2_nc3_urals_started
+							GER = { country_event = { id = DHGE_act2_global.122 days = 4 } }
+						}
+
+						# -------------------------------------------------------------
+						# F. 5-Nation Middle East Oil Crisis (Months 64-72, via start_civil_war, 0 new TAGs!)
+						# -------------------------------------------------------------
+						# 1. Egypt (EGY) & Suez (773) - Month >= 64
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 63 }
+								NOT = { has_global_flag = DHGE_act2_me_oil_crisis_started }
+							}
+							set_global_flag = DHGE_act2_me_oil_crisis_started
+							set_global_flag = DHGE_act2_me_oil_crisis_active
+							set_global_flag = DHGE_act2_me_egy_crisis
+							set_variable = { global.DHGE_act2_me_resolved = 0 }
+							if = {
+								limit = { NOT = { has_global_flag = DHGE_act2_proxy_me_active } }
+								set_global_flag = DHGE_act2_proxy_me_active
+								add_to_variable = { global.DHGE_act2_active_proxies = 1 }
+								clamp_variable = { var = global.DHGE_act2_active_proxies min = 0 max = 4 }
+							}
+							# Apply global Oil Shock to major industrial powers
+							if = { limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } } GER = { add_ideas = DHGE_act2_oil_crisis_shock } }
+							if = { limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } } USA = { add_ideas = DHGE_act2_oil_crisis_shock } }
+							if = { limit = { country_exists = ITA } ITA = { add_ideas = DHGE_act2_oil_crisis_shock } }
+							if = { limit = { country_exists = JAP } JAP = { add_ideas = DHGE_act2_oil_crisis_shock } }
+							if = {
+								limit = { country_exists = EGY EGY = { has_civil_war = no } }
+								EGY = { country_event = { id = DHGE_act2_global.16 days = 2 } }
+							}
+							news_event = { id = DHGE_act2_global.15 days = 1 }
+							if = { limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } } GER = { country_event = { id = DHGE_act2_global.17 days = 3 } } }
+							if = { limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } } USA = { country_event = { id = DHGE_act2_global.18 days = 3 } } }
+						}
+						# 2. Iraq (IRQ) & Kirkuk/Mosul (1014/676) - Month >= 66
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 65 }
+								has_global_flag = DHGE_act2_me_oil_crisis_started
+								NOT = { has_global_flag = DHGE_act2_me_irq_crisis }
+							}
+							set_global_flag = DHGE_act2_me_irq_crisis
+							if = {
+								limit = { country_exists = IRQ IRQ = { has_civil_war = no } }
+								IRQ = { country_event = { id = DHGE_act2_global.20 days = 2 } }
+							}
+							if = { limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } } GER = { country_event = { id = DHGE_act2_global.21 days = 4 } } }
+							if = { limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } } USA = { country_event = { id = DHGE_act2_global.22 days = 4 } } }
+						}
+						# 3. Syria (SYR) & Damascus/Aleppo (554/677) - Month >= 68
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 67 }
+								has_global_flag = DHGE_act2_me_oil_crisis_started
+								NOT = { has_global_flag = DHGE_act2_me_syr_crisis }
+							}
+							set_global_flag = DHGE_act2_me_syr_crisis
+							if = {
+								limit = { country_exists = SYR SYR = { has_civil_war = no } }
+								SYR = { country_event = { id = DHGE_act2_global.24 days = 2 } }
+							}
+							if = { limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } } GER = { country_event = { id = DHGE_act2_global.25 days = 4 } } }
+							if = { limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } } USA = { country_event = { id = DHGE_act2_global.26 days = 4 } } }
+						}
+						# 4. Saudi Arabia (SAU) & Dammam (1081) - Month >= 70
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 69 }
+								has_global_flag = DHGE_act2_me_oil_crisis_started
+								NOT = { has_global_flag = DHGE_act2_me_sau_crisis }
+							}
+							set_global_flag = DHGE_act2_me_sau_crisis
+							if = {
+								limit = { country_exists = SAU SAU = { has_civil_war = no } }
+								SAU = { country_event = { id = DHGE_act2_global.28 days = 2 } }
+							}
+							if = { limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } } GER = { country_event = { id = DHGE_act2_global.29 days = 4 } } }
+							if = { limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } } USA = { country_event = { id = DHGE_act2_global.30 days = 4 } } }
+						}
+						# 5. Iran (PER) & Khuzestan/Hormuz (413/1545) - Month >= 72
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 71 }
+								has_global_flag = DHGE_act2_me_oil_crisis_started
+								NOT = { has_global_flag = DHGE_act2_me_per_crisis }
+							}
+							set_global_flag = DHGE_act2_me_per_crisis
+							if = {
+								limit = { country_exists = PER PER = { has_civil_war = no } }
+								PER = { country_event = { id = DHGE_act2_global.32 days = 2 } }
+							}
+							if = { limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } } GER = { country_event = { id = DHGE_act2_global.33 days = 4 } } }
+							if = { limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } } USA = { country_event = { id = DHGE_act2_global.34 days = 4 } } }
+						}
+
+						# Safety valve: resolve global Oil Shock if >= 3 ME theaters settled OR Month >= 96
+						if = {
+							limit = {
+								has_global_flag = DHGE_act2_me_oil_crisis_active
+								OR = {
+									check_variable = { global.DHGE_act2_me_resolved > 2 }
+									check_variable = { global.DHGE_act2_months > 95 }
+								}
+							}
+							clr_global_flag = DHGE_act2_me_oil_crisis_active
+							set_global_flag = DHGE_act2_me_oil_crisis_ended
+							if = {
+								limit = { has_global_flag = DHGE_act2_proxy_me_active }
+								clr_global_flag = DHGE_act2_proxy_me_active
+								subtract_from_variable = { global.DHGE_act2_active_proxies = 1 }
+								clamp_variable = { var = global.DHGE_act2_active_proxies min = 0 max = 4 }
+							}
+							every_country = {
+								limit = {
+									OR = {
+										has_idea = DHGE_act2_oil_crisis_shock
+										has_idea = DHGE_act2_oil_crisis_mitigated
+									}
+								}
+								remove_ideas = DHGE_act2_oil_crisis_shock
+								remove_ideas = DHGE_act2_oil_crisis_mitigated
+							}
+							news_event = { id = DHGE_act2_global.42 days = 2 }
+						}
+
+						# -------------------------------------------------------------
+						# G. Nuclear Crisis 4: Suez Redline Confrontation (Month >= 76)
+						# -------------------------------------------------------------
+						if = {
+							limit = {
+								check_variable = { global.DHGE_act2_months > 75 }
+								NOT = { has_global_flag = DHGE_act2_nc4_suez_started }
+								country_exists = GER
+								country_exists = USA
+							}
+							set_global_flag = DHGE_act2_nc4_suez_started
+							if = {
+								limit = { country_exists = ITA }
+								ITA = { country_event = { id = DHGE_act2_global.133 days = 4 } }
+							}
+							else = {
+								USA = { country_event = { id = DHGE_act2_global.133 days = 4 } }
+							}
+						}
+					}
+
+
+					# --- [3/4] Europe Act-II & GCW Monthly Tracker (formerly DHGE_act2_europe_on_actions) ---
+					# 1. Act II Entry for Greater Germanic Reich (Strictly gated by has_global_flag = DHGE_act2_active!)
+					if = {
+						limit = {
+							has_global_flag = DHGE_act2_active
+							NOT = { has_global_flag = DHGE_act2_gcw_active }
+							NOT = { has_global_flag = DHGE_act2_gcw_finished }
 							GER = {
 								exists = yes
+								check_variable = { num_owned_states > 0 }
 								has_government = fascist
-								has_capitulated = no
-							}
-							has_global_flag = GER_Victory_in_the_East
-							OR = {
-								has_global_flag = GER_Victory_in_the_West
-								has_global_flag = Fall_of_the_UK
-							}
-							OR = {
-								has_global_flag = Victory_Over_Japan_Day
-								NOT = { country_exists = JAP }
-								JAP = { is_subject_of = USA }
+								NOT = { has_country_flag = DHGE_act2_ger_2a_loaded }
 							}
 						}
-						GER = { country_event = { id = DHGE_act2.2 days = 2 } }
-					}
-					# Scenario C1: East Victory, West Stalemate (Channel Deadlock)
-					else_if = {
-						limit = {
-							date > 1945.6.1
-							has_global_flag = GER_Victory_in_the_East
-							NOT = { has_global_flag = Fall_of_the_UK }
-							126 = { is_controlled_by = ENG }
-							GER = { has_war_with = ENG }
-						}
-						GER = { country_event = { id = DHGE_act2.3 days = 2 } }
-					}
-					# Scenario C2: West Victory, East Stalemate (Volga Deadlock)
-					else_if = {
-						limit = {
-							date > 1946.1.1
-							OR = {
-								has_global_flag = GER_Victory_in_the_West
-								has_global_flag = Fall_of_the_UK
+						GER = {
+							set_country_flag = DHGE_act2_ger_2a_loaded
+							set_variable = { DHGE_ger_slave_overhang = 48 }
+							if = {
+								limit = { check_variable = { DHGE_ger_mefo_debt < 35 } }
+								set_variable = { DHGE_ger_mefo_debt = 46 }
 							}
-							NOT = { has_global_flag = GER_Victory_in_the_East }
+							set_variable = { DHGE_ger_gcw_bormann_str = 25 }
+							set_variable = { DHGE_ger_gcw_speer_str = 25 }
+							set_variable = { DHGE_ger_gcw_goring_str = 25 }
+							set_variable = { DHGE_ger_gcw_heydrich_str = 25 }
+							set_variable = { DHGE_act2_post_crash_months = 0 }
+							add_ideas = DHGE_act2_eur_victory_boom
+							load_focus_tree = { tree = DHGE_GER_act2a_hegemony keep_completed = yes }
+							country_event = { id = DHGE_act2_eur.1 days = 2 }
+						}
+					}
+
+					# 2. Legacy Bridge Upgrade if GER entered DHGE_GER_final_struggle during Act II
+					if = {
+						limit = {
+							has_global_flag = DHGE_act2_active
+							NOT = { has_global_flag = DHGE_act2_gcw_active }
+							NOT = { has_global_flag = DHGE_act2_gcw_finished }
+							GER = { exists = yes check_variable = { num_owned_states > 0 } has_focus_tree = DHGE_GER_final_struggle }
+						}
+						GER = {
+							load_focus_tree = { tree = DHGE_GER_act2a_hegemony keep_completed = yes }
+						}
+					}
+
+					# 3. Act 2A Monthly Slave-Overhang & MEFO Debt Drift -> 1950 Financial Crash
+					if = {
+						limit = {
+							has_global_flag = DHGE_act2_active
+							NOT = { has_global_flag = DHGE_act2_1950_crash_fired }
+							NOT = { has_global_flag = DHGE_act2_gcw_active }
+							NOT = { has_global_flag = DHGE_act2_gcw_finished }
+							GER = { exists = yes check_variable = { num_owned_states > 0 } has_country_flag = DHGE_act2_ger_2a_loaded }
+						}
+						GER = {
+							add_to_variable = { DHGE_ger_slave_overhang = 2 }
+							clamp_variable = { var = DHGE_ger_slave_overhang min = 0 max = 100 }
+							add_to_variable = { DHGE_ger_mefo_debt = 1 }
+							clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+							set_temp_variable = { DHGE_tmp_crash_sum = DHGE_ger_slave_overhang }
+							add_to_temp_variable = { DHGE_tmp_crash_sum = DHGE_ger_mefo_debt }
+							if = {
+								limit = {
+									OR = {
+										check_variable = { global.DHGE_act2_months > 35 }
+										check_variable = { DHGE_tmp_crash_sum > 140 }
+									}
+								}
+								set_global_flag = DHGE_act2_1950_crash_fired
+								remove_ideas = DHGE_act2_eur_victory_boom
+								add_ideas = DHGE_act2_eur_1950_crash
+								country_event = { id = DHGE_act2_eur.10 days = 2 }
+							}
+						}
+					}
+
+					# 4. Post-Crash Succession Timer -> Ensures Berghof Death & GCW Outbreak
+					if = {
+						limit = {
+							has_global_flag = DHGE_act2_1950_crash_fired
+							NOT = { has_global_flag = DHGE_act2_gcw_active }
+							NOT = { has_global_flag = DHGE_act2_gcw_finished }
+							GER = { exists = yes check_variable = { num_owned_states > 0 } has_country_flag = DHGE_act2_ger_2a_loaded }
+						}
+						GER = {
+							add_to_variable = { DHGE_act2_post_crash_months = 1 }
+							if = {
+								limit = {
+									OR = {
+										AND = { is_ai = yes check_variable = { DHGE_act2_post_crash_months > 9 } }
+										check_variable = { DHGE_act2_post_crash_months > 15 }
+									}
+								}
+								country_event = { id = DHGE_act2_eur.30 days = 2 }
+							}
+						}
+					}
+
+					# 5. Active GCW Monthly Tracker + Day-240 Deadlock Arbiter + Month-13 Hard Finish
+					if = {
+						limit = { has_global_flag = DHGE_act2_gcw_active }
+						DHGE_act2_gcw_monthly_tick_effect = yes
+					}
+
+					# 6. Ensure Axis Collaborators VIC / RSI load DHGE_axis_collab_tree in Act II (never hijacks main ITA/FRA!)
+					if = {
+						limit = { has_global_flag = DHGE_act2_active }
+						if = {
+							limit = {
+								FRA = {
+									exists = yes
+									has_cosmetic_tag = VIC
+									NOT = { has_country_flag = DHGE_act2_collab_loaded }
+								}
+							}
+							FRA = {
+								set_country_flag = DHGE_act2_collab_loaded
+								load_focus_tree = { tree = DHGE_axis_collab_tree keep_completed = no }
+							}
+						}
+						if = {
+							limit = {
+								ITA = {
+									exists = yes
+									has_cosmetic_tag = RSI
+									NOT = { has_country_flag = DHGE_act2_collab_loaded }
+								}
+							}
+							ITA = {
+								set_country_flag = DHGE_act2_collab_loaded
+								load_focus_tree = { tree = DHGE_axis_collab_tree keep_completed = no }
+							}
+						}
+					}
+
+
+					# --- [4/4] Shattered Russia Stage & 2WRW Tracker (formerly DHGE_act2_russia_on_actions) ---
+					if = {
+						limit = {
+							has_global_flag = DHGE_act2_active
+							has_global_flag = DHGE_act2_russia_shattered
+							has_global_flag = DHGE_act2_rus_v20_init_done
+						}
+
+						# Ongoing Surrender_GER.5 safety guard for Northern Red Army Front (SOV) before 2WRW
+						if = {
+							limit = {
+								country_exists = SOV
+								NOT = { has_global_flag = DHGE_act2_2wrw_active }
+								SOV = {
+									has_country_flag = DHGE_act2_rus_warlord
+									has_government = communist
+								}
+								GER = {
+									exists = yes
+									check_variable = { num_owned_states > 0 }
+									OR = {
+										has_war_with = ENG
+										has_war_with = USA
+									}
+								}
+							}
 							SOV = {
-								exists = yes
-								has_war_with = GER
-								OR = {
-									controls_state = 219
-									controls_state = 653
-								}
+								set_politics = { ruling_party = socialist elections_allowed = no }
+								set_truce = { target = GER days = 365 }
 							}
 						}
-						GER = { country_event = { id = DHGE_act2.4 days = 2 } }
-					}
-				}
 
-				# -------------------------------------------------------------
-				# Phase B: Active Act II Monthly Pulse (Strictly O(1))
-				# -------------------------------------------------------------
-				if = {
-					limit = { has_global_flag = DHGE_act2_active }
-					add_to_variable = { global.DHGE_act2_months = 1 }
-					DHGE_act2_recalc_scoreboard_effect = yes
-
-					# Escalate to ALERT 1 Ultimatum if nuclear superpowers enter direct war and homeland surrender > 15%
-					if = {
-						limit = {
-							NOT = { has_global_flag = DHGE_act2_nuclear_doomsday }
-							NOT = { has_global_flag = DHGE_act2_ultimatum_active }
-							NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
-							OR = {
-								AND = {
-									GER = { has_war_with = USA }
+						# -----------------------------------------------------------------
+						# Stage 1 -> Stage 2: Regional Unification Checks (14 -> 4)
+						# -----------------------------------------------------------------
+						# Region 1: West Russia (SOV/VYK/VGC/URM)
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_act2_rus_west_unified } }
+							if = {
+								limit = {
 									OR = {
-										GER = { surrender_progress > 0.15 }
-										USA = { surrender_progress > 0.15 }
+										AND = { country_exists = SOV SOV = { has_country_flag = DHGE_act2_rus_reg_west } NOT = { country_exists = VYK } NOT = { country_exists = VGC } NOT = { country_exists = URM } }
+										AND = { country_exists = VYK NOT = { country_exists = VGC } NOT = { country_exists = URM } OR = { NOT = { country_exists = SOV } SOV = { NOT = { has_country_flag = DHGE_act2_rus_reg_west } } } }
+										AND = { country_exists = VGC NOT = { country_exists = VYK } NOT = { country_exists = URM } OR = { NOT = { country_exists = SOV } SOV = { NOT = { has_country_flag = DHGE_act2_rus_reg_west } } } }
+										AND = { country_exists = URM NOT = { country_exists = VYK } NOT = { country_exists = VGC } OR = { NOT = { country_exists = SOV } SOV = { NOT = { has_country_flag = DHGE_act2_rus_reg_west } } } }
 									}
 								}
-								AND = {
-									JAP = { has_war_with = USA }
+								set_global_flag = DHGE_act2_rus_west_unified
+								random_country = {
+									limit = { has_country_flag = DHGE_act2_rus_reg_west exists = yes }
+									set_country_flag = DHGE_act2_rus_regional_victor
+									set_variable = { DHGE_act2_rus_stage = 2 }
+									if = {
+										limit = { has_idea = DHGE_act2_rus_warlord_cap_regional }
+										swap_ideas = { remove_idea = DHGE_act2_rus_warlord_cap_regional add_idea = DHGE_act2_rus_warlord_cap_superregional }
+									}
+									country_event = { id = DHGE_act2_rus.201 days = 2 }
+								}
+							}
+						}
+
+						# Region 2: West Siberia (SVD/TYU/OMK)
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_act2_rus_wsib_unified } }
+							if = {
+								limit = {
 									OR = {
-										JAP = { surrender_progress > 0.15 }
-										USA = { surrender_progress > 0.15 }
+										AND = { country_exists = SVD NOT = { country_exists = TYU } NOT = { country_exists = OMK } }
+										AND = { country_exists = TYU NOT = { country_exists = SVD } NOT = { country_exists = OMK } }
+										AND = { country_exists = OMK NOT = { country_exists = SVD } NOT = { country_exists = TYU } }
+									}
+								}
+								set_global_flag = DHGE_act2_rus_wsib_unified
+								random_country = {
+									limit = { has_country_flag = DHGE_act2_rus_reg_wsib exists = yes }
+									set_country_flag = DHGE_act2_rus_regional_victor
+									set_variable = { DHGE_act2_rus_stage = 2 }
+									if = {
+										limit = { has_idea = DHGE_act2_rus_warlord_cap_regional }
+										swap_ideas = { remove_idea = DHGE_act2_rus_warlord_cap_regional add_idea = DHGE_act2_rus_warlord_cap_superregional }
+									}
+									country_event = { id = DHGE_act2_rus.202 days = 2 }
+								}
+							}
+						}
+
+						# Region 3: Central Siberia (NVS/TMK/KRS)
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_act2_rus_csib_unified } }
+							if = {
+								limit = {
+									OR = {
+										AND = { country_exists = NVS NOT = { country_exists = TMK } NOT = { country_exists = KRS } }
+										AND = { country_exists = TMK NOT = { country_exists = NVS } NOT = { country_exists = KRS } }
+										AND = { country_exists = KRS NOT = { country_exists = NVS } NOT = { country_exists = TMK } }
+									}
+								}
+								set_global_flag = DHGE_act2_rus_csib_unified
+								random_country = {
+									limit = { has_country_flag = DHGE_act2_rus_reg_csib exists = yes }
+									set_country_flag = DHGE_act2_rus_regional_victor
+									set_variable = { DHGE_act2_rus_stage = 2 }
+									if = {
+										limit = { has_idea = DHGE_act2_rus_warlord_cap_regional }
+										swap_ideas = { remove_idea = DHGE_act2_rus_warlord_cap_regional add_idea = DHGE_act2_rus_warlord_cap_superregional }
+									}
+									country_event = { id = DHGE_act2_rus.203 days = 2 }
+								}
+							}
+						}
+
+						# Region 4: Far East (IRK/FES/AMR/MGD + Ural-line SOV)
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_act2_rus_fareast_unified } }
+							if = {
+								limit = {
+									OR = {
+										AND = { country_exists = IRK NOT = { country_exists = FES } NOT = { country_exists = AMR } NOT = { country_exists = MGD } }
+										AND = { country_exists = FES NOT = { country_exists = IRK } NOT = { country_exists = AMR } NOT = { country_exists = MGD } }
+										AND = { country_exists = AMR NOT = { country_exists = IRK } NOT = { country_exists = FES } NOT = { country_exists = MGD } }
+										AND = { country_exists = MGD NOT = { country_exists = IRK } NOT = { country_exists = FES } NOT = { country_exists = AMR } }
+										AND = { country_exists = SOV SOV = { has_country_flag = DHGE_act2_rus_reg_fareast } NOT = { country_exists = IRK } NOT = { country_exists = FES } NOT = { country_exists = AMR } NOT = { country_exists = MGD } }
+									}
+								}
+								set_global_flag = DHGE_act2_rus_fareast_unified
+								random_country = {
+									limit = { has_country_flag = DHGE_act2_rus_reg_fareast exists = yes }
+									set_country_flag = DHGE_act2_rus_regional_victor
+									set_variable = { DHGE_act2_rus_stage = 2 }
+									if = {
+										limit = { has_idea = DHGE_act2_rus_warlord_cap_regional }
+										swap_ideas = { remove_idea = DHGE_act2_rus_warlord_cap_regional add_idea = DHGE_act2_rus_warlord_cap_superregional }
+									}
+									country_event = { id = DHGE_act2_rus.204 days = 2 }
+								}
+							}
+						}
+
+						# -----------------------------------------------------------------
+						# Stage 2 -> Stage 3: Super-Regional Unification Checks (4 -> 2)
+						# -----------------------------------------------------------------
+						# Western Half (West Russia + West Siberia)
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_act2_rus_super_west_unified }
+								has_global_flag = DHGE_act2_rus_west_unified
+								has_global_flag = DHGE_act2_rus_wsib_unified
+								NOT = {
+									AND = {
+										any_country = { has_country_flag = DHGE_act2_rus_reg_west exists = yes }
+										any_country = { has_country_flag = DHGE_act2_rus_reg_wsib exists = yes }
 									}
 								}
 							}
-						}
-						set_global_flag = DHGE_act2_ultimatum_active
-						set_variable = { global.DHGE_act2_alert_level = 1 }
-						DHGE_act2_set_alert_level_effect = yes
-						GER = { country_event = { id = DHGE_act2.60 days = 1 } }
-					}
-
-					# 4 Scheduled / Conditional Nuclear Escalation Crises
-					# Crisis 1: North Atlantic & Iceland (100) Standoff (Month >= 18)
-					if = {
-						limit = {
-							check_variable = { global.DHGE_act2_months > 17 }
-							NOT = { has_global_flag = DHGE_act2_crisis_iceland_fired }
-							country_exists = GER
-							country_exists = USA
-							NOT = { GER = { has_war_with = USA } }
-						}
-						set_global_flag = DHGE_act2_crisis_iceland_fired
-						USA = { country_event = { id = DHGE_act2.50 days = 5 } }
-					}
-					# Crisis 2: Honolulu & Mid-Pacific Fleet Standoff (Month >= 30, Tripolar)
-					if = {
-						limit = {
-							has_global_flag = DHGE_act2_tripolar
-							check_variable = { global.DHGE_act2_months > 29 }
-							NOT = { has_global_flag = DHGE_act2_crisis_honolulu_fired }
-							country_exists = JAP
-							country_exists = USA
-							NOT = { JAP = { has_war_with = USA } }
-						}
-						set_global_flag = DHGE_act2_crisis_honolulu_fired
-						JAP = { country_event = { id = DHGE_act2.51 days = 5 } }
-					}
-					# Crisis 3: South African Proxy Theater Activation (Month >= 36)
-					if = {
-						limit = {
-							check_variable = { global.DHGE_act2_months > 35 }
-							NOT = { has_global_flag = DHGE_act2_proxy_saf_fired }
-							country_exists = SAF
-							country_exists = RZA
-							country_exists = ROF
-							country_exists = RSW
-						}
-						set_global_flag = DHGE_act2_proxy_saf_fired
-						SAF = { country_event = { id = DHGE_act2.41 days = 4 } }
-					}
-					# Crisis 4: Strait of Hormuz (1545) Oil Blockade Crisis (Month >= 60)
-					if = {
-						limit = {
-							check_variable = { global.DHGE_act2_months > 59 }
-							NOT = { has_global_flag = DHGE_act2_crisis_hormuz_fired }
-							country_exists = GER
-							country_exists = USA
-						}
-						set_global_flag = DHGE_act2_crisis_hormuz_fired
-						GER = { country_event = { id = DHGE_act2.53 days = 5 } }
-					}
-					# Crisis 5 (Nuclear Crisis 3): Ural Nuclear Redline (Unified Russian warlord strikes GER)
-					if = {
-						limit = {
-							NOT = { has_global_flag = DHGE_act2_crisis_ural_fired }
-							any_country = {
-								has_country_flag = DHGE_act2_rus_warlord
-								has_war_with = GER
-								OR = {
-									controls_state = 219
-									controls_state = 202
-									controls_state = 12
-									controls_state = 5
+							set_global_flag = DHGE_act2_rus_super_west_unified
+							random_country = {
+								limit = {
+									exists = yes
+									OR = { has_country_flag = DHGE_act2_rus_reg_west has_country_flag = DHGE_act2_rus_reg_wsib }
 								}
+								set_country_flag = DHGE_act2_rus_super_victor
+								set_variable = { DHGE_act2_rus_stage = 3 }
+								country_event = { id = DHGE_act2_rus.210 days = 2 }
 							}
 						}
-						set_global_flag = DHGE_act2_crisis_ural_fired
-						GER = { country_event = { id = DHGE_act2.52 days = 2 } }
+
+						# Eastern Half (Central Siberia + Far East)
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_act2_rus_super_east_unified }
+								has_global_flag = DHGE_act2_rus_csib_unified
+								has_global_flag = DHGE_act2_rus_fareast_unified
+								NOT = {
+									AND = {
+										any_country = { has_country_flag = DHGE_act2_rus_reg_csib exists = yes }
+										any_country = { has_country_flag = DHGE_act2_rus_reg_fareast exists = yes }
+									}
+								}
+							}
+							set_global_flag = DHGE_act2_rus_super_east_unified
+							random_country = {
+								limit = {
+									exists = yes
+									OR = { has_country_flag = DHGE_act2_rus_reg_csib has_country_flag = DHGE_act2_rus_reg_fareast }
+								}
+								set_country_flag = DHGE_act2_rus_super_victor
+								set_variable = { DHGE_act2_rus_stage = 3 }
+								country_event = { id = DHGE_act2_rus.211 days = 2 }
+							}
+						}
+
+						# -----------------------------------------------------------------
+						# Stage 3: All-Russian National Unification Check (2 -> 1)
+						# -----------------------------------------------------------------
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_act2_rus_all_unified }
+								has_global_flag = DHGE_act2_rus_super_west_unified
+								has_global_flag = DHGE_act2_rus_super_east_unified
+								NOT = {
+									AND = {
+										any_country = {
+											exists = yes
+											OR = { has_country_flag = DHGE_act2_rus_reg_west has_country_flag = DHGE_act2_rus_reg_wsib }
+										}
+										any_country = {
+											exists = yes
+											OR = { has_country_flag = DHGE_act2_rus_reg_csib has_country_flag = DHGE_act2_rus_reg_fareast }
+										}
+									}
+								}
+							}
+							set_global_flag = DHGE_act2_rus_all_unified
+							random_country = {
+								limit = { has_country_flag = DHGE_act2_rus_warlord exists = yes }
+								set_country_flag = DHGE_act2_rus_all_unifier
+								set_variable = { DHGE_act2_rus_stage = 4 }
+								remove_ideas = DHGE_act2_rus_warlord_cap_regional
+								remove_ideas = DHGE_act2_rus_warlord_cap_superregional
+								if = {
+									limit = { NOT = { has_country_flag = DHGE_act2_rus_super_tree_loaded } }
+									set_country_flag = DHGE_act2_rus_super_tree_loaded
+									load_focus_tree = { tree = DHGE_act2_rus_superregional_tree keep_completed = no }
+								}
+								country_event = { id = DHGE_act2_rus.215 days = 2 }
+							}
+						}
+
+						# -----------------------------------------------------------------
+						# Stage 4: Second West Russian War Liberation Milestones (219/202/12/206)
+						# -----------------------------------------------------------------
+						if = {
+							limit = {
+								has_global_flag = DHGE_act2_2wrw_active
+								NOT = { has_global_flag = DHGE_act2_2wrw_settled }
+							}
+							# Milestone 1: Moscow (219) Liberated
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_act2_2wrw_moscow_freed }
+									any_country = {
+										has_country_flag = DHGE_act2_rus_all_unifier
+										controls_state = 219
+									}
+								}
+								set_global_flag = DHGE_act2_2wrw_moscow_freed
+								random_country = {
+									limit = { has_country_flag = DHGE_act2_rus_all_unifier }
+									country_event = { id = DHGE_act2_rus.230 days = 1 }
+								}
+							}
+							# Milestone 2: Kiev (202) Liberated
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_act2_2wrw_kiev_freed }
+									any_country = {
+										has_country_flag = DHGE_act2_rus_all_unifier
+										controls_state = 202
+									}
+								}
+								set_global_flag = DHGE_act2_2wrw_kiev_freed
+								random_country = {
+									limit = { has_country_flag = DHGE_act2_rus_all_unifier }
+									country_event = { id = DHGE_act2_rus.231 days = 1 }
+								}
+							}
+							# Milestone 3: Riga (12) / Minsk (206) Liberated
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_act2_2wrw_minsk_freed }
+									any_country = {
+										has_country_flag = DHGE_act2_rus_all_unifier
+										OR = {
+											controls_state = 12
+											controls_state = 206
+										}
+									}
+								}
+								set_global_flag = DHGE_act2_2wrw_minsk_freed
+								random_country = {
+									limit = { has_country_flag = DHGE_act2_rus_all_unifier }
+									country_event = { id = DHGE_act2_rus.232 days = 1 }
+								}
+							}
+							# Final Armistice vs Nuclear Brinkmanship Trigger
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_act2_2wrw_armistice_offered }
+									GER = { exists = yes check_variable = { num_owned_states > 0 } }
+									any_country = {
+										has_country_flag = DHGE_act2_rus_all_unifier
+										has_war_with = GER
+										OR = {
+											AND = {
+												controls_state = 219
+												controls_state = 202
+												OR = { controls_state = 12 controls_state = 206 }
+											}
+											controls_state = 5
+										}
+									}
+								}
+								set_global_flag = DHGE_act2_2wrw_armistice_offered
+								GER = { country_event = { id = DHGE_act2_rus.235 days = 2 } }
+							}
+						}
 					}
+
 				}
 			}
 		}
@@ -330,7 +1152,17 @@ on_actions = {
 						NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
 					}
 					set_global_flag = DHGE_act2_ultimatum_active
-					GER = { country_event = { id = DHGE_act2.60 days = 1 } }
+					if = {
+						limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } }
+						GER = { country_event = { id = DHGE_act2.60 days = 1 } }
+					}
+					else_if = {
+						limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+						USA = { country_event = { id = DHGE_act2.60 days = 1 } }
+					}
+					else = {
+						country_event = { id = DHGE_act2.60 days = 1 }
+					}
 				}
 			}
 		}

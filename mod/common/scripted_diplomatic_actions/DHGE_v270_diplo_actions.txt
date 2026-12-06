@@ -1,0 +1,894 @@
+# Darkest Hour: Shattered Dawn (v2.7.0) — +8 Bilateral Scripted Diplomatic Actions (8 -> 16)
+# Scope convention in HOI4 1.20 scripted_diplomatic_actions:
+#   ROOT = initiator / sender country
+#   THIS / PREV = target / receiver country (default scope)
+# Additive to mod/common/scripted_diplomatic_actions/DHGE_v220_diplo_actions.txt.
+# Reuses verified opinion modifiers from DHGE_v220_diplo_opinions.txt and DH money scripted effects.
+
+scripted_diplomatic_actions = {
+
+	# =========================================================================
+	# 1. Debt Restructuring (money transfer & fiscal relief package)
+	# =========================================================================
+	DHGE_diplo_debt_restructuring = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { ROOT = { is_embargoing = PREV } }
+			ROOT = {
+				is_subject = no
+				num_of_civilian_factories > 7
+			}
+		}
+		selectable = {
+			NOT = { has_war_with = ROOT }
+			NOT = { has_idea = DHGE_v270_idea_debt_relief }
+			ROOT = {
+				has_political_power > 19
+				check_variable = { money > 300 }
+				NOT = { has_country_flag = DHGE_v270_debt_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 20
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_debt_restructuring_send_desc
+		receive_description = DHGE_diplo_debt_restructuring_recv_desc
+
+		complete_effect = {
+			ROOT = {
+				set_temp_variable = { money_to_gain = -250 }
+				add_money_with_tooltip_effect = yes
+				set_country_flag = { flag = DHGE_v270_debt_cd_@PREV days = 365 value = 1 }
+				add_timed_idea = {
+					idea = DHGE_v270_idea_debt_creditor
+					days = 365
+				}
+			}
+			set_temp_variable = { money_to_gain = 250 }
+			add_money_with_tooltip_effect = yes
+			add_stability = 0.03
+			add_timed_idea = {
+				idea = DHGE_v270_idea_debt_relief
+				days = 365
+			}
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_econ_sphere }
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_debt_cd_@PREV days = 180 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_v270_ai_reason_base = {
+				base = 15
+			}
+			DHGE_v270_ai_reason_fiscal_need = {
+				base = 0
+				modifier = {
+					add = 35
+					check_variable = { money < 150 }
+				}
+				modifier = {
+					add = 20
+					has_war = yes
+				}
+			}
+			DHGE_v270_ai_reason_relations = {
+				base = 0
+				modifier = {
+					add = 25
+					OR = {
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+				modifier = {
+					add = 15
+					has_opinion = { target = ROOT value > 25 }
+				}
+				modifier = {
+					add = -45
+					has_opinion = { target = ROOT value < -25 }
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -30
+			modifier = {
+				add = 40
+				OR = {
+					is_in_faction_with = ROOT
+					is_subject_of = ROOT
+				}
+				check_variable = { money < 100 }
+				ROOT = {
+					is_major = yes
+					check_variable = { money > 1800 }
+					has_political_power > 140
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 2. Lease Naval / Air Base (access + docking + dockyard/fuel perk; toggle)
+	# =========================================================================
+	DHGE_diplo_lease_base = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			OR = {
+				has_country_flag = DHGE_v270_base_lease_to_@ROOT
+				AND = {
+					any_owned_state = {
+						is_coastal = yes
+						is_controlled_by = PREV
+					}
+					ROOT = {
+						is_subject = no
+						OR = {
+							is_major = yes
+							num_of_naval_factories > 3
+							num_of_factories > 19
+						}
+					}
+				}
+			}
+		}
+		selectable = {
+			if = {
+				limit = { has_country_flag = DHGE_v270_base_lease_to_@ROOT }
+				always = yes
+			}
+			else = {
+				NOT = { has_war_with = ROOT }
+				NOT = { ROOT = { is_embargoing = PREV } }
+				any_owned_state = {
+					is_coastal = yes
+					is_controlled_by = PREV
+				}
+				ROOT = {
+					has_political_power > 29
+					check_variable = { money > 200 }
+					NOT = { has_country_flag = DHGE_v270_base_lease_cd_@PREV }
+				}
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 0
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_lease_base_send_desc
+		receive_description = DHGE_diplo_lease_base_recv_desc
+
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = DHGE_v270_base_lease_to_@ROOT }
+				clr_country_flag = DHGE_v270_base_lease_to_@ROOT
+				diplomatic_relation = {
+					country = ROOT
+					relation = military_access
+					active = no
+				}
+				diplomatic_relation = {
+					country = ROOT
+					relation = docking_rights
+					active = no
+				}
+				remove_ideas = DHGE_v270_idea_base_lease_host
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_resource_pact_ended }
+				ROOT = {
+					remove_ideas = DHGE_v270_idea_base_lease_lessee
+					set_country_flag = { flag = DHGE_v270_base_lease_cd_@PREV days = 180 value = 1 }
+				}
+			}
+			else = {
+				set_country_flag = { flag = DHGE_v270_base_lease_to_@ROOT days = 730 value = 1 }
+				diplomatic_relation = {
+					country = ROOT
+					relation = military_access
+					active = yes
+				}
+				diplomatic_relation = {
+					country = ROOT
+					relation = docking_rights
+					active = yes
+				}
+				set_temp_variable = { money_to_gain = 150 }
+				add_money_with_tooltip_effect = yes
+				add_timed_idea = {
+					idea = DHGE_v270_idea_base_lease_host
+					days = 365
+				}
+				add_opinion_modifier = { target = ROOT modifier = DHGE_op_resource_pact }
+				ROOT = {
+					add_political_power = -30
+					set_temp_variable = { money_to_gain = -150 }
+					add_money_with_tooltip_effect = yes
+					add_fuel = 2500
+					add_timed_idea = {
+						idea = DHGE_v270_idea_base_lease_lessee
+						days = 365
+					}
+					set_country_flag = { flag = DHGE_v270_base_lease_cd_@PREV days = 180 value = 1 }
+				}
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_base_lease_cd_@PREV days = 180 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_v270_ai_reason_base = {
+				base = -20
+			}
+			DHGE_v270_ai_reason_terminate = {
+				base = 0
+				modifier = {
+					add = 1000
+					has_country_flag = DHGE_v270_base_lease_to_@ROOT
+				}
+			}
+			DHGE_v270_ai_reason_relations = {
+				base = 0
+				modifier = {
+					add = 80
+					is_subject_of = ROOT
+				}
+				modifier = {
+					add = 40
+					is_in_faction_with = ROOT
+				}
+				modifier = {
+					add = 20
+					has_opinion = { target = ROOT value > 35 }
+				}
+				modifier = {
+					add = -40
+					is_major = yes
+				}
+				modifier = {
+					add = -40
+					has_opinion = { target = ROOT value < -15 }
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -25
+			modifier = {
+				add = 35
+				NOT = { has_country_flag = DHGE_v270_base_lease_to_@ROOT }
+				OR = {
+					is_in_faction_with = ROOT
+					is_subject_of = ROOT
+				}
+				is_major = no
+				ROOT = {
+					is_major = yes
+					num_of_naval_factories > 8
+					check_variable = { money > 1200 }
+					has_political_power > 150
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 3. Nuclear Umbrella (tech/nuke guard + guarantee + war support)
+	# =========================================================================
+	DHGE_diplo_nuclear_umbrella = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { ROOT = { is_embargoing = PREV } }
+			ROOT = {
+				is_subject = no
+				OR = {
+					has_tech = Nuclear_Reactor_Tech
+					has_tech = Nuclear_Bomb_Tech
+					num_of_nukes > 0
+				}
+			}
+		}
+		selectable = {
+			NOT = { has_war_with = ROOT }
+			NOT = { has_country_flag = DHGE_v270_nuke_umbrella_by_@ROOT }
+			ROOT = {
+				has_political_power > 39
+				OR = {
+					has_tech = Nuclear_Bomb_Tech
+					num_of_nukes > 0
+				}
+				NOT = { has_country_flag = DHGE_v270_nuke_umb_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 40
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_nuclear_umbrella_send_desc
+		receive_description = DHGE_diplo_nuclear_umbrella_recv_desc
+
+		complete_effect = {
+			set_country_flag = { flag = DHGE_v270_nuke_umbrella_by_@ROOT days = 1095 value = 1 }
+			add_war_support = 0.05
+			add_stability = 0.03
+			add_timed_idea = {
+				idea = DHGE_v270_idea_nuclear_umbrella_host
+				days = 730
+			}
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_timed_guarantee }
+			ROOT = {
+				if = {
+					limit = {
+						NOT = { PREV = { is_guaranteed_by = ROOT } }
+						NOT = { is_in_faction_with = PREV }
+						NOT = { PREV = { is_subject_of = ROOT } }
+					}
+					diplomatic_relation = {
+						country = PREV
+						relation = guarantee
+						active = yes
+					}
+				}
+				add_timed_idea = {
+					idea = DHGE_v270_idea_nuclear_umbrella_patron
+					days = 365
+				}
+				set_country_flag = { flag = DHGE_v270_nuke_umb_cd_@PREV days = 365 value = 1 }
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_nuke_umb_cd_@PREV days = 180 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_v270_ai_reason_base = {
+				base = -10
+			}
+			DHGE_v270_ai_reason_relations = {
+				base = 0
+				modifier = {
+					add = 60
+					is_subject_of = ROOT
+				}
+				modifier = {
+					add = 40
+					is_in_faction_with = ROOT
+				}
+				modifier = {
+					add = 20
+					has_government = ROOT
+				}
+				modifier = {
+					add = 15
+					has_opinion = { target = ROOT value > 30 }
+				}
+				modifier = {
+					add = -50
+					has_opinion = { target = ROOT value < -20 }
+				}
+			}
+			DHGE_v270_ai_reason_threat = {
+				base = 0
+				modifier = {
+					add = 20
+					threat > 0.50
+				}
+				modifier = {
+					add = -40
+					num_of_nukes > 0
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -25
+			modifier = {
+				add = 35
+				is_in_faction_with = ROOT
+				is_major = no
+				num_of_nukes < 1
+				ROOT = {
+					is_major = yes
+					num_of_nukes > 0
+					has_political_power > 160
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 4. Scientist Exchange (research bonus & academic cooperation)
+	# =========================================================================
+	DHGE_diplo_scientist_exchange = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { ROOT = { is_embargoing = PREV } }
+			num_of_factories > 5
+			ROOT = {
+				num_of_factories > 5
+			}
+		}
+		selectable = {
+			NOT = { has_war_with = ROOT }
+			NOT = { has_idea = DHGE_v270_idea_scientist_exchange }
+			ROOT = {
+				has_political_power > 24
+				NOT = { has_country_flag = DHGE_v270_sci_exch_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 25
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_scientist_exchange_send_desc
+		receive_description = DHGE_diplo_scientist_exchange_recv_desc
+
+		complete_effect = {
+			add_political_power = 15
+			add_timed_idea = {
+				idea = DHGE_v270_idea_scientist_exchange
+				days = 270
+			}
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_military_mission }
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_sci_exch_cd_@PREV days = 365 value = 1 }
+				add_timed_idea = {
+					idea = DHGE_v270_idea_scientist_exchange
+					days = 270
+				}
+				add_tech_bonus = {
+					name = DHGE_diplo_scientist_exchange_bonus
+					bonus = 0.35
+					uses = 1
+					category = electronics
+					category = industry
+				}
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_sci_exch_cd_@PREV days = 180 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_v270_ai_reason_base = {
+				base = -5
+			}
+			DHGE_v270_ai_reason_relations = {
+				base = 0
+				modifier = {
+					add = 35
+					is_in_faction_with = ROOT
+				}
+				modifier = {
+					add = 20
+					has_government = ROOT
+				}
+				modifier = {
+					add = 20
+					has_opinion = { target = ROOT value > 25 }
+				}
+				modifier = {
+					add = -45
+					has_opinion = { target = ROOT value < -20 }
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -20
+			modifier = {
+				add = 30
+				is_in_faction_with = ROOT
+				num_of_factories > 18
+				ROOT = {
+					has_political_power > 140
+					NOT = { has_idea = DHGE_v270_idea_scientist_exchange }
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 5. Coal-Oil Swap (strategic fuel/coal barter using HOI4 1.20 coal)
+	# =========================================================================
+	DHGE_diplo_coal_oil_swap = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { ROOT = { is_embargoing = PREV } }
+			OR = {
+				AND = {
+					any_owned_state = {
+						is_controlled_by = PREV
+						has_resources_amount = { resource = oil amount > 5 }
+					}
+					ROOT = {
+						any_owned_state = {
+							is_controlled_by = ROOT
+							has_resources_amount = { resource = coal amount > 5 }
+						}
+					}
+				}
+				AND = {
+					any_owned_state = {
+						is_controlled_by = PREV
+						has_resources_amount = { resource = coal amount > 5 }
+					}
+					ROOT = {
+						any_owned_state = {
+							is_controlled_by = ROOT
+							has_resources_amount = { resource = oil amount > 5 }
+						}
+					}
+				}
+			}
+		}
+		selectable = {
+			NOT = { has_war_with = ROOT }
+			NOT = { has_idea = DHGE_v270_idea_swap_oil_import }
+			NOT = { has_idea = DHGE_v270_idea_swap_coal_import }
+			ROOT = {
+				has_political_power > 19
+				NOT = { has_idea = DHGE_v270_idea_swap_oil_import }
+				NOT = { has_idea = DHGE_v270_idea_swap_coal_import }
+				NOT = { has_country_flag = DHGE_v270_coal_oil_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 20
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_coal_oil_swap_send_desc
+		receive_description = DHGE_diplo_coal_oil_swap_recv_desc
+
+		complete_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_controlled_by = PREV
+						has_resources_amount = { resource = oil amount > 5 }
+					}
+					ROOT = {
+						any_owned_state = {
+							is_controlled_by = ROOT
+							has_resources_amount = { resource = coal amount > 5 }
+						}
+					}
+				}
+				add_timed_idea = {
+					idea = DHGE_v270_idea_swap_coal_import
+					days = 365
+				}
+				ROOT = {
+					add_fuel = 4000
+					add_timed_idea = {
+						idea = DHGE_v270_idea_swap_oil_import
+						days = 365
+					}
+				}
+			}
+			else = {
+				add_fuel = 4000
+				add_timed_idea = {
+					idea = DHGE_v270_idea_swap_oil_import
+					days = 365
+				}
+				ROOT = {
+					add_timed_idea = {
+						idea = DHGE_v270_idea_swap_coal_import
+						days = 365
+					}
+				}
+			}
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_resource_pact }
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_coal_oil_cd_@PREV days = 365 value = 1 }
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_coal_oil_cd_@PREV days = 180 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_v270_ai_reason_base = {
+				base = 5
+			}
+			DHGE_v270_ai_reason_relations = {
+				base = 0
+				modifier = {
+					add = 30
+					is_in_faction_with = ROOT
+				}
+				modifier = {
+					add = 20
+					has_opinion = { target = ROOT value > 15 }
+				}
+				modifier = {
+					add = -40
+					has_opinion = { target = ROOT value < -25 }
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -25
+			modifier = {
+				add = 35
+				has_opinion = { target = ROOT value > 20 }
+				ROOT = {
+					has_political_power > 130
+					fuel_ratio < 0.65
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 6. Major Power Ceasefire Mediation (dispatches peace-talk event chain)
+	# =========================================================================
+	DHGE_diplo_ceasefire_mediation = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			has_war = yes
+			is_subject = no
+			NOT = { has_war_with = ROOT }
+			ROOT = {
+				is_major = yes
+				has_war = no
+				is_subject = no
+			}
+		}
+		selectable = {
+			has_war = yes
+			NOT = { has_war_with = ROOT }
+			NOT = { has_country_flag = DHGE_v270_mediation_active }
+			ROOT = {
+				has_political_power > 34
+				has_war = no
+				NOT = { has_country_flag = DHGE_v270_mediate_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = no
+		cost = 35
+		show_acceptance_on_action_button = no
+		icon = 1
+		send_description = DHGE_diplo_ceasefire_mediation_send_desc
+
+		complete_effect = {
+			set_country_flag = { flag = DHGE_v270_mediation_active days = 90 value = 1 }
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_mediate_cd_@PREV days = 365 value = 1 }
+				save_event_target_as = DHGE_v270_mediator_nation
+			}
+			country_event = { id = DHGE_v270_conf.200 days = 2 }
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_crisis_mediation }
+		}
+
+		ai_desire = {
+			base = -35
+			modifier = {
+				add = 40
+				surrender_progress > 0.20
+				is_major = no
+				has_opinion = { target = ROOT value > 25 }
+				ROOT = {
+					is_major = yes
+					has_war = no
+					has_government = democratic
+					has_political_power > 180
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 7. Covert Financial Aid (money -> recipient PP & stability)
+	# =========================================================================
+	DHGE_diplo_covert_financial_aid = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			ROOT = {
+				is_subject = no
+				num_of_factories > 9
+			}
+		}
+		selectable = {
+			NOT = { has_war_with = ROOT }
+			NOT = { has_idea = DHGE_v270_idea_covert_subsidy }
+			ROOT = {
+				has_political_power > 19
+				command_power > 9
+				check_variable = { money > 200 }
+				NOT = { has_country_flag = DHGE_v270_covert_aid_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = no
+		cost = 20
+		show_acceptance_on_action_button = no
+		icon = 1
+		send_description = DHGE_diplo_covert_financial_aid_send_desc
+
+		complete_effect = {
+			ROOT = {
+				add_command_power = -10
+				set_temp_variable = { money_to_gain = -150 }
+				add_money_with_tooltip_effect = yes
+				set_country_flag = { flag = DHGE_v270_covert_aid_cd_@PREV days = 180 value = 1 }
+			}
+			set_temp_variable = { money_to_gain = 100 }
+			add_money_with_tooltip_effect = yes
+			add_political_power = 35
+			add_stability = 0.04
+			add_timed_idea = {
+				idea = DHGE_v270_idea_covert_subsidy
+				days = 180
+			}
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_proxy_aid }
+		}
+
+		ai_desire = {
+			base = -30
+			modifier = {
+				add = 35
+				has_government = ROOT
+				has_stability < 0.55
+				has_opinion = { target = ROOT value > 20 }
+				ROOT = {
+					is_major = yes
+					check_variable = { money > 1500 }
+					has_political_power > 150
+					command_power > 30
+				}
+			}
+		}
+	}
+
+	# =========================================================================
+	# 8. Joint Military Exercise (army / navy / air XP & staff coordination)
+	# =========================================================================
+	DHGE_diplo_joint_exercise = {
+		allowed = { always = yes }
+		visible = {
+			NOT = { tag = ROOT }
+			NOT = { has_war_with = ROOT }
+			NOT = { ROOT = { is_embargoing = PREV } }
+			OR = {
+				is_in_faction_with = ROOT
+				is_subject_of = ROOT
+				is_guaranteed_by = ROOT
+				has_opinion = { target = ROOT value > 15 }
+			}
+		}
+		selectable = {
+			has_war = no
+			NOT = { has_idea = DHGE_v270_idea_joint_exercises }
+			ROOT = {
+				has_war = no
+				has_political_power > 14
+				command_power > 14
+				NOT = { has_country_flag = DHGE_v270_joint_ex_cd_@PREV }
+			}
+		}
+
+		requires_acceptance = yes
+		cost = 15
+		show_acceptance_on_action_button = yes
+		icon = 1
+		send_description = DHGE_diplo_joint_exercise_send_desc
+		receive_description = DHGE_diplo_joint_exercise_recv_desc
+
+		complete_effect = {
+			army_experience = 18
+			air_experience = 10
+			if = {
+				limit = {
+					any_owned_state = { is_coastal = yes }
+				}
+				navy_experience = 10
+			}
+			add_timed_idea = {
+				idea = DHGE_v270_idea_joint_exercises
+				days = 180
+			}
+			add_opinion_modifier = { target = ROOT modifier = DHGE_op_military_mission }
+			ROOT = {
+				add_command_power = -15
+				army_experience = 18
+				air_experience = 10
+				if = {
+					limit = {
+						any_owned_state = { is_coastal = yes }
+					}
+					navy_experience = 10
+				}
+				add_timed_idea = {
+					idea = DHGE_v270_idea_joint_exercises
+					days = 180
+				}
+				set_country_flag = { flag = DHGE_v270_joint_ex_cd_@PREV days = 270 value = 1 }
+			}
+		}
+
+		reject_effect = {
+			ROOT = {
+				set_country_flag = { flag = DHGE_v270_joint_ex_cd_@PREV days = 120 value = 1 }
+			}
+		}
+
+		ai_acceptance = {
+			DHGE_v270_ai_reason_base = {
+				base = 5
+			}
+			DHGE_v270_ai_reason_relations = {
+				base = 0
+				modifier = {
+					add = 45
+					is_subject_of = ROOT
+				}
+				modifier = {
+					add = 35
+					is_in_faction_with = ROOT
+				}
+				modifier = {
+					add = 20
+					has_opinion = { target = ROOT value > 30 }
+				}
+				modifier = {
+					add = -40
+					has_opinion = { target = ROOT value < -15 }
+				}
+			}
+		}
+
+		ai_desire = {
+			base = -25
+			modifier = {
+				add = 35
+				is_in_faction_with = ROOT
+				has_war = no
+				ROOT = {
+					has_war = no
+					has_political_power > 120
+					command_power > 40
+					NOT = { has_idea = DHGE_v270_idea_joint_exercises }
+				}
+			}
+		}
+	}
+}

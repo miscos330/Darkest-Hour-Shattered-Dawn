@@ -1,0 +1,214 @@
+# Darkest Hour: Shattered Dawn v2.7.0 — Master Preset Startup & UI Dirty-Flag On-Actions
+# Strictly event-driven (on_startup, on_war, on_peaceconference_ended) — ZERO on_daily / on_weekly / on_monthly polling!
+
+on_actions = {
+	on_startup = {
+		effect = {
+			# 1. Initialize v2.7.0 player SGUI dirty flags so first-frame labels never display raw keys
+			every_country = {
+				limit = { is_ai = no }
+				set_variable = { DHGE_twr_open = 0 }
+				set_variable = { DHGE_twr_dirty = 1 }
+				if = {
+					limit = { NOT = { check_variable = { DHGE_stt_dirty > 0 } } }
+					set_variable = { DHGE_stt_dirty = 1 }
+				}
+			}
+
+			# 2. Singleton Day-1 application of DHGE_MASTER_PRESET (no-op when CUSTOM is chosen)
+			random_country = {
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_v270_preset_applied } }
+					set_global_flag = DHGE_v270_preset_applied
+					set_variable = { global.DHGE_v270_preset_id = 0 }
+
+					if = {
+						limit = {
+							has_game_rule = {
+								rule = DHGE_MASTER_PRESET
+								option = HISTORICAL
+							}
+						}
+						set_global_flag = DHGE_preset_historical
+						set_variable = { global.DHGE_v270_preset_id = 1 }
+					}
+					else_if = {
+						limit = {
+							has_game_rule = {
+								rule = DHGE_MASTER_PRESET
+								option = CHAOTIC_ALT
+							}
+						}
+						set_global_flag = DHGE_preset_chaotic
+						set_global_flag = DHGE_preset_alt_weights
+						set_variable = { global.DHGE_v270_preset_id = 2 }
+					}
+					else_if = {
+						limit = {
+							has_game_rule = {
+								rule = DHGE_MASTER_PRESET
+								option = ULTRA_FAST_LATE
+							}
+						}
+						set_global_flag = DHGE_preset_ultra_fast
+						set_global_flag = DHGE_perf_fast_late_flag
+						set_variable = { global.DHGE_v270_preset_id = 3 }
+						# Gently optimize isolated 1-state micro-minors with <4 factories outside major war theaters
+						every_country = {
+							limit = {
+								is_ai = yes
+								is_major = no
+								is_subject = no
+								is_in_faction = no
+								has_war = no
+								check_variable = { num_owned_states > 0 }
+								check_variable = { num_owned_states < 2 }
+								num_of_factories < 4
+								NOT = { has_country_flag = DH_Country_Optimised }
+								NOT = {
+									tag = GER
+									tag = ENG
+									tag = FRA
+									tag = USA
+									tag = SOV
+									tag = JAP
+									tag = ITA
+									tag = CHI
+									tag = PRC
+									tag = MAN
+									tag = POL
+									tag = SPA
+									tag = SPR
+									tag = AUS
+									tag = CZE
+									tag = HUN
+									tag = ROM
+									tag = BUL
+									tag = YUG
+									tag = GRE
+									tag = TUR
+									tag = FIN
+									tag = NOR
+									tag = SWE
+									tag = DEN
+									tag = HOL
+									tag = BEL
+									tag = LUX
+									tag = SWI
+									tag = ALB
+									tag = LIT
+									tag = LAT
+									tag = EST
+									tag = POR
+									tag = IRE
+									tag = ETH
+									tag = SIA
+									tag = PHI
+									tag = SHX
+									tag = GXC
+									tag = YUN
+									tag = XSM
+									tag = SIK
+									tag = MON
+									tag = TAN
+									tag = TIB
+								}
+							}
+							set_country_flag = DH_Country_Optimised
+						}
+					}
+					else_if = {
+						limit = {
+							has_game_rule = {
+								rule = DHGE_MASTER_PRESET
+								option = HARDCORE
+							}
+						}
+						set_global_flag = DHGE_preset_hardcore
+						set_variable = { global.DHGE_v270_preset_id = 4 }
+						# Grant modest economy and production pacing buff to AI majors only
+						every_country = {
+							limit = {
+								is_ai = yes
+								is_major = yes
+								check_variable = { num_owned_states > 0 }
+								NOT = { has_idea = DHGE_v270_hardcore_ai_buff }
+							}
+							add_ideas = DHGE_v270_hardcore_ai_buff
+						}
+					}
+					else_if = {
+						limit = {
+							has_game_rule = {
+								rule = DHGE_MASTER_PRESET
+								option = AXIS_CW
+							}
+						}
+						set_global_flag = DHGE_preset_axis_cw
+						set_variable = { global.DHGE_v270_preset_id = 5 }
+						# Wire Act II tripolar Cold War jumpstart unless user explicitly disabled Act II
+						if = {
+							limit = {
+								NOT = {
+									has_game_rule = {
+										rule = DHGE_ACT2_SCENARIO
+										option = DISABLED
+									}
+								}
+								NOT = { has_global_flag = DHGE_act2_jumpstart }
+								GER = { check_variable = { num_owned_states > 0 } }
+							}
+							set_global_flag = DHGE_act2_jumpstart
+							set_global_flag = DHGE_act2_tripolar
+							GER = { country_event = { id = DHGE_act2.10 days = 1 } }
+						}
+					}
+					else_if = {
+						limit = {
+							has_game_rule = {
+								rule = DHGE_MASTER_PRESET
+								option = YALTA_CW
+							}
+						}
+						set_global_flag = DHGE_preset_yalta_cw
+						set_variable = { global.DHGE_v270_preset_id = 6 }
+						# Wire Act II bipolar Yalta Cold War jumpstart unless user explicitly disabled Act II
+						if = {
+							limit = {
+								NOT = {
+									has_game_rule = {
+										rule = DHGE_ACT2_SCENARIO
+										option = DISABLED
+									}
+								}
+								NOT = { has_global_flag = DHGE_act2_jumpstart }
+								GER = { check_variable = { num_owned_states > 0 } }
+							}
+							set_global_flag = DHGE_act2_jumpstart
+							set_global_flag = DHGE_act2_bipolar
+							GER = { country_event = { id = DHGE_act2.11 days = 1 } }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	on_war = {
+		effect = {
+			if = {
+				limit = { is_ai = no }
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+		}
+	}
+
+	on_peaceconference_ended = {
+		effect = {
+			every_country = {
+				limit = { is_ai = no }
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+		}
+	}
+}

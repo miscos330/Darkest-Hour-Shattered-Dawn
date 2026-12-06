@@ -112,6 +112,27 @@ V21_OVERHAUL_TREES = {
     "DHGE_dominions_focus.txt",
     "DHGE_shared_nordic.txt",
     "DHGE_shared_commonwealth.txt",
+    # v2.7.0: Americas (4 Tier 2A/2B + 4 new Tier 2C + latam regional + shared_pan_american = 10)
+    #         + MENA/Colonial (3 Tier 2B + 3 new Tier 2C + mena_africa regional + shared_mena_oil = 8;
+    #           DHGE_shared_colonial_modules.txt is already registered above) -> 67 total
+    "DHGE_bra_focus.txt",
+    "DHGE_arg_focus.txt",
+    "DHGE_mex_focus.txt",
+    "DHGE_chl_focus.txt",
+    "DHGE_col_focus.txt",
+    "DHGE_pru_focus.txt",
+    "DHGE_ven_focus.txt",
+    "DHGE_cub_focus.txt",
+    "DHGE_latam_focus.txt",
+    "DHGE_shared_pan_american.txt",
+    "DHGE_per_focus.txt",
+    "DHGE_egy_focus.txt",
+    "DHGE_eth_focus.txt",
+    "DHGE_irq_focus.txt",
+    "DHGE_sau_focus.txt",
+    "DHGE_afg_focus.txt",
+    "DHGE_mena_africa_focus.txt",
+    "DHGE_shared_mena_oil.txt",
 }
 V22_ZERO_SHORT_TREES = V21_OVERHAUL_TREES - {"DHGE_china_collab_focus.txt"}
 MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
@@ -137,9 +158,11 @@ SGUI_V220_STRICT_FILES = frozenset(
         # v2.6.0 World Almanac, HoG badge & War-End banner strict dirty-guard GUIs
         "DHGE_almanac_gui.txt",
         "DHGE_hog_and_warend_gui.txt",
+        # v2.7.0 Theater War Room strict dirty-guard GUI
+        "DHGE_theater_warroom_gui.txt",
     }
 )
-SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v260_", "DHGE_v300_")
+SGUI_V220_STRICT_PREFIXES = ("DHGE_v220_", "DHGE_v230_", "DHGE_v240_", "DHGE_v250_", "DHGE_v260_", "DHGE_v270_", "DHGE_v300_")
 STATE_DYNMOD_STRICT_FILES = frozenset(
     {
         "DHGE_annexation_modifiers.txt",
@@ -154,6 +177,10 @@ STATE_DYNMOD_STRICT_FILES = frozenset(
         "DHGE_v260_compliance_dynmod.txt",
         "DHGE_v260_cw_dynmod.txt",
         "DHGE_v260_wnord_dynmod.txt",
+        # v2.7.0 dynamic modifiers (16 Americas + 7 MENA + 75 Landmarks = 98, all with remove_trigger)
+        "DHGE_v270_amer_dynmod.txt",
+        "DHGE_v270_mena_dynmod.txt",
+        "DHGE_v270_landmarks_dynmod.txt",
     }
 )
 ALLOWED_REPLACE_LOC_PATHS = {
@@ -3391,6 +3418,10 @@ def check_mod(
     #       DHGE decisions, and War Room scripted_trigger overrides (v2.5.1 CTD regression guard).
     errors.extend(check_meta_triggers(mod_dir))
 
+    # 8g-10. [act2-no-ger-singleton]: AST guard forbidding active `on_monthly_GER` or `on_weekly_GER`
+    #        in `common/on_actions/DHGE_act2*_on_actions.txt` (P0-4 v2.7.0 singleton dispatcher regression guard).
+    errors.extend(check_act2_no_ger_singleton(mod_dir))
+
     return {
         "ok": len(errors) == 0,
         "errors": errors,
@@ -3429,6 +3460,7 @@ META_TRIGGER_EXACT_WAR_ROOM = (
     "common/scripted_triggers/_War_Room_scripted_triggers.txt",
     "common/scripted_triggers/_War_Room_Operations_Spy_Operations_scripted_triggers.txt",
 )
+ACT2_FORBIDDEN_GER_SINGLETON_HOOKS = frozenset({"on_monthly_GER", "on_weekly_GER"})
 
 
 def check_ideology_tokens(mod_dir: Path) -> list[str]:
@@ -3532,6 +3564,29 @@ def check_meta_triggers(mod_dir: Path) -> list[str]:
             code = line.split("#", 1)[0]
             if RE_META_TRIGGER.search(code):
                 errors.append(f"[meta-trigger-guard] {rel}:{lineno}: forbidden 'meta_trigger' (multi-thread CTD risk)")
+    return errors
+
+
+def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
+    """AST guard: reject any active `on_monthly_GER` or `on_weekly_GER` inside `common/on_actions/DHGE_act2*_on_actions.txt`."""
+    errors: list[str] = []
+    oa_dir = mod_dir / "common" / "on_actions"
+    if not oa_dir.is_dir():
+        return errors
+
+    def _walk(nodes: list, rel: str) -> None:
+        for node in nodes:
+            if node.key in ACT2_FORBIDDEN_GER_SINGLETON_HOOKS:
+                errors.append(
+                    f"[act2-no-ger-singleton] {rel}:{node.line}: forbidden '{node.key}' "
+                    "(use global mutexed on_monthly/on_weekly singleton dispatcher instead of GER-bound hook)"
+                )
+            if isinstance(node.value, list):
+                _walk(node.value, rel)
+
+    for fp in sorted(oa_dir.glob("DHGE_act2*_on_actions.txt")):
+        rel = rel_posix(fp, mod_dir)
+        _walk(parse_file(fp), rel)
     return errors
 
 

@@ -1,0 +1,395 @@
+# Darkest Hour: Shattered Dawn v2.7.0 — Theater War-Room & State Transfer Ally-Core Effects
+# Strictly click-triggered (ZERO on_daily / on_weekly / on_monthly hooks).
+# All diagnostic logs kept here (outside scripted_gui effects per [gui-log] rule).
+# All map mode refreshes use `force_update_map_mode = { mapmode = <id> }`.
+
+# =====================================================================
+# 1. Theater War-Room Lazy Click-Sampled Snapshot & Cleanup
+# =====================================================================
+DHGE_v270_twr_clear_arrays_effect = {
+	clear_array = DHGE_twr_enemy_tags
+	clear_variable = DHGE_twr_pick
+}
+
+DHGE_v270_twr_sample_snapshot_effect = {
+	DHGE_v270_twr_clear_arrays_effect = yes
+
+	set_variable = { DHGE_twr_enemy_count = 0 }
+	set_variable = { DHGE_twr_enemy_majors = 0 }
+	set_variable = { DHGE_twr_enemy_divs = 0 }
+	set_variable = { DHGE_twr_enemy_cap_count = 0 }
+	set_variable = { DHGE_twr_ally_war_count = 0 }
+	set_variable = { DHGE_twr_occ_states = 0 }
+
+	# Snapshot own live stockpile, losses & surrender progress
+	set_variable = { DHGE_twr_coal_net = resource@coal }
+	set_variable = { DHGE_twr_steel_net = resource@steel }
+	set_variable = { DHGE_twr_oil_net = resource@oil }
+	set_variable = { DHGE_twr_casualties_k = casualties_k }
+	set_variable = { DHGE_twr_surr_pct = surrender_progress }
+	multiply_variable = { DHGE_twr_surr_pct = 100 }
+	round_variable = DHGE_twr_surr_pct
+
+	# Count occupied enemy states currently held by player
+	every_controlled_state = {
+		limit = {
+			NOT = { is_owned_by = PREV }
+			owner = { has_war_with = ROOT }
+		}
+		ROOT = { add_to_variable = { DHGE_twr_occ_states = 1 } }
+	}
+
+	# Count active faction allies at war
+	if = {
+		limit = { is_in_faction = yes }
+		every_allied_country = {
+			limit = {
+				exists = yes
+				has_war = yes
+			}
+			ROOT = { add_to_variable = { DHGE_twr_ally_war_count = 1 } }
+		}
+	}
+
+	# Aggregate hostile powers
+	if = {
+		limit = { has_war = yes }
+		every_enemy_country = {
+			limit = { exists = yes }
+			ROOT = {
+				add_to_variable = { DHGE_twr_enemy_count = 1 }
+				add_to_variable = { DHGE_twr_enemy_divs = PREV.num_divisions }
+			}
+			if = {
+				limit = { is_major = yes }
+				ROOT = { add_to_variable = { DHGE_twr_enemy_majors = 1 } }
+			}
+			if = {
+				limit = { has_capitulated = yes }
+				ROOT = { add_to_variable = { DHGE_twr_enemy_cap_count = 1 } }
+			}
+		}
+
+		# Top-4 priority hostile powers (majors weighted +10000, non-capitulated weighted +2000)
+		set_temp_variable = { DHGE_twr_slot = 0 }
+		while_loop_effect = {
+			limit = { check_variable = { DHGE_twr_slot < 4 } }
+			set_variable = { DHGE_twr_pick = 0 }
+			set_temp_variable = { DHGE_twr_best_sc = -1 }
+			every_enemy_country = {
+				limit = {
+					exists = yes
+					NOT = { is_in_array = { ROOT.DHGE_twr_enemy_tags = THIS } }
+				}
+				set_temp_variable = { DHGE_twr_sc = num_divisions }
+				add_to_temp_variable = { DHGE_twr_sc = num_of_factories }
+				if = {
+					limit = { is_major = yes }
+					add_to_temp_variable = { DHGE_twr_sc = 10000 }
+				}
+				if = {
+					limit = { has_capitulated = no }
+					add_to_temp_variable = { DHGE_twr_sc = 2000 }
+				}
+				if = {
+					limit = { check_variable = { DHGE_twr_sc > DHGE_twr_best_sc } }
+					set_temp_variable = { DHGE_twr_best_sc = DHGE_twr_sc }
+					ROOT = { set_variable = { DHGE_twr_pick = PREV.id } }
+				}
+			}
+			if = {
+				limit = { NOT = { check_variable = { DHGE_twr_pick = 0 } } }
+				var:DHGE_twr_pick = {
+					add_to_array = { ROOT.DHGE_twr_enemy_tags = THIS }
+				}
+				add_to_temp_variable = { DHGE_twr_slot = 1 }
+			}
+			else = {
+				set_temp_variable = { DHGE_twr_slot = 4 }
+			}
+		}
+		clear_variable = DHGE_twr_pick
+	}
+}
+
+# =====================================================================
+# 2. State Transfer Tool v2.7.0 — Return Ally Cores / Restore Pre-War Borders
+#    Runs in country scope (ROOT = player).
+# =====================================================================
+DHGE_v270_stt_log_return_effect = {
+	log = "DHGE_STT_TRANSFER action=return_ally_core actor=[ROOT.GetTag] to=[THIS.GetTag] state=[PREV.GetID] date=[GetDateText]"
+}
+
+DHGE_v270_stt_log_return_ctrl_effect = {
+	log = "DHGE_STT_TRANSFER action=return_ally_occupation actor=[ROOT.GetTag] to=[THIS.GetTag] state=[PREV.GetID] date=[GetDateText]"
+}
+
+# Helper in STATE scope: sets temp var DHGE_stt_ally_pick to best allied core holder (0 if none)
+# Handles both owned non-core transfers and wartime occupied control returns.
+DHGE_v270_stt_count_ally_cores_effect = {
+	set_variable = { DHGE_stt_return_preview_cnt = 0 }
+	if = {
+		limit = {
+			check_variable = {
+				var = DHGE_stt_marked_states^num
+				value = 0
+				compare = greater_than
+			}
+		}
+		for_each_scope_loop = {
+			array = DHGE_stt_marked_states
+			if = {
+				limit = {
+					NOT = { has_state_flag = DHGE_stt_cd }
+					NOT = { is_core_of = ROOT }
+				}
+				set_temp_variable = { DHGE_stt_st_owner = owner.id }
+				if = {
+					limit = {
+						owner = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+							}
+						}
+						controller = {
+							OR = {
+								tag = ROOT
+								is_subject_of = ROOT
+								is_in_faction_with = ROOT
+							}
+						}
+						OR = {
+							is_capital = no
+							is_owned_by = ROOT
+						}
+						any_of_scopes = {
+							array = core_countries
+							exists = yes
+							NOT = { tag = ROOT }
+							NOT = { tag = var:DHGE_stt_st_owner }
+							OR = {
+								is_in_faction_with = ROOT
+								is_subject_of = ROOT
+							}
+						}
+					}
+					ROOT = { add_to_variable = { DHGE_stt_return_preview_cnt = 1 } }
+				}
+				else_if = {
+					limit = {
+						is_controlled_by = ROOT
+						NOT = { is_owned_by = ROOT }
+						owner = { has_war_with = ROOT }
+						any_of_scopes = {
+							array = core_countries
+							exists = yes
+							NOT = { tag = ROOT }
+							is_in_faction_with = ROOT
+							has_war_with = var:DHGE_stt_st_owner
+						}
+					}
+					ROOT = { add_to_variable = { DHGE_stt_return_preview_cnt = 1 } }
+				}
+			}
+		}
+	}
+	else = {
+		every_owned_state = {
+			limit = {
+				NOT = { has_state_flag = DHGE_stt_cd }
+				NOT = { is_core_of = ROOT }
+				controller = {
+					OR = {
+						tag = ROOT
+						is_subject_of = ROOT
+						is_in_faction_with = ROOT
+					}
+				}
+				any_of_scopes = {
+					array = core_countries
+					exists = yes
+					NOT = { tag = ROOT }
+					OR = {
+						is_in_faction_with = ROOT
+						is_subject_of = ROOT
+					}
+				}
+			}
+			ROOT = { add_to_variable = { DHGE_stt_return_preview_cnt = 1 } }
+		}
+		every_controlled_state = {
+			limit = {
+				NOT = { has_state_flag = DHGE_stt_cd }
+				NOT = { is_owned_by = ROOT }
+				NOT = { is_core_of = ROOT }
+				owner = { has_war_with = ROOT }
+			}
+			set_temp_variable = { DHGE_stt_st_owner = owner.id }
+			if = {
+				limit = {
+					any_of_scopes = {
+						array = core_countries
+						exists = yes
+						NOT = { tag = ROOT }
+						is_in_faction_with = ROOT
+						has_war_with = var:DHGE_stt_st_owner
+					}
+				}
+				ROOT = { add_to_variable = { DHGE_stt_return_preview_cnt = 1 } }
+			}
+		}
+	}
+}
+
+# Helper run in STATE scope to execute a single state's return to its first eligible allied core holder
+DHGE_v270_stt_try_return_single_state_effect = {
+	if = {
+		limit = {
+			NOT = { has_state_flag = DHGE_stt_cd }
+			NOT = { is_core_of = ROOT }
+		}
+		set_temp_variable = { DHGE_stt_st_owner = owner.id }
+		set_temp_variable = { DHGE_stt_ally_pick = 0 }
+
+		# Case A: Owned by player (or player's subject) -> transfer ownership to allied/subject core holder
+		if = {
+			limit = {
+				owner = {
+					OR = {
+						tag = ROOT
+						is_subject_of = ROOT
+					}
+				}
+				controller = {
+					OR = {
+						tag = ROOT
+						is_subject_of = ROOT
+						is_in_faction_with = ROOT
+					}
+				}
+				OR = {
+					is_capital = no
+					is_owned_by = ROOT
+				}
+			}
+			for_each_scope_loop = {
+				array = core_countries
+				if = {
+					limit = {
+						check_variable = { DHGE_stt_ally_pick = 0 }
+						exists = yes
+						NOT = { tag = ROOT }
+						NOT = { tag = var:DHGE_stt_st_owner }
+						OR = {
+							is_in_faction_with = ROOT
+							is_subject_of = ROOT
+						}
+					}
+					set_temp_variable = { DHGE_stt_ally_pick = THIS.id }
+				}
+			}
+			if = {
+				limit = { NOT = { check_variable = { DHGE_stt_ally_pick = 0 } } }
+				if = {
+					limit = { has_state_flag = DHGE_stt_rr_active }
+					owner = { remove_resource_rights = PREV }
+					clr_state_flag = DHGE_stt_rr_active
+				}
+				var:DHGE_stt_ally_pick = {
+					transfer_state = PREV
+				}
+				set_state_flag = {
+					flag = DHGE_stt_cd
+					value = 1
+					days = 45
+				}
+				var:DHGE_stt_ally_pick = {
+					DHGE_v270_stt_log_return_effect = yes
+				}
+				add_to_temp_variable = { DHGE_stt_returned_total = 1 }
+			}
+		}
+		# Case B: Wartime occupation held by player -> hand control back to allied co-belligerent core holder
+		else_if = {
+			limit = {
+				is_controlled_by = ROOT
+				NOT = { is_owned_by = ROOT }
+				owner = { has_war_with = ROOT }
+			}
+			for_each_scope_loop = {
+				array = core_countries
+				if = {
+					limit = {
+						check_variable = { DHGE_stt_ally_pick = 0 }
+						exists = yes
+						NOT = { tag = ROOT }
+						is_in_faction_with = ROOT
+						has_war_with = var:DHGE_stt_st_owner
+					}
+					set_temp_variable = { DHGE_stt_ally_pick = THIS.id }
+				}
+			}
+			if = {
+				limit = { NOT = { check_variable = { DHGE_stt_ally_pick = 0 } } }
+				var:DHGE_stt_ally_pick = {
+					set_state_controller = PREV
+				}
+				set_state_flag = {
+					flag = DHGE_stt_cd
+					value = 1
+					days = 45
+				}
+				var:DHGE_stt_ally_pick = {
+					DHGE_v270_stt_log_return_ctrl_effect = yes
+				}
+				add_to_temp_variable = { DHGE_stt_returned_total = 1 }
+			}
+		}
+	}
+}
+
+DHGE_v270_stt_return_ally_cores_effect = {
+	set_temp_variable = { DHGE_stt_returned_total = 0 }
+	if = {
+		limit = {
+			check_variable = {
+				var = DHGE_stt_marked_states^num
+				value = 0
+				compare = greater_than
+			}
+		}
+		for_each_scope_loop = {
+			array = DHGE_stt_marked_states
+			clr_state_flag = DHGE_stt_marked
+			DHGE_v270_stt_try_return_single_state_effect = yes
+		}
+		clear_array = DHGE_stt_marked_states
+	}
+	else = {
+		every_owned_state = {
+			limit = {
+				NOT = { has_state_flag = DHGE_stt_cd }
+				NOT = { is_core_of = ROOT }
+			}
+			DHGE_v270_stt_try_return_single_state_effect = yes
+		}
+		every_controlled_state = {
+			limit = {
+				NOT = { has_state_flag = DHGE_stt_cd }
+				NOT = { is_owned_by = ROOT }
+				NOT = { is_core_of = ROOT }
+				owner = { has_war_with = ROOT }
+			}
+			DHGE_v270_stt_try_return_single_state_effect = yes
+		}
+	}
+
+	set_variable = { DHGE_stt_return_preview_cnt = 0 }
+	if = {
+		limit = { check_variable = { DHGE_stt_returned_total > 0 } }
+		DHGE_update_overextension_effect = yes
+		force_update_map_mode = { mapmode = DHGE_overext_loyalty }
+		force_update_map_mode = { mapmode = DHGE_core_claim_map_mode }
+	}
+}

@@ -1,0 +1,261 @@
+# Darkest Hour: Shattered Dawn (v2.7.0) — Multilateral International Conferences Singleton Dispatcher
+# STRICT GUARDRAILS:
+#   - ZERO on_daily hooks! ZERO mean_time_to_happen (MTTH)!
+#   - Single 25-day global_flag mutex (DHGE_v270_conf_month_lock) ensures evaluation at most ONCE per month globally.
+#   - Short-circuits immediately after 1956.3.1 (zero late-game overhead).
+#   - Shares one-shot global flags with manual decisions in DHGE_v270_conferences_decisions.txt.
+
+on_actions = {
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v270_conf_month_lock }
+					date < 1956.3.1
+				}
+				set_global_flag = {
+					flag = DHGE_v270_conf_month_lock
+					value = 1
+					days = 25
+				}
+
+				# --- Bucket 1: Interwar Conferences (1933-1936) ---
+				if = {
+					limit = { date < 1936.3.1 }
+					# 1. London Economic Conference (June 1933)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_01_london }
+							date > 1933.5.25
+							date < 1934.3.1
+							ENG = { exists = yes has_capitulated = no has_war = no }
+						}
+						set_global_flag = DHGE_v270_conf_01_london
+						ENG = { country_event = { id = DHGE_v270_conf.1 days = 8 } }
+					}
+					# 2. Stresa Front Conference (April 1935)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_02_stresa }
+							date > 1935.3.25
+							date < 1935.12.1
+							ITA = {
+								exists = yes
+								has_capitulated = no
+								NOT = { has_war_with = FRA }
+								NOT = { has_war_with = ENG }
+							}
+							FRA = { exists = yes has_capitulated = no }
+							ENG = { exists = yes has_capitulated = no }
+						}
+						set_global_flag = DHGE_v270_conf_02_stresa
+						ITA = { country_event = { id = DHGE_v270_conf.11 days = 10 } }
+					}
+				}
+
+				# --- Bucket 2: Eve & Early War Conferences (1939-1942) ---
+				if = {
+					limit = {
+						date > 1939.1.1
+						date < 1942.9.1
+					}
+					# 3. Pact of Steel Summit (May 1939)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_03_pact_steel }
+							date > 1939.4.25
+							date < 1940.1.1
+							GER = {
+								exists = yes
+								has_capitulated = no
+								OR = { has_government = fascist has_government = authoritarian }
+								NOT = { has_war_with = ITA }
+							}
+							ITA = {
+								exists = yes
+								has_capitulated = no
+								OR = { has_government = fascist has_government = authoritarian }
+							}
+						}
+						set_global_flag = DHGE_v270_conf_03_pact_steel
+						GER = { country_event = { id = DHGE_v270_conf.21 days = 14 } }
+					}
+					# 4. Atlantic Charter Summit (August 1941)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_04_atlantic }
+							date > 1941.7.25
+							date < 1942.6.1
+							USA = {
+								exists = yes
+								has_capitulated = no
+								OR = { has_government = democratic has_government = socialist }
+								NOT = { has_war_with = ENG }
+							}
+							ENG = {
+								exists = yes
+								has_capitulated = no
+								OR = { has_government = democratic has_government = socialist }
+							}
+						}
+						set_global_flag = DHGE_v270_conf_04_atlantic
+						USA = { country_event = { id = DHGE_v270_conf.31 days = 9 } }
+					}
+				}
+
+				# --- Bucket 3: Grand Alliance & Settlement Conferences (1943-1947) ---
+				if = {
+					limit = {
+						date > 1942.12.15
+						date < 1947.6.1
+					}
+					# 5. Casablanca Conference (January 1943)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_05_casablanca }
+							date > 1942.12.25
+							date < 1943.8.1
+							ENG = {
+								exists = yes
+								has_capitulated = no
+								has_war = yes
+								NOT = { has_war_with = USA }
+							}
+							USA = { exists = yes has_capitulated = no }
+						}
+						set_global_flag = DHGE_v270_conf_05_casablanca
+						ENG = { country_event = { id = DHGE_v270_conf.41 days = 12 } }
+					}
+					# 6. Cairo Conference (November 1943)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_06_cairo }
+							date > 1943.10.25
+							date < 1944.6.1
+							USA = {
+								exists = yes
+								has_capitulated = no
+								NOT = { has_war_with = ENG }
+								NOT = { has_war_with = CHI }
+							}
+							ENG = { exists = yes has_capitulated = no }
+							CHI = { exists = yes has_capitulated = no }
+						}
+						set_global_flag = DHGE_v270_conf_06_cairo
+						USA = { country_event = { id = DHGE_v270_conf.51 days = 11 } }
+					}
+					# 7. Tehran Conference (November 1943)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_07_tehran }
+							date > 1943.11.15
+							date < 1944.8.1
+							SOV = {
+								exists = yes
+								has_capitulated = no
+								NOT = { has_war_with = USA }
+								NOT = { has_war_with = ENG }
+							}
+							USA = { exists = yes has_capitulated = no }
+							ENG = { exists = yes has_capitulated = no }
+						}
+						set_global_flag = DHGE_v270_conf_07_tehran
+						SOV = { country_event = { id = DHGE_v270_conf.61 days = 10 } }
+					}
+					# 8. Bretton Woods Conference (July 1944)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_08_bretton }
+							date > 1944.6.20
+							date < 1945.4.1
+							USA = {
+								exists = yes
+								has_capitulated = no
+								NOT = { has_war_with = ENG }
+							}
+							ENG = { exists = yes has_capitulated = no }
+						}
+						set_global_flag = DHGE_v270_conf_08_bretton
+						USA = { country_event = { id = DHGE_v270_conf.71 days = 7 } }
+					}
+					# 9. Yalta Conference (February 1945)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_09_yalta }
+							date > 1945.1.20
+							date < 1945.9.1
+							SOV = {
+								exists = yes
+								has_capitulated = no
+								NOT = { has_war_with = USA }
+								NOT = { has_war_with = ENG }
+							}
+							USA = { exists = yes has_capitulated = no }
+							ENG = { exists = yes has_capitulated = no }
+						}
+						set_global_flag = DHGE_v270_conf_09_yalta
+						SOV = { country_event = { id = DHGE_v270_conf.81 days = 6 } }
+					}
+					# 10. Potsdam Conference (July 1945)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_10_potsdam }
+							date > 1945.6.25
+							date < 1946.4.1
+							USA = { exists = yes has_capitulated = no NOT = { has_war_with = SOV } }
+							SOV = { exists = yes has_capitulated = no }
+							ENG = { exists = yes has_capitulated = no }
+							OR = {
+								GER = { exists = no }
+								GER = { has_capitulated = yes }
+								GER = { is_subject = yes }
+							}
+						}
+						set_global_flag = DHGE_v270_conf_10_potsdam
+						USA = { country_event = { id = DHGE_v270_conf.91 days = 12 } }
+					}
+					# 11. Tokyo International Military Tribunal (May 1946)
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v270_conf_11_tokyo }
+							date > 1946.4.15
+							date < 1947.4.1
+							USA = { exists = yes has_capitulated = no }
+							OR = {
+								JAP = { exists = no }
+								JAP = { has_capitulated = yes }
+								JAP = { is_subject = yes }
+								JAP = { has_government = democratic }
+							}
+						}
+						set_global_flag = DHGE_v270_conf_11_tokyo
+						USA = { country_event = { id = DHGE_v270_conf.101 days = 8 } }
+					}
+				}
+
+				# --- Bucket 4: Postwar Peace & Non-Aligned Order (1951-1955) ---
+				if = {
+					limit = {
+						date > 1951.8.1
+						date < 1956.1.1
+						NOT = { has_global_flag = DHGE_v270_conf_12_bandung }
+					}
+					if = {
+						limit = {
+							USA = { exists = yes has_capitulated = no }
+						}
+						set_global_flag = DHGE_v270_conf_12_bandung
+						USA = { country_event = { id = DHGE_v270_conf.111 days = 10 } }
+					}
+					else_if = {
+						limit = {
+							ENG = { exists = yes has_capitulated = no }
+						}
+						set_global_flag = DHGE_v270_conf_12_bandung
+						ENG = { country_event = { id = DHGE_v270_conf.111 days = 10 } }
+					}
+				}
+			}
+		}
+	}
+}

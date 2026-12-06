@@ -1,4 +1,4 @@
-# Darkest Hour: Shattered Dawn v2.2.0 — 4 Zero-Tick Custom Scripted Map Modes
+# Darkest Hour: Shattered Dawn v2.7.0 — 6 Zero-Tick Custom Scripted Map Modes (Wave 2A: 4 -> 6)
 # All map modes use update_daily = no (evaluated strictly on player click or force_update_map_mode).
 
 scripted_map_modes = {
@@ -465,6 +465,299 @@ scripted_map_modes = {
 
 		far_text = country
 		near_text = none
+		update_daily = no
+	}
+
+	# 5. Coal & Energy Grid Map Mode (Wave 2A — Coal Output + Power/Hydro/Nuclear vs Factory Draw)
+	DHGE_coal_energy_grid = {
+		top = {
+			type = state
+
+			color = {
+				FROM = {
+					set_temp_variable = { alpha = 0.92 }
+					set_temp_variable = { DHGE_mm_energy_supply = resource@coal }
+
+					# Hydroelectric generation (excluded if breached dam flag is active)
+					if = {
+						limit = { NOT = { has_state_flag = DHGE_dam_blown_flag } }
+						set_temp_variable = { DHGE_mm_hydro = building_level@hydro_power }
+						multiply_temp_variable = { DHGE_mm_hydro = 15 }
+						add_to_temp_variable = { DHGE_mm_energy_supply = DHGE_mm_hydro }
+					}
+
+					# Power/Energy infrastructure grid
+					set_temp_variable = { DHGE_mm_einfra = building_level@energy_infrastructure }
+					multiply_temp_variable = { DHGE_mm_einfra = 10 }
+					add_to_temp_variable = { DHGE_mm_energy_supply = DHGE_mm_einfra }
+
+					# Nuclear power reactors
+					set_temp_variable = { DHGE_mm_cnuc = building_level@commercial_nuclear_reactor }
+					multiply_temp_variable = { DHGE_mm_cnuc = 25 }
+					add_to_temp_variable = { DHGE_mm_energy_supply = DHGE_mm_cnuc }
+
+					set_temp_variable = { DHGE_mm_nuc = building_level@nuclear_reactor }
+					add_to_temp_variable = { DHGE_mm_nuc = building_level@nuclear_reactor_heavy_water }
+					multiply_temp_variable = { DHGE_mm_nuc = 18 }
+					add_to_temp_variable = { DHGE_mm_energy_supply = DHGE_mm_nuc }
+
+					# Local industrial draw proxy
+					set_temp_variable = { DHGE_mm_energy_draw = building_level@industrial_complex }
+					add_to_temp_variable = { DHGE_mm_energy_draw = building_level@arms_factory }
+					add_to_temp_variable = { DHGE_mm_energy_draw = building_level@dockyard }
+					add_to_temp_variable = { DHGE_mm_energy_draw = building_level@synthetic_refinery }
+					multiply_temp_variable = { DHGE_mm_energy_draw = 1.5 }
+
+					set_temp_variable = { DHGE_mm_energy_net = DHGE_mm_energy_supply }
+					subtract_from_temp_variable = { DHGE_mm_energy_net = DHGE_mm_energy_draw }
+
+					if = {
+						limit = { has_state_flag = DHGE_dam_blown_flag }
+						# Breached hydro dam alert: magenta-crimson
+						set_temp_variable = { red = 0.88 }
+						set_temp_variable = { green = 0.12 }
+						set_temp_variable = { blue = 0.44 }
+					}
+					else_if = {
+						limit = {
+							OR = {
+								commercial_nuclear_reactor > 0
+								nuclear_reactor > 0
+								nuclear_reactor_heavy_water > 0
+							}
+						}
+						# Active nuclear energy node: electric cyan
+						set_temp_variable = { red = 0.08 }
+						set_temp_variable = { green = 0.86 }
+						set_temp_variable = { blue = 0.94 }
+					}
+					else_if = {
+						limit = { check_variable = { var = DHGE_mm_energy_net value = 20 compare = greater_than_or_equals } }
+						# Major coal/hydro energy exporter: emerald green
+						set_temp_variable = { red = 0.08 }
+						set_temp_variable = { green = 0.72 }
+						set_temp_variable = { blue = 0.28 }
+					}
+					else_if = {
+						limit = { check_variable = { var = DHGE_mm_energy_net value = 5 compare = greater_than_or_equals } }
+						# Net energy surplus: lime green
+						set_temp_variable = { red = 0.36 }
+						set_temp_variable = { green = 0.80 }
+						set_temp_variable = { blue = 0.24 }
+					}
+					else_if = {
+						limit = {
+							check_variable = { var = DHGE_mm_energy_net value = -2 compare = greater_than_or_equals }
+							check_variable = { DHGE_mm_energy_supply > 0 }
+						}
+						# Balanced local grid: gold-yellow
+						set_temp_variable = { red = 0.80 }
+						set_temp_variable = { green = 0.82 }
+						set_temp_variable = { blue = 0.24 }
+					}
+					else_if = {
+						limit = {
+							check_variable = { DHGE_mm_energy_supply = 0 }
+							check_variable = { DHGE_mm_energy_draw = 0 }
+						}
+						# Unpowered / rural owned state: muted slate
+						set_temp_variable = { red = 0.40 }
+						set_temp_variable = { green = 0.42 }
+						set_temp_variable = { blue = 0.46 }
+						set_temp_variable = { alpha = 0.42 }
+					}
+					else_if = {
+						limit = { check_variable = { var = DHGE_mm_energy_net value = -12 compare = greater_than_or_equals } }
+						# Moderate industrial power deficit: amber
+						set_temp_variable = { red = 0.92 }
+						set_temp_variable = { green = 0.56 }
+						set_temp_variable = { blue = 0.14 }
+					}
+					else = {
+						# Severe industrial power deficit: crimson red
+						set_temp_variable = { red = 0.88 }
+						set_temp_variable = { green = 0.16 }
+						set_temp_variable = { blue = 0.14 }
+					}
+				}
+			}
+
+			thickness = no
+
+			targets = {
+				target_array = global.states
+				target_trigger = {
+					FROM = {
+						OR = {
+							check_variable = { resource@coal > 0 }
+							hydro_power > 0
+							energy_infrastructure > 0
+							nuclear_reactor > 0
+							nuclear_reactor_heavy_water > 0
+							commercial_nuclear_reactor > 0
+							has_state_flag = DHGE_dam_blown_flag
+							industrial_complex > 0
+							arms_factory > 0
+							dockyard > 0
+							synthetic_refinery > 0
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+						}
+					}
+				}
+			}
+		}
+
+		bottom = {
+			type = country
+
+			color = {
+				set_temp_variable = { alpha = 0.30 }
+				set_temp_variable = { thickness = 6.0 }
+				set_temp_variable = { red = 0.06 }
+				set_temp_variable = { green = 0.06 }
+				set_temp_variable = { blue = 0.08 }
+			}
+
+			thickness = yes
+
+			targets = {
+				targets = { ROOT }
+			}
+		}
+
+		far_text = country
+		near_text = state
+		update_daily = no
+	}
+
+	# 6. Overextension, Compliance & Loyalty Map Mode (Wave 2A — Core / Compliance / Occupation / Resistance)
+	DHGE_overext_loyalty = {
+		top = {
+			type = state
+
+			color = {
+				FROM = {
+					set_temp_variable = { alpha = 0.92 }
+					if = {
+						limit = { is_core_of = ROOT }
+						if = {
+							limit = { is_owned_and_controlled_by = ROOT }
+							# Loyal owned & controlled core: green
+							set_temp_variable = { red = 0.12 }
+							set_temp_variable = { green = 0.70 }
+							set_temp_variable = { blue = 0.26 }
+						}
+						else_if = {
+							limit = { is_controlled_by = ROOT }
+							# Liberated core (controlled): light green
+							set_temp_variable = { red = 0.46 }
+							set_temp_variable = { green = 0.86 }
+							set_temp_variable = { blue = 0.26 }
+						}
+						else = {
+							# Enemy-occupied core: deep rose-purple
+							set_temp_variable = { red = 0.68 }
+							set_temp_variable = { green = 0.12 }
+							set_temp_variable = { blue = 0.34 }
+						}
+					}
+					else_if = {
+						limit = {
+							has_resistance = yes
+							resistance > 49.9
+						}
+						# Critical resistance: deep crimson red
+						set_temp_variable = { red = 0.92 }
+						set_temp_variable = { green = 0.10 }
+						set_temp_variable = { blue = 0.10 }
+					}
+					else_if = {
+						limit = {
+							has_resistance = yes
+							resistance > 24.9
+						}
+						# Elevated resistance: orange-red
+						set_temp_variable = { red = 0.94 }
+						set_temp_variable = { green = 0.30 }
+						set_temp_variable = { blue = 0.12 }
+					}
+					else_if = {
+						limit = {
+							has_resistance = yes
+							compliance > 79.9
+						}
+						# Core-ready high compliance (>=80%): bright cyan
+						set_temp_variable = { red = 0.08 }
+						set_temp_variable = { green = 0.88 }
+						set_temp_variable = { blue = 0.92 }
+					}
+					else_if = {
+						limit = {
+							OR = {
+								has_state_flag = DHGE_v260_semi_integrated_flag
+								AND = {
+									has_resistance = yes
+									compliance > 49.9
+								}
+							}
+						}
+						# High compliance (>=50%) / semi-integrated: cyan-teal
+						set_temp_variable = { red = 0.14 }
+						set_temp_variable = { green = 0.72 }
+						set_temp_variable = { blue = 0.82 }
+					}
+					else_if = {
+						limit = { is_owned_by = ROOT }
+						# Owned non-core (adds to overextension): amber
+						set_temp_variable = { red = 0.88 }
+						set_temp_variable = { green = 0.62 }
+						set_temp_variable = { blue = 0.14 }
+					}
+					else = {
+						# Wartime occupied non-core: warm gold-amber
+						set_temp_variable = { red = 0.94 }
+						set_temp_variable = { green = 0.78 }
+						set_temp_variable = { blue = 0.22 }
+					}
+				}
+			}
+
+			thickness = no
+
+			targets = {
+				target_array = global.states
+				target_trigger = {
+					FROM = {
+						OR = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+						}
+					}
+				}
+			}
+		}
+
+		bottom = {
+			type = country
+
+			color = {
+				set_temp_variable = { alpha = 0.35 }
+				set_temp_variable = { thickness = 8.0 }
+				set_temp_variable = { red = 0.05 }
+				set_temp_variable = { green = 0.05 }
+				set_temp_variable = { blue = 0.05 }
+			}
+
+			thickness = yes
+
+			targets = {
+				targets = { ROOT }
+			}
+		}
+
+		far_text = country
+		near_text = state
 		update_daily = no
 	}
 }

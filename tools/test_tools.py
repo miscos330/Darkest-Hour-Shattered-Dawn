@@ -2811,7 +2811,7 @@ class TestV230IntegrationGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         reg = json.loads((repo / "tools" / "tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.6.0")
+        self.assertEqual(reg["mod_version"], "v2.7.0")
         self.assertIn("mod/common/country_tags/DHGE_v230_expansion_tags.txt", reg["sources"])
         summary = reg["summary"]
         self.assertEqual(summary["dhge_v230_expansion_static"], 49)
@@ -2852,8 +2852,8 @@ class TestV230IntegrationGates(unittest.TestCase):
             "DHGE_sa_focus.txt",
             "DHGE_red_focus.txt",
         }
-        self.assertEqual(len(V21_OVERHAUL_TREES), 49)
-        self.assertEqual(len(V22_ZERO_SHORT_TREES), 48)
+        self.assertEqual(len(V21_OVERHAUL_TREES), 67)
+        self.assertEqual(len(V22_ZERO_SHORT_TREES), 66)
         self.assertTrue(v230_trees.issubset(V21_OVERHAUL_TREES))
         self.assertTrue(v230_trees.issubset(V22_ZERO_SHORT_TREES))
         self.assertIn("DHGE_v230_governance_modifiers.txt", STATE_DYNMOD_STRICT_FILES)
@@ -2945,9 +2945,9 @@ class TestV230IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.6.0")
+        self.assertEqual(bsr.VERSION, "2.7.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.6.0"', desc)
+        self.assertIn('version="2.7.0"', desc)
         for fp in (repo / "mod").rglob("*.txt"):
             nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
@@ -3181,9 +3181,9 @@ class TestV240IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.6.0")
+        self.assertEqual(bsr.VERSION, "2.7.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.6.0"', desc)
+        self.assertIn('version="2.7.0"', desc)
 
         for rel in (
             "mod/localisation/english/DHGE_cosmetic_l_english.yml",
@@ -3198,7 +3198,8 @@ class TestV240IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             text = raw[3:].decode("utf-8")
-            self.assertIn("v2.6.0", text, f"Missing v2.6.0 banner in {rel}")
+            self.assertIn("v2.7.0", text, f"Missing v2.7.0 banner in {rel}")
+            self.assertNotIn("v2.6.0", text, f"Stale v2.6.0 banner in {rel}")
             self.assertNotIn("v2.5.1", text, f"Stale v2.5.1 banner in {rel}")
             self.assertNotIn("v2.5.0", text, f"Stale v2.5.0 banner in {rel}")
             self.assertNotIn("v2.4.1", text, f"Stale v2.4.1 banner in {rel}")
@@ -3462,14 +3463,15 @@ class TestV241FixGates(unittest.TestCase):
         from pdx_parser import children_of, get_nodes, parse_text
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.6.0")
+        self.assertEqual(bsr.VERSION, "2.7.0")
         desc = (repo / "mod/descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="2.6.0"', desc)
+        self.assertIn('version="2.7.0"', desc)
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.6.0", txt, f"Missing v2.6.0 in {rel}")
+            self.assertIn("v2.7.0", txt, f"Missing v2.7.0 in {rel}")
+            self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
             self.assertNotIn("v2.5.1", txt, f"Stale v2.5.1 in {rel}")
             self.assertNotIn("v2.5.0", txt, f"Stale v2.5.0 in {rel}")
             self.assertNotIn("v2.4.1", txt, f"Stale v2.4.1 in {rel}")
@@ -3852,12 +3854,12 @@ class TestV250IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.6.0")
-        self.assertIn('version="2.6.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "2.7.0")
+        self.assertIn('version="2.7.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.6.0")
+        self.assertEqual(reg["mod_version"], "v2.7.0")
         credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v2.6.0`)", credits_txt)
+        self.assertIn("## Current Release Status (`v2.7.0`)", credits_txt)
         jap_ev = (repo / "mod/events/DHGE_jap_v13_events.txt").read_text(encoding="utf-8")
         self.assertIn("name = DHGE_jap_v13.22.opt_d", jap_ev)
         self.assertNotIn("name = DHGE_jap_v13.22.d", jap_ev)
@@ -3865,7 +3867,8 @@ class TestV250IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.6.0", txt, f"Missing v2.6.0 in {rel}")
+            self.assertIn("v2.7.0", txt, f"Missing v2.7.0 in {rel}")
+            self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
             self.assertNotIn("v2.5.1", txt, f"Stale v2.5.1 in {rel}")
             self.assertNotIn("v2.5.0", txt, f"Stale v2.5.0 in {rel}")
             self.assertNotIn("v2.4.1", txt, f"Stale v2.4.1 in {rel}")
@@ -4117,15 +4120,16 @@ class TestV251HotfixGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "2.6.0")
-        self.assertIn('version="2.6.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "2.7.0")
+        self.assertIn('version="2.7.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.6.0")
+        self.assertEqual(reg["mod_version"], "v2.7.0")
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.6.0", txt)
+            self.assertIn("v2.7.0", txt)
+            self.assertNotIn("v2.6.0", txt)
             self.assertNotIn("v2.5.1", txt)
             self.assertNotIn("v2.5.0", txt)
 
@@ -4462,17 +4466,478 @@ class TestV260IntegrationGates(unittest.TestCase):
         for fn in ("DHGE_almanac_gui.txt", "DHGE_hog_and_warend_gui.txt"):
             self.assertIn(fn, cm.SGUI_V220_STRICT_FILES)
 
-        self.assertEqual(bsr.VERSION, "2.6.0")
-        self.assertIn('version="2.6.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "2.7.0")
+        self.assertIn('version="2.7.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v2.6.0")
-        self.assertIn("## Current Release Status (`v2.6.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v2.7.0")
+        self.assertIn("## Current Release Status (`v2.7.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v2.6.0", txt, f"Missing v2.6.0 in {rel}")
+            self.assertIn("v2.7.0", txt, f"Missing v2.7.0 in {rel}")
+            self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
             self.assertNotIn("v2.5.1", txt, f"Stale v2.5.1 in {rel}")
+
+
+class TestV270IntegrationGates(unittest.TestCase):
+    """v2.7.0 integration gates: Act-II singleton clock, 50 formables + Patch 33, 25 landmarks, ship modules, Wave-3 counts, UI/presets/map modes, loc BOM & brackets."""
+
+    ACTIVE_VERSION_YMLS = (
+        "mod/localisation/english/DHGE_cosmetic_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_redux_ui_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_redux_ui_l_simp_chinese.yml",
+        "mod/localisation/english/DHGE_startup_l_english.yml",
+        "mod/localisation/simp_chinese/DHGE_startup_l_simp_chinese.yml",
+        "mod/localisation/english/replace/zzz_DHGE_frontend_replace_l_english.yml",
+        "mod/localisation/simp_chinese/replace/zzz_DHGE_frontend_replace_l_simp_chinese.yml",
+    )
+
+    V270_FOCUS_FILES = (
+        # 10 Americas files
+        "DHGE_bra_focus.txt",
+        "DHGE_arg_focus.txt",
+        "DHGE_mex_focus.txt",
+        "DHGE_chl_focus.txt",
+        "DHGE_col_focus.txt",
+        "DHGE_pru_focus.txt",
+        "DHGE_ven_focus.txt",
+        "DHGE_cub_focus.txt",
+        "DHGE_latam_focus.txt",
+        "DHGE_shared_pan_american.txt",
+        # 9 MENA / Colonial v2 files (DHGE_shared_colonial_modules.txt pre-registered since v2.1)
+        "DHGE_per_focus.txt",
+        "DHGE_egy_focus.txt",
+        "DHGE_eth_focus.txt",
+        "DHGE_irq_focus.txt",
+        "DHGE_sau_focus.txt",
+        "DHGE_afg_focus.txt",
+        "DHGE_mena_africa_focus.txt",
+        "DHGE_shared_colonial_modules.txt",
+        "DHGE_shared_mena_oil.txt",
+    )
+
+    def test_v270_act2_singleton_no_ger_hooks_and_ast_guard(self) -> None:
+        import re
+
+        import check_mod as cm
+
+        repo = Path(__file__).resolve().parent.parent
+        mod_dir = repo / "mod"
+        act2_files = sorted((mod_dir / "common/on_actions").glob("DHGE_act2*_on_actions.txt"))
+        self.assertGreaterEqual(len(act2_files), 5)
+
+        self.assertEqual(cm.check_act2_no_ger_singleton(mod_dir), [])
+        for fp in act2_files:
+            nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig"))
+            self.assertNotRegex(nc, r"\bon_monthly_GER\b", f"Active on_monthly_GER in {fp.name}")
+            self.assertNotRegex(nc, r"\bon_weekly_GER\b", f"Active on_weekly_GER in {fp.name}")
+
+        core_nc = re.sub(
+            r"#[^\n]*", "", (mod_dir / "common/on_actions/DHGE_act2_on_actions.txt").read_text(encoding="utf-8-sig")
+        )
+        self.assertIn("DHGE_act2_monthly_pulse_lock", core_nc)
+
+        # Positive & negative AST guard test (comments must be ignored; active hooks rejected)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmod = Path(tmp) / "mod"
+            oa = tmod / "common/on_actions"
+            oa.mkdir(parents=True)
+            (oa / "DHGE_act2_ok_on_actions.txt").write_text(
+                "# on_monthly_GER = {} on_weekly_GER = {}\non_actions = {\n\ton_monthly = { effect = { } }\n}\n",
+                encoding="utf-8",
+            )
+            (oa / "DHGE_other_on_actions.txt").write_text(
+                "on_actions = { on_monthly_GER = { effect = { } } }\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(cm.check_act2_no_ger_singleton(tmod), [])
+
+            (oa / "DHGE_act2_bad_on_actions.txt").write_text(
+                "on_actions = {\n\ton_monthly_GER = { effect = { } }\n\ton_weekly_GER = { effect = { } }\n}\n",
+                encoding="utf-8",
+            )
+            errs = cm.check_act2_no_ger_singleton(tmod)
+            self.assertEqual(len(errs), 2, f"Expected 2 [act2-no-ger-singleton] hits, got: {errs}")
+            for e in errs:
+                self.assertIn("[act2-no-ger-singleton]", e)
+
+    def test_v270_formables_50_unique_and_patch33_formable_prb(self) -> None:
+        import re
+
+        import dh_base_patch_specs as specs
+        from pdx_parser import children_of, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        dec_dir = repo / "mod/common/decisions"
+        f1 = dec_dir / "DHGE_formables_decisions.txt"
+        f2 = dec_dir / "DHGE_v270_formables_decisions.txt"
+
+        def _extract_formables(fp: Path) -> tuple[list[str], list[str]]:
+            ids: list[str] = []
+            ctags: list[str] = []
+            for cat_n in parse_file(fp):
+                if isinstance(cat_n.value, list):
+                    for dn in children_of(cat_n):
+                        if dn.key and dn.key.startswith("DHGE_dec_form_") and isinstance(dn.value, list):
+                            ids.append(dn.key)
+            nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig"))
+            ctags.extend(re.findall(r"\bset_cosmetic_tag\s*=\s*([A-Za-z0-9_]+)", nc))
+            return ids, ctags
+
+        ids_1, tags_1 = _extract_formables(f1)
+        ids_2, tags_2 = _extract_formables(f2)
+        self.assertEqual(len(ids_1), 30)
+        self.assertEqual(len(ids_2), 20)
+        all_ids = ids_1 + ids_2
+        all_tags = tags_1 + tags_2
+        self.assertEqual(len(all_ids), 50)
+        self.assertEqual(len(set(all_ids)), 50, "Duplicate DHGE formable decision ID")
+        self.assertEqual(len(all_tags), 50)
+        self.assertEqual(len(set(all_tags)), 50, "Duplicate DHGE formable cosmetic tag")
+
+        self.assertIn("Formable_PRB", specs.DISABLED_DUPLICATE_BASE_FORMABLES)
+        self.assertEqual(len(specs.DISABLED_DUPLICATE_BASE_FORMABLES), 5)
+
+        # Patch 33 idempotency on isolated synthetic _Formable_Nations_decisions.txt
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fp = root / "common/decisions/_Formable_Nations_decisions.txt"
+            fp.parent.mkdir(parents=True)
+            fp.write_text(
+                "formable_nations_category = {\n"
+                "\tFormable_PRB = {\n"
+                "\t\ticon = generic_form_nation\n"
+                "\t\tfire_only_once = yes\n"
+                "\t\tallowed = {\n"
+                "\t\t\tOR = {\n"
+                "\t\t\t\toriginal_tag = PRU\n"
+                "\t\t\t\toriginal_tag = BOL\n"
+                "\t\t\t}\n"
+                "\t\t}\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            pre_errs = specs.verify_all_base_patches(root)
+            self.assertTrue(any("Formable_PRB" in e for e in pre_errs), f"Expected Formable_PRB error, got: {pre_errs}")
+            self.assertEqual(specs.apply_all_base_patches(root), 1)
+            self.assertEqual(specs.apply_all_base_patches(root), 0)
+            self.assertEqual(specs.verify_all_base_patches(root), [])
+            self.assertIn("\t\tallowed = { always = no }", fp.read_text(encoding="utf-8"))
+
+    def test_v270_landmarks_25_states_and_75_dynmods(self) -> None:
+        import re
+
+        from pdx_parser import children_of, get_nodes, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        dyn_fp = repo / "mod/common/dynamic_modifiers/DHGE_v270_landmarks_dynmod.txt"
+        oa_fp = repo / "mod/common/on_actions/DHGE_v270_landmarks_on_actions.txt"
+
+        dyn_nodes = [n for n in parse_file(dyn_fp) if n.key and isinstance(n.value, list)]
+        self.assertEqual(len(dyn_nodes), 75)
+        self.assertEqual(len({n.key for n in dyn_nodes}), 75)
+        missing_rt = [n.key for n in dyn_nodes if not get_nodes(children_of(n), "remove_trigger")]
+        self.assertEqual(missing_rt, [], f"Landmark dynmods missing remove_trigger: {missing_rt}")
+
+        oa_nc = re.sub(r"#[^\n]*", "", oa_fp.read_text(encoding="utf-8-sig"))
+        self.assertNotRegex(oa_nc, r"\bon_daily\b")
+        state_ids: list[int] = []
+        for n in parse_file(oa_fp):
+            if n.key == "on_actions" and isinstance(n.value, list):
+                for hook in get_nodes(children_of(n), "on_startup"):
+                    for eff in get_nodes(children_of(hook), "effect"):
+                        for if_n in get_nodes(children_of(eff), "if"):
+                            for ch in children_of(if_n):
+                                if ch.key and ch.key.isdigit() and isinstance(ch.value, list):
+                                    state_ids.append(int(ch.key))
+        self.assertEqual(len(state_ids), 25)
+        self.assertEqual(len(set(state_ids)), 25, f"Duplicate landmark state IDs: {state_ids}")
+
+        standalone_states = repo / "release_standalone/ShatteredDawn/history/states"
+        if standalone_states.is_dir():
+            valid_states: set[int] = set()
+            for base_dir in (standalone_states, repo / "mod/history/states"):
+                if not base_dir.is_dir():
+                    continue
+                for sf in base_dir.glob("*.txt"):
+                    st = re.sub(r"#[^\n]*", "", sf.read_text(encoding="utf-8-sig", errors="replace"))
+                    m = re.search(r"\bid\s*=\s*(\d+)", st)
+                    if m:
+                        valid_states.add(int(m.group(1)))
+            invalid = sorted(sid for sid in state_ids if sid not in valid_states)
+            self.assertEqual(invalid, [], f"Invalid landmark state IDs: {invalid}")
+
+    def test_v270_ship_modules_10_additive_and_base_untouched(self) -> None:
+        from pdx_parser import children_of, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        mod_dir = repo / "mod/common/units/equipment/modules"
+        self.assertFalse((mod_dir / "00_ship_modules.txt").exists(), "mod/ must NOT override 00_ship_modules.txt")
+
+        def _module_ids(fp: Path) -> list[str]:
+            out: list[str] = []
+            for n in parse_file(fp):
+                if n.key == "equipment_modules" and isinstance(n.value, list):
+                    for ch in children_of(n):
+                        if ch.key and ch.key != "limit" and isinstance(ch.value, list):
+                            out.append(ch.key)
+            return out
+
+        v270_ids = _module_ids(mod_dir / "DHGE_v270_ship_modules.txt")
+        self.assertEqual(len(v270_ids), 10)
+        self.assertEqual(len(set(v270_ids)), 10)
+
+        sa_base = repo / "release_standalone/ShatteredDawn/common/units/equipment/modules/00_ship_modules.txt"
+        if sa_base.is_file():
+            base_ids = _module_ids(sa_base)
+            self.assertEqual(len(base_ids), 88)
+            self.assertEqual(set(v270_ids) & set(base_ids), set())
+
+    def test_v270_mios_medals_diplo_arms_and_conferences(self) -> None:
+        from pdx_parser import children_of, first_scalar, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 105 total DHGE MIOs (6 + 54 + 33 + 12)
+        mio_dir = mod / "common/military_industrial_organization/organizations"
+        mio_counts = {}
+        all_mios: list[str] = []
+        for fn, expected in (
+            ("DHGE_major_mios.txt", 6),
+            ("DHGE_v250_mios_wave1.txt", 54),
+            ("DHGE_v260_mios_wave2.txt", 33),
+            ("DHGE_v270_mios_wave3.txt", 12),
+        ):
+            ids = [n.key for n in parse_file(mio_dir / fn) if n.key and isinstance(n.value, list)]
+            mio_counts[fn] = len(ids)
+            self.assertEqual(len(ids), expected, f"{fn} expected {expected} MIOs, got {len(ids)}")
+            all_mios.extend(ids)
+        self.assertEqual(len(all_mios), 105)
+        self.assertEqual(len(set(all_mios)), 105, "Duplicate DHGE MIO ID")
+
+        # +24 unit medals
+        medal_ids: list[str] = []
+        for n in parse_file(mod / "common/unit_medals/DHGE_v270_unit_medals.txt"):
+            if n.key == "unit_medals" and isinstance(n.value, list):
+                for ch in children_of(n):
+                    if ch.key and isinstance(ch.value, list):
+                        medal_ids.append(ch.key)
+        self.assertEqual(len(medal_ids), 24)
+        self.assertEqual(len(set(medal_ids)), 24)
+
+        # +8 new diplo actions (16 total)
+        def _diplo_ids(fp: Path) -> list[str]:
+            out: list[str] = []
+            for n in parse_file(fp):
+                if n.key == "scripted_diplomatic_actions" and isinstance(n.value, list):
+                    for ch in children_of(n):
+                        if ch.key and isinstance(ch.value, list):
+                            out.append(ch.key)
+            return out
+
+        da_v220 = _diplo_ids(mod / "common/scripted_diplomatic_actions/DHGE_v220_diplo_actions.txt")
+        da_v270 = _diplo_ids(mod / "common/scripted_diplomatic_actions/DHGE_v270_diplo_actions.txt")
+        self.assertEqual(len(da_v220), 8)
+        self.assertEqual(len(da_v270), 8)
+        self.assertEqual(len(set(da_v220 + da_v270)), 16)
+
+        # 12 arms market decisions
+        am_decs = [
+            ch.key
+            for n in parse_file(mod / "common/decisions/DHGE_v270_arms_market_decisions.txt")
+            if isinstance(n.value, list)
+            for ch in children_of(n)
+            if ch.key and isinstance(ch.value, list)
+        ]
+        self.assertEqual(len(am_decs), 12)
+        self.assertEqual(len(set(am_decs)), 12)
+
+        # 12 conference summit events (fire_only_once = yes; 39 total triggered-only) + 12 decisions
+        conf_nodes = [
+            n
+            for n in parse_file(mod / "events/DHGE_v270_conference_events.txt")
+            if n.key in ("country_event", "news_event") and isinstance(n.value, list)
+        ]
+        self.assertEqual(len(conf_nodes), 39)
+        summits = [
+            first_scalar(children_of(n), "id")
+            for n in conf_nodes
+            if first_scalar(children_of(n), "fire_only_once") == "yes"
+        ]
+        self.assertEqual(len(summits), 12)
+        for n in conf_nodes:
+            self.assertEqual(first_scalar(children_of(n), "is_triggered_only"), "yes")
+
+        conf_decs = [
+            ch.key
+            for n in parse_file(mod / "common/decisions/DHGE_v270_conferences_decisions.txt")
+            if isinstance(n.value, list)
+            for ch in children_of(n)
+            if ch.key and isinstance(ch.value, list)
+        ]
+        self.assertEqual(len(conf_decs), 12)
+
+    def test_v270_map_modes_preset_factions_and_ig_decisions(self) -> None:
+        import re
+
+        from pdx_parser import children_of, first_scalar, get_nodes, parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 6 DHGE map modes, all update_daily = no, 0 `map_mode =` across mod/
+        mm_nodes: list[tuple[str, str | None]] = []
+        for n in parse_file(mod / "common/map_modes/DHGE_map_modes.txt"):
+            if n.key == "scripted_map_modes" and isinstance(n.value, list):
+                for ch in children_of(n):
+                    if ch.key and isinstance(ch.value, list):
+                        mm_nodes.append((ch.key, first_scalar(children_of(ch), "update_daily")))
+        self.assertEqual(len(mm_nodes), 6)
+        for mid, ud in mm_nodes:
+            self.assertEqual(ud, "no", f"Map mode {mid} must set update_daily = no")
+
+        bad_mm_eq: list[str] = []
+        for fp in sorted(mod.rglob("*.txt")):
+            nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace"))
+            if re.search(r"\bmap_mode\s*=", nc):
+                bad_mm_eq.append(fp.relative_to(mod).as_posix())
+        self.assertEqual(bad_mm_eq, [], f"Invalid 'map_mode =' (must be 'mapmode ='): {bad_mm_eq}")
+
+        # 7 DHGE_MASTER_PRESET options
+        preset_opts: list[str | None] = []
+        for n in parse_file(mod / "common/game_rules/DHGE_master_preset.txt"):
+            if n.key == "DHGE_MASTER_PRESET" and isinstance(n.value, list):
+                for ch in children_of(n):
+                    if ch.key in ("default", "option") and isinstance(ch.value, list):
+                        preset_opts.append(first_scalar(children_of(ch), "name"))
+        self.assertEqual(len(preset_opts), 7)
+        self.assertEqual(len(set(preset_opts)), 7)
+
+        # 4 CW faction templates + 12 ratio_progress goals (0 active calc_true_if)
+        tpl_ids = {
+            n.key
+            for n in parse_file(mod / "common/factions/templates/DHGE_factions.txt")
+            if n.key and isinstance(n.value, list)
+        }
+        cw_tpls = {
+            "faction_template_dhge_nato",
+            "faction_template_dhge_wto",
+            "faction_template_dhge_nam",
+            "faction_template_dhge_paneuropa",
+        }
+        self.assertTrue(cw_tpls.issubset(tpl_ids), f"Missing CW faction templates: {cw_tpls - tpl_ids}")
+        self.assertGreaterEqual(len(tpl_ids), 15)
+
+        fg_fp = mod / "common/factions/goals/DHGE_v270_faction_goals.txt"
+        fg_nc = re.sub(r"#[^\n]*", "", fg_fp.read_text(encoding="utf-8-sig"))
+        self.assertNotRegex(fg_nc, r"\bcalc_true_if\b")
+        goal_nodes = [n for n in parse_file(fg_fp) if n.key and isinstance(n.value, list)]
+        self.assertEqual(len(goal_nodes), 12)
+        for gn in goal_nodes:
+            ch = children_of(gn)
+            self.assertTrue(get_nodes(ch, "ratio_progress"), f"{gn.key} missing ratio_progress")
+            self.assertEqual(first_scalar(ch, "auto_complete"), "yes", f"{gn.key} missing auto_complete = yes")
+
+        # 16 4-verb IG decisions
+        ig_decs = {
+            ch.key
+            for n in parse_file(mod / "common/decisions/DHGE_v270_interest_groups_decisions.txt")
+            if isinstance(n.value, list)
+            for ch in children_of(n)
+            if ch.key and isinstance(ch.value, list)
+        }
+        expected_ig = {
+            f"DHGE_v270_ig_{grp}_{verb}"
+            for grp in ("ind", "mil", "lab", "int")
+            for verb in ("consult", "subsidize", "coopt", "curb")
+        }
+        self.assertEqual(ig_decs, expected_ig)
+
+    def test_v270_loc_no_invalid_brackets_and_bom(self) -> None:
+        import re
+
+        repo = Path(__file__).resolve().parent.parent
+        defined_sloc: set[str] = set()
+        for sfp in (repo / "mod/common/scripted_localisation").glob("*.txt"):
+            st = re.sub(r"#[^\n]*", "", sfp.read_text(encoding="utf-8-sig", errors="replace"))
+            defined_sloc.update(re.findall(r"\bname\s*=\s*([A-Za-z0-9_]+)", st))
+
+        valid_var_re = re.compile(
+            r"^\[\?(?:(?:Root|ROOT|This|THIS|From|FROM|Prev|PREV|Controller|CONTROLLER|Owner|OWNER|Capital|CAPITAL|global)\.)*[A-Za-z0-9_]+(?:\.(?:Get[A-Za-z]+))?(?:\|[%+\-=*0-9A-Za-z]+)?\]$"
+        )
+        valid_scope_re = re.compile(
+            r"^\[(?:(?:Root|ROOT|This|THIS|From|FROM|Prev|PREV|Controller|CONTROLLER|Owner|OWNER|Capital|CAPITAL|[A-Z0-9]{3})\.)*([A-Za-z0-9_]+)\]$"
+        )
+        builtin_methods = {"leader_name_two", "leader_title_two"}
+
+        en_files = sorted((repo / "mod/localisation/english").glob("DHGE_v270_*_l_english.yml"))
+        cn_files = sorted((repo / "mod/localisation/simp_chinese").glob("DHGE_v270_*_l_simp_chinese.yml"))
+        self.assertEqual(len(en_files), 5, f"Expected 5 EN v2.7.0 ymls, got {[p.name for p in en_files]}")
+        self.assertEqual(len(cn_files), 5, f"Expected 5 CN v2.7.0 ymls, got {[p.name for p in cn_files]}")
+
+        bad: list[str] = []
+        keys_by_stem: dict[str, set[str]] = {}
+        for yfp in en_files + cn_files:
+            raw = yfp.read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {yfp.name}")
+            txt = raw[3:].decode("utf-8")
+            keys: set[str] = set()
+            for lineno, line in enumerate(txt.splitlines(), 1):
+                m = re.match(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"(.*)"\s*(?:#.*)?$', line)
+                if not m:
+                    continue
+                keys.add(m.group(1))
+                val = m.group(2)
+                if val.count("[") != val.count("]"):
+                    bad.append(f"{yfp.name}:{lineno}: unbalanced brackets")
+                    continue
+                for tok in re.findall(r"\[[^\]]*\]", val):
+                    if valid_var_re.match(tok):
+                        continue
+                    sm = valid_scope_re.match(tok)
+                    if sm:
+                        fn = sm.group(1)
+                        if fn.startswith("Get") or fn in builtin_methods or fn in defined_sloc:
+                            continue
+                    bad.append(f"{yfp.name}:{lineno}: {tok}")
+            keys_by_stem[yfp.name] = keys
+        self.assertEqual(bad, [], f"Invalid [...] brackets in v2.7.0 loc: {bad[:20]}")
+
+        for efp in en_files:
+            cfp_name = efp.name.replace("_l_english.yml", "_l_simp_chinese.yml")
+            self.assertIn(cfp_name, keys_by_stem)
+            self.assertEqual(keys_by_stem[efp.name], keys_by_stem[cfp_name], f"EN/CN key mismatch: {efp.name}")
+
+    def test_v270_strict_registrations_and_version_parity(self) -> None:
+        import build_standalone_release as bsr
+        import check_mod as cm
+
+        repo = Path(__file__).resolve().parent.parent
+        self.assertEqual(len(cm.V21_OVERHAUL_TREES), 67)
+        self.assertEqual(len(cm.V22_ZERO_SHORT_TREES), 66)
+        for fn in self.V270_FOCUS_FILES:
+            self.assertIn(fn, cm.V21_OVERHAUL_TREES)
+            self.assertIn(fn, cm.V22_ZERO_SHORT_TREES)
+        for fn in ("DHGE_v270_amer_dynmod.txt", "DHGE_v270_mena_dynmod.txt", "DHGE_v270_landmarks_dynmod.txt"):
+            self.assertIn(fn, cm.STATE_DYNMOD_STRICT_FILES)
+        self.assertIn("DHGE_theater_warroom_gui.txt", cm.SGUI_V220_STRICT_FILES)
+        self.assertIn("DHGE_v270_", cm.SGUI_V220_STRICT_PREFIXES)
+
+        self.assertEqual(bsr.VERSION, "2.7.0")
+        self.assertIn('version="2.7.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v2.7.0")
+        self.assertIn("## Current Release Status (`v2.7.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        for rel in self.ACTIVE_VERSION_YMLS:
+            raw = (repo / rel).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
+            txt = raw[3:].decode("utf-8")
+            self.assertIn("v2.7.0", txt, f"Missing v2.7.0 in {rel}")
+            self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
 
 
 if __name__ == "__main__":

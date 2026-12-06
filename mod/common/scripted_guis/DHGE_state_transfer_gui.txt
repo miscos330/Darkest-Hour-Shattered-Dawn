@@ -24,6 +24,7 @@ scripted_gui = {
 					if = {
 						limit = { check_variable = { DHGE_stt_open = 1 } }
 						set_variable = { DHGE_stt_open = 0 }
+						clr_country_flag = DHGE_stt_return_confirm
 					}
 					else = {
 						set_variable = { DHGE_stt_open = 1 }
@@ -172,12 +173,123 @@ scripted_gui = {
 					}
 				}
 			}
+
+			# v2.7.0 Return Ally Cores / Restore Pre-War Borders (uses O(1) state core_countries array)
+			DHGE_stt_return_ally_cores_btn_click_enabled = {
+				ROOT = {
+					OR = {
+						is_in_faction = yes
+						num_subjects > 0
+					}
+					OR = {
+						AND = {
+							check_variable = {
+								var = DHGE_stt_marked_states^num
+								value = 0
+								compare = greater_than
+							}
+							any_of_scopes = {
+								array = ROOT.DHGE_stt_marked_states
+								NOT = { has_state_flag = DHGE_stt_cd }
+								NOT = { is_core_of = ROOT }
+								OR = {
+									AND = {
+										owner = {
+											OR = {
+												tag = ROOT
+												is_subject_of = ROOT
+											}
+										}
+										controller = {
+											OR = {
+												tag = ROOT
+												is_subject_of = ROOT
+												is_in_faction_with = ROOT
+											}
+										}
+										OR = {
+											is_capital = no
+											is_owned_by = ROOT
+										}
+										any_of_scopes = {
+											array = core_countries
+											exists = yes
+											NOT = { tag = ROOT }
+											NOT = { owns_state = PREV }
+											OR = {
+												is_in_faction_with = ROOT
+												is_subject_of = ROOT
+											}
+										}
+									}
+									AND = {
+										is_controlled_by = ROOT
+										NOT = { is_owned_by = ROOT }
+										owner = { has_war_with = ROOT }
+										any_of_scopes = {
+											array = core_countries
+											exists = yes
+											NOT = { tag = ROOT }
+											is_in_faction_with = ROOT
+											has_war_with = PREV.owner
+										}
+									}
+								}
+							}
+						}
+						AND = {
+							check_variable = {
+								var = DHGE_stt_marked_states^num
+								value = 0
+								compare = equals
+							}
+							OR = {
+								any_owned_state = {
+									NOT = { has_state_flag = DHGE_stt_cd }
+									NOT = { is_core_of = ROOT }
+									controller = {
+										OR = {
+											tag = ROOT
+											is_subject_of = ROOT
+											is_in_faction_with = ROOT
+										}
+									}
+									any_of_scopes = {
+										array = core_countries
+										exists = yes
+										NOT = { tag = ROOT }
+										NOT = { owns_state = PREV }
+										OR = {
+											is_in_faction_with = ROOT
+											is_subject_of = ROOT
+										}
+									}
+								}
+								any_controlled_state = {
+									NOT = { has_state_flag = DHGE_stt_cd }
+									NOT = { is_owned_by = ROOT }
+									NOT = { is_core_of = ROOT }
+									owner = { has_war_with = ROOT }
+									any_of_scopes = {
+										array = core_countries
+										exists = yes
+										NOT = { tag = ROOT }
+										is_in_faction_with = ROOT
+										has_war_with = PREV.owner
+									}
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 
 		effects = {
 			DHGE_stt_close_btn_click = {
 				ROOT = {
 					set_variable = { DHGE_stt_open = 0 }
+					clr_country_flag = DHGE_stt_return_confirm
 					add_to_variable = { DHGE_stt_dirty = 1 }
 				}
 				add_to_variable = { DHGE_stt_dirty = 1 }
@@ -219,7 +331,10 @@ scripted_gui = {
 					clr_state_flag = DHGE_stt_marked
 				}
 				clear_array = ROOT.DHGE_stt_marked_states
-				ROOT = { add_to_variable = { DHGE_stt_dirty = 1 } }
+				ROOT = {
+					clr_country_flag = DHGE_stt_return_confirm
+					add_to_variable = { DHGE_stt_dirty = 1 }
+				}
 				add_to_variable = { DHGE_stt_dirty = 1 }
 			}
 
@@ -377,6 +492,27 @@ scripted_gui = {
 					DHGE_stt_log_revoke_rr_effect = yes
 				}
 				ROOT = { add_to_variable = { DHGE_stt_dirty = 1 } }
+				add_to_variable = { DHGE_stt_dirty = 1 }
+			}
+
+			# v2.7.0 Two-click inline confirmation: Return Ally Cores / Restore Pre-War Borders
+			DHGE_stt_return_ally_cores_btn_click = {
+				ROOT = {
+					if = {
+						limit = { has_country_flag = DHGE_stt_return_confirm }
+						clr_country_flag = DHGE_stt_return_confirm
+						DHGE_v270_stt_return_ally_cores_effect = yes
+					}
+					else = {
+						DHGE_v270_stt_count_ally_cores_effect = yes
+						set_country_flag = {
+							flag = DHGE_stt_return_confirm
+							value = 1
+							days = 10
+						}
+					}
+					add_to_variable = { DHGE_stt_dirty = 1 }
+				}
 				add_to_variable = { DHGE_stt_dirty = 1 }
 			}
 		}

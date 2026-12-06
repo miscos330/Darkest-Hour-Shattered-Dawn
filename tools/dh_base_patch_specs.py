@@ -1870,6 +1870,7 @@ DISABLED_DUPLICATE_BASE_FORMABLES: tuple[str, ...] = (
     "Formable_SCN",
     "Formable_BLT",
     "Formable_CLT",
+    "Formable_PRB",  # Patch 33 (v2.7.0): superseded by DHGE_dec_form_31 (DHGE_FORM_PERU_BOLIVIA)
 )
 
 _SCW_RESIDUAL_NOT_RE = re.compile(
@@ -2200,7 +2201,7 @@ def _verify_factions_120_rules_and_manifests(out_mod: Path) -> list[str]:
 
 
 def _patch_base_tag_typos_and_formable_dups(out_mod: Path) -> int:
-    """Fix SRL->SLI tag typo, disable 4 DHGE-duplicated base formables, and rename colliding cosmetic tags."""
+    """Fix SRL->SLI tag typo, disable 5 DHGE-duplicated base formables, and rename colliding cosmetic tags."""
     patched = 0
 
     # 12c-1. common/decisions/categories/03_military_decision_categories.txt (tag = SRL -> tag = SLI)
@@ -2218,7 +2219,7 @@ def _patch_base_tag_typos_and_formable_dups(out_mod: Path) -> int:
         text, _, nl = _read_text_meta(fp_form)
         new_text = text
 
-        # Disable the 4 DH base formables duplicated by DHGE (also removes duplicate original_tag = AZR in Formable_TRC)
+        # Disable the 5 DH base formables duplicated by DHGE (also removes duplicate original_tag = AZR in Formable_TRC)
         for dec_id in DISABLED_DUPLICATE_BASE_FORMABLES:
             m = re.search(rf"(?m)^[ \t]*{dec_id}\s*=\s*\{{", new_text)
             if not m:

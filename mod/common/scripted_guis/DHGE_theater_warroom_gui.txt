@@ -1,0 +1,195 @@
+# Darkest Hour: Shattered Dawn v2.7.0 — Theater War-Room Staff GUI
+# Strict 1.20 hygiene: dirty = DHGE_twr_dirty, ai_enabled = { always = no },
+# 0 click_to_front = yes, 0 shortcut = "ESCAPE", 0 direct GUI log =, lazy click-sampled only!
+
+scripted_gui = {
+	DHGE_twr_topbar_entry = {
+		context_type = player_context
+		window_name = "DHGE_twr_topbar_entry"
+		parent_window_token = top_bar
+		dirty = DHGE_twr_dirty
+
+		visible = {
+			is_ai = no
+		}
+
+		effects = {
+			DHGE_twr_topbar_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_twr_open = 1 } }
+					set_variable = { DHGE_twr_open = 0 }
+					DHGE_v270_twr_clear_arrays_effect = yes
+				}
+				else = {
+					set_variable = { DHGE_twr_open = 1 }
+					DHGE_v270_twr_sample_snapshot_effect = yes
+				}
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	DHGE_twr_window = {
+		context_type = player_context
+		window_name = "DHGE_twr_window"
+		dirty = DHGE_twr_dirty
+
+		visible = {
+			is_ai = no
+			check_variable = { DHGE_twr_open = 1 }
+		}
+
+		dynamic_lists = {
+			DHGE_twr_enemy_grid = {
+				array = DHGE_twr_enemy_tags
+				index = DHGE_twr_enemy_i
+				value = v
+				change_scope = yes
+				entry_container = DHGE_twr_enemy_entry
+			}
+		}
+
+		triggers = {
+			DHGE_twr_peace_empty_visible = {
+				check_variable = { DHGE_twr_enemy_tags^num = 0 }
+			}
+
+			DHGE_twr_btn_supply_click_enabled = {
+				NOT = { has_country_flag = DHGE_twr_cd_supply }
+				command_power > 24.9
+				has_political_power > 19.9
+			}
+
+			DHGE_twr_btn_reserves_click_enabled = {
+				NOT = { has_country_flag = DHGE_twr_cd_reserves }
+				command_power > 19.9
+				has_political_power > 29.9
+			}
+
+			DHGE_twr_btn_airdef_click_enabled = {
+				NOT = { has_country_flag = DHGE_twr_cd_airdef }
+				command_power > 19.9
+				has_political_power > 19.9
+			}
+
+			DHGE_twr_btn_intel_click_enabled = {
+				NOT = { has_country_flag = DHGE_twr_cd_intel }
+				command_power > 14.9
+				has_political_power > 24.9
+			}
+		}
+
+		effects = {
+			DHGE_twr_close_btn_click = {
+				set_variable = { DHGE_twr_open = 0 }
+				DHGE_v270_twr_clear_arrays_effect = yes
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+
+			DHGE_twr_refresh_btn_click = {
+				DHGE_v270_twr_sample_snapshot_effect = yes
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+
+			DHGE_twr_btn_supply_click = {
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_twr_cd_supply }
+						command_power > 24.9
+						has_political_power > 19.9
+					}
+					add_command_power = -25
+					add_political_power = -20
+					add_timed_idea = {
+						idea = DHGE_v270_twr_supply_surge
+						days = 60
+					}
+					set_country_flag = {
+						flag = DHGE_twr_cd_supply
+						value = 1
+						days = 120
+					}
+					DHGE_v270_twr_sample_snapshot_effect = yes
+				}
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+
+			DHGE_twr_btn_reserves_click = {
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_twr_cd_reserves }
+						command_power > 19.9
+						has_political_power > 29.9
+					}
+					add_command_power = -20
+					add_political_power = -30
+					add_timed_idea = {
+						idea = DHGE_v270_twr_reserve_mob
+						days = 60
+					}
+					set_country_flag = {
+						flag = DHGE_twr_cd_reserves
+						value = 1
+						days = 120
+					}
+					DHGE_v270_twr_sample_snapshot_effect = yes
+				}
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+
+			DHGE_twr_btn_airdef_click = {
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_twr_cd_airdef }
+						command_power > 19.9
+						has_political_power > 19.9
+					}
+					add_command_power = -20
+					add_political_power = -20
+					add_timed_idea = {
+						idea = DHGE_v270_twr_air_defense
+						days = 60
+					}
+					set_country_flag = {
+						flag = DHGE_twr_cd_airdef
+						value = 1
+						days = 120
+					}
+					DHGE_v270_twr_sample_snapshot_effect = yes
+				}
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+
+			DHGE_twr_btn_intel_click = {
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_twr_cd_intel }
+						command_power > 14.9
+						has_political_power > 24.9
+					}
+					add_command_power = -15
+					add_political_power = -25
+					add_timed_idea = {
+						idea = DHGE_v270_twr_intel_sweep
+						days = 60
+					}
+					set_country_flag = {
+						flag = DHGE_twr_cd_intel
+						value = 1
+						days = 120
+					}
+					DHGE_v270_twr_sample_snapshot_effect = yes
+				}
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+}

@@ -1,14 +1,17 @@
-# Darkest Hour: Shattered Dawn (v2.2.0) — Pluggable Colonial & Occupation Shared Focus Tree
-# Architecture:
-#   - Permanent Colonial Spine (x = 0..20): Resource Extraction, Infrastructure/Industry, Garrison/Levy, Harbor/Airfield
-#   - 5 Pluggable allow_branch Modules (x = 24..44):
-#       1) Western Colony & Dominion (x = 24..32)
-#       2) Axis Occupation & Protectorate (x = 24..32)
-#       3) Co-Prosperity Governorate (x = 24..32)
-#       4) Comintern Satellite & People's Republic (x = 24..32)
-#       5) Post-1945 Decolonization & Non-Aligned Movement (x = 36..44)
-# Priority add = 25 cleanly overrides regional generic trees (18) while yielding to all bespoke trees (>= 30).
-# Layout compliance: all x in [0, 43] (<= 46), 0% <= 14d focuses, mean cost = 41.44d.
+# Darkest Hour: Shattered Dawn (v2.7.0) — Pluggable Colonial & Occupation Shared Focus Tree v2 (222 Focuses)
+# Core (138f):
+#   - Permanent Colonial Spine (x = 0..20, y = 0..7): 32 focuses (1,379d) [expanded from 20f]
+#   - 6 Pairwise-Disjoint Overlord Tracks (x = 22..32, y = 0..5): 14 focuses each (588d each) [84f total]:
+#       1) British & Commonwealth (DHGE_COL_mod_west_root)
+#       2) French Colonial Union (DHGE_COL_mod_fra_root)
+#       3) Minor Western Overlords BEL/HOL/POR/USA/SPR/SPA/DEN/NOR (DHGE_COL_mod_minor_root)
+#       4) Axis European & Italian Governorate incl. AOI/IAF/IDM/IGR/ILV (DHGE_COL_mod_axis_root)
+#       5) Japanese Co-Prosperity incl. JMA/JBO/JNG/JAU/JPC/RYU/SUI (DHGE_COL_mod_jap_root)
+#       6) Comintern & Socialist Republic (DHGE_COL_mod_com_root)
+#   - Decolonization + Independence Uprising / Federation Transition (x = 34..44, y = 0..8): 22 focuses (+16f ME transition)
+# Unique Tag-Gated allow_branch Suites (x = 22..32, y = 7..12): 6 x 14f = 84 focuses (SYR/ALG/MOR/NGA/PAL/LIB)
+# Pre-1945 playable single route: 1,939d (LIB), 1,967d (generic/AOI/JAP-ITA), 2,513d (SYR/ALG/MOR/NGA/PAL) — all in [1,932..2,520d]!
+# Priority add = 25 yields to DHGE_dominions_focus.txt RHD/BWI (18+8=26) and bespoke trees (>= 30), overrides regional (18).
 
 focus_tree = {
 	id = DHGE_colonial_shared_focus_tree
@@ -30,6 +33,8 @@ focus_tree = {
 				# v2.5.0: 7 v2.3.0 Japanese Military/Civil Admins + 4 Italian Governorates
 				tag = JMA tag = JBO tag = JNG tag = JAU tag = JPC tag = RYU tag = SUI
 				tag = IAF tag = IDM tag = IGR tag = ILV
+				# v2.7.0: Wire AOI (Italian East Africa) & LIB (Liberia unique 14f suite)
+				tag = AOI tag = LIB
 				AND = {
 					is_subject = yes
 					is_major = no
@@ -39,19 +44,23 @@ focus_tree = {
 		}
 	}
 	default = no
-	continuous_focus_position = { x = 50 y = 1000 }
+	continuous_focus_position = { x = 50 y = 1600 }
 
 	shared_focus = DHGE_COL_spine_admin
 	shared_focus = DHGE_COL_mod_west_root
+	shared_focus = DHGE_COL_mod_fra_root
+	shared_focus = DHGE_COL_mod_minor_root
 	shared_focus = DHGE_COL_mod_axis_root
 	shared_focus = DHGE_COL_mod_jap_root
 	shared_focus = DHGE_COL_mod_com_root
 	shared_focus = DHGE_COL_mod_decol_root
+	shared_focus = DHGE_COL_v270_syr_root
+	shared_focus = DHGE_COL_v270_alg_root
+	shared_focus = DHGE_COL_v270_mor_root
+	shared_focus = DHGE_COL_v270_nga_root
+	shared_focus = DHGE_COL_v270_pal_root
+	shared_focus = DHGE_COL_v270_lib_root
 }
-
-# =============================================================================
-# PERMANENT COLONIAL SPINE (x = 0..20)
-# =============================================================================
 
 shared_focus = {
 	id = DHGE_COL_spine_admin
@@ -65,10 +74,16 @@ shared_focus = {
 	completion_reward = {
 		add_political_power = 75
 		add_stability = 0.04
+			set_country_flag = DHGE_COL_dyn_active
+		set_variable = { DHGE_COL_build = 0.03 }
+		set_variable = { DHGE_COL_res = 0.03 }
+		set_variable = { DHGE_COL_stab = 0.02 }
+		set_variable = { DHGE_COL_ic = 0.02 }
+		set_variable = { DHGE_COL_conscr = 0.03 }
+		set_variable = { DHGE_COL_pp = 0.05 }
+		add_dynamic_modifier = { modifier = DHGE_dyn_COL_colonial_charter }
 	}
 }
-
-# --- Branch A: Resource Extraction (x = 0..4) ---
 
 shared_focus = {
 	id = DHGE_COL_res_survey
@@ -163,8 +178,6 @@ shared_focus = {
 		add_political_power = 40
 	}
 }
-
-# --- Branch B: Colonial Infrastructure & Industry (x = 6..10) ---
 
 shared_focus = {
 	id = DHGE_COL_ind_capital_works
@@ -272,8 +285,6 @@ shared_focus = {
 	}
 }
 
-# --- Branch C: Local Garrison & Levy (x = 12..16) ---
-
 shared_focus = {
 	id = DHGE_COL_mil_constabulary
 	icon = GFX_GENERIC_Army
@@ -379,8 +390,6 @@ shared_focus = {
 	}
 }
 
-# --- Branch D: Harbor & Airfield (x = 18..20) ---
-
 shared_focus = {
 	id = DHGE_COL_nav_coaling_port
 	icon = GFX_GENERIC_Navy
@@ -452,30 +461,188 @@ shared_focus = {
 	}
 }
 
-# =============================================================================
-# PLUGGABLE MODULE 1 (x = 24..32): WESTERN COLONY & DOMINION
-# =============================================================================
+shared_focus = {
+	id = DHGE_COL_v270_spine_geology
+	icon = GFX_GENERIC_Coal_Mining
+	x = 0
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_res_export_charter }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_resource = { type = steel amount = 6 } }
+		add_to_variable = { DHGE_COL_res = 0.04 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_warehouses
+	icon = GFX_GENERIC_Support_for_Agriculture
+	x = 4
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_res_export_charter }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_v270_COL_federated_customs
+		add_stability = 0.03
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_processing
+	icon = GFX_GENERIC_Autarky
+	x = 2
+	y = 6
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_spine_geology }
+	prerequisite = { focus = DHGE_COL_v270_spine_warehouses }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_hospitals
+	icon = GFX_GENERIC_Health_Care_Investement
+	x = 6
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_ind_dev_bank }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_COL_hosp bonus = 0.50 uses = 1 category = hospital_tech }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_vocational
+	icon = GFX_GENERIC_Continue_the_School_Program
+	x = 10
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_ind_dev_bank }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_COL_ind_t bonus = 0.50 uses = 1 category = industry }
+		add_to_variable = { DHGE_COL_ic = 0.04 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_civic_press
+	icon = GFX_GENERIC_Expand_the_University
+	x = 8
+	y = 6
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_spine_hospitals }
+	prerequisite = { focus = DHGE_COL_v270_spine_vocational }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_research_slot = 1
+		add_to_variable = { DHGE_COL_pp = 0.06 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_garrison_hq
+	icon = GFX_GENERIC_Military_Academy
+	x = 12
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mil_expeditionary }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_ideas = DHGE_v270_COL_garrison_command
+		army_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_ordnance
+	icon = GFX_GENERIC_Military_Production
+	x = 16
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mil_expeditionary }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1200 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_veteran_corps
+	icon = GFX_GENERIC_Grand_Battleplan
+	x = 14
+	y = 6
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_spine_garrison_hq }
+	prerequisite = { focus = DHGE_COL_v270_spine_ordnance }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_mastery = { amount = 100 sub_doctrine = defensive_postures }
+		add_manpower = 22000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_drydock
+	icon = GFX_GENERIC_Large_Navy
+	x = 19
+	y = 4
+	cost = 42
+	prerequisite = { focus = DHGE_COL_air_forward_base }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		if = { limit = { any_owned_state = { is_coastal = yes is_controlled_by = ROOT } } random_owned_controlled_state = { limit = { is_coastal = yes } add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } } else = { add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 100 } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_radar_watch
+	icon = GFX_GENERIC_Anti_Air_Units
+	x = 19
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_spine_drydock }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = anti_air_building level = 2 instant_build = yes } }
+		add_tech_bonus = { name = DHGE_COL_rad bonus = 0.50 uses = 1 category = radar_tech }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_spine_maturity
+	icon = GFX_GENERIC_Seek_International_Recognition
+	text_icon = DHGE_style_imperial
+	x = 10
+	y = 7
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_spine_processing focus = DHGE_COL_v270_spine_civic_press focus = DHGE_COL_v270_spine_veteran_corps }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 90
+		add_stability = 0.06
+		add_to_variable = { DHGE_COL_build = 0.05 }
+		add_autonomy_score = { value = 200 }
+		set_country_flag = DHGE_col_uprising_ready
+		mark_focus_tree_layout_dirty = yes
+	}
+}
 
 shared_focus = {
 	id = DHGE_COL_mod_west_root
 	icon = GFX_GENERIC_Appoint_Loyal_Officials
-	x = 28
+	text_icon = DHGE_style_imperial
+	x = 27
 	y = 0
 	cost = 28
-	allow_branch = {
-		is_subject = yes
-		OVERLORD = {
-			NOT = {
-				has_government = communist
-				has_government = socialist
-				has_government = fascist
-				original_tag = JAP
-				original_tag = MAN
-				original_tag = GER
-				original_tag = ITA
-			}
-		}
-	}
+	allow_branch = { is_subject = yes OVERLORD = { NOT = { has_government = communist has_government = socialist has_government = fascist original_tag = JAP original_tag = MAN original_tag = GER original_tag = ITA original_tag = FRA original_tag = BEL original_tag = HOL original_tag = POR original_tag = USA original_tag = SPR original_tag = SPA original_tag = DEN original_tag = NOR } } }
 	ai_will_do = {
 		base = 24
 		modifier = {
@@ -486,15 +653,17 @@ shared_focus = {
 	completion_reward = {
 		add_political_power = 60
 		add_stability = 0.04
+			add_ideas = DHGE_v270_COL_brit_indirect_rule
+		country_event = { id = DHGE_v270_mena.35 days = 1 }
 	}
 }
 
 shared_focus = {
 	id = DHGE_COL_west_imperial_pref
 	icon = GFX_GENERIC_Economic_Cooperation
-	x = 25
+	x = 23
 	y = 1
-	cost = 42
+	cost = 35
 	prerequisite = { focus = DHGE_COL_mod_west_root }
 	ai_will_do = { base = 22 }
 	completion_reward = {
@@ -507,7 +676,7 @@ shared_focus = {
 	icon = GFX_GENERIC_Parliament
 	x = 31
 	y = 1
-	cost = 42
+	cost = 35
 	prerequisite = { focus = DHGE_COL_mod_west_root }
 	ai_will_do = { base = 20 }
 	completion_reward = {
@@ -518,7 +687,7 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_west_overseas_loans
 	icon = GFX_GENERIC_Nationalize_Banks
-	x = 25
+	x = 23
 	y = 2
 	cost = 42
 	prerequisite = { focus = DHGE_COL_west_imperial_pref }
@@ -553,9 +722,9 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_west_dominion_charter
 	icon = GFX_GENERIC_New_Constitution
-	x = 28
+	x = 27
 	y = 3
-	cost = 49
+	cost = 42
 	prerequisite = { focus = DHGE_COL_west_overseas_loans }
 	prerequisite = { focus = DHGE_COL_west_commonwealth_training }
 	ai_will_do = { base = 22 }
@@ -566,45 +735,531 @@ shared_focus = {
 	}
 }
 
-# =============================================================================
-# PLUGGABLE MODULE 2 (x = 24..32): AXIS OCCUPATION & PROTECTORATE
-# =============================================================================
+shared_focus = {
+	id = DHGE_COL_v270_west_dev_act_1940
+	icon = GFX_GENERIC_Stimulus_Plan
+	x = 27
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_west_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_west_sterling_clearing
+	icon = GFX_GENERIC_Gold
+	x = 27
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_west_dev_act_1940 }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 55
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_west_indirect_chiefs
+	icon = GFX_GENERIC_Cabinet
+	x = 23
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_west_overseas_loans }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_stability = 0.05
+		add_to_variable = { DHGE_COL_stab = 0.04 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_west_empire_air_link
+	icon = GFX_GENERIC_Flight_School
+	x = 31
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_west_commonwealth_training }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		air_experience = 25
+		capital_scope = { add_building_construction = { type = air_base level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_west_crown_munitions
+	icon = GFX_GENERIC_Military_Production
+	x = 23
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_west_indirect_chiefs }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_west_civil_service_local
+	icon = GFX_GENERIC_Justice_System
+	x = 27
+	y = 4
+	cost = 42
+	prerequisite = { focus = DHGE_COL_west_dominion_charter }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 65
+		add_autonomy_score = { value = 120 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_west_royal_convoy_ports
+	icon = GFX_GENERIC_Destroyer
+	x = 31
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_west_empire_air_link }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		navy_experience = 20
+		add_equipment_to_stockpile = { type = convoy_1 amount = 30 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_west_westminster_horizon
+	icon = GFX_GENERIC_New_Constitution
+	text_icon = DHGE_style_imperial
+	x = 27
+	y = 5
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_west_crown_munitions }
+	prerequisite = { focus = DHGE_COL_v270_west_civil_service_local }
+	prerequisite = { focus = DHGE_COL_v270_west_royal_convoy_ports }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 85
+		add_stability = 0.06
+		add_autonomy_score = { value = 220 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_mod_fra_root
+	icon = GFX_FRA_Colonial_Empire
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 0
+	cost = 28
+	allow_branch = { is_subject = yes OVERLORD = { original_tag = FRA NOT = { has_government = communist has_government = socialist has_government = fascist } } }
+	ai_will_do = { base = 24
+		modifier = { factor = 2 is_historical_focus_on = yes } }
+	completion_reward = {
+		add_political_power = 60
+		add_stability = 0.03
+		country_event = { id = DHGE_v270_mena.36 days = 1 }
+		add_ideas = DHGE_v270_COL_fra_union
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_franc_zone
+	icon = GFX_GENERIC_Gold
+	x = 23
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_COL_mod_fra_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 45
+		add_to_variable = { DHGE_COL_build = 0.04 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_brazzaville
+	icon = GFX_GENERIC_New_Constitution
+	x = 27
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_fra_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_stability = 0.06
+		add_autonomy_score = { value = 120 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_tirailleurs
+	icon = GFX_GENERIC_Drafted_Army
+	x = 31
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_COL_mod_fra_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_manpower = 26000
+		army_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_port_rail_fides
+	icon = GFX_GENERIC_Road_Construction
+	x = 23
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fra_franc_zone }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_evolue_council
+	icon = GFX_GENERIC_Parliament
+	x = 27
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fra_brazzaville }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 60
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_legion_cadre
+	icon = GFX_GENERIC_Military_Academy
+	x = 31
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fra_tirailleurs }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_mastery = { amount = 100 sub_doctrine = assault_infantry }
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1400 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_metropole_industry
+	icon = GFX_GENERIC_Military_Industrial_Complexes
+	x = 23
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fra_port_rail_fides }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_pasteur_institutes
+	icon = GFX_GENERIC_Health_Care_Investement
+	x = 27
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fra_evolue_council }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_COL_past bonus = 0.50 uses = 1 category = hospital_tech }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_free_air_strips
+	icon = GFX_GENERIC_International_Airport
+	x = 31
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fra_legion_cadre }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+		air_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_maritime_shipyards
+	icon = GFX_GENERIC_Expand_the_Canal
+	x = 23
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_fra_metropole_industry }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_equipment_to_stockpile = { type = convoy_1 amount = 35 }
+		capital_scope = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_deputies_paris
+	icon = GFX_GENERIC_Seek_International_Recognition
+	x = 27
+	y = 4
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fra_pasteur_institutes }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 70
+		add_autonomy_score = { value = 140 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_overseas_arsenal
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_fra_free_air_strips }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 120 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fra_french_union_charter
+	icon = GFX_FRA_Commune_Decolonization
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 5
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_fra_maritime_shipyards }
+	prerequisite = { focus = DHGE_COL_v270_fra_deputies_paris }
+	prerequisite = { focus = DHGE_COL_v270_fra_overseas_arsenal }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 90
+		add_stability = 0.06
+		add_autonomy_score = { value = 220 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_mod_minor_root
+	icon = GFX_GENERIC_Appoint_Loyal_Officials
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 0
+	cost = 28
+	allow_branch = { is_subject = yes OVERLORD = { OR = { original_tag = BEL original_tag = HOL original_tag = POR original_tag = USA original_tag = SPR original_tag = SPA original_tag = DEN original_tag = NOR } NOT = { has_government = communist has_government = socialist has_government = fascist } } }
+	ai_will_do = { base = 24
+		modifier = { factor = 2 is_historical_focus_on = yes } }
+	completion_reward = {
+		add_political_power = 60
+		add_stability = 0.04
+		country_event = { id = DHGE_v270_mena.37 days = 1 }
+		add_ideas = DHGE_v270_COL_minor_ultramar
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_chartered_mines
+	icon = GFX_GENERIC_Coal_Mining
+	x = 23
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_COL_mod_minor_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_resource = { type = steel amount = 8 } add_resource = { type = rubber amount = 4 } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_ultramar_law
+	icon = GFX_GENERIC_Justice_System
+	x = 27
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_minor_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_stability = 0.05
+		add_political_power = 45
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_force_publique
+	icon = GFX_GENERIC_Army
+	x = 31
+	y = 1
+	cost = 35
+	prerequisite = { focus = DHGE_COL_mod_minor_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_manpower = 22000
+		army_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_mineral_railways
+	icon = GFX_GENERIC_Road_Construction
+	x = 23
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_minor_chartered_mines }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_municipal_boards
+	icon = GFX_GENERIC_Parliament
+	x = 27
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_minor_ultramar_law }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 55
+		add_autonomy_score = { value = 120 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_jungle_bush_tactics
+	icon = GFX_GENERIC_Digging_In
+	x = 31
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_minor_force_publique }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_mastery = { amount = 100 sub_doctrine = infiltration_tactics }
+		add_tech_bonus = { name = DHGE_COL_sup bonus = 0.50 uses = 1 category = support_tech }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_royalty_reinvest
+	icon = GFX_GENERIC_Nationalize_Banks
+	x = 23
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_minor_mineral_railways }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_mission_schools
+	icon = GFX_GENERIC_Continue_the_School_Program
+	x = 27
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_minor_municipal_boards }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_COL_edu bonus = 0.50 uses = 1 category = electronics }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_transatlantic_air
+	icon = GFX_GENERIC_International_Airport
+	x = 31
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_minor_jungle_bush_tactics }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+		air_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_merchant_marine
+	icon = GFX_GENERIC_Large_Navy
+	x = 23
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_minor_royalty_reinvest }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_equipment_to_stockpile = { type = convoy_1 amount = 40 }
+		add_to_variable = { DHGE_COL_res = 0.06 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_government_continuity
+	icon = GFX_GENERIC_An_Act_Of_Neutrality
+	x = 27
+	y = 4
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_minor_mission_schools }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 70
+		add_autonomy_score = { value = 140 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_ordnance_works
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_minor_transatlantic_air }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1400 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_minor_devolved_commonwealth
+	icon = GFX_GENERIC_Economic_Cooperation
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 5
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_minor_merchant_marine }
+	prerequisite = { focus = DHGE_COL_v270_minor_government_continuity }
+	prerequisite = { focus = DHGE_COL_v270_minor_ordnance_works }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 90
+		add_stability = 0.06
+		add_autonomy_score = { value = 220 }
+	}
+}
 
 shared_focus = {
 	id = DHGE_COL_mod_axis_root
 	icon = GFX_GENERIC_Ideology_Fascism
-	x = 28
+	text_icon = DHGE_style_vanguard
+	x = 27
 	y = 0
 	cost = 28
-	allow_branch = {
-		OR = {
-			AND = {
-				is_subject = yes
-				OVERLORD = {
-					NOT = {
-						has_government = communist
-						has_government = socialist
-						original_tag = JAP
-						original_tag = MAN
-					}
-					OR = {
-						original_tag = GER
-						original_tag = ITA
-						has_government = fascist
-					}
-				}
-			}
-			AND = {
-				is_subject = no
-				OR = {
-					tag = IAF
-					tag = IDM
-					tag = IGR
-					tag = ILV
-				}
-			}
-		}
-	}
+	allow_branch = { OR = { AND = { is_subject = yes OVERLORD = { NOT = { has_government = communist has_government = socialist original_tag = JAP original_tag = MAN } OR = { original_tag = GER original_tag = ITA has_government = fascist } } } AND = { is_subject = no OR = { tag = AOI tag = IAF tag = IDM tag = IGR tag = ILV } } } }
 	ai_will_do = {
 		base = 24
 		modifier = {
@@ -615,15 +1270,17 @@ shared_focus = {
 	completion_reward = {
 		add_political_power = 60
 		add_war_support = 0.05
+			add_ideas = DHGE_v270_COL_axis_viceroy
+		country_event = { id = DHGE_v270_mena.38 days = 1 }
 	}
 }
 
 shared_focus = {
 	id = DHGE_COL_axis_requisition_quotas
 	icon = GFX_GENERIC_Military_Production
-	x = 25
+	x = 23
 	y = 1
-	cost = 42
+	cost = 35
 	prerequisite = { focus = DHGE_COL_mod_axis_root }
 	ai_will_do = { base = 22 }
 	completion_reward = {
@@ -636,7 +1293,7 @@ shared_focus = {
 	icon = GFX_GENERIC_Mass_Arrest_Political_Enemies
 	x = 31
 	y = 1
-	cost = 42
+	cost = 35
 	prerequisite = { focus = DHGE_COL_mod_axis_root }
 	ai_will_do = { base = 22 }
 	completion_reward = {
@@ -647,7 +1304,7 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_axis_war_arsenals
 	icon = GFX_GENERIC_Military_Industrial_Complexes
-	x = 25
+	x = 23
 	y = 2
 	cost = 42
 	prerequisite = { focus = DHGE_COL_axis_requisition_quotas }
@@ -677,9 +1334,9 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_axis_strategic_bastion
 	icon = GFX_GENERIC_Coastal_Defense
-	x = 28
+	x = 27
 	y = 3
-	cost = 49
+	cost = 42
 	prerequisite = { focus = DHGE_COL_axis_war_arsenals }
 	prerequisite = { focus = DHGE_COL_axis_auxiliary_legions }
 	ai_will_do = { base = 20 }
@@ -692,45 +1349,129 @@ shared_focus = {
 	}
 }
 
-# =============================================================================
-# PLUGGABLE MODULE 3 (x = 24..32): CO-PROSPERITY GOVERNORATE
-# =============================================================================
+shared_focus = {
+	id = DHGE_COL_v270_axis_viceroy_highways
+	icon = GFX_ITA_Italian_Oriental_Africa
+	x = 27
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_axis_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_axis_autarky_granaries
+	icon = GFX_GENERIC_Autarky
+	x = 27
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_axis_viceroy_highways }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_fuel = 10000
+		add_to_variable = { DHGE_COL_res = 0.06 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_axis_askari_corps
+	icon = GFX_ITA_Impero_Coloniale
+	x = 23
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_axis_war_arsenals }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_manpower = 28000
+		add_mastery = { amount = 100 sub_doctrine = mountaineers_1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_axis_pacification_forts
+	icon = GFX_GENERIC_Digging_In
+	x = 31
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_axis_auxiliary_legions }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_stability = 0.03
+		add_war_support = 0.05
+		add_mastery = { amount = 80 sub_doctrine = field_engineering }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_axis_colonist_workshops
+	icon = GFX_GENERIC_Military_Production
+	x = 23
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_axis_askari_corps }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_axis_air_raider_strips
+	icon = GFX_GENERIC_Militarize_Civilian_Airports
+	x = 27
+	y = 4
+	cost = 42
+	prerequisite = { focus = DHGE_COL_axis_strategic_bastion }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+		air_experience = 25
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_axis_red_sea_raiders
+	icon = GFX_GENERIC_Submarine
+	x = 31
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_axis_pacification_forts }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		navy_experience = 20
+		add_tech_bonus = { name = DHGE_COL_sub bonus = 0.50 uses = 1 category = ss_tech }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_axis_impero_citadel
+	icon = GFX_GENERIC_Military_State
+	text_icon = DHGE_style_vanguard
+	x = 27
+	y = 5
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_axis_colonist_workshops }
+	prerequisite = { focus = DHGE_COL_v270_axis_air_raider_strips }
+	prerequisite = { focus = DHGE_COL_v270_axis_red_sea_raiders }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 85
+		add_war_support = 0.08
+		add_to_variable = { DHGE_COL_ic = 0.06 }
+	}
+}
 
 shared_focus = {
 	id = DHGE_COL_mod_jap_root
 	icon = GFX_GENERIC_Hierarchical_Economics
-	x = 28
+	text_icon = DHGE_style_crimson
+	x = 27
 	y = 0
 	cost = 28
-	allow_branch = {
-		OR = {
-			AND = {
-				is_subject = yes
-				OVERLORD = {
-					NOT = {
-						has_government = communist
-						has_government = socialist
-					}
-					OR = {
-						original_tag = JAP
-						original_tag = MAN
-					}
-				}
-			}
-			AND = {
-				is_subject = no
-				OR = {
-					tag = JMA
-					tag = JBO
-					tag = JNG
-					tag = JAU
-					tag = JPC
-					tag = RYU
-					tag = SUI
-				}
-			}
-		}
-	}
+	allow_branch = { OR = { AND = { is_subject = yes OVERLORD = { NOT = { has_government = communist has_government = socialist } OR = { original_tag = JAP original_tag = MAN } } } AND = { is_subject = no OR = { tag = JMA tag = JBO tag = JNG tag = JAU tag = JPC tag = RYU tag = SUI } } } }
 	ai_will_do = {
 		base = 24
 		modifier = {
@@ -741,15 +1482,17 @@ shared_focus = {
 	completion_reward = {
 		add_political_power = 60
 		add_stability = 0.03
+			add_ideas = DHGE_v270_COL_jap_daitoa
+		country_event = { id = DHGE_v270_mena.39 days = 1 }
 	}
 }
 
 shared_focus = {
 	id = DHGE_COL_jap_zaibatsu_charter
 	icon = GFX_GENERIC_Support_Privatization
-	x = 25
+	x = 23
 	y = 1
-	cost = 42
+	cost = 35
 	prerequisite = { focus = DHGE_COL_mod_jap_root }
 	ai_will_do = { base = 24 }
 	completion_reward = {
@@ -762,7 +1505,7 @@ shared_focus = {
 	icon = GFX_GENERIC_Political_Army
 	x = 31
 	y = 1
-	cost = 42
+	cost = 35
 	prerequisite = { focus = DHGE_COL_mod_jap_root }
 	ai_will_do = { base = 22 }
 	completion_reward = {
@@ -773,7 +1516,7 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_jap_strategic_shipyards
 	icon = GFX_GENERIC_Large_Navy
-	x = 25
+	x = 23
 	y = 2
 	cost = 42
 	prerequisite = { focus = DHGE_COL_jap_zaibatsu_charter }
@@ -805,9 +1548,9 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_jap_greater_asia_sphere
 	icon = GFX_GENERIC_Seek_International_Recognition
-	x = 28
+	x = 27
 	y = 3
-	cost = 49
+	cost = 42
 	prerequisite = { focus = DHGE_COL_jap_strategic_shipyards }
 	prerequisite = { focus = DHGE_COL_jap_local_defense_corps }
 	ai_will_do = { base = 22 }
@@ -820,25 +1563,128 @@ shared_focus = {
 	}
 }
 
-# =============================================================================
-# PLUGGABLE MODULE 4 (x = 24..32): COMINTERN SATELLITE & PEOPLE'S REPUBLIC
-# =============================================================================
+shared_focus = {
+	id = DHGE_COL_v270_jap_resource_bureau
+	icon = GFX_GENERIC_Coal_Mining
+	x = 27
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_jap_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_resource = { type = oil amount = 6 } add_resource = { type = rubber amount = 6 } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_jap_rail_gauge_link
+	icon = GFX_GENERIC_Road_Construction
+	x = 27
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_jap_resource_bureau }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_jap_auxiliary_heiho
+	icon = GFX_GENERIC_Drafted_Army
+	x = 23
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_jap_strategic_shipyards }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_manpower = 28000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1200 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_jap_civic_council
+	icon = GFX_GENERIC_Appoint_Loyal_Officials
+	x = 31
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_jap_local_defense_corps }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 55
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_jap_island_airfields
+	icon = GFX_GENERIC_Militarize_Civilian_Airports
+	x = 23
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_jap_auxiliary_heiho }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+		air_experience = 25
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_jap_convoy_timber_yards
+	icon = GFX_GENERIC_Destroyer
+	x = 27
+	y = 4
+	cost = 42
+	prerequisite = { focus = DHGE_COL_jap_greater_asia_sphere }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_equipment_to_stockpile = { type = convoy_1 amount = 35 }
+		navy_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_jap_arsenal_dispersal
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_jap_civic_council }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		add_mastery = { amount = 100 sub_doctrine = last_stand }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_jap_daitoa_declaration
+	icon = GFX_GENERIC_Economic_Cooperation
+	text_icon = DHGE_style_crimson
+	x = 27
+	y = 5
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_jap_island_airfields }
+	prerequisite = { focus = DHGE_COL_v270_jap_convoy_timber_yards }
+	prerequisite = { focus = DHGE_COL_v270_jap_arsenal_dispersal }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 85
+		add_stability = 0.06
+		add_autonomy_score = { value = 180 }
+	}
+}
 
 shared_focus = {
 	id = DHGE_COL_mod_com_root
 	icon = GFX_GENERIC_Meeting_with_the_Comintern
-	x = 28
+	text_icon = DHGE_style_crimson
+	x = 27
 	y = 0
 	cost = 28
-	allow_branch = {
-		is_subject = yes
-		OVERLORD = {
-			OR = {
-				has_government = communist
-				has_government = socialist
-			}
-		}
-	}
+	allow_branch = { is_subject = yes OVERLORD = { OR = { has_government = communist has_government = socialist } } }
 	ai_will_do = {
 		base = 24
 		modifier = {
@@ -849,15 +1695,17 @@ shared_focus = {
 	completion_reward = {
 		add_political_power = 65
 		add_stability = 0.04
+			add_ideas = DHGE_v270_COL_com_vanguard
+		country_event = { id = DHGE_v270_mena.40 days = 1 }
 	}
 }
 
 shared_focus = {
 	id = DHGE_COL_com_peoples_committee
 	icon = GFX_GENERIC_Communist_Revolution
-	x = 25
+	x = 23
 	y = 1
-	cost = 42
+	cost = 35
 	prerequisite = { focus = DHGE_COL_mod_com_root }
 	ai_will_do = { base = 22 }
 	completion_reward = {
@@ -870,7 +1718,7 @@ shared_focus = {
 	icon = GFX_GENERIC_Nationalize_Industry
 	x = 31
 	y = 1
-	cost = 42
+	cost = 35
 	prerequisite = { focus = DHGE_COL_mod_com_root }
 	ai_will_do = { base = 22 }
 	completion_reward = {
@@ -881,7 +1729,7 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_com_red_advisors
 	icon = GFX_GENERIC_Mass_Assault_Soviets
-	x = 25
+	x = 23
 	y = 2
 	cost = 42
 	prerequisite = { focus = DHGE_COL_com_peoples_committee }
@@ -912,9 +1760,9 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_com_socialist_solidarity
 	icon = GFX_GENERIC_Socialist_Culture
-	x = 28
+	x = 27
 	y = 3
-	cost = 49
+	cost = 42
 	prerequisite = { focus = DHGE_COL_com_red_advisors }
 	prerequisite = { focus = DHGE_COL_com_collectivize_mines }
 	ai_will_do = { base = 22 }
@@ -929,25 +1777,128 @@ shared_focus = {
 	}
 }
 
-# =============================================================================
-# PLUGGABLE MODULE 5 (x = 36..44): POST-1945 DECOLONIZATION & NON-ALIGNED
-# =============================================================================
+shared_focus = {
+	id = DHGE_COL_v270_com_land_to_tiller
+	icon = GFX_GENERIC_Support_for_Agriculture
+	x = 27
+	y = 1
+	cost = 42
+	prerequisite = { focus = DHGE_COL_mod_com_root }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_manpower = 28000
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_com_literacy_soviets
+	icon = GFX_GENERIC_Continue_the_School_Program
+	x = 27
+	y = 2
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_com_land_to_tiller }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_COL_lit bonus = 0.50 uses = 1 category = electronics }
+		add_to_variable = { DHGE_COL_stab = 0.04 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_com_peoples_militia
+	icon = GFX_GENERIC_Drafted_Army
+	x = 23
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_com_red_advisors }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_mastery = { amount = 100 sub_doctrine = peoples_war }
+		army_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_com_womens_union
+	icon = GFX_GENERIC_Justice_System_Socialist
+	x = 31
+	y = 3
+	cost = 42
+	prerequisite = { focus = DHGE_COL_com_collectivize_mines }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_stability = 0.05
+		add_to_variable = { DHGE_COL_conscr = 0.05 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_com_heavy_trusts
+	icon = GFX_GENERIC_Military_Industrial_Complexes
+	x = 23
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_com_peoples_militia }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_com_electrify_valleys
+	icon = GFX_GENERIC_Hydroelectricity
+	x = 27
+	y = 4
+	cost = 42
+	prerequisite = { focus = DHGE_COL_com_socialist_solidarity }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_com_red_air_cadets
+	icon = GFX_GENERIC_Flight_School
+	x = 31
+	y = 4
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_com_womens_union }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		air_experience = 25
+		capital_scope = { add_building_construction = { type = air_base level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_com_fraternal_republic
+	icon = GFX_GENERIC_Communist_Revolution
+	text_icon = DHGE_style_crimson
+	x = 27
+	y = 5
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_com_heavy_trusts }
+	prerequisite = { focus = DHGE_COL_v270_com_electrify_valleys }
+	prerequisite = { focus = DHGE_COL_v270_com_red_air_cadets }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 90
+		add_stability = 0.06
+		add_autonomy_score = { value = 220 }
+	}
+}
 
 shared_focus = {
 	id = DHGE_COL_mod_decol_root
 	icon = GFX_GENERIC_Seek_International_Recognition
-	x = 40
+	text_icon = DHGE_style_imperial
+	x = 39
 	y = 0
 	cost = 28
-	allow_branch = {
-		OR = {
-			date > 1945.1.1
-			AND = {
-				is_subject = no
-				has_country_flag = DHGE_colonial_origin_flag
-			}
-		}
-	}
+	allow_branch = { OR = { date > 1945.1.1 AND = { is_subject = no has_country_flag = DHGE_colonial_origin_flag } has_country_flag = DHGE_col_uprising_ready } }
 	ai_will_do = {
 		base = 20
 		modifier = {
@@ -964,7 +1915,7 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_decol_constituent_assembly
 	icon = GFX_GENERIC_New_Constitution
-	x = 37
+	x = 36
 	y = 1
 	cost = 42
 	prerequisite = { focus = DHGE_COL_mod_decol_root }
@@ -983,7 +1934,7 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_decol_nationalize_assets
 	icon = GFX_GENERIC_Nationalize_Industry
-	x = 43
+	x = 42
 	y = 1
 	cost = 42
 	prerequisite = { focus = DHGE_COL_mod_decol_root }
@@ -1000,7 +1951,7 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_decol_national_army
 	icon = GFX_GENERIC_Professional_Army
-	x = 37
+	x = 36
 	y = 2
 	cost = 42
 	prerequisite = { focus = DHGE_COL_decol_constituent_assembly }
@@ -1017,7 +1968,7 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_decol_nonaligned_charter
 	icon = GFX_GENERIC_An_Act_Of_Neutrality
-	x = 43
+	x = 42
 	y = 2
 	cost = 42
 	prerequisite = { focus = DHGE_COL_decol_nationalize_assets }
@@ -1030,7 +1981,8 @@ shared_focus = {
 shared_focus = {
 	id = DHGE_COL_decol_sovereign_horizon
 	icon = GFX_GENERIC_Peaceful
-	x = 40
+	text_icon = DHGE_style_republic
+	x = 39
 	y = 3
 	cost = 56
 	prerequisite = { focus = DHGE_COL_decol_national_army }
@@ -1043,5 +1995,1435 @@ shared_focus = {
 			limit = { is_subject = yes }
 			country_event = { id = DHGE_col.30 days = 2 }
 		}
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_upr_underground
+	icon = GFX_GENERIC_Communist_Revolution
+	text_icon = DHGE_style_crimson
+	x = 35
+	y = 4
+	cost = 35
+	prerequisite = { focus = DHGE_COL_decol_sovereign_horizon }
+	mutually_exclusive = { focus = DHGE_COL_v270_fed_roundtable }
+	ai_will_do = { factor = 15
+		modifier = { factor = 0 is_historical_focus_on = yes } }
+	completion_reward = {
+		add_ideas = DHGE_v270_COL_uprising_front
+		add_war_support = 0.08
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_upr_general_strike
+	icon = GFX_GENERIC_Factory_Takeover
+	x = 34
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_upr_underground }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_autonomy_score = { value = 160 }
+		add_political_power = 55
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_upr_arms_network
+	icon = GFX_GENERIC_Military_Production
+	x = 36
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_upr_underground }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 }
+		add_manpower = 24000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_upr_sabotage_rails
+	icon = GFX_GENERIC_Attack_Concentration
+	x = 34
+	y = 6
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_upr_general_strike }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_mastery = { amount = 100 sub_doctrine = guerilla_war }
+		army_experience = 25
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_upr_front_manifesto
+	icon = GFX_TUR_Nationalist_Propoganda
+	x = 36
+	y = 6
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_upr_arms_network }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 65
+		add_war_support = 0.08
+		add_autonomy_score = { value = 180 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_upr_ultimatum
+	icon = GFX_GENERIC_Draw_Borders
+	text_icon = DHGE_style_vanguard
+	x = 34
+	y = 7
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_upr_sabotage_rails }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		if = { limit = { is_subject = yes } OVERLORD = { country_event = { id = DHGE_v270_mena.41 days = 1 } } else = { add_political_power = 85 add_stability = 0.05 } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_upr_provisional_gov
+	icon = GFX_GENERIC_New_Constitution
+	x = 36
+	y = 7
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_upr_front_manifesto }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_upr_free_republic
+	icon = GFX_GENERIC_Ideology_Arab_Socialism
+	text_icon = DHGE_style_crimson
+	x = 35
+	y = 8
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_upr_ultimatum }
+	prerequisite = { focus = DHGE_COL_v270_upr_provisional_gov }
+	ai_will_do = { base = 26 }
+	completion_reward = {
+		add_political_power = 100
+		add_stability = 0.08
+		add_war_support = 0.08
+		clr_country_flag = DH_Country_Optimised
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fed_roundtable
+	icon = GFX_GENERIC_Parliament
+	text_icon = DHGE_style_republic
+	x = 43
+	y = 4
+	cost = 35
+	prerequisite = { focus = DHGE_COL_decol_sovereign_horizon }
+	mutually_exclusive = { focus = DHGE_COL_v270_upr_underground }
+	ai_will_do = { factor = 50
+		modifier = { factor = 25 is_historical_focus_on = yes } }
+	completion_reward = {
+		add_ideas = DHGE_v270_COL_federal_transition
+		add_stability = 0.06
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fed_provincial_compact
+	icon = GFX_GENERIC_Decentralization
+	x = 42
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fed_roundtable }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_stability = 0.05
+		add_political_power = 55
+		add_autonomy_score = { value = 160 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fed_customs_zone
+	icon = GFX_GENERIC_Economic_Cooperation
+	x = 44
+	y = 5
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fed_roundtable }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		capital_scope = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fed_civil_service
+	icon = GFX_GENERIC_Cabinet
+	x = 42
+	y = 6
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fed_provincial_compact }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_COL_civ bonus = 0.50 uses = 1 category = industry }
+		add_to_variable = { DHGE_COL_pp = 0.06 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fed_defense_pact
+	icon = GFX_GENERIC_Grand_Battleplan
+	x = 44
+	y = 6
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fed_customs_zone }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		army_experience = 25
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1400 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fed_sovereign_transfer
+	icon = GFX_GENERIC_Seek_International_Recognition
+	text_icon = DHGE_style_imperial
+	x = 42
+	y = 7
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fed_civil_service }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_autonomy_score = { value = 250 }
+		if = { limit = { is_subject = yes } OVERLORD = { country_event = { id = DHGE_v270_mena.41 days = 1 } } else = { add_political_power = 90 add_stability = 0.05 } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fed_bandung_un
+	icon = GFX_GENERIC_League_of_Nations
+	x = 44
+	y = 7
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_fed_defense_pact }
+	ai_will_do = { base = 22 }
+	completion_reward = {
+		add_political_power = 75
+		add_research_slot = 1
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_fed_commonwealth
+	icon = GFX_GENERIC_Gold
+	text_icon = DHGE_style_republic
+	x = 43
+	y = 8
+	cost = 56
+	prerequisite = { focus = DHGE_COL_v270_fed_sovereign_transfer }
+	prerequisite = { focus = DHGE_COL_v270_fed_bandung_un }
+	ai_will_do = { base = 26 }
+	completion_reward = {
+		add_political_power = 100
+		add_stability = 0.10
+		clr_country_flag = DH_Country_Optimised
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_root
+	icon = GFX_GENERIC_Parliament
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 7
+	cost = 28
+	allow_branch = { original_tag = SYR }
+	ai_will_do = { base = 28 }
+	completion_reward = {
+		add_ideas = DHGE_v270_SYR_national_bloc
+		add_political_power = 55
+		country_event = { id = DHGE_v270_mena.43 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_damascus_guild
+	icon = GFX_GENERIC_Support_Privatization
+	x = 23
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_syr_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		554 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_druze_alawite
+	icon = GFX_GENERIC_Centralization
+	x = 27
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_syr_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_stability = 0.06
+		add_state_core = 943
+		add_state_core = 945
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_troupes_speciales
+	icon = GFX_GENERIC_Army
+	x = 31
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_syr_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_ideas = DHGE_v270_SYR_levant_army
+		add_manpower = 20000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_aleppo_mills
+	icon = GFX_GENERIC_Autarky
+	x = 23
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_syr_damascus_guild }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		677 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_hatay_question
+	icon = GFX_GENERIC_Draw_Borders
+	x = 27
+	y = 9
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_syr_druze_alawite }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_political_power = 50
+		add_war_support = 0.05
+		add_state_claim = 803
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_homs_academy
+	icon = GFX_GENERIC_Military_Academy
+	x = 31
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_syr_troupes_speciales }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		army_experience = 25
+		add_mastery = { amount = 100 sub_doctrine = defensive_postures }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_euphrates_canals
+	icon = GFX_GENERIC_Hydroelectricity
+	x = 23
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_syr_aleppo_mills }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		680 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_damascus_univ
+	icon = GFX_GENERIC_Expand_the_University
+	x = 27
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_syr_hatay_question }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_SYR_u bonus = 0.50 uses = 1 category = electronics }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_mezzeh_airfield
+	icon = GFX_GENERIC_Flight_School
+	x = 31
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_syr_homs_academy }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		554 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = air_base level = 1 instant_build = yes } } }
+		air_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_homs_pipeline
+	icon = GFX_GENERIC_Coal_Mining
+	x = 23
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_syr_euphrates_canals }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		554 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = oil amount = 6 } } }
+		add_fuel = 12000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_evacuation_day
+	icon = GFX_GENERIC_Seek_International_Recognition
+	x = 27
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_syr_damascus_univ }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_autonomy_score = { value = 200 }
+		add_political_power = 65
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_barada_arsenal
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_syr_mezzeh_airfield }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		554 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_syr_jasmine_republic
+	icon = GFX_GENERIC_New_Constitution
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 12
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_syr_homs_pipeline }
+	prerequisite = { focus = DHGE_COL_v270_syr_evacuation_day }
+	prerequisite = { focus = DHGE_COL_v270_syr_barada_arsenal }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_political_power = 85
+		add_stability = 0.06
+		add_war_support = 0.05
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_root
+	icon = GFX_FRA_Dissolve_the_Etoile_Nord_Africain
+	text_icon = DHGE_style_crimson
+	x = 27
+	y = 7
+	cost = 28
+	allow_branch = { original_tag = ALG }
+	ai_will_do = { base = 28 }
+	completion_reward = {
+		add_ideas = DHGE_v270_ALG_manifesto
+		add_political_power = 55
+		country_event = { id = DHGE_v270_mena.44 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_algiers_docks
+	icon = GFX_GENERIC_Expand_the_Canal
+	x = 23
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_alg_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		459 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_blum_viollette
+	icon = GFX_GENERIC_Parliament
+	x = 27
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_alg_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_stability = 0.05
+		add_political_power = 50
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_atlas_tirailleurs
+	icon = GFX_GENERIC_Army
+	x = 31
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_alg_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_ideas = DHGE_v270_ALG_tirailleurs
+		add_manpower = 26000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_constantine_steel
+	icon = GFX_GENERIC_Coal_Mining
+	x = 23
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_alg_algiers_docks }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		460 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = steel amount = 10 } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_ulema_schools
+	icon = GFX_GENERIC_Continue_the_School_Program
+	x = 27
+	y = 9
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_alg_blum_viollette }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_ALG_edu bonus = 0.50 uses = 1 category = industry }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_kabylie_councils
+	icon = GFX_GENERIC_Digging_In
+	x = 31
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_alg_atlas_tirailleurs }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1210 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+		add_mastery = { amount = 100 sub_doctrine = mountaineers_1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_vineyard_grain
+	icon = GFX_GENERIC_Agrarian_Reform
+	x = 23
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_alg_constantine_steel }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_manpower = 22000
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_torch_crossroads
+	icon = GFX_GENERIC_Seek_International_Recognition
+	x = 27
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_alg_ulema_schools }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_autonomy_score = { value = 160 }
+		add_political_power = 60
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_sahara_tracks
+	icon = GFX_GENERIC_Road_Construction
+	x = 31
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_alg_kabylie_councils }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		459 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+		add_fuel = 12000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_oran_airbase
+	icon = GFX_GENERIC_Militarize_Civilian_Airports
+	x = 23
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_alg_vineyard_grain }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		459 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+		air_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_setif_conciliation
+	icon = GFX_GENERIC_Justice_System
+	x = 27
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_alg_torch_crossroads }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_stability = 0.06
+		add_autonomy_score = { value = 160 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_algiers_arsenal
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_alg_sahara_tracks }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		459 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_alg_sovereign_algeria
+	icon = GFX_GENERIC_New_Constitution
+	text_icon = DHGE_style_crimson
+	x = 27
+	y = 12
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_alg_oran_airbase }
+	prerequisite = { focus = DHGE_COL_v270_alg_setif_conciliation }
+	prerequisite = { focus = DHGE_COL_v270_alg_algiers_arsenal }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_political_power = 90
+		add_stability = 0.06
+		add_war_support = 0.06
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_root
+	icon = GFX_GENERIC_Ideology_Monarchism
+	text_icon = DHGE_style_imperial
+	x = 27
+	y = 7
+	cost = 28
+	allow_branch = { original_tag = MOR }
+	ai_will_do = { base = 28 }
+	completion_reward = {
+		add_ideas = DHGE_v270_MOR_istiqlal
+		add_political_power = 55
+		country_event = { id = DHGE_v270_mena.45 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_casablanca_port
+	icon = GFX_GENERIC_Expand_the_Canal
+	x = 23
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_mor_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		461 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_atlas_reconciliation
+	icon = GFX_GENERIC_Peaceful
+	x = 27
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_mor_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		if = { limit = { has_idea = MOR_Atlas_Rebellion } remove_ideas = MOR_Atlas_Rebellion }
+		add_stability = 0.08
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_goumiers_corps
+	icon = GFX_GENERIC_Army
+	x = 31
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_mor_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_ideas = DHGE_v270_MOR_goumiers
+		add_manpower = 24000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_khouribga_phosphates
+	icon = GFX_GENERIC_Coal_Mining
+	x = 23
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_mor_casablanca_port }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1141 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = steel amount = 6 } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_rabat_ministry
+	icon = GFX_GENERIC_Cabinet
+	x = 27
+	y = 9
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_mor_atlas_reconciliation }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1142 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+		add_political_power = 55
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_marrakesh_highway
+	icon = GFX_GENERIC_Road_Construction
+	x = 31
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_mor_goumiers_corps }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		462 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_fez_qarawiyyin
+	icon = GFX_GENERIC_Expand_the_University
+	x = 23
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_mor_khouribga_phosphates }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_MOR_u bonus = 0.50 uses = 1 category = electronics }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_anfa_summit
+	icon = GFX_GENERIC_Seek_International_Recognition
+	x = 27
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_mor_rabat_ministry }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_political_power = 65
+		add_autonomy_score = { value = 160 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_tangier_rif_unity
+	icon = GFX_GENERIC_Draw_Borders
+	x = 31
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_mor_marrakesh_highway }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_state_claim = 1221
+		add_state_claim = 290
+		add_political_power = 45
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_atlas_air_patrol
+	icon = GFX_GENERIC_Flight_School
+	x = 23
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_mor_fez_qarawiyyin }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		461 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = air_base level = 1 instant_build = yes } } }
+		air_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_sahara_ties
+	icon = GFX_GENERIC_Economic_Cooperation
+	x = 27
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_mor_anfa_summit }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1139 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+		add_autonomy_score = { value = 140 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_rabat_arsenal
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_mor_tangier_rif_unity }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		461 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_mor_cherifian_kingdom
+	icon = GFX_GENERIC_Gold
+	text_icon = DHGE_style_imperial
+	x = 27
+	y = 12
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_mor_atlas_air_patrol }
+	prerequisite = { focus = DHGE_COL_v270_mor_sahara_ties }
+	prerequisite = { focus = DHGE_COL_v270_mor_rabat_arsenal }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_political_power = 90
+		add_stability = 0.08
+		add_autonomy_score = { value = 160 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_root
+	icon = GFX_GENERIC_Parliament
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 7
+	cost = 28
+	allow_branch = { original_tag = NGA }
+	ai_will_do = { base = 28 }
+	completion_reward = {
+		add_ideas = DHGE_v270_NGA_federal_board
+		add_political_power = 55
+		country_event = { id = DHGE_v270_mena.46 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_apapa_port
+	icon = GFX_GENERIC_Expand_the_Canal
+	x = 23
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_nga_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		558 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_northern_emirates
+	icon = GFX_GENERIC_Appoint_Loyal_Officials
+	x = 27
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_nga_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_stability = 0.06
+		1411 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_rwaff_cadre
+	icon = GFX_GENERIC_Army
+	x = 31
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_nga_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_ideas = DHGE_v270_NGA_rwaff
+		add_manpower = 32000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_enugu_coal_tin
+	icon = GFX_GENERIC_Coal_Mining
+	x = 23
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_nga_apapa_port }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1408 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = steel amount = 8 } add_resource = { type = tungsten amount = 4 } } }
+		558 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = rubber amount = 4 } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_lagos_kano_rail
+	icon = GFX_GENERIC_Road_Construction
+	x = 27
+	y = 9
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_nga_northern_emirates }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1412 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+		558 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_burma_veterans
+	icon = GFX_GENERIC_Grand_Battleplan
+	x = 31
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_nga_rwaff_cadre }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		army_experience = 30
+		add_mastery = { amount = 100 sub_doctrine = commandos }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_cocoa_palm_boards
+	icon = GFX_GENERIC_Agrarian_Reform
+	x = 23
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_nga_enugu_coal_tin }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		558 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_ibadan_university
+	icon = GFX_GENERIC_Expand_the_University
+	x = 27
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_nga_lagos_kano_rail }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_NGA_u bonus = 0.50 uses = 1 category = industry }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_kano_air_ferry
+	icon = GFX_GENERIC_International_Airport
+	x = 31
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_nga_burma_veterans }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1412 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+		air_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_niger_delta_survey
+	icon = GFX_GENERIC_Military_Industrial_Complexes
+	x = 23
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_nga_cocoa_palm_boards }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1408 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = oil amount = 10 } } }
+		add_fuel = 14000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_tripartite_federation
+	icon = GFX_GENERIC_New_Constitution
+	x = 27
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_nga_ibadan_university }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_autonomy_score = { value = 200 }
+		add_stability = 0.06
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_kaduna_arsenal
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_nga_kano_air_ferry }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		1412 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_nga_giant_of_africa
+	icon = GFX_GENERIC_Gold
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 12
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_nga_niger_delta_survey }
+	prerequisite = { focus = DHGE_COL_v270_nga_tripartite_federation }
+	prerequisite = { focus = DHGE_COL_v270_nga_kaduna_arsenal }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_political_power = 95
+		add_stability = 0.06
+		add_manpower = 30000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_root
+	icon = GFX_GENERIC_Justice_System
+	text_icon = DHGE_style_imperial
+	x = 27
+	y = 7
+	cost = 28
+	allow_branch = { original_tag = PAL }
+	ai_will_do = { base = 28 }
+	completion_reward = {
+		add_ideas = DHGE_v270_PAL_levant_guard
+		add_political_power = 55
+		country_event = { id = DHGE_v270_mena.47 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_haifa_refinery
+	icon = GFX_GENERIC_Military_Industrial_Complexes
+	x = 23
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_pal_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_ideas = DHGE_v270_PAL_haifa_hub
+		454 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = oil amount = 8 } add_extra_state_shared_building_slots = 1 add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_jerusalem_compact
+	icon = GFX_GENERIC_Cabinet
+	x = 27
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_pal_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		821 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+		add_stability = 0.06
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_palestine_regiment
+	icon = GFX_GENERIC_Army
+	x = 31
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_pal_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_manpower = 20000
+		army_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_jaffa_citrus_ports
+	icon = GFX_GENERIC_Expand_the_Canal
+	x = 23
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_pal_haifa_refinery }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		823 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_dead_sea_potash
+	icon = GFX_GENERIC_Coal_Mining
+	x = 27
+	y = 9
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_pal_jerusalem_compact }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		822 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = aluminium amount = 6 } add_resource = { type = steel amount = 4 } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_constabulary_reform
+	icon = GFX_GENERIC_Military_Academy
+	x = 31
+	y = 9
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_pal_palestine_regiment }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_mastery = { amount = 100 sub_doctrine = defensive_postures }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_galilee_terracing
+	icon = GFX_GENERIC_Agrarian_Reform
+	x = 23
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_pal_jaffa_citrus_ports }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		454 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_labor_councils
+	icon = GFX_GENERIC_Economic_Cooperation
+	x = 27
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_pal_dead_sea_potash }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_PAL_ind bonus = 0.50 uses = 1 category = industry }
+		add_political_power = 45
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_lydda_air_hub
+	icon = GFX_GENERIC_International_Airport
+	x = 31
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_pal_constabulary_reform }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		823 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+		air_experience = 20
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_levant_coastal_rail
+	icon = GFX_GENERIC_Road_Construction
+	x = 23
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_pal_galilee_terracing }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		820 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_status_conference
+	icon = GFX_GENERIC_Parliament
+	x = 27
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_pal_labor_councils }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_autonomy_score = { value = 200 }
+		add_political_power = 65
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_haifa_workshops
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_pal_lydda_air_hub }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		454 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_pal_crossroads_holy_land
+	icon = GFX_GENERIC_Seek_International_Recognition
+	text_icon = DHGE_style_imperial
+	x = 27
+	y = 12
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_pal_levant_coastal_rail }
+	prerequisite = { focus = DHGE_COL_v270_pal_status_conference }
+	prerequisite = { focus = DHGE_COL_v270_pal_haifa_workshops }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_political_power = 90
+		add_stability = 0.08
+		add_research_slot = 1
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_root
+	icon = GFX_GENERIC_Ideology_Liberalism
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 7
+	cost = 28
+	allow_branch = { original_tag = LIB }
+	ai_will_do = { base = 28 }
+	completion_reward = {
+		add_ideas = DHGE_v270_LIB_open_door
+		add_political_power = 60
+		country_event = { id = DHGE_v270_mena.48 days = 1 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_firestone_harbel
+	icon = GFX_GENERIC_Support_for_Agriculture
+	x = 23
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_lib_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		298 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = rubber amount = 12 } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_debt_settlement
+	icon = GFX_GENERIC_Gold
+	x = 27
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_lib_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_stability = 0.06
+		add_political_power = 50
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_frontier_force
+	icon = GFX_GENERIC_Army
+	x = 31
+	y = 8
+	cost = 35
+	prerequisite = { focus = DHGE_COL_v270_lib_root }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_ideas = DHGE_v270_LIB_frontier_force
+		add_manpower = 18000
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_bomi_hills_iron
+	icon = GFX_GENERIC_Coal_Mining
+	x = 23
+	y = 9
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_firestone_harbel }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		298 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_resource = { type = steel amount = 12 } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_monrovia_free_port
+	icon = GFX_GENERIC_Expand_the_Canal
+	x = 27
+	y = 9
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_debt_settlement }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		298 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 1 instant_build = yes } add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+		add_equipment_to_stockpile = { type = convoy_1 amount = 35 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_robertsfield_air
+	icon = GFX_GENERIC_International_Airport
+	x = 31
+	y = 9
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_frontier_force }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		298 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = air_base level = 2 instant_build = yes } } }
+		air_experience = 25
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_tubman_open_door
+	icon = GFX_GENERIC_Economic_Cooperation
+	x = 23
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_bomi_hills_iron }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		298 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_unification_policy
+	icon = GFX_GENERIC_New_Constitution
+	x = 27
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_monrovia_free_port }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_stability = 0.08
+		add_political_power = 60
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_dollar_clearing
+	icon = GFX_GENERIC_Nationalize_Banks
+	x = 31
+	y = 10
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_robertsfield_air }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_LIB_ind bonus = 0.50 uses = 1 category = industry }
+		add_stability = 0.04
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_interior_highways
+	icon = GFX_GENERIC_Road_Construction
+	x = 23
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_tubman_open_door }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		298 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } } }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_coastal_radio
+	icon = GFX_GENERIC_Coastal_Defense
+	x = 27
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_unification_policy }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		navy_experience = 25
+		add_mastery = { amount = 100 sub_doctrine = convoy_escort }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_monrovia_ordnance
+	icon = GFX_GENERIC_Military_Production
+	x = 31
+	y = 11
+	cost = 42
+	prerequisite = { focus = DHGE_COL_v270_lib_dollar_clearing }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		298 = { if = { limit = { is_owned_and_controlled_by = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1200 }
+	}
+}
+
+shared_focus = {
+	id = DHGE_COL_v270_lib_lone_star_africa
+	icon = GFX_GENERIC_League_of_Nations
+	text_icon = DHGE_style_republic
+	x = 27
+	y = 12
+	cost = 49
+	prerequisite = { focus = DHGE_COL_v270_lib_interior_highways }
+	prerequisite = { focus = DHGE_COL_v270_lib_coastal_radio }
+	prerequisite = { focus = DHGE_COL_v270_lib_monrovia_ordnance }
+	ai_will_do = { base = 24 }
+	completion_reward = {
+		add_political_power = 95
+		add_stability = 0.06
+		add_research_slot = 1
 	}
 }
