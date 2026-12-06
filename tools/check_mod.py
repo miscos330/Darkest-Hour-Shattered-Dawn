@@ -953,7 +953,12 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             return True
     elif rel_l.startswith("gfx/flags/") and fname.endswith(".tga"):
         stem = fname[:-4]
-        if stem in overlay_tags_lower or stem in ("kor_govgen", "twg_govgen", "eri_fascist", "eri_authoritarian"):
+        if stem in overlay_tags_lower or stem in (
+            "kor_govgen", "twg_govgen", "eri_fascist", "eri_authoritarian",
+            # v3.0.1: 14 user-requested colonial variant flags (0/42 exist in base DH v202_raw)
+            "dji_fra", "eri_ita", "mad_fra", "mzb_por", "nam_saf", "nga_eng", "pal_eng",
+            "png_ast", "rif_spa", "sli_eng", "som_ita", "sud_eng", "swz_eng", "tzn_eng",
+        ):
             return True
         if any(stem.startswith(f"{t}_") for t in overlay_tags_lower):
             return True
@@ -2261,7 +2266,7 @@ def check_mod(
     #   (2) [sgui-dirty-guard]: interactive player_context scripted_guis with dirty=<var> must mutate <var> in effects
     #   (3) [frontend-weblink-guard]: zero DH Fandom Wiki / DH social web_links in interface/*.gui
     #   (4) [icon-flat-guard]: every mod/gfx/interface/ideas/DHGE_idea_*.png must have >= 900 unique RGB colors
-    #   (5) [loc-stale-guard]: zero DHSD / bare v2.0 / legacy v3.0(.x!=0) / 10 Majors / 164 国策 stale text in mod/localisation/
+    #   (5) [loc-stale-guard]: zero DHSD / bare v2.0 / legacy v3.0(.x!=1) / 10 Majors / 164 国策 stale text in mod/localisation/
     if ai_tpl_dir.is_dir():
         dh_tpl_dir = dh_dir / "common" / "ai_templates"
         for tpl_fp in sorted(ai_tpl_dir.glob("*.txt")):
@@ -2398,7 +2403,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?!\.1\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -3508,7 +3513,7 @@ def check_mod(
     errors.extend(check_meta_triggers(mod_dir))
 
     # 8g-10. [act2-no-ger-singleton]: AST guard forbidding active `on_monthly_GER`, `on_weekly_GER`, or `on_daily`
-    #        in `common/on_actions/DHGE_act2*_on_actions.txt`, `DHGE_v290_*.txt`, and `DHGE_v300_*.txt`.
+    #        in `common/on_actions/DHGE_act2*_on_actions.txt`, `DHGE_v290_*.txt`, `DHGE_v300_*.txt`, and `DHGE_v301_*.txt`.
     errors.extend(check_act2_no_ger_singleton(mod_dir))
 
     # 8g-11. [v280-single-tree-guard]: enforce single focus_tree + zero `keep_completed = no` in
@@ -3518,6 +3523,15 @@ def check_mod(
     # 8g-12. [nuclear-raid-defcon-guard]: enforce DEFCON 1 MAD hard-lock (`DHGE_defcon_1_mad_authorized`
     #        AND `has_variable = global.DHGE_defcon_level`) in every raid of DHGE_v280_nuclear_raids.txt.
     errors.extend(check_nuclear_raid_defcon_guard(mod_dir))
+
+    # 8g-13. [v3.0.1 live-fix regression AST guards]
+    errors.extend(check_diplo_action_uppercase_loc(mod_dir, en_keys=en_keys, cn_keys=cn_keys))
+    errors.extend(check_focus_no_invalid_include_locked(mod_dir))
+    errors.extend(check_add_popularity_no_value(mod_dir))
+    errors.extend(check_unit_leader_has_tech_scope(mod_dir))
+    errors.extend(check_sp_no_country_modifiers(mod_dir))
+    errors.extend(check_topbar_deadzone_guard(mod_dir))
+    errors.extend(check_focus_year_gate_guard(mod_dir))
 
     return {
         "ok": len(errors) == 0,
@@ -3688,7 +3702,7 @@ def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
                 _walk(node.value, rel)
 
     seen_fps: set[Path] = set()
-    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt", "DHGE_v300_*.txt"):
+    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt", "DHGE_v300_*.txt", "DHGE_v301_*.txt"):
         for fp in sorted(oa_dir.glob(pat)):
             if fp in seen_fps:
                 continue
@@ -3801,6 +3815,268 @@ def check_nuclear_raid_defcon_guard(mod_dir: Path) -> list[str]:
                         f"[nuclear-raid-defcon-guard] {rel}:{rnode.line}: raid '{rnode.key}.{section}' missing "
                         + " and ".join(missing)
                     )
+    return errors
+
+
+RE_FOCUS_NOMINAL_YEAR = re.compile(r"(?:^|_)(19(?:3[4-9]|[456]\d))(?:_|$)")
+RE_YML_KEY_LINE = re.compile(r"^\s+([A-Za-z0-9_.\-]+):\d*\s+\"")
+# Pre-1934 retrospective focuses (1906-1933) are already excluded by RE_FOCUS_NOMINAL_YEAR;
+# reserve this set for any explicitly documented post-1933 retrospective focus IDs.
+FOCUS_YEAR_GATE_EXEMPT_IDS: frozenset[str] = frozenset()
+
+
+def _collect_yml_keys(loc_dir: Path) -> set[str]:
+    keys: set[str] = set()
+    if not loc_dir.is_dir():
+        return keys
+    for fp in sorted(loc_dir.rglob("*.yml")):
+        for line in fp.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+            m = RE_YML_KEY_LINE.match(line)
+            if m:
+                keys.add(m.group(1))
+    return keys
+
+
+def check_diplo_action_uppercase_loc(
+    mod_dir: Path,
+    en_keys: set[str] | None = None,
+    cn_keys: set[str] | None = None,
+) -> list[str]:
+    """AST guard: every scripted_diplomatic_action has ALL-UPPERCASE _TITLE/_ACTION_DESC/_SEND_DESC in EN & CN."""
+    errors: list[str] = []
+    da_dir = mod_dir / "common" / "scripted_diplomatic_actions"
+    if not da_dir.is_dir():
+        return errors
+    files = sorted(da_dir.glob("*.txt"))
+    if not files:
+        return errors
+    if en_keys is None:
+        en_keys = _collect_yml_keys(mod_dir / "localisation" / "english")
+    if cn_keys is None:
+        cn_keys = _collect_yml_keys(mod_dir / "localisation" / "simp_chinese")
+    for fp in files:
+        rel = rel_posix(fp, mod_dir)
+        for root_node in parse_file(fp):
+            if root_node.key != "scripted_diplomatic_actions" or not isinstance(root_node.value, list):
+                continue
+            for act in children_of(root_node):
+                if not act.key or not isinstance(act.value, list):
+                    continue
+                upper = act.key.upper()
+                for suf in ("TITLE", "ACTION_DESC", "SEND_DESC"):
+                    loc_key = f"{upper}_{suf}"
+                    if loc_key not in en_keys:
+                        errors.append(
+                            f"[diplo-action-uppercase-loc] {rel}:{act.line}: action '{act.key}' missing EN key '{loc_key}'"
+                        )
+                    if loc_key not in cn_keys:
+                        errors.append(
+                            f"[diplo-action-uppercase-loc] {rel}:{act.line}: action '{act.key}' missing CN key '{loc_key}'"
+                        )
+    return errors
+
+
+def check_focus_no_invalid_include_locked(mod_dir: Path) -> list[str]:
+    """AST guard: reject `include_locked` inside `add_building_construction` blocks in DHGE_*.txt focuses."""
+    errors: list[str] = []
+    nf_dir = mod_dir / "common" / "national_focus"
+    if not nf_dir.is_dir():
+        return errors
+
+    def _walk(nodes: list, rel: str, in_abc: bool) -> None:
+        for n in nodes:
+            if n.key == "include_locked" and in_abc:
+                errors.append(
+                    f"[focus-no-invalid-include-locked] {rel}:{n.line}: invalid 'include_locked' inside add_building_construction"
+                )
+            if isinstance(n.value, list):
+                _walk(n.value, rel, in_abc or n.key == "add_building_construction")
+
+    for fp in sorted(nf_dir.glob("DHGE_*.txt")):
+        raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+        if "include_locked" not in raw:
+            continue
+        _walk(parse_file(fp), rel_posix(fp, mod_dir), False)
+    return errors
+
+
+def check_add_popularity_no_value(mod_dir: Path) -> list[str]:
+    """AST guard: reject `value =` inside `add_popularity = { ... }` across mod/**/*.txt (must be `popularity =`)."""
+    errors: list[str] = []
+    if not mod_dir.is_dir():
+        return errors
+
+    def _walk(nodes: list, rel: str, in_ap: bool) -> None:
+        for n in nodes:
+            if n.key == "value" and in_ap:
+                errors.append(
+                    f"[add-popularity-no-value] {rel}:{n.line}: invalid 'value =' inside add_popularity (use 'popularity =')"
+                )
+            if isinstance(n.value, list):
+                _walk(n.value, rel, in_ap or n.key == "add_popularity")
+
+    for fp in sorted(mod_dir.rglob("*.txt")):
+        raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+        if "add_popularity" not in raw:
+            continue
+        _walk(parse_file(fp), rel_posix(fp, mod_dir), False)
+    return errors
+
+
+def check_unit_leader_has_tech_scope(mod_dir: Path) -> list[str]:
+    """AST guard: reject bare `has_tech` outside `FROM = { ... }` in mod/common/unit_leader/DHGE_*.txt."""
+    errors: list[str] = []
+    ul_dir = mod_dir / "common" / "unit_leader"
+    if not ul_dir.is_dir():
+        return errors
+
+    def _walk(nodes: list, rel: str, in_from: bool) -> None:
+        for n in nodes:
+            if n.key == "has_tech" and not in_from:
+                errors.append(
+                    f"[unit-leader-has-tech-scope] {rel}:{n.line}: bare 'has_tech' outside FROM = {{ ... }} country scope"
+                )
+            if isinstance(n.value, list):
+                _walk(n.value, rel, in_from or n.key == "FROM")
+
+    for fp in sorted(ul_dir.glob("DHGE_*.txt")):
+        raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+        if "has_tech" not in raw:
+            continue
+        _walk(parse_file(fp), rel_posix(fp, mod_dir), False)
+    return errors
+
+
+def check_sp_no_country_modifiers(mod_dir: Path) -> list[str]:
+    """AST guard: reject invalid `country_modifiers` inside mod/common/special_projects/projects/DHGE_*.txt."""
+    errors: list[str] = []
+    sp_dir = mod_dir / "common" / "special_projects" / "projects"
+    if not sp_dir.is_dir():
+        return errors
+
+    def _walk(nodes: list, rel: str) -> None:
+        for n in nodes:
+            if n.key == "country_modifiers":
+                errors.append(
+                    f"[sp-no-country-modifiers] {rel}:{n.line}: invalid 'country_modifiers' inside special project (unsupported in HOI4 1.20)"
+                )
+            if isinstance(n.value, list):
+                _walk(n.value, rel)
+
+    for fp in sorted(sp_dir.glob("DHGE_*.txt")):
+        raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+        if "country_modifiers" not in raw:
+            continue
+        _walk(parse_file(fp), rel_posix(fp, mod_dir))
+    return errors
+
+
+def check_topbar_deadzone_guard(mod_dir: Path) -> list[str]:
+    """AST guard: reject any DHGE_*.gui upper_right top_bar window (y < 90, incl. Row 1 y < 40) with center x in [-550, 0]."""
+    errors: list[str] = []
+    sg_dir = mod_dir / "common" / "scripted_guis"
+    gui_dir = mod_dir / "interface"
+    if not gui_dir.is_dir():
+        return errors
+
+    topbar_windows: set[str] = set()
+    if sg_dir.is_dir():
+        for fp in sorted(sg_dir.glob("DHGE_*.txt")):
+            for n in parse_file(fp):
+                if n.key != "scripted_gui" or not isinstance(n.value, list):
+                    continue
+                for sg in children_of(n):
+                    if not isinstance(sg.value, list):
+                        continue
+                    ch = children_of(sg)
+                    pw = get_nodes(ch, "parent_window_token")
+                    wn = get_nodes(ch, "window_name")
+                    if pw and str(pw[0].value).strip().strip('"') == "top_bar" and wn:
+                        topbar_windows.add(str(wn[0].value).strip().strip('"'))
+
+    def _parse_num(val: object) -> float | None:
+        s = str(val).strip().strip('"')
+        if s.endswith("%"):
+            return None
+        try:
+            return float(s)
+        except ValueError:
+            return None
+
+    def _walk_gui(nodes: list, rel: str) -> None:
+        for n in nodes:
+            if n.key == "containerWindowType" and isinstance(n.value, list):
+                ch = children_of(n)
+                nm_n = get_nodes(ch, "name")
+                wname = str(nm_n[0].value).strip().strip('"') if nm_n else ""
+                ori_n = get_nodes(ch, "orientation")
+                ori = str(ori_n[0].value).strip().strip('"').lower() if ori_n else ""
+                is_tb = (wname in topbar_windows) or (not topbar_windows and "topbar" in wname.lower())
+                if is_tb and ori == "upper_right":
+                    pos_n = get_nodes(ch, "position")
+                    sz_n = get_nodes(ch, "size")
+                    px = _parse_num(get_nodes(children_of(pos_n[0]), "x")[0].value) if pos_n and get_nodes(children_of(pos_n[0]), "x") else 0.0
+                    py = _parse_num(get_nodes(children_of(pos_n[0]), "y")[0].value) if pos_n and get_nodes(children_of(pos_n[0]), "y") else 0.0
+                    sw = _parse_num(get_nodes(children_of(sz_n[0]), "width")[0].value) if sz_n and get_nodes(children_of(sz_n[0]), "width") else 0.0
+                    if px is not None and py is not None and sw is not None and py < 90:
+                        cx = px + sw / 2.0
+                        if -550.0 <= cx <= 0.0:
+                            errors.append(
+                                f"[topbar-deadzone-guard] {rel}:{n.line}: top_bar upper_right window '{wname}' "
+                                f"(x={px:g}, y={py:g}, width={sw:g}, center_x={cx:g}) falls inside [-550, 0] HUD click deadzone"
+                            )
+            if isinstance(n.value, list):
+                _walk_gui(n.value, rel)
+
+    for gfp in sorted(gui_dir.glob("DHGE_*.gui")):
+        _walk_gui(parse_file(gfp), rel_posix(gfp, mod_dir))
+    return errors
+
+
+def check_focus_year_gate_guard(mod_dir: Path) -> list[str]:
+    """AST guard: DHGE_*.txt focuses with nominal year 1934-1969 in id must carry a date/elapsed_months/flag gate."""
+    errors: list[str] = []
+    nf_dir = mod_dir / "common" / "national_focus"
+    if not nf_dir.is_dir():
+        return errors
+
+    def _has_gate(nodes: list) -> bool:
+        for n in nodes:
+            if n.key == "date" and n.op in (">", ">="):
+                return True
+            if n.key in ("has_global_flag", "has_country_flag"):
+                return True
+            if n.key in ("has_variable", "check_variable"):
+                if isinstance(n.value, list):
+                    if any(c.key and "DHGE_act2_elapsed_months" in str(c.key) for c in n.value):
+                        return True
+                elif "DHGE_act2_elapsed_months" in str(n.value):
+                    return True
+            if isinstance(n.value, list) and _has_gate(n.value):
+                return True
+        return False
+
+    def _walk(nodes: list, rel: str) -> None:
+        for n in nodes:
+            if n.key in ("focus", "shared_focus") and isinstance(n.value, list):
+                ch = children_of(n)
+                id_n = get_nodes(ch, "id")
+                if id_n and not isinstance(id_n[0].value, list):
+                    fid = str(id_n[0].value).strip().strip('"')
+                    if fid not in FOCUS_YEAR_GATE_EXEMPT_IDS:
+                        m = RE_FOCUS_NOMINAL_YEAR.search(fid)
+                        if m:
+                            gate_blocks = get_nodes(ch, "available") + get_nodes(ch, "allow_branch")
+                            if not any(isinstance(b.value, list) and _has_gate(b.value) for b in gate_blocks):
+                                errors.append(
+                                    f"[focus-year-gate-guard] {rel}:{n.line}: focus '{fid}' (nominal year {m.group(1)}) "
+                                    "missing date > / DHGE_act2_elapsed_months / DHGE_act2_active / flag gate"
+                                )
+            elif isinstance(n.value, list):
+                _walk(n.value, rel)
+
+    for fp in sorted(nf_dir.glob("DHGE_*.txt")):
+        _walk(parse_file(fp), rel_posix(fp, mod_dir))
     return errors
 
 

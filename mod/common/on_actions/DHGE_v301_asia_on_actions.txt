@@ -1,0 +1,648 @@
+# Darkest Hour: Shattered Dawn (v3.0.1) — Asia On-Actions & Singleton Monthly Dispatcher
+# Architecture: Single deterministic mutex-guarded monthly pulse (25-day lock, live-host fallback).
+# Handles: Day-1 H3 Xilingol (826 -> MEN), H1 Xinjiang (1933-34) + Winter War block,
+# H4 occupation-driven China collab + local & SEA committees, CHI capital relocation safety,
+# semi-annual DHGE_TELEMETRY_JAP_PIVOT, quarterly DHGE_TELEMETRY_CHINA_REMNANT, and 1934-12 H1 check.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v301_asia_startup_done } }
+				set_global_flag = DHGE_v301_asia_startup_done
+				set_variable = { global.DHGE_v301_asia_month = 0 }
+				if = {
+					limit = { JAP = { check_variable = { num_owned_states > 0 } } }
+					JAP = {
+						set_variable = { DHGE_jap_china_coop = 55 }
+						set_variable = { DHGE_jap_china_resistance_lvl = 15 }
+						set_variable = { DHGE_jap_grain_req_count = 0 }
+					}
+				}
+				# H3: Day-1 Inner Mongolia 826 Xilingol autonomous banners opening (zero base state override!)
+				if = {
+					limit = {
+						has_start_date < 1934.1.1
+						NOT = { has_global_flag = DHGE_act2_jumpstart }
+						NOT = { has_global_flag = DHGE_act2_active }
+						NOT = { country_exists = MEN }
+						826 = { is_owned_by = NEA }
+						CHI = { check_variable = { num_owned_states > 0 } }
+					}
+					826 = {
+						add_core_of = MEN
+						transfer_state_to = MEN
+					}
+					MEN = {
+						set_capital = { state = 826 }
+						set_cosmetic_tag = DHGE_MEN_XILINGOL_PRINCES
+					}
+					CHI = {
+						set_autonomy = {
+							target = MEN
+							autonomy_state = AUTONOMY_Province
+							end_wars = no
+						}
+					}
+					if = {
+						limit = { NEA = { check_variable = { num_owned_states > 0 } NOT = { has_war_with = MEN } } }
+						NEA = { give_military_access = MEN }
+						MEN = { give_military_access = NEA }
+					}
+					log = "DHGE_H3_MEN_INIT state=826 cosmetic=DHGE_MEN_XILINGOL_PRINCES date=[GetDateText]"
+				}
+			}
+		}
+	}
+
+	on_war_relation_added = {
+		effect = {
+			# H1: Immediate Urumqi stand when ETS or TNG fights XIJ (prevents May 1933 XIJ collapse!)
+			if = {
+				limit = {
+					date < 1934.6.1
+					OR = {
+						AND = { ROOT = { original_tag = XIJ } FROM = { OR = { original_tag = ETS original_tag = TNG } } }
+						AND = { FROM = { original_tag = XIJ } ROOT = { OR = { original_tag = ETS original_tag = TNG } } }
+					}
+					XIJ = { check_variable = { num_owned_states > 0 } }
+				}
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_v301_xij_stand_fired } }
+					set_global_flag = DHGE_v301_xij_stand_fired
+					XIJ = { country_event = { id = DHGE_v301_xij_men.1 hours = 1 } }
+				}
+				else_if = {
+					limit = { XIJ = { is_ai = yes NOT = { has_idea = DHGE_v301_XIJ_urumqi_stand } } }
+					XIJ = { add_ideas = DHGE_v301_XIJ_urumqi_stand }
+				}
+			}
+
+			# H1: Stop AI XIJ from joining Soviet Winter War against Finland (1939-40)
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1939.10.1
+					date < 1940.6.1
+					OR = {
+						AND = { ROOT = { original_tag = XIJ is_ai = yes } FROM = { original_tag = FIN } }
+						AND = { FROM = { original_tag = XIJ is_ai = yes } ROOT = { original_tag = FIN } }
+					}
+				}
+				XIJ = {
+					if = {
+						limit = { has_war_with = FIN }
+						white_peace = FIN
+						log = "DHGE_H1_XIJ_WINTER_WAR_BLOCKED date=[GetDateText]"
+					}
+				}
+			}
+		}
+	}
+
+	on_state_control_changed = {
+		effect = {
+			# P0 #1: Relocate CHI wartime capital immediately if Chongqing (605) falls while still fighting
+			if = {
+				limit = {
+					FROM = { original_tag = CHI }
+					FROM.FROM = { state = 605 }
+					NOT = { has_global_flag = SJW_Japanese_Victory }
+					CHI = {
+						check_variable = { num_owned_states > 0 }
+						has_war_with = JAP
+						NOT = { has_country_flag = DHGE_v301_chi_capital_relocated }
+						OR = {
+							surrender_progress < 0.86
+							num_divisions > 39
+						}
+					}
+				}
+				CHI = { country_event = { id = DHGE_v301_jap_gov.5 days = 1 } }
+			}
+		}
+	}
+
+	# Singleton monthly pulse with 25-day global mutex (host fallback: USA -> SOV -> ENG -> JAP -> CHI -> random)
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v301_asia_month_lock } }
+				set_global_flag = {
+					flag = DHGE_v301_asia_month_lock
+					value = 1
+					days = 25
+				}
+				add_to_variable = { global.DHGE_v301_asia_month = 1 }
+
+				if = {
+					limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+					USA = { save_event_target_as = dhge_v301_asia_host }
+				}
+				else_if = {
+					limit = { SOV = { exists = yes check_variable = { num_owned_states > 0 } } }
+					SOV = { save_event_target_as = dhge_v301_asia_host }
+				}
+				else_if = {
+					limit = { ENG = { exists = yes check_variable = { num_owned_states > 0 } } }
+					ENG = { save_event_target_as = dhge_v301_asia_host }
+				}
+				else_if = {
+					limit = { JAP = { exists = yes check_variable = { num_owned_states > 0 } } }
+					JAP = { save_event_target_as = dhge_v301_asia_host }
+				}
+				else_if = {
+					limit = { CHI = { exists = yes check_variable = { num_owned_states > 0 } } }
+					CHI = { save_event_target_as = dhge_v301_asia_host }
+				}
+				else = {
+					random_country = {
+						limit = { exists = yes check_variable = { num_owned_states > 0 } }
+						save_event_target_as = dhge_v301_asia_host
+					}
+				}
+
+				event_target:dhge_v301_asia_host = {
+					#######################################
+					# A. H1 Xinjiang Historical Chain (1933-1934)
+					#######################################
+					if = {
+						limit = { NOT = { has_global_flag = DHGE_act2_active } date < 1935.3.1 }
+						if = {
+							limit = {
+								date < 1934.6.30
+								XIJ = {
+									check_variable = { num_owned_states > 0 }
+									is_ai = yes
+									OR = { has_war_with = TNG has_war_with = ETS }
+								}
+							}
+							if = {
+								limit = { NOT = { has_global_flag = DHGE_v301_xij_stand_fired } }
+								set_global_flag = DHGE_v301_xij_stand_fired
+								XIJ = { country_event = { id = DHGE_v301_xij_men.1 days = 1 } }
+							}
+							else_if = {
+								limit = { XIJ = { NOT = { has_idea = DHGE_v301_XIJ_urumqi_stand } } }
+								XIJ = { add_ideas = DHGE_v301_XIJ_urumqi_stand }
+							}
+						}
+						if = {
+							limit = {
+								date > 1933.11.11
+								date < 1934.4.1
+								NOT = { has_global_flag = DHGE_v301_ets_kashgar_fired }
+								ETS = { check_variable = { num_owned_states > 0 } }
+							}
+							set_global_flag = DHGE_v301_ets_kashgar_fired
+							ETS = { country_event = { id = DHGE_v301_xij_men.2 days = 1 } }
+						}
+						if = {
+							limit = {
+								date > 1934.1.23
+								NOT = { has_global_flag = DHGE_v301_sov_xinjiang_fired }
+								XIJ = { check_variable = { num_owned_states > 0 } }
+								SOV = { check_variable = { num_owned_states > 0 } }
+								OR = {
+									XIJ = { has_war_with = TNG }
+									XIJ = { has_war_with = ETS }
+									TNG = { check_variable = { num_owned_states > 0 } }
+								}
+							}
+							set_global_flag = DHGE_v301_sov_xinjiang_fired
+							XIJ = { country_event = { id = DHGE_v301_xij_men.3 days = 1 } }
+						}
+						if = {
+							limit = {
+								date > 1934.4.14
+								NOT = { has_global_flag = DHGE_v301_ets_collapse_fired }
+								OR = {
+									ETS = { check_variable = { num_owned_states > 0 } }
+									NOT = { 864 = { is_owned_by = XIJ } }
+								}
+								XIJ = { check_variable = { num_owned_states > 0 } }
+							}
+							set_global_flag = DHGE_v301_ets_collapse_fired
+							XIJ = { country_event = { id = DHGE_v301_xij_men.4 days = 1 } }
+						}
+						if = {
+							limit = {
+								date > 1934.12.1
+								NOT = { has_global_flag = DHGE_v301_h1_tel_logged }
+							}
+							set_global_flag = DHGE_v301_h1_tel_logged
+							set_temp_variable = { DHGE_v301_xij_864 = 0 }
+							set_temp_variable = { DHGE_v301_xij_867 = 0 }
+							set_temp_variable = { DHGE_v301_xij_618 = 0 }
+							set_temp_variable = { DHGE_v301_ets_alive = 0 }
+							if = { limit = { 864 = { is_owned_by = XIJ } } set_temp_variable = { DHGE_v301_xij_864 = 1 } }
+							if = { limit = { 867 = { is_owned_by = XIJ } } set_temp_variable = { DHGE_v301_xij_867 = 1 } }
+							if = { limit = { 618 = { is_owned_by = XIJ } } set_temp_variable = { DHGE_v301_xij_618 = 1 } }
+							if = { limit = { ETS = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_ets_alive = 1 } }
+							log = "DHGE_TELEMETRY_H1_XINJIANG date=[GetDateText] xij_864=[?DHGE_v301_xij_864|0] xij_867=[?DHGE_v301_xij_867|0] xij_618=[?DHGE_v301_xij_618|0] ets_exists=[?DHGE_v301_ets_alive|0]"
+						}
+					}
+
+					#######################################
+					# B. H3 Inner Mongolia Bailingmiao Chain (1933.10 -> 1934.04)
+					#######################################
+					if = {
+						limit = { NOT = { has_global_flag = DHGE_act2_active } date < 1936.5.1 }
+						if = {
+							limit = {
+								date > 1933.10.1
+								NOT = { has_global_flag = DHGE_MEN_bailingmiao_movement }
+								CHI = { check_variable = { num_owned_states > 0 } }
+								MEN = { check_variable = { num_owned_states > 0 } NOT = { is_subject_of = JAP } }
+							}
+							CHI = { country_event = { id = DHGE_v301_xij_men.5 days = 2 } }
+						}
+						if = {
+							limit = {
+								date > 1934.4.20
+								has_global_flag = DHGE_MEN_bailingmiao_movement
+								NOT = { has_global_flag = DHGE_MEN_council_established }
+								CHI = { check_variable = { num_owned_states > 0 } }
+								MEN = { check_variable = { num_owned_states > 0 } NOT = { is_subject_of = JAP } }
+							}
+							CHI = { country_event = { id = DHGE_v301_xij_men.6 days = 2 } }
+						}
+					}
+
+					#######################################
+					# C. P0 #1 Safety: Monthly CHI Capital Relocation Fallback Check
+					#######################################
+					if = {
+						limit = {
+							NOT = { has_global_flag = SJW_Japanese_Victory }
+							NOT = { has_global_flag = DHGE_act2_active }
+							CHI = {
+								check_variable = { num_owned_states > 0 }
+								has_war_with = JAP
+								NOT = { has_country_flag = DHGE_v301_chi_capital_relocated }
+								NOT = { 605 = { is_controlled_by = CHI } }
+								OR = { surrender_progress < 0.86 num_divisions > 39 }
+							}
+						}
+						CHI = { country_event = { id = DHGE_v301_jap_gov.5 days = 1 } }
+					}
+
+					#######################################
+					# D. H4 Occupation-Driven China Collaborators + Local & SEA Committees
+					#######################################
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_act2_active }
+							JAP = { check_variable = { num_owned_states > 0 } }
+						}
+						JAP = {
+							# EHB (609) fallback
+							if = {
+								limit = {
+									date > 1935.11.24
+									NOT = { country_exists = EHB }
+									NOT = { has_global_flag = DHGE_NCG_established }
+									NOT = { has_global_flag = DHGE_EHB_merged_into_NCG }
+									609 = { is_controlled_by_ROOT_or_ally = yes }
+								}
+								country_event = { id = DHGE_china_collab.1 days = 2 }
+							}
+							# EHB Tongzhou mutiny
+							if = {
+								limit = {
+									OR = { has_war_with = CHI has_global_flag = CHI_Sino_Japanese_War }
+									EHB = { check_variable = { num_owned_states > 0 } NOT = { has_country_flag = DHGE_EHB_tongzhou_fired } }
+								}
+								EHB = { country_event = { id = DHGE_china_collab.2 days = 5 } }
+							}
+							# Active Sino-Japanese occupation-driven checks (war-started floor + short control flag!)
+							if = {
+								limit = {
+									OR = { has_war_with = CHI has_global_flag = CHI_Sino_Japanese_War has_global_flag = SJW_Japanese_Victory }
+								}
+								# SCG (611 Chanan)
+								if = {
+									limit = {
+										NOT = { has_global_flag = DHGE_SCG_established }
+										NOT = { has_global_flag = DHGE_mengjiang_united }
+										NOT = { country_exists = SCG }
+										611 = { is_controlled_by_ROOT_or_ally = yes NOT = { is_owned_by = MEN } }
+									}
+									if = {
+										limit = { has_global_flag = DHGE_occ_611_ready }
+										country_event = { id = DHGE_china_collab.5 days = 3 }
+									}
+									else = { set_global_flag = DHGE_occ_611_ready }
+								}
+								# NSG (825 Jinbei)
+								if = {
+									limit = {
+										NOT = { has_global_flag = DHGE_NSG_established }
+										NOT = { has_global_flag = DHGE_mengjiang_united }
+										NOT = { country_exists = NSG }
+										825 = { is_controlled_by_ROOT_or_ally = yes NOT = { is_owned_by = MEN } }
+									}
+									if = {
+										limit = { has_global_flag = DHGE_occ_825_ready }
+										country_event = { id = DHGE_china_collab.6 days = 3 }
+									}
+									else = { set_global_flag = DHGE_occ_825_ready }
+								}
+								# MEN Mongol League (827/612/826)
+								if = {
+									limit = {
+										NOT = { has_global_flag = DHGE_MEN_league_established }
+										NOT = { has_global_flag = DHGE_mengjiang_united }
+										OR = {
+											827 = { is_controlled_by_ROOT_or_ally = yes }
+											612 = { is_controlled_by_ROOT_or_ally = yes }
+											826 = { is_controlled_by_ROOT_or_ally = yes }
+										}
+									}
+									if = {
+										limit = { has_global_flag = DHGE_occ_827_ready }
+										country_event = { id = DHGE_china_collab.7 days = 3 }
+									}
+									else = { set_global_flag = DHGE_occ_827_ready }
+								}
+								# Mengjiang Joint Committee
+								if = {
+									limit = {
+										NOT = { has_global_flag = DHGE_mengjiang_joint_committee }
+										NOT = { has_global_flag = DHGE_mengjiang_united }
+										MEN = { check_variable = { num_owned_states > 0 } is_subject_of = JAP }
+										OR = {
+											SCG = { check_variable = { num_owned_states > 0 } }
+											NSG = { check_variable = { num_owned_states > 0 } }
+										}
+									}
+									country_event = { id = DHGE_china_collab.8 days = 5 }
+								}
+								# Mengjiang United Autonomous Government
+								if = {
+									limit = {
+										NOT = { has_global_flag = DHGE_mengjiang_united }
+										MEN = { check_variable = { num_owned_states > 0 } is_subject_of = JAP }
+										OR = {
+											AND = { has_global_flag = DHGE_mengjiang_joint_committee NOT = { has_global_flag = DHGE_mengjiang_joint_cd } }
+											date > 1939.8.31
+										}
+										OR = {
+											SCG = { check_variable = { num_owned_states > 0 } }
+											NSG = { check_variable = { num_owned_states > 0 } }
+										}
+									}
+									country_event = { id = DHGE_china_collab.9 days = 4 }
+								}
+								# Beiping & Tianjin Peace Maintenance Committees (608 / 1559)
+								if = {
+									limit = {
+										NOT = { has_global_flag = DHGE_v301_comm_beiping_tianjin }
+										OR = {
+											608 = { is_controlled_by_ROOT_or_ally = yes }
+											1559 = { is_controlled_by_ROOT_or_ally = yes }
+										}
+									}
+									country_event = { id = DHGE_china_collab.20 days = 2 }
+								}
+								# NCG Provisional Government (occupation-driven 608 + 1559)
+								if = {
+									limit = {
+										NOT = { country_exists = NCG }
+										NOT = { country_exists = WJW }
+										NOT = { has_global_flag = DHGE_NCG_established }
+										608 = { is_controlled_by_ROOT_or_ally = yes }
+										1559 = { is_controlled_by_ROOT_or_ally = yes }
+									}
+									if = {
+										limit = { has_global_flag = DHGE_occ_608_ready }
+										country_event = { id = DHGE_china_collab.17 days = 4 }
+									}
+									else = { set_global_flag = DHGE_occ_608_ready }
+								}
+								# EHB -> NCG merger
+								if = {
+									limit = {
+										has_global_flag = DHGE_NCG_established
+										NOT = { has_global_flag = DHGE_NCG_merge_ehb_cd }
+										NOT = { has_global_flag = DHGE_EHB_merged_into_NCG }
+										EHB = { check_variable = { num_owned_states > 0 } is_subject_of = JAP NOT = { has_country_flag = DHGE_EHB_autonomy_path } }
+										NCG = { check_variable = { num_owned_states > 0 } is_subject_of = JAP }
+									}
+									country_event = { id = DHGE_china_collab.3 days = 3 }
+								}
+								# SDG (868 Shanghai)
+								if = {
+									limit = {
+										NOT = { country_exists = SDG }
+										NOT = { country_exists = NRG }
+										NOT = { country_exists = WJW }
+										NOT = { has_global_flag = DHGE_SDG_established }
+										NOT = { has_global_flag = DHGE_NRG_established }
+										868 = { is_controlled_by_ROOT_or_ally = yes }
+									}
+									if = {
+										limit = { has_global_flag = DHGE_occ_868_ready }
+										country_event = { id = DHGE_china_collab.10 days = 2 }
+									}
+									else = { set_global_flag = DHGE_occ_868_ready }
+								}
+								# NAC (613 Nanjing)
+								if = {
+									limit = {
+										NOT = { country_exists = NAC }
+										NOT = { country_exists = NRG }
+										NOT = { country_exists = WJW }
+										NOT = { has_global_flag = DHGE_NAC_established }
+										NOT = { has_global_flag = DHGE_NRG_established }
+										613 = { is_controlled_by_ROOT_or_ally = yes }
+									}
+									if = {
+										limit = { has_global_flag = DHGE_occ_613_ready }
+										country_event = { id = DHGE_china_collab.11 days = 2 }
+									}
+									else = { set_global_flag = DHGE_occ_613_ready }
+								}
+								# NRG Reformed Government (occupation-driven 613 + 868)
+								if = {
+									limit = {
+										NOT = { country_exists = NRG }
+										NOT = { country_exists = WJW }
+										NOT = { has_global_flag = DHGE_NRG_established }
+										613 = { is_controlled_by_ROOT_or_ally = yes }
+										868 = { is_controlled_by_ROOT_or_ally = yes }
+										has_global_flag = DHGE_occ_613_ready
+										has_global_flag = DHGE_occ_868_ready
+									}
+									if = {
+										limit = { has_global_flag = DHGE_occ_nrg_ready }
+										country_event = { id = DHGE_china_collab.18 days = 4 }
+									}
+									else = { set_global_flag = DHGE_occ_nrg_ready }
+								}
+								# SDG -> NRG merger
+								if = {
+									limit = {
+										has_global_flag = DHGE_NRG_established
+										NOT = { has_global_flag = DHGE_SDG_merge_nrg_cd }
+										NOT = { has_global_flag = DHGE_SDG_merged_into_NRG }
+										SDG = { check_variable = { num_owned_states > 0 } is_subject_of = JAP NOT = { has_country_flag = DHGE_SDG_autonomy_path } }
+										NRG = { check_variable = { num_owned_states > 0 } is_subject_of = JAP }
+									}
+									country_event = { id = DHGE_china_collab.12 days = 3 }
+								}
+								# WJW Reorganized National Government (occupation-driven 613 + Wuhan 620 / Guangzhou 592)
+								if = {
+									limit = {
+										NOT = { country_exists = WJW }
+										NOT = { has_global_flag = DHGE_WJW_established }
+										613 = { is_controlled_by_ROOT_or_ally = yes }
+										OR = {
+											620 = { is_controlled_by_ROOT_or_ally = yes }
+											592 = { is_controlled_by_ROOT_or_ally = yes }
+											has_global_flag = SJW_Japanese_Victory
+											date > 1940.3.29
+										}
+										OR = {
+											AND = { has_global_flag = DHGE_NRG_established NOT = { has_global_flag = DHGE_NRG_consolidate_cd } }
+											has_global_flag = SJW_Japanese_Victory
+											date > 1940.3.29
+										}
+									}
+									country_event = { id = DHGE_china_collab.19 days = 5 }
+								}
+								# NCG -> NCPC reorg + WJW Return to Capital
+								if = {
+									limit = {
+										has_global_flag = DHGE_WJW_established
+										WJW = { check_variable = { num_owned_states > 0 } }
+										NCG = { check_variable = { num_owned_states > 0 } is_subject_of = JAP NOT = { has_country_flag = DHGE_NCG_beiyang_path } NOT = { has_country_flag = DHGE_NCG_ncpc_event_done } }
+									}
+									NCG = { country_event = { id = DHGE_china_collab.13 days = 2 } }
+								}
+								if = {
+									limit = {
+										has_global_flag = DHGE_WJW_established
+										WJW = { check_variable = { num_owned_states > 0 } NOT = { has_country_flag = DHGE_WJW_return_proclaimed } }
+									}
+									WJW = { country_event = { id = DHGE_china_collab.15 days = 2 } }
+								}
+								# Regional Peace Maintenance Committees (Hangzhou 596, Wuhan 620, Guangzhou 592, Xiamen 1002)
+								if = {
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_hangzhou } 596 = { is_controlled_by_ROOT_or_ally = yes } }
+									country_event = { id = DHGE_china_collab.21 days = 4 }
+								}
+								if = {
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_wuhan } 620 = { is_controlled_by_ROOT_or_ally = yes } }
+									country_event = { id = DHGE_china_collab.22 days = 4 }
+								}
+								if = {
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_guangzhou } 592 = { is_controlled_by_ROOT_or_ally = yes } }
+									country_event = { id = DHGE_china_collab.23 days = 4 }
+								}
+								if = {
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_xiamen } 1002 = { is_controlled_by_ROOT_or_ally = yes } }
+									country_event = { id = DHGE_china_collab.24 days = 4 }
+								}
+								# §4.5 Hundred Regiments / Behind-Lines Partisan Disruption
+								if = {
+									limit = {
+										date > 1940.8.1
+										NOT = { has_country_flag = DHGE_v301_hundred_regiments_cd }
+										OR = {
+											615 = { is_controlled_by_ROOT_or_ally = yes }
+											608 = { is_controlled_by_ROOT_or_ally = yes }
+										}
+										OR = {
+											check_variable = { DHGE_jap_china_resistance_lvl > 35 }
+											PRC = { check_variable = { num_owned_states > 0 } has_war_with = JAP }
+										}
+									}
+									set_country_flag = { flag = DHGE_v301_hundred_regiments_cd days = 240 value = 1 }
+									country_event = { id = DHGE_v301_jap_gov.7 days = 6 }
+								}
+							}
+							# SEA Occupation Committees (PHI 327, BRM 288, VIN 671/286)
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_v301_comm_phi_formed }
+									327 = { is_controlled_by_ROOT_or_ally = yes }
+									OR = { has_war_with = USA has_war_with = PHI PHI = { is_subject_of = JAP } }
+								}
+								country_event = { id = DHGE_china_collab.25 days = 5 }
+							}
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_v301_comm_brm_formed }
+									288 = { is_controlled_by_ROOT_or_ally = yes }
+									OR = { has_war_with = ENG has_war_with = BRM BRM = { is_subject_of = JAP } }
+								}
+								country_event = { id = DHGE_china_collab.26 days = 5 }
+							}
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_v301_comm_vin_formed }
+									date > 1941.7.1
+									OR = {
+										671 = { is_controlled_by_ROOT_or_ally = yes }
+										286 = { is_controlled_by_ROOT_or_ally = yes }
+									}
+									OR = { has_war_with = USA has_war_with = ENG VIN = { is_subject_of = JAP } }
+								}
+								country_event = { id = DHGE_china_collab.27 days = 5 }
+							}
+						}
+					}
+
+					#######################################
+					# E. Quarterly DHGE_TELEMETRY_CHINA_REMNANT (every 3 months)
+					#######################################
+					set_temp_variable = { DHGE_v301_mod3 = global.DHGE_v301_asia_month }
+					modulo_temp_variable = { DHGE_v301_mod3 = 3 }
+					if = {
+						limit = { check_variable = { DHGE_v301_mod3 = 0 } date > 1937.6.1 }
+						set_temp_variable = { DHGE_v301_d_chi = 0 } set_temp_variable = { DHGE_v301_w_chi = 0 }
+						set_temp_variable = { DHGE_v301_d_prc = 0 } set_temp_variable = { DHGE_v301_w_prc = 0 }
+						set_temp_variable = { DHGE_v301_d_shx = 0 } set_temp_variable = { DHGE_v301_d_yun = 0 }
+						set_temp_variable = { DHGE_v301_d_gxc = 0 } set_temp_variable = { DHGE_v301_d_scp = 0 }
+						set_temp_variable = { DHGE_v301_d_qih = 0 } set_temp_variable = { DHGE_v301_d_nxa = 0 }
+						set_temp_variable = { DHGE_v301_d_gsu = 0 } set_temp_variable = { DHGE_v301_d_xik = 0 }
+						set_temp_variable = { DHGE_v301_d_xij = 0 }
+						set_temp_variable = { DHGE_v301_d_wjw = 0 } set_temp_variable = { DHGE_v301_d_nrg = 0 }
+						set_temp_variable = { DHGE_v301_d_ncg = 0 } set_temp_variable = { DHGE_v301_d_men = 0 }
+						if = { limit = { CHI = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_chi = CHI.num_divisions } if = { limit = { CHI = { has_war_with = JAP } } set_temp_variable = { DHGE_v301_w_chi = 1 } } }
+						if = { limit = { PRC = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_prc = PRC.num_divisions } if = { limit = { PRC = { has_war_with = JAP } } set_temp_variable = { DHGE_v301_w_prc = 1 } } }
+						if = { limit = { SHX = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_shx = SHX.num_divisions } }
+						if = { limit = { YUN = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_yun = YUN.num_divisions } }
+						if = { limit = { GXC = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_gxc = GXC.num_divisions } }
+						if = { limit = { SCP = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_scp = SCP.num_divisions } }
+						if = { limit = { QIH = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_qih = QIH.num_divisions } }
+						if = { limit = { NXA = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_nxa = NXA.num_divisions } }
+						if = { limit = { GSU = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_gsu = GSU.num_divisions } }
+						if = { limit = { XIK = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_xik = XIK.num_divisions } }
+						if = { limit = { XIJ = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_xij = XIJ.num_divisions } }
+						if = { limit = { WJW = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_wjw = WJW.num_divisions } }
+						if = { limit = { NRG = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_nrg = NRG.num_divisions } }
+						if = { limit = { NCG = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_ncg = NCG.num_divisions } }
+						if = { limit = { MEN = { check_variable = { num_owned_states > 0 } } } set_temp_variable = { DHGE_v301_d_men = MEN.num_divisions } }
+						log = "DHGE_TELEMETRY_CHINA_REMNANT date=[GetDateText] CHI=[?DHGE_v301_d_chi|0](w=[?DHGE_v301_w_chi|0]) PRC=[?DHGE_v301_d_prc|0](w=[?DHGE_v301_w_prc|0]) SHX=[?DHGE_v301_d_shx|0] YUN=[?DHGE_v301_d_yun|0] GXC=[?DHGE_v301_d_gxc|0] SCP=[?DHGE_v301_d_scp|0] QIH=[?DHGE_v301_d_qih|0] NXA=[?DHGE_v301_d_nxa|0] GSU=[?DHGE_v301_d_gsu|0] XIK=[?DHGE_v301_d_xik|0] XIJ=[?DHGE_v301_d_xij|0] WJW=[?DHGE_v301_d_wjw|0] NRG=[?DHGE_v301_d_nrg|0] NCG=[?DHGE_v301_d_ncg|0] MEN=[?DHGE_v301_d_men|0]"
+					}
+
+					#######################################
+					# F. Semi-Annual DHGE_TELEMETRY_JAP_PIVOT (every 6 months)
+					#######################################
+					set_temp_variable = { DHGE_v301_mod6 = global.DHGE_v301_asia_month }
+					modulo_temp_variable = { DHGE_v301_mod6 = 6 }
+					if = {
+						limit = { check_variable = { DHGE_v301_mod6 = 0 } JAP = { check_variable = { num_owned_states > 0 } } }
+						JAP = {
+							set_temp_variable = { DHGE_v301_piv = 0 }
+							if = { limit = { OR = { has_global_flag = SJW_Japanese_Victory has_global_flag = DHGE_jap_post_china_pivot_ready } } set_temp_variable = { DHGE_v301_piv = 1 } }
+							log = "DHGE_TELEMETRY_JAP_PIVOT date=[GetDateText] pivot=[?DHGE_v301_piv|0] dock=[?num_of_naval_factories|0] mil=[?num_of_military_factories|0] divs=[?num_divisions|0] ships=[?num_ships|0] cv=[?num_ships_with_type@carrier|0] bb=[?num_ships_with_type@battleship|0] ca=[?num_ships_with_type@heavy_cruiser|0] cl=[?num_ships_with_type@light_cruiser|0] dd=[?num_ships_with_type@destroyer|0] sub=[?num_ships_with_type@submarine|0] planes=[?num_deployed_planes|0] fuel_r=[?fuel_ratio|2] coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0]"
+						}
+					}
+				}
+			}
+		}
+	}
+}

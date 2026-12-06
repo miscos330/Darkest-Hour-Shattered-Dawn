@@ -6666,11 +6666,634 @@ def _verify_v300_base_country_characters(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 36 (v3.0.1): history/countries/{SOM,ERI}.txt (base-only DH files)
+# Recruit historical 1933-1935 Italian colonial governors defined in
+# mod/common/characters/DHGE_v301_colonial_governors.txt (replaces random
+# 1960s Somali leader Cabdulqaadir Cismaan Guled when SOM/ERI are ITA subjects).
+# First-recruited governor (Rava / Astuto) is also explicitly promoted via
+# promote_character = { character = ... ideology = fascism } in on_startup.
+# ---------------------------------------------------------------------------
+V301_COLONIAL_GOVERNORS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "history/countries/SOM - Somalia.txt",
+        "# Characters\n#######################",
+        (
+            "DHGE_v301_SOM_Maurizio_Rava",
+            "DHGE_v301_SOM_Rodolfo_Graziani",
+        ),
+    ),
+    (
+        "history/countries/ERI - Eritrea.txt",
+        "# Characters\n#######################",
+        (
+            "DHGE_v301_ERI_Riccardo_Astuto",
+            "DHGE_v301_ERI_Emilio_De_Bono",
+        ),
+    ),
+)
+
+V301_GOV_PATCH_MARKER = "# [Shattered Dawn v3.0.1 Patch 36] 1933-1935 Italian Colonial Governors"
+
+
+def _patch_v301_colonial_governors(out_mod: Path) -> int:
+    changed = 0
+    for rel, anchor, char_ids in V301_COLONIAL_GOVERNORS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        missing = [
+            cid
+            for cid in char_ids
+            if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", text)
+        ]
+        if not missing:
+            if has_bom:
+                _write_text_meta(fp, text, force_bom=False, nl=nl)
+                changed += 1
+            continue
+        if anchor not in text:
+            continue
+        inject_lines = [anchor]
+        if V301_GOV_PATCH_MARKER not in text:
+            inject_lines.append(V301_GOV_PATCH_MARKER)
+        for cid in missing:
+            inject_lines.append(f"recruit_character = {cid}")
+        new_text = text.replace(anchor, "\n".join(inject_lines), 1)
+        assert _check_braces_balanced(new_text), f"[Patch 36] {rel} brace balance failed"
+        _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+        changed += 1
+    return changed
+
+
+def _verify_v301_colonial_governors(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, _anchor, char_ids in V301_COLONIAL_GOVERNORS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"[Patch 36] {rel} must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append(f"[Patch 36] {rel} has unbalanced braces")
+            continue
+        nc = _strip_comments(text)
+        missing = [
+            cid
+            for cid in char_ids
+            if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", nc)
+        ]
+        if missing:
+            errs.append(f"[Patch 36] {rel} missing recruit_character: {missing}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 37 (v3.0.1): events/ETS_events.txt + history/units/ETS_1933.txt
+# Narrow Feb 1933 Khotan uprising (ETS.1) to Hotan (831) + Kunlun (1072),
+# removing premature transfers of 830/1701/1700, and relocate "Kyrgyz Militia"
+# from province 1766 (830-Kizilsu) to province 8042 (831-Hotan).
+# ---------------------------------------------------------------------------
+V301_ETS_PATCH_MARKER = "# [Shattered Dawn v3.0.1 Patch 37]"
+
+
+def _patch_v301_ets_khotan_scope(out_mod: Path) -> int:
+    changed = 0
+    ets_ev = out_mod / "events/ETS_events.txt"
+    if ets_ev.is_file():
+        text, has_bom, nl = _read_text_meta(ets_ev)
+        old_ev = (
+            "\t\t\tETS = {\n"
+            "\t\t\t\ttransfer_state = 831\n"
+            "\t\t\t\ttransfer_state = 1072\n"
+            "\t\t\t\ttransfer_state = 830\n"
+            "\t\t\t\ttransfer_state = 1701\n"
+            "\t\t\t\ttransfer_state = 1700\n"
+            "\t\t\t\tdeclare_war_on = {"
+        )
+        new_ev = (
+            "\t\t\tETS = {\n"
+            f"\t\t\t\t{V301_ETS_PATCH_MARKER} Narrow Feb 1933 Khotan uprising to Hotan (831) + linked Kunlun (1072)\n"
+            "\t\t\t\ttransfer_state = 831\n"
+            "\t\t\t\ttransfer_state = 1072\n"
+            "\t\t\t\tdeclare_war_on = {"
+        )
+        if V301_ETS_PATCH_MARKER not in text and old_ev in text:
+            new_text = text.replace(old_ev, new_ev, 1)
+            assert _check_braces_balanced(new_text), "[Patch 37] events/ETS_events.txt brace balance failed"
+            _write_text_meta(ets_ev, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom and V301_ETS_PATCH_MARKER in text:
+            _write_text_meta(ets_ev, text, force_bom=False, nl=nl)
+            changed += 1
+
+    ets_oob = out_mod / "history/units/ETS_1933.txt"
+    if ets_oob.is_file():
+        text, has_bom, nl = _read_text_meta(ets_oob)
+        old_oob = (
+            '\tdivision = {\n'
+            '\t\tname = "Kyrgyz Militia"\n'
+            '\t\tlocation = 1766\n'
+            '\t\tdivision_template = "Militia"'
+        )
+        new_oob = (
+            '\tdivision = {\n'
+            '\t\tname = "Kyrgyz Militia"\n'
+            f'\t\tlocation = 8042 {V301_ETS_PATCH_MARKER} Relocated from 1766 (830-Kizilsu) into 831-Hotan\n'
+            '\t\tdivision_template = "Militia"'
+        )
+        if V301_ETS_PATCH_MARKER not in text and old_oob in text:
+            new_text = text.replace(old_oob, new_oob, 1)
+            assert _check_braces_balanced(new_text), "[Patch 37] history/units/ETS_1933.txt brace balance failed"
+            _write_text_meta(ets_oob, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom and V301_ETS_PATCH_MARKER in text:
+            _write_text_meta(ets_oob, text, force_bom=False, nl=nl)
+            changed += 1
+
+    return changed
+
+
+def _verify_v301_ets_khotan_scope(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    ets_ev = out_mod / "events/ETS_events.txt"
+    if ets_ev.is_file():
+        text, has_bom, _ = _read_text_meta(ets_ev)
+        if has_bom:
+            errs.append("[Patch 37] events/ETS_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 37] events/ETS_events.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            m = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*ETS\.1\b", nc)
+            if m:
+                c_end = _find_matching_brace(nc, nc.index("{", m.start()))
+                blk = nc[m.start() : c_end + 1] if c_end > 0 else ""
+                for keep_id in ("831", "1072"):
+                    if not re.search(rf"\btransfer_state\s*=\s*{keep_id}\b", blk):
+                        errs.append(f"[Patch 37] ETS.1 missing transfer_state = {keep_id}")
+                for drop_id in ("830", "1701", "1700"):
+                    if re.search(rf"\btransfer_state\s*=\s*{drop_id}\b", blk):
+                        errs.append(f"[Patch 37] ETS.1 still has premature transfer_state = {drop_id}")
+
+    ets_oob = out_mod / "history/units/ETS_1933.txt"
+    if ets_oob.is_file():
+        text, has_bom, _ = _read_text_meta(ets_oob)
+        if has_bom:
+            errs.append("[Patch 37] history/units/ETS_1933.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 37] history/units/ETS_1933.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            if '"Kyrgyz Militia"' in nc:
+                m = re.search(r'name\s*=\s*"Kyrgyz Militia"\s*\n\s*location\s*=\s*(\d+)', nc)
+                if not m or m.group(1) != "8042":
+                    got = m.group(1) if m else "MISSING"
+                    errs.append(f"[Patch 37] ETS_1933.txt Kyrgyz Militia location expected 8042, got {got}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 38 (v3.0.1): Spy / Collab AI (§4.6) + DHGE_TELEMETRY_OPS + Sync Tokens
+# Wires dhge_op_enhanced_collab, dhge_op_ultra_enigma, dhge_op_heavy_water_sabotage,
+# operation_steal_tech_army/civilian, and operation_targeted_sabotage_industry into
+# update_operation_ai, enables bounded major pre-war boost_ideology/propaganda in
+# _Operation_Strategies.txt, and registers all 6 operation dynamic tokens in
+# common/synchronized_dynamic_tokens/DH_tokens.txt (zero HOI4 1.20 OOS warnings).
+# ---------------------------------------------------------------------------
+V301_SPY_OPS_MARKER_EFF = "# [Shattered Dawn v3.0.1 Patch 38] Spy/Collab AI"
+V301_SPY_OPS_MARKER_STRAT = "# [Shattered Dawn v3.0.1 Patch 38] Major Pre-War Missions"
+V301_SPY_SYNC_TOKENS: tuple[str, ...] = (
+    "dhge_op_enhanced_collab",
+    "dhge_op_ultra_enigma",
+    "dhge_op_heavy_water_sabotage",
+    "operation_steal_tech_army",
+    "operation_steal_tech_civilian",
+    "operation_targeted_sabotage_industry",
+)
+
+
+def _patch_v301_spy_collab_ai(out_mod: Path) -> int:
+    changed = 0
+    eff_fp = out_mod / "common/scripted_effects/operation_strat_effects.txt"
+    if eff_fp.is_file():
+        text, has_bom, nl = _read_text_meta(eff_fp)
+        if V301_SPY_OPS_MARKER_EFF not in text:
+            anchor_sel = (
+                "\t\t\t\tadd_to_temp_array = { operation_types = token:operation_boost_resistance }\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types_scores = 1000 }\n"
+                "\t\t\t}"
+            )
+            inject_sel = (
+                anchor_sel
+                + f"\n\t\t\t{V301_SPY_OPS_MARKER_EFF} — include DHGE collab, cryptanalysis, tech-steal & sabotage ops\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = {\n"
+                '\t\t\t\t\thas_dlc = "La Resistance"\n'
+                "\t\t\t\t\tis_major = yes\n"
+                "\t\t\t\t\tnum_of_operatives > 1\n"
+                "\t\t\t\t\thas_collaboration = {\n"
+                "\t\t\t\t\t\ttarget = var:generic_operation_target\n"
+                "\t\t\t\t\t\tvalue < 0.75\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t\tOR = {\n"
+                "\t\t\t\t\t\thas_government = fascist\n"
+                "\t\t\t\t\t\thas_government = communist\n"
+                "\t\t\t\t\t\thas_government = authoritarian\n"
+                "\t\t\t\t\t\thas_war_with = var:generic_operation_target\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t}\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types = token:dhge_op_enhanced_collab }\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types_scores = 260 }\n"
+                "\t\t\t}\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = {\n"
+                '\t\t\t\t\thas_dlc = "La Resistance"\n'
+                "\t\t\t\t\tnum_of_operatives > 1\n"
+                "\t\t\t\t\thas_done_agency_upgrade = upgrade_form_department\n"
+                "\t\t\t\t\thas_tech = Basic_Computing_Machine\n"
+                "\t\t\t\t\thas_war_with = var:generic_operation_target\n"
+                "\t\t\t\t}\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types = token:dhge_op_ultra_enigma }\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types_scores = 240 }\n"
+                "\t\t\t}\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = {\n"
+                '\t\t\t\t\thas_dlc = "La Resistance"\n'
+                "\t\t\t\t\tis_major = yes\n"
+                "\t\t\t\t\tnum_of_operatives > 1\n"
+                "\t\t\t\t\thas_operation_token = {\n"
+                "\t\t\t\t\t\ttag = var:generic_operation_target\n"
+                "\t\t\t\t\t\ttoken = token_army\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t}\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types = token:operation_steal_tech_army }\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types_scores = 280 }\n"
+                "\t\t\t}\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = {\n"
+                '\t\t\t\t\thas_dlc = "La Resistance"\n'
+                "\t\t\t\t\tis_major = yes\n"
+                "\t\t\t\t\tnum_of_operatives > 1\n"
+                "\t\t\t\t\thas_operation_token = {\n"
+                "\t\t\t\t\t\ttag = var:generic_operation_target\n"
+                "\t\t\t\t\t\ttoken = token_civilian\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t}\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types = token:operation_steal_tech_civilian }\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types_scores = 240 }\n"
+                "\t\t\t}\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = {\n"
+                '\t\t\t\t\thas_dlc = "La Resistance"\n'
+                "\t\t\t\t\tnum_of_operatives > 1\n"
+                "\t\t\t\t\thas_war_with = var:generic_operation_target\n"
+                "\t\t\t\t\thas_operation_token = {\n"
+                "\t\t\t\t\t\ttag = var:generic_operation_target\n"
+                "\t\t\t\t\t\ttoken = token_resistance_contacts\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t}\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types = token:operation_targeted_sabotage_industry }\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types_scores = 320 }\n"
+                "\t\t\t}\n"
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = {\n"
+                '\t\t\t\t\thas_dlc = "La Resistance"\n'
+                "\t\t\t\t\tis_major = yes\n"
+                "\t\t\t\t\tnum_of_operatives > 1\n"
+                "\t\t\t\t\tdate > 1941.1.1\n"
+                "\t\t\t\t\tvar:generic_operation_target = { has_tech = Atomic_Research_Tech }\n"
+                "\t\t\t\t}\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types = token:dhge_op_heavy_water_sabotage }\n"
+                "\t\t\t\tadd_to_temp_array = { operation_types_scores = 300 }\n"
+                "\t\t\t}"
+            )
+            anchor_log = (
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = { check_expr = { value = v greater_than = 0 } }\n"
+                "\t\t\t\tset_variable = { generic_operation_type_to_run = operation_types^i } # used in ai strat generic_operation_ai\n"
+                "\t\t\t}"
+            )
+            inject_log = (
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = { check_expr = { value = v greater_than = 0 } }\n"
+                "\t\t\t\tset_variable = { generic_operation_type_to_run = operation_types^i } # used in ai strat generic_operation_ai\n"
+                '\t\t\t\tlog = "DHGE_TELEMETRY_OPS actor=[THIS.GetTag] target=[?generic_operation_target.GetTag] op=[?generic_operation_type_to_run.GetTokenKey] ops=[?num_of_operatives|0] date=[GetDateText]"\n'
+                "\t\t\t}"
+            )
+            if anchor_sel in text and anchor_log in text:
+                new_text = text.replace(anchor_sel, inject_sel, 1).replace(anchor_log, inject_log, 1)
+                assert _check_braces_balanced(new_text), "[Patch 38] operation_strat_effects.txt brace balance failed"
+                _write_text_meta(eff_fp, new_text, force_bom=False, nl=nl)
+                changed += 1
+        elif has_bom:
+            _write_text_meta(eff_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    strat_fp = out_mod / "common/ai_strategy/_Operation_Strategies.txt"
+    if strat_fp.is_file():
+        text, has_bom, nl = _read_text_meta(strat_fp)
+        if V301_SPY_OPS_MARKER_STRAT not in text and "DHGE_v301_major_prewar_operative_missions" not in text:
+            anchor_m = (
+                "#\tai_strategy = {\n#\t\ttype = operative_mission\n#\t\tmission = boost_ideology\n#\t\tvalue = 100\n#\t}\n"
+                "#\tai_strategy = {\n#\t\ttype = operative_mission\n#\t\tmission = propaganda\n#\t\tvalue = 100\n#\t}"
+            )
+            if anchor_m in text:
+                new_text = text.replace(anchor_m, anchor_m + "\n\t" + V301_SPY_OPS_MARKER_STRAT, 1)
+                sep = "\n" if new_text.endswith("\n") else "\n\n"
+                new_text += (
+                    f"{sep}{V301_SPY_OPS_MARKER_STRAT}\n"
+                    "DHGE_v301_major_prewar_operative_missions = {\n"
+                    "\tenable = {\n"
+                    '\t\thas_dlc = "La Resistance"\n'
+                    "\t\tis_major = yes\n"
+                    "\t\tnum_of_operatives > 2\n"
+                    "\t\tdate > 1936.1.1\n"
+                    "\t}\n"
+                    "\tabort_when_not_enabled = yes\n"
+                    "\tai_strategy = {\n"
+                    "\t\ttype = operative_mission\n"
+                    "\t\tmission = boost_ideology\n"
+                    "\t\tvalue = 60\n"
+                    "\t}\n"
+                    "\tai_strategy = {\n"
+                    "\t\ttype = operative_mission\n"
+                    "\t\tmission = propaganda\n"
+                    "\t\tvalue = 80\n"
+                    "\t}\n"
+                    "}\n"
+                )
+                assert _check_braces_balanced(new_text), "[Patch 38] _Operation_Strategies.txt brace balance failed"
+                _write_text_meta(strat_fp, new_text, force_bom=False, nl=nl)
+                changed += 1
+        elif has_bom:
+            _write_text_meta(strat_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    tok_fp = out_mod / "common/synchronized_dynamic_tokens/DH_tokens.txt"
+    if tok_fp.is_file():
+        text, has_bom, nl = _read_text_meta(tok_fp)
+        existing = {ln.strip() for ln in text.splitlines() if ln.strip()}
+        missing = [tok for tok in V301_SPY_SYNC_TOKENS if tok not in existing]
+        if missing:
+            base = text if text.endswith("\n") or not text else text + "\n"
+            new_text = base + "\n".join(missing) + "\n"
+            _write_text_meta(tok_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom:
+            _write_text_meta(tok_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    return changed
+
+
+def _verify_v301_spy_collab_ai(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    eff_fp = out_mod / "common/scripted_effects/operation_strat_effects.txt"
+    if eff_fp.is_file():
+        text, has_bom, _ = _read_text_meta(eff_fp)
+        if has_bom:
+            errs.append("[Patch 38] common/scripted_effects/operation_strat_effects.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 38] common/scripted_effects/operation_strat_effects.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            if "update_operation_ai" in nc:
+                for tok in V301_SPY_SYNC_TOKENS:
+                    if f"token:{tok}" not in nc:
+                        errs.append(f"[Patch 38] operation_strat_effects.txt missing token:{tok}")
+                if "DHGE_TELEMETRY_OPS" not in nc:
+                    errs.append("[Patch 38] operation_strat_effects.txt missing DHGE_TELEMETRY_OPS telemetry log")
+
+    strat_fp = out_mod / "common/ai_strategy/_Operation_Strategies.txt"
+    if strat_fp.is_file():
+        text, has_bom, _ = _read_text_meta(strat_fp)
+        if has_bom:
+            errs.append("[Patch 38] common/ai_strategy/_Operation_Strategies.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 38] common/ai_strategy/_Operation_Strategies.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            if "enable_operative_missions" in nc and "DHGE_v301_major_prewar_operative_missions" not in nc:
+                errs.append("[Patch 38] _Operation_Strategies.txt missing DHGE_v301_major_prewar_operative_missions")
+
+    tok_fp = out_mod / "common/synchronized_dynamic_tokens/DH_tokens.txt"
+    if tok_fp.is_file():
+        text, has_bom, _ = _read_text_meta(tok_fp)
+        if has_bom:
+            errs.append("[Patch 38] common/synchronized_dynamic_tokens/DH_tokens.txt must not have UTF-8 BOM")
+        existing = {ln.strip() for ln in text.splitlines() if ln.strip()}
+        if "operation_infiltrate_civilian" in existing:
+            missing = [tok for tok in V301_SPY_SYNC_TOKENS if tok not in existing]
+            if missing:
+                errs.append(f"[Patch 38] DH_tokens.txt missing synchronized operation tokens: {missing}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 39 (v3.0.1): Non-Core Occupied Manpower Realism (§6)
+# Reduces compliance_25 recruitable_population (0.005 -> 0.001) and
+# compliance_60 recruitable_population_factor (0.2 -> 0.04).
+# ---------------------------------------------------------------------------
+V301_COMPLIANCE_MP_MARKER = "# [Shattered Dawn v3.0.1 Patch 39] Non-Core Manpower"
+
+
+def _patch_v301_compliance_manpower(out_mod: Path) -> int:
+    fp = out_mod / "common/resistance_compliance_modifiers/compliance_modifiers.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V301_COMPLIANCE_MP_MARKER in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    a25 = "\tstate_modifier = {\n\t\trequired_garrison_factor = -0.25\n\t\trecruitable_population = 0.005\n\t}"
+    r25 = f"\tstate_modifier = {{ {V301_COMPLIANCE_MP_MARKER}\n\t\trequired_garrison_factor = -0.25\n\t\trecruitable_population = 0.001\n\t}}"
+    a60 = "\tstate_modifier = {\n\t\trecruitable_population_factor = 0.2\n\t}"
+    r60 = "\tstate_modifier = {\n\t\trecruitable_population_factor = 0.04\n\t}"
+    if a25 not in text or a60 not in text:
+        return 0
+    new_text = text.replace(a25, r25, 1).replace(a60, r60, 1)
+    assert _check_braces_balanced(new_text), "[Patch 39] compliance_modifiers.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v301_compliance_manpower(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/resistance_compliance_modifiers/compliance_modifiers.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 39] compliance_modifiers.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 39] compliance_modifiers.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if "compliance_25" in nc:
+        if re.search(r"\brecruitable_population\s*=\s*0\.005\b", nc):
+            errs.append("[Patch 39] compliance_modifiers.txt still has recruitable_population = 0.005")
+        elif not re.search(r"\brecruitable_population\s*=\s*0\.001\b", nc):
+            errs.append("[Patch 39] compliance_modifiers.txt missing recruitable_population = 0.001")
+    if "compliance_60" in nc:
+        if re.search(r"\brecruitable_population_factor\s*=\s*0\.2\b", nc):
+            errs.append("[Patch 39] compliance_modifiers.txt still has recruitable_population_factor = 0.2")
+        elif not re.search(r"\brecruitable_population_factor\s*=\s*0\.04\b", nc):
+            errs.append("[Patch 39] compliance_modifiers.txt missing recruitable_population_factor = 0.04")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 40 (v3.0.1): events/ITA_events.txt — ITA_Egypt.1 Fall-of-Cairo Guard
+# Prevents EGY whole-country Axis flip on single-state Cairo (446) dip;
+# requires 446 + 447 (Nile Delta) + 773 (Suez) + 452 (NW Desert) and
+# date > 1942.6.1 under historical focus.
+# ---------------------------------------------------------------------------
+V301_EGY_FLIP_MARKER = "# [Shattered Dawn v3.0.1 Patch 40] EGY Fall-of-Cairo Guard"
+
+
+def _patch_v301_egy_flip_guard(out_mod: Path) -> int:
+    fp = out_mod / "events/ITA_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V301_EGY_FLIP_MARKER in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    old = (
+        "\ttrigger = {\n"
+        "\t\ttag = ITA\n"
+        "\t\thas_government = fascist\n"
+        "\t\thas_war_with = EGY\n"
+        "\t\tEGY = { is_subject_of = ENG }\n"
+        "\t\t446 = { is_controlled_by_ROOT_or_ally = yes }\n"
+        "\t}"
+    )
+    new = (
+        f"\ttrigger = {{ {V301_EGY_FLIP_MARKER}\n"
+        "\t\ttag = ITA\n"
+        "\t\thas_government = fascist\n"
+        "\t\thas_war_with = EGY\n"
+        "\t\tEGY = { is_subject_of = ENG }\n"
+        "\t\t446 = { is_controlled_by_ROOT_or_ally = yes }\n"
+        "\t\t447 = { is_controlled_by_ROOT_or_ally = yes }\n"
+        "\t\t773 = { is_controlled_by_ROOT_or_ally = yes }\n"
+        "\t\t452 = { is_controlled_by_ROOT_or_ally = yes }\n"
+        "\t\tOR = {\n"
+        "\t\t\tis_historical_focus_on = no\n"
+        "\t\t\tdate > 1942.6.1\n"
+        "\t\t}\n"
+        "\t}"
+    )
+    if old not in text:
+        return 0
+    new_text = text.replace(old, new, 1)
+    assert _check_braces_balanced(new_text), "[Patch 40] events/ITA_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v301_egy_flip_guard(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/ITA_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 40] events/ITA_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 40] events/ITA_events.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    m = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*ITA_Egypt\.1\b", nc)
+    if m:
+        c_end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : c_end + 1] if c_end > 0 else ""
+        for sid in ("446", "447", "773", "452"):
+            if f"{sid} = {{ is_controlled_by_ROOT_or_ally = yes }}" not in blk:
+                errs.append(f"[Patch 40] ITA_Egypt.1 missing required state control check {sid}")
+        if "date > 1942.6.1" not in blk:
+            errs.append("[Patch 40] ITA_Egypt.1 missing date > 1942.6.1 historical guard")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 41 (v3.0.1): events/BUL_events.txt — BUL_September_Coup.1 Guard
+# Prevents premature 1942-11 Bulgaria defection unless non-historical,
+# date > 1944.1.1, or Sofia (state 48) is controlled by SOV / Comintern.
+# ---------------------------------------------------------------------------
+V301_BUL_COUP_MARKER = "# [Shattered Dawn v3.0.1 Patch 41] BUL Coup Guard"
+
+
+def _patch_v301_bul_coup_guard(out_mod: Path) -> int:
+    fp = out_mod / "events/BUL_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V301_BUL_COUP_MARKER in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    old = (
+        "\t\tSOV = {\n"
+        "\t\t\thas_war_with = BUL\n"
+        "\t\t\thas_war_with = GER\n"
+        "\t\t}"
+    )
+    new = (
+        f"\t\tSOV = {{ {V301_BUL_COUP_MARKER}\n"
+        "\t\t\thas_war_with = BUL\n"
+        "\t\t\thas_war_with = GER\n"
+        "\t\t}\n"
+        "\t\tOR = {\n"
+        "\t\t\tis_historical_focus_on = no\n"
+        "\t\t\tdate > 1944.1.1\n"
+        "\t\t\t48 = { controller = { OR = { tag = SOV is_in_faction_with = SOV } } }\n"
+        "\t\t}"
+    )
+    if old not in text:
+        return 0
+    new_text = text.replace(old, new, 1)
+    assert _check_braces_balanced(new_text), "[Patch 41] events/BUL_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v301_bul_coup_guard(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/BUL_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 41] events/BUL_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 41] events/BUL_events.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    m = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*BUL_September_Coup\.1\b", nc)
+    if m:
+        c_end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : c_end + 1] if c_end > 0 else ""
+        if "date > 1944.1.1" not in blk:
+            errs.append("[Patch 41] BUL_September_Coup.1 missing date > 1944.1.1 historical guard")
+        if "48 = {" not in blk:
+            errs.append("[Patch 41] BUL_September_Coup.1 missing Sofia (48) fallback check")
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v3.0.0 DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v3.0.1 DH-base surgical patches idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -6718,11 +7341,17 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v251_special_projects_gui_unlock(out_mod)
     total += _patch_v280_base_country_characters(out_mod)
     total += _patch_v300_base_country_characters(out_mod)
+    total += _patch_v301_colonial_governors(out_mod)
+    total += _patch_v301_ets_khotan_scope(out_mod)
+    total += _patch_v301_spy_collab_ai(out_mod)
+    total += _patch_v301_compliance_manpower(out_mod)
+    total += _patch_v301_egy_flip_guard(out_mod)
+    total += _patch_v301_bul_coup_guard(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v3.0.0 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v3.0.1 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -6767,4 +7396,10 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v251_special_projects_gui_unlock(out_mod))
     errs.extend(_verify_v280_base_country_characters(out_mod))
     errs.extend(_verify_v300_base_country_characters(out_mod))
+    errs.extend(_verify_v301_colonial_governors(out_mod))
+    errs.extend(_verify_v301_ets_khotan_scope(out_mod))
+    errs.extend(_verify_v301_spy_collab_ai(out_mod))
+    errs.extend(_verify_v301_compliance_manpower(out_mod))
+    errs.extend(_verify_v301_egy_flip_guard(out_mod))
+    errs.extend(_verify_v301_bul_coup_guard(out_mod))
     return errs

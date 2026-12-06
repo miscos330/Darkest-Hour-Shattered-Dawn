@@ -1243,23 +1243,13 @@ on_actions = {
 						}
 					}
 					# BNB (overlord: ENG, capital: 333)
+					# v3.0.1: SWK (Sarawak, Brooke White Rajahs: 882/1748) & BRU (Brunei Sultanate: 881)
+					# remain historically distinct British protectorates pre-1946 (1946+ federation preserved).
 					BNB = {
 						transfer_state = 333
 						add_state_core = 333
 						transfer_state = 1302
 						add_state_core = 1302
-						if = {
-							limit = { BRU = { is_ai = yes } }
-							transfer_state = 881
-							add_state_core = 881
-						}
-						if = {
-							limit = { SWK = { is_ai = yes } }
-							transfer_state = 882
-							add_state_core = 882
-							transfer_state = 1748
-							add_state_core = 1748
-						}
 						set_capital = { state = 333 remember_old_capital = no }
 						set_country_flag = DHGE_colonial_origin_flag
 						set_politics = { ruling_party = authoritarian elections_allowed = no }
@@ -1269,8 +1259,6 @@ on_actions = {
 					}
 					BNB = {
 						give_resource_rights = { receiver = ENG state = 333 }
-						give_resource_rights = { receiver = ENG state = 881 }
-						give_resource_rights = { receiver = ENG state = 882 }
 					}
 					BNB = {
 						if = {
@@ -1972,6 +1960,54 @@ on_actions = {
 					set_country_flag = DHGE_colonial_origin_flag
 				}
 
+				# v3.0.1: Explicit <TAG>_<OVERLORD> cosmetic tags for 14 new + 3 verified existing variant flags
+				# (guarantees colonial variant TGA displays even under custom DHGE autonomy types).
+				SOM = {
+					if = {
+						limit = { exists = yes is_subject_of = ITA }
+						set_cosmetic_tag = SOM_ITA
+						if = {
+							limit = { ITA = { has_government = fascist } }
+							set_politics = { ruling_party = fascist elections_allowed = no }
+							set_popularities = { fascist = 55 authoritarian = 25 democratic = 15 socialist = 3 communist = 2 }
+							if = {
+								limit = { has_character = DHGE_v301_SOM_Maurizio_Rava }
+								promote_character = { character = DHGE_v301_SOM_Maurizio_Rava ideology = fascism }
+							}
+						}
+					}
+				}
+				ERI = {
+					if = {
+						limit = { exists = yes is_subject_of = ITA }
+						set_cosmetic_tag = ERI_ITA
+						if = {
+							limit = { ITA = { has_government = fascist } }
+							set_politics = { ruling_party = fascist elections_allowed = no }
+							set_popularities = { fascist = 55 authoritarian = 25 democratic = 15 socialist = 3 communist = 2 }
+							if = {
+								limit = { has_character = DHGE_v301_ERI_Riccardo_Astuto }
+								promote_character = { character = DHGE_v301_ERI_Riccardo_Astuto ideology = fascism }
+							}
+						}
+					}
+				}
+				LBA = { if = { limit = { exists = yes is_subject_of = ITA } set_cosmetic_tag = LBA_ITA } }
+				MZB = { if = { limit = { exists = yes is_subject_of = POR } set_cosmetic_tag = MZB_POR } }
+				ANG = { if = { limit = { exists = yes is_subject_of = POR } set_cosmetic_tag = ANG_POR } }
+				NAM = { if = { limit = { exists = yes is_subject_of = SAF } set_cosmetic_tag = NAM_SAF } }
+				NGA = { if = { limit = { exists = yes is_subject_of = ENG } set_cosmetic_tag = NGA_ENG } }
+				SUD = { if = { limit = { exists = yes is_subject_of = ENG } set_cosmetic_tag = SUD_ENG } }
+				SLI = { if = { limit = { exists = yes is_subject_of = ENG } set_cosmetic_tag = SLI_ENG } }
+				TZN = { if = { limit = { exists = yes is_subject_of = ENG } set_cosmetic_tag = TZN_ENG } }
+				SWZ = { if = { limit = { exists = yes is_subject_of = ENG } set_cosmetic_tag = SWZ_ENG } }
+				PAL = { if = { limit = { exists = yes is_subject_of = ENG } set_cosmetic_tag = PAL_ENG } }
+				PNG = { if = { limit = { exists = yes is_subject_of = AST } set_cosmetic_tag = PNG_AST } }
+				DJI = { if = { limit = { exists = yes is_subject_of = FRA } set_cosmetic_tag = DJI_FRA } }
+				MAD = { if = { limit = { exists = yes is_subject_of = FRA } set_cosmetic_tag = MAD_FRA } }
+				LEB = { if = { limit = { exists = yes is_subject_of = FRA } set_cosmetic_tag = LEB_FRA } }
+				RIF = { if = { limit = { exists = yes is_subject_of = SPA } set_cosmetic_tag = RIF_SPA } }
+
 				# Optional Game Rule: Unified Overlord Map Colors for Colonial Protectorates
 				if = {
 					limit = { has_game_rule = { rule = DHGE_rule_subject_color option = DHGE_SUBJECT_COLOR_OVERLORD } }
@@ -2239,6 +2275,43 @@ on_actions = {
 				}
 				country_event = { id = DHGE_col.16 }
 			}
+			# v3.0.1: Historical 1935 Italian colonial governor rotations (singleton on_monthly_ITA)
+			# ERI: Riccardo Astuto -> Emilio De Bono (appointed 1935.1.16)
+			if = {
+				limit = {
+					date > 1934.12.31
+					NOT = { has_global_flag = DHGE_v301_eri_de_bono_appointed }
+					NOT = { has_global_flag = ITA_Won_Against_Ethiopia }
+					has_government = fascist
+					ERI = {
+						exists = yes
+						is_subject_of = ITA
+						has_character = DHGE_v301_ERI_Emilio_De_Bono
+					}
+				}
+				set_global_flag = DHGE_v301_eri_de_bono_appointed
+				ERI = {
+					country_event = { id = DHGE_v301_gov.2 days = 15 }
+				}
+			}
+			# SOM: Maurizio Rava -> Rodolfo Graziani (appointed 1935.3.7)
+			if = {
+				limit = {
+					date > 1935.2.28
+					NOT = { has_global_flag = DHGE_v301_som_graziani_appointed }
+					NOT = { has_global_flag = ITA_Won_Against_Ethiopia }
+					has_government = fascist
+					SOM = {
+						exists = yes
+						is_subject_of = ITA
+						has_character = DHGE_v301_SOM_Rodolfo_Graziani
+					}
+				}
+				set_global_flag = DHGE_v301_som_graziani_appointed
+				SOM = {
+					country_event = { id = DHGE_v301_gov.1 days = 6 }
+				}
+			}
 		}
 	}
 
@@ -2280,6 +2353,7 @@ on_actions = {
 					country_exists = FFL
 					AEF = {
 						exists = yes
+						is_subject = yes
 						NOT = { is_subject_of = FFL }
 						NOT = { has_country_flag = DHGE_col_rallied_free_france }
 						OVERLORD = { original_tag = FRA }
@@ -2359,6 +2433,222 @@ on_actions = {
 				set_country_flag = { flag = DHGE_col_unrest_crisis_cd days = 365 value = 1 }
 				OVERLORD = { country_event = { id = DHGE_col.20 days = 3 } }
 			}
+		}
+	}
+
+	# =========================================================================
+	# v3.0.1: COLONIAL VARIANT COSMETIC TAG AUTO-DROP ON INDEPENDENCE / RE-PUPPET
+	# ROOT = subject / released nation; FROM = overlord (in on_puppet / on_release_as_puppet)
+	# =========================================================================
+	on_release_as_free = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_cosmetic_tag = SOM_ITA
+						has_cosmetic_tag = ERI_ITA
+						has_cosmetic_tag = LBA_ITA
+						has_cosmetic_tag = MZB_POR
+						has_cosmetic_tag = ANG_POR
+						has_cosmetic_tag = NAM_SAF
+						has_cosmetic_tag = NGA_ENG
+						has_cosmetic_tag = SUD_ENG
+						has_cosmetic_tag = SLI_ENG
+						has_cosmetic_tag = TZN_ENG
+						has_cosmetic_tag = SWZ_ENG
+						has_cosmetic_tag = PAL_ENG
+						has_cosmetic_tag = PNG_AST
+						has_cosmetic_tag = DJI_FRA
+						has_cosmetic_tag = MAD_FRA
+						has_cosmetic_tag = LEB_FRA
+						has_cosmetic_tag = RIF_SPA
+					}
+				}
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+
+	on_subject_free = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_cosmetic_tag = SOM_ITA
+						has_cosmetic_tag = ERI_ITA
+						has_cosmetic_tag = LBA_ITA
+						has_cosmetic_tag = MZB_POR
+						has_cosmetic_tag = ANG_POR
+						has_cosmetic_tag = NAM_SAF
+						has_cosmetic_tag = NGA_ENG
+						has_cosmetic_tag = SUD_ENG
+						has_cosmetic_tag = SLI_ENG
+						has_cosmetic_tag = TZN_ENG
+						has_cosmetic_tag = SWZ_ENG
+						has_cosmetic_tag = PAL_ENG
+						has_cosmetic_tag = PNG_AST
+						has_cosmetic_tag = DJI_FRA
+						has_cosmetic_tag = MAD_FRA
+						has_cosmetic_tag = LEB_FRA
+						has_cosmetic_tag = RIF_SPA
+					}
+				}
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+
+	on_liberate = {
+		effect = {
+			if = {
+				limit = {
+					is_subject = no
+					OR = {
+						has_cosmetic_tag = SOM_ITA
+						has_cosmetic_tag = ERI_ITA
+						has_cosmetic_tag = LBA_ITA
+						has_cosmetic_tag = MZB_POR
+						has_cosmetic_tag = ANG_POR
+						has_cosmetic_tag = NAM_SAF
+						has_cosmetic_tag = NGA_ENG
+						has_cosmetic_tag = SUD_ENG
+						has_cosmetic_tag = SLI_ENG
+						has_cosmetic_tag = TZN_ENG
+						has_cosmetic_tag = SWZ_ENG
+						has_cosmetic_tag = PAL_ENG
+						has_cosmetic_tag = PNG_AST
+						has_cosmetic_tag = DJI_FRA
+						has_cosmetic_tag = MAD_FRA
+						has_cosmetic_tag = LEB_FRA
+						has_cosmetic_tag = RIF_SPA
+					}
+				}
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+
+	on_puppet = {
+		effect = {
+			# Drop stale colonial variant tag if puppeted by a different overlord
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							OR = { has_cosmetic_tag = SOM_ITA has_cosmetic_tag = ERI_ITA has_cosmetic_tag = LBA_ITA }
+							NOT = { FROM = { original_tag = ITA } }
+						}
+						AND = {
+							OR = { has_cosmetic_tag = MZB_POR has_cosmetic_tag = ANG_POR }
+							NOT = { FROM = { original_tag = POR } }
+						}
+						AND = {
+							has_cosmetic_tag = NAM_SAF
+							NOT = { FROM = { original_tag = SAF } }
+						}
+						AND = {
+							OR = {
+								has_cosmetic_tag = NGA_ENG has_cosmetic_tag = SUD_ENG has_cosmetic_tag = SLI_ENG
+								has_cosmetic_tag = TZN_ENG has_cosmetic_tag = SWZ_ENG has_cosmetic_tag = PAL_ENG
+							}
+							NOT = { FROM = { original_tag = ENG } }
+						}
+						AND = {
+							has_cosmetic_tag = PNG_AST
+							NOT = { FROM = { original_tag = AST } }
+						}
+						AND = {
+							OR = { has_cosmetic_tag = DJI_FRA has_cosmetic_tag = MAD_FRA has_cosmetic_tag = LEB_FRA }
+							NOT = { FROM = { original_tag = FRA } }
+						}
+						AND = {
+							has_cosmetic_tag = RIF_SPA
+							NOT = { FROM = { OR = { original_tag = SPA tag = SPN } } }
+						}
+					}
+				}
+				drop_cosmetic_tag = yes
+			}
+			# Apply matching colonial variant tag if puppeted by historical overlord
+			if = { limit = { original_tag = SOM FROM = { original_tag = ITA } } set_cosmetic_tag = SOM_ITA }
+			else_if = { limit = { original_tag = ERI FROM = { original_tag = ITA } } set_cosmetic_tag = ERI_ITA }
+			else_if = { limit = { original_tag = LBA FROM = { original_tag = ITA } } set_cosmetic_tag = LBA_ITA }
+			else_if = { limit = { original_tag = MZB FROM = { original_tag = POR } } set_cosmetic_tag = MZB_POR }
+			else_if = { limit = { original_tag = ANG FROM = { original_tag = POR } } set_cosmetic_tag = ANG_POR }
+			else_if = { limit = { original_tag = NAM FROM = { original_tag = SAF } } set_cosmetic_tag = NAM_SAF }
+			else_if = { limit = { original_tag = NGA FROM = { original_tag = ENG } } set_cosmetic_tag = NGA_ENG }
+			else_if = { limit = { original_tag = SUD FROM = { original_tag = ENG } } set_cosmetic_tag = SUD_ENG }
+			else_if = { limit = { original_tag = SLI FROM = { original_tag = ENG } } set_cosmetic_tag = SLI_ENG }
+			else_if = { limit = { original_tag = TZN FROM = { original_tag = ENG } } set_cosmetic_tag = TZN_ENG }
+			else_if = { limit = { original_tag = SWZ FROM = { original_tag = ENG } } set_cosmetic_tag = SWZ_ENG }
+			else_if = { limit = { original_tag = PAL FROM = { original_tag = ENG } } set_cosmetic_tag = PAL_ENG }
+			else_if = { limit = { original_tag = PNG FROM = { original_tag = AST } } set_cosmetic_tag = PNG_AST }
+			else_if = { limit = { original_tag = DJI FROM = { original_tag = FRA } } set_cosmetic_tag = DJI_FRA }
+			else_if = { limit = { original_tag = MAD FROM = { original_tag = FRA } } set_cosmetic_tag = MAD_FRA }
+			else_if = { limit = { original_tag = LEB FROM = { original_tag = FRA } } set_cosmetic_tag = LEB_FRA }
+			else_if = { limit = { original_tag = RIF FROM = { OR = { original_tag = SPA tag = SPN } } } set_cosmetic_tag = RIF_SPA }
+		}
+	}
+
+	on_release_as_puppet = {
+		effect = {
+			# Drop stale colonial variant tag if released as puppet of a different overlord
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							OR = { has_cosmetic_tag = SOM_ITA has_cosmetic_tag = ERI_ITA has_cosmetic_tag = LBA_ITA }
+							NOT = { FROM = { original_tag = ITA } }
+						}
+						AND = {
+							OR = { has_cosmetic_tag = MZB_POR has_cosmetic_tag = ANG_POR }
+							NOT = { FROM = { original_tag = POR } }
+						}
+						AND = {
+							has_cosmetic_tag = NAM_SAF
+							NOT = { FROM = { original_tag = SAF } }
+						}
+						AND = {
+							OR = {
+								has_cosmetic_tag = NGA_ENG has_cosmetic_tag = SUD_ENG has_cosmetic_tag = SLI_ENG
+								has_cosmetic_tag = TZN_ENG has_cosmetic_tag = SWZ_ENG has_cosmetic_tag = PAL_ENG
+							}
+							NOT = { FROM = { original_tag = ENG } }
+						}
+						AND = {
+							has_cosmetic_tag = PNG_AST
+							NOT = { FROM = { original_tag = AST } }
+						}
+						AND = {
+							OR = { has_cosmetic_tag = DJI_FRA has_cosmetic_tag = MAD_FRA has_cosmetic_tag = LEB_FRA }
+							NOT = { FROM = { original_tag = FRA } }
+						}
+						AND = {
+							has_cosmetic_tag = RIF_SPA
+							NOT = { FROM = { OR = { original_tag = SPA tag = SPN } } }
+						}
+					}
+				}
+				drop_cosmetic_tag = yes
+			}
+			# Apply matching colonial variant tag if released as puppet of historical overlord
+			if = { limit = { original_tag = SOM FROM = { original_tag = ITA } } set_cosmetic_tag = SOM_ITA }
+			else_if = { limit = { original_tag = ERI FROM = { original_tag = ITA } } set_cosmetic_tag = ERI_ITA }
+			else_if = { limit = { original_tag = LBA FROM = { original_tag = ITA } } set_cosmetic_tag = LBA_ITA }
+			else_if = { limit = { original_tag = MZB FROM = { original_tag = POR } } set_cosmetic_tag = MZB_POR }
+			else_if = { limit = { original_tag = ANG FROM = { original_tag = POR } } set_cosmetic_tag = ANG_POR }
+			else_if = { limit = { original_tag = NAM FROM = { original_tag = SAF } } set_cosmetic_tag = NAM_SAF }
+			else_if = { limit = { original_tag = NGA FROM = { original_tag = ENG } } set_cosmetic_tag = NGA_ENG }
+			else_if = { limit = { original_tag = SUD FROM = { original_tag = ENG } } set_cosmetic_tag = SUD_ENG }
+			else_if = { limit = { original_tag = SLI FROM = { original_tag = ENG } } set_cosmetic_tag = SLI_ENG }
+			else_if = { limit = { original_tag = TZN FROM = { original_tag = ENG } } set_cosmetic_tag = TZN_ENG }
+			else_if = { limit = { original_tag = SWZ FROM = { original_tag = ENG } } set_cosmetic_tag = SWZ_ENG }
+			else_if = { limit = { original_tag = PAL FROM = { original_tag = ENG } } set_cosmetic_tag = PAL_ENG }
+			else_if = { limit = { original_tag = PNG FROM = { original_tag = AST } } set_cosmetic_tag = PNG_AST }
+			else_if = { limit = { original_tag = DJI FROM = { original_tag = FRA } } set_cosmetic_tag = DJI_FRA }
+			else_if = { limit = { original_tag = MAD FROM = { original_tag = FRA } } set_cosmetic_tag = MAD_FRA }
+			else_if = { limit = { original_tag = LEB FROM = { original_tag = FRA } } set_cosmetic_tag = LEB_FRA }
+			else_if = { limit = { original_tag = RIF FROM = { OR = { original_tag = SPA tag = SPN } } } set_cosmetic_tag = RIF_SPA }
 		}
 	}
 }

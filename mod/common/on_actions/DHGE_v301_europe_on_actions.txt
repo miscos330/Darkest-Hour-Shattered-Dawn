@@ -1,0 +1,907 @@
+# Darkest Hour: Shattered Dawn (v3.0.1) — Europe Pacing, Lend-Lease Bridge, Non-Belligerent Guard,
+# Capitulation Loop Guard & Telemetry Suite.
+# STRICT GUARDRAILS:
+#   - ZERO on_daily, ZERO on_monthly_<TAG>, ZERO on_weekly_<TAG>.
+#   - Singleton on_monthly with 25-day global mutex (DHGE_v301_eu_month_lock), live host priority:
+#     USA -> SOV -> GER -> ENG -> JAP -> random live country.
+#   - ZERO >= or <= (strictly > / <), ZERO meta_trigger, 5 DH ideologies only.
+#   - Concrete verified DH equipment IDs only (Small_Arms_equipment_1939/1942, Artillery_equipment_1935/1942,
+#     Support_equipment_1, convoy_1, Motorized_equipment_1938).
+
+on_actions = {
+	#######################################
+	# 1. Capitulation Loop Cooldown Guard (D03/HLS, MAC, YUG, SER, CRO, MNT & micro-puppets)
+	#######################################
+	on_capitulation = {
+		effect = {
+			log = "DHGE_CAP_TRACE loser=[ROOT.GetTag] winner=[FROM.GetTag] owned=[?ROOT.num_owned_states|0] ctrl=[?ROOT.num_controlled_states|0] date=[GetDateText]"
+			if = {
+				limit = {
+					ROOT = {
+						is_ai = yes
+						is_major = no
+						OR = {
+							original_tag = MAC
+							original_tag = SER
+							original_tag = YUG
+							original_tag = CRO
+							has_country_flag = DHGE_is_hellenic_state
+							has_cosmetic_tag = DHGE_GOV_GRE_HELLENIC
+							has_cosmetic_tag = HLS
+							AND = {
+								is_subject = yes
+								check_variable = { num_owned_states < 3 }
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						ROOT = { has_country_flag = DHGE_v301_cap_cooldown }
+					}
+					log = "DHGE_CAP_LOOP_GUARD loser=[ROOT.GetTag] winner=[FROM.GetTag] action=consolidate_control date=[GetDateText]"
+					ROOT = {
+						set_country_flag = { flag = DHGE_v301_cap_cooldown value = 1 days = 180 }
+						every_controlled_state = {
+							FROM = { set_state_controller = PREV }
+						}
+					}
+				}
+				else = {
+					ROOT = {
+						set_country_flag = { flag = DHGE_v301_cap_cooldown value = 1 days = 180 }
+					}
+				}
+			}
+		}
+	}
+
+	#######################################
+	# 2. Egypt / Suez Transition Telemetry (event-driven, zero polling)
+	#######################################
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					FROM.FROM = {
+						OR = {
+							state = 446
+							state = 773
+						}
+					}
+				}
+				log = "DHGE_TELEMETRY_EGY_TRANS event=state_ctrl state=[FROM.FROM.GetID] new_ctrl=[ROOT.GetTag] old_ctrl=[FROM.GetTag] egy_subj_eng=[?global.DHGE_v301_egy_was_eng|0] date=[GetDateText]"
+			}
+		}
+	}
+
+	#######################################
+	# 3. Singleton Monthly Pulse (25-day mutex, live host USA->SOV->GER->ENG->JAP->fallback)
+	#######################################
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v301_eu_month_lock }
+					check_variable = { num_owned_states > 0 }
+					OR = {
+						original_tag = USA
+						AND = {
+							original_tag = SOV
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+						AND = {
+							original_tag = GER
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+						AND = {
+							original_tag = ENG
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+						AND = {
+							original_tag = JAP
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+						AND = {
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							JAP = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+					}
+				}
+				set_global_flag = { flag = DHGE_v301_eu_month_lock value = 1 days = 25 }
+
+				# ========================================================
+				# A. EAST FRONT 4-PHASE HISTORICAL AI PACING (GER & SOV)
+				# ========================================================
+				set_variable = { global.DHGE_v301_ef_phase = 0 }
+				if = {
+					limit = {
+						GER = { exists = yes check_variable = { num_owned_states > 0 } has_war_with = SOV }
+						SOV = { exists = yes check_variable = { num_owned_states > 0 } has_capitulated = no }
+						NOT = { has_global_flag = GER_Victory_in_the_East }
+					}
+					if = {
+						limit = { date < 1941.12.1 }
+						set_variable = { global.DHGE_v301_ef_phase = 1 }
+					}
+					else_if = {
+						limit = { date < 1942.6.1 }
+						set_variable = { global.DHGE_v301_ef_phase = 2 }
+					}
+					else_if = {
+						limit = { date < 1942.11.16 }
+						set_variable = { global.DHGE_v301_ef_phase = 3 }
+					}
+					else = {
+						set_variable = { global.DHGE_v301_ef_phase = 4 }
+					}
+
+					# --- GER AI-only Phase Ideas ---
+					GER = {
+						if = {
+							limit = { is_ai = yes }
+							# Clear stale phase ideas
+							if = {
+								limit = {
+									has_idea = DHGE_v301_ger_phase1_barbarossa_blitz
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 1 } }
+										SOV = { surrender_progress > 0.44 }
+									}
+								}
+								remove_ideas = DHGE_v301_ger_phase1_barbarossa_blitz
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_ger_phase2_winter_halt
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 2 } }
+										date > 1942.3.31
+									}
+								}
+								remove_ideas = DHGE_v301_ger_phase2_winter_halt
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_ger_phase2_rasputitsa_refit
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 2 } }
+										date < 1942.4.1
+									}
+								}
+								remove_ideas = DHGE_v301_ger_phase2_rasputitsa_refit
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_ger_phase3_case_blue
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 3 } }
+										SOV = { surrender_progress > 0.49 }
+									}
+								}
+								remove_ideas = DHGE_v301_ger_phase3_case_blue
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_ger_phase4_elastic_defense
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 4 } }
+										date > 1944.6.1
+									}
+								}
+								remove_ideas = DHGE_v301_ger_phase4_elastic_defense
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_ger_phase4_emergency_stabilize
+									OR = {
+										date > 1944.6.1
+										num_divisions > 225
+									}
+								}
+								remove_ideas = DHGE_v301_ger_phase4_emergency_stabilize
+							}
+
+							# Apply active GER phase idea
+							if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 1 }
+									SOV = { surrender_progress < 0.45 }
+									NOT = { has_idea = DHGE_v301_ger_phase1_barbarossa_blitz }
+								}
+								add_ideas = DHGE_v301_ger_phase1_barbarossa_blitz
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 2 }
+									date < 1942.4.1
+									NOT = { has_idea = DHGE_v301_ger_phase2_winter_halt }
+								}
+								add_ideas = DHGE_v301_ger_phase2_winter_halt
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 2 }
+									date > 1942.3.31
+									NOT = { has_idea = DHGE_v301_ger_phase2_rasputitsa_refit }
+								}
+								add_ideas = DHGE_v301_ger_phase2_rasputitsa_refit
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 3 }
+									SOV = { surrender_progress < 0.50 }
+									NOT = { has_idea = DHGE_v301_ger_phase3_case_blue }
+								}
+								add_ideas = DHGE_v301_ger_phase3_case_blue
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 4 }
+									date < 1944.6.1
+									NOT = { has_idea = DHGE_v301_ger_phase4_elastic_defense }
+								}
+								add_ideas = DHGE_v301_ger_phase4_elastic_defense
+							}
+
+							# Emergency anti-collapse guard: prevents 1942-1943 Wehrmacht 302->120 div evaporation
+							if = {
+								limit = {
+									date > 1942.5.31
+									date < 1944.6.1
+									num_divisions < 200
+									NOT = { has_idea = DHGE_v301_ger_phase4_emergency_stabilize }
+								}
+								add_ideas = DHGE_v301_ger_phase4_emergency_stabilize
+							}
+						}
+					}
+
+					# --- SOV AI-only Phase Ideas ---
+					SOV = {
+						if = {
+							limit = { is_ai = yes }
+							# Clear stale phase ideas
+							if = {
+								limit = {
+									has_idea = DHGE_v301_sov_phase1_barbarossa_shock
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 1 } }
+										date > 1941.10.31
+										surrender_progress > 0.37
+									}
+								}
+								remove_ideas = DHGE_v301_sov_phase1_barbarossa_shock
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_sov_phase1_nov_recovery
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 1 } }
+										date < 1941.11.1
+										surrender_progress > 0.41
+									}
+								}
+								remove_ideas = DHGE_v301_sov_phase1_nov_recovery
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_sov_moscow_emergency_hold
+									surrender_progress < 0.38
+								}
+								remove_ideas = DHGE_v301_sov_moscow_emergency_hold
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_sov_phase2_winter_counter
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 2 } }
+										date > 1942.3.31
+										surrender_progress < 0.15
+										GER = { surrender_progress > 0.04 }
+									}
+								}
+								remove_ideas = DHGE_v301_sov_phase2_winter_counter
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_sov_phase3_stalingrad_hold
+									NOT = { check_variable = { global.DHGE_v301_ef_phase = 3 } }
+								}
+								remove_ideas = DHGE_v301_sov_phase3_stalingrad_hold
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_sov_phase4_uranus
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 4 } }
+										date > 1943.12.31
+									}
+								}
+								remove_ideas = DHGE_v301_sov_phase4_uranus
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v301_sov_phase4_bagration
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 4 } }
+										date < 1944.1.1
+									}
+								}
+								remove_ideas = DHGE_v301_sov_phase4_bagration
+							}
+
+							# Apply active SOV phase idea
+							if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 1 }
+									date < 1941.11.1
+									surrender_progress < 0.38
+									NOT = { has_idea = DHGE_v301_sov_phase1_barbarossa_shock }
+								}
+								add_ideas = DHGE_v301_sov_phase1_barbarossa_shock
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 1 }
+									date > 1941.10.31
+									surrender_progress < 0.42
+									NOT = { has_idea = DHGE_v301_sov_phase1_nov_recovery }
+								}
+								add_ideas = DHGE_v301_sov_phase1_nov_recovery
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 2 }
+									date < 1942.4.1
+									surrender_progress > 0.15
+									GER = { surrender_progress < 0.05 }
+									NOT = { has_idea = DHGE_v301_sov_phase2_winter_counter }
+								}
+								add_ideas = DHGE_v301_sov_phase2_winter_counter
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 3 }
+									NOT = { has_idea = DHGE_v301_sov_phase3_stalingrad_hold }
+								}
+								add_ideas = DHGE_v301_sov_phase3_stalingrad_hold
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 4 }
+									date < 1944.1.1
+									NOT = { has_idea = DHGE_v301_sov_phase4_uranus }
+								}
+								add_ideas = DHGE_v301_sov_phase4_uranus
+							}
+							else_if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 4 }
+									date > 1943.12.31
+									NOT = { has_idea = DHGE_v301_sov_phase4_bagration }
+								}
+								add_ideas = DHGE_v301_sov_phase4_bagration
+							}
+
+							# Safety ceiling: SOV never collapses in 1941 if SP > 0.42
+							if = {
+								limit = {
+									date < 1942.6.1
+									surrender_progress > 0.42
+									NOT = { has_idea = DHGE_v301_sov_moscow_emergency_hold }
+								}
+								add_ideas = DHGE_v301_sov_moscow_emergency_hold
+							}
+						}
+					}
+
+					# Monthly East Front Telemetry
+					log = "DHGE_TELEMETRY_EASTFRONT date=[GetDateText] phase=[?global.DHGE_v301_ef_phase|0] sov_sp=[?SOV.surrender_progress|3] ger_sp=[?GER.surrender_progress|3] ger_divs=[?GER.num_divisions|0] sov_divs=[?SOV.num_divisions|0] msk=[219.Controller.GetTag] len=[195.Controller.GetTag] stg=[217.Controller.GetTag] kyv=[202.Controller.GetTag] mnk=[206.Controller.GetTag] mkp=[1352.Controller.GetTag] kbn=[234.Controller.GetTag]"
+				}
+				else = {
+					# Clean up all phase ideas when GER/SOV are no longer at war
+					GER = {
+						if = { limit = { has_idea = DHGE_v301_ger_phase1_barbarossa_blitz } remove_ideas = DHGE_v301_ger_phase1_barbarossa_blitz }
+						if = { limit = { has_idea = DHGE_v301_ger_phase2_winter_halt } remove_ideas = DHGE_v301_ger_phase2_winter_halt }
+						if = { limit = { has_idea = DHGE_v301_ger_phase2_rasputitsa_refit } remove_ideas = DHGE_v301_ger_phase2_rasputitsa_refit }
+						if = { limit = { has_idea = DHGE_v301_ger_phase3_case_blue } remove_ideas = DHGE_v301_ger_phase3_case_blue }
+						if = { limit = { has_idea = DHGE_v301_ger_phase4_elastic_defense } remove_ideas = DHGE_v301_ger_phase4_elastic_defense }
+						if = { limit = { has_idea = DHGE_v301_ger_phase4_emergency_stabilize } remove_ideas = DHGE_v301_ger_phase4_emergency_stabilize }
+					}
+					SOV = {
+						if = { limit = { has_idea = DHGE_v301_sov_phase1_barbarossa_shock } remove_ideas = DHGE_v301_sov_phase1_barbarossa_shock }
+						if = { limit = { has_idea = DHGE_v301_sov_phase1_nov_recovery } remove_ideas = DHGE_v301_sov_phase1_nov_recovery }
+						if = { limit = { has_idea = DHGE_v301_sov_moscow_emergency_hold } remove_ideas = DHGE_v301_sov_moscow_emergency_hold }
+						if = { limit = { has_idea = DHGE_v301_sov_phase2_winter_counter } remove_ideas = DHGE_v301_sov_phase2_winter_counter }
+						if = { limit = { has_idea = DHGE_v301_sov_phase3_stalingrad_hold } remove_ideas = DHGE_v301_sov_phase3_stalingrad_hold }
+						if = { limit = { has_idea = DHGE_v301_sov_phase4_uranus } remove_ideas = DHGE_v301_sov_phase4_uranus }
+						if = { limit = { has_idea = DHGE_v301_sov_phase4_bagration } remove_ideas = DHGE_v301_sov_phase4_bagration }
+					}
+				}
+
+				# ========================================================
+				# B. EGYPT / SUEZ HOLD SUPPORT & OVERLORD FLIP TELEMETRY
+				# ========================================================
+				if = {
+					limit = { EGY = { exists = yes check_variable = { num_owned_states > 0 } } }
+					EGY = {
+						if = {
+							limit = { is_subject_of = ENG }
+							set_variable = { global.DHGE_v301_egy_was_eng = 1 }
+							if = {
+								limit = {
+									is_ai = yes
+									is_historical_focus_on = yes
+									date < 1942.11.15
+									OR = { has_war_with = ITA has_war_with = GER }
+									446 = { controller = { OR = { tag = EGY tag = ENG is_in_faction_with = ENG } } }
+									NOT = { has_idea = DHGE_v301_egy_alamein_hold_ai }
+								}
+								add_ideas = DHGE_v301_egy_alamein_hold_ai
+							}
+							else_if = {
+								limit = {
+									has_idea = DHGE_v301_egy_alamein_hold_ai
+									OR = {
+										date > 1942.11.14
+										AND = { NOT = { has_war_with = ITA } NOT = { has_war_with = GER } }
+									}
+								}
+								remove_ideas = DHGE_v301_egy_alamein_hold_ai
+							}
+						}
+						else = {
+							if = {
+								limit = { check_variable = { global.DHGE_v301_egy_was_eng = 1 } }
+								set_variable = { global.DHGE_v301_egy_was_eng = 0 }
+								log = "DHGE_TELEMETRY_EGY_TRANS event=overlord_change cairo_ctrl=[446.Controller.GetTag] suez_ctrl=[773.Controller.GetTag] in_axis_ger=[?global.DHGE_v301_ef_phase|0] date=[GetDateText]"
+							}
+							if = {
+								limit = { has_idea = DHGE_v301_egy_alamein_hold_ai }
+								remove_ideas = DHGE_v301_egy_alamein_hold_ai
+							}
+						}
+					}
+				}
+
+				# ========================================================
+				# C. NON-BELLIGERENT ENFORCEMENT & COLLABORATION INIT
+				# ========================================================
+				# Seed DHGE_coop_level / DHGE_ger_pressure for Vichy FRA and DEN protectorate
+				if = {
+					limit = {
+						FRA = {
+							exists = yes
+							has_cosmetic_tag = VIC
+							check_variable = { num_owned_states > 0 }
+						}
+						NOT = { has_global_flag = DHGE_case_anton_triggered }
+					}
+					FRA = {
+						if = {
+							limit = { NOT = { has_variable = DHGE_coop_level } }
+							set_variable = { DHGE_coop_level = 60 }
+							set_variable = { DHGE_ger_pressure = 20 }
+						}
+						if = {
+							limit = { NOT = { has_idea = DHGE_v301_occ_model_protectorate } }
+							add_ideas = DHGE_v301_occ_model_protectorate
+						}
+						# Keep AI Vichy out of premature SOV/USA wars before Torch (459 Algiers still Axis/Vichy)
+						if = {
+							limit = {
+								is_ai = yes
+								is_historical_focus_on = yes
+								date < 1942.11.1
+								NOT = { 459 = { controller = { has_war_with = GER } } }
+							}
+							if = {
+								limit = { has_war_with = SOV }
+								white_peace = SOV
+								log = "DHGE_NONBELLIG action=white_peace actor=FRA_VIC target=SOV date=[GetDateText]"
+							}
+							if = {
+								limit = { has_war_with = USA }
+								white_peace = USA
+								log = "DHGE_NONBELLIG action=white_peace actor=FRA_VIC target=USA date=[GetDateText]"
+							}
+						}
+					}
+				}
+
+				if = {
+					limit = {
+						DEN = {
+							exists = yes
+							check_variable = { num_owned_states > 0 }
+							OR = {
+								has_global_flag = Denmark_Surrenders_Early
+								is_subject_of = GER
+							}
+						}
+						NOT = { has_global_flag = DHGE_operation_safari_triggered }
+						date < 1943.8.25
+					}
+					DEN = {
+						if = {
+							limit = { NOT = { has_variable = DHGE_coop_level } }
+							set_variable = { DHGE_coop_level = 75 }
+							set_variable = { DHGE_ger_pressure = 15 }
+						}
+						if = {
+							limit = { NOT = { has_idea = DHGE_v301_occ_model_protectorate } }
+							add_ideas = DHGE_v301_occ_model_protectorate
+						}
+						if = {
+							limit = {
+								is_ai = yes
+								is_historical_focus_on = yes
+								37 = { controller = { OR = { tag = DEN tag = GER } } }
+								99 = { controller = { OR = { tag = DEN tag = GER } } }
+							}
+							if = {
+								limit = { has_war_with = SOV }
+								white_peace = SOV
+								log = "DHGE_NONBELLIG action=white_peace actor=DEN target=SOV date=[GetDateText]"
+							}
+							if = {
+								limit = { has_war_with = USA }
+								white_peace = USA
+								log = "DHGE_NONBELLIG action=white_peace actor=DEN target=USA date=[GetDateText]"
+							}
+							if = {
+								limit = { has_war_with = ENG }
+								white_peace = ENG
+								log = "DHGE_NONBELLIG action=white_peace actor=DEN target=ENG date=[GetDateText]"
+							}
+						}
+					}
+				}
+
+				# BUL never declares war on SOV historically until Red Army reaches Romania (1944)
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date < 1944.8.15
+						BUL = {
+							exists = yes
+							is_ai = yes
+							is_subject = no
+							has_war_with = SOV
+						}
+						46 = { controller = { NOT = { tag = SOV is_in_faction_with = SOV } } }
+						79 = { controller = { NOT = { tag = SOV is_in_faction_with = SOV } } }
+					}
+					BUL = {
+						white_peace = SOV
+						log = "DHGE_NONBELLIG action=white_peace actor=BUL target=SOV date=[GetDateText]"
+					}
+				}
+
+				# FIN never declares war on USA in historical mode
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						FIN = {
+							exists = yes
+							is_ai = yes
+							is_subject = no
+							has_war_with = USA
+						}
+					}
+					FIN = {
+						white_peace = USA
+						log = "DHGE_NONBELLIG action=white_peace actor=FIN target=USA date=[GetDateText]"
+					}
+				}
+
+				# Documentary Great Greek Famine consequence (winter 1941-42, one-shot)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_v301_gre_famine_doc_fired }
+						has_global_flag = DHGE_greece_tripartite_partition_done
+						date > 1941.12.1
+						date < 1942.4.1
+						GER = { exists = yes check_variable = { num_owned_states > 0 } }
+					}
+					set_global_flag = DHGE_v301_gre_famine_doc_fired
+					GER = { country_event = { id = DHGE_v301_eu.7 days = 5 } }
+				}
+
+				# ========================================================
+				# D. USA LEND-LEASE FISCAL & EQUIPMENT BRIDGE (1941.3.1+)
+				# ========================================================
+				if = {
+					limit = {
+						date > 1941.3.1
+						USA = {
+							exists = yes
+							check_variable = { num_owned_states > 0 }
+							has_capitulated = no
+							NOT = { has_government = fascist }
+							NOT = { is_in_faction_with = GER }
+							NOT = { has_war_with = ENG }
+							check_variable = { money > 15000 }
+						}
+					}
+					if = {
+						limit = { NOT = { has_global_flag = DHGE_v301_ll_bridge_announced } }
+						set_global_flag = DHGE_v301_ll_bridge_announced
+						set_variable = { global.DHGE_v301_ll_money_eng = 0 }
+						set_variable = { global.DHGE_v301_ll_money_sov = 0 }
+						set_variable = { global.DHGE_v301_ll_money_chi = 0 }
+						set_variable = { global.DHGE_v301_ll_eq_eng = 0 }
+						set_variable = { global.DHGE_v301_ll_eq_sov = 0 }
+						set_variable = { global.DHGE_v301_ll_eq_chi = 0 }
+						USA = { country_event = { id = DHGE_v301_eu.4 days = 1 } }
+					}
+
+					# --- Lend-Lease to ENG ---
+					if = {
+						limit = {
+							USA = { check_variable = { money > 12500 } }
+							ENG = {
+								exists = yes
+								check_variable = { num_owned_states > 0 }
+								has_capitulated = no
+								NOT = { has_war_with = USA }
+								OR = { has_war_with = GER has_war_with = ITA has_war_with = JAP }
+								check_variable = { money < 1500 }
+							}
+						}
+						set_temp_variable = { DHGE_ll_slice_eng = 300 }
+						if = {
+							limit = { ENG = { check_variable = { money < 400 } } }
+							set_temp_variable = { DHGE_ll_slice_eng = 400 }
+						}
+						USA = {
+							set_temp_variable = { money_to_gain = DHGE_ll_slice_eng }
+							multiply_temp_variable = { money_to_gain = -1 }
+							add_money_with_tooltip_effect = yes
+						}
+						ENG = {
+							set_temp_variable = { money_to_gain = DHGE_ll_slice_eng }
+							add_money_with_tooltip_effect = yes
+							if = {
+								limit = { date < 1942.6.1 }
+								add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = USA }
+								add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 producer = USA }
+							}
+							else = {
+								add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2200 producer = USA }
+								add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 120 producer = USA }
+							}
+							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 120 producer = USA }
+							add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 180 producer = USA }
+							add_equipment_to_stockpile = { type = convoy_1 amount = 12 producer = USA }
+						}
+						add_to_variable = { global.DHGE_v301_ll_money_eng = DHGE_ll_slice_eng }
+						add_to_variable = { global.DHGE_v301_ll_eq_eng = 1 }
+					}
+
+					# --- Lend-Lease to SOV ---
+					if = {
+						limit = {
+							USA = { check_variable = { money > 12500 } }
+							SOV = {
+								exists = yes
+								check_variable = { num_owned_states > 0 }
+								has_capitulated = no
+								NOT = { has_war_with = USA }
+								has_war_with = GER
+								check_variable = { money < 1500 }
+							}
+						}
+						set_temp_variable = { DHGE_ll_slice_sov = 300 }
+						if = {
+							limit = { SOV = { check_variable = { money < 400 } } }
+							set_temp_variable = { DHGE_ll_slice_sov = 400 }
+						}
+						USA = {
+							set_temp_variable = { money_to_gain = DHGE_ll_slice_sov }
+							multiply_temp_variable = { money_to_gain = -1 }
+							add_money_with_tooltip_effect = yes
+						}
+						SOV = {
+							set_temp_variable = { money_to_gain = DHGE_ll_slice_sov }
+							add_money_with_tooltip_effect = yes
+							if = {
+								limit = { date < 1942.6.1 }
+								add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2200 producer = USA }
+								add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 100 producer = USA }
+							}
+							else = {
+								add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2600 producer = USA }
+								add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 130 producer = USA }
+							}
+							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 140 producer = USA }
+							add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 240 producer = USA }
+						}
+						add_to_variable = { global.DHGE_v301_ll_money_sov = DHGE_ll_slice_sov }
+						add_to_variable = { global.DHGE_v301_ll_eq_sov = 1 }
+					}
+
+					# --- Lend-Lease to CHI ---
+					if = {
+						limit = {
+							USA = { check_variable = { money > 12500 } }
+							CHI = {
+								exists = yes
+								check_variable = { num_owned_states > 0 }
+								has_capitulated = no
+								NOT = { has_war_with = USA }
+								has_war_with = JAP
+								check_variable = { money < 1500 }
+							}
+						}
+						set_temp_variable = { DHGE_ll_slice_chi = 180 }
+						if = {
+							limit = { CHI = { check_variable = { money < 400 } } }
+							set_temp_variable = { DHGE_ll_slice_chi = 250 }
+						}
+						USA = {
+							set_temp_variable = { money_to_gain = DHGE_ll_slice_chi }
+							multiply_temp_variable = { money_to_gain = -1 }
+							add_money_with_tooltip_effect = yes
+						}
+						CHI = {
+							set_temp_variable = { money_to_gain = DHGE_ll_slice_chi }
+							add_money_with_tooltip_effect = yes
+							add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1600 producer = USA }
+							add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 producer = USA }
+							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 80 producer = USA }
+						}
+						add_to_variable = { global.DHGE_v301_ll_money_chi = DHGE_ll_slice_chi }
+						add_to_variable = { global.DHGE_v301_ll_eq_chi = 1 }
+					}
+				}
+
+				# ========================================================
+				# E. ENG COMMONWEALTH / INDIAN VOLUNTEER MANPOWER RELIEF
+				# ========================================================
+				ENG = {
+					if = {
+						limit = {
+							exists = yes
+							is_ai = yes
+							check_variable = { num_owned_states > 0 }
+							has_war = yes
+							has_manpower < 250000
+							OR = {
+								RAJ = { exists = yes OR = { is_subject_of = ENG is_in_faction_with = ENG } }
+								CAN = { exists = yes OR = { is_subject_of = ENG is_in_faction_with = ENG } }
+								AST = { exists = yes OR = { is_subject_of = ENG is_in_faction_with = ENG } }
+								NZL = { exists = yes OR = { is_subject_of = ENG is_in_faction_with = ENG } }
+								SAF = { exists = yes OR = { is_subject_of = ENG is_in_faction_with = ENG } }
+							}
+						}
+						if = {
+							limit = { NOT = { has_idea = DHGE_v301_eng_commonwealth_manpower } }
+							add_ideas = DHGE_v301_eng_commonwealth_manpower
+						}
+						if = {
+							limit = {
+								has_manpower < 180000
+								check_variable = { global.DHGE_v301_eng_cw_mp_batches < 60 }
+							}
+							add_manpower = 35000
+							add_to_variable = { global.DHGE_v301_eng_cw_mp_batches = 1 }
+						}
+					}
+					else_if = {
+						limit = {
+							has_idea = DHGE_v301_eng_commonwealth_manpower
+							OR = {
+								has_war = no
+								has_manpower > 450000
+								is_ai = no
+							}
+						}
+						remove_ideas = DHGE_v301_eng_commonwealth_manpower
+					}
+				}
+
+				# ========================================================
+				# F. QUARTERLY TELEMETRY (85-day mutex: NAVAL, LENDLEASE, OCC_MANPOWER)
+				# ========================================================
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_v301_qtr_lock } }
+					set_global_flag = { flag = DHGE_v301_qtr_lock value = 1 days = 85 }
+
+					# 1. Naval strength telemetry (ENG/USA/JAP/GER/ITA/FRA/SOV)
+					every_country = {
+						limit = {
+							check_variable = { num_owned_states > 0 }
+							OR = {
+								original_tag = ENG
+								original_tag = USA
+								original_tag = JAP
+								original_tag = GER
+								original_tag = ITA
+								original_tag = FRA
+								original_tag = SOV
+							}
+						}
+						log = "DHGE_TELEMETRY_NAVAL date=[GetDateText] tag=[THIS.GetTag] ships=[?num_ships|0] cv=[?num_ships_with_type@carrier|0] cap=[?num_ships_with_type@capital|0] ca=[?num_ships_with_type@heavy_cruiser|0] cl=[?num_ships_with_type@light_cruiser|0] dd=[?num_ships_with_type@destroyer|0] ss=[?num_ships_with_type@submarine|0]"
+					}
+
+					# 2. Lend-Lease fiscal & package telemetry
+					log = "DHGE_TELEMETRY_LENDLEASE date=[GetDateText] usa_m=[?USA.money|0] eng_m=[?ENG.money|0] sov_m=[?SOV.money|0] chi_m=[?CHI.money|0] cum_eng_m=[?global.DHGE_v301_ll_money_eng|0] cum_sov_m=[?global.DHGE_v301_ll_money_sov|0] cum_chi_m=[?global.DHGE_v301_ll_money_chi|0] pkg_eng=[?global.DHGE_v301_ll_eq_eng|0] pkg_sov=[?global.DHGE_v301_ll_eq_sov|0] pkg_chi=[?global.DHGE_v301_ll_eq_chi|0]"
+
+					# 3. Occupied / Major manpower telemetry
+					every_country = {
+						limit = {
+							check_variable = { num_owned_states > 0 }
+							OR = {
+								original_tag = GER
+								original_tag = SOV
+								original_tag = ENG
+								original_tag = USA
+								original_tag = JAP
+								original_tag = ITA
+								original_tag = FRA
+							}
+						}
+						log = "DHGE_TELEMETRY_OCC_MANPOWER date=[GetDateText] tag=[THIS.GetTag] mp_k=[?manpower_k|1] divs=[?num_divisions|0] bats=[?num_battalions|0] owned=[?num_owned_states|0] ctrl=[?num_controlled_states|0]"
+					}
+				}
+
+				# ========================================================
+				# G. ANNUAL TELEMETRY (355-day mutex: TECH milestones for majors)
+				# ========================================================
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_v301_yr_lock } }
+					set_global_flag = { flag = DHGE_v301_yr_lock value = 1 days = 355 }
+
+					every_country = {
+						limit = {
+							check_variable = { num_owned_states > 0 }
+							OR = {
+								original_tag = GER
+								original_tag = SOV
+								original_tag = ENG
+								original_tag = USA
+								original_tag = JAP
+								original_tag = ITA
+								original_tag = FRA
+							}
+						}
+						set_temp_variable = { DHGE_t_sa = 0 }
+						set_temp_variable = { DHGE_t_mt = 0 }
+						set_temp_variable = { DHGE_t_ftr = 0 }
+						set_temp_variable = { DHGE_t_apc = 0 }
+						set_temp_variable = { DHGE_t_rdr = 0 }
+						set_temp_variable = { DHGE_t_lnd = 0 }
+						if = { limit = { has_tech = Small_Arms_1942 } set_temp_variable = { DHGE_t_sa = 42 } }
+						else_if = { limit = { has_tech = Small_Arms_1939 } set_temp_variable = { DHGE_t_sa = 39 } }
+						else_if = { limit = { has_tech = Small_Arms_1935 } set_temp_variable = { DHGE_t_sa = 35 } }
+						if = { limit = { has_tech = Medium_Tank_1943 } set_temp_variable = { DHGE_t_mt = 43 } }
+						else_if = { limit = { has_tech = Medium_Tank_1941 } set_temp_variable = { DHGE_t_mt = 41 } }
+						else_if = { limit = { has_tech = Medium_Tank_1939 } set_temp_variable = { DHGE_t_mt = 39 } }
+						else_if = { limit = { has_tech = Medium_Tank_1936 } set_temp_variable = { DHGE_t_mt = 36 } }
+						if = { limit = { has_tech = Fighter_1943 } set_temp_variable = { DHGE_t_ftr = 43 } }
+						else_if = { limit = { has_tech = Fighter_1940 } set_temp_variable = { DHGE_t_ftr = 40 } }
+						else_if = { limit = { has_tech = Fighter_1936 } set_temp_variable = { DHGE_t_ftr = 36 } }
+						if = { limit = { has_tech = APC_1941 } set_temp_variable = { DHGE_t_apc = 1 } }
+						if = { limit = { has_tech = Centimetric_Radar_Tech } set_temp_variable = { DHGE_t_rdr = 3 } }
+						else_if = { limit = { has_tech = Search_Radar } set_temp_variable = { DHGE_t_rdr = 2 } }
+						else_if = { limit = { has_tech = Decimetric_Radar } set_temp_variable = { DHGE_t_rdr = 1 } }
+						if = { limit = { has_tech = Landing_Craft } set_temp_variable = { DHGE_t_lnd = 2 } }
+						else_if = { limit = { has_tech = Transport_Boats } set_temp_variable = { DHGE_t_lnd = 1 } }
+						log = "DHGE_TELEMETRY_TECH date=[GetDateText] tag=[THIS.GetTag] total=[?num_researched_technologies|0] sa=[?DHGE_t_sa|0] mt=[?DHGE_t_mt|0] ftr=[?DHGE_t_ftr|0] apc=[?DHGE_t_apc|0] rdr=[?DHGE_t_rdr|0] lnd=[?DHGE_t_lnd|0]"
+					}
+				}
+			}
+		}
+	}
+}

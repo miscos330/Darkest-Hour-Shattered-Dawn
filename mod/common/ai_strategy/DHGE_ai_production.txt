@@ -365,20 +365,40 @@ DHGE_AI_JAP_Role_And_Air_Overhaul = {
 	ai_strategy = { type = equipment_variant_production_factor id = nav_bomber_equipment value = 45 }
 }
 
-# Curb 12,590-plane Japanese air runaway -> keep realistic 3,500-5,000 fleet air arm
+# Curb 16k-21k Japanese air runaway -> keep realistic 3,500-5,200 fleet air arm (v3.0.1 two-tier cap)
 DHGE_AI_JAP_Air_Cap = {
 	allowed = { original_tag = JAP }
 	enable = {
-		has_deployed_air_force_size = { size > 4500 }
+		has_deployed_air_force_size = { size > 4200 }
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = air_factory_balance value = -115 }
-	ai_strategy = { type = equipment_variant_production_factor id = fighter_equipment value = -65 }
-	ai_strategy = { type = equipment_variant_production_factor id = Attacker_equipment value = -70 }
-	ai_strategy = { type = equipment_variant_production_factor id = nav_bomber_equipment value = -50 }
+	ai_strategy = { type = air_factory_balance value = -180 }
+	ai_strategy = { type = equipment_variant_production_factor id = fighter_equipment value = -95 }
+	ai_strategy = { type = equipment_variant_production_factor id = Attacker_equipment value = -110 }
+	ai_strategy = { type = equipment_variant_production_factor id = nav_bomber_equipment value = -75 }
+	ai_strategy = { type = equipment_variant_production_factor id = tac_bomber_equipment value = -85 }
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_fighter_equipment value = -85 }
+	ai_strategy = { type = equipment_variant_production_factor id = cv_fighter_equipment value = -40 }
+	ai_strategy = { type = equipment_variant_production_factor id = cv_nav_bomber_equipment value = -40 }
 }
 
-# Fix v3.0.3 JAP stalled 81 divisions -> expand cleanly to 135-155 divs + marine corps
+DHGE_AI_JAP_Air_Hard_Cap = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_deployed_air_force_size = { size > 5600 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = air_factory_balance value = -450 }
+	ai_strategy = { type = equipment_variant_production_factor id = fighter_equipment value = -160 }
+	ai_strategy = { type = equipment_variant_production_factor id = Attacker_equipment value = -160 }
+	ai_strategy = { type = equipment_variant_production_factor id = nav_bomber_equipment value = -160 }
+	ai_strategy = { type = equipment_variant_production_factor id = tac_bomber_equipment value = -160 }
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_fighter_equipment value = -160 }
+	ai_strategy = { type = equipment_variant_production_factor id = cv_fighter_equipment value = -140 }
+	ai_strategy = { type = equipment_variant_production_factor id = cv_nav_bomber_equipment value = -140 }
+}
+
+# Fix v3.0.3 JAP stalled 81 divisions -> expand cleanly to 135-155 divs + marine corps (pause after China victory!)
 DHGE_AI_JAP_Army_Expansion = {
 	allowed = { original_tag = JAP }
 	enable = {
@@ -387,6 +407,15 @@ DHGE_AI_JAP_Army_Expansion = {
 		has_manpower > 200000
 		has_equipment = { infantry_equipment > 500 }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = {
+			AND = {
+				num_divisions > 125
+				OR = {
+					has_global_flag = SJW_Japanese_Victory
+					has_global_flag = DHGE_jap_post_china_pivot_ready
+				}
+			}
+		}
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = { type = build_army id = infantry value = 200 }
@@ -408,14 +437,17 @@ DHGE_AI_JAP_Division_Cap_Soft = {
 DHGE_AI_JAP_Division_Cap_Hard = {
 	allowed = { original_tag = JAP }
 	enable = {
-		date < 1942.6.1
-		num_divisions > 162
+		OR = {
+			AND = { date < 1942.6.1 num_divisions > 162 }
+			num_divisions > 180
+		}
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = { type = build_army id = infantry value = -1400 }
 	ai_strategy = { type = force_build_armies value = -1400 }
 }
 
+# v3.0.1 §4.6: Post-China Pivot — slash infantry (-42), boost armor (+20), motor (+15), marines (+15), dockyards (60)
 DHGE_AI_JAP_Post_China_Pivot_Prod = {
 	allowed = { original_tag = JAP }
 	enable = {
@@ -427,15 +459,41 @@ DHGE_AI_JAP_Post_China_Pivot_Prod = {
 		}
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = role_ratio id = infantry value = -15 }
-	ai_strategy = { type = role_ratio id = marines value = 10 }
-	ai_strategy = { type = role_ratio id = armor value = 8 }
-	ai_strategy = { type = role_ratio id = motorized value = 8 }
-	ai_strategy = { type = dockyard_to_military_factory_ratio value = 35 }
-	ai_strategy = { type = air_factory_balance value = 25 }
+	ai_strategy = { type = role_ratio id = infantry value = -42 }
+	ai_strategy = { type = role_ratio id = marines value = 15 }
+	ai_strategy = { type = role_ratio id = armor value = 20 }
+	ai_strategy = { type = role_ratio id = motorized value = 15 }
+	ai_strategy = { type = build_army id = infantry value = -250 }
+	ai_strategy = { type = build_army id = armor value = 160 }
+	ai_strategy = { type = build_army id = marines value = 140 }
+	ai_strategy = { type = dockyard_to_military_factory_ratio value = 60 }
+	ai_strategy = { type = unit_ratio id = carrier value = 22 }
+	ai_strategy = { type = unit_ratio id = screen_ship value = 48 }
+	ai_strategy = { type = unit_ratio id = submarine value = 16 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 40 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 60 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 8 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 6 }
+}
+
+# Companion air triad strictly gated below 4,600 deployed planes so post-China pivot never triggers 16k-21k air spam!
+DHGE_AI_JAP_Post_China_Pivot_Air_Triad = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		has_deployed_air_force_size = { size < 4600 }
+		OR = {
+			has_global_flag = SJW_Japanese_Victory
+			has_global_flag = DHGE_jap_post_china_pivot_ready
+			AND = { date > 1941.1.1 NOT = { has_war_with = CHI } }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = air_factory_balance value = 15 }
 	ai_strategy = { type = equipment_variant_production_factor id = cv_fighter_equipment value = 45 }
 	ai_strategy = { type = equipment_variant_production_factor id = cv_nav_bomber_equipment value = 45 }
-	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 35 }
+	ai_strategy = { type = equipment_variant_production_factor id = nav_bomber_equipment value = 35 }
+	ai_strategy = { type = equipment_variant_production_factor id = fighter_equipment value = 30 }
 }
 
 # Two-tier hard brake overriding DH _DH_Production_Ground (+500) & CHI.txt (+100) runaway spam (410 divs)

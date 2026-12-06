@@ -1,0 +1,273 @@
+# =============================================================================
+# Darkest Hour: Shattered Dawn (v3.0.1) — Act-II Elapsed Months & Focus Telemetry
+# =============================================================================
+# Guardrails: zero daily hooks, zero tag-scoped GER monthly/weekly hooks.
+# Singleton on_monthly guarded by 25-day global mutex (DHGE_v301_act2_elap_lock),
+# live host priority: USA -> SOV -> GER -> ENG -> JAP -> random_country.
+#
+# NOTE (HOI4 1.20.1.0 verified): Neither vanilla common/on_actions/ (123 hooks)
+# nor hoi4.exe provides a native focus-completion hook (no on_focus_completed).
+# Therefore this file tracks global.DHGE_act2_elapsed_months (jumpstart-safe
+# counter for 1946+ year-named focus gates, syncing with global.DHGE_yalta_months
+# when the 1949 preset jumps to month 42) and performs a lightweight monthly
+# one-shot DHGE_FOCUS_DONE sentinel sweep across major powers + key minor
+# year-named focuses (plus a semi-annual DHGE_FOCUS_HEARTBEAT line).
+# =============================================================================
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v301_focus_telem_init } }
+				set_global_flag = DHGE_v301_focus_telem_init
+				if = {
+					limit = { NOT = { has_variable = global.DHGE_act2_elapsed_months } }
+					set_variable = { global.DHGE_act2_elapsed_months = 0 }
+				}
+				if = {
+					limit = { NOT = { has_variable = global.DHGE_v301_focus_hb_months } }
+					set_variable = { global.DHGE_v301_focus_hb_months = 0 }
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v301_act2_elap_lock } }
+				set_global_flag = {
+					flag = DHGE_v301_act2_elap_lock
+					value = 1
+					days = 25
+				}
+
+				# Live host priority: USA -> SOV -> GER -> ENG -> JAP -> random_country
+				if = {
+					limit = { USA = { exists = yes check_variable = { num_owned_states > 0 } } }
+					USA = { save_event_target_as = dhge_v301_focus_host }
+				}
+				else_if = {
+					limit = { SOV = { exists = yes check_variable = { num_owned_states > 0 } } }
+					SOV = { save_event_target_as = dhge_v301_focus_host }
+				}
+				else_if = {
+					limit = { GER = { exists = yes check_variable = { num_owned_states > 0 } } }
+					GER = { save_event_target_as = dhge_v301_focus_host }
+				}
+				else_if = {
+					limit = { ENG = { exists = yes check_variable = { num_owned_states > 0 } } }
+					ENG = { save_event_target_as = dhge_v301_focus_host }
+				}
+				else_if = {
+					limit = { JAP = { exists = yes check_variable = { num_owned_states > 0 } } }
+					JAP = { save_event_target_as = dhge_v301_focus_host }
+				}
+				else = {
+					random_country = {
+						limit = { exists = yes check_variable = { num_owned_states > 0 } }
+						save_event_target_as = dhge_v301_focus_host
+					}
+				}
+
+				event_target:dhge_v301_focus_host = {
+					if = {
+						limit = { NOT = { has_variable = global.DHGE_act2_elapsed_months } }
+						set_variable = { global.DHGE_act2_elapsed_months = 0 }
+					}
+
+					# 1. Jumpstart-safe Act-II elapsed month counter (runs whenever DHGE_act2_active is set)
+					if = {
+						limit = { has_global_flag = DHGE_act2_active }
+						if = {
+							limit = {
+								has_variable = global.DHGE_yalta_months
+								check_variable = { global.DHGE_yalta_months > global.DHGE_act2_elapsed_months }
+							}
+							set_variable = { global.DHGE_act2_elapsed_months = global.DHGE_yalta_months }
+						}
+						else = {
+							add_to_variable = { global.DHGE_act2_elapsed_months = 1 }
+						}
+					}
+
+					# 2. Semi-annual telemetry heartbeat
+					add_to_variable = { global.DHGE_v301_focus_hb_months = 1 }
+					if = {
+						limit = { check_variable = { global.DHGE_v301_focus_hb_months > 5 } }
+						set_variable = { global.DHGE_v301_focus_hb_months = 0 }
+						if = {
+							limit = { has_global_flag = DHGE_act2_active }
+							log = "DHGE_FOCUS_HEARTBEAT date=[GetDateText] act2=1 act2_m=[?global.DHGE_act2_elapsed_months]"
+						}
+						else = {
+							log = "DHGE_FOCUS_HEARTBEAT date=[GetDateText] act2=0 act2_m=[?global.DHGE_act2_elapsed_months]"
+						}
+					}
+
+					# 3. One-shot DHGE_FOCUS_DONE sentinel sweep (Act-I majors + key minors)
+					if = {
+						limit = { USA = { exists = yes } }
+						USA = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_USA_social_security_act_1935 } has_completed_focus = DHGE_USA_social_security_act_1935 } set_country_flag = DHGE_fd_DHGE_USA_social_security_act_1935 log = "DHGE_FOCUS_DONE tag=USA id=DHGE_USA_social_security_act_1935 nom_year=1935 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_USA_second_vinson_naval_act_1938 } has_completed_focus = DHGE_USA_second_vinson_naval_act_1938 } set_country_flag = DHGE_fd_DHGE_USA_second_vinson_naval_act_1938 log = "DHGE_FOCUS_DONE tag=USA id=DHGE_USA_second_vinson_naval_act_1938 nom_year=1938 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_USA_two_ocean_navy_act_1940 } has_completed_focus = DHGE_USA_two_ocean_navy_act_1940 } set_country_flag = DHGE_fd_DHGE_USA_two_ocean_navy_act_1940 log = "DHGE_FOCUS_DONE tag=USA id=DHGE_USA_two_ocean_navy_act_1940 nom_year=1940 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_USA_gi_bill_of_rights_1944 } has_completed_focus = DHGE_USA_gi_bill_of_rights_1944 } set_country_flag = DHGE_fd_DHGE_USA_gi_bill_of_rights_1944 log = "DHGE_FOCUS_DONE tag=USA id=DHGE_USA_gi_bill_of_rights_1944 nom_year=1944 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_USA_national_security_act_1947 } has_completed_focus = DHGE_USA_national_security_act_1947 } set_country_flag = DHGE_fd_DHGE_USA_national_security_act_1947 log = "DHGE_FOCUS_DONE tag=USA id=DHGE_USA_national_security_act_1947 nom_year=1947 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { ENG = { exists = yes } }
+						ENG = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_ENG_government_of_india_act_1935 } has_completed_focus = DHGE_ENG_government_of_india_act_1935 } set_country_flag = DHGE_fd_DHGE_ENG_government_of_india_act_1935 log = "DHGE_FOCUS_DONE tag=ENG id=DHGE_ENG_government_of_india_act_1935 nom_year=1935 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_ENG_may_1940_palace_audience } has_completed_focus = DHGE_ENG_may_1940_palace_audience } set_country_flag = DHGE_fd_DHGE_ENG_may_1940_palace_audience log = "DHGE_FOCUS_DONE tag=ENG id=DHGE_ENG_may_1940_palace_audience nom_year=1940 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { FRA = { exists = yes } }
+						FRA = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_FRA_rhineland_1936_mobilization_dilemma } has_completed_focus = DHGE_FRA_rhineland_1936_mobilization_dilemma } set_country_flag = DHGE_fd_DHGE_FRA_rhineland_1936_mobilization_dilemma log = "DHGE_FOCUS_DONE tag=FRA id=DHGE_FRA_rhineland_1936_mobilization_dilemma nom_year=1936 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_FRA_ban_the_pcf_1939 } has_completed_focus = DHGE_FRA_ban_the_pcf_1939 } set_country_flag = DHGE_fd_DHGE_FRA_ban_the_pcf_1939 log = "DHGE_FOCUS_DONE tag=FRA id=DHGE_FRA_ban_the_pcf_1939 nom_year=1939 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_FRA_bordeaux_june_1940_council } has_completed_focus = DHGE_FRA_bordeaux_june_1940_council } set_country_flag = DHGE_fd_DHGE_FRA_bordeaux_june_1940_council log = "DHGE_FOCUS_DONE tag=FRA id=DHGE_FRA_bordeaux_june_1940_council nom_year=1940 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_FRA_brazzaville_colonial_conference_1944 } has_completed_focus = DHGE_FRA_brazzaville_colonial_conference_1944 } set_country_flag = DHGE_fd_DHGE_FRA_brazzaville_colonial_conference_1944 log = "DHGE_FOCUS_DONE tag=FRA id=DHGE_FRA_brazzaville_colonial_conference_1944 nom_year=1944 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { ITA = { exists = yes } }
+						ITA = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_ITA_annex_albania_1939 } has_completed_focus = DHGE_ITA_annex_albania_1939 } set_country_flag = DHGE_fd_DHGE_ITA_annex_albania_1939 log = "DHGE_FOCUS_DONE tag=ITA id=DHGE_ITA_annex_albania_1939 nom_year=1939 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_ITA_postwar_bridge_1945 } has_completed_focus = DHGE_ITA_postwar_bridge_1945 } set_country_flag = DHGE_fd_DHGE_ITA_postwar_bridge_1945 log = "DHGE_FOCUS_DONE tag=ITA id=DHGE_ITA_postwar_bridge_1945 nom_year=1945 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_ITA_1946_institutional_referendum } has_completed_focus = DHGE_ITA_1946_institutional_referendum } set_country_flag = DHGE_fd_DHGE_ITA_1946_institutional_referendum log = "DHGE_FOCUS_DONE tag=ITA id=DHGE_ITA_1946_institutional_referendum nom_year=1946 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_ITA_republican_constitution_1948 } has_completed_focus = DHGE_ITA_republican_constitution_1948 } set_country_flag = DHGE_fd_DHGE_ITA_republican_constitution_1948 log = "DHGE_FOCUS_DONE tag=ITA id=DHGE_ITA_republican_constitution_1948 nom_year=1948 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { SOV = { exists = yes } }
+						SOV = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_SOV_stalin_1936_constitution } has_completed_focus = DHGE_SOV_stalin_1936_constitution } set_country_flag = DHGE_fd_DHGE_SOV_stalin_1936_constitution log = "DHGE_FOCUS_DONE tag=SOV id=DHGE_SOV_stalin_1936_constitution nom_year=1936 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_SOV_timoshenko_1940_reform } has_completed_focus = DHGE_SOV_timoshenko_1940_reform } set_country_flag = DHGE_fd_DHGE_SOV_timoshenko_1940_reform log = "DHGE_FOCUS_DONE tag=SOV id=DHGE_SOV_timoshenko_1940_reform nom_year=1940 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { JAP = { exists = yes } }
+						JAP = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_JAP_exit_london_naval_treaty_1936 } has_completed_focus = DHGE_JAP_exit_london_naval_treaty_1936 } set_country_flag = DHGE_fd_DHGE_JAP_exit_london_naval_treaty_1936 log = "DHGE_FOCUS_DONE tag=JAP id=DHGE_JAP_exit_london_naval_treaty_1936 nom_year=1936 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_JAP_national_mobilization_law_1938 } has_completed_focus = DHGE_JAP_national_mobilization_law_1938 } set_country_flag = DHGE_fd_DHGE_JAP_national_mobilization_law_1938 log = "DHGE_FOCUS_DONE tag=JAP id=DHGE_JAP_national_mobilization_law_1938 nom_year=1938 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_JAP_northern_indochina_entry_1940 } has_completed_focus = DHGE_JAP_northern_indochina_entry_1940 } set_country_flag = DHGE_fd_DHGE_JAP_northern_indochina_entry_1940 log = "DHGE_FOCUS_DONE tag=JAP id=DHGE_JAP_northern_indochina_entry_1940 nom_year=1940 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_JAP_southern_indochina_saigon_1941 } has_completed_focus = DHGE_JAP_southern_indochina_saigon_1941 } set_country_flag = DHGE_fd_DHGE_JAP_southern_indochina_saigon_1941 log = "DHGE_FOCUS_DONE tag=JAP id=DHGE_JAP_southern_indochina_saigon_1941 nom_year=1941 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_JAP_munitions_ministry_1943 } has_completed_focus = DHGE_JAP_munitions_ministry_1943 } set_country_flag = DHGE_fd_DHGE_JAP_munitions_ministry_1943 log = "DHGE_FOCUS_DONE tag=JAP id=DHGE_JAP_munitions_ministry_1943 nom_year=1943 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { CHI = { exists = yes } }
+						CHI = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_CHI_act3_conscript_reform_1944 } has_completed_focus = DHGE_CHI_act3_conscript_reform_1944 } set_country_flag = DHGE_fd_DHGE_CHI_act3_conscript_reform_1944 log = "DHGE_FOCUS_DONE tag=CHI id=DHGE_CHI_act3_conscript_reform_1944 nom_year=1944 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { PRC = { exists = yes } }
+						PRC = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_PRC_june_1946_liberation_war } has_completed_focus = DHGE_PRC_june_1946_liberation_war } set_country_flag = DHGE_fd_DHGE_PRC_june_1946_liberation_war log = "DHGE_FOCUS_DONE tag=PRC id=DHGE_PRC_june_1946_liberation_war nom_year=1946 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_PRC_outline_land_law_1947 } has_completed_focus = DHGE_PRC_outline_land_law_1947 } set_country_flag = DHGE_fd_DHGE_PRC_outline_land_law_1947 log = "DHGE_FOCUS_DONE tag=PRC id=DHGE_PRC_outline_land_law_1947 nom_year=1947 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_PRC_national_constitution_1954 } has_completed_focus = DHGE_PRC_national_constitution_1954 } set_country_flag = DHGE_fd_DHGE_PRC_national_constitution_1954 log = "DHGE_FOCUS_DONE tag=PRC id=DHGE_PRC_national_constitution_1954 nom_year=1954 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { GER = { exists = yes } }
+						GER = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_wei_v230_1945_cold_war_bridge } has_completed_focus = DHGE_wei_v230_1945_cold_war_bridge } set_country_flag = DHGE_fd_DHGE_wei_v230_1945_cold_war_bridge log = "DHGE_FOCUS_DONE tag=GER id=DHGE_wei_v230_1945_cold_war_bridge nom_year=1945 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_red_v230_1945_cold_war_bridge } has_completed_focus = DHGE_red_v230_1945_cold_war_bridge } set_country_flag = DHGE_fd_DHGE_red_v230_1945_cold_war_bridge log = "DHGE_FOCUS_DONE tag=GER id=DHGE_red_v230_1945_cold_war_bridge nom_year=1945 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_mil_v230_1945_cold_war_bridge } has_completed_focus = DHGE_mil_v230_1945_cold_war_bridge } set_country_flag = DHGE_fd_DHGE_mil_v230_1945_cold_war_bridge log = "DHGE_FOCUS_DONE tag=GER id=DHGE_mil_v230_1945_cold_war_bridge nom_year=1945 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_sa_v230_1945_cold_war_bridge } has_completed_focus = DHGE_sa_v230_1945_cold_war_bridge } set_country_flag = DHGE_fd_DHGE_sa_v230_1945_cold_war_bridge log = "DHGE_FOCUS_DONE tag=GER id=DHGE_sa_v230_1945_cold_war_bridge nom_year=1945 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { DEN = { exists = yes } }
+						DEN = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_DEN_v260_postwar_constitution_1953 } has_completed_focus = DHGE_DEN_v260_postwar_constitution_1953 } set_country_flag = DHGE_fd_DHGE_DEN_v260_postwar_constitution_1953 log = "DHGE_FOCUS_DONE tag=DEN id=DHGE_DEN_v260_postwar_constitution_1953 nom_year=1953 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { SWI = { exists = yes } }
+						SWI = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_SWI_v260_geneva_conventions_1949 } has_completed_focus = DHGE_SWI_v260_geneva_conventions_1949 } set_country_flag = DHGE_fd_DHGE_SWI_v260_geneva_conventions_1949 log = "DHGE_FOCUS_DONE tag=SWI id=DHGE_SWI_v260_geneva_conventions_1949 nom_year=1949 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+					if = {
+						limit = { IRE = { exists = yes } }
+						IRE = {
+							if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_IRE_v260_republic_of_1949 } has_completed_focus = DHGE_IRE_v260_republic_of_1949 } set_country_flag = DHGE_fd_DHGE_IRE_v260_republic_of_1949 log = "DHGE_FOCUS_DONE tag=IRE id=DHGE_IRE_v260_republic_of_1949 nom_year=1949 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+						}
+					}
+
+					# 4. One-shot DHGE_FOCUS_DONE sentinel sweep (Act-II Cold War majors; skipped in Act-I)
+					if = {
+						limit = { has_global_flag = DHGE_act2_active }
+						if = {
+							limit = { GER = { exists = yes } }
+							GER = {
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_act2a_1950_black_friday_crash } has_completed_focus = DHGE_act2a_1950_black_friday_crash } set_country_flag = DHGE_fd_DHGE_act2a_1950_black_friday_crash log = "DHGE_FOCUS_DONE tag=GER id=DHGE_act2a_1950_black_friday_crash nom_year=1950 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							}
+						}
+						if = {
+							limit = { USA = { exists = yes } }
+							USA = {
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_USA_housing_act_1949 } has_completed_focus = DHGE_YALTA_USA_housing_act_1949 } set_country_flag = DHGE_fd_DHGE_YALTA_USA_housing_act_1949 log = "DHGE_FOCUS_DONE tag=USA id=DHGE_YALTA_USA_housing_act_1949 nom_year=1949 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_USA_suez_mediation_1956 } has_completed_focus = DHGE_YALTA_USA_suez_mediation_1956 } set_country_flag = DHGE_fd_DHGE_YALTA_USA_suez_mediation_1956 log = "DHGE_FOCUS_DONE tag=USA id=DHGE_YALTA_USA_suez_mediation_1956 nom_year=1956 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_USA_berlin_crisis_1961 } has_completed_focus = DHGE_YALTA_USA_berlin_crisis_1961 } set_country_flag = DHGE_fd_DHGE_YALTA_USA_berlin_crisis_1961 log = "DHGE_FOCUS_DONE tag=USA id=DHGE_YALTA_USA_berlin_crisis_1961 nom_year=1961 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							}
+						}
+						if = {
+							limit = { SOV = { exists = yes } }
+							SOV = {
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_SOV_march_1953_transition } has_completed_focus = DHGE_YALTA_SOV_march_1953_transition } set_country_flag = DHGE_fd_DHGE_YALTA_SOV_march_1953_transition log = "DHGE_FOCUS_DONE tag=SOV id=DHGE_YALTA_SOV_march_1953_transition nom_year=1953 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_SOV_warsaw_pact_1955 } has_completed_focus = DHGE_YALTA_SOV_warsaw_pact_1955 } set_country_flag = DHGE_fd_DHGE_YALTA_SOV_warsaw_pact_1955 log = "DHGE_FOCUS_DONE tag=SOV id=DHGE_YALTA_SOV_warsaw_pact_1955 nom_year=1955 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_SOV_secret_speech_1956 } has_completed_focus = DHGE_YALTA_SOV_secret_speech_1956 } set_country_flag = DHGE_fd_DHGE_YALTA_SOV_secret_speech_1956 log = "DHGE_FOCUS_DONE tag=SOV id=DHGE_YALTA_SOV_secret_speech_1956 nom_year=1956 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_SOV_berlin_wall_1961 } has_completed_focus = DHGE_YALTA_SOV_berlin_wall_1961 } set_country_flag = DHGE_fd_DHGE_YALTA_SOV_berlin_wall_1961 log = "DHGE_FOCUS_DONE tag=SOV id=DHGE_YALTA_SOV_berlin_wall_1961 nom_year=1961 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							}
+						}
+						if = {
+							limit = { ENG = { exists = yes } }
+							ENG = {
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_ENG_india_partition_1947 } has_completed_focus = DHGE_YALTA_ENG_india_partition_1947 } set_country_flag = DHGE_fd_DHGE_YALTA_ENG_india_partition_1947 log = "DHGE_FOCUS_DONE tag=ENG id=DHGE_YALTA_ENG_india_partition_1947 nom_year=1947 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_ENG_suez_crisis_1956 } has_completed_focus = DHGE_YALTA_ENG_suez_crisis_1956 } set_country_flag = DHGE_fd_DHGE_YALTA_ENG_suez_crisis_1956 log = "DHGE_FOCUS_DONE tag=ENG id=DHGE_YALTA_ENG_suez_crisis_1956 nom_year=1956 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_ENG_mutual_defence_1958 } has_completed_focus = DHGE_YALTA_ENG_mutual_defence_1958 } set_country_flag = DHGE_fd_DHGE_YALTA_ENG_mutual_defence_1958 log = "DHGE_FOCUS_DONE tag=ENG id=DHGE_YALTA_ENG_mutual_defence_1958 nom_year=1958 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							}
+						}
+						if = {
+							limit = { FRA = { exists = yes } }
+							FRA = {
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_FRA_dien_bien_phu_1954 } has_completed_focus = DHGE_YALTA_FRA_dien_bien_phu_1954 } set_country_flag = DHGE_fd_DHGE_YALTA_FRA_dien_bien_phu_1954 log = "DHGE_FOCUS_DONE tag=FRA id=DHGE_YALTA_FRA_dien_bien_phu_1954 nom_year=1954 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_FRA_constitution_1958 } has_completed_focus = DHGE_YALTA_FRA_constitution_1958 } set_country_flag = DHGE_fd_DHGE_YALTA_FRA_constitution_1958 log = "DHGE_FOCUS_DONE tag=FRA id=DHGE_YALTA_FRA_constitution_1958 nom_year=1958 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_FRA_elysee_treaty_1963 } has_completed_focus = DHGE_YALTA_FRA_elysee_treaty_1963 } set_country_flag = DHGE_fd_DHGE_YALTA_FRA_elysee_treaty_1963 log = "DHGE_FOCUS_DONE tag=FRA id=DHGE_YALTA_FRA_elysee_treaty_1963 nom_year=1963 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							}
+						}
+						if = {
+							limit = { PRC = { exists = yes } }
+							PRC = {
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_PRC_stand_up_1949 } has_completed_focus = DHGE_YALTA_PRC_stand_up_1949 } set_country_flag = DHGE_fd_DHGE_YALTA_PRC_stand_up_1949 log = "DHGE_FOCUS_DONE tag=PRC id=DHGE_YALTA_PRC_stand_up_1949 nom_year=1949 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_PRC_constitution_1954 } has_completed_focus = DHGE_YALTA_PRC_constitution_1954 } set_country_flag = DHGE_fd_DHGE_YALTA_PRC_constitution_1954 log = "DHGE_FOCUS_DONE tag=PRC id=DHGE_YALTA_PRC_constitution_1954 nom_year=1954 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_PRC_paris_recognition_1964 } has_completed_focus = DHGE_YALTA_PRC_paris_recognition_1964 } set_country_flag = DHGE_fd_DHGE_YALTA_PRC_paris_recognition_1964 log = "DHGE_FOCUS_DONE tag=PRC id=DHGE_YALTA_PRC_paris_recognition_1964 nom_year=1964 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							}
+						}
+						if = {
+							limit = { CHI = { exists = yes } }
+							CHI = {
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_CHI_tw_kmt_reform_1950 } has_completed_focus = DHGE_YALTA_CHI_tw_kmt_reform_1950 } set_country_flag = DHGE_fd_DHGE_YALTA_CHI_tw_kmt_reform_1950 log = "DHGE_FOCUS_DONE tag=CHI id=DHGE_YALTA_CHI_tw_kmt_reform_1950 nom_year=1950 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YALTA_CHI_tw_mutual_defense_1954 } has_completed_focus = DHGE_YALTA_CHI_tw_mutual_defense_1954 } set_country_flag = DHGE_fd_DHGE_YALTA_CHI_tw_mutual_defense_1954 log = "DHGE_FOCUS_DONE tag=CHI id=DHGE_YALTA_CHI_tw_mutual_defense_1954 nom_year=1954 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							}
+						}
+						if = {
+							limit = { JAP = { exists = yes } }
+							JAP = {
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YF_JAP_constitution_1947 } has_completed_focus = DHGE_YF_JAP_constitution_1947 } set_country_flag = DHGE_fd_DHGE_YF_JAP_constitution_1947 log = "DHGE_FOCUS_DONE tag=JAP id=DHGE_YF_JAP_constitution_1947 nom_year=1947 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YF_JAP_establish_jsdf_1954 } has_completed_focus = DHGE_YF_JAP_establish_jsdf_1954 } set_country_flag = DHGE_fd_DHGE_YF_JAP_establish_jsdf_1954 log = "DHGE_FOCUS_DONE tag=JAP id=DHGE_YF_JAP_establish_jsdf_1954 nom_year=1954 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+								if = { limit = { NOT = { has_country_flag = DHGE_fd_DHGE_YF_JAP_tokyo_olympics_1964 } has_completed_focus = DHGE_YF_JAP_tokyo_olympics_1964 } set_country_flag = DHGE_fd_DHGE_YF_JAP_tokyo_olympics_1964 log = "DHGE_FOCUS_DONE tag=JAP id=DHGE_YF_JAP_tokyo_olympics_1964 nom_year=1964 date=[GetDateText] act2_m=[?global.DHGE_act2_elapsed_months]" }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

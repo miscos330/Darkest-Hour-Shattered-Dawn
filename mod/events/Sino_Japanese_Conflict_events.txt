@@ -23,7 +23,10 @@ country_event = {
 		AJC = {
 			transfer_state = 612
 			transfer_state = 611
-			transfer_state = 826
+			if = {
+				limit = { 826 = { NOT = { is_owned_by = MEN } } }
+				transfer_state = 826
+			}
 			hidden_effect = {
 				load_oob = AJC_1936
 			}
@@ -321,7 +324,10 @@ country_event = {
 	option = {
 		name = JAP_CHI_Anti_Japanese_Army.11.A
 		CHI = {
-			transfer_state = 826
+			if = {
+				limit = { 826 = { NOT = { is_owned_by = MEN } } }
+				transfer_state = 826
+			}
 			transfer_state = 611
 			transfer_state = 612
 		}
@@ -351,9 +357,16 @@ country_event = {
 	picture = GFX_report_MEN_Yondonwangchug
 	trigger = {
 		tag = CHI
-		NOT = { country_exists = MEN }
-		826 = { controller = { OR = { tag = CHI tag = NEA is_subject_of = CHI } } }
-		612 = { controller = { OR = { tag = CHI tag = NEA is_subject_of = CHI } } }
+		# v3.0.1 H3 compat: allow seamless handoff when MEN already holds 826 Xilingol as CHI autonomous subject
+		OR = {
+			NOT = { country_exists = MEN }
+			MEN = {
+				is_subject_of = CHI
+				NOT = { has_country_flag = DHGE_MEN_1936_confed_done }
+			}
+		}
+		826 = { controller = { OR = { tag = CHI tag = NEA tag = MEN is_subject_of = CHI } } }
+		612 = { controller = { OR = { tag = CHI tag = NEA tag = MEN is_subject_of = CHI } } }
 		date > 1936.5.1
 	}
 	fire_only_once = yes
@@ -376,15 +389,23 @@ country_event = {
 		612 = { add_core_of = MEN }
 		826 = { add_core_of = MEN }
 		MEN = {
+			set_country_flag = DHGE_MEN_1936_confed_done
 			transfer_state = 612
-			transfer_state = 826
+			if = {
+				limit = { NOT = { owns_state = 826 } }
+				transfer_state = 826
+			}
 			hidden_effect = {
 				load_oob = MEN_1936
+				log = "DHGE_MEN_HANDOFF stage=1936_confederation date=[GetDateText]"
 			}
-			CHI = {
-				set_autonomy = {
-					target = MEN
-					autonomy_state = AUTONOMY_Province
+			if = {
+				limit = { NOT = { is_subject_of = CHI } }
+				CHI = {
+					set_autonomy = {
+						target = MEN
+						autonomy_state = AUTONOMY_Province
+					}
 				}
 			}
 		}
@@ -952,12 +973,20 @@ country_event = {
 					transfer_troops = no
 				}
 			}
-			JAP = {
-				set_autonomy = {
-					target = MEN
-					autonomy_state = AUTONOMY_Imperial_Associate
+			if = {
+				limit = { MEN = { check_variable = { num_owned_states > 0 } } }
+				JAP = {
+					set_autonomy = {
+						target = MEN
+						autonomy_state = AUTONOMY_Imperial_Associate
+					}
 				}
-				set_cosmetic_tag = MEN_JAP
+				MEN = {
+					if = {
+						limit = { NOT = { has_cosmetic_tag = MEN_MILITARY } }
+						set_cosmetic_tag = MEN_MILITARY
+					}
+				}
 			}
 		}
 		add_named_threat = {
@@ -1201,22 +1230,29 @@ country_event = {
 	trigger = {
 		tag = JAP
 		has_war_with = CHI
-		CHI = { is_faction_leader = yes }
-		# Shattered Dawn v2.2.1: Require Chongqing (605) + Chengdu (863) AND either Kunming (325) or post-1943 collapse for AI historical mode (players still win cleanly at 80%!)
+		CHI = {
+			is_faction_leader = yes
+			# Shattered Dawn v3.0.1 P0 #1: Require genuine collapse on EVERY branch (incl. Kunming 325!)
+			surrender_progress > 0.85
+			num_divisions < 40
+		}
+		# AI vs AI historical safeguard: CHI cannot collapse via event before Pearl Harbor (1941.12.7)
+		OR = {
+			is_ai = no
+			CHI = { is_ai = no }
+			is_historical_focus_on = no
+			date > 1941.12.7
+		}
 		605 = { is_controlled_by_ROOT_or_ally = yes } # Chongqing
 		863 = { is_controlled_by_ROOT_or_ally = yes } # Chengdu
 		OR = {
 			325 = { is_controlled_by_ROOT_or_ally = yes } # Kunming
+			is_ai = no
+			CHI = { is_ai = no }
+			is_historical_focus_on = no
 			AND = {
-				CHI = { surrender_progress > 0.80 }
-				OR = {
-					is_ai = no
-					is_historical_focus_on = no
-					AND = {
-						date > 1943.1.1
-						CHI = { surrender_progress > 0.88 }
-					}
-				}
+				date > 1943.1.1
+				CHI = { surrender_progress > 0.88 }
 			}
 		}
 	}
@@ -1229,20 +1265,34 @@ country_event = {
 			set_global_flag = SJW_Japanese_Victory
 			set_global_flag = Sino_Japanese_War_Ended
 			set_global_flag = DHGE_jap_post_china_pivot_ready
-			log = "DHGE_SJW_VICTORY date=[GetDateText] cause=total_collapse"
+			JAP = {
+				if = {
+					limit = { NOT = { has_variable = DHGE_jap_china_coop } }
+					set_variable = { DHGE_jap_china_coop = 55 }
+				}
+				if = {
+					limit = { NOT = { has_variable = DHGE_jap_china_resistance_lvl } }
+					set_variable = { DHGE_jap_china_resistance_lvl = 20 }
+				}
+			}
 			CHI = {
 				dismantle_faction = yes
 			}
+			# v3.0.1 P0 #1: JAP retains only pre-1937 holdings & tiny coastal naval enclaves (never China proper!)
  			JAP = {
- 				transfer_state = 868
- 				transfer_state = 1472
- 				transfer_state = 1482
- 				transfer_state = 743
- 				transfer_state = 1036
- 				transfer_state = 591
- 				transfer_state = 592
+				if = { limit = { 1472 = { is_controlled_by_ROOT_or_ally = yes } } transfer_state = 1472 }
+				if = { limit = { 1482 = { is_controlled_by_ROOT_or_ally = yes } } transfer_state = 1482 }
+				if = { limit = { 591 = { is_controlled_by_ROOT_or_ally = yes } } transfer_state = 591 }
 				if = {
 					limit = {
+						has_war_with = ENG
+						1036 = { is_controlled_by_ROOT_or_ally = yes }
+					}
+					transfer_state = 1036
+				}
+				if = {
+					limit = {
+						MEN = { check_variable = { num_owned_states > 0 } }
 						NOT = { has_subject = MEN }
 					}
 					set_autonomy = {
@@ -1251,291 +1301,221 @@ country_event = {
 					}
 				}
  			}
-			every_state = {
-				limit = {
-					OR = {
-						region = 337
-						region = 333
-						state = 825
+			if = {
+				limit = { MEN = { check_variable = { num_owned_states > 0 } is_subject_of = JAP } }
+				every_state = {
+					limit = {
+						OR = {
+							region = 337
+							region = 333
+							state = 825
+						}
+						is_controlled_by_ROOT_or_ally = yes
+					}
+					add_core_of = MEN
+					transfer_state_to = MEN
+				}
+				if = {
+					limit = {
+						NXA = { check_variable = { num_owned_states > 0 } has_capitulated = yes }
+					}
+					MEN = {
+						annex_country = {
+							target = NXA
+						}
 					}
 				}
-				transfer_state_to = MEN
 			}
+			# v3.0.1 P0 #1: Route China proper exclusively to active static collaborator (WJW -> NRG -> NCG -> spawn WJW).
+			# Direct JAP = { annex_country = CHI } fallback is PERMANENTLY REMOVED!
 			if = {
 				limit = {
-					NXA = { has_capitulated = yes }
-				}
-				MEN = {
-					annex_country = {
-						target = NXA
-					}
-				}
-			}
-			if = {
-				limit = {
-					country_exists = WJW
+					WJW = { check_variable = { num_owned_states > 0 } }
 				}
 				set_autonomy = {
 					target = WJW
 					autonomy_state = DHGE_AUTONOMY_Collaborator_State
+					end_wars = no
 				}
 				WJW = {
 					annex_country = { target = CHI }
-					if = { limit = { SHX = { has_capitulated = yes } } annex_country = { target = SHX } }
-					if = { limit = { GXC = { has_capitulated = yes } } annex_country = { target = GXC } }
-					if = { limit = { YUN = { has_capitulated = yes } } annex_country = { target = YUN } }
-					if = { limit = { XIK = { has_capitulated = yes } } annex_country = { target = XIK } }
-					if = { limit = { QIH = { has_capitulated = yes } } annex_country = { target = QIH } }
-					if = { limit = { XIJ = { has_capitulated = yes } } annex_country = { target = XIJ } }
+					if = { limit = { SHX = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SHX } }
+					if = { limit = { GXC = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GXC } }
+					if = { limit = { YUN = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = YUN } }
+					if = { limit = { XIK = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = XIK } }
+					if = { limit = { SCP = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SCP } }
+					if = { limit = { GSU = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GSU } }
+					if = { limit = { QIH = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = QIH } }
+					if = { limit = { XIJ = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = XIJ } }
+					if = { limit = { NEA = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = NEA } }
+					if = { limit = { YUL = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = YUL } }
+					if = { limit = { HNN = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = HNN } }
+					if = { limit = { SHD = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SHD } }
+					if = { limit = { GND = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GND } }
+					every_owned_state = { add_core_of = WJW }
 				}
+				every_state = {
+					limit = {
+						is_owned_by = JAP
+						is_core_of = CHI
+						NOT = { state = 524 state = 1526 state = 745 state = 591 state = 1472 state = 1482 state = 1036 }
+					}
+					add_core_of = WJW
+					transfer_state_to = WJW
+				}
+				log = "DHGE_SJW_VICTORY receiver=WJW spawned=no date=[GetDateText] cause=total_collapse"
 			}
 			else_if = {
 				limit = {
-					country_exists = RNG
+					NRG = { check_variable = { num_owned_states > 0 } }
 				}
 				set_autonomy = {
-					target = RNG
-					autonomy_state = AUTONOMY_Imperial_Associate # Upgrade
+					target = NRG
+					autonomy_state = DHGE_AUTONOMY_Collaborator_State
+					end_wars = no
 				}
-				RNG = {
-					annex_country = {
-						target = CHI
-					}
-					if = {
-						limit = {
-							SHX = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = SHX
-						}
-					}
-					if = {
-						limit = {
-							GXC = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = GXC
-						}
-					}
-					if = {
-						limit = {
-							YUN = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = YUN
-						}
-					}
-					if = {
-						limit = {
-							XIK = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = XIK
-						}
-					}
-					if = {
-						limit = {
-							QIH = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = QIH
-						}
-					}
-					if = {
-						limit = {
-							XIJ = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = XIJ
-						}
-					}
+				NRG = {
+					annex_country = { target = CHI }
+					if = { limit = { SHX = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SHX } }
+					if = { limit = { GXC = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GXC } }
+					if = { limit = { YUN = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = YUN } }
+					if = { limit = { XIK = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = XIK } }
+					if = { limit = { SCP = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SCP } }
+					if = { limit = { GSU = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GSU } }
+					if = { limit = { QIH = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = QIH } }
+					if = { limit = { XIJ = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = XIJ } }
+					if = { limit = { NEA = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = NEA } }
+					if = { limit = { YUL = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = YUL } }
+					if = { limit = { HNN = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = HNN } }
+					if = { limit = { SHD = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SHD } }
+					if = { limit = { GND = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GND } }
+					every_owned_state = { add_core_of = NRG }
 				}
+				every_state = {
+					limit = {
+						is_owned_by = JAP
+						is_core_of = CHI
+						NOT = { state = 524 state = 1526 state = 745 state = 591 state = 1472 state = 1482 state = 1036 }
+					}
+					add_core_of = NRG
+					transfer_state_to = NRG
+				}
+				log = "DHGE_SJW_VICTORY receiver=NRG spawned=no date=[GetDateText] cause=total_collapse"
 			}
 			else_if = {
 				limit = {
-					country_exists = RGC
-					NOT = { country_exists = PGC }
+					NCG = { check_variable = { num_owned_states > 0 } }
 				}
-				RGC = {
-					annex_country = {
-						target = CHI
-					}
-					annex_country = {
-						target = EHB
-					}
-					if = {
-						limit = {
-							SHX = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = SHX
-						}
-					}
-					if = {
-						limit = {
-							GXC = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = GXC
-						}
-					}
-					if = {
-						limit = {
-							YUN = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = YUN
-						}
-					}
-					if = {
-						limit = {
-							XIK = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = XIK
-						}
-					}
-					if = {
-						limit = {
-							QIH = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = QIH
-						}
-					}
-					if = {
-						limit = {
-							XIJ = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = XIJ
-						}
-					}
+				set_autonomy = {
+					target = NCG
+					autonomy_state = DHGE_AUTONOMY_Collaborator_State
+					end_wars = no
 				}
+				NCG = {
+					annex_country = { target = CHI }
+					if = { limit = { SHX = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SHX } }
+					if = { limit = { GXC = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GXC } }
+					if = { limit = { YUN = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = YUN } }
+					if = { limit = { XIK = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = XIK } }
+					if = { limit = { SCP = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SCP } }
+					if = { limit = { GSU = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GSU } }
+					if = { limit = { QIH = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = QIH } }
+					if = { limit = { XIJ = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = XIJ } }
+					if = { limit = { NEA = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = NEA } }
+					if = { limit = { YUL = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = YUL } }
+					if = { limit = { HNN = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = HNN } }
+					if = { limit = { SHD = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SHD } }
+					if = { limit = { GND = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GND } }
+					every_owned_state = { add_core_of = NCG }
+				}
+				every_state = {
+					limit = {
+						is_owned_by = JAP
+						is_core_of = CHI
+						NOT = { state = 524 state = 1526 state = 745 state = 591 state = 1472 state = 1482 state = 1036 }
+					}
+					add_core_of = NCG
+					transfer_state_to = NCG
+				}
+				log = "DHGE_SJW_VICTORY receiver=NCG spawned=no date=[GetDateText] cause=total_collapse"
 			}
-			else_if = {
-				limit = {
-					country_exists = RGC
-					country_exists = PGC
+			else = {
+				# Spawn WJW directly as collaborator state when no prior major collaborator exists
+				if = {
+					limit = { 613 = { OR = { is_controlled_by_ROOT_or_ally = yes is_owned_by = CHI } } }
+					613 = { add_core_of = WJW transfer_state_to = WJW }
 				}
-				RGC = {
-					annex_country = {
-						target = CHI
-					}
-					if = {
-						limit = {
-							GXC = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = GXC
-						}
-					}
-					if = {
-						limit = {
-							YUN = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = YUN
-						}
-					}
-					if = {
-						limit = {
-							XIK = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = XIK
-						}
-					}
-					if = {
-						limit = {
-							QIH = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = QIH
-						}
-					}
-					if = {
-						limit = {
-							XIJ = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = XIJ
+				else_if = {
+					limit = { 868 = { OR = { is_controlled_by_ROOT_or_ally = yes is_owned_by = CHI } } }
+					868 = { add_core_of = WJW transfer_state_to = WJW }
+				}
+				else_if = {
+					limit = { 605 = { OR = { is_controlled_by_ROOT_or_ally = yes is_owned_by = CHI } } }
+					605 = { add_core_of = WJW transfer_state_to = WJW }
+				}
+				else = {
+					CHI = {
+						random_owned_state = {
+							add_core_of = WJW
+							transfer_state_to = WJW
 						}
 					}
 				}
-				PGC = {
-					if = {
-						limit = {
-							SHX = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = SHX
-						}
-					}
+				set_global_flag = DHGE_WJW_established
+				WJW = {
+					inherit_technology = CHI
+					annex_country = { target = CHI }
+					if = { limit = { SDG = { check_variable = { num_owned_states > 0 } is_subject_of = JAP } } annex_country = { target = SDG transfer_troops = yes } }
+					if = { limit = { NAC = { check_variable = { num_owned_states > 0 } is_subject_of = JAP } } annex_country = { target = NAC transfer_troops = yes } }
+					if = { limit = { SHX = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SHX } }
+					if = { limit = { GXC = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GXC } }
+					if = { limit = { YUN = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = YUN } }
+					if = { limit = { XIK = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = XIK } }
+					if = { limit = { SCP = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SCP } }
+					if = { limit = { GSU = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GSU } }
+					if = { limit = { QIH = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = QIH } }
+					if = { limit = { XIJ = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = XIJ } }
+					if = { limit = { NEA = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = NEA } }
+					if = { limit = { YUL = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = YUL } }
+					if = { limit = { HNN = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = HNN } }
+					if = { limit = { SHD = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = SHD } }
+					if = { limit = { GND = { check_variable = { num_owned_states > 0 } has_capitulated = yes } } annex_country = { target = GND } }
+					if = { limit = { owns_state = 613 } set_capital = { state = 613 } }
+					every_owned_state = { add_core_of = WJW }
 				}
-			}
-			else_if = {
-				limit = {
-					NOT = {
-						country_exists = RGC
-						country_exists = PGC
+				every_state = {
+					limit = {
+						is_owned_by = JAP
+						is_core_of = CHI
+						NOT = { state = 524 state = 1526 state = 745 state = 591 state = 1472 state = 1482 state = 1036 }
 					}
+					add_core_of = WJW
+					transfer_state_to = WJW
 				}
-				JAP = {
-					annex_country = {
-						target = CHI
-					}
-					if = {
-						limit = {
-							SHX = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = SHX
-						}
-					}
-					if = {
-						limit = {
-							GXC = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = GXC
-						}
-					}
-					if = {
-						limit = {
-							YUN = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = YUN
-						}
-					}
-					if = {
-						limit = {
-							XIK = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = XIK
-						}
-					}
-					if = {
-						limit = {
-							QIH = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = QIH
-						}
-					}
-					if = {
-						limit = {
-							XIJ = { has_capitulated = yes }
-						}
-						annex_country = {
-							target = XIJ
-						}
-					}
+				set_autonomy = {
+					target = WJW
+					autonomy_state = DHGE_AUTONOMY_Collaborator_State
+					end_wars = no
 				}
+				every_country = {
+					limit = { is_ally_with = JAP NOT = { original_tag = WJW } }
+					give_military_access = WJW
+					WJW = { give_military_access = PREV }
+				}
+				log = "DHGE_COLLAB_CREATED tag=WJW trigger_state=613 date=[GetDateText]"
+				log = "DHGE_SJW_VICTORY receiver=WJW spawned=yes date=[GetDateText] cause=total_collapse"
 			}
  			news_event = { id = SJW_Japanese_Victory.12 days = 1 }
+			every_country = {
+				limit = {
+					OR = {
+						tag = SHX tag = YUN tag = GXC tag = SCP tag = QIH tag = NXA tag = GSU tag = XIK tag = XIJ
+					}
+					check_variable = { num_owned_states > 0 }
+					is_subject = no
+				}
+				set_country_flag = DHGE_v301_remnant_warlord
+			}
 			every_country = {
 				limit = {
 					OR = {
@@ -1544,48 +1524,15 @@ country_event = {
 						is_subject_of = JAP
 					}
 				}
-				if = {
-					limit = {
-						has_war_with = SHX
-					}
-					white_peace = SHX
-				}
-				if = {
-					limit = {
-						has_war_with = YUN
-					}
-					white_peace = YUN
-				}
-				if = {
-					limit = {
-						has_war_with = QIH
-					}
-					white_peace = QIH
-				}
-				if = {
-					limit = {
-						has_war_with = NXA
-					}
-					white_peace = NXA
-				}
-				if = {
-					limit = {
-						has_war_with = GXC
-					}
-					white_peace = GXC
-				}
-				if = {
-					limit = {
-						has_war_with = XIJ
-					}
-					white_peace = XIJ
-				}
-				if = {
-					limit = {
-						has_war_with = XIK
-					}
-					white_peace = XIK
-				}
+				if = { limit = { has_war_with = SHX } white_peace = SHX }
+				if = { limit = { has_war_with = YUN } white_peace = YUN }
+				if = { limit = { has_war_with = QIH } white_peace = QIH }
+				if = { limit = { has_war_with = NXA } white_peace = NXA }
+				if = { limit = { has_war_with = GXC } white_peace = GXC }
+				if = { limit = { has_war_with = XIJ } white_peace = XIJ }
+				if = { limit = { has_war_with = XIK } white_peace = XIK }
+				if = { limit = { has_war_with = SCP } white_peace = SCP }
+				if = { limit = { has_war_with = GSU } white_peace = GSU }
 			}
 		}
 	}
@@ -1601,10 +1548,30 @@ country_event = {
 
 	option = {
 		name = SJW_Japanese_Victory.2.A
-		RNG = {
-			set_autonomy = {
-				target = FROM
-				autonomy_state = AUTONOMY_Clique
+		if = {
+			limit = { WJW = { check_variable = { num_owned_states > 0 } } }
+			WJW = {
+				set_autonomy = {
+					target = FROM
+					autonomy_state = AUTONOMY_Clique
+				}
+			}
+		}
+		else_if = {
+			limit = { NRG = { check_variable = { num_owned_states > 0 } } }
+			NRG = {
+				set_autonomy = {
+					target = FROM
+					autonomy_state = AUTONOMY_Clique
+				}
+			}
+		}
+		else = {
+			JAP = {
+				set_autonomy = {
+					target = FROM
+					autonomy_state = DHGE_AUTONOMY_Collaborator_State
+				}
 			}
 		}
 		hidden_effect = {
@@ -1667,10 +1634,10 @@ country_event = {
 			base = 50
 		}
 		effect_tooltip = {
-			RNG = {
+			JAP = {
 				set_autonomy = {
 					target = ROOT
-					autonomy_state = AUTONOMY_Clique
+					autonomy_state = DHGE_AUTONOMY_Collaborator_State
 				}
 			}
 		}

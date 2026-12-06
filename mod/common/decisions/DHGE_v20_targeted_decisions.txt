@@ -3,90 +3,359 @@ DHGE_v20_targeted_cat = {
 		icon = GFX_decision_generic_prepare_civil_war
 		allowed = { always = yes }
 		on_map_mode = map_and_decisions_view
-		target_trigger = { FROM = { exists = yes NOT = { has_war_with = ROOT } OR = { is_in_faction_with = ROOT is_subject_of = ROOT has_opinion = { target = ROOT value > 35 } } } }
-		visible = { num_of_factories > 12 }
+		target_root_trigger = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.20 }
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+				OR = { is_in_faction_with = ROOT is_subject_of = ROOT }
+			}
+		}
+		visible = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.20 }
+		}
+		available = {
+			has_equipment = { infantry_equipment > 999 }
+			has_equipment = { artillery_equipment > 79 }
+		}
 		cost = 40
 		days_re_enable = 180
 		complete_effect = {
+			send_equipment = {
+				equipment = infantry_equipment
+				amount = 1000
+				target = FROM
+			}
+			send_equipment = {
+				equipment = artillery_equipment
+				amount = 80
+				target = FROM
+			}
 			FROM = {
-				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1000 }
-				add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 80 }
 				country_event = { id = DHGE_v20_target.1 }
 			}
 			army_experience = 5
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 4
+				FROM = { has_war = yes }
+				has_equipment = { infantry_equipment > 4999 }
+				has_equipment = { artillery_equipment > 299 }
+				has_political_power > 120
+			}
+			modifier = {
+				factor = 2
+				is_major = yes
+				has_equipment = { infantry_equipment > 14999 }
+				FROM = { has_equipment = { infantry_equipment < 1500 } }
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					has_equipment = { infantry_equipment < 4000 }
+					has_equipment = { artillery_equipment < 250 }
+					AND = {
+						has_war = no
+						FROM = { has_war = no }
+					}
+				}
+			}
+		}
 	}
 	DHGE_tgt_industrial_mission = {
 		icon = GFX_decision_generic_construction
 		allowed = { always = yes }
 		on_map_mode = map_and_decisions_view
-		target_trigger = { FROM = { exists = yes NOT = { has_war_with = ROOT } OR = { is_in_faction_with = ROOT is_subject_of = ROOT has_opinion = { target = ROOT value > 35 } } } }
-		visible = { num_of_factories > 12 }
+		target_root_trigger = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.20 }
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+				OR = { is_in_faction_with = ROOT is_subject_of = ROOT }
+			}
+		}
+		visible = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.20 }
+		}
+		available = {
+			num_of_civilian_factories > 19
+			check_variable = { money > 300 }
+		}
 		cost = 50
 		days_re_enable = 240
 		complete_effect = {
+			set_temp_variable = { money_to_gain = -250 }
+			add_money_with_tooltip_effect = yes
 			FROM = { country_event = { id = DHGE_v20_target.2 } }
 			add_political_power = 15
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 3
+				check_variable = { money > 1500 }
+				has_political_power > 140
+				OR = {
+					has_war = yes
+					FROM = { has_war = yes }
+				}
+			}
+			modifier = {
+				factor = 2
+				is_major = yes
+				check_variable = { money > 5000 }
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					check_variable = { money < 1000 }
+					AND = {
+						has_war = no
+						FROM = { has_war = no }
+					}
+				}
+			}
+		}
 	}
 	DHGE_tgt_military_advisors = {
 		icon = GFX_decision_generic_army_support
 		allowed = { always = yes }
 		on_map_mode = map_and_decisions_view
-		target_trigger = { FROM = { exists = yes NOT = { has_war_with = ROOT } OR = { is_in_faction_with = ROOT is_subject_of = ROOT has_opinion = { target = ROOT value > 35 } } } }
-		visible = { num_of_factories > 12 }
+		target_root_trigger = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.20 }
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				NOT = { has_war_with = ROOT }
+				OR = { is_in_faction_with = ROOT is_subject_of = ROOT }
+			}
+		}
+		visible = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.20 }
+		}
+		available = {
+			command_power > 14
+			check_variable = { money > 100 }
+		}
 		cost = 35
 		days_re_enable = 240
 		complete_effect = {
+			add_command_power = -15
+			set_temp_variable = { money_to_gain = -75 }
+			add_money_with_tooltip_effect = yes
 			army_experience = 10
 			FROM = { army_experience = 15 country_event = { id = DHGE_v20_target.3 } }
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 3
+				FROM = { has_war = yes }
+				command_power > 40
+				check_variable = { money > 600 }
+				has_political_power > 120
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					command_power < 30
+					check_variable = { money < 400 }
+					FROM = { has_war = no }
+				}
+			}
+		}
 	}
 	DHGE_tgt_resource_accord = {
 		icon = GFX_decision_generic_operation
 		allowed = { always = yes }
 		on_map_mode = map_and_decisions_view
-		target_trigger = { FROM = { exists = yes is_neighbor_of = ROOT NOT = { has_war_with = ROOT } } }
-		visible = { num_of_factories > 12 }
+		target_root_trigger = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.20 }
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				is_neighbor_of = ROOT
+				NOT = { has_war_with = ROOT }
+				OR = { is_in_faction_with = ROOT is_subject_of = ROOT }
+			}
+		}
+		visible = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.20 }
+		}
+		available = {
+			check_variable = { money > 150 }
+		}
 		cost = 45
 		days_re_enable = 270
 		complete_effect = {
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_tooltip_effect = yes
 			add_political_power = 20
-			FROM = { add_political_power = 20 country_event = { id = DHGE_v20_target.4 } }
+			FROM = {
+				set_temp_variable = { money_to_gain = 100 }
+				add_money_with_tooltip_effect = yes
+				add_political_power = 20
+				country_event = { id = DHGE_v20_target.4 }
+			}
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 3
+				has_war = yes
+				check_variable = { money > 800 }
+				has_political_power > 120
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					check_variable = { money < 600 }
+					has_war = no
+				}
+			}
+		}
 	}
 	DHGE_tgt_border_pressure = {
 		icon = GFX_decision_generic_ignite_civil_war
 		allowed = { always = yes }
 		on_map_mode = map_and_decisions_view
-		target_trigger = { FROM = { exists = yes is_neighbor_of = ROOT NOT = { is_in_faction_with = ROOT } NOT = { is_subject_of = ROOT } } }
-		visible = { num_of_factories > 12 }
-		available = { date > 1936.6.1 }
+		target_root_trigger = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.25 }
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				is_neighbor_of = ROOT
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { is_subject_of = ROOT }
+				NOT = { has_non_aggression_pact_with = ROOT }
+				has_opinion = { target = ROOT value < 10 }
+			}
+		}
+		visible = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.25 }
+		}
+		available = {
+			date > 1936.6.1
+			OR = { has_war = yes threat > 0.25 }
+			command_power > 14
+			check_variable = { money > 100 }
+		}
 		cost = 55
 		days_re_enable = 300
 		complete_effect = {
+			add_command_power = -15
+			set_temp_variable = { money_to_gain = -75 }
+			add_money_with_tooltip_effect = yes
 			add_war_support = 0.03
 			FROM = { country_event = { id = DHGE_v20_target.5 } }
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 2
+				OR = { has_war = yes threat > 0.35 }
+				command_power > 40
+				check_variable = { money > 600 }
+				has_political_power > 140
+			}
+			modifier = {
+				factor = 2
+				OR = { has_government = fascist has_government = communist has_government = authoritarian }
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					check_variable = { money < 400 }
+					command_power < 30
+					AND = { has_war = no threat < 0.35 }
+					AND = { has_war = no has_government = democratic }
+				}
+			}
+		}
 	}
 	DHGE_tgt_intel_network = {
 		icon = GFX_decision_generic_political_discourse
 		allowed = { always = yes }
 		on_map_mode = map_and_decisions_view
-		target_trigger = { FROM = { exists = yes is_neighbor_of = ROOT NOT = { is_in_faction_with = ROOT } } }
-		visible = { num_of_factories > 12 }
+		target_root_trigger = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.25 }
+		}
+		target_trigger = {
+			FROM = {
+				exists = yes
+				is_neighbor_of = ROOT
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { is_subject_of = ROOT }
+				OR = {
+					has_war_with = ROOT
+					has_opinion = { target = ROOT value < 15 }
+				}
+			}
+		}
+		visible = {
+			is_subject = no
+			OR = { is_major = yes is_faction_leader = yes }
+			OR = { has_war = yes threat > 0.25 }
+		}
+		available = {
+			OR = { has_war = yes threat > 0.25 }
+			check_variable = { money > 150 }
+		}
 		cost = 35
 		days_re_enable = 210
 		complete_effect = {
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_tooltip_effect = yes
 			add_command_power = 20
 			army_experience = 6
 		}
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 3
+				OR = { has_war = yes threat > 0.40 }
+				check_variable = { money > 800 }
+				has_political_power > 120
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					check_variable = { money < 500 }
+					AND = { has_war = no threat < 0.40 }
+				}
+			}
+		}
 	}
 	DHGE_tgt_ger_danube_trade = {
 		icon = GFX_decision_generic_political_discourse

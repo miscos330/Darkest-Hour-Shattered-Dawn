@@ -64,27 +64,27 @@ DHGE_AI_GER_Barbarossa_Air_And_Spearhead = {
 	ai_strategy = { type = force_concentration_front_factor tag = SOV value = 65 }
 }
 
-# Overrides DH GER_East_Posture_Consolidate (priority 1000, execute_order = no on 500-fuel/div gate)
-# so Wehrmacht actively pushes during Barbarossa campaign months instead of freezing on the border.
-DHGE_AI_GER_Barbarossa_Active_Push = {
+# Overrides DH GER_East_Posture_* (priority 1000) with a 4-phase historical Eastern Front posture (v3.0.1):
+#   Phase 1 (1941.6-1941.11.30): Barbarossa Blitz (breakthrough until SOV surrender_progress > 0.45)
+#   Phase 2 (1941.12.1-1942.5.31): Winter Halt & Rasputitsa consolidation (avoids winter suicide bleed)
+#   Phase 3 (1942.6.1-1942.11.15): Case Blue (southern drive on Stalingrad/Caucasus, north/centre hold)
+#   Phase 4 (1942.11.16+): Elastic defense & preservation (~180-220 divs into 1943-44), or push if winning alt-history
+DHGE_AI_GER_Barbarossa_Phase1_Blitz = {
 	allowed = { original_tag = GER }
 	enable = {
 		has_war_with = SOV
-		SOV = { has_capitulated = no }
-		surrender_progress < 0.15
-		strength_ratio = { tag = SOV ratio > 0.55 }
-		OR = {
-			GER_east_is_campaign_season = yes
-			AND = {
-				date < 1941.12.1
-				SOV = { surrender_progress < 0.30 }
-			}
+		SOV = {
+			has_capitulated = no
+			surrender_progress < 0.45
 		}
+		surrender_progress < 0.15
+		date < 1941.12.1
+		strength_ratio = { tag = SOV ratio > 0.45 }
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
-		priority = 1350
+		priority = 1500
 		country_trigger = {
 			OR = {
 				tag = SOV
@@ -96,8 +96,172 @@ DHGE_AI_GER_Barbarossa_Active_Push = {
 		execute_order = yes
 		manual_attack = yes
 	}
-	ai_strategy = { type = ignore_army_incompetence value = 70 }
-	ai_strategy = { type = consider_weak id = SOV value = 35 }
+	ai_strategy = { type = ignore_army_incompetence value = 90 }
+	ai_strategy = { type = consider_weak id = SOV value = 45 }
+	ai_strategy = { type = front_armor_score id = SOV value = 1800 }
+	ai_strategy = { type = force_concentration_front_factor tag = SOV value = 75 }
+	ai_strategy = { type = front_unit_request tag = SOV value = 120 }
+	ai_strategy = { type = area_priority id = central_russia value = 85 }
+	ai_strategy = { type = area_priority id = south_russia value = 75 }
+	ai_strategy = { type = area_priority id = north_russia value = 60 }
+}
+
+DHGE_AI_GER_Barbarossa_Phase2_Winter_Halt = {
+	allowed = { original_tag = GER }
+	enable = {
+		has_war_with = SOV
+		SOV = { has_capitulated = no }
+		date > 1941.11.30
+		date < 1942.6.1
+		surrender_progress < 0.20
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		priority = 1500
+		country_trigger = {
+			OR = {
+				tag = SOV
+				is_in_faction_with = SOV
+			}
+		}
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = { type = front_unit_request tag = SOV value = 90 }
+	ai_strategy = { type = area_priority id = central_russia value = 75 }
+	ai_strategy = { type = area_priority id = south_russia value = 65 }
+}
+
+DHGE_AI_GER_Barbarossa_Phase3_Case_Blue = {
+	allowed = { original_tag = GER }
+	enable = {
+		has_war_with = SOV
+		SOV = {
+			has_capitulated = no
+			surrender_progress < 0.50
+		}
+		date > 1942.5.31
+		date < 1942.11.16
+		surrender_progress < 0.12
+		strength_ratio = { tag = SOV ratio > 0.50 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		priority = 1480
+		area = north_russia
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		priority = 1480
+		area = central_russia
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		priority = 1540
+		area = south_russia
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		priority = 1540
+		area = caucasus
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = area_priority id = south_russia value = 120 }
+	ai_strategy = { type = area_priority id = caucasus value = 100 }
+	ai_strategy = { type = area_priority id = central_russia value = 45 }
+	ai_strategy = { type = area_priority id = north_russia value = 35 }
+	ai_strategy = { type = front_unit_request area = south_russia value = 110 }
+	ai_strategy = { type = front_unit_request area = caucasus value = 80 }
+	ai_strategy = { type = force_concentration_front_factor area = south_russia value = 75 }
+	ai_strategy = { type = ignore_army_incompetence value = 65 }
+	ai_strategy = { type = consider_weak id = SOV value = 25 }
+}
+
+DHGE_AI_GER_Barbarossa_Phase4_Elastic_Defense = {
+	allowed = { original_tag = GER }
+	enable = {
+		has_war_with = SOV
+		SOV = { has_capitulated = no }
+		date > 1942.11.15
+		OR = {
+			strength_ratio = { tag = SOV ratio < 1.15 }
+			num_divisions < 220
+			date > 1943.7.15
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		priority = 1520
+		country_trigger = {
+			OR = {
+				tag = SOV
+				is_in_faction_with = SOV
+			}
+		}
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 10 85 5 46 43 }
+		ratio = 0.12
+		area = europe
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
+	}
+	ai_strategy = { type = front_unit_request tag = SOV value = 110 }
+	ai_strategy = { type = area_priority id = eastern_europe value = 85 }
+}
+
+DHGE_AI_GER_Barbarossa_Phase4_Dominant_Push = {
+	allowed = { original_tag = GER }
+	enable = {
+		has_war_with = SOV
+		SOV = { has_capitulated = no }
+		date > 1942.11.15
+		surrender_progress < 0.05
+		strength_ratio = { tag = SOV ratio > 1.25 }
+		num_divisions > 219
+		GER_east_is_campaign_season = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		priority = 1560
+		country_trigger = {
+			OR = {
+				tag = SOV
+				is_in_faction_with = SOV
+			}
+		}
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = ignore_army_incompetence value = 50 }
 }
 
 #######################################
@@ -151,29 +315,23 @@ DHGE_AI_GER_Stance_Atlantic_Def = {
 #######################################
 # 3. Soviet Union: Dynamic Deep Defense -> Counteroffensive + Alt-History Stances
 #######################################
-DHGE_AI_SOV_Defense_In_Depth = {
+# v3.0.1 4-Phase Soviet Eastern Front AI (stops premature July 1942 steamroll into Poland/Danube)
+DHGE_AI_SOV_Phase1_Barbarossa_Defense = {
 	allowed = { original_tag = SOV }
 	enable = {
 		has_war_with = GER
+		NOT = { has_country_flag = DHGE_ai_stance_SOV_deep_offense }
 		GER = { surrender_progress < 0.10 }
 		OR = {
 			has_country_flag = DHGE_ai_stance_SOV_defense_in_depth
-			date < 1942.5.1
-			AND = {
-				date < 1942.11.1
-				surrender_progress > 0.10
-				strength_ratio = {
-					tag = GER
-					ratio < 1.05
-				}
-			}
+			date < 1941.12.1
 		}
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
 		type = front_control
 		tag = GER
-		priority = 1350
+		priority = 1480
 		ordertype = front
 		execution_type = careful
 		execute_order = no
@@ -181,35 +339,25 @@ DHGE_AI_SOV_Defense_In_Depth = {
 	}
 	ai_strategy = {
 		type = put_unit_buffers
-		states = { 219 195 217 218 260 252 }
-		ratio = 0.22
+		states = { 219 195 217 218 }
+		ratio = 0.15
 		subtract_invasions_from_need = yes
 		subtract_fronts_from_need = yes
 	}
-	ai_strategy = { type = area_priority id = central_russia value = 80 }
+	ai_strategy = { type = area_priority id = central_russia value = 75 }
 	ai_strategy = { type = area_priority id = south_russia value = 65 }
 }
 
-DHGE_AI_SOV_Strategic_Counteroffensive = {
+DHGE_AI_SOV_Phase2_Moscow_Counterattack = {
 	allowed = { original_tag = SOV }
 	enable = {
 		has_war_with = GER
-		OR = {
-			AND = {
-				date > 1942.8.1
-				strength_ratio = {
-					tag = GER
-					ratio > 0.95
-				}
-			}
-			AND = {
-				date > 1942.5.1
-				strength_ratio = {
-					tag = GER
-					ratio > 1.25
-				}
-			}
-		}
+		NOT = { has_country_flag = DHGE_ai_stance_SOV_deep_offense }
+		NOT = { has_country_flag = DHGE_ai_stance_SOV_defense_in_depth }
+		date > 1941.11.30
+		date < 1942.4.1
+		surrender_progress > 0.15
+		GER = { surrender_progress < 0.05 }
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
@@ -217,12 +365,134 @@ DHGE_AI_SOV_Strategic_Counteroffensive = {
 		tag = GER
 		priority = 1500
 		ordertype = front
+		execution_type = careful
+		execute_order = yes
+		manual_attack = no
+	}
+	ai_strategy = { type = area_priority id = central_russia value = 95 }
+	ai_strategy = { type = front_unit_request area = central_russia value = 70 }
+}
+
+DHGE_AI_SOV_Phase2_Spring_Hold = {
+	allowed = { original_tag = SOV }
+	enable = {
+		has_war_with = GER
+		NOT = { has_country_flag = DHGE_ai_stance_SOV_deep_offense }
+		GER = { surrender_progress < 0.10 }
+		OR = {
+			AND = {
+				date > 1941.11.30
+				date < 1942.4.1
+				surrender_progress < 0.16
+			}
+			AND = {
+				date > 1942.3.31
+				date < 1942.6.1
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = GER
+		priority = 1490
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 219 195 217 218 234 }
+		ratio = 0.20
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
+	}
+}
+
+DHGE_AI_SOV_Phase3_Stalingrad_Hold = {
+	allowed = { original_tag = SOV }
+	enable = {
+		has_war_with = GER
+		NOT = { has_country_flag = DHGE_ai_stance_SOV_deep_offense }
+		date > 1942.5.31
+		date < 1942.11.16
+		GER = { surrender_progress < 0.12 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = GER
+		priority = 1520
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 217 219 195 218 234 }
+		ratio = 0.24
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
+	}
+	ai_strategy = { type = area_priority id = south_russia value = 100 }
+	ai_strategy = { type = area_priority id = caucasus value = 85 }
+	ai_strategy = { type = area_priority id = central_russia value = 70 }
+}
+
+DHGE_AI_SOV_Phase4_Uranus_Counteroffensive = {
+	allowed = { original_tag = SOV }
+	enable = {
+		has_war_with = GER
+		NOT = { has_country_flag = DHGE_ai_stance_SOV_defense_in_depth }
+		date > 1942.11.15
+		date < 1944.1.1
+		strength_ratio = {
+			tag = GER
+			ratio > 0.90
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = GER
+		priority = 1540
+		ordertype = front
+		execution_type = careful
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = front_armor_score id = GER value = 1100 }
+	ai_strategy = { type = force_concentration_front_factor tag = GER value = 55 }
+	ai_strategy = { type = area_priority id = south_russia value = 90 }
+	ai_strategy = { type = area_priority id = central_russia value = 80 }
+}
+
+DHGE_AI_SOV_Phase4_Bagration_Counteroffensive = {
+	allowed = { original_tag = SOV }
+	enable = {
+		has_war_with = GER
+		NOT = { has_country_flag = DHGE_ai_stance_SOV_defense_in_depth }
+		date > 1943.12.31
+		strength_ratio = {
+			tag = GER
+			ratio > 0.85
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = GER
+		priority = 1580
+		ordertype = front
 		execution_type = balanced
 		execute_order = yes
 		manual_attack = yes
 	}
-	ai_strategy = { type = front_armor_score id = GER value = 1200 }
-	ai_strategy = { type = force_concentration_front_factor tag = GER value = 65 }
+	ai_strategy = { type = front_armor_score id = GER value = 1500 }
+	ai_strategy = { type = force_concentration_front_factor tag = GER value = 75 }
+	ai_strategy = { type = consider_weak id = GER value = 25 }
 }
 
 DHGE_AI_SOV_Stance_Deep_Offense = {
@@ -309,7 +579,17 @@ DHGE_AI_Allies_Overlord_Universal = {
 		OR = {
 			has_country_flag = DHGE_ai_stance_ALLIES_amphib_overlord
 			AND = {
+				is_historical_focus_on = no
 				date > 1942.6.1
+				OR = {
+					has_global_flag = Fall_of_France
+					FRA = { has_capitulated = yes }
+					NOT = { country_exists = FRA }
+				}
+			}
+			AND = {
+				is_historical_focus_on = yes
+				date > 1943.11.1
 				OR = {
 					has_global_flag = Fall_of_France
 					FRA = { has_capitulated = yes }
@@ -341,6 +621,126 @@ DHGE_AI_Allies_Overlord_Universal = {
 		execute_order = yes
 		manual_attack = yes
 	}
+}
+
+# v3.0.1: Phased Mediterranean & Egypt Defense Strategy (blocks premature 1940-41 Greek liberation landings!)
+DHGE_AI_Allies_No_Early_Greece_Balkan_Invasion = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = USA
+			original_tag = CAN
+			original_tag = AST
+			original_tag = NZL
+			original_tag = SAF
+			original_tag = RAJ
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		has_war = yes
+		date < 1943.10.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = invade id = GRE value = -800 }
+	ai_strategy = { type = invade id = BUL value = -800 }
+	ai_strategy = { type = invade id = ALB value = -800 }
+	ai_strategy = { type = invade id = YUG value = -800 }
+	ai_strategy = { type = invade id = SER value = -800 }
+	ai_strategy = { type = invade id = CRO value = -800 }
+	ai_strategy = { type = invade id = MAC value = -800 }
+	ai_strategy = { type = invasion_unit_request area = balkans value = -500 }
+	ai_strategy = { type = invasion_unit_request state = 47 value = -600 }
+	ai_strategy = { type = invasion_unit_request state = 186 value = -500 }
+	ai_strategy = { type = invasion_unit_request state = 731 value = -500 }
+	ai_strategy = { type = invasion_unit_request state = 182 value = -450 }
+	ai_strategy = { type = invasion_unit_request state = 1115 value = -500 }
+}
+
+DHGE_AI_ENG_EGY_Suez_El_Alamein_Defense = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = EGY
+			original_tag = AST
+			original_tag = NZL
+			original_tag = SAF
+			original_tag = RAJ
+		}
+	}
+	enable = {
+		OR = {
+			has_war_with = ITA
+			has_war_with = GER
+		}
+		date < 1943.1.1
+		OR = {
+			446 = { controller = { OR = { tag = ENG is_in_faction_with = ENG } } }
+			447 = { controller = { OR = { tag = ENG is_in_faction_with = ENG } } }
+			773 = { controller = { OR = { tag = ENG is_in_faction_with = ENG } } }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = north_africa value = 95 }
+	ai_strategy = { type = front_unit_request tag = ITA value = 75 }
+	ai_strategy = { type = front_unit_request tag = LBA value = 65 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 446 447 452 773 453 }
+		ratio = 0.16
+		area = north_africa
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = yes
+	}
+}
+
+DHGE_AI_Allies_Med_1942_43_Torch_Husky = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = USA
+			original_tag = CAN
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		NOT = { has_country_flag = DHGE_ai_stance_USA_fortress_americas }
+		OR = {
+			has_war_with = ITA
+			has_war_with = GER
+		}
+		date > 1942.9.1
+		date < 1944.5.1
+		ENG = { surrender_progress < 0.15 }
+		any_controlled_state = { is_coastal = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = north_africa value = 75 }
+	ai_strategy = { type = area_priority id = italy value = 65 }
+	ai_strategy = { type = invade id = ITA value = 140 }
+	ai_strategy = { type = invasion_unit_request state = 115 value = 110 }
+	ai_strategy = { type = invasion_unit_request state = 117 value = 85 }
+	ai_strategy = { type = front_unit_request area = italy value = 90 }
+}
+
+DHGE_AI_Allies_1944_Balkan_Followup = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = USA
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		NOT = { has_country_flag = DHGE_ai_stance_USA_fortress_americas }
+		has_war_with = GER
+		date > 1944.8.1
+		ENG = { surrender_progress < 0.10 }
+		any_controlled_state = { is_coastal = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = balkans value = 45 }
+	ai_strategy = { type = invasion_unit_request area = balkans value = 60 }
 }
 
 DHGE_AI_USA_Stance_Fortress_Americas = {

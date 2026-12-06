@@ -1,0 +1,402 @@
+# Darkest Hour: Shattered Dawn (v3.0.1) — Historical Non-Belligerent & Anti-Auto-War AI Strategies
+# Prevents ahistorical automatic call-to-arms for model protectorates (DEN, Vichy FRA),
+# German occupation administration TAGs (GGP, PBM, RND, RNR, RBF, ROS, RUK, RMO, RKA),
+# Axis minors before historical war entry (BUL/HUN/ROM), BUL vs SOV, FIN vs USA,
+# and Allied/colonial micro-tags (saving late-game diplomatic & war-command FPS overhead).
+# All strategy type tokens verified against vanilla HOI4 1.20 common/ai_strategy/.
+
+#######################################
+# 1. Denmark Model Protectorate (1940.4 - 1943.8, pre-Operation Safari)
+#######################################
+DHGE_v301_DEN_Non_Belligerent_Protectorate = {
+	allowed = { original_tag = DEN }
+	enable = {
+		is_historical_focus_on = yes
+		NOT = { has_global_flag = DHGE_operation_safari_triggered }
+		date < 1943.8.25
+		OR = {
+			has_global_flag = Denmark_Surrenders_Early
+			is_subject_of = GER
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = avoid_starting_wars value = 500 }
+	ai_strategy = { type = diplo_action_acceptance id = GER target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_acceptance id = ITA target = call_allies value = -99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = ENG value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = FRA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = SOV value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = USA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = CAN value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = AST value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = NZL value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = SAF value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = RAJ value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = NOR value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = GRE value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = YUG value = 99999 }
+	ai_strategy = { type = dont_defend_ally_borders id = GER value = 1000 }
+	ai_strategy = { type = send_volunteers_desire id = GER value = -1000 }
+	ai_strategy = { type = garrison value = 100 }
+}
+
+DHGE_v301_GER_Dont_Call_DEN = {
+	allowed = {
+		OR = {
+			original_tag = GER
+			original_tag = ITA
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		NOT = { has_global_flag = DHGE_operation_safari_triggered }
+		date < 1943.8.25
+		DEN = {
+			exists = yes
+			OR = {
+				has_global_flag = Denmark_Surrenders_Early
+				is_subject_of = GER
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = diplo_action_desire id = DEN target = call_allies value = -99999 }
+}
+
+#######################################
+# 2. Vichy France Non-Belligerent Neutrality (1940.7 - 1942.11, pre-Case Anton)
+# Note: Vichy uses original_tag = FRA with cosmetic tag VIC (no separate VIC tag in DH).
+#######################################
+DHGE_v301_Vichy_FRA_Non_Belligerent = {
+	allowed = { original_tag = FRA }
+	enable = {
+		is_historical_focus_on = yes
+		has_cosmetic_tag = VIC
+		NOT = { has_global_flag = DHGE_case_anton_triggered }
+		date < 1943.1.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = avoid_starting_wars value = 600 }
+	ai_strategy = { type = alliance id = GER value = -2500 }
+	ai_strategy = { type = alliance id = ITA value = -2500 }
+	ai_strategy = { type = alliance id = JAP value = -2500 }
+	ai_strategy = { type = diplo_action_desire id = GER target = join_faction value = -2500 }
+	ai_strategy = { type = diplo_action_acceptance id = GER target = offer_join_faction value = -2500 }
+	ai_strategy = { type = diplo_action_acceptance id = GER target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_acceptance id = ITA target = call_allies value = -99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = ENG value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = SOV value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = USA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = CAN value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = AST value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = NZL value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = SAF value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = RAJ value = 99999 }
+	ai_strategy = { type = ignore id = SOV value = 500 }
+	ai_strategy = { type = ignore id = USA value = 500 }
+	ai_strategy = { type = ignore id = ENG value = 400 }
+	ai_strategy = { type = send_volunteers_desire id = GER value = -1000 }
+	ai_strategy = { type = garrison value = 90 }
+}
+
+DHGE_v301_Axis_Dont_Call_Vichy_FRA = {
+	allowed = {
+		OR = {
+			original_tag = GER
+			original_tag = ITA
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		NOT = { has_global_flag = DHGE_case_anton_triggered }
+		FRA = {
+			exists = yes
+			has_cosmetic_tag = VIC
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = alliance id = FRA value = -2500 }
+	ai_strategy = { type = diplo_action_desire id = FRA target = offer_join_faction value = -2500 }
+	ai_strategy = { type = diplo_action_desire id = FRA target = call_allies value = -99999 }
+}
+
+#######################################
+# 3. German Occupation Administration Regimes (suppress independent war churn)
+#######################################
+DHGE_v301_Occ_Admin_Passive = {
+	allowed = {
+		OR = {
+			original_tag = GGP
+			original_tag = PBM
+			original_tag = RND
+			original_tag = RNR
+			original_tag = RBF
+			original_tag = ROS
+			original_tag = RUK
+			original_tag = RMO
+			original_tag = RKA
+		}
+	}
+	enable = {
+		is_subject_of = GER
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = avoid_starting_wars value = 500 }
+	ai_strategy = { type = diplo_action_acceptance id = GER target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_acceptance id = ITA target = call_allies value = -99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = ENG value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = USA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = CAN value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = AST value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = NZL value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = SAF value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = RAJ value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = CHI value = 99999 }
+	ai_strategy = { type = dont_defend_ally_borders id = GER value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = ITA value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = HUN value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = ROM value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = BUL value = 1000 }
+	ai_strategy = { type = send_volunteers_desire id = GER value = -1000 }
+	ai_strategy = { type = send_volunteers_desire id = ITA value = -1000 }
+	ai_strategy = { type = area_priority id = north_africa value = -500 }
+	ai_strategy = { type = area_priority id = east_africa value = -500 }
+	ai_strategy = { type = area_priority id = asia value = -500 }
+	ai_strategy = { type = area_priority id = pacific value = -500 }
+	ai_strategy = { type = garrison value = 120 }
+}
+
+DHGE_v301_GER_Dont_Call_Occ_Admins = {
+	allowed = {
+		OR = {
+			original_tag = GER
+			original_tag = ITA
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		has_war = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = diplo_action_desire id = GGP target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = PBM target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = RND target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = RNR target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = RBF target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = ROS target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = RUK target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = RMO target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = RKA target = call_allies value = -99999 }
+}
+
+#######################################
+# 4. Bulgaria: NEVER war vs SOV in historical mode (until SOV enters Romania/border 1944)
+#######################################
+DHGE_v301_BUL_Never_War_SOV = {
+	allowed = { original_tag = BUL }
+	enable = {
+		is_historical_focus_on = yes
+		country_exists = SOV
+		date < 1944.9.1
+		NOT = {
+			46 = { controller = { OR = { tag = SOV is_in_faction_with = SOV } } }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = SOV value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = ITA target_country = SOV value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = ROM target_country = SOV value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = HUN target_country = SOV value = 99999 }
+	ai_strategy = { type = ignore id = SOV value = 600 }
+	ai_strategy = { type = prepare_for_war id = SOV value = -500 }
+	ai_strategy = { type = send_volunteers_desire id = GER value = -1000 }
+}
+
+DHGE_v301_Axis_Dont_Call_BUL_Vs_SOV = {
+	allowed = {
+		OR = {
+			original_tag = GER
+			original_tag = ITA
+			original_tag = ROM
+			original_tag = HUN
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = SOV
+		date < 1944.9.1
+		BUL = {
+			exists = yes
+			is_in_faction_with = GER
+			NOT = { has_war_with = SOV }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = diplo_action_desire id = BUL target = call_allies value = -99999 }
+}
+
+#######################################
+# 5. Axis Minors Pre-Historical War Entry Gate (BUL/HUN vs ENG/USA until Dec 1941; ROM vs ENG until Jun 1941)
+#######################################
+DHGE_v301_BUL_HUN_Delay_West_War = {
+	allowed = {
+		OR = {
+			original_tag = BUL
+			original_tag = HUN
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		is_in_faction_with = GER
+		date < 1941.12.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = ENG value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = FRA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = USA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = CAN value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = AST value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = NZL value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = SAF value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = RAJ value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = ITA target_country = ENG value = 99999 }
+	ai_strategy = { type = diplo_action_acceptance id = ITA target = call_allies value = -5000 }
+}
+
+DHGE_v301_ROM_Delay_West_War = {
+	allowed = { original_tag = ROM }
+	enable = {
+		is_historical_focus_on = yes
+		is_in_faction_with = GER
+		date < 1941.6.15
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = ENG value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = FRA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = USA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = GRE value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = YUG value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = ITA target_country = ENG value = 99999 }
+}
+
+DHGE_v301_GER_Delay_Minor_Calls_Pre1941 = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_historical_focus_on = yes
+		date < 1941.4.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = diplo_action_desire id = BUL target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = HUN target = call_allies value = -99999 }
+	ai_strategy = { type = diplo_action_desire id = ROM target = call_allies value = -99999 }
+}
+
+#######################################
+# 6. Finland: NEVER declare war on USA in historical mode (co-belligerent posture)
+#######################################
+DHGE_v301_FIN_Never_War_USA = {
+	allowed = { original_tag = FIN }
+	enable = {
+		is_historical_focus_on = yes
+		country_exists = USA
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = GER target_country = USA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = ITA target_country = USA value = 99999 }
+	ai_strategy = { type = ignore id = USA value = 600 }
+	ai_strategy = { type = alliance id = GER value = -400 }
+	ai_strategy = { type = diplo_action_acceptance id = GER target = call_allies value = -5000 }
+}
+
+#######################################
+# 7. Allied & Colonial Micro-Tags — Suppress Overseas War-Command Churn (Late-Game FPS Recovery)
+#######################################
+DHGE_v301_Micro_Colonies_Passive = {
+	allowed = {
+		OR = {
+			original_tag = BWA
+			original_tag = BEA
+			original_tag = BHC
+			original_tag = BWI
+			original_tag = NRF
+			original_tag = WPC
+			original_tag = ADN
+			original_tag = PGR
+			original_tag = SWK
+			original_tag = BRU
+			original_tag = BNB
+			original_tag = SOM
+			original_tag = ERI
+			original_tag = SWZ
+			original_tag = TZN
+			original_tag = NGA
+			original_tag = FWI
+			original_tag = DJI
+			original_tag = MAD
+		}
+	}
+	enable = {
+		is_subject = yes
+		is_ai = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = avoid_starting_wars value = 500 }
+	ai_strategy = { type = diplo_action_acceptance id = ENG target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_acceptance id = FRA target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_acceptance id = ITA target = call_allies value = -5000 }
+	ai_strategy = { type = dont_defend_ally_borders id = ENG value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = FRA value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = USA value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = SOV value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = ITA value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = GER value = 1000 }
+	ai_strategy = { type = dont_defend_ally_borders id = RAJ value = 1000 }
+	ai_strategy = { type = send_volunteers_desire id = ENG value = -1000 }
+	ai_strategy = { type = send_volunteers_desire id = FRA value = -1000 }
+	ai_strategy = { type = send_volunteers_desire id = ITA value = -1000 }
+	ai_strategy = { type = area_priority id = europe value = -500 }
+	ai_strategy = { type = area_priority id = germany value = -500 }
+	ai_strategy = { type = area_priority id = france value = -500 }
+	ai_strategy = { type = area_priority id = italy value = -500 }
+	ai_strategy = { type = area_priority id = balkans value = -500 }
+	ai_strategy = { type = area_priority id = eastern_europe value = -500 }
+	ai_strategy = { type = area_priority id = north_america value = -500 }
+	ai_strategy = { type = area_priority id = east_asia value = -500 }
+	ai_strategy = { type = area_priority id = pacific value = -500 }
+	ai_strategy = { type = front_unit_request area = europe value = -500 }
+	ai_strategy = { type = front_unit_request area = balkans value = -500 }
+	ai_strategy = { type = front_unit_request area = italy value = -500 }
+	ai_strategy = { type = front_unit_request area = north_france value = -500 }
+	ai_strategy = { type = front_unit_request area = east_asia value = -500 }
+	ai_strategy = { type = garrison value = 120 }
+}
+
+DHGE_v301_Overlords_Skip_Micro_Colony_Calls = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = FRA
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		has_war = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = diplo_action_desire id = BWA target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = BHC target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = BWI target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = NRF target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = WPC target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = ADN target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = PGR target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = SWK target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = BRU target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = BNB target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = SWZ target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = TZN target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = NGA target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = FWI target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = DJI target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = MAD target = call_allies value = -5000 }
+}

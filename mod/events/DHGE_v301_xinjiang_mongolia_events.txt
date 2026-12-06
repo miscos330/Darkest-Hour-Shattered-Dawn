@@ -1,0 +1,242 @@
+# Darkest Hour: Shattered Dawn (v3.0.1) — H1 Xinjiang (1933-34) & H3 Inner Mongolia (1933-34) Historical Events
+# 100% is_triggered_only = yes, 0 MTTH! Dispatched strictly from DHGE_v301_asia_on_actions.txt.
+# Verified Xinjiang state IDs:
+#   864 = Dihua (Urumqi), 866 = Changji, 867 = Ili, 618 = Tacheng, 865 = Altay, 1422 = Bole
+#   760 = Turpan (linked: 1759 Lop Nor), 829 = Hami, 759 = Korla, 617 = Aksu (linked: 287 Taklamakan)
+#   619 = Kashgar, 830 = Kizilsu, 831 = Hotan (linked: 1072 Kunlun Mountains), 1701 = Tashkurgan (linked: 1700 N. Karakoram)
+# Verified Inner Mongolia state IDs:
+#   826 = Xilingol, 612 = Chabei, 827 = Guisui
+
+add_namespace = DHGE_v301_xij_men
+
+# 1. H1: Urumqi Defense Stand (1933.2) + Additive Fallback narrowing premature ETS Tarim expansion until Patch 37
+country_event = {
+	id = DHGE_v301_xij_men.1
+	title = DHGE_v301_xij_men.1.t
+	desc = DHGE_v301_xij_men.1.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v301_xij_men.1.a
+		ai_chance = { factor = 100 }
+		if = {
+			limit = { is_ai = yes NOT = { has_idea = DHGE_v301_XIJ_urumqi_stand } }
+			add_ideas = DHGE_v301_XIJ_urumqi_stand
+		}
+		if = {
+			limit = { is_ai = yes has_equipment = { infantry_equipment < 1500 } }
+			add_equipment_to_stockpile = {
+				type = Small_Arms_equipment_1916
+				amount = 2000
+			}
+		}
+		# Historical Khotan uprising starts around Hotan (831 + linked 1072), NOT full Tarim/Pamir basin
+		hidden_effect = {
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date < 1933.10.1
+					ETS = { check_variable = { num_owned_states > 0 } is_ai = yes }
+				}
+				if = { limit = { 830 = { is_owned_by = ETS } } 830 = { transfer_state_to = XIJ } }
+				if = { limit = { 1701 = { is_owned_by = ETS } } 1701 = { transfer_state_to = XIJ } }
+				if = { limit = { 1700 = { is_owned_by = ETS } } 1700 = { transfer_state_to = XIJ } }
+			}
+			log = "DHGE_H1_XIJ_URUMQI_STAND date=[GetDateText] xij_divs=[?num_divisions|0]"
+		}
+	}
+}
+
+# 2. H1: November 1933 Kashgar Proclamation (East Turkestan Islamic Republic)
+country_event = {
+	id = DHGE_v301_xij_men.2
+	title = DHGE_v301_xij_men.2.t
+	desc = DHGE_v301_xij_men.2.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v301_xij_men.2.a
+		ai_chance = { factor = 100 }
+		add_war_support = 0.04
+		hidden_effect = {
+			log = "DHGE_H1_ETS_KASHGAR_PROCLAMATION date=[GetDateText]"
+		}
+	}
+}
+
+# 3. H1: January 1934 Soviet Intervention in Xinjiang (Altai Volunteer Army)
+country_event = {
+	id = DHGE_v301_xij_men.3
+	title = DHGE_v301_xij_men.3.t
+	desc = DHGE_v301_xij_men.3.d
+	picture = GFX_DHGE_rep_sov_red
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v301_xij_men.3.a
+		ai_chance = { factor = 100 }
+		add_timed_idea = {
+			idea = DHGE_v301_XIJ_altai_volunteers
+			days = 180
+		}
+		add_equipment_to_stockpile = {
+			type = Small_Arms_equipment_1916
+			amount = 3500
+			producer = SOV
+		}
+		add_equipment_to_stockpile = {
+			type = Artillery_equipment_1916
+			amount = 150
+			producer = SOV
+		}
+		add_manpower = 18000
+		# Push TNG back from Northern Xinjiang (Dihua/Ili/Tacheng/Altay/Changji/Turpan/Hami) to Southern Tarim
+		hidden_effect = {
+			if = {
+				limit = { is_historical_focus_on = yes is_ai = yes }
+				every_state = {
+					limit = {
+						OR = {
+							state = 864 state = 866 state = 867 state = 618
+							state = 865 state = 1422 state = 760 state = 829
+							state = 759 state = 617
+						}
+						OR = { is_owned_by = TNG is_controlled_by = TNG is_owned_by = ETS is_controlled_by = ETS }
+					}
+					transfer_state_to = XIJ
+				}
+				if = {
+					limit = { TNG = { check_variable = { num_owned_states > 0 } is_ai = yes } }
+					831 = { add_core_of = TNG transfer_state_to = TNG }
+					if = { limit = { 619 = { OR = { is_owned_by = XIJ is_owned_by = ETS } } } 619 = { transfer_state_to = TNG } }
+					if = { limit = { has_war_with = TNG } white_peace = TNG }
+				}
+			}
+			set_global_flag = DHGE_v301_sov_xinjiang_intervened
+			log = "DHGE_H1_SOV_XINJIANG_INTERVENTION date=[GetDateText]"
+		}
+	}
+}
+
+# 4. H1: April 1934 Collapse of the First East Turkestan Republic (ETS)
+country_event = {
+	id = DHGE_v301_xij_men.4
+	title = DHGE_v301_xij_men.4.t
+	desc = DHGE_v301_xij_men.4.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v301_xij_men.4.a
+		ai_chance = { factor = 100 }
+		hidden_effect = {
+			if = {
+				limit = {
+					ETS = { check_variable = { num_owned_states > 0 } is_ai = yes }
+				}
+				if = {
+					limit = { TNG = { check_variable = { num_owned_states > 0 } } }
+					TNG = { annex_country = { target = ETS transfer_troops = no } }
+					every_state = {
+						limit = {
+							OR = { state = 864 state = 866 state = 867 state = 618 state = 865 state = 1422 state = 759 state = 617 state = 830 state = 1701 }
+							is_owned_by = TNG
+						}
+						transfer_state_to = XIJ
+					}
+				}
+				else = {
+					XIJ = { annex_country = { target = ETS transfer_troops = no } }
+				}
+			}
+			# Ensure XIJ holds core northern Xinjiang hubs if TNG took them earlier in 1933
+			if = {
+				limit = { is_historical_focus_on = yes XIJ = { is_ai = yes } }
+				if = { limit = { 864 = { OR = { is_owned_by = TNG is_controlled_by = TNG } } } 864 = { transfer_state_to = XIJ } }
+				if = { limit = { 867 = { OR = { is_owned_by = TNG is_controlled_by = TNG } } } 867 = { transfer_state_to = XIJ } }
+				if = { limit = { 618 = { OR = { is_owned_by = TNG is_controlled_by = TNG } } } 618 = { transfer_state_to = XIJ } }
+			}
+			log = "DHGE_H1_ETS_COLLAPSE date=[GetDateText]"
+		}
+	}
+}
+
+# 5. H3: October 1933 Bailingmiao Autonomy Movement (Prince Demchugdongrub)
+country_event = {
+	id = DHGE_v301_xij_men.5
+	title = DHGE_v301_xij_men.5.t
+	desc = DHGE_v301_xij_men.5.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v301_xij_men.5.a
+		ai_chance = { factor = 95 }
+		set_global_flag = DHGE_MEN_bailingmiao_movement
+		add_political_power = -15
+		if = {
+			limit = { MEN = { check_variable = { num_owned_states > 0 } } }
+			MEN = { add_political_power = 30 }
+		}
+		log = "DHGE_H3_MEN_BAILINGMIAO result=negotiate date=[GetDateText]"
+	}
+
+	option = {
+		name = DHGE_v301_xij_men.5.b
+		ai_chance = { factor = 5 }
+		set_global_flag = DHGE_MEN_bailingmiao_movement
+		add_stability = -0.02
+		log = "DHGE_H3_MEN_BAILINGMIAO result=stall date=[GetDateText]"
+	}
+}
+
+# 6. H3: April 1934 Mongol Local Autonomy Political Council (蒙政会)
+country_event = {
+	id = DHGE_v301_xij_men.6
+	title = DHGE_v301_xij_men.6.t
+	desc = DHGE_v301_xij_men.6.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v301_xij_men.6.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_MEN_council_established
+		if = {
+			limit = {
+				MEN = {
+					check_variable = { num_owned_states > 0 }
+					NOT = { is_subject_of = JAP }
+				}
+			}
+			MEN = {
+				set_cosmetic_tag = DHGE_MEN_BAILINGMIAO_COUNCIL
+				if = {
+					limit = { NOT = { has_idea = DHGE_v301_MEN_autonomy_council } }
+					add_ideas = DHGE_v301_MEN_autonomy_council
+				}
+				add_political_power = 40
+				add_stability = 0.05
+			}
+			if = {
+				limit = { MEN = { NOT = { is_subject_of = CHI } } }
+				CHI = {
+					set_autonomy = {
+						target = MEN
+						autonomy_state = AUTONOMY_Province
+						end_wars = no
+					}
+				}
+			}
+		}
+		log = "DHGE_H3_MEN_COUNCIL cosmetic=DHGE_MEN_BAILINGMIAO_COUNCIL date=[GetDateText]"
+	}
+}

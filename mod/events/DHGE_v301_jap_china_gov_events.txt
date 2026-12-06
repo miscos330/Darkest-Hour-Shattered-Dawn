@@ -1,0 +1,297 @@
+# Darkest Hour: Shattered Dawn (v3.0.1) — §4.5 JAP Post-Victory China Governance Events + CHI Capital Relocation Safety
+# 100% is_triggered_only = yes, 0 MTTH! No gamified atrocity-for-bonus options!
+
+add_namespace = DHGE_v301_jap_gov
+
+# 1. Warlord Response to Japanese Co-opt (招抚) Overture
+country_event = {
+	id = DHGE_v301_jap_gov.1
+	title = DHGE_v301_jap_gov.1.t
+	desc = DHGE_v301_jap_gov.1.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+
+	# Submit as Autonomous Collaborator ("Peace Army")
+	option = {
+		name = DHGE_v301_jap_gov.1.a
+		ai_chance = {
+			base = 25
+			modifier = {
+				add = 20
+				original_tag = SHX # Yan Xishan: medium pragmatism (1940-41 Fenyang talks)
+			}
+			modifier = {
+				add = -5
+				original_tag = YUN # Long Yun: low willingness
+			}
+			modifier = {
+				add = -15
+				OR = { original_tag = QIH original_tag = NXA } # Ma cliques: very low
+			}
+			modifier = {
+				add = -20
+				original_tag = XIJ # Sheng Shicai: pro-Soviet, near zero
+			}
+			modifier = {
+				factor = 1.4
+				has_idea = DHGE_v301_warlord_internal_unrest
+			}
+			modifier = {
+				factor = 0.5
+				JAP = { OR = { has_war_with = USA has_war_with = SOV } }
+			}
+		}
+		set_country_flag = DHGE_v301_warlord_disposed
+		JAP = {
+			country_event = { id = DHGE_v301_jap_gov.2 days = 1 }
+		}
+	}
+
+	# Reject Japanese Overtures
+	option = {
+		name = DHGE_v301_jap_gov.1.b
+		ai_chance = {
+			base = 75
+			modifier = {
+				add = -20
+				original_tag = SHX
+			}
+			modifier = {
+				add = 5
+				original_tag = YUN
+			}
+			modifier = {
+				add = 15
+				OR = { original_tag = QIH original_tag = NXA }
+			}
+			modifier = {
+				add = 20
+				original_tag = XIJ
+			}
+		}
+		add_war_support = 0.08
+		add_political_power = 25
+		add_opinion_modifier = {
+			target = JAP
+			modifier = hostile_status
+		}
+		JAP = {
+			country_event = { id = DHGE_v301_jap_gov.3 days = 1 }
+		}
+	}
+}
+
+# 2. JAP Notified: Warlord Accepted Co-opt
+country_event = {
+	id = DHGE_v301_jap_gov.2
+	title = DHGE_v301_jap_gov.2.t
+	desc = DHGE_v301_jap_gov.2.d
+	picture = GFX_DHGE_rep_jap
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v301_jap_gov.2.a
+		ai_chance = { factor = 100 }
+		set_autonomy = {
+			target = FROM
+			autonomy_state = DHGE_AUTONOMY_Collaborator_State
+			end_wars = no
+		}
+		FROM = {
+			add_ideas = DHGE_v301_peace_army_low_loyalty
+		}
+		add_to_variable = { DHGE_jap_china_coop = 4 }
+		clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+		log = "DHGE_JAP_CHINA_POLICY action=coopt target=[FROM.GetTag] result=accepted date=[GetDateText]"
+	}
+}
+
+# 3. JAP Notified: Warlord Rejected Co-opt
+country_event = {
+	id = DHGE_v301_jap_gov.3
+	title = DHGE_v301_jap_gov.3.t
+	desc = DHGE_v301_jap_gov.3.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v301_jap_gov.3.a
+		ai_chance = { factor = 100 }
+		add_political_power = -10
+		log = "DHGE_JAP_CHINA_POLICY action=coopt target=[FROM.GetTag] result=rejected date=[GetDateText]"
+	}
+}
+
+# 4. Soviet Intervention Warning when JAP Targets Xinjiang (XIJ)
+country_event = {
+	id = DHGE_v301_jap_gov.4
+	title = DHGE_v301_jap_gov.4.t
+	desc = DHGE_v301_jap_gov.4.d
+	picture = GFX_DHGE_rep_sov_red
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v301_jap_gov.4.a
+		ai_chance = { factor = 85 }
+		if = {
+			limit = { XIJ = { check_variable = { num_owned_states > 0 } } }
+			XIJ = {
+				add_equipment_to_stockpile = {
+					type = Small_Arms_equipment_1935
+					amount = 2500
+					producer = SOV
+				}
+				add_equipment_to_stockpile = {
+					type = Artillery_equipment_1935
+					amount = 120
+					producer = SOV
+				}
+				add_timed_idea = {
+					idea = DHGE_v301_XIJ_altai_volunteers
+					days = 180
+				}
+			}
+		}
+		add_opinion_modifier = {
+			target = JAP
+			modifier = hostile_status
+		}
+		log = "DHGE_JAP_CHINA_POLICY action=suppress_xij_sov_warning target=XIJ result=sov_aid date=[GetDateText]"
+	}
+
+	option = {
+		name = DHGE_v301_jap_gov.4.b
+		ai_chance = { factor = 15 }
+		add_political_power = -15
+		log = "DHGE_JAP_CHINA_POLICY action=suppress_xij_sov_warning target=XIJ result=sov_protest date=[GetDateText]"
+	}
+}
+
+# 5. P0 #1 Safety Event: CHI Wartime Capital Relocation (Chongqing 605 -> Chengdu 863 -> Ya'an/Xikang 751 -> Kunming 325 -> Lanzhou 283)
+country_event = {
+	id = DHGE_v301_jap_gov.5
+	title = DHGE_v301_jap_gov.5.t
+	desc = DHGE_v301_jap_gov.5.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		original_tag = CHI
+		has_war_with = JAP
+		NOT = { has_global_flag = SJW_Japanese_Victory }
+		NOT = { 605 = { is_controlled_by = CHI } }
+		OR = {
+			surrender_progress < 0.86
+			num_divisions > 39
+		}
+	}
+
+	option = {
+		name = DHGE_v301_jap_gov.5.a
+		ai_chance = { factor = 100 }
+		set_country_flag = DHGE_v301_chi_capital_relocated
+		if = {
+			limit = { 863 = { is_owned_and_controlled_by = CHI } }
+			set_capital = { state = 863 }
+			log = "DHGE_CHI_CAPITAL_RELOCATED state=863 date=[GetDateText]"
+		}
+		else_if = {
+			limit = { 751 = { is_owned_and_controlled_by = CHI } }
+			set_capital = { state = 751 }
+			log = "DHGE_CHI_CAPITAL_RELOCATED state=751 date=[GetDateText]"
+		}
+		else_if = {
+			limit = { 325 = { is_owned_and_controlled_by = CHI } }
+			set_capital = { state = 325 }
+			log = "DHGE_CHI_CAPITAL_RELOCATED state=325 date=[GetDateText]"
+		}
+		else_if = {
+			limit = { 283 = { is_owned_and_controlled_by = CHI } }
+			set_capital = { state = 283 }
+			log = "DHGE_CHI_CAPITAL_RELOCATED state=283 date=[GetDateText]"
+		}
+		else = {
+			log = "DHGE_CHI_CAPITAL_RELOCATED state=fallback date=[GetDateText]"
+		}
+		if = {
+			limit = { NOT = { has_idea = DHGE_v301_CHI_rear_rally } }
+			add_timed_idea = {
+				idea = DHGE_v301_CHI_rear_rally
+				days = 180
+			}
+		}
+		add_war_support = 0.05
+		add_equipment_to_stockpile = {
+			type = Small_Arms_equipment_1935
+			amount = 3000
+		}
+	}
+}
+
+# 6. Historical 1942-43 Famine Backlash (STRICTLY NEGATIVE CONSEQUENCES — zero gamified bonus!)
+country_event = {
+	id = DHGE_v301_jap_gov.6
+	title = DHGE_v301_jap_gov.6.t
+	desc = DHGE_v301_jap_gov.6.d
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v301_jap_gov.6.a
+		ai_chance = { factor = 100 }
+		add_stability = -0.05
+		add_war_support = -0.04
+		add_timed_idea = {
+			idea = DHGE_v301_china_famine_aftermath
+			days = 180
+		}
+		add_to_variable = { DHGE_jap_china_coop = -10 }
+		clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+		add_to_variable = { DHGE_jap_china_resistance_lvl = 15 }
+		clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+		every_controlled_state = {
+			limit = { is_core_of = CHI NOT = { is_owned_by = ROOT } }
+			add_resistance = 12
+		}
+		every_subject_country = {
+			limit = {
+				OR = { original_tag = WJW original_tag = NRG original_tag = NCG }
+			}
+			add_stability = -0.08
+			add_manpower = -30000
+		}
+		log = "DHGE_EXPLOIT tag=JAP target=CHINA action=famine_backlash amount=-30000 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+	}
+}
+
+# 7. Hundred Regiments / Behind-Lines Partisan Disruption
+country_event = {
+	id = DHGE_v301_jap_gov.7
+	title = DHGE_v301_jap_gov.7.t
+	desc = DHGE_v301_jap_gov.7.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v301_jap_gov.7.a
+		ai_chance = { factor = 100 }
+		add_timed_idea = {
+			idea = DHGE_v301_jap_partisan_disruption
+			days = 120
+		}
+		every_state = {
+			limit = {
+				OR = { state = 615 state = 825 state = 608 state = 614 }
+				is_controlled_by_ROOT_or_ally = yes
+			}
+			damage_building = {
+				type = infrastructure
+				damage = 1.0
+			}
+		}
+		add_to_variable = { DHGE_jap_china_resistance_lvl = 6 }
+		clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+		log = "DHGE_EXPLOIT tag=JAP target=NORTH_CHINA action=hundred_regiments_disruption amount=120d coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+	}
+}

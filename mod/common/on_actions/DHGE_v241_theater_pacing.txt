@@ -30,6 +30,10 @@ on_actions = {
 				}
 				AOI = {
 					add_ideas = DHGE_v241_AOI_keren_highland_stand
+					if = {
+						limit = { date < 1941.3.15 NOT = { has_idea = DHGE_v301_AOI_keren_bastion } }
+						add_ideas = DHGE_v301_AOI_keren_bastion
+					}
 					log = "DHGE_V241_AOI_STAND_ACTIVATED date=[GetDateText] divs=[?num_divisions|0]"
 				}
 			}
@@ -63,12 +67,12 @@ on_actions = {
 				}
 			}
 
-			# P2 #10 (v2.5.1): Second Italo-Ethiopian War highland resistance (1935-10 .. 1936-04-01, AI ETH only)
+			# P2 #10 (v2.5.1 -> v3.0.1): Second Italo-Ethiopian War highland resistance (1935-10 .. 1936-04-20, AI ETH only)
 			if = {
 				limit = {
 					is_historical_focus_on = yes
 					date > 1935.9.1
-					date < 1936.4.1
+					date < 1936.4.20
 					OR = {
 						AND = {
 							ROOT = { original_tag = ITA }
@@ -83,19 +87,19 @@ on_actions = {
 						exists = yes
 						is_ai = yes
 						has_capitulated = no
-						NOT = { has_idea = DHGE_v251_ETH_highland_resistance }
 					}
 				}
 				ETH = {
-					add_ideas = DHGE_v251_ETH_highland_resistance
+					if = { limit = { date < 1936.4.1 NOT = { has_idea = DHGE_v251_ETH_highland_resistance } } add_ideas = DHGE_v251_ETH_highland_resistance }
+					if = { limit = { NOT = { has_idea = DHGE_v301_ETH_highland_fortitude } } add_ideas = DHGE_v301_ETH_highland_fortitude }
 					log = "DHGE_V251_ETH_STAND_ACTIVATED date=[GetDateText]"
 				}
 			}
 
-			# P1 #4 (v2.5.1): Spanish Civil War 3-phase tempo brake (BOTH AI factions via every_country immediately on day 1)
+			# P1 #4 (v2.5.1 -> v3.0.1): Spanish Civil War deepened 3-phase tempo brake (1936.7..1937.10..1938.10..1939.4)
 			if = {
 				limit = {
-					date < 1938.5.1
+					date < 1937.10.1
 					ROOT = { original_tag = SPA }
 					FROM = { original_tag = SPA }
 				}
@@ -104,14 +108,14 @@ on_actions = {
 						original_tag = SPA
 						exists = yes
 						is_ai = yes
-						NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive }
 					}
-					add_ideas = DHGE_v241_SCW_unplanned_offensive
+					if = { limit = { NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive } } add_ideas = DHGE_v241_SCW_unplanned_offensive }
+					if = { limit = { NOT = { has_idea = DHGE_v301_SCW_phase1_brake } } add_ideas = DHGE_v301_SCW_phase1_brake }
 				}
 				log = "DHGE_V241_SCW_TEMPO_ACTIVATED date=[GetDateText] root=[ROOT.GetTag] from=[FROM.GetTag]"
 			}
 
-			# P1 #9: Thailand homeland jungle defense when joining JAP war vs ENG/RAJ/BRM
+			# P1 #9 (v3.0.1): Thailand homeland jungle defense + Malaya defensive cap so JAP captures Singapore (336)
 			if = {
 				limit = {
 					date > 1941.11.1
@@ -129,14 +133,71 @@ on_actions = {
 							has_war_with = ENG
 							has_war_with = RAJ
 							has_war_with = BRM
+							has_war_with = MAL
 						}
-						NOT = { has_idea = DHGE_v241_SIA_chao_phraya_defense }
 					}
 				}
 				SIA = {
-					add_ideas = DHGE_v241_SIA_chao_phraya_defense
+					if = { limit = { NOT = { has_idea = DHGE_v241_SIA_chao_phraya_defense } } add_ideas = DHGE_v241_SIA_chao_phraya_defense }
+					if = { limit = { MAL = { has_capitulated = no } NOT = { has_idea = DHGE_v301_SIA_defensive_cap } } add_ideas = DHGE_v301_SIA_defensive_cap }
 					log = "DHGE_V241_SIA_DEFENSE_ACTIVATED date=[GetDateText]"
 				}
+			}
+
+			# P0 #4 (v3.0.1): RAJ wartime Indian Army mobilization + NEP/SLI Himalayan/Ceylon bastion
+			if = {
+				limit = {
+					date > 1940.1.1
+					date < 1945.9.1
+					OR = {
+						ROOT = { original_tag = RAJ }
+						FROM = { original_tag = RAJ }
+					}
+					RAJ = { exists = yes is_ai = yes has_capitulated = no NOT = { has_idea = DHGE_v301_RAJ_indian_army_mobilization } }
+				}
+				RAJ = { add_ideas = DHGE_v301_RAJ_indian_army_mobilization }
+			}
+			if = {
+				limit = {
+					date > 1941.11.1
+					date < 1945.9.1
+					OR = {
+						AND = { ROOT = { original_tag = JAP } FROM = { OR = { original_tag = NEP original_tag = SLI } } }
+						AND = { FROM = { original_tag = JAP } ROOT = { OR = { original_tag = NEP original_tag = SLI } } }
+					}
+				}
+				if = {
+					limit = { NEP = { exists = yes is_ai = yes has_war_with = JAP NOT = { has_idea = DHGE_v301_NEP_himalayan_bastion } } }
+					NEP = { add_ideas = DHGE_v301_NEP_himalayan_bastion }
+				}
+				if = {
+					limit = { SLI = { exists = yes is_ai = yes has_war_with = JAP NOT = { has_idea = DHGE_v301_NEP_himalayan_bastion } } }
+					SLI = { add_ideas = DHGE_v301_NEP_himalayan_bastion }
+				}
+			}
+
+			# P0 #1 (v3.0.1): PRC Yan'an guerrilla base & GXC Guangxi mountain hold vs JAP
+			if = {
+				limit = {
+					date < 1945.8.15
+					OR = {
+						AND = { ROOT = { original_tag = JAP } FROM = { original_tag = PRC } }
+						AND = { FROM = { original_tag = JAP } ROOT = { original_tag = PRC } }
+					}
+					PRC = { exists = yes is_ai = yes NOT = { has_idea = DHGE_v301_PRC_yanan_guerrilla_base } }
+				}
+				PRC = { add_ideas = DHGE_v301_PRC_yanan_guerrilla_base }
+			}
+			if = {
+				limit = {
+					date < 1944.6.1
+					OR = {
+						AND = { ROOT = { original_tag = JAP } FROM = { original_tag = GXC } }
+						AND = { FROM = { original_tag = JAP } ROOT = { original_tag = GXC } }
+					}
+					GXC = { exists = yes is_ai = yes NOT = { has_idea = DHGE_v301_GXC_guangxi_mountain_defense } }
+				}
+				GXC = { add_ideas = DHGE_v301_GXC_guangxi_mountain_defense }
 			}
 		}
 	}
@@ -156,7 +217,36 @@ on_actions = {
 					if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
 					if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
 					if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
+					if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
+					if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
+					if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
 				}
+			}
+		}
+	}
+
+	# v3.0.1 P1: Prevent AI SIA from stealing central/southern Malaya & Singapore (336) occupation/capitulation from JAP
+	on_state_control_changed = {
+		effect = {
+			if = {
+				limit = {
+					ROOT = { original_tag = SIA is_ai = yes is_in_faction_with = JAP }
+					JAP = {
+						check_variable = { num_owned_states > 0 }
+						OR = { has_war_with = MAL has_war_with = ENG }
+					}
+					date < 1944.1.1
+					FROM.FROM = {
+						OR = {
+							state = 336  # Singapore
+							state = 1009 # Selangor / Kuala Lumpur
+							state = 1011 # Johor
+							state = 1007 # Pahang
+							state = 1319 # Perak
+						}
+					}
+				}
+				JAP = { set_state_controller = FROM.FROM }
 			}
 		}
 	}
@@ -166,19 +256,27 @@ on_actions = {
 			if = {
 				limit = {
 					date > 1935.9.1
-					date < 1936.4.1
+					date < 1936.4.20
 					is_ai = yes
 					is_historical_focus_on = yes
 					has_war_with = ITA
 				}
 				if = {
-					limit = { NOT = { has_idea = DHGE_v251_ETH_highland_resistance } }
+					limit = { date < 1936.4.1 NOT = { has_idea = DHGE_v251_ETH_highland_resistance } }
 					add_ideas = DHGE_v251_ETH_highland_resistance
 				}
+				else_if = {
+					limit = { date > 1936.4.1 has_idea = DHGE_v251_ETH_highland_resistance }
+					remove_ideas = DHGE_v251_ETH_highland_resistance
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_v301_ETH_highland_fortitude } }
+					add_ideas = DHGE_v301_ETH_highland_fortitude
+				}
 			}
-			else_if = {
-				limit = { has_idea = DHGE_v251_ETH_highland_resistance }
-				remove_ideas = DHGE_v251_ETH_highland_resistance
+			else = {
+				if = { limit = { has_idea = DHGE_v251_ETH_highland_resistance } remove_ideas = DHGE_v251_ETH_highland_resistance }
+				if = { limit = { has_idea = DHGE_v301_ETH_highland_fortitude } remove_ideas = DHGE_v301_ETH_highland_fortitude }
 			}
 		}
 	}
@@ -196,10 +294,18 @@ on_actions = {
 					limit = { NOT = { has_idea = DHGE_v241_AOI_keren_highland_stand } }
 					add_ideas = DHGE_v241_AOI_keren_highland_stand
 				}
+				if = {
+					limit = { date < 1941.3.15 NOT = { has_idea = DHGE_v301_AOI_keren_bastion } }
+					add_ideas = DHGE_v301_AOI_keren_bastion
+				}
+				else_if = {
+					limit = { date > 1941.3.15 has_idea = DHGE_v301_AOI_keren_bastion }
+					remove_ideas = DHGE_v301_AOI_keren_bastion
+				}
 			}
-			else_if = {
-				limit = { has_idea = DHGE_v241_AOI_keren_highland_stand }
-				remove_ideas = DHGE_v241_AOI_keren_highland_stand
+			else = {
+				if = { limit = { has_idea = DHGE_v241_AOI_keren_highland_stand } remove_ideas = DHGE_v241_AOI_keren_highland_stand }
+				if = { limit = { has_idea = DHGE_v301_AOI_keren_bastion } remove_ideas = DHGE_v301_AOI_keren_bastion }
 			}
 		}
 	}
@@ -237,6 +343,7 @@ on_actions = {
 						has_war_with = ENG
 						has_war_with = RAJ
 						has_war_with = BRM
+						has_war_with = MAL
 					}
 					date > 1941.11.1
 					date < 1943.6.1
@@ -245,10 +352,83 @@ on_actions = {
 					limit = { NOT = { has_idea = DHGE_v241_SIA_chao_phraya_defense } }
 					add_ideas = DHGE_v241_SIA_chao_phraya_defense
 				}
+				if = {
+					limit = { MAL = { has_capitulated = no } NOT = { has_idea = DHGE_v301_SIA_defensive_cap } }
+					add_ideas = DHGE_v301_SIA_defensive_cap
+				}
+				else_if = {
+					limit = { MAL = { has_capitulated = yes } has_idea = DHGE_v301_SIA_defensive_cap }
+					remove_ideas = DHGE_v301_SIA_defensive_cap
+				}
+			}
+			else = {
+				if = { limit = { has_idea = DHGE_v241_SIA_chao_phraya_defense } remove_ideas = DHGE_v241_SIA_chao_phraya_defense }
+				if = { limit = { has_idea = DHGE_v301_SIA_defensive_cap } remove_ideas = DHGE_v301_SIA_defensive_cap }
+			}
+		}
+	}
+
+	# v3.0.1 P0 #4: RAJ Indian Army volunteer mobilization (1940-44 manpower surges + basic infantry equipment trickle)
+	on_monthly_RAJ = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					has_war = yes
+					has_capitulated = no
+					date > 1940.1.1
+					date < 1945.1.1
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_v301_RAJ_indian_army_mobilization } }
+					add_ideas = DHGE_v301_RAJ_indian_army_mobilization
+				}
+				if = {
+					limit = { NOT = { has_country_flag = DHGE_v301_raj_mob_cd } }
+					set_country_flag = { flag = DHGE_v301_raj_mob_cd days = 85 value = 1 }
+					if = {
+						limit = { has_manpower < 400000 }
+						add_manpower = 45000
+					}
+					if = {
+						limit = { has_equipment = { infantry_equipment < 3000 } }
+						add_equipment_to_stockpile = {
+							type = Small_Arms_equipment_1935
+							amount = 900
+						}
+					}
+				}
 			}
 			else_if = {
-				limit = { has_idea = DHGE_v241_SIA_chao_phraya_defense }
-				remove_ideas = DHGE_v241_SIA_chao_phraya_defense
+				limit = { has_idea = DHGE_v301_RAJ_indian_army_mobilization }
+				remove_ideas = DHGE_v301_RAJ_indian_army_mobilization
+			}
+		}
+	}
+
+	# v3.0.1 P0 #1: GXC & PRC defensive survival guards (keeps PRC within v2.4.1 24/42 div cap)
+	on_monthly_GXC = {
+		effect = {
+			if = {
+				limit = { is_ai = yes has_war_with = JAP has_capitulated = no date < 1944.6.1 }
+				if = { limit = { NOT = { has_idea = DHGE_v301_GXC_guangxi_mountain_defense } } add_ideas = DHGE_v301_GXC_guangxi_mountain_defense }
+			}
+			else_if = {
+				limit = { has_idea = DHGE_v301_GXC_guangxi_mountain_defense }
+				remove_ideas = DHGE_v301_GXC_guangxi_mountain_defense
+			}
+		}
+	}
+
+	on_monthly_PRC = {
+		effect = {
+			if = {
+				limit = { is_ai = yes has_war_with = JAP has_capitulated = no date < 1945.8.15 }
+				if = { limit = { NOT = { has_idea = DHGE_v301_PRC_yanan_guerrilla_base } } add_ideas = DHGE_v301_PRC_yanan_guerrilla_base }
+			}
+			else_if = {
+				limit = { has_idea = DHGE_v301_PRC_yanan_guerrilla_base }
+				remove_ideas = DHGE_v301_PRC_yanan_guerrilla_base
 			}
 		}
 	}
@@ -314,31 +494,25 @@ on_actions = {
 						any_enemy_country = { original_tag = SPA }
 					}
 					if = {
-						limit = { date < 1938.5.1 }
-						# Phase 1 (1936.7 - 1938.5): Heavy bilateral stalemate brake (AI only)
+						limit = { date < 1937.10.1 }
+						# Phase 1 (1936.7 - 1937.10): Deepened bilateral stalemate brake (AI only, v3.0.1)
 						every_country = {
 							limit = {
 								original_tag = SPA
 								is_ai = yes
 								any_enemy_country = { original_tag = SPA }
 							}
-							if = {
-								limit = { NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive } }
-								add_ideas = DHGE_v241_SCW_unplanned_offensive
-							}
-							if = {
-								limit = { has_idea = DHGE_v241_SCW_attrition_waning }
-								remove_ideas = DHGE_v241_SCW_attrition_waning
-							}
-							if = {
-								limit = { has_idea = DHGE_v251_SCW_final_exhaustion }
-								remove_ideas = DHGE_v251_SCW_final_exhaustion
-							}
+							if = { limit = { NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive } } add_ideas = DHGE_v241_SCW_unplanned_offensive }
+							if = { limit = { NOT = { has_idea = DHGE_v301_SCW_phase1_brake } } add_ideas = DHGE_v301_SCW_phase1_brake }
+							if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
+							if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
 						}
 					}
 					else_if = {
-						limit = { date < 1938.11.1 }
-						# Phase 2 (1938.5 - 1938.11): Tapered attrition (AI only)
+						limit = { date < 1938.10.1 }
+						# Phase 2 (1937.10 - 1938.10): Sustained attrition grind (AI only, v3.0.1)
 						if = {
 							limit = { NOT = { has_global_flag = DHGE_v251_scw_p2_logged } }
 							set_global_flag = DHGE_v251_scw_p2_logged
@@ -350,23 +524,17 @@ on_actions = {
 								is_ai = yes
 								any_enemy_country = { original_tag = SPA }
 							}
-							if = {
-								limit = { has_idea = DHGE_v241_SCW_unplanned_offensive }
-								remove_ideas = DHGE_v241_SCW_unplanned_offensive
-							}
-							if = {
-								limit = { NOT = { has_idea = DHGE_v241_SCW_attrition_waning } }
-								add_ideas = DHGE_v241_SCW_attrition_waning
-							}
-							if = {
-								limit = { has_idea = DHGE_v251_SCW_final_exhaustion }
-								remove_ideas = DHGE_v251_SCW_final_exhaustion
-							}
+							if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
+							if = { limit = { NOT = { has_idea = DHGE_v241_SCW_attrition_waning } } add_ideas = DHGE_v241_SCW_attrition_waning }
+							if = { limit = { NOT = { has_idea = DHGE_v301_SCW_phase2_grind } } add_ideas = DHGE_v301_SCW_phase2_grind }
+							if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
 						}
 					}
 					else_if = {
-						limit = { date < 1939.7.1 }
-						# Phase 3 (1938.11 - 1939.7): Clear D01/SPN (Nationalists) completely; slight -0.10 exhaustion lingers on AI SPA
+						limit = { date < 1939.5.1 }
+						# Phase 3 (1938.10 - 1939.4/5): Release D01/SPN offensive advantage; slight exhaustion on AI SPA
 						if = {
 							limit = { NOT = { has_global_flag = DHGE_v251_scw_p3_logged } }
 							set_global_flag = DHGE_v251_scw_p3_logged
@@ -374,28 +542,31 @@ on_actions = {
 						}
 						every_country = {
 							limit = { original_tag = SPA }
+							if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
+							if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
 							if = {
-								limit = { has_idea = DHGE_v241_SCW_unplanned_offensive }
-								remove_ideas = DHGE_v241_SCW_unplanned_offensive
+								limit = {
+									is_ai = yes
+									has_cosmetic_tag = SPN
+									any_enemy_country = { original_tag = SPA }
+								}
+								if = { limit = { NOT = { has_idea = DHGE_v301_SCW_phase3_nat_push } } add_ideas = DHGE_v301_SCW_phase3_nat_push }
+								if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
 							}
-							if = {
-								limit = { has_idea = DHGE_v241_SCW_attrition_waning }
-								remove_ideas = DHGE_v241_SCW_attrition_waning
-							}
-							if = {
+							else_if = {
 								limit = {
 									is_ai = yes
 									NOT = { has_cosmetic_tag = SPN }
 									any_enemy_country = { original_tag = SPA }
 								}
-								if = {
-									limit = { NOT = { has_idea = DHGE_v251_SCW_final_exhaustion } }
-									add_ideas = DHGE_v251_SCW_final_exhaustion
-								}
+								if = { limit = { NOT = { has_idea = DHGE_v251_SCW_final_exhaustion } } add_ideas = DHGE_v251_SCW_final_exhaustion }
+								if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
 							}
-							else_if = {
-								limit = { has_idea = DHGE_v251_SCW_final_exhaustion }
-								remove_ideas = DHGE_v251_SCW_final_exhaustion
+							else = {
+								if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
+								if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
 							}
 						}
 					}
@@ -406,6 +577,9 @@ on_actions = {
 							if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
 							if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
 							if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
+							if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
 						}
 					}
 				}
@@ -416,6 +590,9 @@ on_actions = {
 						if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
 						if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
 						if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
+						if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
+						if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
+						if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
 					}
 				}
 			}

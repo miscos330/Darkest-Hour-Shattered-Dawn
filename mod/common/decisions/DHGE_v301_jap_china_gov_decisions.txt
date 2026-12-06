@@ -1,0 +1,542 @@
+# Darkest Hour: Shattered Dawn (v3.0.1) — §4.5 JAP Post-Victory China Warlord Disposal & Resource Exploitation
+# STRICT: No >= or <= (use > / <). No meta_trigger. No gamified atrocity-for-bonus options.
+# All exploitation efficiency scales by DHGE_jap_china_coop (0..100); below 30 efficiency halves!
+
+DHGE_v301_jap_china_warlords_cat = {
+	# 1. Co-opt (招抚): PP + money, success probability scaled by leader affinity in DHGE_v301_jap_gov.1
+	DHGE_v301_jap_coopt_warlord = {
+		icon = GFX_decision_GENERIC_People_at_Table
+		targets = { SHX YUN GXC SCP QIH NXA GSU XIK XIJ }
+		target_trigger = {
+			FROM = {
+				check_variable = { num_owned_states > 0 }
+				is_subject = no
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { has_war_with = ROOT }
+				NOT = { has_country_flag = DHGE_v301_warlord_disposed }
+				NOT = { has_country_flag = DHGE_v301_warlord_coopt_tried }
+			}
+		}
+		available = {
+			has_political_power > 50
+			check_variable = { money > 250 }
+		}
+		cost = 50
+		days_remove = 20
+		fire_only_once = no
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -250 }
+			add_money_with_tooltip_effect = yes
+			FROM = {
+				set_country_flag = DHGE_v301_warlord_coopt_tried
+			}
+		}
+		remove_effect = {
+			FROM = {
+				country_event = { id = DHGE_v301_jap_gov.1 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 2
+			modifier = {
+				factor = 4
+				FROM = { original_tag = SHX }
+				NOT = { has_war_with = USA }
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					has_war_with = USA
+					has_war_with = ENG
+					check_variable = { money < 450 }
+				}
+			}
+		}
+	}
+
+	# 2. Divide (分化): foment internal unrest / minority fissures, destabilize target
+	DHGE_v301_jap_divide_warlord = {
+		icon = GFX_decision_generic_political_discourse
+		targets = { SHX YUN GXC SCP QIH NXA GSU XIK XIJ }
+		target_trigger = {
+			FROM = {
+				check_variable = { num_owned_states > 0 }
+				is_subject = no
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { has_country_flag = DHGE_v301_warlord_disposed }
+				NOT = { has_country_flag = DHGE_v301_warlord_divided }
+			}
+		}
+		available = {
+			has_political_power > 35
+			check_variable = { money > 120 }
+		}
+		cost = 35
+		days_re_enable = 365
+		fire_only_once = no
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -120 }
+			add_money_with_tooltip_effect = yes
+			FROM = {
+				set_country_flag = { flag = DHGE_v301_warlord_divided days = 360 value = 1 }
+				add_timed_idea = {
+					idea = DHGE_v301_warlord_internal_unrest
+					days = 360
+				}
+				add_opinion_modifier = {
+					target = ROOT
+					modifier = hostile_status
+				}
+			}
+			if = {
+				limit = { FROM = { original_tag = XIJ } SOV = { check_variable = { num_owned_states > 0 } } }
+				SOV = {
+					add_opinion_modifier = {
+						target = ROOT
+						modifier = hostile_status
+					}
+				}
+			}
+			add_to_variable = { DHGE_jap_china_resistance_lvl = 4 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+			log = "DHGE_JAP_CHINA_POLICY action=divide target=[FROM.GetTag] result=unrest date=[GetDateText]"
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				OR = {
+					has_war_with = USA
+					has_war_with = ENG
+					check_variable = { money < 400 }
+				}
+			}
+		}
+	}
+
+	# 3. Suppress (讨伐): limited wargoal vs neighbor; targeting XIJ triggers Soviet intervention warning!
+	DHGE_v301_jap_suppress_warlord = {
+		icon = GFX_decision_generic_military
+		targets = { SHX YUN GXC SCP QIH NXA GSU XIK XIJ }
+		target_trigger = {
+			FROM = {
+				check_variable = { num_owned_states > 0 }
+				is_subject = no
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { has_war_with = ROOT }
+				NOT = { has_country_flag = DHGE_v301_warlord_disposed }
+			}
+		}
+		available = {
+			num_divisions > 80
+			OR = {
+				is_neighbor_of = FROM
+				any_subject_country = {
+					is_neighbor_of = FROM
+				}
+			}
+		}
+		cost = 40
+		days_remove = 25
+		fire_only_once = no
+		complete_effect = {
+			FROM = {
+				set_country_flag = DHGE_v301_warlord_disposed
+			}
+		}
+		remove_effect = {
+			log = "DHGE_WARGOAL src=DHGE_v301_jap_china_gov_decisions.txt:DHGE_v301_jap_suppress_warlord actor=[ROOT.GetTag] target=[FROM.GetTag] date=[GetDateText]"
+			log = "DHGE_JAP_CHINA_POLICY action=suppress target=[FROM.GetTag] result=wargoal date=[GetDateText]"
+			create_wargoal = {
+				type = annex_everything
+				target = FROM
+			}
+			add_to_variable = { DHGE_jap_china_coop = -6 }
+			clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+			add_to_variable = { DHGE_jap_china_resistance_lvl = 8 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+			if = {
+				limit = {
+					FROM = { original_tag = XIJ }
+					SOV = { check_variable = { num_owned_states > 0 } NOT = { has_war_with = ROOT } }
+				}
+				SOV = { country_event = { id = DHGE_v301_jap_gov.4 days = 2 } }
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 2
+				NOT = { has_war_with = USA }
+				NOT = { has_war_with = ENG }
+				NOT = { has_war_with = SOV }
+				NOT = { has_global_flag = DHGE_jap_post_china_pivot_ready }
+				FROM = { NOT = { original_tag = XIJ } }
+				num_divisions > 130
+			}
+		}
+	}
+
+	# 4. Tolerate (默许): status quo accommodation, garrison drain — AI default after South Pivot!
+	DHGE_v301_jap_tolerate_warlord = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		targets = { SHX YUN GXC SCP QIH NXA GSU XIK XIJ }
+		target_trigger = {
+			FROM = {
+				check_variable = { num_owned_states > 0 }
+				is_subject = no
+				NOT = { is_in_faction_with = ROOT }
+				NOT = { has_war_with = ROOT }
+				NOT = { has_country_flag = DHGE_v301_warlord_disposed }
+			}
+		}
+		available = {
+			has_political_power > 15
+		}
+		cost = 15
+		fire_only_once = no
+		complete_effect = {
+			FROM = {
+				set_country_flag = DHGE_v301_warlord_disposed
+				set_country_flag = DHGE_v301_warlord_tolerated
+			}
+			if = {
+				limit = { NOT = { has_idea = DHGE_v301_jap_frontier_watch } }
+				add_timed_idea = {
+					idea = DHGE_v301_jap_frontier_watch
+					days = 180
+				}
+			}
+			add_to_variable = { DHGE_jap_china_resistance_lvl = 2 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+			log = "DHGE_JAP_CHINA_POLICY action=tolerate target=[FROM.GetTag] result=status_quo date=[GetDateText]"
+		}
+		ai_will_do = {
+			base = 2
+			modifier = {
+				factor = 15
+				OR = {
+					has_global_flag = DHGE_jap_post_china_pivot_ready
+					has_war_with = USA
+					has_war_with = ENG
+				}
+			}
+		}
+	}
+}
+
+DHGE_v301_jap_china_exploit_cat = {
+	# Exploit 1: National Policy Companies (North / Central China Development Companies)
+	DHGE_v301_jap_exploit_nat_companies = {
+		icon = GFX_decision_generic_industry
+		available = {
+			OR = {
+				608 = { is_controlled_by_ROOT_or_ally = yes }
+				613 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+			NOT = { has_idea = DHGE_v301_jap_nat_policy_co_full }
+			NOT = { has_idea = DHGE_v301_jap_nat_policy_co_half }
+		}
+		cost = 25
+		days_re_enable = 180
+		complete_effect = {
+			if = {
+				limit = { check_variable = { DHGE_jap_china_coop > 29 } }
+				set_temp_variable = { money_to_gain = 200 }
+				add_money_with_tooltip_effect = yes
+				add_timed_idea = { idea = DHGE_v301_jap_nat_policy_co_full days = 180 }
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=nat_policy_companies tier=full amount=200 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			else = {
+				custom_effect_tooltip = DHGE_v301_low_coop_penalty_tt
+				set_temp_variable = { money_to_gain = 100 }
+				add_money_with_tooltip_effect = yes
+				add_timed_idea = { idea = DHGE_v301_jap_nat_policy_co_half days = 180 }
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=nat_policy_companies tier=half amount=100 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			add_to_variable = { DHGE_jap_china_coop = -8 }
+			clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+			add_to_variable = { DHGE_jap_china_resistance_lvl = 6 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+			every_controlled_state = {
+				limit = { is_core_of = CHI NOT = { is_owned_by = ROOT } }
+				add_resistance = 4
+			}
+		}
+		ai_will_do = {
+			base = 4
+			modifier = {
+				factor = 0.25
+				check_variable = { DHGE_jap_china_coop < 30 }
+			}
+		}
+	}
+
+	# Exploit 2: Direct Mines & Ports (Daye / Kailuan / Datong / Hefei / Henan)
+	DHGE_v301_jap_exploit_mines_ports = {
+		icon = GFX_decision_GENERIC_Oil
+		available = {
+			OR = {
+				615 = { is_controlled_by_ROOT_or_ally = yes }
+				825 = { is_controlled_by_ROOT_or_ally = yes }
+				606 = { is_controlled_by_ROOT_or_ally = yes }
+				607 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+			NOT = { has_idea = DHGE_v301_jap_direct_mines_full }
+			NOT = { has_idea = DHGE_v301_jap_direct_mines_half }
+		}
+		cost = 25
+		days_re_enable = 180
+		complete_effect = {
+			if = {
+				limit = { check_variable = { DHGE_jap_china_coop > 29 } }
+				add_timed_idea = { idea = DHGE_v301_jap_direct_mines_full days = 180 }
+				add_equipment_to_stockpile = { type = convoy_1 amount = -5 }
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=direct_mines_ports tier=full amount=100 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			else = {
+				custom_effect_tooltip = DHGE_v301_low_coop_penalty_tt
+				add_timed_idea = { idea = DHGE_v301_jap_direct_mines_half days = 180 }
+				add_equipment_to_stockpile = { type = convoy_1 amount = -5 }
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=direct_mines_ports tier=half amount=50 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			add_to_variable = { DHGE_jap_china_coop = -7 }
+			clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+			add_to_variable = { DHGE_jap_china_resistance_lvl = 7 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+		}
+		ai_will_do = {
+			base = 4
+			modifier = {
+				factor = 0.25
+				check_variable = { DHGE_jap_china_coop < 30 }
+			}
+		}
+	}
+
+	# Exploit 3: Occupation Currency (FRB / CRB notes -> money at puppet inflation & stability cost)
+	DHGE_v301_jap_exploit_currency = {
+		icon = GFX_decision_GENERIC_Issue_Currency
+		available = {
+			OR = {
+				WJW = { check_variable = { num_owned_states > 0 } is_subject_of = ROOT }
+				NRG = { check_variable = { num_owned_states > 0 } is_subject_of = ROOT }
+				NCG = { check_variable = { num_owned_states > 0 } is_subject_of = ROOT }
+				MEN = { check_variable = { num_owned_states > 0 } is_subject_of = ROOT }
+			}
+		}
+		cost = 20
+		days_re_enable = 180
+		complete_effect = {
+			if = {
+				limit = { check_variable = { DHGE_jap_china_coop > 29 } }
+				set_temp_variable = { money_to_gain = 320 }
+				add_money_with_tooltip_effect = yes
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=occupation_currency tier=full amount=320 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			else = {
+				custom_effect_tooltip = DHGE_v301_low_coop_penalty_tt
+				set_temp_variable = { money_to_gain = 160 }
+				add_money_with_tooltip_effect = yes
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=occupation_currency tier=half amount=160 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			every_subject_country = {
+				limit = {
+					OR = { original_tag = WJW original_tag = NRG original_tag = NCG original_tag = MEN }
+				}
+				add_to_variable = { current_inflation = 0.025 }
+				clamp_variable = { var = current_inflation min = 0 max = 20000 }
+				add_stability = -0.04
+			}
+			add_to_variable = { DHGE_jap_china_coop = -9 }
+			clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+			add_to_variable = { DHGE_jap_china_resistance_lvl = 5 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+		}
+		ai_will_do = {
+			base = 2
+			modifier = {
+				add = 6
+				check_variable = { money < 600 }
+			}
+			modifier = {
+				factor = 0.2
+				check_variable = { DHGE_jap_china_coop < 25 }
+			}
+		}
+	}
+
+	# Exploit 4: Grain & Supply Requisition (carries historical 1942-43 famine backlash event risk!)
+	DHGE_v301_jap_exploit_grain = {
+		icon = GFX_decision_GENERIC_Create_Public_Works
+		available = {
+			NOT = { has_idea = DHGE_v301_jap_grain_req_full }
+			NOT = { has_idea = DHGE_v301_jap_grain_req_half }
+			OR = {
+				607 = { is_controlled_by_ROOT_or_ally = yes }
+				614 = { is_controlled_by_ROOT_or_ally = yes }
+				606 = { is_controlled_by_ROOT_or_ally = yes }
+				613 = { is_controlled_by_ROOT_or_ally = yes }
+			}
+		}
+		cost = 25
+		days_re_enable = 210
+		complete_effect = {
+			custom_effect_tooltip = DHGE_v301_grain_famine_risk_tt
+			if = {
+				limit = { check_variable = { DHGE_jap_china_coop > 29 } }
+				add_timed_idea = { idea = DHGE_v301_jap_grain_req_full days = 180 }
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=grain_requisition tier=full amount=100 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			else = {
+				custom_effect_tooltip = DHGE_v301_low_coop_penalty_tt
+				add_timed_idea = { idea = DHGE_v301_jap_grain_req_half days = 180 }
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=grain_requisition tier=half amount=50 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			add_to_variable = { DHGE_jap_grain_req_count = 1 }
+			add_to_variable = { DHGE_jap_china_coop = -12 }
+			clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+			add_to_variable = { DHGE_jap_china_resistance_lvl = 10 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+			every_controlled_state = {
+				limit = { is_core_of = CHI NOT = { is_owned_by = ROOT } }
+				add_resistance = 6
+			}
+			# Excessive extraction triggers strictly negative historical famine backlash event
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_v301_famine_cd }
+					OR = {
+						check_variable = { DHGE_jap_grain_req_count > 1 }
+						check_variable = { DHGE_jap_china_coop < 30 }
+					}
+				}
+				set_country_flag = { flag = DHGE_v301_famine_cd days = 360 value = 1 }
+				country_event = { id = DHGE_v301_jap_gov.6 days = 30 }
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				check_variable = { DHGE_jap_china_coop < 35 }
+			}
+		}
+	}
+
+	# Exploit 5: Labor Conscription (heavy resistance & cooperation penalty)
+	DHGE_v301_jap_exploit_labor = {
+		icon = GFX_decision_GENERIC_Improve_Worker_Conditions
+		available = {
+			NOT = { has_idea = DHGE_v301_jap_labor_draft_full }
+			NOT = { has_idea = DHGE_v301_jap_labor_draft_half }
+			OR = {
+				WJW = { check_variable = { num_owned_states > 0 } is_subject_of = ROOT }
+				NRG = { check_variable = { num_owned_states > 0 } is_subject_of = ROOT }
+				NCG = { check_variable = { num_owned_states > 0 } is_subject_of = ROOT }
+			}
+		}
+		cost = 30
+		days_re_enable = 240
+		complete_effect = {
+			if = {
+				limit = { check_variable = { DHGE_jap_china_coop > 29 } }
+				add_timed_idea = { idea = DHGE_v301_jap_labor_draft_full days = 180 }
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=labor_conscription tier=full amount=25000 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			else = {
+				custom_effect_tooltip = DHGE_v301_low_coop_penalty_tt
+				add_timed_idea = { idea = DHGE_v301_jap_labor_draft_half days = 180 }
+				log = "DHGE_EXPLOIT tag=JAP target=CHINA action=labor_conscription tier=half amount=12500 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+			}
+			every_subject_country = {
+				limit = {
+					OR = { original_tag = WJW original_tag = NRG original_tag = NCG }
+				}
+				add_manpower = -15000
+				add_stability = -0.05
+			}
+			every_controlled_state = {
+				limit = { is_core_of = CHI NOT = { is_owned_by = ROOT } }
+				add_resistance = 8
+			}
+			add_to_variable = { DHGE_jap_china_coop = -12 }
+			clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+			add_to_variable = { DHGE_jap_china_resistance_lvl = 12 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				check_variable = { DHGE_jap_china_coop < 40 }
+			}
+		}
+	}
+
+	# Exploit 6: Counter-Insurgency Pacification ("Clean-Up / Cage" — lowers resistance at money/MP/coop cost)
+	DHGE_v301_jap_pacification_cleanup = {
+		icon = GFX_decision_generic_military
+		available = {
+			has_manpower > 20000
+			check_variable = { money > 180 }
+			check_variable = { DHGE_jap_china_resistance_lvl > 15 }
+		}
+		cost = 30
+		days_re_enable = 180
+		complete_effect = {
+			add_manpower = -15000
+			set_temp_variable = { money_to_gain = -180 }
+			add_money_with_tooltip_effect = yes
+			add_to_variable = { DHGE_jap_china_resistance_lvl = -14 }
+			clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+			add_to_variable = { DHGE_jap_china_coop = -6 }
+			clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+			every_controlled_state = {
+				limit = { is_core_of = CHI NOT = { is_owned_by = ROOT } }
+				add_resistance = -8
+			}
+			log = "DHGE_EXPLOIT tag=JAP target=CHINA action=pacification_cleanup amount=14 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 6
+				check_variable = { DHGE_jap_china_resistance_lvl > 45 }
+				check_variable = { money > 300 }
+			}
+		}
+	}
+
+	# Companion Governance Action: Administrative Concessions (restores cooperation index at PP/money cost)
+	DHGE_v301_jap_civic_concessions = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		available = {
+			check_variable = { money > 150 }
+			check_variable = { DHGE_jap_china_coop < 80 }
+		}
+		cost = 45
+		days_re_enable = 180
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -150 }
+			add_money_with_tooltip_effect = yes
+			add_to_variable = { DHGE_jap_china_coop = 12 }
+			clamp_variable = { var = DHGE_jap_china_coop min = 0 max = 100 }
+			every_subject_country = {
+				limit = {
+					OR = { original_tag = WJW original_tag = NRG original_tag = NCG original_tag = MEN }
+				}
+				add_stability = 0.03
+			}
+			log = "DHGE_EXPLOIT tag=JAP target=CHINA action=civic_concessions amount=12 coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0] date=[GetDateText]"
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 5
+				check_variable = { DHGE_jap_china_coop < 35 }
+				check_variable = { money > 400 }
+			}
+		}
+	}
+}
