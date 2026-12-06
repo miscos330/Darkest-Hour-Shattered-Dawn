@@ -30,6 +30,32 @@ _DROPPED_CMD_RE = re.compile(r"Dropped command:\s*([A-Za-z0-9_.\-]+)", re.I)
 _REJECTED_CMD_RE = re.compile(r"rejected[^:]*command[^:]*:\s*([A-Za-z0-9_.\-]+)", re.I)
 _TICK_NORM_RE = re.compile(r",?\s*tick:\s*\d+")
 
+_V302_TELEMETRY_PREFIXES: tuple[str, ...] = (
+    "DHGE_DECLARE_WAR",
+    "DHGE_NUKE_DROP",
+    "DHGE_RK_CREATED",
+    "DHGE_N4A_",
+    "DHGE_AI_TPL_GER",
+    "DHGE_ITA_ARMISTICE",
+    "DHGE_SCW_PHASE",
+    "DHGE_COLLAB_CREATED",
+)
+
+
+def strip_log_prefixes(raw_line: str) -> tuple[str, str] | None:
+    """Strip repeated leading `[HH:MM:SS][<date_or_ctx>]: ` prefixes, returning (innermost_date_tok, payload)."""
+    cur = raw_line
+    date_tok: str | None = None
+    while True:
+        m = _LOG_PREFIX_RE.match(cur)
+        if not m:
+            break
+        date_tok = m.group(2)
+        cur = m.group(3)
+    if date_tok is None:
+        return None
+    return date_tok, cur
+
 
 def _parse_hms(text: str) -> int | None:
     parts = text.strip().split(":")
@@ -182,9 +208,9 @@ def parse_error_log(path: Path | None) -> dict:
         if not line:
             continue
         total += 1
-        m = _LOG_PREFIX_RE.match(line)
-        if m:
-            date_tok, msg = m.group(2), m.group(3).strip()
+        stripped = strip_log_prefixes(line)
+        if stripped is not None:
+            date_tok, msg = stripped[0], stripped[1].strip()
         else:
             date_tok, msg = "no_game_date", line
 
@@ -231,18 +257,20 @@ def parse_game_log(path: Path | None) -> dict:
             "money": [],
             "super_events": [],
             "capitulations": [],
+            "v302_markers": Counter(),
         }
 
     annual: list[dict] = []
     money: list[dict] = []
     super_events: list[tuple[str, str]] = []
     capitulations: list[dict] = []
+    v302_markers: Counter[str] = Counter()
 
     for raw_line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
-        m = _LOG_PREFIX_RE.match(raw_line)
-        if not m:
+        stripped = strip_log_prefixes(raw_line)
+        if stripped is None:
             continue
-        date_tok, msg = m.group(2), m.group(3)
+        date_tok, msg = stripped
         year = date_tok[:4] if _GAME_DATE_RE.match(date_tok) else "?"
         short_date = date_tok[:10] if _GAME_DATE_RE.match(date_tok) else date_tok
 
@@ -267,6 +295,11 @@ def parse_game_log(path: Path | None) -> dict:
                     "winner": kv.get("winner", "?"),
                 }
             )
+        else:
+            for pfx in _V302_TELEMETRY_PREFIXES:
+                if msg.startswith(pfx):
+                    v302_markers[pfx] += 1
+                    break
 
     return {
         "present": True,
@@ -275,6 +308,7 @@ def parse_game_log(path: Path | None) -> dict:
         "money": money,
         "super_events": super_events,
         "capitulations": capitulations,
+        "v302_markers": v302_markers,
     }
 
 
@@ -384,6 +418,17 @@ def render_markdown(run_dir: Path, top_n: int = 15) -> str:
     else:
         out.append("_0 capitulations logged._")
     out.append("")
+
+    # 5b. v3.0.2 Event & System Telemetry Markers
+    v302_m: Counter[str] = glog.get("v302_markers", Counter())
+    if v302_m:
+        out.append(f"## 5b. Extended Telemetry Markers ({sum(v302_m.values())})")
+        out.append("| Marker | Count |")
+        out.append("|---|---:|")
+        for pfx in _V302_TELEMETRY_PREFIXES:
+            if v302_m.get(pfx, 0):
+                out.append(f"| `{pfx}` | {v302_m[pfx]} |")
+        out.append("")
 
     # 6. AI Rejected / Dropped Commands
     total_ai = sum(rt_err["ai_commands"].values())

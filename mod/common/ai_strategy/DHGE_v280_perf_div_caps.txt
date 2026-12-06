@@ -1,0 +1,442 @@
+# Darkest Hour: Shattered Dawn (v3.0.2) — Late-Game Performance Division Soft Caps & GER Heavy Tank Floor
+# Measured v3.0.1 baseline (tests/runs/20261207_v301_live/logs_final/game.log):
+#   1944-01-01: world_divs=3,058 (1,656 majors + 1,402 minors, incl. 534 subjects) -> 20.45 d/min
+#   1945-02-01: world_divs=2,555 (1,317 majors + 1,238 minors, incl. 527 subjects) -> 17.76 d/min
+#   Key over-builders: USA=326 (1942) / 315 (1945), ENG=215 (1945, mp=3.5k!), GER=370 (1942), ITA=147 (1941),
+#                      130+ minors/subjects=1,238-1,402.
+# Target: pull 1944-45 world_divs into ~1,600-1,900 while keeping GER/SOV/USA/ENG/JAP/CHI/FRA/ITA strong & well-equipped.
+# Strictly AI-only (is_ai = yes) and honors DHGE_rule_unit_limit = DHGE_UNIT_LIMIT_NONE opt-out.
+# All 16 role tokens verified against common/ai_templates/*.txt; NO >= / <= operators.
+
+#######################################
+# 1. Major Power Realistic Division Soft Caps (AI Only; homeland-defense bypass on high surrender_progress)
+#######################################
+DHGE_v280_perf_cap_USA_peace = {
+	allowed = { original_tag = USA }
+	enable = {
+		is_ai = yes
+		has_war = no
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		num_divisions > 105
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -2500 }
+	ai_strategy = { type = build_army id = infantry value = -1200 }
+	ai_strategy = { type = build_army id = garrison value = -1200 }
+	ai_strategy = { type = build_army id = motorized value = -900 }
+	ai_strategy = { type = build_army id = armor value = -600 }
+	ai_strategy = { type = build_army id = cavalry value = -1200 }
+	ai_strategy = { type = build_army id = suppression value = -1200 }
+}
+
+DHGE_v280_perf_cap_USA_war = {
+	allowed = { original_tag = USA }
+	enable = {
+		is_ai = yes
+		has_war = yes
+		NOT = { surrender_progress > 0.10 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		num_divisions > 160
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -3000 }
+	ai_strategy = { type = build_army id = infantry value = -1500 }
+	ai_strategy = { type = build_army id = garrison value = -1500 }
+	ai_strategy = { type = build_army id = motorized value = -1000 }
+	ai_strategy = { type = build_army id = armor value = -800 }
+	ai_strategy = { type = build_army id = marines value = -400 }
+	ai_strategy = { type = build_army id = mountaineers value = -1200 }
+	ai_strategy = { type = build_army id = cavalry value = -1500 }
+	ai_strategy = { type = build_army id = suppression value = -1500 }
+}
+
+DHGE_v280_perf_cap_ENG_peace = {
+	allowed = { original_tag = ENG }
+	enable = {
+		is_ai = yes
+		has_war = no
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		num_divisions > 100
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -2500 }
+	ai_strategy = { type = build_army id = infantry value = -1200 }
+	ai_strategy = { type = build_army id = garrison value = -1200 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -1200 }
+	ai_strategy = { type = build_army id = cavalry value = -1200 }
+	ai_strategy = { type = build_army id = suppression value = -1200 }
+}
+
+DHGE_v280_perf_cap_ENG_war = {
+	allowed = { original_tag = ENG }
+	enable = {
+		is_ai = yes
+		has_war = yes
+		NOT = { surrender_progress > 0.15 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		num_divisions > 125
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -3000 }
+	ai_strategy = { type = build_army id = infantry value = -1500 }
+	ai_strategy = { type = build_army id = garrison value = -1500 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -1500 }
+	ai_strategy = { type = build_army id = motorized value = -1000 }
+	ai_strategy = { type = build_army id = armor value = -800 }
+	ai_strategy = { type = build_army id = cavalry value = -1500 }
+	ai_strategy = { type = build_army id = suppression value = -1500 }
+}
+
+DHGE_v280_perf_cap_GER_pre_barbarossa = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_ai = yes
+		date < 1941.4.1
+		NOT = { surrender_progress > 0.10 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		num_divisions > 210
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -1500 }
+	ai_strategy = { type = build_army id = infantry value = -1200 }
+	ai_strategy = { type = build_army id = garrison value = -1200 }
+	ai_strategy = { type = build_army id = suppression value = -1200 }
+}
+
+DHGE_v280_perf_cap_GER_wartime = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_ai = yes
+		date > 1941.4.1
+		NOT = { surrender_progress > 0.20 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		num_divisions > 260
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -2500 }
+	ai_strategy = { type = build_army id = infantry value = -1500 }
+	ai_strategy = { type = build_army id = garrison value = -1500 }
+	ai_strategy = { type = build_army id = suppression value = -1500 }
+	ai_strategy = { type = build_army id = cavalry value = -1500 }
+	ai_strategy = { type = build_army id = militias value = -1500 }
+}
+
+DHGE_v280_perf_cap_ITA = {
+	allowed = { original_tag = ITA }
+	enable = {
+		is_ai = yes
+		NOT = { surrender_progress > 0.15 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		OR = {
+			AND = { has_war = no num_divisions > 90 }
+			AND = { has_war = yes num_divisions > 105 }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -2500 }
+	ai_strategy = { type = build_army id = infantry value = -1500 }
+	ai_strategy = { type = build_army id = garrison value = -1500 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -1500 }
+	ai_strategy = { type = build_army id = cavalry value = -1500 }
+	ai_strategy = { type = build_army id = militias value = -1500 }
+}
+
+DHGE_v280_perf_cap_FRA_late = {
+	allowed = { original_tag = FRA }
+	enable = {
+		is_ai = yes
+		date > 1941.1.1
+		NOT = { surrender_progress > 0.20 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		num_divisions > 85
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -2500 }
+	ai_strategy = { type = build_army id = infantry value = -1500 }
+	ai_strategy = { type = build_army id = garrison value = -1500 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -1500 }
+}
+
+DHGE_v280_perf_cap_SOV_late = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_ai = yes
+		date > 1943.6.1
+		NOT = { surrender_progress > 0.20 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		num_divisions > 325
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -2500 }
+	ai_strategy = { type = build_army id = infantry value = -1500 }
+	ai_strategy = { type = build_army id = garrison value = -1500 }
+	ai_strategy = { type = build_army id = cavalry value = -1500 }
+}
+
+#######################################
+# 2. Occupation Administrations & Reichskommissariats — Strict Police-Only Cap (4 divs)
+#######################################
+DHGE_v280_perf_cap_occ_admins = {
+	enable = {
+		is_ai = yes
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		OR = {
+			has_country_flag = DHGE_nonbelligerent_occ_admin
+			original_tag = ROS
+			original_tag = RUK
+			original_tag = RBF
+			original_tag = RNR
+			original_tag = RND
+			original_tag = GGP
+			original_tag = PBM
+			original_tag = RMO
+			original_tag = RKA
+			original_tag = RTU
+			original_tag = RUR
+			original_tag = RSB
+		}
+		num_divisions > 4
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -10000 }
+	ai_strategy = { type = build_army id = infantry value = -2000 }
+	ai_strategy = { type = build_army id = garrison value = -2000 }
+	ai_strategy = { type = build_army id = suppression value = -2000 }
+	ai_strategy = { type = build_army id = militias value = -2000 }
+	ai_strategy = { type = build_army id = cavalry value = -2000 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -2000 }
+}
+
+#######################################
+# 3. Late-Game Non-Dominion Small Colonial Subjects (3 peace / 4 war, down from 4 / 6)
+#######################################
+DHGE_v280_perf_cap_small_subjects = {
+	enable = {
+		is_ai = yes
+		is_subject = yes
+		is_major = no
+		num_of_military_factories < 10
+		NOT = { surrender_progress > 0.35 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		NOT = {
+			original_tag = GER
+			original_tag = SOV
+			original_tag = ENG
+			original_tag = FRA
+			original_tag = ITA
+			original_tag = USA
+			original_tag = JAP
+			original_tag = CHI
+			original_tag = PRC
+			original_tag = CAN
+			original_tag = AST
+			original_tag = NZL
+			original_tag = SAF
+			original_tag = RAJ
+			original_tag = MAN
+			original_tag = DEI
+			original_tag = PHI
+			original_tag = MAL
+			original_tag = BRM
+			original_tag = EGY
+			original_tag = AOI
+			original_tag = WJW
+			original_tag = NCG
+			original_tag = MEN
+		}
+		OR = {
+			AND = { has_war = no num_divisions > 2 }
+			AND = { has_war = yes num_divisions > 4 }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -10000 }
+	ai_strategy = { type = build_army id = infantry value = -2000 }
+	ai_strategy = { type = build_army id = garrison value = -2000 }
+	ai_strategy = { type = build_army id = suppression value = -2000 }
+	ai_strategy = { type = build_army id = militias value = -2000 }
+	ai_strategy = { type = build_army id = cavalry value = -2000 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -2000 }
+	ai_strategy = { type = build_army id = motorized value = -2000 }
+	ai_strategy = { type = build_army id = armor value = -2000 }
+}
+
+#######################################
+# 4. Dominions & Frontline Theater Subjects Tightening (1941+)
+#######################################
+DHGE_v280_perf_cap_dominions_large = {
+	enable = {
+		is_ai = yes
+		is_subject = yes
+		date > 1941.1.1
+		NOT = { surrender_progress > 0.25 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		OR = {
+			AND = { original_tag = RAJ num_divisions > 26 }
+			AND = {
+				OR = {
+					original_tag = CAN
+					original_tag = AST
+					original_tag = MAN
+					original_tag = DEI
+					original_tag = AOI
+				}
+				num_divisions > 17
+			}
+			AND = {
+				OR = {
+					original_tag = SAF
+					original_tag = NZL
+					original_tag = PHI
+					original_tag = MAL
+					original_tag = BRM
+					original_tag = EGY
+				}
+				num_divisions > 10
+			}
+			AND = { original_tag = WJW num_divisions > 12 }
+			AND = { original_tag = NCG num_divisions > 8 }
+			AND = { original_tag = MEN num_divisions > 6 }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -6000 }
+	ai_strategy = { type = build_army id = infantry value = -2000 }
+	ai_strategy = { type = build_army id = garrison value = -2000 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -2000 }
+	ai_strategy = { type = build_army id = cavalry value = -2000 }
+	ai_strategy = { type = build_army id = militias value = -2000 }
+	ai_strategy = { type = build_army id = motorized value = -1500 }
+	ai_strategy = { type = build_army id = armor value = -1500 }
+}
+
+#######################################
+# 5. Distant / Neutral / Small Independent Minors (4 peace / 6 war when < 12 mil factories)
+#######################################
+DHGE_v280_perf_cap_isolated_minors = {
+	enable = {
+		is_ai = yes
+		is_subject = no
+		is_major = no
+		num_of_military_factories < 12
+		NOT = { surrender_progress > 0.25 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		NOT = {
+			original_tag = GER
+			original_tag = SOV
+			original_tag = ENG
+			original_tag = FRA
+			original_tag = ITA
+			original_tag = USA
+			original_tag = JAP
+			original_tag = CHI
+			original_tag = PRC
+			original_tag = POL
+			original_tag = SPA
+			original_tag = ROM
+			original_tag = YUG
+			original_tag = TUR
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = BUL
+			original_tag = GRE
+			original_tag = FIN
+			original_tag = HOL
+			original_tag = BEL
+			original_tag = NOR
+			original_tag = DEN
+			original_tag = AUS
+			original_tag = SIA
+			original_tag = ETH
+			original_tag = YUN
+			original_tag = YUL
+			original_tag = GXC
+			original_tag = SHX
+			original_tag = XIJ
+			original_tag = NEA
+		}
+		OR = {
+			AND = { has_war = no num_divisions > 4 }
+			AND = { has_war = yes num_divisions > 6 }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -10000 }
+	ai_strategy = { type = build_army id = infantry value = -2000 }
+	ai_strategy = { type = build_army id = garrison value = -2000 }
+	ai_strategy = { type = build_army id = suppression value = -2000 }
+	ai_strategy = { type = build_army id = militias value = -2000 }
+	ai_strategy = { type = build_army id = cavalry value = -2000 }
+	ai_strategy = { type = build_army id = mountaineers value = -2000 }
+	ai_strategy = { type = build_army id = motorized value = -2000 }
+	ai_strategy = { type = build_army id = armor value = -2000 }
+}
+
+#######################################
+# 6. Late-War Regional Combatant Minors (1941.6+ soft trim: 26 large / 18 medium)
+#######################################
+DHGE_v280_perf_cap_regional_minors_late = {
+	enable = {
+		is_ai = yes
+		is_major = no
+		date > 1941.6.1
+		NOT = { surrender_progress > 0.25 }
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		OR = {
+			AND = {
+				OR = {
+					original_tag = POL
+					original_tag = SPA
+					original_tag = ROM
+					original_tag = YUG
+					original_tag = TUR
+					original_tag = CZE
+				}
+				num_divisions > 26
+			}
+			AND = {
+				OR = {
+					original_tag = HUN
+					original_tag = BUL
+					original_tag = GRE
+					original_tag = FIN
+					original_tag = HOL
+					original_tag = BEL
+					original_tag = NOR
+					original_tag = DEN
+					original_tag = AUS
+					original_tag = SIA
+				}
+				num_divisions > 18
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -6000 }
+	ai_strategy = { type = build_army id = infantry value = -2000 }
+	ai_strategy = { type = build_army id = garrison value = -2000 }
+	ai_strategy = { type = build_army id = cavalry value = -2000 }
+	ai_strategy = { type = build_army id = militias value = -2000 }
+	ai_strategy = { type = build_army id = suppression value = -2000 }
+}
+
+#######################################
+# 7. German Tiger I / II Production Floor for schwere Panzer-Abteilung (cap = 13, 1942+)
+#######################################
+DHGE_v280_perf_ger_heavy_tank_floor = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_ai = yes
+		date > 1942.1.1
+		num_of_military_factories > 80
+		OR = {
+			has_tech = Heavy_Tank_1941
+			has_tech = Heavy_Tank_1943
+			has_tech = Heavy_Tank_1945
+		}
+		has_equipment = { heavy_armor_equipment < 1600 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 3 }
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 25 }
+}

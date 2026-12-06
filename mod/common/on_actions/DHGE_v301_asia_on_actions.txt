@@ -97,6 +97,98 @@ on_actions = {
 					}
 				}
 			}
+
+			# v3.0.2 P1: Stop AI SIA from declaring war on JAP / JAP-controlled VIN (e.g. residual 1940 DHGE_sia.17 wargoal)
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1941.3.1
+					date < 1945.8.1
+					SIA = { is_ai = yes check_variable = { num_owned_states > 0 } }
+					OR = {
+						AND = { ROOT = { original_tag = SIA } FROM = { OR = { original_tag = JAP AND = { original_tag = VIN OR = { is_subject_of = JAP is_in_faction_with = JAP } } } } }
+						AND = { FROM = { original_tag = SIA } ROOT = { OR = { original_tag = JAP AND = { original_tag = VIN OR = { is_subject_of = JAP is_in_faction_with = JAP } } } } }
+					}
+				}
+				SIA = {
+					if = { limit = { has_war_with = JAP } white_peace = JAP }
+					if = { limit = { has_war_with = VIN } white_peace = VIN }
+					every_enemy_country = {
+						limit = {
+							OR = {
+								is_subject_of = JAP
+								is_in_faction_with = JAP
+								original_tag = GER
+								is_in_faction_with = GER
+							}
+						}
+						white_peace = SIA
+					}
+					if = { limit = { NOT = { has_non_aggression_pact_with = JAP } NOT = { has_war_with = JAP } } diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes } }
+					if = { limit = { VIN = { exists = yes } NOT = { has_non_aggression_pact_with = VIN } NOT = { has_war_with = VIN } } diplomatic_relation = { country = VIN relation = non_aggression_pact active = yes } }
+					if = { limit = { date > 1941.12.7 NOT = { has_military_access_to = JAP } NOT = { has_war_with = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
+				}
+				if = {
+					limit = { date > 1941.12.7 JAP = { NOT = { has_military_access_to = SIA } NOT = { has_war_with = SIA } } }
+					JAP = { diplomatic_relation = { country = SIA relation = military_access active = yes } }
+				}
+				log = "DHGE_SIA_JAP_WAR_BLOCKED source=on_war_relation_added date=[GetDateText]"
+			}
+
+			# v3.0.2 P0/P1: Immediate YUL (833 Yulin) Great Wall bastion guard on Sino-Japanese War entry (prevents 1937-08-24 fall & 3x cap loop)
+			if = {
+				limit = {
+					date < 1945.9.1
+					OR = {
+						AND = { ROOT = { original_tag = YUL } FROM = { OR = { original_tag = JAP is_subject_of = JAP } } }
+						AND = { FROM = { original_tag = YUL } ROOT = { OR = { original_tag = JAP is_subject_of = JAP } } }
+					}
+					YUL = { check_variable = { num_owned_states > 0 } }
+				}
+				YUL = {
+					if = { limit = { NOT = { has_idea = DHGE_v302_YUL_great_wall_bastion } } add_ideas = DHGE_v302_YUL_great_wall_bastion }
+					if = {
+						limit = { NOT = { has_country_flag = DHGE_v302_yul_fortified } 833 = { is_controlled_by = YUL } }
+						set_country_flag = DHGE_v302_yul_fortified
+						833 = {
+							add_building_construction = { type = bunker level = 4 province = 7659 instant_build = yes }
+							add_building_construction = { type = bunker level = 3 province = 10880 instant_build = yes }
+						}
+						add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 producer = YUL }
+						log = "DHGE_V302_YUL_BASTION_INIT state=833 date=[GetDateText]"
+					}
+				}
+			}
+
+			# v3.0.2 P0/P1: Immediate PRC (622 Shaanbei/Yan'an) Loess Plateau fortress guard (prevents 1939-08-20 early surrender)
+			if = {
+				limit = {
+					date < 1945.9.1
+					OR = {
+						AND = { ROOT = { original_tag = PRC } FROM = { OR = { original_tag = JAP is_subject_of = JAP } } }
+						AND = { FROM = { original_tag = PRC } ROOT = { OR = { original_tag = JAP is_subject_of = JAP } } }
+					}
+					PRC = { check_variable = { num_owned_states > 0 } }
+				}
+				PRC = {
+					if = { limit = { NOT = { has_idea = DHGE_v302_PRC_shaanbei_loess_fortress } } add_ideas = DHGE_v302_PRC_shaanbei_loess_fortress }
+					if = {
+						limit = { NOT = { has_country_flag = DHGE_v302_prc_fortified } 622 = { is_controlled_by = PRC } }
+						set_country_flag = DHGE_v302_prc_fortified
+						622 = {
+							add_building_construction = { type = bunker level = 4 province = 12356 instant_build = yes }
+							add_building_construction = { type = bunker level = 3 province = 1458 instant_build = yes }
+							add_building_construction = { type = bunker level = 3 province = 4939 instant_build = yes }
+							add_building_construction = { type = bunker level = 3 province = 5125 instant_build = yes }
+							add_building_construction = { type = bunker level = 3 province = 7314 instant_build = yes }
+							add_building_construction = { type = bunker level = 3 province = 8049 instant_build = yes }
+							add_building_construction = { type = bunker level = 3 province = 8152 instant_build = yes }
+							add_building_construction = { type = bunker level = 3 province = 10979 instant_build = yes }
+						}
+						log = "DHGE_V302_PRC_BASTION_INIT state=622 date=[GetDateText]"
+					}
+				}
+			}
 		}
 	}
 
@@ -303,7 +395,7 @@ on_actions = {
 									NOT = { country_exists = EHB }
 									NOT = { has_global_flag = DHGE_NCG_established }
 									NOT = { has_global_flag = DHGE_EHB_merged_into_NCG }
-									609 = { is_controlled_by_ROOT_or_ally = yes }
+									609 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 								}
 								country_event = { id = DHGE_china_collab.1 days = 2 }
 							}
@@ -320,13 +412,13 @@ on_actions = {
 								limit = {
 									OR = { has_war_with = CHI has_global_flag = CHI_Sino_Japanese_War has_global_flag = SJW_Japanese_Victory }
 								}
-								# SCG (611 Chanan)
+								# SCG (611 Chanan) — allowed even if MEN owns 611 prior to Mengjiang merger
 								if = {
 									limit = {
 										NOT = { has_global_flag = DHGE_SCG_established }
 										NOT = { has_global_flag = DHGE_mengjiang_united }
 										NOT = { country_exists = SCG }
-										611 = { is_controlled_by_ROOT_or_ally = yes NOT = { is_owned_by = MEN } }
+										611 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 									}
 									if = {
 										limit = { has_global_flag = DHGE_occ_611_ready }
@@ -334,13 +426,13 @@ on_actions = {
 									}
 									else = { set_global_flag = DHGE_occ_611_ready }
 								}
-								# NSG (825 Jinbei)
+								# NSG (825 Jinbei) — allowed even if MEN owns 825 prior to Mengjiang merger
 								if = {
 									limit = {
 										NOT = { has_global_flag = DHGE_NSG_established }
 										NOT = { has_global_flag = DHGE_mengjiang_united }
 										NOT = { country_exists = NSG }
-										825 = { is_controlled_by_ROOT_or_ally = yes NOT = { is_owned_by = MEN } }
+										825 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 									}
 									if = {
 										limit = { has_global_flag = DHGE_occ_825_ready }
@@ -354,9 +446,9 @@ on_actions = {
 										NOT = { has_global_flag = DHGE_MEN_league_established }
 										NOT = { has_global_flag = DHGE_mengjiang_united }
 										OR = {
-											827 = { is_controlled_by_ROOT_or_ally = yes }
-											612 = { is_controlled_by_ROOT_or_ally = yes }
-											826 = { is_controlled_by_ROOT_or_ally = yes }
+											827 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+											612 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+											826 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 										}
 									}
 									if = {
@@ -399,8 +491,8 @@ on_actions = {
 									limit = {
 										NOT = { has_global_flag = DHGE_v301_comm_beiping_tianjin }
 										OR = {
-											608 = { is_controlled_by_ROOT_or_ally = yes }
-											1559 = { is_controlled_by_ROOT_or_ally = yes }
+											608 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+											1559 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 										}
 									}
 									country_event = { id = DHGE_china_collab.20 days = 2 }
@@ -411,8 +503,8 @@ on_actions = {
 										NOT = { country_exists = NCG }
 										NOT = { country_exists = WJW }
 										NOT = { has_global_flag = DHGE_NCG_established }
-										608 = { is_controlled_by_ROOT_or_ally = yes }
-										1559 = { is_controlled_by_ROOT_or_ally = yes }
+										608 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+										1559 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 									}
 									if = {
 										limit = { has_global_flag = DHGE_occ_608_ready }
@@ -431,15 +523,14 @@ on_actions = {
 									}
 									country_event = { id = DHGE_china_collab.3 days = 3 }
 								}
-								# SDG (868 Shanghai)
+								# SDG (868 Shanghai) — allowed even if NRG exists (guarded against erasing 1-state NRG inside .10)
 								if = {
 									limit = {
 										NOT = { country_exists = SDG }
-										NOT = { country_exists = NRG }
 										NOT = { country_exists = WJW }
 										NOT = { has_global_flag = DHGE_SDG_established }
-										NOT = { has_global_flag = DHGE_NRG_established }
-										868 = { is_controlled_by_ROOT_or_ally = yes }
+										NOT = { has_global_flag = DHGE_SDG_merged_into_NRG }
+										868 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 									}
 									if = {
 										limit = { has_global_flag = DHGE_occ_868_ready }
@@ -447,15 +538,13 @@ on_actions = {
 									}
 									else = { set_global_flag = DHGE_occ_868_ready }
 								}
-								# NAC (613 Nanjing)
+								# NAC (613 Nanjing) — allowed even if NRG exists (guarded against erasing 1-state NRG inside .11)
 								if = {
 									limit = {
 										NOT = { country_exists = NAC }
-										NOT = { country_exists = NRG }
 										NOT = { country_exists = WJW }
 										NOT = { has_global_flag = DHGE_NAC_established }
-										NOT = { has_global_flag = DHGE_NRG_established }
-										613 = { is_controlled_by_ROOT_or_ally = yes }
+										613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 									}
 									if = {
 										limit = { has_global_flag = DHGE_occ_613_ready }
@@ -469,8 +558,8 @@ on_actions = {
 										NOT = { country_exists = NRG }
 										NOT = { country_exists = WJW }
 										NOT = { has_global_flag = DHGE_NRG_established }
-										613 = { is_controlled_by_ROOT_or_ally = yes }
-										868 = { is_controlled_by_ROOT_or_ally = yes }
+										613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+										868 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 										has_global_flag = DHGE_occ_613_ready
 										has_global_flag = DHGE_occ_868_ready
 									}
@@ -496,10 +585,10 @@ on_actions = {
 									limit = {
 										NOT = { country_exists = WJW }
 										NOT = { has_global_flag = DHGE_WJW_established }
-										613 = { is_controlled_by_ROOT_or_ally = yes }
+										613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 										OR = {
-											620 = { is_controlled_by_ROOT_or_ally = yes }
-											592 = { is_controlled_by_ROOT_or_ally = yes }
+											620 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+											592 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 											has_global_flag = SJW_Japanese_Victory
 											date > 1940.3.29
 										}
@@ -527,22 +616,26 @@ on_actions = {
 									}
 									WJW = { country_event = { id = DHGE_china_collab.15 days = 2 } }
 								}
-								# Regional Peace Maintenance Committees (Hangzhou 596, Wuhan 620, Guangzhou 592, Xiamen 1002)
+								# Regional Peace Maintenance Committees (Hangzhou 596, Wuhan 620, Guangzhou 592, Xiamen 1002, Taiyuan/Shanxi 615)
 								if = {
-									limit = { NOT = { has_global_flag = DHGE_v301_comm_hangzhou } 596 = { is_controlled_by_ROOT_or_ally = yes } }
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_hangzhou } 596 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 									country_event = { id = DHGE_china_collab.21 days = 4 }
 								}
 								if = {
-									limit = { NOT = { has_global_flag = DHGE_v301_comm_wuhan } 620 = { is_controlled_by_ROOT_or_ally = yes } }
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_wuhan } 620 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 									country_event = { id = DHGE_china_collab.22 days = 4 }
 								}
 								if = {
-									limit = { NOT = { has_global_flag = DHGE_v301_comm_guangzhou } 592 = { is_controlled_by_ROOT_or_ally = yes } }
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_guangzhou } 592 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 									country_event = { id = DHGE_china_collab.23 days = 4 }
 								}
 								if = {
-									limit = { NOT = { has_global_flag = DHGE_v301_comm_xiamen } 1002 = { is_controlled_by_ROOT_or_ally = yes } }
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_xiamen } 1002 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 									country_event = { id = DHGE_china_collab.24 days = 4 }
+								}
+								if = {
+									limit = { NOT = { has_global_flag = DHGE_v301_comm_taiyuan } 615 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+									country_event = { id = DHGE_china_collab.28 days = 4 }
 								}
 								# §4.5 Hundred Regiments / Behind-Lines Partisan Disruption
 								if = {
@@ -550,8 +643,8 @@ on_actions = {
 										date > 1940.8.1
 										NOT = { has_country_flag = DHGE_v301_hundred_regiments_cd }
 										OR = {
-											615 = { is_controlled_by_ROOT_or_ally = yes }
-											608 = { is_controlled_by_ROOT_or_ally = yes }
+											615 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+											608 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 										}
 										OR = {
 											check_variable = { DHGE_jap_china_resistance_lvl > 35 }
@@ -566,7 +659,7 @@ on_actions = {
 							if = {
 								limit = {
 									NOT = { has_global_flag = DHGE_v301_comm_phi_formed }
-									327 = { is_controlled_by_ROOT_or_ally = yes }
+									327 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 									OR = { has_war_with = USA has_war_with = PHI PHI = { is_subject_of = JAP } }
 								}
 								country_event = { id = DHGE_china_collab.25 days = 5 }
@@ -574,7 +667,7 @@ on_actions = {
 							if = {
 								limit = {
 									NOT = { has_global_flag = DHGE_v301_comm_brm_formed }
-									288 = { is_controlled_by_ROOT_or_ally = yes }
+									288 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 									OR = { has_war_with = ENG has_war_with = BRM BRM = { is_subject_of = JAP } }
 								}
 								country_event = { id = DHGE_china_collab.26 days = 5 }
@@ -584,8 +677,8 @@ on_actions = {
 									NOT = { has_global_flag = DHGE_v301_comm_vin_formed }
 									date > 1941.7.1
 									OR = {
-										671 = { is_controlled_by_ROOT_or_ally = yes }
-										286 = { is_controlled_by_ROOT_or_ally = yes }
+										671 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+										286 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 									}
 									OR = { has_war_with = USA has_war_with = ENG VIN = { is_subject_of = JAP } }
 								}
@@ -639,6 +732,358 @@ on_actions = {
 							set_temp_variable = { DHGE_v301_piv = 0 }
 							if = { limit = { OR = { has_global_flag = SJW_Japanese_Victory has_global_flag = DHGE_jap_post_china_pivot_ready } } set_temp_variable = { DHGE_v301_piv = 1 } }
 							log = "DHGE_TELEMETRY_JAP_PIVOT date=[GetDateText] pivot=[?DHGE_v301_piv|0] dock=[?num_of_naval_factories|0] mil=[?num_of_military_factories|0] divs=[?num_divisions|0] ships=[?num_ships|0] cv=[?num_ships_with_type@carrier|0] bb=[?num_ships_with_type@battleship|0] ca=[?num_ships_with_type@heavy_cruiser|0] cl=[?num_ships_with_type@light_cruiser|0] dd=[?num_ships_with_type@destroyer|0] sub=[?num_ships_with_type@submarine|0] planes=[?num_deployed_planes|0] fuel_r=[?fuel_ratio|2] coop=[?DHGE_jap_china_coop|0] res=[?DHGE_jap_china_resistance_lvl|0]"
+						}
+					}
+
+					#######################################
+					# G. v3.0.2 PRC / YUL / YUN / CHI Wartime Mountain Bastions (preserves PRC 24/42 AI cap)
+					#######################################
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_act2_active }
+							NOT = { has_global_flag = SJW_Japanese_Victory }
+							date > 1937.6.1
+							date < 1945.9.1
+						}
+						# PRC Yan'an / Shaanbei (622) fortress persistence
+						if = {
+							limit = {
+								PRC = { check_variable = { num_owned_states > 0 } has_war_with = JAP }
+								622 = { is_controlled_by = PRC }
+							}
+							PRC = {
+								if = { limit = { NOT = { has_idea = DHGE_v302_PRC_shaanbei_loess_fortress } } add_ideas = DHGE_v302_PRC_shaanbei_loess_fortress }
+								if = {
+									limit = { NOT = { has_country_flag = DHGE_v302_prc_fortified } }
+									set_country_flag = DHGE_v302_prc_fortified
+									622 = {
+										add_building_construction = { type = bunker level = 4 province = 12356 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 1458 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 4939 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 5125 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 7314 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 8049 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 8152 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 10979 instant_build = yes }
+									}
+									log = "DHGE_V302_PRC_BASTION_INIT state=622 date=[GetDateText]"
+								}
+								if = {
+									limit = { is_ai = yes num_divisions < 20 NOT = { has_country_flag = DHGE_v302_prc_emergency_rifles_cd } }
+									set_country_flag = { flag = DHGE_v302_prc_emergency_rifles_cd days = 180 value = 1 }
+									add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 producer = PRC }
+									add_manpower = 25000
+								}
+							}
+						}
+						# YUL Yulin (833) northern Shaanxi defense persistence
+						if = {
+							limit = {
+								YUL = { check_variable = { num_owned_states > 0 } has_war_with = JAP }
+								833 = { is_controlled_by = YUL }
+							}
+							YUL = {
+								if = { limit = { NOT = { has_idea = DHGE_v302_YUL_great_wall_bastion } } add_ideas = DHGE_v302_YUL_great_wall_bastion }
+								if = {
+									limit = { NOT = { has_country_flag = DHGE_v302_yul_fortified } }
+									set_country_flag = DHGE_v302_yul_fortified
+									833 = {
+										add_building_construction = { type = bunker level = 4 province = 7659 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 10880 instant_build = yes }
+									}
+									add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 producer = YUL }
+									log = "DHGE_V302_YUL_BASTION_INIT state=833 date=[GetDateText]"
+								}
+							}
+						}
+						# Post-1940 YUN Kunming (325) mountain bastion
+						if = {
+							limit = {
+								date > 1940.1.1
+								YUN = { check_variable = { num_owned_states > 0 } has_war_with = JAP }
+								OR = {
+									325 = { CONTROLLER = { OR = { tag = YUN is_in_faction_with = YUN } } }
+									747 = { CONTROLLER = { OR = { tag = YUN is_in_faction_with = YUN } } }
+								}
+							}
+							YUN = {
+								if = { limit = { NOT = { has_idea = DHGE_v302_YUN_kunming_plateau_bastion } } add_ideas = DHGE_v302_YUN_kunming_plateau_bastion }
+								if = {
+									limit = { NOT = { has_country_flag = DHGE_v302_yun_fortified } 325 = { is_controlled_by = YUN } }
+									set_country_flag = DHGE_v302_yun_fortified
+									325 = {
+										add_building_construction = { type = bunker level = 4 province = 7446 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 1319 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 10346 instant_build = yes }
+										add_building_construction = { type = bunker level = 3 province = 8023 instant_build = yes }
+									}
+									log = "DHGE_V302_YUN_BASTION_INIT state=325 date=[GetDateText]"
+								}
+							}
+						}
+						else_if = {
+							limit = { YUN = { has_idea = DHGE_v302_YUN_kunming_plateau_bastion } }
+							YUN = { remove_ideas = DHGE_v302_YUN_kunming_plateau_bastion }
+						}
+						# Post-1940 CHI Chongqing (605) / Chengdu (863) Three Gorges bastion
+						if = {
+							limit = {
+								date > 1940.1.1
+								CHI = { check_variable = { num_owned_states > 0 } has_war_with = JAP }
+								OR = {
+									605 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } }
+									863 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } }
+								}
+							}
+							CHI = {
+								if = { limit = { NOT = { has_idea = DHGE_v302_CHI_sichuan_gorge_bastion } } add_ideas = DHGE_v302_CHI_sichuan_gorge_bastion }
+								if = {
+									limit = { NOT = { has_country_flag = DHGE_v302_chi_sichuan_fortified } }
+									set_country_flag = DHGE_v302_chi_sichuan_fortified
+									if = {
+										limit = { 605 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } } }
+										605 = {
+											add_building_construction = { type = bunker level = 4 province = 6999 instant_build = yes }
+											add_building_construction = { type = bunker level = 3 province = 7948 instant_build = yes }
+											add_building_construction = { type = bunker level = 3 province = 11865 instant_build = yes }
+										}
+									}
+									if = {
+										limit = { 863 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } } }
+										863 = {
+											add_building_construction = { type = bunker level = 3 province = 4925 instant_build = yes }
+											add_building_construction = { type = bunker level = 3 province = 7240 instant_build = yes }
+											add_building_construction = { type = bunker level = 3 province = 12705 instant_build = yes }
+											add_building_construction = { type = bunker level = 2 province = 12141 instant_build = yes }
+										}
+									}
+									log = "DHGE_V302_CHI_BASTION_INIT state=605_863 date=[GetDateText]"
+								}
+							}
+						}
+						else_if = {
+							limit = { CHI = { has_idea = DHGE_v302_CHI_sichuan_gorge_bastion } }
+							CHI = { remove_ideas = DHGE_v302_CHI_sichuan_gorge_bastion }
+						}
+					}
+
+					#######################################
+					# H. v3.0.2 H2 New Fourth Army (新四军) Historical Event Dispatcher (1934-10..1945-09)
+					#######################################
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_act2_active }
+							PRC = { check_variable = { num_owned_states > 0 } }
+							date > 1934.10.10
+							date < 1945.9.2
+						}
+						# Stage 1: Oct 1934 Southern Eight-Province Three-Year Guerrilla War
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v302_n4a_southern_guerrillas_fired }
+								NOT = { has_global_flag = DHGE_v302_n4a_formed }
+								date < 1937.10.1
+								OR = {
+									NOT = { 862 = { is_owned_by = PRC } }
+									622 = { is_owned_by = PRC }
+									date > 1935.1.1
+								}
+							}
+							set_global_flag = DHGE_v302_n4a_southern_guerrillas_fired
+							PRC = { country_event = { id = DHGE_v302_n4a.1 days = 3 } }
+						}
+						# Stage 2: Oct 1937 Reorganization into the New Fourth Army (Ye Ting / Xiang Ying)
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v302_n4a_formed }
+								date > 1937.10.11
+								OR = {
+									PRC = { has_war_with = JAP }
+									has_global_flag = CHI_Sino_Japanese_War
+									PRC = { has_completed_focus = DHGE_PRC_new_fourth_army_south }
+								}
+							}
+							set_global_flag = DHGE_v302_n4a_formed
+							PRC = { country_event = { id = DHGE_v302_n4a.2 days = 2 } }
+						}
+						# Stage 3: 1938 Advance Behind Japanese Lines Along the Yangtze
+						if = {
+							limit = {
+								has_global_flag = DHGE_v302_n4a_formed
+								NOT = { has_global_flag = DHGE_v302_n4a_yangtze_advance_done }
+								date > 1938.3.20
+								PRC = { has_war_with = JAP }
+								OR = {
+									613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+									868 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+								}
+							}
+							set_global_flag = DHGE_v302_n4a_yangtze_advance_done
+							PRC = { country_event = { id = DHGE_v302_n4a.3 days = 4 } }
+						}
+						# Stage 4: Oct 1940 Battle of Huangqiao (Subei expansion)
+						if = {
+							limit = {
+								has_global_flag = DHGE_v302_n4a_formed
+								NOT = { has_global_flag = DHGE_v302_n4a_huangqiao_done }
+								date > 1940.10.3
+								PRC = { has_war_with = JAP }
+							}
+							set_global_flag = DHGE_v302_n4a_huangqiao_done
+							PRC = { country_event = { id = DHGE_v302_n4a.4 days = 3 } }
+						}
+						# Stage 5: Jan 1941 Southern Anhui (Wannan) Incident
+						if = {
+							limit = {
+								has_global_flag = DHGE_v302_n4a_formed
+								NOT = { has_global_flag = DHGE_v302_n4a_wannan_done }
+								date > 1941.1.5
+								PRC = { has_war_with = JAP }
+								CHI = { check_variable = { num_owned_states > 0 } }
+							}
+							set_global_flag = DHGE_v302_n4a_wannan_done
+							PRC = { country_event = { id = DHGE_v302_n4a.5 days = 2 } }
+						}
+						# Stage 6: Jan 1941 Safety Fallback for Yancheng HQ Reconstruction (Chen Yi / Liu Shaoqi)
+						if = {
+							limit = {
+								has_global_flag = DHGE_v302_n4a_wannan_done
+								NOT = { has_global_flag = DHGE_v302_n4a_rebuilt }
+								date > 1941.2.10
+								PRC = { has_war_with = JAP }
+							}
+							set_global_flag = DHGE_v302_n4a_rebuilt
+							PRC = { country_event = { id = DHGE_v302_n4a.6 days = 2 } }
+						}
+						# Stage 7: Periodic Behind-Lines Guerrilla Disruption vs JAP (1941-1945, 300d cooldown)
+						if = {
+							limit = {
+								has_global_flag = DHGE_v302_n4a_rebuilt
+								NOT = { has_global_flag = DHGE_v302_n4a_raid_cd }
+								date > 1941.6.1
+								PRC = { has_war_with = JAP }
+								OR = {
+									613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+									598 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+									606 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+									596 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+								}
+							}
+							set_global_flag = { flag = DHGE_v302_n4a_raid_cd days = 300 value = 1 }
+							PRC = { country_event = { id = DHGE_v302_n4a.7 days = 5 } }
+						}
+						# Stage 8: March 1944 Cheqiao Victory & Counter-Offensive Prep
+						if = {
+							limit = {
+								has_global_flag = DHGE_v302_n4a_rebuilt
+								NOT = { has_global_flag = DHGE_v302_n4a_cheqiao_done }
+								date > 1944.3.4
+								PRC = { has_war_with = JAP }
+							}
+							set_global_flag = DHGE_v302_n4a_cheqiao_done
+							PRC = { country_event = { id = DHGE_v302_n4a.9 days = 3 } }
+						}
+					}
+
+					#######################################
+					# I. v3.0.2 SIA Historical Alliance & Anti-Fratricide Monthly Safety Net
+					#######################################
+					if = {
+						limit = {
+							is_historical_focus_on = yes
+							NOT = { has_global_flag = DHGE_act2_active }
+							date > 1941.3.1
+							date < 1945.8.1
+							JAP = {
+								check_variable = { num_owned_states > 0 }
+								NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+								NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+							}
+							SIA = { is_ai = yes check_variable = { num_owned_states > 0 } }
+						}
+						# Pre-empt residual 1940 Franco-Thai wargoal against JAP-controlled VIN with non-aggression pacts
+						if = {
+							limit = {
+								VIN = { check_variable = { num_owned_states > 0 } OR = { is_subject_of = JAP is_in_faction_with = JAP } }
+								SIA = { NOT = { has_war_with = VIN } NOT = { has_non_aggression_pact_with = VIN } }
+							}
+							SIA = { diplomatic_relation = { country = VIN relation = non_aggression_pact active = yes } }
+						}
+						if = {
+							limit = {
+								SIA = { NOT = { has_war_with = JAP } NOT = { has_non_aggression_pact_with = JAP } }
+							}
+							SIA = { diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes } }
+						}
+						# If SIA somehow entered war against JAP/VIN, immediately terminate fratricidal war
+						if = {
+							limit = {
+								SIA = {
+									OR = {
+										has_war_with = JAP
+										AND = { has_war_with = VIN VIN = { OR = { is_subject_of = JAP is_in_faction_with = JAP } } }
+									}
+								}
+							}
+							SIA = {
+								if = { limit = { is_in_faction_with = ENG } leave_faction = yes }
+								if = { limit = { has_war_with = JAP } white_peace = JAP }
+								if = { limit = { has_war_with = VIN } white_peace = VIN }
+								every_enemy_country = {
+									limit = {
+										OR = {
+											is_subject_of = JAP
+											is_in_faction_with = JAP
+											original_tag = GER
+											is_in_faction_with = GER
+										}
+									}
+									white_peace = SIA
+								}
+								if = { limit = { NOT = { has_non_aggression_pact_with = JAP } NOT = { has_war_with = JAP } } diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes } }
+								if = { limit = { VIN = { exists = yes } NOT = { has_non_aggression_pact_with = VIN } NOT = { has_war_with = VIN } } diplomatic_relation = { country = VIN relation = non_aggression_pact active = yes } }
+							}
+							log = "DHGE_SIA_JAP_WAR_BLOCKED source=on_monthly date=[GetDateText]"
+						}
+						# Fallback: ensure Thai-Japanese Pact (1941-12-21) & War Entry vs ENG/USA (1942-01-25) fire if delayed
+						if = {
+							limit = {
+								date > 1941.12.20
+								JAP = { OR = { has_war_with = ENG has_war_with = USA has_war_with = MAL } }
+								SIA = { NOT = { has_war_with = JAP } NOT = { is_in_faction_with = ENG } NOT = { is_in_faction_with = USA } }
+							}
+							if = {
+								limit = { NOT = { has_global_flag = DHGE_sia_pact_signed } }
+								JAP = { country_event = { id = DHGE_jap_land.14 days = 1 } }
+							}
+							else_if = {
+								limit = {
+									date > 1942.1.24
+									SIA = { NOT = { has_war_with = ENG } NOT = { has_war_with = MAL } }
+									NOT = { has_global_flag = DHGE_sia_axis_entry_verified }
+								}
+								set_global_flag = DHGE_sia_axis_entry_verified
+								JAP = {
+									if = {
+										limit = { is_in_faction = no is_subject = no }
+										create_faction_from_template = faction_template_FACTION_Toa_Shin_Chitsujo
+									}
+									if = {
+										limit = { is_faction_leader = yes SIA = { NOT = { is_in_faction_with = JAP } } }
+										add_to_faction = SIA
+									}
+								}
+								SIA = {
+									if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
+									if = { limit = { JAP = { has_war_with = ENG } is_in_faction_with = JAP NOT = { has_war_with = ENG } } add_to_war = { targeted_alliance = JAP enemy = ENG hostility_reason = asked_to_join } }
+									else_if = { limit = { ENG = { exists = yes } NOT = { has_war_with = ENG } NOT = { is_in_faction_with = ENG } } log = "DHGE_WAR_DECL src=DHGE_v301_asia_on_actions.txt actor=[THIS.GetTag] target=ENG date=[GetDateText]" declare_war_on = { target = ENG type = annex_everything } }
+									if = { limit = { JAP = { has_war_with = MAL } is_in_faction_with = JAP NOT = { has_war_with = MAL } } add_to_war = { targeted_alliance = JAP enemy = MAL hostility_reason = asked_to_join } }
+									if = { limit = { JAP = { has_war_with = BRM } is_in_faction_with = JAP NOT = { has_war_with = BRM } } add_to_war = { targeted_alliance = JAP enemy = BRM hostility_reason = asked_to_join } }
+									if = { limit = { JAP = { has_war_with = USA } is_in_faction_with = JAP NOT = { has_war_with = USA } } add_to_war = { targeted_alliance = JAP enemy = USA hostility_reason = asked_to_join } }
+								}
+								JAP = { if = { limit = { NOT = { has_military_access_to = SIA } } diplomatic_relation = { country = SIA relation = military_access active = yes } } }
+								log = "DHGE_SIA_AXIS_ENTRY source=monthly_fallback date=[GetDateText]"
+							}
 						}
 					}
 				}

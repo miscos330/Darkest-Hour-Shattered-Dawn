@@ -12,11 +12,11 @@ on_actions = {
 	# Immediate activation on war declaration so opening-month shocks don't bypass monthly checks
 	on_war_relation_added = {
 		effect = {
-			# P1 #3: AOI Keren / Amba Alagi highland stand (1940-05 .. 1941-05)
+			# P1 #3: AOI Keren / Amba Alagi highland stand (1940-05 .. 1941-06; v3.0.2 wires orphaned DHGE_v221_eur.10 Askari garrison)
 			if = {
 				limit = {
 					date > 1940.5.1
-					date < 1941.5.1
+					date < 1941.6.1
 					OR = {
 						ROOT = { original_tag = AOI }
 						FROM = { original_tag = AOI }
@@ -25,25 +25,39 @@ on_actions = {
 						exists = yes
 						is_ai = yes
 						has_capitulated = no
-						NOT = { has_idea = DHGE_v241_AOI_keren_highland_stand }
 					}
 				}
 				AOI = {
-					add_ideas = DHGE_v241_AOI_keren_highland_stand
+					if = {
+						limit = {
+							date < 1941.1.1
+							NOT = { has_country_flag = DHGE_aoi_defense_activated }
+							num_divisions < 8
+						}
+						country_event = { id = DHGE_v221_eur.10 }
+					}
+					if = {
+						limit = { date < 1941.5.1 NOT = { has_idea = DHGE_v241_AOI_keren_highland_stand } }
+						add_ideas = DHGE_v241_AOI_keren_highland_stand
+						log = "DHGE_V241_AOI_STAND_ACTIVATED date=[GetDateText] divs=[?num_divisions|0]"
+					}
 					if = {
 						limit = { date < 1941.3.15 NOT = { has_idea = DHGE_v301_AOI_keren_bastion } }
 						add_ideas = DHGE_v301_AOI_keren_bastion
 					}
-					log = "DHGE_V241_AOI_STAND_ACTIVATED date=[GetDateText] divs=[?num_divisions|0]"
+					if = {
+						limit = { date < 1941.4.1 NOT = { has_idea = DHGE_v302_AOI_amba_alagi_hold } }
+						add_ideas = DHGE_v302_AOI_amba_alagi_hold
+					}
 				}
 			}
 
-			# P1 #3: Greece Pindus winter wall (1940-09 .. 1941-03-31, does not cancel on GER war-merge)
+			# P1 #3 (v3.0.2): Greece Pindus mountain wall vs ITA — stays up past 1941-04-01 UNTIL GER joins war!
 			if = {
 				limit = {
 					is_historical_focus_on = yes
 					date > 1940.9.1
-					date < 1941.4.1
+					date < 1941.10.1
 					OR = {
 						AND = {
 							ROOT = { original_tag = ITA }
@@ -58,16 +72,44 @@ on_actions = {
 						exists = yes
 						is_ai = yes
 						has_capitulated = no
-						NOT = { has_idea = DHGE_v241_GRE_pindus_winter_wall }
 					}
 				}
 				GRE = {
-					add_ideas = DHGE_v241_GRE_pindus_winter_wall
-					log = "DHGE_V241_GRE_PINDUS_WALL_ACTIVATED date=[GetDateText]"
+					if = {
+						limit = { date < 1941.4.1 NOT = { has_idea = DHGE_v241_GRE_pindus_winter_wall } }
+						add_ideas = DHGE_v241_GRE_pindus_winter_wall
+					}
+					if = {
+						limit = {
+							OR = {
+								NOT = { has_war_with = GER }
+								date < 1941.4.1
+							}
+							NOT = { has_idea = DHGE_v302_GRE_pindus_vs_ita_wall }
+						}
+						add_ideas = DHGE_v302_GRE_pindus_vs_ita_wall
+						log = "DHGE_V241_GRE_PINDUS_WALL_ACTIVATED date=[GetDateText]"
+					}
 				}
 			}
 
-			# P2 #10 (v2.5.1 -> v3.0.1): Second Italo-Ethiopian War highland resistance (1935-10 .. 1936-04-20, AI ETH only)
+			# P1 #3 (v3.0.2): Drop GRE vs-ITA Pindus wall the day GER directly joins the war (Apr 1941+ Operation Marita)
+			if = {
+				limit = {
+					date > 1941.3.31
+					OR = {
+						AND = { ROOT = { original_tag = GER } FROM = { original_tag = GRE } }
+						AND = { ROOT = { original_tag = GRE } FROM = { original_tag = GER } }
+					}
+					GRE = { has_idea = DHGE_v302_GRE_pindus_vs_ita_wall }
+				}
+				GRE = {
+					remove_ideas = DHGE_v302_GRE_pindus_vs_ita_wall
+					log = "DHGE_GRE_PINDUS_DROPPED_MARITA date=[GetDateText]"
+				}
+			}
+
+			# P2 #10 (v2.5.1 -> v3.0.2): Second Italo-Ethiopian War highland resistance (1935-10 .. 1936-04-20, target May 1936)
 			if = {
 				limit = {
 					is_historical_focus_on = yes
@@ -75,12 +117,12 @@ on_actions = {
 					date < 1936.4.20
 					OR = {
 						AND = {
-							ROOT = { original_tag = ITA }
+							ROOT = { OR = { original_tag = ITA original_tag = ERI original_tag = SOM } }
 							FROM = { original_tag = ETH }
 						}
 						AND = {
 							ROOT = { original_tag = ETH }
-							FROM = { original_tag = ITA }
+							FROM = { OR = { original_tag = ITA original_tag = ERI original_tag = SOM } }
 						}
 					}
 					ETH = {
@@ -92,11 +134,21 @@ on_actions = {
 				ETH = {
 					if = { limit = { date < 1936.4.1 NOT = { has_idea = DHGE_v251_ETH_highland_resistance } } add_ideas = DHGE_v251_ETH_highland_resistance }
 					if = { limit = { NOT = { has_idea = DHGE_v301_ETH_highland_fortitude } } add_ideas = DHGE_v301_ETH_highland_fortitude }
-					log = "DHGE_V251_ETH_STAND_ACTIVATED date=[GetDateText]"
+					if = {
+						limit = { date < 1936.3.21 NOT = { has_idea = DHGE_v302_ETH_abyssinian_escarpment } }
+						add_ideas = DHGE_v302_ETH_abyssinian_escarpment
+						log = "DHGE_V251_ETH_STAND_ACTIVATED date=[GetDateText]"
+					}
+				}
+				if = {
+					limit = { date < 1936.3.21 }
+					ITA = { if = { limit = { exists = yes is_ai = yes has_war_with = ETH NOT = { has_idea = DHGE_v302_ITA_eth_cautious_advance } } add_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+					ERI = { if = { limit = { exists = yes is_ai = yes has_war_with = ETH NOT = { has_idea = DHGE_v302_ITA_eth_cautious_advance } } add_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+					SOM = { if = { limit = { exists = yes is_ai = yes has_war_with = ETH NOT = { has_idea = DHGE_v302_ITA_eth_cautious_advance } } add_ideas = DHGE_v302_ITA_eth_cautious_advance } }
 				}
 			}
 
-			# P1 #4 (v2.5.1 -> v3.0.1): Spanish Civil War deepened 3-phase tempo brake (1936.7..1937.10..1938.10..1939.4)
+			# P1 #4 (v2.5.1 -> v3.0.2): Spanish Civil War deepened 3-phase tempo brake + Republican volunteer defense anchor + RIF brake
 			if = {
 				limit = {
 					date < 1937.10.1
@@ -111,8 +163,26 @@ on_actions = {
 					}
 					if = { limit = { NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive } } add_ideas = DHGE_v241_SCW_unplanned_offensive }
 					if = { limit = { NOT = { has_idea = DHGE_v301_SCW_phase1_brake } } add_ideas = DHGE_v301_SCW_phase1_brake }
+					if = {
+						limit = { NOT = { has_cosmetic_tag = SPN } NOT = { has_idea = DHGE_v302_SCW_rep_defensive_anchor } }
+						add_ideas = DHGE_v302_SCW_rep_defensive_anchor
+					}
 				}
+				set_global_flag = DHGE_v302_scw_p1_logged
 				log = "DHGE_V241_SCW_TEMPO_ACTIVATED date=[GetDateText] root=[ROOT.GetTag] from=[FROM.GetTag]"
+				log = "DHGE_SCW_PHASE phase=1 src=war_start date=[GetDateText] root=[ROOT.GetTag] from=[FROM.GetTag]"
+			}
+			# Apply SCW brake to Moroccan colonial tag RIF so its units do not bypass Nationalist tempo damping
+			if = {
+				limit = {
+					date < 1938.10.1
+					OR = {
+						AND = { ROOT = { original_tag = RIF } FROM = { original_tag = SPA } }
+						AND = { ROOT = { original_tag = SPA } FROM = { original_tag = RIF } }
+					}
+					RIF = { exists = yes is_ai = yes NOT = { has_idea = DHGE_v302_SCW_rif_brake } }
+				}
+				RIF = { add_ideas = DHGE_v302_SCW_rif_brake }
 			}
 
 			# P1 #9 (v3.0.1): Thailand homeland jungle defense + Malaya defensive cap so JAP captures Singapore (336)
@@ -202,7 +272,7 @@ on_actions = {
 		}
 	}
 
-	# Immediate SCW pacing cleanup on capitulation so winner (D01/SPN or SPA) sheds spirits on the exact day
+	# Immediate SCW & ETH pacing cleanup on capitulation so winners shed spirits on the exact day
 	on_capitulation = {
 		effect = {
 			if = {
@@ -220,7 +290,19 @@ on_actions = {
 					if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
 					if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
 					if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
+					if = { limit = { has_idea = DHGE_v302_SCW_rep_defensive_anchor } remove_ideas = DHGE_v302_SCW_rep_defensive_anchor }
+					if = { limit = { has_idea = DHGE_v302_SCW_rep_phase2_anchor } remove_ideas = DHGE_v302_SCW_rep_phase2_anchor }
+					if = { limit = { has_idea = DHGE_v302_SCW_emergency_hold } remove_ideas = DHGE_v302_SCW_emergency_hold }
 				}
+				RIF = {
+					if = { limit = { has_idea = DHGE_v302_SCW_rif_brake } remove_ideas = DHGE_v302_SCW_rif_brake }
+				}
+			}
+			if = {
+				limit = { ROOT = { original_tag = ETH } }
+				ITA = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+				ERI = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+				SOM = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
 			}
 		}
 	}
@@ -266,17 +348,38 @@ on_actions = {
 					add_ideas = DHGE_v251_ETH_highland_resistance
 				}
 				else_if = {
-					limit = { date > 1936.4.1 has_idea = DHGE_v251_ETH_highland_resistance }
+					limit = { date > 1936.3.31 has_idea = DHGE_v251_ETH_highland_resistance }
 					remove_ideas = DHGE_v251_ETH_highland_resistance
 				}
 				if = {
 					limit = { NOT = { has_idea = DHGE_v301_ETH_highland_fortitude } }
 					add_ideas = DHGE_v301_ETH_highland_fortitude
 				}
+				# v3.0.2: Strong highland defense through 1936.3.20, taper 1936.3.20..4.20, release for May 1936 fall
+				if = {
+					limit = { date < 1936.3.21 }
+					if = { limit = { NOT = { has_idea = DHGE_v302_ETH_abyssinian_escarpment } } add_ideas = DHGE_v302_ETH_abyssinian_escarpment }
+					if = { limit = { has_idea = DHGE_v302_ETH_spring_taper } remove_ideas = DHGE_v302_ETH_spring_taper }
+					ITA = { if = { limit = { exists = yes is_ai = yes has_war_with = ETH NOT = { has_idea = DHGE_v302_ITA_eth_cautious_advance } } add_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+					ERI = { if = { limit = { exists = yes is_ai = yes has_war_with = ETH NOT = { has_idea = DHGE_v302_ITA_eth_cautious_advance } } add_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+					SOM = { if = { limit = { exists = yes is_ai = yes has_war_with = ETH NOT = { has_idea = DHGE_v302_ITA_eth_cautious_advance } } add_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+				}
+				else = {
+					if = { limit = { has_idea = DHGE_v302_ETH_abyssinian_escarpment } remove_ideas = DHGE_v302_ETH_abyssinian_escarpment }
+					if = { limit = { NOT = { has_idea = DHGE_v302_ETH_spring_taper } } add_ideas = DHGE_v302_ETH_spring_taper }
+					ITA = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+					ERI = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+					SOM = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+				}
 			}
 			else = {
 				if = { limit = { has_idea = DHGE_v251_ETH_highland_resistance } remove_ideas = DHGE_v251_ETH_highland_resistance }
 				if = { limit = { has_idea = DHGE_v301_ETH_highland_fortitude } remove_ideas = DHGE_v301_ETH_highland_fortitude }
+				if = { limit = { has_idea = DHGE_v302_ETH_abyssinian_escarpment } remove_ideas = DHGE_v302_ETH_abyssinian_escarpment }
+				if = { limit = { has_idea = DHGE_v302_ETH_spring_taper } remove_ideas = DHGE_v302_ETH_spring_taper }
+				ITA = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+				ERI = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
+				SOM = { if = { limit = { has_idea = DHGE_v302_ITA_eth_cautious_advance } remove_ideas = DHGE_v302_ITA_eth_cautious_advance } }
 			}
 		}
 	}
@@ -288,24 +391,48 @@ on_actions = {
 					is_ai = yes
 					has_war = yes
 					date > 1940.5.1
-					date < 1941.5.1
+					date < 1941.6.1
 				}
 				if = {
-					limit = { NOT = { has_idea = DHGE_v241_AOI_keren_highland_stand } }
+					limit = {
+						date < 1941.1.1
+						NOT = { has_country_flag = DHGE_aoi_defense_activated }
+						num_divisions < 8
+					}
+					country_event = { id = DHGE_v221_eur.10 }
+				}
+				if = {
+					limit = { date < 1941.5.1 NOT = { has_idea = DHGE_v241_AOI_keren_highland_stand } }
 					add_ideas = DHGE_v241_AOI_keren_highland_stand
+				}
+				else_if = {
+					limit = { date > 1941.4.30 has_idea = DHGE_v241_AOI_keren_highland_stand }
+					remove_ideas = DHGE_v241_AOI_keren_highland_stand
 				}
 				if = {
 					limit = { date < 1941.3.15 NOT = { has_idea = DHGE_v301_AOI_keren_bastion } }
 					add_ideas = DHGE_v301_AOI_keren_bastion
 				}
 				else_if = {
-					limit = { date > 1941.3.15 has_idea = DHGE_v301_AOI_keren_bastion }
+					limit = { date > 1941.3.14 has_idea = DHGE_v301_AOI_keren_bastion }
 					remove_ideas = DHGE_v301_AOI_keren_bastion
+				}
+				if = {
+					limit = { date < 1941.4.1 }
+					if = { limit = { NOT = { has_idea = DHGE_v302_AOI_amba_alagi_hold } } add_ideas = DHGE_v302_AOI_amba_alagi_hold }
+					if = { limit = { has_idea = DHGE_v302_AOI_spring_taper } remove_ideas = DHGE_v302_AOI_spring_taper }
+				}
+				else = {
+					if = { limit = { has_idea = DHGE_v302_AOI_amba_alagi_hold } remove_ideas = DHGE_v302_AOI_amba_alagi_hold }
+					if = { limit = { NOT = { has_idea = DHGE_v302_AOI_spring_taper } } add_ideas = DHGE_v302_AOI_spring_taper }
 				}
 			}
 			else = {
 				if = { limit = { has_idea = DHGE_v241_AOI_keren_highland_stand } remove_ideas = DHGE_v241_AOI_keren_highland_stand }
 				if = { limit = { has_idea = DHGE_v301_AOI_keren_bastion } remove_ideas = DHGE_v301_AOI_keren_bastion }
+				if = { limit = { has_idea = DHGE_v302_AOI_amba_alagi_hold } remove_ideas = DHGE_v302_AOI_amba_alagi_hold }
+				if = { limit = { has_idea = DHGE_v302_AOI_spring_taper } remove_ideas = DHGE_v302_AOI_spring_taper }
+				if = { limit = { date > 1941.7.1 has_idea = DHGE_AOI_highland_bastion } remove_ideas = DHGE_AOI_highland_bastion }
 			}
 		}
 	}
@@ -318,16 +445,28 @@ on_actions = {
 					is_historical_focus_on = yes
 					has_war_with = ITA
 					date > 1940.9.1
-					date < 1941.4.1
+					date < 1941.10.1
+					OR = {
+						NOT = { has_war_with = GER }
+						date < 1941.4.1
+					}
 				}
 				if = {
-					limit = { NOT = { has_idea = DHGE_v241_GRE_pindus_winter_wall } }
+					limit = { date < 1941.4.1 NOT = { has_idea = DHGE_v241_GRE_pindus_winter_wall } }
 					add_ideas = DHGE_v241_GRE_pindus_winter_wall
 				}
+				else_if = {
+					limit = { date > 1941.3.31 has_idea = DHGE_v241_GRE_pindus_winter_wall }
+					remove_ideas = DHGE_v241_GRE_pindus_winter_wall
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_v302_GRE_pindus_vs_ita_wall } }
+					add_ideas = DHGE_v302_GRE_pindus_vs_ita_wall
+				}
 			}
-			else_if = {
-				limit = { has_idea = DHGE_v241_GRE_pindus_winter_wall }
-				remove_ideas = DHGE_v241_GRE_pindus_winter_wall
+			else = {
+				if = { limit = { has_idea = DHGE_v241_GRE_pindus_winter_wall } remove_ideas = DHGE_v241_GRE_pindus_winter_wall }
+				if = { limit = { has_idea = DHGE_v302_GRE_pindus_vs_ita_wall } remove_ideas = DHGE_v302_GRE_pindus_vs_ita_wall }
 			}
 		}
 	}
@@ -477,13 +616,15 @@ on_actions = {
 		}
 	}
 
-	# TAG-scoped monthly SCW 3-phase tempo lifecycle (replaces global on_monthly across all 408 tags!)
-	# Both SPA and dynamic tag D01/SPN exist for the entire duration of SCW; idea cancel blocks + on_capitulation handle war end.
+	# TAG-scoped monthly SCW 3-phase tempo lifecycle (v3.0.2: logs DHGE_SCW_PHASE 1/2/3, guards GER/ITA volunteer & RIF bypass)
 	on_monthly_SPA = {
 		effect = {
 			if = {
 				limit = {
-					has_global_flag = Spanish_Civil_War
+					OR = {
+						has_global_flag = Spanish_Civil_War
+						any_enemy_country = { original_tag = SPA }
+					}
 					NOT = { has_global_flag = DHGE_v251_scw_pacing_done }
 				}
 				if = {
@@ -495,7 +636,12 @@ on_actions = {
 					}
 					if = {
 						limit = { date < 1937.10.1 }
-						# Phase 1 (1936.7 - 1937.10): Deepened bilateral stalemate brake (AI only, v3.0.1)
+						# Phase 1 (1936.7 - 1937.10): Deepened bilateral stalemate brake + Rep volunteer anchor (AI only)
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_v302_scw_p1_logged } }
+							set_global_flag = DHGE_v302_scw_p1_logged
+							log = "DHGE_SCW_PHASE phase=1 date=[GetDateText] spa_sp=[?SPA.surrender_progress|3]"
+						}
 						every_country = {
 							limit = {
 								original_tag = SPA
@@ -504,19 +650,27 @@ on_actions = {
 							}
 							if = { limit = { NOT = { has_idea = DHGE_v241_SCW_unplanned_offensive } } add_ideas = DHGE_v241_SCW_unplanned_offensive }
 							if = { limit = { NOT = { has_idea = DHGE_v301_SCW_phase1_brake } } add_ideas = DHGE_v301_SCW_phase1_brake }
+							if = { limit = { NOT = { has_cosmetic_tag = SPN } NOT = { has_idea = DHGE_v302_SCW_rep_defensive_anchor } } add_ideas = DHGE_v302_SCW_rep_defensive_anchor }
+							if = { limit = { has_idea = DHGE_v302_SCW_rep_phase2_anchor } remove_ideas = DHGE_v302_SCW_rep_phase2_anchor }
 							if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
 							if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
 							if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
 							if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
+							if = { limit = { surrender_progress > 0.55 NOT = { has_idea = DHGE_v302_SCW_emergency_hold } } add_ideas = DHGE_v302_SCW_emergency_hold }
+							else_if = { limit = { surrender_progress < 0.45 has_idea = DHGE_v302_SCW_emergency_hold } remove_ideas = DHGE_v302_SCW_emergency_hold }
+						}
+						RIF = {
+							if = { limit = { exists = yes is_ai = yes any_enemy_country = { original_tag = SPA } NOT = { has_idea = DHGE_v302_SCW_rif_brake } } add_ideas = DHGE_v302_SCW_rif_brake }
 						}
 					}
 					else_if = {
 						limit = { date < 1938.10.1 }
-						# Phase 2 (1937.10 - 1938.10): Sustained attrition grind (AI only, v3.0.1)
+						# Phase 2 (1937.10 - 1938.10): Sustained attrition grind (Aragon / Ebro campaigns, AI only)
 						if = {
 							limit = { NOT = { has_global_flag = DHGE_v251_scw_p2_logged } }
 							set_global_flag = DHGE_v251_scw_p2_logged
 							log = "DHGE_V251_SCW_PHASE2 date=[GetDateText]"
+							log = "DHGE_SCW_PHASE phase=2 date=[GetDateText] spa_sp=[?SPA.surrender_progress|3]"
 						}
 						every_country = {
 							limit = {
@@ -526,10 +680,17 @@ on_actions = {
 							}
 							if = { limit = { has_idea = DHGE_v241_SCW_unplanned_offensive } remove_ideas = DHGE_v241_SCW_unplanned_offensive }
 							if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
+							if = { limit = { has_idea = DHGE_v302_SCW_rep_defensive_anchor } remove_ideas = DHGE_v302_SCW_rep_defensive_anchor }
 							if = { limit = { NOT = { has_idea = DHGE_v241_SCW_attrition_waning } } add_ideas = DHGE_v241_SCW_attrition_waning }
 							if = { limit = { NOT = { has_idea = DHGE_v301_SCW_phase2_grind } } add_ideas = DHGE_v301_SCW_phase2_grind }
+							if = { limit = { NOT = { has_cosmetic_tag = SPN } NOT = { has_idea = DHGE_v302_SCW_rep_phase2_anchor } } add_ideas = DHGE_v302_SCW_rep_phase2_anchor }
 							if = { limit = { has_idea = DHGE_v251_SCW_final_exhaustion } remove_ideas = DHGE_v251_SCW_final_exhaustion }
 							if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
+							if = { limit = { date < 1938.9.1 surrender_progress > 0.58 NOT = { has_idea = DHGE_v302_SCW_emergency_hold } } add_ideas = DHGE_v302_SCW_emergency_hold }
+							else_if = { limit = { has_idea = DHGE_v302_SCW_emergency_hold OR = { date > 1938.8.31 surrender_progress < 0.45 } } remove_ideas = DHGE_v302_SCW_emergency_hold }
+						}
+						RIF = {
+							if = { limit = { exists = yes is_ai = yes any_enemy_country = { original_tag = SPA } NOT = { has_idea = DHGE_v302_SCW_rif_brake } } add_ideas = DHGE_v302_SCW_rif_brake }
 						}
 					}
 					else_if = {
@@ -539,6 +700,7 @@ on_actions = {
 							limit = { NOT = { has_global_flag = DHGE_v251_scw_p3_logged } }
 							set_global_flag = DHGE_v251_scw_p3_logged
 							log = "DHGE_V251_SCW_PHASE3 date=[GetDateText]"
+							log = "DHGE_SCW_PHASE phase=3 date=[GetDateText] spa_sp=[?SPA.surrender_progress|3]"
 						}
 						every_country = {
 							limit = { original_tag = SPA }
@@ -546,6 +708,9 @@ on_actions = {
 							if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
 							if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
 							if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
+							if = { limit = { has_idea = DHGE_v302_SCW_rep_defensive_anchor } remove_ideas = DHGE_v302_SCW_rep_defensive_anchor }
+							if = { limit = { has_idea = DHGE_v302_SCW_rep_phase2_anchor } remove_ideas = DHGE_v302_SCW_rep_phase2_anchor }
+							if = { limit = { has_idea = DHGE_v302_SCW_emergency_hold } remove_ideas = DHGE_v302_SCW_emergency_hold }
 							if = {
 								limit = {
 									is_ai = yes
@@ -569,6 +734,9 @@ on_actions = {
 								if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
 							}
 						}
+						RIF = {
+							if = { limit = { has_idea = DHGE_v302_SCW_rif_brake } remove_ideas = DHGE_v302_SCW_rif_brake }
+						}
 					}
 					else = {
 						set_global_flag = DHGE_v251_scw_pacing_done
@@ -580,6 +748,12 @@ on_actions = {
 							if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
 							if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
 							if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
+							if = { limit = { has_idea = DHGE_v302_SCW_rep_defensive_anchor } remove_ideas = DHGE_v302_SCW_rep_defensive_anchor }
+							if = { limit = { has_idea = DHGE_v302_SCW_rep_phase2_anchor } remove_ideas = DHGE_v302_SCW_rep_phase2_anchor }
+							if = { limit = { has_idea = DHGE_v302_SCW_emergency_hold } remove_ideas = DHGE_v302_SCW_emergency_hold }
+						}
+						RIF = {
+							if = { limit = { has_idea = DHGE_v302_SCW_rif_brake } remove_ideas = DHGE_v302_SCW_rif_brake }
 						}
 					}
 				}
@@ -593,6 +767,12 @@ on_actions = {
 						if = { limit = { has_idea = DHGE_v301_SCW_phase1_brake } remove_ideas = DHGE_v301_SCW_phase1_brake }
 						if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
 						if = { limit = { has_idea = DHGE_v301_SCW_phase3_nat_push } remove_ideas = DHGE_v301_SCW_phase3_nat_push }
+						if = { limit = { has_idea = DHGE_v302_SCW_rep_defensive_anchor } remove_ideas = DHGE_v302_SCW_rep_defensive_anchor }
+						if = { limit = { has_idea = DHGE_v302_SCW_rep_phase2_anchor } remove_ideas = DHGE_v302_SCW_rep_phase2_anchor }
+						if = { limit = { has_idea = DHGE_v302_SCW_emergency_hold } remove_ideas = DHGE_v302_SCW_emergency_hold }
+					}
+					RIF = {
+						if = { limit = { has_idea = DHGE_v302_SCW_rif_brake } remove_ideas = DHGE_v302_SCW_rif_brake }
 					}
 				}
 			}

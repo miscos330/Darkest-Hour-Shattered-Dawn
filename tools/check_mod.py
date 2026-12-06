@@ -962,6 +962,19 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             return True
         if any(stem.startswith(f"{t}_") for t in overlay_tags_lower):
             return True
+    elif rel_l.startswith("gfx/leaders/") and fname.endswith(".png"):
+        stem = fname[:-4]
+        if stem in (
+            # v3.0.2: 7 Wikimedia Commons public-domain historical colonial governor portraits (0/7 in base DH v202_raw)
+            "sud_john_maffey",
+            "sud_stewart_symes",
+            "pal_arthur_wauchope",
+            "nga_donald_cameron",
+            "rif_luciano_lopez_ferrer",
+            "rif_juan_moles",
+            "aof_jules_brevie",
+        ):
+            return True
     return False
 
 
@@ -2266,7 +2279,7 @@ def check_mod(
     #   (2) [sgui-dirty-guard]: interactive player_context scripted_guis with dirty=<var> must mutate <var> in effects
     #   (3) [frontend-weblink-guard]: zero DH Fandom Wiki / DH social web_links in interface/*.gui
     #   (4) [icon-flat-guard]: every mod/gfx/interface/ideas/DHGE_idea_*.png must have >= 900 unique RGB colors
-    #   (5) [loc-stale-guard]: zero DHSD / bare v2.0 / legacy v3.0(.x!=1) / 10 Majors / 164 国策 stale text in mod/localisation/
+    #   (5) [loc-stale-guard]: zero DHSD / bare v2.0 / legacy v3.0(.x!=2) / 10 Majors / 164 国策 stale text in mod/localisation/
     if ai_tpl_dir.is_dir():
         dh_tpl_dir = dh_dir / "common" / "ai_templates"
         for tpl_fp in sorted(ai_tpl_dir.glob("*.txt")):
@@ -2403,7 +2416,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?!\.1\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?!\.2\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -3533,6 +3546,9 @@ def check_mod(
     errors.extend(check_topbar_deadzone_guard(mod_dir))
     errors.extend(check_focus_year_gate_guard(mod_dir))
 
+    # 8g-14. [v3.0.2 live-fix regression AST guard]
+    errors.extend(check_on_monthly_no_root_or_ally_inside_tag(mod_dir))
+
     return {
         "ok": len(errors) == 0,
         "errors": errors,
@@ -3702,7 +3718,7 @@ def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
                 _walk(node.value, rel)
 
     seen_fps: set[Path] = set()
-    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt", "DHGE_v300_*.txt", "DHGE_v301_*.txt"):
+    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt", "DHGE_v300_*.txt", "DHGE_v301_*.txt", "DHGE_v302_*.txt"):
         for fp in sorted(oa_dir.glob(pat)):
             if fp in seen_fps:
                 continue
@@ -4077,6 +4093,46 @@ def check_focus_year_gate_guard(mod_dir: Path) -> list[str]:
 
     for fp in sorted(nf_dir.glob("DHGE_*.txt")):
         _walk(parse_file(fp), rel_posix(fp, mod_dir))
+    return errors
+
+
+_ON_ACTION_TAG_SCOPE_RE = re.compile(r"^[A-Z][A-Z0-9]{2}$")
+_ON_ACTION_BOOL_KEYWORDS = frozenset({"NOT", "AND", "OR"})
+
+
+def check_on_monthly_no_root_or_ally_inside_tag(mod_dir: Path) -> list[str]:
+    """[v3.0.2] Flag `is_controlled_by_ROOT_or_ally` inside any singleton TAG = { ... } block
+    under `on_monthly` / `on_peace` in `mod/common/on_actions/*.txt` (ROOT is arbitrary in global
+    on_actions, NOT the enclosing TAG, causing silent trigger failure such as v3.0.1 Collab=0).
+    """
+    errors: list[str] = []
+    oa_dir = mod_dir / "common" / "on_actions"
+    if not oa_dir.is_dir():
+        return errors
+
+    def _walk(nodes: list, rel: str, in_hook: str | None, tag_scope: str | None) -> None:
+        for n in nodes:
+            key = str(n.key or "")
+            if in_hook is None:
+                if key == "on_actions" and isinstance(n.value, list):
+                    _walk(n.value, rel, None, None)
+                elif key in ("on_monthly", "on_peace") and isinstance(n.value, list):
+                    _walk(n.value, rel, key, None)
+                continue
+            if tag_scope is not None and key == "is_controlled_by_ROOT_or_ally":
+                errors.append(
+                    f"[on-monthly-no-root-or-ally-inside-tag] {rel}:{n.line}: "
+                    f"forbidden is_controlled_by_ROOT_or_ally inside {in_hook} -> {tag_scope} = {{ ... }}; "
+                    "use explicit CONTROLLER = { ... } check"
+                )
+            if isinstance(n.value, list):
+                next_tag = tag_scope
+                if _ON_ACTION_TAG_SCOPE_RE.match(key) and key not in _ON_ACTION_BOOL_KEYWORDS:
+                    next_tag = key
+                _walk(n.value, rel, in_hook, next_tag)
+
+    for fp in sorted(oa_dir.glob("*.txt")):
+        _walk(parse_file(fp), rel_posix(fp, mod_dir), None, None)
     return errors
 
 

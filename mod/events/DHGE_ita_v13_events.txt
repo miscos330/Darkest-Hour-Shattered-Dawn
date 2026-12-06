@@ -1279,7 +1279,47 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = DHGE_ita_v13.89.a
-		if = { limit = { controls_state = 159 controls_state = 2 } start_civil_war = { ideology = fascist size = 0.42 states = { 158 159 160 161 736 856 857 } } random_other_country = { limit = { original_tag = ITA has_government = fascist } set_cosmetic_tag = RSI } } add_war_support = 0.10
+		if = {
+			limit = { controls_state = 159 controls_state = 2 }
+			start_civil_war = { ideology = fascist size = 0.42 states = { 158 159 160 161 736 856 857 } }
+			random_other_country = {
+				limit = { original_tag = ITA has_government = fascist }
+				set_cosmetic_tag = RSI
+				set_country_flag = DHGE_ITA_rsi_active
+				if = {
+					limit = {
+						GER = { exists = yes is_faction_leader = yes NOT = { has_war_with = PREV } }
+						NOT = { is_in_faction = yes }
+					}
+					GER = { add_to_faction = PREV }
+				}
+				# Ensure RSI stays at war with Western Allies alongside Germany
+				if = {
+					limit = { ENG = { exists = yes has_war_with = GER } NOT = { has_war_with = ENG } }
+					add_to_war = { targeted_alliance = GER enemy = ENG hostility_reason = asked_to_join }
+				}
+				if = {
+					limit = { USA = { exists = yes has_war_with = GER } NOT = { has_war_with = USA } }
+					add_to_war = { targeted_alliance = GER enemy = USA hostility_reason = asked_to_join }
+				}
+			}
+		}
+		# Re-confirm Kingdom of Italy (ITA) stays at peace with Allies after civil war split
+		if = {
+			limit = { has_country_flag = DHGE_ITA_act3_armistice_signed NOT = { is_in_faction_with = GER } }
+			every_enemy_country = {
+				limit = {
+					NOT = { tag = GER }
+					NOT = { is_in_faction_with = GER }
+					NOT = { is_subject_of = GER }
+					NOT = { original_tag = ITA }
+				}
+				ROOT = { white_peace = PREV }
+			}
+			if = { limit = { has_war_with = ENG NOT = { ENG = { is_in_faction_with = GER } } } white_peace = ENG }
+			if = { limit = { has_war_with = USA NOT = { USA = { is_in_faction_with = GER } } } white_peace = USA }
+		}
+		add_war_support = 0.10
 		ai_chance = { factor = 75 }
 	}
 	option = {
@@ -1297,12 +1337,79 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = DHGE_ita_v13.90.a
-		add_political_power = 40 army_experience = 20 if = { limit = { country_exists = ITA NOT = { has_war_with = ITA } } log = "DHGE_WAR_DECL src=DHGE_ita_v13.90 actor=[ROOT.GetTag] target=ITA date=[GetDateText]" declare_war_on = { target = ITA type = annex_everything } }
+		add_political_power = 40
+		army_experience = 20
+		if = {
+			limit = { country_exists = ITA }
+			# v3.0.2 P1 §3.9: Re-enforce clean Allied white peace for ITA & co-belligerency vs GER/RSI
+			ITA = {
+				if = { limit = { is_in_faction_with = ROOT } leave_faction = yes }
+				every_enemy_country = {
+					limit = {
+						NOT = { tag = ROOT }
+						NOT = { is_in_faction_with = ROOT }
+						NOT = { is_subject_of = ROOT }
+						NOT = { original_tag = ITA }
+					}
+					ITA = { white_peace = PREV }
+				}
+				if = { limit = { has_war_with = ENG NOT = { ENG = { is_in_faction_with = ROOT } } } white_peace = ENG }
+				if = { limit = { has_war_with = USA NOT = { USA = { is_in_faction_with = ROOT } } } white_peace = USA }
+				if = {
+					limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+					give_military_access = ENG
+					ENG = { give_military_access = ITA }
+				}
+				if = {
+					limit = { country_exists = USA NOT = { has_war_with = USA } }
+					give_military_access = USA
+					USA = { give_military_access = ITA }
+				}
+			}
+			if = {
+				limit = { NOT = { has_war_with = ITA } }
+				log = "DHGE_WAR_DECL src=DHGE_ita_v13.90 actor=[ROOT.GetTag] target=ITA date=[GetDateText]"
+				declare_war_on = { target = ITA type = annex_everything }
+			}
+			ITA = {
+				set_temp_variable = { DHGE_ita_eng_war = 0 }
+				if = { limit = { has_war_with = ENG } set_temp_variable = { DHGE_ita_eng_war = 1 } }
+				set_temp_variable = { DHGE_ita_usa_war = 0 }
+				if = { limit = { has_war_with = USA } set_temp_variable = { DHGE_ita_usa_war = 1 } }
+				set_temp_variable = { DHGE_ita_ger_war = 0 }
+				if = { limit = { has_war_with = GER } set_temp_variable = { DHGE_ita_ger_war = 1 } }
+				log = "DHGE_ITA_ARMISTICE stage=ev90 eng_war=[?DHGE_ita_eng_war|0] usa_war=[?DHGE_ita_usa_war|0] ger_war=[?DHGE_ita_ger_war|0] date=[GetDateText]"
+			}
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_se_48_fired } }
+				DHGE_fire_super_event_48 = yes
+			}
+		}
 		ai_chance = { factor = 95 modifier = { factor = 0 is_historical_focus_on = yes date < 1942.1.1 } }
 	}
 	option = {
 		name = DHGE_ita_v13.90.b
 		add_political_power = -25 add_manpower = 40000
+		if = {
+			limit = { country_exists = ITA }
+			ITA = {
+				if = { limit = { is_in_faction_with = ROOT } leave_faction = yes }
+				every_enemy_country = {
+					limit = {
+						NOT = { tag = ROOT }
+						NOT = { is_in_faction_with = ROOT }
+						NOT = { is_subject_of = ROOT }
+						NOT = { original_tag = ITA }
+					}
+					ITA = { white_peace = PREV }
+				}
+				if = { limit = { has_war_with = ENG NOT = { ENG = { is_in_faction_with = ROOT } } } white_peace = ENG }
+				if = { limit = { has_war_with = USA NOT = { USA = { is_in_faction_with = ROOT } } } white_peace = USA }
+				set_temp_variable = { DHGE_ita_eng_war = 0 }
+				if = { limit = { has_war_with = ENG } set_temp_variable = { DHGE_ita_eng_war = 1 } }
+				log = "DHGE_ITA_ARMISTICE stage=ev90_peace eng_war=[?DHGE_ita_eng_war|0] date=[GetDateText]"
+			}
+		}
 		ai_chance = { factor = 5 }
 	}
 }

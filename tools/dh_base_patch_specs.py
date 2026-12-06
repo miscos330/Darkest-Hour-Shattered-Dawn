@@ -6690,6 +6690,39 @@ V301_COLONIAL_GOVERNORS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "DHGE_v301_ERI_Emilio_De_Bono",
         ),
     ),
+    # v3.0.2 extension: 8 historical colonial governors across 4 base-only tags
+    (
+        "history/countries/SUD - Sudan.txt",
+        "# Characters\n#######################",
+        (
+            "DHGE_v302_SUD_John_Maffey",
+            "DHGE_v302_SUD_Stewart_Symes",
+        ),
+    ),
+    (
+        "history/countries/PAL - Palestine.txt",
+        "# Characters\n#######################",
+        (
+            "DHGE_v302_PAL_Arthur_Wauchope",
+            "DHGE_v302_PAL_Harold_MacMichael",
+        ),
+    ),
+    (
+        "history/countries/NGA - Nigeria.txt",
+        "# Characters\n#######################",
+        (
+            "DHGE_v302_NGA_Donald_Cameron",
+            "DHGE_v302_NGA_Bernard_Bourdillon",
+        ),
+    ),
+    (
+        "history/countries/RIF - Rif.txt",
+        "# Characters\n#######################",
+        (
+            "DHGE_v302_RIF_Luciano_Lopez_Ferrer",
+            "DHGE_v302_RIF_Juan_Moles",
+        ),
+    ),
 )
 
 V301_GOV_PATCH_MARKER = "# [Shattered Dawn v3.0.1 Patch 36] 1933-1935 Italian Colonial Governors"
@@ -6979,13 +7012,67 @@ def _patch_v301_spy_collab_ai(out_mod: Path) -> int:
                 "\t\t\tif = {\n"
                 "\t\t\t\tlimit = { check_expr = { value = v greater_than = 0 } }\n"
                 "\t\t\t\tset_variable = { generic_operation_type_to_run = operation_types^i } # used in ai strat generic_operation_ai\n"
-                '\t\t\t\tlog = "DHGE_TELEMETRY_OPS actor=[THIS.GetTag] target=[?generic_operation_target.GetTag] op=[?generic_operation_type_to_run.GetTokenKey] ops=[?num_of_operatives|0] date=[GetDateText]"\n'
+                "\t\t\t\tif = {\n"
+                "\t\t\t\t\tlimit = {\n"
+                "\t\t\t\t\t\tNOT = { has_country_flag = DHGE_ops_log_cd }\n"
+                "\t\t\t\t\t\tOR = {\n"
+                "\t\t\t\t\t\t\toriginal_tag = GER\n"
+                "\t\t\t\t\t\t\toriginal_tag = SOV\n"
+                "\t\t\t\t\t\t\toriginal_tag = ENG\n"
+                "\t\t\t\t\t\t\toriginal_tag = USA\n"
+                "\t\t\t\t\t\t\toriginal_tag = JAP\n"
+                "\t\t\t\t\t\t\toriginal_tag = ITA\n"
+                "\t\t\t\t\t\t\toriginal_tag = FRA\n"
+                "\t\t\t\t\t\t}\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t\tset_country_flag = { flag = DHGE_ops_log_cd value = 1 days = 90 }\n"
+                '\t\t\t\t\tlog = "DHGE_TELEMETRY_OPS actor=[THIS.GetTag] target=[?generic_operation_target.GetTag] op=[?generic_operation_type_to_run.GetTokenKey] ops=[?num_of_operatives|0] date=[GetDateText]"\n'
+                "\t\t\t\t}\n"
                 "\t\t\t}"
             )
             if anchor_sel in text and anchor_log in text:
                 new_text = text.replace(anchor_sel, inject_sel, 1).replace(anchor_log, inject_log, 1)
                 assert _check_braces_balanced(new_text), "[Patch 38] operation_strat_effects.txt brace balance failed"
                 _write_text_meta(eff_fp, new_text, force_bom=False, nl=nl)
+                changed += 1
+        elif "DHGE_ops_log_cd" not in text:
+            # v3.0.2 --preserve-base upgrade: throttle legacy unthrottled DHGE_TELEMETRY_OPS line
+            legacy_log = (
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = { check_expr = { value = v greater_than = 0 } }\n"
+                "\t\t\t\tset_variable = { generic_operation_type_to_run = operation_types^i } # used in ai strat generic_operation_ai\n"
+                '\t\t\t\tlog = "DHGE_TELEMETRY_OPS actor=[THIS.GetTag] target=[?generic_operation_target.GetTag] op=[?generic_operation_type_to_run.GetTokenKey] ops=[?num_of_operatives|0] date=[GetDateText]"\n'
+                "\t\t\t}"
+            )
+            throttled_log = (
+                "\t\t\tif = {\n"
+                "\t\t\t\tlimit = { check_expr = { value = v greater_than = 0 } }\n"
+                "\t\t\t\tset_variable = { generic_operation_type_to_run = operation_types^i } # used in ai strat generic_operation_ai\n"
+                "\t\t\t\tif = {\n"
+                "\t\t\t\t\tlimit = {\n"
+                "\t\t\t\t\t\tNOT = { has_country_flag = DHGE_ops_log_cd }\n"
+                "\t\t\t\t\t\tOR = {\n"
+                "\t\t\t\t\t\t\toriginal_tag = GER\n"
+                "\t\t\t\t\t\t\toriginal_tag = SOV\n"
+                "\t\t\t\t\t\t\toriginal_tag = ENG\n"
+                "\t\t\t\t\t\t\toriginal_tag = USA\n"
+                "\t\t\t\t\t\t\toriginal_tag = JAP\n"
+                "\t\t\t\t\t\t\toriginal_tag = ITA\n"
+                "\t\t\t\t\t\t\toriginal_tag = FRA\n"
+                "\t\t\t\t\t\t}\n"
+                "\t\t\t\t\t}\n"
+                "\t\t\t\t\tset_country_flag = { flag = DHGE_ops_log_cd value = 1 days = 90 }\n"
+                '\t\t\t\t\tlog = "DHGE_TELEMETRY_OPS actor=[THIS.GetTag] target=[?generic_operation_target.GetTag] op=[?generic_operation_type_to_run.GetTokenKey] ops=[?num_of_operatives|0] date=[GetDateText]"\n'
+                "\t\t\t\t}\n"
+                "\t\t\t}"
+            )
+            if legacy_log in text:
+                new_text = text.replace(legacy_log, throttled_log, 1)
+                assert _check_braces_balanced(new_text), "[Patch 38] operation_strat_effects.txt throttle brace balance failed"
+                _write_text_meta(eff_fp, new_text, force_bom=False, nl=nl)
+                changed += 1
+            elif has_bom:
+                _write_text_meta(eff_fp, text, force_bom=False, nl=nl)
                 changed += 1
         elif has_bom:
             _write_text_meta(eff_fp, text, force_bom=False, nl=nl)
@@ -6994,6 +7081,30 @@ def _patch_v301_spy_collab_ai(out_mod: Path) -> int:
     strat_fp = out_mod / "common/ai_strategy/_Operation_Strategies.txt"
     if strat_fp.is_file():
         text, has_bom, nl = _read_text_meta(strat_fp)
+        legacy_missions = (
+            "\tai_strategy = {\n"
+            "\t\ttype = operative_mission\n"
+            "\t\tmission = boost_ideology\n"
+            "\t\tvalue = 60\n"
+            "\t}\n"
+            "\tai_strategy = {\n"
+            "\t\ttype = operative_mission\n"
+            "\t\tmission = propaganda\n"
+            "\t\tvalue = 80\n"
+            "\t}\n"
+        )
+        valid_missions = (
+            "\tai_strategy = {\n"
+            "\t\ttype = operative_mission\n"
+            "\t\tmission = quiet_network\n"
+            "\t\tvalue = 60\n"
+            "\t}\n"
+            "\tai_strategy = {\n"
+            "\t\ttype = operative_mission\n"
+            "\t\tmission = control_trade\n"
+            "\t\tvalue = 80\n"
+            "\t}\n"
+        )
         if V301_SPY_OPS_MARKER_STRAT not in text and "DHGE_v301_major_prewar_operative_missions" not in text:
             anchor_m = (
                 "#\tai_strategy = {\n#\t\ttype = operative_mission\n#\t\tmission = boost_ideology\n#\t\tvalue = 100\n#\t}\n"
@@ -7012,21 +7123,18 @@ def _patch_v301_spy_collab_ai(out_mod: Path) -> int:
                     "\t\tdate > 1936.1.1\n"
                     "\t}\n"
                     "\tabort_when_not_enabled = yes\n"
-                    "\tai_strategy = {\n"
-                    "\t\ttype = operative_mission\n"
-                    "\t\tmission = boost_ideology\n"
-                    "\t\tvalue = 60\n"
-                    "\t}\n"
-                    "\tai_strategy = {\n"
-                    "\t\ttype = operative_mission\n"
-                    "\t\tmission = propaganda\n"
-                    "\t\tvalue = 80\n"
-                    "\t}\n"
-                    "}\n"
+                    + valid_missions
+                    + "}\n"
                 )
                 assert _check_braces_balanced(new_text), "[Patch 38] _Operation_Strategies.txt brace balance failed"
                 _write_text_meta(strat_fp, new_text, force_bom=False, nl=nl)
                 changed += 1
+        elif legacy_missions in text:
+            # v3.0.2 --preserve-base upgrade: replace invalid script_enum_operative_mission_type values
+            new_text = text.replace(legacy_missions, valid_missions, 1)
+            assert _check_braces_balanced(new_text), "[Patch 38] _Operation_Strategies.txt upgrade brace balance failed"
+            _write_text_meta(strat_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
         elif has_bom:
             _write_text_meta(strat_fp, text, force_bom=False, nl=nl)
             changed += 1
@@ -7065,6 +7173,8 @@ def _verify_v301_spy_collab_ai(out_mod: Path) -> list[str]:
                         errs.append(f"[Patch 38] operation_strat_effects.txt missing token:{tok}")
                 if "DHGE_TELEMETRY_OPS" not in nc:
                     errs.append("[Patch 38] operation_strat_effects.txt missing DHGE_TELEMETRY_OPS telemetry log")
+                if "DHGE_ops_log_cd" not in nc:
+                    errs.append("[Patch 38] operation_strat_effects.txt missing DHGE_ops_log_cd 90d throttle")
 
     strat_fp = out_mod / "common/ai_strategy/_Operation_Strategies.txt"
     if strat_fp.is_file():
@@ -7077,6 +7187,10 @@ def _verify_v301_spy_collab_ai(out_mod: Path) -> list[str]:
             nc = _strip_comments(text)
             if "enable_operative_missions" in nc and "DHGE_v301_major_prewar_operative_missions" not in nc:
                 errs.append("[Patch 38] _Operation_Strategies.txt missing DHGE_v301_major_prewar_operative_missions")
+            if "mission = boost_ideology" in nc:
+                errs.append("[Patch 38] _Operation_Strategies.txt still contains invalid mission = boost_ideology")
+            if "mission = propaganda" in nc:
+                errs.append("[Patch 38] _Operation_Strategies.txt still contains invalid mission = propaganda")
 
     tok_fp = out_mod / "common/synchronized_dynamic_tokens/DH_tokens.txt"
     if tok_fp.is_file():
@@ -7289,11 +7403,2097 @@ def _verify_v301_bul_coup_guard(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 42 (v3.0.2): events/SOV_events.txt
+#   (a) SOV_Generals_Promotions.1..11: original_tag = SOV -> tag = SOV so dynamic
+#       collab/civil-war tag D04 cannot steal fire_only_once & emit 32 scope errors.
+#   (b) SOV_Generals_Promotions.7: guard Rokossovsky flag with has_character.
+#   (c) SOV_Nuclear_Bomb.2: mark state 1785 (Semipalatinsk) nuclear_test_site.
+# ---------------------------------------------------------------------------
+def _patch_named_block(text: str, header_pattern: str, transform) -> str:
+    m = re.search(header_pattern, text, re.M)
+    if not m:
+        return text
+    brace = text.find("{", m.start())
+    if brace < 0:
+        return text
+    end = _find_matching_brace(text, brace)
+    if end < 0:
+        return text
+    old_blk = text[m.start() : end + 1]
+    new_blk = transform(old_blk)
+    if new_blk == old_blk:
+        return text
+    return text[: m.start()] + new_blk + text[end + 1 :]
+
+
+def _patch_v302_sov_events_and_nuke_test(out_mod: Path) -> int:
+    fp = out_mod / "events/SOV_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+
+    for idx in range(1, 12):
+        pat = rf"^country_event\s*=\s*\{{\s*\n\s*id\s*=\s*SOV_Generals_Promotions\.{idx}\b"
+
+        def _fix_promo(blk: str) -> str:
+            return re.sub(r"(?m)^(\s*)original_tag\s*=\s*SOV\b", r"\1tag = SOV", blk, count=1)
+
+        new_text = _patch_named_block(new_text, pat, _fix_promo)
+
+    roko_old = (
+        "\t\t\tSOV_Konstantin_Rokossovsky = {\n"
+        "\t\t\t\tset_character_flag = corps_commander_unlocked\n"
+        "\t\t\t}"
+    )
+    roko_new = (
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = { has_character = SOV_Konstantin_Rokossovsky }\n"
+        "\t\t\t\tSOV_Konstantin_Rokossovsky = {\n"
+        "\t\t\t\t\tset_character_flag = corps_commander_unlocked\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}"
+    )
+
+    def _fix_roko(blk: str) -> str:
+        if "has_character = SOV_Konstantin_Rokossovsky" in blk or roko_old not in blk:
+            return blk
+        return blk.replace(roko_old, roko_new, 1)
+
+    new_text = _patch_named_block(
+        new_text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*SOV_Generals_Promotions\.7\b",
+        _fix_roko,
+    )
+
+    semi_old = "\t\tlaunch_nuke = {\n\t\t\tstate = 1785 # Semipalatinsk Test Site"
+    semi_new = (
+        "\t\t1785 = {\n"
+        "\t\t\tset_state_flag = nuclear_test_site\n"
+        "\t\t}\n"
+        "\t\tlaunch_nuke = {\n"
+        "\t\t\tstate = 1785 # Semipalatinsk Test Site"
+    )
+
+    def _fix_semi(blk: str) -> str:
+        if "nuclear_test_site" in blk or semi_old not in blk:
+            return blk
+        return blk.replace(semi_old, semi_new, 1)
+
+    new_text = _patch_named_block(
+        new_text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*SOV_Nuclear_Bomb\.2\b",
+        _fix_semi,
+    )
+
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 42] events/SOV_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_sov_events_and_nuke_test(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/SOV_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 42] events/SOV_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 42] events/SOV_events.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    for idx in range(1, 12):
+        m = re.search(rf"(?m)^country_event\s*=\s*\{{\s*\n\s*id\s*=\s*SOV_Generals_Promotions\.{idx}\b", nc)
+        if not m:
+            continue
+        end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : end + 1] if end > 0 else ""
+        if re.search(r"\boriginal_tag\s*=\s*SOV\b", blk):
+            errs.append(f"[Patch 42] SOV_Generals_Promotions.{idx} still uses original_tag = SOV")
+        if idx == 7 and "SOV_Konstantin_Rokossovsky" in blk and "has_character = SOV_Konstantin_Rokossovsky" not in blk:
+            errs.append("[Patch 42] SOV_Generals_Promotions.7 missing has_character = SOV_Konstantin_Rokossovsky guard")
+    m_nuke = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*SOV_Nuclear_Bomb\.2\b", nc)
+    if m_nuke:
+        end = _find_matching_brace(nc, nc.index("{", m_nuke.start()))
+        blk = nc[m_nuke.start() : end + 1] if end > 0 else ""
+        if "state = 1785" in blk and "nuclear_test_site" not in blk:
+            errs.append("[Patch 42] SOV_Nuclear_Bomb.2 missing 1785 nuclear_test_site flag")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 43 (v3.0.2): events/_Misc_Flavor_events.txt — AtrocityEvents.5.B OR guard
+# ---------------------------------------------------------------------------
+def _patch_v302_atrocity_5b_or_guard(out_mod: Path) -> int:
+    fp = out_mod / "events/_Misc_Flavor_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    old = (
+        "\toption = {\n"
+        "\t\tname = AtrocityEvents.5.B\n"
+        "\t\ttrigger = {\n"
+        "\t\t\ttag = SOV\n"
+        "\t\t\tis_ally_with = SOV\n"
+        "\t\t}\n"
+        "\t}"
+    )
+    new = (
+        "\toption = {\n"
+        "\t\tname = AtrocityEvents.5.B\n"
+        "\t\ttrigger = {\n"
+        "\t\t\tOR = {\n"
+        "\t\t\t\ttag = SOV\n"
+        "\t\t\t\tis_ally_with = SOV\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t}"
+    )
+    new_text = text.replace(old, new, 1) if old in text else text
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 43] events/_Misc_Flavor_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_atrocity_5b_or_guard(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/_Misc_Flavor_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 43] events/_Misc_Flavor_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 43] events/_Misc_Flavor_events.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if re.search(
+        r"name\s*=\s*AtrocityEvents\.5\.B\s+trigger\s*=\s*\{\s*tag\s*=\s*SOV\s+is_ally_with\s*=\s*SOV\s*\}",
+        nc,
+        re.S,
+    ):
+        errs.append("[Patch 43] AtrocityEvents.5.B trigger missing OR = { tag = SOV is_ally_with = SOV }")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 44 (v3.0.2): history/countries/SWI - Switzerland.txt — 1943-1950 presidents
+# ---------------------------------------------------------------------------
+V302_SWI_PRESIDENTS: tuple[str, ...] = (
+    "SWI_Enrico_Celio",
+    "SWI_Walther_Stampfli",
+    "SWI_Eduard_von_Steiger",
+    "SWI_Karl_Kobelt",
+    "SWI_Ernst_Nobs",
+    "SWI_Max_Petitpierre",
+)
+V302_SWI_MARKER = "# [Shattered Dawn v3.0.2] Recruit 1943-1950 Swiss Federal Presidents defined in common/characters/SWI.txt"
+
+
+def _patch_v302_swi_presidents(out_mod: Path) -> int:
+    fp = out_mod / "history/countries/SWI - Switzerland.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    anchor = "recruit_character = SWI_Ernst_Wetter"
+    if anchor not in text:
+        return 0
+    missing = [
+        cid for cid in V302_SWI_PRESIDENTS
+        if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", text)
+    ]
+    if not missing and not has_bom:
+        return 0
+    if missing:
+        lines = [anchor]
+        if V302_SWI_MARKER not in text:
+            lines.append(V302_SWI_MARKER)
+        lines.extend(f"recruit_character = {cid}" for cid in missing)
+        new_text = text.replace(anchor, "\n".join(lines), 1)
+    else:
+        new_text = text
+    assert _check_braces_balanced(new_text), "[Patch 44] SWI - Switzerland.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_swi_presidents(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "history/countries/SWI - Switzerland.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if "SWI_Ernst_Wetter" not in text:
+        return errs
+    if has_bom:
+        errs.append("[Patch 44] history/countries/SWI - Switzerland.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 44] history/countries/SWI - Switzerland.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    missing = [
+        cid for cid in V302_SWI_PRESIDENTS
+        if not re.search(rf"(?m)^\s*recruit_character\s*=\s*{re.escape(cid)}\b", nc)
+    ]
+    if missing:
+        errs.append(f"[Patch 44] SWI - Switzerland.txt missing recruit_character: {missing}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 45 (v3.0.2): sound/DH_animation_sound{,effects}.asset — drop missing MN1891_30_fire_5.wav
+# ---------------------------------------------------------------------------
+def _patch_v302_missing_mosin_wav(out_mod: Path) -> int:
+    changed = 0
+    sfx_fp = out_mod / "sound/DH_animation_soundeffects.asset"
+    if sfx_fp.is_file():
+        text, has_bom, nl = _read_text_meta(sfx_fp)
+        old_line = "\t\tsound = MN1891_30_fire_5\n"
+        new_text = text.replace(old_line, "", 1) if old_line in text else text
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 45] DH_animation_soundeffects.asset brace balance failed"
+            _write_text_meta(sfx_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    snd_fp = out_mod / "sound/DH_animation_sound.asset"
+    if snd_fp.is_file():
+        text, has_bom, nl = _read_text_meta(snd_fp)
+        old_blk = (
+            "sound =\n"
+            "{\n"
+            '\tname = "MN1891_30_fire_5"\n'
+            '\tfile = "animations/firearms/MN1891_30_fire_5.wav"\n'
+            "\talways_load = no\n"
+            "}\n"
+        )
+        old_blk_eof = old_blk[:-1]
+        if old_blk in text:
+            new_text = text.replace(old_blk, "", 1)
+        elif old_blk_eof in text:
+            new_text = text.replace(old_blk_eof, "", 1)
+        else:
+            new_text = text
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 45] DH_animation_sound.asset brace balance failed"
+            _write_text_meta(snd_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+    return changed
+
+
+def _verify_v302_missing_mosin_wav(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel in ("sound/DH_animation_soundeffects.asset", "sound/DH_animation_sound.asset"):
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"[Patch 45] {rel} must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append(f"[Patch 45] {rel} has unbalanced braces")
+            continue
+        if "MN1891_30_fire_5" in _strip_comments(text):
+            errs.append(f"[Patch 45] {rel} still references missing MN1891_30_fire_5")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 46 (v3.0.2): common/decisions/MEN_decisions.txt — delay MEN_ASSEMBLY to 1939.8.31
+# ---------------------------------------------------------------------------
+def _patch_v302_men_assembly_date_guard(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/MEN_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    old = "\t\t\tmodifier = {\n\t\t\t\tfactor = 0\n\t\t\t\tdate < 1936.6.6\n\t\t\t}"
+    new = "\t\t\tmodifier = {\n\t\t\t\tfactor = 0\n\t\t\t\tdate < 1939.8.31\n\t\t\t}"
+    new_text = _patch_named_block(
+        text,
+        r"^\tMEN_Second_Assembly_Of_The_Mongols\s*=\s*\{",
+        lambda blk: blk.replace(old, new, 1) if old in blk else blk,
+    )
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 46] MEN_decisions.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_men_assembly_date_guard(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/decisions/MEN_decisions.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 46] common/decisions/MEN_decisions.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 46] common/decisions/MEN_decisions.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    m = re.search(r"(?m)^\tMEN_Second_Assembly_Of_The_Mongols\s*=\s*\{", nc)
+    if m:
+        end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : end + 1] if end > 0 else ""
+        if "date < 1936.6.6" in blk or "date < 1939.8.31" not in blk:
+            errs.append("[Patch 46] MEN_Second_Assembly_Of_The_Mongols missing date < 1939.8.31 guard")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 47 (v3.0.2): Unify Sarawak CN name (沙捞越 -> 砂拉越) preserving UTF-8 BOM & LF
+# ---------------------------------------------------------------------------
+V302_SARAWAK_CN_FILES: tuple[str, ...] = (
+    "localisation/simp_chinese/state_names_l_simp_chinese.yml",
+    "localisation/simp_chinese/countries_l_simp_chinese.yml",
+    "localisation/simp_chinese/SWK_l_simp_chinese.yml",
+)
+
+
+def _patch_v302_sarawak_cn_unification(out_mod: Path) -> int:
+    changed = 0
+    for rel in V302_SARAWAK_CN_FILES:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        if "沙捞越" not in text:
+            if not has_bom:
+                _write_text_meta(fp, text, force_bom=True, nl=nl)
+                changed += 1
+            continue
+        new_text = text.replace("沙捞越", "砂拉越")
+        _write_text_meta(fp, new_text, force_bom=True, nl=nl)
+        changed += 1
+    return changed
+
+
+def _verify_v302_sarawak_cn_unification(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel in V302_SARAWAK_CN_FILES:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if not has_bom:
+            errs.append(f"[Patch 47] {rel} missing UTF-8 BOM")
+        if "沙捞越" in text:
+            errs.append(f"[Patch 47] {rel} still contains legacy '沙捞越'")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 48 (v3.0.2): events/GER_events.txt (merged single-pass)
+#   (a) GER_Reichskanzler_Hitler.5/.6: guard GER_Kurt_von_Schleicher_Deputy with is_character_slot
+#   (b) GER_Fall_Weserubung.2/.3: DEN independent non-belligerent protectorate (Spec C)
+#   (c) GER_Danube.1/.3: HUN & BUL non-belligerent Tripartite Pact (Spec G1)
+# ---------------------------------------------------------------------------
+def _patch_v302_ger_events_schleicher_weserubung_danube(out_mod: Path) -> int:
+    fp = out_mod / "events/GER_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+
+    # (a) Schleicher Deputy advisor guards
+    sch_guard = (
+        "if = { limit = { has_character = GER_Kurt_von_Schleicher "
+        "GER_Kurt_von_Schleicher = { is_character_slot = Deputy_Leader is_hired_as_advisor = yes } } "
+        "deactivate_advisor = GER_Kurt_von_Schleicher_Deputy }"
+    )
+    new_text = _patch_named_block(
+        new_text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Reichskanzler_Hitler\.5\b",
+        lambda blk: blk if "is_character_slot = Deputy_Leader" in blk else blk.replace(
+            "\t\tdeactivate_advisor = GER_Kurt_von_Schleicher_Deputy",
+            f"\t\t{sch_guard}",
+            1,
+        ),
+    )
+    sch6_old = (
+        "\t\t\tremove_ideas = {\n"
+        "\t\t\t\tGER_Kurt_von_Schleicher_Deputy\n"
+        "\t\t\t\tGER_Franz_Bracht_MoS\n"
+        "\t\t\t\tGER_Hermann_Warmbold_AM\n"
+        "\t\t\t}"
+    )
+    sch6_new = (
+        f"\t\t\t{sch_guard}\n"
+        "\t\t\tremove_ideas = {\n"
+        "\t\t\t\tGER_Franz_Bracht_MoS\n"
+        "\t\t\t\tGER_Hermann_Warmbold_AM\n"
+        "\t\t\t}"
+    )
+    new_text = _patch_named_block(
+        new_text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Reichskanzler_Hitler\.6\b",
+        lambda blk: blk if "is_character_slot = Deputy_Leader" in blk else blk.replace(sch6_old, sch6_new, 1),
+    )
+
+    # (b) Spec C: GER_Fall_Weserubung.2 & .3 (Denmark protectorate)
+    wes2_old = (
+        "\toption = {\n"
+        "\t\tname = GER_Fall_Weserubung.2.A\n"
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = DEN\n"
+        "\t\t\tautonomy_state = AUTONOMY_Mitstreiter\n"
+        "\t\t\tend_wars = yes\n"
+        "\t\t}"
+    )
+    wes2_new = (
+        "\toption = {\n"
+        "\t\tname = GER_Fall_Weserubung.2.A\n"
+        "\t\tif = {\n"
+        "\t\t\tlimit = { is_historical_focus_on = yes }\n"
+        "\t\t\tDEN = {\n"
+        "\t\t\t\tif = {\n"
+        "\t\t\t\t\tlimit = { is_in_faction = yes }\n"
+        "\t\t\t\t\tleave_faction = yes\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tevery_enemy_country = {\n"
+        "\t\t\t\t\twhite_peace = DEN\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tset_country_flag = DHGE_den_protectorate\n"
+        "\t\t\t\tgive_military_access = GER\n"
+        "\t\t\t\tdiplomatic_relation = {\n"
+        "\t\t\t\t\tcountry = GER\n"
+        "\t\t\t\t\trelation = non_aggression_pact\n"
+        "\t\t\t\t\tactive = yes\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tif = {\n"
+        "\t\t\t\t\tlimit = { owns_state = 99 }\n"
+        "\t\t\t\t\tgive_resource_rights = { receiver = GER state = 99 }\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tset_rule = {\n"
+        "\t\t\t\t\tcan_join_factions = no\n"
+        "\t\t\t\t\tcan_create_factions = no\n"
+        "\t\t\t\t\tcan_not_declare_war = yes\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t\tGER = {\n"
+        "\t\t\t\tgive_military_access = DEN\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\telse = {\n"
+        "\t\t\tset_autonomy = {\n"
+        "\t\t\t\ttarget = DEN\n"
+        "\t\t\t\tautonomy_state = AUTONOMY_Mitstreiter\n"
+        "\t\t\t\tend_wars = yes\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    new_text = _patch_named_block(
+        new_text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Fall_Weserubung\.2\b",
+        lambda blk: blk if "DHGE_den_protectorate" in blk else blk.replace(wes2_old, wes2_new, 1),
+    )
+
+    wes3_trig_old = (
+        "\t\tDEN = {\n"
+        "\t\t\tis_subject_of = GER\n"
+        "\t\t\thas_idea = DEN_Samarbejdspolitikken\n"
+        "\t\t}"
+    )
+    wes3_trig_new = (
+        "\t\tDEN = {\n"
+        "\t\t\tOR = {\n"
+        "\t\t\t\tis_subject_of = GER\n"
+        "\t\t\t\thas_country_flag = DHGE_den_protectorate\n"
+        "\t\t\t}\n"
+        "\t\t\thas_idea = DEN_Samarbejdspolitikken\n"
+        "\t\t}"
+    )
+    wes3_eff_old = (
+        "\t\tend_puppet = DEN\n"
+        "\t\tDEN = {\n"
+        "\t\t\tleave_faction = yes\n"
+        "\t\t\tdelete_unit = {\n"
+        "\t\t\t\tdisband = yes\n"
+        "\t\t\t}"
+    )
+    wes3_eff_new = (
+        "\t\tset_global_flag = DHGE_operation_safari_triggered\n"
+        "\t\tif = {\n"
+        "\t\t\tlimit = { DEN = { is_subject_of = GER } }\n"
+        "\t\t\tend_puppet = DEN\n"
+        "\t\t}\n"
+        "\t\tDEN = {\n"
+        "\t\t\tclr_country_flag = DHGE_den_protectorate\n"
+        "\t\t\tset_rule = {\n"
+        "\t\t\t\tcan_join_factions = yes\n"
+        "\t\t\t\tcan_create_factions = yes\n"
+        "\t\t\t\tcan_not_declare_war = no\n"
+        "\t\t\t}\n"
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = { has_non_aggression_pact_with = GER }\n"
+        "\t\t\t\tdiplomatic_relation = { country = GER relation = non_aggression_pact active = no }\n"
+        "\t\t\t}\n"
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = { GER = { has_military_access_to = DEN } }\n"
+        "\t\t\t\tdiplomatic_relation = { country = GER relation = military_access active = no }\n"
+        "\t\t\t}\n"
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = { is_in_faction = yes }\n"
+        "\t\t\t\tleave_faction = yes\n"
+        "\t\t\t}\n"
+        "\t\t\tdelete_unit = {\n"
+        "\t\t\t\tdisband = yes\n"
+        "\t\t\t}"
+    )
+
+    def _fix_wes3(blk: str) -> str:
+        if "has_country_flag = DHGE_den_protectorate" not in blk and wes3_trig_old in blk:
+            blk = blk.replace(wes3_trig_old, wes3_trig_new, 1)
+        if "DHGE_operation_safari_triggered" not in blk and wes3_eff_old in blk:
+            blk = blk.replace(wes3_eff_old, wes3_eff_new, 1)
+        return blk
+
+    new_text = _patch_named_block(
+        new_text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Fall_Weserubung\.3\b",
+        _fix_wes3,
+    )
+
+    # (c) Spec G1: GER_Danube.1 (HUN) & GER_Danube.3 (BUL) Tripartite Pact
+    dan1_old = "\t\tGER = {\n\t\t\tadd_to_faction = HUN\n\t\t}"
+    dan1_new = (
+        "\t\tif = {\n"
+        "\t\t\tlimit = {\n"
+        "\t\t\t\tis_historical_focus_on = yes\n"
+        "\t\t\t\tdate < 1941.12.1\n"
+        "\t\t\t}\n"
+        "\t\t\tHUN = {\n"
+        "\t\t\t\tset_country_flag = DHGE_tripartite_pact_member\n"
+        "\t\t\t\tset_rule = { can_join_factions = no }\n"
+        "\t\t\t\tgive_military_access = GER\n"
+        "\t\t\t\tif = {\n"
+        "\t\t\t\t\tlimit = { NOT = { has_non_aggression_pact_with = GER } }\n"
+        "\t\t\t\t\tdiplomatic_relation = { country = GER relation = non_aggression_pact active = yes }\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t\tGER = { give_military_access = HUN }\n"
+        "\t\t}\n"
+        "\t\telse = {\n"
+        "\t\t\tGER = {\n"
+        "\t\t\t\tadd_to_faction = HUN\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    new_text = _patch_named_block(
+        new_text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Danube\.1\b",
+        lambda blk: blk if "DHGE_tripartite_pact_member" in blk else blk.replace(dan1_old, dan1_new, 1),
+    )
+
+    dan3_old = "\t\tGER = {\n\t\t\tadd_to_faction = BUL\n\t\t}"
+    dan3_new = (
+        "\t\tif = {\n"
+        "\t\t\tlimit = {\n"
+        "\t\t\t\tis_historical_focus_on = yes\n"
+        "\t\t\t\tdate < 1944.9.1\n"
+        "\t\t\t}\n"
+        "\t\t\tBUL = {\n"
+        "\t\t\t\tset_country_flag = DHGE_tripartite_pact_member\n"
+        "\t\t\t\tset_rule = { can_join_factions = no }\n"
+        "\t\t\t\tgive_military_access = GER\n"
+        "\t\t\t\tif = {\n"
+        "\t\t\t\t\tlimit = { NOT = { has_non_aggression_pact_with = GER } }\n"
+        "\t\t\t\t\tdiplomatic_relation = { country = GER relation = non_aggression_pact active = yes }\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t\tGER = { give_military_access = BUL }\n"
+        "\t\t}\n"
+        "\t\telse = {\n"
+        "\t\t\tGER = {\n"
+        "\t\t\t\tadd_to_faction = BUL\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    new_text = _patch_named_block(
+        new_text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Danube\.3\b",
+        lambda blk: blk if "DHGE_tripartite_pact_member" in blk else blk.replace(dan3_old, dan3_new, 1),
+    )
+
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 48] events/GER_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_ger_events_schleicher_weserubung_danube(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/GER_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 48] events/GER_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 48] events/GER_events.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    checks = (
+        ("GER_Reichskanzler_Hitler.5", "GER_Kurt_von_Schleicher_Deputy", "is_character_slot = Deputy_Leader"),
+        ("GER_Reichskanzler_Hitler.6", "GER_Kurt_von_Schleicher_Deputy", "is_character_slot = Deputy_Leader"),
+        ("GER_Fall_Weserubung.2", "AUTONOMY_Mitstreiter", "DHGE_den_protectorate"),
+        ("GER_Fall_Weserubung.3", "DEN_Samarbejdspolitikken", "DHGE_operation_safari_triggered"),
+        ("GER_Danube.1", "add_to_faction = HUN", "DHGE_tripartite_pact_member"),
+        ("GER_Danube.3", "add_to_faction = BUL", "DHGE_tripartite_pact_member"),
+    )
+    for ev_id, sentinel, req in checks:
+        m = re.search(rf"(?m)^country_event\s*=\s*\{{\s*\n\s*id\s*=\s*{re.escape(ev_id)}\b", nc)
+        if not m:
+            continue
+        end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : end + 1] if end > 0 else ""
+        if sentinel in blk and req not in blk:
+            errs.append(f"[Patch 48] {ev_id} missing '{req}'")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 49 (v3.0.2): common/decisions/SOV_decisions.txt
+#   (a) Spec A: guard SOV_Launch_Operatsiya_Sochuvstviye vs Allied PER
+#   (b) Spec H: SOV_Occupy_Lithuania add missing LIT state claims (11/189/965 + cond 188)
+# ---------------------------------------------------------------------------
+def _patch_v302_sov_decisions_persia_and_lit_claims(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/SOV_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+
+    per_va_old = (
+        "\t\tvisible = {\n"
+        "\t\t\toriginal_tag = SOV\n"
+        "\t\t\tcountry_exists = PER\n"
+        "\t\t\tENG = {\n"
+        "\t\t\t\thas_capitulated = no\n"
+        "\t\t\t\tis_subject = no\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\tavailable = {\n"
+        "\t\t\thas_war_with = GER\n"
+        "\t\t\tIRQ = {\n"
+        "\t\t\t\tis_subject_of = ENG\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    per_va_new = (
+        "\t\tvisible = {\n"
+        "\t\t\toriginal_tag = SOV\n"
+        "\t\t\tcountry_exists = PER\n"
+        "\t\t\tNOT = { has_global_flag = Invasion_of_Persia }\n"
+        "\t\t\tPER = {\n"
+        "\t\t\t\tNOT = { is_in_faction_with = ENG }\n"
+        "\t\t\t\tNOT = { is_in_faction_with = USA }\n"
+        "\t\t\t\tNOT = { is_subject_of = ENG }\n"
+        "\t\t\t\tNOT = { is_subject_of = USA }\n"
+        "\t\t\t}\n"
+        "\t\t\tENG = {\n"
+        "\t\t\t\thas_capitulated = no\n"
+        "\t\t\t\tis_subject = no\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\tavailable = {\n"
+        "\t\t\thas_war_with = GER\n"
+        "\t\t\tNOT = { has_war_with = ENG }\n"
+        "\t\t\tIRQ = {\n"
+        "\t\t\t\tis_subject_of = ENG\n"
+        "\t\t\t}\n"
+        "\t\t\tPER = {\n"
+        "\t\t\t\tNOT = { is_in_faction_with = ENG }\n"
+        "\t\t\t\tNOT = { is_in_faction_with = USA }\n"
+        "\t\t\t\tNOT = { is_subject_of = ENG }\n"
+        "\t\t\t\tNOT = { is_subject_of = USA }\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    per_rem_old = (
+        "\t\tremove_effect = {\n"
+        "\t\t\tset_global_flag = Invasion_of_Persia\n"
+        "\t\t\tdeclare_war_on = {\n"
+        "\t\t\t\ttarget = PER\n"
+        "\t\t\t\ttype = take_state\n"
+        "\t\t\t\tgenerator = {\n"
+        "\t\t\t\t\t419\n"
+        "\t\t\t\t\t895\n"
+        "\t\t\t\t\t420\n"
+        "\t\t\t\t\t416\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t\tENG = {\n"
+        "\t\t\t\tdeclare_war_on = {\n"
+        "\t\t\t\t\ttarget = PER\n"
+        "\t\t\t\t\ttype = take_state\n"
+        "\t\t\t\t\tgenerator = {\n"
+        "\t\t\t\t\t\t413\n"
+        "\t\t\t\t\t\t1545\n"
+        "\t\t\t\t\t\t412\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    per_rem_new = (
+        "\t\tremove_effect = {\n"
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = {\n"
+        "\t\t\t\t\tcountry_exists = PER\n"
+        "\t\t\t\t\tNOT = { has_war_with = ENG }\n"
+        "\t\t\t\t\tPER = {\n"
+        "\t\t\t\t\t\tNOT = { is_in_faction_with = ENG }\n"
+        "\t\t\t\t\t\tNOT = { is_in_faction_with = USA }\n"
+        "\t\t\t\t\t\tNOT = { is_subject_of = ENG }\n"
+        "\t\t\t\t\t\tNOT = { is_subject_of = USA }\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tset_global_flag = Invasion_of_Persia\n"
+        "\t\t\t\tdeclare_war_on = {\n"
+        "\t\t\t\t\ttarget = PER\n"
+        "\t\t\t\t\ttype = take_state\n"
+        "\t\t\t\t\tgenerator = {\n"
+        "\t\t\t\t\t\t419\n"
+        "\t\t\t\t\t\t895\n"
+        "\t\t\t\t\t\t420\n"
+        "\t\t\t\t\t\t416\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tENG = {\n"
+        "\t\t\t\t\tdeclare_war_on = {\n"
+        "\t\t\t\t\t\ttarget = PER\n"
+        "\t\t\t\t\t\ttype = take_state\n"
+        "\t\t\t\t\t\tgenerator = {\n"
+        "\t\t\t\t\t\t\t413\n"
+        "\t\t\t\t\t\t\t1545\n"
+        "\t\t\t\t\t\t\t412\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+
+    def _fix_per(blk: str) -> str:
+        if per_va_old in blk:
+            blk = blk.replace(per_va_old, per_va_new, 1)
+        if per_rem_old in blk:
+            blk = blk.replace(per_rem_old, per_rem_new, 1)
+        return blk
+
+    new_text = _patch_named_block(new_text, r"^\tSOV_Launch_Operatsiya_Sochuvstviye\s*=\s*\{", _fix_per)
+
+    lit_old = (
+        "\t\tcomplete_effect = {\n"
+        "\t\t\tLIT = {\n"
+        "\t\t\t\tcountry_event = {\n"
+        "\t\t\t\t\tdays = 1\n"
+        "\t\t\t\t\tid = SOV_Lithuania.3\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t}"
+    )
+    lit_new = (
+        "\t\tcomplete_effect = {\n"
+        "\t\t\tLIT = {\n"
+        "\t\t\t\tcountry_event = {\n"
+        "\t\t\t\t\tdays = 1\n"
+        "\t\t\t\t\tid = SOV_Lithuania.3\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t\thidden_effect = {\n"
+        "\t\t\t\tadd_state_claim = 11\n"
+        "\t\t\t\tadd_state_claim = 189\n"
+        "\t\t\t\tadd_state_claim = 965\n"
+        "\t\t\t\tif = {\n"
+        "\t\t\t\t\tlimit = { 188 = { is_owned_by = LIT } }\n"
+        "\t\t\t\t\tadd_state_claim = 188\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t}"
+    )
+    new_text = _patch_named_block(
+        new_text,
+        r"^\tSOV_Occupy_Lithuania\s*=\s*\{",
+        lambda blk: blk if "add_state_claim = 11" in blk else blk.replace(lit_old, lit_new, 1),
+    )
+
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 49] common/decisions/SOV_decisions.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_sov_decisions_persia_and_lit_claims(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/decisions/SOV_decisions.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 49] common/decisions/SOV_decisions.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 49] common/decisions/SOV_decisions.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    m_per = re.search(r"(?m)^\tSOV_Launch_Operatsiya_Sochuvstviye\s*=\s*\{", nc)
+    if m_per:
+        end = _find_matching_brace(nc, nc.index("{", m_per.start()))
+        blk = nc[m_per.start() : end + 1] if end > 0 else ""
+        if "is_in_faction_with = ENG" not in blk or "is_subject_of = USA" not in blk:
+            errs.append("[Patch 49] SOV_Launch_Operatsiya_Sochuvstviye missing Allied PER guard")
+    m_lit = re.search(r"(?m)^\tSOV_Occupy_Lithuania\s*=\s*\{", nc)
+    if m_lit:
+        end = _find_matching_brace(nc, nc.index("{", m_lit.start()))
+        blk = nc[m_lit.start() : end + 1] if end > 0 else ""
+        for sid in ("11", "189", "965"):
+            if f"add_state_claim = {sid}" not in blk:
+                errs.append(f"[Patch 49] SOV_Occupy_Lithuania missing add_state_claim = {sid}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 50 (v3.0.2): Pre-1946 War Room WW3 gates (Spec B) & Barbarossa/Groza loops (Spec E)
+# ---------------------------------------------------------------------------
+def _patch_v302_war_room_pre1946_and_barbarossa_loops(out_mod: Path) -> int:
+    changed = 0
+
+    # Spec B: _War_Room_Operations_scripted_triggers.txt
+    trig_fp = out_mod / "common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt"
+    if trig_fp.is_file():
+        text, has_bom, nl = _read_text_meta(trig_fp)
+        new_text = text
+        gate = (
+            "\tOR = {\n"
+            "\t\tis_ai = no\n"
+            "\t\tis_historical_focus_on = no\n"
+            "\t\thas_global_flag = DHGE_act2_sandbox_war_unlocked\n"
+            "\t\tdate > 1946.1.1\n"
+            "\t}\n"
+            "}"
+        )
+        rd_old = (
+            "war_room_operation_decision_available_trigger_operation_red_dawn_decision_launch_operation = {\n"
+            "\thas_not_launched_war_room_operation = yes\n"
+            "\tis_not_any_war_room_operation_decision_in_progress = yes\n"
+            "\thas_not_pending_war_room_events = yes\n"
+            "\tis_war_room_operation_progress_phase_1_active = yes\n"
+            "\thas_war = no\n"
+            "}"
+        )
+        if rd_old in new_text:
+            new_text = new_text.replace(rd_old, rd_old[:-1] + gate, 1)
+        un_old = (
+            "war_room_operation_decision_available_trigger_operation_unthinkable_decision_launch_operation = {\n"
+            "\thas_not_launched_war_room_operation = yes\n"
+            "\tis_not_any_war_room_operation_decision_in_progress = yes\n"
+            "\thas_not_pending_war_room_events = yes\n"
+            "\tis_war_room_operation_progress_phase_1_active = yes\n"
+            "\tcustom_trigger_tooltip = {\n"
+            "\t\ttooltip = UN_ASC_PROMISE_MAKING_COMPLETE_TT\n"
+            "\t\thas_global_flag = un_asc_promise_making_complete\n"
+            "\t}\n"
+            "\thas_war = no\n"
+            "\tNOT = { has_global_flag = Red_Dawn_Initiated }\n"
+            "}"
+        )
+        if un_old in new_text:
+            new_text = new_text.replace(un_old, un_old[:-1] + gate, 1)
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 50] _War_Room_Operations_scripted_triggers.txt brace balance failed"
+            _write_text_meta(trig_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    # Spec E1: common/on_actions/00_on_actions.txt
+    oa_fp = out_mod / "common/on_actions/00_on_actions.txt"
+    if oa_fp.is_file():
+        text, has_bom, nl = _read_text_meta(oa_fp)
+        oa_old = (
+            "\t\t\t\t\tevery_country = {\n"
+            "\t\t\t\t\t\tlimit = {\n"
+            "\t\t\t\t\t\t\tis_in_faction_with = GER\n"
+            "\t\t\t\t\t\t\tNOT = { tag = DEN }\n"
+            "\t\t\t\t\t\t}\n"
+            "\t\t\t\t\t\tadd_to_war = {\n"
+            "\t\t\t\t\t\t\ttargeted_alliance = GER\n"
+            "\t\t\t\t\t\t\tenemy = SOV\n"
+            "\t\t\t\t\t\t}\n"
+            "\t\t\t\t\t}"
+        )
+        oa_new = (
+            "\t\t\t\t\tevery_country = {\n"
+            "\t\t\t\t\t\tlimit = {\n"
+            "\t\t\t\t\t\t\tis_in_faction_with = GER\n"
+            "\t\t\t\t\t\t\tNOT = { tag = DEN }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = BUL }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = FIN }\n"
+            "\t\t\t\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = PBM }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = GGP }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = RNR }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = RND }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = RBF }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = ROS }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = RUK }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = RMO }\n"
+            "\t\t\t\t\t\t\tNOT = { tag = RKA }\n"
+            "\t\t\t\t\t\t}\n"
+            "\t\t\t\t\t\tadd_to_war = {\n"
+            "\t\t\t\t\t\t\ttargeted_alliance = GER\n"
+            "\t\t\t\t\t\t\tenemy = SOV\n"
+            "\t\t\t\t\t\t}\n"
+            "\t\t\t\t\t}"
+        )
+        new_text = text.replace(oa_old, oa_new, 1) if oa_old in text else text
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 50] 00_on_actions.txt brace balance failed"
+            _write_text_meta(oa_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    # Spec E2: common/scripted_effects/_War_Room_Operations_scripted_effects.txt
+    eff_fp = out_mod / "common/scripted_effects/_War_Room_Operations_scripted_effects.txt"
+    if eff_fp.is_file():
+        text, has_bom, nl = _read_text_meta(eff_fp)
+        new_text = text
+        groza_old = (
+            "\thidden_effect = {\n"
+            "\t\tGER = {\n"
+            "\t\t\tevery_subject_country = {\n"
+            "\t\t\t\tadd_to_war = {\n"
+            "\t\t\t\t\ttargeted_alliance = GER\n"
+            "\t\t\t\t\tenemy = SOV\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t}\n"
+            "\t}"
+        )
+        groza_new = (
+            "\thidden_effect = {\n"
+            "\t\tGER = {\n"
+            "\t\t\tevery_subject_country = {\n"
+            "\t\t\t\tlimit = {\n"
+            "\t\t\t\t\tNOT = { tag = DEN }\n"
+            "\t\t\t\t\tNOT = { tag = BUL }\n"
+            "\t\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+            "\t\t\t\t\tNOT = { tag = PBM }\n"
+            "\t\t\t\t\tNOT = { tag = GGP }\n"
+            "\t\t\t\t\tNOT = { tag = RNR }\n"
+            "\t\t\t\t\tNOT = { tag = RND }\n"
+            "\t\t\t\t\tNOT = { tag = RBF }\n"
+            "\t\t\t\t\tNOT = { tag = ROS }\n"
+            "\t\t\t\t\tNOT = { tag = RUK }\n"
+            "\t\t\t\t\tNOT = { tag = RMO }\n"
+            "\t\t\t\t\tNOT = { tag = RKA }\n"
+            "\t\t\t\t}\n"
+            "\t\t\t\tadd_to_war = {\n"
+            "\t\t\t\t\ttargeted_alliance = GER\n"
+            "\t\t\t\t\tenemy = SOV\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t}\n"
+            "\t}"
+        )
+        if groza_old in new_text:
+            new_text = new_text.replace(groza_old, groza_new, 1)
+
+        barb_old = (
+            "\t\tevery_country = {\n"
+            "\t\t\tlimit = {\n"
+            "\t\t\t\tis_ally_with = GER\n"
+            "\t\t\t\tNOT = { tag = DEN }\n"
+            "\t\t\t\tNOT = { tag = SOV }\n"
+            "\t\t\t}\n"
+            "\t\t\tadd_to_war = {\n"
+            "\t\t\t\ttargeted_alliance = PREV\n"
+            "\t\t\t\tenemy = SOV\n"
+            "\t\t\t}\n"
+            "\t\t}\n"
+            "\t\tevery_state = {\n"
+            "\t\t\tlimit = {\n"
+            "\t\t\t\tis_owned_by = SOV\n"
+            "\t\t\t\tis_on_continent = europe\n"
+            "\t\t\t\tNOT = {\n"
+            "\t\t\t\t\tis_core_of = FIN\n"
+            "\t\t\t\t\tis_core_of = ROM\n"
+            "\t\t\t\t\tregion = 227\n"
+            "\t\t\t\t\tregion = 459\n"
+            "\t\t\t\t\tregion = 263\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t\tadd_claim_by = GER\n"
+            "\t\t}\n"
+            "\t\tif = {\n"
+            "\t\t\tlimit = {\n"
+            "\t\t\t\thas_military_access_to = FIN\n"
+            "\t\t\t}\n"
+            "\t\t\tadd_to_faction = FIN\n"
+            "\t\t}\n"
+            "\t\tremove_ideas = GER_SOV_Trade_Agreement_Idea"
+        )
+        barb_new = (
+            "\t\tevery_country = {\n"
+            "\t\t\tlimit = {\n"
+            "\t\t\t\tis_ally_with = GER\n"
+            "\t\t\t\tNOT = { tag = DEN }\n"
+            "\t\t\t\tNOT = { tag = SOV }\n"
+            "\t\t\t\tNOT = { tag = BUL }\n"
+            "\t\t\t\tNOT = { tag = FIN }\n"
+            "\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+            "\t\t\t\tNOT = { tag = PBM }\n"
+            "\t\t\t\tNOT = { tag = GGP }\n"
+            "\t\t\t\tNOT = { tag = RNR }\n"
+            "\t\t\t\tNOT = { tag = RND }\n"
+            "\t\t\t\tNOT = { tag = RBF }\n"
+            "\t\t\t\tNOT = { tag = ROS }\n"
+            "\t\t\t\tNOT = { tag = RUK }\n"
+            "\t\t\t\tNOT = { tag = RMO }\n"
+            "\t\t\t\tNOT = { tag = RKA }\n"
+            "\t\t\t}\n"
+            "\t\t\tadd_to_war = {\n"
+            "\t\t\t\ttargeted_alliance = PREV\n"
+            "\t\t\t\tenemy = SOV\n"
+            "\t\t\t}\n"
+            "\t\t}\n"
+            "\t\tevery_state = {\n"
+            "\t\t\tlimit = {\n"
+            "\t\t\t\tis_owned_by = SOV\n"
+            "\t\t\t\tis_on_continent = europe\n"
+            "\t\t\t\tNOT = {\n"
+            "\t\t\t\t\tis_core_of = FIN\n"
+            "\t\t\t\t\tis_core_of = ROM\n"
+            "\t\t\t\t\tregion = 227\n"
+            "\t\t\t\t\tregion = 459\n"
+            "\t\t\t\t\tregion = 263\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t\tadd_claim_by = GER\n"
+            "\t\t}\n"
+            "\t\tif = {\n"
+            "\t\t\tlimit = {\n"
+            "\t\t\t\thas_military_access_to = FIN\n"
+            "\t\t\t}\n"
+            "\t\t\tif = {\n"
+            "\t\t\t\tlimit = { is_historical_focus_on = yes }\n"
+            "\t\t\t\tFIN = {\n"
+            "\t\t\t\t\tset_country_flag = DHGE_FIN_cobelligerent\n"
+            "\t\t\t\t\tset_rule = { can_join_factions = no }\n"
+            "\t\t\t\t\tif = {\n"
+            "\t\t\t\t\t\tlimit = { NOT = { has_non_aggression_pact_with = GER } }\n"
+            "\t\t\t\t\t\tdiplomatic_relation = { country = GER relation = non_aggression_pact active = yes }\n"
+            "\t\t\t\t\t}\n"
+            "\t\t\t\t}\n"
+            "\t\t\t\tgive_military_access = FIN\n"
+            "\t\t\t}\n"
+            "\t\t\telse = {\n"
+            "\t\t\t\tadd_to_faction = FIN\n"
+            "\t\t\t}\n"
+            "\t\t}\n"
+            "\t\tremove_ideas = GER_SOV_Trade_Agreement_Idea"
+        )
+        if barb_old in new_text:
+            new_text = new_text.replace(barb_old, barb_new, 1)
+
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 50] _War_Room_Operations_scripted_effects.txt brace balance failed"
+            _write_text_meta(eff_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    return changed
+
+
+def _verify_v302_war_room_pre1946_and_barbarossa_loops(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    trig_fp = out_mod / "common/scripted_triggers/_War_Room_Operations_scripted_triggers.txt"
+    if trig_fp.is_file():
+        text, has_bom, _ = _read_text_meta(trig_fp)
+        if has_bom:
+            errs.append("[Patch 50] _War_Room_Operations_scripted_triggers.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 50] _War_Room_Operations_scripted_triggers.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            for key in (
+                "war_room_operation_decision_available_trigger_operation_red_dawn_decision_launch_operation",
+                "war_room_operation_decision_available_trigger_operation_unthinkable_decision_launch_operation",
+            ):
+                m = re.search(rf"(?m)^{key}\s*=\s*\{{", nc)
+                if m:
+                    end = _find_matching_brace(nc, nc.index("{", m.start()))
+                    blk = nc[m.start() : end + 1] if end > 0 else ""
+                    if "date > 1946.1.1" not in blk:
+                        errs.append(f"[Patch 50] {key} missing date > 1946.1.1 AI gate")
+
+    oa_fp = out_mod / "common/on_actions/00_on_actions.txt"
+    if oa_fp.is_file():
+        text, has_bom, _ = _read_text_meta(oa_fp)
+        if has_bom:
+            errs.append("[Patch 50] common/on_actions/00_on_actions.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 50] common/on_actions/00_on_actions.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            if re.search(
+                r"is_in_faction_with\s*=\s*GER\s+NOT\s*=\s*\{\s*tag\s*=\s*DEN\s*\}\s*\}\s*add_to_war\s*=\s*\{\s*targeted_alliance\s*=\s*GER\s+enemy\s*=\s*SOV",
+                nc,
+                re.S,
+            ):
+                errs.append("[Patch 50] 00_on_actions.txt Barbarossa loop still missing BUL/FIN/VIC/RK exclusions")
+
+    eff_fp = out_mod / "common/scripted_effects/_War_Room_Operations_scripted_effects.txt"
+    if eff_fp.is_file():
+        text, has_bom, _ = _read_text_meta(eff_fp)
+        if has_bom:
+            errs.append("[Patch 50] _War_Room_Operations_scripted_effects.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 50] _War_Room_Operations_scripted_effects.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            if "GER_SOV_Trade_Agreement_Idea" in nc and "has_military_access_to = FIN" in nc:
+                if "DHGE_FIN_cobelligerent" not in nc:
+                    errs.append("[Patch 50] _War_Room_Operations_scripted_effects.txt missing DHGE_FIN_cobelligerent gate")
+            if re.search(
+                r"every_subject_country\s*=\s*\{\s*add_to_war\s*=\s*\{\s*targeted_alliance\s*=\s*GER\s+enemy\s*=\s*SOV",
+                nc,
+                re.S,
+            ):
+                errs.append("[Patch 50] _War_Room_Operations_scripted_effects.txt Groza subject loop missing limit exclusions")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 51 (v3.0.2): Spec D — Vichy GER_Fall_Anton gate & FRA_Capitulation_of_France.2 neutrality
+# ---------------------------------------------------------------------------
+def _patch_v302_vichy_case_anton_and_neutrality(out_mod: Path) -> int:
+    changed = 0
+    dec_fp = out_mod / "common/decisions/GER_decisions.txt"
+    if dec_fp.is_file():
+        text, has_bom, nl = _read_text_meta(dec_fp)
+        anton_old = (
+            "\t\tavailable = {\n"
+            "\t\t\tany_country = {\n"
+            "\t\t\t\thas_cosmetic_tag = VIC\n"
+            "\t\t\t\tis_neighbor_of = GER\n"
+            "\t\t\t}\n"
+            "\t\t\t459 = {\n"
+            "\t\t\t\tcontroller = {\n"
+            "\t\t\t\t\thas_war_with = GER\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t}\n"
+            "\t\tfire_only_once = yes\n"
+            "\t\tdays_remove = 9\n"
+            "\t\tremove_effect = {\n"
+            "\t\t\tcustom_effect_tooltip = GER_Fall_Anton.tt_update\n"
+            "\t\t\thidden_effect = {\n"
+            "\t\t\t\tnews_event = {\n"
+            "\t\t\t\t\tid = FRA_Case_Anton.1\n"
+            "\t\t\t\t\thours = 6\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t\tset_autonomy = {\n"
+            "\t\t\t\ttarget = VIC\n"
+            "\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+            "\t\t\t\tend_wars = no\n"
+            "\t\t\t}"
+        )
+        anton_new = (
+            "\t\tavailable = {\n"
+            "\t\t\tany_country = {\n"
+            "\t\t\t\thas_cosmetic_tag = VIC\n"
+            "\t\t\t\tis_neighbor_of = GER\n"
+            "\t\t\t}\n"
+            "\t\t\tOR = {\n"
+            "\t\t\t\tdate > 1942.11.1\n"
+            "\t\t\t\thas_global_flag = DHGE_case_anton_triggered\n"
+            "\t\t\t\tAND = {\n"
+            "\t\t\t\t\tis_ai = no\n"
+            "\t\t\t\t\tis_historical_focus_on = no\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t\tOR = {\n"
+            "\t\t\t\tdate > 1942.11.11\n"
+            "\t\t\t\t459 = {\n"
+            "\t\t\t\t\tcontroller = {\n"
+            "\t\t\t\t\t\tOR = {\n"
+            "\t\t\t\t\t\t\toriginal_tag = ENG\n"
+            "\t\t\t\t\t\t\toriginal_tag = USA\n"
+            "\t\t\t\t\t\t}\n"
+            "\t\t\t\t\t\thas_war_with = GER\n"
+            "\t\t\t\t\t}\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t}\n"
+            "\t\tfire_only_once = yes\n"
+            "\t\tdays_remove = 9\n"
+            "\t\tremove_effect = {\n"
+            "\t\t\tset_global_flag = DHGE_case_anton_triggered\n"
+            "\t\t\tcustom_effect_tooltip = GER_Fall_Anton.tt_update\n"
+            "\t\t\thidden_effect = {\n"
+            "\t\t\t\tnews_event = {\n"
+            "\t\t\t\t\tid = FRA_Case_Anton.1\n"
+            "\t\t\t\t\thours = 6\n"
+            "\t\t\t\t}\n"
+            "\t\t\t}\n"
+            "\t\t\tset_autonomy = {\n"
+            "\t\t\t\ttarget = VIC\n"
+            "\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+            "\t\t\t\tend_wars = no\n"
+            "\t\t\t}"
+        )
+        new_text = _patch_named_block(
+            text,
+            r"^\tGER_Fall_Anton\s*=\s*\{",
+            lambda blk: blk if "DHGE_case_anton_triggered" in blk else blk.replace(anton_old, anton_new, 1),
+        )
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 51] common/decisions/GER_decisions.txt brace balance failed"
+            _write_text_meta(dec_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    fra_fp = out_mod / "events/FRA_events.txt"
+    if fra_fp.is_file():
+        text, has_bom, nl = _read_text_meta(fra_fp)
+        rule_old = (
+            "\t\t\t\tset_rule = {\n"
+            "\t\t\t\t\tcan_join_factions = no\n"
+            "\t\t\t\t\tcan_create_factions = no\n"
+            "\t\t\t\t\tcan_guarantee_other_ideologies = no\n"
+            "\t\t\t\t}"
+        )
+        rule_new = (
+            "\t\t\t\tset_rule = {\n"
+            "\t\t\t\t\tcan_join_factions = no\n"
+            "\t\t\t\t\tcan_create_factions = no\n"
+            "\t\t\t\t\tcan_guarantee_other_ideologies = no\n"
+            "\t\t\t\t\tcan_not_declare_war = yes\n"
+            "\t\t\t\t}"
+        )
+        new_text = _patch_named_block(
+            text,
+            r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*FRA_Capitulation_of_France\.2\b",
+            lambda blk: blk if "can_not_declare_war = yes" in blk else blk.replace(rule_old, rule_new, 1),
+        )
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 51] events/FRA_events.txt brace balance failed"
+            _write_text_meta(fra_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+    return changed
+
+
+def _verify_v302_vichy_case_anton_and_neutrality(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    dec_fp = out_mod / "common/decisions/GER_decisions.txt"
+    if dec_fp.is_file():
+        text, has_bom, _ = _read_text_meta(dec_fp)
+        if has_bom:
+            errs.append("[Patch 51] common/decisions/GER_decisions.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 51] common/decisions/GER_decisions.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            m = re.search(r"(?m)^\tGER_Fall_Anton\s*=\s*\{", nc)
+            if m:
+                end = _find_matching_brace(nc, nc.index("{", m.start()))
+                blk = nc[m.start() : end + 1] if end > 0 else ""
+                if "date > 1942.11.1" not in blk or "DHGE_case_anton_triggered" not in blk:
+                    errs.append("[Patch 51] GER_Fall_Anton missing 1942.11.1 / Torch gate")
+
+    fra_fp = out_mod / "events/FRA_events.txt"
+    if fra_fp.is_file():
+        text, has_bom, _ = _read_text_meta(fra_fp)
+        if has_bom:
+            errs.append("[Patch 51] events/FRA_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 51] events/FRA_events.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            m = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*FRA_Capitulation_of_France\.2\b", nc)
+            if m:
+                end = _find_matching_brace(nc, nc.index("{", m.start()))
+                blk = nc[m.start() : end + 1] if end > 0 else ""
+                if "can_guarantee_other_ideologies = no" in blk and "can_not_declare_war = yes" not in blk:
+                    errs.append("[Patch 51] FRA_Capitulation_of_France.2 missing can_not_declare_war = yes")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 52 (v3.0.2): FIN co-belligerent Continuation War (Spec F),
+#                    BUL September Coup Tripartite support (Spec G2),
+#                    01_GER_Marionettenstaat can_decline_call_to_war = yes (Spec I1)
+# ---------------------------------------------------------------------------
+def _patch_v302_fin_bul_cobelligerent_and_marionettenstaat(out_mod: Path) -> int:
+    changed = 0
+
+    fin_fp = out_mod / "events/FIN_events.txt"
+    if fin_fp.is_file():
+        text, has_bom, nl = _read_text_meta(fin_fp)
+        new_text = text
+        fin1_old = (
+            "\ttrigger = {\n"
+            "\t\ttag = FIN\n"
+            "\t\thas_country_flag = FIN_Lost_Winter_War\n"
+            "\t\tis_in_faction_with = GER\n"
+            "\t\tGER = {\n"
+            "\t\t\thas_war_with = SOV\n"
+            "\t\t}\n"
+            "\t}\n"
+            "\n"
+            "\toption = {\n"
+            "\t\tname = FIN_Continuation_War.1.A\n"
+            "\t\tadd_to_war = {\n"
+            "\t\t\ttargeted_alliance = GER\n"
+            "\t\t\tenemy = SOV\n"
+            "\t\t}"
+        )
+        fin1_new = (
+            "\ttrigger = {\n"
+            "\t\ttag = FIN\n"
+            "\t\thas_country_flag = FIN_Lost_Winter_War\n"
+            "\t\tOR = {\n"
+            "\t\t\tis_in_faction_with = GER\n"
+            "\t\t\thas_country_flag = DHGE_FIN_cobelligerent\n"
+            "\t\t}\n"
+            "\t\tGER = {\n"
+            "\t\t\thas_war_with = SOV\n"
+            "\t\t}\n"
+            "\t}\n"
+            "\n"
+            "\toption = {\n"
+            "\t\tname = FIN_Continuation_War.1.A\n"
+            "\t\tif = {\n"
+            "\t\t\tlimit = {\n"
+            "\t\t\t\thas_country_flag = DHGE_FIN_cobelligerent\n"
+            "\t\t\t\tNOT = { is_in_faction_with = GER }\n"
+            "\t\t\t}\n"
+            "\t\t\tdeclare_war_on = {\n"
+            "\t\t\t\ttarget = SOV\n"
+            "\t\t\t\ttype = take_claimed_state\n"
+            "\t\t\t}\n"
+            "\t\t}\n"
+            "\t\telse = {\n"
+            "\t\t\tadd_to_war = {\n"
+            "\t\t\t\ttargeted_alliance = GER\n"
+            "\t\t\t\tenemy = SOV\n"
+            "\t\t\t}\n"
+            "\t\t}"
+        )
+        new_text = _patch_named_block(
+            new_text,
+            r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*FIN_Continuation_War\.1\b",
+            lambda blk: blk if "DHGE_FIN_cobelligerent" in blk else blk.replace(fin1_old, fin1_new, 1),
+        )
+
+        arm1_new = (
+            "\t\tOR = {\n"
+            "\t\t\tis_in_faction_with = GER\n"
+            "\t\t\thas_country_flag = DHGE_FIN_cobelligerent\n"
+            "\t\t}"
+        )
+        new_text = _patch_named_block(
+            new_text,
+            r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*FIN_Moscow_Armistice\.1\b",
+            lambda blk: blk if "DHGE_FIN_cobelligerent" in blk else re.sub(
+                r"(?m)^\t\tis_in_faction_with = GER[ \t]*$",
+                arm1_new,
+                blk,
+                count=1,
+            ),
+        )
+
+        arm2_old = (
+            "\t\tFIN = {\n"
+            "\t\t\tleave_faction = yes\n"
+            "\t\t\tevery_enemy_country = {\n"
+            "\t\t\t\twhite_peace = FIN\n"
+            "\t\t\t}"
+        )
+        arm2_new = (
+            "\t\tFIN = {\n"
+            "\t\t\tif = {\n"
+            "\t\t\t\tlimit = { is_in_faction = yes }\n"
+            "\t\t\t\tleave_faction = yes\n"
+            "\t\t\t}\n"
+            "\t\t\tclr_country_flag = DHGE_FIN_cobelligerent\n"
+            "\t\t\tset_rule = { can_join_factions = yes }\n"
+            "\t\t\tif = {\n"
+            "\t\t\t\tlimit = { has_non_aggression_pact_with = GER }\n"
+            "\t\t\t\tdiplomatic_relation = { country = GER relation = non_aggression_pact active = no }\n"
+            "\t\t\t}\n"
+            "\t\t\tif = {\n"
+            "\t\t\t\tlimit = { GER = { has_military_access_to = FIN } }\n"
+            "\t\t\t\tdiplomatic_relation = { country = GER relation = military_access active = no }\n"
+            "\t\t\t}\n"
+            "\t\t\tevery_enemy_country = {\n"
+            "\t\t\t\twhite_peace = FIN\n"
+            "\t\t\t}"
+        )
+        new_text = _patch_named_block(
+            new_text,
+            r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*FIN_Moscow_Armistice\.2\b",
+            lambda blk: blk if "DHGE_FIN_cobelligerent" in blk else blk.replace(arm2_old, arm2_new, 1),
+        )
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 52] events/FIN_events.txt brace balance failed"
+            _write_text_meta(fin_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    bul_fp = out_mod / "events/BUL_events.txt"
+    if bul_fp.is_file():
+        text, has_bom, nl = _read_text_meta(bul_fp)
+        new_text = text
+        bul1_old = "\t\tis_in_faction_with = GER"
+        bul1_new = (
+            "\t\tOR = {\n"
+            "\t\t\tis_in_faction_with = GER\n"
+            "\t\t\thas_country_flag = DHGE_tripartite_pact_member\n"
+            "\t\t}"
+        )
+        new_text = _patch_named_block(
+            new_text,
+            r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*BUL_September_Coup\.1\b",
+            lambda blk: blk if "DHGE_tripartite_pact_member" in blk else blk.replace(bul1_old, bul1_new, 1),
+        )
+        bul2_old = (
+            "\t\t\tdrop_cosmetic_tag = yes\n"
+            "\t\t\tleave_faction = yes\n"
+            "\t\t\tevery_enemy_country = {\n"
+            "\t\t\t\twhite_peace = BUL\n"
+            "\t\t\t}"
+        )
+        bul2_new = (
+            "\t\t\tdrop_cosmetic_tag = yes\n"
+            "\t\t\tclr_country_flag = DHGE_tripartite_pact_member\n"
+            "\t\t\tset_rule = { can_join_factions = yes }\n"
+            "\t\t\tif = {\n"
+            "\t\t\t\tlimit = { is_in_faction = yes }\n"
+            "\t\t\t\tleave_faction = yes\n"
+            "\t\t\t}\n"
+            "\t\t\tevery_enemy_country = {\n"
+            "\t\t\t\twhite_peace = BUL\n"
+            "\t\t\t}"
+        )
+        new_text = _patch_named_block(
+            new_text,
+            r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*BUL_September_Coup\.2\b",
+            lambda blk: blk if "DHGE_tripartite_pact_member" in blk else blk.replace(bul2_old, bul2_new, 1),
+        )
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 52] events/BUL_events.txt brace balance failed"
+            _write_text_meta(bul_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    mar_fp = out_mod / "common/autonomous_states/01_GER_Marionettenstaat.txt"
+    if mar_fp.is_file():
+        text, has_bom, nl = _read_text_meta(mar_fp)
+        new_text = text.replace("can_decline_call_to_war = no", "can_decline_call_to_war = yes", 1)
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 52] 01_GER_Marionettenstaat.txt brace balance failed"
+            _write_text_meta(mar_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+    return changed
+
+
+def _verify_v302_fin_bul_cobelligerent_and_marionettenstaat(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fin_fp = out_mod / "events/FIN_events.txt"
+    if fin_fp.is_file():
+        text, has_bom, _ = _read_text_meta(fin_fp)
+        if has_bom:
+            errs.append("[Patch 52] events/FIN_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 52] events/FIN_events.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            for ev_id, sent in (
+                ("FIN_Continuation_War.1", "FIN_Lost_Winter_War"),
+                ("FIN_Moscow_Armistice.1", "is_in_faction_with = GER"),
+                ("FIN_Moscow_Armistice.2", "leave_faction = yes"),
+            ):
+                m = re.search(rf"(?m)^country_event\s*=\s*\{{\s*\n\s*id\s*=\s*{re.escape(ev_id)}\b", nc)
+                if m:
+                    end = _find_matching_brace(nc, nc.index("{", m.start()))
+                    blk = nc[m.start() : end + 1] if end > 0 else ""
+                    if sent in blk and "DHGE_FIN_cobelligerent" not in blk:
+                        errs.append(f"[Patch 52] {ev_id} missing DHGE_FIN_cobelligerent")
+
+    bul_fp = out_mod / "events/BUL_events.txt"
+    if bul_fp.is_file():
+        text, has_bom, _ = _read_text_meta(bul_fp)
+        if has_bom:
+            errs.append("[Patch 52] events/BUL_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 52] events/BUL_events.txt has unbalanced braces")
+        else:
+            nc = _strip_comments(text)
+            for ev_id, sent in (
+                ("BUL_September_Coup.1", "is_in_faction_with = GER"),
+                ("BUL_September_Coup.2", "drop_cosmetic_tag = yes"),
+            ):
+                m = re.search(rf"(?m)^country_event\s*=\s*\{{\s*\n\s*id\s*=\s*{re.escape(ev_id)}\b", nc)
+                if m:
+                    end = _find_matching_brace(nc, nc.index("{", m.start()))
+                    blk = nc[m.start() : end + 1] if end > 0 else ""
+                    if sent in blk and "DHGE_tripartite_pact_member" not in blk:
+                        errs.append(f"[Patch 52] {ev_id} missing DHGE_tripartite_pact_member")
+
+    mar_fp = out_mod / "common/autonomous_states/01_GER_Marionettenstaat.txt"
+    if mar_fp.is_file():
+        text, has_bom, _ = _read_text_meta(mar_fp)
+        if has_bom:
+            errs.append("[Patch 52] 01_GER_Marionettenstaat.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 52] 01_GER_Marionettenstaat.txt has unbalanced braces")
+        elif "can_decline_call_to_war = no" in _strip_comments(text):
+            errs.append("[Patch 52] 01_GER_Marionettenstaat.txt still has can_decline_call_to_war = no")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 53 (v3.0.2): common/decisions/_Occupation_GER_decisions.txt
+#   Historical formation & controlled-only transfers for RBF (capital 7->6 fix), ROS, RUK
+# ---------------------------------------------------------------------------
+V302_GER_RKS_MARKER = "# DHGE_v302_ger_rks_patched"
+_V302_ROS_STATES = (
+    "13", "11", "96", "206", "191", "190", "189", "95", "805",
+    "970", "969", "968", "972", "971", "966", "967", "965", "1448",
+)
+_V302_RUK_AVAIL_STATES = (
+    "94", "93", "199", "201", "194", "202", "203", "197", "198", "200", "226", "259", "1331", "1499",
+)
+_V302_RUK_STATES = (
+    "94", "93", "199", "201", "202", "194", "203", "197", "198", "200", "226", "259", "1331",
+)
+
+
+def _patch_v302_ger_rks_formation(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/_Occupation_GER_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V302_GER_RKS_MARKER in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+
+    new_text = text
+
+    # 1A: RBF (GER_Form_RK_Belgien_Nordfrankreich)
+    rbf_ctrl_old = (
+        "\t\t\t\t\t\t\tNOT = {\n"
+        "\t\t\t\t\t\t\t\tstate = 8\n"
+        "\t\t\t\t\t\t\t\tstate = 802\n"
+        "\t\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\tadd_contested_owner = RBF"
+    )
+    rbf_ctrl_new = (
+        "\t\t\t\t\t\t\tNOT = {\n"
+        "\t\t\t\t\t\t\t\tstate = 8\n"
+        "\t\t\t\t\t\t\t\tstate = 802\n"
+        "\t\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\t\tis_controlled_by_ROOT_or_ally = yes\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\tadd_contested_owner = RBF"
+    )
+    rbf_unit_old = (
+        "\t\t\t\t\t7 = {\n"
+        "\t\t\t\t\t\tcreate_unit = {\n"
+        '\t\t\t\t\t\t\tdivision = "name = \\"Polizei-Regiment\\" division_template = \\"SS-Einsatzgruppen\\" start_equipment_factor = 1.0 start_experience_factor = 0.2"\n'
+        "\t\t\t\t\t\t\towner = RBF\n"
+        "\t\t\t\t\t\t\tcount = 3\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\tcountry_lock_all_division_template = yes"
+    )
+    rbf_unit_new = (
+        f"\t\t\t\t\t{V302_GER_RKS_MARKER}\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\t6 = {\n"
+        "\t\t\t\t\t\tcreate_unit = {\n"
+        '\t\t\t\t\t\t\tdivision = "name = \\"Polizei-Regiment\\" division_template = \\"SS-Einsatzgruppen\\" start_equipment_factor = 1.0 start_experience_factor = 0.2"\n'
+        "\t\t\t\t\t\t\towner = RBF\n"
+        "\t\t\t\t\t\t\tcount = 3\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\tcountry_lock_all_division_template = yes\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RBF date=[GetDateText]"'
+    )
+    rbf_ai_old = (
+        "\t\tai_will_do = {\n"
+        "\t\t\tfactor = 0\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\t126 = { # London\n"
+        "\t\t\t\t\tCONTROLLER = {\n"
+        "\t\t\t\t\t\tNOT = { has_war_with = GER }\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tadd = 100\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    rbf_ai_new = (
+        "\t\tai_will_do = {\n"
+        "\t\t\tfactor = 0\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\tadd = 120\n"
+        "\t\t\t\t6 = { is_controlled_by_ROOT_or_ally = yes }\n"
+        "\t\t\t\t762 = { is_controlled_by_ROOT_or_ally = yes }\n"
+        "\t\t\t\tOR = {\n"
+        "\t\t\t\t\tdate > 1944.7.1\n"
+        "\t\t\t\t\tAND = {\n"
+        "\t\t\t\t\t\tdate > 1941.1.1\n"
+        "\t\t\t\t\t\thas_global_flag = Fall_of_France\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\t126 = { # London\n"
+        "\t\t\t\t\tCONTROLLER = {\n"
+        "\t\t\t\t\t\tNOT = { has_war_with = GER }\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tadd = 100\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+
+    def _fix_rbf(blk: str) -> str:
+        if rbf_ctrl_old in blk:
+            blk = blk.replace(rbf_ctrl_old, rbf_ctrl_new, 1)
+        if rbf_unit_old in blk:
+            blk = blk.replace(rbf_unit_old, rbf_unit_new, 1)
+        if rbf_ai_old in blk:
+            blk = blk.replace(rbf_ai_old, rbf_ai_new, 1)
+        return blk
+
+    new_text = _patch_named_block(new_text, r"^\tGER_Form_RK_Belgien_Nordfrankreich\s*=\s*\{", _fix_rbf)
+
+    # 1B: ROS (GER_Form_RK_Ostland)
+    ros_avail_old = (
+        "\t\tavailable = {\n"
+        + "".join(f"\t\t\tcontrols_state = {s}\n" for s in ("13", "12") + _V302_ROS_STATES[1:])
+        + "\t\t}\n"
+        "\t\tcost = 50\n"
+        "\t\tai_will_do = {\n"
+        "\t\t\tfactor = 1\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\tfactor = 2000\n"
+        "\t\t\t\thas_global_flag = GER_Victory_in_the_East\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    ros_avail_new = (
+        "\t\tavailable = {\n"
+        "\t\t\tdate > 1941.7.20\n"
+        "\t\t\tcontrols_state = 12 # Riga (capital)\n"
+        "\t\t\tcount_triggers = {\n"
+        "\t\t\t\tamount = 2\n"
+        "\t\t\t\tcontrols_state = 805 # Wilno / Vilnius\n"
+        "\t\t\t\tcontrols_state = 206 # Minsk\n"
+        "\t\t\t\tcontrols_state = 13  # Harju / Tallinn\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\tcost = 50\n"
+        "\t\tfire_only_once = yes\n"
+        "\t\tai_will_do = {\n"
+        "\t\t\tfactor = 150\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\tfactor = 10\n"
+        "\t\t\t\thas_global_flag = GER_Victory_in_the_East\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    ros_eff_old = (
+        "\t\t\t\tROS = {\n"
+        "\t\t\t\t\tinherit_technology = SOV\n"
+        "\t\t\t\t\ttransfer_state = 12 # Entirely contested tags must still own their capital for the game to work\n"
+        "\t\t\t\t\tadd_state_claim = 12\n"
+        "\t\t\t\t\tGER = { remove_state_claim = 12 }\n"
+        + "".join(
+            f"\t\t\t\t\t{s} = {{\n"
+            "\t\t\t\t\t\tadd_contested_owner = ROS\n"
+            "\t\t\t\t\t\tset_state_controller_to = ROS\n"
+            "\t\t\t\t\t\tadd_claim_by = ROS\n"
+            "\t\t\t\t\t\tremove_claim_by = GER\n"
+            "\t\t\t\t\t}\n"
+            for s in _V302_ROS_STATES
+        )
+        + "\t\t\t\t\tROS = {\n"
+        "\t\t\t\t\t\tevery_controlled_state = { # Remove contested if Germany already owns states\n"
+        "\t\t\t\t\t\t\tlimit = {\n"
+        "\t\t\t\t\t\t\t\tis_owned_by_ROOT_or_ally = yes\n"
+        "\t\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\t\ttransfer_state_to = ROS\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\tset_occupation_law = secret_police_oversight #It works\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}"
+    )
+    ros_eff_new = (
+        "\t\t\t\tROS = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\tinherit_technology = SOV\n"
+        "\t\t\t\t\ttransfer_state = 12 # Entirely contested tags must still own their capital for the game to work\n"
+        "\t\t\t\t\tadd_state_claim = 12\n"
+        "\t\t\t\t\tGER = { remove_state_claim = 12 }\n"
+        "\t\t\t\t\tevery_state = {\n"
+        "\t\t\t\t\t\tlimit = {\n"
+        "\t\t\t\t\t\t\tis_controlled_by = GER\n"
+        "\t\t\t\t\t\t\tOR = {\n"
+        + "".join(f"\t\t\t\t\t\t\t\tstate = {s}\n" for s in _V302_ROS_STATES)
+        + "\t\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\tadd_contested_owner = ROS\n"
+        "\t\t\t\t\t\tset_state_controller_to = ROS\n"
+        "\t\t\t\t\t\tadd_claim_by = ROS\n"
+        "\t\t\t\t\t\tremove_claim_by = GER\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\tevery_controlled_state = { # Remove contested if Germany already owns states\n"
+        "\t\t\t\t\t\tlimit = {\n"
+        "\t\t\t\t\t\t\tis_owned_by_ROOT_or_ally = yes\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\ttransfer_state_to = ROS\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\tset_occupation_law = secret_police_oversight #It works\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=ROS date=[GetDateText]"\n'
+        "\t\t\t\t}"
+    )
+
+    def _fix_ros(blk: str) -> str:
+        if ros_avail_old in blk:
+            blk = blk.replace(ros_avail_old, ros_avail_new, 1)
+        if ros_eff_old in blk:
+            blk = blk.replace(ros_eff_old, ros_eff_new, 1)
+        return blk
+
+    new_text = _patch_named_block(new_text, r"^\tGER_Form_RK_Ostland\s*=\s*\{", _fix_ros)
+
+    # 1C: RUK (GER_Form_RK_Ukraine)
+    ruk_avail_old = (
+        "\t\tavailable = {\n"
+        + "".join(f"\t\t\tcontrols_state = {s}\n" for s in _V302_RUK_AVAIL_STATES)
+        + "\t\t}\n"
+        "\t\tcost = 50\n"
+        "\t\tai_will_do = {\n"
+        "\t\t\tfactor = 1\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\tfactor = 2000\n"
+        "\t\t\t\thas_global_flag = GER_Victory_in_the_East\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    ruk_avail_new = (
+        "\t\tavailable = {\n"
+        "\t\t\tdate > 1941.8.25\n"
+        "\t\t\tcontrols_state = 1499 # Rivne (capital)\n"
+        "\t\t\tcount_triggers = {\n"
+        "\t\t\t\tamount = 1\n"
+        "\t\t\t\tcontrols_state = 201 # Zhytomyr\n"
+        "\t\t\t\tcontrols_state = 202 # Kiev\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\tcost = 50\n"
+        "\t\tfire_only_once = yes\n"
+        "\t\tai_will_do = {\n"
+        "\t\t\tfactor = 150\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\tfactor = 10\n"
+        "\t\t\t\thas_global_flag = GER_Victory_in_the_East\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    ruk_states_old = "".join(
+        f"\t\t\t\t{s} = {{\n"
+        "\t\t\t\t\tadd_contested_owner = RUK\n"
+        "\t\t\t\t\tset_state_controller_to = RUK\n"
+        "\t\t\t\t\tadd_claim_by = RUK\n"
+        "\t\t\t\t\tremove_claim_by = GER\n"
+        "\t\t\t\t}\n"
+        for s in _V302_RUK_STATES
+    )
+    ruk_states_new = (
+        "\t\t\t\tevery_state = {\n"
+        "\t\t\t\t\tlimit = {\n"
+        "\t\t\t\t\t\tis_controlled_by = GER\n"
+        "\t\t\t\t\t\tOR = {\n"
+        + "".join(f"\t\t\t\t\t\t\tstate = {s}\n" for s in _V302_RUK_STATES)
+        + "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\tadd_contested_owner = RUK\n"
+        "\t\t\t\t\tset_state_controller_to = RUK\n"
+        "\t\t\t\t\tadd_claim_by = RUK\n"
+        "\t\t\t\t\tremove_claim_by = GER\n"
+        "\t\t\t\t}\n"
+    )
+    ruk_tag_old = (
+        "\t\t\t\tRUK = {\n"
+        "\t\t\t\t\tinherit_technology = SOV\n"
+        "\t\t\t\t\tset_occupation_law = secret_police_oversight #It works"
+    )
+    ruk_tag_new = (
+        "\t\t\t\tRUK = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\tinherit_technology = SOV\n"
+        "\t\t\t\t\tset_occupation_law = secret_police_oversight #It works\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RUK date=[GetDateText]"'
+    )
+    ruk_unit_old = (
+        "\t\t\t\t\t202 = {\n"
+        "\t\t\t\t\t\tcreate_unit = {\n"
+        '\t\t\t\t\t\t\tdivision = "name = \\"Polizei-Regiment\\" division_template = \\"SS-Einsatzgruppen\\" start_equipment_factor = 1.0 start_experience_factor = 0.2"\n'
+        "\t\t\t\t\t\t\towner = RUK\n"
+        "\t\t\t\t\t\t\tcount = 4\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}"
+    )
+    ruk_unit_new = (
+        "\t\t\t\t\tif = {\n"
+        "\t\t\t\t\t\tlimit = { 202 = { is_controlled_by = RUK } }\n"
+        "\t\t\t\t\t\t202 = {\n"
+        "\t\t\t\t\t\t\tcreate_unit = {\n"
+        '\t\t\t\t\t\t\t\tdivision = "name = \\"Polizei-Regiment\\" division_template = \\"SS-Einsatzgruppen\\" start_equipment_factor = 1.0 start_experience_factor = 0.2"\n'
+        "\t\t\t\t\t\t\t\towner = RUK\n"
+        "\t\t\t\t\t\t\t\tcount = 4\n"
+        "\t\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\telse = {\n"
+        "\t\t\t\t\t\t1499 = {\n"
+        "\t\t\t\t\t\t\tcreate_unit = {\n"
+        '\t\t\t\t\t\t\t\tdivision = "name = \\"Polizei-Regiment\\" division_template = \\"SS-Einsatzgruppen\\" start_equipment_factor = 1.0 start_experience_factor = 0.2"\n'
+        "\t\t\t\t\t\t\t\towner = RUK\n"
+        "\t\t\t\t\t\t\t\tcount = 4\n"
+        "\t\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}"
+    )
+
+    def _fix_ruk(blk: str) -> str:
+        if ruk_avail_old in blk:
+            blk = blk.replace(ruk_avail_old, ruk_avail_new, 1)
+        if ruk_states_old in blk:
+            blk = blk.replace(ruk_states_old, ruk_states_new, 1)
+        if ruk_tag_old in blk:
+            blk = blk.replace(ruk_tag_old, ruk_tag_new, 1)
+        if ruk_unit_old in blk:
+            blk = blk.replace(ruk_unit_old, ruk_unit_new, 1)
+        return blk
+
+    new_text = _patch_named_block(new_text, r"^\tGER_Form_RK_Ukraine\s*=\s*\{", _fix_ruk)
+
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 53] _Occupation_GER_decisions.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_ger_rks_formation(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/decisions/_Occupation_GER_decisions.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 53] _Occupation_GER_decisions.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 53] _Occupation_GER_decisions.txt has unbalanced braces")
+        return errs
+    if "GER_Form_RK_Belgien_Nordfrankreich" in text and V302_GER_RKS_MARKER not in text:
+        errs.append("[Patch 53] _Occupation_GER_decisions.txt missing # DHGE_v302_ger_rks_patched marker")
+    nc = _strip_comments(text)
+    if "GER_Form_RK_Belgien_Nordfrankreich" in nc:
+        for tok in ("DHGE_RK_CREATED tag=RBF", "add = 120"):
+            if tok not in nc:
+                errs.append(f"[Patch 53] _Occupation_GER_decisions.txt RBF missing '{tok}'")
+        m = re.search(r"(?m)^\tGER_Form_RK_Belgien_Nordfrankreich\s*=\s*\{", nc)
+        if m:
+            end = _find_matching_brace(nc, nc.index("{", m.start()))
+            blk = nc[m.start() : end + 1] if end > 0 else ""
+            if "7 = {" in blk and "owner = RBF" in blk:
+                errs.append("[Patch 53] RBF still spawns units in state 7 (Holland) instead of 6 (Brussels)")
+    if "GER_Form_RK_Ostland" in nc:
+        for tok in ("DHGE_RK_CREATED tag=ROS", "date > 1941.7.20", "factor = 150", "is_controlled_by = GER"):
+            if tok not in nc:
+                errs.append(f"[Patch 53] _Occupation_GER_decisions.txt ROS missing '{tok}'")
+    if "GER_Form_RK_Ukraine" in nc:
+        for tok in ("DHGE_RK_CREATED tag=RUK", "date > 1941.8.25", "202 = { is_controlled_by = RUK }"):
+            if tok not in nc:
+                errs.append(f"[Patch 53] _Occupation_GER_decisions.txt RUK missing '{tok}'")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 54 (v3.0.2): history/units/GER_SS_Waffen_Mech.txt — heavy_armor_company support
+# ---------------------------------------------------------------------------
+def _patch_v302_ger_ss_heavy_armor_company(out_mod: Path) -> int:
+    fp = out_mod / "history/units/GER_SS_Waffen_Mech.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    old = (
+        "\tsupport = {\n"
+        "\t\tsignal_company = { x = 0 y = 0 }\n"
+        "\t\tengineer = { x = 0 y = 1 }\n"
+        "\t\tfield_hospital = { x = 0 y = 2 }\n"
+        "\t\tlogistics_company = { x = 0 y = 3 }\n"
+        "\t\tmaintenance_company = { x = 0 y = 4 }\n"
+        "\t\tarmored_car_recon = { x = 1 y = 0 }\n"
+        "\t}"
+    )
+    new = (
+        "\tsupport = {\n"
+        "\t\tsignal_company = { x = 0 y = 0 }\n"
+        "\t\tengineer = { x = 0 y = 1 }\n"
+        "\t\tfield_hospital = { x = 0 y = 2 }\n"
+        "\t\tlogistics_company = { x = 0 y = 3 }\n"
+        "\t\tmaintenance_company = { x = 0 y = 4 }\n"
+        "\t\tarmored_car_recon = { x = 1 y = 0 }\n"
+        "\t\theavy_armor_company = { x = 1 y = 1 }\n"
+        "\t}"
+    )
+    new_text = text.replace(old, new, 1) if ("heavy_armor_company" not in text and old in text) else text
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 54] GER_SS_Waffen_Mech.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_ger_ss_heavy_armor_company(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "history/units/GER_SS_Waffen_Mech.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 54] history/units/GER_SS_Waffen_Mech.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 54] history/units/GER_SS_Waffen_Mech.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if "armored_car_recon = { x = 1 y = 0 }" in nc and "heavy_armor_company = { x = 1 y = 1 }" not in nc:
+        errs.append("[Patch 54] GER_SS_Waffen_Mech.txt missing heavy_armor_company = { x = 1 y = 1 }")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 55 (v3.0.2): events/USA_events.txt — mark Trinity test site (1076) nuclear_test_site
+# ---------------------------------------------------------------------------
+def _patch_v302_usa_trinity_test_site(out_mod: Path) -> int:
+    fp = out_mod / "events/USA_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    old = "\t\t1076 = {\n\t\t\tset_state_name = STATE_1076_3 # Trinity Site\n\t\t}"
+    new = (
+        "\t\t1076 = {\n"
+        "\t\t\tset_state_name = STATE_1076_3 # Trinity Site\n"
+        "\t\t\tset_state_flag = nuclear_test_site\n"
+        "\t\t}"
+    )
+    new_text = _patch_named_block(
+        text,
+        r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*USA_Trinity_Test\.1\b",
+        lambda blk: blk if "nuclear_test_site" in blk else blk.replace(old, new, 1),
+    )
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 55] events/USA_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_usa_trinity_test_site(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/USA_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 55] events/USA_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 55] events/USA_events.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    m = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*USA_Trinity_Test\.1\b", nc)
+    if m:
+        end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : end + 1] if end > 0 else ""
+        if "STATE_1076_3" in blk and "nuclear_test_site" not in blk:
+            errs.append("[Patch 55] USA_Trinity_Test.1 missing 1076 nuclear_test_site flag")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 56 (v3.0.2): common/national_focus/JAP_focus.txt — JAP_Hakko_Ichiu post-1940 AI weight
+# ---------------------------------------------------------------------------
+def _patch_v302_jap_hakko_ichiu_ai_weight(out_mod: Path) -> int:
+    fp = out_mod / "common/national_focus/JAP_focus.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    old = "\t\tai_will_do = {\n\t\t\tbase = 3\n\t\t}"
+    new = (
+        "\t\tai_will_do = {\n"
+        "\t\t\tbase = 3\n"
+        "\t\t\tmodifier = {\n"
+        "\t\t\t\tadd = 40\n"
+        "\t\t\t\tdate > 1940.6.1\n"
+        "\t\t\t\tis_historical_focus_on = yes\n"
+        "\t\t\t}\n"
+        "\t\t}"
+    )
+    new_text = _patch_named_block(
+        text,
+        r"^\tfocus\s*=\s*\{\s*\n\s*id\s*=\s*JAP_Hakko_Ichiu\b",
+        lambda blk: blk if "add = 40" in blk else blk.replace(old, new, 1),
+    )
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 56] common/national_focus/JAP_focus.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v302_jap_hakko_ichiu_ai_weight(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/national_focus/JAP_focus.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 56] common/national_focus/JAP_focus.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 56] common/national_focus/JAP_focus.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    m = re.search(r"(?m)^\tfocus\s*=\s*\{\s*\n\s*id\s*=\s*JAP_Hakko_Ichiu\b", nc)
+    if m:
+        end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : end + 1] if end > 0 else ""
+        if "base = 3" in blk and "date > 1940.6.1" not in blk:
+            errs.append("[Patch 56] JAP_Hakko_Ichiu missing post-1940.6.1 add = 40 AI weight")
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v3.0.1 DH-base surgical patches idempotently. Returns count of modified/created files."""
+    """Apply all v3.0.2 DH-base surgical patches (1..56) idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -7347,11 +9547,26 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v301_compliance_manpower(out_mod)
     total += _patch_v301_egy_flip_guard(out_mod)
     total += _patch_v301_bul_coup_guard(out_mod)
+    total += _patch_v302_sov_events_and_nuke_test(out_mod)
+    total += _patch_v302_atrocity_5b_or_guard(out_mod)
+    total += _patch_v302_swi_presidents(out_mod)
+    total += _patch_v302_missing_mosin_wav(out_mod)
+    total += _patch_v302_men_assembly_date_guard(out_mod)
+    total += _patch_v302_sarawak_cn_unification(out_mod)
+    total += _patch_v302_ger_events_schleicher_weserubung_danube(out_mod)
+    total += _patch_v302_sov_decisions_persia_and_lit_claims(out_mod)
+    total += _patch_v302_war_room_pre1946_and_barbarossa_loops(out_mod)
+    total += _patch_v302_vichy_case_anton_and_neutrality(out_mod)
+    total += _patch_v302_fin_bul_cobelligerent_and_marionettenstaat(out_mod)
+    total += _patch_v302_ger_rks_formation(out_mod)
+    total += _patch_v302_ger_ss_heavy_armor_company(out_mod)
+    total += _patch_v302_usa_trinity_test_site(out_mod)
+    total += _patch_v302_jap_hakko_ichiu_ai_weight(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v3.0.1 DH-base patch is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v3.0.2 DH-base patch (1..56) is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -7402,4 +9617,19 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v301_compliance_manpower(out_mod))
     errs.extend(_verify_v301_egy_flip_guard(out_mod))
     errs.extend(_verify_v301_bul_coup_guard(out_mod))
+    errs.extend(_verify_v302_sov_events_and_nuke_test(out_mod))
+    errs.extend(_verify_v302_atrocity_5b_or_guard(out_mod))
+    errs.extend(_verify_v302_swi_presidents(out_mod))
+    errs.extend(_verify_v302_missing_mosin_wav(out_mod))
+    errs.extend(_verify_v302_men_assembly_date_guard(out_mod))
+    errs.extend(_verify_v302_sarawak_cn_unification(out_mod))
+    errs.extend(_verify_v302_ger_events_schleicher_weserubung_danube(out_mod))
+    errs.extend(_verify_v302_sov_decisions_persia_and_lit_claims(out_mod))
+    errs.extend(_verify_v302_war_room_pre1946_and_barbarossa_loops(out_mod))
+    errs.extend(_verify_v302_vichy_case_anton_and_neutrality(out_mod))
+    errs.extend(_verify_v302_fin_bul_cobelligerent_and_marionettenstaat(out_mod))
+    errs.extend(_verify_v302_ger_rks_formation(out_mod))
+    errs.extend(_verify_v302_ger_ss_heavy_armor_company(out_mod))
+    errs.extend(_verify_v302_usa_trinity_test_site(out_mod))
+    errs.extend(_verify_v302_jap_hakko_ichiu_ai_weight(out_mod))
     return errs

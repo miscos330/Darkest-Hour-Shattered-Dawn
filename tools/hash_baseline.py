@@ -22,6 +22,8 @@ DEFAULT_MOD_DIR = PROJECT_ROOT / "mod"
 BASE_PATCHED_KEY_FILES = {
     "events/ger_events.txt",
     "common/characters/ger.txt",
+    "common/decisions/ger_decisions.txt",
+    "common/decisions/_occupation_ger_decisions.txt",
 }
 
 KEY_DH_FILES = [

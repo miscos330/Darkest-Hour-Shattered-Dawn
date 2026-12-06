@@ -1,0 +1,564 @@
+# Darkest Hour: Shattered Dawn (v3.0.2) — H2 New Fourth Army (新四军) Historical Event Chain (1934-1945)
+# Dispatched cleanly from DHGE_v301_asia_on_actions.txt singleton monthly pulse & DHGE_v302_n4a_decisions.txt.
+# STRICT: All events is_triggered_only = yes (ZERO MTTH), ZERO >= / <=, preserves PRC 24/42 AI division cap.
+# Verified states: 622 Shaanbei, 613 Nanjing, 868 Shanghai, 596 Zhejiang, 598 Subei, 606 Hefei, 595 Minbei,
+#   600 Jiangxi, 749 Huizhou (Wannan), 1525 Eyuwan, 1620 Sunan, 1621 Suzhong, 1622 Huaibei.
+
+add_namespace = DHGE_v302_n4a
+
+# 1. Oct 1934: Southern Eight-Province Three-Year Guerrilla War (after Long March departure)
+country_event = {
+	id = DHGE_v302_n4a.1
+	title = DHGE_v302_n4a.1.t
+	desc = DHGE_v302_n4a.1.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v302_n4a.1.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v302_n4a_southern_guerrillas_fired
+		set_variable = { DHGE_n4a_strength = 12 }
+		set_variable = { DHGE_n4a_bases = 1 }
+		if = {
+			limit = {
+				NOT = { has_idea = DHGE_v302_N4A_southern_guerrillas }
+				NOT = { has_global_flag = DHGE_v302_n4a_formed }
+			}
+			add_ideas = DHGE_v302_N4A_southern_guerrillas
+		}
+		army_experience = 10
+		add_war_support = 0.03
+		log = "DHGE_N4A_SOUTHERN_GUERRILLAS str=[?DHGE_n4a_strength|0] bases=[?DHGE_n4a_bases|0] date=[GetDateText]"
+	}
+}
+
+# 2. Oct 1937: Formation of the New Fourth Army (Nanchang / Yansi HQ under Ye Ting & Xiang Ying)
+country_event = {
+	id = DHGE_v302_n4a.2
+	title = DHGE_v302_n4a.2.t
+	desc = DHGE_v302_n4a.2.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v302_n4a.2.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v302_n4a_formed
+		set_country_flag = DHGE_v302_n4a_ye_ting_active
+		set_country_flag = DHGE_v302_n4a_xiang_ying_active
+		set_country_flag = DHGE_v302_n4a_zhang_yunyi_active
+		set_country_flag = DHGE_PRC_cab_chen_yi_unlocked
+		set_country_flag = DHGE_PRC_cab_su_yu_unlocked
+		set_variable = { DHGE_n4a_strength = 25 }
+		set_variable = { DHGE_n4a_bases = 2 }
+
+		if = {
+			limit = { has_idea = DHGE_v302_N4A_southern_guerrillas }
+			swap_ideas = {
+				remove_idea = DHGE_v302_N4A_southern_guerrillas
+				add_idea = DHGE_v302_N4A_yangtze_hq_active
+			}
+		}
+		else_if = {
+			limit = { NOT = { has_idea = DHGE_v302_N4A_yangtze_hq_active } NOT = { has_idea = DHGE_v302_N4A_yancheng_rebuilt } }
+			add_ideas = DHGE_v302_N4A_yangtze_hq_active
+		}
+
+		hidden_effect = {
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_v302_n4a_initial_cmds_spawned } }
+				set_country_flag = DHGE_v302_n4a_initial_cmds_spawned
+				generate_character = {
+					token_base = DHGE_v302_n4a_cmd_ye_ting
+					name = DHGE_v302_PRC_Ye_Ting_N4A
+					portraits = {
+						army = { large = "GFX_M_PRC_He_Long_0" small = "GFX_idea_Ye_Ting" }
+					}
+					corps_commander = {
+						visible = { has_country_flag = DHGE_v302_n4a_ye_ting_active }
+						traits = { brilliant_strategist inspirational_leader infantry_leader }
+						skill = 4
+						attack_skill = 4
+						defense_skill = 4
+						planning_skill = 4
+						logistics_skill = 3
+					}
+				}
+				generate_character = {
+					token_base = DHGE_v302_n4a_cmd_xiang_ying
+					name = DHGE_v302_PRC_Xiang_Ying
+					portraits = {
+						army = { large = "GFX_M_PRC_Ye_Jianying_0" small = "GFX_idea_Xiang_Ying" }
+					}
+					corps_commander = {
+						visible = { has_country_flag = DHGE_v302_n4a_xiang_ying_active }
+						traits = { organizer inspirational_leader infantry_officer }
+						skill = 3
+						attack_skill = 2
+						defense_skill = 4
+						planning_skill = 3
+						logistics_skill = 3
+					}
+				}
+				generate_character = {
+					token_base = DHGE_v302_n4a_cmd_zhang_yunyi
+					name = DHGE_v302_PRC_Zhang_Yunyi
+					portraits = {
+						army = { large = "GFX_M_PRC_Nie_Rongzhen_0" small = "GFX_idea_Generic_Minister" }
+					}
+					corps_commander = {
+						visible = { has_country_flag = DHGE_v302_n4a_zhang_yunyi_active }
+						traits = { organizer career_officer infantry_officer }
+						skill = 4
+						attack_skill = 3
+						defense_skill = 4
+						planning_skill = 4
+						logistics_skill = 4
+					}
+				}
+			}
+			if = {
+				limit = { NOT = { has_template = "New Fourth Army Column" } }
+				division_template = {
+					name = "New Fourth Army Column"
+					is_locked = yes
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 0 y = 2 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						infantry = { x = 1 y = 2 }
+					}
+				}
+			}
+			if = {
+				limit = {
+					num_divisions < 39
+					622 = { is_controlled_by = PRC }
+				}
+				622 = {
+					create_unit = {
+						division = "name = \"1st Detachment (New Fourth Army)\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
+						owner = PRC
+					}
+					create_unit = {
+						division = "name = \"2nd Detachment (New Fourth Army)\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
+						owner = PRC
+					}
+				}
+			}
+		}
+
+		add_manpower = 18000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1800 producer = PRC }
+		army_experience = 20
+		add_war_support = 0.05
+		custom_effect_tooltip = DHGE_v302_n4a_formed_tt
+		log = "DHGE_N4A_FORMED hq=nanchang_yansi divs=[?num_divisions|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+	}
+}
+
+# 3. 1938: New Fourth Army Advances Behind Japanese Lines in Jiangnan & Anhui
+country_event = {
+	id = DHGE_v302_n4a.3
+	title = DHGE_v302_n4a.3.t
+	desc = DHGE_v302_n4a.3.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v302_n4a.3.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v302_n4a_yangtze_advance_done
+		add_to_variable = { DHGE_n4a_strength = 18 }
+		add_to_variable = { DHGE_n4a_bases = 3 }
+		clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
+		every_state = {
+			limit = {
+				OR = { state = 613 state = 1620 state = 1621 state = 598 state = 606 state = 749 state = 596 state = 1525 }
+				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = {
+				limit = { has_resistance = yes }
+				add_resistance = 12
+				add_resistance_target = {
+					amount = 14
+					tooltip = DHGE_v302_n4a_resistance_tt
+					days = 365
+				}
+			}
+			else = {
+				damage_building = { type = infrastructure damage = 0.25 }
+			}
+		}
+		if = {
+			limit = { JAP = { check_variable = { num_owned_states > 0 } has_war_with = PRC } }
+			JAP = {
+				add_to_variable = { DHGE_jap_china_resistance_lvl = 8 }
+				clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+				add_timed_idea = { idea = DHGE_v302_JAP_n4a_rail_disruption days = 120 }
+			}
+		}
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 600 producer = JAP }
+		army_experience = 15
+		log = "DHGE_N4A_YANGTZE_ADVANCE str=[?DHGE_n4a_strength|0] bases=[?DHGE_n4a_bases|0] date=[GetDateText]"
+	}
+}
+
+# 4. Oct 1940: Battle of Huangqiao — Opening the Northern Jiangsu Corridor
+country_event = {
+	id = DHGE_v302_n4a.4
+	title = DHGE_v302_n4a.4.t
+	desc = DHGE_v302_n4a.4.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	# Historical: Consolidate Subei-Suzhong link with the Eighth Route Army
+	option = {
+		name = DHGE_v302_n4a.4.a
+		ai_chance = {
+			factor = 85
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		add_to_variable = { DHGE_n4a_strength = 15 }
+		add_to_variable = { DHGE_n4a_bases = 2 }
+		clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
+		add_to_variable = { global.DHGE_uf_friction = 12 }
+		clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+		add_manpower = 12000
+		army_experience = 15
+		every_state = {
+			limit = {
+				OR = { state = 598 state = 1621 state = 1622 }
+				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = {
+				limit = { has_resistance = yes }
+				add_resistance = 10
+			}
+		}
+		log = "DHGE_N4A_HUANGQIAO choice=consolidate_subei str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+	}
+
+	# Conciliatory: Hold south of the Huai to ease friction with Chongqing
+	option = {
+		name = DHGE_v302_n4a.4.b
+		ai_chance = {
+			factor = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		add_political_power = 25
+		subtract_from_variable = { global.DHGE_uf_friction = 8 }
+		clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+		log = "DHGE_N4A_HUANGQIAO choice=deescalate str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+	}
+}
+
+# 5. Jan 1941: The Southern Anhui (Wannan) Incident
+country_event = {
+	id = DHGE_v302_n4a.5
+	title = DHGE_v302_n4a.5.t
+	desc = DHGE_v302_n4a.5.d
+	picture = GFX_DHGE_rep_chi
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	# Historical Restraint: Keep Anti-Japanese United Front alive & prepare Yancheng HQ reconstruction
+	option = {
+		name = DHGE_v302_n4a.5.a
+		ai_chance = {
+			factor = 90
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		set_global_flag = DHGE_v302_n4a_wannan_done
+		set_country_flag = DHGE_prc_wannan_fired
+		set_country_flag = DHGE_prc_wannan_restrained
+		clr_country_flag = DHGE_v302_n4a_ye_ting_active
+		clr_country_flag = DHGE_v302_n4a_xiang_ying_active
+		add_manpower = -9000
+		subtract_from_variable = { DHGE_n4a_strength = 18 }
+		clamp_variable = { var = DHGE_n4a_strength min = 5 max = 100 }
+		add_timed_idea = { idea = DHGE_v302_N4A_wannan_scar days = 180 }
+		add_to_variable = { global.DHGE_uf_friction = 18 }
+		subtract_from_variable = { global.DHGE_uf_cooperation = 12 }
+		clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+		clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+		country_event = { id = DHGE_v302_n4a.6 days = 14 }
+		if = {
+			limit = { CHI = { check_variable = { num_owned_states > 0 } } }
+			CHI = { country_event = { id = DHGE_v302_n4a.8 days = 2 } }
+		}
+		custom_effect_tooltip = DHGE_v302_n4a_wannan_loss_tt
+		log = "DHGE_N4A_WANNAN_INCIDENT choice=restraint str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+	}
+
+	# Alt-Hist Defiance: Open political rupture while still rebuilding the army
+	option = {
+		name = DHGE_v302_n4a.5.b
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		set_global_flag = DHGE_v302_n4a_wannan_done
+		set_country_flag = DHGE_prc_wannan_fired
+		set_country_flag = DHGE_prc_wannan_rupture
+		clr_country_flag = DHGE_v302_n4a_ye_ting_active
+		clr_country_flag = DHGE_v302_n4a_xiang_ying_active
+		add_manpower = -9000
+		subtract_from_variable = { DHGE_n4a_strength = 18 }
+		clamp_variable = { var = DHGE_n4a_strength min = 5 max = 100 }
+		add_timed_idea = { idea = DHGE_v302_N4A_wannan_scar days = 180 }
+		add_war_support = 0.08
+		set_variable = { global.DHGE_uf_friction = 90 }
+		country_event = { id = DHGE_v302_n4a.6 days = 14 }
+		if = {
+			limit = { CHI = { check_variable = { num_owned_states > 0 } } }
+			CHI = { country_event = { id = DHGE_v302_n4a.8 days = 2 } }
+		}
+		log = "DHGE_N4A_WANNAN_INCIDENT choice=defiance str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+	}
+}
+
+# 6. Jan 20, 1941: Reconstruction of New Fourth Army HQ at Yancheng (Northern Jiangsu) under Chen Yi & Liu Shaoqi
+country_event = {
+	id = DHGE_v302_n4a.6
+	title = DHGE_v302_n4a.6.t
+	desc = DHGE_v302_n4a.6.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v302_n4a.6.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v302_n4a_rebuilt
+		set_country_flag = DHGE_v302_n4a_rebuilt_commanders
+		set_country_flag = DHGE_v302_n4a_zhang_yunyi_active
+		set_country_flag = DHGE_PRC_cab_chen_yi_unlocked
+		set_country_flag = DHGE_PRC_cab_su_yu_unlocked
+		add_to_variable = { DHGE_n4a_strength = 35 }
+		add_to_variable = { DHGE_n4a_bases = 3 }
+		clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
+
+		if = {
+			limit = { has_idea = DHGE_v302_N4A_yangtze_hq_active }
+			swap_ideas = {
+				remove_idea = DHGE_v302_N4A_yangtze_hq_active
+				add_idea = DHGE_v302_N4A_yancheng_rebuilt
+			}
+		}
+		else_if = {
+			limit = { NOT = { has_idea = DHGE_v302_N4A_yancheng_rebuilt } }
+			add_ideas = DHGE_v302_N4A_yancheng_rebuilt
+		}
+
+		hidden_effect = {
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_v302_n4a_rebuilt_cmds_spawned } }
+				set_country_flag = DHGE_v302_n4a_rebuilt_cmds_spawned
+				generate_character = {
+					token_base = DHGE_v302_n4a_cmd_huang_kecheng
+					name = DHGE_v302_PRC_Huang_Kecheng
+					portraits = {
+						army = { large = "GFX_M_PRC_Luo_Ronghuan_0" small = "GFX_idea_Generic_Minister" }
+					}
+					corps_commander = {
+						visible = { has_country_flag = DHGE_v302_n4a_rebuilt_commanders }
+						traits = { organizer infantry_leader }
+						skill = 3
+						attack_skill = 3
+						defense_skill = 4
+						planning_skill = 3
+						logistics_skill = 4
+					}
+				}
+				generate_character = {
+					token_base = DHGE_v302_n4a_cmd_peng_xuefeng
+					name = DHGE_v302_PRC_Peng_Xuefeng
+					portraits = {
+						army = { large = "GFX_M_PRC_Xu_Xiangqian_0" small = "GFX_idea_Generic_Minister" }
+					}
+					corps_commander = {
+						visible = { has_country_flag = DHGE_v302_n4a_rebuilt_commanders }
+						traits = { trickster infantry_officer brilliant_strategist }
+						skill = 4
+						attack_skill = 4
+						defense_skill = 3
+						planning_skill = 3
+						logistics_skill = 3
+					}
+				}
+			}
+			if = {
+				limit = { NOT = { has_template = "New Fourth Army Column" } }
+				division_template = {
+					name = "New Fourth Army Column"
+					is_locked = yes
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 0 y = 2 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						infantry = { x = 1 y = 2 }
+					}
+				}
+			}
+			if = {
+				limit = {
+					num_divisions < 39
+					622 = { is_controlled_by = PRC }
+				}
+				622 = {
+					create_unit = {
+						division = "name = \"1st Div (New Fourth Army)\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.40 start_equipment_factor = 0.90"
+						owner = PRC
+					}
+					create_unit = {
+						division = "name = \"3rd Div (New Fourth Army)\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
+						owner = PRC
+					}
+				}
+			}
+		}
+
+		add_manpower = 25000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2000 producer = PRC }
+		add_stability = 0.04
+		army_experience = 25
+		custom_effect_tooltip = DHGE_v302_n4a_rebuilt_tt
+		log = "DHGE_N4A_REBUILT hq=yancheng_subei divs=[?num_divisions|0] str=[?DHGE_n4a_strength|0] bases=[?DHGE_n4a_bases|0] date=[GetDateText]"
+	}
+}
+
+# 7. 1941-1945: Periodic Behind-Lines Guerrilla Raid & Rail Disruption in Central China
+country_event = {
+	id = DHGE_v302_n4a.7
+	title = DHGE_v302_n4a.7.t
+	desc = DHGE_v302_n4a.7.d
+	picture = GFX_DHGE_rep_prc
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v302_n4a.7.a
+		ai_chance = { factor = 100 }
+		add_to_variable = { DHGE_n4a_strength = 6 }
+		clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
+		every_state = {
+			limit = {
+				OR = { state = 613 state = 598 state = 606 state = 596 state = 1620 state = 1621 state = 1622 state = 749 state = 595 }
+				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = {
+				limit = { has_resistance = yes }
+				add_resistance = 10
+				add_resistance_target = {
+					amount = 10
+					tooltip = DHGE_v302_n4a_resistance_tt
+					days = 180
+				}
+			}
+			else = {
+				damage_building = { type = infrastructure damage = 0.20 }
+			}
+		}
+		if = {
+			limit = { JAP = { check_variable = { num_owned_states > 0 } has_war_with = PRC } }
+			JAP = {
+				add_to_variable = { DHGE_jap_china_resistance_lvl = 5 }
+				clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+				add_timed_idea = { idea = DHGE_v302_JAP_n4a_rail_disruption days = 120 }
+			}
+		}
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 500 producer = JAP }
+		army_experience = 10
+		log = "DHGE_N4A_GUERRILLA_RAID str=[?DHGE_n4a_strength|0] bases=[?DHGE_n4a_bases|0] date=[GetDateText]"
+	}
+}
+
+# 8. Jan 1941: CHI Response to the Southern Anhui (Wannan) Incident
+country_event = {
+	id = DHGE_v302_n4a.8
+	title = DHGE_v302_n4a.8.t
+	desc = DHGE_v302_n4a.8.d
+	picture = GFX_DHGE_rep_chi
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	# Historical: Cancel nominal order of battle but contain clash to avoid civil war against Japan
+	option = {
+		name = DHGE_v302_n4a.8.a
+		ai_chance = {
+			factor = 85
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		add_political_power = -25
+		add_stability = -0.03
+		log = "DHGE_N4A_CHI_WANNAN_RESP choice=contain_clash date=[GetDateText]"
+	}
+
+	# Quiet Mediation: Preserve United Front prestige with Allied observers
+	option = {
+		name = DHGE_v302_n4a.8.b
+		ai_chance = { factor = 15 }
+		add_political_power = -40
+		add_war_support = 0.03
+		subtract_from_variable = { global.DHGE_uf_friction = 10 }
+		clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+		log = "DHGE_N4A_CHI_WANNAN_RESP choice=mediate date=[GetDateText]"
+	}
+}
+
+# 9. March 1944: Battle of Cheqiao & Central China Counter-Offensive Preparation
+country_event = {
+	id = DHGE_v302_n4a.9
+	title = DHGE_v302_n4a.9.t
+	desc = DHGE_v302_n4a.9.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v302_n4a.9.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v302_n4a_cheqiao_done
+		add_to_variable = { DHGE_n4a_strength = 18 }
+		add_to_variable = { DHGE_n4a_bases = 2 }
+		clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
+		every_state = {
+			limit = {
+				OR = { state = 598 state = 1621 state = 1622 state = 613 }
+				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = {
+				limit = { has_resistance = yes }
+				add_resistance = 15
+				add_resistance_target = {
+					amount = 16
+					tooltip = DHGE_v302_n4a_resistance_tt
+					days = 365
+				}
+			}
+			else = {
+				damage_building = { type = infrastructure damage = 0.30 }
+			}
+		}
+		if = {
+			limit = { JAP = { check_variable = { num_owned_states > 0 } has_war_with = PRC } }
+			JAP = {
+				add_timed_idea = { idea = DHGE_v302_JAP_n4a_rail_disruption days = 150 }
+			}
+		}
+		add_manpower = 15000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 producer = JAP }
+		add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 producer = JAP }
+		army_experience = 25
+		log = "DHGE_N4A_CHEQIAO_VICTORY str=[?DHGE_n4a_strength|0] bases=[?DHGE_n4a_bases|0] date=[GetDateText]"
+	}
+}

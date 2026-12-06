@@ -1,0 +1,432 @@
+# Darkest Hour: Shattered Dawn (v3.0.2) — War Declaration Telemetry, Early-WW3 Safety Net,
+# Post-Peace SOV-Allies Truce, and Scheduled Tripartite Pact Non-Belligerent Transitions.
+# STRICT GUARDRAILS:
+#   - ZERO on_daily, ZERO on_monthly_<TAG>, ZERO on_weekly_<TAG>.
+#   - Singleton on_monthly with 25-day global mutex (DHGE_v302_autowar_month_lock),
+#     live host priority: USA -> SOV -> GER -> ENG -> JAP -> fallback.
+#   - ZERO >= or <= (strictly > / <), ZERO meta_trigger, ZERO is_controlled_by_ROOT_or_ally in TAG = {}.
+#   - 5 Darkest Hour ideologies ONLY: fascist, authoritarian, democratic, socialist, communist.
+
+on_actions = {
+	#######################################
+	# 1. Exact War Declaration Telemetry + Pre-1946 SOV-Allies Emergency Safety Net
+	#    ROOT = declarer (initiator), FROM = initial target (verified in 00_on_actions.txt:323)
+	#######################################
+	on_declare_war = {
+		effect = {
+			log = "DHGE_DECLARE_WAR initiator=[ROOT.GetTag] target=[FROM.GetTag] date=[GetDateText]"
+
+			# Emergency safety net: block unplanned historical AI SOV <-> Western Allies WW3 before 1946.1.1
+			# (outside explicit Act-II start / sandbox war / scripted WW3; preserves 1939.09 Poland,
+			#  1939.11 Winter War, 1941 joint neutral PER invasion, and 1945.08 August Storm vs JAP/MAN).
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1939.10.15
+					date < 1946.1.1
+					NOT = { has_global_flag = DHGE_act2_active }
+					NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+					NOT = { has_global_flag = World_War_3_Started }
+					ROOT = { is_ai = yes }
+					FROM = { is_ai = yes }
+					ENG = { OR = { exists = no is_ai = yes } }
+					USA = { OR = { exists = no is_ai = yes } }
+					SOV = { OR = { exists = no is_ai = yes } }
+				}
+				# Case A: AI SOV (or Soviet subject) declaring on ENG/USA or any Allied member/subject
+				if = {
+					limit = {
+						ROOT = {
+							OR = {
+								tag = SOV
+								is_subject_of = SOV
+							}
+						}
+						FROM = {
+							NOT = { original_tag = JAP }
+							NOT = { original_tag = MAN }
+							NOT = { has_war_with = ENG }
+							NOT = { has_war_with = USA }
+							OR = {
+								tag = ENG
+								tag = USA
+								is_in_faction_with = ENG
+								is_in_faction_with = USA
+								is_subject_of = ENG
+								is_subject_of = USA
+								AND = {
+									original_tag = FRA
+									has_cosmetic_tag = FFL
+								}
+								AND = {
+									original_tag = PER
+									OR = {
+										is_in_faction_with = ENG
+										is_in_faction_with = USA
+										is_subject_of = ENG
+										is_subject_of = USA
+										has_global_flag = Successful_Invasion_of_Persia
+										date > 1942.1.1
+									}
+								}
+							}
+						}
+					}
+					log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[ROOT.GetTag] target=[FROM.GetTag] ger_states=[?GER.num_owned_states|0] date=[GetDateText]"
+					ROOT = {
+						white_peace = FROM
+						set_truce = { target = FROM days = 180 }
+					}
+					if = {
+						limit = { SOV = { exists = yes has_war_with = FROM } }
+						SOV = {
+							white_peace = FROM
+							set_truce = { target = FROM days = 180 }
+						}
+					}
+					if = {
+						limit = { SOV = { exists = yes } ENG = { exists = yes is_ai = yes } }
+						SOV = {
+							if = {
+								limit = { has_war_with = ENG }
+								white_peace = ENG
+							}
+							set_truce = { target = ENG days = 180 }
+							if = {
+								limit = { date > 1941.6.15 NOT = { has_non_aggression_pact_with = ENG } }
+								diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
+							}
+						}
+					}
+					if = {
+						limit = { SOV = { exists = yes } USA = { exists = yes is_ai = yes } }
+						SOV = {
+							if = {
+								limit = { has_war_with = USA }
+								white_peace = USA
+							}
+							set_truce = { target = USA days = 180 }
+							if = {
+								limit = { date > 1941.6.15 NOT = { has_non_aggression_pact_with = USA } }
+								diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
+							}
+						}
+					}
+					SOV = {
+						every_subject_country = {
+							limit = {
+								is_ai = yes
+								OR = {
+									has_war_with = FROM
+									has_war_with = ENG
+									has_war_with = USA
+								}
+							}
+							if = { limit = { has_war_with = FROM } white_peace = FROM }
+							if = { limit = { has_war_with = ENG } white_peace = ENG }
+							if = { limit = { has_war_with = USA } white_peace = USA }
+						}
+					}
+				}
+				# Case B: Reciprocal — AI ENG/USA (or Allied member/subject) declaring on AI SOV (or SOV subject)
+				else_if = {
+					limit = {
+						ROOT = {
+							OR = {
+								tag = ENG
+								tag = USA
+								is_in_faction_with = ENG
+								is_in_faction_with = USA
+								is_subject_of = ENG
+								is_subject_of = USA
+							}
+						}
+						FROM = {
+							OR = {
+								tag = SOV
+								is_subject_of = SOV
+							}
+						}
+					}
+					log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[ROOT.GetTag] target=[FROM.GetTag] ger_states=[?GER.num_owned_states|0] date=[GetDateText]"
+					ROOT = {
+						white_peace = FROM
+						set_truce = { target = FROM days = 180 }
+					}
+					if = {
+						limit = { SOV = { exists = yes has_war_with = ROOT } }
+						SOV = {
+							white_peace = ROOT
+							set_truce = { target = ROOT days = 180 }
+						}
+					}
+					if = {
+						limit = { SOV = { exists = yes } ENG = { exists = yes is_ai = yes has_war_with = SOV } }
+						ENG = {
+							white_peace = SOV
+							set_truce = { target = SOV days = 180 }
+						}
+					}
+					if = {
+						limit = { SOV = { exists = yes } USA = { exists = yes is_ai = yes has_war_with = SOV } }
+						USA = {
+							white_peace = SOV
+							set_truce = { target = SOV days = 180 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	#######################################
+	# 2. Post-Peace-Conference Anti-WW3 Truce & NAP Bridge (seals the 1944.09.30 -> 1945.02.24 window)
+	#######################################
+	on_peaceconference_ended = {
+		effect = {
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1941.6.15
+					date < 1946.1.1
+					NOT = { has_global_flag = DHGE_act2_active }
+					NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+					NOT = { has_global_flag = World_War_3_Started }
+					SOV = { exists = yes is_ai = yes }
+				}
+				SOV = {
+					if = {
+						limit = { ENG = { exists = yes is_ai = yes } NOT = { has_war_with = ENG } }
+						set_truce = { target = ENG days = 365 }
+						if = {
+							limit = { NOT = { has_non_aggression_pact_with = ENG } }
+							diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
+						}
+					}
+					if = {
+						limit = { USA = { exists = yes is_ai = yes } NOT = { has_war_with = USA } }
+						set_truce = { target = USA days = 365 }
+						if = {
+							limit = { NOT = { has_non_aggression_pact_with = USA } }
+							diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
+						}
+					}
+					if = {
+						limit = {
+							GER = {
+								exists = yes
+								is_ai = yes
+								OR = {
+									is_in_faction_with = ENG
+									is_in_faction_with = USA
+									NOT = { has_government = fascist }
+								}
+							}
+							NOT = { has_war_with = GER }
+						}
+						set_truce = { target = GER days = 365 }
+						if = {
+							limit = { NOT = { has_non_aggression_pact_with = GER } }
+							diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
+						}
+					}
+					if = {
+						limit = {
+							PRS = { exists = yes is_ai = yes }
+							NOT = { has_war_with = PRS }
+						}
+						set_truce = { target = PRS days = 365 }
+						if = {
+							limit = { NOT = { has_non_aggression_pact_with = PRS } }
+							diplomatic_relation = { country = PRS relation = non_aggression_pact active = yes }
+						}
+					}
+				}
+				log = "DHGE_SOV_POSTPEACE_TRUCE winner=[ROOT.GetTag] loser=[FROM.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+
+	#######################################
+	# 3. Singleton Monthly Pulse (25-day mutex) — Wartime Grand Alliance NAP + Tripartite Pact Schedule
+	#######################################
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v302_autowar_month_lock }
+					check_variable = { num_owned_states > 0 }
+					OR = {
+						original_tag = USA
+						AND = {
+							original_tag = SOV
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+						AND = {
+							original_tag = GER
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+						AND = {
+							original_tag = ENG
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+						AND = {
+							original_tag = JAP
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+						AND = {
+							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							JAP = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+						}
+					}
+				}
+				set_global_flag = { flag = DHGE_v302_autowar_month_lock value = 1 days = 25 }
+
+				# A. Maintain wartime Grand Alliance NAP (1941.7 - 1946.1) so communist AI SOV cannot justify on ENG/USA/postwar GER/PRS
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1941.7.1
+						date < 1946.1.1
+						NOT = { has_global_flag = DHGE_act2_active }
+						NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+						NOT = { has_global_flag = World_War_3_Started }
+						SOV = { exists = yes is_ai = yes }
+					}
+					SOV = {
+						if = {
+							limit = {
+								ENG = { exists = yes is_ai = yes }
+								NOT = { has_war_with = ENG }
+								NOT = { has_non_aggression_pact_with = ENG }
+							}
+							diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
+						}
+						if = {
+							limit = {
+								USA = { exists = yes is_ai = yes }
+								NOT = { has_war_with = USA }
+								NOT = { has_non_aggression_pact_with = USA }
+							}
+							diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
+						}
+						if = {
+							limit = {
+								date > 1944.1.1
+								GER = {
+									exists = yes
+									is_ai = yes
+									OR = {
+										is_in_faction_with = ENG
+										is_in_faction_with = USA
+										NOT = { has_government = fascist }
+									}
+								}
+								NOT = { has_war_with = GER }
+								NOT = { has_non_aggression_pact_with = GER }
+							}
+							diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
+						}
+						if = {
+							limit = {
+								PRS = { exists = yes is_ai = yes }
+								NOT = { has_war_with = PRS }
+								NOT = { has_non_aggression_pact_with = PRS }
+							}
+							diplomatic_relation = { country = PRS relation = non_aggression_pact active = yes }
+						}
+					}
+				}
+
+				# B. Tripartite Pact scheduled historical war entry for HUN & BUL (pairs with base patches on GER_Danube.1/.3)
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						GER = { exists = yes has_government = fascist has_capitulated = no }
+					}
+					# HUN: June 1941 Barbarossa co-belligerent vs SOV only (stays out of war vs ENG/USA until Dec 1941)
+					if = {
+						limit = {
+							date > 1941.6.20
+							GER = { has_war_with = SOV }
+							HUN = {
+								exists = yes
+								is_ai = yes
+								is_subject = no
+								has_country_flag = DHGE_tripartite_pact_member
+								NOT = { has_country_flag = DHGE_hun_barbarossa_joined }
+								NOT = { has_war_with = SOV }
+								NOT = { has_war_with = GER }
+								NOT = { is_in_faction_with = SOV }
+								NOT = { is_in_faction_with = ENG }
+							}
+						}
+						HUN = {
+							set_country_flag = DHGE_hun_barbarossa_joined
+							declare_war_on = { target = SOV type = annex_everything }
+							log = "DHGE_TRIPARTITE_ENTRY tag=HUN target=SOV mode=cobelligerent date=[GetDateText]"
+						}
+					}
+					# HUN: Dec 1941 historical entry into Axis faction (enters war vs ENG/USA on schedule)
+					if = {
+						limit = {
+							date > 1941.12.5
+							HUN = {
+								exists = yes
+								is_ai = yes
+								is_subject = no
+								has_country_flag = DHGE_tripartite_pact_member
+								NOT = { has_country_flag = DHGE_hun_axis_full_joined }
+								NOT = { is_in_faction_with = GER }
+								NOT = { has_war_with = GER }
+								NOT = { is_in_faction_with = ENG }
+								NOT = { is_in_faction_with = SOV }
+							}
+							GER = { is_faction_leader = yes }
+						}
+						HUN = {
+							set_country_flag = DHGE_hun_axis_full_joined
+							set_rule = { can_join_factions = yes }
+						}
+						GER = { add_to_faction = HUN }
+						log = "DHGE_TRIPARTITE_ENTRY tag=HUN target=AXIS mode=full_faction date=[GetDateText]"
+					}
+					# BUL: Dec 1941 symbolic war vs ENG/USA as independent co-belligerent (NEVER joins Axis faction vs SOV!)
+					if = {
+						limit = {
+							date > 1941.12.12
+							date < 1944.8.15
+							GER = { has_war_with = ENG }
+							ENG = { exists = yes NOT = { is_in_faction_with = SOV } }
+							BUL = {
+								exists = yes
+								is_ai = yes
+								is_subject = no
+								is_in_faction = no
+								has_country_flag = DHGE_tripartite_pact_member
+								NOT = { has_country_flag = DHGE_bul_west_war_joined }
+								NOT = { has_war_with = ENG }
+								NOT = { has_war_with = GER }
+								NOT = { has_war_with = SOV }
+							}
+						}
+						BUL = {
+							set_country_flag = DHGE_bul_west_war_joined
+							declare_war_on = { target = ENG type = annex_everything }
+							log = "DHGE_TRIPARTITE_ENTRY tag=BUL target=ENG mode=independent_west_only date=[GetDateText]"
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -646,6 +646,8 @@ on_actions = {
 						set_autonomy = { target = LBA autonomy_state = DHGE_AUTONOMY_Italian_Governatorato end_wars = no end_civil_wars = no }
 					}
 					LBA = {
+						set_country_flag = DHGE_autonomy_locked
+						set_country_flag = DHGE_v302_ita_col_locked
 						give_resource_rights = { receiver = ITA state = 448 }
 					}
 					# ERI (overlord: ITA, capital: 550)
@@ -661,6 +663,8 @@ on_actions = {
 						set_autonomy = { target = ERI autonomy_state = DHGE_AUTONOMY_Italian_Governatorato end_wars = no end_civil_wars = no }
 					}
 					ERI = {
+						set_country_flag = DHGE_autonomy_locked
+						set_country_flag = DHGE_v302_ita_col_locked
 						if = {
 							limit = { is_ai = yes }
 							set_country_flag = DH_Country_Optimised
@@ -682,6 +686,8 @@ on_actions = {
 						set_autonomy = { target = SOM autonomy_state = DHGE_AUTONOMY_Italian_Governatorato end_wars = no end_civil_wars = no }
 					}
 					SOM = {
+						set_country_flag = DHGE_autonomy_locked
+						set_country_flag = DHGE_v302_ita_col_locked
 						if = {
 							limit = { is_ai = yes }
 							set_country_flag = DH_Country_Optimised
@@ -1608,6 +1614,8 @@ on_actions = {
 						set_autonomy = { target = LBA autonomy_state = DHGE_AUTONOMY_Italian_Governatorato end_wars = no end_civil_wars = no }
 					}
 					LBA = {
+						set_country_flag = DHGE_autonomy_locked
+						set_country_flag = DHGE_v302_ita_col_locked
 						give_resource_rights = { receiver = ITA state = 448 }
 					}
 					# ERI (overlord: ITA, capital: 550)
@@ -1623,6 +1631,8 @@ on_actions = {
 						set_autonomy = { target = ERI autonomy_state = DHGE_AUTONOMY_Italian_Governatorato end_wars = no end_civil_wars = no }
 					}
 					ERI = {
+						set_country_flag = DHGE_autonomy_locked
+						set_country_flag = DHGE_v302_ita_col_locked
 						if = {
 							limit = { is_ai = yes }
 							set_country_flag = DH_Country_Optimised
@@ -1644,6 +1654,8 @@ on_actions = {
 						set_autonomy = { target = SOM autonomy_state = DHGE_AUTONOMY_Italian_Governatorato end_wars = no end_civil_wars = no }
 					}
 					SOM = {
+						set_country_flag = DHGE_autonomy_locked
+						set_country_flag = DHGE_v302_ita_col_locked
 						if = {
 							limit = { is_ai = yes }
 							set_country_flag = DH_Country_Optimised
@@ -2310,6 +2322,38 @@ on_actions = {
 				set_global_flag = DHGE_v301_som_graziani_appointed
 				SOM = {
 					country_event = { id = DHGE_v301_gov.1 days = 6 }
+				}
+			}
+			# v3.0.2 P1 §3.9: Keep LBA, ERI, SOM autonomy locked while subjects of ITA during 1933-1943
+			# so DHGE_AUTONOMY_Italian_Governatorato (min_freedom 0.18) cannot climb to independence pre-war.
+			if = {
+				limit = { date < 1944.1.1 }
+				if = {
+					limit = { LBA = { exists = yes is_subject_of = ITA NOT = { has_country_flag = DHGE_autonomy_locked } } }
+					LBA = { set_country_flag = DHGE_autonomy_locked set_country_flag = DHGE_v302_ita_col_locked }
+				}
+				if = {
+					limit = { ERI = { exists = yes is_subject_of = ITA NOT = { has_country_flag = DHGE_autonomy_locked } } }
+					ERI = { set_country_flag = DHGE_autonomy_locked set_country_flag = DHGE_v302_ita_col_locked }
+				}
+				if = {
+					limit = { SOM = { exists = yes is_subject_of = ITA NOT = { has_country_flag = DHGE_autonomy_locked } } }
+					SOM = { set_country_flag = DHGE_autonomy_locked set_country_flag = DHGE_v302_ita_col_locked }
+				}
+			}
+			else_if = {
+				limit = { date > 1945.6.1 }
+				if = {
+					limit = { LBA = { exists = yes has_country_flag = DHGE_v302_ita_col_locked } }
+					LBA = { clr_country_flag = DHGE_autonomy_locked clr_country_flag = DHGE_v302_ita_col_locked }
+				}
+				if = {
+					limit = { ERI = { exists = yes has_country_flag = DHGE_v302_ita_col_locked } }
+					ERI = { clr_country_flag = DHGE_autonomy_locked clr_country_flag = DHGE_v302_ita_col_locked }
+				}
+				if = {
+					limit = { SOM = { exists = yes has_country_flag = DHGE_v302_ita_col_locked } }
+					SOM = { clr_country_flag = DHGE_autonomy_locked clr_country_flag = DHGE_v302_ita_col_locked }
 				}
 			}
 		}

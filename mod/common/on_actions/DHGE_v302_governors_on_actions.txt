@@ -1,0 +1,390 @@
+# Darkest Hour: Shattered Dawn (v3.0.2) - Colonial Governor Promotion, Term Rotation & Name Guards
+# Runs alphabetically after DHGE_v220_colonial_on_actions.txt on startup.
+# STRICT 1.20 HYGIENE:
+#   - Singleton on_monthly gated by 25-day global mutex DHGE_v302_gov_month_lock (NO on_daily).
+#   - Zero >= / <= operators (strict > / < only).
+#   - Every OVERLORD reference explicitly preceded by is_subject = yes.
+#   - Zero is_controlled_by_ROOT_or_ally usage.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_v302_gov_startup_done }
+					has_start_date < 1934.1.1
+					NOT = { has_global_flag = DHGE_act2_jumpstart }
+					NOT = { has_global_flag = DHGE_act2_active }
+				}
+				set_global_flag = DHGE_v302_gov_startup_done
+
+				# SUD (Anglo-Egyptian Sudan): Sir John Maffey (1926-10-31..1934-01-10)
+				SUD = {
+					if = {
+						limit = {
+							exists = yes
+							is_subject_of = ENG
+							has_character = DHGE_v302_SUD_John_Maffey
+						}
+						promote_character = { character = DHGE_v302_SUD_John_Maffey ideology = colonial_administration }
+						promote_character = { character = DHGE_v302_SUD_John_Maffey ideology = social_conservatism }
+					}
+				}
+
+				# PAL (Mandatory Palestine): Sir Arthur Wauchope (1931-11-20..1938-03-01)
+				PAL = {
+					if = {
+						limit = {
+							exists = yes
+							is_subject_of = ENG
+							has_character = DHGE_v302_PAL_Arthur_Wauchope
+						}
+						promote_character = { character = DHGE_v302_PAL_Arthur_Wauchope ideology = colonial_administration }
+						promote_character = { character = DHGE_v302_PAL_Arthur_Wauchope ideology = league_of_nations_administration }
+					}
+				}
+
+				# NGA (Nigeria): Sir Donald Cameron (1931-06-17..1935-11-01)
+				NGA = {
+					if = {
+						limit = {
+							exists = yes
+							is_subject_of = ENG
+							has_character = DHGE_v302_NGA_Donald_Cameron
+						}
+						promote_character = { character = DHGE_v302_NGA_Donald_Cameron ideology = colonial_administration }
+						promote_character = { character = DHGE_v302_NGA_Donald_Cameron ideology = social_conservatism }
+					}
+				}
+
+				# RIF (Spanish Morocco): Luciano Lopez Ferrer (1931-06-05..1933-01-23 -> Juan Moles Ormella)
+				RIF = {
+					if = {
+						limit = {
+							exists = yes
+							is_subject = yes
+							OVERLORD = { original_tag = SPA }
+							has_character = DHGE_v302_RIF_Luciano_Lopez_Ferrer
+						}
+						promote_character = { character = DHGE_v302_RIF_Luciano_Lopez_Ferrer ideology = colonial_administration }
+						promote_character = { character = DHGE_v302_RIF_Luciano_Lopez_Ferrer ideology = social_liberalism }
+						if = {
+							limit = { has_character = DHGE_v302_RIF_Juan_Moles }
+							country_event = { id = DHGE_v302_gov.4 days = 22 }
+						}
+					}
+				}
+
+				# AOF (French West Africa): Jules Brevie (1930-10-15..1936-09-27)
+				AOF = {
+					if = {
+						limit = {
+							exists = yes
+							is_subject_of = FRA
+							has_character = DHGE_AOF_Jules_Brevie
+						}
+						promote_character = { character = DHGE_AOF_Jules_Brevie ideology = colonial_administration }
+						promote_character = { character = DHGE_AOF_Jules_Brevie ideology = social_liberalism }
+					}
+				}
+
+				# BNB (British North Borneo): Sir Arthur Richards (1930..1933/1934)
+				BNB = {
+					if = {
+						limit = {
+							exists = yes
+							is_subject_of = ENG
+							has_character = DHGE_BNB_Arthur_Richards
+						}
+						promote_character = { character = DHGE_BNB_Arthur_Richards ideology = colonial_administration }
+						promote_character = { character = DHGE_BNB_Arthur_Richards ideology = social_conservatism }
+					}
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v302_gov_month_lock } }
+				set_global_flag = { flag = DHGE_v302_gov_month_lock value = 1 days = 25 }
+
+				# -----------------------------------------------------------------
+				# 1. Historical Colonial Governor Term Swaps (1933-1938)
+				# -----------------------------------------------------------------
+
+				# RIF fallback: Lopez Ferrer -> Juan Moles Ormella (1933-01-23)
+				if = {
+					limit = {
+						date > 1933.1.22
+						date < 1936.7.17
+						NOT = { has_global_flag = DHGE_v302_rif_moles_appointed }
+						RIF = {
+							exists = yes
+							is_subject = yes
+							OVERLORD = { original_tag = SPA }
+							has_character = DHGE_v302_RIF_Juan_Moles
+						}
+					}
+					RIF = { country_event = { id = DHGE_v302_gov.4 days = 1 } }
+				}
+
+				# SUD: Sir John Maffey -> Sir Stewart Symes (1934-01-10)
+				if = {
+					limit = {
+						date > 1933.12.31
+						NOT = { has_global_flag = DHGE_v302_sud_symes_scheduled }
+						NOT = { has_global_flag = DHGE_v302_sud_symes_appointed }
+						SUD = {
+							exists = yes
+							is_subject_of = ENG
+							has_character = DHGE_v302_SUD_Stewart_Symes
+						}
+					}
+					set_global_flag = DHGE_v302_sud_symes_scheduled
+					SUD = { country_event = { id = DHGE_v302_gov.1 days = 9 } }
+				}
+
+				# BNB: Sir Arthur Richards -> Sir Douglas James Jardine (Feb 1934)
+				if = {
+					limit = {
+						date > 1934.1.28
+						NOT = { has_global_flag = DHGE_v302_bnb_jardine_scheduled }
+						NOT = { has_global_flag = DHGE_v302_bnb_jardine_appointed }
+						BNB = {
+							exists = yes
+							is_subject_of = ENG
+							has_character = DHGE_v260_BNB_Douglas_James_Jardine
+						}
+					}
+					set_global_flag = DHGE_v302_bnb_jardine_scheduled
+					BNB = { country_event = { id = DHGE_v302_gov.6 days = 1 } }
+				}
+
+				# NGA: Sir Donald Cameron -> Sir Bernard Bourdillon (1935-11-01)
+				if = {
+					limit = {
+						date > 1935.10.28
+						NOT = { has_global_flag = DHGE_v302_nga_bourdillon_scheduled }
+						NOT = { has_global_flag = DHGE_v302_nga_bourdillon_appointed }
+						NGA = {
+							exists = yes
+							is_subject_of = ENG
+							has_character = DHGE_v302_NGA_Bernard_Bourdillon
+						}
+					}
+					set_global_flag = DHGE_v302_nga_bourdillon_scheduled
+					NGA = { country_event = { id = DHGE_v302_gov.3 days = 1 } }
+				}
+
+				# AOF: Jules Brevie -> Marcel de Coppet (1936-09-27)
+				if = {
+					limit = {
+						date > 1936.8.31
+						NOT = { has_global_flag = DHGE_v302_aof_coppet_scheduled }
+						NOT = { has_global_flag = DHGE_v302_aof_coppet_appointed }
+						AOF = {
+							exists = yes
+							is_subject_of = FRA
+							has_character = DHGE_v302_AOF_Marcel_de_Coppet
+						}
+					}
+					set_global_flag = DHGE_v302_aof_coppet_scheduled
+					AOF = { country_event = { id = DHGE_v302_gov.5 days = 26 } }
+				}
+
+				# PAL: Sir Arthur Wauchope -> Sir Harold MacMichael (1938-03-01)
+				if = {
+					limit = {
+						date > 1938.2.25
+						NOT = { has_global_flag = DHGE_v302_pal_macmichael_scheduled }
+						NOT = { has_global_flag = DHGE_v302_pal_macmichael_appointed }
+						PAL = {
+							exists = yes
+							is_subject_of = ENG
+							has_character = DHGE_v302_PAL_Harold_MacMichael
+						}
+					}
+					set_global_flag = DHGE_v302_pal_macmichael_scheduled
+					PAL = { country_event = { id = DHGE_v302_gov.2 days = 1 } }
+				}
+
+				# -----------------------------------------------------------------
+				# 2. Pre-1939 MEN Anachronistic Name Guard (MEN_ASSEMBLY formed 1939-09-01)
+				# -----------------------------------------------------------------
+				MEN = {
+					if = {
+						limit = { exists = yes }
+						if = {
+							limit = {
+								date < 1939.9.1
+								OR = {
+									has_cosmetic_tag = MEN_ASSEMBLY
+									AND = {
+										has_cosmetic_tag = DHGE_GOV_MEN_JOINT
+										OR = {
+											date < 1937.10.1
+											NOT = { is_subject_of = JAP }
+										}
+									}
+								}
+							}
+							if = {
+								limit = { has_cosmetic_tag = MEN_ASSEMBLY }
+								set_country_flag = DHGE_v302_men_assembly_deferred
+							}
+							if = {
+								limit = { NOT = { is_subject_of = JAP } }
+								if = {
+									limit = { date < 1934.4.1 }
+									set_cosmetic_tag = DHGE_MEN_XILINGOL_PRINCES
+								}
+								else = {
+									set_cosmetic_tag = DHGE_MEN_BAILINGMIAO_COUNCIL
+								}
+							}
+							else_if = {
+								limit = { date < 1937.10.1 }
+								set_cosmetic_tag = MEN_MILITARY
+							}
+							else = {
+								set_cosmetic_tag = DHGE_GOV_MEN_JOINT
+							}
+						}
+						else_if = {
+							limit = {
+								date > 1939.8.31
+								is_subject_of = JAP
+								has_country_flag = DHGE_v302_men_assembly_deferred
+								NOT = { has_cosmetic_tag = MEN_ASSEMBLY }
+								NOT = { has_cosmetic_tag = MEN_EMPIRE }
+								NOT = { has_cosmetic_tag = DHGE_FORM_GREATER_MONGOLIA }
+							}
+							clr_country_flag = DHGE_v302_men_assembly_deferred
+							set_cosmetic_tag = MEN_ASSEMBLY
+						}
+					}
+				}
+
+				# -----------------------------------------------------------------
+				# 3. Wartime (1940-1945) French Colonial Name Guard (ALG / AOF / AEF)
+				# Prevents postwar republic fallback names when Vichy/Free France (incl.
+				# dynamic tag D02) splits or auto-releases FRA subjects mid-WW2.
+				# Restores default republic names after 1945 if genuinely independent.
+				# -----------------------------------------------------------------
+				if = {
+					limit = {
+						date > 1940.5.1
+						date < 1946.1.1
+						OR = {
+							has_global_flag = VIC_Vichy_Established
+							NOT = { country_exists = FRA }
+							FRA = { has_capitulated = yes }
+							FRA = { is_subject = yes }
+						}
+					}
+					ALG = {
+						if = {
+							limit = {
+								exists = yes
+								NOT = { has_cosmetic_tag = DHGE_ALG_WW2_FRA }
+								OR = { has_government = democratic has_government = authoritarian has_government = fascist }
+								OR = {
+									is_subject = no
+									AND = {
+										is_subject = yes
+										OVERLORD = { original_tag = FRA NOT = { tag = FRA tag = FFL tag = VIC } }
+									}
+								}
+							}
+							set_cosmetic_tag = DHGE_ALG_WW2_FRA
+						}
+					}
+					AOF = {
+						if = {
+							limit = {
+								exists = yes
+								NOT = { has_cosmetic_tag = DHGE_AOF_WW2_FRA }
+								OR = { has_government = democratic has_government = authoritarian has_government = fascist }
+								OR = {
+									is_subject = no
+									AND = {
+										is_subject = yes
+										OVERLORD = { original_tag = FRA NOT = { tag = FRA tag = FFL tag = VIC } }
+									}
+								}
+							}
+							set_cosmetic_tag = DHGE_AOF_WW2_FRA
+						}
+					}
+					AEF = {
+						if = {
+							limit = {
+								exists = yes
+								NOT = { has_cosmetic_tag = DHGE_AEF_WW2_FRA }
+								OR = { has_government = democratic has_government = authoritarian has_government = fascist }
+								OR = {
+									is_subject = no
+									AND = {
+										is_subject = yes
+										OVERLORD = { original_tag = FRA NOT = { tag = FRA tag = FFL tag = VIC } }
+									}
+								}
+							}
+							set_cosmetic_tag = DHGE_AEF_WW2_FRA
+						}
+					}
+				}
+				else_if = {
+					limit = { date > 1945.12.31 }
+					ALG = { if = { limit = { exists = yes is_subject = no has_cosmetic_tag = DHGE_ALG_WW2_FRA } drop_cosmetic_tag = yes } }
+					AOF = { if = { limit = { exists = yes is_subject = no has_cosmetic_tag = DHGE_AOF_WW2_FRA } drop_cosmetic_tag = yes } }
+					AEF = { if = { limit = { exists = yes is_subject = no has_cosmetic_tag = DHGE_AEF_WW2_FRA } drop_cosmetic_tag = yes } }
+				}
+			}
+		}
+	}
+
+	on_puppet = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_cosmetic_tag = DHGE_ALG_WW2_FRA
+						has_cosmetic_tag = DHGE_AOF_WW2_FRA
+						has_cosmetic_tag = DHGE_AEF_WW2_FRA
+					}
+					OR = {
+						FROM = { tag = FRA }
+						FROM = { tag = FFL }
+						FROM = { tag = VIC }
+						NOT = { FROM = { original_tag = FRA } }
+					}
+				}
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+
+	on_release_as_puppet = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_cosmetic_tag = DHGE_ALG_WW2_FRA
+						has_cosmetic_tag = DHGE_AOF_WW2_FRA
+						has_cosmetic_tag = DHGE_AEF_WW2_FRA
+					}
+					OR = {
+						FROM = { tag = FRA }
+						FROM = { tag = FFL }
+						FROM = { tag = VIC }
+						NOT = { FROM = { original_tag = FRA } }
+					}
+				}
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+}

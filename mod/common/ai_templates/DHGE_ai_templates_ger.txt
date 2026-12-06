@@ -1,0 +1,693 @@
+# Darkest Hour: Shattered Dawn (v3.0.2) — Dedicated Historical Era AI Templates for Germany (GER)
+# Every single sub-template here matches 100% 1:1 (regiments, support, role, and has_tech gates)
+# against the corresponding `original_tag = GER` locked division_template created in
+# `mod/common/on_actions/DHGE_ai_templates_on_actions.txt`.
+#
+# Why exact country flags (`DHGE_ger_tpl_*`) gate each variant:
+#   HOI4 1.20 CAITemplateManager::UpdateObsoleteTemplates marks any locked premade template obsolete
+#   (halting TrainDivisions) if a later tech completion switches enable= off before the template is
+#   re-created. Flag-pinning each active created variant guarantees zero obsolescence gaps on any tick.
+#
+# Invariants enforced:
+#   - Every role & sub-template upgrade_prio base > 0 (zero factor = 0).
+#   - Every support block has <= 5 companies (passes [ai-tpl-sup-cap] & 1:1 parity with on_actions).
+#   - Zero recon + mot_recon mixing.
+#   - Every subunit & tech ID verified against release_standalone/ShatteredDawn/common/{units,technologies}/.
+#   - Shared roles (garrison, suppression, mountaineers, marines, Month-1 premade) remain in
+#     `DHGE_ai_templates_majors.txt` (preserving [ai-tpl-available-for-guard]).
+#   - Pure 10-mech `DHGE_AI_Mechanized` is intentionally omitted for GER (halftracks embedded in Panzer-Divisions).
+
+#######################################
+# 1. German Era Infantry (1933 -> 1939 -> 1944)
+#######################################
+DHGE_GER_Infantry = {
+	available_for = {
+		GER
+	}
+
+	role = infantry
+	upgrade_prio = {
+		base = 10
+	}
+
+	# 1933.2-1939.1: Infanterie-Division 1933 (25.5w: 9 inf + 3 arty)
+	DHGE_GER_Infantry_1933 = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ai_tpl_takeover_done
+			has_country_flag = DHGE_ger_tpl_inf_33
+			NOT = { has_country_flag = DHGE_ger_tpl_inf_39 }
+			NOT = { has_country_flag = DHGE_ger_tpl_inf_44 }
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 1 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# 1939.1-1943.12: Infanterie-Division 1939 (29.5w: 3x3 inf + 3 light/med arty + 1 heavy arty bn)
+	DHGE_GER_Infantry_1939 = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_inf_39
+			NOT = { has_country_flag = DHGE_ger_tpl_inf_44 }
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1916
+			has_tech = Artillery_1935
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Motorized_1916
+			has_tech = Signal_Company_1914
+		}
+		upgrade_prio = { base = 2 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+				artillery_battalion_heavy = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				signal_company = 1
+			}
+		}
+	}
+
+	# 1944.1-1945: Infanterie-Division 44 (21.5w: 3x2 inf + 1 bicycle fusilier bn + 3 arty)
+	DHGE_GER_Infantry_1944 = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_inf_44
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Motorized_1916
+			has_tech = Signal_Company_1914
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 6
+				bicycle_battalion = 1
+				artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				signal_company = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 2. German Era Motorized & Panzergrenadier (1934 -> 1940 -> 1943)
+#    (No pure 10-mech DHGE_AI_Mechanized for GER)
+#######################################
+DHGE_GER_Motorized = {
+	available_for = {
+		GER
+	}
+
+	role = motorized
+	upgrade_prio = {
+		base = 6
+	}
+
+	# 1934.6-1940.5: Infanterie-Division (mot.) 1939 (25.5w: 9 mot + 3 mot arty)
+	DHGE_GER_Motorized_1935 = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_mot_35
+			NOT = { has_country_flag = DHGE_ger_tpl_mot_40 }
+			NOT = { has_country_flag = DHGE_ger_tpl_pzg_stug }
+			NOT = { has_country_flag = DHGE_ger_tpl_pzg_med }
+			has_tech = Small_Arms_1900
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 1 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				motorized = 9
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# 1940.6-1942.12: Infanterie-Division (mot.) (19.5w: shrunk to 2x3 mot + 3 mot arty)
+	DHGE_GER_Motorized_1940 = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_mot_40
+			NOT = { has_country_flag = DHGE_ger_tpl_pzg_stug }
+			NOT = { has_country_flag = DHGE_ger_tpl_pzg_med }
+			has_tech = Small_Arms_1900
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 2 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				motorized = 6
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# 1943-1945 Branch A: Panzergrenadier-Division (StuG) (21.5w: 6 mot + 1 StuG/TD bn + 3 mot arty)
+	DHGE_GER_Panzergrenadier_StuG = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pzg_stug
+			has_tech = Small_Arms_1900
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Logistics_Company_1900
+			OR = {
+				has_tech = Medium_TD_1939
+				has_tech = Medium_TD_1941
+				has_tech = Medium_TD_1943
+			}
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				motorized = 6
+				medium_tank_destroyer_battalion = 1
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# 1943-1945 Branch B: Panzergrenadier-Division (21.5w: 6 mot + 1 medium_armor bn + 3 mot arty)
+	DHGE_GER_Panzergrenadier_Med = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pzg_med
+			has_tech = Small_Arms_1900
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Logistics_Company_1900
+			OR = {
+				has_tech = Medium_Tank_1939
+				has_tech = Medium_Tank_1941
+				has_tech = Medium_Tank_1943
+			}
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				motorized = 6
+				medium_armor = 1
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 3. German Era Panzer-Divisions & Independent schwere Panzer-Abteilung (1935 -> 1939 -> 1941 -> 1944 + 1942.8 Tigers)
+#######################################
+DHGE_GER_Armor = {
+	available_for = {
+		GER
+	}
+
+	role = armor
+	upgrade_prio = {
+		base = 10
+	}
+
+	# 1935-1939.8: Panzer-Division 1935 (19w: 4 light_armor + 2 mot + 1 bicycle/motorcycle bn + 2 mot arty)
+	DHGE_GER_Panzer_1935 = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pz_35
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_39 }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_41_apc }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_41_mot }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_spg }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_apc }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_mot }
+			has_tech = Small_Arms_1900
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Signal_Company_1914
+			has_tech = Logistics_Company_1900
+			OR = {
+				has_tech = Light_Tank_1917
+				has_tech = Light_Tank_1919
+				has_tech = Light_Tank_1926
+				has_tech = Light_Tank_1934
+				has_tech = Light_Tank_1936
+			}
+		}
+		upgrade_prio = { base = 1 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				light_armor = 4
+				motorized = 2
+				bicycle_battalion = 1
+				motorized_artillery_battalion = 2
+			}
+			support = {
+				mot_recon = 1
+				engineer = 1
+				anti_air_battery = 1
+				signal_company = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# 1939.9-1940.10: Panzer-Division 1939 (21w: 3 light_armor + 1 medium_armor + 3 mot + 1 bicycle bn + 2 mot arty)
+	DHGE_GER_Panzer_1939 = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pz_39
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_41_apc }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_41_mot }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_spg }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_apc }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_mot }
+			has_tech = Small_Arms_1900
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Signal_Company_1914
+			has_tech = Logistics_Company_1900
+			OR = {
+				has_tech = Light_Tank_1917
+				has_tech = Light_Tank_1919
+				has_tech = Light_Tank_1926
+				has_tech = Light_Tank_1934
+				has_tech = Light_Tank_1936
+			}
+			OR = {
+				has_tech = Medium_Tank_1936
+				has_tech = Medium_Tank_1939
+				has_tech = Medium_Tank_1941
+			}
+		}
+		upgrade_prio = { base = 2 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				light_armor = 3
+				medium_armor = 1
+				motorized = 3
+				bicycle_battalion = 1
+				motorized_artillery_battalion = 2
+			}
+			support = {
+				mot_recon = 1
+				engineer = 1
+				anti_tank_company = 1
+				signal_company = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# 1940.11-1942 Branch A (with APC_1941): Panzer-Division 1941 (SPW) (23.5w: 2 med + 1 light + 4 mot + 1 mech + 3 mot arty)
+	DHGE_GER_Panzer_1941_APC = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pz_41_apc
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_spg }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_apc }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_mot }
+			has_tech = Small_Arms_1900
+			has_tech = APC_1941
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Maintenance_Company_1900
+			has_tech = Logistics_Company_1900
+			OR = {
+				has_tech = Light_Tank_1917
+				has_tech = Light_Tank_1919
+				has_tech = Light_Tank_1926
+				has_tech = Light_Tank_1934
+				has_tech = Light_Tank_1936
+			}
+			OR = {
+				has_tech = Medium_Tank_1939
+				has_tech = Medium_Tank_1941
+				has_tech = Medium_Tank_1943
+			}
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 2
+				light_armor = 1
+				motorized = 4
+				mechanized = 1
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				mot_recon = 1
+				engineer = 1
+				anti_tank_company = 1
+				maintenance_company = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# 1940.11-1942 Branch B (pre-APC_1941 fallback): Panzer-Division 1941 (23.5w: 2 med + 1 light + 5 mot + 3 mot arty)
+	DHGE_GER_Panzer_1941_Mot = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pz_41_mot
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_41_apc }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_spg }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_apc }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_mot }
+			has_tech = Small_Arms_1900
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Maintenance_Company_1900
+			has_tech = Logistics_Company_1900
+			OR = {
+				has_tech = Light_Tank_1917
+				has_tech = Light_Tank_1919
+				has_tech = Light_Tank_1926
+				has_tech = Light_Tank_1934
+				has_tech = Light_Tank_1936
+			}
+			OR = {
+				has_tech = Medium_Tank_1939
+				has_tech = Medium_Tank_1941
+				has_tech = Medium_Tank_1943
+			}
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 2
+				light_armor = 1
+				motorized = 5
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				mot_recon = 1
+				engineer = 1
+				anti_tank_company = 1
+				maintenance_company = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# 1943-1945 Branch A (APC + SPG): Panzer-Division 1944 (SPG) (22w: 2 med + 3 mot + 2 mech + 2 mot arty + 1 med SPG)
+	DHGE_GER_Panzer_1944_SPG = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pz_44_spg
+			has_tech = Small_Arms_1900
+			has_tech = APC_1941
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Maintenance_Company_1900
+			OR = {
+				has_tech = Medium_Tank_1941
+				has_tech = Medium_Tank_1943
+				has_tech = Medium_Tank_1945
+			}
+			OR = {
+				has_tech = Medium_SPG_1939
+				has_tech = Medium_SPG_1941
+				has_tech = Medium_SPG_1943
+			}
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 2
+				motorized = 3
+				mechanized = 2
+				motorized_artillery_battalion = 2
+				medium_sp_artillery_battalion = 1
+			}
+			support = {
+				mot_recon = 1
+				engineer = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				maintenance_company = 1
+			}
+		}
+	}
+
+	# 1943-1945 Branch B (APC, pre-SPG fallback): Panzer-Division 1944 (21.5w: 2 med + 3 mot + 2 mech + 3 mot arty)
+	DHGE_GER_Panzer_1944_APC = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pz_44_apc
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_spg }
+			has_tech = Small_Arms_1900
+			has_tech = APC_1941
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Maintenance_Company_1900
+			OR = {
+				has_tech = Medium_Tank_1941
+				has_tech = Medium_Tank_1943
+				has_tech = Medium_Tank_1945
+			}
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 2
+				motorized = 3
+				mechanized = 2
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				mot_recon = 1
+				engineer = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				maintenance_company = 1
+			}
+		}
+	}
+
+	# 1943-1945 Branch C (pre-APC fallback): Panzer-Division 1944 (mot.) (21.5w: 2 med + 5 mot + 3 mot arty)
+	DHGE_GER_Panzer_1944_Mot = {
+		enable = {
+			original_tag = GER
+			has_country_flag = DHGE_ger_tpl_pz_44_mot
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_spg }
+			NOT = { has_country_flag = DHGE_ger_tpl_pz_44_apc }
+			has_tech = Small_Arms_1900
+			has_tech = Motorized_1916
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Maintenance_Company_1900
+			OR = {
+				has_tech = Medium_Tank_1941
+				has_tech = Medium_Tank_1943
+				has_tech = Medium_Tank_1945
+			}
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 2
+				motorized = 5
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				mot_recon = 1
+				engineer = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				maintenance_company = 1
+			}
+		}
+	}
+
+	# 1942.8+: Independent Corps Heavy Tank Battalion — schwere Panzer-Abteilung (4w: 2 heavy_armor, cap=13)
+	# 2 heavy_armor (60 tanks each = 120) x cap 13 = 1,560 Tigers (matches 1,347 Tiger I + 492 Tiger II built).
+	DHGE_GER_Schwere_PzAbt = {
+		enable = {
+			original_tag = GER
+			date > 1942.8.1
+			has_country_flag = DHGE_ger_tpl_spzabt
+			has_tech = Support_Company
+			has_tech = Maintenance_Company_1900
+			has_tech = Logistics_Company_1900
+			has_tech = Motorized_1916
+			OR = {
+				has_tech = Heavy_Tank_1941
+				has_tech = Heavy_Tank_1943
+				has_tech = Heavy_Tank_1945
+			}
+		}
+		upgrade_prio = {
+			base = 4
+			modifier = {
+				factor = 1.5
+				has_equipment = { heavy_armor_equipment > 60 }
+			}
+		}
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				heavy_armor = 2
+			}
+			support = {
+				maintenance_company = 1
+				logistics_company = 1
+			}
+		}
+	}
+}

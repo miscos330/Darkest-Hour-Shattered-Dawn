@@ -19,14 +19,19 @@
 
 on_actions = {
 	# Immediate trigger for #44: First Atomic Detonation (ROOT = dropper, FROM = nuked state)
+	# v3.0.2 P1 §3.8: Always log attacker/target/controller; gate AI SE #44 to date > 1945.7.1 & skip domestic test sites
 	on_nuke_drop = {
 		effect = {
+			log = "DHGE_NUKE_DROP actor=[ROOT.GetTag] state=[FROM.GetID] ctrl=[FROM.Controller.GetTag] date=[GetDateText]"
 			if = {
 				limit = {
 					NOT = { has_global_flag = DHGE_se_44_fired }
-					date > 1936.1.1
 					FROM = {
 						NOT = { has_state_flag = nuclear_test_site }
+					}
+					OR = {
+						ROOT = { is_ai = no }
+						date > 1945.7.1
 					}
 				}
 				DHGE_fire_super_event_44 = yes
@@ -52,6 +57,9 @@ on_actions = {
 					FROM.FROM = {
 						OR = {
 							state = 217
+							state = 218
+							state = 234
+							state = 1352
 							state = 15
 							state = 14
 							state = 29
@@ -71,16 +79,26 @@ on_actions = {
 						}
 					}
 				}
-				# #41: Battle of Stalingrad Turning Point (state 217 / province 3529)
+				# #41: Battle of Stalingrad Turning Point (v3.0.2: track Axis reach on 217/218/234/1352,
+				# fire ONLY after 1942.11.19 when SOV recaptures/holds Stalingrad 217!)
 				if = {
 					limit = {
 						NOT = { has_global_flag = DHGE_se_41_fired }
-						date > 1940.1.1
-						FROM.FROM = { state = 217 }
+						date > 1941.6.1
+						FROM.FROM = {
+							OR = {
+								state = 217
+								state = 218
+								state = 234
+								state = 1352
+							}
+						}
 						country_exists = SOV
 						country_exists = GER
 						SOV = { has_war_with = GER }
-						OR = {
+					}
+					if = {
+						limit = {
 							ROOT = {
 								OR = {
 									original_tag = GER
@@ -88,20 +106,33 @@ on_actions = {
 									is_subject_of = GER
 								}
 							}
-							AND = {
+						}
+						set_global_flag = DHGE_v302_axis_reached_stalingrad_edge
+						if = {
+							limit = { FROM.FROM = { state = 217 } }
+							set_global_flag = DHGE_v290_stalingrad_contested
+							set_global_flag = DHGE_v302_axis_took_stalingrad
+						}
+					}
+					else_if = {
+						limit = {
+							date > 1942.11.19
+							FROM.FROM = { state = 217 }
+							OR = {
 								has_global_flag = DHGE_v290_stalingrad_contested
-								ROOT = {
-									OR = {
-										original_tag = SOV
-										is_in_faction_with = SOV
-										is_subject_of = SOV
-									}
+								has_global_flag = DHGE_v302_axis_took_stalingrad
+								has_global_flag = DHGE_v302_axis_reached_stalingrad_edge
+							}
+							ROOT = {
+								OR = {
+									original_tag = SOV
+									is_in_faction_with = SOV
+									is_subject_of = SOV
 								}
 							}
 						}
+						DHGE_fire_super_event_41 = yes
 					}
-					set_global_flag = DHGE_v290_stalingrad_contested
-					DHGE_fire_super_event_41 = yes
 				}
 				# #42: Operation Overlord / Normandy Landings (Allies recapture French Channel coast from GER/Axis)
 				else_if = {
@@ -429,25 +460,51 @@ on_actions = {
 					days = 25
 				}
 
-				# --- #41: Battle of Stalingrad Turning Point (province 3529 / state 217 active siege) ---
+				# --- #41: Battle of Stalingrad Turning Point (v3.0.2: track Axis approach, fire ONLY after 1942.11.19 on SOV recapture/hold!) ---
 				if = {
 					limit = {
 						NOT = { has_global_flag = DHGE_se_41_fired }
 						date > 1941.6.1
 						country_exists = SOV
 						country_exists = GER
-						SOV = {
-							has_war_with = GER
-							controls_province = 3529
-						}
-						OR = {
-							245 = { controller = { OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER } } }
-							228 = { controller = { OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER } } }
-							234 = { controller = { OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER } } }
-						}
+						SOV = { has_war_with = GER }
 					}
-					set_global_flag = DHGE_v290_stalingrad_contested
-					DHGE_fire_super_event_41 = yes
+					if = {
+						limit = {
+							217 = { controller = { OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+						}
+						set_global_flag = DHGE_v290_stalingrad_contested
+						set_global_flag = DHGE_v302_axis_took_stalingrad
+						set_global_flag = DHGE_v302_axis_reached_stalingrad_edge
+					}
+					else_if = {
+						limit = {
+							OR = {
+								218 = { controller = { OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+								234 = { controller = { OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+								245 = { controller = { OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+								1352 = { controller = { OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+							}
+						}
+						set_global_flag = DHGE_v302_axis_reached_stalingrad_edge
+					}
+					if = {
+						limit = {
+							date > 1942.11.19
+							SOV = {
+								controls_state = 217
+								controls_province = 3529
+							}
+							OR = {
+								has_global_flag = DHGE_v302_axis_took_stalingrad
+								AND = {
+									date > 1943.1.31
+									has_global_flag = DHGE_v302_axis_reached_stalingrad_edge
+								}
+							}
+						}
+						DHGE_fire_super_event_41 = yes
+					}
 				}
 
 				# --- #45: Victory in the Pacific fallback (JAP subjugated/annexed after Pacific War #29) ---
@@ -472,13 +529,18 @@ on_actions = {
 					DHGE_fire_super_event_45 = yes
 				}
 
-				# --- #48: Collapse of Fascist Italy fallback (RSI Salo contingency entered) ---
+				# --- #48: Armistice of Cassibile / Collapse of Fascist Italy (aligned to armistice flag & RSI fallback) ---
 				if = {
 					limit = {
 						NOT = { has_global_flag = DHGE_se_48_fired }
 						date > 1941.1.1
 						country_exists = ITA
-						ITA = { has_country_flag = DHGE_ITA_rsi_active }
+						ITA = {
+							OR = {
+								has_country_flag = DHGE_ITA_act3_armistice_signed
+								has_country_flag = DHGE_ITA_rsi_active
+							}
+						}
 					}
 					DHGE_fire_super_event_48 = yes
 				}

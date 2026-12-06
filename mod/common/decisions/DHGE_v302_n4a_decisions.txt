@@ -1,0 +1,328 @@
+# Darkest Hour: Shattered Dawn (v3.0.2) — H2 New Fourth Army (新四军) Behind-Lines Decisions
+# Attached to existing DHGE_prc_united_front_cat (PRC / CHI wartime category).
+# STRICT: Zero >= / <= (use > / <). Preserves PRC 24/42 AI division cap.
+
+DHGE_prc_united_front_cat = {
+	# 1. Manual / Accelerated Formation of the New Fourth Army (Oct 1937+)
+	DHGE_n4a_dec_form_hq = {
+		icon = GFX_decision_SOV_Red_Forts
+		visible = {
+			original_tag = PRC
+			NOT = { has_global_flag = DHGE_v302_n4a_formed }
+			NOT = { has_global_flag = DHGE_act2_active }
+			date > 1937.7.1
+		}
+		available = {
+			OR = {
+				has_war_with = JAP
+				has_global_flag = CHI_Sino_Japanese_War
+				has_completed_focus = DHGE_PRC_new_fourth_army_south
+			}
+			date > 1937.9.15
+		}
+		cost = 20
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 80
+			modifier = {
+				factor = 0
+				date < 1937.10.12
+			}
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v302_n4a_formed
+			country_event = { id = DHGE_v302_n4a.2 }
+		}
+	}
+
+	# 2. Sabotage Nanjing-Shanghai & Jinpu Railways Behind Japanese Lines
+	DHGE_n4a_dec_jiangnan_rail_raid = {
+		icon = GFX_decision_category_generic_political_actions
+		visible = {
+			original_tag = PRC
+			has_global_flag = DHGE_v302_n4a_formed
+			has_war_with = JAP
+			NOT = { has_global_flag = DHGE_act2_active }
+			OR = {
+				613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				868 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				1620 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				598 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+			}
+		}
+		available = {
+			has_manpower > 2000
+		}
+		cost = 25
+		days_remove = 30
+		days_re_enable = 180
+		ai_will_do = {
+			factor = 35
+		}
+		complete_effect = {
+			add_manpower = -1500
+		}
+		remove_effect = {
+			every_state = {
+				limit = {
+					OR = { state = 613 state = 1620 state = 598 state = 606 }
+					CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+				}
+				if = {
+					limit = { has_resistance = yes }
+					add_resistance = 10
+					add_resistance_target = {
+						amount = 10
+						tooltip = DHGE_v302_n4a_resistance_tt
+						days = 150
+					}
+				}
+				else = {
+					damage_building = { type = infrastructure damage = 0.25 }
+				}
+			}
+			if = {
+				limit = { JAP = { check_variable = { num_owned_states > 0 } has_war_with = PRC } }
+				JAP = {
+					add_to_variable = { DHGE_jap_china_resistance_lvl = 4 }
+					clamp_variable = { var = DHGE_jap_china_resistance_lvl min = 0 max = 100 }
+					add_timed_idea = { idea = DHGE_v302_JAP_n4a_rail_disruption days = 90 }
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 400 producer = JAP }
+			army_experience = 8
+			add_to_variable = { DHGE_n4a_strength = 4 }
+			clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
+			log = "DHGE_N4A_DEC_RAID type=rail_sabotage str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+		}
+	}
+
+	# 3. Expand Northern Jiangsu & Huaihai Base Areas (598/1621/1622)
+	DHGE_n4a_dec_expand_subei_base = {
+		icon = GFX_decision_SOV_Red_Forts
+		visible = {
+			original_tag = PRC
+			has_global_flag = DHGE_v302_n4a_formed
+			has_war_with = JAP
+			NOT = { has_global_flag = DHGE_act2_active }
+		}
+		available = {
+			OR = {
+				598 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				1621 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				1622 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+			}
+		}
+		cost = 30
+		days_remove = 45
+		days_re_enable = 240
+		ai_will_do = {
+			factor = 30
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_n4a_bases = 1 }
+			add_to_variable = { DHGE_n4a_strength = 6 }
+			clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
+			add_manpower = 8000
+			army_experience = 8
+			every_state = {
+				limit = {
+					OR = { state = 598 state = 1621 state = 1622 }
+					CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+				}
+				if = {
+					limit = { has_resistance = yes }
+					add_resistance = 8
+				}
+			}
+			log = "DHGE_N4A_BASE_EXPAND area=subei_huaihai bases=[?DHGE_n4a_bases|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+		}
+	}
+
+	# 4. Expand Anhui-Zhejiang-Fujian Border Cells (606/749/596/595/1525)
+	DHGE_n4a_dec_expand_wanjiang_base = {
+		icon = GFX_decision_SOV_Red_Forts
+		visible = {
+			original_tag = PRC
+			has_global_flag = DHGE_v302_n4a_formed
+			has_war_with = JAP
+			NOT = { has_global_flag = DHGE_act2_active }
+		}
+		available = {
+			OR = {
+				606 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				749 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				596 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				595 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				1525 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+			}
+		}
+		cost = 30
+		days_remove = 45
+		days_re_enable = 240
+		ai_will_do = {
+			factor = 25
+		}
+		remove_effect = {
+			add_to_variable = { DHGE_n4a_bases = 1 }
+			add_to_variable = { DHGE_n4a_strength = 5 }
+			clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
+			add_manpower = 6500
+			army_experience = 8
+			every_state = {
+				limit = {
+					OR = { state = 606 state = 749 state = 596 state = 595 state = 1525 }
+					CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+				}
+				if = {
+					limit = { has_resistance = yes }
+					add_resistance = 8
+				}
+			}
+			log = "DHGE_N4A_BASE_EXPAND area=wanjiang_zhemin bases=[?DHGE_n4a_bases|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+		}
+	}
+
+	# 5. Reconstitute Yancheng HQ (fallback/manual after Wannan Incident)
+	DHGE_n4a_dec_rebuild_yancheng = {
+		icon = GFX_decision_SOV_Red_Forts
+		visible = {
+			original_tag = PRC
+			has_global_flag = DHGE_v302_n4a_wannan_done
+			NOT = { has_global_flag = DHGE_v302_n4a_rebuilt }
+			NOT = { has_global_flag = DHGE_act2_active }
+		}
+		available = {
+			has_war_with = JAP
+		}
+		cost = 15
+		fire_only_once = yes
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v302_n4a_rebuilt
+			country_event = { id = DHGE_v302_n4a.6 }
+		}
+	}
+
+	# 6. Anti-"Clearing the Countryside" (反清乡) Counter-Sweep Operations (post-1941)
+	DHGE_n4a_dec_counter_sweep = {
+		icon = GFX_decision_category_generic_political_actions
+		visible = {
+			original_tag = PRC
+			has_global_flag = DHGE_v302_n4a_rebuilt
+			has_war_with = JAP
+			NOT = { has_global_flag = DHGE_act2_active }
+		}
+		available = {
+			has_war_with = JAP
+		}
+		cost = 25
+		days_remove = 60
+		days_re_enable = 210
+		modifier = {
+			army_core_defence_factor = 0.06
+			supply_consumption_factor = -0.08
+		}
+		ai_will_do = {
+			factor = 28
+		}
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 900 producer = PRC }
+			army_experience = 10
+			log = "DHGE_N4A_COUNTER_SWEEP str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+		}
+	}
+
+	# 7. Mobilize New Fourth Army Replacement Column (strictly respects PRC AI 42-division cap!)
+	DHGE_n4a_dec_raise_column = {
+		icon = GFX_decision_SOV_Red_Forts
+		visible = {
+			original_tag = PRC
+			has_global_flag = DHGE_v302_n4a_formed
+			has_war_with = JAP
+			NOT = { has_global_flag = DHGE_act2_active }
+		}
+		available = {
+			622 = { is_controlled_by = PRC }
+			has_manpower > 10000
+			num_divisions < 40
+		}
+		cost = 35
+		days_re_enable = 270
+		ai_will_do = {
+			factor = 20
+			modifier = {
+				factor = 0
+				num_divisions > 35
+			}
+		}
+		complete_effect = {
+			add_manpower = -6000
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_template = "New Fourth Army Column" } }
+					division_template = {
+						name = "New Fourth Army Column"
+						is_locked = yes
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+					}
+				}
+				if = {
+					limit = { num_divisions < 40 622 = { is_controlled_by = PRC } }
+					622 = {
+						create_unit = {
+							division = "name = \"New Fourth Army Field Detachment\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.30 start_equipment_factor = 0.80"
+							owner = PRC
+						}
+					}
+				}
+			}
+			custom_effect_tooltip = DHGE_v302_n4a_raise_column_tt
+			log = "DHGE_N4A_COLUMN_RAISED divs=[?num_divisions|0] date=[GetDateText]"
+		}
+	}
+
+	# 8. CHI Decision: Coordinate Yangtze Operating Zones & Stipend with New Fourth Army HQ
+	DHGE_n4a_dec_chi_liaison_stipend = {
+		icon = GFX_decision_CHI_Sign_a_Non_Aggression_Pact_with_Soviets
+		visible = {
+			original_tag = CHI
+			has_global_flag = DHGE_v302_n4a_formed
+			has_war_with = JAP
+			PRC = { check_variable = { num_owned_states > 0 } has_war_with = JAP NOT = { has_war_with = CHI } }
+			NOT = { has_global_flag = DHGE_act2_active }
+		}
+		available = {
+			NOT = { has_war_with = PRC }
+		}
+		cost = 25
+		days_re_enable = 240
+		ai_will_do = {
+			factor = 15
+			modifier = {
+				factor = 2
+				check_variable = { global.DHGE_uf_friction > 50 }
+			}
+		}
+		complete_effect = {
+			add_war_support = 0.03
+			subtract_from_variable = { global.DHGE_uf_friction = 10 }
+			add_to_variable = { global.DHGE_uf_cooperation = 8 }
+			clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
+			clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+			PRC = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 450 producer = CHI }
+			}
+			log = "DHGE_N4A_CHI_LIAISON friction=[?global.DHGE_uf_friction|0] date=[GetDateText]"
+		}
+	}
+}

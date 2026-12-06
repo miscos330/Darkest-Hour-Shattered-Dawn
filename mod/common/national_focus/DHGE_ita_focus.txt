@@ -1674,10 +1674,83 @@ focus_tree = {
 		y = 18
 		cost = 28
 		prerequisite = { focus = DHGE_ITA_grandi_motion_19_7 }
-		available = { OR = { date > 1943.7.1 AND = { has_war = yes date > 1942.10.1 } } }
-		ai_will_do = { factor = 28 }
+		available = {
+			OR = {
+				date > 1943.8.15
+				surrender_progress > 0.15
+				NOT = { 115 = { controller = { OR = { tag = ITA is_in_faction_with = GER is_subject_of = ITA } } } }
+				NOT = { 117 = { controller = { OR = { tag = ITA is_in_faction_with = GER is_subject_of = ITA } } } }
+				NOT = { 156 = { controller = { OR = { tag = ITA is_in_faction_with = GER is_subject_of = ITA } } } }
+				AND = {
+					is_historical_focus_on = no
+					has_war = yes
+					date > 1942.10.1
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 28
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				date < 1943.8.15
+				surrender_progress < 0.15
+				115 = { controller = { OR = { tag = ITA is_in_faction_with = GER is_subject_of = ITA } } }
+				117 = { controller = { OR = { tag = ITA is_in_faction_with = GER is_subject_of = ITA } } }
+				156 = { controller = { OR = { tag = ITA is_in_faction_with = GER is_subject_of = ITA } } }
+			}
+		}
 		completion_reward = {
-			set_country_flag = DHGE_ITA_act3_armistice_signed if = { limit = { is_in_faction_with = GER } leave_faction = yes } if = { limit = { country_exists = GER NOT = { has_war_with = GER } } GER = { country_event = { id = DHGE_ita_v13.90 days = 1 } } } country_event = { id = DHGE_ita_v13.89 days = 1 } news_event = { id = DHGE_ita_v13_news.5 days = 2 }
+			set_country_flag = DHGE_ITA_act3_armistice_signed
+			if = {
+				limit = { is_in_faction_with = GER }
+				leave_faction = yes
+			}
+			# v3.0.2 P1 §3.9: Clean white peace with Allies (every non-Axis enemy + ENG & USA faction leaders)
+			every_enemy_country = {
+				limit = {
+					NOT = { tag = GER }
+					NOT = { is_in_faction_with = GER }
+					NOT = { is_subject_of = GER }
+					NOT = { original_tag = ITA }
+				}
+				ROOT = { white_peace = PREV }
+			}
+			if = {
+				limit = { has_war_with = ENG NOT = { ENG = { is_in_faction_with = GER } } }
+				white_peace = ENG
+			}
+			if = {
+				limit = { has_war_with = USA NOT = { USA = { is_in_faction_with = GER } } }
+				white_peace = USA
+			}
+			# Co-belligerent military access with Western Allies against GER/RSI
+			if = {
+				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+				give_military_access = ENG
+				ENG = { give_military_access = ROOT }
+			}
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				give_military_access = USA
+				USA = { give_military_access = ROOT }
+			}
+			set_temp_variable = { DHGE_ita_eng_war = 0 }
+			if = { limit = { has_war_with = ENG } set_temp_variable = { DHGE_ita_eng_war = 1 } }
+			set_temp_variable = { DHGE_ita_usa_war = 0 }
+			if = { limit = { has_war_with = USA } set_temp_variable = { DHGE_ita_usa_war = 1 } }
+			log = "DHGE_ITA_ARMISTICE stage=focus eng_war=[?DHGE_ita_eng_war|0] usa_war=[?DHGE_ita_usa_war|0] date=[GetDateText]"
+			# v3.0.2 P1 §3.8: Fire SE #48 Cassibile Armistice immediately on signing
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_se_48_fired } }
+				DHGE_fire_super_event_48 = yes
+			}
+			if = {
+				limit = { country_exists = GER NOT = { has_war_with = GER } }
+				GER = { country_event = { id = DHGE_ita_v13.90 days = 1 } }
+			}
+			country_event = { id = DHGE_ita_v13.89 days = 1 }
+			news_event = { id = DHGE_ita_v13_news.5 days = 2 }
 		}
 	}
 	focus = {

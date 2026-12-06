@@ -227,15 +227,15 @@ on_actions = {
 							date > 1939.2.1
 							check_variable = { DHGE_jap_south_stall_ticks > 1 }
 						}
-						868 = { is_controlled_by_ROOT_or_ally = yes }
-						613 = { is_controlled_by_ROOT_or_ally = yes }
+						868 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+						613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 						OR = {
-							524 = { is_controlled_by_ROOT_or_ally = yes }
-							1526 = { is_controlled_by_ROOT_or_ally = yes }
+							524 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+							1526 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 						}
 						OR = {
-							NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } }
-							NOT = { 591 = { is_controlled_by_ROOT_or_ally = yes } }
+							NOT = { 592 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+							NOT = { 591 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 						}
 					}
 					set_country_flag = DHGE_mtth_jap_land_6_done
@@ -290,6 +290,8 @@ on_actions = {
 								has_war_with = PHI
 								has_war_with = MAL
 								has_war_with = DEI
+								has_war_with = HOL
+								has_war_with = INS
 							}
 						}
 						set_country_flag = DHGE_mtth_jap_land_16_done
@@ -309,8 +311,8 @@ on_actions = {
 								has_war_with = MAL
 								has_war_with = ENG
 							}
-							has_manpower > 60000
-							num_divisions < 190
+							has_manpower > 40000
+							num_divisions < 215
 						}
 						country_event = { id = DHGE_jap_land.17 }
 						if = {
@@ -318,7 +320,8 @@ on_actions = {
 							set_country_flag = DHGE_mtth_jap_land_17_done
 						}
 					}
-					# DHGE_jap_land.18 (ex-MTTH 4d, AI SEA phase 2 DEI landing fallback)
+					# DHGE_jap_land.18 (ex-MTTH 4d, AI SEA phase 2 DEI/HOL Java-Sumatra landing fallback)
+					# Note: DHGE_v260_wnord.8 annexes DEI into HOL on Batavia relocation, so check DEI/INS/HOL + 335/672 hostile controller!
 					if = {
 						limit = {
 							is_ai = yes
@@ -327,14 +330,54 @@ on_actions = {
 							date > 1942.2.15
 							NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
 							NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
-							has_war_with = DEI
-							has_manpower > 50000
-							num_divisions < 195
+							OR = {
+								has_war_with = DEI
+								has_war_with = INS
+								has_war_with = HOL
+								335 = { CONTROLLER = { has_war_with = JAP } }
+								672 = { CONTROLLER = { has_war_with = JAP } }
+							}
+							has_manpower > 35000
+							num_divisions < 220
 						}
 						country_event = { id = DHGE_jap_land.18 }
 						if = {
 							limit = { has_country_flag = DHGE_jap_sea_phase2_launched }
 							set_country_flag = DHGE_mtth_jap_land_18_done
+						}
+					}
+					# DHGE_jap_land.19 (v3.0.2 AI SEA phase 2B: Singapore / Mindanao / Rangoon / Borneo follow-up if stalled past Feb 25, 1942)
+					if = {
+						limit = {
+							is_ai = yes
+							NOT = { has_country_flag = DHGE_mtth_jap_land_19_done }
+							NOT = { has_country_flag = DHGE_jap_sea_phase2b_launched }
+							date > 1942.2.25
+							date < 1943.6.1
+							NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+							NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+							OR = {
+								AND = {
+									OR = { has_war_with = ENG has_war_with = MAL }
+									NOT = { 336 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+								}
+								AND = {
+									has_war_with = PHI
+									PHI = { has_capitulated = no }
+									NOT = { 627 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+								}
+								AND = {
+									OR = { has_war_with = BRM has_war_with = ENG }
+									NOT = { 288 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+								}
+							}
+							has_manpower > 30000
+							num_divisions < 225
+						}
+						country_event = { id = DHGE_jap_land.19 }
+						if = {
+							limit = { has_country_flag = DHGE_jap_sea_phase2b_launched }
+							set_country_flag = DHGE_mtth_jap_land_19_done
 						}
 					}
 				}
@@ -369,9 +412,9 @@ on_actions = {
 					has_war_with = JAP
 					surrender_progress > 0.50
 					OR = {
-						605 = { is_controlled_by_ROOT_or_ally = yes }
-						863 = { is_controlled_by_ROOT_or_ally = yes }
-						325 = { is_controlled_by_ROOT_or_ally = yes }
+						605 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } }
+						863 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } }
+						325 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } }
 					}
 				}
 				country_event = { id = DHGE_chi_detail.16 }

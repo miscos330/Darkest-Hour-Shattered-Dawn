@@ -193,7 +193,13 @@ DHGE_v301_RAJ_Homeland_Imphal_Defense = {
 DHGE_v301_SIA_Defensive_Cap_Malaya = {
 	allowed = { original_tag = SIA }
 	enable = {
-		is_in_faction_with = JAP
+		OR = {
+			is_in_faction_with = JAP
+			AND = {
+				has_global_flag = DHGE_sia_pact_signed
+				NOT = { has_war_with = JAP }
+			}
+		}
 		has_war = yes
 		date < 1944.1.1
 		OR = {
@@ -247,7 +253,7 @@ DHGE_v301_JAP_Turbo_Singapore_Java = {
 	allowed = { original_tag = JAP }
 	enable = {
 		date > 1941.12.5
-		date < 1942.10.1
+		date < 1943.4.1
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
 		OR = {
@@ -256,12 +262,14 @@ DHGE_v301_JAP_Turbo_Singapore_Java = {
 				NOT = { 336 = { is_controlled_by_ROOT_or_ally = yes } }
 			}
 			AND = {
-				OR = { has_war_with = DEI has_war_with = INS }
+				OR = { has_war_with = DEI has_war_with = INS has_war_with = HOL }
 				NOT = { 335 = { is_controlled_by_ROOT_or_ally = yes } }
 			}
 		}
 	}
 	abort_when_not_enabled = yes
+	ai_strategy = { type = conquer id = HOL value = 480 }
+	ai_strategy = { type = invade id = HOL value = 580 }
 	ai_strategy = { type = invasion_unit_request state = 336 value = 140 } # Singapore
 	ai_strategy = { type = invasion_unit_request state = 335 value = 160 } # Java / Batavia
 	ai_strategy = { type = invasion_unit_request state = 672 value = 110 } # Palembang / Sumatra
@@ -412,6 +420,286 @@ DHGE_v301_JAP_Pre1942_Sichuan_Yunnan_Brake = {
 		type = front_control
 		tag = GXC
 		priority = 860
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+#######################################
+# 6. v3.0.2 P1: Prevent AI SIA From Using 1940 Wargoal Against JAP / JAP-Controlled VIN
+#######################################
+DHGE_v302_SIA_Never_Attack_JAP_VIN = {
+	allowed = { original_tag = SIA }
+	enable = {
+		is_historical_focus_on = yes
+		date > 1940.9.1
+		date < 1945.9.1
+		NOT = { has_war_with = JAP }
+		OR = {
+			VIN = { is_subject_of = JAP }
+			VIN = { is_in_faction_with = JAP }
+			has_global_flag = DHGE_jap_indochina_occupied
+			date > 1941.3.1
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = declare_war id = JAP value = -2000 }
+	ai_strategy = { type = declare_war id = VIN value = -2000 }
+	ai_strategy = { type = prepare_for_war id = JAP value = -1500 }
+	ai_strategy = { type = prepare_for_war id = VIN value = -1500 }
+	ai_strategy = { type = antagonize id = JAP value = -1500 }
+	ai_strategy = { type = antagonize id = VIN value = -1500 }
+	ai_strategy = { type = conquer id = JAP value = -2000 }
+	ai_strategy = { type = conquer id = VIN value = -2000 }
+	ai_strategy = { type = ignore id = VIN value = 1500 }
+	ai_strategy = { type = befriend id = JAP value = 500 }
+	ai_strategy = { type = alliance id = JAP value = 400 }
+}
+
+#######################################
+# 7. v3.0.2 P0/P1: PRC (622) & YUL (833) Hold + JAP Anti-Overextension (stops 1937-08 YUL 3x loop & 1939-08 PRC surrender)
+#######################################
+DHGE_v302_JAP_Anti_Overextension_Yanan_Yulin = {
+	allowed = { original_tag = JAP }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = CHI
+		date < 1945.8.1
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		NOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG } }
+		OR = {
+			has_war_with = PRC
+			has_war_with = YUL
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = conquer id = YUL value = -1000 }
+	ai_strategy = { type = conquer id = PRC value = -650 }
+	ai_strategy = { type = ignore id = YUL value = 800 }
+	ai_strategy = { type = front_unit_request tag = YUL value = -420 }
+	ai_strategy = { type = front_unit_request state = 833 value = -450 } # Yulin
+	ai_strategy = { type = front_unit_request state = 622 value = -380 } # Shaanbei / Yan'an
+	ai_strategy = { type = front_unit_request tag = PRC value = -220 }
+	ai_strategy = {
+		type = front_control
+		tag = YUL
+		priority = 1350
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		state = 833
+		priority = 1350
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = PRC
+		priority = 1200
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		state = 622
+		priority = 1250
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+DHGE_v302_YUL_Northern_Shaanxi_Hold_AI = {
+	allowed = { original_tag = YUL }
+	enable = {
+		has_war_with = JAP
+		date < 1945.9.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = garrison value = 120 }
+	ai_strategy = { type = front_unit_request state = 833 value = 400 } # Yulin
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 833 }
+		ratio = 0.85
+		area = north_china
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 1450
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = MEN
+		priority = 1450
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+DHGE_v302_PRC_Yanan_Fortress_Hold_AI = {
+	allowed = { original_tag = PRC }
+	enable = {
+		has_war_with = JAP
+		date < 1945.8.1
+		622 = { is_controlled_by = PRC }
+		NOT = { has_country_flag = DHGE_ai_stance_PRC_regular_counter }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = garrison value = 90 }
+	ai_strategy = { type = front_unit_request state = 622 value = 360 } # Yan'an / Shaanbei
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 622 }
+		ratio = 0.65
+		area = north_china
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 1250
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+#######################################
+# 8. v3.0.2 P1: Post-1940 Chongqing (605) & Kunming (325) Stalemate Bastion AI (stops 1944-07 YUN cap & Chongqing loss!)
+#######################################
+DHGE_v302_YUN_Kunming_Bastion_AI = {
+	allowed = { original_tag = YUN }
+	enable = {
+		has_war_with = JAP
+		date > 1940.1.1
+		date < 1945.9.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = garrison value = 95 }
+	ai_strategy = { type = front_unit_request state = 325 value = 340 }  # Kunming
+	ai_strategy = { type = front_unit_request state = 747 value = 200 }  # Dali
+	ai_strategy = { type = front_unit_request state = 1177 value = 180 } # Wenshan
+	ai_strategy = { type = front_unit_request state = 1194 value = 160 } # Zhaotong
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 325 747 1177 1194 }
+		ratio = 0.70
+		area = south_china
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 1400
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+DHGE_v302_CHI_Chongqing_Bastion_Post1940_AI = {
+	allowed = { original_tag = CHI }
+	enable = {
+		has_war_with = JAP
+		date > 1940.1.1
+		date < 1945.9.1
+		OR = {
+			605 = { is_controlled_by_ROOT_or_ally = yes }
+			863 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = south_china value = 180 }
+	ai_strategy = { type = force_defend_ally_borders id = YUN value = 240 }
+	ai_strategy = { type = front_unit_request state = 605 value = 320 } # Chongqing
+	ai_strategy = { type = front_unit_request state = 863 value = 260 } # Chengdu
+	ai_strategy = { type = front_unit_request state = 325 value = 180 } # Kunming
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 605 863 325 }
+		ratio = 0.42
+		area = south_china
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = no
+	}
+}
+
+# Extends historical Sichuan-Yunnan mountain halt through 1942-1945 (including Ichi-Go, which stopped at Dushan, NOT Chongqing/Kunming!)
+DHGE_v302_JAP_Post1941_Sichuan_Yunnan_Brake = {
+	allowed = { original_tag = JAP }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = CHI
+		date > 1941.12.7
+		date < 1945.9.1
+		NOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG } }
+		CHI = { surrender_progress > 0.50 }
+		613 = { is_controlled_by_ROOT_or_ally = yes }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = conquer id = YUN value = -800 }
+	ai_strategy = { type = front_unit_request state = 605 value = -420 }            # Chongqing
+	ai_strategy = { type = front_unit_request state = 863 value = -420 }            # Chengdu
+	ai_strategy = { type = front_unit_request state = 325 value = -460 }            # Kunming
+	ai_strategy = { type = front_unit_request tag = YUN value = -380 }
+	ai_strategy = { type = front_unit_request strategic_region = 144 value = -300 } # Sichuan
+	ai_strategy = { type = front_unit_request strategic_region = 320 value = -360 } # Yunnan
+	ai_strategy = {
+		type = front_control
+		tag = YUN
+		priority = 1350
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		state = 605
+		priority = 1350
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		state = 863
+		priority = 1350
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		state = 325
+		priority = 1380
 		ordertype = front
 		execution_type = careful
 		execute_order = no

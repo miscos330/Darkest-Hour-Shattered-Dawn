@@ -136,13 +136,29 @@ on_actions = {
 		}
 	}
 
-	# Wake any v2.8.0 auto-optimised micro-tag immediately if pulled into war
+	# Wake v2.8.0 auto-optimised micro-tags on war ONLY when independent, invaded, growing, or in Borneo vs JAP.
+	# Keeps remote <4-factory island/colony protectorates optimised (cap=2) when pulled into distant faction wars.
 	on_war = {
 		effect = {
 			if = {
 				limit = {
 					has_country_flag = DH_Country_Optimised
 					has_country_flag = DHGE_v280_auto_optimised
+					OR = {
+						is_ai = no
+						is_major = yes
+						is_subject = no
+						num_of_factories > 3
+						surrender_progress > 0.01
+						AND = {
+							has_war_with = JAP
+							OR = {
+								original_tag = BRU
+								original_tag = SWK
+								original_tag = BNB
+							}
+						}
+					}
 				}
 				clr_country_flag = DH_Country_Optimised
 				clr_country_flag = DHGE_v280_auto_optimised
@@ -225,8 +241,23 @@ on_actions = {
 							OR = {
 								is_ai = no
 								is_major = yes
-								has_war = yes
 								num_of_factories > 5
+								surrender_progress > 0.01
+								AND = {
+									has_war = yes
+									OR = {
+										is_subject = no
+										num_of_factories > 3
+										AND = {
+											has_war_with = JAP
+											OR = {
+												original_tag = BRU
+												original_tag = SWK
+												original_tag = BNB
+											}
+										}
+									}
+								}
 							}
 						}
 						clr_country_flag = DH_Country_Optimised
@@ -236,9 +267,28 @@ on_actions = {
 						limit = {
 							is_ai = yes
 							is_major = no
-							has_war = no
-							num_of_factories < 5
 							NOT = { has_country_flag = DH_Country_Optimised }
+							OR = {
+								AND = {
+									has_war = no
+									num_of_factories < 5
+								}
+								AND = {
+									is_subject = yes
+									num_of_factories < 4
+									NOT = { surrender_progress > 0.01 }
+									NOT = {
+										AND = {
+											has_war_with = JAP
+											OR = {
+												original_tag = BRU
+												original_tag = SWK
+												original_tag = BNB
+											}
+										}
+									}
+								}
+							}
 							OR = {
 								original_tag = ACE
 								original_tag = ADN

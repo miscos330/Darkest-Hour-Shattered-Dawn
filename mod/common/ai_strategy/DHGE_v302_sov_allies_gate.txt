@@ -1,0 +1,314 @@
+# Darkest Hour: Shattered Dawn (v3.0.2) — Pre-1946 SOV-Allies Anti-Early-WW3 AI Gate
+# Prevents premature Soviet vs Allied war (such as v3.0.1 live 1945.02.24.03 catastrophe)
+# while GER still fights OR before 1946.1.1 outside explicit Act-II hot-war triggers.
+# Every ai_strategy type token verified against release_standalone/ShatteredDawn/common/ai_strategy/*.txt:
+#   avoid_starting_wars, declare_war, conquer, antagonize, befriend, ignore_claim,
+#   ignore, prepare_for_war, contain, invade, dont_join_wars_with,
+#   diplo_action_desire, diplo_action_acceptance (reversed = yes verified in 11 base files).
+# Preserves: 1939.09 Poland entry, 1941 Anglo-Soviet Invasion of neutral PER, 1945.08 August Storm vs JAP/MAN.
+
+#######################################
+# 1. Dynamic reversed gate: SOV vs ANY ENG/USA faction member, subject, or guaranteed state
+#    Automatically catches D02 (Free France), PRS (Prussia), democratic/Allied GER, Allied PER, etc.
+#######################################
+DHGE_v302_SOV_Never_Attack_Any_Ally_Pre1946 = {
+	reversed = yes
+	enable = {
+		NOT = { tag = SOV }
+		NOT = { is_in_faction_with = SOV }
+		NOT = { is_subject_of = SOV }
+		NOT = { original_tag = JAP }
+		NOT = { original_tag = MAN }
+		NOT = { has_war_with = ENG }
+		NOT = { has_war_with = USA }
+		NOT = {
+			AND = {
+				original_tag = POL
+				date < 1939.10.15
+			}
+		}
+		NOT = {
+			AND = {
+				original_tag = FIN
+				date < 1940.6.1
+			}
+		}
+		OR = {
+			tag = ENG
+			tag = USA
+			is_in_faction_with = ENG
+			is_in_faction_with = USA
+			is_subject_of = ENG
+			is_subject_of = USA
+			is_guaranteed_by = ENG
+			is_guaranteed_by = USA
+			AND = {
+				original_tag = FRA
+				has_cosmetic_tag = FFL
+			}
+		}
+		SOV = {
+			exists = yes
+			is_ai = yes
+			is_historical_focus_on = yes
+			NOT = { has_war_with = ENG }
+			NOT = { has_war_with = USA }
+		}
+		NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+		NOT = { has_global_flag = World_War_3_Started }
+		OR = {
+			date < 1946.1.1
+			AND = {
+				NOT = { has_global_flag = DHGE_act2_active }
+				GER = {
+					exists = yes
+					has_capitulated = no
+					has_government = fascist
+				}
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = declare_war id = SOV value = -99999 }
+	ai_strategy = { type = conquer id = SOV value = -99999 }
+	ai_strategy = { type = antagonize id = SOV value = -99999 }
+	ai_strategy = { type = prepare_for_war id = SOV value = -99999 }
+	ai_strategy = { type = invade id = SOV value = -99999 }
+	ai_strategy = { type = contain id = SOV value = -5000 }
+	ai_strategy = { type = ignore_claim id = SOV value = 1 }
+	ai_strategy = { type = befriend id = SOV value = 150 }
+}
+
+#######################################
+# 2. Explicit SOV target blocks: Western Majors & Middle East / Balkan flashpoints
+#######################################
+DHGE_v302_SOV_Explicit_Pre1946_Restraint = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_ai = yes
+		is_historical_focus_on = yes
+		NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+		NOT = { has_global_flag = World_War_3_Started }
+		OR = {
+			date < 1946.1.1
+			AND = {
+				NOT = { has_global_flag = DHGE_act2_active }
+				GER = {
+					exists = yes
+					has_capitulated = no
+					has_government = fascist
+				}
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	# Western Majors
+	ai_strategy = { type = declare_war id = ENG value = -99999 }
+	ai_strategy = { type = conquer id = ENG value = -99999 }
+	ai_strategy = { type = antagonize id = ENG value = -99999 }
+	ai_strategy = { type = prepare_for_war id = ENG value = -99999 }
+	ai_strategy = { type = ignore_claim id = ENG value = 1 }
+	ai_strategy = { type = befriend id = ENG value = 150 }
+
+	ai_strategy = { type = declare_war id = USA value = -99999 }
+	ai_strategy = { type = conquer id = USA value = -99999 }
+	ai_strategy = { type = antagonize id = USA value = -99999 }
+	ai_strategy = { type = prepare_for_war id = USA value = -99999 }
+	ai_strategy = { type = ignore_claim id = USA value = 1 }
+	ai_strategy = { type = befriend id = USA value = 150 }
+
+	ai_strategy = { type = declare_war id = FRA value = -99999 }
+	ai_strategy = { type = conquer id = FRA value = -99999 }
+	ai_strategy = { type = antagonize id = FRA value = -99999 }
+	ai_strategy = { type = prepare_for_war id = FRA value = -99999 }
+	ai_strategy = { type = ignore_claim id = FRA value = 1 }
+
+	# Middle East & Southern Flank (PER handled in block 3 to preserve neutral 1941 joint op)
+	ai_strategy = { type = declare_war id = TUR value = -99999 }
+	ai_strategy = { type = conquer id = TUR value = -99999 }
+	ai_strategy = { type = antagonize id = TUR value = -99999 }
+	ai_strategy = { type = prepare_for_war id = TUR value = -99999 }
+	ai_strategy = { type = ignore_claim id = TUR value = 1 }
+
+	ai_strategy = { type = declare_war id = IRQ value = -99999 }
+	ai_strategy = { type = conquer id = IRQ value = -99999 }
+	ai_strategy = { type = antagonize id = IRQ value = -99999 }
+	ai_strategy = { type = prepare_for_war id = IRQ value = -99999 }
+	ai_strategy = { type = ignore_claim id = IRQ value = 1 }
+
+	ai_strategy = { type = declare_war id = AFG value = -99999 }
+	ai_strategy = { type = conquer id = AFG value = -99999 }
+	ai_strategy = { type = antagonize id = AFG value = -99999 }
+	ai_strategy = { type = prepare_for_war id = AFG value = -99999 }
+	ai_strategy = { type = ignore_claim id = AFG value = 1 }
+
+	# Greece (Percentages Agreement — Western sphere) & Prussia rump (PRS, if ever released)
+	ai_strategy = { type = declare_war id = GRE value = -99999 }
+	ai_strategy = { type = conquer id = GRE value = -99999 }
+	ai_strategy = { type = antagonize id = GRE value = -99999 }
+	ai_strategy = { type = ignore_claim id = GRE value = 1 }
+
+	ai_strategy = { type = declare_war id = PRS value = -99999 }
+	ai_strategy = { type = conquer id = PRS value = -99999 }
+	ai_strategy = { type = antagonize id = PRS value = -99999 }
+	ai_strategy = { type = ignore_claim id = PRS value = 1 }
+
+	# China (do not fabricate on CHI/United Front pre-1946)
+	ai_strategy = { type = declare_war id = CHI value = -99999 }
+	ai_strategy = { type = conquer id = CHI value = -99999 }
+	ai_strategy = { type = antagonize id = CHI value = -99999 }
+	ai_strategy = { type = ignore_claim id = CHI value = 1 }
+}
+
+#######################################
+# 3. Iran (PER) Gate: block whenever PER is Allied/ENG subject, post-1942, or after joint op
+#######################################
+DHGE_v302_SOV_No_War_Allied_PER = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_ai = yes
+		is_historical_focus_on = yes
+		date < 1946.1.1
+		NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+		NOT = { has_global_flag = World_War_3_Started }
+		PER = {
+			exists = yes
+			OR = {
+				is_in_faction_with = ENG
+				is_in_faction_with = USA
+				is_subject_of = ENG
+				is_subject_of = USA
+				is_guaranteed_by = ENG
+				is_guaranteed_by = USA
+				has_global_flag = Successful_Invasion_of_Persia
+				date > 1942.1.1
+				date < 1941.6.22
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = declare_war id = PER value = -99999 }
+	ai_strategy = { type = conquer id = PER value = -99999 }
+	ai_strategy = { type = antagonize id = PER value = -99999 }
+	ai_strategy = { type = prepare_for_war id = PER value = -99999 }
+	ai_strategy = { type = ignore_claim id = PER value = 1 }
+	ai_strategy = { type = ignore id = PER value = 500 }
+}
+
+#######################################
+# 4. Post-1939 Poland & Post-Peace Non-Fascist/Allied Germany Gate
+#######################################
+DHGE_v302_SOV_No_War_Postwar_GER = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_ai = yes
+		is_historical_focus_on = yes
+		date < 1946.1.1
+		NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+		NOT = { has_global_flag = World_War_3_Started }
+		GER = {
+			exists = yes
+			NOT = { has_war_with = SOV }
+			OR = {
+				is_in_faction_with = ENG
+				is_in_faction_with = USA
+				is_subject_of = ENG
+				is_subject_of = USA
+				AND = {
+					date > 1944.1.1
+					NOT = { has_government = fascist }
+				}
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = declare_war id = GER value = -99999 }
+	ai_strategy = { type = conquer id = GER value = -99999 }
+	ai_strategy = { type = antagonize id = GER value = -99999 }
+	ai_strategy = { type = prepare_for_war id = GER value = -99999 }
+	ai_strategy = { type = ignore_claim id = GER value = 1 }
+}
+
+DHGE_v302_SOV_No_War_Allied_POL_Post1939 = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_ai = yes
+		is_historical_focus_on = yes
+		date > 1939.10.15
+		date < 1946.1.1
+		NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+		NOT = { has_global_flag = World_War_3_Started }
+		POL = {
+			exists = yes
+			OR = {
+				is_in_faction_with = ENG
+				is_in_faction_with = USA
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = declare_war id = POL value = -99999 }
+	ai_strategy = { type = conquer id = POL value = -99999 }
+	ai_strategy = { type = antagonize id = POL value = -99999 }
+	ai_strategy = { type = ignore_claim id = POL value = 1 }
+}
+
+#######################################
+# 5. Soviet Subjects: block independent wars / drag-in against Allies pre-1946
+#######################################
+DHGE_v302_SOV_Subjects_No_Pre1946_Allies_War = {
+	enable = {
+		is_ai = yes
+		is_historical_focus_on = yes
+		is_subject_of = SOV
+		date < 1946.1.1
+		NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+		NOT = { has_global_flag = World_War_3_Started }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = avoid_starting_wars value = 1000 }
+	ai_strategy = { type = declare_war id = ENG value = -99999 }
+	ai_strategy = { type = declare_war id = USA value = -99999 }
+	ai_strategy = { type = declare_war id = FRA value = -99999 }
+	ai_strategy = { type = declare_war id = PER value = -99999 }
+	ai_strategy = { type = declare_war id = TUR value = -99999 }
+	ai_strategy = { type = declare_war id = IRQ value = -99999 }
+	ai_strategy = { type = declare_war id = AFG value = -99999 }
+	ai_strategy = { type = declare_war id = GRE value = -99999 }
+	ai_strategy = { type = declare_war id = PRS value = -99999 }
+	ai_strategy = { type = dont_join_wars_with id = SOV target_country = ENG value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = SOV target_country = USA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = SOV target_country = FRA value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = SOV target_country = PER value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = SOV target_country = TUR value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = SOV target_country = GRE value = 99999 }
+	ai_strategy = { type = dont_join_wars_with id = SOV target_country = PRS value = 99999 }
+}
+
+#######################################
+# 6. Reciprocal Western Allies Restraint vs SOV pre-1946 (no AI Operation Unthinkable early)
+#######################################
+DHGE_v302_Allies_Never_Attack_SOV_Pre1946 = {
+	enable = {
+		is_ai = yes
+		is_historical_focus_on = yes
+		date < 1946.1.1
+		NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+		NOT = { has_global_flag = World_War_3_Started }
+		OR = {
+			original_tag = ENG
+			original_tag = USA
+			is_in_faction_with = ENG
+			is_in_faction_with = USA
+		}
+		NOT = { tag = SOV }
+		NOT = { is_in_faction_with = SOV }
+		SOV = { exists = yes NOT = { has_war_with = PREV } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = declare_war id = SOV value = -99999 }
+	ai_strategy = { type = conquer id = SOV value = -99999 }
+	ai_strategy = { type = antagonize id = SOV value = -99999 }
+	ai_strategy = { type = prepare_for_war id = SOV value = -99999 }
+	ai_strategy = { type = ignore_claim id = SOV value = 1 }
+}

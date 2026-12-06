@@ -153,6 +153,11 @@ country_event = {
 		}
 		ai_chance = {
 			factor = 25
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.1 actor=[ROOT.GetTag] choice=e date=[GetDateText]"
 		if = {
@@ -2787,6 +2792,22 @@ country_event = {
 					1651 = { is_core_of = GER }
 				}
 			}
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				date > 1943.1.1
+				NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+				OR = {
+					original_tag = SOV
+					original_tag = USA
+					original_tag = ENG
+					original_tag = FRA
+				}
+				OR = {
+					NOT = { country_exists = AUS }
+					AUS = { NOT = { has_war_with = ROOT } }
+				}
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.9 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
 		if = {
@@ -2890,6 +2911,22 @@ country_event = {
 				factor = 0
 				NOT = { 1651 = { any_neighbor_state = { is_owned_by = ROOT } } }
 			}
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				date > 1943.1.1
+				NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+				OR = {
+					original_tag = SOV
+					original_tag = USA
+					original_tag = ENG
+					original_tag = FRA
+				}
+				OR = {
+					NOT = { country_exists = AUS }
+					AUS = { NOT = { has_war_with = ROOT } }
+				}
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.9 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
 		add_political_power = -35
@@ -2906,6 +2943,119 @@ country_event = {
 			}
 			DHGE_apply_annexation_penalty_effect = yes
 		}
+	}
+
+	# Option H (v3.0.2): Neutral Austrian Republic / Four-Power Oversight (historical postwar settlement)
+	option = {
+		name = DHGE_annex_eu.9.h
+		trigger = {
+			NOT = { has_government = fascist }
+			OR = {
+				original_tag = SOV
+				original_tag = USA
+				original_tag = ENG
+				original_tag = FRA
+			}
+			OR = {
+				NOT = { country_exists = AUS }
+				AUS = { NOT = { has_war_with = ROOT } }
+			}
+		}
+		ai_chance = {
+			factor = 0
+			modifier = {
+				add = 250
+				is_historical_focus_on = yes
+				date > 1943.1.1
+				NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.9 actor=[ROOT.GetTag] choice=h date=[GetDateText]"
+		if = {
+			limit = { NOT = { country_exists = AUS } }
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = AUS
+						state = 1651
+						state = 4
+					}
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = AUS
+			}
+			AUS = {
+				if = { limit = { owns_state = 1651 } set_capital = { state = 1651 } }
+				set_politics = { ruling_party = democratic elections_allowed = yes }
+				set_popularities = {
+					democratic = 55
+					socialist = 30
+					authoritarian = 8
+					communist = 5
+					fascist = 2
+				}
+				set_country_flag = DHGE_austria_neutral_4zone
+				set_rule = {
+					can_join_factions = no
+					can_create_factions = no
+					can_not_declare_war = yes
+				}
+				if = { limit = { SOV = { exists = yes } NOT = { has_war_with = SOV } NOT = { has_non_aggression_pact_with = SOV } } diplomatic_relation = { country = SOV relation = non_aggression_pact active = yes } }
+				if = { limit = { USA = { exists = yes } NOT = { has_war_with = USA } NOT = { has_non_aggression_pact_with = USA } } diplomatic_relation = { country = USA relation = non_aggression_pact active = yes } }
+				if = { limit = { ENG = { exists = yes } NOT = { has_war_with = ENG } NOT = { has_non_aggression_pact_with = ENG } } diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes } }
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = AUS
+						state = 1651
+						state = 4
+					}
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = AUS
+			}
+			AUS = {
+				set_country_flag = DHGE_austria_neutral_4zone
+				if = {
+					limit = { is_subject_of = ROOT }
+					ROOT = { end_puppet = AUS }
+				}
+				if = {
+					limit = { is_in_faction = yes }
+					leave_faction = yes
+				}
+				set_rule = {
+					can_join_factions = no
+					can_create_factions = no
+					can_not_declare_war = yes
+				}
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
 	}
 }
 
@@ -4236,6 +4386,17 @@ country_event = {
 		}
 		ai_chance = {
 			factor = 80
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = { has_government = fascist }
+				NOT = { original_tag = YUG }
+				NOT = { original_tag = CRO }
+				OR = {
+					NOT = { country_exists = YUG }
+					YUG = { NOT = { has_war_with = ROOT } }
+				}
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.16 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
 		if = {
@@ -4338,6 +4499,17 @@ country_event = {
 			modifier = {
 				factor = 0
 				NOT = { 109 = { any_neighbor_state = { is_owned_by = ROOT } } }
+			}
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = { has_government = fascist }
+				NOT = { original_tag = YUG }
+				NOT = { original_tag = CRO }
+				OR = {
+					NOT = { country_exists = YUG }
+					YUG = { NOT = { has_war_with = ROOT } }
+				}
 			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.16 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
@@ -4475,6 +4647,86 @@ country_event = {
 		add_political_power = 25
 	}
 	# [v2.3.0-expansion-end]
+
+	# Option H (v3.0.2): Reunite Croatia into Yugoslavia (prevents ahistorical direct SOV annexation)
+	option = {
+		name = DHGE_annex_eu.16.h
+		trigger = {
+			NOT = { has_government = fascist }
+			NOT = { original_tag = YUG }
+			NOT = { original_tag = CRO }
+			OR = {
+				NOT = { country_exists = YUG }
+				YUG = { NOT = { has_war_with = ROOT } }
+			}
+		}
+		ai_chance = {
+			factor = 20
+			modifier = {
+				add = 230
+				is_historical_focus_on = yes
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.16 actor=[ROOT.GetTag] choice=h date=[GetDateText]"
+		if = {
+			limit = { country_exists = YUG }
+			set_country_flag = DHGE_yug_existed_tmp
+		}
+		every_owned_state = {
+			limit = {
+				OR = {
+					is_core_of = CRO
+					state = 109
+				}
+				NOT = { is_core_of = ROOT }
+				NOT = { has_state_flag = DHGE_no_occupation_penalty }
+			}
+			add_core_of = YUG
+			clr_state_flag = DHGE_annex_direct_rule
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+				remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+			}
+			if = {
+				limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+				clr_state_flag = DHGE_annex_settled_@ROOT
+			}
+			transfer_state_to = YUG
+		}
+		if = {
+			limit = {
+				NOT = { has_country_flag = DHGE_yug_existed_tmp }
+				country_exists = YUG
+			}
+			YUG = {
+				if = {
+					limit = { owns_state = 107 }
+					set_capital = { state = 107 }
+				}
+				else_if = {
+					limit = { owns_state = 109 }
+					set_capital = { state = 109 }
+				}
+				if = {
+					limit = { ROOT = { has_government = communist } }
+					set_politics = { ruling_party = communist elections_allowed = no }
+					set_popularities = {
+						communist = 65
+						socialist = 15
+						democratic = 10
+						authoritarian = 8
+						fascist = 2
+					}
+				}
+				else = {
+					set_politics = { ruling_party = democratic elections_allowed = yes }
+				}
+			}
+		}
+		clr_country_flag = DHGE_yug_existed_tmp
+		add_stability = 0.02
+		add_political_power = 25
+	}
 }
 
 # DHGE_annex_eu.17: Fate of Greece (GRE, anchor state 47)
@@ -4496,6 +4748,13 @@ country_event = {
 		}
 		ai_chance = {
 			factor = 80
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				original_tag = SOV
+				ENG = { exists = yes NOT = { has_war_with = ROOT } }
+				NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.17 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
 		if = {
@@ -4598,6 +4857,13 @@ country_event = {
 			modifier = {
 				factor = 0
 				NOT = { 47 = { any_neighbor_state = { is_owned_by = ROOT } } }
+			}
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				original_tag = SOV
+				ENG = { exists = yes NOT = { has_war_with = ROOT } }
+				NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
 			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.17 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
@@ -4747,6 +5013,19 @@ country_event = {
 		}
 		ai_chance = {
 			factor = 20
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				OR = {
+					original_tag = ITA
+					original_tag = GER
+					AND = {
+						original_tag = SOV
+						ENG = { exists = yes NOT = { has_war_with = ROOT } }
+						NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+					}
+				}
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.17 actor=[ROOT.GetTag] choice=g date=[GetDateText]"
 		if = {
@@ -4839,6 +5118,122 @@ country_event = {
 		add_political_power = 20
 	}
 	# [v2.3.0-expansion-end]
+
+	# Option H (v3.0.2): Percentages Agreement — return Greece to Western sphere / ENG-aligned GRE
+	option = {
+		name = DHGE_annex_eu.17.h
+		trigger = {
+			original_tag = SOV
+			ENG = { exists = yes NOT = { has_war_with = ROOT } }
+			NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+		}
+		ai_chance = {
+			factor = 0
+			modifier = {
+				add = 250
+				is_historical_focus_on = yes
+			}
+		}
+		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.17 actor=[ROOT.GetTag] choice=h date=[GetDateText]"
+		if = {
+			limit = {
+				country_exists = GRE
+				GRE = {
+					NOT = { has_war_with = ROOT }
+					NOT = { is_subject_of = ROOT }
+					NOT = { has_government = fascist }
+				}
+			}
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = GRE
+						state = 47
+					}
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = GRE
+			}
+		}
+		else_if = {
+			limit = { NOT = { country_exists = GRE } }
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = GRE
+						state = 47
+					}
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = GRE
+			}
+			GRE = {
+				if = { limit = { owns_state = 47 } set_capital = { state = 47 } }
+				set_politics = { ruling_party = democratic elections_allowed = yes }
+				set_popularities = {
+					democratic = 58
+					authoritarian = 17
+					socialist = 10
+					communist = 13
+					fascist = 2
+				}
+			}
+			ENG = {
+				if = {
+					limit = { NOT = { has_war_with = GRE } NOT = { GRE = { is_guaranteed_by = ENG } } }
+					diplomatic_relation = { country = GRE relation = guarantee active = yes }
+				}
+				if = {
+					limit = { is_faction_leader = yes NOT = { has_war_with = GRE } GRE = { is_in_faction = no is_subject = no } }
+					add_to_faction = GRE
+				}
+			}
+		}
+		else = {
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = GRE
+						state = 47
+					}
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				clr_state_flag = DHGE_annex_direct_rule
+				if = {
+					limit = { has_dynamic_modifier = { modifier = DHGE_annexation_resistance } }
+					remove_dynamic_modifier = { modifier = DHGE_annexation_resistance }
+				}
+				if = {
+					limit = { NOT = { has_state_flag = DHGE_start_owner_@ROOT } }
+					clr_state_flag = DHGE_annex_settled_@ROOT
+				}
+				transfer_state_to = ENG
+			}
+		}
+		add_stability = 0.02
+		add_political_power = 25
+	}
 }
 
 # DHGE_annex_eu.18: Fate of Albania (ALB, anchor state 44)
@@ -6585,9 +6980,29 @@ country_event = {
 				NOT = { country_exists = EST }
 				EST = { is_subject_of = ROOT }
 			}
+			NOT = {
+				AND = {
+					is_ai = yes
+					original_tag = SOV
+					OR = {
+						has_country_flag = Baltic_Ultimatum
+						has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					}
+				}
+			}
 		}
 		ai_chance = {
 			factor = 80
+			modifier = {
+				factor = 0
+				original_tag = SOV
+				has_government = communist
+				OR = {
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					is_historical_focus_on = yes
+				}
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.29 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
 		if = {
@@ -6683,6 +7098,16 @@ country_event = {
 		ai_chance = {
 			factor = 10
 			modifier = {
+				add = 250
+				original_tag = SOV
+				has_government = communist
+				OR = {
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					is_historical_focus_on = yes
+				}
+			}
+			modifier = {
 				factor = 3
 				has_government = fascist
 				13 = { any_neighbor_state = { is_core_of = ROOT } }
@@ -6690,22 +7115,53 @@ country_event = {
 			modifier = {
 				factor = 0
 				NOT = { 13 = { any_neighbor_state = { is_owned_by = ROOT } } }
+				NOT = {
+					AND = {
+						original_tag = SOV
+						has_government = communist
+						OR = {
+							has_country_flag = Baltic_Ultimatum
+							has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+							is_historical_focus_on = yes
+						}
+					}
+				}
 			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.29 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
-		add_political_power = -35
-		add_stability = -0.02
-		custom_effect_tooltip = DHGE_annex_compliance_80_tt
-		every_owned_state = {
+		if = {
 			limit = {
+				original_tag = SOV
 				OR = {
-					is_core_of = EST
-					state = 13
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
 				}
-				NOT = { is_core_of = ROOT }
-				NOT = { has_state_flag = DHGE_no_occupation_penalty }
 			}
-			DHGE_apply_annexation_penalty_effect = yes
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = EST
+						state = 13
+					}
+				}
+				set_state_flag = DHGE_annex_settled_@ROOT
+			}
+		}
+		else = {
+			add_political_power = -35
+			add_stability = -0.02
+			custom_effect_tooltip = DHGE_annex_compliance_80_tt
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = EST
+						state = 13
+					}
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				DHGE_apply_annexation_penalty_effect = yes
+			}
 		}
 	}
 }
@@ -6726,9 +7182,29 @@ country_event = {
 				NOT = { country_exists = LAT }
 				LAT = { is_subject_of = ROOT }
 			}
+			NOT = {
+				AND = {
+					is_ai = yes
+					original_tag = SOV
+					OR = {
+						has_country_flag = Baltic_Ultimatum
+						has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					}
+				}
+			}
 		}
 		ai_chance = {
 			factor = 80
+			modifier = {
+				factor = 0
+				original_tag = SOV
+				has_government = communist
+				OR = {
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					is_historical_focus_on = yes
+				}
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.30 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
 		if = {
@@ -6824,6 +7300,16 @@ country_event = {
 		ai_chance = {
 			factor = 10
 			modifier = {
+				add = 250
+				original_tag = SOV
+				has_government = communist
+				OR = {
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					is_historical_focus_on = yes
+				}
+			}
+			modifier = {
 				factor = 3
 				has_government = fascist
 				12 = { any_neighbor_state = { is_core_of = ROOT } }
@@ -6831,22 +7317,53 @@ country_event = {
 			modifier = {
 				factor = 0
 				NOT = { 12 = { any_neighbor_state = { is_owned_by = ROOT } } }
+				NOT = {
+					AND = {
+						original_tag = SOV
+						has_government = communist
+						OR = {
+							has_country_flag = Baltic_Ultimatum
+							has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+							is_historical_focus_on = yes
+						}
+					}
+				}
 			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.30 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
-		add_political_power = -35
-		add_stability = -0.02
-		custom_effect_tooltip = DHGE_annex_compliance_80_tt
-		every_owned_state = {
+		if = {
 			limit = {
+				original_tag = SOV
 				OR = {
-					is_core_of = LAT
-					state = 12
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
 				}
-				NOT = { is_core_of = ROOT }
-				NOT = { has_state_flag = DHGE_no_occupation_penalty }
 			}
-			DHGE_apply_annexation_penalty_effect = yes
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = LAT
+						state = 12
+					}
+				}
+				set_state_flag = DHGE_annex_settled_@ROOT
+			}
+		}
+		else = {
+			add_political_power = -35
+			add_stability = -0.02
+			custom_effect_tooltip = DHGE_annex_compliance_80_tt
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = LAT
+						state = 12
+					}
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				DHGE_apply_annexation_penalty_effect = yes
+			}
 		}
 	}
 }
@@ -6867,9 +7384,29 @@ country_event = {
 				NOT = { country_exists = LIT }
 				LIT = { is_subject_of = ROOT }
 			}
+			NOT = {
+				AND = {
+					is_ai = yes
+					original_tag = SOV
+					OR = {
+						has_country_flag = Baltic_Ultimatum
+						has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					}
+				}
+			}
 		}
 		ai_chance = {
 			factor = 80
+			modifier = {
+				factor = 0
+				original_tag = SOV
+				has_government = communist
+				OR = {
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					is_historical_focus_on = yes
+				}
+			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.31 actor=[ROOT.GetTag] choice=a date=[GetDateText]"
 		if = {
@@ -6965,6 +7502,16 @@ country_event = {
 		ai_chance = {
 			factor = 10
 			modifier = {
+				add = 250
+				original_tag = SOV
+				has_government = communist
+				OR = {
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+					is_historical_focus_on = yes
+				}
+			}
+			modifier = {
 				factor = 3
 				has_government = fascist
 				11 = { any_neighbor_state = { is_core_of = ROOT } }
@@ -6972,22 +7519,53 @@ country_event = {
 			modifier = {
 				factor = 0
 				NOT = { 11 = { any_neighbor_state = { is_owned_by = ROOT } } }
+				NOT = {
+					AND = {
+						original_tag = SOV
+						has_government = communist
+						OR = {
+							has_country_flag = Baltic_Ultimatum
+							has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
+							is_historical_focus_on = yes
+						}
+					}
+				}
 			}
 		}
 		log = "DHGE_ANNEX_FATE event=DHGE_annex_eu.31 actor=[ROOT.GetTag] choice=c date=[GetDateText]"
-		add_political_power = -35
-		add_stability = -0.02
-		custom_effect_tooltip = DHGE_annex_compliance_80_tt
-		every_owned_state = {
+		if = {
 			limit = {
+				original_tag = SOV
 				OR = {
-					is_core_of = LIT
-					state = 11
+					has_country_flag = Baltic_Ultimatum
+					has_completed_focus = SOV_Expansion_of_the_Soviet_Sphere
 				}
-				NOT = { is_core_of = ROOT }
-				NOT = { has_state_flag = DHGE_no_occupation_penalty }
 			}
-			DHGE_apply_annexation_penalty_effect = yes
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = LIT
+						state = 11
+					}
+				}
+				set_state_flag = DHGE_annex_settled_@ROOT
+			}
+		}
+		else = {
+			add_political_power = -35
+			add_stability = -0.02
+			custom_effect_tooltip = DHGE_annex_compliance_80_tt
+			every_owned_state = {
+				limit = {
+					OR = {
+						is_core_of = LIT
+						state = 11
+					}
+					NOT = { is_core_of = ROOT }
+					NOT = { has_state_flag = DHGE_no_occupation_penalty }
+				}
+				DHGE_apply_annexation_penalty_effect = yes
+			}
 		}
 	}
 }
