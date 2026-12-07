@@ -1,0 +1,117 @@
+# Darkest Hour: Shattered Dawn (v3.0.4) — Post-Soviet German Naval Pivot & Middle East Breakthrough AI
+# Verified ai_areas: great_britain, british_waters, middle_east, north_africa.
+# Verified strategic_regions: 18 (English Channel), 1 (Southern England), 2 (Northern England),
+#   28 (Syria), 212 (Iraq), 116 (Northern Persia), 285 (Western Persia), 286 (Southern Persia),
+#   203 (Persian Gulf), 129/339/351/481 (Anatolia).
+# STRICT: NO >= or <= operators.
+
+#######################################
+# 1. GER Post-Soviet-Defeat Naval & Naval-Bomber Pivot (Dockyards + Kriegsmarine + Channel Air)
+#######################################
+DHGE_v304_GER_Post_SOV_Naval_Pivot = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_ai = yes
+		has_war_with = ENG
+		NOT = { has_global_flag = Fall_of_the_UK }
+		NOT = { has_global_flag = DHGE_act2_active }
+		surrender_progress < 0.15
+		OR = {
+			has_global_flag = DHGE_ger_sealion_naval_pivot
+			has_global_flag = GER_Victory_in_the_East
+			NOT = { country_exists = SOV }
+			SOV = { has_capitulated = yes }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dockyard_to_military_factory_ratio value = 65 }
+	ai_strategy = { type = building_target id = dockyard value = 72 }
+	ai_strategy = { type = air_factory_balance value = 30 }
+	ai_strategy = { type = unit_ratio id = naval_bomber value = 35 }
+	ai_strategy = { type = unit_ratio id = fighter value = 35 }
+	ai_strategy = { type = unit_ratio id = screen_ship value = 35 }
+	ai_strategy = { type = unit_ratio id = submarine value = 35 }
+	ai_strategy = { type = unit_ratio id = capital_ship value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = nav_bomber_equipment value = 14 }
+	ai_strategy = { type = equipment_variant_production_factor id = nav_bomber_equipment value = 140 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = fighter_equipment value = 24 }
+	ai_strategy = { type = equipment_variant_production_factor id = fighter_equipment value = 110 }
+	ai_strategy = { type = area_priority id = british_waters value = 140 }
+	ai_strategy = { type = area_priority id = great_britain value = 120 }
+	ai_strategy = { type = naval_dominance id = 18 value = 520 }
+	ai_strategy = { type = strike_force_home_base id = 18 value = 260 }
+	ai_strategy = { type = naval_invasion_support_priority id = 18 value = 320 }
+}
+
+# Only queue Sea Lion invasions once Kriegsmarine has built real naval & convoy strength (avoids invalid invasion command spam)
+DHGE_v304_GER_Post_SOV_Sea_Lion_Launch = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_ai = yes
+		has_war_with = ENG
+		NOT = { has_war_with = SOV }
+		NOT = { has_global_flag = Fall_of_the_UK }
+		NOT = { has_global_flag = DHGE_act2_active }
+		surrender_progress < 0.10
+		has_navy_size = { size > 35 }
+		has_equipment = { convoy > 90 }
+		OR = {
+			has_global_flag = DHGE_ger_sealion_naval_pivot
+			has_global_flag = GER_Victory_in_the_East
+			NOT = { country_exists = SOV }
+			SOV = { has_capitulated = yes }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = naval_invasion_focus value = 180 }
+	ai_strategy = { type = naval_invasion_dominance_weight value = 240 }
+	ai_strategy = { type = invade id = ENG value = 260 }
+	ai_strategy = { type = invasion_unit_request area = great_britain value = 120 }
+	ai_strategy = { type = invasion_unit_request state = 126 value = 90 }
+}
+
+#######################################
+# 2. British / Commonwealth Middle East & Persian Gulf Shield (Post-Levant/Iraq Breakthrough)
+#######################################
+DHGE_v304_ENG_Middle_East_Shield = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = RAJ
+			original_tag = AST
+		}
+	}
+	enable = {
+		is_ai = yes
+		has_global_flag = DHGE_v304_mideast_breakthrough
+		NOT = { has_global_flag = DHGE_act2_active }
+		OR = { has_war_with = GER has_war_with = ITA }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = middle_east value = 165 }
+	ai_strategy = { type = front_unit_request area = middle_east value = 120 }
+	ai_strategy = { type = front_unit_request strategic_region = 212 value = 135 } # Iraq
+	ai_strategy = { type = front_unit_request strategic_region = 28 value = 100 }  # Syria
+	ai_strategy = { type = front_unit_request strategic_region = 285 value = 125 } # Western Persia
+	ai_strategy = { type = front_unit_request strategic_region = 286 value = 125 } # Southern Persia
+	ai_strategy = { type = front_unit_request state = 291 value = 130 } # Baghdad
+	ai_strategy = { type = front_unit_request state = 413 value = 150 } # Khuzestan / Abadan oil
+	ai_strategy = { type = front_unit_request state = 266 value = 100 } # Tehran
+}
+
+#######################################
+# 3. Turkey Armed Neutrality Border Posture When Levant/Iraq Is Breached
+#######################################
+DHGE_v304_TUR_Border_Guard = {
+	allowed = { original_tag = TUR }
+	enable = {
+		is_ai = yes
+		has_country_flag = DHGE_v304_tur_armed_neutrality
+		has_war = no
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = garrison value = 140 }
+	ai_strategy = { type = front_unit_request strategic_region = 339 value = 90 }
+	ai_strategy = { type = front_unit_request strategic_region = 481 value = 90 }
+	ai_strategy = { type = avoid_starting_wars value = 800 }
+}

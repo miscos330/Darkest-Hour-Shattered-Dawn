@@ -283,6 +283,20 @@
   - `tools/parse_live_telemetry.py`：新增 14 项 `v3.0.3` 遥测前缀（`DHGE_NONBELLIG`、`DHGE_AI_TPL_ERA`、`DHGE_PMC_ESTABLISHED`、`DHGE_JAP_GER_FRATRICIDE_FIXED`、`DHGE_FIN_CONTINUATION_WAR`、`DHGE_TRIPARTITE_WAR_USA`、`DHGE_FFL_AEF_RALLIED`、`DHGE_VICHY_DAKAR`、`DHGE_FFL_GABON`、`DHGE_FFL_LEVANT`、`DHGE_ALLIES_MADAGASCAR`、`DHGE_ALLIES_TORCH_RALLY`、`DHGE_RK_UPGRADED`、`DHGE_GER_HIST_LAW`）。
   - `tools/check_mod.py`：`[loc-stale-guard]` 更新放行 `v3.0.3`；`[act2-no-ger-singleton]` 扩展覆盖 `DHGE_v303_*.txt`。
 
+## v3.0.4 实测平衡回调、五大新设计方向与独立包补丁 Patch 71
+
+- **新增独立包底座补丁 Patch 71（`tools/dh_base_patch_specs.py`，100% 幂等；冻结基线 `GER_focus.txt` 严格零改动）**：
+  - `common/characters/FLA.txt:6`：`GFX_P_FLA_Staf_De_Clercq_0` → `GFX_P_FLA_Staf_de_Clercq_0`（零字节复用底包肖像）。
+  - `common/decisions/GER_decisions.txt`：`GER_Fall_Anton` 增加 `NOT = { has_global_flag = DHGE_case_anton_triggered }` 互斥守卫与 `DHGE_CASE_ANTON_BASE_TRIGGERED` 遥测日志（移除 `OR` 内误置的反向解锁项）。
+  - 6 处剩余底包重复 `add_country_leader_role` 守卫（`JAP_events.txt:869`、`FRA_events.txt:3529`、`ITA_events.txt:5548`、`AST_events.txt:286` [双处]、`AST_events.txt:447`、`RAJ_events.txt:54`）与 `PHI_events.txt:24` `retire_character` 守卫。
+- **核心 `mod/` 变更**：
+  - 东线过冲回调（`barbarossa_blitz` 与 `typhoon_surge` 改为互斥，下调德军一期增益与苏军一期震荡，提前莫斯科紧急坚守至 `sp > 0.35`）、北非与中东平衡回调（新增 `DHGE_v304_allies_el_alamein_hold_ai` / `DHGE_v304_allies_torch_foothold_ai` / `DHGE_v304_aoi_mountain_hold_ai`）、意大利空军修复（移除 `DHGE_v303_ITA_Ground_Rebalance` `-35` 空军平衡值并将军工硬锁从 `50` 降至 `29`）。
+  - 移除对傀儡/附庸的强制 `white_peace`（删除 `PBM`、`DEN` 附庸、`NYO` 月度/开战强制白和及 `DHGE_v301_no_autowar.txt` 附庸拒参战锁；保留 `garrison`/海外战线性能抑制与主权国 `BUL-SOV`/`FIN-USA`/独立维希规则）。
+  - 日军外蒙集结修复（`QIH/NXA/XIJ/XIK` 改为条件入盟、`DHGE_v304_JAP_Outer_Mongolia_No_Stack`、`Stance_Strike_North` 绑定 `DHGE_JAP_kantokuen_siberia`）与 1938 武汉优先策略（`DHGE_v304_JAP_Wuhan_1938_Campaign`）；`BRC`/`PHC` 支持 `is_in_faction_with = JAP`；`NAC` 成立需后方稳固并附带守备师。
+  - 新增德国胜苏海军与海狮转型（`DHGE_v304_strat.1` + AI 策略 + 决议）、中东突破英伊土连锁反应（`DHGE_v304_strat.2..6`）、第二幕 **红色欧洲（`DHGE_act2.9`）** 与 **全面僵局（`DHGE_act2.8`）** 互斥剧本，以及 `MBF/PHC/BRC/N4A` 战后孤儿标签收尾（`DHGE_v304_on_actions.txt`）。
+  - 修复 `AOF` 政治面板 `[This.DHGE_GetHogBadgeLine]`、1080p 顶栏 `DHGE_topbar_resources_window`（`y = 74`）、`unit_rifle_detachment_icon_small`、`war_room_event_ai_factor_event_42_option_{1,2,3}`、`DHGE_fra_focus`/`DHGE_spa_focus` 顾问守卫、`DHGE_jap_focus:1570`、以及 `NAJ` 杨靖宇 / `SDG` 苏锡文 / `BEL` De Clercq 零字节肖像复用。
+  - `tools/check_mod.py`：`[loc-stale-guard]` 放行 `v3.0.4`（忽略 `#` 注释行）；`[act2-no-ger-singleton]` 覆盖 `DHGE_v304_*.txt`。
+
 ## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
 
 - **右上角点击死区（M1A rc4 Run A/B/C 实测，v3.0.1 AST 硬拦截）**：纯 DH+CN 在 2560×1440 分辨率下，屏幕右侧约 550px、上半屏存在原生 HUD 拦截死区。顶栏第一行入口 `DHGE_auto_topbar_entry` 固定位于 `position = { x = -760 y = 8 }`（Run C 10/10 必中），`DHGE_almanac_topbar_entry` 位于 `x = -660 y = 9`；v3.0.1 将曾误入死区的 `DHGE_twr_topbar_entry`（`-1038, 43`）与 `DHGE_ach_topbar_entry`（`-949, 43`）迁至第二行并由 `[topbar-deadzone-guard]` 永久拦截；M2–M4 新增国策优先排在 `x <= 42` 安全区（`DHGE_GER_brown_revolution` 全部 86 国策位于 `x ∈ [0, 40]`）。

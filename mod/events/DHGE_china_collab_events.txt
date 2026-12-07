@@ -605,7 +605,13 @@ country_event = {
 		NOT = { country_exists = WJW }
 		NOT = { has_global_flag = DHGE_NAC_established }
 		NOT = { has_global_flag = DHGE_act2_active }
-		613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+		613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+		# v3.0.4: Require secured rear approach so NAC is not formed inside an exposed pocket & instantly overrun
+		868 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+		OR = {
+			596 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+			598 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+		}
 	}
 	option = {
 		name = DHGE_china_collab.11.a
@@ -626,8 +632,31 @@ country_event = {
 					set_capital = { state = 613 }
 					inherit_technology = CHI
 					add_ideas = DHGE_NAC_municipal_relief_board
+					if = {
+						limit = { NOT = { has_template = "Nanjing Peace Preservation Corps" } }
+						division_template = {
+							name = "Nanjing Peace Preservation Corps"
+							is_locked = no
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+							}
+						}
+					}
+					613 = {
+						create_unit = {
+							division = "name = \"1st Nanjing Garrison\" division_template = \"Nanjing Peace Preservation Corps\" start_experience_factor = 0.10 start_equipment_factor = 0.80"
+							owner = NAC
+						}
+					}
 				}
 				set_autonomy = { target = NAC autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
+				every_country = {
+					limit = { is_ally_with = JAP NOT = { original_tag = NAC } }
+					give_military_access = NAC
+					NAC = { give_military_access = PREV }
+				}
 			}
 			else = {
 				613 = {
@@ -1326,7 +1355,7 @@ country_event = {
 		original_tag = JAP
 		NOT = { has_global_flag = DHGE_v301_comm_brm_formed }
 		NOT = { has_global_flag = DHGE_act2_active }
-		288 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+		288 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
 	}
 	option = {
 		name = DHGE_china_collab.26.a
@@ -1356,12 +1385,12 @@ country_event = {
 					add_core_of = BRC
 					transfer_state_to = BRC
 				}
-				# Transfer all other JAP/subject-controlled BRM core states, leaving original BRM 1 exile state if still at war with JAP
+				# Transfer all other JAP/subject/faction-controlled BRM core states, leaving original BRM 1 exile state if still at war with JAP
 				every_state = {
 					limit = {
 						is_core_of = BRM
 						NOT = { state = 288 }
-						CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+						CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } }
 						NOT = { is_owned_by = BRC }
 					}
 					if = {

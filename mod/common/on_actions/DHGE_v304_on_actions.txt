@@ -1,0 +1,213 @@
+# Darkest Hour: Shattered Dawn (v3.0.4) — Monthly Strategic Reactions & Post-War Orphan TAG Cleanup
+# Strictly O(1) singleton monthly pulse (zero on_daily, zero is_controlled_by_ROOT_or_ally).
+
+on_actions = {
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v304_monthly_pulse_cd } }
+				set_global_flag = { flag = DHGE_v304_monthly_pulse_cd value = 1 days = 25 }
+
+				# -------------------------------------------------------------
+				# 1. GER Post-Soviet-Defeat Naval & Sea Lion Pivot
+				# -------------------------------------------------------------
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_ger_sealion_naval_pivot }
+						NOT = { has_global_flag = DHGE_v304_ger_pivot_offered }
+						NOT = { has_global_flag = Fall_of_the_UK }
+						NOT = { has_global_flag = DHGE_act2_active }
+						GER = {
+							exists = yes
+							has_capitulated = no
+							has_war_with = ENG
+							surrender_progress < 0.15
+						}
+						OR = {
+							has_global_flag = GER_Victory_in_the_East
+							NOT = { country_exists = SOV }
+							SOV = { has_capitulated = yes }
+							AND = {
+								SOV = { exists = yes surrender_progress > 0.60 }
+								219 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+								195 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+								217 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+							}
+						}
+					}
+					set_global_flag = DHGE_v304_ger_pivot_offered
+					GER = { country_event = { id = DHGE_v304_strat.1 days = 3 } }
+				}
+
+				# -------------------------------------------------------------
+				# 2. Axis Middle East Breakthrough -> British Iran / Turkey Chain
+				# -------------------------------------------------------------
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_act2_active }
+						ENG = {
+							exists = yes
+							has_capitulated = no
+							OR = { has_war_with = GER has_war_with = ITA }
+						}
+						OR = {
+							773 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } } # Suez
+							454 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } } # Galilee / Palestine
+							553 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } } # Beirut / Lebanon
+							554 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } } # Damascus / Syria
+							291 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } } # Baghdad / Iraq
+						}
+					}
+					if = {
+						limit = { NOT = { has_global_flag = DHGE_v304_mideast_breakthrough } }
+						set_global_flag = DHGE_v304_mideast_breakthrough
+						log = "DHGE_MIDEAST_BREAKTHROUGH_DETECTED suez=[773.Controller.GetTag] pal=[454.Controller.GetTag] syr=[554.Controller.GetTag] irq=[291.Controller.GetTag] date=[GetDateText]"
+					}
+					if = {
+						limit = { NOT = { has_global_flag = DHGE_v304_eng_persia_event_queued } }
+						set_global_flag = DHGE_v304_eng_persia_event_queued
+						ENG = { country_event = { id = DHGE_v304_strat.2 days = 2 } }
+					}
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v304_eng_tur_mission_sent }
+							TUR = { exists = yes is_subject = no is_in_faction = no NOT = { has_war_with = ENG } }
+							OR = {
+								554 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } }
+								291 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } }
+								454 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } }
+							}
+						}
+						set_global_flag = DHGE_v304_eng_tur_mission_sent
+						ENG = { country_event = { id = DHGE_v304_strat.4 days = 6 } }
+					}
+				}
+
+				# 2b. Condition-driven Anglo-Soviet 1941 Persian Corridor fallback if Iran still neutral during GER-SOV war
+				if = {
+					limit = {
+						date > 1941.8.20
+						NOT = { has_global_flag = Successful_Invasion_of_Persia }
+						NOT = { has_global_flag = DHGE_v304_eng_persia_event_queued }
+						NOT = { has_global_flag = DHGE_act2_active }
+						ENG = { exists = yes is_ai = yes has_capitulated = no has_war_with = GER }
+						SOV = { exists = yes has_capitulated = no has_war_with = GER }
+						PER = { exists = yes is_subject = no is_in_faction = no NOT = { has_war_with = ENG } NOT = { has_war_with = SOV } }
+					}
+					set_global_flag = DHGE_v304_eng_persia_event_queued
+					ENG = { country_event = { id = DHGE_v304_strat.2 days = 4 } }
+				}
+
+				# -------------------------------------------------------------
+				# 3. Post-War Orphan Static TAG Cleanup (MBF / PHC / BRC / N4A)
+				# -------------------------------------------------------------
+				# 3a. MBF -> liberated FRA/FFL once GER is defeated
+				if = {
+					limit = {
+						MBF = { exists = yes is_ai = yes check_variable = { num_owned_states > 0 } }
+						OR = {
+							has_global_flag = Victory_In_Europe_Day
+							NOT = { country_exists = GER }
+							GER = { has_capitulated = yes }
+							AND = {
+								NOT = { MBF = { is_subject_of = GER } }
+								GER = { NOT = { has_government = fascist } }
+							}
+						}
+						NOT = { has_global_flag = DHGE_v304_mbf_cleaned }
+					}
+					set_global_flag = DHGE_v304_mbf_cleaned
+					if = {
+						limit = { any_country = { original_tag = FRA has_cosmetic_tag = FFL exists = yes } }
+						random_country = {
+							limit = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
+							annex_country = { target = MBF transfer_troops = no }
+						}
+					}
+					else_if = {
+						limit = { FRA = { exists = yes } }
+						FRA = { annex_country = { target = MBF transfer_troops = no } }
+					}
+					log = "DHGE_ORPHAN_TAG_CLEANUP tag=MBF target=FRA date=[GetDateText]"
+				}
+
+				# 3b. PHC -> PHI once JAP is defeated
+				if = {
+					limit = {
+						PHC = { exists = yes is_ai = yes check_variable = { num_owned_states > 0 } }
+						OR = {
+							has_global_flag = Victory_Over_Japan_Day
+							NOT = { country_exists = JAP }
+							JAP = { has_capitulated = yes }
+							JAP = { is_subject_of = USA }
+							JAP = { is_subject_of = SOV }
+						}
+						NOT = { has_global_flag = DHGE_v304_phc_cleaned }
+					}
+					set_global_flag = DHGE_v304_phc_cleaned
+					if = {
+						limit = { PHI = { exists = yes } }
+						PHI = { annex_country = { target = PHC transfer_troops = no } }
+					}
+					else_if = {
+						limit = { USA = { exists = yes } }
+						USA = { release = PHI }
+						PHI = { annex_country = { target = PHC transfer_troops = no } }
+					}
+					log = "DHGE_ORPHAN_TAG_CLEANUP tag=PHC target=PHI date=[GetDateText]"
+				}
+
+				# 3c. BRC -> BRM once JAP is defeated
+				if = {
+					limit = {
+						BRC = { exists = yes is_ai = yes check_variable = { num_owned_states > 0 } }
+						OR = {
+							has_global_flag = Victory_Over_Japan_Day
+							NOT = { country_exists = JAP }
+							JAP = { has_capitulated = yes }
+							JAP = { is_subject_of = USA }
+							JAP = { is_subject_of = SOV }
+						}
+						NOT = { has_global_flag = DHGE_v304_brc_cleaned }
+					}
+					set_global_flag = DHGE_v304_brc_cleaned
+					if = {
+						limit = { BRM = { exists = yes } }
+						BRM = { annex_country = { target = BRC transfer_troops = no } }
+					}
+					else_if = {
+						limit = { ENG = { exists = yes } }
+						ENG = { annex_country = { target = BRC transfer_troops = no } }
+					}
+					log = "DHGE_ORPHAN_TAG_CLEANUP tag=BRC target=BRM date=[GetDateText]"
+				}
+
+				# 3d. AI N4A -> PRC integration after Anti-Japanese War ends (post-Aug 1945)
+				if = {
+					limit = {
+						date > 1945.9.1
+						N4A = {
+							exists = yes
+							is_ai = yes
+							NOT = { has_war_with = JAP }
+							NOT = { has_war_with = PRC }
+						}
+						PRC = { exists = yes check_variable = { num_owned_states > 0 } }
+						OR = {
+							has_global_flag = Victory_Over_Japan_Day
+							NOT = { country_exists = JAP }
+							JAP = { has_capitulated = yes }
+							JAP = { is_subject_of = USA }
+						}
+						NOT = { has_global_flag = DHGE_v304_n4a_integrated }
+					}
+					set_global_flag = DHGE_v304_n4a_integrated
+					PRC = {
+						annex_country = { target = N4A transfer_troops = yes }
+					}
+					log = "DHGE_ORPHAN_TAG_CLEANUP tag=N4A target=PRC date=[GetDateText]"
+				}
+			}
+		}
+	}
+}

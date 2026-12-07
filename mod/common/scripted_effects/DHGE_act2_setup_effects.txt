@@ -1730,3 +1730,67 @@ DHGE_act2_launch_mad_salvo_effect = {
 		DHGE_v290_launch_dynamic_mad_effect = yes
 	}
 }
+
+# =============================================================================
+# v3.0.4: Scenario E — Two-Front Global Stalemate (Geneva Exhaustion Armistice)
+# =============================================================================
+DHGE_act2_setup_stalemate_effect = {
+	set_global_flag = DHGE_act2_stalemate
+	if = {
+		limit = { GER = { exists = yes has_war_with = SOV } }
+		GER = { white_peace = SOV }
+		SOV = { set_truce = { target = GER days = 1825 } }
+		GER = { set_truce = { target = SOV days = 1825 } }
+	}
+	DHGE_act2_reykjavik_armistice_effect = yes
+	if = {
+		limit = {
+			JAP = { exists = yes has_capitulated = no }
+			USA = { exists = yes has_war_with = JAP }
+		}
+		DHGE_act2_honolulu_armistice_effect = yes
+	}
+	every_country = {
+		limit = { OR = { original_tag = GER original_tag = SOV original_tag = ENG original_tag = USA } exists = yes }
+		add_stability = 0.06
+		add_war_support = -0.10
+		add_political_power = 50
+	}
+	DHGE_act2_init_coldwar_state_effect = yes
+	log = "DHGE_ACT2_SCENARIO scenario=stalemate date=[GetDateText]"
+}
+
+# =============================================================================
+# v3.0.4: Scenario D — Red Europe (Soviet Solo Victory over the Axis)
+# =============================================================================
+DHGE_act2_setup_red_europe_effect = {
+	set_global_flag = DHGE_act2_red_europe
+	SOV = {
+		if = {
+			limit = { NOT = { has_idea = DHGE_red_european_comecon } }
+			add_ideas = DHGE_red_european_comecon
+		}
+		add_stability = 0.08
+		add_political_power = 100
+		if = {
+			limit = { ENG = { exists = yes NOT = { has_war_with = SOV } } }
+			set_truce = { target = ENG days = 1095 }
+		}
+		if = {
+			limit = { USA = { exists = yes NOT = { has_war_with = SOV } } }
+			set_truce = { target = USA days = 1095 }
+		}
+	}
+	every_country = {
+		limit = {
+			exists = yes
+			OR = { is_in_faction_with = SOV is_subject_of = SOV }
+			NOT = { original_tag = SOV }
+			capital_scope = { is_on_continent = europe }
+			NOT = { has_idea = DHGE_red_european_comecon }
+		}
+		add_ideas = DHGE_red_european_comecon
+	}
+	DHGE_act2_init_coldwar_state_effect = yes
+	log = "DHGE_ACT2_SCENARIO scenario=red_europe date=[GetDateText]"
+}

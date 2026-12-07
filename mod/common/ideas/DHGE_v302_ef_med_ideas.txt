@@ -665,7 +665,7 @@ ideas = {
 			}
 		}
 
-		# Operation Typhoon (1941.10.1 - 1941.11.30): offsets early winter_counterhold_ai / eastern_overextension until Dec 1.
+		# Operation Typhoon (1941.10.1 - 1941.11.30): replaces barbarossa_blitz (no stacking!) and stops at SOV SP > 0.36.
 		DHGE_v303_ger_typhoon_surge = {
 			picture = DHGE_idea_armor_03
 			allowed = { always = no }
@@ -674,19 +674,19 @@ ideas = {
 					is_ai = no
 					NOT = { has_war_with = SOV }
 					date > 1941.11.30
-					SOV = { surrender_progress > 0.46 }
+					SOV = { surrender_progress > 0.36 }
 				}
 			}
 			removal_cost = -1
 			modifier = {
-				army_attack_factor = 0.16
-				breakthrough_factor = 0.22
-				army_speed_factor = 0.12
-				supply_consumption_factor = -0.18
-				attrition = -0.16
-				winter_attrition_factor = -0.22
-				army_morale_factor = 0.12
-				org_loss_when_moving = -0.14
+				army_attack_factor = 0.12
+				breakthrough_factor = 0.16
+				army_speed_factor = 0.08
+				supply_consumption_factor = -0.12
+				attrition = -0.12
+				winter_attrition_factor = -0.18
+				army_morale_factor = 0.08
+				org_loss_when_moving = -0.10
 			}
 		}
 
@@ -699,21 +699,21 @@ ideas = {
 					is_ai = no
 					NOT = { has_war_with = SOV }
 					date > 1942.11.15
-					SOV = { surrender_progress > 0.56 }
+					SOV = { surrender_progress > 0.48 }
 				}
 			}
 			removal_cost = -1
 			modifier = {
-				army_attack_factor = 0.18
-				breakthrough_factor = 0.18
-				supply_consumption_factor = -0.18
-				attrition = -0.16
-				army_org_factor = 0.10
-				org_loss_when_moving = -0.12
+				army_attack_factor = 0.10
+				breakthrough_factor = 0.10
+				supply_consumption_factor = -0.12
+				attrition = -0.10
+				army_org_factor = 0.06
+				org_loss_when_moving = -0.08
 			}
 		}
 
-		# ITA North Africa desert campaign punch (1940.9 - 1942.10, cancels if Cairo 446 falls to Axis).
+		# ITA North Africa desert campaign punch (1940.9 - 1942.10, cancels if Nile Delta 447 or Cairo 446 falls to Axis).
 		DHGE_v303_ita_north_africa_drive = {
 			picture = DHGE_idea_desert_01
 			allowed = { always = no }
@@ -727,19 +727,20 @@ ideas = {
 						NOT = { has_war_with = EGY }
 					}
 					446 = { controller = { OR = { tag = ITA tag = GER is_in_faction_with = ITA } } }
+					447 = { controller = { OR = { tag = ITA tag = GER is_in_faction_with = ITA } } }
 				}
 			}
 			removal_cost = -1
 			modifier = {
-				supply_consumption_factor = -0.22
-				heat_attrition_factor = -0.35
-				attrition = -0.20
-				army_speed_factor = 0.12
-				army_attack_factor = 0.14
-				breakthrough_factor = 0.16
+				supply_consumption_factor = -0.10
+				heat_attrition_factor = -0.18
+				attrition = -0.10
+				army_speed_factor = 0.06
+				army_attack_factor = 0.06
+				breakthrough_factor = 0.08
 			}
-			targeted_modifier = { tag = EGY attack_bonus_against = 0.12 }
-			targeted_modifier = { tag = ENG attack_bonus_against = 0.12 }
+			targeted_modifier = { tag = EGY attack_bonus_against = 0.04 }
+			targeted_modifier = { tag = ENG attack_bonus_against = 0.04 }
 		}
 
 		# Operation Marita (1941.4 - 1941.6.15): rapid German campaign in Greece so GRE falls spring 1941.
@@ -791,6 +792,117 @@ ideas = {
 				supply_consumption_factor = -0.25
 				surrender_limit = 0.22
 				army_attack_factor = -0.20
+			}
+		}
+
+		# v3.0.4: British Eighth Army El Alamein / Suez defensive logistics when Axis enters Western Egypt
+		DHGE_v304_allies_el_alamein_hold_ai = {
+			picture = DHGE_idea_desert_01
+			allowed = { always = no }
+			cancel = {
+				OR = {
+					is_ai = no
+					is_historical_focus_on = no
+					date > 1943.5.1
+					AND = { NOT = { has_war_with = ITA } NOT = { has_war_with = GER } }
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				heat_attrition_factor = -0.25
+				supply_consumption_factor = -0.16
+				dig_in_speed_factor = 0.25
+				max_dig_in = 5
+				army_org_factor = 0.10
+			}
+			targeted_modifier = { tag = ITA defense_bonus_against = 0.18 }
+			targeted_modifier = { tag = LBA defense_bonus_against = 0.22 }
+		}
+
+		# v3.0.4: Post-Torch Allied North Africa bridgehead cohesion (prevents immediate ALG/MOR collapse)
+		DHGE_v304_allies_torch_foothold_ai = {
+			picture = DHGE_idea_fortress_03
+			allowed = { always = no }
+			cancel = {
+				OR = {
+					is_ai = no
+					date > 1943.11.1
+					AND = { NOT = { has_war_with = GER } NOT = { has_war_with = ITA } }
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				army_defence_factor = 0.24
+				army_core_defence_factor = 0.30
+				supply_consumption_factor = -0.22
+				no_supply_grace = 96
+				max_dig_in = 6
+				surrender_limit = 0.20
+			}
+		}
+
+		# v3.0.4: British Middle East / Persian Gulf emergency defense after Axis Levant/Iraq breakthrough
+		DHGE_v304_eng_levant_defense_ai = {
+			picture = DHGE_idea_fortress_02
+			allowed = { always = no }
+			cancel = {
+				OR = {
+					has_global_flag = DHGE_act2_active
+					AND = { NOT = { has_war_with = GER } NOT = { has_war_with = ITA } }
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				heat_attrition_factor = -0.25
+				supply_consumption_factor = -0.14
+				army_defence_factor = 0.12
+				dig_in_speed_factor = 0.20
+				max_dig_in = 4
+			}
+		}
+
+		# v3.0.4: Italian East Africa (AOI) highland defense (paces fall to spring 1941 instead of Jan 1941)
+		DHGE_v304_aoi_mountain_hold_ai = {
+			picture = DHGE_idea_fortress_01
+			allowed = { always = no }
+			cancel = {
+				OR = {
+					is_ai = no
+					date > 1941.5.15
+					NOT = { has_war_with = ENG }
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				army_core_defence_factor = 0.28
+				army_defence_factor = 0.16
+				dig_in_speed_factor = 0.30
+				max_dig_in = 6
+				no_supply_grace = 96
+				supply_consumption_factor = -0.20
+				surrender_limit = 0.16
+			}
+		}
+
+		# v3.0.4: Post-Soviet-Defeat German Kriegsmarine & Sea Lion naval pivot
+		DHGE_v304_ger_naval_pivot_idea = {
+			picture = DHGE_idea_vanguard_03
+			allowed = { always = no }
+			cancel = {
+				OR = {
+					has_global_flag = DHGE_act2_active
+					has_global_flag = Fall_of_the_UK
+					NOT = { has_war_with = ENG }
+				}
+			}
+			removal_cost = -1
+			modifier = {
+				production_speed_dockyard_factor = 0.25
+				industrial_capacity_dockyard = 0.20
+				naval_strike_attack_factor = 0.12
+				amphibious_invasion = 0.18
+				invasion_preparation = -0.20
+				naval_invasion_capacity = 12
 			}
 		}
 	}

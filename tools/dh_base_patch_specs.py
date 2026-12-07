@@ -11876,6 +11876,293 @@ def _verify_v303_duplicate_country_leader_role_guards(out_mod: Path) -> list[str
 
 
 # ---------------------------------------------------------------------------
+# Patch 71 (v3.0.4): Residual runtime error.log guards, FLA portrait casing,
+# and GER_Fall_Anton mutex + telemetry log.
+# ---------------------------------------------------------------------------
+V304_LEADER_ROLE_SPECS: tuple[tuple[str, str, str, str, str, str], ...] = (
+    (
+        "events/JAP_events.txt",
+        "JAP_Hiranuma_Kiichiro",
+        "authoritarian_conservatism",
+        "\t\t",
+        "\t\tname = JAP_Hiranuma_Cabinet.1.A\n\t\tretire_country_leader = yes\n",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = JAP_Hiranuma_Kiichiro\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = authoritarian_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Authoritarian_Conservatism\n"
+        "\t\t\t\t\tL_Judge\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/FRA_events.txt",
+        "FRA_Paul_Reynaud",
+        "social_conservatism",
+        "\t\t",
+        "\t\tname = FRA_Wartime_Tree.3.A\n",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tCharacter = FRA_Paul_Reynaud\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Conservatism\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/AST_events.txt",
+        "AST_John_Curtin",
+        "social_democracy",
+        "\t\t\t",
+        "\t\t\t\tname = AST_democratic_party_ALP \n\t\t\t}\n",
+        "\t\t\tadd_country_leader_role = {\n"
+        "\t\t\t\tcharacter = AST_John_Curtin\n"
+        "\t\t\t\tpromote_leader = yes\n"
+        "\t\t\t\tcountry_leader = {\n"
+        "\t\t\t   \t \tideology = social_democracy\n"
+        "\t\t\t\t\tdesc = AST_John_Curtin_desc\n"
+        "\t\t\t\t\ttraits = {\n"
+        "\t\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\t\tSUBIDEOLOGY_Social_Democracy\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}",
+    ),
+    (
+        "events/AST_events.txt",
+        "AST_John_Curtin",
+        "social_democracy",
+        "\t\t",
+        "\t\t\tname = AST_democratic_party_ALP \n\t\t}\n",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = AST_John_Curtin\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_democracy\n"
+        "\t\t\t\tdesc = AST_John_Curtin_desc\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Democracy\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/RAJ_events.txt",
+        "RAJ_Archibald_Wavell",
+        "colonial_administration",
+        "\t\t",
+        "\t\tname = RAJ_Viceroys.2.A\n\t\tretire_country_leader = yes\n",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = RAJ_Archibald_Wavell\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = colonial_administration\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Viceroy\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Colonial_Administration\n"
+        "\t\t\t\t\tL_Resigned_Generalissimo\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+)
+
+_V304_ITA_TSOL_OLD = (
+    "\t\t\t\t\t\tset_nationality = HLS\n"
+    "\t\t\t\t\t\tadd_country_leader_role = {\n"
+    "\t\t\t\t\t\t\tpromote_leader = yes\n"
+    "\t\t\t\t\t\t\tcountry_leader = {\n"
+    "\t\t\t\t\t\t\t\tideology = fascism\n"
+    "\t\t\t\t\t\t\t\ttraits = {\n"
+    "\t\t\t\t\t\t\t\t\tPOSITION_Prime_Minister\n"
+    "\t\t\t\t\t\t\t\t\tSUBIDEOLOGY_Fascism\n"
+    "\t\t\t\t\t\t\t\t\tL_Old_General\n"
+    "\t\t\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\t}"
+)
+_V304_ITA_TSOL_NEW = (
+    "\t\t\t\t\t\tset_nationality = HLS\n"
+    "\t\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\t\tlimit = { has_ideology = fascism }\n"
+    "\t\t\t\t\t\t\tpromote_character = fascism\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\telse = {\n"
+    "\t\t\t\t\t\t\tadd_country_leader_role = {\n"
+    "\t\t\t\t\t\t\t\tpromote_leader = yes\n"
+    "\t\t\t\t\t\t\t\tcountry_leader = {\n"
+    "\t\t\t\t\t\t\t\t\tideology = fascism\n"
+    "\t\t\t\t\t\t\t\t\ttraits = {\n"
+    "\t\t\t\t\t\t\t\t\t\tPOSITION_Prime_Minister\n"
+    "\t\t\t\t\t\t\t\t\t\tSUBIDEOLOGY_Fascism\n"
+    "\t\t\t\t\t\t\t\t\t\tL_Old_General\n"
+    "\t\t\t\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\t}"
+)
+
+_V304_PHI_QUEZON_OLD = (
+    "\t\thidden_effect = {\n"
+    "\t\t\tretire_character = PHI_Manuel_L_Quezon\n"
+    "\t\t}"
+)
+_V304_PHI_QUEZON_NEW = (
+    "\t\thidden_effect = {\n"
+    "\t\t\tif = { limit = { has_character = PHI_Manuel_L_Quezon } retire_character = PHI_Manuel_L_Quezon }\n"
+    "\t\t}"
+)
+
+
+def _v304_wrap_leader_role(char: str, subideo: str, indent: str, prefix: str, block: str) -> str:
+    indented = "\n".join("\t" + ln for ln in block.split("\n"))
+    return (
+        f"{prefix}"
+        f"{indent}if = {{\n"
+        f"{indent}\tlimit = {{ {char} = {{ has_ideology = {subideo} }} }}\n"
+        f"{indent}\tpromote_character = {{ character = {char} ideology = {subideo} }}\n"
+        f"{indent}}}\n"
+        f"{indent}else = {{\n"
+        f"{indented}\n"
+        f"{indent}}}"
+    )
+
+
+def _patch_v304_live_runtime_and_portrait_fixes(out_mod: Path) -> int:
+    changed = 0
+    # 1. Country-scope duplicate add_country_leader_role guards (5 sites)
+    by_file: dict[str, list[tuple[str, str, str, str, str]]] = {}
+    for rel, char, subideo, indent, prefix, block in V304_LEADER_ROLE_SPECS:
+        by_file.setdefault(rel, []).append((char, subideo, indent, prefix, block))
+    for rel, items in by_file.items():
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        new_text = text
+        for char, subideo, indent, prefix, block in items:
+            needle = prefix + block
+            wrapped = _v304_wrap_leader_role(char, subideo, indent, prefix, block)
+            while needle in new_text:
+                new_text = new_text.replace(needle, wrapped, 1)
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), f"[Patch 71] {rel} brace balance failed"
+            _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    # 2. ITA_events.txt character-scope Tsolakoglou guard
+    ita_fp = out_mod / "events/ITA_events.txt"
+    if ita_fp.is_file():
+        text, has_bom, nl = _read_text_meta(ita_fp)
+        if _V304_ITA_TSOL_NEW not in text and _V304_ITA_TSOL_OLD in text:
+            new_text = text.replace(_V304_ITA_TSOL_OLD, _V304_ITA_TSOL_NEW, 1)
+            assert _check_braces_balanced(new_text), "[Patch 71] events/ITA_events.txt brace balance failed"
+            _write_text_meta(ita_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    # 3. PHI_events.txt Quezon double-retire guard
+    phi_fp = out_mod / "events/PHI_events.txt"
+    if phi_fp.is_file():
+        text, has_bom, nl = _read_text_meta(phi_fp)
+        if _V304_PHI_QUEZON_NEW not in text and _V304_PHI_QUEZON_OLD in text:
+            new_text = text.replace(_V304_PHI_QUEZON_OLD, _V304_PHI_QUEZON_NEW, 1)
+            assert _check_braces_balanced(new_text), "[Patch 71] events/PHI_events.txt brace balance failed"
+            _write_text_meta(phi_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    # 4. FLA.txt zero-byte lowercase portrait casing fix (GFX_P_FLA_Staf_De_Clercq_0 -> GFX_P_FLA_Staf_de_Clercq_0)
+    fla_fp = out_mod / "common/characters/FLA.txt"
+    if fla_fp.is_file():
+        text, has_bom, nl = _read_text_meta(fla_fp)
+        if "GFX_P_FLA_Staf_De_Clercq_0" in text:
+            new_text = text.replace("GFX_P_FLA_Staf_De_Clercq_0", "GFX_P_FLA_Staf_de_Clercq_0")
+            assert _check_braces_balanced(new_text), "[Patch 71] common/characters/FLA.txt brace balance failed"
+            _write_text_meta(fla_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    # 5. GER_decisions.txt GER_Fall_Anton mutex + telemetry log
+    dec_fp = out_mod / "common/decisions/GER_decisions.txt"
+    if dec_fp.is_file():
+        text, has_bom, nl = _read_text_meta(dec_fp)
+        def _fix_anton(blk: str) -> str:
+            out = blk
+            old_or = "\t\t\t\tdate > 1942.11.1\n\t\t\t\thas_global_flag = DHGE_case_anton_triggered\n"
+            new_or = "\t\t\t\tdate > 1942.11.1\n"
+            if old_or in out:
+                out = out.replace(old_or, new_or, 1)
+            if "NOT = { has_global_flag = DHGE_case_anton_triggered }" not in out:
+                out = out.replace(
+                    "\t\tavailable = {\n",
+                    "\t\tavailable = {\n\t\t\tNOT = { has_global_flag = DHGE_case_anton_triggered }\n",
+                    1,
+                )
+            if "DHGE_CASE_ANTON_BASE_TRIGGERED" not in out:
+                out = out.replace(
+                    "\t\t\tset_global_flag = DHGE_case_anton_triggered\n",
+                    "\t\t\tset_global_flag = DHGE_case_anton_triggered\n\t\t\tlog = \"DHGE_CASE_ANTON_BASE_TRIGGERED date=[GetDateText]\"\n",
+                    1,
+                )
+            return out
+        new_text = _patch_named_block(text, r"^\tGER_Fall_Anton\s*=\s*\{", _fix_anton)
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 71] common/decisions/GER_decisions.txt brace balance failed"
+            _write_text_meta(dec_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+
+    return changed
+
+
+def _verify_v304_live_runtime_and_portrait_fixes(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, char, subideo, _indent, prefix, block in V304_LEADER_ROLE_SPECS:
+        fp = out_mod / rel
+        if fp.is_file():
+            text, has_bom, _ = _read_text_meta(fp)
+            if has_bom:
+                errs.append(f"[Patch 71] {rel} must not have UTF-8 BOM")
+            if not _check_braces_balanced(text):
+                errs.append(f"[Patch 71] {rel} has unbalanced braces")
+            elif (prefix + block) in text:
+                errs.append(f"[Patch 71] {rel} still has unguarded add_country_leader_role for {char} ({subideo})")
+    ita_fp = out_mod / "events/ITA_events.txt"
+    if ita_fp.is_file():
+        text, _, _ = _read_text_meta(ita_fp)
+        if _V304_ITA_TSOL_OLD in text:
+            errs.append("[Patch 71] events/ITA_events.txt still has unguarded Tsolakoglou add_country_leader_role")
+    phi_fp = out_mod / "events/PHI_events.txt"
+    if phi_fp.is_file():
+        text, _, _ = _read_text_meta(phi_fp)
+        if _V304_PHI_QUEZON_OLD in text:
+            errs.append("[Patch 71] events/PHI_events.txt still has unguarded Quezon retire_character")
+    fla_fp = out_mod / "common/characters/FLA.txt"
+    if fla_fp.is_file():
+        text, _, _ = _read_text_meta(fla_fp)
+        if "GFX_P_FLA_Staf_De_Clercq_0" in text:
+            errs.append("[Patch 71] common/characters/FLA.txt still uses uppercase De_Clercq")
+    dec_fp = out_mod / "common/decisions/GER_decisions.txt"
+    if dec_fp.is_file():
+        text, _, _ = _read_text_meta(dec_fp)
+        nc = _strip_comments(text)
+        m = re.search(r"(?m)^\tGER_Fall_Anton\s*=\s*\{", nc)
+        if m:
+            end = _find_matching_brace(nc, nc.index("{", m.start()))
+            blk = nc[m.start() : end + 1] if end > 0 else ""
+            if "DHGE_CASE_ANTON_BASE_TRIGGERED" not in blk:
+                errs.append("[Patch 71] GER_Fall_Anton missing DHGE_CASE_ANTON_BASE_TRIGGERED log")
+            if "NOT = { has_global_flag = DHGE_case_anton_triggered }" not in blk:
+                errs.append("[Patch 71] GER_Fall_Anton missing mutex NOT guard")
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
@@ -11963,6 +12250,7 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v303_production_air_stray_enable(out_mod)
     total += _patch_v303_runtime_error_guards(out_mod)
     total += _patch_v303_duplicate_country_leader_role_guards(out_mod)
+    total += _patch_v304_live_runtime_and_portrait_fixes(out_mod)
     return total
 
 
@@ -12047,4 +12335,5 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v303_production_air_stray_enable(out_mod))
     errs.extend(_verify_v303_runtime_error_guards(out_mod))
     errs.extend(_verify_v303_duplicate_country_leader_role_guards(out_mod))
+    errs.extend(_verify_v304_live_runtime_and_portrait_fixes(out_mod))
     return errs

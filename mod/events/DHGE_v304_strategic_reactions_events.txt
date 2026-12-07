@@ -1,0 +1,284 @@
+# Darkest Hour: Shattered Dawn (v3.0.4) — Strategic Reactions:
+# 1. Post-Soviet-Defeat German Kriegsmarine & Operation Sea Lion Pivot
+# 2. Axis Middle East Breakthrough -> British Persian Gulf / Iran / Turkey Diplomatic & Military Chain
+# Strictly is_triggered_only = yes (zero MTTH). 5 DH ideologies only.
+
+add_namespace = DHGE_v304_strat
+
+# 1. GER: Post-Soviet Defeat — Naval & Air Rearmament for Operation Sea Lion
+country_event = {
+	id = DHGE_v304_strat.1
+	title = DHGE_v304_strat.1.t
+	desc = DHGE_v304_strat.1.d
+	picture = GFX_report_event_usa_heavy_cruiser
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v304_strat.1.a
+		ai_chance = { factor = 95 }
+		set_global_flag = DHGE_ger_sealion_naval_pivot
+		if = {
+			limit = { NOT = { has_idea = DHGE_v304_ger_naval_pivot_idea } }
+			add_ideas = DHGE_v304_ger_naval_pivot_idea
+		}
+		random_owned_controlled_state = {
+			limit = { is_core_of = GER is_coastal = yes free_building_slots = { building = dockyard size > 1 include_locked = yes } }
+			add_extra_state_shared_building_slots = 3
+			add_building_construction = { type = dockyard level = 3 instant_build = yes }
+		}
+		random_owned_controlled_state = {
+			limit = { is_core_of = GER is_coastal = yes free_building_slots = { building = dockyard size > 1 include_locked = yes } }
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = dockyard level = 2 instant_build = yes }
+		}
+		add_equipment_to_stockpile = { type = convoy_1 amount = 60 producer = GER }
+		navy_experience = 35
+		air_experience = 25
+		log = "DHGE_GER_NAVAL_PIVOT_ACTIVE dock=[?num_of_naval_factories|0] ships=[?num_ships|0] date=[GetDateText]"
+	}
+	option = {
+		name = DHGE_v304_strat.1.b
+		ai_chance = { factor = 5 }
+		add_political_power = 40
+		add_war_support = 0.03
+		log = "DHGE_GER_NAVAL_PIVOT_DECLINED date=[GetDateText]"
+	}
+}
+
+# 2. ENG: Axis Breakthrough in the Middle East — Secure the Persian Gulf & Iran
+country_event = {
+	id = DHGE_v304_strat.2
+	title = DHGE_v304_strat.2.t
+	desc = DHGE_v304_strat.2.d
+	picture = GFX_report_event_bunker_01
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v304_strat.2.a
+		ai_chance = { factor = 90 }
+		set_global_flag = DHGE_v304_eng_persia_demand_sent
+		if = {
+			limit = { NOT = { has_idea = DHGE_v304_eng_levant_defense_ai } }
+			add_ideas = DHGE_v304_eng_levant_defense_ai
+		}
+		RAJ = {
+			if = {
+				limit = { exists = yes is_ally_with = ENG NOT = { has_idea = DHGE_v304_eng_levant_defense_ai } }
+				add_ideas = DHGE_v304_eng_levant_defense_ai
+			}
+		}
+		if = {
+			limit = {
+				PER = {
+					exists = yes
+					is_subject = no
+					NOT = { is_in_faction_with = ENG }
+					NOT = { has_war_with = ENG }
+				}
+			}
+			PER = { country_event = { id = DHGE_v304_strat.3 days = 2 } }
+		}
+		news_event = { id = DHGE_v304_strat.6 days = 1 }
+		log = "DHGE_MIDEAST_BREAKTHROUGH_ENG_RESPONSE choice=secure_persia date=[GetDateText]"
+	}
+	option = {
+		name = DHGE_v304_strat.2.b
+		ai_chance = { factor = 10 }
+		if = {
+			limit = { NOT = { has_idea = DHGE_v304_eng_levant_defense_ai } }
+			add_ideas = DHGE_v304_eng_levant_defense_ai
+		}
+		add_political_power = 25
+		log = "DHGE_MIDEAST_BREAKTHROUGH_ENG_RESPONSE choice=defensive_cordon date=[GetDateText]"
+	}
+}
+
+# 3. PER: British Demand to Garrison the Persian Corridor & Khuzestan Oilfields
+country_event = {
+	id = DHGE_v304_strat.3
+	title = DHGE_v304_strat.3.t
+	desc = DHGE_v304_strat.3.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# A: Grant military access & join Allied Persian Corridor defense
+	option = {
+		name = DHGE_v304_strat.3.a
+		ai_chance = {
+			base = 65
+			modifier = {
+				factor = 0.4
+				has_global_flag = GER_Victory_in_the_East
+			}
+		}
+		ENG = {
+			diplomatic_relation = { country = PER relation = military_access active = yes }
+			give_guarantee = PER
+		}
+		give_military_access = ENG
+		if = {
+			limit = { SOV = { exists = yes has_war_with = GER NOT = { has_war_with = PER } } }
+			give_military_access = SOV
+		}
+		add_stability = -0.05
+		add_political_power = 25
+		set_country_flag = DHGE_v304_per_allied_corridor
+		log = "DHGE_MIDEAST_PER_RESPONSE choice=allied_access date=[GetDateText]"
+	}
+	# B: Refuse and defend Iranian sovereignty (triggers British intervention)
+	option = {
+		name = DHGE_v304_strat.3.b
+		ai_chance = {
+			base = 25
+		}
+		add_war_support = 0.08
+		if = {
+			limit = { ENG = { exists = yes has_capitulated = no NOT = { has_war_with = PER } } }
+			ENG = {
+				declare_war_on = { target = PER type = puppet_wargoal_focus }
+			}
+		}
+		log = "DHGE_MIDEAST_PER_RESPONSE choice=resist_intervention date=[GetDateText]"
+	}
+	# C: Appeal to Berlin for protection (only plausible when Axis holds Iraq or defeated USSR)
+	option = {
+		name = DHGE_v304_strat.3.c
+		trigger = {
+			GER = { exists = yes has_capitulated = no is_faction_leader = yes }
+			OR = {
+				has_global_flag = GER_Victory_in_the_East
+				291 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER } } }
+			}
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 4
+				has_global_flag = GER_Victory_in_the_East
+			}
+		}
+		GER = { give_guarantee = PER }
+		give_military_access = GER
+		add_political_power = -20
+		if = {
+			limit = { ENG = { exists = yes has_capitulated = no NOT = { has_war_with = PER } } }
+			ENG = {
+				declare_war_on = { target = PER type = puppet_wargoal_focus }
+			}
+		}
+		log = "DHGE_MIDEAST_PER_RESPONSE choice=axis_tilt date=[GetDateText]"
+	}
+}
+
+# 4. ENG: Diplomatic Battle for Ankara
+country_event = {
+	id = DHGE_v304_strat.4
+	title = DHGE_v304_strat.4.t
+	desc = DHGE_v304_strat.4.d
+	picture = GFX_report_event_generic_conference
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DHGE_v304_strat.4.a
+		ai_chance = { factor = 85 }
+		add_political_power = -25
+		if = {
+			limit = { TUR = { exists = yes is_subject = no is_in_faction = no NOT = { has_war_with = ENG } } }
+			TUR = { country_event = { id = DHGE_v304_strat.5 days = 3 } }
+		}
+		log = "DHGE_MIDEAST_ENG_TUR_MISSION sent=1 date=[GetDateText]"
+	}
+	option = {
+		name = DHGE_v304_strat.4.b
+		ai_chance = { factor = 15 }
+		add_political_power = 15
+		log = "DHGE_MIDEAST_ENG_TUR_MISSION sent=0 date=[GetDateText]"
+	}
+}
+
+# 5. TUR: Ankara at the Crossroads (Middle East Breached)
+country_event = {
+	id = DHGE_v304_strat.5
+	title = DHGE_v304_strat.5.t
+	desc = DHGE_v304_strat.5.d
+	picture = GFX_report_event_generic_conference
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# A: Armed Neutrality & Frontier Fortifications
+	option = {
+		name = DHGE_v304_strat.5.a
+		ai_chance = { base = 60 }
+		set_country_flag = DHGE_v304_tur_armed_neutrality
+		add_stability = 0.05
+		add_war_support = 0.05
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1500 producer = ENG }
+		log = "DHGE_MIDEAST_TUR_RESPONSE choice=armed_neutrality date=[GetDateText]"
+	}
+	# B: Align with the Allies (British arms & guarantee)
+	option = {
+		name = DHGE_v304_strat.5.b
+		ai_chance = {
+			base = 30
+			modifier = {
+				factor = 0.3
+				has_global_flag = GER_Victory_in_the_East
+			}
+			modifier = {
+				factor = 1.8
+				GER = { surrender_progress > 0.10 }
+			}
+		}
+		ENG = {
+			give_guarantee = TUR
+			if = {
+				limit = { is_faction_leader = yes TUR = { is_in_faction = no } }
+				add_to_faction = TUR
+			}
+		}
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3500 producer = ENG }
+		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 200 producer = ENG }
+		log = "DHGE_MIDEAST_TUR_RESPONSE choice=join_allies date=[GetDateText]"
+	}
+	# C: Pragmatic Axis Transit & Chrome Accord (if USSR fell)
+	option = {
+		name = DHGE_v304_strat.5.c
+		trigger = {
+			GER = { exists = yes has_capitulated = no is_faction_leader = yes }
+			has_global_flag = GER_Victory_in_the_East
+		}
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 3
+				has_global_flag = GER_Victory_in_the_East
+			}
+		}
+		give_military_access = GER
+		if = {
+			limit = { NOT = { has_non_aggression_pact_with = GER } }
+			diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
+		}
+		add_political_power = 40
+		add_stability = 0.02
+		log = "DHGE_MIDEAST_TUR_RESPONSE choice=axis_transit_pact date=[GetDateText]"
+	}
+}
+
+# 6. Global News: Axis Breakthrough in the Middle East
+news_event = {
+	id = DHGE_v304_strat.6
+	title = DHGE_v304_strat.6.t
+	desc = DHGE_v304_strat.6.d
+	picture = GFX_news_event_generic_sign_treaty1
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v304_strat.6.a
+	}
+}

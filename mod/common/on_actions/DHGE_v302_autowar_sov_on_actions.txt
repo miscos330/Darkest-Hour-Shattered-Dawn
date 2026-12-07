@@ -726,6 +726,16 @@ on_actions = {
 						}
 						GER = { country_event = { id = DHGE_v303_vichy_col.11 days = 1 } }
 					}
+					else_if = {
+						limit = {
+							date > 1941.12.7
+							NOT = { has_global_flag = DHGE_v303_tripartite_war_usa_fired }
+							JAP = { exists = yes has_war_with = USA }
+							GER = { exists = yes has_war_with = USA }
+						}
+						set_global_flag = DHGE_v303_tripartite_war_usa_fired
+						log = "DHGE_TRIPARTITE_WAR_USA mode=already_at_war ger_vs_usa=1 date=[GetDateText]"
+					}
 				}
 
 				# C. v3.0.3: 1940–1942 Vichy vs Free France Colonial Struggle & Neutrality Keeper
@@ -892,11 +902,12 @@ on_actions = {
 							USA = { country_event = { id = DHGE_v303_vichy_col.6 days = 2 } }
 						}
 					}
-					# 1942-11: Case Anton southern France expansion for MBF
+					# 1942-11: Case Anton southern France expansion for MBF (mutex with DHGE_v301_eu.5)
 					if = {
 						limit = {
 							has_global_flag = DHGE_case_anton_triggered
 							NOT = { has_global_flag = DHGE_v303_mbf_anton_done }
+							NOT = { has_global_flag = DHGE_case_anton_mbf_handed_off }
 							MBF = { exists = yes is_subject_of = GER }
 						}
 						GER = { country_event = { id = DHGE_v303_vichy_col.7 days = 1 } }
@@ -938,41 +949,7 @@ on_actions = {
 					}
 				}
 
-				# E. v3.0.3: PBM/MBF non-belligerent rule reinforcement & ECU-PRU lock release
-				if = {
-					limit = {
-						is_historical_focus_on = yes
-						PBM = { exists = yes is_ai = yes is_subject_of = GER }
-					}
-					PBM = {
-						if = {
-							limit = { NOT = { has_country_flag = DHGE_nonbelligerent_occ_admin } }
-							set_country_flag = DHGE_nonbelligerent_occ_admin
-							set_rule = { can_not_declare_war = yes can_decline_call_to_war = yes }
-						}
-						if = {
-							limit = {
-								has_war = yes
-								NOT = { has_country_flag = DHGE_nb_pbm_cd }
-								9 = { is_controlled_by = PBM }
-							}
-							set_country_flag = { flag = DHGE_nb_pbm_cd value = 1 days = 85 }
-							every_enemy_country = {
-								limit = {
-									OR = { tag = ENG tag = FRA tag = POL tag = SOV tag = USA tag = DEN }
-								}
-								white_peace = PBM
-							}
-							if = {
-								limit = { has_war_with = ENG }
-								log = "DHGE_NONBELLIG action=white_peace actor=PBM target=ENG still_at_war=1 status=subject_locked date=[GetDateText]"
-							}
-							else = {
-								log = "DHGE_NONBELLIG action=white_peace actor=PBM target=ENG still_at_war=0 status=ok date=[GetDateText]"
-							}
-						}
-					}
-				}
+				# E. v3.0.4: Forced puppet white_peace (PBM) removed per user directive; ECU-PRU lock release kept below.
 				if = {
 					limit = {
 						OR = {

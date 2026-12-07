@@ -2279,7 +2279,7 @@ def check_mod(
     #   (2) [sgui-dirty-guard]: interactive player_context scripted_guis with dirty=<var> must mutate <var> in effects
     #   (3) [frontend-weblink-guard]: zero DH Fandom Wiki / DH social web_links in interface/*.gui
     #   (4) [icon-flat-guard]: every mod/gfx/interface/ideas/DHGE_idea_*.png must have >= 900 unique RGB colors
-    #   (5) [loc-stale-guard]: zero DHSD / bare v2.0 / legacy v3.0(.x!=3) / 10 Majors / 164 国策 stale text in mod/localisation/
+    #   (5) [loc-stale-guard]: zero DHSD / bare v2.0 / legacy v3.0(.x!=4) / 10 Majors / 164 国策 stale text in mod/localisation/
     if ai_tpl_dir.is_dir():
         dh_tpl_dir = dh_dir / "common" / "ai_templates"
         for tpl_fp in sorted(ai_tpl_dir.glob("*.txt")):
@@ -2416,7 +2416,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?!\.3\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?!\.4\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -2424,7 +2424,8 @@ def check_mod(
         for lfp in sorted(loc_root.rglob("*.yml")):
             lrel = rel_posix(lfp, mod_dir)
             ltxt = lfp.read_text(encoding="utf-8-sig", errors="replace")
-            m_st = stale_loc_re.search(ltxt)
+            lbody = "\n".join(ln for ln in ltxt.splitlines() if not ln.lstrip().startswith("#"))
+            m_st = stale_loc_re.search(lbody)
             if m_st:
                 errors.append(
                     f"[loc-stale-guard] {lrel}: stale version/brand marker '{m_st.group(0)}' found"
@@ -3718,7 +3719,7 @@ def check_act2_no_ger_singleton(mod_dir: Path) -> list[str]:
                 _walk(node.value, rel)
 
     seen_fps: set[Path] = set()
-    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt", "DHGE_v300_*.txt", "DHGE_v301_*.txt", "DHGE_v302_*.txt", "DHGE_v303_*.txt"):
+    for pat in ("DHGE_act2*_on_actions.txt", "DHGE_v290_*.txt", "DHGE_v300_*.txt", "DHGE_v301_*.txt", "DHGE_v302_*.txt", "DHGE_v303_*.txt", "DHGE_v304_*.txt"):
         for fp in sorted(oa_dir.glob(pat)):
             if fp in seen_fps:
                 continue

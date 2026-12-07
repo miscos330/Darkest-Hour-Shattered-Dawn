@@ -113,25 +113,11 @@ on_actions = {
 				}
 			}
 
-			# v3.0.3 P2: Keep AI NYO (South Seas Mandate) non-belligerent before late-war Central Pacific push (port staging only, prevents NYO war-name bug!)
+			# v3.0.4: NYO forced puppet white_peace removed per user directive (keep mutual military access with JAP).
 			if = {
 				limit = {
-					date < 1943.11.1
-					NOT = { has_global_flag = DHGE_act2_active }
-					NYO = { is_ai = yes is_subject_of = JAP is_faction_leader = no is_major = no }
-					647 = { CONTROLLER = { OR = { tag = NYO tag = JAP is_subject_of = JAP } } }
-					OR = {
-						ROOT = { original_tag = NYO }
-						FROM = { original_tag = NYO }
-					}
-				}
-				if = {
-					limit = { ROOT = { original_tag = NYO } FROM = { NOT = { tag = JAP } } NYO = { has_war_with = FROM } }
-					NYO = { white_peace = FROM }
-				}
-				else_if = {
-					limit = { FROM = { original_tag = NYO } ROOT = { NOT = { tag = JAP } } NYO = { has_war_with = ROOT } }
-					NYO = { white_peace = ROOT }
+					NYO = { exists = yes is_subject_of = JAP }
+					OR = { ROOT = { original_tag = NYO } FROM = { original_tag = NYO } }
 				}
 				NYO = {
 					if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
@@ -952,7 +938,7 @@ on_actions = {
 								every_state = {
 									limit = {
 										is_core_of = PHI
-										CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+										CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } }
 										NOT = { is_owned_by = PHC }
 									}
 									if = {
@@ -967,10 +953,11 @@ on_actions = {
 									}
 								}
 							}
+							# v3.0.4: Include is_in_faction_with = JAP (e.g. SIA taking Rangoon 288!) so BRC spawns in 1942 instead of 1944
 							if = {
 								limit = {
 									NOT = { has_global_flag = DHGE_v301_comm_brm_formed }
-									288 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+									288 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
 									OR = { has_war_with = ENG has_war_with = BRM BRM = { is_subject_of = JAP } NOT = { country_exists = BRM } }
 								}
 								country_event = { id = DHGE_china_collab.26 days = 2 }
@@ -990,7 +977,7 @@ on_actions = {
 								every_state = {
 									limit = {
 										is_core_of = BRM
-										CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+										CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } }
 										NOT = { is_owned_by = BRC }
 									}
 									if = {
@@ -1003,6 +990,36 @@ on_actions = {
 										add_core_of = BRC
 										transfer_state_to = BRC
 									}
+								}
+							}
+							# v3.0.4: Conditional United Front entry for distant NW/interior warlords (prevents 1937 Outer Mongolia JAP stacking)
+							if = {
+								limit = {
+									has_global_flag = CHI_Sino_Japanese_War
+									has_war_with = CHI
+									CHI = { exists = yes is_faction_leader = yes }
+								}
+								every_country = {
+									limit = {
+										OR = { original_tag = QIH original_tag = NXA original_tag = XIJ original_tag = XIK }
+										exists = yes
+										is_subject = no
+										is_in_faction = no
+										NOT = { has_war_with = JAP }
+										NOT = { has_war_with = CHI }
+										NOT = { has_country_flag = DHGE_v304_nw_warlord_rallied }
+										OR = {
+											is_neighbor_of = JAP
+											AND = {
+												615 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+												744 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+											}
+											CHI = { surrender_progress > 0.42 }
+										}
+									}
+									set_country_flag = DHGE_v304_nw_warlord_rallied
+									country_event = { id = Second_Sino_Japanese_War.9 days = 2 }
+									log = "DHGE_NW_WARLORD_RALLY tag=[THIS.GetTag] date=[GetDateText]"
 								}
 							}
 							if = {
