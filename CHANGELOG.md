@@ -1,5 +1,19 @@
 # Changelog / 更新日志
 
+## [v4.0.0] - 2026-12-07 (Grand Overhaul Offline Release Candidate)
+
+### Highlights (`v3.0.4` → `v4.0.0`)
+- **v3.0.4 Runtime Balance & Polish**: East Front blitz/typhoon mutex, Mediterranean/Torch balance, removal of forced white peace (`PBM/DEN/NYO`), Japan Outer Mongolia/Wuhan tuning, Germany post-Soviet naval pivot, Act-II Scenarios D & E, orphan tag cleanup, 1080p topbar layout fix, and Patch 71.
+- **v3.1.0 Wave-0 Foundation**: Modularized `tools/base_patches/`, unfroze `GER_focus.txt` under strict 53-ID contract verification, added `[focus-id-xref-guard]` and `[advisor-slot-guard]`, Patches 72–78 (including daily unemployment throttle & revived 36-focus UN shared tree), mounted `FORMEPI` & `MINMIL`, wired all 8 Tier-2A rules + `DHGE_MASTER_PRESET`, guarded 158 `deactivate_advisor` calls, and piloted term-limited deputy focuses.
+- **v3.2.0 Economy 2.0 & Cabinet 2.0**: 16 real-money sink and Great Depression prescriptions, central bank gold capture, 5 strategic basins, 16 double-edged traits, +36 historical `slot=Minister` advisors across 9 majors, +42 Wave-1 term focuses, Axis/Asia puppets, 8 DLC-agnostic historical raids, and 6 multi-choice Treaty Conferences (Patches 79–80).
+- **v3.3.0 Soviet SSR Dashboard & Spheres**: Hybrid Option-C 16-SSR federal dashboard + `DHGE_rule_sov_ssr_mode`, Allied/Soviet post-war sphere chains, coalition collapse / purge engine, War Room v2 directives, and partisan railway sabotage.
+- **v3.4.0 Playable Act-II Cold War**: Korean War, First Indochina War, Berlin Airlift, 3-stage Cuban Missile Crisis, proxy hotspot menu, Space Race AI, Cold War Economy 2.0, Pillar 6 `Auto-Fiscal`, and +96 Act-II Yalta focuses.
+- **v3.5.0 Germany `GER_focus.txt` Direct Rewrite**: Expanded unfrozen `GER_focus.txt` (`134 → 224` focuses, preserving `id = GER_fascist` and `53/53` contract IDs): 7 Inner Circle chieftains, 1938 Oster Conspiracy, 1944 Valkyrie Coup, 1945 Götterdämmerung, Berlin-Moscow Axis+, Anglo-German Accommodation, Dönitz Flensburg Act-2C; fixed `GER_Totaler_Krieg` AI plan delay; +48 German alt-tree focuses.
+- **v3.6.0 Four-Major Unified Overhaul (`+120` focuses)**: `USA` (Business Plot, Huey Long, Lindbergh, MacArthur, Technocracy, Thomas/Browder, multi-party 2ACW via `CSA/PSA/NEN`), `SOV` (Kirov, Bukharin, Trotsky, Tukhachevsky, 1953 Troika, White Eurasianist/NTS/Romanov), `ENG` (Edward VIII, Mosley, Churchill 1936, Imperial Federation, Operation Fish Canada Royal Exile), `FRA` (Feb 6 1934, Napoleon VI, Legitimist/Orleanist, Doriot, New Paris Commune, De Gaulle vs Giraud).
+- **v3.7.0 Axis, Asia & New Fourth Army (`+144` focuses)**: `ITA/JAP/CHI/PRC/POL/ETH` expansion (`+112f`, incl. 1935 Zunyi 3-way split, Falkenhausen Sino-German Axis, 2-26 Kodoha, Yamamoto Naval Shogunate) plus a new dedicated **32-focus `N4A` New Fourth Army focus tree** (`DHGE_n4a_tree`).
+- **v3.8.0 Global Content Pack**: 26 regional alternate-history real wargoal/multi-choice event chains, 12 linked AI Butterfly World Scenario Presets (`DHGE_BUTTERFLY_SCENARIO`), Super-Events `#81–#120` (zero binary bloat), 12 DLC-agnostic special projects, World Chronicle/Olympics/SE Jukebox/endgame reviews, and +40 native HOI4 `1.20` achievements (`60 → 100` total).
+- **v4.0.0 Documentary Trials, UI Polish & Tooling**: Toggleable `DHGE_rule_historical_archives` objective documentary & Nuremberg/Tokyo war-crimes trials chain (strictly zero positive gameplay buffs), 100% `pdx_tooltip` coverage across all `DHGE_*.gui` buttons (`+34` tooltips), `tools/check_121_drift.py` compatibility detector, and full offline verification.
+
 ## v3.0.3 — Stronger Axis, Vichy colonial contest, new collaborator and resistance countries (HOI4 `1.20.*`)
 
 #### 本版要点（自上一公开版 v2.0.0 以来）
