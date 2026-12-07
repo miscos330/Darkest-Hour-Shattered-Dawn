@@ -24,9 +24,9 @@ DHGE_AI_JAP_China_War_Naval_Focus = {
 	}
 	abort_when_not_enabled = yes
 	# Reclaim taskforces pulled into empty outer/home seas (overcoming NAVAL_MISSION_PATROL_NEAR_OWNED = 500 & DHGE_AI_JAP_Naval_Doctrine)
-	ai_strategy = { type = naval_dominance id = 78 value = -450 }  # Philippine Sea
-	ai_strategy = { type = naval_dominance id = 79 value = -500 }  # Sea of Japan
-	ai_strategy = { type = naval_dominance id = 90 value = -480 }  # Coast of Japan
+	ai_strategy = { type = naval_dominance id = 78 value = -260 }  # Philippine Sea
+	ai_strategy = { type = naval_dominance id = 79 value = -60 }   # Sea of Japan (v4.0.1: avoid -500 home-water panic garrison stacking)
+	ai_strategy = { type = naval_dominance id = 90 value = 40 }    # Coast of Japan (v4.0.1: keep light home coverage so IJA commits to mainland)
 	ai_strategy = { type = naval_dominance id = 87 value = -400 }  # Sea of Okhotsk
 	ai_strategy = { type = naval_dominance id = 94 value = -400 }  # Mariana Region
 	ai_strategy = { type = naval_dominance id = 95 value = -350 }  # West Emperor Chain
@@ -50,6 +50,36 @@ DHGE_AI_JAP_China_War_Naval_Focus = {
 	ai_strategy = { type = naval_mission_threshold id = MISSION_PATROL value = -250 }
 	ai_strategy = { type = naval_mission_threshold id = MISSION_CONVOY_ESCORT value = -120 }
 	ai_strategy = { type = naval_mission_threshold id = MISSION_MINES_PLANTING value = 400 }
+}
+
+# v4.0.1 Persistent Unified China War Backbone (prevents front deletion/reshuffling & homeland stacking when cities fall)
+DHGE_v401_JAP_Persistent_China_Theater = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+	}
+	abort_when_not_enabled = yes
+	# Permanent negative garrison so IJA stops hoarding idle stacks in Kyushu/Honshu/Korea after Shanghai falls
+	ai_strategy = { type = garrison value = -95 }
+	ai_strategy = { type = area_priority id = japan value = -45 }
+	ai_strategy = { type = area_priority id = north_china value = 70 }
+	ai_strategy = { type = area_priority id = east_china value = 85 }
+	ai_strategy = { type = area_priority id = south_china value = 35 }
+	ai_strategy = { type = front_unit_request tag = CHI value = 95 }
+	ai_strategy = { type = front_unit_request tag = SHX value = 25 }
+	# Mildly dampen instant encirclement of N4A single-state Yancheng guerrilla base (1621)
+	ai_strategy = { type = front_unit_request state = 1621 value = -40 }
+	ai_strategy = {
+		type = front_control
+		tag = CHI
+		priority = 680
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
 }
 
 DHGE_AI_JAP_East_China_Phase1A_Shanghai = {
@@ -81,15 +111,15 @@ DHGE_AI_JAP_East_China_Phase1A_Shanghai = {
 	ai_strategy = {
 		type = front_control
 		tag = CHI
-		priority = 1100
+		priority = 740
 		ordertype = invasion
-		execution_type = rush_weak
+		execution_type = balanced
 		execute_order = yes
 		manual_attack = yes
 	}
 	ai_strategy = { type = area_priority id = east_china value = 75 }
 	ai_strategy = { type = area_priority id = north_china value = 45 }
-	ai_strategy = { type = area_priority id = south_china value = -40 }
+	ai_strategy = { type = area_priority id = south_china value = 10 }
 }
 
 DHGE_AI_JAP_East_China_Phase1B_Qingdao = {
@@ -116,9 +146,9 @@ DHGE_AI_JAP_East_China_Phase1B_Qingdao = {
 	ai_strategy = {
 		type = front_control
 		tag = SHD
-		priority = 1100
+		priority = 740
 		ordertype = invasion
-		execution_type = rush_weak
+		execution_type = balanced
 		execute_order = yes
 		manual_attack = yes
 	}
@@ -138,6 +168,7 @@ DHGE_AI_JAP_South_China_Phase2_Guangdong = {
 		NOT = { has_country_flag = DHGE_jap_south_landing_stalled }
 		868 = { is_controlled_by_ROOT_or_ally = yes }
 		613 = { is_controlled_by_ROOT_or_ally = yes }
+		date > 1938.5.15 # v4.0.1: pace Guangzhou landing near historical autumn 1938 instead of March 1938
 		OR = {
 			NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } }
 			NOT = { 591 = { is_controlled_by_ROOT_or_ally = yes } }
@@ -149,9 +180,9 @@ DHGE_AI_JAP_South_China_Phase2_Guangdong = {
 	}
 	abort_when_not_enabled = yes
 	# Counter DH JAP_No_Early_Guanxi_Invasions (-200 GND, -100 SR 165) cleanly without over-stacking Penghu
-	ai_strategy = { type = invade id = GND value = 320 }
-	ai_strategy = { type = invade id = GXC value = 120 }
-	ai_strategy = { type = invade id = CHI value = -120 }
+	ai_strategy = { type = invade id = GND value = 180 }
+	ai_strategy = { type = invade id = GXC value = 40 }
+	ai_strategy = { type = invade id = CHI value = 20 }
 	ai_strategy = { type = naval_invasion_focus value = 45 }
 	ai_strategy = { type = naval_invasion_dominance_weight value = 240 }
 	ai_strategy = { type = invasion_unit_request state = 592 value = 45 }
@@ -172,9 +203,9 @@ DHGE_AI_JAP_South_China_Phase2_Guangdong = {
 	ai_strategy = {
 		type = front_control
 		tag = GND
-		priority = 1050
+		priority = 740
 		ordertype = invasion
-		execution_type = rush_weak
+		execution_type = balanced
 		execute_order = yes
 		manual_attack = yes
 	}
@@ -197,6 +228,7 @@ DHGE_AI_JAP_South_China_Phase2_CHI_Direct = {
 		NOT = { has_country_flag = DHGE_jap_south_landing_stalled }
 		868 = { is_controlled_by_ROOT_or_ally = yes }
 		613 = { is_controlled_by_ROOT_or_ally = yes }
+		date > 1938.5.15
 		OR = {
 			592 = { is_controlled_by = CHI }
 			591 = { is_controlled_by = CHI }
@@ -207,13 +239,13 @@ DHGE_AI_JAP_South_China_Phase2_CHI_Direct = {
 		}
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = invade id = CHI value = 260 }
+	ai_strategy = { type = invade id = CHI value = 120 }
 	ai_strategy = {
 		type = front_control
 		tag = CHI
-		priority = 1050
+		priority = 740
 		ordertype = invasion
-		execution_type = rush_weak
+		execution_type = balanced
 		execute_order = yes
 		manual_attack = yes
 	}
@@ -552,13 +584,13 @@ DHGE_v304_JAP_Outer_Mongolia_No_Stack = {
 	}
 }
 
-# v3.0.4: 1938 Wuhan Campaign priority after Nanjing (613) falls so Hubei/Wuhan (620) falls near late 1938 instead of 1940
+# v3.0.4 / v4.0.1: 1938 Wuhan Campaign priority (paced to start mid-1938 so Wuhan falls near autumn 1938 instead of March 1938)
 DHGE_v304_JAP_Wuhan_1938_Campaign = {
 	allowed = { original_tag = JAP }
 	enable = {
 		is_historical_focus_on = yes
 		has_war_with = CHI
-		date > 1937.12.15
+		date > 1938.5.15
 		date < 1939.9.1
 		613 = { is_controlled_by_ROOT_or_ally = yes }
 		NOT = { 620 = { is_controlled_by_ROOT_or_ally = yes } }
@@ -566,17 +598,17 @@ DHGE_v304_JAP_Wuhan_1938_Campaign = {
 		NOT = { has_war_with = USA }
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = area_priority id = east_china value = 160 }
-	ai_strategy = { type = front_unit_request strategic_region = 472 value = 190 } # Hubei / Wuhan
-	ai_strategy = { type = front_unit_request state = 620 value = 220 } # Wuhan (620)
-	ai_strategy = { type = front_unit_request state = 598 value = 110 } # Subei approach
-	ai_strategy = { type = force_concentration_front_factor tag = CHI value = 65 }
+	ai_strategy = { type = area_priority id = east_china value = 95 }
+	ai_strategy = { type = front_unit_request strategic_region = 472 value = 110 } # Hubei / Wuhan
+	ai_strategy = { type = front_unit_request state = 620 value = 125 } # Wuhan (620)
+	ai_strategy = { type = front_unit_request state = 598 value = 65 } # Subei approach
+	ai_strategy = { type = force_concentration_front_factor tag = CHI value = 35 }
 	ai_strategy = {
 		type = front_control
 		strategic_region = 472
-		priority = 1120
+		priority = 760
 		ordertype = front
-		execution_type = rush_weak
+		execution_type = balanced
 		execute_order = yes
 		manual_attack = yes
 	}

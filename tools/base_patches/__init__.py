@@ -348,6 +348,10 @@ from .v320_overhaul import (
     apply_v320_overhaul_patches as apply_v320_overhaul_patches,
     verify_v320_overhaul_patches as verify_v320_overhaul_patches,
 )
+from .v401_fixes import (
+    apply_v401_fix_patches as apply_v401_fix_patches,
+    verify_v401_fix_patches as verify_v401_fix_patches,
+)
 
 
 def apply_all_base_patches(out_mod: Path) -> int:
@@ -437,6 +441,7 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v304_live_runtime_and_portrait_fixes(out_mod)
     total += apply_v310_wave0_patches(out_mod)
     total += apply_v320_overhaul_patches(out_mod)
+    total += apply_v401_fix_patches(out_mod)
     return total
 
 
@@ -524,4 +529,5 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v304_live_runtime_and_portrait_fixes(out_mod))
     errs.extend(verify_v310_wave0_patches(out_mod))
     errs.extend(verify_v320_overhaul_patches(out_mod))
+    errs.extend(verify_v401_fix_patches(out_mod))
     return errs

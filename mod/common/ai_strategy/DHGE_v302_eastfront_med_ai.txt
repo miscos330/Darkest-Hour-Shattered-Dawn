@@ -25,7 +25,7 @@ DHGE_v303_GER_Barbarossa_Typhoon_Spearhead = {
 		surrender_progress < 0.15
 		SOV = {
 			has_capitulated = no
-			surrender_progress < 0.36
+			surrender_progress < 0.30
 		}
 	}
 	abort_when_not_enabled = yes
@@ -50,21 +50,108 @@ DHGE_v303_GER_Barbarossa_Typhoon_Spearhead = {
 	ai_strategy = { type = force_concentration_front_factor tag = SOV value = 60 }
 	ai_strategy = { type = front_unit_request tag = SOV value = 160 }
 
-	ai_strategy = { type = area_priority id = central_russia value = 135 }
-	ai_strategy = { type = area_priority id = south_russia value = 135 }
-	ai_strategy = { type = area_priority id = north_russia value = 85 }
+	ai_strategy = { type = area_priority id = central_russia value = 110 }
+	ai_strategy = { type = area_priority id = south_russia value = 85 }
+	ai_strategy = { type = area_priority id = north_russia value = 80 }
+	# v4.0.1: Stop Army Group South from crossing Don/Volga into Stalingrad/Caucasus in Sept 1941!
+	ai_strategy = { type = front_unit_request strategic_region = 271 value = -280 } # Lower Volga / Stalingrad
+	ai_strategy = { type = front_unit_request state = 217 value = -320 } # Stalingrad
+	ai_strategy = { type = front_unit_request strategic_region = 135 value = -260 } # Ciscaucasia
+	ai_strategy = { type = front_unit_request state = 234 value = -240 } # Kuban
 
-	ai_strategy = { type = front_unit_request strategic_region = 262 value = 130 } # Western Russia (Smolensk 242)
-	ai_strategy = { type = front_unit_request strategic_region = 133 value = 115 } # Muscovy (Moskva 219)
-	ai_strategy = { type = front_unit_request strategic_region = 348 value = 125 } # Sloboda Ukraine (Kharkov 221)
-	ai_strategy = { type = front_unit_request strategic_region = 280 value = 115 } # Donbass (Rostov 218)
-	ai_strategy = { type = front_unit_request state = 206 value = 130 } # Minsk
-	ai_strategy = { type = front_unit_request state = 242 value = 145 } # Smolensk
-	ai_strategy = { type = front_unit_request state = 219 value = 130 } # Moskva
-	ai_strategy = { type = front_unit_request state = 202 value = 150 } # Kiev
-	ai_strategy = { type = front_unit_request state = 221 value = 135 } # Kharkov
-	ai_strategy = { type = front_unit_request state = 218 value = 125 } # Rostov
-	ai_strategy = { type = front_unit_request state = 195 value = 100 } # Leningrad
+	ai_strategy = { type = front_unit_request strategic_region = 262 value = 120 } # Western Russia (Smolensk 242)
+	ai_strategy = { type = front_unit_request strategic_region = 133 value = 65 }  # Muscovy (dampened so Moscow holds autumn 1941)
+	ai_strategy = { type = front_unit_request strategic_region = 348 value = 90 }  # Sloboda Ukraine (Kharkov 221)
+	ai_strategy = { type = front_unit_request strategic_region = 280 value = 45 }  # Donbass (Rostov 218)
+	ai_strategy = { type = front_unit_request state = 206 value = 140 } # Minsk
+	ai_strategy = { type = front_unit_request state = 242 value = 130 } # Smolensk
+	ai_strategy = { type = front_unit_request state = 219 value = 55 }  # Moskva
+	ai_strategy = { type = front_unit_request state = 202 value = 125 } # Kiev
+	ai_strategy = { type = front_unit_request state = 221 value = 85 }  # Kharkov
+	ai_strategy = { type = front_unit_request state = 218 value = 45 }  # Rostov
+	ai_strategy = { type = front_unit_request state = 195 value = 85 }  # Leningrad
+}
+
+# v4.0.1: 1941 Autumn Rasputitsa & Don-Volga Overextension Brake (keeps 1941-12 sov_sp in 0.25-0.45 band)
+DHGE_v401_GER_1941_Autumn_Rasputitsa_Brake = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = SOV
+		date > 1941.8.15
+		date < 1942.4.15
+		SOV = {
+			has_capitulated = no
+			surrender_progress > 0.28
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		priority = 1685
+		country_trigger = { OR = { tag = SOV is_in_faction_with = SOV } }
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = { type = front_unit_request state = 217 value = -350 }
+	ai_strategy = { type = front_unit_request strategic_region = 271 value = -320 }
+	ai_strategy = { type = front_unit_request state = 219 value = -120 }
+	ai_strategy = { type = consider_weak id = SOV value = -35 }
+}
+
+# v4.0.1: 1941 Soviet Capital & Volga Fortress Defense (prevents premature 1941 Moscow/Stalingrad collapse)
+DHGE_v401_SOV_Moscow_1941_Hold = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = GER
+		date > 1941.6.1
+		date < 1942.4.1
+		has_capitulated = no
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request state = 219 value = 240 } # Moscow
+	ai_strategy = { type = front_unit_request strategic_region = 133 value = 180 } # Muscovy
+	ai_strategy = { type = front_unit_request state = 195 value = 160 } # Leningrad
+	ai_strategy = { type = front_unit_request state = 217 value = 210 } # Stalingrad
+	ai_strategy = { type = front_unit_request strategic_region = 271 value = 160 } # Lower Volga
+}
+
+# v4.0.1: 1942-43 Winter Operation Uranus Counteroffensive (activates when GER is overextended past Don/Moscow)
+DHGE_v401_SOV_Uranus_Winter1942 = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = GER
+		date > 1942.11.10
+		date < 1943.3.15
+		has_capitulated = no
+		OR = {
+			surrender_progress > 0.25
+			NOT = { 217 = { is_controlled_by = SOV } }
+			NOT = { 219 = { is_controlled_by = SOV } }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		tag = GER
+		priority = 1690
+		ordertype = front
+		execution_type = rush_weak
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = { type = consider_weak id = GER value = 45 }
+	ai_strategy = { type = ignore_army_incompetence value = 80 }
+	ai_strategy = { type = front_armor_score id = GER value = 1200 }
+	ai_strategy = { type = front_unit_request state = 217 value = 260 } # Stalingrad
+	ai_strategy = { type = front_unit_request state = 218 value = 220 } # Rostov
+	ai_strategy = { type = front_unit_request state = 260 value = 190 } # Voronezh
+	ai_strategy = { type = front_unit_request state = 221 value = 180 } # Kharkov
+	ai_strategy = { type = front_unit_request state = 219 value = 240 } # Moscow
 }
 
 DHGE_v302_GER_Case_Blue_South_Spearhead = {

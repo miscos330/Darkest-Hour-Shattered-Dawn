@@ -2,17 +2,17 @@
 
 > **A standalone, single-subscription 1933 Historical & Alternate-History Total Conversion for Hearts of Iron IV `1.20.*` (Operation Postern), featuring native English & Simplified Chinese localization, a bespoke 1930s Art Deco frontend & 16-nation selection experience, 12 flagship major-power overhauls, a 5-way closed-loop player automation suite, and a comprehensive AI overhaul out of the box.**
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v4.0.0 Release Notes](./docs/release/GITHUB_RELEASE_v3.0.3.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v4.0.1 Release Notes](./docs/release/GITHUB_RELEASE_v3.0.3.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
 ---
 
-## What's New in v4.0.0 (since v2.0.0)
+## What's New in v4.0.1 (since v2.0.0)
 
 - **Stronger Axis across the board**: higher German division caps, conscription and mobilisation on the historical schedule, an unrestrained Luftwaffe, and pre-war France cut back to its historical army size; Italy enters in June 1940 and attacks Greece on 28 October; Japan's early-1942 southern advance is faster; Germany and Italy declare war on the USA on 11 December 1941.
 - **After the Fall of France**: French colonies turn neutral at the armistice, followed by a 1940–42 Vichy vs Free French contest; new Military Administration in France (Paris); Belgium–Northern France stays a military administration until 1944.
 - **New countries**: the New Fourth Army, the Philippine Executive Commission and the Burmese Executive Administration are real countries on the map; collaborator regimes have historical date gates; majors other than Germany get 1941–45 AI template updates.
-- **Added during v2.2–v4.0.0**: 1933 colonies as their own countries, all twelve majors reworked, tech and auto-research, special projects, intelligence agencies, regional content, Cold War and Yalta endgame, achievements and new super-events.
-- **Testing status**: v4.0.0–v4.0.0 observe runs had zero crashes (furthest to 1945-04); **v4.0.0 has not been re-tested in-game after these fixes**. See the [v4.0.0 release notes](./docs/release/GITHUB_RELEASE_v3.0.3.md).
+- **Added during v2.2–v4.0.1**: 1933 colonies as their own countries, all twelve majors reworked, tech and auto-research, special projects, intelligence agencies, regional content, Cold War and Yalta endgame, achievements and new super-events.
+- **Testing status**: v4.0.1–v4.0.1 observe runs had zero crashes (furthest to 1945-04); **v4.0.1 has not been re-tested in-game after these fixes**. See the [v4.0.1 release notes](./docs/release/GITHUB_RELEASE_v3.0.3.md).
 
 ---
 

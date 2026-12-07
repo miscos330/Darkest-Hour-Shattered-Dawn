@@ -1,5 +1,20 @@
 # Changelog / 更新日志
 
+## [v4.0.1] - 2026-12-07 (Live-Test Fixes & Conqueror-Distinct Axis Puppet Overhaul)
+
+### Axis Puppet & Collaboration System Overhaul
+- **Unified Top-Priority Puppet Panel (`DHGE_v401_axis_puppets_cat`)**: Added **112 direct wartime-and-postwar puppet release decisions** across 8 Axis/aligned powers (`GER` 47, `ITA` 18, `JAP` 27, `SPA` 8, `HUN` 4, `ROM` 2, `BUL` 2, `FIN` 4), plus a one-click occupied-state handover decision (`DHGE_v401_handover_axis_puppets`).
+- **Unlocked Pre-Built Dormant Tags**: All previously decision-less Axis puppet tags (`RBL`, `RBR`, `RFR`, `RIB`, `RME`, `RNA`, `RNF`, `RWF`, `RZA`, `ROF`, `RSW`, `OBG`, `MBF`, `IAF`, `IDM`, `IGR`, `ILV`, `EPI`, `JAU`, `JBO`, `JMA`, `JNG`, `JPC`, `RYU`, `AHD`, `FES`, `HKG`, `YAK`, `BRY`, `HYD`, `SGP`, `LOM`, `VNC`, `TSI`, `OCC`, `SCO`, `DKB`, `MSC`, `TAT`, `VOJ`, `GAL`, `THR`, `KRL`, `NOV`, `KOM`, `CSA`, `PSA`) now appear immediately upon occupying their anchor capital, with automatic garrison spawns and mutual military access.
+- **Conqueror-Distinct Puppets**: Defeating the same country now unlocks different puppet regimes, names, and autonomy tiers depending on whether `GER`, `ITA`, `JAP`, `SPA`, `HUN`, `ROM`, `BUL`, or `FIN` holds the territory.
+- **AI Auto-Release + Game Rule (`DHGE_rule_axis_puppet_ai`)**: Smart non-zero AI weights with `AUTO_RELEASE` (default), `HISTORICAL_ONLY`, and `PLAYER_ONLY` modes. **Patch 81** also unlocks wartime release and raises AI weight for `RMO`, `RKA`, `RTU`, `RUR`, and `RSB` in `_Occupation_GER_decisions.txt`.
+
+### `v4.0.0` Live-Test Fixes (Run 1: 1933–1943)
+- **P1 Startup Errors Eliminated**: Fixed invalid `stock_ratio` in `DHGE_v320_economy_decisions.txt` and 3 corrupted `deif` typos in `DHGE_fra_focus.txt`.
+- **P1 Italian Armistice & Pacific War Chain (Patches 82–83)**: Gated `ITA_Fall_of_Fascism.1` against premature 1942 single-tile defection, added `DHGE_ITA_ARMISTICE` telemetry + SE #48 firing, fixed `ETH_Exile.1` `add_to_faction` wartime error, updated `DHGE_JAP_GER_FRATRICIDE_FIXED` to use live faction checks (preventing accidental Pacific War exit), and added historical Soviet-Japanese Neutrality Pact & August Storm guards.
+- **P1 Japan China Theater AI Stabilization**: Added persistent continuous `DHGE_v401_JAP_Persistent_China_Theater` backbone (permanent negative garrison, non-flipping area priorities, relaxed home-water `naval_dominance` penalties) to stop front withdrawal oscillations and homeland division stacking; paced Wuhan/Guangzhou campaigns to mid-1938.
+- **P1 Eastern Front & Italian East Africa Balance**: Added 1941 Don-Volga / Stalingrad stop-line, Rasputitsa overextension brake, Soviet 1941 Moscow defense priority, and 1942–43 winter Operation Uranus counteroffensive; restrained post-AOI Italian expansion against Kenya (`BEA`) / Tanganyika (`TZN`); added monthly `DHGE_TELEMETRY_MED` logging.
+- **P2/P3 Polish (Patch 84)**: Fixed unresolved `[This.DHGE_GetHogBadgeLine]` via `DHGE_HOG_BADGE_WRAP` (`[Root.*]`), guarded retired `ENG_Stanley_Baldwin`, `VIN_Pierre_Pasquier`, and `ENG_George_V_Deputy`, gated SE #111 to `< 1937.6.1` and SE #47 to Allied counter-offensive, added garrison divisions to `PHC`/`BRC` and behind-lines guard for `N4A`, shifted `law_total_mobilisation` to Feb 1943, synced frontend strings (`120` Super-Events / `100` Achievements), and clarified `DHGE_POSTPEACE_TRUCE` / `MEN` logs.
+
 ## [v4.0.0] - 2026-12-07 (Grand Overhaul Offline Release Candidate)
 
 ### Highlights (`v3.0.4` → `v4.0.0`)

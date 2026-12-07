@@ -207,6 +207,51 @@ on_actions = {
 					}
 					log = "DHGE_ORPHAN_TAG_CLEANUP tag=N4A target=PRC date=[GetDateText]"
 				}
+
+				# 3e. v4.0.1 N4A behind-lines survival guard (prevent permanent 0-controlled dead state after 1941 Yancheng rebuild)
+				if = {
+					limit = {
+						date > 1941.2.1
+						date < 1945.9.1
+						N4A = {
+							exists = yes
+							is_ai = yes
+							has_war_with = JAP
+							has_capitulated = yes
+						}
+						NOT = { has_global_flag = DHGE_v401_n4a_guerrilla_cd }
+					}
+					set_global_flag = { flag = DHGE_v401_n4a_guerrilla_cd value = 1 days = 180 }
+					N4A = { add_manpower = 12000 }
+					if = {
+						limit = { PRC = { exists = yes has_war_with = JAP } }
+						PRC = { add_manpower = 8000 add_command_power = 10 }
+					}
+					log = "DHGE_N4A_GUERRILLA_UNDERGROUND tag=N4A status=exile_active date=[GetDateText]"
+				}
+
+				# 3f. v4.0.1 Soviet-Japanese Neutrality Pact enforcement (1941.4.13 - 1945.4.1) on historical
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1941.4.13
+						date < 1945.4.1
+						JAP = { exists = yes is_ai = yes NOT = { has_war_with = SOV has_completed_focus = DHGE_JAP_kantokuen_siberia } }
+						SOV = { exists = yes is_ai = yes NOT = { has_war_with = JAP has_non_aggression_pact_with = JAP } }
+					}
+					SOV = { diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes } }
+				}
+
+				# 3g. v4.0.1 Mediterranean & Africa monthly telemetry (requested in v3.0.3 & v4.0.0 live reports)
+				if = {
+					limit = {
+						date > 1939.8.1
+						ITA = { exists = yes }
+						NOT = { has_global_flag = DHGE_v401_med_tel_cd }
+					}
+					set_global_flag = { flag = DHGE_v401_med_tel_cd value = 1 days = 28 }
+					log = "DHGE_TELEMETRY_MED date=[GetDateText] ita_divs=[?ITA.num_divisions|0] ita_sp=[?ITA.surrender_progress|3] sic=[115.controller.GetTag] lba=[448.controller.GetTag] tun=[458.controller.GetTag] egy=[446.controller.GetTag] eth=[271.controller.GetTag] bea=[547.controller.GetTag] tzn=[546.controller.GetTag]"
+				}
 			}
 		}
 	}
