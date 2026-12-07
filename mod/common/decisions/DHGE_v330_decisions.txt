@@ -1,0 +1,359 @@
+# Darkest Hour: Shattered Dawn (v3.3.0) — SSR Panel, Allied/Soviet Spheres, Cabinet Politics, War Room v2 & Partisans
+
+DHGE_v330_ssr_cat = {
+	DHGE_v330_ssr_1936_constitution = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 40
+		visible = { original_tag = SOV has_government = communist }
+		available = { date > 1936.11.1 }
+		complete_effect = {
+			set_country_flag = DHGE_v330_ssr_1936_done
+			set_variable = { DHGE_v330_ssr_active_cnt = 11 }
+			# Dissolve TCF into GEO/ARM/AZR & elevate KAZ/KYR (represented as core state charters)
+			231 = { if = { limit = { is_controlled_by = SOV } add_dynamic_modifier = { modifier = DHGE_v330_ssr_union_dm } } }
+			229 = { if = { limit = { is_controlled_by = SOV } add_dynamic_modifier = { modifier = DHGE_v330_ssr_union_dm } } }
+			230 = { if = { limit = { is_controlled_by = SOV } add_dynamic_modifier = { modifier = DHGE_v330_ssr_union_dm } } }
+			202 = { if = { limit = { is_controlled_by = SOV } add_dynamic_modifier = { modifier = DHGE_v330_ssr_union_dm } } }
+			206 = { if = { limit = { is_controlled_by = SOV } add_dynamic_modifier = { modifier = DHGE_v330_ssr_union_dm } } }
+			add_stability = 0.04
+			add_political_power = 60
+			log = "DHGE_SSR_EVENT kind=1936_constitution cnt=11"
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_v330_ssr_1940_admissions = {
+		icon = generic_formable_nations
+		fire_only_once = yes
+		cost = 35
+		visible = { original_tag = SOV has_government = communist date > 1940.3.1 }
+		available = { OR = { controls_state = 12 controls_state = 13 controls_state = 11 controls_state = 78 } }
+		complete_effect = {
+			set_country_flag = DHGE_v330_ssr_1940_done
+			set_variable = { DHGE_v330_ssr_active_cnt = 16 }
+			add_stability = 0.02
+			add_political_power = 50
+			log = "DHGE_SSR_EVENT kind=1940_admissions cnt=16"
+		}
+		ai_will_do = { factor = 14 }
+	}
+	DHGE_v330_ssr_wartime_evacuation = {
+		icon = generic_industry
+		fire_only_once = yes
+		cost = 30
+		visible = { original_tag = SOV has_war_with = GER }
+		available = { OR = { surrender_progress > 0.08 date > 1941.7.15 } }
+		complete_effect = {
+			set_country_flag = DHGE_v330_ssr_evac_done
+			if = { limit = { controls_state = 653 } 653 = { add_dynamic_modifier = { modifier = DHGE_v330_ssr_evac_hub_dm } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			if = { limit = { controls_state = 570 } 570 = { add_dynamic_modifier = { modifier = DHGE_v330_ssr_evac_hub_dm } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			if = { limit = { controls_state = 405 } 405 = { add_dynamic_modifier = { modifier = DHGE_v330_ssr_evac_hub_dm } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			if = { limit = { controls_state = 586 } 586 = { add_dynamic_modifier = { modifier = DHGE_v330_ssr_evac_hub_dm } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+			log = "DHGE_SSR_EVENT kind=wartime_evacuation"
+		}
+		ai_will_do = { factor = 25 }
+	}
+	DHGE_v330_ssr_un_triple_seat = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 40
+		visible = { original_tag = SOV has_government = communist date > 1945.1.1 }
+		available = { controls_state = 202 controls_state = 206 }
+		complete_effect = {
+			add_ideas = DHGE_v330_sov_un_triple_seat
+			log = "DHGE_SSR_EVENT kind=un_triple_seat"
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v330_ssr_voluntary_devolution = {
+		icon = generic_decision
+		fire_only_once = yes
+		cost = 100
+		visible = {
+			original_tag = SOV
+			is_ai = no
+			OR = {
+				has_game_rule = { rule = DHGE_rule_sov_ssr_mode option = DHGE_SSR_DECISIONS_ONLY }
+				has_stability < 0.25
+			}
+		}
+		complete_effect = {
+			country_event = { id = DHGE_v330_ev.1 days = 1 }
+		}
+		ai_will_do = { factor = 0 }
+	}
+}
+
+DHGE_v330_spheres_cat = {
+	DHGE_v330_op_countenance_iran = {
+		icon = generic_military_actions
+		fire_only_once = yes
+		cost = 30
+		visible = {
+			OR = { original_tag = ENG original_tag = SOV }
+			has_war_with = GER
+			date > 1941.7.1
+			PER = { exists = yes NOT = { is_in_faction_with = ROOT } }
+			NOT = { has_global_flag = DHGE_v330_countenance_done }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v330_countenance_done
+			country_event = { id = DHGE_v330_ev.2 days = 1 }
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v330_op_fork_iceland = {
+		icon = generic_naval
+		fire_only_once = yes
+		cost = 20
+		visible = {
+			OR = { original_tag = ENG original_tag = USA }
+			date > 1940.4.15
+			ICE = { exists = yes NOT = { has_war_with = ROOT } }
+			DEN = { OR = { exists = no has_capitulated = yes is_subject_of = GER has_country_flag = DHGE_den_protectorate } }
+			NOT = { has_global_flag = DHGE_v330_fork_done }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v330_fork_done
+			give_guarantee = ICE
+			ICE = { give_military_access = ROOT }
+			navy_experience = 10
+			log = "DHGE_SPHERE_EVENT kind=operation_fork actor=[THIS.GetTag]"
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v330_fra_cfln_to_gprf = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 30
+		visible = {
+			original_tag = FRA
+			date > 1943.5.1
+			OR = { has_government = democratic has_war_with = GER }
+		}
+		complete_effect = {
+			add_ideas = DHGE_v330_cfln_gprf_idea
+			add_political_power = 60
+			log = "DHGE_SPHERE_EVENT kind=cfln_gprf"
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_v330_allied_gie_council = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			original_tag = ENG
+			has_war_with = GER
+			OR = { POL = { has_capitulated = yes } NOR = { has_capitulated = yes } HOL = { has_capitulated = yes } BEL = { has_capitulated = yes } }
+		}
+		complete_effect = {
+			add_ideas = DHGE_v330_gie_network_idea
+			add_manpower = 35000
+			add_command_power = 25
+			log = "DHGE_SPHERE_EVENT kind=gie_council_8"
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_v330_sov_annex_tan_1944 = {
+		icon = generic_formable_nations
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			original_tag = SOV
+			has_government = communist
+			date > 1944.9.15
+			TAN = { exists = yes is_ai = yes OR = { is_in_faction_with = SOV is_subject_of = SOV } }
+		}
+		complete_effect = {
+			annex_country = { target = TAN transfer_troops = yes }
+			add_political_power = 25
+			log = "DHGE_SPHERE_EVENT kind=tan_1944_annexed"
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_v330_xij_ili_rebellion = {
+		icon = generic_prepare_civil_war
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			original_tag = SOV
+			date > 1944.10.15
+			XIJ = { exists = yes NOT = { is_subject_of = SOV } }
+		}
+		complete_effect = {
+			617 = { add_dynamic_modifier = { modifier = DHGE_v330_xij_ili_unrest_dm } }
+			add_political_power = 20
+			log = "DHGE_SPHERE_EVENT kind=xij_ili_1944"
+		}
+		ai_will_do = { factor = 4 }
+	}
+	DHGE_v330_paris_peace_1947 = {
+		icon = generic_decision
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			OR = { original_tag = FRA original_tag = USA original_tag = ENG original_tag = SOV }
+			date > 1947.1.1
+			has_war = no
+			NOT = { has_global_flag = DHGE_v330_paris_1947_done }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v330_paris_1947_done
+			every_country = {
+				limit = { OR = { original_tag = ITA original_tag = ROM original_tag = HUN original_tag = BUL original_tag = FIN } exists = yes }
+				add_timed_idea = { idea = DHGE_v330_paris_1947_treaty days = 730 }
+			}
+			log = "DHGE_SPHERE_EVENT kind=paris_peace_1947"
+		}
+		ai_will_do = { factor = 10 }
+	}
+	DHGE_v330_east_europe_satellization = {
+		icon = generic_communism
+		days_re_enable = 365
+		cost = 40
+		visible = {
+			original_tag = SOV
+			has_government = communist
+			date > 1945.6.1
+			any_country = {
+				OR = { original_tag = POL original_tag = CZE original_tag = HUN original_tag = ROM original_tag = BUL original_tag = ALB }
+				is_subject_of = SOV
+				NOT = { has_country_flag = DHGE_v330_peoples_rep_consolidated }
+			}
+		}
+		complete_effect = {
+			random_country = {
+				limit = {
+					OR = { original_tag = POL original_tag = CZE original_tag = HUN original_tag = ROM original_tag = BUL original_tag = ALB }
+					is_subject_of = SOV
+					NOT = { has_country_flag = DHGE_v330_peoples_rep_consolidated }
+				}
+				set_country_flag = DHGE_v330_peoples_rep_consolidated
+				add_popularity = { ideology = communist popularity = 0.25 }
+				set_politics = { ruling_party = communist elections_allowed = no }
+				add_stability = 0.04
+			}
+			log = "DHGE_SPHERE_EVENT kind=ee_satellization_phase"
+		}
+		ai_will_do = { factor = 12 }
+	}
+	# Cabinet Coalition Collapse / Purge Engine
+	DHGE_v330_cab_coalition_motion = {
+		icon = generic_political_discourse
+		days_re_enable = 365
+		cost = 40
+		visible = { OR = { has_government = democratic has_government = socialist } has_stability < 0.55 }
+		complete_effect = { country_event = { id = DHGE_v330_ev.3 days = 1 } }
+		ai_will_do = { factor = 2 modifier = { factor = 0 has_stability > 0.35 } }
+	}
+	DHGE_v330_cab_inner_purge = {
+		icon = generic_prepare_civil_war
+		days_re_enable = 365
+		cost = 50
+		visible = { OR = { has_government = authoritarian has_government = fascist has_government = communist } }
+		available = { has_stability < 0.70 }
+		complete_effect = { country_event = { id = DHGE_v330_ev.4 days = 1 } }
+		ai_will_do = { factor = 1 modifier = { factor = 0 has_stability > 0.35 } }
+	}
+}
+
+DHGE_v330_warroom_v2_cat = {
+	DHGE_v330_wr_dir_reserve = {
+		icon = generic_army_support
+		days_re_enable = 180
+		cost = 25
+		visible = { has_war = yes }
+		complete_effect = { add_timed_idea = { idea = DHGE_v330_wr_reserve_surge days = 120 } add_command_power = -15 }
+		ai_will_do = { factor = 2 modifier = { factor = 0 command_power < 50 } }
+	}
+	DHGE_v330_wr_dir_rail = {
+		icon = generic_construction
+		days_re_enable = 180
+		cost = 25
+		visible = { has_war = yes }
+		complete_effect = { add_timed_idea = { idea = DHGE_v330_wr_rail_priority days = 120 } add_command_power = -15 }
+		ai_will_do = { factor = 2 modifier = { factor = 0 command_power < 50 } }
+	}
+	DHGE_v330_wr_dir_amphib = {
+		icon = generic_naval
+		days_re_enable = 210
+		cost = 30
+		visible = { has_war = yes any_owned_state = { is_coastal = yes } }
+		complete_effect = { add_timed_idea = { idea = DHGE_v330_wr_amphib_prep days = 120 } add_command_power = -20 }
+		ai_will_do = { factor = 1 modifier = { factor = 0 is_major = no } modifier = { factor = 0 command_power < 60 } }
+	}
+	DHGE_v330_wr_dir_air = {
+		icon = generic_air
+		days_re_enable = 180
+		cost = 25
+		visible = { has_war = yes }
+		complete_effect = { add_timed_idea = { idea = DHGE_v330_wr_air_blitz days = 120 } add_command_power = -15 }
+		ai_will_do = { factor = 2 modifier = { factor = 0 command_power < 55 } }
+	}
+	DHGE_v330_wr_dir_winter = {
+		icon = generic_army_support
+		days_re_enable = 240
+		cost = 25
+		visible = { has_war = yes }
+		complete_effect = { add_timed_idea = { idea = DHGE_v330_wr_winter_prep days = 120 } add_command_power = -15 }
+		ai_will_do = { factor = 2 modifier = { factor = 0 command_power < 55 } }
+	}
+	DHGE_v330_wr_dir_counter = {
+		icon = generic_military_actions
+		days_re_enable = 240
+		cost = 35
+		visible = { has_war = yes }
+		complete_effect = { add_timed_idea = { idea = DHGE_v330_wr_counteroffensive days = 90 } add_command_power = -25 }
+		ai_will_do = { factor = 2 modifier = { factor = 0 command_power < 65 } }
+	}
+}
+
+DHGE_v330_partisans_cat = {
+	DHGE_v330_partisan_rail_war = {
+		icon = generic_scorched_earth
+		days_re_enable = 240
+		cost = 30
+		visible = { has_war = yes any_enemy_country = { any_controlled_state = { NOT = { is_core_of = PREV } } } }
+		complete_effect = {
+			random_enemy_country = {
+				random_controlled_state = {
+					limit = { NOT = { is_core_of = PREV } NOT = { has_dynamic_modifier = { modifier = DHGE_v330_rail_sabotage_dm } } }
+					add_dynamic_modifier = { modifier = DHGE_v330_rail_sabotage_dm days = 180 }
+					damage_building = { type = infrastructure damage = 1 }
+				}
+			}
+			army_experience = 10
+			log = "DHGE_PARTISAN_OP kind=rail_war actor=[THIS.GetTag]"
+		}
+		ai_will_do = { factor = 2 modifier = { factor = 0 is_major = no } modifier = { factor = 0 has_political_power < 150 } }
+	}
+	DHGE_v330_partisan_soe_oss_drop = {
+		icon = generic_air
+		days_re_enable = 210
+		cost = 25
+		visible = { has_war = yes is_major = yes }
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = -400 }
+			random_enemy_country = {
+				random_controlled_state = {
+					limit = { NOT = { is_core_of = PREV } }
+					add_resistance = 12
+				}
+			}
+			air_experience = 8
+			log = "DHGE_PARTISAN_OP kind=arms_drop actor=[THIS.GetTag]"
+		}
+		ai_will_do = { factor = 1 modifier = { factor = 0 has_political_power < 200 } }
+	}
+	DHGE_v330_partisan_rail_security = {
+		icon = generic_army_support
+		days_re_enable = 270
+		cost = 25
+		visible = { any_controlled_state = { NOT = { is_core_of = ROOT } } }
+		complete_effect = {
+			add_timed_idea = { idea = DHGE_v330_rail_security_idea days = 180 }
+		}
+		ai_will_do = { factor = 2 modifier = { factor = 0 has_political_power < 160 } }
+	}
+}
