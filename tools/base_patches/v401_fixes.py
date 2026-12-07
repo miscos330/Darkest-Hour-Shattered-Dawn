@@ -107,6 +107,8 @@ _P82_OLD_3 = (
 )
 _P82_NEW_3 = (
     "\t\t\t\t\tlog = \"DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3 date=[GetDateText]\"\n"
+    "\t\t\t\t\tset_global_flag = { flag = DHGE_ita_armistice_recent value = 1 days = 7 }\n"
+    "\t\t\t\t\tJAP = { if = { limit = { exists = yes } country_event = { id = DHGE_v420_arm.1 hours = 1 } } }\n"
     "\t\t\t\t\tif = { limit = { NOT = { has_global_flag = DHGE_se_48_fired } } DHGE_fire_super_event_48 = yes }\n"
     "\t\t\t\t\tif = {\n"
     "\t\t\t\t\t\tlimit = { country_exists = ETH ETH = { has_war_with = ENG } }\n"
@@ -221,6 +223,14 @@ def _patch_v401_ita_armistice_guard(out_mod: Path) -> int:
         new_text = new_text.replace(_P82_V401_DATED_1, _P82_LOGIC_CORE, 1)
     if "DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3" not in new_text and _P82_OLD_3 in new_text:
         new_text = new_text.replace(_P82_OLD_3, _P82_NEW_3, 1)
+    if "DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3" in new_text and "DHGE_v420_arm.1" not in new_text:
+        new_text = new_text.replace(
+            "\t\t\t\t\tlog = \"DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3 date=[GetDateText]\"\n",
+            "\t\t\t\t\tlog = \"DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3 date=[GetDateText]\"\n"
+            "\t\t\t\t\tset_global_flag = { flag = DHGE_ita_armistice_recent value = 1 days = 7 }\n"
+            "\t\t\t\t\tJAP = { if = { limit = { exists = yes } country_event = { id = DHGE_v420_arm.1 hours = 1 } } }\n",
+            1,
+        )
     if new_text == text:
         return 0
     assert _check_braces_balanced(new_text), "[Patch 82] ITA_events.txt unbalanced braces"
@@ -238,6 +248,8 @@ def _verify_v401_ita_armistice_guard(out_mod: Path) -> list[str]:
         errs.append("[Patch 82] ITA_events.txt missing ITA_Fall_of_Fascism.1 timing guard")
     if "DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3" not in text:
         errs.append("[Patch 82] ITA_events.txt missing DHGE_ITA_ARMISTICE telemetry / SE #48")
+    if "DHGE_v420_arm.1" not in text:
+        errs.append("[Patch 82] ITA_events.txt missing DHGE_v420_arm.1 post-armistice JAP-SOV cleanup hook")
     return errs
 
 

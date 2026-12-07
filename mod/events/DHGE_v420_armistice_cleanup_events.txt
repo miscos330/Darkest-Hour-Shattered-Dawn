@@ -1,0 +1,100 @@
+# Darkest Hour: Shattered Dawn (v4.2.0) — Post-Armistice JAP-SOV Early-War Cleanup Event
+# Triggered +1h and +3h after ITA_Fall_of_Fascism.3 to clear any engine-propagated JAP<->SOV war entanglement.
+
+add_namespace = DHGE_v420_arm
+
+country_event = {
+	id = DHGE_v420_arm.1
+	title = DHGE_v420_arm.1.t
+	desc = DHGE_v420_arm.1.d
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				date < 1945.8.1
+				NOT = { has_global_flag = DHGE_act2_active }
+				NOT = { has_global_flag = DHGE_jap_sov_intentional_war }
+				JAP = { exists = yes is_ai = yes NOT = { is_in_faction_with = GER } }
+				SOV = { exists = yes is_ai = yes NOT = { has_completed_focus = DHGE_SOV_operation_august_storm } }
+			}
+			if = {
+				limit = {
+					OR = {
+						JAP = { has_war_with = SOV }
+						JAP = { any_allied_country = { has_war_with = SOV } }
+						SOV = { any_allied_country = { has_war_with = JAP } }
+					}
+				}
+				every_country = {
+					limit = {
+						is_ai = yes
+						OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
+					}
+					every_enemy_country = {
+						limit = {
+							is_ai = yes
+							OR = { original_tag = SOV is_subject_of = SOV is_in_faction_with = SOV }
+						}
+						white_peace = PREV
+					}
+				}
+				log = "DHGE_JAP_SOV_EARLY_WAR_FIXED source=armistice_1h_cleanup date=[GetDateText]"
+			}
+			# Secondary +3h sweep in case engine faction propagation lands on next sub-tick
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_v420_arm2_queued } }
+				set_country_flag = { flag = DHGE_v420_arm2_queued value = 1 days = 2 }
+				JAP = { country_event = { id = DHGE_v420_arm.2 hours = 3 } }
+			}
+		}
+	}
+
+	option = {
+		name = OK
+	}
+}
+
+country_event = {
+	id = DHGE_v420_arm.2
+	title = DHGE_v420_arm.1.t
+	desc = DHGE_v420_arm.1.d
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				date < 1945.8.1
+				NOT = { has_global_flag = DHGE_act2_active }
+				NOT = { has_global_flag = DHGE_jap_sov_intentional_war }
+				JAP = { exists = yes is_ai = yes NOT = { is_in_faction_with = GER } }
+				SOV = { exists = yes is_ai = yes NOT = { has_completed_focus = DHGE_SOV_operation_august_storm } }
+				OR = {
+					JAP = { has_war_with = SOV }
+					JAP = { any_allied_country = { has_war_with = SOV } }
+					SOV = { any_allied_country = { has_war_with = JAP } }
+				}
+			}
+			every_country = {
+				limit = {
+					is_ai = yes
+					OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
+				}
+				every_enemy_country = {
+					limit = {
+						is_ai = yes
+						OR = { original_tag = SOV is_subject_of = SOV is_in_faction_with = SOV }
+					}
+					white_peace = PREV
+				}
+			}
+			log = "DHGE_JAP_SOV_EARLY_WAR_FIXED source=armistice_3h_cleanup date=[GetDateText]"
+		}
+	}
+
+	option = {
+		name = OK
+	}
+}

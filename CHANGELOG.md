@@ -1,5 +1,21 @@
 # Changelog / 更新日志
 
+## [v4.2.0] - 2026-12-08 (Pre-Release Candidate — `v410_live` P1-P3 Fixes, Art-Batch A/B, Unified Cosmetic Flags & JAP Dynamic Branch Pilot)
+
+### P1 Live-Test Blocker Fixes (`v410_live` 1933→1943-09-11)
+- **Japanese Regional Warlord Puppets (P1-1)**: Upgraded all `7` China warlord release decisions (`GND/GXC/SCP/YUN/GSU/XIJ/TIB`) in `DHGE_v401_axis_puppets_decisions.txt` with `has_capitulated` triggers, `end_wars = yes` + automatic `add_to_war` vs. `CHI`, and removed the `WJW` blocker on South China.
+- **Global Cosmetic Flag Unification & Colonial Opening Tags (P1-2)**: Added `tools/generate_puppet_flags.py` to guarantee verified 3-size TGA flags across all `835` active `cosmetic_tag` identifiers (`3,286` flag files in `mod/gfx/flags/`, alongside 5 base rename-only tags inheriting parent TAG flags). Wired `10` ideology-invariant 1933 opening colonial cosmetic tags (`ALG_HCFA`, `DHGE_SYR_FRA`, `DHGE_TUN_FRA`, `DHGE_MOR_FRA`, `DHGE_EGY_ENG`, `TWG_GOVGEN`, `DHGE_PHI_USA`, `DHGE_ZNB_ENG`, `DHGE_QAT_ENG`, `DHGE_GRL_DEN`) with `on_subject_free` cleanup, plus permanent `[cosmetic-flag-guard]` in `tools/check_mod.py`.
+- **Armistice Orphan Faction & Axis/JAP–SOV War Guards (P1-3 / P1-4)**: Forced `leave_faction = yes` + white peace + `end_wars = yes` on `DHGE_tun.bridgehead`; added `DHGE_v420_arm.1/.2` cleanup events and upgraded Patch 82; fixed the broken `JAP–ITA` armistice guard; added universal `DHGE_AXIS_FRATRICIDE_FIXED` and `DHGE_JAP_SOV_EARLY_WAR_FIXED` / `DHGE_JAP_SOV_WAR_DIAG`.
+- **Historical AI Tiering & 1933 Homeland Safeguards (P1-5)**: Added the `"historical"` `ai_mode` tier in `tools/puppet_registry.json`, promoting `315` bespoke decisions active under default `AUTO_RELEASE` (`281` macro + `34` historical colonies/protectorates). Marked 1933 starting state owners (`DHGE_start_owner_@`) and starting subjects (`DHGE_v420_starting_subject`) so handover decisions never touch opening homelands, converted `DHGE_AXIS_PUPPET_DIAG` to safe numeric logging (removing `176+` invalid `Overlord` text lookups), and guarded `lba_ovl` telemetry.
+
+### P2/P3 Theater AI, Flavor & Base Patches 92–94
+- Added condition-driven Balkan Axis Tripartite faction entry (`HUN/ROM/SLO/BUL/CRO`) + homeland defense strategy, Denmark Operation Safari AI fallback + pre-1945 war guard, tightened German `law_total_mobilisation` + 1943 Eastern Front hold strategy, damped GER Leningrad priority while boosting SOV Leningrad & Kuban defense, split Italian mainland vs. AOI East Africa AI, guarded `GSU` Suiyuan focus against `JAP`/`MEN`, added `DHGE_v401_rel_GER_rfr` historical `MBF` guard & `RND` multi-anchor fallback (`7/35/36`), and added `on_annex` telemetry.
+- **Patches 92–94 (`tools/base_patches/puppet_unification.py`)**: Guarded `14` `AI Medium Tank Division` spawns in `events/_AI_Balancing.txt` with Light Tank / Infantry fallbacks, wired `KOR_Song_Jin_woo` portrait, and recruited `8` new `LEB/DJI/ALB/BLR` characters cleanly in `history/countries/*.txt`.
+
+### Art-Batch A/B & Japan Dynamic Focus Branch Collapsing Pilot (P2-1)
+- Integrated **`20`** Public Domain historical portraits (`6` Batch A + `14` Batch B; unverified `LOK` deferred), **`26`** flag sets + `v4.1.0` aliases (fixing `PHC.tga` and `small/BRM_ENG.tga`), `8` new characters (`DHGE_v420_batch_b_characters.txt`), and provenance records (`docs/HISTORICAL_PHOTO_CREDITS.txt`).
+- Enabled native HOI4 `1.20` `allow_branch` + `obsolete_focus_branches_visibility = HIDE` + `mark_focus_tree_layout_dirty = yes` dynamic branch collapsing on `DHGE_jap_focus.txt` (`23` branches) and `DHGE_v370_axis_asia_focus.txt` (`6` shared roots).
+
 ## [v4.1.0] - 2026-12-08 (Pre-Release Candidate — Global Puppet Unification, Zero-Conflict Cleanup & 3-Tier Security Force Handover)
 
 ### Global Puppet Single Source of Truth (`tools/puppet_registry.json` + `tools/generate_global_puppets.py`)

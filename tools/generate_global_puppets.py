@@ -815,6 +815,11 @@ REGIONALS_BESPOKE: dict[str, list[tuple]] = {
     ],
 }
 
+PROMOTE_HIST = [('ENG', 'BOZ'), ('ENG', 'LBA'), ('FRA', 'FOZ'), ('FRA', 'SAR'), ('GER', 'ALB'), ('GER', 'CRM'), ('GER', 'GRE'), ('GER', 'KMK'), ('GER', 'MNT'), ('GER', 'SLO'), ('ITA', 'ALB'), ('ITA', 'ERI'), ('ITA', 'ETH'), ('ITA', 'LBA'), ('ITA', 'SLV'), ('ITA', 'SOM'), ('ITA', 'TUN'), ('JAP', 'SGP'), ('JAP', 'SHD'), ('JAP', 'SUI'), ('SOV', 'ALB'), ('SOV', 'BUL'), ('SOV', 'CZE'), ('SOV', 'DPR'), ('SOV', 'EGR'), ('SOV', 'HUN'), ('SOV', 'POL'), ('SOV', 'ROM'), ('SOV', 'YUG'), ('USA', 'JAP'), ('USA', 'KOR'), ('USA', 'PHI'), ('USA', 'RYU'), ('USA', 'UOZ')]
+PROMOTE_HIST = set(map(tuple, PROMOTE_HIST))
+PROMOTE_MACRO = [('ARG', 'BOL'), ('ARG', 'CHL'), ('ARG', 'PAR'), ('ARG', 'RGS'), ('ARG', 'URG'), ('AST', 'FIJ'), ('AST', 'NZL'), ('AST', 'SOL'), ('AST', 'WPA'), ('BRA', 'ARG'), ('BRA', 'BOL'), ('BRA', 'PAR'), ('BRA', 'URG'), ('BUL', 'MAC'), ('BUL', 'SER'), ('CHI', 'BRM'), ('CHI', 'CAM'), ('CHI', 'FES'), ('CHI', 'HOK'), ('CHI', 'INS'), ('CHI', 'JAP'), ('CHI', 'KOR'), ('CHI', 'LAO'), ('CHI', 'MAL'), ('CHI', 'PHI'), ('CHI', 'RYU'), ('CHI', 'SHN'), ('CHI', 'SIA'), ('CHI', 'VIN'), ('EGY', 'LBA'), ('EGY', 'PAL'), ('EGY', 'SUD'), ('EGY', 'SYR'), ('ENG', 'ARG'), ('ENG', 'BAN'), ('ENG', 'BRM'), ('ENG', 'BWI'), ('ENG', 'EGY'), ('ENG', 'GHA'), ('ENG', 'GRE'), ('ENG', 'HAN'), ('ENG', 'IRQ'), ('ENG', 'JOR'), ('ENG', 'KEN'), ('ENG', 'MAD'), ('ENG', 'MAL'), ('ENG', 'NAM'), ('ENG', 'NGA'), ('ENG', 'PAK'), ('ENG', 'RAJ'), ('ENG', 'SUD'), ('ENG', 'SYR'), ('ENG', 'TZN'), ('ENG', 'UGA'), ('ENG', 'WGR'), ('ENG', 'YEM'), ('ENG', 'ZAM'), ('ENG', 'ZIM'), ('ETH', 'DJI'), ('ETH', 'ERI'), ('ETH', 'SOM'), ('ETH', 'SUD'), ('FIN', 'EST'), ('FRA', 'BAV'), ('FRA', 'BEL'), ('FRA', 'COG'), ('FRA', 'HAI'), ('FRA', 'HAN'), ('FRA', 'HOL'), ('FRA', 'LUX'), ('FRA', 'POL'), ('FRA', 'QUE'), ('FRA', 'RHI'), ('FRA', 'SWI'), ('FRA', 'VNS'), ('FRA', 'WGR'), ('GER', 'AFG'), ('GER', 'AHD'), ('GER', 'ALG'), ('GER', 'ARG'), ('GER', 'BAN'), ('GER', 'CHL'), ('GER', 'CMR'), ('GER', 'COL'), ('GER', 'CUB'), ('GER', 'EGY'), ('GER', 'IRE'), ('GER', 'IRQ'), ('GER', 'LBA'), ('GER', 'MAD'), ('GER', 'MOR'), ('GER', 'NAM'), ('GER', 'NZL'), ('GER', 'PAK'), ('GER', 'PHI'), ('GER', 'PNG'), ('GER', 'POR'), ('GER', 'PRU'), ('GER', 'SHD'), ('GER', 'SUD'), ('GER', 'SYR'), ('GER', 'TOG'), ('GER', 'TUN'), ('GER', 'TZN'), ('GER', 'VEN'), ('GRE', 'ALB'), ('GRE', 'BUL'), ('GRE', 'CYP'), ('GRE', 'MAC'), ('HUN', 'SER'), ('HUN', 'SLO'), ('HUN', 'TRN'), ('ITA', 'ALG'), ('ITA', 'BOS'), ('ITA', 'BRA'), ('ITA', 'CHL'), ('ITA', 'CRS'), ('ITA', 'CYP'), ('ITA', 'DJI'), ('ITA', 'HEJ'), ('ITA', 'JOR'), ('ITA', 'KEN'), ('ITA', 'LEB'), ('ITA', 'MAC'), ('ITA', 'MLT'), ('ITA', 'MOR'), ('ITA', 'OMA'), ('ITA', 'PAL'), ('ITA', 'PAR'), ('ITA', 'SAU'), ('ITA', 'SER'), ('ITA', 'SYR'), ('ITA', 'TZN'), ('ITA', 'UGA'), ('ITA', 'URG'), ('ITA', 'YEM'), ('JAP', 'ACE'), ('JAP', 'BAL'), ('JAP', 'BAN'), ('JAP', 'CAL'), ('JAP', 'CHL'), ('JAP', 'FIJ'), ('JAP', 'HWI'), ('JAP', 'NZL'), ('JAP', 'PAK'), ('JAP', 'PAN'), ('JAP', 'PNG'), ('JAP', 'PRU'), ('JAP', 'SAM'), ('JAP', 'SHN'), ('JAP', 'SOL'), ('JAP', 'WPA'), ('MEX', 'CAL'), ('MEX', 'CUB'), ('MEX', 'PAN'), ('MEX', 'TEX'), ('PER', 'AFG'), ('PER', 'AZR'), ('PER', 'BAL'), ('PER', 'IRQ'), ('POL', 'BLR'), ('POL', 'LIT'), ('POL', 'PRS'), ('POL', 'UKR'), ('PRC', 'BAN'), ('PRC', 'BRM'), ('PRC', 'CAM'), ('PRC', 'DPR'), ('PRC', 'HOK'), ('PRC', 'INS'), ('PRC', 'JAP'), ('PRC', 'KAZ'), ('PRC', 'LAO'), ('PRC', 'MAL'), ('PRC', 'MON'), ('PRC', 'PAK'), ('PRC', 'PHI'), ('PRC', 'RAJ'), ('PRC', 'RYU'), ('PRC', 'SHN'), ('PRC', 'SIA'), ('PRC', 'VIN'), ('RAJ', 'AFG'), ('RAJ', 'BRM'), ('RAJ', 'TIB'), ('ROM', 'BUL'), ('ROM', 'CRM'), ('SAF', 'ANG'), ('SAF', 'MZB'), ('SAF', 'ZAM'), ('SAF', 'ZIM'), ('SAU', 'IRQ'), ('SAU', 'JOR'), ('SAU', 'KUW'), ('SAU', 'OMA'), ('SAU', 'YEM'), ('SIA', 'BRM'), ('SIA', 'CAM'), ('SIA', 'LAO'), ('SIA', 'MAL'), ('SIA', 'SHN'), ('SOV', 'AFG'), ('SOV', 'AUS'), ('SOV', 'AZS'), ('SOV', 'DEN'), ('SOV', 'FIN'), ('SOV', 'GRE'), ('SOV', 'HOK'), ('SOV', 'IRQ'), ('SOV', 'JAP'), ('SOV', 'KHU'), ('SOV', 'KUR'), ('SOV', 'MAN'), ('SOV', 'MON'), ('SOV', 'NOR'), ('SOV', 'PAK'), ('SOV', 'PER'), ('SOV', 'PRC'), ('SOV', 'RAJ'), ('SOV', 'SUI'), ('SOV', 'SWE'), ('SOV', 'SYR'), ('SOV', 'TIB'), ('SOV', 'TUR'), ('SOV', 'XIJ'), ('SPA', 'BOL'), ('SPA', 'BRA'), ('SPA', 'CHL'), ('SPA', 'COL'), ('SPA', 'DOM'), ('SPA', 'ECU'), ('SPA', 'EQG'), ('SPA', 'PAN'), ('SPA', 'PAR'), ('SPA', 'PHI'), ('SPA', 'POR'), ('SPA', 'RIF'), ('SPA', 'URG'), ('SPA', 'VEN'), ('SWE', 'DEN'), ('SWE', 'EST'), ('SWE', 'FIN'), ('SWE', 'LAT'), ('SWE', 'NOR'), ('TUR', 'AZR'), ('TUR', 'AZS'), ('TUR', 'BUL'), ('TUR', 'CRM'), ('TUR', 'CYP'), ('TUR', 'EGY'), ('TUR', 'GRE'), ('TUR', 'IRQ'), ('TUR', 'SYR'), ('USA', 'BRA'), ('USA', 'BWI'), ('USA', 'CAN'), ('USA', 'COL'), ('USA', 'CUB'), ('USA', 'DOM'), ('USA', 'FRA'), ('USA', 'FSM'), ('USA', 'GRL'), ('USA', 'GUY'), ('USA', 'HAI'), ('USA', 'HOK'), ('USA', 'ICE'), ('USA', 'ITA'), ('USA', 'LIB'), ('USA', 'MEX'), ('USA', 'MHL'), ('USA', 'MRI'), ('USA', 'NAU'), ('USA', 'PAN'), ('USA', 'SAM'), ('USA', 'VEN'), ('USA', 'VNS'), ('USA', 'WGR'), ('YUG', 'ALB'), ('YUG', 'BUL'), ('YUG', 'GRE'), ('YUG', 'TRS')]
+PROMOTE_MACRO = set(map(tuple, PROMOTE_MACRO))
+
 TIER_EFFECT = {
     "macro": "DHGE_v410_grant_macro_security_force_effect",
     "regional": "DHGE_v410_grant_regional_security_force_effect",
@@ -1089,7 +1094,14 @@ def emit_bespoke_decision(
             "\t\t\tmodifier = { factor = 0 NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = GRANULAR_BALKANIZE } } }",
             "\t\t}",
         ]
-    else:  # macro
+    elif ai_mode == "historical":
+        lines += [
+            "\t\tai_will_do = {",
+            "\t\t\tfactor = 65",
+            "\t\t\tmodifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }",
+            "\t\t}",
+        ]
+    else:  # macro (active in AUTO_RELEASE and GRANULAR_BALKANIZE)
         lines += [
             "\t\tai_will_do = {",
             "\t\t\tfactor = 45",
@@ -1144,6 +1156,7 @@ def emit_bespoke_decision(
 
     lines += [
         f"\t\t\t\t\tset_cosmetic_tag = {cosmetic_tag}",
+        *(["\t\t\t\t\tif = { limit = { has_character = DHGE_v420_BLR_Wilhelm_Kube } promote_character = { character = DHGE_v420_BLR_Wilhelm_Kube ideology = fascism } }"] if (overlord == "GER" and tag == "BLR") else []),
         f"\t\t\t\t\t{TIER_EFFECT[tier]} = yes",
         "\t\t\t\t}",
         f"\t\t\t\tgive_military_access = {tag}",
@@ -1391,6 +1404,11 @@ def main() -> int:
         assert overlord in real_set, f"Invalid overlord {overlord}"
         for row in entries:
             tag, slug, en_name, cn_name, autonomy, tier, ai_mode, group, cap_ov, extra_st, core_src = row
+            if (overlord, tag) in PROMOTE_HIST:
+                ai_mode = "historical"
+            elif (overlord, tag) in PROMOTE_MACRO and ai_mode == "granular":
+                ai_mode = "macro"
+
             assert tag in real_set, f"{overlord}: unknown target tag {tag}"
             assert tag != overlord, f"{overlord}: cannot puppet self"
             if (overlord, tag) in seen_pairs:
@@ -1554,28 +1572,30 @@ def main() -> int:
         "\t\tvisible = {\n"
         "\t\t\tis_subject = no\n"
         "\t\t\thas_civil_war = no\n"
-        "\t\t\tany_subject_country = { has_country_flag = DHGE_managed_puppet }\n"
-        "\t\t\tany_controlled_state = { NOT = { is_core_of = ROOT } NOT = { is_claimed_by = ROOT } }\n"
+        "\t\t\tany_subject_country = { has_country_flag = DHGE_managed_puppet NOT = { has_country_flag = DHGE_v420_starting_subject } }\n"
+        "\t\t\tany_controlled_state = { NOT = { is_core_of = ROOT } NOT = { is_claimed_by = ROOT } NOT = { has_state_flag = DHGE_start_owner_@ROOT } }\n"
         "\t\t}\n"
         "\t\tavailable = {\n"
         "\t\t\tis_subject = no\n"
-        "\t\t\tany_subject_country = { has_country_flag = DHGE_managed_puppet }\n"
+        "\t\t\tany_subject_country = { has_country_flag = DHGE_managed_puppet NOT = { has_country_flag = DHGE_v420_starting_subject } }\n"
         "\t\t}\n"
         "\t\tcost = 0\n"
         "\t\tdays_re_enable = 60\n"
         "\t\tai_will_do = {\n"
         "\t\t\tfactor = 25\n"
         "\t\t\tmodifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }\n"
+        "\t\t\tmodifier = { factor = 0 NOT = { has_country_flag = DHGE_v420_global_ho_ready } }\n"
         "\t\t}\n"
         "\t\tcomplete_effect = {\n"
         "\t\t\tset_temp_variable = { DHGE_gho_cnt = 0 }\n"
         "\t\t\tevery_subject_country = {\n"
-        "\t\t\t\tlimit = { has_country_flag = DHGE_managed_puppet }\n"
+        "\t\t\t\tlimit = { has_country_flag = DHGE_managed_puppet NOT = { has_country_flag = DHGE_v420_starting_subject } }\n"
         "\t\t\t\tevery_state = {\n"
         "\t\t\t\t\tlimit = {\n"
         "\t\t\t\t\t\tOR = { is_controlled_by = ROOT is_owned_by = ROOT }\n"
         "\t\t\t\t\t\tNOT = { is_core_of = ROOT }\n"
         "\t\t\t\t\t\tNOT = { is_claimed_by = ROOT }\n"
+        "\t\t\t\t\t\tNOT = { has_state_flag = DHGE_start_owner_@ROOT }\n"
         "\t\t\t\t\t\tOR = { is_core_of = PREV is_claimed_by = PREV }\n"
         "\t\t\t\t\t}\n"
         "\t\t\t\t\tadd_to_temp_variable = { DHGE_gho_cnt = 1 }\n"
@@ -1583,6 +1603,7 @@ def main() -> int:
         "\t\t\t\t\telse = { add_contested_owner = PREV set_state_controller_to = PREV }\n"
         "\t\t\t\t}\n"
         "\t\t\t}\n"
+        "\t\t\tclr_country_flag = DHGE_v420_global_ho_ready\n"
         "\t\t\tif = {\n"
         "\t\t\t\tlimit = { check_variable = { DHGE_gho_cnt > 0 } }\n"
         '\t\t\t\tlog = "DHGE_GLOBAL_PUPPET_HANDOVER overlord=[ROOT.GetTag] states=[?DHGE_gho_cnt|0] date=[GetDateText]"\n'
@@ -1729,7 +1750,7 @@ def main() -> int:
     )
 
     reg_obj = {
-        "version": "4.1.0",
+        "version": "4.2.0",
         "stats": {
             "total_static_tags": data["total_tags"],
             "real_static_tags": len(data["real_tags"]),

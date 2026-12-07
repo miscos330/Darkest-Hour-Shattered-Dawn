@@ -1,11 +1,60 @@
-# Darkest Hour: Shattered Dawn (v4.0.3) — Axis Puppet AI Safety Net, Anti-Collab CHI, AOI Return & Diagnostics
-# Strict HOI4 1.20 syntax: NO >=/<=, NO on_daily, NO meta_trigger, 5 DH ideologies only.
+# Darkest Hour: Shattered Dawn (v4.2.0) — Puppet Lifecycle, Starting-Owner Guard, Anti-Collab CHI, AOI Return & Diagnostics
+# Strict HOI4 1.20 syntax: NO >=/<=, NO on_daily, NO meta_trigger, 5 DH ideologies only, uppercase DHGE_ vars.
 
 on_actions = {
+	on_startup = {
+		effect = {
+			# P1-5: Mark all 1933 starting owned states + starting subjects so handover decisions never touch homeland holdings
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v420_start_owners_marked } }
+				set_global_flag = DHGE_v420_start_owners_marked
+				every_country = {
+					limit = { exists = yes }
+					if = {
+						limit = { is_subject = yes }
+						set_country_flag = DHGE_v420_starting_subject
+					}
+					every_owned_state = {
+						set_state_flag = DHGE_start_owner_@PREV
+					}
+				}
+				# Art-Batch B: Promote verified historical characters safely on respective tags (recruited in history/countries via Patch 94)
+				LEB = {
+					if = {
+						limit = { is_subject_of = FRA has_character = DHGE_v420_LEB_Henri_Ponsot }
+						promote_character = { character = DHGE_v420_LEB_Henri_Ponsot ideology = league_of_nations_administration }
+						promote_character = { character = DHGE_v420_LEB_Henri_Ponsot ideology = social_liberalism }
+					}
+				}
+				DJI = {
+					if = {
+						limit = { is_subject_of = FRA has_character = DHGE_v420_DJI_Chapon_Baissac }
+						promote_character = { character = DHGE_v420_DJI_Chapon_Baissac ideology = colonial_administration }
+						promote_character = { character = DHGE_v420_DJI_Chapon_Baissac ideology = social_liberalism }
+					}
+				}
+			}
+		}
+	}
+
 	on_subject_free = {
 		effect = {
 			if = {
-				limit = { original_tag = DEN has_cosmetic_tag = DHGE_GER_DEN_PROT }
+				limit = {
+					OR = {
+						has_cosmetic_tag = DHGE_GER_DEN_PROT
+						has_cosmetic_tag = ALG_HCFA
+						has_cosmetic_tag = DHGE_SYR_FRA
+						has_cosmetic_tag = DHGE_TUN_FRA
+						has_cosmetic_tag = DHGE_MOR_FRA
+						has_cosmetic_tag = DHGE_EGY_ENG
+						has_cosmetic_tag = TWG_GOVGEN
+						has_cosmetic_tag = DHGE_PHI_USA
+						has_cosmetic_tag = DHGE_ZNB_ENG
+						has_cosmetic_tag = DHGE_QAT_ENG
+						has_cosmetic_tag = DHGE_GRL_DEN
+					}
+				}
 				drop_cosmetic_tag = yes
 			}
 		}
@@ -68,20 +117,40 @@ on_actions = {
 				DHGE_v403_tag_legacy_axis_puppets_effect = yes
 			}
 
-			# 1b. [v4.1.0] Tag managed puppets for ALL overlords so unified 1-click handover works globally
+			# 1b. [v4.2.0 P1-5] Tag ONLY newly released/post-1933 subjects & refresh DHGE_v420_global_ho_ready safely
 			if = {
 				limit = {
 					is_subject = no
 					has_civil_war = no
 					num_subjects > 0
 				}
+				clr_country_flag = DHGE_v420_global_ho_ready
 				every_subject_country = {
-					limit = { NOT = { has_country_flag = DHGE_managed_puppet } }
+					limit = {
+						NOT = { has_country_flag = DHGE_v420_starting_subject }
+						NOT = { has_country_flag = DHGE_managed_puppet }
+					}
 					set_country_flag = DHGE_managed_puppet
+				}
+				every_subject_country = {
+					limit = {
+						has_country_flag = DHGE_managed_puppet
+						NOT = { has_country_flag = DHGE_v420_starting_subject }
+					}
+					if = {
+						limit = {
+							any_state = {
+								OR = { is_core_of = PREV is_claimed_by = PREV }
+								OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+								NOT = { is_core_of = ROOT is_claimed_by = ROOT has_state_flag = DHGE_start_owner_@ROOT }
+							}
+						}
+						ROOT = { set_country_flag = DHGE_v420_global_ho_ready }
+					}
 				}
 			}
 
-			# 2. Japan monthly puppet safeguard, China partition, SEA/India 60-day fallback & quarterly diag
+			# 2. Japan monthly puppet safeguard, China partition, SEA/India 60-day fallback & safe quarterly diag
 			if = {
 				limit = { tag = JAP exists = yes is_subject = no }
 				DHGE_v403_chi_anticollab_guard_effect = yes
@@ -110,7 +179,7 @@ on_actions = {
 					# 60-day fallback for JMA/JBO/INS/AHD/JNG & ongoing state handovers
 					DHGE_v403_jap_sea_india_fallback_effect = yes
 				}
-				# Quarterly JAP puppet diagnostic telemetry
+				# Quarterly JAP puppet diagnostic telemetry (safe numeric counts, zero invalid Overlord text lookups!)
 				if = {
 					limit = { NOT = { has_global_flag = DHGE_v403_pup_diag_cd } }
 					set_global_flag = { flag = DHGE_v403_pup_diag_cd value = 1 days = 88 }
@@ -119,7 +188,17 @@ on_actions = {
 						limit = { NOT = { is_core_of = JAP } NOT = { state = 524 state = 745 state = 1526 } }
 						add_to_temp_variable = { DHGE_jap_nc_own = 1 }
 					}
-					log = "DHGE_AXIS_PUPPET_DIAG tag=JAP date=[GetDateText] pp=[?JAP.political_power|0] noncore_own=[?DHGE_jap_nc_own|0] wjw=[WJW.Overlord.GetTag] ncg=[NCG.Overlord.GetTag] jma=[JMA.Overlord.GetTag] jbo=[JBO.Overlord.GetTag] ins=[INS.Overlord.GetTag] ahd=[AHD.Overlord.GetTag] jng=[JNG.Overlord.GetTag] brc=[BRC.Overlord.GetTag] phc=[PHC.Overlord.GetTag] scp=[SCP.Overlord.GetTag] yun=[YUN.Overlord.GetTag] gsu=[GSU.Overlord.GetTag] xij=[XIJ.Overlord.GetTag] chi_ovl=[CHI.Overlord.GetTag]"
+					set_temp_variable = { DHGE_jap_pup_cnt = 0 }
+					every_subject_country = {
+						limit = { has_country_flag = DHGE_managed_puppet }
+						add_to_temp_variable = { DHGE_jap_pup_cnt = 1 }
+					}
+					set_temp_variable = { DHGE_v420_ai_zero_hint = 0 }
+					if = {
+						limit = { NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = GRANULAR_BALKANIZE } } }
+						set_temp_variable = { DHGE_v420_ai_zero_hint = 1 }
+					}
+					log = "DHGE_AXIS_PUPPET_DIAG tag=JAP date=[GetDateText] pp=[?JAP.political_power|0] noncore_own=[?DHGE_jap_nc_own|0] subjects=[?DHGE_jap_pup_cnt|0] macro_only=[?DHGE_v420_ai_zero_hint|0]"
 				}
 			}
 

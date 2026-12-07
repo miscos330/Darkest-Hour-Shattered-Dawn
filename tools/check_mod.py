@@ -958,6 +958,13 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             # v3.0.1: 14 user-requested colonial variant flags (0/42 exist in base DH v202_raw)
             "dji_fra", "eri_ita", "mad_fra", "mzb_por", "nam_saf", "nga_eng", "pal_eng",
             "png_ast", "rif_spa", "sli_eng", "som_ita", "sud_eng", "swz_eng", "tzn_eng",
+            # v4.2.0: Art-Batch A/B + colonial/SSR non-dhge flag stems
+            "brm_eng", "oma_eng", "sov_konr", "rnr_quisling", "gre_ger", "mnt_ger",
+            "alb_ger", "bcr_ger", "konr", "mal_jap",
+            "blr_sov_ssr_communist", "uzb_sov_ssr_communist", "kaz_sov_ssr_communist",
+            "geo_sov_ssr_communist", "azr_sov_ssr_communist", "mol_sov_ssr_communist",
+            "kyr_sov_ssr_communist", "taj_sov_ssr_communist", "arm_sov_ssr_communist",
+            "tms_sov_ssr_communist", "est_sov_ssr_communist", "krl_sov_ssr_communist",
         ):
             return True
         if any(stem.startswith(f"{t}_") for t in overlay_tags_lower):
@@ -973,6 +980,14 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             "rif_luciano_lopez_ferrer",
             "rif_juan_moles",
             "aof_jules_brevie",
+            # v4.2.0: Art-Batch A (6) & B (14) verified PD historical portraits
+            "aef_raphael_antonetti", "alb_ibrahim_bicakciu", "alb_mustafa_merlika_kruja",
+            "alb_rexhep_mitrovica", "blr_wilhelm_kube", "dji_chapon_baissac",
+            "foz_marie_pierre_koenig", "gsu_shao_lizi", "kor_song_jin_woo",
+            "leb_charles_debbas", "leb_damien_de_martel", "leb_henri_ponsot",
+            "n4a_ye_ting", "nga_bernard_bourdillon", "nsg_xia_gong",
+            "nyo_hisao_hayashi", "pal_harold_macmichael", "phc_jorge_b_vargas",
+            "scg_yu_pinqing", "som_maurizio_rava",
         ):
             return True
     return False
@@ -2425,7 +2440,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.0(?:\.\d+)?\b|\bv4\.1(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.[01](?:\.\d+)?\b|\bv4\.2(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -3563,6 +3578,7 @@ def check_mod(
     errors.extend(check_override_focus_id_xref_guard(mod_dir))
     errors.extend(check_advisor_slot_and_deactivate_guard(mod_dir))
     errors.extend(check_puppet_conflict_guard(mod_dir))
+    errors.extend(check_cosmetic_flag_guard(mod_dir, dh_dir=dh_dir))
 
     return {
         "ok": len(errors) == 0,
@@ -4302,6 +4318,78 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
         utxt = univ_fp.read_text(encoding="utf-8-sig", errors="replace")
         if re.search(r"^\s*days_re_enable\s*=\s*180\b", utxt, re.M):
             errors.append("[puppet-conflict-guard] common/decisions/DHGE_v410_universal_puppets.txt: days_re_enable = 180 regression")
+    return errors
+
+
+def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list[str]:
+    """[cosmetic-flag-guard] Ensure every active set_cosmetic_tag target in mod/common and mod/events has large/medium/small TGA flags."""
+    errors: list[str] = []
+    if dh_dir is not None and not dh_dir.is_dir() and dh_dir == DEFAULT_DH_DIR and DEFAULT_STANDALONE_BASE_DIR.is_dir():
+        dh_dir = DEFAULT_STANDALONE_BASE_DIR
+
+    refs: dict[str, str] = {}
+
+    def _walk(nodes: list, rel: str) -> None:
+        for n in nodes:
+            key = str(n.key or "")
+            val = n.value
+            if isinstance(val, list):
+                ch = children_of(n)
+                disabled = False
+                for c in ch:
+                    if str(c.key or "") == "allowed" and isinstance(c.value, list):
+                        if any(
+                            str(ac.key or "") == "always" and str(ac.value or "").strip('"') == "no"
+                            for ac in children_of(c)
+                        ):
+                            disabled = True
+                            break
+                if disabled:
+                    continue
+                _walk(ch, rel)
+            elif key == "set_cosmetic_tag":
+                ctag = str(val or "").strip('"').strip()
+                if not ctag or "@" in ctag or "[" in ctag or "$" in ctag or ctag in ("PREV", "ROOT", "FROM", "THIS"):
+                    continue
+                refs.setdefault(ctag, f"{rel}:{n.line}")
+
+    for sub in ("common", "events"):
+        sdir = mod_dir / sub
+        if not sdir.is_dir():
+            continue
+        for fp in sorted(sdir.rglob("*.txt")):
+            rel = rel_posix(fp, mod_dir)
+            _walk(parse_file(fp), rel)
+
+    flag_roots: list[Path] = []
+    for root in (mod_dir, dh_dir):
+        if root is not None and (root / "gfx" / "flags").is_dir():
+            flag_roots.append(root / "gfx" / "flags")
+    if not flag_roots:
+        return errors
+
+    _base_dh_name_only_ctags = frozenset(
+        {"AJC_BPA", "GER_GREATER_KAISERREICH", "GRE_Monarchy", "NBH", "THA"}
+    )
+    for ctag, ref in sorted(refs.items()):
+        if ctag in _base_dh_name_only_ctags:
+            continue
+        missing_sizes: list[str] = []
+        for sz in ("", "medium", "small"):
+            found = False
+            for froot in flag_roots:
+                sdir = froot / sz if sz else froot
+                if not sdir.is_dir():
+                    continue
+                if (sdir / f"{ctag}.tga").is_file() or any(sdir.glob(f"{ctag}_*.tga")):
+                    found = True
+                    break
+            if not found:
+                missing_sizes.append(sz or "large")
+        if missing_sizes:
+            errors.append(
+                f"[cosmetic-flag-guard] {ref}: cosmetic tag '{ctag}' missing flag size(s): {','.join(missing_sizes)}"
+            )
     return errors
 
 

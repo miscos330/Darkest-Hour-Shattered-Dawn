@@ -1613,19 +1613,44 @@ on_actions = {
 							swap_ideas = { remove_idea = three_year_service add_idea = law_service_by_requirement }
 							log = "DHGE_GER_HIST_LAW law=law_service_by_requirement date=[GetDateText] mp_k=[?manpower_k|1]"
 						}
-						# v4.0.3 Condition-driven Total Mobilisation (no fixed date, no Day-1 Barbarossa auto-trigger; requires real war strain)
+						# v4.2.0 (P2-8): Strict war-strain Total Mobilisation (never on Day-1 Barbarossa!)
 						if = {
 							limit = {
 								has_idea = law_war_economy
 								OR = {
-									surrender_progress > 0.05
-									AND = { has_war_with = SOV has_war_with = ENG has_war_with = USA enemies_strength_ratio > 0.90 }
-									AND = { has_war_with = SOV OR = { has_manpower < 700000 enemies_strength_ratio > 1.10 } }
-									AND = { has_war_with = USA has_war_with = ENG enemies_strength_ratio > 0.95 }
+									surrender_progress > 0.08
+									AND = { has_war_with = SOV has_manpower < 400000 }
+									AND = { has_war_with = SOV has_war_with = ENG has_war_with = USA enemies_strength_ratio > 1.55 NOT = { 219 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } } } }
+									AND = { has_war_with = USA has_war_with = ENG enemies_strength_ratio > 1.65 }
 								}
 							}
 							swap_ideas = { remove_idea = law_war_economy add_idea = law_total_mobilisation }
 							log = "DHGE_GER_HIST_LAW law=law_total_mobilisation date=[GetDateText] mp_k=[?manpower_k|1]"
+						}
+
+						# v4.2.0 (P2-3): Prevent DEN AI independence rebellion before 1945 & trigger Operation Safari on schedule
+						if = {
+							limit = {
+								DEN = {
+									exists = yes
+									is_ai = yes
+									is_subject_of = GER
+									date < 1945.1.1
+								}
+							}
+							DEN = {
+								set_rule = { can_not_declare_war = yes can_decline_call_to_war = yes }
+							}
+							if = {
+								limit = {
+									NOT = { has_global_flag = DHGE_operation_safari_triggered }
+									has_government = fascist
+									date > 1943.8.28
+								}
+								set_global_flag = DHGE_operation_safari_triggered
+								country_event = { id = DHGE_v301_eu.6 }
+								log = "DHGE_EXPLOIT action=operation_safari actor=GER target=DEN source=ai_monthly date=[GetDateText]"
+							}
 						}
 						if = {
 							limit = {

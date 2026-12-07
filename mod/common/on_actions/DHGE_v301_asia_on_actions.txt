@@ -120,6 +120,71 @@ on_actions = {
 				}
 			}
 
+			# P1-3 (v4.2.0): Universal Axis Internal Fratricide Safety Net (GER faction / GER subjects / Tripartite BUL/HUN/ROM/FIN AI <-> AI)
+			if = {
+				limit = {
+					date < 1946.1.1
+					NOT = { has_global_flag = DHGE_act2_active }
+					ROOT = {
+						is_ai = yes
+						NOT = { is_in_faction_with = ENG is_in_faction_with = USA is_in_faction_with = SOV }
+						OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER has_country_flag = DHGE_tripartite_pact_member }
+					}
+					FROM = {
+						is_ai = yes
+						NOT = { is_in_faction_with = ENG is_in_faction_with = USA is_in_faction_with = SOV }
+						OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER has_country_flag = DHGE_tripartite_pact_member }
+					}
+					ROOT = { has_war_with = FROM }
+				}
+				ROOT = { white_peace = FROM }
+				log = "DHGE_AXIS_FRATRICIDE_FIXED a=[ROOT.GetTag] b=[FROM.GetTag] source=on_war_relation_added date=[GetDateText]"
+			}
+
+			# P1-4 (v4.2.0): JAP <-> SOV Early-War Safety Net & Diagnostic (prevents Italian Armistice from dragging JAP camp vs SOV)
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							ROOT = { OR = { original_tag = JAP is_in_faction_with = JAP is_subject_of = JAP } }
+							FROM = { OR = { original_tag = SOV is_in_faction_with = SOV is_subject_of = SOV } }
+						}
+						AND = {
+							FROM = { OR = { original_tag = JAP is_in_faction_with = JAP is_subject_of = JAP } }
+							ROOT = { OR = { original_tag = SOV is_in_faction_with = SOV is_subject_of = SOV } }
+						}
+					}
+				}
+				log = "DHGE_JAP_SOV_WAR_DIAG root=[ROOT.GetTag] from=[FROM.GetTag] date=[GetDateText]"
+				if = {
+					limit = {
+						date < 1945.8.1
+						NOT = { has_global_flag = DHGE_act2_active }
+						NOT = { has_global_flag = DHGE_jap_sov_intentional_war }
+						JAP = { is_ai = yes NOT = { is_in_faction_with = GER } }
+						SOV = { is_ai = yes NOT = { has_completed_focus = DHGE_SOV_operation_august_storm } }
+					}
+					every_country = {
+						limit = {
+							is_ai = yes
+							OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
+						}
+						every_enemy_country = {
+							limit = {
+								is_ai = yes
+								OR = { original_tag = SOV is_subject_of = SOV is_in_faction_with = SOV }
+							}
+							white_peace = PREV
+						}
+					}
+					if = {
+						limit = { NOT = { has_global_flag = DHGE_v420_jap_sov_net_cd } }
+						set_global_flag = { flag = DHGE_v420_jap_sov_net_cd value = 1 days = 2 }
+						log = "DHGE_JAP_SOV_EARLY_WAR_FIXED source=on_war_relation_added date=[GetDateText]"
+					}
+				}
+			}
+
 			# v3.0.4: NYO forced puppet white_peace removed per user directive (keep mutual military access with JAP).
 			if = {
 				limit = {
@@ -467,12 +532,12 @@ on_actions = {
 							NOT = { ITA = { is_ai = no } }
 							OR = {
 								AND = { GER = { is_ai = yes exists = yes } JAP = { has_war_with = GER } }
-								AND = { ITA = { is_ai = yes exists = yes } JAP = { has_war_with = ITA } }
-								AND = { VIN = { is_ai = yes is_subject_of = JAP } OR = { VIN = { has_war_with = GER } VIN = { has_war_with = ITA } } }
+								AND = { ITA = { is_ai = yes exists = yes is_in_faction_with = GER NOT = { is_in_faction_with = ENG is_in_faction_with = USA } } JAP = { has_war_with = ITA } }
+								AND = { VIN = { is_ai = yes is_subject_of = JAP } OR = { VIN = { has_war_with = GER } AND = { VIN = { has_war_with = ITA } ITA = { is_in_faction_with = GER } } } }
 							}
 						}
 						if = { limit = { JAP = { has_war_with = GER } } JAP = { white_peace = GER } }
-						if = { limit = { JAP = { has_war_with = ITA } } JAP = { white_peace = ITA } }
+						if = { limit = { ITA = { is_in_faction_with = GER NOT = { is_in_faction_with = ENG is_in_faction_with = USA } } JAP = { has_war_with = ITA } } JAP = { white_peace = ITA } }
 						every_country = {
 							limit = {
 								is_ai = yes
@@ -483,23 +548,71 @@ on_actions = {
 								}
 							}
 							if = { limit = { has_war_with = GER } white_peace = GER }
-							if = { limit = { has_war_with = ITA } white_peace = ITA }
+							if = { limit = { ITA = { is_in_faction_with = GER NOT = { is_in_faction_with = ENG is_in_faction_with = USA } } has_war_with = ITA } white_peace = ITA }
 							every_enemy_country = {
 								limit = {
 									is_ai = yes
 									OR = {
 										original_tag = GER
-										original_tag = ITA
+										AND = { original_tag = ITA ITA = { is_in_faction_with = GER } }
 										is_subject_of = GER
 										is_in_faction_with = GER
-										is_subject_of = ITA
-										is_in_faction_with = ITA
+										AND = { is_subject_of = ITA ITA = { is_in_faction_with = GER } }
 									}
+									NOT = { is_in_faction_with = ENG is_in_faction_with = USA }
 								}
 								white_peace = PREV
 							}
 						}
 						log = "DHGE_JAP_GER_FRATRICIDE_FIXED source=on_monthly date=[GetDateText]"
+					}
+
+					# 0b. P1-3 + P1-4 Monthly Safety Nets (Axis Internal Fratricide + JAP-SOV Early War)
+					if = {
+						limit = {
+							date < 1945.8.1
+							NOT = { has_global_flag = DHGE_act2_active }
+							NOT = { has_global_flag = DHGE_jap_sov_intentional_war }
+							JAP = { exists = yes is_ai = yes NOT = { is_in_faction_with = GER } has_war_with = SOV }
+							SOV = { exists = yes is_ai = yes NOT = { has_completed_focus = DHGE_SOV_operation_august_storm } }
+						}
+						every_country = {
+							limit = {
+								is_ai = yes
+								OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
+							}
+							every_enemy_country = {
+								limit = {
+									is_ai = yes
+									OR = { original_tag = SOV is_subject_of = SOV is_in_faction_with = SOV }
+								}
+								white_peace = PREV
+							}
+						}
+						log = "DHGE_JAP_SOV_EARLY_WAR_FIXED source=on_monthly date=[GetDateText]"
+					}
+					if = {
+						limit = {
+							date < 1946.1.1
+							NOT = { has_global_flag = DHGE_act2_active }
+							GER = { exists = yes is_ai = yes }
+						}
+						every_country = {
+							limit = {
+								is_ai = yes
+								NOT = { is_in_faction_with = ENG is_in_faction_with = USA is_in_faction_with = SOV }
+								OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER has_country_flag = DHGE_tripartite_pact_member }
+							}
+							every_enemy_country = {
+								limit = {
+									is_ai = yes
+									NOT = { is_in_faction_with = ENG is_in_faction_with = USA is_in_faction_with = SOV }
+									OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER has_country_flag = DHGE_tripartite_pact_member }
+								}
+								white_peace = PREV
+								log = "DHGE_AXIS_FRATRICIDE_FIXED a=[THIS.GetTag] b=[PREV.GetTag] source=on_monthly date=[GetDateText]"
+							}
+						}
 					}
 
 					#######################################

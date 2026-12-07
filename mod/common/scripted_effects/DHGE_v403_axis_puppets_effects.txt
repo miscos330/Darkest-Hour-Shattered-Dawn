@@ -470,20 +470,30 @@ DHGE_v403_ger_rk_fallback_effect = {
 		}
 		else = { set_country_flag = { flag = DHGE_v403_hold_ger_rnr value = 1 days = 120 } }
 	}
-	# RND (Netherlands 7)
+	# RND (Netherlands 7 / Brabant 35 / Friesland 36 multi-anchor fallback)
 	if = {
-		limit = { NOT = { country_exists = RND } 7 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } }
+		limit = {
+			NOT = { country_exists = RND }
+			OR = {
+				7 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } }
+				35 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } }
+				36 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } }
+			}
+		}
 		if = {
 			limit = { has_country_flag = DHGE_v403_hold_ger_rnd }
 			clr_country_flag = DHGE_v403_hold_ger_rnd
-			7 = { add_core_of = RND } RND = { transfer_state = 7 set_capital = { state = 7 } set_country_flag = DHGE_v401_axis_puppet }
-			every_state = { limit = { NOT = { state = 7 is_core_of = GER is_claimed_by = GER } OR = { is_controlled_by = GER is_owned_by = GER } is_core_of = HOL } add_claim_by = RND if = { limit = { is_owned_by = GER } transfer_state_to = RND } else = { add_contested_owner = RND set_state_controller_to = RND } }
+			if = { limit = { 7 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } } 7 = { add_core_of = RND } RND = { transfer_state = 7 set_capital = { state = 7 } } }
+			else_if = { limit = { 35 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } } 35 = { add_core_of = RND } RND = { transfer_state = 35 set_capital = { state = 35 } } }
+			else_if = { limit = { 36 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } } 36 = { add_core_of = RND } RND = { transfer_state = 36 set_capital = { state = 36 } } }
+			RND = { set_country_flag = DHGE_v401_axis_puppet }
+			every_state = { limit = { NOT = { is_core_of = GER is_claimed_by = GER is_owned_by = RND } OR = { is_controlled_by = GER is_owned_by = GER } is_core_of = HOL } add_claim_by = RND if = { limit = { is_owned_by = GER } transfer_state_to = RND } else = { add_contested_owner = RND set_state_controller_to = RND } }
 			set_autonomy = { target = RND autonomy_state = AUTONOMY_Reichskommissariat end_wars = no }
 			RND = { set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
 			give_military_access = RND RND = { give_military_access = GER }
-			log = "DHGE_AXIS_PUPPET_CREATED overlord=GER tag=RND slug=rnd cap=7 autonomy=AUTONOMY_Reichskommissariat source=ai_fallback date=[GetDateText]"
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=GER tag=RND slug=rnd cap=[RND.Capital.GetName] autonomy=AUTONOMY_Reichskommissariat source=ai_fallback date=[GetDateText]"
 		}
-		else = { set_country_flag = { flag = DHGE_v403_hold_ger_rnd value = 1 days = 120 } }
+		else = { set_country_flag = { flag = DHGE_v403_hold_ger_rnd value = 1 days = 60 } }
 	}
 	# RBF (Belgium-Northern France 6)
 	if = {

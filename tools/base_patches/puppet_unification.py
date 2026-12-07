@@ -64,6 +64,28 @@ _P90_SOV_MARKER = "# [v4.1.0 Patch 90] prefer static POL/KUR/AZS before dynamic 
 
 # Patch 91: Tag Allied/UN decolonization with DHGE_colony_freed_by_allies
 _P91_MARKER = "# [v4.1.0 Patch 91] mark decolonized tags as freed"
+_P92_MARKER = "# [v4.2.0 Patch 92] guard AI Medium Tank Division spawn with Light/Inf fallback"
+_P93_MARKER = "# [v4.2.0 Patch 93] wire Art-Batch B portrait for KOR_Song_Jin_woo"
+_P94_MARKER = "# [v4.2.0 Patch 94] recruit Art-Batch B historical characters"
+
+_P94_RECRUIT_MAP: dict[str, tuple[str, ...]] = {
+    "history/countries/LEB - Lebanon.txt": (
+        "DHGE_v420_LEB_Henri_Ponsot",
+        "DHGE_v420_LEB_Damien_de_Martel",
+        "DHGE_v420_LEB_Charles_Debbas",
+    ),
+    "history/countries/DJI - Djibouti.txt": (
+        "DHGE_v420_DJI_Chapon_Baissac",
+    ),
+    "history/countries/ALB - Albania.txt": (
+        "DHGE_v420_ALB_Rexhep_Mitrovica",
+        "DHGE_v420_ALB_Mustafa_Merlika_Kruja",
+        "DHGE_v420_ALB_Ibrahim_Bicakciu",
+    ),
+    "history/countries/BLR - Belarus.txt": (
+        "DHGE_v420_BLR_Wilhelm_Kube",
+    ),
+}
 
 
 def _inject_allowed_always_no(blk: str, marker: str) -> str:
@@ -246,6 +268,112 @@ def _patch_v410_decolonization_flags(out_mod: Path) -> int:
     return 1
 
 
+def _patch_v420_ai_tank_template_fallback(out_mod: Path) -> int:
+    """Patch 92: Guard AI Medium Tank Division spawns in events/_AI_Balancing.txt with Light Tank / Infantry fallbacks."""
+    fp = out_mod / "events/_AI_Balancing.txt"
+    if not fp.is_file():
+        return 0
+    txt, _, nl = _read_text_meta(fp)
+    if _P92_MARKER in txt:
+        return 0
+    needle = r'division_template = \"AI Medium Tank Division\"'
+    lit_needle = r'division_template = \"AI Light Tank Division\"'
+    inf_needle = r'division_template = \"AI Infantry Division\"'
+    lines = txt.splitlines()
+    out_lines: list[str] = []
+    i = 0
+    changed = 0
+    while i < len(lines):
+        ln = lines[i]
+        m = re.match(r"^([ \t]+)create_unit\s*=\s*\{\s*$", ln)
+        if m:
+            indent = m.group(1)
+            blk = [ln]
+            depth = ln.count("{") - ln.count("}")
+            i += 1
+            while i < len(lines) and depth > 0:
+                code = lines[i].split("#", 1)[0]
+                depth += code.count("{") - code.count("}")
+                blk.append(lines[i])
+                i += 1
+            btxt = "\n".join(blk)
+            if needle in btxt and _P92_MARKER not in btxt:
+                changed += 1
+                m_own = re.search(r"\bowner\s*=\s*([A-Z0-9_]{3}|ROOT|PREV|FROM)\b", btxt)
+                own_scope = m_own.group(1) if m_own else "ROOT"
+                med_ind = btxt
+                lit_ind = btxt.replace(needle, lit_needle)
+                inf_ind = btxt.replace(needle, inf_needle)
+                wrapped = (
+                    f"{indent}{_P92_MARKER}\n"
+                    f"{indent}if = {{\n"
+                    f'{indent}\tlimit = {{ {own_scope} = {{ has_template = "AI Medium Tank Division" }} }}\n'
+                    + "\n".join("\t" + x for x in med_ind.splitlines())
+                    + f"\n{indent}}}\n"
+                    f"{indent}else_if = {{\n"
+                    f'{indent}\tlimit = {{ {own_scope} = {{ has_template = "AI Light Tank Division" }} }}\n'
+                    + "\n".join("\t" + x for x in lit_ind.splitlines())
+                    + f"\n{indent}}}\n"
+                    f"{indent}else_if = {{\n"
+                    f'{indent}\tlimit = {{ {own_scope} = {{ has_template = "AI Infantry Division" }} }}\n'
+                    + "\n".join("\t" + x for x in inf_ind.splitlines())
+                    + f"\n{indent}}}"
+                )
+                out_lines.extend(wrapped.splitlines())
+            else:
+                out_lines.extend(blk)
+        else:
+            out_lines.append(ln)
+            i += 1
+    if not changed:
+        return 0
+    nt = nl.join(out_lines) + nl
+    assert _check_braces_balanced(nt), "[Patch 92] events/_AI_Balancing.txt unbalanced braces"
+    _write_text_meta(fp, nt, force_bom=False, nl=nl)
+    return 1
+
+
+def _patch_v420_kor_song_portrait(out_mod: Path) -> int:
+    """Patch 93: Wire Art-Batch B verified portrait onto base DH common/characters/KOR.txt (KOR_Song_Jin_woo)."""
+    fp = out_mod / "common/characters/KOR.txt"
+    if not fp.is_file():
+        return 0
+    txt, _, nl = _read_text_meta(fp)
+    if _P93_MARKER in txt:
+        return 0
+    def _rep_song(blk: str) -> str:
+        if "GFX_P_Vacant" not in blk:
+            return blk
+        return blk.replace('large = "GFX_P_Vacant"', f'large = "GFX_portrait_KOR_Song_Jin_woo" {_P93_MARKER}', 1)
+    nt = _patch_named_block(txt, r"^\tKOR_Song_Jin_woo\s*=\s*\{", _rep_song)
+    if nt == txt:
+        return 0
+    assert _check_braces_balanced(nt), "[Patch 93] common/characters/KOR.txt unbalanced braces"
+    _write_text_meta(fp, nt, force_bom=False, nl=nl)
+    return 1
+
+
+def _patch_v420_recruit_batch_b_chars(out_mod: Path) -> int:
+    """Patch 94: Recruit Art-Batch B historical characters in history/countries/*.txt."""
+    patched = 0
+    for rel, cids in _P94_RECRUIT_MAP.items():
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        txt, _, nl = _read_text_meta(fp)
+        if _P94_MARKER in txt:
+            continue
+        missing = [cid for cid in cids if not re.search(rf"\brecruit_character\s*=\s*{re.escape(cid)}\b", txt)]
+        if not missing:
+            continue
+        block = nl.join([_P94_MARKER, *[f"recruit_character = {cid}" for cid in missing]])
+        nt = txt.rstrip() + nl + nl + block + nl
+        assert _check_braces_balanced(nt), f"[Patch 94] {rel} unbalanced braces"
+        _write_text_meta(fp, nt, force_bom=False, nl=nl)
+        patched += 1
+    return patched
+
+
 def apply_puppet_unification_patches(out_mod: Path) -> int:
     total = 0
     total += _patch_disable_decision_list(out_mod, "common/decisions/JAP_decisions.txt", _P87_IDS, _P87_MARKER, "Patch 87")
@@ -255,6 +383,9 @@ def apply_puppet_unification_patches(out_mod: Path) -> int:
     total += _patch_v410_harmonize_eng_un(out_mod)
     total += _patch_v410_dynamic_event_guards(out_mod)
     total += _patch_v410_decolonization_flags(out_mod)
+    total += _patch_v420_ai_tank_template_fallback(out_mod)
+    total += _patch_v420_kor_song_portrait(out_mod)
+    total += _patch_v420_recruit_batch_b_chars(out_mod)
     return total
 
 
@@ -267,6 +398,21 @@ def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
     ita_fp = out_mod / "events/ITA_events.txt"
     if ita_fp.is_file() and _P90_ITA_MARKER not in _read_text_meta(ita_fp)[0]:
         errs.append("[Patch 90] ITA_events.txt missing static IGR/RBL guard on ITA_Invasion_of_Greece.4")
+    ai_fp = out_mod / "events/_AI_Balancing.txt"
+    if ai_fp.is_file() and _P92_MARKER not in _read_text_meta(ai_fp)[0]:
+        errs.append("[Patch 92] events/_AI_Balancing.txt missing AI Medium Tank Division fallback guard")
+    kor_fp = out_mod / "common/characters/KOR.txt"
+    if kor_fp.is_file() and _P93_MARKER not in _read_text_meta(kor_fp)[0]:
+        errs.append("[Patch 93] common/characters/KOR.txt missing KOR_Song_Jin_woo Art-Batch B portrait")
+    for rel, cids in _P94_RECRUIT_MAP.items():
+        fp = out_mod / rel
+        if fp.is_file():
+            ftxt = _read_text_meta(fp)[0]
+            if _P94_MARKER not in ftxt:
+                errs.append(f"[Patch 94] {rel} missing Art-Batch B recruit marker")
+            for cid in cids:
+                if not re.search(rf"\brecruit_character\s*=\s*{re.escape(cid)}\b", ftxt):
+                    errs.append(f"[Patch 94] {rel} missing recruit_character = {cid}")
     return errs
 
 

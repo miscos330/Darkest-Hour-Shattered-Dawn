@@ -238,14 +238,20 @@ on_actions = {
 					SOV = { diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes } }
 				}
 
-				# 3g. v4.0.3 Mediterranean & Africa monthly telemetry (active from 1933.01.01 + logs lba_ovl)
+				# 3g. v4.0.3 Mediterranean & Africa monthly telemetry (active from 1933.01.01 + logs lba_ovl safely)
 				if = {
 					limit = {
 						ITA = { exists = yes }
 						NOT = { has_global_flag = DHGE_v401_med_tel_cd }
 					}
 					set_global_flag = { flag = DHGE_v401_med_tel_cd value = 1 days = 28 }
-					log = "DHGE_TELEMETRY_MED date=[GetDateText] ita_divs=[?ITA.num_divisions|0] ita_sp=[?ITA.surrender_progress|3] lba_ovl=[LBA.Overlord.GetTag] sic=[115.controller.GetTag] lba=[448.controller.GetTag] tun=[458.controller.GetTag] egy=[446.controller.GetTag] eth=[271.controller.GetTag] bea=[547.controller.GetTag] tzn=[546.controller.GetTag]"
+					if = {
+						limit = { LBA = { exists = yes is_subject = yes } }
+						log = "DHGE_TELEMETRY_MED date=[GetDateText] ita_divs=[?ITA.num_divisions|0] ita_sp=[?ITA.surrender_progress|3] lba_ovl=[LBA.Overlord.GetTag] sic=[115.controller.GetTag] lba=[448.controller.GetTag] tun=[458.controller.GetTag] egy=[446.controller.GetTag] eth=[271.controller.GetTag] bea=[547.controller.GetTag] tzn=[546.controller.GetTag]"
+					}
+					else = {
+						log = "DHGE_TELEMETRY_MED date=[GetDateText] ita_divs=[?ITA.num_divisions|0] ita_sp=[?ITA.surrender_progress|3] lba_ovl=NONE sic=[115.controller.GetTag] lba=[448.controller.GetTag] tun=[458.controller.GetTag] egy=[446.controller.GetTag] eth=[271.controller.GetTag] bea=[547.controller.GetTag] tzn=[546.controller.GetTag]"
+					}
 				}
 
 				# 3h. v4.0.3 Italian colonial subject detachment guard (prevents LBA/ERI/SOM engine/reload drift into independent faction join)
