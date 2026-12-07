@@ -71,6 +71,9 @@ _V302_TELEMETRY_PREFIXES: tuple[str, ...] = (
     "DHGE_SPHERE_EVENT",
     "DHGE_CABINET_POLITICS",
     "DHGE_PARTISAN_OP",
+    "DHGE_CW_CRISIS",
+    "DHGE_SPACE_RACE",
+    "DHGE_CW_ECON",
 )
 
 

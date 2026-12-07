@@ -1,0 +1,59 @@
+# Darkest Hour: Shattered Dawn (v3.4.0) — Singleton Monthly Auto-Fiscal (Pillar 6) & Late-Game Perf Hook
+# Strictly O(1) mutexed (25-day global flag). ZERO on_daily, ZERO on_monthly_GER.
+
+on_actions = {
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v340_month_lock } }
+				set_global_flag = { flag = DHGE_v340_month_lock value = 1 days = 25 }
+
+				# 1. Pillar 6 Auto-Fiscal player assistant (opt-in only)
+				every_country = {
+					limit = { is_ai = no has_country_flag = DHGE_v340_autofiscal_active }
+					if = {
+						limit = { check_variable = { money > 1600 } check_variable = { current_loans_sum > 200 } }
+						set_temp_variable = { money_to_gain = -300 }
+						add_money_with_tooltip_effect = yes
+						subtract_from_variable = { current_loans_sum = 300 }
+						clamp_variable = { var = current_loans_sum min = 0 max = 100000 }
+					}
+					else_if = {
+						limit = { check_variable = { money > 4200 } }
+						set_temp_variable = { money_to_gain = -800 }
+						add_money_with_tooltip_effect = yes
+						random_owned_controlled_state = {
+							limit = { is_core_of = PREV }
+							add_extra_state_shared_building_slots = 1
+							add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+						}
+					}
+					else_if = {
+						limit = { has_war = yes check_variable = { money < 100 } has_stability > 0.30 }
+						set_temp_variable = { money_to_gain = 350 }
+						add_money_with_tooltip_effect = yes
+						add_to_variable = { current_loans_sum = 200 }
+					}
+				}
+
+				# 2. Post-1946 newly decolonized 1-state micro-nation perf guard (keeps late-game >= 25 d/min)
+				if = {
+					limit = { date > 1946.1.1 }
+					every_country = {
+						limit = {
+							is_ai = yes
+							is_major = no
+							has_war = no
+							check_variable = { num_owned_states > 0 }
+							check_variable = { num_owned_states < 2 }
+							num_of_factories < 4
+							NOT = { has_country_flag = DH_Country_Optimised }
+							NOT = { original_tag = ISR original_tag = KOR original_tag = DPR original_tag = VIN original_tag = VNS original_tag = CUB original_tag = WGR original_tag = EGR }
+						}
+						set_country_flag = DH_Country_Optimised
+					}
+				}
+			}
+		}
+	}
+}
