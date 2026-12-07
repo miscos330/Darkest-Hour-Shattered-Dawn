@@ -1,17 +1,16 @@
-# Darkest Hour: Shattered Dawn (v2.2.2) - Track B Premade-Locked Major AI Role Matchers
+# Darkest Hour: Shattered Dawn (v3.0.3) - Track B Premade-Locked Major AI Role Matchers (1933-1945)
 # Engine ground truth (hoi4.exe 1.20 CAITemplateManager::UpdateObsoleteTemplates @ 0x13aa510):
-#   Every AI division template (including is_locked=yes, force_allow_recruiting=yes premade templates)
-#   MUST match an enabled ai_templates design for its role, or the engine marks it obsolete=yes and
-#   never queues it in TrainDivisions (0x1392580).
+#   Every locked AI division template MUST match an enabled ai_templates design for its role 1:1,
+#   or the engine marks it obsolete=yes and stops queueing it in TrainDivisions (0x1392580).
 # Constraints enforced:
-#   1. Strictly scoped to the 9 DH premade-locked majors (GER/ENG/FRA/POL/JAP/ITA/USA/SOV/FIN) when
-#      carrying AI_Using_Premade_Templates or DHGE_ai_tpl_takeover_done.
-#   2. Every role upgrade_prio is strictly > 0 (zero factor = 0 -> zero ChosenRole == -1 CTD).
-#   3. Every sub-template sets can_upgrade_in_field = { always = no }, <= 5 supports, zero recon+mot_recon
-#      mixing, and strict verified DH has_tech gates for every subunit.
+#   1. Scoped to the 9 DH premade-locked majors (GER/ENG/FRA/POL/JAP/ITA/USA/SOV/FIN).
+#      GER core era designs live in DHGE_ai_templates_ger.txt; FIN 1941/44 + ROM/HUN live in DHGE_ai_templates_axis_minors.txt.
+#   2. Every role & sub-template upgrade_prio is strictly > 0 (zero factor = 0 -> zero ChosenRole == -1 CTD).
+#   3. Every sub-template has can_upgrade_in_field = { always = no }, at most 5 support companies, zero recon+mot_recon mixing,
+#      flag-pinned mutual exclusion across eras, and verified DH has_tech gates.
 
 #######################################
-# 1. Premade-Locked Majors Infantry (Stage 0 + Stage 3 + Month-1 DH Premade)
+# 1. Premade-Locked Majors Infantry (1933-1945)
 #######################################
 DHGE_Major_Infantry = {
 	available_for = {
@@ -47,12 +46,14 @@ DHGE_Major_Infantry = {
 		}
 	}
 
-	# Stage 0 JAP: matches DHGE_AI_Infantry (24w: 9 inf + 3 light artillery)
+	# Stage 0 JAP: Hohei Shidan 1933 (24w: 9 inf + 3 light artillery)
 	DHGE_Major_Infantry_JAP_Stage0 = {
 		enable = {
 			original_tag = JAP
 			has_country_flag = DHGE_ai_tpl_takeover_done
 			NOT = { has_country_flag = DHGE_ai_tpl_stage_3 }
+			NOT = { has_country_flag = DHGE_era_jap_inf40 }
+			NOT = { has_country_flag = DHGE_era_jap_inf44 }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1900
@@ -78,13 +79,51 @@ DHGE_Major_Infantry = {
 		}
 	}
 
-	# Stage 0 Non-JAP Majors: matches DHGE_AI_Infantry (25.5w: 9 inf + 3 full artillery; GER in DHGE_ai_templates_ger.txt)
+	# Stage 0 FIN: Jalkavakidivisioona 33 w/ snow_support_company
+	DHGE_Major_Infantry_FIN_Stage0_Snow = {
+		enable = {
+			original_tag = FIN
+			has_country_flag = DHGE_ai_tpl_takeover_done
+			has_country_flag = DHGE_ai_tpl_fin_snow
+			NOT = { has_country_flag = DHGE_ai_tpl_stage_3 }
+			NOT = { has_country_flag = DHGE_era_fin_inf41 }
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Weather_Company_1900
+		}
+		upgrade_prio = { base = 1 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				snow_support_company = 1
+			}
+		}
+	}
+
+	# Stage 0 Non-JAP/GER Majors: 1933 national line infantry (9 inf + 3 arty)
 	DHGE_Major_Infantry_Stage0 = {
 		enable = {
 			NOT = { original_tag = JAP }
 			NOT = { original_tag = GER }
+			NOT = { has_country_flag = DHGE_ai_tpl_fin_snow }
 			has_country_flag = DHGE_ai_tpl_takeover_done
 			NOT = { has_country_flag = DHGE_ai_tpl_stage_3 }
+			NOT = { has_country_flag = DHGE_era_ita_bin38 }
+			NOT = { has_country_flag = DHGE_era_sov_inf41 }
+			NOT = { has_country_flag = DHGE_era_sov_inf42 }
+			NOT = { has_country_flag = DHGE_era_west_inf42 }
+			NOT = { has_country_flag = DHGE_era_fin_inf41 }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1900
@@ -110,11 +149,13 @@ DHGE_Major_Infantry = {
 		}
 	}
 
-	# Stage 3 JAP (1939.1+): matches DHGE_AI_Infantry_Heavy (27.5w: 10 inf + 3 full artillery)
+	# Stage 3 JAP (1939): Hohei Shidan 1939 (10 inf + 3 arty)
 	DHGE_Major_Infantry_JAP_Stage3 = {
 		enable = {
 			original_tag = JAP
 			has_country_flag = DHGE_ai_tpl_stage_3
+			NOT = { has_country_flag = DHGE_era_jap_inf40 }
+			NOT = { has_country_flag = DHGE_era_jap_inf44 }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1900
@@ -140,12 +181,17 @@ DHGE_Major_Infantry = {
 		}
 	}
 
-	# Stage 3 Non-JAP Majors (1939.1+): matches DHGE_AI_Infantry_Heavy (28.5w: 9 inf + 3 arty + 1 AA; GER in DHGE_ai_templates_ger.txt)
+	# Stage 3 Non-JAP/GER/ITA Majors (1939): 9 inf + 3 arty + 1 AA
 	DHGE_Major_Infantry_Stage3 = {
 		enable = {
 			NOT = { original_tag = JAP }
 			NOT = { original_tag = GER }
+			NOT = { original_tag = ITA }
 			has_country_flag = DHGE_ai_tpl_stage_3
+			NOT = { has_country_flag = DHGE_era_sov_inf41 }
+			NOT = { has_country_flag = DHGE_era_sov_inf42 }
+			NOT = { has_country_flag = DHGE_era_west_inf42 }
+			NOT = { has_country_flag = DHGE_era_fin_inf41 }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1900
@@ -167,6 +213,271 @@ DHGE_Major_Infantry = {
 				artillery_battery = 1
 				anti_air_battery = 1
 				anti_tank_company = 1
+			}
+		}
+	}
+
+	# ITA 1938.5+ Binary Reform: Divisione Binaria (6 inf + 2 arty + 1 AA)
+	DHGE_Major_Infantry_ITA_Binaria_1938 = {
+		enable = {
+			original_tag = ITA
+			has_country_flag = DHGE_era_ita_bin38
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 2 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 6
+				artillery_battalion = 2
+				anti_air_battalion = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# JAP 1940.6+ Triangular Reform: Hohei Shidan 1940 (9 inf + 3 arty)
+	DHGE_Major_Infantry_JAP_1940 = {
+		enable = {
+			original_tag = JAP
+			has_country_flag = DHGE_era_jap_inf40
+			NOT = { has_country_flag = DHGE_era_jap_inf44 }
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# JAP 1944+ Coastal Defense/AT: Honsho Kessen Shidan (AT variant)
+	DHGE_Major_Infantry_JAP_1944_AT = {
+		enable = {
+			original_tag = JAP
+			has_country_flag = DHGE_era_jap_inf44_at
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1935
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 2
+				anti_tank_battalion = 1
+				anti_air_battalion = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				anti_tank_company = 1
+			}
+		}
+	}
+
+	# JAP 1944+ Coastal Defense: Honsho Kessen Shidan (fallback)
+	DHGE_Major_Infantry_JAP_1944_Std = {
+		enable = {
+			original_tag = JAP
+			has_country_flag = DHGE_era_jap_inf44_std
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+				anti_air_battalion = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# SOV 1941.7+ Shtat 04/600: Strelkovaya Diviziya 41 (9 inf + 2 arty + 1 AT)
+	DHGE_Major_Infantry_SOV_1941 = {
+		enable = {
+			original_tag = SOV
+			has_country_flag = DHGE_era_sov_inf41
+			NOT = { has_country_flag = DHGE_era_sov_inf42 }
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 2
+				anti_tank_battalion = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# SOV 1942.9+ Guards Rifle: Gvardeyskaya Strelkovaya 42 (with rocket arty)
+	DHGE_Major_Infantry_SOV_1942_Rkt = {
+		enable = {
+			original_tag = SOV
+			has_country_flag = DHGE_era_sov_inf42_rkt
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1935
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			OR = { has_tech = Rocket_Artillery_1940 has_tech = Rocket_Artillery_1942 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 2
+				rocket_artillery_battalion = 1
+				anti_tank_battalion = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# SOV 1942.9+ Guards Rifle: Gvardeyskaya Strelkovaya 42 (tube arty)
+	DHGE_Major_Infantry_SOV_1942_Std = {
+		enable = {
+			original_tag = SOV
+			has_country_flag = DHGE_era_sov_inf42_std
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1935
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+				anti_tank_battalion = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# USA/ENG/FRA 1942+ Triangular Infantry (9 inf + 3 arty + 1 AT + 1 AA)
+	DHGE_Major_Infantry_West_1942 = {
+		enable = {
+			OR = { original_tag = USA original_tag = ENG original_tag = FRA }
+			has_country_flag = DHGE_era_west_inf42
+			has_tech = Small_Arms_1900
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1935
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				infantry = 9
+				artillery_battalion = 3
+				anti_tank_battalion = 1
+				anti_air_battalion = 1
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_tank_company = 1
+				logistics_company = 1
 			}
 		}
 	}
@@ -243,13 +554,7 @@ DHGE_Major_Suppression = {
 
 	DHGE_Major_Suppression_Stage0 = {
 		enable = {
-			OR = {
-				has_country_flag = AI_Using_Premade_Templates
-				AND = {
-					has_country_flag = DHGE_ai_tpl_takeover_done
-					has_country_flag = DHGE_ai_tpl_has_suppression
-				}
-			}
+			OR = { has_country_flag = AI_Using_Premade_Templates AND = { has_country_flag = DHGE_ai_tpl_takeover_done has_country_flag = DHGE_ai_tpl_has_suppression } }
 			has_tech = Support_Company
 			has_tech = Military_Police_1900
 		}
@@ -282,13 +587,7 @@ DHGE_Major_Mountaineer = {
 
 	DHGE_Major_Mountaineer_Stage0 = {
 		enable = {
-			OR = {
-				has_country_flag = AI_Using_Premade_Templates
-				AND = {
-					has_country_flag = DHGE_ai_tpl_takeover_done
-					has_country_flag = DHGE_ai_tpl_has_mountaineer
-				}
-			}
+			OR = { has_country_flag = AI_Using_Premade_Templates AND = { has_country_flag = DHGE_ai_tpl_takeover_done has_country_flag = DHGE_ai_tpl_has_mountaineer } }
 			has_tech = Mountain_Warfare
 			has_tech = Support_Company
 			has_tech = Engineers
@@ -317,7 +616,7 @@ DHGE_Major_Mountaineer = {
 }
 
 #######################################
-# 5. Premade-Locked Majors Marines
+# 5. Premade-Locked Majors Marines (incl. JAP 1941 SNLF)
 #######################################
 DHGE_Major_Marine = {
 	available_for = {
@@ -331,17 +630,9 @@ DHGE_Major_Marine = {
 
 	DHGE_Major_Marine_Stage0 = {
 		enable = {
-			NOT = {
-				original_tag = POL
-				original_tag = FIN
-			}
-			OR = {
-				has_country_flag = AI_Using_Premade_Templates
-				AND = {
-					has_country_flag = DHGE_ai_tpl_takeover_done
-					has_country_flag = DHGE_ai_tpl_has_marine
-				}
-			}
+			NOT = { original_tag = POL original_tag = FIN }
+			NOT = { has_country_flag = DHGE_era_jap_snlf41 }
+			OR = { has_country_flag = AI_Using_Premade_Templates AND = { has_country_flag = DHGE_ai_tpl_takeover_done has_country_flag = DHGE_ai_tpl_has_marine } }
 			has_tech = Naval_Landing_Forces
 			has_tech = Support_Company
 			has_tech = Engineers
@@ -367,10 +658,81 @@ DHGE_Major_Marine = {
 			}
 		}
 	}
+
+	# JAP 1941.3+ SNLF Landing Upgrade: Rikusentai 1941 (10 marine + 3 full arty)
+	DHGE_Major_Marine_JAP_SNLF_1941 = {
+		enable = {
+			original_tag = JAP
+			has_country_flag = DHGE_era_jap_snlf41
+			has_tech = Naval_Landing_Forces
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+			has_tech = Artillery_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 2 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				marine = 10
+				artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
 }
 
 #######################################
-# 6. Premade-Locked Majors Motorized & Mechanized (Stage 1B + Stage 4A)
+# 6. Premade-Locked Majors Airborne / Paratroopers (1939.6+, cap=3)
+#######################################
+DHGE_Major_Paratrooper = {
+	available_for = {
+		GER ENG FRA POL JAP ITA USA SOV FIN
+	}
+
+	role = paratroopers
+	upgrade_prio = {
+		base = 2
+	}
+
+	# 1939.6+ Airborne Catch-Up (cap = 3, strictly paradrop-compatible supports)
+	DHGE_Major_Paratrooper_Stage0 = {
+		enable = {
+			has_country_flag = DHGE_ai_tpl_takeover_done
+			has_country_flag = DHGE_ai_tpl_has_para
+			has_tech = Static_Line
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Artillery_1910
+		}
+		upgrade_prio = { base = 1 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				paratrooper = 6
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				artillery_battery = 1
+			}
+		}
+	}
+}
+
+#######################################
+# 7. Premade-Locked Majors Motorized & Mechanized (1934-1945)
 #######################################
 DHGE_Major_Motorized = {
 	available_for = {
@@ -386,10 +748,10 @@ DHGE_Major_Motorized = {
 		enable = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_1b
-			OR = {
-				has_country_flag = DHGE_ai_tpl_1b_arty
-				NOT = { has_country_flag = DHGE_ai_tpl_1b_basic }
-			}
+			has_country_flag = DHGE_ai_tpl_1b_arty
+			NOT = { has_country_flag = DHGE_era_ita_as41 }
+			NOT = { has_country_flag = DHGE_era_sov_mech44 }
+			NOT = { has_country_flag = DHGE_era_west_mech44 }
 			has_tech = Motorized_1932
 			has_tech = Motor_Compatible_Carriage
 			has_tech = Support_Company
@@ -421,12 +783,11 @@ DHGE_Major_Motorized = {
 		enable = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_1b
+			has_country_flag = DHGE_ai_tpl_1b_basic
+			NOT = { has_country_flag = DHGE_era_ita_as41 }
+			NOT = { has_country_flag = DHGE_era_sov_mech44 }
+			NOT = { has_country_flag = DHGE_era_west_mech44 }
 			has_tech = Motorized_1932
-			OR = {
-				has_country_flag = DHGE_ai_tpl_1b_basic
-				NOT = { has_tech = Motor_Compatible_Carriage }
-			}
-			NOT = { has_country_flag = DHGE_ai_tpl_1b_arty }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1916
@@ -455,10 +816,9 @@ DHGE_Major_Motorized = {
 		enable = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_4a
-			OR = {
-				has_country_flag = DHGE_ai_tpl_4a_arty
-				NOT = { has_country_flag = DHGE_ai_tpl_4a_basic }
-			}
+			has_country_flag = DHGE_ai_tpl_4a_arty
+			NOT = { has_country_flag = DHGE_era_sov_mech44 }
+			NOT = { has_country_flag = DHGE_era_west_mech44 }
 			has_tech = APC_1941
 			has_tech = Motorized_1932
 			has_tech = Motor_Compatible_Carriage
@@ -492,11 +852,9 @@ DHGE_Major_Motorized = {
 		enable = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_4a
-			OR = {
-				has_country_flag = DHGE_ai_tpl_4a_basic
-				NOT = { has_tech = Motor_Compatible_Carriage }
-			}
-			NOT = { has_country_flag = DHGE_ai_tpl_4a_arty }
+			has_country_flag = DHGE_ai_tpl_4a_basic
+			NOT = { has_country_flag = DHGE_era_sov_mech44 }
+			NOT = { has_country_flag = DHGE_era_west_mech44 }
 			has_tech = APC_1941
 			has_tech = Motorized_1932
 			has_tech = Support_Company
@@ -522,10 +880,184 @@ DHGE_Major_Motorized = {
 			}
 		}
 	}
+
+	# ITA 1941.2+ North Africa: Divisione AS (6 mot + 2 med armor + 2 mot arty)
+	DHGE_Major_Motorized_ITA_AS_1941_Arm = {
+		enable = {
+			original_tag = ITA
+			has_country_flag = DHGE_era_ita_as41_arm
+			has_tech = Medium_Tank_1936
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				motorized = 6
+				medium_armor = 2
+				motorized_artillery_battalion = 2
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# ITA 1941.2+ North Africa: Divisione AS (motorized fallback)
+	DHGE_Major_Motorized_ITA_AS_1941_Mot = {
+		enable = {
+			original_tag = ITA
+			has_country_flag = DHGE_era_ita_as41_mot
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 3 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				motorized = 6
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				anti_tank_company = 1
+				anti_air_battery = 1
+				logistics_company = 1
+			}
+		}
+	}
+
+	# SOV 1944.3+: Mekhanizirovanny Korpus 44 (8 mech + 3 med armor + 2 mot arty)
+	DHGE_Major_Mechanized_SOV_1944 = {
+		enable = {
+			original_tag = SOV
+			has_country_flag = DHGE_era_sov_mech44
+			has_tech = APC_1941
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 has_tech = Medium_Tank_1945 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				mechanized = 8
+				medium_armor = 3
+				motorized_artillery_battalion = 2
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# USA/ENG/FRA 1944.2+: Mechanized Division 1944 w/ TD
+	DHGE_Major_Mechanized_West_1944_TD = {
+		enable = {
+			OR = { original_tag = USA original_tag = ENG original_tag = FRA }
+			has_country_flag = DHGE_era_west_mech44_td
+			has_tech = APC_1941
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			OR = { has_tech = Medium_TD_1939 has_tech = Medium_TD_1941 has_tech = Medium_TD_1943 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				mechanized = 7
+				medium_tank_destroyer_battalion = 2
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				anti_air_battery = 1
+				anti_tank_company = 1
+			}
+		}
+	}
+
+	# USA/ENG/FRA 1944.2+: Mechanized Division 1944 (fallback)
+	DHGE_Major_Mechanized_West_1944_Std = {
+		enable = {
+			OR = { original_tag = USA original_tag = ENG original_tag = FRA }
+			has_country_flag = DHGE_era_west_mech44_std
+			has_tech = APC_1941
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Tank_Gun_1935
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				mechanized = 8
+				motorized_artillery_battalion = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				anti_air_battery = 1
+				anti_tank_company = 1
+			}
+		}
+	}
 }
 
 #######################################
-# 7. Premade-Locked Majors Armor (Stage 1A + Stage 2 + Stage 4B)
+# 8. Premade-Locked Majors Armor (1935-1945)
 #######################################
 DHGE_Major_Armor = {
 	available_for = {
@@ -541,11 +1073,14 @@ DHGE_Major_Armor = {
 		enable = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_1a
+			has_country_flag = DHGE_ai_tpl_1a_mot
 			NOT = { has_country_flag = DHGE_ai_tpl_stage_2b_migrated }
-			OR = {
-				has_country_flag = DHGE_ai_tpl_1a_mot
-				NOT = { has_country_flag = DHGE_ai_tpl_1a_cav }
-			}
+			NOT = { has_country_flag = DHGE_era_ita_cor43 }
+			NOT = { has_country_flag = DHGE_era_jap_sensha42 }
+			NOT = { has_country_flag = DHGE_era_sov_tk42 }
+			NOT = { has_country_flag = DHGE_era_west_arm42 }
+			NOT = { has_country_flag = DHGE_era_west_arm44 }
+			NOT = { has_country_flag = DHGE_era_fin_arm44 }
 			has_tech = Motorized_1932
 			has_tech = Support_Company
 			has_tech = Engineers
@@ -554,12 +1089,7 @@ DHGE_Major_Armor = {
 			has_tech = Anti_Aircraft_Gun_1914
 			has_tech = Motorized_1916
 			has_tech = Logistics_Company_1900
-			OR = {
-				has_tech = Light_Tank_1917
-				has_tech = Light_Tank_1919
-				has_tech = Light_Tank_1926
-				has_tech = Light_Tank_1934
-			}
+			OR = { has_tech = Light_Tank_1917 has_tech = Light_Tank_1919 has_tech = Light_Tank_1926 has_tech = Light_Tank_1934 }
 		}
 		upgrade_prio = { base = 1 }
 		can_upgrade_in_field = { always = no }
@@ -582,12 +1112,14 @@ DHGE_Major_Armor = {
 		enable = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_1a
+			has_country_flag = DHGE_ai_tpl_1a_cav
 			NOT = { has_country_flag = DHGE_ai_tpl_stage_2b_migrated }
-			OR = {
-				has_country_flag = DHGE_ai_tpl_1a_cav
-				NOT = { has_tech = Motorized_1932 }
-			}
-			NOT = { has_country_flag = DHGE_ai_tpl_1a_mot }
+			NOT = { has_country_flag = DHGE_era_ita_cor43 }
+			NOT = { has_country_flag = DHGE_era_jap_sensha42 }
+			NOT = { has_country_flag = DHGE_era_sov_tk42 }
+			NOT = { has_country_flag = DHGE_era_west_arm42 }
+			NOT = { has_country_flag = DHGE_era_west_arm44 }
+			NOT = { has_country_flag = DHGE_era_fin_arm44 }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1900
@@ -595,12 +1127,7 @@ DHGE_Major_Armor = {
 			has_tech = Anti_Aircraft_Gun_1914
 			has_tech = Motorized_1916
 			has_tech = Logistics_Company_1900
-			OR = {
-				has_tech = Light_Tank_1917
-				has_tech = Light_Tank_1919
-				has_tech = Light_Tank_1926
-				has_tech = Light_Tank_1934
-			}
+			OR = { has_tech = Light_Tank_1917 has_tech = Light_Tank_1919 has_tech = Light_Tank_1926 has_tech = Light_Tank_1934 }
 		}
 		upgrade_prio = { base = 1 }
 		can_upgrade_in_field = { always = no }
@@ -622,13 +1149,11 @@ DHGE_Major_Armor = {
 	DHGE_Major_Medium_Armor_Heavy = {
 		enable = {
 			has_country_flag = DHGE_ai_tpl_stage_2
-			OR = {
-				original_tag = SOV
-				original_tag = USA
-				original_tag = ENG
-				original_tag = FRA
-			}
-			NOT = { has_country_flag = DHGE_ai_tpl_2_cav }
+			has_country_flag = DHGE_ai_tpl_2_mot
+			OR = { original_tag = SOV original_tag = USA original_tag = ENG original_tag = FRA }
+			NOT = { has_country_flag = DHGE_era_sov_tk42 }
+			NOT = { has_country_flag = DHGE_era_west_arm42 }
+			NOT = { has_country_flag = DHGE_era_west_arm44 }
 			has_tech = Medium_Tank_1936
 			has_tech = Motorized_1932
 			has_tech = Support_Company
@@ -656,16 +1181,48 @@ DHGE_Major_Armor = {
 		}
 	}
 
+	DHGE_Major_Medium_Armor_Heavy_Cav = {
+		enable = {
+			has_country_flag = DHGE_ai_tpl_stage_2
+			has_country_flag = DHGE_ai_tpl_2_cav
+			OR = { original_tag = SOV original_tag = USA original_tag = ENG original_tag = FRA }
+			NOT = { has_country_flag = DHGE_era_sov_tk42 }
+			NOT = { has_country_flag = DHGE_era_west_arm42 }
+			NOT = { has_country_flag = DHGE_era_west_arm44 }
+			has_tech = Medium_Tank_1936
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1900
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			has_tech = Anti_Aircraft_Gun_1914
+		}
+		upgrade_prio = { base = 2 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 10
+				cavalry = 8
+			}
+			support = {
+				engineer = 1
+				recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
 	DHGE_Major_Medium_Armor_Light = {
 		enable = {
 			has_country_flag = DHGE_ai_tpl_stage_2
-			OR = {
-				original_tag = JAP
-				original_tag = ITA
-				original_tag = POL
-				original_tag = FIN
-			}
-			NOT = { has_country_flag = DHGE_ai_tpl_2_cav }
+			has_country_flag = DHGE_ai_tpl_2_mot
+			OR = { original_tag = JAP original_tag = ITA original_tag = POL original_tag = FIN }
+			NOT = { has_country_flag = DHGE_era_ita_cor43 }
+			NOT = { has_country_flag = DHGE_era_jap_sensha42 }
+			NOT = { has_country_flag = DHGE_era_fin_arm44 }
 			has_tech = Medium_Tank_1936
 			has_tech = Motorized_1932
 			has_tech = Support_Company
@@ -693,60 +1250,14 @@ DHGE_Major_Armor = {
 		}
 	}
 
-	DHGE_Major_Medium_Armor_Heavy_Cav = {
-		enable = {
-			has_country_flag = DHGE_ai_tpl_stage_2
-			OR = {
-				original_tag = SOV
-				original_tag = USA
-				original_tag = ENG
-				original_tag = FRA
-			}
-			OR = {
-				has_country_flag = DHGE_ai_tpl_2_cav
-				NOT = { has_tech = Motorized_1932 }
-			}
-			NOT = { has_country_flag = DHGE_ai_tpl_2_mot }
-			has_tech = Medium_Tank_1936
-			has_tech = Support_Company
-			has_tech = Engineers
-			has_tech = Recon_1900
-			has_tech = Motorized_1916
-			has_tech = Logistics_Company_1900
-			has_tech = Maintenance_Company_1900
-			has_tech = Anti_Aircraft_Gun_1914
-		}
-		upgrade_prio = { base = 2 }
-		can_upgrade_in_field = { always = no }
-		target_template = {
-			regiments = {
-				medium_armor = 10
-				cavalry = 8
-			}
-			support = {
-				engineer = 1
-				recon = 1
-				logistics_company = 1
-				maintenance_company = 1
-				anti_air_battery = 1
-			}
-		}
-	}
-
 	DHGE_Major_Medium_Armor_Cav = {
 		enable = {
 			has_country_flag = DHGE_ai_tpl_stage_2
-			OR = {
-				original_tag = JAP
-				original_tag = ITA
-				original_tag = POL
-				original_tag = FIN
-			}
-			OR = {
-				has_country_flag = DHGE_ai_tpl_2_cav
-				NOT = { has_tech = Motorized_1932 }
-			}
-			NOT = { has_country_flag = DHGE_ai_tpl_2_mot }
+			has_country_flag = DHGE_ai_tpl_2_cav
+			OR = { original_tag = JAP original_tag = ITA original_tag = POL original_tag = FIN }
+			NOT = { has_country_flag = DHGE_era_ita_cor43 }
+			NOT = { has_country_flag = DHGE_era_jap_sensha42 }
+			NOT = { has_country_flag = DHGE_era_fin_arm44 }
 			has_tech = Medium_Tank_1936
 			has_tech = Support_Company
 			has_tech = Engineers
@@ -778,12 +1289,13 @@ DHGE_Major_Armor = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_4b
 			has_country_flag = DHGE_ai_tpl_4b_td
+			NOT = { has_country_flag = DHGE_era_ita_cor43 }
+			NOT = { has_country_flag = DHGE_era_sov_tk42 }
+			NOT = { has_country_flag = DHGE_era_west_arm42 }
+			NOT = { has_country_flag = DHGE_era_west_arm44 }
 			has_tech = APC_1941
 			has_tech = Medium_TD_1939
-			OR = {
-				has_tech = Medium_Tank_1939
-				has_tech = Medium_Tank_1941
-			}
+			OR = { has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1916
@@ -814,18 +1326,13 @@ DHGE_Major_Armor = {
 		enable = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_4b
-			OR = {
-				has_country_flag = DHGE_ai_tpl_4b_apc
-				AND = {
-					NOT = { has_country_flag = DHGE_ai_tpl_4b_td }
-					NOT = { has_country_flag = DHGE_ai_tpl_4b_mot }
-				}
-			}
+			has_country_flag = DHGE_ai_tpl_4b_apc
+			NOT = { has_country_flag = DHGE_era_ita_cor43 }
+			NOT = { has_country_flag = DHGE_era_sov_tk42 }
+			NOT = { has_country_flag = DHGE_era_west_arm42 }
+			NOT = { has_country_flag = DHGE_era_west_arm44 }
 			has_tech = APC_1941
-			OR = {
-				has_tech = Medium_Tank_1939
-				has_tech = Medium_Tank_1941
-			}
+			OR = { has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1916
@@ -856,11 +1363,12 @@ DHGE_Major_Armor = {
 			NOT = { original_tag = GER }
 			has_country_flag = DHGE_ai_tpl_stage_4b
 			has_country_flag = DHGE_ai_tpl_4b_mot
+			NOT = { has_country_flag = DHGE_era_ita_cor43 }
+			NOT = { has_country_flag = DHGE_era_sov_tk42 }
+			NOT = { has_country_flag = DHGE_era_west_arm42 }
+			NOT = { has_country_flag = DHGE_era_west_arm44 }
 			has_tech = Motorized_1932
-			OR = {
-				has_tech = Medium_Tank_1939
-				has_tech = Medium_Tank_1941
-			}
+			OR = { has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 }
 			has_tech = Support_Company
 			has_tech = Engineers
 			has_tech = Recon_1916
@@ -875,6 +1383,422 @@ DHGE_Major_Armor = {
 			regiments = {
 				medium_armor = 11
 				motorized = 9
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# ITA 1943+: Divisione Corazzata Tipo 43 w/ Semovente TD
+	DHGE_Major_Armor_ITA_Tipo43_TD = {
+		enable = {
+			original_tag = ITA
+			has_country_flag = DHGE_era_ita_cor43_td
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Maintenance_Company_1900
+			has_tech = Logistics_Company_1900
+			OR = { has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 }
+			OR = { has_tech = Medium_TD_1939 has_tech = Medium_TD_1941 has_tech = Medium_TD_1943 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 5
+				medium_tank_destroyer_battalion = 2
+				motorized = 5
+				motorized_artillery_battalion = 2
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				maintenance_company = 1
+				logistics_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# ITA 1943+: Divisione Corazzata Tipo 43 (fallback without TD)
+	DHGE_Major_Armor_ITA_Tipo43_Med = {
+		enable = {
+			original_tag = ITA
+			has_country_flag = DHGE_era_ita_cor43_med
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Maintenance_Company_1900
+			has_tech = Logistics_Company_1900
+			OR = { has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 7
+				motorized = 5
+				motorized_artillery_battalion = 2
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				maintenance_company = 1
+				logistics_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# JAP 1942.5+: Sensha Shidan 1942 (6 med + 2 light + 4 mot + 2 mot arty)
+	DHGE_Major_Armor_JAP_Sensha42_Full = {
+		enable = {
+			original_tag = JAP
+			has_country_flag = DHGE_era_jap_sensha42_full
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1936 has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 }
+			OR = { has_tech = Light_Tank_1926 has_tech = Light_Tank_1934 has_tech = Light_Tank_1936 has_tech = Light_Tank_1939 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 6
+				light_armor = 2
+				motorized = 4
+				motorized_artillery_battalion = 2
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# JAP 1942.5+: Sensha Shidan 1942 (fallback)
+	DHGE_Major_Armor_JAP_Sensha42_Basic = {
+		enable = {
+			original_tag = JAP
+			has_country_flag = DHGE_era_jap_sensha42_basic
+			has_tech = Motorized_1932
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1936 has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 6
+				motorized = 6
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# SOV 1942.9+: Tankovy Korpus 42 w/ SU TD
+	DHGE_Major_Armor_SOV_TK42_TD = {
+		enable = {
+			original_tag = SOV
+			has_country_flag = DHGE_era_sov_tk42_td
+			has_tech = Motorized_1932
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 }
+			OR = { has_tech = Medium_TD_1939 has_tech = Medium_TD_1941 has_tech = Medium_TD_1943 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 9
+				medium_tank_destroyer_battalion = 1
+				motorized = 6
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# SOV 1942.9+: Tankovy Korpus 42 (standard)
+	DHGE_Major_Armor_SOV_TK42_Std = {
+		enable = {
+			original_tag = SOV
+			has_country_flag = DHGE_era_sov_tk42_std
+			has_tech = Motorized_1932
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 10
+				motorized = 6
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# SOV 1944.3+: Gvardeysky Tyazhely Tankovy (IS heavy breakthrough, cap=16, APC)
+	DHGE_Major_Armor_SOV_IS44_APC = {
+		enable = {
+			original_tag = SOV
+			has_country_flag = DHGE_era_sov_is44_apc
+			has_tech = APC_1941
+			has_tech = Motorized_1932
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Maintenance_Company_1900
+			has_tech = Logistics_Company_1900
+			OR = { has_tech = Heavy_Tank_1941 has_tech = Heavy_Tank_1943 has_tech = Heavy_Tank_1945 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				heavy_armor = 3
+				mechanized = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				maintenance_company = 1
+				logistics_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# SOV 1944.3+: Gvardeysky Tyazhely Tankovy (IS heavy breakthrough, cap=16, mot)
+	DHGE_Major_Armor_SOV_IS44_Mot = {
+		enable = {
+			original_tag = SOV
+			has_country_flag = DHGE_era_sov_is44_mot
+			has_tech = Motorized_1932
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Maintenance_Company_1900
+			has_tech = Logistics_Company_1900
+			OR = { has_tech = Heavy_Tank_1941 has_tech = Heavy_Tank_1943 has_tech = Heavy_Tank_1945 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				heavy_armor = 3
+				motorized = 3
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				maintenance_company = 1
+				logistics_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# USA/ENG/FRA 1942.3+: Medium Armored Division (8 med + 6 mot + 2 mot arty)
+	DHGE_Major_Armor_West_1942 = {
+		enable = {
+			OR = { original_tag = USA original_tag = ENG original_tag = FRA }
+			has_country_flag = DHGE_era_west_arm42
+			NOT = { has_country_flag = DHGE_era_west_arm44 }
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1939 has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 }
+		}
+		upgrade_prio = { base = 4 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 8
+				motorized = 6
+				motorized_artillery_battalion = 2
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# USA/ENG/FRA 1944+: Combined-Arms Armored Division (SPG + TD)
+	DHGE_Major_Armor_West_1944_SPG_TD = {
+		enable = {
+			OR = { original_tag = USA original_tag = ENG original_tag = FRA }
+			has_country_flag = DHGE_era_west_arm44_spg_td
+			has_tech = APC_1941
+			has_tech = Motorized_1932
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 has_tech = Medium_Tank_1945 }
+			OR = { has_tech = Medium_SPG_1939 has_tech = Medium_SPG_1941 has_tech = Medium_SPG_1943 }
+			OR = { has_tech = Medium_TD_1939 has_tech = Medium_TD_1941 has_tech = Medium_TD_1943 }
+		}
+		upgrade_prio = { base = 5 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 6
+				mechanized = 5
+				medium_sp_artillery_battalion = 2
+				medium_tank_destroyer_battalion = 1
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# USA/ENG/FRA 1944+: Combined-Arms Armored Division (SPG)
+	DHGE_Major_Armor_West_1944_SPG = {
+		enable = {
+			OR = { original_tag = USA original_tag = ENG original_tag = FRA }
+			has_country_flag = DHGE_era_west_arm44_spg
+			has_tech = APC_1941
+			has_tech = Motorized_1932
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 has_tech = Medium_Tank_1945 }
+			OR = { has_tech = Medium_SPG_1939 has_tech = Medium_SPG_1941 has_tech = Medium_SPG_1943 }
+		}
+		upgrade_prio = { base = 5 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 7
+				mechanized = 5
+				medium_sp_artillery_battalion = 2
+			}
+			support = {
+				engineer = 1
+				mot_recon = 1
+				logistics_company = 1
+				maintenance_company = 1
+				anti_air_battery = 1
+			}
+		}
+	}
+
+	# USA/ENG/FRA 1944+: Combined-Arms Armored Division (APC + mot arty fallback)
+	DHGE_Major_Armor_West_1944_Std = {
+		enable = {
+			OR = { original_tag = USA original_tag = ENG original_tag = FRA }
+			has_country_flag = DHGE_era_west_arm44_std
+			has_tech = APC_1941
+			has_tech = Motorized_1932
+			has_tech = Motor_Compatible_Carriage
+			has_tech = Artillery_1910
+			has_tech = Anti_Aircraft_Gun_1914
+			has_tech = Support_Company
+			has_tech = Engineers
+			has_tech = Recon_1916
+			has_tech = Motorized_1916
+			has_tech = Logistics_Company_1900
+			has_tech = Maintenance_Company_1900
+			OR = { has_tech = Medium_Tank_1941 has_tech = Medium_Tank_1943 has_tech = Medium_Tank_1945 }
+		}
+		upgrade_prio = { base = 5 }
+		can_upgrade_in_field = { always = no }
+		target_template = {
+			regiments = {
+				medium_armor = 7
+				mechanized = 5
+				motorized_artillery_battalion = 2
 			}
 			support = {
 				engineer = 1

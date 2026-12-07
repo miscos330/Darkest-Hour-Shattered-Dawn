@@ -256,6 +256,33 @@
   - `tools/check_mod.py`：`is_standalone_dhge_overlay_path()` 放行 7 份殖民总督肖像 PNG（`sud_john_maffey`、`sud_stewart_symes`、`pal_arthur_wauchope`、`nga_donald_cameron`、`rif_luciano_lopez_ferrer`、`rif_juan_moles`、`aof_jules_brevie`）；新增永久 AST 门禁 **`[on-monthly-no-root-or-ally-inside-tag]`**；`[act2-no-ger-singleton]` 扩展覆盖 `DHGE_v302_*.txt`；`[loc-stale-guard]` 更新放行 `v3.0.2`。
   - `tools/parse_live_telemetry.py`：修复 `game.log` / `error.log` 重复前导时间戳剥离（`strip_log_prefixes()` 循环剥离并保留最内层时间戳，在 `20261207_v301_live` 正确还原 `14` 超级事件与 `47` 投降事件），并新增 `v3.0.2` 遥测标记计数（`DHGE_DECLARE_WAR`、`DHGE_NUKE_DROP`、`DHGE_RK_CREATED`、`DHGE_N4A_`、`DHGE_AI_TPL_GER`、`DHGE_ITA_ARMISTICE`、`DHGE_SCW_PHASE`、`DHGE_COLLAB_CREATED`）。
 
+## v3.0.3 实测全量修复、436 TAG、独立包补丁 Patch 57–70（+ Patch 31 升级）与门禁挂钩
+
+- **既有补丁升级（支持全新底座 `_cold_backup` 与 `--preserve-base` 幂等迁移）**：
+  - **Patch 31 升级（`common/scripted_diplomatic_actions/recall_volunteers_diplomatic_action.txt`）**：在既有 `allowed = { always = no }` 基础上同步设置 `visible = { always = no }`（兼容全新底座 `V250_RECALL_OLD` 与 `--preserve-base` 既有 `V250_RECALL_V250_PATCHED` 双分支及校验正则），彻底消除外交菜单重复「召回志愿军」行（L2 FAIL）。
+- **新增 4 个静态休眠 TAG（`432 -> 436`，总唯一三字码 `518 -> 522`，零 1933 开局州、零冲突）**：
+  - `MBF`（驻法军事管理当局，`DHGE_v303_euro_tags.txt`，6 份 TGA 复制自 `RBF.tga`，`43,308 B`）、`PHC`（菲律宾行政委员会/第二共和国）、`BRC`（缅甸行政府/缅甸国）、`N4A`（国民革命军陆军新编第四军，`DHGE_v303_asia_tags.txt`，9 份 TGA 复制自 `PHI/BRM/PRC.tga`，`66,525 B`）；已同步写入 `mod/common/countries/colors.txt` 与 `tools/tag_registry.json`。
+- **新增独立包底座补丁 Patch 57–70（`56 -> 70`，共 +14 项，100% 幂等；冻结基线 `mod/common/national_focus/GER_focus.txt` 严格零改动，SHA-256 `8992827f...a8f1` 保持不变）**：
+  - **Patch 57（`map/adjacency_rules.txt`）**：丹麦海峡（大/小贝尔特海峡）`DEN` `overlord` 检查补齐 `is_subject = yes` 与 `DHGE_den_protectorate` -> `GER = { has_war_with = ROOT }` 分支（消除 `2,990` 行运行时 `error.log` 报错）。
+  - **Patch 58（`events/FRA_events.txt`）**：`FRA_Capitulation_of_France.2` 对全部附庸及 11 个法属殖民地（`ALG/TUN/MOR/AOF/AEF/SYR/LEB/MAD/DJI/FWI/VIN`，不碰英属 `WPC`）执行退盟与对轴心白和（`DHGE_VICHY_COLONIES_NEUTRALIZED`）；阿尔萨斯 `28`/洛林 `1169` 划归 `GER`；北/西法 20 州移交 `MBF`（`AUTONOMY_Militarverwaltung`、双重作用域 `set_occupation_law`、`DHGE_RK_CREATED tag=MBF`）；安全设置 `FFL` 首都（`790 -> 635 -> 320`）并直派 `DHGE_col.10`；补齐 `FRA_Henri_Mordacq_CoStaff` `has_character` 守卫。
+  - **Patch 59（`common/decisions/GER_decisions.txt`）**：`GER_Fall_Anton` 接壤条件兼容 `is_neighbor_of = MBF`（排在 Patch 51 之后）。
+  - **Patch 60（`common/decisions/_Occupation_GER_decisions.txt`）**：合并双重作用域 `<RK> = { set_occupation_law = secret_police_oversight }`（`RNR/RND/RBF/RKS/ROS/RUK`）+ `RBF` `1944.7.18` 前启用 `DHGE_RBF_MIL_ADMIN` 外观标签 + 为其余 9 个总督区（`RNR/RND/RKS/GGP/RMO/RKA/RTU/RUR/RSB`）补齐 `DHGE_nonbelligerent_occ_admin` 与 `DHGE_RK_CREATED` 遥测（排在 Patch 53 之后）。
+  - **Patch 61（`common/on_actions/00_on_actions.txt` & `_War_Room_Operations_scripted_effects.txt`）**：巴巴罗萨与雷暴 `add_to_war` 循环排除 `MBF` 并完整保留 `NOT = { tag = RBF }`（排在 Patch 50 之后）。
+  - **Patch 62（`events/FIN_events.txt`）**：`FIN_Winter_War.12` 新增 `DHGE_FIN_WINTER_WAR_PEACE` 日志；`FIN_Continuation_War.1` 先宣称后宣战、改用 `type = take_state`（`146/216/215`）并记录 `DHGE_FIN_CONTINUATION_WAR`（保留 Patch 52 校验令牌）。
+  - **Patch 63（`events/GER_events.txt`）**：`PBM`/`SLO` 建立路径 A/B 补齐 `DHGE_nonbelligerent_occ_admin` 与 `can_decline_call_to_war = yes` 规则（排在 Patch 48 之后）。
+  - **Patch 64（`events/PRU_events.txt`）**：`PRU_Ecuador_War.1/.4/.7` 锁定双边局部战争（`DHGE_ecu_pru_local_war` + `can_join_factions = no` 并在停火后恢复）。
+  - **Patch 65（`events/JAP_events.txt`）**：`JAP_Indochina.2` 在 `set_autonomy` 前对 `VIN`/`FRI` 执行 `leave_faction = yes` + 对德/意/轴心/非日敌国白和 + `end_wars = yes end_civil_wars = no`（根治 P0 日德互战，排在 Patch 19e 之后）。
+  - **Patch 66（`events/CHI_events.txt`）**：`CHI_Fujian.2` 为史实 AI 附加 `DHGE_v303_FUJ_isolated_revolt` 与 `DHGE_v303_CHI_fujian_suppression`。
+  - **Patch 67（`events/SOV_events.txt` & `common/decisions/ITA_decisions.txt`）**：`SOV_Molotov_Ribbentrop.1` 增加 `date > 1939.9.16` 门控（保留非史实 `>0.3` 与 `>0.85` 保险阀）；`ITA_Demand_Islands_from_Greece` 适配统一意树并将 AI 门控提前至 `date > 1940.10.8`（**严格跳过 `GER_focus.txt` 冻结文件**）。
+  - **Patch 68（`common/ai_strategy/_DH_Production_Air.txt`）**：移除 `GENERIC_Factory_Balance_1` 多余重复的 `enable = { always = yes }`（压制 `strategic_air_enable_mission_command` `519×` 刷屏）。
+  - **Patch 69（运行时 `error.log` 文本/脚本守卫）**：`_DH_Cabinet_and_Laws_l_{english,simp_chinese}.yml` 补齐 `£political_advisor_cost_texticon` 后空格（保留 UTF-8 BOM 与 EN CRLF / ZH LF）；`_Misc_Flavor_events.txt` 守卫 `SHD_Han_Fuju`；`_Reserves_And_Militias_scripted_effects.txt` 守卫 `217/219` `has_resistance = yes`；`SOV_decisions.txt` 全部 `32` 处疏散 `remove_building` 补齐 `{btype} > {lvl - 1}` 守卫。
+  - **Patch 70（14 处重复 `add_country_leader_role` 守卫）**：在 9 份基础事件文件（`USA/SIA/FRA/JAP/NOR/ENG/PRC/FIN/AST`）包裹 `has_ideology -> promote_character`，并剥离 `AST_events.txt` UTF-8 BOM。
+- **协同 `mod/` 收口、AI 计划回执与工具更新**：
+  - `tools/ai_plan_patches.json`（维持 `30` 补丁）经 `build_ai_plan_override.py` 基于 SHA-256 精确验证上游 `GER.txt`（`bc12b83b...`）重生成 `mod/common/ai_strategy_plans/GER.txt`（`ec226559...`）与 `baseline/ai_plan_build_receipt.json`，将 `DHGE_hist_condor_legion` / `DHGE_hist_lessons_of_spain` 后移至 `GER_Around_the_Maginot` 之后。
+  - `mod/`：`DHGE_spa_focus.txt:1318` 与 `DHGE_fra_focus.txt:150,174,422` 顾问守卫；`Sino_Japanese_Conflict_events.txt:759` `divisions_in_border_state` 守卫及 `L1505` `DHGE_COLLAB_CREATED tag=WJW` 严格格式；`DHGE_bul_events.txt` `.17/.26` 史实三国同盟延迟门控；`DHGE_v250_mtth_dispatch_on_actions.txt` 南进 `.17/.18/.19` 对齐及 `.20` 分发；`DHGE_v220_colonial_autonomies.txt:137` `NYO` `can_decline_call_to_war = yes`；`DHGE_v301_europe_events.txt` `DHGE_v301_eu.5` 安东行动即时移交 `MBF`；`DHGE_v280_perf_div_caps.txt` / `DHGE_v301_cmd_hygiene.txt` 显式纳入 `MBF/PHC/BRC` 及 `N4A` `<= 12` 编制上限。
+  - `tools/parse_live_telemetry.py`：新增 14 项 `v3.0.3` 遥测前缀（`DHGE_NONBELLIG`、`DHGE_AI_TPL_ERA`、`DHGE_PMC_ESTABLISHED`、`DHGE_JAP_GER_FRATRICIDE_FIXED`、`DHGE_FIN_CONTINUATION_WAR`、`DHGE_TRIPARTITE_WAR_USA`、`DHGE_FFL_AEF_RALLIED`、`DHGE_VICHY_DAKAR`、`DHGE_FFL_GABON`、`DHGE_FFL_LEVANT`、`DHGE_ALLIES_MADAGASCAR`、`DHGE_ALLIES_TORCH_RALLY`、`DHGE_RK_UPGRADED`、`DHGE_GER_HIST_LAW`）。
+  - `tools/check_mod.py`：`[loc-stale-guard]` 更新放行 `v3.0.3`；`[act2-no-ger-singleton]` 扩展覆盖 `DHGE_v303_*.txt`。
+
 ## 已实测的引擎与 DH/UI 边界约束（供后续阶段复用）
 
 - **右上角点击死区（M1A rc4 Run A/B/C 实测，v3.0.1 AST 硬拦截）**：纯 DH+CN 在 2560×1440 分辨率下，屏幕右侧约 550px、上半屏存在原生 HUD 拦截死区。顶栏第一行入口 `DHGE_auto_topbar_entry` 固定位于 `position = { x = -760 y = 8 }`（Run C 10/10 必中），`DHGE_almanac_topbar_entry` 位于 `x = -660 y = 9`；v3.0.1 将曾误入死区的 `DHGE_twr_topbar_entry`（`-1038, 43`）与 `DHGE_ach_topbar_entry`（`-949, 43`）迁至第二行并由 `[topbar-deadzone-guard]` 永久拦截；M2–M4 新增国策优先排在 `x <= 42` 安全区（`DHGE_GER_brown_revolution` 全部 86 国策位于 `x ∈ [0, 40]`）。

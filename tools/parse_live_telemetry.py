@@ -34,11 +34,25 @@ _V302_TELEMETRY_PREFIXES: tuple[str, ...] = (
     "DHGE_DECLARE_WAR",
     "DHGE_NUKE_DROP",
     "DHGE_RK_CREATED",
+    "DHGE_RK_UPGRADED",
     "DHGE_N4A_",
     "DHGE_AI_TPL_GER",
+    "DHGE_AI_TPL_ERA",
     "DHGE_ITA_ARMISTICE",
     "DHGE_SCW_PHASE",
     "DHGE_COLLAB_CREATED",
+    "DHGE_PMC_ESTABLISHED",
+    "DHGE_NONBELLIG",
+    "DHGE_JAP_GER_FRATRICIDE_FIXED",
+    "DHGE_FIN_CONTINUATION_WAR",
+    "DHGE_TRIPARTITE_WAR_USA",
+    "DHGE_FFL_AEF_RALLIED",
+    "DHGE_VICHY_DAKAR",
+    "DHGE_FFL_GABON",
+    "DHGE_FFL_LEVANT",
+    "DHGE_ALLIES_MADAGASCAR",
+    "DHGE_ALLIES_TORCH_RALLY",
+    "DHGE_GER_HIST_LAW",
 )
 
 
@@ -419,7 +433,7 @@ def render_markdown(run_dir: Path, top_n: int = 15) -> str:
         out.append("_0 capitulations logged._")
     out.append("")
 
-    # 5b. v3.0.2 Event & System Telemetry Markers
+    # 5b. v3.0.2/v3.0.3 Event & System Telemetry Markers
     v302_m: Counter[str] = glog.get("v302_markers", Counter())
     if v302_m:
         out.append(f"## 5b. Extended Telemetry Markers ({sum(v302_m.values())})")

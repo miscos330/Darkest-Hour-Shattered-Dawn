@@ -10,12 +10,164 @@
 
 on_actions = {
 	#######################################
+	# 0. v3.0.3 Immediate War-Start Pacing Hooks (POL 20d stand, Fall Gelb, Marita, Barbarossa day-1)
+	#######################################
+	on_war_relation_added = {
+		effect = {
+			# Poland 20-day initial defense (1939.8.31 - 1939.9.21); drops immediately on SOV war -> ~24-35d fall
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1939.8.1
+					date < 1939.9.21
+					OR = {
+						AND = { ROOT = { original_tag = GER } FROM = { original_tag = POL } }
+						AND = { ROOT = { original_tag = POL } FROM = { original_tag = GER } }
+					}
+					POL = {
+						exists = yes
+						is_ai = yes
+						has_capitulated = no
+						NOT = { has_war_with = SOV }
+						NOT = { has_idea = DHGE_v303_pol_september_stand }
+					}
+				}
+				POL = {
+					add_ideas = DHGE_v303_pol_september_stand
+					log = "DHGE_POL_SEPTEMBER_STAND action=apply date=[GetDateText]"
+				}
+			}
+			if = {
+				limit = {
+					OR = {
+						AND = { ROOT = { original_tag = SOV } FROM = { original_tag = POL } }
+						AND = { ROOT = { original_tag = POL } FROM = { original_tag = SOV } }
+					}
+					POL = { has_idea = DHGE_v303_pol_september_stand }
+				}
+				POL = {
+					remove_ideas = DHGE_v303_pol_september_stand
+					log = "DHGE_POL_SEPTEMBER_STAND action=drop_sov_entry date=[GetDateText]"
+				}
+			}
+
+			# Fall Gelb (Sichelschnitt) & French Sedan command shock on Benelux invasion (May-Jun 1940)
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1940.4.25
+					date < 1940.7.15
+					NOT = { has_global_flag = Fall_of_France }
+					OR = {
+						AND = { ROOT = { original_tag = GER } FROM = { OR = { original_tag = BEL original_tag = HOL original_tag = LUX } } }
+						AND = { FROM = { original_tag = GER } ROOT = { OR = { original_tag = BEL original_tag = HOL original_tag = LUX } } }
+					}
+				}
+				GER = {
+					if = {
+						limit = { is_ai = yes FRA = { has_capitulated = no } NOT = { has_idea = DHGE_v303_ger_fall_gelb_sichelschnitt } }
+						add_ideas = DHGE_v303_ger_fall_gelb_sichelschnitt
+						log = "DHGE_FALL_GELB_ACTIVATED date=[GetDateText]"
+					}
+				}
+				FRA = {
+					if = {
+						limit = { is_ai = yes has_war_with = GER has_capitulated = no date < 1940.7.1 NOT = { has_idea = DHGE_v303_fra_sedan_command_shock } }
+						add_ideas = DHGE_v303_fra_sedan_command_shock
+					}
+				}
+			}
+
+			# Operation Marita: GER joins war vs GRE alongside YUG in April 1941 so GRE falls spring 1941
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1941.3.15
+					date < 1941.6.10
+					OR = {
+						AND = { ROOT = { original_tag = GER } FROM = { original_tag = YUG } }
+						AND = { ROOT = { original_tag = YUG } FROM = { original_tag = GER } }
+					}
+					GER = { exists = yes is_ai = yes NOT = { has_war_with = SOV } NOT = { has_war_with = GRE } }
+					GRE = { exists = yes has_capitulated = no NOT = { is_in_faction_with = GER } }
+				}
+				GER = {
+					if = {
+						limit = { ITA = { is_in_faction_with = GER has_war_with = GRE } }
+						add_to_war = { targeted_alliance = ITA enemy = GRE hostility_reason = asked_to_join }
+					}
+					else = {
+						declare_war_on = { target = GRE type = annex_everything }
+					}
+					if = {
+						limit = { NOT = { has_idea = DHGE_v303_ger_marita_spearhead } }
+						add_ideas = DHGE_v303_ger_marita_spearhead
+					}
+					log = "DHGE_OPERATION_MARITA_LAUNCH src=yug_war date=[GetDateText]"
+				}
+			}
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date > 1941.3.31
+					date < 1941.6.15
+					OR = {
+						AND = { ROOT = { original_tag = GER } FROM = { original_tag = GRE } }
+						AND = { ROOT = { original_tag = GRE } FROM = { original_tag = GER } }
+					}
+					GER = { is_ai = yes NOT = { has_war_with = SOV } NOT = { has_idea = DHGE_v303_ger_marita_spearhead } }
+				}
+				GER = { add_ideas = DHGE_v303_ger_marita_spearhead }
+			}
+
+			# Barbarossa Day-1 immediate activation (so mid-June launch doesn't wait until July 1)
+			if = {
+				limit = {
+					date > 1941.5.1
+					date < 1941.12.1
+					NOT = { has_global_flag = GER_Victory_in_the_East }
+					OR = {
+						AND = { ROOT = { original_tag = GER } FROM = { original_tag = SOV } }
+						AND = { ROOT = { original_tag = SOV } FROM = { original_tag = GER } }
+					}
+				}
+				GER = {
+					if = {
+						limit = { is_ai = yes SOV = { surrender_progress < 0.48 } NOT = { has_idea = DHGE_v301_ger_phase1_barbarossa_blitz } }
+						add_ideas = DHGE_v301_ger_phase1_barbarossa_blitz
+					}
+				}
+				SOV = {
+					if = {
+						limit = { is_ai = yes date < 1941.11.1 surrender_progress < 0.44 NOT = { has_idea = DHGE_v301_sov_phase1_barbarossa_shock } }
+						add_ideas = DHGE_v301_sov_phase1_barbarossa_shock
+					}
+				}
+			}
+		}
+	}
+
+	#######################################
 	# 1. Capitulation Loop Cooldown Guard (v3.0.2: triggers on 2nd capitulation / 1st re-release!)
 	# Covers D03/HLS, GRE, MAC, SER, YUG, CRO, MNT, YUL & any AI minor with < 3 owned states.
 	#######################################
 	on_capitulation = {
 		effect = {
 			log = "DHGE_CAP_TRACE loser=[ROOT.GetTag] winner=[FROM.GetTag] owned=[?ROOT.num_owned_states|0] ctrl=[?ROOT.num_controlled_states|0] date=[GetDateText]"
+			# v3.0.3: Clean up Fall Gelb / Marita / Poland spirits the exact day target falls
+			if = {
+				limit = { ROOT = { original_tag = FRA } }
+				GER = { if = { limit = { has_idea = DHGE_v303_ger_fall_gelb_sichelschnitt } remove_ideas = DHGE_v303_ger_fall_gelb_sichelschnitt } }
+				FRA = { if = { limit = { has_idea = DHGE_v303_fra_sedan_command_shock } remove_ideas = DHGE_v303_fra_sedan_command_shock } }
+			}
+			if = {
+				limit = { ROOT = { original_tag = GRE } }
+				GER = { if = { limit = { has_idea = DHGE_v303_ger_marita_spearhead } remove_ideas = DHGE_v303_ger_marita_spearhead } }
+			}
+			if = {
+				limit = { ROOT = { original_tag = POL } }
+				POL = { if = { limit = { has_idea = DHGE_v303_pol_september_stand } remove_ideas = DHGE_v303_pol_september_stand } }
+			}
 			if = {
 				limit = {
 					ROOT = {
@@ -261,10 +413,21 @@ on_actions = {
 									has_idea = DHGE_v301_ger_phase1_barbarossa_blitz
 									OR = {
 										NOT = { check_variable = { global.DHGE_v301_ef_phase = 1 } }
-										SOV = { surrender_progress > 0.44 }
+										SOV = { surrender_progress > 0.48 }
 									}
 								}
 								remove_ideas = DHGE_v301_ger_phase1_barbarossa_blitz
+							}
+							if = {
+								limit = {
+									has_idea = DHGE_v303_ger_typhoon_surge
+									OR = {
+										NOT = { check_variable = { global.DHGE_v301_ef_phase = 1 } }
+										date < 1941.10.1
+										SOV = { surrender_progress > 0.46 }
+									}
+								}
+								remove_ideas = DHGE_v303_ger_typhoon_surge
 							}
 							if = {
 								limit = {
@@ -291,7 +454,7 @@ on_actions = {
 									has_idea = DHGE_v301_ger_phase3_case_blue
 									OR = {
 										NOT = { check_variable = { global.DHGE_v301_ef_phase = 3 } }
-										SOV = { surrender_progress > 0.49 }
+										SOV = { surrender_progress > 0.58 }
 									}
 								}
 								remove_ideas = DHGE_v301_ger_phase3_case_blue
@@ -301,8 +464,12 @@ on_actions = {
 									has_idea = DHGE_v302_ger_case_blue_southern_drive
 									OR = {
 										NOT = { check_variable = { global.DHGE_v301_ef_phase = 3 } }
-										SOV = { surrender_progress > 0.46 }
-										217 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+										SOV = { surrender_progress > 0.56 }
+										AND = {
+											217 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+											218 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+											234 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+										}
 									}
 								}
 								remove_ideas = DHGE_v302_ger_case_blue_southern_drive
@@ -355,7 +522,7 @@ on_actions = {
 							if = {
 								limit = {
 									check_variable = { global.DHGE_v301_ef_phase = 1 }
-									SOV = { surrender_progress < 0.45 }
+									SOV = { surrender_progress < 0.48 }
 									NOT = { has_idea = DHGE_v301_ger_phase1_barbarossa_blitz }
 								}
 								add_ideas = DHGE_v301_ger_phase1_barbarossa_blitz
@@ -379,7 +546,7 @@ on_actions = {
 							else_if = {
 								limit = {
 									check_variable = { global.DHGE_v301_ef_phase = 3 }
-									SOV = { surrender_progress < 0.50 }
+									SOV = { surrender_progress < 0.58 }
 									NOT = { has_idea = DHGE_v301_ger_phase3_case_blue }
 								}
 								add_ideas = DHGE_v301_ger_phase3_case_blue
@@ -393,12 +560,27 @@ on_actions = {
 								add_ideas = DHGE_v301_ger_phase4_elastic_defense
 							}
 
-							# Phase 3 extra directional punch toward Stalingrad (217) / Rostov (218) / Kuban (234)
+							# Operation Typhoon sub-phase (1941.10 - 1941.11.30): push past Smolensk/Kiev toward 219/218
+							if = {
+								limit = {
+									check_variable = { global.DHGE_v301_ef_phase = 1 }
+									date > 1941.9.30
+									SOV = { surrender_progress < 0.46 }
+									NOT = { has_idea = DHGE_v303_ger_typhoon_surge }
+								}
+								add_ideas = DHGE_v303_ger_typhoon_surge
+							}
+
+							# Phase 3 extra directional punch toward Kharkov (221) / Voronezh (260) / Rostov (218) / Kuban (234) / Stalingrad (217)
 							if = {
 								limit = {
 									check_variable = { global.DHGE_v301_ef_phase = 3 }
-									SOV = { surrender_progress < 0.46 }
-									NOT = { 217 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } } }
+									SOV = { surrender_progress < 0.56 }
+									OR = {
+										NOT = { 217 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } } }
+										NOT = { 218 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } } }
+										NOT = { 234 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } } }
+									}
 									NOT = { has_idea = DHGE_v302_ger_case_blue_southern_drive }
 								}
 								add_ideas = DHGE_v302_ger_case_blue_southern_drive
@@ -451,7 +633,7 @@ on_actions = {
 									OR = {
 										NOT = { check_variable = { global.DHGE_v301_ef_phase = 1 } }
 										date > 1941.10.31
-										surrender_progress > 0.37
+										surrender_progress > 0.44
 									}
 								}
 								remove_ideas = DHGE_v301_sov_phase1_barbarossa_shock
@@ -462,7 +644,7 @@ on_actions = {
 									OR = {
 										NOT = { check_variable = { global.DHGE_v301_ef_phase = 1 } }
 										date < 1941.11.1
-										surrender_progress > 0.41
+										surrender_progress > 0.46
 									}
 								}
 								remove_ideas = DHGE_v301_sov_phase1_nov_recovery
@@ -470,7 +652,7 @@ on_actions = {
 							if = {
 								limit = {
 									has_idea = DHGE_v301_sov_moscow_emergency_hold
-									surrender_progress < 0.38
+									surrender_progress < 0.41
 								}
 								remove_ideas = DHGE_v301_sov_moscow_emergency_hold
 							}
@@ -492,8 +674,11 @@ on_actions = {
 									OR = {
 										NOT = { check_variable = { global.DHGE_v301_ef_phase = 3 } }
 										AND = {
-											surrender_progress < 0.36
-											controls_state = 217
+											surrender_progress < 0.50
+											OR = {
+												controls_state = 217
+												surrender_progress < 0.42
+											}
 										}
 									}
 								}
@@ -504,8 +689,12 @@ on_actions = {
 									has_idea = DHGE_v302_sov_case_blue_dislocation
 									OR = {
 										NOT = { check_variable = { global.DHGE_v301_ef_phase = 3 } }
-										surrender_progress > 0.41
-										NOT = { controls_state = 217 }
+										surrender_progress > 0.52
+										AND = {
+											NOT = { controls_state = 217 }
+											NOT = { controls_state = 218 }
+											NOT = { controls_state = 234 }
+										}
 									}
 								}
 								remove_ideas = DHGE_v302_sov_case_blue_dislocation
@@ -575,7 +764,7 @@ on_actions = {
 								limit = {
 									check_variable = { global.DHGE_v301_ef_phase = 1 }
 									date < 1941.11.1
-									surrender_progress < 0.38
+									surrender_progress < 0.44
 									NOT = { has_idea = DHGE_v301_sov_phase1_barbarossa_shock }
 								}
 								add_ideas = DHGE_v301_sov_phase1_barbarossa_shock
@@ -584,7 +773,7 @@ on_actions = {
 								limit = {
 									check_variable = { global.DHGE_v301_ef_phase = 1 }
 									date > 1941.10.31
-									surrender_progress < 0.42
+									surrender_progress < 0.46
 									NOT = { has_idea = DHGE_v301_sov_phase1_nov_recovery }
 								}
 								add_ideas = DHGE_v301_sov_phase1_nov_recovery
@@ -603,8 +792,11 @@ on_actions = {
 								limit = {
 									check_variable = { global.DHGE_v301_ef_phase = 3 }
 									OR = {
-										surrender_progress > 0.36
-										NOT = { controls_state = 217 }
+										surrender_progress > 0.50
+										AND = {
+											NOT = { controls_state = 217 }
+											surrender_progress > 0.42
+										}
 									}
 									NOT = { has_idea = DHGE_v301_sov_phase3_stalingrad_hold }
 								}
@@ -613,8 +805,12 @@ on_actions = {
 							else_if = {
 								limit = {
 									check_variable = { global.DHGE_v301_ef_phase = 3 }
-									surrender_progress < 0.40
-									controls_state = 217
+									surrender_progress < 0.52
+									OR = {
+										controls_state = 217
+										controls_state = 218
+										controls_state = 234
+									}
 									NOT = { has_idea = DHGE_v302_sov_case_blue_dislocation }
 								}
 								add_ideas = DHGE_v302_sov_case_blue_dislocation
@@ -673,15 +869,53 @@ on_actions = {
 								add_ideas = DHGE_v302_sov_balkan_hold_pre_aug44
 							}
 
-							# Safety ceiling: SOV never collapses in 1941 if SP > 0.42
+							# Safety ceiling: SOV never collapses in 1941 if SP > 0.47 (or in 1942 if SP > 0.58)
 							if = {
 								limit = {
-									date < 1942.5.1
-									surrender_progress > 0.42
+									OR = {
+										AND = { date < 1942.5.1 surrender_progress > 0.47 }
+										AND = { date > 1942.4.30 date < 1943.1.1 surrender_progress > 0.58 }
+									}
 									NOT = { has_idea = DHGE_v301_sov_moscow_emergency_hold }
 								}
 								add_ideas = DHGE_v301_sov_moscow_emergency_hold
 							}
+						}
+					}
+
+					# --- Axis East Front Allies (ROM / HUN / ITA) offensive punch during Barbarossa & Case Blue ---
+					every_country = {
+						limit = {
+							OR = { original_tag = ROM original_tag = HUN original_tag = ITA }
+							exists = yes
+						}
+						if = {
+							limit = {
+								is_ai = yes
+								is_historical_focus_on = yes
+								is_in_faction_with = GER
+								has_war_with = SOV
+								OR = {
+									AND = { check_variable = { global.DHGE_v301_ef_phase = 1 } SOV = { surrender_progress < 0.46 } }
+									AND = { check_variable = { global.DHGE_v301_ef_phase = 3 } SOV = { surrender_progress < 0.56 } }
+								}
+								NOT = { has_idea = DHGE_v303_axis_allies_east_push }
+							}
+							add_ideas = DHGE_v303_axis_allies_east_push
+						}
+						else_if = {
+							limit = {
+								has_idea = DHGE_v303_axis_allies_east_push
+								OR = {
+									is_ai = no
+									NOT = { has_war_with = SOV }
+									NOT = { is_in_faction_with = GER }
+									AND = { NOT = { check_variable = { global.DHGE_v301_ef_phase = 1 } } NOT = { check_variable = { global.DHGE_v301_ef_phase = 3 } } }
+									AND = { check_variable = { global.DHGE_v301_ef_phase = 1 } SOV = { surrender_progress > 0.46 } }
+									AND = { check_variable = { global.DHGE_v301_ef_phase = 3 } SOV = { surrender_progress > 0.56 } }
+								}
+							}
+							remove_ideas = DHGE_v303_axis_allies_east_push
 						}
 					}
 
@@ -718,6 +952,7 @@ on_actions = {
 					# Clean up all phase ideas when GER/SOV are no longer actively fighting
 					GER = {
 						if = { limit = { has_idea = DHGE_v301_ger_phase1_barbarossa_blitz } remove_ideas = DHGE_v301_ger_phase1_barbarossa_blitz }
+						if = { limit = { has_idea = DHGE_v303_ger_typhoon_surge } remove_ideas = DHGE_v303_ger_typhoon_surge }
 						if = { limit = { has_idea = DHGE_v301_ger_phase2_winter_halt } remove_ideas = DHGE_v301_ger_phase2_winter_halt }
 						if = { limit = { has_idea = DHGE_v301_ger_phase2_rasputitsa_refit } remove_ideas = DHGE_v301_ger_phase2_rasputitsa_refit }
 						if = { limit = { has_idea = DHGE_v301_ger_phase3_case_blue } remove_ideas = DHGE_v301_ger_phase3_case_blue }
@@ -727,6 +962,9 @@ on_actions = {
 						if = { limit = { has_idea = DHGE_v301_ger_phase4_emergency_stabilize } remove_ideas = DHGE_v301_ger_phase4_emergency_stabilize }
 						if = { limit = { has_idea = DHGE_v302_ger_phase5_homeland_delay } remove_ideas = DHGE_v302_ger_phase5_homeland_delay }
 					}
+					ROM = { if = { limit = { has_idea = DHGE_v303_axis_allies_east_push } remove_ideas = DHGE_v303_axis_allies_east_push } }
+					HUN = { if = { limit = { has_idea = DHGE_v303_axis_allies_east_push } remove_ideas = DHGE_v303_axis_allies_east_push } }
+					ITA = { if = { limit = { has_idea = DHGE_v303_axis_allies_east_push } remove_ideas = DHGE_v303_axis_allies_east_push } }
 					SOV = {
 						if = { limit = { has_idea = DHGE_v301_sov_phase1_barbarossa_shock } remove_ideas = DHGE_v301_sov_phase1_barbarossa_shock }
 						if = { limit = { has_idea = DHGE_v301_sov_phase1_nov_recovery } remove_ideas = DHGE_v301_sov_phase1_nov_recovery }
@@ -808,6 +1046,11 @@ on_actions = {
 									date < 1942.11.15
 									OR = { has_war_with = ITA has_war_with = GER }
 									446 = { controller = { OR = { tag = EGY tag = ENG is_in_faction_with = ENG } } }
+									# Activate El Alamein stand once Axis enters western Egypt (452), so 1940-09 push is not blocked at border
+									OR = {
+										452 = { controller = { OR = { tag = ITA tag = GER is_in_faction_with = ITA } } }
+										447 = { controller = { OR = { tag = ITA tag = GER is_in_faction_with = ITA } } }
+									}
 									NOT = { has_idea = DHGE_v301_egy_alamein_hold_ai }
 								}
 								add_ideas = DHGE_v301_egy_alamein_hold_ai
@@ -818,6 +1061,10 @@ on_actions = {
 									OR = {
 										date > 1942.11.14
 										AND = { NOT = { has_war_with = ITA } NOT = { has_war_with = GER } }
+										AND = {
+											452 = { controller = { OR = { tag = EGY tag = ENG is_in_faction_with = ENG } } }
+											447 = { controller = { OR = { tag = EGY tag = ENG is_in_faction_with = ENG } } }
+										}
 									}
 								}
 								remove_ideas = DHGE_v301_egy_alamein_hold_ai
@@ -1003,6 +1250,8 @@ on_actions = {
 					}
 					BUL = {
 						white_peace = SOV
+						if = { limit = { has_war_with = MON } white_peace = MON }
+						if = { limit = { has_war_with = TAN } white_peace = TAN }
 						if = {
 							limit = { has_war_with = SOV }
 							if = {
@@ -1016,6 +1265,31 @@ on_actions = {
 							log = "DHGE_NONBELLIG action=white_peace actor=BUL target=SOV still_at_war=0 status=ok date=[GetDateText]"
 						}
 					}
+				}
+
+				# v3.0.3: Post-Case Anton southern France handoff to MBF (if MBF exists as GER subject)
+				if = {
+					limit = {
+						has_global_flag = DHGE_case_anton_triggered
+						has_global_flag = DHGE_case_anton_mbf_expand
+						NOT = { has_global_flag = DHGE_case_anton_mbf_handed_off }
+						country_exists = MBF
+						MBF = { is_subject_of = GER }
+						GER = { any_owned_state = { has_state_flag = DHGE_case_anton_southern_zone } }
+					}
+					set_global_flag = DHGE_case_anton_mbf_handed_off
+					GER = {
+						every_owned_state = {
+							limit = {
+								has_state_flag = DHGE_case_anton_southern_zone
+								NOT = { is_core_of = GER }
+								NOT = { is_claimed_by = GER }
+							}
+							clr_state_flag = DHGE_case_anton_southern_zone
+							MBF = { transfer_state = PREV }
+						}
+					}
+					log = "DHGE_CASE_ANTON_MBF_EXPANDED date=[GetDateText]"
 				}
 
 				# FIN never declares war on USA in historical mode
@@ -1290,6 +1564,381 @@ on_actions = {
 							}
 						}
 						remove_ideas = DHGE_v301_eng_commonwealth_manpower
+					}
+				}
+
+				# ========================================================
+				# E2. v3.0.3 AI-ONLY GER HISTORICAL MOBILIZATION, ERSATZHEER, LUFTWAFFE, FALL GELB & ITA TIMELINE
+				# Verified DH recruitment_laws: law_volunteer_only, one_year_service, two_year_service,
+				#   three_year_service, law_service_by_requirement, law_all_adults_serve, law_scraping_the_barrel.
+				# Verified DH mobilization_laws: law_civilian_economy, law_early_mobilisation,
+				#   law_partial_mobilisation, law_war_economy, law_total_mobilisation.
+				# ========================================================
+				GER = {
+					if = {
+						limit = {
+							exists = yes
+							is_ai = yes
+							is_historical_focus_on = yes
+							check_variable = { num_owned_states > 0 }
+							NOT = { has_idea = GER_Treaty_of_Versailles }
+							NOT = { has_idea = GER_Treaty_of_Versailles_2 }
+						}
+						# 1939.9: Wartime conscription (three_year_service 5.5%) & War Economy
+						if = {
+							limit = {
+								date > 1939.8.25
+								OR = { has_war = yes date > 1939.9.1 }
+							}
+							if = {
+								limit = { has_idea = law_volunteer_only }
+								swap_ideas = { remove_idea = law_volunteer_only add_idea = three_year_service }
+								log = "DHGE_GER_HIST_LAW law=three_year_service date=[GetDateText] mp_k=[?manpower_k|1]"
+							}
+							else_if = {
+								limit = { has_idea = one_year_service }
+								swap_ideas = { remove_idea = one_year_service add_idea = three_year_service }
+								log = "DHGE_GER_HIST_LAW law=three_year_service date=[GetDateText] mp_k=[?manpower_k|1]"
+							}
+							else_if = {
+								limit = { has_idea = two_year_service }
+								swap_ideas = { remove_idea = two_year_service add_idea = three_year_service }
+								log = "DHGE_GER_HIST_LAW law=three_year_service date=[GetDateText] mp_k=[?manpower_k|1]"
+							}
+							if = {
+								limit = { has_idea = law_civilian_economy }
+								swap_ideas = { remove_idea = law_civilian_economy add_idea = law_war_economy }
+								log = "DHGE_GER_HIST_LAW law=law_war_economy date=[GetDateText] mp_k=[?manpower_k|1]"
+							}
+							else_if = {
+								limit = { has_idea = law_early_mobilisation }
+								swap_ideas = { remove_idea = law_early_mobilisation add_idea = law_war_economy }
+								log = "DHGE_GER_HIST_LAW law=law_war_economy date=[GetDateText] mp_k=[?manpower_k|1]"
+							}
+							else_if = {
+								limit = { has_idea = law_partial_mobilisation }
+								swap_ideas = { remove_idea = law_partial_mobilisation add_idea = law_war_economy }
+								log = "DHGE_GER_HIST_LAW law=law_war_economy date=[GetDateText] mp_k=[?manpower_k|1]"
+							}
+						}
+						# 1941.5: Pre-Barbarossa expanded conscription (law_service_by_requirement 8.0%)
+						if = {
+							limit = {
+								date > 1941.4.25
+								has_war = yes
+								has_idea = three_year_service
+							}
+							swap_ideas = { remove_idea = three_year_service add_idea = law_service_by_requirement }
+							log = "DHGE_GER_HIST_LAW law=law_service_by_requirement date=[GetDateText] mp_k=[?manpower_k|1]"
+						}
+						# 1942.2: Speer Armaments Reforms -> law_total_mobilisation (+30% factory output, paired stability cushion)
+						if = {
+							limit = {
+								date > 1942.1.25
+								date < 1945.6.1
+								OR = { has_war_with = SOV has_war_with = ENG has_war_with = USA }
+								has_idea = law_war_economy
+							}
+							swap_ideas = { remove_idea = law_war_economy add_idea = law_total_mobilisation }
+							log = "DHGE_GER_HIST_LAW law=law_total_mobilisation date=[GetDateText] mp_k=[?manpower_k|1]"
+						}
+						if = {
+							limit = {
+								has_war = yes
+								date > 1942.1.25
+								date < 1944.7.1
+								has_idea = law_total_mobilisation
+								NOT = { has_idea = DHGE_v303_ger_speer_rationalization }
+							}
+							add_ideas = DHGE_v303_ger_speer_rationalization
+						}
+						else_if = {
+							limit = {
+								has_idea = DHGE_v303_ger_speer_rationalization
+								OR = { has_war = no date > 1944.6.30 NOT = { has_idea = law_total_mobilisation } }
+							}
+							remove_ideas = DHGE_v303_ger_speer_rationalization
+						}
+						# 1943.2: Goebbels Total War (if losing / MP low) -> law_all_adults_serve (10.0%)
+						if = {
+							limit = {
+								date > 1943.1.25
+								has_war_with = SOV
+								has_idea = law_service_by_requirement
+								OR = {
+									has_manpower < 650000
+									surrender_progress > 0.08
+									SOV = { surrender_progress < 0.25 }
+								}
+							}
+							swap_ideas = { remove_idea = law_service_by_requirement add_idea = law_all_adults_serve }
+							log = "DHGE_GER_HIST_LAW law=law_all_adults_serve date=[GetDateText] mp_k=[?manpower_k|1]"
+						}
+						# 1944.9: Volkssturm last-ditch call-up if pushed into homeland
+						if = {
+							limit = {
+								date > 1944.8.25
+								has_war = yes
+								has_idea = law_all_adults_serve
+								surrender_progress > 0.20
+								has_manpower < 350000
+							}
+							swap_ideas = { remove_idea = law_all_adults_serve add_idea = law_scraping_the_barrel }
+							log = "DHGE_GER_HIST_LAW law=law_scraping_the_barrel date=[GetDateText] mp_k=[?manpower_k|1]"
+						}
+
+						# Measured Ersatzheer / RAD / Volksdeutsche reserve bonus (1939.9 - 1943.12.31, NEVER infinite in 1944-45!)
+						if = {
+							limit = {
+								has_war = yes
+								date > 1939.8.30
+								date < 1944.1.1
+								has_manpower < 2200000
+								NOT = { has_idea = DHGE_v303_ger_ersatzheer_reserves }
+							}
+							add_ideas = DHGE_v303_ger_ersatzheer_reserves
+						}
+						else_if = {
+							limit = {
+								has_idea = DHGE_v303_ger_ersatzheer_reserves
+								OR = { has_war = no date > 1943.12.31 has_manpower > 2400000 }
+							}
+							remove_ideas = DHGE_v303_ger_ersatzheer_reserves
+						}
+						# Bounded discrete Volksdeutsche/RAD/Ersatzheer reserve drafts (max 12 x 120k = 1.44M total across 1940-mid 1943)
+						if = {
+							limit = {
+								has_war = yes
+								date > 1940.1.1
+								date < 1943.7.1
+								has_manpower < 1200000
+								check_variable = { global.DHGE_v303_ger_ersatz_batches < 12 }
+							}
+							add_manpower = 120000
+							add_to_variable = { global.DHGE_v303_ger_ersatz_batches = 1 }
+							log = "DHGE_GER_ERSATZ_DRAFT batch=[?global.DHGE_v303_ger_ersatz_batches|0] mp_k=[?manpower_k|1] date=[GetDateText]"
+						}
+
+						# Luftwaffe replacement & airframe survivability efficiency (1939.9 - 1943.12.31, capped <10,800 planes)
+						if = {
+							limit = {
+								has_war = yes
+								date > 1939.8.25
+								date < 1944.1.1
+								has_deployed_air_force_size = { size < 10500 }
+								NOT = { has_idea = DHGE_v303_ger_luftwaffe_efficiency }
+							}
+							add_ideas = DHGE_v303_ger_luftwaffe_efficiency
+						}
+						else_if = {
+							limit = {
+								has_idea = DHGE_v303_ger_luftwaffe_efficiency
+								OR = {
+									has_war = no
+									date > 1943.12.31
+									has_deployed_air_force_size = { size > 10800 }
+								}
+							}
+							remove_ideas = DHGE_v303_ger_luftwaffe_efficiency
+						}
+					}
+					else = {
+						if = { limit = { has_idea = DHGE_v303_ger_ersatzheer_reserves } remove_ideas = DHGE_v303_ger_ersatzheer_reserves }
+						if = { limit = { has_idea = DHGE_v303_ger_speer_rationalization } remove_ideas = DHGE_v303_ger_speer_rationalization }
+						if = { limit = { has_idea = DHGE_v303_ger_luftwaffe_efficiency } remove_ideas = DHGE_v303_ger_luftwaffe_efficiency }
+					}
+				}
+
+				# Fall Gelb monthly reinforcement check (1940.5.1 - 1940.7.15)
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1940.4.30
+						date < 1940.7.15
+						NOT = { has_global_flag = Fall_of_France }
+						FRA = { exists = yes has_capitulated = no has_war_with = GER }
+						OR = {
+							GER = { has_war_with = BEL }
+							GER = { has_war_with = HOL }
+							BEL = { has_capitulated = yes }
+						}
+					}
+					GER = {
+						if = {
+							limit = { is_ai = yes NOT = { has_idea = DHGE_v303_ger_fall_gelb_sichelschnitt } }
+							add_ideas = DHGE_v303_ger_fall_gelb_sichelschnitt
+						}
+					}
+					FRA = {
+						if = {
+							limit = { is_ai = yes date < 1940.7.1 NOT = { has_idea = DHGE_v303_fra_sedan_command_shock } }
+							add_ideas = DHGE_v303_fra_sedan_command_shock
+						}
+					}
+				}
+				else = {
+					GER = { if = { limit = { has_idea = DHGE_v303_ger_fall_gelb_sichelschnitt } remove_ideas = DHGE_v303_ger_fall_gelb_sichelschnitt } }
+					FRA = { if = { limit = { has_idea = DHGE_v303_fra_sedan_command_shock } remove_ideas = DHGE_v303_fra_sedan_command_shock } }
+				}
+
+				# ITA Historical WW2 Entry Fallback (if call_allies did not trigger on 1940-06-10..30)
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1940.6.9
+						date < 1940.9.1
+						NOT = { has_global_flag = DHGE_v303_ita_ww2_entry_done }
+						GER = { exists = yes has_war_with = ENG }
+						ITA = {
+							exists = yes
+							is_ai = yes
+							has_government = fascist
+							is_in_faction_with = GER
+							NOT = { has_war_with = ENG }
+						}
+					}
+					set_global_flag = DHGE_v303_ita_ww2_entry_done
+					ITA = {
+						add_to_war = { targeted_alliance = GER enemy = ENG hostility_reason = asked_to_join }
+						if = {
+							limit = {
+								GER = { has_war_with = FRA }
+								FRA = { exists = yes has_capitulated = no NOT = { has_cosmetic_tag = VIC } }
+								NOT = { has_war_with = FRA }
+							}
+							add_to_war = { targeted_alliance = GER enemy = FRA hostility_reason = asked_to_join }
+						}
+						log = "DHGE_ITA_HIST_WW2_ENTRY date=[GetDateText]"
+					}
+				}
+
+				# ITA North Africa desert campaign spirit (1940.9 - 1942.10, auto-drops if Cairo 446 falls to Axis)
+				ITA = {
+					if = {
+						limit = {
+							exists = yes
+							is_ai = yes
+							is_historical_focus_on = yes
+							date > 1940.8.31
+							date < 1942.11.1
+							OR = { has_war_with = ENG has_war_with = EGY }
+							NOT = { 446 = { controller = { OR = { tag = ITA tag = GER is_in_faction_with = ITA } } } }
+							NOT = { has_idea = DHGE_v303_ita_north_africa_drive }
+						}
+						add_ideas = DHGE_v303_ita_north_africa_drive
+					}
+					else_if = {
+						limit = {
+							has_idea = DHGE_v303_ita_north_africa_drive
+							OR = {
+								is_ai = no
+								is_historical_focus_on = no
+								date > 1942.10.31
+								AND = { NOT = { has_war_with = ENG } NOT = { has_war_with = EGY } }
+								446 = { controller = { OR = { tag = ITA tag = GER is_in_faction_with = ITA } } }
+							}
+						}
+						remove_ideas = DHGE_v303_ita_north_africa_drive
+					}
+				}
+
+				# ITA -> GRE Historical Ultimatum Scheduler: 1940-10-01 + 19d (.1 Oct 20) + 4d (.2 Oct 24) + 4d (.3 Oct 28 war!)
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1940.9.28
+						date < 1940.10.10
+						NOT = { has_global_flag = ITA_Historical_Invasion_of_Greece }
+						NOT = { has_global_flag = DHGE_v303_ita_gre_scheduled }
+						ITA = {
+							exists = yes
+							is_ai = yes
+							has_government = fascist
+							has_war_with = ENG
+							NOT = { has_war_with = GRE }
+						}
+						GRE = {
+							exists = yes
+							is_subject = no
+							has_capitulated = no
+							NOT = { is_in_faction_with = ITA }
+						}
+					}
+					set_global_flag = DHGE_v303_ita_gre_scheduled
+					ITA = {
+						country_event = { id = ITA_Invasion_of_Greece.1 days = 19 }
+						log = "DHGE_ITA_GRE_SCHEDULED target=1940.10.28 date=[GetDateText]"
+					}
+				}
+				else_if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1940.10.26
+						date < 1941.3.15
+						ITA = {
+							exists = yes
+							is_ai = yes
+							has_government = fascist
+							has_war_with = ENG
+							NOT = { has_war_with = GRE }
+						}
+						GRE = {
+							exists = yes
+							is_subject = no
+							has_capitulated = no
+							NOT = { is_in_faction_with = ITA }
+						}
+					}
+					if = {
+						limit = { NOT = { has_global_flag = DHGE_v303_ita_gre_fb1 } NOT = { has_global_flag = ITA_Historical_Invasion_of_Greece } }
+						set_global_flag = DHGE_v303_ita_gre_fb1
+						ITA = {
+							country_event = { id = ITA_Invasion_of_Greece.1 days = 1 }
+							log = "DHGE_ITA_GRE_SCHEDULED src=fallback_event date=[GetDateText]"
+						}
+					}
+					else_if = {
+						limit = { date > 1940.11.20 NOT = { has_global_flag = DHGE_v303_ita_gre_fb2 } }
+						set_global_flag = DHGE_v303_ita_gre_fb2
+						ITA = {
+							declare_war_on = { target = GRE type = annex_everything }
+							log = "DHGE_ITA_GRE_FALLBACK date=[GetDateText]"
+						}
+					}
+				}
+
+				# Operation Marita (1941-04 monthly safety fallback: ensure GER enters vs GRE in April 1941)
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1941.3.31
+						date < 1941.6.10
+						GER = {
+							exists = yes
+							is_ai = yes
+							has_war_with = ENG
+							NOT = { has_war_with = SOV }
+							NOT = { has_war_with = GRE }
+						}
+						GRE = {
+							exists = yes
+							has_capitulated = no
+							NOT = { is_in_faction_with = GER }
+						}
+					}
+					GER = {
+						if = {
+							limit = { ITA = { is_in_faction_with = GER has_war_with = GRE } }
+							add_to_war = { targeted_alliance = ITA enemy = GRE hostility_reason = asked_to_join }
+						}
+						else = {
+							declare_war_on = { target = GRE type = annex_everything }
+						}
+						if = {
+							limit = { NOT = { has_idea = DHGE_v303_ger_marita_spearhead } }
+							add_ideas = DHGE_v303_ger_marita_spearhead
+						}
+						log = "DHGE_OPERATION_MARITA_LAUNCH src=monthly_apr41 date=[GetDateText]"
 					}
 				}
 

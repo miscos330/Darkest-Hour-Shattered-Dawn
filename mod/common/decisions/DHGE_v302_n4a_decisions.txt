@@ -18,7 +18,7 @@ DHGE_prc_united_front_cat = {
 				has_global_flag = CHI_Sino_Japanese_War
 				has_completed_focus = DHGE_PRC_new_fourth_army_south
 			}
-			date > 1937.9.15
+			date > 1937.10.10
 		}
 		cost = 20
 		fire_only_once = yes
@@ -97,16 +97,18 @@ DHGE_prc_united_front_cat = {
 		}
 	}
 
-	# 3. Expand Northern Jiangsu & Huaihai Base Areas (598/1621/1622)
+	# 3. Expand Northern Jiangsu & Huaihai Base Areas (598/1621/1622) — v3.0.3 STRICT date > 1940.6.1 (no 1938-02 premature push!)
 	DHGE_n4a_dec_expand_subei_base = {
 		icon = GFX_decision_SOV_Red_Forts
 		visible = {
 			original_tag = PRC
 			has_global_flag = DHGE_v302_n4a_formed
 			has_war_with = JAP
+			date > 1940.6.1
 			NOT = { has_global_flag = DHGE_act2_active }
 		}
 		available = {
+			date > 1940.6.1
 			OR = {
 				598 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 				1621 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
@@ -118,6 +120,10 @@ DHGE_prc_united_front_cat = {
 		days_re_enable = 240
 		ai_will_do = {
 			factor = 30
+			modifier = {
+				factor = 0
+				date < 1940.6.2
+			}
 		}
 		remove_effect = {
 			add_to_variable = { DHGE_n4a_bases = 1 }
@@ -131,15 +137,19 @@ DHGE_prc_united_front_cat = {
 					CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
 				}
 				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod } } }
+					add_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod }
+				}
+				if = {
 					limit = { has_resistance = yes }
 					add_resistance = 8
 				}
 			}
-			log = "DHGE_N4A_BASE_EXPAND area=subei_huaihai bases=[?DHGE_n4a_bases|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+			log = "DHGE_N4A_BASE_EXPAND area=subei_huaihai mod=DHGE_n4a_guerrilla_base_mod bases=[?DHGE_n4a_bases|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
 		}
 	}
 
-	# 4. Expand Anhui-Zhejiang-Fujian Border Cells (606/749/596/595/1525)
+	# 4. Expand Jiangnan & Anhui-Zhejiang-Fujian Border Cells (606/749/596/595/1525/1620)
 	DHGE_n4a_dec_expand_wanjiang_base = {
 		icon = GFX_decision_SOV_Red_Forts
 		visible = {
@@ -155,6 +165,7 @@ DHGE_prc_united_front_cat = {
 				596 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 				595 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 				1525 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				1620 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 			}
 		}
 		cost = 30
@@ -171,37 +182,47 @@ DHGE_prc_united_front_cat = {
 			army_experience = 8
 			every_state = {
 				limit = {
-					OR = { state = 606 state = 749 state = 596 state = 595 state = 1525 }
+					OR = { state = 606 state = 749 state = 596 state = 595 state = 1525 state = 1620 }
 					CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+				}
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod } } }
+					add_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod }
 				}
 				if = {
 					limit = { has_resistance = yes }
 					add_resistance = 8
 				}
 			}
-			log = "DHGE_N4A_BASE_EXPAND area=wanjiang_zhemin bases=[?DHGE_n4a_bases|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+			log = "DHGE_N4A_BASE_EXPAND area=wanjiang_zhemin mod=DHGE_n4a_guerrilla_base_mod bases=[?DHGE_n4a_bases|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
 		}
 	}
 
-	# 5. Reconstitute Yancheng HQ (fallback/manual after Wannan Incident)
+	# 5. Reconstitute Yancheng HQ (strictly gated on DHGE_n4a_wannan_done set INSIDE .5 option + date > 1941.1.19!)
 	DHGE_n4a_dec_rebuild_yancheng = {
 		icon = GFX_decision_SOV_Red_Forts
 		visible = {
 			original_tag = PRC
+			has_global_flag = DHGE_n4a_wannan_done
 			has_global_flag = DHGE_v302_n4a_wannan_done
 			NOT = { has_global_flag = DHGE_v302_n4a_rebuilt }
 			NOT = { has_global_flag = DHGE_act2_active }
 		}
 		available = {
+			has_global_flag = DHGE_n4a_wannan_done
+			date > 1941.1.19
 			has_war_with = JAP
 		}
 		cost = 15
 		fire_only_once = yes
 		ai_will_do = {
 			factor = 100
+			modifier = {
+				factor = 0
+				NOT = { has_global_flag = DHGE_n4a_wannan_done }
+			}
 		}
 		complete_effect = {
-			set_global_flag = DHGE_v302_n4a_rebuilt
 			country_event = { id = DHGE_v302_n4a.6 }
 		}
 	}
@@ -235,19 +256,23 @@ DHGE_prc_united_front_cat = {
 		}
 	}
 
-	# 7. Mobilize New Fourth Army Replacement Column (strictly respects PRC AI 42-division cap!)
+	# 7. Mobilize New Fourth Army Replacement Column inside N4A's actual Anhui/Jiangsu HQ (cap <= 12, NEVER 622 Shaanbei!)
 	DHGE_n4a_dec_raise_column = {
 		icon = GFX_decision_SOV_Red_Forts
 		visible = {
 			original_tag = PRC
 			has_global_flag = DHGE_v302_n4a_formed
 			has_war_with = JAP
+			N4A = { exists = yes check_variable = { num_owned_states > 0 } }
 			NOT = { has_global_flag = DHGE_act2_active }
 		}
 		available = {
-			622 = { is_controlled_by = PRC }
-			has_manpower > 10000
-			num_divisions < 40
+			OR = {
+				1621 = { is_owned_and_controlled_by = N4A }
+				749 = { is_owned_and_controlled_by = N4A }
+			}
+			has_manpower > 8000
+			N4A = { num_divisions < 12 }
 		}
 		cost = 35
 		days_re_enable = 270
@@ -255,39 +280,52 @@ DHGE_prc_united_front_cat = {
 			factor = 20
 			modifier = {
 				factor = 0
-				num_divisions > 35
+				N4A = { num_divisions > 9 }
 			}
 		}
 		complete_effect = {
 			add_manpower = -6000
 			hidden_effect = {
-				if = {
-					limit = { NOT = { has_template = "New Fourth Army Column" } }
-					division_template = {
-						name = "New Fourth Army Column"
-						is_locked = yes
-						regiments = {
-							infantry = { x = 0 y = 0 }
-							infantry = { x = 0 y = 1 }
-							infantry = { x = 0 y = 2 }
-							infantry = { x = 1 y = 0 }
-							infantry = { x = 1 y = 1 }
-							infantry = { x = 1 y = 2 }
+				N4A = {
+					if = {
+						limit = { NOT = { has_template = "新四军纵队" } }
+						division_template = {
+							name = "新四军纵队"
+							is_locked = yes
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+								infantry = { x = 1 y = 0 }
+								infantry = { x = 1 y = 1 }
+								infantry = { x = 1 y = 2 }
+							}
 						}
 					}
-				}
-				if = {
-					limit = { num_divisions < 40 622 = { is_controlled_by = PRC } }
-					622 = {
-						create_unit = {
-							division = "name = \"New Fourth Army Field Detachment\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.30 start_equipment_factor = 0.80"
-							owner = PRC
+					if = {
+						limit = { num_divisions < 12 1621 = { is_owned_and_controlled_by = N4A } }
+						1621 = {
+							create_unit = {
+								division = "name = \"新四军独立旅\" division_template = \"新四军纵队\" start_experience_factor = 0.32 start_equipment_factor = 0.85"
+								owner = N4A
+								prioritize_location = 12067
+							}
+						}
+					}
+					else_if = {
+						limit = { num_divisions < 12 749 = { is_owned_and_controlled_by = N4A } }
+						749 = {
+							create_unit = {
+								division = "name = \"新四军独立旅\" division_template = \"新四军纵队\" start_experience_factor = 0.32 start_equipment_factor = 0.85"
+								owner = N4A
+								prioritize_location = 1125
+							}
 						}
 					}
 				}
 			}
 			custom_effect_tooltip = DHGE_v302_n4a_raise_column_tt
-			log = "DHGE_N4A_COLUMN_RAISED divs=[?num_divisions|0] date=[GetDateText]"
+			log = "DHGE_N4A_COLUMN_RAISED tag=N4A n4a_divs=[?N4A.num_divisions|0] date=[GetDateText]"
 		}
 	}
 

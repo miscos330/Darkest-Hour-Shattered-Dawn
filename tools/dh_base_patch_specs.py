@@ -1,4 +1,4 @@
-"""Idempotent post-merge base-layer patches for Darkest Hour: Shattered Dawn (v2.5.0).
+"""Idempotent post-merge base-layer patches for Darkest Hour: Shattered Dawn (v3.0.3).
 
 Called automatically by ``tools/build_standalone_release.py``:
   - ``apply_all_base_patches(out_mod: Path) -> int``
@@ -5981,10 +5981,30 @@ def _verify_v250_base_country_characters(out_mod: Path) -> list[str]:
 #   and legacy ship_hull_carrier ref in _navy_policies.txt.
 # ---------------------------------------------------------------------------
 
-V250_RECALL_OLD = "\t\tallowed = {\n\t\t\tROOT = { is_ai = no }\n\t\t}"
-V250_RECALL_NEW = (
+V250_RECALL_OLD = (
+    "\t\tallowed = {\n"
+    "\t\t\tROOT = { is_ai = no }\n"
+    "\t\t}\n"
+    "\t\tvisible = {\n"
+    "\t\t\talways = yes\n"
+    "\t\t}"
+)
+V250_RECALL_V250_PATCHED = (
     "\t\tallowed = {\n"
     "\t\t\t# [Shattered Dawn v2.5.0 Patch 31] Superseded by DHGE_diplo_recall_volunteers (DHGE_v220_diplo_actions.txt)\n"
+    "\t\t\talways = no\n"
+    "\t\t}\n"
+    "\t\tvisible = {\n"
+    "\t\t\talways = yes\n"
+    "\t\t}"
+)
+V250_RECALL_NEW = (
+    "\t\tallowed = {\n"
+    "\t\t\t# [Shattered Dawn v3.0.3 Patch 31] Superseded by engine native recall & DHGE_diplo_recall_volunteers\n"
+    "\t\t\talways = no\n"
+    "\t\t}\n"
+    "\t\tvisible = {\n"
+    "\t\t\t# [Shattered Dawn v3.0.3 Patch 31] Must also hide visible = no so HOI4 1.20 does not draw duplicate row\n"
     "\t\t\talways = no\n"
     "\t\t}"
 )
@@ -6041,6 +6061,11 @@ def _patch_v250_case_recall_and_navy_policy(out_mod: Path) -> int:
             assert _check_braces_balanced(new_text), "recall_volunteers_diplomatic_action.txt brace balance failed"
             _write_text_meta(rec_fp, new_text, force_bom=False, nl=nl)
             changed += 1
+        elif V250_RECALL_V250_PATCHED in text:
+            new_text = text.replace(V250_RECALL_V250_PATCHED, V250_RECALL_NEW, 1)
+            assert _check_braces_balanced(new_text), "recall_volunteers_diplomatic_action.txt brace balance failed"
+            _write_text_meta(rec_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
         elif has_bom:
             _write_text_meta(rec_fp, text, force_bom=False, nl=nl)
             changed += 1
@@ -6085,10 +6110,15 @@ def _verify_v250_case_recall_and_navy_policy(out_mod: Path) -> list[str]:
             errs.append("[Patch 31] recall_volunteers_diplomatic_action.txt has unbalanced braces")
         else:
             nc = _strip_comments(text)
-            if "recall_volunteers" in nc and not re.search(r"\ballowed\s*=\s*\{\s*always\s*=\s*no\s*\}", nc):
-                errs.append(
-                    "[Patch 31] recall_volunteers_diplomatic_action.txt must disable duplicate recall_volunteers with allowed = { always = no }"
-                )
+            if "recall_volunteers" in nc:
+                if not re.search(r"\ballowed\s*=\s*\{\s*always\s*=\s*no\s*\}", nc):
+                    errs.append(
+                        "[Patch 31] recall_volunteers_diplomatic_action.txt must disable duplicate recall_volunteers with allowed = { always = no }"
+                    )
+                if not re.search(r"\bvisible\s*=\s*\{\s*always\s*=\s*no\s*\}", nc):
+                    errs.append(
+                        "[Patch 31] recall_volunteers_diplomatic_action.txt must hide duplicate recall_volunteers with visible = { always = no }"
+                    )
 
     nav_fp = out_mod / "common/military_industrial_organization/policies/_navy_policies.txt"
     if nav_fp.is_file():
@@ -9489,11 +9519,2368 @@ def _verify_v302_jap_hakko_ichiu_ai_weight(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# Patch 57 (v3.0.3): map/adjacency_rules.txt — Danish Straits overlord guard
+#   Fixes 2,990 runtime error.log lines when DEN is independent protectorate
+#   (DHGE_den_protectorate, is_subject = no).
+# ---------------------------------------------------------------------------
+
+V303_DEN_STRAITS_PAIRS = (
+    (
+        "\t\tDEN = {\n"
+        "\t\t\tcontrols_province = 3325\n"
+        "\t\t\tcontrols_province = 15450\n"
+        "\t\t\thas_idea = DEN_Samarbejdspolitikken \n"
+        "\t\t\toverlord = {\n"
+        "\t\t\t\thas_war_with = ROOT \n"
+        "\t\t\t}\n"
+        "\t\t}",
+        "\t\tDEN = {\n"
+        "\t\t\tcontrols_province = 3325\n"
+        "\t\t\tcontrols_province = 15450\n"
+        "\t\t\thas_idea = DEN_Samarbejdspolitikken\n"
+        "\t\t\tOR = {\n"
+        "\t\t\t\tAND = {\n"
+        "\t\t\t\t\tis_subject = yes\n"
+        "\t\t\t\t\toverlord = {\n"
+        "\t\t\t\t\t\thas_war_with = ROOT\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tAND = {\n"
+        "\t\t\t\t\thas_country_flag = DHGE_den_protectorate\n"
+        "\t\t\t\t\tGER = {\n"
+        "\t\t\t\t\t\thas_war_with = ROOT\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "\t\tDEN = {\n"
+        "\t\t\tcontrols_province = 3277\n"
+        "\t\t\tcontrols_province = 15075\n"
+        "\t\t\thas_idea = DEN_Samarbejdspolitikken \n"
+        "\t\t\toverlord = {\n"
+        "\t\t\t\thas_war_with = ROOT \n"
+        "\t\t\t}\n"
+        "\t\t}",
+        "\t\tDEN = {\n"
+        "\t\t\tcontrols_province = 3277\n"
+        "\t\t\tcontrols_province = 15075\n"
+        "\t\t\thas_idea = DEN_Samarbejdspolitikken\n"
+        "\t\t\tOR = {\n"
+        "\t\t\t\tAND = {\n"
+        "\t\t\t\t\tis_subject = yes\n"
+        "\t\t\t\t\toverlord = {\n"
+        "\t\t\t\t\t\thas_war_with = ROOT\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tAND = {\n"
+        "\t\t\t\t\thas_country_flag = DHGE_den_protectorate\n"
+        "\t\t\t\t\tGER = {\n"
+        "\t\t\t\t\t\thas_war_with = ROOT\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+)
+
+
+def _patch_v303_danish_straits_overlord_guard(out_mod: Path) -> int:
+    fp = out_mod / "map/adjacency_rules.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+    for old_s, new_s in V303_DEN_STRAITS_PAIRS:
+        if old_s in new_text:
+            new_text = new_text.replace(old_s, new_s, 1)
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 57] map/adjacency_rules.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_danish_straits_overlord_guard(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "map/adjacency_rules.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 57] map/adjacency_rules.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 57] map/adjacency_rules.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if "DEN_Samarbejdspolitikken" in nc:
+        if nc.count("DHGE_den_protectorate") < 2 or nc.count("is_subject = yes") < 2:
+            errs.append("[Patch 57] map/adjacency_rules.txt missing is_subject/DHGE_den_protectorate guards on Danish Straits")
+        for old_s, _ in V303_DEN_STRAITS_PAIRS:
+            if old_s in text:
+                errs.append("[Patch 57] map/adjacency_rules.txt still contains unguarded DEN overlord block")
+                break
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 58 (v3.0.3): events/FRA_events.txt — Vichy 11-colony neutrality sweep,
+#   Alsace-Moselle (28/1169) -> GER, northern/western occupied zone -> MBF,
+#   safe FFL capital + direct DHGE_col.10 dispatch, Mordacq advisor guard.
+#   Runs AFTER Patch 51.
+# ---------------------------------------------------------------------------
+
+V303_FRA_HUNK_2A_OLD = (
+    "\t\t\t\t#Peace with the Axis\n"
+    "\t\t\t\tevery_enemy_country = {\n"
+    "\t\t\t\t\twhite_peace = PREV\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tset_rule = {\n"
+    "\t\t\t\t\tcan_join_factions = no\n"
+    "\t\t\t\t\tcan_create_factions = no\n"
+    "\t\t\t\t\tcan_guarantee_other_ideologies = no\n"
+    "\t\t\t\t\tcan_not_declare_war = yes\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tadd_opinion_modifier = {\n"
+    "\t\t\t\t\ttarget = GER\n"
+    "\t\t\t\t\tmodifier = huge_increase\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\t# VIC setup\n"
+    "\t\t\t\tset_cosmetic_tag = VIC\n"
+    "\t\t\t\tleave_faction = yes\n"
+    "\t\t\t\tset_capital = {"
+)
+V303_FRA_HUNK_2A_NEW = (
+    "\t\t\t\t# v3.0.3: Neutralize every French subject / colonial tag (leave Allies + white peace Axis)\n"
+    "\t\t\t\tevery_subject_country = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tNOT = { is_subject_of = JAP }\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tevery_enemy_country = {\n"
+    "\t\t\t\t\t\twhite_peace = PREV\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\tlimit = { is_in_faction = yes }\n"
+    "\t\t\t\t\t\tleave_faction = yes\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tset_country_flag = DHGE_col_aligned_vichy\n"
+    "\t\t\t\t\tset_country_flag = DHGE_vichy_neutral_colony\n"
+    "\t\t\t\t\tset_rule = {\n"
+    "\t\t\t\t\t\tcan_join_factions = no\n"
+    "\t\t\t\t\t\tcan_create_factions = no\n"
+    "\t\t\t\t\t\tcan_guarantee_other_ideologies = no\n"
+    "\t\t\t\t\t\tcan_not_declare_war = yes\n"
+    "\t\t\t\t\t\tcan_decline_call_to_war = yes\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tevery_country = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\texists = yes\n"
+    "\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\ttag = ALG\n"
+    "\t\t\t\t\t\t\ttag = TUN\n"
+    "\t\t\t\t\t\t\ttag = MOR\n"
+    "\t\t\t\t\t\t\ttag = AOF\n"
+    "\t\t\t\t\t\t\ttag = AEF\n"
+    "\t\t\t\t\t\t\ttag = SYR\n"
+    "\t\t\t\t\t\t\ttag = LEB\n"
+    "\t\t\t\t\t\t\ttag = MAD\n"
+    "\t\t\t\t\t\t\ttag = DJI\n"
+    "\t\t\t\t\t\t\ttag = FWI\n"
+    "\t\t\t\t\t\t\ttag = VIN\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\tNOT = { has_country_flag = DHGE_vichy_neutral_colony }\n"
+    "\t\t\t\t\t\tNOT = { is_subject_of = JAP }\n"
+    "\t\t\t\t\t\tNOT = { is_subject_of = ENG }\n"
+    "\t\t\t\t\t\tNOT = { is_subject_of = GER }\n"
+    "\t\t\t\t\t\tNOT = { is_subject_of = ITA }\n"
+    "\t\t\t\t\t\tNOT = { is_subject_of = USA }\n"
+    "\t\t\t\t\t\tNOT = { is_subject_of = SOV }\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tevery_enemy_country = {\n"
+    "\t\t\t\t\t\twhite_peace = PREV\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\tlimit = { is_in_faction = yes }\n"
+    "\t\t\t\t\t\tleave_faction = yes\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tset_country_flag = DHGE_col_aligned_vichy\n"
+    "\t\t\t\t\tset_country_flag = DHGE_vichy_neutral_colony\n"
+    "\t\t\t\t\tset_rule = {\n"
+    "\t\t\t\t\t\tcan_join_factions = no\n"
+    "\t\t\t\t\t\tcan_create_factions = no\n"
+    "\t\t\t\t\t\tcan_guarantee_other_ideologies = no\n"
+    "\t\t\t\t\t\tcan_not_declare_war = yes\n"
+    "\t\t\t\t\t\tcan_decline_call_to_war = yes\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    '\t\t\t\tlog = "DHGE_VICHY_COLONIES_NEUTRALIZED date=[GetDateText]"\n'
+    + V303_FRA_HUNK_2A_OLD
+)
+
+V303_FRA_HUNK_2B_OLD = (
+    "\t\t\t\t# Territory\n"
+    "\t\t\t\tevery_owned_state = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\tstate = 763\n"
+    "\t\t\t\t\t\t\tstate = 19\n"
+    "\t\t\t\t\t\t\tstate = 23\n"
+    "\t\t\t\t\t\t\tstate = 30\n"
+    "\t\t\t\t\t\t\tstate = 14\n"
+    "\t\t\t\t\t\t\tstate = 15\n"
+    "\t\t\t\t\t\t\tstate = 24\n"
+    "\t\t\t\t\t\t\tstate = 16\n"
+    "\t\t\t\t\t\t\tstate = 1026\n"
+    "\t\t\t\t\t\t\tstate = 27\n"
+    "\t\t\t\t\t\t\tstate = 18\n"
+    "\t\t\t\t\t\t\tstate = 17\n"
+    "\t\t\t\t\t\t\tstate = 847\n"
+    "\t\t\t\t\t\t\tstate = 28\n"
+    "\t\t\t\t\t\t\tstate = 1169\n"
+    "\t\t\t\t\t\t\tstate = 1023\n"
+    "\t\t\t\t\t\t\tstate = 762\n"
+    "\t\t\t\t\t\t\tstate = 1022\n"
+    "\t\t\t\t\t\t\tstate = 29\n"
+    "\t\t\t\t\t\t\tstate = 1027\n"
+    "\t\t\t\t\t\t\tstate = 1028\n"
+    "\t\t\t\t\t\t\tstate = 824\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\ttransfer_state_to = FFL\n"
+    "\t\t\t\t\tset_state_controller_to = GER\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tevery_owned_state = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\tregion = 466\n"
+    "\t\t\t\t\t\t\tregion = 302\n"
+    "\t\t\t\t\t\t\tregion = 183\n"
+    "\t\t\t\t\t\t\tregion = 304 \n"
+    "\t\t\t\t\t\t\tregion = 303\n"
+    "\t\t\t\t\t\t\tregion = 31\n"
+    "\t\t\t\t\t\t\tstate = 1369\n"
+    "\t\t\t\t\t\t\tstate = 728\n"
+    "\t\t\t\t\t\t\tstate = 635\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\ttransfer_state_to = FFL\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tcountry_exists = RBF\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tRBF = { set_state_controller = 762 }\n"
+    "\t\t\t\t}"
+)
+V303_FRA_HUNK_2B_NEW = (
+    "\t\t\t\t# Territory — v3.0.3: Alsace-Moselle (28, 1169) de-facto annexed to GER\n"
+    "\t\t\t\tevery_owned_state = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\tstate = 28\n"
+    "\t\t\t\t\t\t\tstate = 1169\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tadd_claim_by = GER\n"
+    "\t\t\t\t\ttransfer_state_to = GER\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\t# Northern & western occupied French zone -> MBF (Militärbefehlshaber in Frankreich)\n"
+    "\t\t\t\tevery_owned_state = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\tstate = 763\n"
+    "\t\t\t\t\t\t\tstate = 19\n"
+    "\t\t\t\t\t\t\tstate = 23\n"
+    "\t\t\t\t\t\t\tstate = 30\n"
+    "\t\t\t\t\t\t\tstate = 14\n"
+    "\t\t\t\t\t\t\tstate = 15\n"
+    "\t\t\t\t\t\t\tstate = 24\n"
+    "\t\t\t\t\t\t\tstate = 16\n"
+    "\t\t\t\t\t\t\tstate = 1026\n"
+    "\t\t\t\t\t\t\tstate = 27\n"
+    "\t\t\t\t\t\t\tstate = 18\n"
+    "\t\t\t\t\t\t\tstate = 17\n"
+    "\t\t\t\t\t\t\tstate = 847\n"
+    "\t\t\t\t\t\t\tstate = 1023\n"
+    "\t\t\t\t\t\t\tstate = 762\n"
+    "\t\t\t\t\t\t\tstate = 1022\n"
+    "\t\t\t\t\t\t\tstate = 29\n"
+    "\t\t\t\t\t\t\tstate = 1027\n"
+    "\t\t\t\t\t\t\tstate = 1028\n"
+    "\t\t\t\t\t\t\tstate = 824\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\ttransfer_state_to = MBF\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tGER = {\n"
+    "\t\t\t\t\tset_autonomy = {\n"
+    "\t\t\t\t\t\ttarget = MBF\n"
+    "\t\t\t\t\t\tautonomous_state = AUTONOMY_Militarverwaltung\n"
+    "\t\t\t\t\t\tend_wars = yes\n"
+    "\t\t\t\t\t\tend_civil_wars = no\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tMBF = {\n"
+    "\t\t\t\t\tinherit_technology = GER\n"
+    "\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\tlimit = { owns_state = 1027 }\n"
+    "\t\t\t\t\t\tset_capital = { state = 1027 remember_old_capital = no }\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+    "\t\t\t\t\tset_country_flag = DHGE_autonomy_locked\n"
+    "\t\t\t\t\tset_rule = {\n"
+    "\t\t\t\t\t\tcan_not_declare_war = yes\n"
+    "\t\t\t\t\t\tcan_decline_call_to_war = yes\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tMBF = { set_occupation_law = secret_police_oversight }\n"
+    "\t\t\t\t\tgive_military_access = GER\n"
+    "\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\tlimit = { has_character = DHGE_MBF_Otto_von_Stulpnagel }\n"
+    "\t\t\t\t\t\tpromote_character = DHGE_MBF_Otto_von_Stulpnagel\n"
+    "\t\t\t\t\t}\n"
+    '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=MBF date=[GetDateText]"\n'
+    "\t\t\t\t}\n"
+    "\t\t\t\tevery_owned_state = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\tregion = 466\n"
+    "\t\t\t\t\t\t\tregion = 302\n"
+    "\t\t\t\t\t\t\tregion = 183\n"
+    "\t\t\t\t\t\t\tregion = 304 \n"
+    "\t\t\t\t\t\t\tregion = 303\n"
+    "\t\t\t\t\t\t\tregion = 31\n"
+    "\t\t\t\t\t\t\tstate = 1369\n"
+    "\t\t\t\t\t\t\tstate = 728\n"
+    "\t\t\t\t\t\t\tstate = 635\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\ttransfer_state_to = FFL\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\tcountry_exists = RBF\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tRBF = { transfer_state = 762 }\n"
+    "\t\t\t\t}"
+)
+
+V303_FRA_HUNK_2C_OLD = (
+    "\t\t\t\tset_capital = {\n"
+    "\t\t\t\t\tstate = 790\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tadd_to_war = {\n"
+    "\t\t\t\t\ttargeted_alliance = ENG\n"
+    "\t\t\t\t\tenemy = GER\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tadd_country_leader_role = {\n"
+    "\t\t\t\t\tcharacter = FRA_Charles_de_Gaulle\n"
+    "\t\t\t\t\tpromote_leader = yes\n"
+    "\t\t\t\t\tcountry_leader = {\n"
+    "\t\t\t\t\t\tideology = social_conservatism\n"
+    "\t\t\t\t\t\ttraits = {\n"
+    "\t\t\t\t\t\t\tPOSITION_Chairman\n"
+    "\t\t\t\t\t\t\tSUBIDEOLOGY_Social_Conservatism\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+V303_FRA_HUNK_2C_NEW = (
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = { owns_state = 790 }\n"
+    "\t\t\t\t\tset_capital = { state = 790 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\telse_if = {\n"
+    "\t\t\t\t\tlimit = { owns_state = 635 }\n"
+    "\t\t\t\t\tset_capital = { state = 635 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\telse_if = {\n"
+    "\t\t\t\t\tlimit = { owns_state = 320 }\n"
+    "\t\t\t\t\tset_capital = { state = 320 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tadd_to_war = {\n"
+    "\t\t\t\t\ttargeted_alliance = ENG\n"
+    "\t\t\t\t\tenemy = GER\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tadd_country_leader_role = {\n"
+    "\t\t\t\t\tcharacter = FRA_Charles_de_Gaulle\n"
+    "\t\t\t\t\tpromote_leader = yes\n"
+    "\t\t\t\t\tcountry_leader = {\n"
+    "\t\t\t\t\t\tideology = social_conservatism\n"
+    "\t\t\t\t\t\ttraits = {\n"
+    "\t\t\t\t\t\t\tPOSITION_Chairman\n"
+    "\t\t\t\t\t\t\tSUBIDEOLOGY_Social_Conservatism\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = { NOT = { has_global_flag = DHGE_v220_french_empire_split_done } }\n"
+    "\t\t\t\t\tset_global_flag = DHGE_v220_french_empire_split_done\n"
+    "\t\t\t\t\tcountry_event = { id = DHGE_col.10 days = 2 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+V303_FRA_MORDACQ_OLD = "\t\tadd_ideas = FRA_Henri_Mordacq_CoStaff"
+V303_FRA_MORDACQ_NEW = (
+    "\t\tif = {\n"
+    "\t\t\tlimit = { has_character = FRA_Henri_Mordacq }\n"
+    "\t\t\tadd_ideas = FRA_Henri_Mordacq_CoStaff\n"
+    "\t\t}"
+)
+
+
+def _patch_v303_vichy_neutrality_and_mbf(out_mod: Path) -> int:
+    fp = out_mod / "events/FRA_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+    if "DHGE_VICHY_COLONIES_NEUTRALIZED" not in new_text and V303_FRA_HUNK_2A_OLD in new_text:
+        new_text = new_text.replace(V303_FRA_HUNK_2A_OLD, V303_FRA_HUNK_2A_NEW, 1)
+    if V303_FRA_HUNK_2B_OLD in new_text:
+        new_text = new_text.replace(V303_FRA_HUNK_2B_OLD, V303_FRA_HUNK_2B_NEW, 1)
+    if V303_FRA_HUNK_2C_OLD in new_text:
+        new_text = new_text.replace(V303_FRA_HUNK_2C_OLD, V303_FRA_HUNK_2C_NEW, 1)
+    if "limit = { has_character = FRA_Henri_Mordacq }" not in new_text and V303_FRA_MORDACQ_OLD in new_text:
+        new_text = new_text.replace(V303_FRA_MORDACQ_OLD, V303_FRA_MORDACQ_NEW, 1)
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 58] events/FRA_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_vichy_neutrality_and_mbf(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/FRA_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 58] events/FRA_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 58] events/FRA_events.txt has unbalanced braces")
+        return errs
+    span = _locate_event_span(text, "FRA_Capitulation_of_France.2")
+    if span is not None:
+        blk = _strip_comments(text[span[0] : span[1] + 1])
+        if "set_cosmetic_tag = VIC" in blk:
+            for tok in (
+                "DHGE_VICHY_COLONIES_NEUTRALIZED",
+                "DHGE_vichy_neutral_colony",
+                "transfer_state_to = MBF",
+                "AUTONOMY_Militarverwaltung",
+                "MBF = { set_occupation_law = secret_police_oversight }",
+                "DHGE_RK_CREATED tag=MBF",
+                "DHGE_col.10",
+            ):
+                if tok not in blk:
+                    errs.append(f"[Patch 58] FRA_Capitulation_of_France.2 missing '{tok}'")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 59 (v3.0.3): common/decisions/GER_decisions.txt — GER_Fall_Anton
+#   allow VIC bordering MBF as well as GER. Runs AFTER Patch 51.
+# ---------------------------------------------------------------------------
+
+V303_GER_ANTON_OLD = (
+    "\t\tavailable = {\n"
+    "\t\t\tany_country = {\n"
+    "\t\t\t\thas_cosmetic_tag = VIC\n"
+    "\t\t\t\tis_neighbor_of = GER\n"
+    "\t\t\t}"
+)
+V303_GER_ANTON_NEW = (
+    "\t\tavailable = {\n"
+    "\t\t\tany_country = {\n"
+    "\t\t\t\thas_cosmetic_tag = VIC\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tis_neighbor_of = GER\n"
+    "\t\t\t\t\tis_neighbor_of = MBF\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}"
+)
+
+
+def _patch_v303_fall_anton_mbf_neighbor(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/GER_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V303_GER_ANTON_OLD not in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    new_text = text.replace(V303_GER_ANTON_OLD, V303_GER_ANTON_NEW, 1)
+    assert _check_braces_balanced(new_text), "[Patch 59] common/decisions/GER_decisions.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_fall_anton_mbf_neighbor(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/decisions/GER_decisions.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 59] common/decisions/GER_decisions.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 59] common/decisions/GER_decisions.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    m = re.search(r"(?m)^\tGER_Fall_Anton\s*=\s*\{", nc)
+    if m:
+        end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : end + 1] if end > 0 else ""
+        if "is_neighbor_of = GER" in blk and "is_neighbor_of = MBF" not in blk:
+            errs.append("[Patch 59] GER_Fall_Anton missing is_neighbor_of = MBF")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 60 (v3.0.3): common/decisions/_Occupation_GER_decisions.txt
+#   Merged UI Patch D (double-scope set_occupation_law on 6 RKs) +
+#   Vichy V303-V4 (RBF DHGE_RBF_MIL_ADMIN cosmetic tag + DHGE_RK_CREATED logs
+#   and DHGE_nonbelligerent_occ_admin flag on 9 remaining RKs).
+#   Runs AFTER Patch 53.
+# ---------------------------------------------------------------------------
+
+V303_OCC_GER_PAIRS = (
+    # Patch D: double-scope set_occupation_law (THIS == PREV == <RK>)
+    (
+        "\t\t\t\t\t\ttransfer_state_to = RNR\n\t\t\t\t\t}\n\t\t\t\t\tset_occupation_law = secret_police_oversight",
+        "\t\t\t\t\t\ttransfer_state_to = RNR\n\t\t\t\t\t}\n\t\t\t\t\tRNR = { set_occupation_law = secret_police_oversight }",
+    ),
+    (
+        "\t\t\t\t\t\ttransfer_state_to = RND\n\t\t\t\t\t}\n\t\t\t\t\tset_occupation_law = secret_police_oversight",
+        "\t\t\t\t\t\ttransfer_state_to = RND\n\t\t\t\t\t}\n\t\t\t\t\tRND = { set_occupation_law = secret_police_oversight }",
+    ),
+    (
+        "\t\t\t\t\t\ttransfer_state_to = RBF\n\t\t\t\t\t}\n\t\t\t\t\tset_occupation_law = secret_police_oversight",
+        "\t\t\t\t\t\ttransfer_state_to = RBF\n\t\t\t\t\t}\n\t\t\t\t\tRBF = { set_occupation_law = secret_police_oversight }",
+    ),
+    (
+        "\t\t\t\t\t\ttransfer_state_to = RKS\n\t\t\t\t\t}\n\t\t\t\t\tset_occupation_law = secret_police_oversight",
+        "\t\t\t\t\t\ttransfer_state_to = RKS\n\t\t\t\t\t}\n\t\t\t\t\tRKS = { set_occupation_law = secret_police_oversight }",
+    ),
+    (
+        "\t\t\t\t\t\ttransfer_state_to = ROS\n\t\t\t\t\t}\n\t\t\t\t\tset_occupation_law = secret_police_oversight #It works",
+        "\t\t\t\t\t\ttransfer_state_to = ROS\n\t\t\t\t\t}\n\t\t\t\t\tROS = { set_occupation_law = secret_police_oversight } #It works",
+    ),
+    (
+        "\t\t\t\t\t\t\ttransfer_state_to = ROS\n\t\t\t\t\t\t}\n\t\t\t\t\t\tset_occupation_law = secret_police_oversight #It works",
+        "\t\t\t\t\t\t\ttransfer_state_to = ROS\n\t\t\t\t\t\t}\n\t\t\t\t\t\tROS = { set_occupation_law = secret_police_oversight } #It works",
+    ),
+    (
+        "\t\t\t\t\tinherit_technology = SOV\n\t\t\t\t\tset_occupation_law = secret_police_oversight #It works",
+        "\t\t\t\t\tinherit_technology = SOV\n\t\t\t\t\tRUK = { set_occupation_law = secret_police_oversight } #It works",
+    ),
+    # V303-V4: RBF pre-1944-07-18 Military Admin cosmetic tag + 9 RK telemetry logs
+    (
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RNR\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRNR = {\n"
+        "\t\t\t\t\tinherit_technology = NOR\n"
+        "\t\t\t\t\ttransfer_state = 110 # Entirely contested tags must still own their capital for the game to work",
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RNR\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRNR = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\tinherit_technology = NOR\n"
+        "\t\t\t\t\ttransfer_state = 110 # Entirely contested tags must still own their capital for the game to work\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RNR date=[GetDateText]"',
+    ),
+    (
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RND\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRND = {\n"
+        "\t\t\t\t\tinherit_technology = HOL\n"
+        "\t\t\t\t\ttransfer_state = 7 # Entirely contested tags must still own their capital for the game to work",
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RND\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRND = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\tinherit_technology = HOL\n"
+        "\t\t\t\t\ttransfer_state = 7 # Entirely contested tags must still own their capital for the game to work\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RND date=[GetDateText]"',
+    ),
+    (
+        "\t\t\t\t\t# DHGE_v302_ger_rks_patched\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\t6 = {\n"
+        "\t\t\t\t\t\tcreate_unit = {\n"
+        '\t\t\t\t\t\t\tdivision = "name = \\"Polizei-Regiment\\" division_template = \\"SS-Einsatzgruppen\\" start_equipment_factor = 1.0 start_experience_factor = 0.2"\n'
+        "\t\t\t\t\t\t\towner = RBF\n"
+        "\t\t\t\t\t\t\tcount = 3\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\tcountry_lock_all_division_template = yes\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RBF date=[GetDateText]"',
+        "\t\t\t\t\t# DHGE_v302_ger_rks_patched\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\tif = {\n"
+        "\t\t\t\t\t\tlimit = { date < 1944.7.18 }\n"
+        "\t\t\t\t\t\tset_cosmetic_tag = DHGE_RBF_MIL_ADMIN\n"
+        "\t\t\t\t\t\tset_country_flag = DHGE_rbf_mil_admin\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\t6 = {\n"
+        "\t\t\t\t\t\tcreate_unit = {\n"
+        '\t\t\t\t\t\t\tdivision = "name = \\"Polizei-Regiment\\" division_template = \\"SS-Einsatzgruppen\\" start_equipment_factor = 1.0 start_experience_factor = 0.2"\n'
+        "\t\t\t\t\t\t\towner = RBF\n"
+        "\t\t\t\t\t\t\tcount = 3\n"
+        "\t\t\t\t\t\t}\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t\tcountry_lock_all_division_template = yes\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RBF date=[GetDateText]"',
+    ),
+    (
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = GGP\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tGGP = {\n"
+        "\t\t\t\t\ttransfer_state = 88 # Entirely contested tags must still own their capital for the game to work\n"
+        "\t\t\t\t\tadd_state_claim = 88",
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = GGP\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tGGP = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\ttransfer_state = 88 # Entirely contested tags must still own their capital for the game to work\n"
+        "\t\t\t\t\tadd_state_claim = 88\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=GGP date=[GetDateText]"',
+    ),
+    (
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RMO\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRMO = {\n"
+        "\t\t\t\t\tinherit_technology = SOV\n"
+        "\t\t\t\t\ttransfer_state = 1330",
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RMO\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRMO = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\tinherit_technology = SOV\n"
+        "\t\t\t\t\ttransfer_state = 1330\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RMO date=[GetDateText]"',
+    ),
+    (
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RKA\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRKA = {\n"
+        "\t\t\t\t\tinherit_technology = SOV\n"
+        "\t\t\t\t\tevery_state = {",
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RKA\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRKA = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\tinherit_technology = SOV\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RKA date=[GetDateText]"\n'
+        "\t\t\t\t\tevery_state = {",
+    ),
+    (
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RTU\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRTU = {\n"
+        "\t\t\t\t\ttransfer_state = 407\n"
+        "\t\t\t\t\ttransfer_state = 406",
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RTU\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRTU = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\ttransfer_state = 407\n"
+        "\t\t\t\t\ttransfer_state = 406\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RTU date=[GetDateText]"',
+    ),
+    (
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RUR\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRUR = {\n"
+        "\t\t\t\t\ttransfer_state = 579\n"
+        "\t\t\t\t\ttransfer_state = 577",
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RUR\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRUR = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\ttransfer_state = 579\n"
+        "\t\t\t\t\ttransfer_state = 577\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RUR date=[GetDateText]"',
+    ),
+    (
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RSB\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRSB = {\n"
+        "\t\t\t\t\ttransfer_state = 567\n"
+        "\t\t\t\t\ttransfer_state = 576",
+        "\t\t\t\tset_autonomy = {\n"
+        "\t\t\t\t\ttarget = RSB\n"
+        "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tRSB = {\n"
+        "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\t\ttransfer_state = 567\n"
+        "\t\t\t\t\ttransfer_state = 576\n"
+        '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RSB date=[GetDateText]"',
+    ),
+)
+V303_OCC_RKS_OLD = (
+    "\t\t\t\tset_autonomy = {\n"
+    "\t\t\t\t\ttarget = RKS\n"
+    "\t\t\t\t\tautonomous_state = AUTONOMY_Reichskommissariat\n"
+    "\t\t\t\t}"
+)
+V303_OCC_RKS_NEW = (
+    V303_OCC_RKS_OLD
+    + "\n\t\t\t\tRKS = {\n"
+    + "\t\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+    + '\t\t\t\t\tlog = "DHGE_RK_CREATED tag=RKS date=[GetDateText]"\n'
+    + "\t\t\t\t}"
+)
+
+
+def _patch_v303_ger_rks_occ_law_and_telemetry(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/_Occupation_GER_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+    for old_s, new_s in V303_OCC_GER_PAIRS:
+        if old_s in new_text:
+            new_text = new_text.replace(old_s, new_s, 1)
+    if "DHGE_RK_CREATED tag=RKS" not in new_text and V303_OCC_RKS_OLD in new_text:
+        new_text = new_text.replace(V303_OCC_RKS_OLD, V303_OCC_RKS_NEW, 1)
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 60] _Occupation_GER_decisions.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_ger_rks_occ_law_and_telemetry(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/decisions/_Occupation_GER_decisions.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 60] _Occupation_GER_decisions.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 60] _Occupation_GER_decisions.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    if "GER_Form_RK_Norwegen" in nc:
+        for rk in ("RNR", "RND", "RBF", "RKS", "ROS", "RUK"):
+            if f"{rk} = {{ set_occupation_law = secret_police_oversight }}" not in nc:
+                errs.append(f"[Patch 60] _Occupation_GER_decisions.txt missing double-scoped set_occupation_law for {rk}")
+        if "DHGE_RBF_MIL_ADMIN" not in nc:
+            errs.append("[Patch 60] _Occupation_GER_decisions.txt RBF missing DHGE_RBF_MIL_ADMIN cosmetic tag")
+        for rk in ("RNR", "RND", "RBF", "RKS", "GGP", "ROS", "RUK", "RMO", "RKA", "RTU", "RUR", "RSB"):
+            if f"DHGE_RK_CREATED tag={rk}" not in nc:
+                errs.append(f"[Patch 60] _Occupation_GER_decisions.txt missing DHGE_RK_CREATED log for {rk}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 61 (v3.0.3): Exclude MBF from Barbarossa & Groza add_to_war loops
+#   (00_on_actions.txt & _War_Room_Operations_scripted_effects.txt).
+#   Preserves NOT = { tag = RBF }! Runs AFTER Patch 50.
+# ---------------------------------------------------------------------------
+
+V303_LOOP_OA_OLD = (
+    "\t\t\t\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = PBM }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = GGP }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = RNR }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = RND }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = RBF }"
+)
+V303_LOOP_OA_NEW = (
+    "\t\t\t\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = PBM }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = MBF }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = GGP }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = RNR }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = RND }\n"
+    "\t\t\t\t\t\t\tNOT = { tag = RBF }"
+)
+V303_LOOP_WR_PAIRS = (
+    (
+        "\t\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+        "\t\t\t\t\tNOT = { tag = PBM }\n"
+        "\t\t\t\t\tNOT = { tag = GGP }\n"
+        "\t\t\t\t\tNOT = { tag = RNR }\n"
+        "\t\t\t\t\tNOT = { tag = RND }\n"
+        "\t\t\t\t\tNOT = { tag = RBF }",
+        "\t\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+        "\t\t\t\t\tNOT = { tag = PBM }\n"
+        "\t\t\t\t\tNOT = { tag = MBF }\n"
+        "\t\t\t\t\tNOT = { tag = GGP }\n"
+        "\t\t\t\t\tNOT = { tag = RNR }\n"
+        "\t\t\t\t\tNOT = { tag = RND }\n"
+        "\t\t\t\t\tNOT = { tag = RBF }",
+    ),
+    (
+        "\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+        "\t\t\t\tNOT = { tag = PBM }\n"
+        "\t\t\t\tNOT = { tag = GGP }\n"
+        "\t\t\t\tNOT = { tag = RNR }\n"
+        "\t\t\t\tNOT = { tag = RND }\n"
+        "\t\t\t\tNOT = { tag = RBF }",
+        "\t\t\t\tNOT = { has_cosmetic_tag = VIC }\n"
+        "\t\t\t\tNOT = { tag = PBM }\n"
+        "\t\t\t\tNOT = { tag = MBF }\n"
+        "\t\t\t\tNOT = { tag = GGP }\n"
+        "\t\t\t\tNOT = { tag = RNR }\n"
+        "\t\t\t\tNOT = { tag = RND }\n"
+        "\t\t\t\tNOT = { tag = RBF }",
+    ),
+)
+
+
+def _patch_v303_mbf_barbarossa_groza_exclusions(out_mod: Path) -> int:
+    changed = 0
+    oa_fp = out_mod / "common/on_actions/00_on_actions.txt"
+    if oa_fp.is_file():
+        text, has_bom, nl = _read_text_meta(oa_fp)
+        if V303_LOOP_OA_OLD in text:
+            new_text = text.replace(V303_LOOP_OA_OLD, V303_LOOP_OA_NEW, 1)
+            assert _check_braces_balanced(new_text), "[Patch 61] 00_on_actions.txt brace balance failed"
+            _write_text_meta(oa_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom:
+            _write_text_meta(oa_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    wr_fp = out_mod / "common/scripted_effects/_War_Room_Operations_scripted_effects.txt"
+    if wr_fp.is_file():
+        text, has_bom, nl = _read_text_meta(wr_fp)
+        new_text = text
+        for old_s, new_s in V303_LOOP_WR_PAIRS:
+            if old_s in new_text:
+                new_text = new_text.replace(old_s, new_s, 1)
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 61] _War_Room_Operations_scripted_effects.txt brace balance failed"
+            _write_text_meta(wr_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+    return changed
+
+
+def _verify_v303_mbf_barbarossa_groza_exclusions(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    oa_fp = out_mod / "common/on_actions/00_on_actions.txt"
+    if oa_fp.is_file():
+        text, has_bom, _ = _read_text_meta(oa_fp)
+        if has_bom:
+            errs.append("[Patch 61] 00_on_actions.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 61] 00_on_actions.txt has unbalanced braces")
+        elif V303_LOOP_OA_OLD in text:
+            errs.append("[Patch 61] 00_on_actions.txt Barbarossa loop missing NOT = { tag = MBF }")
+        elif "NOT = { tag = MBF }" in text and "NOT = { tag = RBF }" not in text:
+            errs.append("[Patch 61] 00_on_actions.txt lost NOT = { tag = RBF }")
+    wr_fp = out_mod / "common/scripted_effects/_War_Room_Operations_scripted_effects.txt"
+    if wr_fp.is_file():
+        text, has_bom, _ = _read_text_meta(wr_fp)
+        if has_bom:
+            errs.append("[Patch 61] _War_Room_Operations_scripted_effects.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 61] _War_Room_Operations_scripted_effects.txt has unbalanced braces")
+        else:
+            for old_s, _ in V303_LOOP_WR_PAIRS:
+                if old_s in text:
+                    errs.append("[Patch 61] _War_Room_Operations_scripted_effects.txt loop missing NOT = { tag = MBF }")
+                    break
+            if text.count("NOT = { tag = MBF }") >= 2 and text.count("NOT = { tag = RBF }") < 2:
+                errs.append("[Patch 61] _War_Room_Operations_scripted_effects.txt lost NOT = { tag = RBF }")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 62 (v3.0.3): events/FIN_events.txt — FIN_Winter_War.12 peace logs +
+#   FIN_Continuation_War.1 claims-first, take_state & DHGE_FIN_CONTINUATION_WAR.
+#   Preserves Patch 52 verifier tokens (FIN_Lost_Winter_War, DHGE_FIN_cobelligerent).
+# ---------------------------------------------------------------------------
+
+V303_FIN_WW12_OLD = (
+    "\t\tFIN = {\n"
+    "\t\t\tset_country_flag = FIN_Lost_Winter_War\n"
+    "\t\t\tclr_country_flag = FIN_Winter_War_Ultimatum\n"
+    "\t\t}\n"
+    "\t\tset_global_flag = FIN_Lost_Winter_War_Historical\n"
+    "\t}\n"
+    "\t# A Humiliating Loss\n"
+    "\toption = {\n"
+    "\t\tname = FIN_Winter_War.12.B\n"
+    "\t\ttrigger = {\n"
+    "\t\t\tOR = {\n"
+    "\t\t\t\tNOT = { controls_state = 146 }\n"
+    "\t\t\t\tNOT = { controls_state = 1130 }\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\twhite_peace = FIN\n"
+    "\t\tFIN = {\n"
+    "\t\t\tclr_country_flag = FIN_Winter_War_Ultimatum\n"
+    "\t\t}\n"
+    "\t\tset_global_flag = FIN_Won_Winter_War\n"
+    "\t}"
+)
+V303_FIN_WW12_NEW = (
+    "\t\tFIN = {\n"
+    "\t\t\tset_country_flag = FIN_Lost_Winter_War\n"
+    "\t\t\tclr_country_flag = FIN_Winter_War_Ultimatum\n"
+    "\t\t}\n"
+    "\t\tset_global_flag = FIN_Lost_Winter_War_Historical\n"
+    '\t\tlog = "DHGE_FIN_WINTER_WAR_PEACE outcome=bitter_peace date=[GetDateText]"\n'
+    "\t}\n"
+    "\t# A Humiliating Loss\n"
+    "\toption = {\n"
+    "\t\tname = FIN_Winter_War.12.B\n"
+    "\t\ttrigger = {\n"
+    "\t\t\tOR = {\n"
+    "\t\t\t\tNOT = { controls_state = 146 }\n"
+    "\t\t\t\tNOT = { controls_state = 1130 }\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\twhite_peace = FIN\n"
+    "\t\tFIN = {\n"
+    "\t\t\tclr_country_flag = FIN_Winter_War_Ultimatum\n"
+    "\t\t}\n"
+    "\t\tset_global_flag = FIN_Won_Winter_War\n"
+    '\t\tlog = "DHGE_FIN_WINTER_WAR_PEACE outcome=fin_hold date=[GetDateText]"\n'
+    "\t}"
+)
+V303_FIN_CW1_OLD = (
+    "\ttrigger = {\n"
+    "\t\ttag = FIN\n"
+    "\t\thas_country_flag = FIN_Lost_Winter_War\n"
+    "\t\tOR = {\n"
+    "\t\t\tis_in_faction_with = GER\n"
+    "\t\t\thas_country_flag = DHGE_FIN_cobelligerent\n"
+    "\t\t}\n"
+    "\t\tGER = {\n"
+    "\t\t\thas_war_with = SOV\n"
+    "\t\t}\n"
+    "\t}\n\n"
+    "\toption = {\n"
+    "\t\tname = FIN_Continuation_War.1.A\n"
+    "\t\tif = {\n"
+    "\t\t\tlimit = {\n"
+    "\t\t\t\thas_country_flag = DHGE_FIN_cobelligerent\n"
+    "\t\t\t\tNOT = { is_in_faction_with = GER }\n"
+    "\t\t\t}\n"
+    "\t\t\tdeclare_war_on = {\n"
+    "\t\t\t\ttarget = SOV\n"
+    "\t\t\t\ttype = take_claimed_state\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\telse = {\n"
+    "\t\t\tadd_to_war = {\n"
+    "\t\t\t\ttargeted_alliance = GER\n"
+    "\t\t\t\tenemy = SOV\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\tevery_state = {\n"
+    "\t\t\tlimit = {\n"
+    "\t\t\t\tis_owned_by = SOV\n"
+    "\t\t\t\tNOT = { is_core_of = FIN }\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tregion = 263\n"
+    "\t\t\t\t\tregion = 459\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tadd_claim_by = FIN\n"
+    "\t\t}\n"
+    "\t\thidden_effect = {"
+)
+V303_FIN_CW1_NEW = (
+    "\ttrigger = {\n"
+    "\t\ttag = FIN\n"
+    "\t\tNOT = { has_war_with = SOV }\n"
+    "\t\tNOT = { has_global_flag = DHGE_v303_fin_continuation_war_fired }\n"
+    "\t\thas_country_flag = FIN_Lost_Winter_War\n"
+    "\t\tOR = {\n"
+    "\t\t\tis_in_faction_with = GER\n"
+    "\t\t\thas_country_flag = DHGE_FIN_cobelligerent\n"
+    "\t\t}\n"
+    "\t\tGER = {\n"
+    "\t\t\thas_war_with = SOV\n"
+    "\t\t}\n"
+    "\t}\n\n"
+    "\toption = {\n"
+    "\t\tname = FIN_Continuation_War.1.A\n"
+    "\t\tset_global_flag = DHGE_v303_fin_continuation_war_fired\n"
+    "\t\tevery_state = {\n"
+    "\t\t\tlimit = {\n"
+    "\t\t\t\tis_owned_by = SOV\n"
+    "\t\t\t\tNOT = { is_core_of = FIN }\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tregion = 263\n"
+    "\t\t\t\t\tregion = 459\n"
+    "\t\t\t\t\tstate = 215\n"
+    "\t\t\t\t\tstate = 216\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tadd_claim_by = FIN\n"
+    "\t\t}\n"
+    "\t\tif = {\n"
+    "\t\t\tlimit = {\n"
+    "\t\t\t\thas_country_flag = DHGE_FIN_cobelligerent\n"
+    "\t\t\t\tNOT = { is_in_faction_with = GER }\n"
+    "\t\t\t}\n"
+    "\t\t\tgive_military_access = GER\n"
+    "\t\t\tGER = { give_military_access = FIN }\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { 146 = { is_owned_by = SOV } }\n"
+    "\t\t\t\tdeclare_war_on = {\n"
+    "\t\t\t\t\ttarget = SOV\n"
+    "\t\t\t\t\ttype = take_state\n"
+    "\t\t\t\t\tgenerator = { 146 216 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\telse = {\n"
+    "\t\t\t\tdeclare_war_on = {\n"
+    "\t\t\t\t\ttarget = SOV\n"
+    "\t\t\t\t\ttype = take_state\n"
+    "\t\t\t\t\tgenerator = { 216 215 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    '\t\t\tlog = "DHGE_FIN_CONTINUATION_WAR mode=event_separate date=[GetDateText]"\n'
+    "\t\t}\n"
+    "\t\telse = {\n"
+    "\t\t\tadd_to_war = {\n"
+    "\t\t\t\ttargeted_alliance = GER\n"
+    "\t\t\t\tenemy = SOV\n"
+    "\t\t\t}\n"
+    '\t\t\tlog = "DHGE_FIN_CONTINUATION_WAR mode=event_faction date=[GetDateText]"\n'
+    "\t\t}\n"
+    "\t\thidden_effect = {"
+)
+
+
+def _patch_v303_fin_winter_and_continuation_war(out_mod: Path) -> int:
+    fp = out_mod / "events/FIN_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+    if V303_FIN_WW12_OLD in new_text:
+        new_text = new_text.replace(V303_FIN_WW12_OLD, V303_FIN_WW12_NEW, 1)
+    if V303_FIN_CW1_OLD in new_text:
+        new_text = new_text.replace(V303_FIN_CW1_OLD, V303_FIN_CW1_NEW, 1)
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 62] events/FIN_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_fin_winter_and_continuation_war(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/FIN_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 62] events/FIN_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 62] events/FIN_events.txt has unbalanced braces")
+        return errs
+    sp12 = _locate_event_span(text, "FIN_Winter_War.12")
+    if sp12 is not None and "FIN_Winter_War.12.B" in text[sp12[0] : sp12[1] + 1]:
+        if "DHGE_FIN_WINTER_WAR_PEACE" not in text[sp12[0] : sp12[1] + 1]:
+            errs.append("[Patch 62] FIN_Winter_War.12 missing DHGE_FIN_WINTER_WAR_PEACE telemetry")
+    sp1 = _locate_event_span(text, "FIN_Continuation_War.1")
+    if sp1 is not None:
+        blk = _strip_comments(text[sp1[0] : sp1[1] + 1])
+        if "FIN_Continuation_War.1.A" in blk:
+            if "DHGE_FIN_CONTINUATION_WAR" not in blk or "type = take_state" not in blk:
+                errs.append("[Patch 62] FIN_Continuation_War.1 missing take_state / DHGE_FIN_CONTINUATION_WAR")
+            elif blk.find("add_claim_by = FIN") > blk.find("declare_war_on"):
+                errs.append("[Patch 62] FIN_Continuation_War.1 must add claims before declare_war_on")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 63 (v3.0.3): events/GER_events.txt — PBM/SLO creation non-belligerency
+#   flags & can_decline_call_to_war = yes rules (paths A & B). After Patch 48.
+# ---------------------------------------------------------------------------
+
+V303_GER_PBM_SLO_PAIRS = (
+    (
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = PBM\n"
+        "\t\t\tautonomous_state = AUTONOMY_Reichsprotectorate\n"
+        "\t\t}\n"
+        "\t\tPBM = {\n"
+        "\t\t\thidden_effect = {\n"
+        "\t\t\t\tinherit_technology = CZE\n"
+        "\t\t\t\tload_oob = PBM_1939\n"
+        "\t\t\t}",
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = PBM\n"
+        "\t\t\tautonomous_state = AUTONOMY_Reichsprotectorate\n"
+        "\t\t}\n"
+        "\t\tPBM = {\n"
+        "\t\t\thidden_effect = {\n"
+        "\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\tset_rule = {\n"
+        "\t\t\t\t\tcan_not_declare_war = yes\n"
+        "\t\t\t\t\tcan_decline_call_to_war = yes\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tinherit_technology = CZE\n"
+        "\t\t\t\tload_oob = PBM_1939\n"
+        "\t\t\t}",
+    ),
+    (
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = SLO\n"
+        "\t\t\tautonomous_state = AUTONOMY_Satellite\n"
+        "\t\t}\n"
+        "\t}",
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = SLO\n"
+        "\t\t\tautonomous_state = AUTONOMY_Satellite\n"
+        "\t\t}\n"
+        "\t\tSLO = {\n"
+        "\t\t\thidden_effect = {\n"
+        "\t\t\t\tset_rule = { can_decline_call_to_war = yes }\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t}",
+    ),
+    (
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = PBM\n"
+        "\t\t\tautonomous_state = AUTONOMY_Reichsprotectorate\n"
+        "\t\t}\n"
+        "\t\thidden_effect = {\n"
+        "\t\t\tload_oob = GER_PBM\n"
+        "\t\t}",
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = PBM\n"
+        "\t\t\tautonomous_state = AUTONOMY_Reichsprotectorate\n"
+        "\t\t}\n"
+        "\t\thidden_effect = {\n"
+        "\t\t\tPBM = {\n"
+        "\t\t\t\tset_country_flag = DHGE_nonbelligerent_occ_admin\n"
+        "\t\t\t\tset_rule = {\n"
+        "\t\t\t\t\tcan_not_declare_war = yes\n"
+        "\t\t\t\t\tcan_decline_call_to_war = yes\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t\tload_oob = GER_PBM\n"
+        "\t\t}",
+    ),
+    (
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = SLO\n"
+        "\t\t\tautonomous_state = AUTONOMY_Satellite\n"
+        "\t\t}\n"
+        "\t\t# Spoils of War - adjusted for Slovakia",
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = SLO\n"
+        "\t\t\tautonomous_state = AUTONOMY_Satellite\n"
+        "\t\t}\n"
+        "\t\thidden_effect = {\n"
+        "\t\t\tSLO = {\n"
+        "\t\t\t\tset_rule = { can_decline_call_to_war = yes }\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\t# Spoils of War - adjusted for Slovakia",
+    ),
+)
+
+
+def _patch_v303_ger_pbm_slo_nonbelligerent_rules(out_mod: Path) -> int:
+    fp = out_mod / "events/GER_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+    for old_s, new_s in V303_GER_PBM_SLO_PAIRS:
+        if old_s in new_text:
+            new_text = new_text.replace(old_s, new_s, 1)
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 63] events/GER_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_ger_pbm_slo_nonbelligerent_rules(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/GER_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 63] events/GER_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 63] events/GER_events.txt has unbalanced braces")
+        return errs
+    for idx, (old_s, _) in enumerate(V303_GER_PBM_SLO_PAIRS, 1):
+        if old_s in text:
+            errs.append(f"[Patch 63] events/GER_events.txt unpatched PBM/SLO hunk #{idx}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 64 (v3.0.3): events/PRU_events.txt — keep ECU-PRU 1941 war bilateral
+# ---------------------------------------------------------------------------
+
+V303_PRU_PAIRS = (
+    (
+        "\t\thidden_effect = {\n"
+        "\t\t\tset_country_flag = PRU_Ecuador_War\n"
+        "\t\t\tECU = {\n"
+        "\t\t\t\tdeclare_war_on = {\n"
+        "\t\t\t\t\ttarget = PRU\n"
+        "\t\t\t\t\ttype = take_state\n"
+        "\t\t\t\t\tgenerator = {\n"
+        "\t\t\t\t\t\t1736\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tcountry_event = {\n"
+        "\t\t\t\t\tid = PRU_Ecuador_War.2\n"
+        "\t\t\t\t\tdays = 1\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+        "\t\thidden_effect = {\n"
+        "\t\t\tset_country_flag = PRU_Ecuador_War\n"
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = { is_in_faction = no }\n"
+        "\t\t\t\tset_country_flag = DHGE_ecu_pru_local_war\n"
+        "\t\t\t\tset_rule = { can_join_factions = no }\n"
+        "\t\t\t}\n"
+        "\t\t\tECU = {\n"
+        "\t\t\t\tif = {\n"
+        "\t\t\t\t\tlimit = { is_in_faction = no }\n"
+        "\t\t\t\t\tset_country_flag = DHGE_ecu_pru_local_war\n"
+        "\t\t\t\t\tset_rule = { can_join_factions = no }\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tdeclare_war_on = {\n"
+        "\t\t\t\t\ttarget = PRU\n"
+        "\t\t\t\t\ttype = take_state\n"
+        "\t\t\t\t\tgenerator = {\n"
+        "\t\t\t\t\t\t1736\n"
+        "\t\t\t\t\t}\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tcountry_event = {\n"
+        "\t\t\t\t\tid = PRU_Ecuador_War.2\n"
+        "\t\t\t\t\tdays = 1\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "\t\thidden_effect = {\n"
+        "\t\t\tclr_country_flag = PRU_Ecuador_War\n"
+        "\t\t\tset_country_flag = PRU_End_Ecuador_War\n"
+        "\t\t\twhite_peace = ECU\n"
+        "\t\t\tECU = {\n"
+        "\t\t\t\tcountry_event = {\n"
+        "\t\t\t\t\tid = PRU_Ecuador_War.5\n"
+        "\t\t\t\t\tdays = 1\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+        "\t\thidden_effect = {\n"
+        "\t\t\tclr_country_flag = PRU_Ecuador_War\n"
+        "\t\t\tclr_country_flag = DHGE_ecu_pru_local_war\n"
+        "\t\t\tset_rule = { can_join_factions = yes }\n"
+        "\t\t\tset_country_flag = PRU_End_Ecuador_War\n"
+        "\t\t\twhite_peace = ECU\n"
+        "\t\t\tECU = {\n"
+        "\t\t\t\tclr_country_flag = DHGE_ecu_pru_local_war\n"
+        "\t\t\t\tset_rule = { can_join_factions = yes }\n"
+        "\t\t\t\tcountry_event = {\n"
+        "\t\t\t\t\tid = PRU_Ecuador_War.5\n"
+        "\t\t\t\t\tdays = 1\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "\t\thidden_effect = {\n"
+        "\t\t\twhite_peace = ECU\n"
+        "\t\t\tclr_country_flag = PRU_Ecuador_War\n"
+        "\t\t\tset_country_flag = PRU_End_Ecuador_War\n"
+        "\t\t\tECU = {\n"
+        "\t\t\t\tcountry_event = {\n"
+        "\t\t\t\t\tid = PRU_Ecuador_War.8\n"
+        "\t\t\t\t\tdays = 1\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+        "\t\thidden_effect = {\n"
+        "\t\t\twhite_peace = ECU\n"
+        "\t\t\tclr_country_flag = PRU_Ecuador_War\n"
+        "\t\t\tclr_country_flag = DHGE_ecu_pru_local_war\n"
+        "\t\t\tset_rule = { can_join_factions = yes }\n"
+        "\t\t\tset_country_flag = PRU_End_Ecuador_War\n"
+        "\t\t\tECU = {\n"
+        "\t\t\t\tclr_country_flag = DHGE_ecu_pru_local_war\n"
+        "\t\t\t\tset_rule = { can_join_factions = yes }\n"
+        "\t\t\t\tcountry_event = {\n"
+        "\t\t\t\t\tid = PRU_Ecuador_War.8\n"
+        "\t\t\t\t\tdays = 1\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+)
+
+
+def _patch_v303_ecu_pru_bilateral_war(out_mod: Path) -> int:
+    fp = out_mod / "events/PRU_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    new_text = text
+    for old_s, new_s in V303_PRU_PAIRS:
+        if old_s in new_text:
+            new_text = new_text.replace(old_s, new_s, 1)
+    if new_text == text and not has_bom:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 64] events/PRU_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_ecu_pru_bilateral_war(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/PRU_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 64] events/PRU_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 64] events/PRU_events.txt has unbalanced braces")
+        return errs
+    for idx, (old_s, _) in enumerate(V303_PRU_PAIRS, 1):
+        if old_s in text:
+            errs.append(f"[Patch 64] events/PRU_events.txt unpatched PRU_Ecuador_War hunk #{idx}")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 65 (v3.0.3): events/JAP_events.txt — JAP_Indochina.2 VIN/FRI clean peace
+#   (leave_faction + white_peace Axis/non-JAP + end_wars = yes). Fixes P0 JAP-GER war!
+#   Runs AFTER Patch 19e.
+# ---------------------------------------------------------------------------
+
+V303_JAP_INDO2_OLD = (
+    "\toption = {\n"
+    "\t\tname = JAP_Indochina.2.A\n"
+    "\t\tJAP = {\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { country_exists = VIN }\n"
+    "\t\t\t\tset_autonomy = {\n"
+    "\t\t\t\t\ttarget = VIN\n"
+    "\t\t\t\t\tautonomy_state = DHGE_AUTONOMY_JAP_Military_Admin\n"
+    "\t\t\t\t\tend_wars = no\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tdiplomatic_relation = { country = VIN relation = military_access active = yes }\n"
+    "\t\t\t\tdiplomatic_relation = { country = VIN relation = docking_rights active = yes }\n"
+    "\t\t\t\tVIN = {\n"
+    "\t\t\t\t\tdiplomatic_relation = { country = JAP relation = military_access active = yes }\n"
+    "\t\t\t\t\tdiplomatic_relation = { country = JAP relation = docking_rights active = yes }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\telse = {\n"
+    "\t\t\t\tset_autonomy = {\n"
+    "\t\t\t\t\ttarget = FRI\n"
+    "\t\t\t\t\tautonomy_state = AUTONOMY_Imperial_Associate\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tset_country_flag = DHGE_jap_indochina_done\n"
+    "\t\t\tset_global_flag = DHGE_jap_indochina_occupied\n"
+    '\t\t\tlog = "DHGE_JAP_INDOCHINA_OCCUPIED src=JAP_Indochina.2 date=[GetDateText]"\n'
+    "\t\t}"
+)
+V303_JAP_INDO2_NEW = (
+    "\toption = {\n"
+    "\t\tname = JAP_Indochina.2.A\n"
+    "\t\tJAP = {\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { country_exists = VIN }\n"
+    "\t\t\t\tVIN = {\n"
+    "\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\t\tis_in_faction = yes\n"
+    "\t\t\t\t\t\t\tNOT = { is_in_faction_with = JAP }\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\tleave_faction = yes\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tif = { limit = { has_war_with = GER } white_peace = GER }\n"
+    "\t\t\t\t\tif = { limit = { has_war_with = ITA } white_peace = ITA }\n"
+    "\t\t\t\t\tevery_enemy_country = {\n"
+    "\t\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\t\toriginal_tag = GER\n"
+    "\t\t\t\t\t\t\t\toriginal_tag = ITA\n"
+    "\t\t\t\t\t\t\t\tis_in_faction_with = GER\n"
+    "\t\t\t\t\t\t\t\tis_in_faction_with = ITA\n"
+    "\t\t\t\t\t\t\t\tis_subject_of = GER\n"
+    "\t\t\t\t\t\t\t\tis_subject_of = ITA\n"
+    "\t\t\t\t\t\t\t\tNOT = { has_war_with = JAP }\n"
+    "\t\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\twhite_peace = VIN\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tset_autonomy = {\n"
+    "\t\t\t\t\ttarget = VIN\n"
+    "\t\t\t\t\tautonomy_state = DHGE_AUTONOMY_JAP_Military_Admin\n"
+    "\t\t\t\t\tend_wars = yes\n"
+    "\t\t\t\t\tend_civil_wars = no\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tdiplomatic_relation = { country = VIN relation = military_access active = yes }\n"
+    "\t\t\t\tdiplomatic_relation = { country = VIN relation = docking_rights active = yes }\n"
+    "\t\t\t\tVIN = {\n"
+    "\t\t\t\t\tdiplomatic_relation = { country = JAP relation = military_access active = yes }\n"
+    "\t\t\t\t\tdiplomatic_relation = { country = JAP relation = docking_rights active = yes }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\telse = {\n"
+    "\t\t\t\tFRI = {\n"
+    "\t\t\t\t\tif = {\n"
+    "\t\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\t\tis_in_faction = yes\n"
+    "\t\t\t\t\t\t\tNOT = { is_in_faction_with = JAP }\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\tleave_faction = yes\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tevery_enemy_country = {\n"
+    "\t\t\t\t\t\tlimit = {\n"
+    "\t\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\t\toriginal_tag = GER\n"
+    "\t\t\t\t\t\t\t\toriginal_tag = ITA\n"
+    "\t\t\t\t\t\t\t\tis_in_faction_with = GER\n"
+    "\t\t\t\t\t\t\t\tis_in_faction_with = ITA\n"
+    "\t\t\t\t\t\t\t\tNOT = { has_war_with = JAP }\n"
+    "\t\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t\twhite_peace = FRI\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tset_autonomy = {\n"
+    "\t\t\t\t\ttarget = FRI\n"
+    "\t\t\t\t\tautonomy_state = AUTONOMY_Imperial_Associate\n"
+    "\t\t\t\t\tend_wars = yes\n"
+    "\t\t\t\t\tend_civil_wars = no\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tset_country_flag = DHGE_jap_indochina_done\n"
+    "\t\t\tset_global_flag = DHGE_jap_indochina_occupied\n"
+    '\t\t\tlog = "DHGE_JAP_INDOCHINA_OCCUPIED src=JAP_Indochina.2 date=[GetDateText]"\n'
+    "\t\t}"
+)
+
+
+def _patch_v303_jap_indochina_vin_clean_peace(out_mod: Path) -> int:
+    fp = out_mod / "events/JAP_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V303_JAP_INDO2_OLD not in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    new_text = text.replace(V303_JAP_INDO2_OLD, V303_JAP_INDO2_NEW, 1)
+    assert _check_braces_balanced(new_text), "[Patch 65] events/JAP_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_jap_indochina_vin_clean_peace(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/JAP_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 65] events/JAP_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 65] events/JAP_events.txt has unbalanced braces")
+        return errs
+    sp = _locate_event_span(text, "JAP_Indochina.2")
+    if sp is not None:
+        blk = _strip_comments(text[sp[0] : sp[1] + 1])
+        if "DHGE_AUTONOMY_JAP_Military_Admin" in blk:
+            if "end_wars = yes" not in blk or "white_peace = VIN" not in blk or "leave_faction = yes" not in blk:
+                errs.append("[Patch 65] JAP_Indochina.2 missing VIN clean peace (leave_faction/white_peace/end_wars = yes)")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 66 (v3.0.3): events/CHI_events.txt — CHI_Fujian.2 isolation ideas
+# ---------------------------------------------------------------------------
+
+V303_CHI_FUJ_OLD = (
+    "\t\tFUJ = { load_oob = FUJ_1933 }\n"
+    "\t\tdeclare_war_on = {\n"
+    "\t\t\ttarget = FUJ\n"
+    "\t\t\ttype = annex_everything\n"
+    "\t\t}"
+)
+V303_CHI_FUJ_NEW = (
+    "\t\tFUJ = {\n"
+    "\t\t\tload_oob = FUJ_1933\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { is_ai = yes is_historical_focus_on = yes NOT = { has_idea = DHGE_v303_FUJ_isolated_revolt } }\n"
+    "\t\t\t\tadd_ideas = DHGE_v303_FUJ_isolated_revolt\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\tif = {\n"
+    "\t\t\tlimit = { is_ai = yes is_historical_focus_on = yes NOT = { has_idea = DHGE_v303_CHI_fujian_suppression } }\n"
+    "\t\t\tadd_ideas = DHGE_v303_CHI_fujian_suppression\n"
+    "\t\t}\n"
+    "\t\tdeclare_war_on = {\n"
+    "\t\t\ttarget = FUJ\n"
+    "\t\t\ttype = annex_everything\n"
+    "\t\t}"
+)
+
+
+def _patch_v303_chi_fujian_isolation(out_mod: Path) -> int:
+    fp = out_mod / "events/CHI_events.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V303_CHI_FUJ_OLD not in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    new_text = text.replace(V303_CHI_FUJ_OLD, V303_CHI_FUJ_NEW, 1)
+    assert _check_braces_balanced(new_text), "[Patch 66] events/CHI_events.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_chi_fujian_isolation(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "events/CHI_events.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 66] events/CHI_events.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 66] events/CHI_events.txt has unbalanced braces")
+        return errs
+    if V303_CHI_FUJ_OLD in text:
+        errs.append("[Patch 66] CHI_Fujian.2 missing DHGE_v303_FUJ_isolated_revolt / DHGE_v303_CHI_fujian_suppression")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 67 (v3.0.3): Axis timeline timing patches
+#   - events/SOV_events.txt: SOV_Molotov_Ribbentrop.1 date > 1939.9.16
+#   - common/decisions/ITA_decisions.txt: ITA_Demand_Islands_from_Greece unified tree & date > 1940.10.8
+#   (NOTE: GER_focus.txt is FROZEN and intentionally NOT patched here.)
+# ---------------------------------------------------------------------------
+
+V303_SOV_MR1_OLD = (
+    "\ttrigger = {\n"
+    "\t\toriginal_tag = SOV\n"
+    "\t\thas_global_flag = Molotov_Ribbentrop_Signed\n"
+    "\t\tPOL = {\n"
+    "\t\t\tsurrender_progress > 0.3\n"
+    "\t\t}\n"
+    "\t}"
+)
+V303_SOV_MR1_NEW = (
+    "\ttrigger = {\n"
+    "\t\toriginal_tag = SOV\n"
+    "\t\thas_global_flag = Molotov_Ribbentrop_Signed\n"
+    "\t\tPOL = {\n"
+    "\t\t\texists = yes\n"
+    "\t\t\thas_capitulated = no\n"
+    "\t\t\tNOT = { has_war_with = SOV }\n"
+    "\t\t\tOR = {\n"
+    "\t\t\t\tAND = {\n"
+    "\t\t\t\t\tis_historical_focus_on = no\n"
+    "\t\t\t\t\tsurrender_progress > 0.3\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tAND = {\n"
+    "\t\t\t\t\tdate > 1939.9.16\n"
+    "\t\t\t\t\thas_war_with = GER\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tsurrender_progress > 0.85\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t}"
+)
+V303_ITA_GRE_OLD = (
+    "\tITA_Demand_Islands_from_Greece = {\n"
+    "\t\ticon = GFX_decision_ITA_Ultimatum_To_Greece\n"
+    "\t\tfire_only_once = yes\n"
+    "\t\tvisible = {\n"
+    "\t\t\thas_completed_focus = ITA_Expand_Our_Influence\n"
+    "\t\t\thas_government = fascist\n"
+    "\t\t}\n"
+    "\t\tavailable = {\n"
+    "\t\t\tALB = { is_subject_of = ROOT }\n"
+    "\t\t\tcountry_exists = GRE\n"
+    "\t\t\tGRE = {\n"
+    "\t\t\t\tis_subject = no\n"
+    "\t\t\t\thas_war = no\n"
+    "\t\t\t\tNOT = {\n"
+    "\t\t\t\t\tis_in_faction_with = ITA\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\tcost = 20\n"
+    "\t\tdays_remove = 10\n"
+    "\t\tcomplete_effect = {\n"
+    "\t\t\tset_country_flag = ITA_Invasion_of_Greece\n"
+    "\t\t}\n"
+    "\t\tremove_effect = {\n"
+    "\t\t\tcountry_event = {\n"
+    "\t\t\t\tid = ITA_Invasion_of_Greece.1\n"
+    "\t\t\t\tdays = 1\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\tai_will_do = {\n"
+    "\t\t\tbase = 0\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 500\n"
+    "\t\t\t\tdate > 1940.10.28\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tALB = { is_subject_of = ROOT }\n"
+    "\t\t\t\t\tALB = {\n"
+    "\t\t\t\t\t\texists = no\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tNOT = {\n"
+    "\t\t\t\t\thas_war_with = FRA\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t}"
+)
+V303_ITA_GRE_NEW = (
+    "\tITA_Demand_Islands_from_Greece = {\n"
+    "\t\ticon = GFX_decision_ITA_Ultimatum_To_Greece\n"
+    "\t\tfire_only_once = yes\n"
+    "\t\tvisible = {\n"
+    "\t\t\tOR = {\n"
+    "\t\t\t\thas_completed_focus = ITA_Expand_Our_Influence\n"
+    "\t\t\t\thas_completed_focus = DHGE_ITA_pact_of_steel_cavallero\n"
+    "\t\t\t\thas_completed_focus = DHGE_ITA_parallel_war_greece_egypt\n"
+    "\t\t\t}\n"
+    "\t\t\thas_government = fascist\n"
+    "\t\t}\n"
+    "\t\tavailable = {\n"
+    "\t\t\tOR = {\n"
+    "\t\t\t\tALB = { is_subject_of = ROOT }\n"
+    "\t\t\t\tcontrols_state = 44\n"
+    "\t\t\t}\n"
+    "\t\t\tcountry_exists = GRE\n"
+    "\t\t\tGRE = {\n"
+    "\t\t\t\tis_subject = no\n"
+    "\t\t\t\thas_war = no\n"
+    "\t\t\t\tNOT = {\n"
+    "\t\t\t\t\tis_in_faction_with = ITA\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\tcost = 20\n"
+    "\t\tdays_remove = 10\n"
+    "\t\tcomplete_effect = {\n"
+    "\t\t\tset_country_flag = ITA_Invasion_of_Greece\n"
+    "\t\t}\n"
+    "\t\tremove_effect = {\n"
+    "\t\t\tcountry_event = {\n"
+    "\t\t\t\tid = ITA_Invasion_of_Greece.1\n"
+    "\t\t\t\tdays = 1\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\tai_will_do = {\n"
+    "\t\t\tbase = 0\n"
+    "\t\t\tmodifier = {\n"
+    "\t\t\t\tadd = 500\n"
+    "\t\t\t\tdate > 1940.10.8\n"
+    "\t\t\t\tNOT = { has_global_flag = ITA_Historical_Invasion_of_Greece }\n"
+    "\t\t\t\tNOT = { has_global_flag = DHGE_v303_ita_gre_scheduled }\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tALB = { is_subject_of = ROOT }\n"
+    "\t\t\t\t\tcontrols_state = 44\n"
+    "\t\t\t\t\tALB = {\n"
+    "\t\t\t\t\t\texists = no\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tNOT = {\n"
+    "\t\t\t\t\thas_war_with = FRA\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t}"
+)
+
+
+def _patch_v303_axis_sov_pol_and_ita_gre_timing(out_mod: Path) -> int:
+    changed = 0
+    sov_fp = out_mod / "events/SOV_events.txt"
+    if sov_fp.is_file():
+        text, has_bom, nl = _read_text_meta(sov_fp)
+        if V303_SOV_MR1_OLD in text:
+            new_text = text.replace(V303_SOV_MR1_OLD, V303_SOV_MR1_NEW, 1)
+            assert _check_braces_balanced(new_text), "[Patch 67] events/SOV_events.txt brace balance failed"
+            _write_text_meta(sov_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom:
+            _write_text_meta(sov_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    ita_fp = out_mod / "common/decisions/ITA_decisions.txt"
+    if ita_fp.is_file():
+        text, has_bom, nl = _read_text_meta(ita_fp)
+        if V303_ITA_GRE_OLD in text:
+            new_text = text.replace(V303_ITA_GRE_OLD, V303_ITA_GRE_NEW, 1)
+            assert _check_braces_balanced(new_text), "[Patch 67] common/decisions/ITA_decisions.txt brace balance failed"
+            _write_text_meta(ita_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom:
+            _write_text_meta(ita_fp, text, force_bom=False, nl=nl)
+            changed += 1
+    return changed
+
+
+def _verify_v303_axis_sov_pol_and_ita_gre_timing(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    sov_fp = out_mod / "events/SOV_events.txt"
+    if sov_fp.is_file():
+        text, has_bom, _ = _read_text_meta(sov_fp)
+        if has_bom:
+            errs.append("[Patch 67] events/SOV_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 67] events/SOV_events.txt has unbalanced braces")
+        else:
+            sp = _locate_event_span(text, "SOV_Molotov_Ribbentrop.1")
+            if sp is not None and "date > 1939.9.16" not in _strip_comments(text[sp[0] : sp[1] + 1]):
+                errs.append("[Patch 67] SOV_Molotov_Ribbentrop.1 missing date > 1939.9.16 gate")
+    ita_fp = out_mod / "common/decisions/ITA_decisions.txt"
+    if ita_fp.is_file():
+        text, has_bom, _ = _read_text_meta(ita_fp)
+        if has_bom:
+            errs.append("[Patch 67] common/decisions/ITA_decisions.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 67] common/decisions/ITA_decisions.txt has unbalanced braces")
+        elif V303_ITA_GRE_OLD in text:
+            errs.append("[Patch 67] ITA_Demand_Islands_from_Greece still has legacy focus/date > 1940.10.28 gate")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 68 (v3.0.3): common/ai_strategy/_DH_Production_Air.txt
+#   Remove stray duplicate `enable = { always = yes }` in GENERIC_Factory_Balance_1
+#   (slashes strategic_air_enable_mission_command 519x spam).
+# ---------------------------------------------------------------------------
+
+V303_PROD_AIR_OLD = (
+    "GENERIC_Factory_Balance_1 = {\n"
+    "\tenable = {\n"
+    "\t\tis_major = yes\n"
+    "\t\tnum_of_military_factories < 30\n"
+    "\t\tnum_of_military_factories > 14\n"
+    "\t}\n"
+    "\tenable = { always = yes }\n"
+    "\tabort_when_not_enabled = yes\n"
+    "\tai_strategy = {\n"
+    "\t\ttype = air_factory_balance\n"
+    "\t\tvalue = 20\n"
+    "\t}\n"
+    "}"
+)
+V303_PROD_AIR_NEW = (
+    "GENERIC_Factory_Balance_1 = {\n"
+    "\tenable = {\n"
+    "\t\tis_major = yes\n"
+    "\t\tnum_of_military_factories < 30\n"
+    "\t\tnum_of_military_factories > 14\n"
+    "\t}\n"
+    "\t# [DHGE v3.0.3] Removed stray duplicate `enable = { always = yes }` that gave +20 air_factory_balance to all 150+ minors\n"
+    "\tabort_when_not_enabled = yes\n"
+    "\tai_strategy = {\n"
+    "\t\ttype = air_factory_balance\n"
+    "\t\tvalue = 20\n"
+    "\t}\n"
+    "}"
+)
+
+
+def _patch_v303_production_air_stray_enable(out_mod: Path) -> int:
+    fp = out_mod / "common/ai_strategy/_DH_Production_Air.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if V303_PROD_AIR_OLD not in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    new_text = text.replace(V303_PROD_AIR_OLD, V303_PROD_AIR_NEW, 1)
+    assert _check_braces_balanced(new_text), "[Patch 68] _DH_Production_Air.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v303_production_air_stray_enable(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/ai_strategy/_DH_Production_Air.txt"
+    if not fp.is_file():
+        return errs
+    text, has_bom, _ = _read_text_meta(fp)
+    if has_bom:
+        errs.append("[Patch 68] _DH_Production_Air.txt must not have UTF-8 BOM")
+    if not _check_braces_balanced(text):
+        errs.append("[Patch 68] _DH_Production_Air.txt has unbalanced braces")
+        return errs
+    nc = _strip_comments(text)
+    m = re.search(r"(?m)^GENERIC_Factory_Balance_1\s*=\s*\{", nc)
+    if m:
+        end = _find_matching_brace(nc, nc.index("{", m.start()))
+        blk = nc[m.start() : end + 1] if end > 0 else ""
+        if re.search(r"\benable\s*=\s*\{\s*always\s*=\s*yes\s*\}", blk):
+            errs.append("[Patch 68] GENERIC_Factory_Balance_1 still has stray duplicate enable = { always = yes }")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 69 (v3.0.3): Runtime error.log loc & script guards (UI Patches A, B, C, E)
+#   - A: _DH_Cabinet_and_Laws_l_{english,simp_chinese}.yml texticon space (BOM!)
+#   - B: events/_Misc_Flavor_events.txt SHD_Han_Fuju has_character guard
+#   - C: _Reserves_And_Militias_scripted_effects.txt 217/219 has_resistance = yes
+#   - E: common/decisions/SOV_decisions.txt 32 evacuation remove_building guards
+# ---------------------------------------------------------------------------
+
+V303_CABINET_LOC_SPECS = (
+    (
+        "localisation/english/replace/_DH_Cabinet_and_Laws_l_english.yml",
+        ' Minister_of_Security_cost_factor: "£political_advisor_cost_texticonInterior Minister Cost"',
+        ' Minister_of_Security_cost_factor: "£political_advisor_cost_texticon Interior Minister Cost"',
+    ),
+    (
+        "localisation/simp_chinese/replace/_DH_Cabinet_and_Laws_l_simp_chinese.yml",
+        ' Minister_of_Security_cost_factor: "£political_advisor_cost_texticonInterior 内政部长花费"',
+        ' Minister_of_Security_cost_factor: "£political_advisor_cost_texticon 内政部长花费"',
+    ),
+)
+V303_HAN_FUJU_OLD = "\t\t\t\tretire_character = SHD_Han_Fuju"
+V303_HAN_FUJU_NEW = (
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = { has_character = SHD_Han_Fuju }\n"
+    "\t\t\t\t\tretire_character = SHD_Han_Fuju\n"
+    "\t\t\t\t}"
+)
+V303_RESERVES_RES_OLD = (
+    "\t\t217 = {\n"
+    "\t\t\tadd_resistance = 30\n"
+    "\t\t}\n"
+    "\t\t219 = {\n"
+    "\t\t\tadd_resistance = 30\n"
+    "\t\t}"
+)
+V303_RESERVES_RES_NEW = (
+    "\t\t217 = {\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { has_resistance = yes }\n"
+    "\t\t\t\tadd_resistance = 30\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\t219 = {\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { has_resistance = yes }\n"
+    "\t\t\t\tadd_resistance = 30\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+V303_SOV_RB_RE = re.compile(
+    r"(?m)^\t\t\t\tremove_building = \{\n"
+    r"\t\t\t\t\ttype = (industrial_complex|arms_factory)\n"
+    r"\t\t\t\t\tlevel = (\d+)\n"
+    r"\t\t\t\t\}"
+)
+
+
+def _v303_guard_sov_rb(m: re.Match[str]) -> str:
+    btype, lvl = m.group(1), int(m.group(2))
+    return (
+        f"\t\t\t\tif = {{\n"
+        f"\t\t\t\t\tlimit = {{ {btype} > {lvl - 1} }}\n"
+        f"\t\t\t\t\tremove_building = {{\n"
+        f"\t\t\t\t\t\ttype = {btype}\n"
+        f"\t\t\t\t\t\tlevel = {lvl}\n"
+        f"\t\t\t\t\t}}\n"
+        f"\t\t\t\t}}"
+    )
+
+
+def _patch_v303_runtime_error_guards(out_mod: Path) -> int:
+    changed = 0
+    # Patch A: Cabinet & Laws yml (preserve UTF-8 BOM + existing CRLF/LF)
+    for rel, old_s, new_s in V303_CABINET_LOC_SPECS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        if old_s in text:
+            _write_text_meta(fp, text.replace(old_s, new_s, 1), force_bom=True, nl=nl)
+            changed += 1
+        elif not has_bom:
+            _write_text_meta(fp, text, force_bom=True, nl=nl)
+            changed += 1
+
+    # Patch B: _Misc_Flavor_events.txt SHD_Han_Fuju
+    mf_fp = out_mod / "events/_Misc_Flavor_events.txt"
+    if mf_fp.is_file():
+        text, has_bom, nl = _read_text_meta(mf_fp)
+        if "limit = { has_character = SHD_Han_Fuju }" not in text and V303_HAN_FUJU_OLD in text:
+            new_text = text.replace(V303_HAN_FUJU_OLD, V303_HAN_FUJU_NEW, 1)
+            assert _check_braces_balanced(new_text), "[Patch 69] _Misc_Flavor_events.txt brace balance failed"
+            _write_text_meta(mf_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom:
+            _write_text_meta(mf_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    # Patch C: _Reserves_And_Militias_scripted_effects.txt
+    rm_fp = out_mod / "common/scripted_effects/_Reserves_And_Militias_scripted_effects.txt"
+    if rm_fp.is_file():
+        text, has_bom, nl = _read_text_meta(rm_fp)
+        if V303_RESERVES_RES_OLD in text:
+            new_text = text.replace(V303_RESERVES_RES_OLD, V303_RESERVES_RES_NEW, 1)
+            assert _check_braces_balanced(new_text), "[Patch 69] _Reserves_And_Militias_scripted_effects.txt brace balance failed"
+            _write_text_meta(rm_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+        elif has_bom:
+            _write_text_meta(rm_fp, text, force_bom=False, nl=nl)
+            changed += 1
+
+    # Patch E: SOV_decisions.txt 32 evacuation remove_building guards
+    sd_fp = out_mod / "common/decisions/SOV_decisions.txt"
+    if sd_fp.is_file():
+        text, has_bom, nl = _read_text_meta(sd_fp)
+        new_text, n_sub = V303_SOV_RB_RE.subn(_v303_guard_sov_rb, text)
+        if n_sub > 0 or has_bom:
+            assert _check_braces_balanced(new_text), "[Patch 69] SOV_decisions.txt brace balance failed"
+            _write_text_meta(sd_fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+    return changed
+
+
+def _verify_v303_runtime_error_guards(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    for rel, old_s, _ in V303_CABINET_LOC_SPECS:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if not has_bom:
+            errs.append(f"[Patch 69] {rel} must have UTF-8 BOM")
+        if old_s in text:
+            errs.append(f"[Patch 69] {rel} still missing space after political_advisor_cost_texticon")
+
+    mf_fp = out_mod / "events/_Misc_Flavor_events.txt"
+    if mf_fp.is_file():
+        text, has_bom, _ = _read_text_meta(mf_fp)
+        if has_bom:
+            errs.append("[Patch 69] _Misc_Flavor_events.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 69] _Misc_Flavor_events.txt has unbalanced braces")
+        elif "retire_character = SHD_Han_Fuju" in text and "has_character = SHD_Han_Fuju" not in text:
+            errs.append("[Patch 69] _Misc_Flavor_events.txt missing has_character = SHD_Han_Fuju guard")
+
+    rm_fp = out_mod / "common/scripted_effects/_Reserves_And_Militias_scripted_effects.txt"
+    if rm_fp.is_file():
+        text, has_bom, _ = _read_text_meta(rm_fp)
+        if has_bom:
+            errs.append("[Patch 69] _Reserves_And_Militias_scripted_effects.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 69] _Reserves_And_Militias_scripted_effects.txt has unbalanced braces")
+        elif V303_RESERVES_RES_OLD in text:
+            errs.append("[Patch 69] _Reserves_And_Militias_scripted_effects.txt missing has_resistance = yes guards on 217/219")
+
+    sd_fp = out_mod / "common/decisions/SOV_decisions.txt"
+    if sd_fp.is_file():
+        text, has_bom, _ = _read_text_meta(sd_fp)
+        if has_bom:
+            errs.append("[Patch 69] SOV_decisions.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 69] SOV_decisions.txt has unbalanced braces")
+        elif V303_SOV_RB_RE.search(text):
+            errs.append("[Patch 69] SOV_decisions.txt still has unguarded 4-tab evacuation remove_building blocks")
+    return errs
+
+
+# ---------------------------------------------------------------------------
+# Patch 70 (v3.0.3): Wrap 14 duplicate add_country_leader_role sites across
+#   9 base event files (UI Patch F: USA, SIA, FRA, JAP, NOR, ENG, PRC, FIN, AST).
+#   Strips UTF-8 BOM from events/AST_events.txt.
+# ---------------------------------------------------------------------------
+
+V303_LEADER_ROLE_SPECS: tuple[tuple[str, str, str, str, str], ...] = (
+    (
+        "events/USA_events.txt",
+        "USA_Franklin_D_Roosevelt",
+        "social_liberalism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = USA_Franklin_D_Roosevelt\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tdesc = USA_Franklin_D_Roosevelt_desc\n"
+        "\t\t\t\tideology = social_liberalism\n"
+        "\t\t\t\ttraits = { POSITION_President SUBIDEOLOGY_Social_Liberalism }\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/SIA_events.txt",
+        "SIA_Phraya_Phahonphonphayuhasena",
+        "social_conservatism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = SIA_Phraya_Phahonphonphayuhasena\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Conservatism\n"
+        "\t\t\t\t\tL_Old_General\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/SIA_events.txt",
+        "SIA_Plaek_Phibunsongkhram",
+        "military_dictatorship",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = SIA_Plaek_Phibunsongkhram\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = military_dictatorship\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Military_Dictatorship\n"
+        "\t\t\t\t\tL_Scheming_General\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/FRA_events.txt",
+        "FRA_Gaston_Doumergue",
+        "social_conservatism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tCharacter = FRA_Gaston_Doumergue\n"
+        "\t\t\tPromote_leader = yes\n"
+        "\t\t\tCountry_leader = {\n"
+        "\t\t  \t\tideology = social_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_President_du_Conseil\n"
+        "\t\t\t\t\tL_Gastounet\n"
+        "\t\t\t\t\tL_Bad_Health\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/JAP_events.txt",
+        "JAP_Keisuke_Okada",
+        "authoritarian_conservatism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = JAP_Keisuke_Okada\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tdesc = JAP_Keisuke_Okada_desc\n"
+        "\t\t\t\tideology = authoritarian_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Authoritarian_Conservatism\n"
+        "\t\t\t\t\tL_Old_Admiral\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/JAP_events.txt",
+        "JAP_Fumimaro_Konoe",
+        "authoritarian_conservatism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = JAP_Fumimaro_Konoe\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = authoritarian_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Authoritarian_Conservatism\n"
+        "\t\t\t\t\tL_Political_Protege\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/NOR_events.txt",
+        "NOR_Johan_Nygaardsvold",
+        "social_democracy",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = NOR_Johan_Nygaardsvold\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_democracy\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Democracy\n"
+        "\t\t\t\t\tL_Ambitious_Union_Boss\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/ENG_events.txt",
+        "ENG_Neville_Chamberlain",
+        "social_conservatism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = ENG_Neville_Chamberlain\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Conservatism\n"
+        "\t\t\t\t\tL_The_Pacifier\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/ENG_events.txt",
+        "ENG_Stanley_Baldwin",
+        "social_conservatism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = ENG_Stanley_Baldwin\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tdesc = ENG_Stanley_Baldwin_desc\n"
+        "\t\t\t\tideology = social_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Conservatism\n"
+        "\t\t\t\t\tL_Naive_Optimist\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/PRC_events.txt",
+        "PRC_Mao_Zedong",
+        "maoism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = PRC_Mao_Zedong\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = maoism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Chairman\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Maoism\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/FIN_events.txt",
+        "FIN_Kyosti_Kallio",
+        "social_liberalism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = FIN_Kyosti_Kallio\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_liberalism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_President\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Liberalism\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/FIN_events.txt",
+        "FIN_Risto_Ryti",
+        "social_liberalism",
+        "",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = FIN_Risto_Ryti\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_liberalism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_President\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Liberalism\n"
+        "\t\t\t\t\tL_Pragmatic_Statesman\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/AST_events.txt",
+        "AST_Robert_Menzies",
+        "social_conservatism",
+        "\t\t\t}\n\t\t}\n",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = AST_Robert_Menzies\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Conservatism\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+    (
+        "events/AST_events.txt",
+        "AST_Robert_Menzies",
+        "social_conservatism",
+        "\t\t\tname = AST_democratic_party\n\t\t}\n",
+        "\t\tadd_country_leader_role = {\n"
+        "\t\t\tcharacter = AST_Robert_Menzies\n"
+        "\t\t\tpromote_leader = yes\n"
+        "\t\t\tcountry_leader = {\n"
+        "\t\t\t\tideology = social_conservatism\n"
+        "\t\t\t\ttraits = {\n"
+        "\t\t\t\t\tPOSITION_Prime_Minister\n"
+        "\t\t\t\t\tSUBIDEOLOGY_Social_Conservatism\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}",
+    ),
+)
+
+
+def _v303_wrap_leader_role(char: str, subideo: str, prefix: str, block: str) -> str:
+    indented = "\n".join("\t" + ln for ln in block.split("\n"))
+    guard = (
+        f"can_be_country_leader = yes has_ideology = {subideo}"
+        if char == "PRC_Mao_Zedong"
+        else f"has_ideology = {subideo}"
+    )
+    return (
+        f"{prefix}"
+        f"\t\tif = {{\n"
+        f"\t\t\tlimit = {{ {char} = {{ {guard} }} }}\n"
+        f"\t\t\tpromote_character = {{ character = {char} ideology = {subideo} }}\n"
+        f"\t\t}}\n"
+        f"\t\telse = {{\n"
+        f"{indented}\n"
+        f"\t\t}}"
+    )
+
+
+def _patch_v303_duplicate_country_leader_role_guards(out_mod: Path) -> int:
+    changed = 0
+    by_file: dict[str, list[tuple[str, str, str, str]]] = {}
+    for rel, char, subideo, prefix, block in V303_LEADER_ROLE_SPECS:
+        by_file.setdefault(rel, []).append((char, subideo, prefix, block))
+    for rel, items in by_file.items():
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, nl = _read_text_meta(fp)
+        new_text = text
+        for char, subideo, prefix, block in items:
+            needle = prefix + block
+            wrapped = _v303_wrap_leader_role(char, subideo, prefix, block)
+            if wrapped in new_text:
+                continue
+            if needle in new_text:
+                new_text = new_text.replace(needle, wrapped, 1)
+        if new_text != text or has_bom:
+            assert _check_braces_balanced(new_text), f"[Patch 70] {rel} brace balance failed"
+            _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+            changed += 1
+    return changed
+
+
+def _verify_v303_duplicate_country_leader_role_guards(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    by_file: dict[str, list[tuple[str, str, str, str]]] = {}
+    for rel, char, subideo, prefix, block in V303_LEADER_ROLE_SPECS:
+        by_file.setdefault(rel, []).append((char, subideo, prefix, block))
+    for rel, items in by_file.items():
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append(f"[Patch 70] {rel} must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append(f"[Patch 70] {rel} has unbalanced braces")
+            continue
+        for char, subideo, prefix, block in items:
+            if (prefix + block) in text:
+                errs.append(f"[Patch 70] {rel} still has unguarded add_country_leader_role for {char} ({subideo})")
+    return errs
+
+
+# ---------------------------------------------------------------------------
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v3.0.2 DH-base surgical patches (1..56) idempotently. Returns count of modified/created files."""
+    """Apply all v3.0.3 DH-base surgical patches (1..70) idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
@@ -9562,11 +11949,25 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v302_ger_ss_heavy_armor_company(out_mod)
     total += _patch_v302_usa_trinity_test_site(out_mod)
     total += _patch_v302_jap_hakko_ichiu_ai_weight(out_mod)
+    total += _patch_v303_danish_straits_overlord_guard(out_mod)
+    total += _patch_v303_vichy_neutrality_and_mbf(out_mod)
+    total += _patch_v303_fall_anton_mbf_neighbor(out_mod)
+    total += _patch_v303_ger_rks_occ_law_and_telemetry(out_mod)
+    total += _patch_v303_mbf_barbarossa_groza_exclusions(out_mod)
+    total += _patch_v303_fin_winter_and_continuation_war(out_mod)
+    total += _patch_v303_ger_pbm_slo_nonbelligerent_rules(out_mod)
+    total += _patch_v303_ecu_pru_bilateral_war(out_mod)
+    total += _patch_v303_jap_indochina_vin_clean_peace(out_mod)
+    total += _patch_v303_chi_fujian_isolation(out_mod)
+    total += _patch_v303_axis_sov_pol_and_ita_gre_timing(out_mod)
+    total += _patch_v303_production_air_stray_enable(out_mod)
+    total += _patch_v303_runtime_error_guards(out_mod)
+    total += _patch_v303_duplicate_country_leader_role_guards(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v3.0.2 DH-base patch (1..56) is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every applicable v3.0.3 DH-base patch (1..70) is intact. Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
@@ -9632,4 +12033,18 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v302_ger_ss_heavy_armor_company(out_mod))
     errs.extend(_verify_v302_usa_trinity_test_site(out_mod))
     errs.extend(_verify_v302_jap_hakko_ichiu_ai_weight(out_mod))
+    errs.extend(_verify_v303_danish_straits_overlord_guard(out_mod))
+    errs.extend(_verify_v303_vichy_neutrality_and_mbf(out_mod))
+    errs.extend(_verify_v303_fall_anton_mbf_neighbor(out_mod))
+    errs.extend(_verify_v303_ger_rks_occ_law_and_telemetry(out_mod))
+    errs.extend(_verify_v303_mbf_barbarossa_groza_exclusions(out_mod))
+    errs.extend(_verify_v303_fin_winter_and_continuation_war(out_mod))
+    errs.extend(_verify_v303_ger_pbm_slo_nonbelligerent_rules(out_mod))
+    errs.extend(_verify_v303_ecu_pru_bilateral_war(out_mod))
+    errs.extend(_verify_v303_jap_indochina_vin_clean_peace(out_mod))
+    errs.extend(_verify_v303_chi_fujian_isolation(out_mod))
+    errs.extend(_verify_v303_axis_sov_pol_and_ita_gre_timing(out_mod))
+    errs.extend(_verify_v303_production_air_stray_enable(out_mod))
+    errs.extend(_verify_v303_runtime_error_guards(out_mod))
+    errs.extend(_verify_v303_duplicate_country_leader_role_guards(out_mod))
     return errs

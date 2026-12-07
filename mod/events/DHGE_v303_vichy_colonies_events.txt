@@ -1,0 +1,1132 @@
+# Darkest Hour: Shattered Dawn (v3.0.3) — 1940–1942 Vichy vs Free France Colonial Struggle
+# Plus Case Anton MBF southern expansion, FIN independent Continuation War, and Tripartite Pact GER/ITA -> USA.
+# STRICT GUARDRAILS:
+#   - 100% is_triggered_only = yes (ZERO mean_time_to_happen).
+#   - Dispatched from singleton on_monthly / on_declare_war in DHGE_v302_autowar_sov_on_actions.txt.
+#   - ZERO >= or <= (strictly > / <), ZERO meta_trigger, ZERO is_controlled_by_ROOT_or_ally.
+#   - 5 Darkest Hour ideologies ONLY: fascist, authoritarian, democratic, socialist, communist.
+#   - All state IDs & event pictures verified against release_standalone/ShatteredDawn/.
+
+add_namespace = DHGE_v303_vichy_col
+
+# =============================================================================
+# 1. 1940-08: CHAD, CAMEROON & AEF RALLY TO FREE FRANCE ("LES TROIS GLORIEUSES")
+# Verified AEF states (17 total):
+#   Chad: 515, 843, 854, 1178, 1195 | Cameroon: 789, 1186, 1187
+#   Ubangi-Shari: 660, 1200, 1202, 1203 | Middle Congo: 790 (Brazzaville), 1196, 1199
+#   Gabon (Vichy holdout until Nov 1940): 539 (Libreville), 1185 (Ogooue)
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.1
+	title = DHGE_v303_vichy_col.1.t
+	desc = DHGE_v303_vichy_col.1.d
+	picture = GFX_report_FRA_Churchill_and_De_Gaulle
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# Historical: Governor Felix Eboue rallies Chad, Cameroon & AEF to de Gaulle
+	option = {
+		name = DHGE_v303_vichy_col.1.a
+		ai_chance = {
+			base = 95
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_aef_rallied
+		hidden_effect = {
+			if = {
+				limit = {
+					any_country = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+				}
+				random_country = {
+					limit = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+					save_event_target_as = DHGE_ffl_target
+				}
+			}
+			if = {
+				limit = {
+					any_country = {
+						original_tag = FRA
+						has_cosmetic_tag = VIC
+						exists = yes
+					}
+				}
+				random_country = {
+					limit = {
+						original_tag = FRA
+						has_cosmetic_tag = VIC
+						exists = yes
+					}
+					save_event_target_as = DHGE_vic_target
+				}
+			}
+		}
+		AEF = {
+			if = {
+				limit = { exists = yes }
+				clr_country_flag = DHGE_col_aligned_vichy
+				clr_country_flag = DHGE_vichy_neutral_colony
+				set_country_flag = DHGE_col_rallied_free_france
+				set_rule = {
+					can_join_factions = yes
+					can_not_declare_war = no
+					can_decline_call_to_war = no
+				}
+				if = {
+					limit = { has_character = DHGE_AEF_Felix_Eboue }
+					promote_character = DHGE_AEF_Felix_Eboue
+				}
+				# Gabon (539, 1185) temporarily holds out loyal to Vichy until Nov 1940 Battle of Gabon
+				if = {
+					limit = {
+						date < 1940.11.1
+						has_event_target = DHGE_vic_target
+					}
+					event_target:DHGE_vic_target = {
+						if = {
+							limit = { AEF = { owns_state = 539 } }
+							transfer_state = 539
+						}
+						if = {
+							limit = { AEF = { owns_state = 1185 } }
+							transfer_state = 1185
+						}
+					}
+					set_global_flag = DHGE_v303_gabon_vichy_holdout
+				}
+				if = {
+					limit = { has_event_target = DHGE_ffl_target }
+					event_target:DHGE_ffl_target = {
+						set_autonomy = {
+							target = AEF
+							autonomy_state = AUTONOMY_Colony
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+					if = {
+						limit = {
+							is_in_faction = no
+							event_target:DHGE_ffl_target = { is_in_faction = yes }
+						}
+						event_target:DHGE_ffl_target = {
+							faction_leader = {
+								add_to_faction = AEF
+							}
+						}
+					}
+					if = {
+						limit = {
+							event_target:DHGE_ffl_target = { has_war_with = GER }
+							NOT = { has_war_with = GER }
+						}
+						add_to_war = {
+							targeted_alliance = event_target:DHGE_ffl_target
+							enemy = GER
+						}
+					}
+					if = {
+						limit = {
+							event_target:DHGE_ffl_target = { has_war_with = ITA }
+							NOT = { has_war_with = ITA }
+						}
+						add_to_war = {
+							targeted_alliance = event_target:DHGE_ffl_target
+							enemy = ITA
+						}
+					}
+					if = {
+						limit = { owns_state = 1199 }
+						give_resource_rights = { receiver = event_target:DHGE_ffl_target state = 1199 }
+					}
+				}
+				else_if = {
+					limit = { ENG = { exists = yes is_faction_leader = yes } }
+					ENG = { add_to_faction = AEF }
+					if = {
+						limit = { ENG = { has_war_with = GER } NOT = { has_war_with = GER } }
+						add_to_war = { targeted_alliance = ENG enemy = GER }
+					}
+				}
+				add_war_support = 0.08
+			}
+		}
+		if = {
+			limit = { has_event_target = DHGE_ffl_target }
+			event_target:DHGE_ffl_target = {
+				add_political_power = 35
+				add_war_support = 0.05
+			}
+		}
+		log = "DHGE_FFL_AEF_RALLIED src=DHGE_v303_vichy_col.1 date=[GetDateText]"
+	}
+
+	# Alt-history (player choice): Stay loyal to Vichy
+	option = {
+		name = DHGE_v303_vichy_col.1.b
+		ai_chance = {
+			base = 5
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_aef_stayed_vichy
+		add_stability = 0.04
+		log = "DHGE_FFL_COL_ALIGN tag=AEF side=VIC src=DHGE_v303_vichy_col.1 date=[GetDateText]"
+	}
+}
+
+# =============================================================================
+# 2. 1940-09: BATTLE OF DAKAR (OPERATION MENACE)
+# Historical: Anglo-Free French naval expedition fails; AOF remains Vichy neutral.
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.2
+	title = DHGE_v303_vichy_col.2.t
+	desc = DHGE_v303_vichy_col.2.d
+	picture = GFX_report_ENG_French_Fleet_Defects
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# Historical: Repulsed by Governor Boisson's garrison — AOF stays Vichy neutral
+	option = {
+		name = DHGE_v303_vichy_col.2.a
+		ai_chance = {
+			base = 90
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_dakar_done
+		add_political_power = -15
+		add_threat = 1
+		if = {
+			limit = { ENG = { exists = yes } NOT = { tag = ENG } }
+			ENG = { add_political_power = -15 }
+		}
+		if = {
+			limit = {
+				any_country = {
+					original_tag = FRA
+					has_cosmetic_tag = VIC
+					exists = yes
+				}
+			}
+			random_country = {
+				limit = {
+					original_tag = FRA
+					has_cosmetic_tag = VIC
+					exists = yes
+				}
+				add_political_power = 20
+				add_stability = 0.02
+			}
+		}
+		if = {
+			limit = { AOF = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } } }
+			AOF = {
+				set_country_flag = DHGE_col_aligned_vichy
+				set_country_flag = DHGE_vichy_neutral_colony
+				set_rule = {
+					can_join_factions = no
+					can_create_factions = no
+					can_not_declare_war = yes
+					can_decline_call_to_war = yes
+				}
+				add_stability = 0.03
+			}
+		}
+		log = "DHGE_VICHY_DAKAR outcome=vichy_held date=[GetDateText]"
+	}
+
+	# Alt-history (player option): Press the amphibious assault and seize Dakar
+	option = {
+		name = DHGE_v303_vichy_col.2.b
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_dakar_done
+		add_political_power = -50
+		add_manpower = -2000
+		add_threat = 3
+		if = {
+			limit = { ENG = { exists = yes } NOT = { tag = ENG } }
+			ENG = { add_political_power = -35 add_manpower = -1500 }
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					any_country = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+				}
+				random_country = {
+					limit = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+					save_event_target_as = DHGE_ffl_target
+				}
+			}
+		}
+		if = {
+			limit = { AOF = { exists = yes } }
+			AOF = {
+				clr_country_flag = DHGE_col_aligned_vichy
+				clr_country_flag = DHGE_vichy_neutral_colony
+				set_country_flag = DHGE_col_rallied_free_france
+				set_rule = {
+					can_join_factions = yes
+					can_not_declare_war = no
+					can_decline_call_to_war = no
+				}
+				if = {
+					limit = { has_event_target = DHGE_ffl_target }
+					event_target:DHGE_ffl_target = {
+						set_autonomy = {
+							target = AOF
+							autonomy_state = AUTONOMY_Colony
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+					if = {
+						limit = { is_in_faction = no event_target:DHGE_ffl_target = { is_in_faction = yes } }
+						event_target:DHGE_ffl_target = { faction_leader = { add_to_faction = AOF } }
+					}
+					if = {
+						limit = { event_target:DHGE_ffl_target = { has_war_with = GER } NOT = { has_war_with = GER } }
+						add_to_war = { targeted_alliance = event_target:DHGE_ffl_target enemy = GER }
+					}
+				}
+			}
+		}
+		log = "DHGE_VICHY_DAKAR outcome=ffl_seized date=[GetDateText]"
+	}
+}
+
+# =============================================================================
+# 3. 1940-11: BATTLE OF GABON (LIBREVILLE)
+# Historical: Free French forces secure 539 (Gabon) & 1185 (Ogooue), uniting AEF.
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.3
+	title = DHGE_v303_vichy_col.3.t
+	desc = DHGE_v303_vichy_col.3.d
+	picture = GFX_report_FRA_Churchill_and_De_Gaulle
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# Historical: Secure Libreville and complete Free French AEF unity
+	option = {
+		name = DHGE_v303_vichy_col.3.a
+		ai_chance = {
+			base = 95
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_gabon_done
+		clr_global_flag = DHGE_v303_gabon_vichy_holdout
+		add_manpower = -250
+		add_political_power = 15
+		add_war_support = 0.02
+		if = {
+			limit = { AEF = { exists = yes has_country_flag = DHGE_col_rallied_free_france } }
+			if = {
+				limit = { 539 = { owner = { original_tag = FRA has_cosmetic_tag = VIC } } }
+				AEF = { transfer_state = 539 }
+			}
+			if = {
+				limit = { 1185 = { owner = { original_tag = FRA has_cosmetic_tag = VIC } } }
+				AEF = { transfer_state = 1185 }
+			}
+			AEF = { add_stability = 0.04 }
+		}
+		else_if = {
+			limit = {
+				any_country = {
+					original_tag = FRA
+					has_cosmetic_tag = FFL
+					exists = yes
+				}
+			}
+			random_country = {
+				limit = {
+					original_tag = FRA
+					has_cosmetic_tag = FFL
+					exists = yes
+				}
+				if = {
+					limit = { 539 = { owner = { original_tag = FRA has_cosmetic_tag = VIC } } }
+					transfer_state = 539
+				}
+				if = {
+					limit = { 1185 = { owner = { original_tag = FRA has_cosmetic_tag = VIC } } }
+					transfer_state = 1185
+				}
+			}
+		}
+		log = "DHGE_FFL_GABON outcome=ffl_victory date=[GetDateText]"
+	}
+
+	# Alt-history (player option): Hold back from attacking Libreville
+	option = {
+		name = DHGE_v303_vichy_col.3.b
+		ai_chance = {
+			base = 5
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_gabon_done
+		add_political_power = -10
+		log = "DHGE_FFL_GABON outcome=standoff date=[GetDateText]"
+	}
+}
+
+# =============================================================================
+# 4. 1941-06: SYRIA–LEBANON CAMPAIGN (OPERATION EXPORTER)
+# Historical: Anglo-Free French forces secure SYR & LEB from Vichy neutrality.
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.4
+	title = DHGE_v303_vichy_col.4.t
+	desc = DHGE_v303_vichy_col.4.d
+	picture = GFX_report_FRA_Syria
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# Historical: Execute Operation Exporter — SYR & LEB pass to Free France / Allies
+	option = {
+		name = DHGE_v303_vichy_col.4.a
+		ai_chance = {
+			base = 95
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_levant_done
+		add_political_power = -25
+		add_manpower = -2500
+		add_threat = 2
+		hidden_effect = {
+			if = {
+				limit = {
+					any_country = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+				}
+				random_country = {
+					limit = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+					save_event_target_as = DHGE_ffl_target
+				}
+			}
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				OR = { tag = SYR tag = LEB }
+				NOT = { has_country_flag = DHGE_col_rallied_free_france }
+				NOT = { is_subject_of = GER }
+				NOT = { is_subject_of = ITA }
+				NOT = { is_subject_of = SOV }
+				OR = {
+					has_country_flag = DHGE_col_aligned_vichy
+					has_country_flag = DHGE_vichy_neutral_colony
+					AND = {
+						is_subject = yes
+						OVERLORD = { original_tag = FRA has_cosmetic_tag = VIC }
+					}
+				}
+			}
+			save_event_target_as = DHGE_col_rally_cur
+			clr_country_flag = DHGE_col_aligned_vichy
+			clr_country_flag = DHGE_vichy_neutral_colony
+			set_country_flag = DHGE_col_rallied_free_france
+			set_rule = {
+				can_join_factions = yes
+				can_not_declare_war = no
+				can_decline_call_to_war = no
+			}
+			if = {
+				limit = { has_event_target = DHGE_ffl_target }
+				event_target:DHGE_ffl_target = {
+					set_autonomy = {
+						target = event_target:DHGE_col_rally_cur
+						autonomy_state = DHGE_AUTONOMY_League_Mandate
+						end_wars = no
+						end_civil_wars = no
+					}
+				}
+				if = {
+					limit = { is_in_faction = no event_target:DHGE_ffl_target = { is_in_faction = yes } }
+					event_target:DHGE_ffl_target = { faction_leader = { add_to_faction = event_target:DHGE_col_rally_cur } }
+				}
+				if = {
+					limit = { event_target:DHGE_ffl_target = { has_war_with = GER } NOT = { has_war_with = GER } }
+					add_to_war = { targeted_alliance = event_target:DHGE_ffl_target enemy = GER }
+				}
+				if = {
+					limit = { event_target:DHGE_ffl_target = { has_war_with = ITA } NOT = { has_war_with = ITA } }
+					add_to_war = { targeted_alliance = event_target:DHGE_ffl_target enemy = ITA }
+				}
+			}
+			else_if = {
+				limit = { ENG = { exists = yes } }
+				ENG = {
+					set_autonomy = {
+						target = PREV
+						autonomy_state = DHGE_AUTONOMY_League_Mandate
+						end_wars = no
+						end_civil_wars = no
+					}
+				}
+				if = {
+					limit = { is_in_faction = no ENG = { is_faction_leader = yes } }
+					ENG = { add_to_faction = event_target:DHGE_col_rally_cur }
+				}
+			}
+			if = {
+				limit = { tag = SYR owns_state = 677 has_event_target = DHGE_ffl_target }
+				give_resource_rights = { receiver = event_target:DHGE_ffl_target state = 677 }
+			}
+		}
+		log = "DHGE_FFL_LEVANT outcome=allied_victory date=[GetDateText]"
+	}
+
+	# Alt-history (player option): Respect Vichy neutrality in the Levant
+	option = {
+		name = DHGE_v303_vichy_col.4.b
+		ai_chance = {
+			base = 5
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_levant_done
+		add_war_support = -0.02
+		log = "DHGE_FFL_LEVANT outcome=deferred date=[GetDateText]"
+	}
+}
+
+# =============================================================================
+# 5. 1942-05: BATTLE OF MADAGASCAR (OPERATION IRONCLAD)
+# Historical: British seize Diego Suarez & Tananarive, handing MAD to Free France.
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.5
+	title = DHGE_v303_vichy_col.5.t
+	desc = DHGE_v303_vichy_col.5.d
+	picture = GFX_report_ENG_French_Fleet_Defects
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# Historical: Execute Operation Ironclad — hand MAD administration to Free France
+	option = {
+		name = DHGE_v303_vichy_col.5.a
+		ai_chance = {
+			base = 95
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_madagascar_done
+		add_political_power = -15
+		add_manpower = -800
+		add_threat = 1
+		hidden_effect = {
+			if = {
+				limit = {
+					any_country = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+				}
+				random_country = {
+					limit = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+					save_event_target_as = DHGE_ffl_target
+				}
+			}
+		}
+		if = {
+			limit = {
+				MAD = {
+					exists = yes
+					NOT = { has_country_flag = DHGE_col_rallied_free_france }
+					NOT = { is_subject_of = JAP }
+					NOT = { is_subject_of = GER }
+					NOT = { is_subject_of = ITA }
+				}
+			}
+			MAD = {
+				clr_country_flag = DHGE_col_aligned_vichy
+				clr_country_flag = DHGE_vichy_neutral_colony
+				set_country_flag = DHGE_col_rallied_free_france
+				set_rule = {
+					can_join_factions = yes
+					can_not_declare_war = no
+					can_decline_call_to_war = yes
+				}
+				if = {
+					limit = { has_event_target = DHGE_ffl_target }
+					event_target:DHGE_ffl_target = {
+						set_autonomy = {
+							target = MAD
+							autonomy_state = AUTONOMY_Colony
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+					if = {
+						limit = { is_in_faction = no event_target:DHGE_ffl_target = { is_in_faction = yes } }
+						event_target:DHGE_ffl_target = { faction_leader = { add_to_faction = MAD } }
+					}
+				}
+				else_if = {
+					limit = { ENG = { exists = yes } }
+					ENG = {
+						set_autonomy = {
+							target = MAD
+							autonomy_state = AUTONOMY_Colony
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+					if = {
+						limit = { is_in_faction = no ENG = { is_faction_leader = yes } }
+						ENG = { add_to_faction = MAD }
+					}
+				}
+			}
+		}
+		log = "DHGE_ALLIES_MADAGASCAR outcome=allied_seized date=[GetDateText]"
+	}
+
+	# Alt-history (player option): Naval blockade only
+	option = {
+		name = DHGE_v303_vichy_col.5.b
+		ai_chance = {
+			base = 5
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_madagascar_done
+		log = "DHGE_ALLIES_MADAGASCAR outcome=blockade_only date=[GetDateText]"
+	}
+}
+
+# =============================================================================
+# 6. 1942-11: OPERATION TORCH — FRENCH NORTH & WEST AFRICA RALLY
+# Historical: MOR, ALG, AOF rally to Free France/Allies; TUN becomes Axis bridgehead
+# if Axis still holds Tripoli (448) or Sicily (115), otherwise rallies too.
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.6
+	title = DHGE_v303_vichy_col.6.t
+	desc = DHGE_v303_vichy_col.6.d
+	picture = GFX_report_ENG_Britain_Prepares_for_the_Liberation_of_France
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	# Historical: Darlan ceasefire — MOR, ALG, AOF join Allies; Axis rushes into TUN
+	option = {
+		name = DHGE_v303_vichy_col.6.a
+		ai_chance = {
+			base = 95
+			modifier = {
+				factor = 100
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_torch_done
+		add_war_support = 0.04
+		hidden_effect = {
+			if = {
+				limit = {
+					any_country = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+				}
+				random_country = {
+					limit = {
+						original_tag = FRA
+						has_cosmetic_tag = FFL
+						exists = yes
+					}
+					save_event_target_as = DHGE_ffl_target
+				}
+			}
+		}
+		# MOR, ALG, AOF rally to Free France / Allies
+		every_country = {
+			limit = {
+				exists = yes
+				OR = { tag = MOR tag = ALG tag = AOF }
+				NOT = { has_country_flag = DHGE_col_rallied_free_france }
+				NOT = { is_subject_of = GER }
+				NOT = { is_subject_of = ITA }
+				NOT = { is_subject_of = SOV }
+			}
+			save_event_target_as = DHGE_col_rally_cur
+			clr_country_flag = DHGE_col_aligned_vichy
+			clr_country_flag = DHGE_vichy_neutral_colony
+			set_country_flag = DHGE_col_rallied_free_france
+			set_rule = {
+				can_join_factions = yes
+				can_not_declare_war = no
+				can_decline_call_to_war = no
+			}
+			if = {
+				limit = { has_event_target = DHGE_ffl_target }
+				if = {
+					limit = { tag = MOR }
+					event_target:DHGE_ffl_target = {
+						set_autonomy = {
+							target = MOR
+							autonomy_state = AUTONOMY_Protectorate
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+				}
+				else_if = {
+					limit = { tag = ALG }
+					event_target:DHGE_ffl_target = {
+						set_autonomy = {
+							target = ALG
+							autonomy_state = AUTONOMY_Colony
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+				}
+				else = {
+					event_target:DHGE_ffl_target = {
+						set_autonomy = {
+							target = AOF
+							autonomy_state = AUTONOMY_Colony
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+				}
+				if = {
+					limit = { is_in_faction = no event_target:DHGE_ffl_target = { is_in_faction = yes } }
+					event_target:DHGE_ffl_target = { faction_leader = { add_to_faction = event_target:DHGE_col_rally_cur } }
+				}
+				if = {
+					limit = { event_target:DHGE_ffl_target = { has_war_with = GER } NOT = { has_war_with = GER } }
+					add_to_war = { targeted_alliance = event_target:DHGE_ffl_target enemy = GER }
+				}
+				if = {
+					limit = { event_target:DHGE_ffl_target = { has_war_with = ITA } NOT = { has_war_with = ITA } }
+					add_to_war = { targeted_alliance = event_target:DHGE_ffl_target enemy = ITA }
+				}
+			}
+			else_if = {
+				limit = { ENG = { exists = yes is_faction_leader = yes } }
+				ENG = { add_to_faction = event_target:DHGE_col_rally_cur }
+				if = {
+					limit = { ENG = { has_war_with = GER } NOT = { has_war_with = GER } }
+					add_to_war = { targeted_alliance = ENG enemy = GER }
+				}
+				if = {
+					limit = { ENG = { has_war_with = ITA } NOT = { has_war_with = ITA } }
+					add_to_war = { targeted_alliance = ENG enemy = ITA }
+				}
+			}
+			if = {
+				limit = { tag = ALG owns_state = 460 has_event_target = DHGE_ffl_target }
+				give_resource_rights = { receiver = event_target:DHGE_ffl_target state = 460 }
+			}
+			if = {
+				limit = { tag = AOF owns_state = 272 has_event_target = DHGE_ffl_target }
+				give_resource_rights = { receiver = event_target:DHGE_ffl_target state = 272 }
+			}
+		}
+		# Clear Gabes Gap DMZ set at Compiègne
+		if = {
+			limit = { 665 = { is_demilitarized_zone = yes } }
+			665 = { set_demilitarized_zone = no }
+		}
+		# Tunisia: Axis bridgehead if Axis still holds Tripoli (448) or Sicily (115)
+		if = {
+			limit = {
+				TUN = {
+					exists = yes
+					NOT = { has_country_flag = DHGE_col_rallied_free_france }
+				}
+				GER = { exists = yes has_government = fascist has_capitulated = no }
+				OR = {
+					448 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER is_in_faction_with = ITA } } }
+					115 = { controller = { OR = { tag = GER tag = ITA is_in_faction_with = GER is_in_faction_with = ITA } } }
+				}
+			}
+			TUN = {
+				clr_country_flag = DHGE_col_aligned_vichy
+				clr_country_flag = DHGE_vichy_neutral_colony
+				set_country_flag = DHGE_v303_tun_axis_bridgehead
+				set_rule = {
+					can_join_factions = yes
+					can_not_declare_war = no
+					can_decline_call_to_war = yes
+				}
+				give_military_access = GER
+				if = {
+					limit = { ITA = { exists = yes is_in_faction_with = GER has_capitulated = no } }
+					give_military_access = ITA
+					ITA = {
+						set_autonomy = {
+							target = TUN
+							autonomy_state = AUTONOMY_Marionettenstaat
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+					if = {
+						limit = { ITA = { has_war_with = ENG } NOT = { has_war_with = ENG } }
+						add_to_war = { targeted_alliance = ITA enemy = ENG }
+					}
+					if = {
+						limit = { ITA = { has_war_with = USA } NOT = { has_war_with = USA } }
+						add_to_war = { targeted_alliance = ITA enemy = USA }
+					}
+				}
+				else = {
+					GER = {
+						set_autonomy = {
+							target = TUN
+							autonomy_state = AUTONOMY_Marionettenstaat
+							end_wars = no
+							end_civil_wars = no
+						}
+					}
+					if = {
+						limit = { GER = { has_war_with = ENG } NOT = { has_war_with = ENG } }
+						add_to_war = { targeted_alliance = GER enemy = ENG }
+					}
+					if = {
+						limit = { GER = { has_war_with = USA } NOT = { has_war_with = USA } }
+						add_to_war = { targeted_alliance = GER enemy = USA }
+					}
+				}
+			}
+			log = "DHGE_ALLIES_TORCH_RALLY tun_bridgehead=1 date=[GetDateText]"
+		}
+		else = {
+			if = {
+				limit = {
+					TUN = {
+						exists = yes
+						NOT = { has_country_flag = DHGE_col_rallied_free_france }
+						NOT = { is_subject_of = GER }
+						NOT = { is_subject_of = ITA }
+					}
+				}
+				TUN = {
+					clr_country_flag = DHGE_col_aligned_vichy
+					clr_country_flag = DHGE_vichy_neutral_colony
+					set_country_flag = DHGE_col_rallied_free_france
+					set_rule = {
+						can_join_factions = yes
+						can_not_declare_war = no
+						can_decline_call_to_war = no
+					}
+					if = {
+						limit = { has_event_target = DHGE_ffl_target }
+						event_target:DHGE_ffl_target = {
+							set_autonomy = {
+								target = TUN
+								autonomy_state = AUTONOMY_Protectorate
+								end_wars = no
+								end_civil_wars = no
+							}
+						}
+						if = {
+							limit = { is_in_faction = no event_target:DHGE_ffl_target = { is_in_faction = yes } }
+							event_target:DHGE_ffl_target = { faction_leader = { add_to_faction = TUN } }
+						}
+						if = {
+							limit = { event_target:DHGE_ffl_target = { has_war_with = GER } NOT = { has_war_with = GER } }
+							add_to_war = { targeted_alliance = event_target:DHGE_ffl_target enemy = GER }
+						}
+					}
+				}
+			}
+			log = "DHGE_ALLIES_TORCH_RALLY tun_bridgehead=0 date=[GetDateText]"
+		}
+	}
+
+	# Alt-history (player option): Reject Darlan arrangement
+	option = {
+		name = DHGE_v303_vichy_col.6.b
+		ai_chance = {
+			base = 5
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		set_global_flag = DHGE_v303_torch_done
+		add_political_power = 25
+		log = "DHGE_ALLIES_TORCH_RALLY tun_bridgehead=0 mode=no_deal date=[GetDateText]"
+	}
+}
+
+# =============================================================================
+# 7. 1942-11: CASE ANTON — MBF SOUTHERN FRANCE EXPANSION (HIDDEN)
+# Expands MBF into Zone Libre while keeping Vichy seat at 26 (Auvergne) and
+# respecting Italian occupation zone (735 Savoie, 846 Nice, 1 Corsica).
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.7
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	immediate = {
+		if = {
+			limit = {
+				has_global_flag = DHGE_case_anton_triggered
+				NOT = { has_global_flag = DHGE_v303_mbf_anton_done }
+				MBF = { exists = yes is_subject_of = GER }
+				any_country = {
+					original_tag = FRA
+					has_cosmetic_tag = VIC
+					exists = yes
+				}
+			}
+			set_global_flag = DHGE_v303_mbf_anton_done
+			random_country = {
+				limit = {
+					original_tag = FRA
+					has_cosmetic_tag = VIC
+					exists = yes
+				}
+				every_owned_state = {
+					limit = {
+						is_core_of = FRA
+						is_on_continent = europe
+						NOT = { state = 26 }
+						NOT = { state = 735 }
+						NOT = { state = 846 }
+						NOT = { state = 1 }
+					}
+					if = {
+						limit = { is_demilitarized_zone = yes }
+						set_demilitarized_zone = no
+					}
+					transfer_state_to = MBF
+				}
+				if = {
+					limit = { ITA = { exists = yes is_in_faction_with = GER has_capitulated = no } }
+					every_owned_state = {
+						limit = {
+							OR = { state = 735 state = 846 state = 1 }
+						}
+						if = {
+							limit = { is_demilitarized_zone = yes }
+							set_demilitarized_zone = no
+						}
+						set_state_controller_to = ITA
+					}
+				}
+			}
+			log = "DHGE_MBF_CASE_ANTON_EXPANDED date=[GetDateText]"
+		}
+	}
+}
+
+# =============================================================================
+# 10. 1941-06-25: FINLAND SEPARATE CONTINUATION WAR VS SOV ONLY (HIDDEN)
+# Launches an independent bilateral war against SOV (never joins Axis faction,
+# never merges into GER's Allied war -> FIN actually fights SOV and NEVER wars USA).
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.10
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				tag = FIN
+				is_historical_focus_on = yes
+				is_ai = yes
+				is_subject = no
+				NOT = { has_government = communist }
+				NOT = { has_global_flag = DHGE_v303_fin_continuation_war_fired }
+				NOT = { has_war_with = SOV }
+				NOT = { has_war_with = GER }
+				NOT = { is_in_faction_with = SOV }
+				NOT = { is_in_faction_with = ENG }
+				NOT = { is_in_faction_with = USA }
+				date > 1941.6.20
+				date < 1944.6.1
+				GER = {
+					exists = yes
+					has_government = fascist
+					has_capitulated = no
+					has_war_with = SOV
+				}
+				SOV = { exists = yes has_capitulated = no }
+			}
+			set_global_flag = DHGE_v303_fin_continuation_war_fired
+			set_country_flag = DHGE_FIN_cobelligerent
+			if = {
+				limit = { is_in_faction_with = GER }
+				leave_faction = yes
+			}
+			set_rule = { can_join_factions = no }
+			give_military_access = GER
+			GER = { give_military_access = FIN }
+			if = {
+				limit = { NOT = { has_non_aggression_pact_with = GER } }
+				diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
+			}
+			every_state = {
+				limit = {
+					is_owned_by = SOV
+					NOT = { is_core_of = FIN }
+					OR = {
+						region = 263
+						region = 459
+						state = 215
+						state = 216
+					}
+				}
+				add_claim_by = FIN
+			}
+			if = {
+				limit = { 146 = { is_owned_by = SOV } }
+				declare_war_on = {
+					target = SOV
+					type = take_state
+					generator = { 146 216 }
+				}
+			}
+			else_if = {
+				limit = { 216 = { is_owned_by = SOV } }
+				declare_war_on = {
+					target = SOV
+					type = take_state
+					generator = { 216 215 }
+				}
+			}
+			else = {
+				declare_war_on = {
+					target = SOV
+					type = take_state
+					generator = { 213 }
+				}
+			}
+			news_event = { id = FIN_Continuation_War.2 hours = 6 }
+			log = "DHGE_FIN_CONTINUATION_WAR mode=separate_cobelligerent date=[GetDateText]"
+		}
+	}
+}
+
+# =============================================================================
+# 11. 1941-12-11: TRIPARTITE PACT — GER & ITA DECLARE WAR ON USA (HIDDEN)
+# Restores historical European-Pacific war linkage after Pearl Harbor once JAP
+# is at war with USA (and GER is NOT at war with JAP).
+# =============================================================================
+country_event = {
+	id = DHGE_v303_vichy_col.11
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				tag = GER
+				is_historical_focus_on = yes
+				is_ai = yes
+				has_government = fascist
+				has_capitulated = no
+				date > 1941.12.10
+				date < 1945.1.1
+				NOT = { has_global_flag = DHGE_v303_tripartite_war_usa_fired }
+				NOT = { has_war_with = JAP }
+				NOT = { has_war_with = USA }
+				JAP = {
+					exists = yes
+					has_capitulated = no
+					has_war_with = USA
+				}
+				USA = {
+					exists = yes
+					has_capitulated = no
+					NOT = { is_in_faction_with = GER }
+				}
+			}
+			set_global_flag = DHGE_v303_tripartite_war_usa_fired
+			declare_war_on = {
+				target = USA
+				type = annex_everything
+			}
+			if = {
+				limit = {
+					ITA = {
+						exists = yes
+						is_ai = yes
+						has_capitulated = no
+						is_in_faction_with = GER
+						NOT = { has_war_with = USA }
+						NOT = { has_war_with = JAP }
+					}
+				}
+				ITA = {
+					add_to_war = {
+						targeted_alliance = GER
+						enemy = USA
+					}
+				}
+				log = "DHGE_TRIPARTITE_WAR_USA ger_vs_usa=1 ita_vs_usa=1 date=[GetDateText]"
+			}
+			else = {
+				log = "DHGE_TRIPARTITE_WAR_USA ger_vs_usa=1 ita_vs_usa=0 date=[GetDateText]"
+			}
+		}
+	}
+}

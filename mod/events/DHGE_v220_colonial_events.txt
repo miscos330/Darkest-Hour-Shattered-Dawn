@@ -122,6 +122,7 @@ country_event = {
 		add_political_power = 50
 		add_war_support = 0.05
 		hidden_effect = {
+			log = "DHGE_FFL_COL_SPLIT_DISPATCHED actor=[ROOT.GetTag] date=[GetDateText]"
 			every_country = {
 				limit = {
 					exists = yes
@@ -138,10 +139,22 @@ country_event = {
 						tag = TUN
 						tag = DJI
 					}
+					NOT = { is_subject_of = JAP }
+					NOT = { is_subject_of = ENG }
+					NOT = { is_subject_of = GER }
+					NOT = { is_subject_of = ITA }
+					NOT = { is_subject_of = USA }
+					NOT = { is_subject_of = SOV }
+					NOT = { has_country_flag = DHGE_col_rallied_free_france }
 					OR = {
 						is_subject_of = FFL
 						is_subject_of = VIC
 						is_subject_of = FRA
+						has_country_flag = DHGE_colonial_origin_flag
+						has_country_flag = DHGE_col_aligned_vichy
+						tag = MOR
+						tag = TUN
+						tag = VIN
 						AND = {
 							is_subject = yes
 							OVERLORD = { original_tag = FRA }
@@ -168,7 +181,7 @@ country_event = {
 	picture = GFX_report_FRA_Churchill_and_De_Gaulle
 	is_triggered_only = yes
 
-	# Rally to Free France (Historical for AEF under Felix Eboue)
+	# Rally to Free France (Historical for AEF from Aug 1940 under Felix Eboue)
 	option = {
 		name = DHGE_col.11.a
 		ai_chance = {
@@ -176,21 +189,75 @@ country_event = {
 			modifier = {
 				factor = 20
 				tag = AEF
+				date > 1940.8.1
 			}
 			modifier = {
 				factor = 0
 				is_historical_focus_on = yes
-				NOT = { tag = AEF }
+				OR = {
+					NOT = { tag = AEF }
+					date < 1940.8.2
+				}
 			}
 		}
+		clr_country_flag = DHGE_col_aligned_vichy
+		clr_country_flag = DHGE_vichy_neutral_colony
 		set_country_flag = DHGE_col_rallied_free_france
+		set_rule = {
+			can_join_factions = yes
+			can_not_declare_war = no
+			can_decline_call_to_war = no
+		}
 		if = {
 			limit = { tag = AEF has_character = DHGE_AEF_Felix_Eboue }
 			promote_character = DHGE_AEF_Felix_Eboue
 		}
+		# Historical Gabon holdout (539, 1185) loyal to Vichy until Nov 1940 Battle of Gabon
 		if = {
-			limit = { country_exists = FFL }
-			FFL = {
+			limit = {
+				tag = AEF
+				is_historical_focus_on = yes
+				date < 1940.11.1
+				any_country = {
+					original_tag = FRA
+					has_cosmetic_tag = VIC
+					exists = yes
+				}
+			}
+			random_country = {
+				limit = {
+					original_tag = FRA
+					has_cosmetic_tag = VIC
+					exists = yes
+				}
+				if = {
+					limit = { ROOT = { owns_state = 539 } }
+					transfer_state = 539
+				}
+				if = {
+					limit = { ROOT = { owns_state = 1185 } }
+					transfer_state = 1185
+				}
+			}
+			set_global_flag = DHGE_v303_gabon_vichy_holdout
+		}
+		if = {
+			limit = {
+				any_country = {
+					original_tag = FRA
+					has_cosmetic_tag = FFL
+					exists = yes
+				}
+			}
+			random_country = {
+				limit = {
+					original_tag = FRA
+					has_cosmetic_tag = FFL
+					exists = yes
+				}
+				save_event_target_as = DHGE_ffl_target
+			}
+			event_target:DHGE_ffl_target = {
 				if = {
 					limit = { ROOT = { OR = { tag = MOR tag = TUN } } }
 					set_autonomy = {
@@ -221,9 +288,9 @@ country_event = {
 			if = {
 				limit = {
 					is_in_faction = no
-					FFL = { is_in_faction = yes }
+					event_target:DHGE_ffl_target = { is_in_faction = yes }
 				}
-				FFL = {
+				event_target:DHGE_ffl_target = {
 					faction_leader = {
 						add_to_faction = ROOT
 					}
@@ -231,27 +298,42 @@ country_event = {
 			}
 			if = {
 				limit = {
-					FFL = { has_war_with = GER }
+					event_target:DHGE_ffl_target = { has_war_with = GER }
 					NOT = { has_war_with = GER }
 				}
 				add_to_war = {
-					targeted_alliance = FFL
+					targeted_alliance = event_target:DHGE_ffl_target
 					enemy = GER
 				}
 			}
 			if = {
-				limit = { tag = AEF owns_state = 1199 }
-				give_resource_rights = { receiver = FFL state = 1199 }
+				limit = {
+					event_target:DHGE_ffl_target = { has_war_with = ITA }
+					NOT = { has_war_with = ITA }
+				}
+				add_to_war = {
+					targeted_alliance = event_target:DHGE_ffl_target
+					enemy = ITA
+				}
 			}
 			if = {
-				limit = { tag = AEF }
-				log = "DHGE_FFL_AEF_RALLIED date=[GetDateText]"
+				limit = { tag = AEF owns_state = 1199 }
+				give_resource_rights = { receiver = event_target:DHGE_ffl_target state = 1199 }
+			}
+			if = {
+				limit = {
+					tag = AEF
+					NOT = { has_global_flag = DHGE_v303_aef_rallied }
+				}
+				set_global_flag = DHGE_v303_aef_rallied
+				log = "DHGE_FFL_AEF_RALLIED src=DHGE_col.11 date=[GetDateText]"
 			}
 		}
+		log = "DHGE_FFL_COL_ALIGN tag=[ROOT.GetTag] side=FFL date=[GetDateText]"
 		add_war_support = 0.08
 	}
 
-	# Recognize Vichy Administration (Historical initial posture for AOF/ALG/SYR/LEB/MAD/VIN/FWI/MOR/TUN)
+	# Recognize Vichy Administration (Historical initial neutral posture for Vichy Empire)
 	option = {
 		name = DHGE_col.11.b
 		ai_chance = {
@@ -260,55 +342,107 @@ country_event = {
 				factor = 0
 				is_historical_focus_on = yes
 				tag = AEF
+				date > 1940.8.1
 			}
 		}
-		set_country_flag = DHGE_col_aligned_vichy
 		if = {
-			limit = { country_exists = VIC }
-			VIC = {
+			limit = { NOT = { is_subject_of = JAP } }
+			set_country_flag = DHGE_col_aligned_vichy
+			set_country_flag = DHGE_vichy_neutral_colony
+			# Exit Allied faction and conclude white peace with GER/ITA/all Axis belligerents
+			every_enemy_country = {
+				white_peace = ROOT
+			}
+			if = {
+				limit = { is_in_faction = yes }
+				leave_faction = yes
+			}
+			set_rule = {
+				can_join_factions = no
+				can_create_factions = no
+				can_guarantee_other_ideologies = no
+				can_not_declare_war = yes
+				can_decline_call_to_war = yes
+			}
+			if = {
+				limit = {
+					any_country = {
+						original_tag = FRA
+						has_cosmetic_tag = VIC
+						exists = yes
+					}
+				}
+				random_country = {
+					limit = {
+						original_tag = FRA
+						has_cosmetic_tag = VIC
+						exists = yes
+					}
+					save_event_target_as = DHGE_vic_target
+				}
+				event_target:DHGE_vic_target = {
+					if = {
+						limit = { ROOT = { OR = { tag = MOR tag = TUN } } }
+						set_autonomy = {
+							target = ROOT
+							autonomy_state = AUTONOMY_Protectorate
+							end_wars = yes
+							end_civil_wars = no
+						}
+					}
+					else_if = {
+						limit = { ROOT = { OR = { tag = SYR tag = LEB } } }
+						set_autonomy = {
+							target = ROOT
+							autonomy_state = DHGE_AUTONOMY_League_Mandate
+							end_wars = yes
+							end_civil_wars = no
+						}
+					}
+					else = {
+						set_autonomy = {
+							target = ROOT
+							autonomy_state = AUTONOMY_Colony
+							end_wars = yes
+							end_civil_wars = no
+						}
+					}
+				}
 				if = {
-					limit = { ROOT = { OR = { tag = MOR tag = TUN } } }
-					set_autonomy = {
-						target = ROOT
-						autonomy_state = AUTONOMY_Protectorate
-						end_wars = no
-						end_civil_wars = no
-					}
+					limit = { is_in_faction = yes }
+					leave_faction = yes
 				}
-				else_if = {
-					limit = { ROOT = { OR = { tag = SYR tag = LEB } } }
-					set_autonomy = {
-						target = ROOT
-						autonomy_state = DHGE_AUTONOMY_League_Mandate
-						end_wars = no
-						end_civil_wars = no
+				every_enemy_country = {
+					limit = {
+						OR = {
+							tag = GER
+							tag = ITA
+							is_in_faction_with = GER
+							is_in_faction_with = ITA
+							is_subject_of = GER
+							is_subject_of = ITA
+						}
 					}
+					white_peace = ROOT
 				}
-				else = {
-					set_autonomy = {
-						target = ROOT
-						autonomy_state = AUTONOMY_Colony
-						end_wars = no
-						end_civil_wars = no
-					}
+				if = {
+					limit = { tag = ALG owns_state = 460 }
+					give_resource_rights = { receiver = event_target:DHGE_vic_target state = 460 }
+				}
+				if = {
+					limit = { tag = SYR owns_state = 677 }
+					give_resource_rights = { receiver = event_target:DHGE_vic_target state = 677 }
+				}
+				if = {
+					limit = { tag = FWI owns_state = 310 }
+					give_resource_rights = { receiver = event_target:DHGE_vic_target state = 310 }
+				}
+				if = {
+					limit = { tag = AOF owns_state = 272 }
+					give_resource_rights = { receiver = event_target:DHGE_vic_target state = 272 }
 				}
 			}
-			if = {
-				limit = { tag = ALG owns_state = 460 }
-				give_resource_rights = { receiver = VIC state = 460 }
-			}
-			if = {
-				limit = { tag = SYR owns_state = 677 }
-				give_resource_rights = { receiver = VIC state = 677 }
-			}
-			if = {
-				limit = { tag = FWI owns_state = 310 }
-				give_resource_rights = { receiver = VIC state = 310 }
-			}
-			if = {
-				limit = { tag = AOF owns_state = 272 }
-				give_resource_rights = { receiver = VIC state = 272 }
-			}
+			log = "DHGE_FFL_COL_ALIGN tag=[ROOT.GetTag] side=VIC date=[GetDateText]"
 		}
 		add_stability = 0.04
 	}

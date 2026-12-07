@@ -152,48 +152,54 @@ country_event = {
 		original_tag = JAP
 		is_ai = yes
 		has_war_with = CHI
-		date > 1938.8.15
+		date > 1938.8.10
 		NOT = { has_country_flag = DHGE_jap_landing_busy }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
 		OR = {
 			868 = { is_controlled_by_ROOT_or_ally = yes }
-			date > 1938.10.1
+			date > 1938.9.15
 		}
 		592 = {
 			NOT = { is_controlled_by_ROOT_or_ally = yes }
 			controller = { has_war_with = ROOT }
 		}
-		has_manpower > 60000
-		num_divisions < 172
+		has_manpower > 45000
+		num_divisions < 192
 	}
 	option = {
 		name = DHGE_jap_land.4.a
-		set_country_flag = { flag = DHGE_jap_landing_busy days = 35 value = 1 }
-		add_manpower = -25000
-		add_equipment_to_stockpile = { type = convoy_1 amount = -15 }
+		set_country_flag = { flag = DHGE_jap_landing_busy days = 30 value = 1 }
+		add_manpower = -30000
+		add_equipment_to_stockpile = { type = convoy_1 amount = -18 }
 		JAP = { if = { limit = { NOT = { has_template = "Hohei Shidan" } } division_template = { name = "Hohei Shidan" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } } } }
 		592 = {
 			create_unit = {
-				division = "name = \"21st Army 18th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+				division = "name = \"21st Army 18th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.95"
 				owner = JAP
 				allow_spawning_on_enemy_provs = yes
 				prioritize_location = 1047
 			}
 			create_unit = {
-				division = "name = \"21st Army 104th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+				division = "name = \"21st Army 104th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.38 start_equipment_factor = 0.94"
 				owner = JAP
 				allow_spawning_on_enemy_provs = yes
 				prioritize_location = 1047
 			}
 			create_unit = {
-				division = "name = \"21st Army 21st Brig\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+				division = "name = \"21st Army 5th Div Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.94"
+				owner = JAP
+				allow_spawning_on_enemy_provs = yes
+				prioritize_location = 1047
+			}
+			create_unit = {
+				division = "name = \"21st Army 21st Brig\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
 				owner = JAP
 				allow_spawning_on_enemy_provs = yes
 				prioritize_location = 1047
 			}
 		}
-		log = "DHGE_JAP_LANDING_SPAWN node=Guangzhou prov=1047 divs=3 date=[GetDateText]"
+		log = "DHGE_JAP_LANDING_SPAWN node=Guangzhou prov=1047 divs=4 date=[GetDateText]"
 	}
 }
 
@@ -274,7 +280,7 @@ country_event = {
 		}
 		OR = {
 			check_variable = { DHGE_jap_south_stall_ticks > 1 }
-			date > 1939.2.1
+			date > 1938.11.15
 		}
 	}
 	immediate = {
@@ -296,8 +302,8 @@ country_event = {
 					NOT = { is_controlled_by_ROOT_or_ally = yes }
 					controller = { has_war_with = ROOT }
 				}
-				has_manpower > 45000
-				num_divisions < 176
+				has_manpower > 35000
+				num_divisions < 196
 			}
 			add_manpower = -15000
 			add_equipment_to_stockpile = { type = convoy_1 amount = -10 }
@@ -576,6 +582,33 @@ country_event = {
 					NOT = { has_war_with = JAP }
 				}
 			}
+			# v3.0.3 P0 FIX: Clear VIN's faction & wars (esp. vs GER/ITA/Axis!) BEFORE set_autonomy so puppeting VIN
+			# never drags JAP and its entire bloc into permanent war against the European Axis!
+			VIN = {
+				if = {
+					limit = {
+						is_in_faction = yes
+						NOT = { is_in_faction_with = JAP }
+					}
+					leave_faction = yes
+				}
+				if = { limit = { has_war_with = GER } white_peace = GER }
+				if = { limit = { has_war_with = ITA } white_peace = ITA }
+				every_enemy_country = {
+					limit = {
+						OR = {
+							original_tag = GER
+							original_tag = ITA
+							is_in_faction_with = GER
+							is_in_faction_with = ITA
+							is_subject_of = GER
+							is_subject_of = ITA
+							NOT = { has_war_with = JAP }
+						}
+					}
+					white_peace = VIN
+				}
+			}
 			if = {
 				limit = {
 					VIN = {
@@ -584,7 +617,7 @@ country_event = {
 					}
 				}
 				JAP = {
-					set_autonomy = { target = VIN autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+					set_autonomy = { target = VIN autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = yes end_civil_wars = no }
 				}
 			}
 			else_if = {
@@ -596,8 +629,21 @@ country_event = {
 				}
 				# Upgrade VIN out of can_decline_call_to_war=yes so Saigon/Haiphong become legal Pacific War staging ports
 				JAP = {
-					set_autonomy = { target = VIN autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+					set_autonomy = { target = VIN autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = yes end_civil_wars = no }
 				}
+			}
+			# Belt-and-suspenders: if VIN still shares any Axis war after transfer, purge immediately
+			if = {
+				limit = {
+					JAP = { is_ai = yes }
+					OR = {
+						AND = { GER = { is_ai = yes } JAP = { has_war_with = GER } }
+						AND = { ITA = { is_ai = yes } JAP = { has_war_with = ITA } }
+					}
+				}
+				if = { limit = { GER = { is_ai = yes } JAP = { has_war_with = GER } } JAP = { white_peace = GER } }
+				if = { limit = { ITA = { is_ai = yes } JAP = { has_war_with = ITA } } JAP = { white_peace = ITA } }
+				log = "DHGE_JAP_GER_FRATRICIDE_FIXED source=DHGE_jap_land.11 date=[GetDateText]"
 			}
 			VIN = {
 				if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
@@ -684,6 +730,15 @@ country_event = {
 			}
 			add_timed_idea = { idea = JAP_Pearl_Harbour_Buff_2 days = 240 }
 		}
+		# v3.0.3 Southern Operation (Nanshin-ron Blitz): 6-month historical H1 1942 surge, tapers post-Midway (1942.6.16)
+		if = {
+			limit = {
+				is_ai = yes
+				NOT = { has_idea = DHGE_v303_JAP_nanshin_ron_blitz }
+				date < 1942.6.15
+			}
+			add_timed_idea = { idea = DHGE_v303_JAP_nanshin_ron_blitz days = 190 }
+		}
 		log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=USA date=[GetDateText]" declare_war_on = { target = USA type = annex_everything }
 		if = {
 			limit = { PHI = { exists = yes NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } } }
@@ -700,6 +755,10 @@ country_event = {
 		if = {
 			limit = { DEI = { exists = yes NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } } }
 			log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=DEI date=[GetDateText]" declare_war_on = { target = DEI type = annex_everything }
+		}
+		if = {
+			limit = { INS = { exists = yes NOT = { is_in_faction_with = JAP } NOT = { is_subject_of = JAP } NOT = { has_war_with = JAP } } }
+			log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=INS date=[GetDateText]" declare_war_on = { target = INS type = annex_everything }
 		}
 		if = {
 			limit = { HOL = { exists = yes NOT = { is_in_faction_with = JAP } NOT = { has_war_with = JAP } } OR = { 335 = { is_controlled_by = HOL } 672 = { is_controlled_by = HOL } } }
@@ -722,6 +781,11 @@ country_event = {
 			log = "DHGE_WAR_DECL src=DHGE_jap_landing_fallback_events.txt actor=[THIS.GetTag] target=BNB date=[GetDateText]" declare_war_on = { target = BNB type = annex_everything }
 		}
 		country_event = { id = DHGE_jap_land.16 hours = 1 }
+		# v3.0.3 Fast Southern Operations schedule (Phase I +7d, Phase II sea_p2 +26d -> early Jan 1942!, Phase IIB +44d, Phase III +88d)
+		country_event = { id = DHGE_jap_land.17 days = 7 }
+		country_event = { id = DHGE_jap_land.18 days = 26 }
+		country_event = { id = DHGE_jap_land.19 days = 44 }
+		country_event = { id = DHGE_jap_land.20 days = 88 }
 		# Trigger Thailand Step 1 directly on Dec 8 so the 3-step SIA chain hits exact historical 12-08 / 12-21 / 01-25 dates
 		if = {
 			limit = {
@@ -1001,17 +1065,24 @@ country_event = {
 				diplomatic_relation = { country = JAP relation = docking_rights active = yes }
 				JAP = { diplomatic_relation = { country = PREV relation = docking_rights active = yes } }
 			}
-			if = { limit = { JAP = { has_war_with = USA } NOT = { has_war_with = USA } } add_to_war = { targeted_alliance = JAP enemy = USA hostility_reason = asked_to_join } }
-			if = { limit = { JAP = { has_war_with = PHI } NOT = { has_war_with = PHI } } add_to_war = { targeted_alliance = JAP enemy = PHI hostility_reason = asked_to_join } }
-			if = { limit = { JAP = { has_war_with = ENG } NOT = { has_war_with = ENG } } add_to_war = { targeted_alliance = JAP enemy = ENG hostility_reason = asked_to_join } }
-			if = { limit = { JAP = { has_war_with = MAL } NOT = { has_war_with = MAL } } add_to_war = { targeted_alliance = JAP enemy = MAL hostility_reason = asked_to_join } }
-			if = { limit = { JAP = { has_war_with = DEI } NOT = { has_war_with = DEI } } add_to_war = { targeted_alliance = JAP enemy = DEI hostility_reason = asked_to_join } }
-			if = { limit = { JAP = { has_war_with = HOL } NOT = { has_war_with = HOL } } add_to_war = { targeted_alliance = JAP enemy = HOL hostility_reason = asked_to_join } }
-			if = { limit = { JAP = { has_war_with = SWK } NOT = { has_war_with = SWK } } add_to_war = { targeted_alliance = JAP enemy = SWK hostility_reason = asked_to_join } }
-			if = { limit = { JAP = { has_war_with = BRU } NOT = { has_war_with = BRU } } add_to_war = { targeted_alliance = JAP enemy = BRU hostility_reason = asked_to_join } }
-			if = { limit = { JAP = { has_war_with = BNB } NOT = { has_war_with = BNB } } add_to_war = { targeted_alliance = JAP enemy = BNB hostility_reason = asked_to_join } }
+			# v3.0.3 P2: Keep NYO (South Seas Mandate) strictly non-belligerent (port staging access/docking only!)
+			# so NYO never hijacks war names ("泰王国加入了南洋厅的...之战") or pulls stray AI focus/ops.
+			if = {
+				limit = { NOT = { original_tag = NYO } }
+				if = { limit = { JAP = { has_war_with = USA } NOT = { has_war_with = USA } } add_to_war = { targeted_alliance = JAP enemy = USA hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = PHI } NOT = { has_war_with = PHI } } add_to_war = { targeted_alliance = JAP enemy = PHI hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = ENG } NOT = { has_war_with = ENG } } add_to_war = { targeted_alliance = JAP enemy = ENG hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = MAL } NOT = { has_war_with = MAL } } add_to_war = { targeted_alliance = JAP enemy = MAL hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = BRM } NOT = { has_war_with = BRM } } add_to_war = { targeted_alliance = JAP enemy = BRM hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = DEI } NOT = { has_war_with = DEI } } add_to_war = { targeted_alliance = JAP enemy = DEI hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = INS } NOT = { has_war_with = INS } } add_to_war = { targeted_alliance = JAP enemy = INS hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = HOL } NOT = { has_war_with = HOL } } add_to_war = { targeted_alliance = JAP enemy = HOL hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = SWK } NOT = { has_war_with = SWK } } add_to_war = { targeted_alliance = JAP enemy = SWK hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = BRU } NOT = { has_war_with = BRU } } add_to_war = { targeted_alliance = JAP enemy = BRU hostility_reason = asked_to_join } }
+				if = { limit = { JAP = { has_war_with = BNB } NOT = { has_war_with = BNB } } add_to_war = { targeted_alliance = JAP enemy = BNB hostility_reason = asked_to_join } }
+			}
 		}
-		log = "DHGE_JAP_STAGING_SYNC vin_twg_nyo_wjw_ncg_man_war_and_ports_ready date=[GetDateText]"
+		log = "DHGE_JAP_STAGING_SYNC vin_twg_wjw_ncg_man_war_and_ports_ready nyo_nonbelligerent=1 date=[GetDateText]"
 	}
 }
 
@@ -1025,7 +1096,8 @@ country_event = {
 	trigger = {
 		original_tag = JAP
 		is_ai = yes
-		date > 1941.12.22
+		date > 1941.12.12
+		NOT = { has_country_flag = DHGE_jap_sea_phase1_launched }
 		OR = {
 			has_war_with = PHI
 			has_war_with = MAL
@@ -1046,18 +1118,22 @@ country_event = {
 		OR = {
 			AND = {
 				has_war_with = PHI
-				NOT = { 623 = { is_controlled_by_ROOT_or_ally = yes } }
-				NOT = { 327 = { is_controlled_by_ROOT_or_ally = yes } }
+				OR = {
+					NOT = { 623 = { is_controlled_by_ROOT_or_ally = yes } }
+					NOT = { 327 = { is_controlled_by_ROOT_or_ally = yes } }
+				}
 			}
 			AND = {
 				OR = { has_war_with = MAL has_war_with = ENG }
-				NOT = { 1571 = { is_controlled_by_ROOT_or_ally = yes } }
-				NOT = { 1009 = { is_controlled_by_ROOT_or_ally = yes } }
-				NOT = { 336 = { is_controlled_by_ROOT_or_ally = yes } }
+				OR = {
+					NOT = { 1571 = { is_controlled_by_ROOT_or_ally = yes } }
+					NOT = { 1009 = { is_controlled_by_ROOT_or_ally = yes } }
+					NOT = { 336 = { is_controlled_by_ROOT_or_ally = yes } }
+				}
 			}
 		}
-		has_manpower > 40000
-		num_divisions < 215
+		has_manpower > 25000
+		num_divisions < 245
 	}
 	immediate = {
 		set_country_flag = DHGE_jap_sea_phase1_launched
@@ -1083,12 +1159,11 @@ country_event = {
 				}
 			}
 		}
-		# 14th Army (Homma) - Lingayen Gulf / Northern Luzon (623, prov 12213)
+		# 14th Army (Homma) - Lingayen Gulf / Northern Luzon (623, prov 12213) + Lamon Bay / Manila pincer (327, prov 10265)
 		if = {
 			limit = {
 				has_war_with = PHI
 				NOT = { 623 = { is_controlled_by_ROOT_or_ally = yes } }
-				NOT = { 327 = { is_controlled_by_ROOT_or_ally = yes } }
 				623 = { controller = { has_war_with = ROOT } }
 				OR = {
 					has_naval_control = 75
@@ -1097,37 +1172,65 @@ country_event = {
 					524 = { is_controlled_by_ROOT_or_ally = yes }
 				}
 			}
-			add_manpower = -18000
-			add_equipment_to_stockpile = { type = convoy_1 amount = -12 }
+			add_manpower = -24000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -16 }
 			623 = {
 				create_unit = {
-					division = "name = \"14th Army 16th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"14th Army 16th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 12213
 				}
 				create_unit = {
-					division = "name = \"14th Army 48th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"14th Army 48th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 12213
 				}
 				create_unit = {
-					division = "name = \"14th Army 65th Brig\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+					division = "name = \"14th Army 4th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.96"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12213
+				}
+				create_unit = {
+					division = "name = \"14th Army 65th Brig\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.95"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 12213
 				}
 			}
-			set_temp_variable = { DHGE_lz = 3 }
+			if = {
+				limit = {
+					NOT = { 327 = { is_controlled_by_ROOT_or_ally = yes } }
+					327 = { controller = { has_war_with = ROOT } }
+				}
+				add_manpower = -12000
+				327 = {
+					create_unit = {
+						division = "name = \"14th Army Lamon Bay Det 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 10265
+					}
+					create_unit = {
+						division = "name = \"14th Army Lamon Bay Det 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.95"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 10265
+					}
+				}
+			}
+			set_temp_variable = { DHGE_lz = 6 }
 		}
-		# 25th Army (Yamashita) - Kota Bharu / Northern Malaya (1571, prov 13308)
+		# 25th Army (Yamashita) - Kota Bharu / Northern Malaya (1571, prov 13308) + Selangor (1009, prov 4412)
 		if = {
 			limit = {
 				OR = { has_war_with = MAL has_war_with = ENG }
-				NOT = { 1571 = { is_controlled_by_ROOT_or_ally = yes } }
-				NOT = { 1009 = { is_controlled_by_ROOT_or_ally = yes } }
-				NOT = { 336 = { is_controlled_by_ROOT_or_ally = yes } }
+				OR = {
+					NOT = { 1571 = { is_controlled_by_ROOT_or_ally = yes } }
+					NOT = { 1009 = { is_controlled_by_ROOT_or_ally = yes } }
+				}
 				1571 = { controller = { has_war_with = ROOT } }
 				OR = {
 					has_global_flag = DHGE_sia_transit_agreed
@@ -1137,29 +1240,56 @@ country_event = {
 					286 = { is_controlled_by_ROOT_or_ally = yes }
 				}
 			}
-			add_manpower = -18000
-			add_equipment_to_stockpile = { type = convoy_1 amount = -12 }
+			add_manpower = -24000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -16 }
 			1571 = {
 				create_unit = {
-					division = "name = \"25th Army 5th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.92"
+					division = "name = \"25th Army 5th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.50 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 13308
 				}
 				create_unit = {
-					division = "name = \"25th Army 18th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"25th Army 18th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 13308
 				}
 				create_unit = {
-					division = "name = \"25th Army Imperial Guards\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.92"
+					division = "name = \"25th Army Imperial Guards\" division_template = \"Hohei Shidan\" start_experience_factor = 0.50 start_equipment_factor = 0.98"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 13308
+				}
+				create_unit = {
+					division = "name = \"25th Army Takumi Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 13308
 				}
 			}
-			set_temp_variable = { DHGE_kb = 3 }
+			if = {
+				limit = {
+					NOT = { 1009 = { is_controlled_by_ROOT_or_ally = yes } }
+					1009 = { controller = { has_war_with = ROOT } }
+				}
+				add_manpower = -12000
+				1009 = {
+					create_unit = {
+						division = "name = \"25th Army Selangor Column 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 4412
+					}
+					create_unit = {
+						division = "name = \"25th Army Selangor Column 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 4412
+					}
+				}
+			}
+			set_temp_variable = { DHGE_kb = 6 }
 		}
 		# Kawaguchi Detachment - British Borneo / Sarawak (882, prov 1208 Kuching) for Dec 1941-Jan 1942 Brunei/Sarawak/BNB sweep
 		set_temp_variable = { DHGE_swk = 0 }
@@ -1191,8 +1321,8 @@ country_event = {
 	}
 }
 
-# 18. Southern Operations Phase II Spearhead: Dutch East Indies (Java 335 prov 7381, Palembang 672 prov 12268, Balikpapan 334 prov 10237) - Feb 15, 1942+
-# v3.0.2 root fix: accepts DEI, INS, OR HOL (since DHGE_v260_wnord.8 annexes DEI into HOL on May 1940 Batavia relocation!).
+# 18. Southern Operations Phase II Spearhead: Dutch East Indies (Java 335 prov 7381, Pasundan 1615 prov 7421, Palembang 672 prov 12268, Balikpapan 334 prov 10237) - Jan 1, 1942+
+# v3.0.3 fast trigger (within 30 days of Dec 8, 1941!) + stronger 16th Army force so HOL/DEI falls cleanly in H1 1942.
 country_event = {
 	id = DHGE_jap_land.18
 	hidden = yes
@@ -1201,7 +1331,8 @@ country_event = {
 	trigger = {
 		original_tag = JAP
 		is_ai = yes
-		date > 1942.2.15
+		date > 1942.1.1
+		NOT = { has_country_flag = DHGE_jap_sea_phase2_launched }
 		OR = {
 			has_war_with = DEI
 			has_war_with = INS
@@ -1228,8 +1359,8 @@ country_event = {
 			286 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 			524 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 		}
-		has_manpower > 35000
-		num_divisions < 220
+		has_manpower > 25000
+		num_divisions < 255
 	}
 	immediate = {
 		set_country_flag = DHGE_jap_sea_phase2_launched
@@ -1252,35 +1383,68 @@ country_event = {
 				}
 			}
 		}
-		# 16th Army (Imamura) - Batavia / Java (335, prov 7381)
+		# 16th Army (Imamura) - Batavia / Java (335, prov 7381) + Bandung / Pasundan (1615, prov 7421)
 		if = {
 			limit = {
 				NOT = { 335 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 				335 = { controller = { has_war_with = ROOT } }
 			}
-			add_manpower = -18000
-			add_equipment_to_stockpile = { type = convoy_1 amount = -12 }
+			add_manpower = -30000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -18 }
 			335 = {
 				create_unit = {
-					division = "name = \"16th Army 2nd Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"16th Army 2nd Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 7381
 				}
 				create_unit = {
-					division = "name = \"16th Army 48th Div Java\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"16th Army 48th Div Java\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 7381
 				}
 				create_unit = {
-					division = "name = \"16th Army Sakaguchi Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+					division = "name = \"16th Army 38th Div Java\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.98"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 7381
+				}
+				create_unit = {
+					division = "name = \"16th Army Shoji Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.96"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 7381
+				}
+				create_unit = {
+					division = "name = \"16th Army Sakaguchi Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.96"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 7381
 				}
 			}
-			set_temp_variable = { DHGE_jv = 3 }
+			if = {
+				limit = {
+					NOT = { 1615 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+					1615 = { controller = { has_war_with = ROOT } }
+				}
+				add_manpower = -12000
+				1615 = {
+					create_unit = {
+						division = "name = \"16th Army Bandung Assault 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 7421
+					}
+					create_unit = {
+						division = "name = \"16th Army Bandung Assault 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 7421
+					}
+				}
+			}
+			set_temp_variable = { DHGE_jv = 7 }
 		}
 		# Sumatra Oilfield Seizure Force - Palembang (672, prov 12268)
 		if = {
@@ -1288,23 +1452,35 @@ country_event = {
 				NOT = { 672 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 				672 = { controller = { has_war_with = ROOT } }
 			}
-			add_manpower = -12000
-			add_equipment_to_stockpile = { type = convoy_1 amount = -10 }
+			add_manpower = -22000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -14 }
 			672 = {
 				create_unit = {
-					division = "name = \"38th Div Palembang Force\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"38th Div Palembang Force\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 12268
 				}
 				create_unit = {
-					division = "name = \"1st Raiding Paratroop Regt\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.90"
+					division = "name = \"1st Raiding Paratroop Regt\" division_template = \"Hohei Shidan\" start_experience_factor = 0.50 start_equipment_factor = 0.98"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12268
+				}
+				create_unit = {
+					division = "name = \"Sumatra Oilfield Column 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12268
+				}
+				create_unit = {
+					division = "name = \"Sumatra Imperial Guard Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 12268
 				}
 			}
-			set_temp_variable = { DHGE_pl = 2 }
+			set_temp_variable = { DHGE_pl = 4 }
 		}
 		# East Borneo Oilfield Force - Balikpapan (334, prov 10237)
 		if = {
@@ -1312,28 +1488,33 @@ country_event = {
 				NOT = { 334 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 				334 = { controller = { has_war_with = ROOT } }
 			}
-			add_manpower = -6000
-			add_equipment_to_stockpile = { type = convoy_1 amount = -6 }
+			add_manpower = -12000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -8 }
 			334 = {
 				create_unit = {
-					division = "name = \"56th Mixed Group Balikpapan\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+					division = "name = \"56th Mixed Group Balikpapan\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 10237
+				}
+				create_unit = {
+					division = "name = \"Kure 2nd SNLF Balikpapan\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 10237
 				}
 			}
-			set_temp_variable = { DHGE_bk = 1 }
+			set_temp_variable = { DHGE_bk = 2 }
 		}
 		if = {
-			limit = { fuel_ratio < 0.35 }
-			add_fuel = 150000
+			limit = { fuel_ratio < 0.40 }
+			add_fuel = 180000
 		}
 		log = "DHGE_JAP_SEA_CAMPAIGN phase=2_dei_java_sumatra java335=[?DHGE_jv|0] pal672=[?DHGE_pl|0] bk334=[?DHGE_bk|0] nc75=[?DHGE_nc75|0] nc364=[?DHGE_nc364|0] nc93=[?DHGE_nc93|0] fuel=[?fuel_k|0] fuel_r=[?fuel_ratio|2] date=[GetDateText]"
 	}
 }
 
-# 19. v3.0.2 Southern Operations Phase IIB Follow-Up: Singapore (336), Mindanao/Cebu (627/628) & Rangoon (288) - Feb 25, 1942+
-# Prevents 2-year stalls where PHI/MAL/BRM lingered until 1944 after Luzon fell in spring 1942.
+# 19. v3.0.3 Southern Operations Phase IIB Follow-Up: Singapore (336), Mindanao/Cebu (627/628) & Rangoon/Mandalay (288/640) - Jan 18, 1942+
 country_event = {
 	id = DHGE_jap_land.19
 	hidden = yes
@@ -1342,12 +1523,13 @@ country_event = {
 	trigger = {
 		original_tag = JAP
 		is_ai = yes
-		date > 1942.2.25
+		date > 1942.1.18
 		date < 1943.6.1
+		NOT = { has_country_flag = DHGE_jap_sea_phase2b_launched }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
-		has_manpower > 30000
-		num_divisions < 225
+		has_manpower > 25000
+		num_divisions < 260
 	}
 	immediate = {
 		set_country_flag = DHGE_jap_sea_phase2b_launched
@@ -1364,30 +1546,42 @@ country_event = {
 				}
 			}
 		}
-		# Singapore direct strait-crossing reinforcement (336, prov 12299) if stalled past Feb 25, 1942
+		# Singapore direct strait-crossing assault (336, prov 12299)
 		if = {
 			limit = {
 				OR = { has_war_with = ENG has_war_with = MAL }
 				NOT = { 336 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 				336 = { controller = { has_war_with = ROOT } }
 			}
-			add_manpower = -12000
-			add_equipment_to_stockpile = { type = convoy_1 amount = -10 }
+			add_manpower = -22000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -14 }
 			336 = {
 				create_unit = {
-					division = "name = \"25th Army Singapore Assault 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.92"
+					division = "name = \"25th Army Singapore Assault 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.50 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 12299
 				}
 				create_unit = {
-					division = "name = \"25th Army Singapore Assault 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"25th Army Singapore Assault 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.98"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12299
+				}
+				create_unit = {
+					division = "name = \"25th Army Singapore Assault 3\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 12299
+				}
+				create_unit = {
+					division = "name = \"25th Army Guards Johore Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 12299
 				}
 			}
-			set_temp_variable = { DHGE_sg = 2 }
+			set_temp_variable = { DHGE_sg = 4 }
 		}
 		# Southern Philippines: Mindanao (627 Davao, prov 4241) & Cebu (628, prov 12118)
 		if = {
@@ -1397,17 +1591,23 @@ country_event = {
 				NOT = { 627 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 				627 = { controller = { has_war_with = ROOT } }
 			}
-			add_manpower = -12000
-			add_equipment_to_stockpile = { type = convoy_1 amount = -8 }
+			add_manpower = -18000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -12 }
 			627 = {
 				create_unit = {
-					division = "name = \"Miura Detachment Mindanao\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.88"
+					division = "name = \"Miura Detachment Mindanao\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 4241
 				}
 				create_unit = {
-					division = "name = \"Kawamura Detachment Davao\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+					division = "name = \"Kawamura Detachment Davao\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 4241
+				}
+				create_unit = {
+					division = "name = \"Sakaguchi Zamboanga Det\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 4241
@@ -1417,40 +1617,190 @@ country_event = {
 				limit = { NOT = { 628 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } } 628 = { controller = { has_war_with = ROOT } } }
 				628 = {
 					create_unit = {
-						division = "name = \"Kawaguchi Detachment Cebu\" division_template = \"Hohei Shidan\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+						division = "name = \"Kawaguchi Detachment Cebu 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 12118
+					}
+					create_unit = {
+						division = "name = \"Kawaguchi Detachment Cebu 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.40 start_equipment_factor = 0.94"
 						owner = JAP
 						allow_spawning_on_enemy_provs = yes
 						prioritize_location = 12118
 					}
 				}
 			}
-			set_temp_variable = { DHGE_mn = 3 }
+			set_temp_variable = { DHGE_mn = 5 }
 		}
-		# Lower Burma: 15th Army push on Rangoon / Pegu (288, prov 1330)
+		# Burma Campaign: 15th Army (Iida) push from Thailand on Rangoon (288, prov 1330) & Mandalay (640, prov 1492)
 		if = {
 			limit = {
 				OR = { has_war_with = BRM has_war_with = ENG }
 				NOT = { 288 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 				288 = { controller = { has_war_with = ROOT } }
 			}
-			add_manpower = -12000
-			add_equipment_to_stockpile = { type = convoy_1 amount = -8 }
+			add_manpower = -24000
+			add_equipment_to_stockpile = { type = convoy_1 amount = -12 }
 			288 = {
 				create_unit = {
-					division = "name = \"15th Army 33rd Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"15th Army 33rd Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.98"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 1330
 				}
 				create_unit = {
-					division = "name = \"15th Army 55th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					division = "name = \"15th Army 55th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.98"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 1330
+				}
+				create_unit = {
+					division = "name = \"15th Army 56th Div\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
+					owner = JAP
+					allow_spawning_on_enemy_provs = yes
+					prioritize_location = 1330
+				}
+				create_unit = {
+					division = "name = \"15th Army 18th Div Burma\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
 					owner = JAP
 					allow_spawning_on_enemy_provs = yes
 					prioritize_location = 1330
 				}
 			}
-			set_temp_variable = { DHGE_rg = 2 }
+			if = {
+				limit = {
+					NOT = { 640 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+					640 = { controller = { has_war_with = ROOT } }
+				}
+				640 = {
+					create_unit = {
+						division = "name = \"15th Army Mandalay Column 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 1492
+					}
+					create_unit = {
+						division = "name = \"15th Army Mandalay Column 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.42 start_equipment_factor = 0.95"
+						owner = JAP
+						allow_spawning_on_enemy_provs = yes
+						prioritize_location = 1492
+					}
+				}
+			}
+			set_temp_variable = { DHGE_rg = 6 }
 		}
 		log = "DHGE_JAP_SEA_CAMPAIGN phase=2b_sg_phi_brm sg336=[?DHGE_sg|0] mindanao627=[?DHGE_mn|0] rangoon288=[?DHGE_rg|0] date=[GetDateText]"
+	}
+}
+
+# 20. v3.0.3 Southern Operations Phase III H1 1942 Consolidation Sweep (Mar 5 - Jun 15, 1942)
+# Reinforces ONLY stalled primary SEA hubs (Manila 327, Singapore 336, Batavia 335, Palembang 672, Rangoon 288, Mandalay 640)
+# so PHI, MAL/336, HOL/DEI/335, and BRM fall decisively before the post-Midway taper.
+country_event = {
+	id = DHGE_jap_land.20
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		original_tag = JAP
+		is_ai = yes
+		date > 1942.3.5
+		date < 1942.6.15
+		NOT = { has_country_flag = DHGE_jap_sea_phase3_launched }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		has_manpower > 20000
+		num_divisions < 275
+		OR = {
+			327 = { controller = { has_war_with = JAP } }
+			627 = { controller = { has_war_with = JAP } }
+			336 = { controller = { has_war_with = JAP } }
+			1009 = { controller = { has_war_with = JAP } }
+			335 = { controller = { has_war_with = JAP } }
+			672 = { controller = { has_war_with = JAP } }
+			288 = { controller = { has_war_with = JAP } }
+			640 = { controller = { has_war_with = JAP } }
+		}
+	}
+	immediate = {
+		set_country_flag = DHGE_jap_sea_phase3_launched
+		set_temp_variable = { DHGE_p3_tot = 0 }
+		if = {
+			limit = { NOT = { has_template = "Hohei Shidan" } }
+			division_template = {
+				name = "Hohei Shidan"
+				regiments = {
+					infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+				}
+			}
+		}
+		if = {
+			limit = { 327 = { controller = { has_war_with = JAP } } }
+			add_manpower = -12000
+			327 = {
+				create_unit = { division = "name = \"14th Army Bataan Reserve 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 10265 }
+				create_unit = { division = "name = \"14th Army Bataan Reserve 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 10265 }
+			}
+			add_to_temp_variable = { DHGE_p3_tot = 2 }
+		}
+		if = {
+			limit = { 336 = { controller = { has_war_with = JAP } } }
+			add_manpower = -15000
+			336 = {
+				create_unit = { division = "name = \"25th Army Shonan Reserve 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.50 start_equipment_factor = 0.98" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 12299 }
+				create_unit = { division = "name = \"25th Army Shonan Reserve 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.50 start_equipment_factor = 0.98" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 12299 }
+				create_unit = { division = "name = \"25th Army Shonan Reserve 3\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 12299 }
+			}
+			add_to_temp_variable = { DHGE_p3_tot = 3 }
+		}
+		if = {
+			limit = { 1009 = { controller = { has_war_with = JAP } } }
+			add_manpower = -10000
+			1009 = {
+				create_unit = { division = "name = \"25th Army Kuala Lumpur Det 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 4412 }
+				create_unit = { division = "name = \"25th Army Kuala Lumpur Det 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 4412 }
+			}
+			add_to_temp_variable = { DHGE_p3_tot = 2 }
+		}
+		if = {
+			limit = { 335 = { controller = { has_war_with = JAP } } }
+			add_manpower = -15000
+			335 = {
+				create_unit = { division = "name = \"16th Army Batavia Reserve 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.98" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 7381 }
+				create_unit = { division = "name = \"16th Army Batavia Reserve 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.98" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 7381 }
+				create_unit = { division = "name = \"16th Army Batavia Reserve 3\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 7381 }
+			}
+			add_to_temp_variable = { DHGE_p3_tot = 3 }
+		}
+		if = {
+			limit = { 672 = { controller = { has_war_with = JAP } } }
+			add_manpower = -10000
+			672 = {
+				create_unit = { division = "name = \"16th Army Sumatra Reserve 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 12268 }
+				create_unit = { division = "name = \"16th Army Sumatra Reserve 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 12268 }
+			}
+			add_to_temp_variable = { DHGE_p3_tot = 2 }
+		}
+		if = {
+			limit = { 288 = { controller = { has_war_with = JAP } } }
+			add_manpower = -12000
+			288 = {
+				create_unit = { division = "name = \"15th Army Rangoon Reserve 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.48 start_equipment_factor = 0.98" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 1330 }
+				create_unit = { division = "name = \"15th Army Rangoon Reserve 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 1330 }
+			}
+			add_to_temp_variable = { DHGE_p3_tot = 2 }
+		}
+		if = {
+			limit = { 640 = { controller = { has_war_with = JAP } } }
+			add_manpower = -10000
+			640 = {
+				create_unit = { division = "name = \"15th Army Lashio Reserve 1\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 1492 }
+				create_unit = { division = "name = \"15th Army Lashio Reserve 2\" division_template = \"Hohei Shidan\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = JAP allow_spawning_on_enemy_provs = yes prioritize_location = 1492 }
+			}
+			add_to_temp_variable = { DHGE_p3_tot = 2 }
+		}
+		add_fuel = 120000
+		log = "DHGE_JAP_SEA_CAMPAIGN phase=3_h1_1942_sweep divs=[?DHGE_p3_tot|0] date=[GetDateText]"
 	}
 }

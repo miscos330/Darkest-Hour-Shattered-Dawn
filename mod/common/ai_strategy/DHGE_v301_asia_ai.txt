@@ -706,3 +706,314 @@ DHGE_v302_JAP_Post1941_Sichuan_Yunnan_Brake = {
 		manual_attack = no
 	}
 }
+
+#######################################
+# 9. v3.0.3 Japan 1937-1938 China Blitz (Taiyuan 615, Xuzhou 598, Wuhan 620, Guangzhou 592 -> target 1938-10!)
+# Tapers cleanly after 1939.1.15 so PRC (622), YUL (833), YUN (325), and CHI Chongqing (605) remain unbroken.
+#######################################
+DHGE_v303_JAP_1937_1938_Blitz_Objectives = {
+	allowed = { original_tag = JAP }
+	enable = {
+		date > 1937.7.1
+		date < 1939.1.15
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		OR = {
+			has_war_with = CHI
+			has_war_with = SHX
+			has_war_with = SHD
+			has_war_with = GND
+		}
+		OR = {
+			NOT = { 615 = { is_controlled_by_ROOT_or_ally = yes } } # Taiyuan
+			NOT = { 598 = { is_controlled_by_ROOT_or_ally = yes } } # Xuzhou / Subei
+			NOT = { 620 = { is_controlled_by_ROOT_or_ally = yes } } # Wuhan
+			NOT = { 592 = { is_controlled_by_ROOT_or_ally = yes } } # Guangzhou
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = north_china value = 160 }
+	ai_strategy = { type = area_priority id = east_china value = 240 }
+	ai_strategy = { type = area_priority id = south_china value = 180 }
+	ai_strategy = { type = front_unit_request state = 615 value = 180 }            # Taiyuan (SR 15)
+	ai_strategy = { type = front_unit_request state = 598 value = 200 }            # Xuzhou / Subei (SR 331)
+	ai_strategy = { type = front_unit_request state = 606 value = 180 }            # Hefei corridor to Wuhan (SR 471)
+	ai_strategy = { type = front_unit_request state = 620 value = 320 }            # Wuhan (SR 472)
+	ai_strategy = { type = front_unit_request state = 592 value = 260 }            # Guangzhou (SR 165)
+	ai_strategy = { type = front_unit_request strategic_region = 472 value = 260 } # Hubei / Wuhan
+	ai_strategy = { type = front_unit_request strategic_region = 165 value = 200 } # Guangdong / Guangzhou
+	ai_strategy = { type = invasion_unit_request state = 592 value = 120 }         # Daya Bay landing
+	ai_strategy = {
+		type = front_control
+		state = 615
+		priority = 1120
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		state = 598
+		priority = 1120
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		state = 620
+		priority = 1180
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		state = 592
+		priority = 1160
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		state = 592
+		priority = 1160
+		ordertype = invasion
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+# Keep Guangzhou (592) & Wuhan (620) firmly garrisoned post-capture (fixes mid-1939 loss of 592 in v302_live!)
+DHGE_v303_JAP_Hold_Guangzhou_Wuhan = {
+	allowed = { original_tag = JAP }
+	enable = {
+		has_war_with = CHI
+		date > 1938.5.1
+		date < 1945.1.1
+		OR = {
+			592 = { is_controlled_by_ROOT_or_ally = yes }
+			620 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request state = 592 value = 160 }
+	ai_strategy = { type = front_unit_request state = 620 value = 160 }
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 592 620 }
+		ratio = 0.08
+		area = south_china
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = no
+	}
+}
+
+# Contain behind-lines N4A (749/1621) without diverting 50 IJA divisions away from Wuhan/Guangzhou/SEA
+DHGE_v303_JAP_N4A_Containment_AI = {
+	allowed = { original_tag = JAP }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = N4A
+		date < 1945.1.1
+		CHI = { has_capitulated = no }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request tag = N4A value = -180 }
+	ai_strategy = {
+		type = front_control
+		tag = N4A
+		priority = 960
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+#######################################
+# 10. v3.0.3 H1 1942 Southern Operations (Nanshin-ron Blitz: PHI, MAL/336, HOL/DEI/335, BRM)
+#######################################
+DHGE_v303_JAP_Nanshin_H1_1942_Blitz = {
+	allowed = { original_tag = JAP }
+	enable = {
+		date > 1941.12.7
+		date < 1942.6.20
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+		OR = {
+			has_war_with = USA
+			has_war_with = ENG
+			has_war_with = PHI
+			has_war_with = MAL
+			has_war_with = HOL
+			has_war_with = DEI
+			has_war_with = BRM
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = south_east_asia value = 360 }
+	ai_strategy = { type = area_priority id = pacific value = 160 }
+	ai_strategy = { type = naval_invasion_focus value = 240 }
+	ai_strategy = { type = conquer id = PHI value = 650 }
+	ai_strategy = { type = conquer id = MAL value = 650 }
+	ai_strategy = { type = conquer id = HOL value = 650 }
+	ai_strategy = { type = conquer id = DEI value = 650 }
+	ai_strategy = { type = conquer id = BRM value = 600 }
+	ai_strategy = { type = invade id = PHI value = 720 }
+	ai_strategy = { type = invade id = MAL value = 720 }
+	ai_strategy = { type = invade id = HOL value = 760 }
+	ai_strategy = { type = invade id = DEI value = 760 }
+	ai_strategy = { type = invasion_unit_request state = 327 value = 160 }  # Manila
+	ai_strategy = { type = invasion_unit_request state = 627 value = 140 }  # Mindanao
+	ai_strategy = { type = invasion_unit_request state = 336 value = 220 }  # Singapore
+	ai_strategy = { type = invasion_unit_request state = 335 value = 240 }  # Batavia / Jakarta
+	ai_strategy = { type = invasion_unit_request state = 672 value = 160 }  # Palembang
+	ai_strategy = { type = front_unit_request state = 288 value = 260 }     # Rangoon
+	ai_strategy = { type = front_unit_request state = 640 value = 200 }     # Mandalay
+	ai_strategy = { type = front_unit_request strategic_region = 189 value = 260 } # Lower Burma
+	ai_strategy = { type = front_unit_request strategic_region = 343 value = 200 } # Upper Burma
+	ai_strategy = {
+		type = front_control
+		tag = BRM
+		priority = 1580
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = HOL
+		priority = 1600
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+	ai_strategy = {
+		type = front_control
+		tag = PHI
+		priority = 1580
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+# Allied SIA supports overland drive into Lower Burma (288) while keeping Malaya defensive cap intact
+DHGE_v303_SIA_Burma_Overland_Push = {
+	allowed = { original_tag = SIA }
+	enable = {
+		date > 1942.1.15
+		date < 1942.6.20
+		is_in_faction_with = JAP
+		OR = { has_war_with = BRM has_war_with = ENG }
+		NOT = { 288 = { is_controlled_by_ROOT_or_ally = yes } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request state = 288 value = 200 }
+	ai_strategy = { type = front_unit_request strategic_region = 189 value = 180 }
+	ai_strategy = {
+		type = front_control
+		state = 288
+		priority = 1500
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = yes
+	}
+}
+
+#######################################
+# 11. v3.0.3 P2 NYO Non-Belligerency & Fujian Rebellion Localization (1933-1934)
+#######################################
+DHGE_v303_NYO_Non_Belligerent_AI = {
+	allowed = { original_tag = NYO }
+	enable = {
+		is_subject_of = JAP
+		date < 1943.11.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = JAP target_country = CHI value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = JAP target_country = PRC value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = JAP target_country = USA value = 5000 }
+	ai_strategy = { type = dont_join_wars_with id = JAP target_country = ENG value = 5000 }
+	ai_strategy = { type = diplo_action_desire id = JAP target = join_allies value = -5000 }
+	ai_strategy = { type = send_volunteers_desire value = -1000 }
+	ai_strategy = { type = naval_invasion_focus value = -1000 }
+}
+
+DHGE_v303_JAP_Dont_Call_NYO = {
+	allowed = { original_tag = JAP }
+	enable = {
+		NYO = { is_subject_of = JAP }
+		date < 1943.11.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = diplo_action_desire id = NYO target = call_allies value = -5000 }
+}
+
+DHGE_v303_Warlords_Stay_Out_Of_FUJ = {
+	allowed = {
+		OR = {
+			original_tag = MEN original_tag = QIH original_tag = NXA original_tag = SHX
+			original_tag = SHD original_tag = YUL original_tag = NEA original_tag = NWB
+			original_tag = GSU original_tag = XIK original_tag = SCP original_tag = SCQ
+			original_tag = YUN original_tag = GUZ
+		}
+	}
+	enable = {
+		is_historical_focus_on = yes
+		date < 1935.1.1
+		country_exists = FUJ
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = dont_join_wars_with id = CHI target_country = FUJ value = 5000 }
+	ai_strategy = { type = ignore id = FUJ value = 2000 }
+}
+
+DHGE_v303_CHI_Swift_Fujian_Suppression = {
+	allowed = { original_tag = CHI }
+	enable = {
+		is_historical_focus_on = yes
+		has_war_with = FUJ
+		date < 1935.1.1
+		NOT = { PRC = { has_country_flag = DHGE_prc_fujian_saved_soviet } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = diplo_action_desire id = MEN target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = QIH target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = NXA target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = SHX target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = SHD target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = YUL target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = NEA target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = NWB target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = GSU target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = XIK target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = SCP target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = SCQ target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = YUN target = call_allies value = -5000 }
+	ai_strategy = { type = diplo_action_desire id = GUZ target = call_allies value = -5000 }
+	ai_strategy = { type = conquer id = FUJ value = 650 }
+	ai_strategy = { type = front_unit_request tag = FUJ value = 320 }
+	ai_strategy = { type = front_unit_request state = 595 value = 240 }
+	ai_strategy = { type = front_unit_request state = 1002 value = 200 }
+	ai_strategy = {
+		type = front_control
+		tag = FUJ
+		priority = 1500
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
+}

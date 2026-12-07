@@ -120,45 +120,112 @@ country_event = {
 					}
 				}
 			}
-			if = {
-				limit = { NOT = { has_template = "New Fourth Army Column" } }
-				division_template = {
-					name = "New Fourth Army Column"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-						infantry = { x = 0 y = 2 }
-						infantry = { x = 1 y = 0 }
-						infantry = { x = 1 y = 1 }
-						infantry = { x = 1 y = 2 }
-					}
-				}
+			# v3.0.3 Real On-Map N4A TAG (国民革命军陆军新编第四军) spawned in verified Wannan/Huizhou (749, prov 1125 Yansi / 4105 Xuancheng)
+			749 = {
+				add_core_of = N4A
+				transfer_state_to = N4A
+				add_building_construction = { type = bunker level = 3 province = 1125 instant_build = yes }
+				add_building_construction = { type = bunker level = 3 province = 4105 instant_build = yes }
 			}
-			if = {
-				limit = {
-					num_divisions < 39
-					622 = { is_controlled_by = PRC }
+			1621 = { add_core_of = N4A }
+			N4A = {
+				set_capital = { state = 749 }
+				inherit_technology = PRC
+				set_politics = { ruling_party = communist elections_allowed = no }
+				set_popularities = { fascist = 0 authoritarian = 4 democratic = 4 socialist = 10 communist = 82 }
+				if = {
+					limit = { has_character = DHGE_v303_N4A_Ye_Ting }
+					promote_character = { character = DHGE_v303_N4A_Ye_Ting ideology = marxism_leninism }
 				}
-				622 = {
-					create_unit = {
-						division = "name = \"1st Detachment (New Fourth Army)\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
-						owner = PRC
+				if = {
+					limit = { NOT = { has_idea = DHGE_v303_N4A_guerrilla_hq_survival } }
+					add_ideas = DHGE_v303_N4A_guerrilla_hq_survival
+				}
+				add_manpower = 48000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 4500 producer = PRC }
+			}
+			PRC = {
+				set_autonomy = { target = N4A autonomy_state = DHGE_AUTONOMY_Peoples_Republic end_wars = no end_civil_wars = no }
+			}
+			N4A = {
+				if = {
+					limit = { NOT = { has_military_access_to = PRC } }
+					diplomatic_relation = { country = PRC relation = military_access active = yes }
+				}
+				PRC = {
+					if = {
+						limit = { NOT = { has_military_access_to = N4A } }
+						diplomatic_relation = { country = N4A relation = military_access active = yes }
 					}
-					create_unit = {
-						division = "name = \"2nd Detachment (New Fourth Army)\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
-						owner = PRC
+				}
+				if = {
+					limit = { CHI = { exists = yes NOT = { has_war_with = PRC } NOT = { has_war_with = N4A } } }
+					give_military_access = CHI
+					CHI = { give_military_access = N4A }
+				}
+				if = {
+					limit = { PRC = { has_war_with = JAP } NOT = { has_war_with = JAP } }
+					if = {
+						limit = { PRC = { is_in_faction = yes } }
+						add_to_war = { targeted_alliance = PRC enemy = JAP hostility_reason = asked_to_join }
+					}
+					else = {
+						log = "DHGE_WAR_DECL src=DHGE_v302_n4a_events.txt actor=[THIS.GetTag] target=JAP date=[GetDateText]"
+						declare_war_on = { target = JAP type = annex_everything }
+					}
+				}
+				if = {
+					limit = { NOT = { has_template = "新四军纵队" } }
+					division_template = {
+						name = "新四军纵队"
+						is_locked = yes
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+					}
+				}
+				if = {
+					limit = {
+						num_divisions < 9
+						749 = { is_owned_and_controlled_by = N4A }
+					}
+					749 = {
+						create_unit = {
+							division = "name = \"新四军第一支队\" division_template = \"新四军纵队\" start_experience_factor = 0.35 start_equipment_factor = 0.88"
+							owner = N4A
+							prioritize_location = 1125
+						}
+						create_unit = {
+							division = "name = \"新四军第二支队\" division_template = \"新四军纵队\" start_experience_factor = 0.35 start_equipment_factor = 0.88"
+							owner = N4A
+							prioritize_location = 1125
+						}
+						create_unit = {
+							division = "name = \"新四军第三支队\" division_template = \"新四军纵队\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
+							owner = N4A
+							prioritize_location = 4105
+						}
+						create_unit = {
+							division = "name = \"新四军第四支队\" division_template = \"新四军纵队\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
+							owner = N4A
+							prioritize_location = 4105
+						}
 					}
 				}
 			}
 		}
 
-		add_manpower = 18000
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1800 producer = PRC }
+		add_manpower = 12000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 producer = PRC }
 		army_experience = 20
 		add_war_support = 0.05
 		custom_effect_tooltip = DHGE_v302_n4a_formed_tt
-		log = "DHGE_N4A_FORMED hq=nanchang_yansi divs=[?num_divisions|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+		log = "DHGE_N4A_FORMED tag=N4A exists=1 hq=749 prov=1125 n4a_divs=[?N4A.num_divisions|0] str=[?DHGE_n4a_strength|0] date=[GetDateText]"
 	}
 }
 
@@ -180,8 +247,12 @@ country_event = {
 		clamp_variable = { var = DHGE_n4a_strength min = 0 max = 100 }
 		every_state = {
 			limit = {
-				OR = { state = 613 state = 1620 state = 1621 state = 598 state = 606 state = 749 state = 596 state = 1525 }
+				OR = { state = 613 state = 1620 state = 606 state = 749 state = 596 state = 1525 }
 				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod } } }
+				add_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod }
 			}
 			if = {
 				limit = { has_resistance = yes }
@@ -236,11 +307,20 @@ country_event = {
 		every_state = {
 			limit = {
 				OR = { state = 598 state = 1621 state = 1622 }
-				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
 			}
+			add_core_of = N4A
 			if = {
-				limit = { has_resistance = yes }
-				add_resistance = 10
+				limit = {
+					CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+				}
+				if = {
+					limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod } } }
+					add_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod }
+				}
+				if = {
+					limit = { has_resistance = yes }
+					add_resistance = 10
+				}
 			}
 		}
 		log = "DHGE_N4A_HUANGQIAO choice=consolidate_subei str=[?DHGE_n4a_strength|0] date=[GetDateText]"
@@ -269,13 +349,19 @@ country_event = {
 	fire_only_once = yes
 	is_triggered_only = yes
 
-	# Historical Restraint: Keep Anti-Japanese United Front alive & prepare Yancheng HQ reconstruction
+	trigger = {
+		date > 1941.1.5
+		NOT = { has_global_flag = DHGE_n4a_wannan_done }
+	}
+
+	# Historical Restraint: Keep Anti-Japanese United Front alive & relocate N4A HQ to Yancheng (1621, prov 12067)
 	option = {
 		name = DHGE_v302_n4a.5.a
 		ai_chance = {
 			factor = 90
 			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
+		set_global_flag = DHGE_n4a_wannan_done
 		set_global_flag = DHGE_v302_n4a_wannan_done
 		set_country_flag = DHGE_prc_wannan_fired
 		set_country_flag = DHGE_prc_wannan_restrained
@@ -289,22 +375,48 @@ country_event = {
 		subtract_from_variable = { global.DHGE_uf_cooperation = 12 }
 		clamp_variable = { var = global.DHGE_uf_friction min = 0 max = 100 }
 		clamp_variable = { var = global.DHGE_uf_cooperation min = 0 max = 100 }
+		hidden_effect = {
+			# Relocate N4A HQ to verified Subei/Suzhong Yancheng state (1621, prov 12067) BEFORE yielding Wannan (749) so N4A never hits 0 states
+			1621 = {
+				add_core_of = N4A
+				transfer_state_to = N4A
+				add_building_construction = { type = bunker level = 3 province = 12067 instant_build = yes }
+				add_building_construction = { type = bunker level = 3 province = 4091 instant_build = yes }
+			}
+			N4A = {
+				set_capital = { state = 1621 }
+				if = { limit = { NOT = { has_idea = DHGE_v303_N4A_guerrilla_hq_survival } } add_ideas = DHGE_v303_N4A_guerrilla_hq_survival }
+				if = { limit = { NOT = { is_subject_of = PRC } } PRC = { set_autonomy = { target = N4A autonomy_state = DHGE_AUTONOMY_Peoples_Republic end_wars = no end_civil_wars = no } } }
+			}
+			if = {
+				limit = { 749 = { is_owned_by = N4A } }
+				if = {
+					limit = { CHI = { exists = yes check_variable = { num_owned_states > 0 } } }
+					749 = { transfer_state_to = CHI }
+				}
+				else_if = {
+					limit = { WJW = { exists = yes is_subject_of = JAP } }
+					749 = { transfer_state_to = WJW }
+				}
+			}
+		}
 		country_event = { id = DHGE_v302_n4a.6 days = 14 }
 		if = {
 			limit = { CHI = { check_variable = { num_owned_states > 0 } } }
 			CHI = { country_event = { id = DHGE_v302_n4a.8 days = 2 } }
 		}
 		custom_effect_tooltip = DHGE_v302_n4a_wannan_loss_tt
-		log = "DHGE_N4A_WANNAN_INCIDENT choice=restraint str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+		log = "DHGE_N4A_WANNAN_INCIDENT choice=restraint tag=N4A new_hq=1621 prov=12067 str=[?DHGE_n4a_strength|0] date=[GetDateText]"
 	}
 
-	# Alt-Hist Defiance: Open political rupture while still rebuilding the army
+	# Alt-Hist Defiance: Open political rupture while still relocating & rebuilding the army at Yancheng (1621)
 	option = {
 		name = DHGE_v302_n4a.5.b
 		ai_chance = {
 			factor = 10
 			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
+		set_global_flag = DHGE_n4a_wannan_done
 		set_global_flag = DHGE_v302_n4a_wannan_done
 		set_country_flag = DHGE_prc_wannan_fired
 		set_country_flag = DHGE_prc_wannan_rupture
@@ -316,16 +428,37 @@ country_event = {
 		add_timed_idea = { idea = DHGE_v302_N4A_wannan_scar days = 180 }
 		add_war_support = 0.08
 		set_variable = { global.DHGE_uf_friction = 90 }
+		hidden_effect = {
+			1621 = {
+				add_core_of = N4A
+				transfer_state_to = N4A
+				add_building_construction = { type = bunker level = 3 province = 12067 instant_build = yes }
+				add_building_construction = { type = bunker level = 3 province = 4091 instant_build = yes }
+			}
+			N4A = {
+				set_capital = { state = 1621 }
+				if = { limit = { NOT = { has_idea = DHGE_v303_N4A_guerrilla_hq_survival } } add_ideas = DHGE_v303_N4A_guerrilla_hq_survival }
+				if = { limit = { NOT = { is_subject_of = PRC } } PRC = { set_autonomy = { target = N4A autonomy_state = DHGE_AUTONOMY_Peoples_Republic end_wars = no end_civil_wars = no } } }
+			}
+			if = {
+				limit = { 749 = { is_owned_by = N4A } }
+				if = {
+					limit = { CHI = { exists = yes check_variable = { num_owned_states > 0 } } }
+					749 = { transfer_state_to = CHI }
+				}
+			}
+		}
 		country_event = { id = DHGE_v302_n4a.6 days = 14 }
 		if = {
 			limit = { CHI = { check_variable = { num_owned_states > 0 } } }
 			CHI = { country_event = { id = DHGE_v302_n4a.8 days = 2 } }
 		}
-		log = "DHGE_N4A_WANNAN_INCIDENT choice=defiance str=[?DHGE_n4a_strength|0] date=[GetDateText]"
+		log = "DHGE_N4A_WANNAN_INCIDENT choice=defiance tag=N4A new_hq=1621 prov=12067 str=[?DHGE_n4a_strength|0] date=[GetDateText]"
 	}
 }
 
-# 6. Jan 20, 1941: Reconstruction of New Fourth Army HQ at Yancheng (Northern Jiangsu) under Chen Yi & Liu Shaoqi
+# 6. Jan 20, 1941+: Reconstruction of New Fourth Army HQ at Yancheng (1621, prov 12067) under Chen Yi & Liu Shaoqi
+# v3.0.3 STRICT CHRONOLOGY: ALWAYS gated on has_global_flag = DHGE_n4a_wannan_done AND date > 1941.1.19!
 country_event = {
 	id = DHGE_v302_n4a.6
 	title = DHGE_v302_n4a.6.t
@@ -333,6 +466,11 @@ country_event = {
 	picture = GFX_DHGE_rep_prc
 	fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		has_global_flag = DHGE_n4a_wannan_done
+		date > 1941.1.19
+		NOT = { has_global_flag = DHGE_v302_n4a_rebuilt }
+	}
 
 	option = {
 		name = DHGE_v302_n4a.6.a
@@ -395,45 +533,103 @@ country_event = {
 					}
 				}
 			}
+			# Ensure on-map N4A holds Yancheng HQ (1621, prov 12067), promote Acting Commander Chen Yi, spawn divisions in Jiangsu (NOT 622 Shaanbei!)
 			if = {
-				limit = { NOT = { has_template = "New Fourth Army Column" } }
-				division_template = {
-					name = "New Fourth Army Column"
-					is_locked = yes
-					regiments = {
-						infantry = { x = 0 y = 0 }
-						infantry = { x = 0 y = 1 }
-						infantry = { x = 0 y = 2 }
-						infantry = { x = 1 y = 0 }
-						infantry = { x = 1 y = 1 }
-						infantry = { x = 1 y = 2 }
-					}
+				limit = { NOT = { 1621 = { is_owned_and_controlled_by = N4A } } }
+				1621 = {
+					add_core_of = N4A
+					transfer_state_to = N4A
+					add_building_construction = { type = bunker level = 3 province = 12067 instant_build = yes }
 				}
 			}
-			if = {
-				limit = {
-					num_divisions < 39
-					622 = { is_controlled_by = PRC }
+			598 = { add_core_of = N4A }
+			N4A = {
+				set_capital = { state = 1621 }
+				if = {
+					limit = { NOT = { is_subject_of = PRC } }
+					PRC = { set_autonomy = { target = N4A autonomy_state = DHGE_AUTONOMY_Peoples_Republic end_wars = no end_civil_wars = no } }
 				}
-				622 = {
-					create_unit = {
-						division = "name = \"1st Div (New Fourth Army)\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.40 start_equipment_factor = 0.90"
-						owner = PRC
+				set_politics = { ruling_party = communist elections_allowed = no }
+				if = {
+					limit = { has_character = DHGE_v303_N4A_Chen_Yi }
+					add_country_leader_role = {
+						character = DHGE_v303_N4A_Chen_Yi
+						promote_leader = yes
+						country_leader = {
+							ideology = marxism_leninism
+							traits = { POSITION_Commander SUBIDEOLOGY_Marxism_Leninism }
+						}
 					}
-					create_unit = {
-						division = "name = \"3rd Div (New Fourth Army)\" division_template = \"New Fourth Army Column\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
-						owner = PRC
+				}
+				if = {
+					limit = { NOT = { has_idea = DHGE_v303_N4A_guerrilla_hq_survival } }
+					add_ideas = DHGE_v303_N4A_guerrilla_hq_survival
+				}
+				if = {
+					limit = { PRC = { has_war_with = JAP } NOT = { has_war_with = JAP } }
+					if = {
+						limit = { PRC = { is_in_faction = yes } }
+						add_to_war = { targeted_alliance = PRC enemy = JAP hostility_reason = asked_to_join }
+					}
+					else = {
+						log = "DHGE_WAR_DECL src=DHGE_v302_n4a_events.txt actor=[THIS.GetTag] target=JAP date=[GetDateText]"
+						declare_war_on = { target = JAP type = annex_everything }
+					}
+				}
+				add_manpower = 42000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 4200 producer = PRC }
+				if = {
+					limit = { NOT = { has_template = "新四军纵队" } }
+					division_template = {
+						name = "新四军纵队"
+						is_locked = yes
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							infantry = { x = 1 y = 2 }
+						}
+					}
+				}
+				if = {
+					limit = {
+						num_divisions < 9
+						1621 = { is_owned_and_controlled_by = N4A }
+					}
+					1621 = {
+						create_unit = {
+							division = "name = \"新四军第一师\" division_template = \"新四军纵队\" start_experience_factor = 0.42 start_equipment_factor = 0.92"
+							owner = N4A
+							prioritize_location = 12067
+						}
+						create_unit = {
+							division = "name = \"新四军第二师\" division_template = \"新四军纵队\" start_experience_factor = 0.40 start_equipment_factor = 0.90"
+							owner = N4A
+							prioritize_location = 12067
+						}
+						create_unit = {
+							division = "name = \"新四军第三师\" division_template = \"新四军纵队\" start_experience_factor = 0.38 start_equipment_factor = 0.88"
+							owner = N4A
+							prioritize_location = 4091
+						}
+						create_unit = {
+							division = "name = \"新四军第四师\" division_template = \"新四军纵队\" start_experience_factor = 0.38 start_equipment_factor = 0.88"
+							owner = N4A
+							prioritize_location = 4091
+						}
 					}
 				}
 			}
 		}
 
-		add_manpower = 25000
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2000 producer = PRC }
+		add_manpower = 15000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 producer = PRC }
 		add_stability = 0.04
 		army_experience = 25
 		custom_effect_tooltip = DHGE_v302_n4a_rebuilt_tt
-		log = "DHGE_N4A_REBUILT hq=yancheng_subei divs=[?num_divisions|0] str=[?DHGE_n4a_strength|0] bases=[?DHGE_n4a_bases|0] date=[GetDateText]"
+		log = "DHGE_N4A_REBUILT tag=N4A exists=1 hq=1621 prov=12067 leader=Chen_Yi n4a_divs=[?N4A.num_divisions|0] str=[?DHGE_n4a_strength|0] bases=[?DHGE_n4a_bases|0] date=[GetDateText]"
 	}
 }
 
@@ -454,6 +650,10 @@ country_event = {
 			limit = {
 				OR = { state = 613 state = 598 state = 606 state = 596 state = 1620 state = 1621 state = 1622 state = 749 state = 595 }
 				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod } } }
+				add_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod }
 			}
 			if = {
 				limit = { has_resistance = yes }
