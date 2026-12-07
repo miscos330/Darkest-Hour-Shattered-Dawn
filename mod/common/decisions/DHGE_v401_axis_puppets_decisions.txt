@@ -5,34 +5,56 @@ DHGE_v401_axis_puppets_cat = {
 	# 1-Click Ongoing Occupied-State Handover to Existing Axis Puppets
 	DHGE_v401_handover_axis_puppets = {
 		icon = GFX_decision_generic_political_discourse
+		allowed = {
+			OR = {
+				original_tag = GER
+				original_tag = ITA
+				original_tag = JAP
+				original_tag = SPA
+				original_tag = HUN
+				original_tag = ROM
+				original_tag = BUL
+				original_tag = FIN
+			}
+		}
 		visible = {
-			num_subjects > 0
+			is_subject = no
+			has_civil_war = no
+			any_subject_country = { has_country_flag = DHGE_v401_axis_puppet }
 			any_controlled_state = { NOT = { is_core_of = ROOT } NOT = { is_claimed_by = ROOT } }
 		}
 		available = {
-			num_subjects > 0
+			is_subject = no
+			any_subject_country = { has_country_flag = DHGE_v401_axis_puppet }
 		}
 		cost = 0
 		days_re_enable = 60
 		ai_will_do = {
-			factor = 25
+			factor = 40
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+			modifier = { factor = 0 NOT = { has_country_flag = DHGE_v403_handover_ready } }
 		}
 		complete_effect = {
+			set_temp_variable = { DHGE_ho_cnt = 0 }
 			every_subject_country = {
 				limit = { has_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
 					limit = {
-						is_controlled_by = ROOT
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
 						NOT = { is_core_of = ROOT }
 						NOT = { is_claimed_by = ROOT }
 						OR = { is_core_of = PREV is_claimed_by = PREV }
 					}
+					add_to_temp_variable = { DHGE_ho_cnt = 1 }
 					if = { limit = { is_owned_by = ROOT } transfer_state_to = PREV }
 					else = { add_contested_owner = PREV set_state_controller_to = PREV }
 				}
 			}
-			log = "DHGE_AXIS_PUPPET_HANDOVER overlord=[ROOT.GetTag] date=[GetDateText]"
+			clr_country_flag = DHGE_v403_handover_ready
+			if = {
+				limit = { check_variable = { DHGE_ho_cnt > 0 } }
+				log = "DHGE_AXIS_PUPPET_HANDOVER overlord=[ROOT.GetTag] states=[?DHGE_ho_cnt|0] date=[GetDateText]"
+			}
 		}
 	}
 
@@ -40,6 +62,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_mbf }
 			original_tag = GER
 			NOT = { country_exists = MBF }
 			NOT = { country_exists = RFR }
@@ -52,13 +75,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 90
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_mbf value = 1 days = 30 }
 				16 = { add_core_of = MBF }
 				MBF = { transfer_state = 16 set_capital = { state = 16 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -95,6 +118,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rfr }
 			original_tag = GER
 			NOT = { country_exists = RFR }
 			NOT = { 16 = { is_core_of = ROOT } }
@@ -106,7 +130,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 40
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -114,6 +137,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rfr value = 1 days = 30 }
 				if = { limit = { MBF = { exists = yes is_subject_of = ROOT } } RFR = { annex_country = { target = MBF transfer_troops = yes } } }
 				16 = { add_core_of = RFR }
 				RFR = { transfer_state = 16 set_capital = { state = 16 } set_country_flag = DHGE_v401_axis_puppet }
@@ -151,6 +175,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_obg }
 			original_tag = GER
 			NOT = { country_exists = OBG }
 			NOT = { 17 = { is_core_of = ROOT } }
@@ -162,10 +187,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_obg value = 1 days = 30 }
 				17 = { add_core_of = OBG }
 				OBG = { transfer_state = 17 set_capital = { state = 17 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -202,6 +227,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_pbm }
 			original_tag = GER
 			NOT = { country_exists = PBM }
 			NOT = { 9 = { is_core_of = ROOT } }
@@ -213,13 +239,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_pbm value = 1 days = 30 }
 				9 = { add_core_of = PBM }
 				PBM = { transfer_state = 9 set_capital = { state = 9 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -256,6 +282,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_ggp }
 			original_tag = GER
 			NOT = { country_exists = GGP }
 			NOT = { 10 = { is_core_of = ROOT } }
@@ -267,13 +294,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_ggp value = 1 days = 30 }
 				10 = { add_core_of = GGP }
 				GGP = { transfer_state = 10 set_capital = { state = 10 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -310,6 +337,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rnr }
 			original_tag = GER
 			NOT = { country_exists = RNR }
 			NOT = { 110 = { is_core_of = ROOT } }
@@ -321,13 +349,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rnr value = 1 days = 30 }
 				110 = { add_core_of = RNR }
 				RNR = { transfer_state = 110 set_capital = { state = 110 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -364,6 +392,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rnd }
 			original_tag = GER
 			NOT = { country_exists = RND }
 			NOT = { 7 = { is_core_of = ROOT } }
@@ -375,13 +404,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rnd value = 1 days = 30 }
 				7 = { add_core_of = RND }
 				RND = { transfer_state = 7 set_capital = { state = 7 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -418,6 +447,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rbf }
 			original_tag = GER
 			NOT = { country_exists = RBF }
 			NOT = { 6 = { is_core_of = ROOT } }
@@ -429,13 +459,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rbf value = 1 days = 30 }
 				6 = { add_core_of = RBF }
 				RBF = { transfer_state = 6 set_capital = { state = 6 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -472,6 +502,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_den }
 			original_tag = GER
 			NOT = { DEN = { is_subject_of = ROOT } }
 			NOT = { 37 = { is_core_of = ROOT } }
@@ -484,13 +515,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_den value = 1 days = 30 }
 				37 = { add_core_of = DEN }
 				DEN = { transfer_state = 37 set_capital = { state = 37 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -528,6 +559,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rks }
 			original_tag = GER
 			NOT = { country_exists = RKS }
 			NOT = { 141 = { is_core_of = ROOT } }
@@ -539,7 +571,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -547,6 +578,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rks value = 1 days = 30 }
 				141 = { add_core_of = RKS }
 				RKS = { transfer_state = 141 set_capital = { state = 141 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -583,6 +615,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_swi }
 			original_tag = GER
 			NOT = { country_exists = SUI }
 			NOT = { 3 = { is_core_of = ROOT } }
@@ -594,7 +627,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -602,6 +634,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_swi value = 1 days = 30 }
 				3 = { add_core_of = SUI }
 				SUI = { transfer_state = 3 set_capital = { state = 3 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -639,6 +672,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_ros }
 			original_tag = GER
 			NOT = { country_exists = ROS }
 			NOT = { 12 = { is_core_of = ROOT } }
@@ -650,13 +684,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 110
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_ros value = 1 days = 30 }
 				12 = { add_core_of = ROS }
 				ROS = { transfer_state = 12 set_capital = { state = 12 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -693,6 +727,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_ruk }
 			original_tag = GER
 			NOT = { country_exists = RUK }
 			NOT = { 202 = { is_core_of = ROOT } }
@@ -704,13 +739,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 110
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_ruk value = 1 days = 30 }
 				202 = { add_core_of = RUK }
 				RUK = { transfer_state = 202 set_capital = { state = 202 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -747,6 +782,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rmo }
 			original_tag = GER
 			NOT = { country_exists = RMO }
 			NOT = { country_exists = MSC }
@@ -759,13 +795,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 85
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rmo value = 1 days = 30 }
 				219 = { add_core_of = RMO }
 				RMO = { transfer_state = 219 set_capital = { state = 219 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -802,6 +838,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_konr }
 			original_tag = GER
 			NOT = { country_exists = MSC }
 			NOT = { country_exists = RMO }
@@ -814,10 +851,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_konr value = 1 days = 30 }
 				219 = { add_core_of = MSC }
 				MSC = { transfer_state = 219 set_capital = { state = 219 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -855,6 +892,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rka }
 			original_tag = GER
 			NOT = { country_exists = RKA }
 			NOT = { 229 = { is_core_of = ROOT } }
@@ -866,13 +904,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 80
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rka value = 1 days = 30 }
 				229 = { add_core_of = RKA }
 				RKA = { transfer_state = 229 set_capital = { state = 229 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -909,6 +947,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rtu }
 			original_tag = GER
 			NOT = { country_exists = RTU }
 			NOT = { 405 = { is_core_of = ROOT } }
@@ -920,7 +959,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -928,6 +966,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rtu value = 1 days = 30 }
 				405 = { add_core_of = RTU }
 				RTU = { transfer_state = 405 set_capital = { state = 405 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -964,6 +1003,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rur }
 			original_tag = GER
 			NOT = { country_exists = RUR }
 			NOT = { 653 = { is_core_of = ROOT } }
@@ -975,7 +1015,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 60
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -983,6 +1022,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rur value = 1 days = 30 }
 				653 = { add_core_of = RUR }
 				RUR = { transfer_state = 653 set_capital = { state = 653 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1019,6 +1059,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rsb }
 			original_tag = GER
 			NOT = { country_exists = RSB }
 			NOT = { 570 = { is_core_of = ROOT } }
@@ -1030,7 +1071,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1038,6 +1078,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rsb value = 1 days = 30 }
 				570 = { add_core_of = RSB }
 				RSB = { transfer_state = 570 set_capital = { state = 570 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1074,6 +1115,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_dkb }
 			original_tag = GER
 			NOT = { country_exists = DKB }
 			NOT = { 218 = { is_core_of = ROOT } }
@@ -1085,10 +1127,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_dkb value = 1 days = 30 }
 				218 = { add_core_of = DKB }
 				DKB = { transfer_state = 218 set_capital = { state = 218 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1126,6 +1168,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_tat }
 			original_tag = GER
 			NOT = { country_exists = TAT }
 			NOT = { 249 = { is_core_of = ROOT } }
@@ -1137,10 +1180,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_tat value = 1 days = 30 }
 				249 = { add_core_of = TAT }
 				TAT = { transfer_state = 249 set_capital = { state = 249 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1178,6 +1221,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rbr }
 			original_tag = GER
 			NOT = { country_exists = RBR }
 			NOT = { 126 = { is_core_of = ROOT } }
@@ -1189,7 +1233,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 85
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1197,6 +1240,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rbr value = 1 days = 30 }
 				126 = { add_core_of = RBR }
 				RBR = { transfer_state = 126 set_capital = { state = 126 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1233,6 +1277,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_sco }
 			original_tag = GER
 			NOT = { country_exists = SCO }
 			NOT = { 121 = { is_core_of = ROOT } }
@@ -1244,10 +1289,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_sco value = 1 days = 30 }
 				121 = { add_core_of = SCO }
 				SCO = { transfer_state = 121 set_capital = { state = 121 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1285,6 +1330,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rib }
 			original_tag = GER
 			NOT = { country_exists = RIB }
 			NOT = { 41 = { is_core_of = ROOT } }
@@ -1296,7 +1342,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1304,6 +1349,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rib value = 1 days = 30 }
 				41 = { add_core_of = RIB }
 				RIB = { transfer_state = 41 set_capital = { state = 41 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1340,6 +1386,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rbl }
 			original_tag = GER
 			NOT = { country_exists = RBL }
 			NOT = { country_exists = IGR }
@@ -1352,7 +1399,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1360,6 +1406,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rbl value = 1 days = 30 }
 				47 = { add_core_of = RBL }
 				RBL = { transfer_state = 47 set_capital = { state = 47 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1396,6 +1443,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_ser }
 			original_tag = GER
 			NOT = { country_exists = SER }
 			NOT = { 107 = { is_core_of = ROOT } }
@@ -1407,13 +1455,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 85
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_ser value = 1 days = 30 }
 				107 = { add_core_of = SER }
 				SER = { transfer_state = 107 set_capital = { state = 107 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1451,6 +1499,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_cro }
 			original_tag = GER
 			NOT = { country_exists = CRO }
 			NOT = { 109 = { is_core_of = ROOT } }
@@ -1462,13 +1511,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 85
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_cro value = 1 days = 30 }
 				109 = { add_core_of = CRO }
 				CRO = { transfer_state = 109 set_capital = { state = 109 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1506,6 +1555,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_lom }
 			original_tag = GER
 			NOT = { country_exists = LOM }
 			NOT = { 159 = { is_core_of = ROOT } }
@@ -1517,7 +1567,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1525,6 +1574,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_lom value = 1 days = 30 }
 				159 = { add_core_of = LOM }
 				LOM = { transfer_state = 159 set_capital = { state = 159 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1562,6 +1612,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_vnc }
 			original_tag = GER
 			NOT = { country_exists = VNC }
 			NOT = { 160 = { is_core_of = ROOT } }
@@ -1573,7 +1624,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1581,6 +1631,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_vnc value = 1 days = 30 }
 				160 = { add_core_of = VNC }
 				VNC = { transfer_state = 160 set_capital = { state = 160 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1618,6 +1669,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rme }
 			original_tag = GER
 			NOT = { country_exists = RME }
 			NOT = { country_exists = ILV }
@@ -1630,7 +1682,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1638,6 +1689,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rme value = 1 days = 30 }
 				291 = { add_core_of = RME }
 				RME = { transfer_state = 291 set_capital = { state = 291 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1674,6 +1726,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_tur }
 			original_tag = GER
 			NOT = { TUR = { is_subject_of = ROOT } }
 			NOT = { 49 = { is_core_of = ROOT } }
@@ -1686,7 +1739,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1694,6 +1746,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_tur value = 1 days = 30 }
 				49 = { add_core_of = TUR }
 				TUR = { transfer_state = 49 set_capital = { state = 49 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1731,6 +1784,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_per }
 			original_tag = GER
 			NOT = { PER = { is_subject_of = ROOT } }
 			NOT = { 266 = { is_core_of = ROOT } }
@@ -1743,7 +1797,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1751,6 +1804,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_per value = 1 days = 30 }
 				266 = { add_core_of = PER }
 				PER = { transfer_state = 266 set_capital = { state = 266 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1788,6 +1842,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rnf }
 			original_tag = GER
 			NOT = { country_exists = RNF }
 			NOT = { country_exists = IAF }
@@ -1800,7 +1855,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1808,6 +1862,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rnf value = 1 days = 30 }
 				459 = { add_core_of = RNF }
 				RNF = { transfer_state = 459 set_capital = { state = 459 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1844,6 +1899,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rwf }
 			original_tag = GER
 			NOT = { country_exists = RWF }
 			NOT = { 272 = { is_core_of = ROOT } }
@@ -1855,7 +1911,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1863,6 +1918,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rwf value = 1 days = 30 }
 				272 = { add_core_of = RWF }
 				RWF = { transfer_state = 272 set_capital = { state = 272 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1899,6 +1955,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rza }
 			original_tag = GER
 			NOT = { country_exists = RZA }
 			NOT = { 295 = { is_core_of = ROOT } }
@@ -1910,7 +1967,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1918,6 +1974,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rza value = 1 days = 30 }
 				295 = { add_core_of = RZA }
 				RZA = { transfer_state = 295 set_capital = { state = 295 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -1954,6 +2011,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rof }
 			original_tag = GER
 			NOT = { country_exists = ROF }
 			NOT = { 546 = { is_core_of = ROOT } }
@@ -1965,7 +2023,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 60
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -1973,6 +2030,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rof value = 1 days = 30 }
 				546 = { add_core_of = ROF }
 				ROF = { transfer_state = 546 set_capital = { state = 546 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2009,6 +2067,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rsw }
 			original_tag = GER
 			NOT = { country_exists = RSW }
 			NOT = { 541 = { is_core_of = ROOT } }
@@ -2020,7 +2079,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2028,6 +2086,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rsw value = 1 days = 30 }
 				541 = { add_core_of = RSW }
 				RSW = { transfer_state = 541 set_capital = { state = 541 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2064,6 +2123,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_saf }
 			original_tag = GER
 			NOT = { SAF = { is_subject_of = ROOT } }
 			NOT = { 275 = { is_core_of = ROOT } }
@@ -2076,7 +2136,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2084,6 +2143,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_saf value = 1 days = 30 }
 				275 = { add_core_of = SAF }
 				SAF = { transfer_state = 275 set_capital = { state = 275 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2121,6 +2181,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_indien }
 			original_tag = GER
 			NOT = { RAJ = { is_subject_of = ROOT } }
 			NOT = { country_exists = AHD }
@@ -2134,7 +2195,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2142,6 +2202,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_indien value = 1 days = 30 }
 				439 = { add_core_of = RAJ }
 				RAJ = { transfer_state = 439 set_capital = { state = 439 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2179,6 +2240,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_ostindien }
 			original_tag = GER
 			NOT = { INS = { is_subject_of = ROOT } }
 			NOT = { country_exists = JMA }
@@ -2192,7 +2254,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2200,6 +2261,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_ostindien value = 1 days = 30 }
 				335 = { add_core_of = INS }
 				INS = { transfer_state = 335 set_capital = { state = 335 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2237,6 +2299,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_australien }
 			original_tag = GER
 			NOT = { AST = { is_subject_of = ROOT } }
 			NOT = { country_exists = JAU }
@@ -2250,7 +2313,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2258,6 +2320,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_australien value = 1 days = 30 }
 				285 = { add_core_of = AST }
 				AST = { transfer_state = 285 set_capital = { state = 285 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2295,6 +2358,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_ostasien }
 			original_tag = GER
 			NOT = { CHI = { is_subject_of = ROOT } }
 			NOT = { country_exists = WJW }
@@ -2308,7 +2372,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 40
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2316,6 +2379,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_ostasien value = 1 days = 30 }
 				613 = { add_core_of = CHI }
 				CHI = { transfer_state = 613 set_capital = { state = 613 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2353,6 +2417,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_rna }
 			original_tag = GER
 			NOT = { country_exists = RNA }
 			NOT = { 358 = { is_core_of = ROOT } }
@@ -2364,7 +2429,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2372,6 +2436,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_rna value = 1 days = 30 }
 				358 = { add_core_of = RNA }
 				RNA = { transfer_state = 358 set_capital = { state = 358 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2408,6 +2473,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_csa }
 			original_tag = GER
 			NOT = { country_exists = CSA }
 			NOT = { 365 = { is_core_of = ROOT } }
@@ -2419,10 +2485,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_csa value = 1 days = 30 }
 				365 = { add_core_of = CSA }
 				CSA = { transfer_state = 365 set_capital = { state = 365 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2460,6 +2526,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_canada }
 			original_tag = GER
 			NOT = { CAN = { is_subject_of = ROOT } }
 			NOT = { 276 = { is_core_of = ROOT } }
@@ -2472,7 +2539,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2480,6 +2546,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_canada value = 1 days = 30 }
 				276 = { add_core_of = CAN }
 				CAN = { transfer_state = 276 set_capital = { state = 276 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2517,6 +2584,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_mexico }
 			original_tag = GER
 			NOT = { MEX = { is_subject_of = ROOT } }
 			NOT = { 277 = { is_core_of = ROOT } }
@@ -2529,7 +2597,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2537,6 +2604,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_mexico value = 1 days = 30 }
 				277 = { add_core_of = MEX }
 				MEX = { transfer_state = 277 set_capital = { state = 277 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2574,6 +2642,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = GER }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_GER_brazil }
 			original_tag = GER
 			NOT = { BRA = { is_subject_of = ROOT } }
 			NOT = { 500 = { is_core_of = ROOT } }
@@ -2586,7 +2655,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2594,6 +2662,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_GER_brazil value = 1 days = 30 }
 				500 = { add_core_of = BRA }
 				BRA = { transfer_state = 500 set_capital = { state = 500 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2631,6 +2700,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_iaf }
 			original_tag = ITA
 			NOT = { country_exists = IAF }
 			NOT = { country_exists = RNF }
@@ -2643,7 +2713,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2651,6 +2720,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_iaf value = 1 days = 30 }
 				459 = { add_core_of = IAF }
 				IAF = { transfer_state = 459 set_capital = { state = 459 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2687,6 +2757,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_idm }
 			original_tag = ITA
 			NOT = { country_exists = IDM }
 			NOT = { 103 = { is_core_of = ROOT } }
@@ -2698,13 +2769,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 85
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_idm value = 1 days = 30 }
 				103 = { add_core_of = IDM }
 				IDM = { transfer_state = 103 set_capital = { state = 103 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2741,6 +2812,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_igr }
 			original_tag = ITA
 			NOT = { country_exists = IGR }
 			NOT = { country_exists = RBL }
@@ -2753,13 +2825,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 85
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_igr value = 1 days = 30 }
 				47 = { add_core_of = IGR }
 				IGR = { transfer_state = 47 set_capital = { state = 47 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2796,6 +2868,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_epi }
 			original_tag = ITA
 			NOT = { country_exists = EPI }
 			NOT = { 185 = { is_core_of = ROOT } }
@@ -2807,10 +2880,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_epi value = 1 days = 30 }
 				185 = { add_core_of = EPI }
 				EPI = { transfer_state = 185 set_capital = { state = 185 } set_country_flag = DHGE_v401_axis_puppet }
 				set_autonomy = { target = EPI autonomy_state = DHGE_AUTONOMY_Italian_Governatorato }
@@ -2837,6 +2910,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_mnt }
 			original_tag = ITA
 			NOT = { country_exists = MNT }
 			NOT = { 105 = { is_core_of = ROOT } }
@@ -2848,13 +2922,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_mnt value = 1 days = 30 }
 				105 = { add_core_of = MNT }
 				MNT = { transfer_state = 105 set_capital = { state = 105 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2892,6 +2966,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_ilv }
 			original_tag = ITA
 			NOT = { country_exists = ILV }
 			NOT = { country_exists = RME }
@@ -2904,7 +2979,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2912,6 +2986,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_ilv value = 1 days = 30 }
 				554 = { add_core_of = ILV }
 				ILV = { transfer_state = 554 set_capital = { state = 554 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -2948,6 +3023,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_gallia }
 			original_tag = ITA
 			NOT = { country_exists = OCC }
 			NOT = { 21 = { is_core_of = ROOT } }
@@ -2959,7 +3035,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -2967,6 +3042,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_gallia value = 1 days = 30 }
 				21 = { add_core_of = OCC }
 				OCC = { transfer_state = 21 set_capital = { state = 21 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3004,6 +3080,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_france }
 			original_tag = ITA
 			NOT = { FRA = { is_subject_of = ROOT } }
 			NOT = { country_exists = MBF }
@@ -3018,7 +3095,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3026,6 +3102,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_france value = 1 days = 30 }
 				16 = { add_core_of = FRA }
 				FRA = { transfer_state = 16 set_capital = { state = 16 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3063,6 +3140,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_britain }
 			original_tag = ITA
 			NOT = { ENG = { is_subject_of = ROOT } }
 			NOT = { country_exists = RBR }
@@ -3076,7 +3154,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 60
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3084,6 +3161,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_britain value = 1 days = 30 }
 				126 = { add_core_of = ENG }
 				ENG = { transfer_state = 126 set_capital = { state = 126 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3121,6 +3199,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_hispania }
 			original_tag = ITA
 			NOT = { SPA = { is_subject_of = ROOT } }
 			NOT = { country_exists = RIB }
@@ -3134,7 +3213,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3142,6 +3220,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_hispania value = 1 days = 30 }
 				41 = { add_core_of = SPA }
 				SPA = { transfer_state = 41 set_capital = { state = 41 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3179,6 +3258,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_helvetia }
 			original_tag = ITA
 			NOT = { country_exists = SUI }
 			NOT = { 3 = { is_core_of = ROOT } }
@@ -3190,7 +3270,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3198,6 +3277,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_helvetia value = 1 days = 30 }
 				3 = { add_core_of = SUI }
 				SUI = { transfer_state = 3 set_capital = { state = 3 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3235,6 +3315,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_egypt }
 			original_tag = ITA
 			NOT = { EGY = { is_subject_of = ROOT } }
 			NOT = { 446 = { is_core_of = ROOT } }
@@ -3247,7 +3328,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3255,6 +3335,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_egypt value = 1 days = 30 }
 				446 = { add_core_of = EGY }
 				EGY = { transfer_state = 446 set_capital = { state = 446 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3292,6 +3373,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_sudan }
 			original_tag = ITA
 			NOT = { SUD = { is_subject_of = ROOT } }
 			NOT = { 551 = { is_core_of = ROOT } }
@@ -3304,7 +3386,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3312,6 +3393,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_sudan value = 1 days = 30 }
 				551 = { add_core_of = SUD }
 				SUD = { transfer_state = 551 set_capital = { state = 551 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3349,6 +3431,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_anatolia }
 			original_tag = ITA
 			NOT = { TUR = { is_subject_of = ROOT } }
 			NOT = { 49 = { is_core_of = ROOT } }
@@ -3361,7 +3444,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3369,6 +3451,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_anatolia value = 1 days = 30 }
 				49 = { add_core_of = TUR }
 				TUR = { transfer_state = 49 set_capital = { state = 49 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3406,6 +3489,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_mesopotamia }
 			original_tag = ITA
 			NOT = { IRQ = { is_subject_of = ROOT } }
 			NOT = { country_exists = RME }
@@ -3419,7 +3503,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3427,6 +3510,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_mesopotamia value = 1 days = 30 }
 				291 = { add_core_of = IRQ }
 				IRQ = { transfer_state = 291 set_capital = { state = 291 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3464,6 +3548,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_caucasus }
 			original_tag = ITA
 			NOT = { country_exists = GEO }
 			NOT = { country_exists = RKA }
@@ -3476,7 +3561,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3484,6 +3568,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_caucasus value = 1 days = 30 }
 				231 = { add_core_of = GEO }
 				GEO = { transfer_state = 231 set_capital = { state = 231 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3521,6 +3606,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_india }
 			original_tag = ITA
 			NOT = { RAJ = { is_subject_of = ROOT } }
 			NOT = { country_exists = AHD }
@@ -3534,7 +3620,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3542,6 +3627,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_india value = 1 days = 30 }
 				439 = { add_core_of = RAJ }
 				RAJ = { transfer_state = 439 set_capital = { state = 439 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3579,6 +3665,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ITA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_argentina }
 			original_tag = ITA
 			NOT = { ARG = { is_subject_of = ROOT } }
 			NOT = { 278 = { is_core_of = ROOT } }
@@ -3591,7 +3678,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -3599,6 +3685,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_argentina value = 1 days = 30 }
 				278 = { add_core_of = ARG }
 				ARG = { transfer_state = 278 set_capital = { state = 278 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3637,37 +3724,46 @@ DHGE_v401_axis_puppets_cat = {
 		allowed = { original_tag = JAP }
 		visible = {
 			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_wjw }
 			NOT = { country_exists = WJW }
-			NOT = { 613 = { is_core_of = ROOT } }
-			OR = { 613 = { is_controlled_by = ROOT } 613 = { is_owned_by = ROOT } }
+			OR = { 613 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 868 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 620 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 596 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 598 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 592 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } }
 		}
 		available = {
 			is_subject = no
-			OR = { 613 = { is_controlled_by = ROOT } 613 = { is_owned_by = ROOT } }
+			OR = { 613 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 868 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 620 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 596 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 598 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } 592 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } }
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
-			factor = 65
+			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
-				613 = { add_core_of = WJW }
-				WJW = { transfer_state = 613 set_capital = { state = 613 } set_country_flag = DHGE_v401_axis_puppet }
+				set_country_flag = { flag = DHGE_v403_cd_JAP_wjw value = 1 days = 30 }
+				# Absorb precursor collaborationist committees (historical 1940 Return to Capital) while keeping NCG/MEN/MAN
+				613 = { if = { limit = { owner = { is_subject_of = ROOT NOT = { tag = WJW } NOT = { tag = NCG } NOT = { tag = MAN } NOT = { tag = MEN } } } add_core_of = WJW WJW = { transfer_state = 613 set_capital = { state = 613 } } } }
+				if = { limit = { 613 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } } 613 = { add_core_of = WJW } WJW = { transfer_state = 613 set_capital = { state = 613 } } }
+				else_if = { limit = { 868 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } } 868 = { add_core_of = WJW } WJW = { transfer_state = 868 set_capital = { state = 868 } } }
+				else_if = { limit = { 620 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } } 620 = { add_core_of = WJW } WJW = { transfer_state = 620 set_capital = { state = 620 } } }
+				else_if = { limit = { 596 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } } 596 = { add_core_of = WJW } WJW = { transfer_state = 596 set_capital = { state = 596 } } }
+				else_if = { limit = { 598 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } } 598 = { add_core_of = WJW } WJW = { transfer_state = 598 set_capital = { state = 598 } } }
+				else_if = { limit = { 592 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT controller = { is_subject_of = ROOT } owner = { is_subject_of = ROOT } } } } 592 = { add_core_of = WJW } WJW = { transfer_state = 592 set_capital = { state = 592 } } }
+				WJW = { set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
 					limit = {
-						NOT = { state = 613 }
 						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = WJW }
 						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
-						OR = { state = 598 state = 596 state = 868 state = 620 state = 592 }
+						NOT = { state = 524 state = 745 state = 1526 state = 326 state = 1036 state = 729 state = 728 state = 1250 state = 1599 state = 869 state = 1334 }
+						NOT = { is_core_of = MAN is_core_of = MEN is_core_of = NCG }
+						OR = { state = 613 state = 868 state = 598 state = 596 state = 595 state = 600 state = 602 state = 606 state = 620 state = 749 state = 750 state = 1002 state = 1472 state = 1482 state = 1620 state = 1621 state = 1622 state = 1768 state = 1769 state = 1770 state = 591 state = 592 state = 593 state = 832 state = 1094 state = 1516 is_core_of = HNN is_core_of = FUJ }
 					}
 					add_claim_by = WJW
 					if = { limit = { is_owned_by = ROOT } transfer_state_to = WJW }
 					else = { add_contested_owner = WJW set_state_controller_to = WJW }
 				}
-				set_autonomy = { target = WJW autonomy_state = DHGE_AUTONOMY_Collaborator_State }
+				set_autonomy = { target = WJW autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
 				WJW = {
 					set_politics = { ruling_party = authoritarian elections_allowed = no }
 					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
@@ -3680,6 +3776,13 @@ DHGE_v401_axis_puppets_cat = {
 					give_military_access = WJW
 					WJW = { give_military_access = PREV }
 				}
+				WJW = { set_cosmetic_tag = RNG }
+				if = { limit = { NAC = { exists = yes is_subject_of = ROOT } } WJW = { annex_country = { target = NAC transfer_troops = yes } } }
+				if = { limit = { NRG = { exists = yes is_subject_of = ROOT } } WJW = { annex_country = { target = NRG transfer_troops = yes } } }
+				if = { limit = { SDG = { exists = yes is_subject_of = ROOT } } WJW = { annex_country = { target = SDG transfer_troops = yes } } }
+				if = { limit = { NSG = { exists = yes is_subject_of = ROOT } } WJW = { annex_country = { target = NSG transfer_troops = yes } } }
+				if = { limit = { SCG = { exists = yes is_subject_of = ROOT } } WJW = { annex_country = { target = SCG transfer_troops = yes } } }
+				WJW = { if = { limit = { controls_state = 613 } set_capital = { state = 613 } } inherit_technology = CHI }
 				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=WJW slug=wjw cap=613 autonomy=DHGE_AUTONOMY_Collaborator_State date=[GetDateText]"
 			}
 			custom_effect_tooltip = DHGE_v401_rel_JAP_wjw_tt
@@ -3691,38 +3794,43 @@ DHGE_v401_axis_puppets_cat = {
 		allowed = { original_tag = JAP }
 		visible = {
 			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_ncg }
 			NOT = { country_exists = NCG }
-			NOT = { country_exists = WJW }
-			NOT = { 608 = { is_core_of = ROOT } }
-			OR = { 608 = { is_controlled_by = ROOT } 608 = { is_owned_by = ROOT } }
+			OR = { 608 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 614 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 597 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 615 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 607 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1559 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		available = {
 			is_subject = no
-			OR = { 608 = { is_controlled_by = ROOT } 608 = { is_owned_by = ROOT } }
+			OR = { 608 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 614 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 597 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 615 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 607 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1559 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
-			factor = 65
+			factor = 85
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
-				608 = { add_core_of = NCG }
-				NCG = { transfer_state = 608 set_capital = { state = 608 } set_country_flag = DHGE_v401_axis_puppet }
+				set_country_flag = { flag = DHGE_v403_cd_JAP_ncg value = 1 days = 30 }
+				if = { limit = { 608 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 608 = { add_core_of = NCG } NCG = { transfer_state = 608 set_capital = { state = 608 } } }
+				else_if = { limit = { 614 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 614 = { add_core_of = NCG } NCG = { transfer_state = 614 set_capital = { state = 614 } } }
+				else_if = { limit = { 597 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 597 = { add_core_of = NCG } NCG = { transfer_state = 597 set_capital = { state = 597 } } }
+				else_if = { limit = { 615 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 615 = { add_core_of = NCG } NCG = { transfer_state = 615 set_capital = { state = 615 } } }
+				else_if = { limit = { 607 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 607 = { add_core_of = NCG } NCG = { transfer_state = 607 set_capital = { state = 607 } } }
+				else_if = { limit = { 1559 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1559 = { add_core_of = NCG } NCG = { transfer_state = 1559 set_capital = { state = 1559 } } }
+				NCG = { set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
 					limit = {
-						NOT = { state = 608 }
 						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = NCG }
 						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
-						OR = { state = 609 state = 614 state = 597 state = 615 }
+						NOT = { is_core_of = MAN is_core_of = MEN }
+						OR = { state = 608 state = 609 state = 614 state = 1559 state = 597 state = 743 state = 1034 state = 1446 state = 615 state = 905 state = 1541 state = 607 }
 					}
 					add_claim_by = NCG
 					if = { limit = { is_owned_by = ROOT } transfer_state_to = NCG }
 					else = { add_contested_owner = NCG set_state_controller_to = NCG }
 				}
-				set_autonomy = { target = NCG autonomy_state = DHGE_AUTONOMY_Collaborator_State }
+				set_autonomy = { target = NCG autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
 				NCG = {
 					set_politics = { ruling_party = authoritarian elections_allowed = no }
 					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
@@ -3745,6 +3853,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_phc }
 			original_tag = JAP
 			NOT = { country_exists = PHC }
 			NOT = { 327 = { is_core_of = ROOT } }
@@ -3756,13 +3865,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_phc value = 1 days = 30 }
 				327 = { add_core_of = PHC }
 				PHC = { transfer_state = 327 set_capital = { state = 327 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3799,6 +3908,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_brc }
 			original_tag = JAP
 			NOT = { country_exists = BRC }
 			NOT = { 288 = { is_core_of = ROOT } }
@@ -3810,13 +3920,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_brc value = 1 days = 30 }
 				288 = { add_core_of = BRC }
 				BRC = { transfer_state = 288 set_capital = { state = 288 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -3854,37 +3964,53 @@ DHGE_v401_axis_puppets_cat = {
 		allowed = { original_tag = JAP }
 		visible = {
 			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_jma }
 			NOT = { country_exists = JMA }
-			NOT = { 672 = { is_core_of = ROOT } }
-			OR = { 672 = { is_controlled_by = ROOT } 672 = { is_owned_by = ROOT } }
+			OR = { 336 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 672 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1004 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1006 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1007 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1009 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1011 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1319 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1571 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1297 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1298 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1299 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1611 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1612 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1613 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 999 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1602 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		available = {
 			is_subject = no
-			OR = { 672 = { is_controlled_by = ROOT } 672 = { is_owned_by = ROOT } }
+			OR = { 336 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 672 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1004 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1006 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1007 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1009 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1011 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1319 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1571 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1297 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1298 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1299 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1611 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1612 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1613 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 999 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1602 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
-			factor = 80
+			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
-				672 = { add_core_of = JMA }
-				JMA = { transfer_state = 672 set_capital = { state = 672 } set_country_flag = DHGE_v401_axis_puppet }
+				set_country_flag = { flag = DHGE_v403_cd_JAP_jma value = 1 days = 30 }
+				if = { limit = { 336 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 336 = { add_core_of = JMA } JMA = { transfer_state = 336 set_capital = { state = 336 } } }
+				else_if = { limit = { 672 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 672 = { add_core_of = JMA } JMA = { transfer_state = 672 set_capital = { state = 672 } } }
+				else_if = { limit = { 1004 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1004 = { add_core_of = JMA } JMA = { transfer_state = 1004 set_capital = { state = 1004 } } }
+				else_if = { limit = { 1006 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1006 = { add_core_of = JMA } JMA = { transfer_state = 1006 set_capital = { state = 1006 } } }
+				else_if = { limit = { 1007 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1007 = { add_core_of = JMA } JMA = { transfer_state = 1007 set_capital = { state = 1007 } } }
+				else_if = { limit = { 1009 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1009 = { add_core_of = JMA } JMA = { transfer_state = 1009 set_capital = { state = 1009 } } }
+				else_if = { limit = { 1011 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1011 = { add_core_of = JMA } JMA = { transfer_state = 1011 set_capital = { state = 1011 } } }
+				else_if = { limit = { 1319 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1319 = { add_core_of = JMA } JMA = { transfer_state = 1319 set_capital = { state = 1319 } } }
+				else_if = { limit = { 1571 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1571 = { add_core_of = JMA } JMA = { transfer_state = 1571 set_capital = { state = 1571 } } }
+				else_if = { limit = { 1297 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1297 = { add_core_of = JMA } JMA = { transfer_state = 1297 set_capital = { state = 1297 } } }
+				else_if = { limit = { 1298 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1298 = { add_core_of = JMA } JMA = { transfer_state = 1298 set_capital = { state = 1298 } } }
+				else_if = { limit = { 1299 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1299 = { add_core_of = JMA } JMA = { transfer_state = 1299 set_capital = { state = 1299 } } }
+				else_if = { limit = { 1611 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1611 = { add_core_of = JMA } JMA = { transfer_state = 1611 set_capital = { state = 1611 } } }
+				else_if = { limit = { 1612 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1612 = { add_core_of = JMA } JMA = { transfer_state = 1612 set_capital = { state = 1612 } } }
+				else_if = { limit = { 1613 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1613 = { add_core_of = JMA } JMA = { transfer_state = 1613 set_capital = { state = 1613 } } }
+				else_if = { limit = { 999 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 999 = { add_core_of = JMA } JMA = { transfer_state = 999 set_capital = { state = 999 } } }
+				else_if = { limit = { 1602 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1602 = { add_core_of = JMA } JMA = { transfer_state = 1602 set_capital = { state = 1602 } } }
+				JMA = { set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
 					limit = {
-						NOT = { state = 672 }
 						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = JMA }
 						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
-						OR = { is_core_of = MAL state = 336 }
+						OR = { is_core_of = MAL state = 336 state = 672 state = 999 state = 1004 state = 1006 state = 1007 state = 1009 state = 1011 state = 1319 state = 1571 state = 1297 state = 1298 state = 1299 state = 1602 state = 1611 state = 1612 state = 1613 }
 					}
 					add_claim_by = JMA
 					if = { limit = { is_owned_by = ROOT } transfer_state_to = JMA }
 					else = { add_contested_owner = JMA set_state_controller_to = JMA }
 				}
-				set_autonomy = { target = JMA autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin }
+				set_autonomy = { target = JMA autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
 				JMA = {
 					set_politics = { ruling_party = fascist elections_allowed = no }
 					set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 }
@@ -3897,7 +4023,7 @@ DHGE_v401_axis_puppets_cat = {
 					give_military_access = JMA
 					JMA = { give_military_access = PREV }
 				}
-				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=JMA slug=jma cap=672 autonomy=DHGE_AUTONOMY_JAP_Military_Admin date=[GetDateText]"
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=JMA slug=jma cap=336 autonomy=DHGE_AUTONOMY_JAP_Military_Admin date=[GetDateText]"
 			}
 			custom_effect_tooltip = DHGE_v401_rel_JAP_jma_tt
 		}
@@ -3908,37 +4034,44 @@ DHGE_v401_axis_puppets_cat = {
 		allowed = { original_tag = JAP }
 		visible = {
 			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_jbo }
 			NOT = { country_exists = JBO }
-			NOT = { 333 = { is_core_of = ROOT } }
-			OR = { 333 = { is_controlled_by = ROOT } 333 = { is_owned_by = ROOT } }
+			OR = { 333 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 882 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 881 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 334 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1300 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1301 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1616 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1748 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		available = {
 			is_subject = no
-			OR = { 333 = { is_controlled_by = ROOT } 333 = { is_owned_by = ROOT } }
+			OR = { 333 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 882 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 881 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 334 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1300 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1301 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1616 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1748 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
-			factor = 80
+			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
-				333 = { add_core_of = JBO }
-				JBO = { transfer_state = 333 set_capital = { state = 333 } set_country_flag = DHGE_v401_axis_puppet }
+				set_country_flag = { flag = DHGE_v403_cd_JAP_jbo value = 1 days = 30 }
+				if = { limit = { 333 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 333 = { add_core_of = JBO } JBO = { transfer_state = 333 set_capital = { state = 333 } } }
+				else_if = { limit = { 882 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 882 = { add_core_of = JBO } JBO = { transfer_state = 882 set_capital = { state = 882 } } }
+				else_if = { limit = { 881 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 881 = { add_core_of = JBO } JBO = { transfer_state = 881 set_capital = { state = 881 } } }
+				else_if = { limit = { 334 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 334 = { add_core_of = JBO } JBO = { transfer_state = 334 set_capital = { state = 334 } } }
+				else_if = { limit = { 1300 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1300 = { add_core_of = JBO } JBO = { transfer_state = 1300 set_capital = { state = 1300 } } }
+				else_if = { limit = { 1301 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1301 = { add_core_of = JBO } JBO = { transfer_state = 1301 set_capital = { state = 1301 } } }
+				else_if = { limit = { 1616 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1616 = { add_core_of = JBO } JBO = { transfer_state = 1616 set_capital = { state = 1616 } } }
+				else_if = { limit = { 1748 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1748 = { add_core_of = JBO } JBO = { transfer_state = 1748 set_capital = { state = 1748 } } }
+				JBO = { set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
 					limit = {
-						NOT = { state = 333 }
 						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = JBO }
 						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
-						OR = { is_core_of = BNB is_core_of = SWK is_core_of = BRU }
+						OR = { is_core_of = BNB is_core_of = SWK is_core_of = BRU state = 333 state = 334 state = 881 state = 882 state = 1300 state = 1301 state = 1616 state = 1748 }
 					}
 					add_claim_by = JBO
 					if = { limit = { is_owned_by = ROOT } transfer_state_to = JBO }
 					else = { add_contested_owner = JBO set_state_controller_to = JBO }
 				}
-				set_autonomy = { target = JBO autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin }
+				set_autonomy = { target = JBO autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
 				JBO = {
 					set_politics = { ruling_party = fascist elections_allowed = no }
 					set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 }
@@ -3962,38 +4095,43 @@ DHGE_v401_axis_puppets_cat = {
 		allowed = { original_tag = JAP }
 		visible = {
 			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_jng }
 			NOT = { country_exists = JNG }
-			NOT = { 523 = { is_core_of = ROOT } }
-			OR = { 523 = { is_controlled_by = ROOT } 523 = { is_owned_by = ROOT } }
+			OR = { 523 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 669 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1290 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1608 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 737 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 738 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		available = {
 			is_subject = no
-			OR = { 523 = { is_controlled_by = ROOT } 523 = { is_owned_by = ROOT } }
+			OR = { 523 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 669 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1290 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1608 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 737 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 738 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
-			factor = 70
+			factor = 80
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = HISTORICAL_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
-				523 = { add_core_of = JNG }
-				JNG = { transfer_state = 523 set_capital = { state = 523 } set_country_flag = DHGE_v401_axis_puppet }
+				set_country_flag = { flag = DHGE_v403_cd_JAP_jng value = 1 days = 30 }
+				if = { limit = { 523 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 523 = { add_core_of = JNG } JNG = { transfer_state = 523 set_capital = { state = 523 } } }
+				else_if = { limit = { 669 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 669 = { add_core_of = JNG } JNG = { transfer_state = 669 set_capital = { state = 669 } } }
+				else_if = { limit = { 1290 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1290 = { add_core_of = JNG } JNG = { transfer_state = 1290 set_capital = { state = 1290 } } }
+				else_if = { limit = { 1608 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1608 = { add_core_of = JNG } JNG = { transfer_state = 1608 set_capital = { state = 1608 } } }
+				else_if = { limit = { 737 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 737 = { add_core_of = JNG } JNG = { transfer_state = 737 set_capital = { state = 737 } } }
+				else_if = { limit = { 738 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 738 = { add_core_of = JNG } JNG = { transfer_state = 738 set_capital = { state = 738 } } }
+				JNG = { set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
 					limit = {
-						NOT = { state = 523 }
 						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = JNG }
 						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
-						OR = { state = 669 state = 737 }
+						OR = { state = 523 state = 669 state = 1290 state = 1608 state = 737 state = 738 }
 					}
 					add_claim_by = JNG
 					if = { limit = { is_owned_by = ROOT } transfer_state_to = JNG }
 					else = { add_contested_owner = JNG set_state_controller_to = JNG }
 				}
-				set_autonomy = { target = JNG autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin }
+				set_autonomy = { target = JNG autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
 				JNG = {
 					set_politics = { ruling_party = fascist elections_allowed = no }
 					set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 }
@@ -4016,6 +4154,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_jau }
 			original_tag = JAP
 			NOT = { country_exists = JAU }
 			NOT = { 285 = { is_core_of = ROOT } }
@@ -4027,7 +4166,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4035,6 +4173,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_jau value = 1 days = 30 }
 				285 = { add_core_of = JAU }
 				JAU = { transfer_state = 285 set_capital = { state = 285 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4071,6 +4210,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_jpc }
 			original_tag = JAP
 			NOT = { country_exists = JPC }
 			NOT = { 646 = { is_core_of = ROOT } }
@@ -4082,10 +4222,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_jpc value = 1 days = 30 }
 				646 = { add_core_of = JPC }
 				JPC = { transfer_state = 646 set_capital = { state = 646 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4123,26 +4263,38 @@ DHGE_v401_axis_puppets_cat = {
 		allowed = { original_tag = JAP }
 		visible = {
 			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_hkg }
 			NOT = { country_exists = HKG }
-			NOT = { 326 = { is_core_of = ROOT } }
-			OR = { 326 = { is_controlled_by = ROOT } 326 = { is_owned_by = ROOT } }
+			OR = { 326 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1036 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		available = {
 			is_subject = no
-			OR = { 326 = { is_controlled_by = ROOT } 326 = { is_owned_by = ROOT } }
+			OR = { 326 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1036 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
-			factor = 60
+			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
-				326 = { add_core_of = HKG }
-				HKG = { transfer_state = 326 set_capital = { state = 326 } set_country_flag = DHGE_v401_axis_puppet }
-				set_autonomy = { target = HKG autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin }
+				set_country_flag = { flag = DHGE_v403_cd_JAP_hkg value = 1 days = 30 }
+				if = { limit = { 326 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 326 = { add_core_of = HKG } HKG = { transfer_state = 326 set_capital = { state = 326 } } }
+				else_if = { limit = { 1036 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1036 = { add_core_of = HKG } HKG = { transfer_state = 1036 set_capital = { state = 1036 } } }
+				HKG = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = HKG }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { state = 326 state = 1036 }
+					}
+					add_claim_by = HKG
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = HKG }
+					else = { add_contested_owner = HKG set_state_controller_to = HKG }
+				}
+				set_autonomy = { target = HKG autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
 				HKG = {
 					set_politics = { ruling_party = fascist elections_allowed = no }
 					set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 }
@@ -4155,7 +4307,6 @@ DHGE_v401_axis_puppets_cat = {
 					give_military_access = HKG
 					HKG = { give_military_access = PREV }
 				}
-				HKG = { set_cosmetic_tag = DHGE_JAP_HKG }
 				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=HKG slug=hkg cap=326 autonomy=DHGE_AUTONOMY_JAP_Military_Admin date=[GetDateText]"
 			}
 			custom_effect_tooltip = DHGE_v401_rel_JAP_hkg_tt
@@ -4166,6 +4317,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_ryu }
 			original_tag = JAP
 			NOT = { country_exists = RYU }
 			OR = { 526 = { is_controlled_by = ROOT } 526 = { is_owned_by = ROOT } }
@@ -4176,10 +4328,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_ryu value = 1 days = 30 }
 				526 = { add_core_of = RYU }
 				RYU = { transfer_state = 526 set_capital = { state = 526 } set_country_flag = DHGE_v401_axis_puppet }
 				set_autonomy = { target = RYU autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm }
@@ -4206,39 +4358,53 @@ DHGE_v401_axis_puppets_cat = {
 		allowed = { original_tag = JAP }
 		visible = {
 			original_tag = JAP
-			NOT = { INS = { is_subject_of = ROOT } }
-			NOT = { 335 = { is_core_of = ROOT } }
-			OR = { 335 = { is_controlled_by = ROOT } 335 = { is_owned_by = ROOT } }
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_ins }
+			NOT = { country_exists = INS }
+			OR = { 335 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1294 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1295 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1296 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1614 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1615 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1293 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 673 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1292 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 668 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 667 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1291 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1219 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1600 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1607 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 883 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		available = {
 			is_subject = no
-			NOT = { country_exists = INS }
-			OR = { 335 = { is_controlled_by = ROOT } 335 = { is_owned_by = ROOT } }
+			OR = { 335 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1294 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1295 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1296 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1614 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1615 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1293 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 673 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1292 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 668 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 667 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1291 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1219 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1600 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1607 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 883 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
-			factor = 65
+			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
-			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = HISTORICAL_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
-				335 = { add_core_of = INS }
-				INS = { transfer_state = 335 set_capital = { state = 335 } set_country_flag = DHGE_v401_axis_puppet }
+				set_country_flag = { flag = DHGE_v403_cd_JAP_ins value = 1 days = 30 }
+				if = { limit = { 335 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 335 = { add_core_of = INS } INS = { transfer_state = 335 set_capital = { state = 335 } } }
+				else_if = { limit = { 1294 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1294 = { add_core_of = INS } INS = { transfer_state = 1294 set_capital = { state = 1294 } } }
+				else_if = { limit = { 1295 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1295 = { add_core_of = INS } INS = { transfer_state = 1295 set_capital = { state = 1295 } } }
+				else_if = { limit = { 1296 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1296 = { add_core_of = INS } INS = { transfer_state = 1296 set_capital = { state = 1296 } } }
+				else_if = { limit = { 1614 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1614 = { add_core_of = INS } INS = { transfer_state = 1614 set_capital = { state = 1614 } } }
+				else_if = { limit = { 1615 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1615 = { add_core_of = INS } INS = { transfer_state = 1615 set_capital = { state = 1615 } } }
+				else_if = { limit = { 1293 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1293 = { add_core_of = INS } INS = { transfer_state = 1293 set_capital = { state = 1293 } } }
+				else_if = { limit = { 673 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 673 = { add_core_of = INS } INS = { transfer_state = 673 set_capital = { state = 673 } } }
+				else_if = { limit = { 1292 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1292 = { add_core_of = INS } INS = { transfer_state = 1292 set_capital = { state = 1292 } } }
+				else_if = { limit = { 668 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 668 = { add_core_of = INS } INS = { transfer_state = 668 set_capital = { state = 668 } } }
+				else_if = { limit = { 667 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 667 = { add_core_of = INS } INS = { transfer_state = 667 set_capital = { state = 667 } } }
+				else_if = { limit = { 1291 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1291 = { add_core_of = INS } INS = { transfer_state = 1291 set_capital = { state = 1291 } } }
+				else_if = { limit = { 1219 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1219 = { add_core_of = INS } INS = { transfer_state = 1219 set_capital = { state = 1219 } } }
+				else_if = { limit = { 1600 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1600 = { add_core_of = INS } INS = { transfer_state = 1600 set_capital = { state = 1600 } } }
+				else_if = { limit = { 1607 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1607 = { add_core_of = INS } INS = { transfer_state = 1607 set_capital = { state = 1607 } } }
+				else_if = { limit = { 883 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 883 = { add_core_of = INS } INS = { transfer_state = 883 set_capital = { state = 883 } } }
+				INS = { set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
 					limit = {
-						NOT = { state = 335 }
 						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = INS }
 						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
-						OR = { is_core_of = INS is_core_of = DEI }
+						NOT = { state = 672 state = 999 state = 1297 state = 1298 state = 1299 state = 1602 state = 1611 state = 1612 state = 1613 state = 334 state = 1300 state = 1301 state = 1616 state = 669 state = 1290 state = 1608 state = 738 }
+						OR = { is_core_of = INS is_core_of = DEI state = 335 state = 667 state = 668 state = 673 state = 883 state = 1219 state = 1291 state = 1292 state = 1293 state = 1294 state = 1295 state = 1296 state = 1600 state = 1607 state = 1614 state = 1615 }
 					}
 					add_claim_by = INS
 					if = { limit = { is_owned_by = ROOT } transfer_state_to = INS }
 					else = { add_contested_owner = INS set_state_controller_to = INS }
 				}
-				set_autonomy = { target = INS autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm }
+				set_autonomy = { target = INS autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm end_wars = no }
 				INS = {
 					set_politics = { ruling_party = authoritarian elections_allowed = no }
 					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
@@ -4262,6 +4428,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_vin }
 			original_tag = JAP
 			NOT = { VIN = { is_subject_of = ROOT } }
 			NOT = { 671 = { is_core_of = ROOT } }
@@ -4274,13 +4441,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_vin value = 1 days = 30 }
 				671 = { add_core_of = VIN }
 				VIN = { transfer_state = 671 set_capital = { state = 671 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4318,6 +4485,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_lao }
 			original_tag = JAP
 			NOT = { LAO = { is_subject_of = ROOT } }
 			NOT = { 670 = { is_core_of = ROOT } }
@@ -4330,7 +4498,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4338,6 +4505,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_lao value = 1 days = 30 }
 				670 = { add_core_of = LAO }
 				LAO = { transfer_state = 670 set_capital = { state = 670 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4375,6 +4543,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_cam }
 			original_tag = JAP
 			NOT = { CAM = { is_subject_of = ROOT } }
 			NOT = { 741 = { is_core_of = ROOT } }
@@ -4387,7 +4556,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 45
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4395,6 +4563,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_cam value = 1 days = 30 }
 				741 = { add_core_of = CAM }
 				CAM = { transfer_state = 741 set_capital = { state = 741 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4433,37 +4602,43 @@ DHGE_v401_axis_puppets_cat = {
 		allowed = { original_tag = JAP }
 		visible = {
 			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_ahd }
 			NOT = { country_exists = AHD }
-			NOT = { 439 = { is_core_of = ROOT } }
-			OR = { 439 = { is_controlled_by = ROOT } 439 = { is_owned_by = ROOT } }
+			OR = { 439 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 431 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 430 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 432 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 435 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 436 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 429 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		available = {
 			is_subject = no
-			OR = { 439 = { is_controlled_by = ROOT } 439 = { is_owned_by = ROOT } }
+			OR = { 439 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 431 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 430 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 432 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 435 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 436 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 429 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
-			factor = 90
+			factor = 95
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
-				439 = { add_core_of = AHD }
-				AHD = { transfer_state = 439 set_capital = { state = 439 } set_country_flag = DHGE_v401_axis_puppet }
+				set_country_flag = { flag = DHGE_v403_cd_JAP_ahd value = 1 days = 30 }
+				if = { limit = { 439 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 439 = { add_core_of = AHD } AHD = { transfer_state = 439 set_capital = { state = 439 } } }
+				else_if = { limit = { 431 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 431 = { add_core_of = AHD } AHD = { transfer_state = 431 set_capital = { state = 431 } } }
+				else_if = { limit = { 430 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 430 = { add_core_of = AHD } AHD = { transfer_state = 430 set_capital = { state = 430 } } }
+				else_if = { limit = { 432 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 432 = { add_core_of = AHD } AHD = { transfer_state = 432 set_capital = { state = 432 } } }
+				else_if = { limit = { 435 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 435 = { add_core_of = AHD } AHD = { transfer_state = 435 set_capital = { state = 435 } } }
+				else_if = { limit = { 436 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 436 = { add_core_of = AHD } AHD = { transfer_state = 436 set_capital = { state = 436 } } }
+				else_if = { limit = { 429 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 429 = { add_core_of = AHD } AHD = { transfer_state = 429 set_capital = { state = 429 } } }
+				AHD = { set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
 					limit = {
-						NOT = { state = 439 }
 						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = AHD }
 						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
-						OR = { is_core_of = RAJ state = 431 state = 430 state = 429 }
+						NOT = { state = 288 state = 640 } OR = { is_core_of = RAJ state = 430 state = 431 state = 432 state = 435 state = 436 state = 429 state = 439 }
 					}
 					add_claim_by = AHD
 					if = { limit = { is_owned_by = ROOT } transfer_state_to = AHD }
 					else = { add_contested_owner = AHD set_state_controller_to = AHD }
 				}
-				set_autonomy = { target = AHD autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm }
+				set_autonomy = { target = AHD autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm end_wars = no }
 				AHD = {
 					set_politics = { ruling_party = fascist elections_allowed = no }
 					set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 }
@@ -4486,6 +4661,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_hyd }
 			original_tag = JAP
 			NOT = { country_exists = HYD }
 			NOT = { 427 = { is_core_of = ROOT } }
@@ -4497,10 +4673,10 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = { factor = 0 }
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_hyd value = 1 days = 30 }
 				427 = { add_core_of = HYD }
 				HYD = { transfer_state = 427 set_capital = { state = 427 } set_country_flag = DHGE_v401_axis_puppet }
 				set_autonomy = { target = HYD autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm }
@@ -4527,6 +4703,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_fes }
 			original_tag = JAP
 			NOT = { country_exists = FES }
 			NOT = { 408 = { is_core_of = ROOT } }
@@ -4538,7 +4715,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 80
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4546,6 +4722,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_fes value = 1 days = 30 }
 				408 = { add_core_of = FES }
 				FES = { transfer_state = 408 set_capital = { state = 408 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4582,6 +4759,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_yak }
 			original_tag = JAP
 			NOT = { country_exists = YAK }
 			NOT = { 574 = { is_core_of = ROOT } }
@@ -4593,7 +4771,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4601,6 +4778,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_yak value = 1 days = 30 }
 				574 = { add_core_of = YAK }
 				YAK = { transfer_state = 574 set_capital = { state = 574 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4638,6 +4816,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_bry }
 			original_tag = JAP
 			NOT = { country_exists = BRY }
 			NOT = { 563 = { is_core_of = ROOT } }
@@ -4649,7 +4828,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 60
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4657,6 +4835,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_bry value = 1 days = 30 }
 				563 = { add_core_of = BRY }
 				BRY = { transfer_state = 563 set_capital = { state = 563 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4694,6 +4873,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_psa }
 			original_tag = JAP
 			NOT = { country_exists = PSA }
 			NOT = { 378 = { is_core_of = ROOT } }
@@ -4705,7 +4885,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 80
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4713,6 +4892,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_psa value = 1 days = 30 }
 				378 = { add_core_of = PSA }
 				PSA = { transfer_state = 378 set_capital = { state = 378 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4750,6 +4930,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_mexico }
 			original_tag = JAP
 			NOT = { MEX = { is_subject_of = ROOT } }
 			NOT = { 277 = { is_core_of = ROOT } }
@@ -4762,7 +4943,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4770,6 +4950,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_mexico value = 1 days = 30 }
 				277 = { add_core_of = MEX }
 				MEX = { transfer_state = 277 set_capital = { state = 277 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4807,6 +4988,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_persia }
 			original_tag = JAP
 			NOT = { PER = { is_subject_of = ROOT } }
 			NOT = { 266 = { is_core_of = ROOT } }
@@ -4819,7 +5001,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4827,6 +5008,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_persia value = 1 days = 30 }
 				266 = { add_core_of = PER }
 				PER = { transfer_state = 266 set_capital = { state = 266 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4864,6 +5046,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_madagascar }
 			original_tag = JAP
 			NOT = { MAD = { is_subject_of = ROOT } }
 			NOT = { 543 = { is_core_of = ROOT } }
@@ -4876,7 +5059,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4884,6 +5066,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_madagascar value = 1 days = 30 }
 				543 = { add_core_of = MAD }
 				MAD = { transfer_state = 543 set_capital = { state = 543 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4921,6 +5104,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_britain }
 			original_tag = JAP
 			NOT = { ENG = { is_subject_of = ROOT } }
 			NOT = { country_exists = RBR }
@@ -4934,7 +5118,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -4942,6 +5125,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_britain value = 1 days = 30 }
 				126 = { add_core_of = ENG }
 				ENG = { transfer_state = 126 set_capital = { state = 126 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -4979,6 +5163,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_france }
 			original_tag = JAP
 			NOT = { FRA = { is_subject_of = ROOT } }
 			NOT = { country_exists = MBF }
@@ -4993,7 +5178,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5001,6 +5185,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_france value = 1 days = 30 }
 				16 = { add_core_of = FRA }
 				FRA = { transfer_state = 16 set_capital = { state = 16 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5038,6 +5223,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = JAP }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_italia }
 			original_tag = JAP
 			NOT = { ITA = { is_subject_of = ROOT } }
 			NOT = { 2 = { is_core_of = ROOT } }
@@ -5050,7 +5236,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5058,6 +5243,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_italia value = 1 days = 30 }
 				2 = { add_core_of = ITA }
 				ITA = { transfer_state = 2 set_capital = { state = 2 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5095,6 +5281,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = SPA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_SPA_aquitania }
 			original_tag = SPA
 			NOT = { country_exists = OCC }
 			NOT = { 21 = { is_core_of = ROOT } }
@@ -5106,7 +5293,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5114,6 +5300,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_SPA_aquitania value = 1 days = 30 }
 				21 = { add_core_of = OCC }
 				OCC = { transfer_state = 21 set_capital = { state = 21 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5151,6 +5338,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = SPA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_SPA_napoli }
 			original_tag = SPA
 			NOT = { country_exists = TSI }
 			NOT = { 117 = { is_core_of = ROOT } }
@@ -5162,7 +5350,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5170,6 +5357,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_SPA_napoli value = 1 days = 30 }
 				117 = { add_core_of = TSI }
 				TSI = { transfer_state = 117 set_capital = { state = 117 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5207,6 +5395,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = SPA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_SPA_maghreb }
 			original_tag = SPA
 			NOT = { MOR = { is_subject_of = ROOT } }
 			NOT = { country_exists = IAF }
@@ -5221,7 +5410,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5229,6 +5417,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_SPA_maghreb value = 1 days = 30 }
 				461 = { add_core_of = MOR }
 				MOR = { transfer_state = 461 set_capital = { state = 461 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5266,6 +5455,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = SPA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_SPA_albion }
 			original_tag = SPA
 			NOT = { ENG = { is_subject_of = ROOT } }
 			NOT = { country_exists = RBR }
@@ -5279,7 +5469,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5287,6 +5476,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_SPA_albion value = 1 days = 30 }
 				126 = { add_core_of = ENG }
 				ENG = { transfer_state = 126 set_capital = { state = 126 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5324,6 +5514,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = SPA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_SPA_new_spain }
 			original_tag = SPA
 			NOT = { MEX = { is_subject_of = ROOT } }
 			NOT = { 277 = { is_core_of = ROOT } }
@@ -5336,7 +5527,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5344,6 +5534,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_SPA_new_spain value = 1 days = 30 }
 				277 = { add_core_of = MEX }
 				MEX = { transfer_state = 277 set_capital = { state = 277 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5381,6 +5572,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = SPA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_SPA_peru }
 			original_tag = SPA
 			NOT = { PRU = { is_subject_of = ROOT } }
 			NOT = { 303 = { is_core_of = ROOT } }
@@ -5393,7 +5585,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 70
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5401,6 +5592,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_SPA_peru value = 1 days = 30 }
 				303 = { add_core_of = PRU }
 				PRU = { transfer_state = 303 set_capital = { state = 303 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5438,6 +5630,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = SPA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_SPA_plata }
 			original_tag = SPA
 			NOT = { ARG = { is_subject_of = ROOT } }
 			NOT = { 278 = { is_core_of = ROOT } }
@@ -5450,7 +5643,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 70
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5458,6 +5650,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_SPA_plata value = 1 days = 30 }
 				278 = { add_core_of = ARG }
 				ARG = { transfer_state = 278 set_capital = { state = 278 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5495,6 +5688,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = SPA }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_SPA_antilles }
 			original_tag = SPA
 			NOT = { CUB = { is_subject_of = ROOT } }
 			NOT = { 315 = { is_core_of = ROOT } }
@@ -5507,7 +5701,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5515,6 +5708,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_SPA_antilles value = 1 days = 30 }
 				315 = { add_core_of = CUB }
 				CUB = { transfer_state = 315 set_capital = { state = 315 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5552,6 +5746,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = HUN }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_HUN_voj }
 			original_tag = HUN
 			NOT = { country_exists = VOJ }
 			NOT = { 45 = { is_core_of = ROOT } }
@@ -5563,7 +5758,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5571,6 +5765,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_HUN_voj value = 1 days = 30 }
 				45 = { add_core_of = VOJ }
 				VOJ = { transfer_state = 45 set_capital = { state = 45 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5608,6 +5803,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = HUN }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_HUN_cro }
 			original_tag = HUN
 			NOT = { country_exists = CRO }
 			NOT = { 109 = { is_core_of = ROOT } }
@@ -5619,14 +5815,15 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 70
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = HISTORICAL_ONLY } }
+			modifier = { factor = 0 is_historical_focus_on = yes OR = { GER = { exists = yes has_capitulated = no has_government = fascist } ITA = { exists = yes has_capitulated = no has_government = fascist } } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_HUN_cro value = 1 days = 30 }
 				109 = { add_core_of = CRO }
 				CRO = { transfer_state = 109 set_capital = { state = 109 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5664,6 +5861,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = HUN }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_HUN_galicia }
 			original_tag = HUN
 			NOT = { country_exists = GAL }
 			NOT = { 91 = { is_core_of = ROOT } }
@@ -5675,7 +5873,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 65
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5683,6 +5880,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_HUN_galicia value = 1 days = 30 }
 				91 = { add_core_of = GAL }
 				GAL = { transfer_state = 91 set_capital = { state = 91 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5720,6 +5918,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = HUN }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_HUN_venetia }
 			original_tag = HUN
 			NOT = { country_exists = VNC }
 			NOT = { 160 = { is_core_of = ROOT } }
@@ -5731,7 +5930,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5739,6 +5937,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_HUN_venetia value = 1 days = 30 }
 				160 = { add_core_of = VNC }
 				VNC = { transfer_state = 160 set_capital = { state = 160 } set_country_flag = DHGE_v401_axis_puppet }
 				set_autonomy = { target = VNC autonomy_state = DHGE_AUTONOMY_Client_State }
@@ -5765,6 +5964,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ROM }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ROM_transnistria }
 			original_tag = ROM
 			NOT = { country_exists = UKR }
 			NOT = { country_exists = RUK }
@@ -5777,13 +5977,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ROM_transnistria value = 1 days = 30 }
 				192 = { add_core_of = UKR }
 				UKR = { transfer_state = 192 set_capital = { state = 192 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5821,6 +6021,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = ROM }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_ROM_timok }
 			original_tag = ROM
 			NOT = { country_exists = SER }
 			NOT = { 107 = { is_core_of = ROOT } }
@@ -5832,7 +6033,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 60
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5840,6 +6040,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ROM_timok value = 1 days = 30 }
 				107 = { add_core_of = SER }
 				SER = { transfer_state = 107 set_capital = { state = 107 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5877,6 +6078,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = BUL }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_BUL_thrace }
 			original_tag = BUL
 			NOT = { country_exists = THR }
 			NOT = { 184 = { is_core_of = ROOT } }
@@ -5888,13 +6090,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 70
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_BUL_thrace value = 1 days = 30 }
 				184 = { add_core_of = THR }
 				THR = { transfer_state = 184 set_capital = { state = 184 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5932,6 +6134,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = BUL }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_BUL_greece }
 			original_tag = BUL
 			NOT = { GRE = { is_subject_of = ROOT } }
 			NOT = { country_exists = IGR }
@@ -5946,7 +6149,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -5954,6 +6156,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_BUL_greece value = 1 days = 30 }
 				47 = { add_core_of = GRE }
 				GRE = { transfer_state = 47 set_capital = { state = 47 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -5991,6 +6194,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = FIN }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_FIN_karelia }
 			original_tag = FIN
 			NOT = { country_exists = KRL }
 			NOT = { 216 = { is_core_of = ROOT } }
@@ -6002,13 +6206,13 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 75
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_FIN_karelia value = 1 days = 30 }
 				216 = { add_core_of = KRL }
 				KRL = { transfer_state = 216 set_capital = { state = 216 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -6046,6 +6250,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = FIN }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_FIN_ingria }
 			original_tag = FIN
 			NOT = { country_exists = NOV }
 			NOT = { 263 = { is_core_of = ROOT } }
@@ -6057,7 +6262,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -6065,6 +6269,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_FIN_ingria value = 1 days = 30 }
 				263 = { add_core_of = NOV }
 				NOV = { transfer_state = 263 set_capital = { state = 263 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -6102,6 +6307,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = FIN }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_FIN_biarmia }
 			original_tag = FIN
 			NOT = { country_exists = KOM }
 			NOT = { 214 = { is_core_of = ROOT } }
@@ -6113,7 +6319,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 55
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -6121,6 +6326,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_FIN_biarmia value = 1 days = 30 }
 				214 = { add_core_of = KOM }
 				KOM = { transfer_state = 214 set_capital = { state = 214 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -6158,6 +6364,7 @@ DHGE_v401_axis_puppets_cat = {
 		icon = ger_reichskommissariats
 		allowed = { original_tag = FIN }
 		visible = {
+			NOT = { has_country_flag = DHGE_v403_cd_FIN_scandia }
 			original_tag = FIN
 			NOT = { SWE = { is_subject_of = ROOT } }
 			NOT = { country_exists = RKS }
@@ -6171,7 +6378,6 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		cost = 15
 		fire_only_once = no
-		days_re_enable = 180
 		ai_will_do = {
 			factor = 50
 			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
@@ -6179,6 +6385,7 @@ DHGE_v401_axis_puppets_cat = {
 		}
 		complete_effect = {
 			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_FIN_scandia value = 1 days = 30 }
 				141 = { add_core_of = SWE }
 				SWE = { transfer_state = 141 set_capital = { state = 141 } set_country_flag = DHGE_v401_axis_puppet }
 				every_state = {
@@ -6212,4 +6419,484 @@ DHGE_v401_axis_puppets_cat = {
 		}
 	}
 
+	DHGE_v401_rel_ITA_cro = {
+		icon = ger_reichskommissariats
+		allowed = { original_tag = ITA }
+		visible = {
+			original_tag = ITA
+			NOT = { has_country_flag = DHGE_v403_cd_ITA_cro }
+			NOT = { country_exists = CRO }
+			OR = { 109 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 103 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 104 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		available = {
+			is_subject = no
+			OR = { 109 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 103 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 104 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		cost = 15
+		fire_only_once = no
+		ai_will_do = {
+			factor = 85
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_ITA_cro value = 1 days = 30 }
+				if = { limit = { 109 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 109 = { add_core_of = CRO } CRO = { transfer_state = 109 set_capital = { state = 109 } } }
+				else_if = { limit = { 103 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 103 = { add_core_of = CRO } CRO = { transfer_state = 103 set_capital = { state = 103 } } }
+				else_if = { limit = { 104 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 104 = { add_core_of = CRO } CRO = { transfer_state = 104 set_capital = { state = 104 } } }
+				CRO = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = CRO }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { is_core_of = CRO state = 109 state = 103 state = 104 }
+					}
+					add_claim_by = CRO
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = CRO }
+					else = { add_contested_owner = CRO set_state_controller_to = CRO }
+				}
+				set_autonomy = { target = CRO autonomy_state = DHGE_AUTONOMY_Italian_Governatorato end_wars = no }
+				CRO = {
+					set_politics = { ruling_party = fascist elections_allowed = no }
+					set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 }
+					DHGE_v401_grant_puppet_garrison_effect = yes
+				}
+				give_military_access = CRO
+				CRO = { give_military_access = ROOT }
+				every_country = {
+					limit = { is_ally_with = ROOT NOT = { tag = CRO } NOT = { tag = ROOT } }
+					give_military_access = CRO
+					CRO = { give_military_access = PREV }
+				}
+				CRO = { set_cosmetic_tag = DHGE_ITA_CRO }
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=ITA tag=CRO slug=cro cap=109 autonomy=DHGE_AUTONOMY_Italian_Governatorato date=[GetDateText]"
+			}
+			custom_effect_tooltip = DHGE_v401_rel_ITA_cro_tt
+		}
+	}
+
+	DHGE_v401_rel_JAP_south_china = {
+		icon = ger_reichskommissariats
+		allowed = { original_tag = JAP }
+		visible = {
+			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_south_china }
+			NOT = { GND = { is_subject_of = ROOT } }
+			OR = { 592 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 593 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 591 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 832 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1094 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1516 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		available = {
+			is_subject = no
+			NOT = { country_exists = GND }
+			OR = { 592 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 593 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 591 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 832 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1094 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1516 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		cost = 15
+		fire_only_once = no
+		ai_will_do = {
+			factor = 60
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+			modifier = { factor = 0 WJW = { exists = yes is_subject_of = ROOT } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_south_china value = 1 days = 30 }
+				if = { limit = { 592 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 592 = { add_core_of = GND } GND = { transfer_state = 592 set_capital = { state = 592 } } }
+				else_if = { limit = { 593 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 593 = { add_core_of = GND } GND = { transfer_state = 593 set_capital = { state = 593 } } }
+				else_if = { limit = { 591 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 591 = { add_core_of = GND } GND = { transfer_state = 591 set_capital = { state = 591 } } }
+				else_if = { limit = { 832 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 832 = { add_core_of = GND } GND = { transfer_state = 832 set_capital = { state = 832 } } }
+				else_if = { limit = { 1094 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1094 = { add_core_of = GND } GND = { transfer_state = 1094 set_capital = { state = 1094 } } }
+				else_if = { limit = { 1516 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1516 = { add_core_of = GND } GND = { transfer_state = 1516 set_capital = { state = 1516 } } }
+				GND = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = GND }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { state = 591 state = 592 state = 593 state = 832 state = 1094 state = 1516 is_core_of = GND }
+					}
+					add_claim_by = GND
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = GND }
+					else = { add_contested_owner = GND set_state_controller_to = GND }
+				}
+				set_autonomy = { target = GND autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
+				GND = {
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+					DHGE_v401_grant_puppet_garrison_effect = yes
+				}
+				give_military_access = GND
+				GND = { give_military_access = ROOT }
+				every_country = {
+					limit = { is_ally_with = ROOT NOT = { tag = GND } NOT = { tag = ROOT } }
+					give_military_access = GND
+					GND = { give_military_access = PREV }
+				}
+				GND = { set_cosmetic_tag = DHGE_JAP_GND }
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=GND slug=south_china cap=592 autonomy=DHGE_AUTONOMY_Collaborator_State date=[GetDateText]"
+			}
+			custom_effect_tooltip = DHGE_v401_rel_JAP_south_china_tt
+		}
+	}
+
+	DHGE_v401_rel_JAP_guangxi = {
+		icon = ger_reichskommissariats
+		allowed = { original_tag = JAP }
+		visible = {
+			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_guangxi }
+			NOT = { GXC = { is_subject_of = ROOT } }
+			OR = { 594 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 599 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1320 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		available = {
+			is_subject = no
+			NOT = { country_exists = GXC }
+			OR = { 594 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 599 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1320 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		cost = 15
+		fire_only_once = no
+		ai_will_do = {
+			factor = 85
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_guangxi value = 1 days = 30 }
+				if = { limit = { 594 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 594 = { add_core_of = GXC } GXC = { transfer_state = 594 set_capital = { state = 594 } } }
+				else_if = { limit = { 599 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 599 = { add_core_of = GXC } GXC = { transfer_state = 599 set_capital = { state = 599 } } }
+				else_if = { limit = { 1320 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1320 = { add_core_of = GXC } GXC = { transfer_state = 1320 set_capital = { state = 1320 } } }
+				GXC = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = GXC }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { is_core_of = GXC state = 594 state = 599 state = 1320 }
+					}
+					add_claim_by = GXC
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = GXC }
+					else = { add_contested_owner = GXC set_state_controller_to = GXC }
+				}
+				set_autonomy = { target = GXC autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
+				GXC = {
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+					DHGE_v401_grant_puppet_garrison_effect = yes
+				}
+				give_military_access = GXC
+				GXC = { give_military_access = ROOT }
+				every_country = {
+					limit = { is_ally_with = ROOT NOT = { tag = GXC } NOT = { tag = ROOT } }
+					give_military_access = GXC
+					GXC = { give_military_access = PREV }
+				}
+				GXC = { set_cosmetic_tag = DHGE_JAP_GXC }
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=GXC slug=guangxi cap=594 autonomy=DHGE_AUTONOMY_Collaborator_State date=[GetDateText]"
+			}
+			custom_effect_tooltip = DHGE_v401_rel_JAP_guangxi_tt
+		}
+	}
+
+	DHGE_v401_rel_JAP_sichuan = {
+		icon = ger_reichskommissariats
+		allowed = { original_tag = JAP }
+		visible = {
+			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_sichuan }
+			NOT = { SCP = { is_subject_of = ROOT } }
+			OR = { 605 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 753 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 874 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 912 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1417 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 751 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		available = {
+			is_subject = no
+			NOT = { country_exists = SCP }
+			OR = { 605 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 753 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 874 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 912 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1417 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 751 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		cost = 15
+		fire_only_once = no
+		ai_will_do = {
+			factor = 90
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_sichuan value = 1 days = 30 }
+				if = { limit = { 605 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 605 = { add_core_of = SCP } SCP = { transfer_state = 605 set_capital = { state = 605 } } }
+				else_if = { limit = { 753 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 753 = { add_core_of = SCP } SCP = { transfer_state = 753 set_capital = { state = 753 } } }
+				else_if = { limit = { 874 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 874 = { add_core_of = SCP } SCP = { transfer_state = 874 set_capital = { state = 874 } } }
+				else_if = { limit = { 912 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 912 = { add_core_of = SCP } SCP = { transfer_state = 912 set_capital = { state = 912 } } }
+				else_if = { limit = { 1417 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1417 = { add_core_of = SCP } SCP = { transfer_state = 1417 set_capital = { state = 1417 } } }
+				else_if = { limit = { 751 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 751 = { add_core_of = SCP } SCP = { transfer_state = 751 set_capital = { state = 751 } } }
+				SCP = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = SCP }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { is_core_of = SCP is_core_of = XIK state = 605 state = 753 state = 874 state = 912 state = 1417 state = 751 state = 863 state = 1035 state = 1335 }
+					}
+					add_claim_by = SCP
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = SCP }
+					else = { add_contested_owner = SCP set_state_controller_to = SCP }
+				}
+				set_autonomy = { target = SCP autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+				SCP = {
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+					DHGE_v401_grant_puppet_garrison_effect = yes
+				}
+				give_military_access = SCP
+				SCP = { give_military_access = ROOT }
+				every_country = {
+					limit = { is_ally_with = ROOT NOT = { tag = SCP } NOT = { tag = ROOT } }
+					give_military_access = SCP
+					SCP = { give_military_access = PREV }
+				}
+				SCP = { set_cosmetic_tag = DHGE_JAP_SCP }
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=SCP slug=sichuan cap=605 autonomy=DHGE_AUTONOMY_JAP_Military_Admin date=[GetDateText]"
+			}
+			custom_effect_tooltip = DHGE_v401_rel_JAP_sichuan_tt
+		}
+	}
+
+	DHGE_v401_rel_JAP_yunnan = {
+		icon = ger_reichskommissariats
+		allowed = { original_tag = JAP }
+		visible = {
+			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_yunnan }
+			NOT = { YUN = { is_subject_of = ROOT } }
+			OR = { 325 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 603 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 747 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1053 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1177 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1194 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		available = {
+			is_subject = no
+			NOT = { country_exists = YUN }
+			OR = { 325 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 603 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 747 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1053 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1177 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1194 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		cost = 15
+		fire_only_once = no
+		ai_will_do = {
+			factor = 85
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_yunnan value = 1 days = 30 }
+				if = { limit = { 325 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 325 = { add_core_of = YUN } YUN = { transfer_state = 325 set_capital = { state = 325 } } }
+				else_if = { limit = { 603 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 603 = { add_core_of = YUN } YUN = { transfer_state = 603 set_capital = { state = 603 } } }
+				else_if = { limit = { 747 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 747 = { add_core_of = YUN } YUN = { transfer_state = 747 set_capital = { state = 747 } } }
+				else_if = { limit = { 1053 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1053 = { add_core_of = YUN } YUN = { transfer_state = 1053 set_capital = { state = 1053 } } }
+				else_if = { limit = { 1177 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1177 = { add_core_of = YUN } YUN = { transfer_state = 1177 set_capital = { state = 1177 } } }
+				else_if = { limit = { 1194 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1194 = { add_core_of = YUN } YUN = { transfer_state = 1194 set_capital = { state = 1194 } } }
+				YUN = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = YUN }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { is_core_of = YUN is_core_of = GUZ state = 325 state = 747 state = 1053 state = 1177 state = 1194 state = 603 state = 748 state = 1031 state = 1626 state = 1627 }
+					}
+					add_claim_by = YUN
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = YUN }
+					else = { add_contested_owner = YUN set_state_controller_to = YUN }
+				}
+				set_autonomy = { target = YUN autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
+				YUN = {
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+					DHGE_v401_grant_puppet_garrison_effect = yes
+				}
+				give_military_access = YUN
+				YUN = { give_military_access = ROOT }
+				every_country = {
+					limit = { is_ally_with = ROOT NOT = { tag = YUN } NOT = { tag = ROOT } }
+					give_military_access = YUN
+					YUN = { give_military_access = PREV }
+				}
+				YUN = { set_cosmetic_tag = DHGE_JAP_YUN }
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=YUN slug=yunnan cap=325 autonomy=DHGE_AUTONOMY_Collaborator_State date=[GetDateText]"
+			}
+			custom_effect_tooltip = DHGE_v401_rel_JAP_yunnan_tt
+		}
+	}
+
+	DHGE_v401_rel_JAP_northwest = {
+		icon = ger_reichskommissariats
+		allowed = { original_tag = JAP }
+		visible = {
+			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_northwest }
+			NOT = { GSU = { is_subject_of = ROOT } }
+			OR = { 283 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 744 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 754 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 616 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 622 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		available = {
+			is_subject = no
+			NOT = { country_exists = GSU }
+			OR = { 283 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 744 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 754 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 616 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 622 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		cost = 15
+		fire_only_once = no
+		ai_will_do = {
+			factor = 85
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_northwest value = 1 days = 30 }
+				if = { limit = { 283 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 283 = { add_core_of = GSU } GSU = { transfer_state = 283 set_capital = { state = 283 } } }
+				else_if = { limit = { 744 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 744 = { add_core_of = GSU } GSU = { transfer_state = 744 set_capital = { state = 744 } } }
+				else_if = { limit = { 754 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 754 = { add_core_of = GSU } GSU = { transfer_state = 754 set_capital = { state = 754 } } }
+				else_if = { limit = { 616 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 616 = { add_core_of = GSU } GSU = { transfer_state = 616 set_capital = { state = 616 } } }
+				else_if = { limit = { 622 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 622 = { add_core_of = GSU } GSU = { transfer_state = 622 set_capital = { state = 622 } } }
+				GSU = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = GSU }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { is_core_of = GSU is_core_of = NWB is_core_of = QIH is_core_of = NXA is_core_of = YUL state = 283 state = 828 state = 920 state = 744 state = 756 state = 604 state = 754 state = 755 state = 1198 state = 1625 state = 1763 state = 1764 state = 1765 state = 616 state = 1554 state = 1766 state = 1767 state = 622 state = 833 }
+					}
+					add_claim_by = GSU
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = GSU }
+					else = { add_contested_owner = GSU set_state_controller_to = GSU }
+				}
+				set_autonomy = { target = GSU autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no }
+				GSU = {
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+					DHGE_v401_grant_puppet_garrison_effect = yes
+				}
+				give_military_access = GSU
+				GSU = { give_military_access = ROOT }
+				every_country = {
+					limit = { is_ally_with = ROOT NOT = { tag = GSU } NOT = { tag = ROOT } }
+					give_military_access = GSU
+					GSU = { give_military_access = PREV }
+				}
+				GSU = { set_cosmetic_tag = DHGE_JAP_GSU }
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=GSU slug=northwest cap=283 autonomy=DHGE_AUTONOMY_Collaborator_State date=[GetDateText]"
+			}
+			custom_effect_tooltip = DHGE_v401_rel_JAP_northwest_tt
+		}
+	}
+
+	DHGE_v401_rel_JAP_xinjiang = {
+		icon = ger_reichskommissariats
+		allowed = { original_tag = JAP }
+		visible = {
+			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_xinjiang }
+			NOT = { XIJ = { is_subject_of = ROOT } }
+			OR = { 617 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 618 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 759 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 760 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 287 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 619 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		available = {
+			is_subject = no
+			NOT = { country_exists = XIJ }
+			OR = { 617 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 618 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 759 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 760 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 287 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 619 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		cost = 15
+		fire_only_once = no
+		ai_will_do = {
+			factor = 80
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_xinjiang value = 1 days = 30 }
+				if = { limit = { 617 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 617 = { add_core_of = XIJ } XIJ = { transfer_state = 617 set_capital = { state = 617 } } }
+				else_if = { limit = { 618 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 618 = { add_core_of = XIJ } XIJ = { transfer_state = 618 set_capital = { state = 618 } } }
+				else_if = { limit = { 759 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 759 = { add_core_of = XIJ } XIJ = { transfer_state = 759 set_capital = { state = 759 } } }
+				else_if = { limit = { 760 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 760 = { add_core_of = XIJ } XIJ = { transfer_state = 760 set_capital = { state = 760 } } }
+				else_if = { limit = { 287 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 287 = { add_core_of = XIJ } XIJ = { transfer_state = 287 set_capital = { state = 287 } } }
+				else_if = { limit = { 619 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 619 = { add_core_of = XIJ } XIJ = { transfer_state = 619 set_capital = { state = 619 } } }
+				XIJ = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = XIJ }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { is_core_of = XIJ is_core_of = TNG state = 287 state = 617 state = 618 state = 619 state = 759 state = 760 state = 829 state = 860 state = 1759 }
+					}
+					add_claim_by = XIJ
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = XIJ }
+					else = { add_contested_owner = XIJ set_state_controller_to = XIJ }
+				}
+				set_autonomy = { target = XIJ autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+				XIJ = {
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+					DHGE_v401_grant_puppet_garrison_effect = yes
+				}
+				give_military_access = XIJ
+				XIJ = { give_military_access = ROOT }
+				every_country = {
+					limit = { is_ally_with = ROOT NOT = { tag = XIJ } NOT = { tag = ROOT } }
+					give_military_access = XIJ
+					XIJ = { give_military_access = PREV }
+				}
+				XIJ = { set_cosmetic_tag = DHGE_JAP_XIJ }
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=XIJ slug=xinjiang cap=617 autonomy=DHGE_AUTONOMY_JAP_Military_Admin date=[GetDateText]"
+			}
+			custom_effect_tooltip = DHGE_v401_rel_JAP_xinjiang_tt
+		}
+	}
+
+	DHGE_v401_rel_JAP_tibet = {
+		icon = ger_reichskommissariats
+		allowed = { original_tag = JAP }
+		visible = {
+			original_tag = JAP
+			NOT = { has_country_flag = DHGE_v403_cd_JAP_tibet }
+			NOT = { TIB = { is_subject_of = ROOT } }
+			OR = { 322 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 601 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 757 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 758 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1339 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		available = {
+			is_subject = no
+			NOT = { country_exists = TIB }
+			OR = { 322 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 601 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 757 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 758 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } 1339 = { OR = { is_controlled_by = ROOT is_owned_by = ROOT } } }
+		}
+		cost = 15
+		fire_only_once = no
+		ai_will_do = {
+			factor = 75
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+			modifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = HISTORICAL_ONLY } }
+		}
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = DHGE_v403_cd_JAP_tibet value = 1 days = 30 }
+				if = { limit = { 322 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 322 = { add_core_of = TIB } TIB = { transfer_state = 322 set_capital = { state = 322 } } }
+				else_if = { limit = { 601 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 601 = { add_core_of = TIB } TIB = { transfer_state = 601 set_capital = { state = 601 } } }
+				else_if = { limit = { 757 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 757 = { add_core_of = TIB } TIB = { transfer_state = 757 set_capital = { state = 757 } } }
+				else_if = { limit = { 758 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 758 = { add_core_of = TIB } TIB = { transfer_state = 758 set_capital = { state = 758 } } }
+				else_if = { limit = { 1339 = { NOT = { is_core_of = ROOT } OR = { is_controlled_by = ROOT is_owned_by = ROOT } } } 1339 = { add_core_of = TIB } TIB = { transfer_state = 1339 set_capital = { state = 1339 } } }
+				TIB = { set_country_flag = DHGE_v401_axis_puppet }
+				every_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						NOT = { is_owned_by = TIB }
+						OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+						OR = { is_core_of = TIB state = 322 state = 601 state = 757 state = 758 state = 1339 }
+					}
+					add_claim_by = TIB
+					if = { limit = { is_owned_by = ROOT } transfer_state_to = TIB }
+					else = { add_contested_owner = TIB set_state_controller_to = TIB }
+				}
+				set_autonomy = { target = TIB autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm end_wars = no }
+				TIB = {
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+					DHGE_v401_grant_puppet_garrison_effect = yes
+				}
+				give_military_access = TIB
+				TIB = { give_military_access = ROOT }
+				every_country = {
+					limit = { is_ally_with = ROOT NOT = { tag = TIB } NOT = { tag = ROOT } }
+					give_military_access = TIB
+					TIB = { give_military_access = PREV }
+				}
+				TIB = { set_cosmetic_tag = DHGE_JAP_TIB }
+				log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=TIB slug=tibet cap=322 autonomy=DHGE_AUTONOMY_CoProsperity_Realm date=[GetDateText]"
+			}
+			custom_effect_tooltip = DHGE_v401_rel_JAP_tibet_tt
+		}
+	}
 }

@@ -1,5 +1,30 @@
 # Changelog / 更新日志
 
+## [v4.0.3] - 2026-12-08 (Pre-Release Candidate — `v4.0.2` Live-Test Fixes, 120 Multi-Anchor Axis Puppets & Release Docs)
+
+### P1 Fixes (from `v4.0.2` 1933→1942-10 0-CTD Live Run)
+- **Axis Puppet & China/SEA Release Overhaul (`112 → 120` decisions)**:
+  - Upgraded 8 core Japanese release decisions (`WJW`, `NCG`, `JMA`, `JBO`, `INS`, `JNG`, `AHD`, `HKG`) to **multi-anchor dynamic-capital** triggers (`WJW` accepts `613` held by `JAP` or any subject and absorbs `NAC/NRG/SDG/NSG/SCG`; `NCG` coexists with `WJW`; fixed bogus live-tag lock on dormant `INS` since `DEI` is the 1933 Dutch colonial tag; `JMA` covers Malaya + Singapore `336` + Sumatra; `JBO` covers British & Dutch Borneo; `AHD` releases upon entering Bengal/Assam/Bihar or Delhi).
+  - Added **+8 new conqueror-distinct Axis puppet decisions**: Italian Kingdom of Croatia (`DHGE_v401_rel_ITA_cro`, `DHGE_ITA_CRO`) and 7 Japanese regional China collaborationist regimes (`GND` South China, `GXC` Guangxi, `SCP` Sichuan-Chongqing, `YUN` Yunnan-Guizhou, `GSU` Northwest, `XIJ` Xinjiang, `TIB` Tibet).
+  - Added post-peace/occupation **inland China partition sweep**, **60-day AI auto-release fallback** (`JAP` China/SEA/India + `GER` `GGP/RNR/RND/RBF/CRO` so AI never stalls on low PP), legacy collab/RK `DHGE_v401_axis_puppet` flag retrofit, and quarterly `DHGE_AXIS_PUPPET_DIAG` telemetry (`DHGE_v403_axis_puppets_on_actions.txt`).
+- **Anti-Collaborationist `CHI` Safeguard**: Added `on_peaceconference_ended` and monthly guards preventing Nationalist China (`CHI`) from ever becoming a Japanese puppet or joining Japan's faction against the Allies; re-routes any puppeted territory into `WJW` and peaces `CHI` with the Allies (`DHGE_CHI_ANTICOLLAB_FIXED`).
+- **Italian Libya (`LBA`) & Colonial Detachment Guard + Telemetry**: Added `DHGE_SUBJECT_FREE` / `DHGE_SUBJECT_AUTONOMY` logging, enabled `DHGE_TELEMETRY_MED` from `1933.01.01` with `lba_ovl=`, and added a monthly safeguard restoring accidentally detached `LBA`/`ERI`/`SOM` to `DHGE_AUTONOMY_Italian_Governatorato` while `ITA` remains alive and undefeated (never overriding Allied liberation).
+- **Italian East Africa (`AOI`) Restraint & Commonwealth Counteroffensive**: Expanded `DHGE_v401_ITA_East_Africa_Collapse_Restraint` to include **`AOI`** (and `ITA/SOM/ERI/ETH`) whenever Axis lacks Cairo (`446`) — zero calendar clamps — added `DHGE_v403_ENG_East_Africa_Counteroffensive`, and restored `BEA`/`TZN` cores on `AOI` capitulation.
+
+### P2 & P3 Fixes (incl. Patches 85–86)
+- **Denmark (`DEN`) True German Subject**: Rewrote `GER_Fall_Weserubung.2` in `tools/base_patches/germany_europe.py` so Denmark becomes an actual German vassal (`AUTONOMY_Mitstreiter`, `DHGE_GER_DEN_PROT` "Model Protectorate of Denmark") in both historical and alt-history modes while preserving `DHGE_den_protectorate` and Operation Safari cleanup.
+- **German `law_total_mobilisation` Trigger**: Removed the Day-1 Barbarossa auto-trigger (`SOV` + `ENG/USA`); now activates only under genuine war strain (`surrender_progress > 0.05`, 3-front war with `enemies_strength_ratio > 0.90`, or `SOV` war with low manpower `< 700k` / enemy ratio `> 1.10`).
+- **Eastern Front Southern Operational Sequencing**: Required `Case_Blue_South_Spearhead` to secure Smolensk (`242`), Kharkov (`221`), and Stalino (`227`) before shifting south with `balanced` execution, and reinforced Soviet Don–Volga–Kuban defense priorities (`217/218/221/234/1352`), with zero calendar locks.
+- **Head-of-Government GUI Badge Fix**: Replaced wrapped loc string with direct `[This.leader_title_two]` and `[This.leader_name_two]` textboxes matching base Darkest Hour `_Subideologies.gui`.
+- **Historical Puppet Priority**: In historical mode, `HUN` AI yields `CRO` while fascist `GER` or `ITA` remain alive; `GER` AI keeps `MBF` instead of replacing it with `RFR`.
+- **N4A Chain & Underground Guard**: Removed `1941.2.1` date gate on `DHGE_N4A_GUERRILLA_UNDERGROUND`, and stopped `N4A` advance events/decisions from firing after `N4A` or `PRC` has capitulated.
+- **Script Errors, Handover Hygiene & Raid Localisation**:
+  - Scoped `DHGE_v401_handover_axis_puppets` to the 8 Axis tags, non-civil-war (`D01` excluded), with existing Axis puppets + `DHGE_v403_handover_ready` AI guard; replaced visible 180-day gray cooldown with hidden 30-day flag on all 120 release decisions.
+  - Guarded `remove_ideas = ENG_George_V_Deputy` in `DHGE_eng_focus.txt:930`; gated `DHGE_china_collab.27` (`VIN` Meigo admin) behind French/Vichy collapse or hostility; guarded `DHGE_gre.23` against duplicate wargoals while already at war.
+  - Added all **21 missing `raid_type_dhge_raid_*`** localisation keys (EN & CN).
+  - **Patch 85** (`GER_decisions.txt`): guarded all 6 `GER_Plunder_*` `add_resistance = 20` calls with `has_resistance = yes`.
+  - **Patch 86** (`PRU_events.txt`): corrected 1941 Zarumilla War direction so `PRU` declares war on `ECU` (`1737`).
+
 ## [v4.0.2] - 2026-12-07 (Condition-Driven Logical AI — Removed Historical Date Handcuffs)
 
 ### Philosophy Change: Real Battlefield Logic Over Calendar Scripts

@@ -1,0 +1,513 @@
+# Darkest Hour: Shattered Dawn (v4.0.3) — Axis Puppet AI Auto-Release & China Settlement Helpers
+# Strict HOI4 1.20 syntax: NO >=/<=, NO on_daily, NO meta_trigger, 5 DH ideologies only.
+
+DHGE_v403_tag_legacy_axis_puppets_effect = {
+	every_subject_country = {
+		limit = {
+			NOT = { has_country_flag = DHGE_v401_axis_puppet }
+			OR = {
+				original_tag = WJW original_tag = NCG original_tag = NRG original_tag = NAC
+				original_tag = SDG original_tag = NSG original_tag = SCG original_tag = MEN
+				original_tag = MAN original_tag = BRC original_tag = PHC original_tag = VIN
+				original_tag = LAO original_tag = CAM original_tag = JMA original_tag = JBO
+				original_tag = JNG original_tag = JAU original_tag = INS original_tag = AHD
+				original_tag = HKG original_tag = GND original_tag = GXC original_tag = SCP
+				original_tag = YUN original_tag = GSU original_tag = XIJ original_tag = TIB
+				original_tag = GGP original_tag = RNR original_tag = RND original_tag = RBF
+				original_tag = RBL original_tag = MBF original_tag = RFR original_tag = RBR
+				original_tag = RIB original_tag = RUK original_tag = ROS original_tag = RMO
+				original_tag = RKA original_tag = RTU original_tag = RUR original_tag = RSB
+				original_tag = PBM original_tag = CRO original_tag = SLV original_tag = SER
+				original_tag = MNT original_tag = DEN original_tag = IAF original_tag = IGR
+				original_tag = IDM original_tag = ILV original_tag = EPI original_tag = FES
+			}
+		}
+		set_country_flag = DHGE_v401_axis_puppet
+	}
+	clr_country_flag = DHGE_v403_handover_ready
+	every_subject_country = {
+		limit = { has_country_flag = DHGE_v401_axis_puppet }
+		if = {
+			limit = {
+				NOT = { ROOT = { has_country_flag = DHGE_v403_handover_ready } }
+				any_state = {
+					OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+					OR = { is_core_of = PREV is_claimed_by = PREV }
+				}
+			}
+			ROOT = { set_country_flag = DHGE_v403_handover_ready }
+		}
+	}
+}
+
+# P1-2: Prevent Nationalist China (CHI) from ever becoming a Japanese puppet / Axis belligerent vs Allies
+DHGE_v403_chi_anticollab_guard_effect = {
+	if = {
+		limit = {
+			CHI = {
+				exists = yes
+				is_ai = yes
+				OR = {
+					is_subject_of = JAP
+					is_in_faction_with = JAP
+				}
+			}
+			JAP = { exists = yes is_ai = yes }
+		}
+		if = {
+			limit = { CHI = { is_subject_of = JAP } }
+			JAP = { end_puppet = CHI }
+		}
+		CHI = {
+			if = { limit = { is_in_faction_with = JAP } leave_faction = yes }
+			every_enemy_country = {
+				limit = {
+					OR = {
+						tag = ENG tag = USA tag = HKG tag = RAJ tag = AST tag = NZL tag = CAN tag = FRA tag = PHI tag = MAL tag = DEI tag = BRM
+						is_in_faction_with = ENG
+						is_in_faction_with = USA
+					}
+				}
+				white_peace = CHI
+			}
+		}
+		# Move any CHI-held states to WJW (leaving Chiang independent neutral in Chongqing 605 if held, never fighting Allies!)
+		JAP = {
+			if = {
+				limit = { NOT = { country_exists = WJW } }
+				DHGE_v403_jap_spawn_wjw_core_effect = yes
+			}
+		}
+		if = {
+			limit = { WJW = { exists = yes is_subject_of = JAP } }
+			every_state = {
+				limit = {
+					is_owned_by = CHI
+					NOT = { state = 605 }
+					NOT = { is_core_of = JAP }
+				}
+				add_claim_by = WJW
+				transfer_state_to = WJW
+			}
+		}
+		CHI = {
+			set_rule = { can_join_factions = yes }
+			if = {
+				limit = { owns_state = 605 }
+				set_politics = { ruling_party = authoritarian elections_allowed = no }
+			}
+		}
+		log = "DHGE_CHI_ANTICOLLAB_FIXED chi_exists=1 wjw_ovl=[WJW.Overlord.GetTag] date=[GetDateText]"
+	}
+}
+
+# Reusable core spawner for WJW (works even if 613 is held by NAC/NRG/subject!)
+DHGE_v403_jap_spawn_wjw_core_effect = {
+	if = {
+		limit = {
+			NOT = { country_exists = WJW }
+			OR = {
+				613 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } }
+				868 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } }
+				620 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } }
+				596 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } }
+				598 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } }
+				592 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } }
+			}
+		}
+		if = { limit = { 613 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } } } 613 = { add_core_of = WJW } WJW = { transfer_state = 613 set_capital = { state = 613 } } }
+		else_if = { limit = { 868 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } } } 868 = { add_core_of = WJW } WJW = { transfer_state = 868 set_capital = { state = 868 } } }
+		else_if = { limit = { 620 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } } } 620 = { add_core_of = WJW } WJW = { transfer_state = 620 set_capital = { state = 620 } } }
+		else_if = { limit = { 596 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } } } 596 = { add_core_of = WJW } WJW = { transfer_state = 596 set_capital = { state = 596 } } }
+		else_if = { limit = { 598 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } } } 598 = { add_core_of = WJW } WJW = { transfer_state = 598 set_capital = { state = 598 } } }
+		else_if = { limit = { 592 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } } } 592 = { add_core_of = WJW } WJW = { transfer_state = 592 set_capital = { state = 592 } } }
+		if = { limit = { NAC = { exists = yes is_subject_of = JAP } } WJW = { annex_country = { target = NAC transfer_troops = yes } } }
+		if = { limit = { NRG = { exists = yes is_subject_of = JAP } } WJW = { annex_country = { target = NRG transfer_troops = yes } } }
+		if = { limit = { SDG = { exists = yes is_subject_of = JAP } } WJW = { annex_country = { target = SDG transfer_troops = yes } } }
+		if = { limit = { NSG = { exists = yes is_subject_of = JAP } } WJW = { annex_country = { target = NSG transfer_troops = yes } } }
+		if = { limit = { SCG = { exists = yes is_subject_of = JAP } } WJW = { annex_country = { target = SCG transfer_troops = yes } } }
+		JAP = { set_autonomy = { target = WJW autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no } }
+		WJW = {
+			set_country_flag = DHGE_v401_axis_puppet
+			set_cosmetic_tag = RNG
+			if = { limit = { controls_state = 613 } set_capital = { state = 613 } }
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+			inherit_technology = CHI
+			DHGE_v401_grant_puppet_garrison_effect = yes
+		}
+		JAP = { give_military_access = WJW }
+		WJW = { give_military_access = JAP }
+		every_country = {
+			limit = { is_ally_with = JAP NOT = { tag = WJW } NOT = { tag = JAP } }
+			give_military_access = WJW
+			WJW = { give_military_access = PREV }
+		}
+		log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=WJW slug=wjw cap=613 autonomy=DHGE_AUTONOMY_Collaborator_State source=ai_fallback date=[GetDateText]"
+	}
+}
+
+# Distribute JAP-owned/non-frontline Chinese states to collaborationist & regional client regimes
+DHGE_v403_jap_china_partition_sweep_effect = {
+	# Ensure WJW & NCG exist first
+	DHGE_v403_jap_spawn_wjw_core_effect = yes
+	if = {
+		limit = {
+			NOT = { country_exists = NCG }
+			OR = {
+				608 = { OR = { is_owned_by = JAP is_controlled_by = JAP } }
+				614 = { OR = { is_owned_by = JAP is_controlled_by = JAP } }
+				597 = { OR = { is_owned_by = JAP is_controlled_by = JAP } }
+				615 = { OR = { is_owned_by = JAP is_controlled_by = JAP } }
+			}
+		}
+		if = { limit = { 608 = { OR = { is_owned_by = JAP is_controlled_by = JAP } } } 608 = { add_core_of = NCG } NCG = { transfer_state = 608 set_capital = { state = 608 } } }
+		else_if = { limit = { 614 = { OR = { is_owned_by = JAP is_controlled_by = JAP } } } 614 = { add_core_of = NCG } NCG = { transfer_state = 614 set_capital = { state = 614 } } }
+		else_if = { limit = { 597 = { OR = { is_owned_by = JAP is_controlled_by = JAP } } } 597 = { add_core_of = NCG } NCG = { transfer_state = 597 set_capital = { state = 597 } } }
+		else_if = { limit = { 615 = { OR = { is_owned_by = JAP is_controlled_by = JAP } } } 615 = { add_core_of = NCG } NCG = { transfer_state = 615 set_capital = { state = 615 } } }
+		JAP = { set_autonomy = { target = NCG autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no } }
+		NCG = {
+			set_country_flag = DHGE_v401_axis_puppet
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 }
+			DHGE_v401_grant_puppet_garrison_effect = yes
+		}
+		JAP = { give_military_access = NCG }
+		NCG = { give_military_access = JAP }
+		log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=NCG slug=ncg cap=608 autonomy=DHGE_AUTONOMY_Collaborator_State source=ai_fallback date=[GetDateText]"
+	}
+	# Manchuria/Jehol -> MAN
+	if = {
+		limit = { MAN = { exists = yes is_subject_of = JAP } }
+		every_state = {
+			limit = {
+				is_owned_by = JAP NOT = { is_core_of = JAP }
+				OR = { is_core_of = MAN state = 610 state = 826 }
+			}
+			add_core_of = MAN transfer_state_to = MAN
+		}
+	}
+	# Inner Mongolia -> MEN
+	if = {
+		limit = { MEN = { exists = yes is_subject_of = JAP } }
+		every_state = {
+			limit = {
+				is_owned_by = JAP NOT = { is_core_of = JAP }
+				OR = { is_core_of = MEN state = 611 state = 612 state = 621 state = 825 state = 827 }
+			}
+			add_core_of = MEN transfer_state_to = MEN
+		}
+	}
+	# North China -> NCG
+	if = {
+		limit = { NCG = { exists = yes is_subject_of = JAP } }
+		every_state = {
+			limit = {
+				is_owned_by = JAP NOT = { is_core_of = JAP }
+				OR = { state = 608 state = 609 state = 614 state = 1559 state = 597 state = 743 state = 1034 state = 1446 state = 615 state = 746 state = 905 state = 1541 state = 607 }
+			}
+			add_core_of = NCG transfer_state_to = NCG
+		}
+	}
+	# Regional inland China puppets (when JAP owns their territory after peace deal)
+	# Sichuan-Xikang -> SCP
+	if = {
+		limit = { NOT = { country_exists = SCP } any_owned_state = { NOT = { is_core_of = JAP } OR = { state = 605 state = 753 state = 874 state = 912 state = 1417 } } }
+		if = { limit = { 605 = { is_owned_by = JAP } } 605 = { add_core_of = SCP } SCP = { transfer_state = 605 set_capital = { state = 605 } } }
+		else = { random_owned_state = { limit = { OR = { state = 753 state = 874 state = 912 state = 1417 } } add_core_of = SCP SCP = { transfer_state = PREV set_capital = { state = PREV } } } }
+		JAP = { set_autonomy = { target = SCP autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no } }
+		SCP = { set_country_flag = DHGE_v401_axis_puppet set_cosmetic_tag = DHGE_JAP_SCP set_politics = { ruling_party = authoritarian elections_allowed = no } set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+		JAP = { give_military_access = SCP } SCP = { give_military_access = JAP }
+		log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=SCP slug=sichuan cap=605 autonomy=DHGE_AUTONOMY_JAP_Military_Admin source=ai_fallback date=[GetDateText]"
+	}
+	if = {
+		limit = { SCP = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { is_owned_by = JAP NOT = { is_core_of = JAP } OR = { is_core_of = SCP is_core_of = XIK state = 605 state = 753 state = 874 state = 912 state = 1417 state = 751 state = 863 state = 1035 state = 1335 } } add_claim_by = SCP transfer_state_to = SCP }
+	}
+	# Yunnan-Guizhou -> YUN
+	if = {
+		limit = { NOT = { country_exists = YUN } any_owned_state = { NOT = { is_core_of = JAP } OR = { state = 325 state = 603 state = 747 state = 1053 state = 1177 state = 1194 } } }
+		if = { limit = { 325 = { is_owned_by = JAP } } 325 = { add_core_of = YUN } YUN = { transfer_state = 325 set_capital = { state = 325 } } }
+		else = { random_owned_state = { limit = { OR = { state = 603 state = 747 state = 1053 state = 1177 state = 1194 } } add_core_of = YUN YUN = { transfer_state = PREV set_capital = { state = PREV } } } }
+		JAP = { set_autonomy = { target = YUN autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no } }
+		YUN = { set_country_flag = DHGE_v401_axis_puppet set_cosmetic_tag = DHGE_JAP_YUN set_politics = { ruling_party = authoritarian elections_allowed = no } set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+		JAP = { give_military_access = YUN } YUN = { give_military_access = JAP }
+		log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=YUN slug=yunnan cap=325 autonomy=DHGE_AUTONOMY_Collaborator_State source=ai_fallback date=[GetDateText]"
+	}
+	if = {
+		limit = { YUN = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { is_owned_by = JAP NOT = { is_core_of = JAP } OR = { is_core_of = YUN is_core_of = GUZ state = 325 state = 747 state = 1053 state = 1177 state = 1194 state = 603 state = 748 state = 1031 state = 1626 state = 1627 } } add_claim_by = YUN transfer_state_to = YUN }
+	}
+	# Guangxi -> GXC
+	if = {
+		limit = { NOT = { country_exists = GXC } any_owned_state = { NOT = { is_core_of = JAP } OR = { state = 594 state = 599 state = 1320 } } }
+		if = { limit = { 594 = { is_owned_by = JAP } } 594 = { add_core_of = GXC } GXC = { transfer_state = 594 set_capital = { state = 594 } } }
+		else = { random_owned_state = { limit = { OR = { state = 599 state = 1320 } } add_core_of = GXC GXC = { transfer_state = PREV set_capital = { state = PREV } } } }
+		JAP = { set_autonomy = { target = GXC autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no } }
+		GXC = { set_country_flag = DHGE_v401_axis_puppet set_cosmetic_tag = DHGE_JAP_GXC set_politics = { ruling_party = authoritarian elections_allowed = no } set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+		JAP = { give_military_access = GXC } GXC = { give_military_access = JAP }
+		log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=GXC slug=guangxi cap=594 autonomy=DHGE_AUTONOMY_Collaborator_State source=ai_fallback date=[GetDateText]"
+	}
+	if = {
+		limit = { GXC = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { is_owned_by = JAP NOT = { is_core_of = JAP } OR = { is_core_of = GXC state = 594 state = 599 state = 1320 } } add_claim_by = GXC transfer_state_to = GXC }
+	}
+	# Northwest (Gansu/Shaanxi/Qinghai/Ningxia/Shaanbei) -> GSU
+	if = {
+		limit = { NOT = { country_exists = GSU } any_owned_state = { NOT = { is_core_of = JAP } OR = { state = 283 state = 744 state = 754 state = 616 state = 622 } } }
+		if = { limit = { 283 = { is_owned_by = JAP } } 283 = { add_core_of = GSU } GSU = { transfer_state = 283 set_capital = { state = 283 } } }
+		else = { random_owned_state = { limit = { OR = { state = 744 state = 754 state = 616 state = 622 } } add_core_of = GSU GSU = { transfer_state = PREV set_capital = { state = PREV } } } }
+		JAP = { set_autonomy = { target = GSU autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no } }
+		GSU = { set_country_flag = DHGE_v401_axis_puppet set_cosmetic_tag = DHGE_JAP_GSU set_politics = { ruling_party = authoritarian elections_allowed = no } set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+		JAP = { give_military_access = GSU } GSU = { give_military_access = JAP }
+		log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=GSU slug=northwest cap=283 autonomy=DHGE_AUTONOMY_Collaborator_State source=ai_fallback date=[GetDateText]"
+	}
+	if = {
+		limit = { GSU = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { is_owned_by = JAP NOT = { is_core_of = JAP } OR = { is_core_of = GSU is_core_of = NWB is_core_of = QIH is_core_of = NXA is_core_of = YUL state = 283 state = 828 state = 920 state = 744 state = 756 state = 604 state = 754 state = 755 state = 1198 state = 1625 state = 1763 state = 1764 state = 1765 state = 616 state = 1554 state = 1766 state = 1767 state = 622 state = 833 } } add_claim_by = GSU transfer_state_to = GSU }
+	}
+	# Xinjiang -> XIJ
+	if = {
+		limit = { NOT = { country_exists = XIJ } any_owned_state = { NOT = { is_core_of = JAP } OR = { state = 617 state = 618 state = 759 state = 760 state = 287 state = 619 } } }
+		if = { limit = { 617 = { is_owned_by = JAP } } 617 = { add_core_of = XIJ } XIJ = { transfer_state = 617 set_capital = { state = 617 } } }
+		else = { random_owned_state = { limit = { OR = { state = 618 state = 759 state = 760 state = 287 state = 619 } } add_core_of = XIJ XIJ = { transfer_state = PREV set_capital = { state = PREV } } } }
+		JAP = { set_autonomy = { target = XIJ autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no } }
+		XIJ = { set_country_flag = DHGE_v401_axis_puppet set_cosmetic_tag = DHGE_JAP_XIJ set_politics = { ruling_party = authoritarian elections_allowed = no } set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+		JAP = { give_military_access = XIJ } XIJ = { give_military_access = JAP }
+		log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=XIJ slug=xinjiang cap=617 autonomy=DHGE_AUTONOMY_JAP_Military_Admin source=ai_fallback date=[GetDateText]"
+	}
+	if = {
+		limit = { XIJ = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { is_owned_by = JAP NOT = { is_core_of = JAP } OR = { is_core_of = XIJ is_core_of = TNG state = 287 state = 617 state = 618 state = 619 state = 759 state = 760 state = 829 state = 860 state = 1759 } } add_claim_by = XIJ transfer_state_to = XIJ }
+	}
+	# Catch-all: ALL remaining JAP-owned non-core Chinese states (excl. HKG/Macau/Indochina/India/JAP cores) -> WJW!
+	if = {
+		limit = { WJW = { exists = yes is_subject_of = JAP } }
+		every_state = {
+			limit = {
+				is_owned_by = JAP
+				NOT = { is_core_of = JAP }
+				NOT = { state = 524 state = 745 state = 1526 state = 326 state = 1036 state = 729 state = 728 state = 1250 state = 1599 state = 869 state = 1334 state = 322 state = 601 state = 757 state = 758 state = 1339 }
+				OR = { is_core_of = CHI is_core_of = GND is_core_of = HNN is_core_of = FUJ is_core_of = PRC is_core_of = N4A }
+			}
+			add_claim_by = WJW
+			transfer_state_to = WJW
+		}
+		if = { limit = { WJW = { num_divisions < 3 } } WJW = { DHGE_v401_grant_puppet_garrison_effect = yes } }
+	}
+	# Also keep NCG non-zero garrison if active
+	if = {
+		limit = { NCG = { exists = yes is_subject_of = JAP num_divisions < 2 } }
+		NCG = { DHGE_v401_grant_puppet_garrison_effect = yes }
+	}
+}
+
+# 60-day AI auto-release fallback for JAP SEA/India/Pacific puppets (bypasses PP starvation!)
+DHGE_v403_jap_sea_india_fallback_effect = {
+	# JMA (Malaya + Singapore + Sumatra)
+	if = {
+		limit = {
+			NOT = { country_exists = JMA }
+			any_state = {
+				OR = { is_controlled_by = JAP is_owned_by = JAP }
+				OR = { state = 336 state = 672 state = 1004 state = 1006 state = 1007 state = 1009 state = 1011 state = 1297 state = 1298 state = 1299 state = 1611 state = 1612 state = 1613 }
+			}
+		}
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_jap_jma }
+			clr_country_flag = DHGE_v403_hold_jap_jma
+			if = { limit = { 336 = { OR = { is_controlled_by = JAP is_owned_by = JAP } } } 336 = { add_core_of = JMA } JMA = { transfer_state = 336 set_capital = { state = 336 } } }
+			else_if = { limit = { 672 = { OR = { is_controlled_by = JAP is_owned_by = JAP } } } 672 = { add_core_of = JMA } JMA = { transfer_state = 672 set_capital = { state = 672 } } }
+			else = { random_state = { limit = { OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { state = 1004 state = 1006 state = 1007 state = 1009 state = 1011 state = 1297 state = 1298 state = 1299 state = 1611 state = 1612 state = 1613 } } add_core_of = JMA JMA = { transfer_state = PREV set_capital = { state = PREV } } } }
+			every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = JMA } OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { is_core_of = MAL state = 336 state = 672 state = 999 state = 1004 state = 1006 state = 1007 state = 1009 state = 1011 state = 1319 state = 1571 state = 1297 state = 1298 state = 1299 state = 1602 state = 1611 state = 1612 state = 1613 } } add_claim_by = JMA if = { limit = { is_owned_by = JAP } transfer_state_to = JMA } else = { add_contested_owner = JMA set_state_controller_to = JMA } }
+			set_autonomy = { target = JMA autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+			JMA = { set_country_flag = DHGE_v401_axis_puppet set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = JMA JMA = { give_military_access = JAP }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=JMA slug=jma cap=336 autonomy=DHGE_AUTONOMY_JAP_Military_Admin source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_jap_jma value = 1 days = 120 } }
+	}
+	# JBO (British + Dutch Borneo)
+	if = {
+		limit = {
+			NOT = { country_exists = JBO }
+			any_state = {
+				OR = { is_controlled_by = JAP is_owned_by = JAP }
+				OR = { state = 333 state = 881 state = 882 state = 1748 state = 334 state = 1300 state = 1301 state = 1616 }
+			}
+		}
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_jap_jbo }
+			clr_country_flag = DHGE_v403_hold_jap_jbo
+			if = { limit = { 333 = { OR = { is_controlled_by = JAP is_owned_by = JAP } } } 333 = { add_core_of = JBO } JBO = { transfer_state = 333 set_capital = { state = 333 } } }
+			else_if = { limit = { 882 = { OR = { is_controlled_by = JAP is_owned_by = JAP } } } 882 = { add_core_of = JBO } JBO = { transfer_state = 882 set_capital = { state = 882 } } }
+			else = { random_state = { limit = { OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { state = 881 state = 1748 state = 334 state = 1300 state = 1301 state = 1616 } } add_core_of = JBO JBO = { transfer_state = PREV set_capital = { state = PREV } } } }
+			every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = JBO } OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { is_core_of = BNB is_core_of = SWK is_core_of = BRU state = 333 state = 334 state = 881 state = 882 state = 1300 state = 1301 state = 1616 state = 1748 } } add_claim_by = JBO if = { limit = { is_owned_by = JAP } transfer_state_to = JBO } else = { add_contested_owner = JBO set_state_controller_to = JBO } }
+			set_autonomy = { target = JBO autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+			JBO = { set_country_flag = DHGE_v401_axis_puppet set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = JBO JBO = { give_military_access = JAP }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=JBO slug=jbo cap=333 autonomy=DHGE_AUTONOMY_JAP_Military_Admin source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_jap_jbo value = 1 days = 120 } }
+	}
+	# INS (Java / Sulawesi / Moluccas / East Indies)
+	if = {
+		limit = {
+			NOT = { country_exists = INS }
+			any_state = {
+				OR = { is_controlled_by = JAP is_owned_by = JAP }
+				OR = { state = 335 state = 1294 state = 1295 state = 1296 state = 1614 state = 1615 state = 1293 state = 673 state = 1292 state = 668 state = 667 }
+			}
+		}
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_jap_ins }
+			clr_country_flag = DHGE_v403_hold_jap_ins
+			if = { limit = { 335 = { OR = { is_controlled_by = JAP is_owned_by = JAP } } } 335 = { add_core_of = INS } INS = { transfer_state = 335 set_capital = { state = 335 } } }
+			else = { random_state = { limit = { OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { state = 1294 state = 1295 state = 1296 state = 1614 state = 1615 state = 1293 state = 673 state = 1292 state = 668 state = 667 } } add_core_of = INS INS = { transfer_state = PREV set_capital = { state = PREV } } } }
+			every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = INS state = 672 state = 999 state = 1297 state = 1298 state = 1299 state = 1602 state = 1611 state = 1612 state = 1613 state = 334 state = 1300 state = 1301 state = 1616 state = 669 state = 1290 state = 1608 state = 738 } OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { is_core_of = INS is_core_of = DEI } } add_claim_by = INS if = { limit = { is_owned_by = JAP } transfer_state_to = INS } else = { add_contested_owner = INS set_state_controller_to = INS } }
+			set_autonomy = { target = INS autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm end_wars = no }
+			INS = { set_country_flag = DHGE_v401_axis_puppet set_cosmetic_tag = DHGE_JAP_INS set_politics = { ruling_party = authoritarian elections_allowed = no } set_popularities = { fascist = 24 authoritarian = 62 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = INS INS = { give_military_access = JAP }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=INS slug=ins cap=335 autonomy=DHGE_AUTONOMY_CoProsperity_Realm source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_jap_ins value = 1 days = 120 } }
+	}
+	# AHD (Azad Hind — triggers as soon as JAP enters Bengal/Assam/Bihar/Delhi!)
+	if = {
+		limit = {
+			NOT = { country_exists = AHD }
+			any_state = {
+				OR = { is_controlled_by = JAP is_owned_by = JAP }
+				OR = { state = 439 state = 431 state = 430 state = 432 state = 435 state = 436 state = 429 }
+			}
+		}
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_jap_ahd }
+			clr_country_flag = DHGE_v403_hold_jap_ahd
+			if = { limit = { 439 = { OR = { is_controlled_by = JAP is_owned_by = JAP } } } 439 = { add_core_of = AHD } AHD = { transfer_state = 439 set_capital = { state = 439 } } }
+			else_if = { limit = { 431 = { OR = { is_controlled_by = JAP is_owned_by = JAP } } } 431 = { add_core_of = AHD } AHD = { transfer_state = 431 set_capital = { state = 431 } } }
+			else = { random_state = { limit = { OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { state = 430 state = 432 state = 435 state = 436 state = 429 } } add_core_of = AHD AHD = { transfer_state = PREV set_capital = { state = PREV } } } }
+			every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = AHD state = 288 state = 640 } OR = { is_controlled_by = JAP is_owned_by = JAP } is_core_of = RAJ } add_claim_by = AHD if = { limit = { is_owned_by = JAP } transfer_state_to = AHD } else = { add_contested_owner = AHD set_state_controller_to = AHD } }
+			set_autonomy = { target = AHD autonomy_state = DHGE_AUTONOMY_CoProsperity_Realm end_wars = no }
+			AHD = { set_country_flag = DHGE_v401_axis_puppet set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = AHD AHD = { give_military_access = JAP }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=AHD slug=ahd cap=431 autonomy=DHGE_AUTONOMY_CoProsperity_Realm source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_jap_ahd value = 1 days = 120 } }
+	}
+	# JNG (New Guinea, skipped under HISTORICAL_ONLY)
+	if = {
+		limit = {
+			NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = HISTORICAL_ONLY } }
+			NOT = { country_exists = JNG }
+			any_state = { OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { state = 523 state = 669 state = 1290 state = 1608 state = 737 } }
+		}
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_jap_jng }
+			clr_country_flag = DHGE_v403_hold_jap_jng
+			random_state = { limit = { OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { state = 523 state = 669 state = 1290 state = 1608 state = 737 } } add_core_of = JNG JNG = { transfer_state = PREV set_capital = { state = PREV } } }
+			every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = JNG } OR = { is_controlled_by = JAP is_owned_by = JAP } OR = { state = 523 state = 669 state = 1290 state = 1608 state = 737 state = 738 } } add_claim_by = JNG if = { limit = { is_owned_by = JAP } transfer_state_to = JNG } else = { add_contested_owner = JNG set_state_controller_to = JNG } }
+			set_autonomy = { target = JNG autonomy_state = DHGE_AUTONOMY_JAP_Military_Admin end_wars = no }
+			JNG = { set_country_flag = DHGE_v401_axis_puppet set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = JNG JNG = { give_military_access = JAP }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=JAP tag=JNG slug=jng cap=523 autonomy=DHGE_AUTONOMY_JAP_Military_Admin source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_jap_jng value = 1 days = 120 } }
+	}
+	# Ongoing claim handover to already-existing JMA/JBO/INS/AHD/BRC/PHC
+	if = {
+		limit = { JMA = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = JMA } OR = { is_owned_by = JAP is_controlled_by = JAP } OR = { is_core_of = MAL state = 336 state = 672 state = 999 state = 1004 state = 1006 state = 1007 state = 1009 state = 1011 state = 1319 state = 1571 state = 1297 state = 1298 state = 1299 state = 1602 state = 1611 state = 1612 state = 1613 } } add_claim_by = JMA if = { limit = { is_owned_by = JAP } transfer_state_to = JMA } else = { add_contested_owner = JMA set_state_controller_to = JMA } }
+	}
+	if = {
+		limit = { JBO = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = JBO } OR = { is_owned_by = JAP is_controlled_by = JAP } OR = { is_core_of = BNB is_core_of = SWK is_core_of = BRU state = 333 state = 334 state = 881 state = 882 state = 1300 state = 1301 state = 1616 state = 1748 } } add_claim_by = JBO if = { limit = { is_owned_by = JAP } transfer_state_to = JBO } else = { add_contested_owner = JBO set_state_controller_to = JBO } }
+	}
+	if = {
+		limit = { INS = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = INS state = 672 state = 999 state = 1297 state = 1298 state = 1299 state = 1602 state = 1611 state = 1612 state = 1613 state = 334 state = 1300 state = 1301 state = 1616 state = 669 state = 1290 state = 1608 state = 738 } OR = { is_owned_by = JAP is_controlled_by = JAP } OR = { is_core_of = INS is_core_of = DEI } } add_claim_by = INS if = { limit = { is_owned_by = JAP } transfer_state_to = INS } else = { add_contested_owner = INS set_state_controller_to = INS } }
+	}
+	if = {
+		limit = { AHD = { exists = yes is_subject_of = JAP } }
+		every_state = { limit = { NOT = { is_core_of = JAP is_owned_by = AHD state = 288 state = 640 } OR = { is_owned_by = JAP is_controlled_by = JAP } is_core_of = RAJ } add_claim_by = AHD if = { limit = { is_owned_by = JAP } transfer_state_to = AHD } else = { add_contested_owner = AHD set_state_controller_to = AHD } }
+	}
+	# Keep BRC & PHC garrisons present if founded via old collab chain
+	if = { limit = { BRC = { exists = yes is_subject_of = JAP num_divisions < 2 } } BRC = { DHGE_v401_grant_puppet_garrison_effect = yes } }
+	if = { limit = { PHC = { exists = yes is_subject_of = JAP num_divisions < 2 } } PHC = { DHGE_v401_grant_puppet_garrison_effect = yes } }
+}
+
+# 60-day AI auto-release fallback for core historical German RKs (fixes 1-2yr GGP/RNR/RND/RBF/MBF delay!)
+DHGE_v403_ger_rk_fallback_effect = {
+	# GGP (Poland 10)
+	if = {
+		limit = { NOT = { country_exists = GGP } 10 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } }
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_ger_ggp }
+			clr_country_flag = DHGE_v403_hold_ger_ggp
+			10 = { add_core_of = GGP } GGP = { transfer_state = 10 set_capital = { state = 10 } set_country_flag = DHGE_v401_axis_puppet }
+			every_state = { limit = { NOT = { state = 10 is_core_of = GER is_claimed_by = GER } OR = { is_controlled_by = GER is_owned_by = GER } is_core_of = POL } add_claim_by = GGP if = { limit = { is_owned_by = GER } transfer_state_to = GGP } else = { add_contested_owner = GGP set_state_controller_to = GGP } }
+			set_autonomy = { target = GGP autonomy_state = AUTONOMY_Reichskommissariat end_wars = no }
+			GGP = { set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = GGP GGP = { give_military_access = GER }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=GER tag=GGP slug=ggp cap=10 autonomy=AUTONOMY_Reichskommissariat source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_ger_ggp value = 1 days = 120 } }
+	}
+	# RNR (Norway 110)
+	if = {
+		limit = { NOT = { country_exists = RNR } 110 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } }
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_ger_rnr }
+			clr_country_flag = DHGE_v403_hold_ger_rnr
+			110 = { add_core_of = RNR } RNR = { transfer_state = 110 set_capital = { state = 110 } set_country_flag = DHGE_v401_axis_puppet }
+			every_state = { limit = { NOT = { state = 110 is_core_of = GER is_claimed_by = GER } OR = { is_controlled_by = GER is_owned_by = GER } is_core_of = NOR } add_claim_by = RNR if = { limit = { is_owned_by = GER } transfer_state_to = RNR } else = { add_contested_owner = RNR set_state_controller_to = RNR } }
+			set_autonomy = { target = RNR autonomy_state = AUTONOMY_Reichskommissariat end_wars = no }
+			RNR = { set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = RNR RNR = { give_military_access = GER }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=GER tag=RNR slug=rnr cap=110 autonomy=AUTONOMY_Reichskommissariat source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_ger_rnr value = 1 days = 120 } }
+	}
+	# RND (Netherlands 7)
+	if = {
+		limit = { NOT = { country_exists = RND } 7 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } }
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_ger_rnd }
+			clr_country_flag = DHGE_v403_hold_ger_rnd
+			7 = { add_core_of = RND } RND = { transfer_state = 7 set_capital = { state = 7 } set_country_flag = DHGE_v401_axis_puppet }
+			every_state = { limit = { NOT = { state = 7 is_core_of = GER is_claimed_by = GER } OR = { is_controlled_by = GER is_owned_by = GER } is_core_of = HOL } add_claim_by = RND if = { limit = { is_owned_by = GER } transfer_state_to = RND } else = { add_contested_owner = RND set_state_controller_to = RND } }
+			set_autonomy = { target = RND autonomy_state = AUTONOMY_Reichskommissariat end_wars = no }
+			RND = { set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = RND RND = { give_military_access = GER }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=GER tag=RND slug=rnd cap=7 autonomy=AUTONOMY_Reichskommissariat source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_ger_rnd value = 1 days = 120 } }
+	}
+	# RBF (Belgium-Northern France 6)
+	if = {
+		limit = { NOT = { country_exists = RBF } 6 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } }
+		if = {
+			limit = { has_country_flag = DHGE_v403_hold_ger_rbf }
+			clr_country_flag = DHGE_v403_hold_ger_rbf
+			6 = { add_core_of = RBF } RBF = { transfer_state = 6 set_capital = { state = 6 } set_country_flag = DHGE_v401_axis_puppet }
+			every_state = { limit = { NOT = { state = 6 is_core_of = GER is_claimed_by = GER } OR = { is_controlled_by = GER is_owned_by = GER } is_core_of = BEL } add_claim_by = RBF if = { limit = { is_owned_by = GER } transfer_state_to = RBF } else = { add_contested_owner = RBF set_state_controller_to = RBF } }
+			set_autonomy = { target = RBF autonomy_state = AUTONOMY_Militarverwaltung end_wars = no }
+			RBF = { set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+			give_military_access = RBF RBF = { give_military_access = GER }
+			log = "DHGE_AXIS_PUPPET_CREATED overlord=GER tag=RBF slug=rbf cap=6 autonomy=AUTONOMY_Militarverwaltung source=ai_fallback date=[GetDateText]"
+		}
+		else = { set_country_flag = { flag = DHGE_v403_hold_ger_rbf value = 1 days = 120 } }
+	}
+	# CRO (NDH priority for GER if GER holds 109)
+	if = {
+		limit = { NOT = { country_exists = CRO } 109 = { NOT = { is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } } }
+		109 = { add_core_of = CRO } CRO = { transfer_state = 109 set_capital = { state = 109 } set_country_flag = DHGE_v401_axis_puppet }
+		every_state = { limit = { NOT = { state = 109 is_core_of = GER } OR = { is_controlled_by = GER is_owned_by = GER } is_core_of = CRO } add_claim_by = CRO if = { limit = { is_owned_by = GER } transfer_state_to = CRO } else = { add_contested_owner = CRO set_state_controller_to = CRO } }
+		set_autonomy = { target = CRO autonomy_state = DHGE_AUTONOMY_Client_State end_wars = no }
+		CRO = { set_politics = { ruling_party = fascist elections_allowed = no } set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 } DHGE_v401_grant_puppet_garrison_effect = yes }
+		give_military_access = CRO CRO = { give_military_access = GER }
+		log = "DHGE_AXIS_PUPPET_CREATED overlord=GER tag=CRO slug=cro cap=109 autonomy=DHGE_AUTONOMY_Client_State source=ai_fallback date=[GetDateText]"
+	}
+}

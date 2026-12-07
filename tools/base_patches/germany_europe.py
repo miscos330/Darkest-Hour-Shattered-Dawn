@@ -1131,7 +1131,7 @@ def _patch_v302_ger_events_schleicher_weserubung_danube(out_mod: Path) -> int:
         lambda blk: blk if "is_character_slot = Deputy_Leader" in blk else blk.replace(sch6_old, sch6_new, 1),
     )
 
-    # (b) Spec C: GER_Fall_Weserubung.2 & .3 (Denmark protectorate)
+    # (b) Spec C (v4.0.3 user ruling): GER_Fall_Weserubung.2 & .3 — Denmark becomes a REAL German subject in ALL modes!
     wes2_old = (
         "\toption = {\n"
         "\t\tname = GER_Fall_Weserubung.2.A\n"
@@ -1141,7 +1141,7 @@ def _patch_v302_ger_events_schleicher_weserubung_danube(out_mod: Path) -> int:
         "\t\t\tend_wars = yes\n"
         "\t\t}"
     )
-    wes2_new = (
+    wes2_legacy_v302 = (
         "\toption = {\n"
         "\t\tname = GER_Fall_Weserubung.2.A\n"
         "\t\tif = {\n"
@@ -1183,10 +1183,50 @@ def _patch_v302_ger_events_schleicher_weserubung_danube(out_mod: Path) -> int:
         "\t\t\t}\n"
         "\t\t}"
     )
+    wes2_new = (
+        "\toption = {\n"
+        "\t\tname = GER_Fall_Weserubung.2.A\n"
+        "\t\t# [v4.0.3] DEN becomes a true German subject (Model Protectorate) in both historical & alt modes\n"
+        "\t\tDEN = {\n"
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = { is_in_faction = yes }\n"
+        "\t\t\t\tleave_faction = yes\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\tset_autonomy = {\n"
+        "\t\t\ttarget = DEN\n"
+        "\t\t\tautonomy_state = AUTONOMY_Mitstreiter\n"
+        "\t\t\tend_wars = yes\n"
+        "\t\t}\n"
+        "\t\tDEN = {\n"
+        "\t\t\tset_country_flag = DHGE_den_protectorate\n"
+        "\t\t\tset_country_flag = DHGE_v401_axis_puppet\n"
+        "\t\t\tset_cosmetic_tag = DHGE_GER_DEN_PROT\n"
+        "\t\t\tgive_military_access = GER\n"
+        "\t\t\tif = {\n"
+        "\t\t\t\tlimit = { owns_state = 99 }\n"
+        "\t\t\t\tgive_resource_rights = { receiver = GER state = 99 }\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\tGER = {\n"
+        "\t\t\tgive_military_access = DEN\n"
+        "\t\t}\n"
+        "\t\tlog = \"DHGE_DEN_VASSALIZED overlord=GER tag=DEN autonomy=AUTONOMY_Mitstreiter date=[GetDateText]\""
+    )
+
+    def _fix_wes2(blk: str) -> str:
+        if "DHGE_DEN_VASSALIZED" in blk:
+            return blk
+        if wes2_legacy_v302 in blk:
+            return blk.replace(wes2_legacy_v302, wes2_new, 1)
+        if wes2_old in blk:
+            return blk.replace(wes2_old, wes2_new, 1)
+        return blk
+
     new_text = _patch_named_block(
         new_text,
         r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*GER_Fall_Weserubung\.2\b",
-        lambda blk: blk if "DHGE_den_protectorate" in blk else blk.replace(wes2_old, wes2_new, 1),
+        _fix_wes2,
     )
 
     wes3_trig_old = (
@@ -1338,7 +1378,7 @@ def _verify_v302_ger_events_schleicher_weserubung_danube(out_mod: Path) -> list[
     checks = (
         ("GER_Reichskanzler_Hitler.5", "GER_Kurt_von_Schleicher_Deputy", "is_character_slot = Deputy_Leader"),
         ("GER_Reichskanzler_Hitler.6", "GER_Kurt_von_Schleicher_Deputy", "is_character_slot = Deputy_Leader"),
-        ("GER_Fall_Weserubung.2", "AUTONOMY_Mitstreiter", "DHGE_den_protectorate"),
+        ("GER_Fall_Weserubung.2", "AUTONOMY_Mitstreiter", "DHGE_DEN_VASSALIZED"),
         ("GER_Fall_Weserubung.3", "DEN_Samarbejdspolitikken", "DHGE_operation_safari_triggered"),
         ("GER_Danube.1", "add_to_faction = HUN", "DHGE_tripartite_pact_member"),
         ("GER_Danube.3", "add_to_faction = BUL", "DHGE_tripartite_pact_member"),

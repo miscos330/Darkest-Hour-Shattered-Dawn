@@ -208,11 +208,9 @@ on_actions = {
 					log = "DHGE_ORPHAN_TAG_CLEANUP tag=N4A target=PRC date=[GetDateText]"
 				}
 
-				# 3e. v4.0.1 N4A behind-lines survival guard (prevent permanent 0-controlled dead state after 1941 Yancheng rebuild)
+				# 3e. v4.0.3 N4A behind-lines survival guard (no calendar date gate — fires whenever N4A capitulates while fighting JAP)
 				if = {
 					limit = {
-						date > 1941.2.1
-						date < 1945.9.1
 						N4A = {
 							exists = yes
 							is_ai = yes
@@ -240,15 +238,55 @@ on_actions = {
 					SOV = { diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes } }
 				}
 
-				# 3g. v4.0.1 Mediterranean & Africa monthly telemetry (requested in v3.0.3 & v4.0.0 live reports)
+				# 3g. v4.0.3 Mediterranean & Africa monthly telemetry (active from 1933.01.01 + logs lba_ovl)
 				if = {
 					limit = {
-						date > 1939.8.1
 						ITA = { exists = yes }
 						NOT = { has_global_flag = DHGE_v401_med_tel_cd }
 					}
 					set_global_flag = { flag = DHGE_v401_med_tel_cd value = 1 days = 28 }
-					log = "DHGE_TELEMETRY_MED date=[GetDateText] ita_divs=[?ITA.num_divisions|0] ita_sp=[?ITA.surrender_progress|3] sic=[115.controller.GetTag] lba=[448.controller.GetTag] tun=[458.controller.GetTag] egy=[446.controller.GetTag] eth=[271.controller.GetTag] bea=[547.controller.GetTag] tzn=[546.controller.GetTag]"
+					log = "DHGE_TELEMETRY_MED date=[GetDateText] ita_divs=[?ITA.num_divisions|0] ita_sp=[?ITA.surrender_progress|3] lba_ovl=[LBA.Overlord.GetTag] sic=[115.controller.GetTag] lba=[448.controller.GetTag] tun=[458.controller.GetTag] egy=[446.controller.GetTag] eth=[271.controller.GetTag] bea=[547.controller.GetTag] tzn=[546.controller.GetTag]"
+				}
+
+				# 3h. v4.0.3 Italian colonial subject detachment guard (prevents LBA/ERI/SOM engine/reload drift into independent faction join)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_act2_active }
+						NOT = { has_global_flag = Victory_In_Europe_Day }
+						ITA = {
+							exists = yes
+							has_capitulated = no
+							is_subject = no
+							OR = { has_government = fascist has_government = authoritarian }
+						}
+					}
+					every_country = {
+						limit = {
+							OR = { original_tag = LBA original_tag = ERI original_tag = SOM }
+							exists = yes
+							is_ai = yes
+							is_subject = no
+							has_country_flag = DHGE_colonial_origin_flag
+							NOT = { has_war_with = ITA }
+							NOT = { is_in_faction_with = ENG }
+							NOT = { is_in_faction_with = USA }
+							NOT = { is_in_faction_with = SOV }
+							NOT = { has_country_flag = DHGE_colony_freed_by_allies }
+						}
+						if = {
+							limit = { is_in_faction = yes NOT = { is_in_faction_with = ITA } }
+							leave_faction = yes
+						}
+						ITA = {
+							set_autonomy = {
+								target = PREV
+								autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
+								end_wars = no
+							}
+						}
+						set_country_flag = DHGE_autonomy_locked
+						log = "DHGE_ITA_COLONY_RESTORED tag=[THIS.GetTag] overlord=ITA date=[GetDateText]"
+					}
 				}
 			}
 		}

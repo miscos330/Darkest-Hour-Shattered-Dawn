@@ -296,12 +296,112 @@ def _verify_v401_eng_character_guards(out_mod: Path) -> list[str]:
     return errs
 
 
+# Patch 85 (v4.0.3): common/decisions/GER_decisions.txt — guard add_resistance = 20 in GER_Plunder_* with has_resistance = yes
+_P85_MARKER = "# [v4.0.3 Patch 85] has_resistance guard"
+_P85_OLD = "\t\t\t\tadd_resistance = 20"
+_P85_NEW = f"\t\t\t\t{_P85_MARKER}\n\t\t\t\tif = {{ limit = {{ has_resistance = yes }} add_resistance = 20 }}"
+
+
+def _patch_v403_ger_plunder_resistance(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/GER_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, _, nl = _read_text_meta(fp)
+    if _P85_MARKER in text or _P85_OLD not in text:
+        return 0
+    new_text = re.sub(r"(?m)^\t\t\t\tadd_resistance = 20[ \t]*$", _P85_NEW, text)
+    if new_text == text:
+        return 0
+    assert _check_braces_balanced(new_text), "[Patch 85] GER_decisions.txt unbalanced braces"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v403_ger_plunder_resistance(out_mod: Path) -> list[str]:
+    fp = out_mod / "common/decisions/GER_decisions.txt"
+    if not fp.is_file():
+        return []
+    text, _, _ = _read_text_meta(fp)
+    if re.search(r"(?m)^\t\t\t\tadd_resistance = 20[ \t]*$", text):
+        return ["[Patch 85] GER_decisions.txt still has unguarded add_resistance = 20"]
+    return [] if _P85_MARKER in text else ["[Patch 85] GER_decisions.txt missing has_resistance guard marker"]
+
+
+# Patch 86 (v4.0.3): events/PRU_events.txt — historical 1941 Zarumilla War direction (PRU declares on ECU for 1737)
+_P86_MARKER = "# [v4.0.3 Patch 86] PRU initiates war vs ECU"
+_P86_OLD = (
+    "\t\t\tECU = {\n"
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = { is_in_faction = no }\n"
+    "\t\t\t\t\tset_country_flag = DHGE_ecu_pru_local_war\n"
+    "\t\t\t\t\tset_rule = { can_join_factions = no }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tdeclare_war_on = {\n"
+    "\t\t\t\t\ttarget = PRU\n"
+    "\t\t\t\t\ttype = take_state\n"
+    "\t\t\t\t\tgenerator = {\n"
+    "\t\t\t\t\t\t1736\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tcountry_event = {\n"
+    "\t\t\t\t\tid = PRU_Ecuador_War.2\n"
+    "\t\t\t\t\tdays = 1\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}"
+)
+_P86_NEW = (
+    f"\t\t\t{_P86_MARKER}\n"
+    "\t\t\tECU = {\n"
+    "\t\t\t\tif = {\n"
+    "\t\t\t\t\tlimit = { is_in_faction = no }\n"
+    "\t\t\t\t\tset_country_flag = DHGE_ecu_pru_local_war\n"
+    "\t\t\t\t\tset_rule = { can_join_factions = no }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tcountry_event = {\n"
+    "\t\t\t\t\tid = PRU_Ecuador_War.2\n"
+    "\t\t\t\t\tdays = 1\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tif = {\n"
+    "\t\t\t\tlimit = { country_exists = ECU NOT = { has_war_with = ECU } }\n"
+    "\t\t\t\tdeclare_war_on = {\n"
+    "\t\t\t\t\ttarget = ECU\n"
+    "\t\t\t\t\ttype = take_state\n"
+    "\t\t\t\t\tgenerator = { 1737 }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}"
+)
+
+
+def _patch_v403_pru_ecu_war_direction(out_mod: Path) -> int:
+    fp = out_mod / "events/PRU_events.txt"
+    if not fp.is_file():
+        return 0
+    text, _, nl = _read_text_meta(fp)
+    if _P86_MARKER in text or _P86_OLD not in text:
+        return 0
+    new_text = text.replace(_P86_OLD, _P86_NEW, 1)
+    assert _check_braces_balanced(new_text), "[Patch 86] PRU_events.txt unbalanced braces"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_v403_pru_ecu_war_direction(out_mod: Path) -> list[str]:
+    fp = out_mod / "events/PRU_events.txt"
+    if not fp.is_file():
+        return []
+    text, _, _ = _read_text_meta(fp)
+    return [] if _P86_MARKER in text else ["[Patch 86] PRU_events.txt missing PRU->ECU war direction fix"]
+
+
 def apply_v401_fix_patches(out_mod: Path) -> int:
     return (
         _patch_v401_ger_rks_wartime(out_mod)
         + _patch_v401_ita_armistice_guard(out_mod)
         + _patch_v401_eth_exile_guard(out_mod)
         + _patch_v401_eng_character_guards(out_mod)
+        + _patch_v403_ger_plunder_resistance(out_mod)
+        + _patch_v403_pru_ecu_war_direction(out_mod)
     )
 
 
@@ -311,6 +411,8 @@ def verify_v401_fix_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v401_ita_armistice_guard(out_mod))
     errs.extend(_verify_v401_eth_exile_guard(out_mod))
     errs.extend(_verify_v401_eng_character_guards(out_mod))
+    errs.extend(_verify_v403_ger_plunder_resistance(out_mod))
+    errs.extend(_verify_v403_pru_ecu_war_direction(out_mod))
     return errs
 
 

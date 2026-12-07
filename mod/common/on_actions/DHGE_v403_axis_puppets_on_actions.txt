@@ -1,0 +1,124 @@
+# Darkest Hour: Shattered Dawn (v4.0.3) — Axis Puppet AI Safety Net, Anti-Collab CHI, AOI Return & Diagnostics
+# Strict HOI4 1.20 syntax: NO >=/<=, NO on_daily, NO meta_trigger, 5 DH ideologies only.
+
+on_actions = {
+	on_subject_free = {
+		effect = {
+			if = {
+				limit = { original_tag = DEN has_cosmetic_tag = DHGE_GER_DEN_PROT }
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+
+	on_peaceconference_ended = {
+		effect = {
+			# P1-2: Catch CHI ever being puppeted/recruited by JAP right after peace conference
+			DHGE_v403_chi_anticollab_guard_effect = yes
+			# Immediate JAP post-peace China partition sweep (respects PLAYER_ONLY)
+			if = {
+				limit = {
+					JAP = { exists = yes is_ai = yes is_subject = no }
+					NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+					OR = {
+						ROOT = { original_tag = JAP }
+						FROM = { original_tag = CHI }
+					}
+				}
+				JAP = { DHGE_v403_jap_china_partition_sweep_effect = yes }
+			}
+		}
+	}
+
+	on_capitulation = {
+		effect = {
+			# P1-4: When AOI capitulates to ENG/Allies, return BEA (Kenya) & TZN (Tanganyika) cores cleanly
+			if = {
+				limit = {
+					ROOT = { original_tag = AOI }
+					FROM = { OR = { tag = ENG is_in_faction_with = ENG is_subject_of = ENG } }
+				}
+				every_state = {
+					limit = { is_core_of = BEA OR = { is_controlled_by = AOI is_controlled_by = ITA } }
+					if = { limit = { country_exists = BEA } set_state_controller_to = BEA if = { limit = { OR = { is_owned_by = AOI is_owned_by = ITA } } transfer_state_to = BEA } }
+					else = { set_state_controller_to = ENG if = { limit = { OR = { is_owned_by = AOI is_owned_by = ITA } } transfer_state_to = ENG } }
+				}
+				every_state = {
+					limit = { is_core_of = TZN OR = { is_controlled_by = AOI is_controlled_by = ITA } }
+					if = { limit = { country_exists = TZN } set_state_controller_to = TZN if = { limit = { OR = { is_owned_by = AOI is_owned_by = ITA } } transfer_state_to = TZN } }
+					else = { set_state_controller_to = ENG if = { limit = { OR = { is_owned_by = AOI is_owned_by = ITA } } transfer_state_to = ENG } }
+				}
+				log = "DHGE_AOI_EAST_AFRICA_RESTORED winner=[FROM.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			# 1. Tag legacy collab/RK puppets & refresh handover-ready flag for all 8 Axis conquerors
+			if = {
+				limit = {
+					is_subject = no
+					has_civil_war = no
+					OR = {
+						original_tag = GER original_tag = ITA original_tag = JAP original_tag = SPA
+						original_tag = HUN original_tag = ROM original_tag = BUL original_tag = FIN
+					}
+				}
+				DHGE_v403_tag_legacy_axis_puppets_effect = yes
+			}
+
+			# 2. Japan monthly puppet safeguard, China partition, SEA/India 60-day fallback & quarterly diag
+			if = {
+				limit = { tag = JAP exists = yes is_subject = no }
+				DHGE_v403_chi_anticollab_guard_effect = yes
+				if = {
+					limit = {
+						is_ai = yes
+						NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+						OR = { has_government = fascist has_government = authoritarian }
+					}
+					# Run China partition whenever CHI is defeated/gone or JAP owns non-core Chinese states
+					if = {
+						limit = {
+							OR = {
+								NOT = { country_exists = CHI }
+								CHI = { has_capitulated = yes }
+								NOT = { has_war_with = CHI }
+							}
+							any_owned_state = {
+								NOT = { is_core_of = JAP }
+								NOT = { state = 524 state = 745 state = 1526 state = 326 state = 1036 state = 729 state = 728 state = 1250 state = 1599 state = 869 state = 1334 }
+								OR = { is_core_of = CHI is_core_of = GND is_core_of = GXC is_core_of = SCP is_core_of = YUN is_core_of = GSU is_core_of = XIJ is_core_of = SHX is_core_of = SHD }
+							}
+						}
+						DHGE_v403_jap_china_partition_sweep_effect = yes
+					}
+					# 60-day fallback for JMA/JBO/INS/AHD/JNG & ongoing state handovers
+					DHGE_v403_jap_sea_india_fallback_effect = yes
+				}
+				# Quarterly JAP puppet diagnostic telemetry
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_v403_pup_diag_cd } }
+					set_global_flag = { flag = DHGE_v403_pup_diag_cd value = 1 days = 88 }
+					set_temp_variable = { DHGE_jap_nc_own = 0 }
+					every_owned_state = {
+						limit = { NOT = { is_core_of = JAP } NOT = { state = 524 state = 745 state = 1526 } }
+						add_to_temp_variable = { DHGE_jap_nc_own = 1 }
+					}
+					log = "DHGE_AXIS_PUPPET_DIAG tag=JAP date=[GetDateText] pp=[?JAP.political_power|0] noncore_own=[?DHGE_jap_nc_own|0] wjw=[WJW.Overlord.GetTag] ncg=[NCG.Overlord.GetTag] jma=[JMA.Overlord.GetTag] jbo=[JBO.Overlord.GetTag] ins=[INS.Overlord.GetTag] ahd=[AHD.Overlord.GetTag] jng=[JNG.Overlord.GetTag] brc=[BRC.Overlord.GetTag] phc=[PHC.Overlord.GetTag] scp=[SCP.Overlord.GetTag] yun=[YUN.Overlord.GetTag] gsu=[GSU.Overlord.GetTag] xij=[XIJ.Overlord.GetTag] chi_ovl=[CHI.Overlord.GetTag]"
+				}
+			}
+
+			# 3. Germany 60-day historical RK fallback (GGP/RNR/RND/RBF/CRO)
+			if = {
+				limit = {
+					tag = GER exists = yes is_ai = yes is_subject = no
+					NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+					OR = { has_government = fascist has_government = authoritarian }
+				}
+				DHGE_v403_ger_rk_fallback_effect = yes
+			}
+		}
+	}
+}

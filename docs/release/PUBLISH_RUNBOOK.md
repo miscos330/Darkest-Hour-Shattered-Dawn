@@ -1,73 +1,72 @@
-# GitHub 与 Steam 创意工坊正式发布操作手册（等待实机验收通过后执行）
+# GitHub 与 Steam 创意工坊正式发布操作手册（`v4.0.3`）
 
-> **当前闸门状态**：全部离线校验、独立打包与发布文案已准备完毕；**在 `v1.0.0` 实机验收回执确认零阻塞前，请勿执行本手册中的推送、打标签或工坊上传命令。**
+> **当前闸门状态**：`v4.0.3` 离线构建与双语发布文档已就绪；**在 `v403_live` 实机终测通过且用户明确下达发版指令前，请勿执行推送、打标签或工坊上传命令。**  
+> **公开基线**：`origin/main` = `9317a32`（`v3.0.3`）｜**Steam Workshop 条目 ID**：`3849924516`
 
 ---
 
-## 一、发布前前置确认（实机测试完成后）
+## 一、发布前最终核对（终测通过后）
 
-1. 审阅 `v1.0.0` 实机回执，确认无 CTD、无核心功能回归与阻塞级 `error.log` 报错。
-2. 如实机测试产生补丁修改，重跑全套校验与独立打包：
+1. 审阅 `tests/runs/v403_live/` 实机回执，确认零 CTD、零阻塞级脚本报错，且 `JAP` 傀儡释放、`CHI` 防投敌、`DEN` 附庸、`LBA` 归属、`AOI` 克制、HoG 栏显示全部验收通过。
+2. 如有最后补丁改动，重跑全套 7 项离线门禁：
    ```powershell
-   python -X utf8 tools/hash_baseline.py --verify
-   python -X utf8 tools/test_tools.py
-   python -X utf8 tools/ci_public_lint.py
+   Set-Location 'D:\Dev\DH-Germany-Expanded'
+   python -X utf8 tools/build_standalone_release.py --preserve-base
    python -X utf8 tools/check_mod.py
-   python -X utf8 tools/build_standalone_release.py
+   python -X utf8 -m unittest tools/test_tools.py
+   python -X utf8 tools/ci_public_lint.py
+   python -X utf8 tools/hash_baseline.py --verify
+   python -X utf8 tools/check_121_drift.py
    ```
-3. 将 `docs/release/GITHUB_RELEASE_v1.0.0.md` 中的 `[PENDING LIVE RUN ...]` 替换为实机验收摘要，并准备好 8–10 张 1920×1080 实机宣传截图。
+3. 将 `docs/release/GITHUB_RELEASE_v4.0.3.md`、`docs/workshop/STEAM_WORKSHOP_CN.bbcode`、`docs/workshop/STEAM_WORKSHOP_EN.bbcode` 与 `CHANGELOG.md` 中的“待终测”字样更新为 `v403_live` 实测摘要并提交。
+4. 确认工作区干净（`git status --short` 为空），且无任何 gitignored 交接单、存档或 1.89 GB 独立包被追踪。
 
 ---
 
-## 二、GitHub 仓库初始化、推送、Release 与 Wiki 同步
+## 二、GitHub 推送、Release 与 Wiki 同步
 
-> 建议公开仓库名：`Darkest-Hour-Shattered-Dawn`（可见性按需选 `--public` 或先 `--private` 复查后再公开）。
-
-1. **检查待提交文件清单（确保零内部文档、零本地存档、零 3.66 GB 独立包混入）**：
+1. **推送 `main` 并打 `v4.0.3` 附注标签**：
    ```powershell
+   Set-Location 'D:\Dev\DH-Germany-Expanded'
    git status --short
+   git tag -a v4.0.3 -m "Darkest Hour: Shattered Dawn v4.0.3 (HOI4 1.20.*)"
+   git push origin main
+   git push origin v4.0.3
    ```
-   确认仅包含 `.github/`、`.gitignore`、`README.md`、`README_EN.md`、`CHANGELOG.md`、`baseline/*.json`、`docs/DH_hooks.md`、`docs/wiki/`、`docs/workshop/`、`docs/release/`、`mod/`、`tests/harness/`、`tools/`。
-2. **创建本地首个正式提交与版本标签**：
+2. **创建 GitHub Release**：
    ```powershell
+   gh release create v4.0.3 `
+     --title "Darkest Hour: Shattered Dawn v4.0.3" `
+     --notes-file docs/release/GITHUB_RELEASE_v4.0.3.md
+   ```
+   *(独立整包约 `1.89 GB`，超过 GitHub 附件推荐上限，玩家主分发渠道为 Steam 创意工坊 `3849924516`。)*
+3. **同步 GitHub Wiki**（在临时目录 `D:\Work\` 操作，勿在源码目录留副本）：
+   ```powershell
+   git clone https://github.com/miscos330/Darkest-Hour-Shattered-Dawn.wiki.git D:\Work\dhge-wiki
+   Copy-Item -Force D:\Dev\DH-Germany-Expanded\docs\wiki\*.md D:\Work\dhge-wiki\
+   Set-Location D:\Work\dhge-wiki
    git add -A
-   git status --short
-   git commit -m "Release v1.0.0: Darkest Hour: Shattered Dawn (HOI4 1.20.*)"
-   git tag -a v1.0.0 -m "Darkest Hour: Shattered Dawn v1.0.0"
-   ```
-3. **创建远端仓库并推送代码与标签**（`gh` CLI 已登录账号）：
-   ```powershell
-   gh repo create Darkest-Hour-Shattered-Dawn --public --source=. --remote=origin --description "Darkest Hour: Shattered Dawn — 1933 Total Conversion for Hearts of Iron IV 1.20.* (EN/CN Standalone)"
-   git push -u origin main
-   git push origin v1.0.0
-   ```
-4. **发布 GitHub Release（v1.0.0）**：
-   ```powershell
-   gh release create v1.0.0 --title "Darkest Hour: Shattered Dawn v1.0.0" --notes-file docs/release/GITHUB_RELEASE_v1.0.0.md
-   ```
-   *(注：独立整包约 `3.66 GB`，超过 GitHub Release 单文件 2 GB 限制，GitHub 仓库提供源码覆盖层与构建工具，玩家主分发渠道为 Steam 创意工坊。)*
-5. **同步 GitHub Wiki（将 `docs/wiki/*.md` 推入 `<repo>.wiki.git`）**：
-   - 先在 GitHub 网页端仓库 **Wiki** 标签页点击一次 **Create the first page** 初始化 Wiki 仓库，再在临时目录执行：
-   ```powershell
-   git clone https://github.com/<OWNER>/Darkest-Hour-Shattered-Dawn.wiki.git ../dhsd-wiki
-   Copy-Item -Force docs/wiki/*.md ../dhsd-wiki/
-   Set-Location ../dhsd-wiki
-   git add -A
-   git commit -m "Sync v1.0.0 bilingual documentation wiki"
+   git commit -m "Sync v4.0.3 bilingual wiki"
    git push origin master
    ```
 
 ---
 
-## 三、Steam 创意工坊独立单模组上传步骤
+## 三、Steam 创意工坊增量更新（条目 `3849924516`）
 
-1. **确认本地独立包状态**：
-   - 目录：`release_standalone/ShatteredDawn/`（内含完整 1933 基础层 + 中文层 + `mod/` 覆盖层 + `thumbnail.png` + `CREDITS_AND_ATTRIBUTION.md` + 零依赖 `descriptor.mod`）。
-   - 本地启动描述文件：`release_standalone/dhge_standalone.mod` 已同步到 `Documents/Paradox Interactive/Hearts of Iron IV/mod/`。
-2. **通过 HOI4 启动器上传**：
-   - 打开 HOI4 启动器 → **所有已安装模组 → 上传模组**。
-   - 选择 `Darkest Hour: Shattered Dawn`（指向 `release_standalone/ShatteredDawn`），核对缩略图、版本号 `1.0.0`、支持版本 `1.20.*` 与标签无误后执行上传（建议先设为 **仅好友/隐藏** 完成自订阅冷启动抽查，再切换为 **公开**）。
-3. **完善工坊页面**：
-   - 将 `docs/workshop/STEAM_WORKSHOP_CN.bbcode` 与 `docs/workshop/STEAM_WORKSHOP_EN.bbcode` 填入工坊简介。
-   - 上传 8–10 张 1920×1080 实机截图并粘贴 GitHub 仓库与 Wiki 链接。
-   - 将首次上传获得的 Steam Workshop ID 记录至发行说明与后续更新描述文件中。
+1. **先备份线上旧版简介**（参考 `tests/runs/release_v303/backup_live_v200_*.bbcode`），确保可随时回滚。
+2. **校验本地独立包**：
+   ```powershell
+   python -X utf8 tools/build_standalone_release.py --verify-only --version 4.0.3
+   ```
+   确认 `release_standalone/ShatteredDawn/descriptor.mod` 中 `version="4.0.3"`、`supported_version="1.20.*"`、0 依赖、96 项 `replace_path`、`thumbnail.png` `< 1 MB`。
+3. **上传内容**：
+   - **方式 A（SteamCMD）**：参考 `tests/runs/release_v303/update_v303.vdf` 生成 `v4.0.3` VDF（`publishedfileid "3849924516"`、`contentfolder "D:\Dev\DH-Germany-Expanded\release_standalone\ShatteredDawn"`、`previewfile "D:\Dev\DH-Germany-Expanded\release_standalone\ShatteredDawn\thumbnail.png"`），写明简要 `changenote` 后执行 SteamCMD 上传。
+   - **方式 B（HOI4 启动器）**：在启动器 → 所有已安装模组 → 上传模组 中选择指向 `release_standalone/ShatteredDawn` 的独立条目更新。
+4. **更新中/英文工坊页面简介**：粘贴 [STEAM_WORKSHOP_CN.bbcode](../workshop/STEAM_WORKSHOP_CN.bbcode) 与 [STEAM_WORKSHOP_EN.bbcode](../workshop/STEAM_WORKSHOP_EN.bbcode)，并保存发版回执到 `tests/runs/release_v403/`。
+
+---
+
+## 四、应急回滚
+- GitHub：保留 `v3.0.3` 标签（`9317a32`）与历史 Release，绝不强推覆盖历史。
+- Steam 创意工坊：可在工坊“改动说明/版本历史”回退简介，并以 `v3.0.3` 归档包重新上传覆盖 `3849924516`。
