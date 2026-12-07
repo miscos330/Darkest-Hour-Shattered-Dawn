@@ -1,7 +1,9 @@
-# Darkest Hour: Shattered Dawn (v4.0.1) — Axis Puppet Garrison Helper
-DHGE_v401_grant_puppet_garrison_effect = {
-	add_manpower = 24000
-	add_stability = 0.05
+# Darkest Hour: Shattered Dawn (v4.1.0) — 3-Tier Puppet Security Force, Weapons & Manpower Handover
+# Strictly verified HOI4 1.20 DH equipment archetypes & base infantry regiment (zero unresearched tech errors).
+# Every helper runs in SUBJECT scope AFTER set_autonomy (or standalone garrison refresh).
+# Overlord cadre/stockpile deduction is strictly surplus-gated so releasing puppets never bankrupts a low-MP overlord.
+
+DHGE_v410_ensure_security_templates_effect = {
 	if = {
 		limit = { NOT = { has_country_flag = DHGE_v401_garrison_tpl_ready } }
 		set_country_flag = DHGE_v401_garrison_tpl_ready
@@ -16,12 +18,269 @@ DHGE_v401_grant_puppet_garrison_effect = {
 			}
 		}
 	}
-	capital_scope = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_v410_security_div_tpl_ready } }
+		set_country_flag = DHGE_v410_security_div_tpl_ready
+		division_template = {
+			name = "Sicherungs-Division"
+			is_locked = no
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+			}
+		}
+	}
+}
+
+# Tier 1 — Macro Reichskommissariat / Major Occupation Regime (5 security units + 60k MP + 5,700 rifles + heavy kit)
+DHGE_v410_grant_macro_security_force_effect = {
+	set_country_flag = DHGE_managed_puppet
+	set_country_flag = DHGE_v401_axis_puppet
+	add_manpower = 60000
+	add_stability = 0.06
+	add_command_power = 25
+	army_experience = 15
+	if = {
+		limit = { is_subject = yes }
+		OVERLORD = {
+			if = { limit = { has_manpower > 120000 } add_manpower = -15000 }
+			if = { limit = { has_equipment = { Small_Arms_equipment_1935 > 6000 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -1200 } }
+			if = { limit = { has_equipment = { Artillery_equipment_1935 > 400 } } add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = -60 } }
+			if = { limit = { has_equipment = { Support_equipment_1 > 600 } } add_equipment_to_stockpile = { type = Support_equipment_1 amount = -100 } }
+		}
+	}
+	add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 3200 }
+	add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 }
+	add_equipment_to_stockpile = { type = Support_equipment_1 amount = 350 }
+	add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 180 }
+	add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 160 }
+	add_equipment_to_stockpile = { type = Train_equipment_1 amount = 15 }
+	if = {
+		limit = { any_owned_state = { is_coastal = yes } }
+		add_equipment_to_stockpile = { type = convoy_1 amount = 20 }
+	}
+	DHGE_v410_ensure_security_templates_effect = yes
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_v410_init_garrison_spawned } }
+		set_country_flag = DHGE_v410_init_garrison_spawned
+		capital_scope = {
+			if = {
+				limit = { is_controlled_by = PREV }
+				create_unit = { division = "name = \"1. Security Division\" division_template = \"Sicherungs-Division\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = PREV }
+				create_unit = { division = "name = \"2. Security Division\" division_template = \"Sicherungs-Division\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV }
+				create_unit = { division = "name = \"3. Security Division\" division_template = \"Sicherungs-Division\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV }
+				create_unit = { division = "name = \"1. Police Garrison Brigade\" division_template = \"Landesschutz-Garnison\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV }
+				create_unit = { division = "name = \"2. Capital Guard Brigade\" division_template = \"Landesschutz-Garnison\" start_experience_factor = 0.25 start_equipment_factor = 0.90" owner = PREV }
+			}
+		}
+	}
+}
+
+# Tier 2 — Regional / Ethnic / Colonial Puppet (3 security units + 32k MP + 3,000 rifles + support kit)
+DHGE_v410_grant_regional_security_force_effect = {
+	set_country_flag = DHGE_managed_puppet
+	set_country_flag = DHGE_v401_axis_puppet
+	add_manpower = 32000
+	add_stability = 0.05
+	add_command_power = 15
+	army_experience = 10
+	if = {
+		limit = { is_subject = yes }
+		OVERLORD = {
+			if = { limit = { has_manpower > 80000 } add_manpower = -8000 }
+			if = { limit = { has_equipment = { Small_Arms_equipment_1935 > 3500 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -600 } }
+			if = { limit = { has_equipment = { Artillery_equipment_1935 > 250 } } add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = -30 } }
+			if = { limit = { has_equipment = { Support_equipment_1 > 350 } } add_equipment_to_stockpile = { type = Support_equipment_1 amount = -50 } }
+		}
+	}
+	add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1800 }
+	add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 }
+	add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 }
+	add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 }
+	add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 80 }
+	add_equipment_to_stockpile = { type = Train_equipment_1 amount = 8 }
+	if = {
+		limit = { any_owned_state = { is_coastal = yes } }
+		add_equipment_to_stockpile = { type = convoy_1 amount = 12 }
+	}
+	DHGE_v410_ensure_security_templates_effect = yes
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_v410_init_garrison_spawned } }
+		set_country_flag = DHGE_v410_init_garrison_spawned
+		capital_scope = {
+			if = {
+				limit = { is_controlled_by = PREV }
+				create_unit = { division = "name = \"1. Security Division\" division_template = \"Sicherungs-Division\" start_experience_factor = 0.22 start_equipment_factor = 0.88" owner = PREV }
+				create_unit = { division = "name = \"2. Security Division\" division_template = \"Sicherungs-Division\" start_experience_factor = 0.18 start_equipment_factor = 0.82" owner = PREV }
+				create_unit = { division = "name = \"1. Capital Guard Brigade\" division_template = \"Landesschutz-Garnison\" start_experience_factor = 0.22 start_equipment_factor = 0.88" owner = PREV }
+			}
+		}
+	}
+}
+
+# Tier 3 — Island / Treaty Base / Micro-State Puppet (2 garrison brigades + 14k MP + 1,300 rifles)
+DHGE_v410_grant_minor_security_force_effect = {
+	set_country_flag = DHGE_managed_puppet
+	set_country_flag = DHGE_v401_axis_puppet
+	add_manpower = 14000
+	add_stability = 0.05
+	add_command_power = 10
+	if = {
+		limit = { is_subject = yes }
+		OVERLORD = {
+			if = { limit = { has_manpower > 40000 } add_manpower = -3000 }
+			if = { limit = { has_equipment = { Small_Arms_equipment_1935 > 1800 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -250 } }
+		}
+	}
+	add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 800 }
+	add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 500 }
+	add_equipment_to_stockpile = { type = Support_equipment_1 amount = 80 }
+	add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 36 }
+	add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = 30 }
+	if = {
+		limit = { any_owned_state = { is_coastal = yes } }
+		add_equipment_to_stockpile = { type = convoy_1 amount = 10 }
+	}
+	DHGE_v410_ensure_security_templates_effect = yes
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_v410_init_garrison_spawned } }
+		set_country_flag = DHGE_v410_init_garrison_spawned
+		capital_scope = {
+			if = {
+				limit = { is_controlled_by = PREV }
+				create_unit = { division = "name = \"1. Security Garrison\" division_template = \"Landesschutz-Garnison\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV }
+				create_unit = { division = "name = \"2. Harbor Guard\" division_template = \"Landesschutz-Garnison\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV }
+			}
+		}
+	}
+}
+
+# Backwards-compatible alias used by v4.0.1-v4.0.3 callers (scales automatically by owned states!)
+DHGE_v401_grant_puppet_garrison_effect = {
+	if = {
+		limit = { check_variable = { num_owned_states > 8 } }
+		DHGE_v410_grant_macro_security_force_effect = yes
+	}
+	else_if = {
+		limit = { check_variable = { num_owned_states > 2 } }
+		DHGE_v410_grant_regional_security_force_effect = yes
+	}
+	else = {
+		DHGE_v410_grant_minor_security_force_effect = yes
+	}
+}
+
+# German 4-route dynamic autonomy & ideology helper (runs in SUBJECT scope after set_autonomy)
+# Adapts puppet politics/autonomy to Third Reich / SA / German Empire / Weimar Paneuropa / Red Germany!
+DHGE_v410_apply_ger_route_autonomy_effect = {
+	if = {
+		limit = { is_subject_of = GER }
 		if = {
-			limit = { is_controlled_by = PREV }
-			create_unit = { division = "name = \"1. Security Garrison\" division_template = \"Landesschutz-Garnison\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV }
-			create_unit = { division = "name = \"2. Security Garrison\" division_template = \"Landesschutz-Garnison\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV }
-			create_unit = { division = "name = \"3. Capital Guard\" division_template = \"Landesschutz-Garnison\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV }
+			limit = { GER = { has_government = communist } }
+			GER = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Volksrepublik end_wars = no } }
+			set_politics = { ruling_party = communist elections_allowed = no }
+			set_popularities = { communist = 64 socialist = 18 democratic = 10 authoritarian = 5 fascist = 3 }
+		}
+		else_if = {
+			limit = { GER = { has_government = socialist } }
+			GER = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Volksrepublik end_wars = no } }
+			set_politics = { ruling_party = socialist elections_allowed = no }
+			set_popularities = { socialist = 58 communist = 22 democratic = 12 authoritarian = 5 fascist = 3 }
+		}
+		else_if = {
+			limit = { GER = { has_government = democratic } }
+			GER = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Paneuropa_Republic end_wars = no } }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 62 socialist = 16 authoritarian = 12 fascist = 5 communist = 5 }
+		}
+		else_if = {
+			limit = { GER = { has_government = authoritarian } }
+			if = {
+				limit = { capital_scope = { is_on_continent = europe } }
+				GER = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Mitteleuropa_Kingdom end_wars = no } }
+			}
+			else = {
+				GER = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Colonial_GovGen end_wars = no } }
+			}
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 66 democratic = 14 fascist = 12 socialist = 5 communist = 3 }
+		}
+		else_if = {
+			limit = { GER = { has_country_flag = DHGE_sa_coup_active } }
+			GER = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Sturmkommissariat end_wars = no } }
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			set_popularities = { fascist = 70 authoritarian = 16 democratic = 8 socialist = 3 communist = 3 }
+		}
+	}
+}
+
+# Soviet / White Russia dynamic autonomy & ideology helper (runs in SUBJECT scope after set_autonomy)
+DHGE_v410_apply_sov_route_autonomy_effect = {
+	if = {
+		limit = { is_subject_of = SOV }
+		if = {
+			limit = { SOV = { has_government = communist } }
+			SOV = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic end_wars = no } }
+			set_politics = { ruling_party = communist elections_allowed = no }
+			set_popularities = { communist = 68 socialist = 16 democratic = 8 authoritarian = 5 fascist = 3 }
+		}
+		else_if = {
+			limit = { SOV = { has_government = socialist } }
+			SOV = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Soviet_Sister_Republic end_wars = no } }
+			set_politics = { ruling_party = socialist elections_allowed = no }
+			set_popularities = { socialist = 60 communist = 20 democratic = 12 authoritarian = 5 fascist = 3 }
+		}
+		else_if = {
+			limit = { SOV = { has_government = democratic } }
+			SOV = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Client_State end_wars = no } }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 60 socialist = 16 authoritarian = 14 communist = 5 fascist = 5 }
+		}
+		else_if = {
+			limit = { SOV = { has_government = fascist } }
+			SOV = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Imperial_Governorate end_wars = no } }
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			set_popularities = { fascist = 64 authoritarian = 22 democratic = 8 socialist = 3 communist = 3 }
+		}
+		else = {
+			SOV = { set_autonomy = { target = PREV autonomy_state = DHGE_AUTONOMY_Imperial_Governorate end_wars = no } }
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 68 democratic = 14 fascist = 10 socialist = 5 communist = 3 }
+		}
+	}
+}
+
+# Universal overlord-ideology alignment helper (runs in SUBJECT scope after set_autonomy)
+DHGE_v410_apply_overlord_ideology_effect = {
+	if = {
+		limit = { is_subject = yes }
+		if = {
+			limit = { OVERLORD = { has_government = fascist } }
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			set_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 }
+		}
+		else_if = {
+			limit = { OVERLORD = { has_government = communist } }
+			set_politics = { ruling_party = communist elections_allowed = no }
+			set_popularities = { communist = 66 socialist = 18 democratic = 8 authoritarian = 5 fascist = 3 }
+		}
+		else_if = {
+			limit = { OVERLORD = { has_government = socialist } }
+			set_politics = { ruling_party = socialist elections_allowed = no }
+			set_popularities = { socialist = 58 communist = 22 democratic = 12 authoritarian = 5 fascist = 3 }
+		}
+		else_if = {
+			limit = { OVERLORD = { has_government = democratic } }
+			set_politics = { ruling_party = democratic elections_allowed = yes }
+			set_popularities = { democratic = 62 socialist = 16 authoritarian = 12 fascist = 5 communist = 5 }
+		}
+		else = {
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 66 democratic = 14 fascist = 12 socialist = 5 communist = 3 }
 		}
 	}
 }

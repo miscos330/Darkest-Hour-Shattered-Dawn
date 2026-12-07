@@ -2,17 +2,16 @@
 
 > **A standalone, single-subscription 1933 Historical & Alternate-History Total Conversion for Hearts of Iron IV `1.20.*` (Operation Postern), featuring native English & Simplified Chinese localization, a bespoke 1930s Art Deco frontend & 16-nation selection experience, 12 flagship major-power overhauls, a 5-way closed-loop player automation suite, and a comprehensive AI overhaul out of the box.**
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v4.0.3 Release Notes](./docs/release/GITHUB_RELEASE_v3.0.3.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v4.1.0 Release Notes](./docs/release/GITHUB_RELEASE_v4.1.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
 ---
 
-## What's New in v4.0.3 (since v2.0.0)
+## What's New in v4.1.0 (since public release v3.0.3)
 
-- **Stronger Axis across the board**: higher German division caps, conscription and mobilisation on the historical schedule, an unrestrained Luftwaffe, and pre-war France cut back to its historical army size; Italy enters in June 1940 and attacks Greece on 28 October; Japan's early-1942 southern advance is faster; Germany and Italy declare war on the USA on 11 December 1941.
-- **After the Fall of France**: French colonies turn neutral at the armistice, followed by a 1940–42 Vichy vs Free French contest; new Military Administration in France (Paris); Belgium–Northern France stays a military administration until 1944.
-- **New countries**: the New Fourth Army, the Philippine Executive Commission and the Burmese Executive Administration are real countries on the map; collaborator regimes have historical date gates; majors other than Germany get 1941–45 AI template updates.
-- **Added during v2.2–v4.0.3**: 1933 colonies as their own countries, all twelve majors reworked, tech and auto-research, special projects, intelligence agencies, regional content, Cold War and Yalta endgame, achievements and new super-events.
-- **Testing status**: v4.0.3–v4.0.3 observe runs had zero crashes (furthest to 1945-04); **v4.0.3 has not been re-tested in-game after these fixes**. See the [v4.0.3 release notes](./docs/release/GITHUB_RELEASE_v3.0.3.md).
+- **Global Puppet Unification & Conflict Cleanup (`v4.1.0`)**: Single-source-of-truth `tools/puppet_registry.json` covers all **`436`** real static TAGs (`119` live in 1933 + `317` dormant) with **0 new TAGs**: **`728`** conqueror-distinct bespoke decisions (`120` preserved `v4.0.1` + `+143` German granular/East Front tier-2/1914 Schutzgebiete/overseas bases + `+285` across 9 majors with Red/White dynamic Soviet skinning + `+180` across 27 regional powers), plus a player-only zero-AI-lag **`436`**-TAG universal fallback panel (auto-hiding bespoke duplicates). Eliminates base-mod and internal release conflicts via **Patches 87–91**, disables `78` duplicate legacy release decisions, removes every `create_dynamic_country` from `mod/`, and adds the `GRANULAR_BALKANIZE` lobby rule option (AI defaults to macro-balanced `AUTO_RELEASE`).
+- **3-Tier Security Force, Weapons & Manpower Handover (`v4.1.0`)**: Every released puppet receives tiered `Sicherungs-Division` (6-inf) and `Landesschutz-Garnison` (4-inf) units, verified Darkest Hour `1.20` rifles, artillery, support kit, trucks, trains, coastal convoys, and manpower (surplus-gated small cadre/stockpile deduction from the overlord).
+- **Focus Rewrites & Condition-Driven Logical AI (`v3.5.0–v4.0.3`)**: Directly rewritten German focus tree (`134 → 224` focuses), expanded USA/SOV/ENG/FRA/ITA/JAP/CHI/PRC/POL/ETH, standalone 32-focus New Fourth Army (`N4A`) tree, 64 AI strategy blocks & 102 puppet AI date waits unshackled from fixed dates, **120 voiced Super-Events**, **100 native 1.20 achievements**, 6-pillar automation (incl. Auto-Fiscal), and playable 1946–1965+ Act-II Cold War.
+- **Testing status**: `v4.0.0` (`1933 → 1943-02`) and `v4.0.2` (`1933 → 1942-10`) live observe runs had zero crashes (`0 CTD`, 88-line startup `error.log` baseline); **`v4.1.0` is an offline pre-release candidate not yet verified in-game on `hoi4.exe`**. See the [v4.1.0 release notes](./docs/release/GITHUB_RELEASE_v4.1.0.md).
 
 ---
 

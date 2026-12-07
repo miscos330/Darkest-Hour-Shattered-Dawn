@@ -2425,7 +2425,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.0(?!\.3\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.0(?:\.\d+)?\b|\bv4\.1(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -3562,6 +3562,7 @@ def check_mod(
     # 8g-15. [v3.1.0 Wave-0 Option C hybrid guards]
     errors.extend(check_override_focus_id_xref_guard(mod_dir))
     errors.extend(check_advisor_slot_and_deactivate_guard(mod_dir))
+    errors.extend(check_puppet_conflict_guard(mod_dir))
 
     return {
         "ok": len(errors) == 0,
@@ -4259,6 +4260,48 @@ def check_advisor_slot_and_deactivate_guard(mod_dir: Path) -> list[str]:
                 if re.search(rf"\blimit\s*=\s*\{{[^{{}}]*\bhas_idea\s*=\s*{re.escape(tok)}\b", prev3) and "else" not in prev3.split(tok)[-1]:
                     continue
                 errors.append(f"[advisor-slot-guard] {rel}:{i + 1}: unguarded deactivate_advisor = {tok}")
+    return errors
+
+
+def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
+    """[puppet-conflict-guard] Ensure zero create_dynamic_country in mod/, no duplicate (overlord, target) bespoke releases, and no days_re_enable = 180 regressions."""
+    errors: list[str] = []
+    for fp in sorted(mod_dir.rglob("*.txt")):
+        txt = fp.read_text(encoding="utf-8-sig", errors="replace")
+        if "create_dynamic_country" not in txt:
+            continue
+        rel = rel_posix(fp, mod_dir)
+        for i, ln in enumerate(txt.splitlines(), 1):
+            code = ln.split("#", 1)[0]
+            if re.search(r"\bcreate_dynamic_country\b", code):
+                errors.append(f"[puppet-conflict-guard] {rel}:{i}: forbidden create_dynamic_country (use static tag from tools/puppet_registry.json)")
+
+    bespoke_files = [
+        mod_dir / "common" / "decisions" / "DHGE_v401_axis_puppets_decisions.txt",
+        mod_dir / "common" / "decisions" / "DHGE_v410_ger_expanded_puppets.txt",
+        mod_dir / "common" / "decisions" / "DHGE_v410_majors_puppets.txt",
+        mod_dir / "common" / "decisions" / "DHGE_v410_regionals_puppets.txt",
+    ]
+    seen_pairs: dict[tuple[str, str], str] = {}
+    for fp in bespoke_files:
+        if not fp.is_file():
+            continue
+        rel = rel_posix(fp, mod_dir)
+        txt = fp.read_text(encoding="utf-8-sig", errors="replace")
+        if re.search(r"^\s*days_re_enable\s*=\s*180\b", txt, re.M):
+            errors.append(f"[puppet-conflict-guard] {rel}: days_re_enable = 180 regression (use 30d flag cooldown)")
+        for m in re.finditer(r"DHGE_(?:AXIS|GLOBAL)_PUPPET_CREATED overlord=([A-Z0-9]{3}) tag=([A-Z0-9]{3})\b", txt):
+            pair = (m.group(1), m.group(2))
+            if pair in seen_pairs:
+                errors.append(f"[puppet-conflict-guard] {rel}: duplicate bespoke pair {pair[0]}->{pair[1]} (already in {seen_pairs[pair]})")
+            else:
+                seen_pairs[pair] = rel
+
+    univ_fp = mod_dir / "common" / "decisions" / "DHGE_v410_universal_puppets.txt"
+    if univ_fp.is_file():
+        utxt = univ_fp.read_text(encoding="utf-8-sig", errors="replace")
+        if re.search(r"^\s*days_re_enable\s*=\s*180\b", utxt, re.M):
+            errors.append("[puppet-conflict-guard] common/decisions/DHGE_v410_universal_puppets.txt: days_re_enable = 180 regression")
     return errors
 
 

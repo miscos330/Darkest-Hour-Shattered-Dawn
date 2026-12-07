@@ -1,5 +1,30 @@
 # Changelog / 更新日志
 
+## [v4.1.0] - 2026-12-08 (Pre-Release Candidate — Global Puppet Unification, Zero-Conflict Cleanup & 3-Tier Security Force Handover)
+
+### Global Puppet Single Source of Truth (`tools/puppet_registry.json` + `tools/generate_global_puppets.py`)
+- **Zero New TAGs — Full `436 / 436` Static TAG Coverage** (`486` total static tags incl. `50` reserved `D01..D50`; `119` live in 1933 + `317` dormant):
+  - Preserved all **`120`** `v4.0.1` conqueror-distinct Axis puppet decisions, fixed impassable capital `322` (Changtang) → `1339` (Lhasa) in `DHGE_v401_rel_JAP_tibet`, fixed dormant `INS` guard in `DHGE_v401_rel_GER_ostindien`, fixed inaccurate Chinese Brazil label (`德属南美-巴西总督区`), and wired all `47` `GER` decisions to the 4-route dynamic autonomy helper (`DHGE_v410_apply_ger_route_autonomy_effect`).
+  - Added **`+143`** curated German granular & colonial decisions (`DHGE_v410_ger_expanded_puppets.txt`, dedicated `DHGE_v410_ger_expanded_cat` unlocked for all 4 German political routes): `35` European ethnic/regional splits, `25` curated East Front tier-2 ethnic/legion territories (`CRM` Gotengau Crimea `137`, `KMK` Kalmykia `237`, `EST/LAT/LIT/BLR/UKR`, `GEO/ARM/AZR/CHE/DAG/ING`, `KRL/NOV/KOM/BSH`, `KAZ/UZB/TMS/KYR/TAJ`, `FES/YAK/BRY`), `14` real 1914 *Schutzgebiete* colonies (`NAM/TZN/RWA/BRD/CMR/TOG`, `SHD` Kiautschou `743`, `PNG` Bismarck `737`, `SAM/SOL/NAU/FSM/MHL`, `MRI` Marianas `646`), `17` OKM/KPA overseas bases (`MAD/SEN/CVE/STP/...`), `17` MENA oil corridors, `12` Asia-Pacific (`AHD` Berlin Free India `431`), and `23` historically named Americas regimes (`RGS` South Brazil, `VEN` *Klein-Venedig / Welserland*, `PAR` *Nueva Germania*, etc.).
+  - Added **`+285`** bespoke major-power decisions (`DHGE_v410_majors_puppets.txt`) across `JAP`, `ITA`, `SPA`, `SOV` (dynamic Red People's Republic / SSR vs. White Imperial Governorate skinning & autonomy), `USA`, `ENG`, `FRA` (Rhine League + French Union), `CHI`, and `PRC`, plus 1-click `DHGE_v410_handover_global_puppets`.
+  - Added **`+180`** bespoke regional-power decisions (`DHGE_v410_regionals_puppets.txt`) across `27` regional powers (`HUN/ROM/BUL/FIN` + `POL/TUR/PER/GRE/POR/HOL/BEL/SWE/NOR/DEN/BRA/ARG/MEX/ETH/SAF/RAJ/AST/CAN/SIA/EGY/SAU/YUG/CZE`).
+  - Added **`436`** universal fallback release decisions (`DHGE_v410_universal_puppets.txt`) gated at category level by `is_ai = no` (**zero AI CPU overhead**), auto-excluding every `(overlord, target)` pair covered by the **`728`** bespoke decisions so no country ever sees duplicate buttons. Includes 0-PP region filters and a collapsible toggle for the 12 inner-Siberian breakaway warlords (`SVD/TYU/OMK/NVS/TMK/KRS/IRK/AMR/MGD/URM/VGC/VYK`).
+  - Generated **`6,373`** matched EN/CN UTF-8 BOM localisation keys (`DHGE_v410_global_puppets_l_{english,simp_chinese}.yml`).
+- **Lobby Rule Expansion (`DHGE_rule_axis_puppet_ai`)**: Added **`GRANULAR_BALKANIZE`** option for AI granular/colonial splitting; default **`AUTO_RELEASE`** stays macro-balanced to prevent late-game tag lag and preserve Eastern Front cohesion.
+
+### 3-Tier Security Force, Weapons & Manpower Handover
+- Rewrote `mod/common/scripted_effects/DHGE_v401_axis_puppets_effects.txt` with verified Darkest Hour `1.20` equipment archetypes (`Small_Arms_equipment_1935`, `Small_Arms_equipment_1916`, `Support_equipment_1`, `Artillery_equipment_1935`, `Motorized_equipment_1932`, `Train_equipment_1`, `convoy_1`) and two base-infantry security templates (`Sicherungs-Division` 6×`infantry`, `Landesschutz-Garnison` 4×`infantry`):
+  - **Macro Tier**: 5 units (`3× Sicherungs-Division + 2× Landesschutz-Garnison`), `+60,000` manpower, `5,700` rifles (`3,200` 1935 + `2,500` 1916), `350` support, `180` artillery, `160` trucks, `15` trains, `20` coastal convoys (surplus-gated small overlord deduction).
+  - **Regional Tier**: 3 units (`2× Sicherungs-Division + 1× Landesschutz-Garnison`), `+32,000` manpower, `3,000` rifles, `180` support, `90` artillery, `80` trucks, `8` trains, `12` coastal convoys.
+  - **Minor / Base Tier**: 2 `Landesschutz-Garnison` brigades, `+14,000` manpower, `1,300` rifles, `80` support, `36` artillery, `30` trucks, `10` coastal convoys.
+- Wired `DHGE_post_release_puppet_effect` (`DHGE_annexation_effects.txt`) so all `128` post-peace annexation events also grant `DHGE_managed_puppet` and tiered security forces (one-time guarded via `DHGE_v410_init_garrison_spawned`).
+
+### Base Darkest Hour & Legacy Conflict Elimination (Patches 87–91)
+- **Patches 87–91 (`tools/base_patches/puppet_unification.py`)**: Disabled colliding vanilla base puppet release decisions (`7` Japan SEA/India/Hawaii, `12` duplicate German `GER_Form_RK_*` / `Generalgouvernement` while preserving `GER_Expand_Moskowien_to_Urals`, `GER_Form_Lokot_Autonomy`, `3` Italy colonial crowns, `USA_Insular_Government_of_Guyana`), tagged Allied decolonisation with `DHGE_colony_freed_by_allies`, synced `UN_Merge_the_Occupation_Zones` with `DHGE_german_trizone_merged`, and guarded dynamic-tag creation events (`ITA_Invasion_of_Greece.4`, `Third_Versailles.2`, `SOV_Liberation_of_Europe.2`).
+- **Removed Last `create_dynamic_country` in `mod/`**: Converted `DHGE_v221_greece_europe_events.txt` (`DHGE_hellenic_state`) to static `RBL` (`GER`) / `IGR` (other overlords).
+- **Disabled `78` Duplicate Legacy `mod/` Release Decisions**: Gated redundant release buttons in `DHGE_{mil_vassal,sa_commissariat,red,wei,fin,v300_annex_partition,global_puppet_handover}_decisions.txt` (`allowed = { always = no }`) while keeping every administrative, handover, and trizone-merge decision active.
+- **Permanent Regression Gate (`[puppet-conflict-guard]`)**: Added to `tools/check_mod.py` plus `test_v410_global_puppet_unification_and_security_forces` in `tools/test_tools.py`.
+
 ## [v4.0.3] - 2026-12-08 (Pre-Release Candidate — `v4.0.2` Live-Test Fixes, 120 Multi-Anchor Axis Puppets & Release Docs)
 
 ### P1 Fixes (from `v4.0.2` 1933→1942-10 0-CTD Live Run)
