@@ -1,0 +1,390 @@
+# Darkest Hour: Shattered Dawn (v3.2.0) — Cabinet 2.0, Puppets Deepening, Raids & Conferences
+
+DHGE_v320_cabinet_cat = {
+	DHGE_v320_cab_promote_tier = {
+		icon = generic_political_discourse
+		days_re_enable = 365
+		cost = 75
+		visible = { check_variable = { DHGE_v320_cab_tier < 3 } }
+		available = {
+			OR = {
+				AND = { check_variable = { DHGE_v320_cab_tier < 1 } date > 1934.6.1 }
+				AND = { check_variable = { DHGE_v320_cab_tier < 2 } date > 1938.1.1 }
+				AND = { check_variable = { DHGE_v320_cab_tier < 3 } date > 1942.1.1 }
+			}
+		}
+		complete_effect = {
+			add_to_variable = { DHGE_v320_cab_tier = 1 }
+			add_to_variable = { DHGE_v320_cab_pp = 0.03 }
+			add_to_variable = { DHGE_v320_cab_ic = 0.025 }
+			add_to_variable = { DHGE_v320_cab_cp = 0.04 }
+			add_to_variable = { DHGE_v320_cab_res = 0.015 }
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_inner_circle_mod } } }
+				add_dynamic_modifier = { modifier = DHGE_inner_circle_mod }
+			}
+			else = { force_update_dynamic_modifier = yes }
+			log = "DHGE_CABINET_PROMOTED tag=[THIS.GetTag] tier=[?DHGE_v320_cab_tier]"
+		}
+		ai_will_do = {
+			factor = 4
+			modifier = { factor = 2 is_major = yes }
+			modifier = { factor = 0 has_political_power < 160 }
+		}
+	}
+	DHGE_v320_cab_synergy_charter = {
+		icon = generic_decision
+		days_re_enable = 270
+		cost = 50
+		visible = { is_major = yes }
+		complete_effect = {
+			country_event = { id = DHGE_v320_ev.10 days = 1 }
+		}
+		ai_will_do = {
+			factor = 2
+			modifier = { factor = 0 has_political_power < 220 }
+		}
+	}
+}
+
+DHGE_v320_puppets_cat = {
+	DHGE_v320_rnr_quisling_1942 = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 25
+		visible = { original_tag = GER RNR = { is_subject_of = GER } }
+		available = { date > 1942.1.31 }
+		complete_effect = {
+			RNR = {
+				set_cosmetic_tag = DHGE_RNR_QUISLING
+				add_ideas = DHGE_v320_puppet_quisling_gov
+			}
+			log = "DHGE_PUPPET_DEEPENED kind=rnr_quisling"
+		}
+		ai_will_do = { factor = 15 }
+	}
+	DHGE_v320_alb_ger_1943 = {
+		icon = generic_military_actions
+		fire_only_once = yes
+		cost = 20
+		visible = {
+			original_tag = GER
+			date > 1943.7.1
+			44 = { CONTROLLER = { OR = { tag = GER is_in_faction_with = GER } } }
+			OR = { ITA = { has_capitulated = yes } ITA = { NOT = { is_in_faction_with = GER } } }
+		}
+		complete_effect = {
+			ALB = {
+				transfer_state = 44
+				set_cosmetic_tag = DHGE_ALB_GER_OCC
+			}
+			GER = { puppet = ALB }
+			log = "DHGE_PUPPET_DEEPENED kind=alb_1943"
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v320_mnt_protectorate = {
+		icon = generic_formable_nations
+		fire_only_once = yes
+		cost = 20
+		visible = {
+			OR = { original_tag = ITA original_tag = GER }
+			has_government = fascist
+			controls_state = 105
+			MNT = { exists = no }
+		}
+		complete_effect = {
+			MNT = { transfer_state = 105 }
+			puppet = MNT
+			log = "DHGE_PUPPET_DEEPENED kind=mnt_protectorate"
+		}
+		ai_will_do = { factor = 4 }
+	}
+	DHGE_v320_gre_tripartite_zones = {
+		icon = generic_military_actions
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			original_tag = GER
+			47 = { CONTROLLER = { OR = { tag = GER is_in_faction_with = GER } } }
+			GRE = { OR = { exists = no has_capitulated = yes is_subject_of = GER is_subject_of = ITA } }
+		}
+		complete_effect = {
+			47 = { add_dynamic_modifier = { modifier = DHGE_v320_gre_ger_zone } }
+			731 = { add_dynamic_modifier = { modifier = DHGE_v320_gre_ger_zone } }
+			185 = { add_dynamic_modifier = { modifier = DHGE_v320_gre_ita_zone } }
+			186 = { add_dynamic_modifier = { modifier = DHGE_v320_gre_ita_zone } }
+			184 = { add_dynamic_modifier = { modifier = DHGE_v320_gre_bul_zone } }
+			log = "DHGE_PUPPET_DEEPENED kind=gre_tripartite"
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v320_ros_four_districts = {
+		icon = generic_formable_nations
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			original_tag = GER
+			OR = { ROS = { is_subject_of = GER } AND = { controls_state = 12 controls_state = 13 controls_state = 11 } }
+		}
+		complete_effect = {
+			13 = { add_dynamic_modifier = { modifier = DHGE_v320_ros_estland } }
+			12 = { add_dynamic_modifier = { modifier = DHGE_v320_ros_lettland } }
+			11 = { add_dynamic_modifier = { modifier = DHGE_v320_ros_litauen } }
+			206 = { add_dynamic_modifier = { modifier = DHGE_v320_ros_weissruthenien } }
+			log = "DHGE_PUPPET_DEEPENED kind=ros_4_districts"
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v320_lokot_autonomy_dec = {
+		icon = generic_army_support
+		fire_only_once = yes
+		cost = 20
+		visible = { original_tag = GER 224 = { CONTROLLER = { OR = { tag = GER is_subject_of = GER } } } }
+		complete_effect = {
+			224 = { add_dynamic_modifier = { modifier = DHGE_v320_lokot_autonomy } }
+			log = "DHGE_PUPPET_DEEPENED kind=lokot"
+		}
+		ai_will_do = { factor = 8 }
+	}
+	DHGE_v320_belarus_rada_dec = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 20
+		visible = { original_tag = GER date > 1943.12.1 206 = { CONTROLLER = { OR = { tag = GER is_subject_of = GER } } } }
+		complete_effect = {
+			206 = { add_dynamic_modifier = { modifier = DHGE_v320_belarus_rada } }
+			log = "DHGE_PUPPET_DEEPENED kind=belarus_rada"
+		}
+		ai_will_do = { factor = 8 }
+	}
+	DHGE_v320_konr_prague_manifesto = {
+		icon = generic_army_support
+		fire_only_once = yes
+		cost = 40
+		visible = { original_tag = GER has_war_with = SOV date > 1944.10.1 }
+		complete_effect = {
+			add_ideas = DHGE_v320_puppet_konr_manifesto
+			add_manpower = 45000
+			log = "DHGE_PUPPET_DEEPENED kind=konr_manifesto"
+		}
+		ai_will_do = { factor = 10 }
+	}
+	DHGE_v320_dei_sukarno_peta = {
+		icon = generic_army_support
+		fire_only_once = yes
+		cost = 25
+		visible = {
+			original_tag = JAP
+			date > 1943.9.1
+			335 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+		}
+		complete_effect = {
+			335 = { add_dynamic_modifier = { modifier = DHGE_v320_dei_peta_admin } }
+			672 = { add_dynamic_modifier = { modifier = DHGE_v320_dei_peta_admin } }
+			add_manpower = 25000
+			log = "DHGE_PUPPET_DEEPENED kind=dei_peta"
+		}
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v320_jap_syonan_to = {
+		icon = generic_naval
+		fire_only_once = yes
+		cost = 20
+		visible = {
+			original_tag = JAP
+			336 = { CONTROLLER = { OR = { tag = JAP is_in_faction_with = JAP } } }
+			NOT = { has_global_flag = DHGE_v320_syonan_formed }
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v320_syonan_formed
+			SGP = {
+				transfer_state = 336
+				set_cosmetic_tag = DHGE_SGP_SYONAN
+				add_ideas = DHGE_v320_puppet_syonan_admin
+			}
+			JAP = { puppet = SGP }
+			log = "DHGE_PUPPET_DEEPENED kind=syonan_to"
+		}
+		ai_will_do = { factor = 10 }
+	}
+	# 5 Residual German Occupation Economic Extraction Chains (trade-off: cash/equipment vs resistance/PP)
+	DHGE_v320_ger_extract_clearing_west = {
+		icon = generic_industry
+		days_re_enable = 270
+		cost = 20
+		visible = { original_tag = GER has_government = fascist OR = { MBF = { is_subject_of = GER } controls_state = 16 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 260 }
+			add_money_with_tooltip_effect = yes
+			add_to_variable = { DHGE_war_record_GER = 1 }
+		}
+		ai_will_do = { factor = 3 modifier = { factor = 0 check_variable = { money > 1500 } } }
+	}
+	DHGE_v320_ger_extract_balkan_chrome = {
+		icon = chromium
+		days_re_enable = 270
+		cost = 20
+		visible = { original_tag = GER has_government = fascist 47 = { CONTROLLER = { OR = { tag = GER is_in_faction_with = GER } } } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 180 }
+			add_money_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 45 }
+		}
+		ai_will_do = { factor = 3 }
+	}
+	DHGE_v320_ger_extract_norway_hydro = {
+		icon = aluminium
+		days_re_enable = 270
+		cost = 20
+		visible = { original_tag = GER has_government = fascist OR = { RNR = { is_subject_of = GER } controls_state = 110 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 190 }
+			add_money_with_tooltip_effect = yes
+			add_fuel = 40000
+		}
+		ai_will_do = { factor = 3 }
+	}
+	DHGE_v320_ger_extract_skoda_works = {
+		icon = generic_industry
+		days_re_enable = 270
+		cost = 20
+		visible = { original_tag = GER 9 = { CONTROLLER = { OR = { tag = GER is_subject_of = GER } } } }
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1200 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
+		}
+		ai_will_do = { factor = 4 }
+	}
+	DHGE_v320_ger_extract_eastern_grain = {
+		icon = generic_decision
+		days_re_enable = 270
+		cost = 25
+		visible = { original_tag = GER has_government = fascist RUK = { is_subject_of = GER } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 220 }
+			add_money_with_tooltip_effect = yes
+			add_stability = -0.01
+			add_to_variable = { DHGE_war_record_GER = 1 }
+		}
+		ai_will_do = { factor = 2 }
+	}
+}
+
+DHGE_v320_raids_cat = {
+	DHGE_v320_raid_gran_sasso = {
+		icon = generic_air
+		fire_only_once = yes
+		cost = 25
+		visible = { original_tag = GER has_government = fascist date > 1943.7.1 OR = { ITA = { has_capitulated = yes } ITA = { NOT = { has_government = fascist } } } }
+		complete_effect = { country_event = { id = DHGE_v320_ev.20 days = 5 } }
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v320_raid_alsos = {
+		icon = generic_research
+		fire_only_once = yes
+		cost = 30
+		visible = { OR = { original_tag = USA original_tag = ENG } has_war_with = GER date > 1943.11.1 }
+		complete_effect = { country_event = { id = DHGE_v320_ev.21 days = 7 } }
+		ai_will_do = { factor = 10 }
+	}
+	DHGE_v320_raid_bernhard = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 30
+		visible = { original_tag = GER has_war_with = ENG date > 1942.5.1 }
+		complete_effect = { country_event = { id = DHGE_v320_ev.22 days = 7 } }
+		ai_will_do = { factor = 6 }
+	}
+	DHGE_v320_raid_vengeance_yamamoto = {
+		icon = generic_air
+		fire_only_once = yes
+		cost = 35
+		visible = { original_tag = USA has_war_with = JAP date > 1943.3.1 }
+		complete_effect = { country_event = { id = DHGE_v320_ev.23 days = 5 } }
+		ai_will_do = { factor = 12 }
+	}
+	DHGE_v320_raid_dieppe = {
+		icon = generic_naval
+		fire_only_once = yes
+		cost = 25
+		visible = { OR = { original_tag = ENG original_tag = CAN } has_war_with = GER date > 1942.7.1 }
+		complete_effect = { country_event = { id = DHGE_v320_ev.24 days = 5 } }
+		ai_will_do = { factor = 8 }
+	}
+	DHGE_v320_raid_midget_subs = {
+		icon = generic_naval
+		fire_only_once = yes
+		cost = 25
+		visible = { OR = { original_tag = ENG original_tag = ITA original_tag = JAP } has_war = yes date > 1941.10.1 }
+		complete_effect = { country_event = { id = DHGE_v320_ev.25 days = 6 } }
+		ai_will_do = { factor = 6 }
+	}
+	DHGE_v320_raid_skorzeny_greif = {
+		icon = generic_army_support
+		fire_only_once = yes
+		cost = 30
+		visible = { original_tag = GER has_war_with = USA date > 1944.11.1 }
+		complete_effect = { country_event = { id = DHGE_v320_ev.26 days = 5 } }
+		ai_will_do = { factor = 8 }
+	}
+	DHGE_v320_raid_anthropoid = {
+		icon = generic_military_actions
+		fire_only_once = yes
+		cost = 25
+		visible = { original_tag = ENG has_war_with = GER date > 1942.4.1 9 = { CONTROLLER = { OR = { tag = GER is_subject_of = GER } } } }
+		complete_effect = { country_event = { id = DHGE_v320_ev.27 days = 6 } }
+		ai_will_do = { factor = 8 }
+	}
+}
+
+DHGE_v320_conferences_cat = {
+	DHGE_v320_conf_munich = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 25
+		visible = { original_tag = GER date > 1938.7.1 date < 1939.6.1 CZE = { exists = yes NOT = { has_war_with = GER } } NOT = { has_global_flag = DHGE_v320_conf_munich_done } }
+		complete_effect = { set_global_flag = DHGE_v320_conf_munich_done country_event = { id = DHGE_v320_ev.30 days = 1 } }
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v320_conf_vienna = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 25
+		visible = { original_tag = GER date > 1940.6.1 HUN = { exists = yes } ROM = { exists = yes } NOT = { has_global_flag = DHGE_v320_conf_vienna_done } }
+		complete_effect = { set_global_flag = DHGE_v320_conf_vienna_done country_event = { id = DHGE_v320_ev.31 days = 1 } }
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v320_conf_mr_pact = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 25
+		visible = { original_tag = GER date > 1939.7.1 date < 1940.6.1 SOV = { exists = yes NOT = { has_war_with = GER } } NOT = { has_global_flag = DHGE_v320_conf_mr_done } }
+		complete_effect = { set_global_flag = DHGE_v320_conf_mr_done country_event = { id = DHGE_v320_ev.32 days = 1 } }
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v320_conf_yalta = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 25
+		visible = { OR = { original_tag = USA original_tag = ENG original_tag = SOV } date > 1945.1.1 NOT = { has_global_flag = DHGE_v320_conf_yalta_done } }
+		complete_effect = { set_global_flag = DHGE_v320_conf_yalta_done country_event = { id = DHGE_v320_ev.33 days = 1 } }
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v320_conf_potsdam = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 25
+		visible = { OR = { original_tag = USA original_tag = ENG original_tag = SOV } date > 1945.6.1 GER = { OR = { exists = no has_capitulated = yes NOT = { has_government = fascist } } } NOT = { has_global_flag = DHGE_v320_conf_potsdam_done } }
+		complete_effect = { set_global_flag = DHGE_v320_conf_potsdam_done country_event = { id = DHGE_v320_ev.34 days = 1 } }
+		ai_will_do = { factor = 0 }
+	}
+	DHGE_v320_conf_san_francisco = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 25
+		visible = { original_tag = USA date > 1951.1.1 NOT = { has_war_with = JAP } NOT = { has_global_flag = DHGE_v320_conf_sf_done } }
+		complete_effect = { set_global_flag = DHGE_v320_conf_sf_done country_event = { id = DHGE_v320_ev.35 days = 1 } }
+		ai_will_do = { factor = 4 }
+	}
+}

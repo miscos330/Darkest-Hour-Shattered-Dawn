@@ -318,3 +318,7 @@
 - **Patch 77**：依据 `tools/base_patches/v310_focus_bridge_map.json` 桥接 61 项经核实的失效底包大国 `has_completed_focus` 与 33 项 `complete_national_focus` / `unlock_national_focus` 事件点（`DHGE_bf_<ID>`，跳过 `hash_baseline.py` 未覆写基线文件）。
 - **Patch 78**：`common/characters/HUN.txt` 与 `SPA.txt` — `Deputy_Leader` 的 `OWNER` `on_add`/`on_remove` 增加 `mark_focus_tree_layout_dirty = yes`，支撑 `DHGE_v310_term_focus_pilot.txt`（32 项 `HUN + SPA` 任期动态国策试点）。
 - **新增门禁**：`[focus-id-xref-guard]`、`[advisor-slot-guard]`（验证 `mod/` 全部 `Deputy_Leader` `incumbent_deputy_var` 与零裸 `deactivate_advisor`）。
+
+## v3.2.0 经济 2.0、内阁 2.0、轴心/亚洲傀儡、奇袭与条约会议（Patches 79–80）
+- **Patch 79**：`history/countries/POL - Poland.txt` — 招募 3 名波兰 `slot = Minister` 历史部长。
+- **Patch 80**：`common/characters/{FRA,ENG,JAP,USA}.txt` — `Deputy_Leader` 的 `OWNER` `on_add`/`on_remove` 增加 `mark_focus_tree_layout_dirty = yes`。

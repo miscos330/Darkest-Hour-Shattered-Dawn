@@ -344,6 +344,12 @@ from .v310_wave0 import (
 # Public API (called by tools/build_standalone_release.py)
 # ---------------------------------------------------------------------------
 
+from .v320_overhaul import (
+    apply_v320_overhaul_patches as apply_v320_overhaul_patches,
+    verify_v320_overhaul_patches as verify_v320_overhaul_patches,
+)
+
+
 def apply_all_base_patches(out_mod: Path) -> int:
     """Apply all v3.0.3 DH-base surgical patches (1..70) idempotently. Returns count of modified/created files."""
     out_mod = Path(out_mod)
@@ -430,6 +436,7 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v303_duplicate_country_leader_role_guards(out_mod)
     total += _patch_v304_live_runtime_and_portrait_fixes(out_mod)
     total += apply_v310_wave0_patches(out_mod)
+    total += apply_v320_overhaul_patches(out_mod)
     return total
 
 
@@ -516,4 +523,5 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v303_duplicate_country_leader_role_guards(out_mod))
     errs.extend(_verify_v304_live_runtime_and_portrait_fixes(out_mod))
     errs.extend(verify_v310_wave0_patches(out_mod))
+    errs.extend(verify_v320_overhaul_patches(out_mod))
     return errs

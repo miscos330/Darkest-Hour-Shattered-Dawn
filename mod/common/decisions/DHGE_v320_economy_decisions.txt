@@ -1,0 +1,318 @@
+# Darkest Hour: Shattered Dawn (v3.2.0) — Economy 2.0 Core Treasury & Depression Decisions
+# All real-money spends use DH registered API (amount_of_money_to_check / money_to_gain).
+# AI exemption guard: money > 600 so AI never triggers bankruptcy spirals.
+
+DHGE_v320_treasury_cat = {
+	# Great Depression Five Prescriptions (1933-1939, pick one)
+	DHGE_v320_presc_keynesian = {
+		icon = generic_construction
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			date < 1940.1.1
+			NOT = { has_country_flag = DHGE_v320_depression_rx_picked }
+			OR = { has_government = democratic has_government = socialist }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_v320_need_300_money_tt
+				set_temp_variable = { amount_of_money_to_check = 300 }
+				has_specific_amount_of_money_with_inflation_included = yes
+			}
+		}
+		complete_effect = {
+			set_country_flag = DHGE_v320_depression_rx_picked
+			set_temp_variable = { money_to_gain = -300 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_timed_idea = { idea = DHGE_v320_econ_keynesian_deal days = 1095 }
+		}
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 0 check_variable = { money < 900 } }
+			modifier = { factor = 3 original_tag = USA }
+		}
+	}
+	DHGE_v320_presc_gold_orthodox = {
+		icon = generic_political_discourse
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			date < 1940.1.1
+			NOT = { has_country_flag = DHGE_v320_depression_rx_picked }
+			OR = { has_government = democratic has_government = authoritarian }
+		}
+		complete_effect = {
+			set_country_flag = DHGE_v320_depression_rx_picked
+			set_temp_variable = { money_to_gain = 150 }
+			add_money_with_tooltip_effect = yes
+			add_timed_idea = { idea = DHGE_v320_econ_gold_orthodox days = 1095 }
+		}
+		ai_will_do = {
+			factor = 2
+			modifier = { factor = 3 original_tag = ENG }
+			modifier = { factor = 0 original_tag = USA }
+		}
+	}
+	DHGE_v320_presc_mefo_credit = {
+		icon = generic_industry
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			date < 1940.1.1
+			NOT = { has_country_flag = DHGE_v320_depression_rx_picked }
+			OR = { has_government = fascist has_government = authoritarian }
+		}
+		complete_effect = {
+			set_country_flag = DHGE_v320_depression_rx_picked
+			set_temp_variable = { money_to_gain = 350 }
+			add_money_with_tooltip_effect = yes
+			add_to_variable = { DHGE_v320_mefo_debt = 350 }
+			add_timed_idea = { idea = DHGE_v320_econ_mefo_credit days = 1095 }
+		}
+		ai_will_do = {
+			factor = 4
+			modifier = { factor = 4 original_tag = GER }
+		}
+	}
+	DHGE_v320_presc_five_year_surge = {
+		icon = generic_factory
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			date < 1940.1.1
+			NOT = { has_country_flag = DHGE_v320_depression_rx_picked }
+			has_government = communist
+		}
+		complete_effect = {
+			set_country_flag = DHGE_v320_depression_rx_picked
+			add_timed_idea = { idea = DHGE_v320_econ_five_year_surge days = 1095 }
+		}
+		ai_will_do = { factor = 6 }
+	}
+	DHGE_v320_presc_takahashi = {
+		icon = generic_construction
+		fire_only_once = yes
+		cost = 35
+		visible = {
+			date < 1940.1.1
+			NOT = { has_country_flag = DHGE_v320_depression_rx_picked }
+			OR = { original_tag = JAP original_tag = CHI original_tag = MAN original_tag = SIA }
+		}
+		complete_effect = {
+			set_country_flag = DHGE_v320_depression_rx_picked
+			set_temp_variable = { money_to_gain = 220 }
+			add_money_with_tooltip_effect = yes
+			add_timed_idea = { idea = DHGE_v320_econ_takahashi_stimulus days = 1095 }
+		}
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 3 original_tag = JAP }
+		}
+	}
+
+	# High-Value Treasury Sinks (Cooldown >= 150-240d — anti-micro rule!)
+	DHGE_v320_issue_war_bonds = {
+		icon = generic_political_discourse
+		days_re_enable = 240
+		cost = 25
+		visible = { OR = { has_war = yes threat > 0.35 } }
+		available = { has_stability > 0.30 }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 450 }
+			add_money_with_tooltip_effect = yes
+			add_to_variable = { current_loans_sum = 250 }
+			add_timed_idea = { idea = DHGE_v320_econ_war_bonds days = 180 }
+		}
+		ai_will_do = {
+			factor = 4
+			modifier = { factor = 0 check_variable = { money > 800 } }
+		}
+	}
+	DHGE_v320_redeem_sovereign_bonds = {
+		icon = generic_decision
+		days_re_enable = 180
+		cost = 15
+		visible = { OR = { check_variable = { current_loans_sum > 100 } check_variable = { DHGE_v320_mefo_debt > 0 } } }
+		available = { check_variable = { money > 500 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -350 }
+			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { check_variable = { DHGE_v320_mefo_debt > 0 } }
+				subtract_from_variable = { DHGE_v320_mefo_debt = 350 }
+				clamp_variable = { var = DHGE_v320_mefo_debt min = 0 max = 100000 }
+			}
+			else = {
+				subtract_from_variable = { current_loans_sum = 350 }
+				clamp_variable = { var = current_loans_sum min = 0 max = 100000 }
+			}
+			add_stability = 0.02
+		}
+		ai_will_do = {
+			factor = 6
+			modifier = { factor = 0 check_variable = { money < 1400 } }
+		}
+	}
+	DHGE_v320_surplus_infra_grant = {
+		icon = generic_construction
+		days_re_enable = 180
+		cost = 20
+		visible = { is_major = yes }
+		available = { check_variable = { money > 900 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -450 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT infrastructure < 5 }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 0 check_variable = { money < 1800 } }
+			modifier = { factor = 4 check_variable = { money > 5000 } }
+		}
+	}
+	DHGE_v320_surplus_factory_stimulus = {
+		icon = generic_industry
+		days_re_enable = 240
+		cost = 25
+		visible = { check_variable = { money > 1500 } }
+		available = { check_variable = { money > 1800 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -900 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		ai_will_do = {
+			factor = 6
+			modifier = { factor = 0 check_variable = { money < 3200 } }
+			modifier = { factor = 4 check_variable = { money > 8000 } }
+		}
+	}
+	DHGE_v320_spot_arms_purchase = {
+		icon = generic_prepare_civil_war
+		days_re_enable = 180
+		cost = 15
+		visible = { num_of_factories > 5 }
+		available = { check_variable = { money > 650 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -320 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 }
+		}
+		ai_will_do = {
+			factor = 4
+			modifier = { factor = 0 check_variable = { money < 1600 } }
+			modifier = { factor = 3 has_war = yes }
+		}
+	}
+	DHGE_v320_merchant_convoy_charter = {
+		icon = generic_naval
+		days_re_enable = 180
+		cost = 15
+		visible = { any_owned_state = { is_coastal = yes } }
+		available = { check_variable = { money > 600 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -260 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_equipment_to_stockpile = { type = convoy_1 amount = 35 }
+		}
+		ai_will_do = {
+			factor = 3
+			modifier = { factor = 0 check_variable = { money < 2000 } }
+			modifier = { factor = 0 stock_ratio = { archetype = convoy ratio > 1.2 } }
+		}
+	}
+	DHGE_v320_research_grant_funding = {
+		icon = generic_research
+		days_re_enable = 240
+		cost = 20
+		visible = { is_major = yes }
+		available = { check_variable = { money > 1100 } NOT = { has_idea = DHGE_v320_econ_research_grant } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -500 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_timed_idea = { idea = DHGE_v320_econ_research_grant days = 180 }
+		}
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 0 check_variable = { money < 2800 } }
+		}
+	}
+	DHGE_v320_strategic_fuel_stockpile = {
+		icon = oil
+		days_re_enable = 180
+		cost = 15
+		visible = { num_of_factories > 10 }
+		available = { check_variable = { money > 650 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -300 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_fuel = 120000
+		}
+		ai_will_do = {
+			factor = 3
+			modifier = { factor = 0 check_variable = { money < 2200 } }
+			modifier = { factor = 0 fuel_ratio > 0.70 }
+		}
+	}
+	DHGE_v320_wartime_rationing_decree = {
+		icon = generic_decision
+		days_re_enable = 365
+		cost = 20
+		visible = { has_war = yes }
+		available = { NOT = { has_idea = DHGE_v320_econ_rationing_act } }
+		complete_effect = {
+			add_timed_idea = { idea = DHGE_v320_econ_rationing_act days = 270 }
+		}
+		ai_will_do = {
+			factor = 4
+			modifier = { factor = 0 surrender_progress < 0.05 }
+		}
+	}
+	DHGE_v320_allied_treasury_lend_lease = {
+		icon = generic_political_discourse
+		days_re_enable = 180
+		cost = 20
+		visible = { is_in_faction = yes check_variable = { money > 2500 } }
+		available = {
+			check_variable = { money > 3000 }
+			any_allied_country = { has_war = yes check_variable = { money < 1200 } }
+		}
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -800 }
+			add_money_with_tooltip_effect = yes
+			random_allied_country = {
+				limit = { has_war = yes check_variable = { money < 1200 } }
+				set_temp_variable = { money_to_gain = 750 }
+				add_money_with_tooltip_effect = yes
+			}
+			add_political_power = 35
+		}
+		ai_will_do = {
+			factor = 8
+			modifier = { factor = 0 check_variable = { money < 5000 } }
+		}
+	}
+	DHGE_v320_imf_emergency_restructure = {
+		icon = generic_decision
+		days_re_enable = 365
+		cost = 50
+		visible = { check_variable = { money < -300 } }
+		available = { check_variable = { current_loans_sum > 400 } }
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 600 }
+			add_money_with_tooltip_effect = yes
+			multiply_variable = { current_loans_sum = 0.65 }
+			add_stability = -0.05
+		}
+		ai_will_do = { factor = 25 }
+	}
+}

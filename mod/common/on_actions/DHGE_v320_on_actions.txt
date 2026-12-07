@@ -1,0 +1,43 @@
+# Darkest Hour: Shattered Dawn (v3.2.0) — Economy 2.0 & Cabinet 2.0 Event-Driven On-Actions
+# ZERO on_daily, ZERO on_monthly_GER; uses startup init + on_capitulation hook only.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			random_country = {
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_v320_basins_init } }
+					set_global_flag = DHGE_v320_basins_init
+					# Five strategic coal/oil industrial basins: Ruhr (51), Donbas (227), Silesia (66), Manchuria (716), Ploesti (46)
+					51 = { add_dynamic_modifier = { modifier = DHGE_v320_industrial_basin_bonus } }
+					227 = { add_dynamic_modifier = { modifier = DHGE_v320_industrial_basin_bonus } }
+					66 = { add_dynamic_modifier = { modifier = DHGE_v320_industrial_basin_bonus } }
+					716 = { add_dynamic_modifier = { modifier = DHGE_v320_industrial_basin_bonus } }
+					46 = { add_dynamic_modifier = { modifier = DHGE_v320_industrial_basin_bonus } }
+				}
+			}
+		}
+	}
+	on_capitulation = {
+		effect = {
+			# Central Bank gold reserve capture on major European capitulation (one-shot per victim)
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_v320_gold_captured }
+					OR = {
+						original_tag = AUS
+						original_tag = CZE
+						original_tag = POL
+						original_tag = FRA
+						original_tag = BEL
+						original_tag = HOL
+					}
+				}
+				set_country_flag = DHGE_v320_gold_captured
+				FROM = {
+					country_event = { id = DHGE_v320_ev.1 days = 2 }
+				}
+			}
+		}
+	}
+}
