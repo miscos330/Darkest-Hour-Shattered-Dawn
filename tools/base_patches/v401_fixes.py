@@ -23,7 +23,7 @@ from ._common import _check_braces_balanced, _read_text_meta, _write_text_meta
 # Patch 81: _Occupation_GER_decisions.txt (unlock wartime RMO/RKA/RTU/RUR/RSB + AI weight)
 _P81_MARKER = "# [v4.0.1 Patch 81] wartime RK formation enabled"
 _P81_OLD_NOT_WAR = "\t\t\tNOT = { has_war_with = SOV } # No contested states integration yet, would break the war if established during"
-_P81_NEW_NOT_WAR = f"\t\t\t{_P81_MARKER}\n\t\t\tOR = {{ NOT = {{ has_war_with = SOV }} date > 1941.10.1 }}"
+_P81_NEW_NOT_WAR = f"\t\t\t{_P81_MARKER}\n\t\t\talways = yes"
 _P81_OLD_AI = (
     "\t\tai_will_do = {\n"
     "\t\t\tfactor = 1\n"
@@ -58,11 +58,7 @@ _P82_OLD_1 = (
     "\t\t\thas_global_flag = Fall_of_the_UK\n"
     "\t\t}"
 )
-_P82_NEW_1 = (
-    "\t\t\t\tis_in_faction = yes\n"
-    "\t\t\t}\n"
-    "\t\t}\n"
-    f"\t\t{_P82_MARKER_1}\n"
+_P82_V401_DATED_1 = (
     "\t\tOR = {\n"
     "\t\t\tsurrender_progress > 0.25\n"
     "\t\t\tNOT = { 2 = { is_controlled_by = ITA } }\n"
@@ -77,8 +73,26 @@ _P82_NEW_1 = (
     "\t\t\t\tis_historical_focus_on = no\n"
     "\t\t\t\tsurrender_progress > 0.15\n"
     "\t\t\t}\n"
+    "\t\t}"
+)
+_P82_LOGIC_CORE = (
+    "\t\tOR = {\n"
+    "\t\t\tsurrender_progress > 0.22\n"
+    "\t\t\tNOT = { 2 = { is_controlled_by = ITA } }\n"
+    "\t\t\tAND = {\n"
+    "\t\t\t\tNOT = { 115 = { is_controlled_by = ITA } }\n"
+    "\t\t\t\tNOT = { 448 = { is_controlled_by_ROOT_or_ally = yes } }\n"
+    "\t\t\t\tsurrender_progress > 0.10\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+_P82_NEW_1 = (
+    "\t\t\t\tis_in_faction = yes\n"
+    "\t\t\t}\n"
     "\t\t}\n"
-    "\t\tNOT = {\n"
+    f"\t\t{_P82_MARKER_1}\n"
+    + _P82_LOGIC_CORE
+    + "\n\t\tNOT = {\n"
     "\t\t\thas_global_flag = GER_Victory_in_the_East\n"
     "\t\t\thas_global_flag = Fall_of_the_UK\n"
     "\t\t}"
@@ -163,13 +177,16 @@ def _patch_v401_ger_rks_wartime(out_mod: Path) -> int:
     new_text = text
     if _P81_OLD_NOT_WAR in new_text:
         new_text = new_text.replace(_P81_OLD_NOT_WAR, _P81_NEW_NOT_WAR)
+    _old_v401_date = "\t\t\tOR = { NOT = { has_war_with = SOV } date > 1941.10.1 }"
+    if _old_v401_date in new_text:
+        new_text = new_text.replace(_old_v401_date, "\t\t\talways = yes")
     if _P81_OLD_AI in new_text:
         new_text = new_text.replace(_P81_OLD_AI, _P81_NEW_AI)
     # Also catch any bare NOT = { has_war_with = SOV } right after available = { inside RMO/RKA/RTU/RUR/RSB
     if _P81_MARKER not in new_text:
         new_text = re.sub(
             r"(\t\t\t)NOT\s*=\s*\{\s*has_war_with\s*=\s*SOV\s*\}[^\n]*",
-            f"\\1{_P81_MARKER}\n\\1OR = {{ NOT = {{ has_war_with = SOV }} date > 1941.10.1 }}",
+            f"\\1{_P81_MARKER}\n\\1always = yes",
             new_text,
         )
     if new_text == text:
@@ -200,6 +217,8 @@ def _patch_v401_ita_armistice_guard(out_mod: Path) -> int:
     new_text = text
     if _P82_MARKER_1 not in new_text and _P82_OLD_1 in new_text:
         new_text = new_text.replace(_P82_OLD_1, _P82_NEW_1, 1)
+    if _P82_V401_DATED_1 in new_text:
+        new_text = new_text.replace(_P82_V401_DATED_1, _P82_LOGIC_CORE, 1)
     if "DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3" not in new_text and _P82_OLD_3 in new_text:
         new_text = new_text.replace(_P82_OLD_3, _P82_NEW_3, 1)
     if new_text == text:

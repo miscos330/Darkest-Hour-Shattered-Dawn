@@ -1613,13 +1613,15 @@ on_actions = {
 							swap_ideas = { remove_idea = three_year_service add_idea = law_service_by_requirement }
 							log = "DHGE_GER_HIST_LAW law=law_service_by_requirement date=[GetDateText] mp_k=[?manpower_k|1]"
 						}
-						# 1943.2: Sportpalast Total War / Speer Mobilisation -> law_total_mobilisation (v4.0.1 aligned from 1942.2 to 1943.2)
+						# v4.0.2 Condition-driven Total Mobilisation (no fixed date; activates under real multi-front/war pressure)
 						if = {
 							limit = {
-								date > 1943.1.25
-								date < 1945.6.1
-								OR = { has_war_with = SOV has_war_with = ENG has_war_with = USA }
 								has_idea = law_war_economy
+								OR = {
+									surrender_progress > 0.05
+									AND = { has_war_with = SOV OR = { has_war_with = ENG has_war_with = USA } }
+									AND = { has_war_with = USA has_war_with = ENG enemies_strength_ratio > 0.85 }
+								}
 							}
 							swap_ideas = { remove_idea = law_war_economy add_idea = law_total_mobilisation }
 							log = "DHGE_GER_HIST_LAW law=law_total_mobilisation date=[GetDateText] mp_k=[?manpower_k|1]"
@@ -1627,8 +1629,6 @@ on_actions = {
 						if = {
 							limit = {
 								has_war = yes
-								date > 1942.1.25
-								date < 1944.7.1
 								has_idea = law_total_mobilisation
 								NOT = { has_idea = DHGE_v303_ger_speer_rationalization }
 							}

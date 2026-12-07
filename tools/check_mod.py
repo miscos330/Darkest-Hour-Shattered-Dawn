@@ -2425,7 +2425,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.0(?!\.1\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.0(?!\.2\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -2904,7 +2904,7 @@ def check_mod(
         "dhge_sphere_",
     )
     wargoal_guard_re = re.compile(
-        r"\b(?:date\s*>|is_historical_focus_on\s*=\s*no|has_global_flag\s*=\s*(?:DHGE_act2|second_sino_japanese_war|sino_japanese_war|DHGE_ww2|DHGE_marco_polo|spanish_civil_war|DHGE_)|has_war_with\s*=|has_war\s*=\s*yes|DHGE_WARGOAL_EXEMPT)\b"
+        r"\b(?:date\s*>|is_historical_focus_on\s*=\s*no\b|has_global_flag\s*=\s*(?:DHGE_act2|second_sino_japanese_war|sino_japanese_war|DHGE_ww2|DHGE_marco_polo|spanish_civil_war|DHGE_)|has_war_with\s*=|has_war\s*=\s*yes\b|DHGE_WARGOAL_EXEMPT\b)"
     )
     nf_dir_wg = mod_dir / "common" / "national_focus"
     if nf_dir_wg.is_dir():

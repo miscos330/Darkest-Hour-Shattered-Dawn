@@ -1,5 +1,14 @@
 # Changelog / 更新日志
 
+## [v4.0.2] - 2026-12-07 (Condition-Driven Logical AI — Removed Historical Date Handcuffs)
+
+### Philosophy Change: Real Battlefield Logic Over Calendar Scripts
+- **Removed Artificial AI Date Clamps**: Converted **45+ calendar-locked AI theater, diplomacy, mobilisation, and puppet blocks** so historical-mode AI adapts freely to strength ratios, supply lines, multi-front pressure, and captured anchor cities instead of freezing or pausing on arbitrary dates.
+- **Eastern Front (`DHGE_v302_eastfront_med_ai.txt`, `DHGE_ai_theaters_europe.txt`)**: Removed forced winter/spring/Kharkov/Vistula/Balkan calendar halts and the 1941 Stalingrad hard ban; replaced with operational sequencing (Kiev/Minsk/Smolensk before deep thrusts), relative `strength_ratio` offensive/defensive switching, permanent Soviet capital-defense priority, and logical Ukrainian clearance before Balkan drives.
+- **East Asia & Pacific (`DHGE_ai_theaters_east_asia.txt`, `DHGE_v301_asia_ai.txt`, `DHGE_v241_east_china_ai.txt`, `DHGE_v241_west_jap_ai.txt`)**: Removed `date > 1938.5.15` gates on Guangzhou/Wuhan, removed `1944/1945` freezes on China/PRC counterattacks and Japanese Burma/India/inland thrusts, and removed pre-Sept-1942 USA/ENG Pacific pullback handicaps. Kept the persistent continuous China theater backbone (`garrison = -95`, relaxed home-water `naval_dominance`) to prevent oscillation & homeland stacking.
+- **Mediterranean, Italy & Axis Puppets (Patches 81–82, `DHGE_v401_axis_puppets_decisions.txt`)**: Removed `date` locks on `RMO/RKA/RTU/RUR/RSB` (Patch 81) and all **112** conqueror-distinct Axis puppet AI decisions; `ITA_Fall_of_Fascism.1` (Patch 82) triggers purely on real strategic defeat (Rome lost, `surrender_progress > 0.22`, or Sicily + Tripoli lost with `sp > 0.10`); post-AOI Italian East Africa restraint triggers only while Axis lacks Cairo (`446`) / Suez.
+- **Diplomacy & Mobilisation (`DHGE_v302_sov_allies_gate.txt`, `DHGE_v304_on_actions.txt`, `DHGE_sov_red_focus.txt`, `DHGE_v301_europe_on_actions.txt`)**: Replaced `date < 1946.1.1` Soviet-Allied restraint with common-enemy survival (`GER` undefeated & fascist); replaced Soviet-Japanese Neutrality Pact & `August Storm` calendar locks with two-front survival logic; unlocked German `law_total_mobilisation` on real multi-front/war-pressure conditions instead of fixed dates.
+
 ## [v4.0.1] - 2026-12-07 (Live-Test Fixes & Conqueror-Distinct Axis Puppet Overhaul)
 
 ### Axis Puppet & Collaboration System Overhaul
