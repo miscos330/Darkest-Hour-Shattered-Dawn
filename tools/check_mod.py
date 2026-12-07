@@ -1056,9 +1056,18 @@ def check_mod(
             if pat.search(desc_text):
                 errors.append(f"[public-text] Forbidden word '{label}' found in mod/descriptor.mod")
 
-    # 3. Receipt check for controlled overrides (GER_focus.txt & ai_strategy_plans/GER.txt)
+    # 3. Receipt / contract check for controlled overrides (GER_focus.txt & ai_strategy_plans/GER.txt)
     ger_focus_mod = mod_dir / "common" / "national_focus" / "GER_focus.txt"
-    if ger_focus_mod.is_file() and receipt_path and receipt_path.is_file():
+    override_receipts_path = PROJECT_ROOT / "baseline" / "override_receipts.json"
+    ger_unfrozen = False
+    if override_receipts_path.is_file():
+        try:
+            _or_data = json.loads(override_receipts_path.read_text(encoding="utf-8"))
+            _ger_or = _or_data.get("overrides", {}).get("common/national_focus/GER_focus.txt", {})
+            ger_unfrozen = _ger_or.get("status") == "unfrozen_contract_guarded"
+        except Exception:
+            ger_unfrozen = False
+    if ger_focus_mod.is_file() and receipt_path and receipt_path.is_file() and not ger_unfrozen:
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         actual_hash = hashlib.sha256(ger_focus_mod.read_bytes()).hexdigest()
         expected_hash = receipt.get("output_sha256", "").lower()
@@ -2416,7 +2425,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?!\.4\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.0(?:\.\d+)?\b|\bv3\.1(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -3550,6 +3559,10 @@ def check_mod(
     # 8g-14. [v3.0.2 live-fix regression AST guard]
     errors.extend(check_on_monthly_no_root_or_ally_inside_tag(mod_dir))
 
+    # 8g-15. [v3.1.0 Wave-0 Option C hybrid guards]
+    errors.extend(check_override_focus_id_xref_guard(mod_dir))
+    errors.extend(check_advisor_slot_and_deactivate_guard(mod_dir))
+
     return {
         "ok": len(errors) == 0,
         "errors": errors,
@@ -4134,6 +4147,118 @@ def check_on_monthly_no_root_or_ally_inside_tag(mod_dir: Path) -> list[str]:
 
     for fp in sorted(oa_dir.glob("*.txt")):
         _walk(parse_file(fp), rel_posix(fp, mod_dir), None, None)
+    return errors
+
+
+def check_override_focus_id_xref_guard(
+    mod_dir: Path,
+    override_receipts_path: Path | None = None,
+) -> list[str]:
+    """[focus-id-xref-guard] Verify unfrozen/promoted focus tree overrides keep required tree ID & all contract focus IDs."""
+    errors: list[str] = []
+    if override_receipts_path is None:
+        if mod_dir.resolve() != (PROJECT_ROOT / "mod").resolve():
+            return errors
+        override_receipts_path = PROJECT_ROOT / "baseline" / "override_receipts.json"
+    if not override_receipts_path.is_file():
+        return errors
+    try:
+        data = json.loads(override_receipts_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"[focus-id-xref-guard] Failed to parse {override_receipts_path}: {exc}"]
+    for rel, meta in data.get("overrides", {}).items():
+        if not rel.startswith("common/national_focus/"):
+            continue
+        fp = mod_dir / rel
+        if not fp.is_file():
+            errors.append(f"[focus-id-xref-guard] Registered override missing: {rel}")
+            continue
+        raw = "\n".join(ln.split("#", 1)[0] for ln in fp.read_text(encoding="utf-8-sig", errors="replace").splitlines())
+        req_tree = meta.get("required_tree_id")
+        if req_tree and not re.search(rf"\bfocus_tree\s*=\s*\{{[^{{}}]*?\bid\s*=\s*{re.escape(req_tree)}\b", raw, re.S):
+            errors.append(f"[focus-id-xref-guard] {rel}: missing required focus_tree id '{req_tree}'")
+        defined: set[str] = set()
+        r_lines = raw.splitlines()
+        for i, ln in enumerate(r_lines):
+            if re.search(r"^\s*(?:shared_)?focus\s*=\s*\{", ln):
+                for j in range(i + 1, min(i + 12, len(r_lines))):
+                    m = re.match(r"^\s*id\s*=\s*([A-Za-z0-9_]+)", r_lines[j])
+                    if m:
+                        defined.add(m.group(1))
+                        break
+        missing = [cid for cid in meta.get("contract_focus_ids", []) if cid not in defined]
+        if missing:
+            errors.append(
+                f"[focus-id-xref-guard] {rel}: missing {len(missing)} contract focus ID(s): {missing[:8]}"
+            )
+    return errors
+
+
+def check_advisor_slot_and_deactivate_guard(mod_dir: Path) -> list[str]:
+    """[advisor-slot-guard] Verify mod Deputy_Leader blocks use OWNER incumbent_deputy_var and no bare deactivate_advisor remains."""
+    errors: list[str] = []
+    if mod_dir.resolve() != (PROJECT_ROOT / "mod").resolve():
+        return errors
+    char_dir = mod_dir / "common" / "characters"
+    if char_dir.is_dir():
+        for fp in sorted(char_dir.glob("*.txt")):
+            raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+            if "advisor" not in raw:
+                continue
+            for m in re.finditer(r"\badvisor\s*=\s*\{", raw):
+                bstart = raw.index("{", m.start())
+                d = 0
+                bend = -1
+                in_c = False
+                for k in range(bstart, len(raw)):
+                    ch = raw[k]
+                    if ch == "#":
+                        in_c = True
+                    elif ch == "\n":
+                        in_c = False
+                    elif not in_c:
+                        if ch == "{":
+                            d += 1
+                        elif ch == "}":
+                            d -= 1
+                            if d == 0:
+                                bend = k
+                                break
+                if bend < 0:
+                    continue
+                nc = "\n".join(ln.split("#", 1)[0] for ln in raw[m.start() : bend + 1].splitlines())
+                if not re.search(r"\bslot\s*=\s*[A-Za-z0-9_]+", nc):
+                    errors.append(f"[advisor-slot-guard] common/characters/{fp.name}: advisor block missing slot")
+                if not re.search(r"\bidea_token\s*=\s*[A-Za-z0-9_]+", nc):
+                    errors.append(f"[advisor-slot-guard] common/characters/{fp.name}: advisor block missing idea_token")
+                if re.search(r"\bslot\s*=\s*Deputy_Leader\b", nc):
+                    if "incumbent_deputy_var" not in nc or "OWNER" not in nc:
+                        tok_m = re.search(r"\bidea_token\s*=\s*([A-Za-z0-9_]+)", nc)
+                        errors.append(
+                            f"[advisor-slot-guard] common/characters/{fp.name}: Deputy_Leader "
+                            f"'{tok_m.group(1) if tok_m else '?'}' missing OWNER incumbent_deputy_var hook"
+                        )
+    deact_re = re.compile(r"\bdeactivate_advisor\s*=\s*([A-Za-z0-9_]+)\b")
+    for fp in sorted(mod_dir.rglob("*.txt")):
+        if fp.name == "GER_focus.txt":
+            continue
+        txt = fp.read_text(encoding="utf-8-sig", errors="replace")
+        if "deactivate_advisor" not in txt:
+            continue
+        lines = txt.splitlines()
+        rel = rel_posix(fp, mod_dir)
+        for i, ln in enumerate(lines):
+            code = ln.split("#", 1)[0]
+            if "deactivate_advisor" not in code:
+                continue
+            prev3 = "\n".join(l.split("#", 1)[0] for l in lines[max(0, i - 3) : i])
+            for m in deact_re.finditer(code):
+                tok = m.group(1)
+                if re.search(rf"\bhas_idea\s*=\s*{re.escape(tok)}\b", code[: m.start()]):
+                    continue
+                if re.search(rf"\blimit\s*=\s*\{{[^{{}}]*\bhas_idea\s*=\s*{re.escape(tok)}\b", prev3) and "else" not in prev3.split(tok)[-1]:
+                    continue
+                errors.append(f"[advisor-slot-guard] {rel}:{i + 1}: unguarded deactivate_advisor = {tok}")
     return errors
 
 

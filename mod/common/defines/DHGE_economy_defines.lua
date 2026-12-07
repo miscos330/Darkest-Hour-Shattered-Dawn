@@ -27,3 +27,12 @@ NDefines.NSupply.SUPPLY_HUB_FULL_MOTORIZATION_TRUCK_COST = 120          -- VAN: 
 -- Compresses base tech cost (110 -> 90) for the 1933-1956+ DH tech tree density.
 -- =========================================================
 NDefines.NTechnology.BASE_TECH_COST = 90                                -- VAN: 110    | DH: unset
+
+-- =========================================================
+-- 4. Occupation & Non-Core Manpower Realism (v3.1.0)
+-- Verified verbatim against HOI4 1.20.* common/defines/00_defines.lua.
+-- Preserves 01_DH.lua byte hash while tightening colonial/occupied conscription.
+-- =========================================================
+NDefines.NCountry.LOCAL_MANPOWER_ACCESSIBLE_NON_CORE_FACTOR = 0.01      -- VAN: 0.02   | DH: unset
+NDefines.NCountry.MAX_NON_CORE_MANPOWER_FACTOR = 0.25                   -- VAN: 1.00   | DH: unset
+NDefines.NResistance.INITIAL_HISTORY_COMPLIANCE = 70.0                  -- VAN: 70.0   | DH: 100.0

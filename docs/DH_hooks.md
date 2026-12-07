@@ -94,6 +94,7 @@
 | `add_inflation_with_tooltip_effect` | scripted_effect | DH 通胀变更标准接口（自带下限夹紧，v2.3.0 Patch 23 战后财政退出决议复用） | `common/scripted_effects/_money_scripted_effects.txt:80` | 已启用（v2.3.0） |
 | `economy_decisions` | decision_category | DH 原生财政经济决议分类（v2.3.0 Patch 23 幂等追加 `DHGE_postwar_debt_retirement_dec` 与 `DHGE_postwar_demob_dividend_dec`） | `common/decisions/_Money_decisions_decisions.txt:4` | 已启用（v2.3.0） |
 | `law_civilian_economy` / `law_early_mobilisation` | idea | DH 民用经济 / 早期动员法案（v2.3.0 Patch 23 战后复员红利决议前置与渐进动员追踪） | `common/ideas/_Economic_Policy.txt` | 已启用（v2.3.0） |
+| `incumbent_deputy_var` | variable | DH 原生在任副手/首相角色 ID 变量（v3.1.0 为 `mod/` 全部 105 名 `Deputy_Leader` 补齐 `OWNER = { set_variable / clear_variable = incumbent_deputy_var }` 与 `mark_focus_tree_layout_dirty = yes`） | `common/characters/HUN.txt:52`, `common/characters/SPA.txt:17` | 已启用（v3.1.0） |
 
 ## 已登记的 `dh_base_patch_specs.py` v2.3.0 幂等底层补丁
 
@@ -304,3 +305,16 @@
 - **州变量与运算符（M1A rc1–rc3 实测）**：HOI4 州 ID 存为负定点数，非空判断用 `NOT = { check_variable = { <var> = 0 } }`；禁止 `>=`/`<=` 简写；禁止在 `scripted_guis` 的 `effects` 中写 `log`；`.yml` 非国家 TAG 前禁写裸 `@`。
 - **独立国策树切换与跨模块依赖（M2+ v0.4 核实）**：`load_focus_tree = { tree = DHGE_GER_brown_revolution keep_completed = yes }` 只保留新树中也存在的国策 ID，因此 M1A `DHGE_at_unlocked_trigger` 同时放行 `has_country_flag = DHGE_sa_coup_active`，确保切树后自动编制不回锁。
 - **DH 自定义 UI 文本规范（M2 v0.3/v0.3b 实测）**：所有 `news_event` 正文必须以 `[GER.GetNewsIcon]`（或对应国家）开头避免压图；所有决议分类 `_desc` 必须以 `\n\n` 开头避免压标题；自定义 `autonomy_state` 须配套 `GFX_<ID>_icon` 图标定义（`interface/DHGE_sa_autonomy.gfx`）；国家路线游戏规则须带 `£texticon_german_flag£ ` 图标前缀。
+
+## v3.1.0 Wave-0 地基重构、底包模块化与解冻契约（Patches 72–78）
+
+- **方案 C 混合底包架构**：原单体 `tools/dh_base_patch_specs.py`（`12,339` 行）已按领域拆分为 `tools/base_patches/` 包（`_common.py`、`core_engine.py`、`characters_loc.py`、`germany_europe.py`、`allies_west.py`、`soviet_med.py`、`east_asia.py`、`v310_wave0.py`、`__init__.py`），原 `tools/dh_base_patch_specs.py` 保留为全符号向后兼容门面。
+- **`GER_focus.txt` 正式解冻契约**：经用户 `2026-12-07 19:39` 授权解冻，登记于 `baseline/override_receipts.json`（`status = unfrozen_contract_guarded`），保留解冻前基线 SHA-256 `8992827f8b48219207c1b9c5048ee4e100aa2fbe6be055d87741618d8b14a8f1`，由 `check_mod.py` `[focus-id-xref-guard]` 强制守护树 ID `GER_fascist` 及全部 `53` 个外部引用契约国策 ID。
+- **Patch 72**：`common/on_actions/DH_on_daily.txt` — 为 `update_unemployment_modifier` 增加 `DHGE_last_unemp_val` / `DHGE_last_unemp_mod` 脏标节流，保留 `DH_Country_Optimised` 跳过守卫。
+- **Patch 73**：`common/characters/JAP.txt` — 5 处 `on_add` 派系声望效果包裹入 `OWNER = { ... }`（修复 HOI4 1.20 角色作用域错误）。
+- **Patch 74**：`common/occupation_laws/occupation_laws.txt` — 为 7 项占领法补齐写实非核心 `local_manpower` 惩罚（配合 `DHGE_economy_defines.lua` `LOCAL_MANPOWER_ACCESSIBLE_NON_CORE_FACTOR = 0.01`、`MAX_NON_CORE_MANPOWER_FACTOR = 0.25`、`INITIAL_HISTORY_COMPLIANCE = 70.0`）。
+- **Patch 75**：`common/national_focus/united_nations_shared.txt` — 增加 `allow_branch` 后期显现门及 `DHGE_USA_act1_new_deal` / `DHGE_ENG_act1_national_gov` / `DHGE_FRA_act1_valse` 无碰撞 `offset`（`x=1..21`，与 `FORMEPI` `x=22..32` 隔离）。
+- **Patch 76**：将 `common/scripted_triggers/BUL_scripted_triggers.txt.txt` 规范化为 `BUL_scripted_triggers.txt`。
+- **Patch 77**：依据 `tools/base_patches/v310_focus_bridge_map.json` 桥接 61 项经核实的失效底包大国 `has_completed_focus` 与 33 项 `complete_national_focus` / `unlock_national_focus` 事件点（`DHGE_bf_<ID>`，跳过 `hash_baseline.py` 未覆写基线文件）。
+- **Patch 78**：`common/characters/HUN.txt` 与 `SPA.txt` — `Deputy_Leader` 的 `OWNER` `on_add`/`on_remove` 增加 `mark_focus_tree_layout_dirty = yes`，支撑 `DHGE_v310_term_focus_pilot.txt`（32 项 `HUN + SPA` 任期动态国策试点）。
+- **新增门禁**：`[focus-id-xref-guard]`、`[advisor-slot-guard]`（验证 `mod/` 全部 `Deputy_Leader` `incumbent_deputy_var` 与零裸 `deactivate_advisor`）。
