@@ -1,0 +1,157 @@
+# Darkest Hour: Shattered Dawn (v4.7.0-s4) — Topbar 7->3 Compact Drawer Consolidation
+# Keeps all legacy topbar .gui positions intact; toggles classic 7-btn vs compact 3-btn mode anytime.
+# [sgui-hygiene-guard] compliant: dirty = DHGE_tb_drawer_dirty mutated on EVERY click, ai_enabled = no.
+
+scripted_gui = {
+	DHGE_tb_drawer_entry = {
+		context_type = player_context
+		window_name = "DHGE_tb_drawer_entry"
+		parent_window_token = top_bar
+		dirty = DHGE_tb_drawer_dirty
+		ai_enabled = { always = no }
+
+		visible = {
+			is_ai = no
+			check_variable = { DHGE_tb_compact = 1 }
+		}
+
+		effects = {
+			DHGE_tb_drawer_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_tb_drawer_open = 1 } }
+					set_variable = { DHGE_tb_drawer_open = 0 }
+				}
+				else = {
+					set_variable = { DHGE_tb_drawer_open = 1 }
+				}
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+			}
+		}
+	}
+
+	DHGE_tb_classic_toggle_entry = {
+		context_type = player_context
+		window_name = "DHGE_tb_classic_toggle_entry"
+		parent_window_token = top_bar
+		dirty = DHGE_tb_drawer_dirty
+		ai_enabled = { always = no }
+
+		visible = {
+			is_ai = no
+			NOT = { check_variable = { DHGE_tb_compact = 1 } }
+		}
+
+		effects = {
+			DHGE_tb_classic_btn_click = {
+				set_variable = { DHGE_tb_compact = 1 }
+				set_variable = { DHGE_tb_drawer_open = 0 }
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+				add_to_variable = { DHGE_ach_dirty = 1 }
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+				add_to_variable = { DHGE_guides_dirty = 1 }
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+		}
+	}
+
+	DHGE_tb_drawer_panel = {
+		context_type = player_context
+		window_name = "DHGE_tb_drawer_panel"
+		parent_window_token = top_bar
+		dirty = DHGE_tb_drawer_dirty
+		ai_enabled = { always = no }
+
+		visible = {
+			is_ai = no
+			check_variable = { DHGE_tb_compact = 1 }
+			check_variable = { DHGE_tb_drawer_open = 1 }
+		}
+
+		effects = {
+			DHGE_tbd_almanac_btn_click = {
+				set_variable = { DHGE_tb_drawer_open = 0 }
+				if = {
+					limit = { check_variable = { DHGE_almanac_open = 1 } }
+					set_variable = { DHGE_almanac_open = 0 }
+					DHGE_v260_almanac_clear_arrays = yes
+				}
+				else = {
+					if = { limit = { NOT = { check_variable = { DHGE_almanac_tab > 0 } } } set_variable = { DHGE_almanac_tab = 1 } }
+					set_variable = { DHGE_almanac_open = 1 }
+					DHGE_v260_almanac_refresh_active_tab = yes
+				}
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+			}
+			DHGE_tbd_guides_btn_click = {
+				set_variable = { DHGE_tb_drawer_open = 0 }
+				if = {
+					limit = { check_variable = { DHGE_guides_open = 1 } }
+					set_variable = { DHGE_guides_open = 0 }
+				}
+				else = {
+					if = { limit = { NOT = { check_variable = { DHGE_guide_tab > 0 } } } set_variable = { DHGE_guide_tab = 1 } }
+					set_variable = { DHGE_guides_open = 1 }
+				}
+				add_to_variable = { DHGE_guides_dirty = 1 }
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+			}
+			DHGE_tbd_ach_btn_click = {
+				set_variable = { DHGE_tb_drawer_open = 0 }
+				if = {
+					limit = { check_variable = { DHGE_ach_open = 1 } }
+					set_variable = { DHGE_ach_open = 0 }
+					clear_array = DHGE_ach_ids
+				}
+				else = {
+					if = { limit = { NOT = { has_variable = DHGE_ach_tab } } set_variable = { DHGE_ach_tab = 0 } }
+					if = { limit = { NOT = { has_variable = DHGE_ach_filter } } set_variable = { DHGE_ach_filter = 0 } }
+					set_variable = { DHGE_ach_open = 1 }
+					DHGE_v300_ach_evaluate_all_effect = yes
+					DHGE_v300_ach_rebuild_list_effect = yes
+				}
+				add_to_variable = { DHGE_ach_dirty = 1 }
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+			}
+			DHGE_tbd_twr_btn_click = {
+				set_variable = { DHGE_tb_drawer_open = 0 }
+				if = {
+					limit = { check_variable = { DHGE_twr_open = 1 } }
+					set_variable = { DHGE_twr_open = 0 }
+					DHGE_v270_twr_clear_arrays_effect = yes
+				}
+				else = {
+					set_variable = { DHGE_twr_open = 1 }
+					DHGE_v270_twr_sample_snapshot_effect = yes
+				}
+				add_to_variable = { DHGE_twr_dirty = 1 }
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+			}
+			DHGE_tbd_ahext_btn_click = {
+				set_variable = { DHGE_tb_drawer_open = 0 }
+				if = {
+					limit = { check_variable = { DHGE_ahext_open = 1 } }
+					set_variable = { DHGE_ahext_open = 0 }
+				}
+				else = {
+					if = { limit = { NOT = { check_variable = { DHGE_ahext_tab > 6 } } } set_variable = { DHGE_ahext_tab = 7 } }
+					set_variable = { DHGE_ahext_open = 1 }
+					DHGE_v470_update_treasury_effect = yes
+					DHGE_v470_sm2_sample_effect = yes
+				}
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+			}
+			DHGE_tbd_classic_mode_btn_click = {
+				set_variable = { DHGE_tb_compact = 0 }
+				set_variable = { DHGE_tb_drawer_open = 0 }
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+				add_to_variable = { DHGE_ach_dirty = 1 }
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+				add_to_variable = { DHGE_guides_dirty = 1 }
+				add_to_variable = { DHGE_twr_dirty = 1 }
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+		}
+	}
+}

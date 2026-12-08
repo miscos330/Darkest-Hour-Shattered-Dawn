@@ -1,0 +1,127 @@
+# Darkest Hour: Shattered Dawn (v4.7.0-s4) — Subject Manager 2.0 Scripted Effects
+# Pure click-sampled batch actions; zero daily polling; strictly uses > and < operators.
+
+DHGE_v470_sm2_sample_effect = {
+	set_variable = { DHGE_sm2_count = 0 }
+	set_variable = { DHGE_sm2_total_civ = 0 }
+	set_variable = { DHGE_sm2_total_mil = 0 }
+	set_variable = { DHGE_sm2_total_divs = 0 }
+	every_subject_country = {
+		limit = { exists = yes }
+		ROOT = {
+			add_to_variable = { DHGE_sm2_count = 1 }
+			add_to_variable = { DHGE_sm2_total_civ = PREV.num_of_civilian_factories }
+			add_to_variable = { DHGE_sm2_total_mil = PREV.num_of_military_factories }
+			add_to_variable = { DHGE_sm2_total_divs = PREV.num_divisions }
+		}
+	}
+	round_variable = DHGE_sm2_total_civ
+	round_variable = DHGE_sm2_total_mil
+	round_variable = DHGE_sm2_total_divs
+}
+
+DHGE_v470_sm2_batch_tithe_effect = {
+	DHGE_v470_sm2_sample_effect = yes
+	if = {
+		limit = {
+			check_variable = { DHGE_sm2_count > 0 }
+			NOT = { has_country_flag = DHGE_sm2_tithe_cd }
+		}
+		set_country_flag = { flag = DHGE_sm2_tithe_cd value = 1 days = 180 }
+		set_temp_variable = { DHGE_tmp_levy = DHGE_sm2_count }
+		if = {
+			limit = { check_variable = { DHGE_sm2_policy = 1 } }
+			multiply_temp_variable = { DHGE_tmp_levy = 60 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_sm2_policy = 2 } }
+			multiply_temp_variable = { DHGE_tmp_levy = 25 }
+		}
+		else = {
+			multiply_temp_variable = { DHGE_tmp_levy = 40 }
+		}
+		clamp_temp_variable = { var = DHGE_tmp_levy min = 25 max = 600 }
+		set_temp_variable = { money_to_gain = DHGE_tmp_levy }
+		add_money_with_tooltip_effect = yes
+		every_subject_country = {
+			limit = { exists = yes }
+			if = {
+				limit = { ROOT = { check_variable = { DHGE_sm2_policy = 1 } } }
+				add_autonomy_score = { value = 35 localization = DHGE_SM2_TITHE_AUTONOMY }
+			}
+			else = {
+				add_autonomy_score = { value = 18 localization = DHGE_SM2_TITHE_AUTONOMY }
+			}
+		}
+		DHGE_v470_update_treasury_effect = yes
+	}
+}
+
+DHGE_v470_sm2_handover_cores_effect = {
+	if = {
+		limit = {
+			num_subjects > 0
+			NOT = { has_country_flag = DHGE_sm2_handover_cd }
+		}
+		set_country_flag = { flag = DHGE_sm2_handover_cd value = 1 days = 30 }
+		set_variable = { DHGE_sm2_last_handed = 0 }
+		every_subject_country = {
+			limit = { exists = yes }
+			every_core_state = {
+				limit = {
+					is_owned_and_controlled_by = ROOT
+					NOT = { is_core_of = ROOT }
+					NOT = { is_claimed_by = ROOT }
+				}
+				transfer_state_to = PREV
+				PREV = {
+					add_autonomy_score = { value = -25 localization = DHGE_SM2_HANDOVER_AUTONOMY }
+				}
+				ROOT = { add_to_variable = { DHGE_sm2_last_handed = 1 } }
+			}
+		}
+		if = {
+			limit = { check_variable = { DHGE_sm2_last_handed > 0 } }
+			DHGE_update_overextension_effect = yes
+		}
+		DHGE_v470_sm2_sample_effect = yes
+	}
+}
+
+DHGE_v470_sm2_stability_charter_effect = {
+	if = {
+		limit = {
+			num_subjects > 0
+			has_political_power > 39.9
+			NOT = { has_country_flag = DHGE_sm2_charter_cd }
+		}
+		add_political_power = -40
+		set_country_flag = { flag = DHGE_sm2_charter_cd value = 1 days = 180 }
+		every_subject_country = {
+			limit = { exists = yes }
+			add_stability = 0.05
+			if = {
+				limit = { ROOT = { check_variable = { DHGE_sm2_policy = 2 } } }
+				add_autonomy_score = { value = -60 localization = DHGE_SM2_CHARTER_AUTONOMY }
+			}
+			else = {
+				add_autonomy_score = { value = -35 localization = DHGE_SM2_CHARTER_AUTONOMY }
+			}
+		}
+		DHGE_v470_sm2_sample_effect = yes
+	}
+}
+
+DHGE_v470_sm2_cycle_policy_effect = {
+	if = {
+		limit = { check_variable = { DHGE_sm2_policy = 1 } }
+		set_variable = { DHGE_sm2_policy = 2 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_sm2_policy = 2 } }
+		set_variable = { DHGE_sm2_policy = 0 }
+	}
+	else = {
+		set_variable = { DHGE_sm2_policy = 1 }
+	}
+}

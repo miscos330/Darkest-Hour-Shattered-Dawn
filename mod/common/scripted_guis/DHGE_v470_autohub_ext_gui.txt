@@ -1,0 +1,143 @@
+# Darkest Hour: Shattered Dawn (v4.7.0-s4) — Auto-Hub 2.0 Quick Extension (Tabs 7-8)
+# Tab 7: Auto-Fiscal & Sovereign Treasury 3.0 | Tab 8: Monthly Auto-Core, Subject Policy & Auto-Medal.
+# [sgui-hygiene-guard] compliant: dirty = DHGE_ahext_dirty mutated on EVERY click, ai_enabled = no.
+
+scripted_gui = {
+	DHGE_autohub_ext_window = {
+		context_type = player_context
+		window_name = "DHGE_autohub_ext_window"
+		dirty = DHGE_ahext_dirty
+		ai_enabled = { always = no }
+
+		visible = {
+			is_ai = no
+			check_variable = { DHGE_ahext_open = 1 }
+		}
+
+		triggers = {
+			DHGE_ahext_tab7_body_visible = {
+				NOT = { check_variable = { DHGE_ahext_tab = 8 } }
+			}
+			DHGE_ahext_tab8_body_visible = {
+				check_variable = { DHGE_ahext_tab = 8 }
+			}
+			DHGE_ahext_ll_repay_btn_click_enabled = {
+				check_variable = { DHGE_ll_debt_to_USA > 0 }
+				check_variable = { money > 150 }
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+			DHGE_ahext_medal_btn_click_enabled = {
+				NOT = {
+					has_game_rule = {
+						rule = DHGE_rule_auto_medal
+						option = DHGE_AUTO_MEDAL_OFF
+					}
+				}
+			}
+		}
+
+		effects = {
+			DHGE_ahext_close_btn_click = {
+				set_variable = { DHGE_ahext_open = 0 }
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+			DHGE_ahext_tab7_btn_click = {
+				set_variable = { DHGE_ahext_tab = 7 }
+				DHGE_v470_update_treasury_effect = yes
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+			DHGE_ahext_tab8_btn_click = {
+				set_variable = { DHGE_ahext_tab = 8 }
+				DHGE_v470_sm2_sample_effect = yes
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+			DHGE_ahext_autofiscal_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_autofiscal_mode = 0 } }
+					set_variable = { DHGE_autofiscal_mode = 1 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_autofiscal_mode = 1 } }
+					set_variable = { DHGE_autofiscal_mode = 2 }
+				}
+				else = {
+					set_variable = { DHGE_autofiscal_mode = 0 }
+				}
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+			DHGE_ahext_treasury_refresh_btn_click = {
+				DHGE_v470_update_treasury_effect = yes
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+			DHGE_ahext_ll_repay_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_ll_debt_to_USA > 149.9 } }
+					set_temp_variable = { money_to_gain = -150 }
+					add_money_with_tooltip_effect = yes
+					subtract_from_variable = { DHGE_ll_debt_to_USA = 150 }
+					USA = {
+						set_temp_variable = { money_to_gain = 150 }
+						add_money_with_tooltip_effect = yes
+					}
+				}
+				else = {
+					set_temp_variable = { DHGE_tmp_rem = DHGE_ll_debt_to_USA }
+					set_temp_variable = { money_to_gain = DHGE_tmp_rem }
+					multiply_temp_variable = { money_to_gain = -1 }
+					add_money_with_tooltip_effect = yes
+					set_variable = { DHGE_ll_debt_to_USA = 0 }
+					USA = {
+						set_temp_variable = { money_to_gain = DHGE_tmp_rem }
+						add_money_with_tooltip_effect = yes
+					}
+				}
+				DHGE_v470_update_treasury_effect = yes
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+			DHGE_ahext_autocore_btn_click = {
+				if = {
+					limit = { has_country_flag = DHGE_v470_autocore_enabled }
+					clr_country_flag = DHGE_v470_autocore_enabled
+				}
+				else = {
+					set_country_flag = DHGE_v470_autocore_enabled
+				}
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+			DHGE_ahext_sm2_policy_btn_click = {
+				DHGE_v470_sm2_cycle_policy_effect = yes
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+				add_to_variable = { DHGE_sm2_dirty = 1 }
+			}
+			DHGE_ahext_medal_btn_click = {
+				if = {
+					limit = { has_idea = DHGE_auto_medal_spirit }
+					remove_ideas = DHGE_auto_medal_spirit
+					set_variable = { DHGE_auto_medal_enabled = 0 }
+				}
+				else = {
+					add_ideas = DHGE_auto_medal_spirit
+					set_variable = { DHGE_auto_medal_enabled = 1 }
+				}
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+			}
+			DHGE_ahext_tbmode_btn_click = {
+				if = {
+					limit = { check_variable = { DHGE_tb_compact = 1 } }
+					set_variable = { DHGE_tb_compact = 0 }
+				}
+				else = {
+					set_variable = { DHGE_tb_compact = 1 }
+				}
+				set_variable = { DHGE_tb_drawer_open = 0 }
+				add_to_variable = { DHGE_ahext_dirty = 1 }
+				add_to_variable = { DHGE_tb_drawer_dirty = 1 }
+				add_to_variable = { DHGE_ach_dirty = 1 }
+				add_to_variable = { DHGE_almanac_dirty = 1 }
+				add_to_variable = { DHGE_guides_dirty = 1 }
+				add_to_variable = { DHGE_twr_dirty = 1 }
+			}
+		}
+	}
+}

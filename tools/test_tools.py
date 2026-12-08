@@ -5024,11 +5024,11 @@ class TestV280IntegrationGates(unittest.TestCase):
         ]
         self.assertEqual(len(nuc_ids), 3)
 
-        # 84 HTD presets (1..84) + 3-state era filter
+        # 96 HTD presets (1..96, expanded from 84 in v4.7.0-s4) + 3-state era filter
         htd_eff = (mod / "common/scripted_effects/DHGE_v240_htd_effects.txt").read_text(encoding="utf-8")
         htd_nums = sorted(set(int(x) for x in re.findall(r"add_to_array\s*=\s*\{\s*DHGE_htd_list\s*=\s*(\d+)\s*\}", htd_eff)))
-        self.assertEqual(htd_nums, list(range(1, 85)))
-        self.assertGreaterEqual(len(re.findall(r"\bcreate_equipment_variant\s*=\s*\{", htd_eff)), 84)
+        self.assertEqual(htd_nums, list(range(1, 97)))
+        self.assertGreaterEqual(len(re.findall(r"\bcreate_equipment_variant\s*=\s*\{", htd_eff)), 96)
         htd_gui = (mod / "common/scripted_guis/DHGE_htd_presets_gui.txt").read_text(encoding="utf-8")
         self.assertIn("DHGE_htd_era", htd_gui)
         self.assertIn("DHGE_htd_era_toggle_btn_click", htd_gui)
@@ -10305,6 +10305,107 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertEqual(by_title.get("Operation Barbarossa Declared (GER -> SOV, 1941-1942)"), "NOT_REACHED")
             self.assertEqual(by_title.get("Pacific War Outbreak (JAP -> USA or ENG, 1941-1942)"), "NOT_REACHED")
             self.assertEqual(by_title.get("Fall of France (FRA Capitulates in 1940-1941)"), "NOT_REACHED")
+
+    def test_v470_sprint4_dehollow_and_ui(self) -> None:
+        import check_mod as _cm
+        import hashlib as _hashlib
+        import json as _json
+        import re as _re
+        from pdx_parser import children_of as _children_of, get_nodes as _get_nodes, parse_file as _parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. All 450 v310-v370 focuses have 0 remaining pure-numeric hollow completion_rewards
+        simple_keys = {
+            "add_political_power", "add_stability", "add_war_support",
+            "army_experience", "navy_experience", "air_experience",
+            "add_command_power", "add_manpower", "add_popularity",
+            "custom_effect_tooltip", "log",
+        }
+        v3_files = (
+            "DHGE_v310_term_focus_pilot.txt",
+            "DHGE_v320_wave1_term_focuses.txt",
+            "DHGE_v340_yalta_expansion_focus.txt",
+            "DHGE_v350_ger_alt_expansion.txt",
+            "DHGE_v360_four_majors_focus.txt",
+            "DHGE_v370_axis_asia_focus.txt",
+        )
+        total_v3 = 0
+        hollow_v3 = []
+        for fn in v3_files:
+            def _walk(ns, _fn=fn):
+                nonlocal total_v3
+                for n in ns:
+                    if n.key in ("focus", "shared_focus") and isinstance(n.value, list):
+                        total_v3 += 1
+                        ch = _children_of(n)
+                        fid = str(_get_nodes(ch, "id")[0].value).strip('"') if _get_nodes(ch, "id") else "?"
+                        cr = _get_nodes(ch, "completion_reward")
+                        if not cr or not isinstance(cr[0].value, list):
+                            hollow_v3.append(f"{_fn}:{fid}")
+                        else:
+                            rkeys = [c.key for c in _children_of(cr[0]) if c.key]
+                            if all(k in simple_keys for k in rkeys):
+                                hollow_v3.append(f"{_fn}:{fid}")
+                    elif isinstance(n.value, list):
+                        _walk(n.value, _fn)
+            _walk(_parse_file(mod / "common/national_focus" / fn))
+        self.assertEqual(total_v3, 450)
+        self.assertEqual(hollow_v3, [], f"Hollow v310-v370 focuses left: {hollow_v3[:8]}")
+
+        # 16 themed timed ideas present
+        dh_ideas = (mod / "common/ideas/DHGE_v470_dehollow_ideas.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^\t\tDHGE_v470_dh_[a-z0-9_]+\s*=\s*\{", dh_ideas, _re.M)), 16)
+
+        # 2. GER_focus.txt has 24 guarded DHGE_bop_GER inline hooks + synced receipt sha256
+        ger_fp = mod / "common/national_focus/GER_focus.txt"
+        ger_bytes = ger_fp.read_bytes()
+        ger_txt = ger_bytes.decode("utf-8")
+        self.assertEqual(ger_txt.count("add_power_balance_value = { id = DHGE_bop_GER"), 24)
+        rec = _json.loads((repo / "baseline/override_receipts.json").read_text(encoding="utf-8"))
+        self.assertEqual(_hashlib.sha256(ger_bytes).hexdigest(), rec["overrides"]["common/national_focus/GER_focus.txt"]["current_sha256"])
+
+        # 3. Subject Manager 2.0 attached to DHGE_v320_puppets_cat + clean SGUI hygiene
+        cats = (mod / "common/decisions/categories/DHGE_v320_categories.txt").read_text(encoding="utf-8")
+        self.assertIn("scripted_gui = DHGE_subject_manager_ui", cats)
+        for rel in (
+            "common/scripted_guis/DHGE_v470_subject_manager_gui.txt",
+            "common/scripted_guis/DHGE_v470_topbar_drawer_gui.txt",
+            "common/scripted_guis/DHGE_v470_autohub_ext_gui.txt",
+        ):
+            st = (mod / rel).read_text(encoding="utf-8")
+            self.assertIn("dirty =", st, rel)
+            self.assertIn("ai_enabled = { always = no }", st, rel)
+            self.assertNotIn("meta_effect", st, rel)
+            self.assertNotIn("meta_trigger", st, rel)
+
+        # 4. Topbar 7->3 drawer consolidation keeps deadzone clear & gates 4 legacy topbar SGUIs
+        self.assertEqual(_cm.check_topbar_deadzone_guard(mod), [])
+        for sg in (
+            "DHGE_achievements_gui.txt",
+            "DHGE_almanac_gui.txt",
+            "DHGE_guides_gui.txt",
+            "DHGE_theater_warroom_gui.txt",
+        ):
+            self.assertIn("DHGE_tb_compact = 1", (mod / "common/scripted_guis" / sg).read_text(encoding="utf-8"), sg)
+
+        # 5. HTD presets 85..96 present & ZERO DHGE_hsd_*
+        htd_loc = (mod / "common/scripted_localisation/DHGE_v240_htd_loc.txt").read_text(encoding="utf-8")
+        for i in range(85, 97):
+            self.assertIn(f"DHGE_HTD_P{i}_NAME", htd_loc)
+            self.assertIn(f"DHGE_HTD_P{i}_META", htd_loc)
+        self.assertNotIn("DHGE_hsd_", htd_loc)
+
+        # 6. BOM 1:1 EN/CN sprint4 loc parity
+        en_raw = (mod / "localisation/english/DHGE_v470_sprint4_l_english.yml").read_bytes()
+        cn_raw = (mod / "localisation/simp_chinese/DHGE_v470_sprint4_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_raw.startswith(b"\xef\xbb\xbf"))
+        en_keys = _re.findall(r"^\s+([A-Za-z0-9_.\-]+):\d+\s+\"", en_raw.decode("utf-8-sig"), _re.M)
+        cn_keys = _re.findall(r"^\s+([A-Za-z0-9_.\-]+):\d+\s+\"", cn_raw.decode("utf-8-sig"), _re.M)
+        self.assertEqual(en_keys, cn_keys)
+        self.assertEqual(len(en_keys), 123)
 
 
 if __name__ == "__main__":
