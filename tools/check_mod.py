@@ -3743,6 +3743,9 @@ def check_mod(
     errors.extend(check_advisor_slot_and_deactivate_guard(mod_dir))
     errors.extend(check_puppet_conflict_guard(mod_dir))
     errors.extend(check_cosmetic_flag_guard(mod_dir, dh_dir=dh_dir))
+    errors.extend(check_focus_model_b_guard(mod_dir))
+    errors.extend(check_puppet_tree_routing_guard(mod_dir))
+    errors.extend(check_shadow_focus_tree_guard(mod_dir))
 
     return {
         "ok": len(errors) == 0,
@@ -4593,6 +4596,150 @@ def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list
             errors.append(
                 f"[cosmetic-flag-guard] {ref}: cosmetic tag '{ctag}' missing flag size(s): {','.join(missing_sizes)}"
             )
+    return errors
+
+
+_LEGACY_SHADOW_FOCUS_TREE_IDS = frozenset(
+    {
+        "USA_focus",
+        "SOV_Stalin",
+        "ITA",
+        "ENG_Democracy",
+        "JAP_focustree",
+        "FRA_Democracy",
+        "POL_Focus",
+        "CHI",
+        "ETH_focus_tree",
+    }
+)
+
+
+def check_focus_model_b_guard(mod_dir: Path) -> list[str]:
+    """[focus-model-b-guard] Reject focuses/shared_focuses that combine both allow_branch and prerequisite."""
+    errors: list[str] = []
+    nf_dir = mod_dir / "common" / "national_focus"
+    if not nf_dir.is_dir():
+        return errors
+    for fp in sorted(nf_dir.glob("*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        for root_n in parse_file(fp):
+            items = (
+                [c for c in children_of(root_n) if c.key == "focus" and isinstance(c.value, list)]
+                if root_n.key == "focus_tree" and isinstance(root_n.value, list)
+                else ([root_n] if root_n.key in ("focus", "shared_focus") and isinstance(root_n.value, list) else [])
+            )
+            for nd in items:
+                cks = {c.key for c in children_of(nd)}
+                if "allow_branch" in cks and "prerequisite" in cks:
+                    fid = next((str(c.value) for c in children_of(nd) if c.key == "id"), "?")
+                    errors.append(
+                        f"[focus-model-b-guard] {rel}:{nd.line}: focus '{fid}' combines allow_branch and prerequisite (use Model-B independent root)"
+                    )
+    return errors
+
+
+def check_puppet_tree_routing_guard(mod_dir: Path) -> list[str]:
+    """[puppet-tree-routing-guard] Ensure key puppets/satellites have exclusive/regional tree weights > 10 outside universal_sovereign."""
+    errors: list[str] = []
+    nf_dir = mod_dir / "common" / "national_focus"
+    if not nf_dir.is_dir():
+        return errors
+
+    required_by_file = (
+        ("MBF", "DHGE_commissariat_focus.txt"),
+        ("PHC", "DHGE_asia_regional_focus.txt"),
+        ("BRC", "DHGE_asia_regional_focus.txt"),
+        ("WJW", "DHGE_china_collab_focus.txt"),
+        ("NCG", "DHGE_china_collab_focus.txt"),
+        ("MEN", "DHGE_china_collab_focus.txt"),
+        ("N4A", "DHGE_n4a_focus.txt"),
+        ("AHD", "DHGE_raj_focus.txt"),
+        ("CRO", "DHGE_axis_collab_focus.txt"),
+        ("SLO", "DHGE_axis_collab_focus.txt"),
+        ("SER", "DHGE_axis_collab_focus.txt"),
+        ("ISR", "DHGE_act2_yalta_isr_focus.txt"),
+        ("VIC", "DHGE_axis_collab_focus.txt"),
+        ("RSI", "DHGE_axis_collab_focus.txt"),
+    )
+    active_required = (
+        [t for t, owner in required_by_file if (nf_dir / owner).is_file()]
+        if (nf_dir / "DHGE_universal_sovereign_focus.txt").is_file()
+        else []
+    )
+    if not active_required:
+        return errors
+    max_weight: dict[str, float] = {t: 0.0 for t in active_required}
+
+    def _collect_tags(nodes: list, out: set[str]) -> None:
+        for n in nodes:
+            if n.key in ("tag", "original_tag") and isinstance(n.value, str):
+                t = n.value.strip('"')
+                if t in max_weight:
+                    out.add(t)
+            elif isinstance(n.value, list):
+                _collect_tags(children_of(n), out)
+
+    for fp in sorted(nf_dir.glob("*.txt")):
+        if fp.name == "DHGE_universal_sovereign_focus.txt":
+            continue
+        for root_n in parse_file(fp):
+            if root_n.key != "focus_tree" or not isinstance(root_n.value, list):
+                continue
+            for c_node in get_nodes(children_of(root_n), "country"):
+                for mod_node in get_nodes(children_of(c_node), "modifier"):
+                    add_s = first_scalar(children_of(mod_node), "add")
+                    try:
+                        w = float(add_s or "0")
+                    except ValueError:
+                        w = 0.0
+                    found_tags: set[str] = set()
+                    _collect_tags(children_of(mod_node), found_tags)
+                    for t in found_tags:
+                        if w > max_weight[t]:
+                            max_weight[t] = w
+
+    for t in active_required:
+        if max_weight[t] <= 10.0:
+            errors.append(
+                f"[puppet-tree-routing-guard] tag '{t}' max non-universal focus_tree weight is {max_weight[t]} (expected > 10)"
+            )
+
+    axis_fp = nf_dir / "DHGE_axis_collab_focus.txt"
+    if axis_fp.is_file():
+        if "is_subject_of = ITA" not in axis_fp.read_text(encoding="utf-8-sig", errors="replace"):
+            errors.append("[puppet-tree-routing-guard] DHGE_axis_collab_focus.txt missing 'is_subject_of = ITA' routing for Italian CRO")
+    return errors
+
+
+def check_shadow_focus_tree_guard(mod_dir: Path) -> list[str]:
+    """[shadow-focus-tree-guard] Forbid active load_focus_tree references targeting deprecated legacy base major trees."""
+    errors: list[str] = []
+    block_re = re.compile(r"\bload_focus_tree\s*=\s*\{([^}]*)\}")
+    bare_re = re.compile(r"\bload_focus_tree\s*=\s*([A-Za-z0-9_]+)\b")
+    for sub in ("common", "events"):
+        sdir = mod_dir / sub
+        if not sdir.is_dir():
+            continue
+        for fp in sorted(sdir.rglob("*.txt")):
+            raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+            if "load_focus_tree" not in raw:
+                continue
+            nc = re.sub(r"#[^\n]*", "", raw)
+            rel = rel_posix(fp, mod_dir)
+            for m in block_re.finditer(nc):
+                tm = re.search(r"\btree\s*=\s*([A-Za-z0-9_]+)\b", m.group(1))
+                if tm and tm.group(1) in _LEGACY_SHADOW_FOCUS_TREE_IDS:
+                    line = nc[: m.start()].count("\n") + 1
+                    errors.append(
+                        f"[shadow-focus-tree-guard] {rel}:{line}: forbidden load_focus_tree to deprecated base tree '{tm.group(1)}'"
+                    )
+            for m in bare_re.finditer(nc):
+                tid = m.group(1)
+                if tid in _LEGACY_SHADOW_FOCUS_TREE_IDS:
+                    line = nc[: m.start()].count("\n") + 1
+                    errors.append(
+                        f"[shadow-focus-tree-guard] {rel}:{line}: forbidden load_focus_tree to deprecated base tree '{tid}'"
+                    )
     return errors
 
 

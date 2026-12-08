@@ -8845,6 +8845,87 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(en_keys, cn_keys)
         self.assertGreaterEqual(len(en_keys), 35)
 
+    def test_v450_sprint3b_model_b_ger_and_focus_guards(self):
+        import hashlib as _hashlib
+        import json as _json
+        import re as _re
+        import check_mod as _cm
+        from pdx_parser import children_of as _children_of, parse_file as _parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Three permanent focus CI guards pass cleanly on real mod/
+        self.assertEqual(_cm.check_focus_model_b_guard(mod), [])
+        self.assertEqual(_cm.check_puppet_tree_routing_guard(mod), [])
+        self.assertEqual(_cm.check_shadow_focus_tree_guard(mod), [])
+
+        # 2. Negative fixture assertions for focus-model-b-guard & shadow-focus-tree-guard
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_mod = Path(tmp)
+            nf_dir = fake_mod / "common/national_focus"
+            ev_dir = fake_mod / "events"
+            nf_dir.mkdir(parents=True)
+            ev_dir.mkdir(parents=True)
+            (nf_dir / "DHGE_bad_dual.txt").write_text(
+                "focus_tree = {\n"
+                "\tid = DHGE_bad_tree\n"
+                "\tfocus = {\n"
+                "\t\tid = DHGE_bad_dual_node\n"
+                "\t\tallow_branch = { always = yes }\n"
+                "\t\tprerequisite = { focus = DHGE_root }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (ev_dir / "DHGE_bad_shadow.txt").write_text(
+                "country_event = {\n"
+                "\tid = DHGE_bad_shadow.1\n"
+                "\toption = {\n"
+                "\t\tload_focus_tree = { tree = USA_focus keep_completed = no }\n"
+                "\t}\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            mb_errs = _cm.check_focus_model_b_guard(fake_mod)
+            self.assertEqual(len(mb_errs), 1)
+            self.assertIn("[focus-model-b-guard]", mb_errs[0])
+            sh_errs = _cm.check_shadow_focus_tree_guard(fake_mod)
+            self.assertEqual(len(sh_errs), 1)
+            self.assertIn("[shadow-focus-tree-guard]", sh_errs[0])
+
+        # 3. All 4 v340-v370 shared focus files have 0 unguarded root shared_focuses
+        for fn in (
+            "DHGE_v340_yalta_expansion_focus.txt",
+            "DHGE_v350_ger_alt_expansion.txt",
+            "DHGE_v360_four_majors_focus.txt",
+            "DHGE_v370_axis_asia_focus.txt",
+        ):
+            fp = mod / "common/national_focus" / fn
+            unguarded = []
+            for n in _parse_file(fp):
+                if n.key == "shared_focus" and isinstance(n.value, list):
+                    cks = {c.key for c in _children_of(n)}
+                    if "prerequisite" not in cks and "allow_branch" not in cks:
+                        unguarded.append(n.line)
+            self.assertEqual(unguarded, [], f"Unguarded shared_focus roots in {fn}: {unguarded}")
+
+        # 4. GER_focus.txt cabinet inlay mounted, 0 cost >= 60, and receipt sha256 synced
+        ger_fp = mod / "common/national_focus/GER_focus.txt"
+        ger_bytes = ger_fp.read_bytes()
+        self.assertFalse(ger_bytes.startswith(b"\xef\xbb\xbf"))
+        ger_txt = ger_bytes.decode("utf-8")
+        self.assertIn("DHGE_ger_cabinet_inlay_window", ger_txt)
+        long_costs = [int(c) for c in _re.findall(r"^\t\tcost\s*=\s*(\d+)\b", ger_txt, _re.M) if int(c) >= 60]
+        self.assertEqual(long_costs, [])
+        rec = _json.loads((repo / "baseline/override_receipts.json").read_text(encoding="utf-8"))
+        ger_rec = rec["overrides"]["common/national_focus/GER_focus.txt"]
+        self.assertEqual(_hashlib.sha256(ger_bytes).hexdigest(), ger_rec["current_sha256"])
+
+        # 5. Human-only monthly layout dirty refresh in DHGE_v250_superevents_on_actions.txt
+        se_oa = (mod / "common/on_actions/DHGE_v250_superevents_on_actions.txt").read_text(encoding="utf-8")
+        self.assertRegex(se_oa, r"on_monthly\s*=\s*\{\s*effect\s*=\s*\{\s*if\s*=\s*\{\s*limit\s*=\s*\{\s*is_ai\s*=\s*no\s*\}\s*mark_focus_tree_layout_dirty\s*=\s*yes")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
