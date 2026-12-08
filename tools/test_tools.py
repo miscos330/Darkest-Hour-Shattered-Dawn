@@ -5014,7 +5014,7 @@ class TestV280IntegrationGates(unittest.TestCase):
                         for rn in children_of(tn):
                             if rn.key and isinstance(rn.value, list):
                                 raid_ids.add(rn.key)
-        self.assertEqual(len(raid_ids), 22 if sa.is_dir() else 21)
+        self.assertEqual(len(raid_ids), 34 if sa.is_dir() else 33)
         nuc_ids = [
             rn.key
             for tn in parse_file(mod / "common/raids/DHGE_v280_nuclear_raids.txt")
@@ -9707,6 +9707,73 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertNotIn("<=", ai_nc)
         for bid in ("land_facility", "air_facility", "naval_facility", "nuclear_facility", "stronghold_network"):
             self.assertIn(f"id = {bid}", ai_nc)
+
+    def test_v460_sprint3b_raids_sp_rewards(self):
+        import re as _re
+        from pathlib import Path as _Path
+
+        repo = _Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        rc_txt = (mod / "common/raids/categories/DHGE_v460_raid_categories.txt").read_text(encoding="utf-8")
+        for cat in ("dhge_paratrooper_raids", "dhge_land_infiltration_raids", "dhge_naval_commando_raids"):
+            self.assertIn(f"{cat} =", rc_txt)
+        rgfx = (mod / "interface/DHGE_v460_raids.gfx").read_text(encoding="utf-8")
+        for cat in ("dhge_paratrooper_raids", "dhge_land_infiltration_raids", "dhge_naval_commando_raids"):
+            self.assertIn(f"GFX_raid_category_small_{cat}", rgfx)
+            self.assertIn(f"GFX_raid_unit_icon_{cat}", rgfx)
+
+        v240_r = (mod / "common/raids/DHGE_v240_raids.txt").read_text(encoding="utf-8")
+        self.assertIn("raid_reduce_project_progress_ratio = 0.15", v240_r)
+        self.assertIn("raid_reduce_project_progress_ratio = 0.25", v240_r)
+        self.assertIn("raid_reduce_project_progress_ratio = 0.35", v240_r)
+        self.assertIn("injure_scientist_for_days = 45", v240_r)
+
+        na_fp = mod / "common/raids/DHGE_v460_non_air_raids.txt"
+        self.assertFalse(na_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        na_txt = na_fp.read_text(encoding="utf-8")
+        na_nc = _re.sub(r"#[^\n]*", "", na_txt)
+        self.assertNotIn(">=", na_nc)
+        self.assertNotIn("<=", na_nc)
+        self.assertNotIn("plane_loss", na_nc)
+        r_ids = _re.findall(r"^\t(dhge_[a-z0-9_]+)\s*=\s*\{", na_txt, _re.M)
+        self.assertEqual(len(r_ids), 12)
+        self.assertEqual(len(set(r_ids)), 12)
+        self.assertEqual(len(_re.findall(r"\bcategory = dhge_paratrooper_raids\b", na_nc)), 4)
+        self.assertEqual(len(_re.findall(r"\bcategory = dhge_land_infiltration_raids\b", na_nc)), 4)
+        self.assertEqual(len(_re.findall(r"\bcategory = dhge_naval_commando_raids\b", na_nc)), 4)
+        self.assertIn("battalion_types", na_nc)
+        self.assertIn("raid_reduce_project_progress_ratio = 0.35", na_nc)
+        for rid in r_ids:
+            self.assertIn(f"GFX_raid_type_icon_{rid}", rgfx)
+
+        rew_dir = mod / "common/special_projects/prototype_rewards"
+        v460_rew = (rew_dir / "DHGE_v460_prototype_rewards.txt").read_text(encoding="utf-8")
+        v460_rew_ids = _re.findall(r"^(dhge_sp_v460_[a-z0-9_]+)\s*=\s*\{", v460_rew, _re.M)
+        self.assertEqual(len(v460_rew_ids), 32)
+        all_rew_ids = _re.findall(r"^(dhge_sp_[a-z0-9_]+)\s*=\s*\{", "\n".join(p.read_text(encoding="utf-8") for p in sorted(rew_dir.glob("*.txt"))), _re.M)
+        self.assertEqual(len(all_rew_ids), 42)
+
+        sp_dir = mod / "common/special_projects/projects"
+        v460_sp = (sp_dir / "DHGE_v460_projects.txt").read_text(encoding="utf-8")
+        v460_sp_ids = _re.findall(r"^(sp_dhge_v460_[a-z0-9_]+)\s*=\s*\{", v460_sp, _re.M)
+        self.assertEqual(len(v460_sp_ids), 13)
+        all_sp_ids = _re.findall(r"^(sp_[a-z0-9_]+)\s*=\s*\{", "\n".join(p.read_text(encoding="utf-8") for p in sorted(sp_dir.glob("*.txt"))), _re.M)
+        self.assertEqual(len(all_sp_ids), 40)
+        self.assertEqual(len(_re.findall(r"complexity = sp_complexity\.", v460_sp)), 13)
+        self.assertIn("Multi_Charge_Large_Caliber_Gun = 1", v460_sp)
+
+        dec_txt = (mod / "common/decisions/DHGE_v380_special_projects_decisions.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r'NOT = \{ has_dlc = "Gotterdammerung" \}', dec_txt)), 12)
+
+        en_fp = mod / "localisation/english/DHGE_v460_sprint3b_l_english.yml"
+        cn_fp = mod / "localisation/simp_chinese/DHGE_v460_sprint3b_l_simp_chinese.yml"
+        self.assertTrue(en_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        en_keys = _re.findall(r"^ ([A-Za-z0-9_]+):0 ", en_fp.read_text(encoding="utf-8-sig"), _re.M)
+        cn_keys = _re.findall(r"^ ([A-Za-z0-9_]+):0 ", cn_fp.read_text(encoding="utf-8-sig"), _re.M)
+        self.assertEqual(len(en_keys), 185)
+        self.assertEqual(en_keys, cn_keys)
 
 
 if __name__ == "__main__":

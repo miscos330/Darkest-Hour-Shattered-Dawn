@@ -1,0 +1,1701 @@
+# Darkest Hour: Shattered Dawn (v4.6.0-s3b) — 12 Non-Air Historical & Cold War Raids (+12 -> 34 Total)
+# Covers 4 paratrooper raids, 4 land infiltration raids & 4 naval commando raids with hard AI anti-spam guards.
+# Strictly zero >= / <= operators, zero ratio=yes on division damage (integer org_damage/str_damage),
+# and all targets guarded cleanly in show_target / available / launchable / target_type.
+
+types = {
+	##################################################
+	# CATEGORY 1: PARATROOPER RAIDS (4)
+	##################################################
+	dhge_para_raid_bruneval_radar = {
+		category = dhge_paratrooper_raids
+		days_to_prepare = 55
+		days_re_enable = 240
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1941.1.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM is_coastal = yes radar_station > 0 } }
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { has_tech = paratroopers }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_coastal = yes
+				radar_station > 0
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				radar_station > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				radar_station > 0
+			}
+		}
+		target_type = {
+			state = {
+				is_coastal = yes
+				radar_station > 0
+			}
+		}
+		target_icon = GFX_facility_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_para_raid_bruneval_radar
+		launch_sound = raid_launch_paratrooper
+		arrow = { type = air }
+		unit_model = { equipment = air_transport }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { paratrooper = { min = 3 } }
+		}
+		essential_equipment = { transport_plane_equipment = 10 }
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.20 start_weight = -0.15 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				air_superiority = { reference = 1.0 weight = 0.15 start_weight = -0.15 }
+				enemy_units = { reference = 4 weight = -0.35 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 35 str_damage = 12 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_para_raid_bruneval_radar_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 22 str_damage = 8 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { air_experience = 8 army_experience = 6 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = radar_station damage = 0.50 }
+						raid_reduce_project_progress_ratio = 0.15
+					}
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 15 str_damage = 5 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { air_experience = 15 army_experience = 10 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = radar_station damage = 0.85 }
+						raid_reduce_project_progress_ratio = 0.25
+					}
+					var:victim_country = { add_political_power = -15 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 8 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { air_experience = 25 army_experience = 15 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = radar_station damage = 1.00 }
+						raid_reduce_project_progress_ratio = 0.35
+					}
+					var:victim_country = { add_political_power = -30 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_para_raid_fortress_bridgehead = {
+		category = dhge_paratrooper_raids
+		days_to_prepare = 50
+		days_re_enable = 240
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1940.1.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM infrastructure > 3 } }
+			}
+			# Disjoint priority against bruneval_radar & airfield_seizure
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						AND = { is_coastal = yes radar_station > 0 }
+						air_base > 3
+					}
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { has_tech = paratroopers }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				infrastructure > 3
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				infrastructure > 3
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				infrastructure > 3
+			}
+		}
+		target_type = {
+			state = { infrastructure > 3 }
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_para_raid_fortress_bridgehead
+		launch_sound = raid_launch_paratrooper
+		arrow = { type = air }
+		unit_model = { equipment = air_transport }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { paratrooper = { min = 3 } }
+		}
+		essential_equipment = { transport_plane_equipment = 10 }
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.20 start_weight = -0.15 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				air_superiority = { reference = 1.0 weight = 0.15 start_weight = -0.15 }
+				enemy_units = { reference = 4 weight = -0.35 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 35 str_damage = 12 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_para_raid_fortress_bridgehead_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 22 str_damage = 8 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { army_experience = 10 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = infrastructure damage = 0.40 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 15 str_damage = 5 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { army_experience = 18 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = infrastructure damage = 0.75 } }
+					var:victim_country = { add_command_power = -15 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 8 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { army_experience = 25 add_command_power = 15 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = infrastructure damage = 1.00 } }
+					var:victim_country = { add_command_power = -25 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_para_raid_airfield_seizure = {
+		category = dhge_paratrooper_raids
+		days_to_prepare = 55
+		days_re_enable = 240
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1941.1.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM air_base > 3 } }
+			}
+			modifier = {
+				factor = 0
+				var:target_state = { is_coastal = yes radar_station > 0 }
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { has_tech = paratroopers }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				air_base > 3
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				air_base > 3
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				air_base > 3
+			}
+		}
+		target_type = {
+			state = { air_base > 3 }
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_para_raid_airfield_seizure
+		launch_sound = raid_launch_paratrooper
+		arrow = { type = air }
+		unit_model = { equipment = air_transport }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { paratrooper = { min = 3 } }
+		}
+		essential_equipment = { transport_plane_equipment = 10 }
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.20 start_weight = -0.15 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				air_superiority = { reference = 1.0 weight = 0.15 start_weight = -0.15 }
+				enemy_units = { reference = 4 weight = -0.35 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 35 str_damage = 12 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_para_raid_airfield_seizure_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 22 str_damage = 8 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { air_experience = 8 army_experience = 6 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = air_base damage = 0.50 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 15 str_damage = 5 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { air_experience = 15 army_experience = 12 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = air_base damage = 0.90 } }
+					var:victim_country = { air_experience = -10 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 8 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { air_experience = 25 army_experience = 18 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = air_base damage = 1.00 } }
+					var:victim_country = { air_experience = -20 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_para_raid_mine_sabotage = {
+		category = dhge_paratrooper_raids
+		days_to_prepare = 65
+		days_re_enable = 240
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1941.6.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = {
+					var:target_state = {
+						is_fully_controlled_by = FROM
+						OR = { steel > 49 tungsten > 19 }
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = {
+						AND = { is_coastal = yes radar_station > 0 }
+						air_base > 3
+						infrastructure > 3
+					}
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { has_tech = paratroopers }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				OR = { steel > 49 tungsten > 19 }
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				OR = { steel > 49 tungsten > 19 }
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				OR = { steel > 49 tungsten > 19 }
+			}
+		}
+		target_type = {
+			state = {
+				OR = { steel > 49 tungsten > 19 }
+			}
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_para_raid_mine_sabotage
+		launch_sound = raid_launch_paratrooper
+		arrow = { type = air }
+		unit_model = { equipment = air_transport }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { paratrooper = { min = 3 } }
+		}
+		essential_equipment = { transport_plane_equipment = 10 }
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.20 start_weight = -0.15 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				air_superiority = { reference = 1.0 weight = 0.15 start_weight = -0.15 }
+				enemy_units = { reference = 4 weight = -0.35 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 35 str_damage = 12 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_para_raid_mine_sabotage_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 22 str_damage = 8 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { army_experience = 8 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = infrastructure damage = 0.45 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 15 str_damage = 5 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { army_experience = 16 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = infrastructure damage = 0.70 }
+						if = {
+							limit = { industrial_complex > 0 }
+							damage_building = { type = industrial_complex damage = 0.40 }
+						}
+					}
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 8 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { army_experience = 24 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = infrastructure damage = 1.00 }
+						if = {
+							limit = { industrial_complex > 0 }
+							damage_building = { type = industrial_complex damage = 0.75 }
+						}
+					}
+					var:victim_country = { add_political_power = -20 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	##################################################
+	# CATEGORY 2: LAND INFILTRATION RAIDS (4)
+	##################################################
+	dhge_land_raid_facility_sabotage = {
+		category = dhge_land_infiltration_raids
+		days_to_prepare = 55
+		days_re_enable = 240
+		speed_multiplier = 8
+		max_distance = 20
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1940.1.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM industrial_complex > 3 } }
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				industrial_complex > 3
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				industrial_complex > 3
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				industrial_complex > 3
+			}
+		}
+		target_type = {
+			state = { industrial_complex > 3 }
+		}
+		target_icon = GFX_facility_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_land_raid_facility_sabotage
+		launch_sound = raid_land_launchable_sound
+		arrow = { type = land }
+		unit_model = { entity = motorized_vehicle_entity }
+		starting_point = {
+			building_types = { supply_node }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { infantry = { min = 3 } }
+		}
+		unit_requirements = {
+			battalion_types = { mountaineers = { min = 3 } }
+		}
+
+		success_factors = {
+			success = {
+				base = 0.50
+				experience = { weight = 0.25 start_weight = -0.20 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.40 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 30 str_damage = 10 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_land_raid_facility_sabotage_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 18 str_damage = 6 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { army_experience = 8 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = industrial_complex damage = 0.35 }
+						raid_reduce_project_progress_ratio = 0.20
+					}
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 12 str_damage = 4 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { army_experience = 15 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = industrial_complex damage = 0.65 }
+						raid_reduce_project_progress_ratio = 0.30
+					}
+					var:victim_country = { add_political_power = -20 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 6 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { army_experience = 25 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = industrial_complex damage = 1.00 }
+						raid_reduce_project_progress_ratio = 0.35
+					}
+					var:victim_country = {
+						add_political_power = -35
+						random_active_scientist = { injure_scientist_for_days = 60 }
+					}
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_land_raid_partisan_rail = {
+		category = dhge_land_infiltration_raids
+		days_to_prepare = 45
+		days_re_enable = 240
+		speed_multiplier = 8
+		max_distance = 20
+		command_power = 20
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1937.7.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM infrastructure > 2 } }
+			}
+			modifier = {
+				factor = 0
+				var:target_state = { industrial_complex > 3 }
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				infrastructure > 2
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				infrastructure > 2
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				infrastructure > 2
+			}
+		}
+		target_type = {
+			state = { infrastructure > 2 }
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_land_raid_partisan_rail
+		launch_sound = raid_land_launchable_sound
+		arrow = { type = land }
+		unit_model = { entity = motorized_vehicle_entity }
+		starting_point = {
+			building_types = { supply_node }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { infantry = { min = 3 } }
+		}
+		unit_requirements = {
+			battalion_types = { mountaineers = { min = 3 } }
+		}
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.25 start_weight = -0.20 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.40 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 28 str_damage = 8 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_land_raid_partisan_rail_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 16 str_damage = 5 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { army_experience = 8 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = infrastructure damage = 0.45 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 10 str_damage = 3 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { army_experience = 16 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = infrastructure damage = 0.80 } }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 5 str_damage = 1 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { army_experience = 25 add_war_support = 0.01 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = infrastructure damage = 1.00 } }
+					var:victim_country = { add_command_power = -15 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_land_raid_lrdg_desert_depot = {
+		category = dhge_land_infiltration_raids
+		days_to_prepare = 50
+		days_re_enable = 240
+		speed_multiplier = 9
+		max_distance = 20
+		command_power = 20
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1940.6.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM fuel_silo > 0 } }
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = { industrial_complex > 3 infrastructure > 2 }
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				fuel_silo > 0
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				fuel_silo > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				fuel_silo > 0
+			}
+		}
+		target_type = {
+			state = { fuel_silo > 0 }
+		}
+		target_icon = GFX_oilfield_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_land_raid_lrdg_desert_depot
+		launch_sound = raid_land_launchable_sound
+		arrow = { type = land }
+		unit_model = { entity = motorized_vehicle_entity }
+		starting_point = {
+			building_types = { supply_node }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { infantry = { min = 3 } }
+		}
+		unit_requirements = {
+			battalion_types = { mountaineers = { min = 3 } }
+		}
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.25 start_weight = -0.20 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.40 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 30 str_damage = 10 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_land_raid_lrdg_desert_depot_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 18 str_damage = 6 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { army_experience = 8 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = fuel_silo damage = 0.45 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 12 str_damage = 4 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { army_experience = 15 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = fuel_silo damage = 0.85 } }
+					var:victim_country = { add_fuel = -1500 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 6 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { army_experience = 22 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = fuel_silo damage = 1.00 } }
+					var:victim_country = { add_fuel = -3000 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_land_raid_cold_war_specops = {
+		category = dhge_land_infiltration_raids
+		days_to_prepare = 55
+		days_re_enable = 240
+		speed_multiplier = 8
+		max_distance = 20
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1948.1.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM anti_air_building > 1 } }
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = { industrial_complex > 3 infrastructure > 2 fuel_silo > 0 }
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { date > 1948.1.1 }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				anti_air_building > 1
+			}
+		}
+		available = {
+			date > 1948.1.1
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				anti_air_building > 1
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				anti_air_building > 1
+			}
+		}
+		target_type = {
+			state = { anti_air_building > 1 }
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_land_raid_cold_war_specops
+		launch_sound = raid_land_launchable_sound
+		arrow = { type = land }
+		unit_model = { entity = motorized_vehicle_entity }
+		starting_point = {
+			building_types = { supply_node }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { infantry = { min = 3 } }
+		}
+		unit_requirements = {
+			battalion_types = { mountaineers = { min = 3 } }
+		}
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.25 start_weight = -0.20 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.40 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 30 str_damage = 10 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_land_raid_cold_war_specops_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 18 str_damage = 6 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { army_experience = 8 air_experience = 6 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = anti_air_building damage = 0.45 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 12 str_damage = 4 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { army_experience = 15 air_experience = 10 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = anti_air_building damage = 0.80 }
+						if = {
+							limit = { radar_station > 0 }
+							damage_building = { type = radar_station damage = 0.50 }
+						}
+					}
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 6 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { army_experience = 24 air_experience = 15 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = anti_air_building damage = 1.00 }
+						if = {
+							limit = { radar_station > 0 }
+							damage_building = { type = radar_station damage = 0.90 }
+						}
+					}
+					var:victim_country = { add_command_power = -20 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	##################################################
+	# CATEGORY 3: NAVAL COMMANDO RAIDS (4)
+	##################################################
+	dhge_naval_raid_st_nazaire_dock = {
+		category = dhge_naval_commando_raids
+		days_to_prepare = 60
+		days_re_enable = 240
+		speed_multiplier = 8
+		range_factor = 20
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1941.1.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM is_coastal = yes dockyard > 1 } }
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 1
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 1
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 1
+			}
+		}
+		target_type = {
+			state = {
+				is_coastal = yes
+				dockyard > 1
+			}
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_naval_raid_st_nazaire_dock
+		launch_sound = raid_launch_marine
+		arrow = { type = naval }
+		unit_model = { entity = "westerngfx_traderoute_convoy" start_offset = 15 }
+		starting_point = {
+			types = { naval_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { marine = { min = 3 } }
+		}
+		essential_equipment = { convoy = 25 }
+
+		success_factors = {
+			success = {
+				base = 0.50
+				experience = { weight = 0.25 start_weight = -0.20 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.40 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 35 str_damage = 12 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_naval_raid_st_nazaire_dock_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 22 str_damage = 8 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { navy_experience = 10 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = dockyard damage = 0.50 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 14 str_damage = 5 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { navy_experience = 20 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = dockyard damage = 0.85 } }
+					var:victim_country = { add_political_power = -15 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 8 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { navy_experience = 30 add_war_support = 0.02 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = dockyard damage = 1.00 } }
+					var:victim_country = { add_political_power = -30 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_naval_raid_decima_mas_harbor = {
+		category = dhge_naval_commando_raids
+		days_to_prepare = 55
+		days_re_enable = 240
+		speed_multiplier = 8
+		range_factor = 20
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1940.6.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM is_coastal = yes fuel_silo > 0 } }
+			}
+			modifier = {
+				factor = 0
+				var:target_state = { dockyard > 1 }
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_coastal = yes
+				fuel_silo > 0
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				fuel_silo > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				fuel_silo > 0
+			}
+		}
+		target_type = {
+			state = {
+				is_coastal = yes
+				fuel_silo > 0
+			}
+		}
+		target_icon = GFX_oilfield_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_naval_raid_decima_mas_harbor
+		launch_sound = raid_launch_marine
+		arrow = { type = naval }
+		unit_model = { entity = "westerngfx_traderoute_convoy" start_offset = 15 }
+		starting_point = {
+			types = { naval_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { marine = { min = 3 } }
+		}
+		essential_equipment = { convoy = 25 }
+
+		success_factors = {
+			success = {
+				base = 0.52
+				experience = { weight = 0.25 start_weight = -0.20 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.40 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 32 str_damage = 10 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_naval_raid_decima_mas_harbor_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 20 str_damage = 6 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { navy_experience = 10 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = fuel_silo damage = 0.45 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 12 str_damage = 4 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { navy_experience = 18 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = fuel_silo damage = 0.85 } }
+					var:victim_country = { add_fuel = -1500 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 6 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { navy_experience = 28 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = fuel_silo damage = 1.00 } }
+					var:victim_country = { add_fuel = -3000 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_naval_raid_xcraft_shipyard = {
+		category = dhge_naval_commando_raids
+		days_to_prepare = 60
+		days_re_enable = 240
+		speed_multiplier = 8
+		range_factor = 20
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1942.1.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM is_coastal = yes dockyard > 0 } }
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = { dockyard > 1 fuel_silo > 0 }
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 0
+			}
+		}
+		available = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				dockyard > 0
+			}
+		}
+		target_type = {
+			state = {
+				is_coastal = yes
+				dockyard > 0
+			}
+		}
+		target_icon = GFX_facility_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_naval_raid_xcraft_shipyard
+		launch_sound = raid_launch_marine
+		arrow = { type = naval }
+		unit_model = { entity = "westerngfx_traderoute_convoy" start_offset = 15 }
+		starting_point = {
+			types = { naval_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { marine = { min = 3 } }
+		}
+		essential_equipment = { convoy = 25 }
+
+		success_factors = {
+			success = {
+				base = 0.52
+				experience = { weight = 0.25 start_weight = -0.20 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.40 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 32 str_damage = 10 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_naval_raid_xcraft_shipyard_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 20 str_damage = 6 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { navy_experience = 10 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = dockyard damage = 0.45 }
+						raid_reduce_project_progress_ratio = 0.15
+					}
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 12 str_damage = 4 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { navy_experience = 20 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = dockyard damage = 0.80 }
+						raid_reduce_project_progress_ratio = 0.25
+					}
+					var:victim_country = { add_political_power = -15 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 6 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { navy_experience = 28 }
+				}
+				victim_effects = {
+					var:target_state = {
+						damage_building = { type = dockyard damage = 1.00 }
+						raid_reduce_project_progress_ratio = 0.35
+					}
+					var:victim_country = { add_political_power = -30 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_naval_raid_cold_war_frogmen = {
+		category = dhge_naval_commando_raids
+		days_to_prepare = 55
+		days_re_enable = 240
+		speed_multiplier = 9
+		range_factor = 20
+		command_power = 25
+		ai_min_success_chance = 0.65
+
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_major = no }
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 date < 1948.1.1 }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = {
+				factor = 0
+				NOT = { is_in_array = { array = potential_and_current_enemies value = FROM } }
+			}
+			modifier = { factor = 0 command_power < 65 }
+			modifier = {
+				factor = 0
+				NOT = { var:target_state = { is_fully_controlled_by = FROM is_coastal = yes radar_station > 0 } }
+			}
+			modifier = {
+				factor = 0
+				var:target_state = {
+					OR = { dockyard > 0 fuel_silo > 0 }
+				}
+			}
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { date > 1948.1.1 }
+		show_target = {
+			NOT = { is_in_faction_with = FROM }
+			var:target_state = {
+				NOT = { is_controlled_by = ROOT }
+				is_controlled_by = FROM
+				is_coastal = yes
+				radar_station > 0
+			}
+		}
+		available = {
+			date > 1948.1.1
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				radar_station > 0
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_coastal = yes
+				radar_station > 0
+			}
+		}
+		target_type = {
+			state = {
+				is_coastal = yes
+				radar_station > 0
+			}
+		}
+		target_icon = GFX_other_target_icon
+		custom_map_icon = GFX_raid_type_icon_dhge_naval_raid_cold_war_frogmen
+		launch_sound = raid_launch_marine
+		arrow = { type = naval }
+		unit_model = { entity = "westerngfx_traderoute_convoy" start_offset = 15 }
+		starting_point = {
+			types = { naval_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { marine = { min = 3 } }
+		}
+		essential_equipment = { convoy = 25 }
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.25 start_weight = -0.20 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.40 }
+				intel = { weight = 0.20 reference = 100 }
+			}
+			critical = { base = 0.15 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 30 str_damage = 10 }
+					raid_add_unit_experience = 0.05
+				}
+				victim_effects = {
+					var:target_state = { custom_effect_tooltip = dhge_naval_raid_cold_war_frogmen_fail_tt }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 18 str_damage = 6 }
+					raid_add_unit_experience = 0.12
+					var:actor_country = { navy_experience = 10 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = radar_station damage = 0.50 } }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 12 str_damage = 4 }
+					raid_add_unit_experience = 0.22
+					var:actor_country = { navy_experience = 18 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = radar_station damage = 0.85 } }
+					var:victim_country = { add_command_power = -15 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 6 str_damage = 2 }
+					raid_add_unit_experience = 0.30
+					var:actor_country = { navy_experience = 28 }
+				}
+				victim_effects = {
+					var:target_state = { damage_building = { type = radar_station damage = 1.00 } }
+					var:victim_country = { add_command_power = -25 }
+				}
+				visual_effect = { entity = "air_raids_2_critical_success_entity" animation = "attack" }
+			}
+		}
+	}
+}
