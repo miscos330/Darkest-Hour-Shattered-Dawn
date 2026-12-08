@@ -9400,6 +9400,73 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         ):
             self.assertFalse(hasattr(_bp, retired), f"{retired} still exported on base_patches")
 
+    def test_v460_batch_d2_art_integration(self):
+        import csv as _csv
+        import re as _re
+        import struct as _struct
+        from pathlib import Path as _Path
+
+        repo = _Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        cab_gfx = (mod / "interface/DHGE_batch_d2_cabinet.gfx").read_text(encoding="utf-8")
+        cab_paths = _re.findall(r'texturefile\s*=\s*"([^"]+)"', cab_gfx)
+        self.assertEqual(len(cab_paths), 39)
+        for rel in cab_paths:
+            fp = mod / rel
+            self.assertTrue(fp.is_file(), f"Missing D-2 cabinet card {rel}")
+            raw = fp.read_bytes()
+            self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(_struct.unpack(">II", raw[16:24]), (53, 65))
+
+        repoint_tsv = repo / "work/art_v4_batch_d2/repoint_small_cards.tsv"
+        if repoint_tsv.is_file():
+            with repoint_tsv.open("r", encoding="utf-8", newline="") as fh:
+                repoints = [r for r in _csv.DictReader(fh, delimiter="\t") if r["change"] == "repoint"]
+            self.assertEqual(len(repoints), 50)
+            for r in repoints:
+                clines = (repo / r["character_file"]).read_text(encoding="utf-8").splitlines()
+                line_txt = clines[int(r["small_line"]) - 1]
+                self.assertIn(r["new_small"], line_txt)
+                self.assertNotIn("GFX_idea_Generic_Minister", line_txt)
+
+        aut_pngs = sorted((mod / "gfx/interface/autonomy").glob("DHGE_aut_d2_*.png"))
+        self.assertEqual(len(aut_pngs), 22)
+        for ap in aut_pngs:
+            raw = ap.read_bytes()
+            self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(_struct.unpack(">II", raw[16:24]), (35, 35))
+
+        aut_gfx_blob = "\n".join(
+            (mod / "interface" / fn).read_text(encoding="utf-8")
+            for fn in (
+                "DHGE_mil_autonomy.gfx",
+                "DHGE_v210_autonomy_icons.gfx",
+                "DHGE_v220_colonial_autonomy_icons.gfx",
+                "DHGE_v280_sys.gfx",
+            )
+        )
+        for ap in aut_pngs:
+            self.assertIn(f"gfx/interface/autonomy/{ap.name}", aut_gfx_blob)
+
+        ban_gfx = (mod / "interface/DHGE_batch_d2_banners.gfx").read_text(encoding="utf-8")
+        ban_sprites = _re.findall(r'name\s*=\s*"(GFX_DHGE_hdr_d2_[^"]+)"', ban_gfx)
+        ban_paths = _re.findall(r'texturefile\s*=\s*"([^"]+)"', ban_gfx)
+        self.assertEqual(len(ban_sprites), 8)
+        self.assertEqual(len(ban_paths), 8)
+        for rel in ban_paths:
+            fp = mod / rel
+            self.assertTrue(fp.is_file(), f"Missing D-2 banner {rel}")
+            raw = fp.read_bytes()
+            self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(_struct.unpack(">II", raw[16:24]), (488, 82))
+
+        cat_blob = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in (mod / "common/decisions/categories").glob("*.txt"))
+        credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
+        for spr in ban_sprites:
+            self.assertIn(f"picture = {spr}", cat_blob)
+            self.assertIn(spr, credits_txt)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
