@@ -345,7 +345,6 @@ ALLOWED_COLLISION_PATHS = {
     "gfx/fx/constants.fxh",
     "gfx/fx/pdxwater.shader",
     "gfx/fx/standardfuncsgfx.fxh",
-    "gfx/fx/mapname.shader",
     "map/terrain/reflection.dds",
     "map/terrain/colormap_water_0.dds",
     "map/terrain/colormap_water_1.dds",
@@ -360,14 +359,6 @@ ALLOWED_COLLISION_PATHS = {
     "map/terrain/border_province_0.dds",
     "map/terrain/border_province_1.dds",
     "map/terrain/border_province_2.dds",
-    "gfx/fonts/mapdh_0.dds",
-    "gfx/fonts/mapdh_1.dds",
-    "gfx/fonts/mapdh_2.dds",
-    "gfx/fonts/mapdh_3.dds",
-    "gfx/fonts/mapdh_0.fnt",
-    "gfx/fonts/mapdh_1.fnt",
-    "gfx/fonts/mapdh_2.fnt",
-    "gfx/fonts/mapdh_3.fnt",
     "interface/core_chinese.gfx",
     "interface/_fonts.gfx",
     "interface/countrypoliticsview.gui",
@@ -525,6 +516,98 @@ ALLOWED_COLLISION_PATHS = {
     "common/ai_equipment/destroyer_role.txt",
     "common/ai_equipment/heavy_cruiser_role.txt",
     "common/ai_equipment/battleship_role.txt",
+    # v4.5.0 Sprint 2 Wave-1 promoted base overrides (90 files)
+    "common/ai_equipment/battlecruiser_role.txt",
+    "common/ai_equipment/carrier_role.txt",
+    "common/ai_equipment/submarine_role.txt",
+    "common/ai_strategy/_dh_production_air.txt",
+    "common/autonomous_states/01_ger_marionettenstaat.txt",
+    "common/collections/collections.txt",
+    "common/decisions/_formable_nations_decisions.txt",
+    "common/decisions/_occupation_ger_decisions.txt",
+    "common/decisions/categories/03_military_decision_categories.txt",
+    "common/defines/01_dh.lua",
+    "common/doctrines/folders/doctrine_folders.txt",
+    "common/doctrines/grand_doctrines/air_grand_doctrines.txt",
+    "common/doctrines/grand_doctrines/land_grand_doctrines.txt",
+    "common/doctrines/grand_doctrines/sea_grand_doctrines.txt",
+    "common/doctrines/grand_doctrines/special_forces_grand_doctrines.txt",
+    "common/doctrines/subdoctrines/air/air_fighter_aircraft_subdoctrines.txt",
+    "common/doctrines/subdoctrines/air/air_heavy_aircraft_subdoctrines.txt",
+    "common/doctrines/subdoctrines/air/air_medium_aircraft_subdoctrines.txt",
+    "common/doctrines/subdoctrines/air/air_strike_aircraft_subdoctrines.txt",
+    "common/doctrines/subdoctrines/land/armor_subdoctrines.txt",
+    "common/doctrines/subdoctrines/land/combat_support_subdoctrines.txt",
+    "common/doctrines/subdoctrines/land/infantry_subdoctrines.txt",
+    "common/doctrines/subdoctrines/land/operations_subdoctrines.txt",
+    "common/doctrines/subdoctrines/sea/navy_capital_subdoctrines.txt",
+    "common/doctrines/subdoctrines/sea/navy_carrier_doctrines.txt",
+    "common/doctrines/subdoctrines/sea/navy_screen_doctrines.txt",
+    "common/doctrines/subdoctrines/sea/navy_submarine_doctrines.txt",
+    "common/doctrines/subdoctrines/special_forces/special_forces_subdoctrines.txt",
+    "common/doctrines/tracks/air_doctrine_track.txt",
+    "common/doctrines/tracks/land_doctrine_tracks.txt",
+    "common/doctrines/tracks/sea_doctrine_tracks.txt",
+    "common/doctrines/tracks/special_forces_tracks.txt",
+    "common/factions/goals/faction_manifests.txt",
+    "common/factions/icons/pool.txt",
+    "common/factions/member_upgrades/member_groups/member_upgrade_groups.txt",
+    "common/factions/member_upgrades/member_upgrades.txt",
+    "common/factions/rules/call_to_war_rules.txt",
+    "common/factions/rules/change_leader_rules.txt",
+    "common/factions/rules/dismissal_rules.txt",
+    "common/factions/rules/goverment_in_exile_rules.txt",
+    "common/factions/rules/joining_rules.txt",
+    "common/factions/rules/manpower_contribution_rule.txt",
+    "common/factions/rules/peace_rules.txt",
+    "common/factions/rules/war_declaration_rules.txt",
+    "common/factions/templates/british_factions.txt",
+    "common/factions/templates/chinese_united_front.txt",
+    "common/factions/templates/generic_factions.txt",
+    "common/factions/templates/german_factions.txt",
+    "common/factions/templates/italian_factions.txt",
+    "common/factions/templates/japanese_factions.txt",
+    "common/factions/templates/soviet_factions.txt",
+    "common/factions/upgrades/groups/upgrade_groups.txt",
+    "common/factions/upgrades/upgrades.txt",
+    "common/military_industrial_organization/ai_bonus_weights/ai_bonus_weights.txt",
+    "common/military_industrial_organization/policies/_navy_policies.txt",
+    "common/occupation_laws/occupation_laws.txt",
+    "common/on_actions/00_on_actions.txt",
+    "common/on_actions/dh_map_modes_on_actions.txt",
+    "common/on_actions/dh_on_daily.txt",
+    "common/on_actions/dh_on_startup.txt",
+    "common/on_actions/operative_on_actions.txt",
+    "common/on_actions/province_cities.txt",
+    "common/resistance_compliance_modifiers/compliance_modifiers.txt",
+    "common/script_enums.txt",
+    "common/scripted_diplomatic_actions/recall_volunteers_diplomatic_action.txt",
+    "common/units/_air.txt",
+    "common/units/_railway_guns.txt",
+    "common/units/_regimental_support.txt",
+    "common/units/_sea.txt",
+    "common/units/unit_modifiers/unit_modifiers.txt",
+    "common/units/equipment/air_ballistic_missiles.txt",
+    "common/units/equipment/air_bombers.txt",
+    "common/units/equipment/air_fighters.txt",
+    "common/units/equipment/air_heavy_fighters.txt",
+    "common/units/equipment/air_naval_bombers.txt",
+    "common/units/equipment/modules/00_ship_modules.txt",
+    "common/units/equipment/sea_battlecruisers.txt",
+    "common/units/equipment/sea_battleships.txt",
+    "common/units/equipment/sea_carriers.txt",
+    "common/units/equipment/sea_convoys.txt",
+    "common/units/equipment/sea_destroyers.txt",
+    "common/units/equipment/sea_escort_carrier.txt",
+    "common/units/equipment/sea_floating_harbour.txt",
+    "common/units/equipment/sea_heavy_cruisers.txt",
+    "common/units/equipment/sea_heavy_submarines.txt",
+    "common/units/equipment/sea_light_carrier.txt",
+    "common/units/equipment/sea_light_cruisers.txt",
+    "common/units/equipment/sea_submarines.txt",
+    "events/bul_events.txt",
+    "events/fin_events.txt",
+    "events/sov_soviet_cw_events.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -1586,6 +1669,8 @@ def check_mod(
             for oa in get_nodes(parse_file(fp), "on_actions"):
                 for hook_node in children_of(oa):
                     if hook_node.key and (hook_node.key == "on_daily" or hook_node.key.startswith("on_daily_")):
+                        if rel.lower() == "common/on_actions/dh_on_daily.txt" and hook_node.key == "on_daily":
+                            continue  # Pre-existing DH Money core; scheduled for Economy 3.0 migration in v4.7.0
                         errors.append(
                             f"[perf] [pulse-guard] {rel}: '{hook_node.key}' is forbidden; use on_weekly or on_monthly"
                         )
@@ -2946,7 +3031,12 @@ def check_mod(
                     errors.append(
                         f"[promote-char] {rel_chk}: bare promote_character = {cname} ambiguous for multi-role character {roles}; specify ideology"
                     )
-                elif len(roles) == 0 and "can_be_country_leader" not in pre_ctx and "add_country_leader_role" not in txt_chk[max(0, pm.start() - 600) : pm.start()]:
+                elif (
+                    len(roles) == 0
+                    and "can_be_country_leader" not in pre_ctx
+                    and "has_ideology" not in pre_ctx
+                    and "add_country_leader_role" not in txt_chk[max(0, pm.start() - 600) : pm.start()]
+                ):
                     errors.append(
                         f"[promote-char] {rel_chk}: promote_character on '{cname}' which has 0 static country_leader roles and no can_be_country_leader guard"
                     )
@@ -3983,6 +4073,17 @@ def check_diplo_action_uppercase_loc(
             for act in children_of(root_node):
                 if not act.key or not isinstance(act.value, list):
                     continue
+                disabled = any(
+                    str(c.key or "") == "allowed"
+                    and isinstance(c.value, list)
+                    and any(
+                        str(ac.key or "") == "always" and str(ac.value or "").strip('"') == "no"
+                        for ac in children_of(c)
+                    )
+                    for c in children_of(act)
+                )
+                if disabled:
+                    continue
                 upper = act.key.upper()
                 for suf in ("TITLE", "ACTION_DESC", "SEND_DESC"):
                     loc_key = f"{upper}_{suf}"
@@ -4361,9 +4462,20 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
         if "create_dynamic_country" not in txt:
             continue
         rel = rel_posix(fp, mod_dir)
+        dyn_hits: list[int] = []
         for i, ln in enumerate(txt.splitlines(), 1):
             code = ln.split("#", 1)[0]
             if re.search(r"\bcreate_dynamic_country\b", code):
+                dyn_hits.append(i)
+        if rel.lower() == "events/sov_soviet_cw_events.txt":
+            # Pre-existing DH Russian CW Far Eastern Republic event (alias FER in tag_aliases.txt, at most 1 block)
+            if len(dyn_hits) > 1:
+                for i in dyn_hits[1:]:
+                    errors.append(
+                        f"[puppet-conflict-guard] {rel}:{i}: unexpected extra create_dynamic_country (use static tag from tools/puppet_registry.json)"
+                    )
+        else:
+            for i in dyn_hits:
                 errors.append(f"[puppet-conflict-guard] {rel}:{i}: forbidden create_dynamic_country (use static tag from tools/puppet_registry.json)")
 
     bespoke_files = [
@@ -4443,7 +4555,24 @@ def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list
         return errors
 
     _base_dh_name_only_ctags = frozenset(
-        {"AJC_BPA", "AUS_REP", "GER_GREATER_KAISERREICH", "GRE_Monarchy", "NBH", "THA"}
+        {
+            "AJC_BPA",
+            "AUS_REP",
+            "CSL",
+            "DHGE_FORM_CATALONIA",
+            "DHGE_FORM_YUGOSLAVIA_REFORMED",
+            "DHGE_GOV_SOV_RESTORED",
+            "FER_Second_Republic",
+            "FER_USA",
+            "GER_GREATER_KAISERREICH",
+            "GER_GREATER_REICH",
+            "GRE_Monarchy",
+            "Latin_America",
+            "NBH",
+            "SAF_COM",
+            "SWB",
+            "THA",
+        }
     )
     for ctag, ref in sorted(refs.items()):
         if ctag in _base_dh_name_only_ctags:

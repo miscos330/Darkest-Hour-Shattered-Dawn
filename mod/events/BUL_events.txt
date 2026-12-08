@@ -1,0 +1,303 @@
+###########################
+# Darkest Hour Events : Bulgaria
+###########################
+add_namespace = BUL_Politics
+
+#########################################################################
+# Zveno Coup
+#########################################################################
+country_event = {
+	id = BUL_Politics.1
+	title = BUL_Politics.1.t
+	desc = BUL_Politics.1.d
+	picture = GFX_Generic_Elections
+	fire_only_once = yes
+	trigger = {
+		tag = BUL
+		date > 1934.5.19
+		has_start_date < 1934.5.19
+	}
+	option = {
+		name = BUL_Politics.1.A
+		add_ideas = BUL_Kimon_Georgiev_Deputy
+	}
+}
+#########################################################################
+# Prime Minister Changed
+#########################################################################
+country_event = {
+	id = BUL_Politics.2
+	title = BUL_Politics.2.t
+	desc = BUL_Politics.2.d
+	picture = GFX_Generic_Elections
+	fire_only_once = yes
+	trigger = {
+		tag = BUL
+		date > 1935.2.22
+		has_start_date < 1935.2.22
+	}
+	option = {
+		name = BUL_Politics.2.A
+		add_ideas = BUL_Pencho_Zlatev_Deputy
+	}
+}
+#########################################################################
+# Counter-Coup
+#########################################################################
+country_event = {
+	id = BUL_Politics.3
+	title = BUL_Politics.3.t
+	desc = BUL_Politics.3.d
+	picture = GFX_Generic_Elections
+	fire_only_once = yes
+	trigger = {
+		tag = BUL
+		date > 1935.4.21
+		has_start_date < 1935.4.21
+	}
+	option = {
+		name = BUL_Politics.3.A
+		add_ideas = BUL_Andrey_Toshev_Deputy
+	}
+}
+#########################################################################
+# Prime Minister Replaced
+#########################################################################
+country_event = {
+	id = BUL_Politics.4
+	title = BUL_Politics.4.t
+	desc = BUL_Politics.4.d
+	picture = GFX_Generic_Elections
+	fire_only_once = yes
+	trigger = {
+		tag = BUL
+		date > 1935.11.23
+		has_start_date < 1935.11.23
+	}
+	option = {
+		name = BUL_Politics.4.A
+		add_ideas = BUL_Georgi_Kyoseivanov_Deputy
+	}
+}
+#########################################################################
+# Kyoseivanov Resigns
+#########################################################################
+country_event = {
+	id = BUL_Politics.5
+	title = BUL_Politics.5.t
+	desc = BUL_Politics.5.d
+	picture = GFX_Generic_Elections
+	fire_only_once = yes
+	trigger = {
+		tag = BUL
+		date > 1940.2.16
+		has_start_date < 1940.2.16
+	}
+	option = {
+		name = BUL_Politics.5.A
+		add_ideas = BUL_Bogdan_Filov_Deputy
+	}
+}
+
+### SEPTEMBER COUP
+# Communist coup overthrows pro-Axis government of Bulgaria mid-war and aligns with the USSR
+add_namespace = BUL_September_Coup
+
+# September Coup (BUL POV)
+country_event = {
+	id = BUL_September_Coup.1
+	title = BUL_September_Coup.1.t
+	desc = BUL_September_Coup.1.d
+	picture = GFX_report_SOV_Enemy_Country_Surrenders
+	
+	fire_only_once = yes
+
+	trigger = {
+		original_tag = BUL
+		any_owned_state = {
+			controller = {
+				OR = {
+					tag = SOV 
+					is_in_faction_with = SOV
+				}
+			}
+		}
+		SOV = { # [Shattered Dawn v3.0.1 Patch 41] BUL Coup Guard
+			has_war_with = BUL
+			has_war_with = GER
+		}
+		OR = {
+			is_historical_focus_on = no
+			date > 1944.1.1
+			48 = { controller = { OR = { tag = SOV is_in_faction_with = SOV } } }
+		}
+		GER = {
+			has_government = fascist
+			has_war_with = ENG
+		}
+		OR = {
+			is_in_faction_with = GER
+			has_country_flag = DHGE_tripartite_pact_member
+		}
+		is_subject = no
+		has_capitulated = no
+		NOT = { has_government = fascist }
+	}
+
+	# The coup succeeds - switching sides
+	option = {
+		name = BUL_September_Coup.1.A
+		ai_chance = {
+			base = 50
+		}
+		custom_effect_tooltip = HISTORICAL_OPTION_TT
+		SOV = {
+			country_event = { id = BUL_September_Coup.2 }
+		}
+	}
+	
+	# The coup fails - fighting continues
+	option = {
+		name = BUL_September_Coup.1.B
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
+
+# September Coup (SOV POV)
+country_event = {
+	id = BUL_September_Coup.2
+	title = BUL_September_Coup.2.t
+	desc = BUL_September_Coup.2.d
+	picture = GFX_report_SOV_Enemy_Country_Surrenders
+
+	is_triggered_only = yes
+
+	option = {
+		name = BUL_September_Coup.2.A
+		BUL = {
+			# Independent Macedonia
+			if = {
+				limit = {
+					controls_state = 106
+					NOT = { country_exists = MAC }
+				}
+				every_owned_state = {
+					limit = {
+						is_core_of = YUG
+					}
+					transfer_state_to = MAC
+				}
+				GER = {
+					set_autonomy = {
+						target = MAC
+						autonomous_state = AUTONOMY_Marionettenstaat
+					}
+				}
+				else = {
+					every_owned_state = {
+						limit = {
+							is_core_of = YUG
+						}
+						transfer_state_to = YUG
+					}
+				}
+			}
+			# Peace
+			drop_cosmetic_tag = yes
+			clr_country_flag = DHGE_tripartite_pact_member
+			set_rule = { can_join_factions = yes }
+			if = {
+				limit = { is_in_faction = yes }
+				leave_faction = yes
+			}
+			every_enemy_country = {
+				white_peace = BUL
+			}
+		}
+		set_autonomy = {
+			target = BUL
+			autonomous_state = AUTONOMY_Satellite
+			end_wars = no
+		}
+		BUL = {
+			add_to_war = {
+				targeted_alliance = SOV
+				enemy = GER
+			}
+		}
+		hidden_effect = {
+			news_event = {
+				id = BUL_September_Coup.3
+				hours = 6
+			}
+			every_state = {
+				limit = {
+					OR = {
+						is_claimed_by = BUL
+						has_contested_owner = BUL
+					}
+				}
+				remove_claim_by = BUL
+				remove_contested_owner = BUL
+			}
+			BUL = {
+				if = {
+					limit = {
+						has_character = BUL_Kimon_Georgiev
+					}
+					add_ideas = BUL_Kimon_Georgiev_Deputy
+				}
+			}
+		}
+	}
+}
+
+# September Coup - GLOBAL NEWS
+news_event = {
+	id = BUL_September_Coup.3
+	title = BUL_September_Coup.3.t
+	desc = BUL_September_Coup.3.d
+	picture = GFX_news_BUL_1944_Coup
+
+	is_triggered_only = yes
+	major = yes
+
+	option = {
+		name = BUL_September_Coup.3.A
+		trigger = {
+			tag = BUL
+		}
+	}
+	option = {
+		name = BUL_September_Coup.3.B
+		trigger = {
+			has_war_with = GER
+		}
+	}
+	option = {
+		name = BUL_September_Coup.3.C
+		trigger = {
+			OR = {
+				tag = GER
+				is_ally_with = GER
+			}
+		}
+	}
+	option = {
+		name = BUL_September_Coup.3.D
+		trigger = {
+			NOT = {
+				tag = BUL
+				has_war_with = GER
+				tag = GER
+				is_ally_with = GER
+			}
+		}
+	}
+}

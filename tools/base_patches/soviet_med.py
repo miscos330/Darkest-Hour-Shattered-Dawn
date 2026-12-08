@@ -109,64 +109,6 @@ def _verify_v241_sov_antitank_oob(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Patch 27 (v2.4.1): common/ideas/_Economic_Policy.txt
-#   Unlock mixed_economy & planned_economy for human SOV by replacing deleted
-#   DH base focus SOV_Pragmatic_Approach_to_Target_Figures with date > 1936.1.1.
-# ---------------------------------------------------------------------------
-
-V241_SOV_ECON_GATE_OLD = (
-    "\t\t\t\t\tOR = {\n"
-    "\t\t\t\t\t\tNOT = { original_tag = SOV }\n"
-    "\t\t\t\t\t\thas_completed_focus = SOV_Pragmatic_Approach_to_Target_Figures\n"
-    "\t\t\t\t\t}"
-)
-
-V241_SOV_ECON_GATE_NEW = (
-    "\t\t\t\t\t# [Shattered Dawn v2.4.1 Patch 27] Replaced removed focus SOV_Pragmatic_Approach_to_Target_Figures\n"
-    "\t\t\t\t\tOR = {\n"
-    "\t\t\t\t\t\tNOT = { original_tag = SOV }\n"
-    "\t\t\t\t\t\tdate > 1936.1.1\n"
-    "\t\t\t\t\t}"
-)
-
-
-def _patch_v241_sov_econ_policy_unlock(out_mod: Path) -> int:
-    fp = out_mod / "common/ideas/_Economic_Policy.txt"
-    if not fp.is_file():
-        return 0
-    text, has_bom, nl = _read_text_meta(fp)
-    if V241_SOV_ECON_GATE_OLD in text:
-        new_text = text.replace(V241_SOV_ECON_GATE_OLD, V241_SOV_ECON_GATE_NEW)
-    elif has_bom:
-        new_text = text
-    else:
-        return 0
-    assert _check_braces_balanced(new_text), "common/ideas/_Economic_Policy.txt brace balance failed"
-    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
-    return 1
-
-
-def _verify_v241_sov_econ_policy_unlock(out_mod: Path) -> list[str]:
-    errs: list[str] = []
-    fp = out_mod / "common/ideas/_Economic_Policy.txt"
-    if not fp.is_file():
-        return errs
-    text, has_bom, _ = _read_text_meta(fp)
-    if has_bom:
-        errs.append("common/ideas/_Economic_Policy.txt must not have UTF-8 BOM")
-    if not _check_braces_balanced(text):
-        errs.append("common/ideas/_Economic_Policy.txt has unbalanced braces")
-        return errs
-    nc = _strip_comments(text)
-    if "SOV_Pragmatic_Approach_to_Target_Figures" in nc:
-        errs.append(
-            "[Patch 27] common/ideas/_Economic_Policy.txt still references removed focus "
-            "SOV_Pragmatic_Approach_to_Target_Figures"
-        )
-    return errs
-
-
-# ---------------------------------------------------------------------------
 # Patch 40 (v3.0.1): events/ITA_events.txt — ITA_Egypt.1 Fall-of-Cairo Guard
 # Prevents EGY whole-country Axis flip on single-state Cairo (446) dip;
 # requires 446 + 447 (Nile Delta) + 773 (Suez) + 452 (NW Desert) and
@@ -797,4 +739,53 @@ def _verify_v303_axis_sov_pol_and_ita_gre_timing(out_mod: Path) -> list[str]:
             errs.append("[Patch 67] common/decisions/ITA_decisions.txt has unbalanced braces")
         elif V303_ITA_GRE_OLD in text:
             errs.append("[Patch 67] ITA_Demand_Islands_from_Greece still has legacy focus/date > 1940.10.28 gate")
+    return errs
+
+
+_V0_VLASOV_OLD = (
+    "\t\tavailable = {\n"
+    "\t\t\tany_character = {\n"
+    "\t\t\t\tis_character = SOV_Andrey_Vlasov\n"
+    "\t\t\t\tis_corps_commander = yes\n"
+    "\t\t\t}\n"
+    "\t\t\thas_defensive_war_with = GER\n"
+    "\t\t}"
+)
+_V0_VLASOV_NEW = (
+    "\t\tavailable = {\n"
+    "\t\t\thas_defensive_war_with = GER\n"
+    "\t\t\tany_army_leader = {\n"
+    "\t\t\t\thas_trait = winter_specialist\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+
+
+def _patch_sov_vlasov_decision_guard(out_mod: Path) -> int:
+    fp = out_mod / "common/decisions/SOV_decisions.txt"
+    if not fp.is_file():
+        return 0
+    text, has_bom, nl = _read_text_meta(fp)
+    if _V0_VLASOV_OLD not in text:
+        if has_bom:
+            _write_text_meta(fp, text, force_bom=False, nl=nl)
+            return 1
+        return 0
+    new_text = text.replace(_V0_VLASOV_OLD, _V0_VLASOV_NEW, 1)
+    assert _check_braces_balanced(new_text), "[Patch 0] common/decisions/SOV_decisions.txt brace balance failed"
+    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
+    return 1
+
+
+def _verify_sov_vlasov_decision_guard(out_mod: Path) -> list[str]:
+    errs: list[str] = []
+    fp = out_mod / "common/decisions/SOV_decisions.txt"
+    if fp.is_file():
+        text, has_bom, _ = _read_text_meta(fp)
+        if has_bom:
+            errs.append("[Patch 0] common/decisions/SOV_decisions.txt must not have UTF-8 BOM")
+        if not _check_braces_balanced(text):
+            errs.append("[Patch 0] common/decisions/SOV_decisions.txt has unbalanced braces")
+        elif "is_character = SOV_Andrey_Vlasov" in text:
+            errs.append("Unpatched upstream DH SOV_decisions.txt:7193 (SOV_Andrey_Vlasov) in standalone!")
     return errs

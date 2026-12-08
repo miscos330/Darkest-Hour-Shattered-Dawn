@@ -20,33 +20,7 @@ from pathlib import Path
 
 from ._common import _check_braces_balanced, _read_text_meta, _write_text_meta
 
-# Patch 81: _Occupation_GER_decisions.txt (unlock wartime RMO/RKA/RTU/RUR/RSB + AI weight)
-_P81_MARKER = "# [v4.0.1 Patch 81] wartime RK formation enabled"
-_P81_OLD_NOT_WAR = "\t\t\tNOT = { has_war_with = SOV } # No contested states integration yet, would break the war if established during"
-_P81_NEW_NOT_WAR = f"\t\t\t{_P81_MARKER}\n\t\t\talways = yes"
-_P81_OLD_AI = (
-    "\t\tai_will_do = {\n"
-    "\t\t\tfactor = 1\n"
-    "\t\t\tmodifier = {\n"
-    "\t\t\t\tfactor = 2000\n"
-    "\t\t\t\thas_global_flag = GER_Victory_in_the_East\n"
-    "\t\t\t}\n"
-    "\t\t}"
-)
-_P81_NEW_AI = (
-    "\t\tai_will_do = {\n"
-    "\t\t\tfactor = 60\n"
-    "\t\t\tmodifier = {\n"
-    "\t\t\t\tfactor = 0\n"
-    "\t\t\t\thas_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY }\n"
-    "\t\t\t}\n"
-    "\t\t\tmodifier = {\n"
-    "\t\t\t\tfactor = 50\n"
-    "\t\t\t\thas_global_flag = GER_Victory_in_the_East\n"
-    "\t\t\t}\n"
-    "\t\t}"
-)
-
+# ---------------------------------------------------------------------------
 # Patch 82: events/ITA_events.txt (ITA_Fall_of_Fascism.1 timing guard + .3 telemetry/SE #48/ETH peace)
 _P82_MARKER_1 = "# [v4.0.1 Patch 82] prevent premature 1942 Italian defection"
 _P82_OLD_1 = (
@@ -227,46 +201,6 @@ _P84_NEW_GV = (
     "\t\tif = { limit = { has_character = ENG_George_V } retire_character = ENG_George_V }\n"
     "\t\tadd_ideas = ENG_Edward_VIII_Deputy"
 )
-
-
-def _patch_v401_ger_rks_wartime(out_mod: Path) -> int:
-    fp = out_mod / "common/decisions/_Occupation_GER_decisions.txt"
-    if not fp.is_file():
-        return 0
-    text, _, nl = _read_text_meta(fp)
-    new_text = text
-    if _P81_OLD_NOT_WAR in new_text:
-        new_text = new_text.replace(_P81_OLD_NOT_WAR, _P81_NEW_NOT_WAR)
-    _old_v401_date = "\t\t\tOR = { NOT = { has_war_with = SOV } date > 1941.10.1 }"
-    if _old_v401_date in new_text:
-        new_text = new_text.replace(_old_v401_date, "\t\t\talways = yes")
-    if _P81_OLD_AI in new_text:
-        new_text = new_text.replace(_P81_OLD_AI, _P81_NEW_AI)
-    # Also catch any bare NOT = { has_war_with = SOV } right after available = { inside RMO/RKA/RTU/RUR/RSB
-    if _P81_MARKER not in new_text:
-        new_text = re.sub(
-            r"(\t\t\t)NOT\s*=\s*\{\s*has_war_with\s*=\s*SOV\s*\}[^\n]*",
-            f"\\1{_P81_MARKER}\n\\1always = yes",
-            new_text,
-        )
-    if new_text == text:
-        return 0
-    assert _check_braces_balanced(new_text), "[Patch 81] _Occupation_GER_decisions.txt unbalanced braces"
-    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
-    return 1
-
-
-def _verify_v401_ger_rks_wartime(out_mod: Path) -> list[str]:
-    fp = out_mod / "common/decisions/_Occupation_GER_decisions.txt"
-    if not fp.is_file():
-        return []
-    text, _, _ = _read_text_meta(fp)
-    errs: list[str] = []
-    if _P81_MARKER not in text:
-        errs.append("[Patch 81] _Occupation_GER_decisions.txt missing wartime RK unlock marker")
-    if _P81_OLD_AI in text:
-        errs.append("[Patch 81] _Occupation_GER_decisions.txt still has factor = 1 RK ai_will_do")
-    return errs
 
 
 def _patch_v401_ita_armistice_guard(out_mod: Path) -> int:
@@ -474,8 +408,7 @@ def _verify_v403_pru_ecu_war_direction(out_mod: Path) -> list[str]:
 
 def apply_v401_fix_patches(out_mod: Path) -> int:
     return (
-        _patch_v401_ger_rks_wartime(out_mod)
-        + _patch_v401_ita_armistice_guard(out_mod)
+        _patch_v401_ita_armistice_guard(out_mod)
         + _patch_v401_eth_exile_guard(out_mod)
         + _patch_v401_eng_character_guards(out_mod)
         + _patch_v403_ger_plunder_resistance(out_mod)
@@ -485,7 +418,6 @@ def apply_v401_fix_patches(out_mod: Path) -> int:
 
 def verify_v401_fix_patches(out_mod: Path) -> list[str]:
     errs: list[str] = []
-    errs.extend(_verify_v401_ger_rks_wartime(out_mod))
     errs.extend(_verify_v401_ita_armistice_guard(out_mod))
     errs.extend(_verify_v401_eth_exile_guard(out_mod))
     errs.extend(_verify_v401_eng_character_guards(out_mod))

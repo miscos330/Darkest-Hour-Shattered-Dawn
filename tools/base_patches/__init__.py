@@ -29,20 +29,9 @@ from .core_engine import (
     DLC_ENTITY_ZERO_STUBS as DLC_ENTITY_ZERO_STUBS,
     BROKEN_DLC_MUSIC_FILES as BROKEN_DLC_MUSIC_FILES,
     DISABLED_MUSIC_STUB as DISABLED_MUSIC_STUB,
-    POWER_GRID_TECHS as POWER_GRID_TECHS,
     ENG_ILLEGAL_APOSTROPHE_KEYS as ENG_ILLEGAL_APOSTROPHE_KEYS,
-    UNEMP_OLD_BLOCK as UNEMP_OLD_BLOCK,
-    UNEMP_NEW_BLOCK as UNEMP_NEW_BLOCK,
-    _patch_dh_on_daily as _patch_dh_on_daily,
-    _verify_dh_on_daily as _verify_dh_on_daily,
-    _patch_dh_on_startup as _patch_dh_on_startup,
-    _verify_dh_on_startup as _verify_dh_on_startup,
-    _patch_diplo_action_sgui as _patch_diplo_action_sgui,
-    _verify_diplo_action_sgui as _verify_diplo_action_sgui,
     _patch_broken_yml_files as _patch_broken_yml_files,
     _verify_broken_yml_files as _verify_broken_yml_files,
-    _patch_tech_tree_errors as _patch_tech_tree_errors,
-    _verify_tech_tree_errors as _verify_tech_tree_errors,
     _patch_broken_dlc_music as _patch_broken_dlc_music,
     _verify_broken_dlc_music as _verify_broken_dlc_music,
     _patch_state_modifiers_gfx as _patch_state_modifiers_gfx,
@@ -56,14 +45,6 @@ from .core_engine import (
     ENTITY_MISSING_NODE_REMAP_RULES as ENTITY_MISSING_NODE_REMAP_RULES,
     _patch_entity_missing_nodes as _patch_entity_missing_nodes,
     _verify_entity_missing_nodes as _verify_entity_missing_nodes,
-    _patch_aircraft_missing_nodes as _patch_aircraft_missing_nodes,
-    _verify_aircraft_missing_nodes as _verify_aircraft_missing_nodes,
-    FACTION_MANIFEST_TARGETS as FACTION_MANIFEST_TARGETS,
-    DISABLED_DUPLICATE_BASE_FORMABLES as DISABLED_DUPLICATE_BASE_FORMABLES,
-    _patch_factions_120_rules_and_manifests as _patch_factions_120_rules_and_manifests,
-    _verify_factions_120_rules_and_manifests as _verify_factions_120_rules_and_manifests,
-    _patch_base_tag_typos_and_formable_dups as _patch_base_tag_typos_and_formable_dups,
-    _verify_base_tag_typos_and_formable_dups as _verify_base_tag_typos_and_formable_dups,
     V230_NAVAL_AIR_UPKEEP_ANCHOR as V230_NAVAL_AIR_UPKEEP_ANCHOR,
     V230_NAVAL_AIR_UPKEEP_BLOCK as V230_NAVAL_AIR_UPKEEP_BLOCK,
     V251_NAVAL_AIR_FLOOR_OLD as V251_NAVAL_AIR_FLOOR_OLD,
@@ -75,17 +56,6 @@ from .core_engine import (
     V230_POSTWAR_FISCAL_DECISIONS as V230_POSTWAR_FISCAL_DECISIONS,
     _patch_v230_postwar_fiscal_decisions as _patch_v230_postwar_fiscal_decisions,
     _verify_v230_postwar_fiscal_decisions as _verify_v230_postwar_fiscal_decisions,
-    V241_MM_STATE_OLD as V241_MM_STATE_OLD,
-    V241_MM_STATE_NEW as V241_MM_STATE_NEW,
-    V241_MM_WAR_OLD as V241_MM_WAR_OLD,
-    V241_MM_WAR_NEW as V241_MM_WAR_NEW,
-    _patch_v241_map_modes_debounce as _patch_v241_map_modes_debounce,
-    _verify_v241_map_modes_debounce as _verify_v241_map_modes_debounce,
-    V241_SCRIPT_ENUM_EQUIPMENT_TOKENS as V241_SCRIPT_ENUM_EQUIPMENT_TOKENS,
-    V280_SCRIPT_ENUM_EQUIPMENT_TOKENS as V280_SCRIPT_ENUM_EQUIPMENT_TOKENS,
-    ALL_SCRIPT_ENUM_EQUIPMENT_TOKENS as ALL_SCRIPT_ENUM_EQUIPMENT_TOKENS,
-    _patch_v241_script_enums_equipment as _patch_v241_script_enums_equipment,
-    _verify_v241_script_enums_equipment as _verify_v241_script_enums_equipment,
     V250_MONEY_TT_SPECS as V250_MONEY_TT_SPECS,
     V280_MONEY_TT_NUCLEAR_SPECS as V280_MONEY_TT_NUCLEAR_SPECS,
     _patch_v250_money_tooltip_navy_air as _patch_v250_money_tooltip_navy_air,
@@ -108,15 +78,8 @@ from .core_engine import (
     V301_SPY_SYNC_TOKENS as V301_SPY_SYNC_TOKENS,
     _patch_v301_spy_collab_ai as _patch_v301_spy_collab_ai,
     _verify_v301_spy_collab_ai as _verify_v301_spy_collab_ai,
-    V301_COMPLIANCE_MP_MARKER as V301_COMPLIANCE_MP_MARKER,
-    _patch_v301_compliance_manpower as _patch_v301_compliance_manpower,
-    _verify_v301_compliance_manpower as _verify_v301_compliance_manpower,
     _patch_v302_missing_mosin_wav as _patch_v302_missing_mosin_wav,
     _verify_v302_missing_mosin_wav as _verify_v302_missing_mosin_wav,
-    V303_PROD_AIR_OLD as V303_PROD_AIR_OLD,
-    V303_PROD_AIR_NEW as V303_PROD_AIR_NEW,
-    _patch_v303_production_air_stray_enable as _patch_v303_production_air_stray_enable,
-    _verify_v303_production_air_stray_enable as _verify_v303_production_air_stray_enable,
     V303_CABINET_LOC_SPECS as V303_CABINET_LOC_SPECS,
     V303_HAN_FUJU_OLD as V303_HAN_FUJU_OLD,
     V303_HAN_FUJU_NEW as V303_HAN_FUJU_NEW,
@@ -185,42 +148,13 @@ from .germany_europe import (
     _verify_v210_europe_and_act2_fixes as _verify_v210_europe_and_act2_fixes,
     _patch_v221_europe_barbarossa_and_greece as _patch_v221_europe_barbarossa_and_greece,
     _verify_v221_europe_barbarossa_and_greece as _verify_v221_europe_barbarossa_and_greece,
-    V301_BUL_COUP_MARKER as V301_BUL_COUP_MARKER,
-    _patch_v301_bul_coup_guard as _patch_v301_bul_coup_guard,
-    _verify_v301_bul_coup_guard as _verify_v301_bul_coup_guard,
     _patch_v302_ger_events_schleicher_weserubung_danube as _patch_v302_ger_events_schleicher_weserubung_danube,
     _verify_v302_ger_events_schleicher_weserubung_danube as _verify_v302_ger_events_schleicher_weserubung_danube,
-    _patch_v302_war_room_pre1946_and_barbarossa_loops as _patch_v302_war_room_pre1946_and_barbarossa_loops,
-    _verify_v302_war_room_pre1946_and_barbarossa_loops as _verify_v302_war_room_pre1946_and_barbarossa_loops,
-    _patch_v302_fin_bul_cobelligerent_and_marionettenstaat as _patch_v302_fin_bul_cobelligerent_and_marionettenstaat,
-    _verify_v302_fin_bul_cobelligerent_and_marionettenstaat as _verify_v302_fin_bul_cobelligerent_and_marionettenstaat,
-    V302_GER_RKS_MARKER as V302_GER_RKS_MARKER,
-    _V302_ROS_STATES as _V302_ROS_STATES,
-    _V302_RUK_AVAIL_STATES as _V302_RUK_AVAIL_STATES,
-    _V302_RUK_STATES as _V302_RUK_STATES,
-    _patch_v302_ger_rks_formation as _patch_v302_ger_rks_formation,
-    _verify_v302_ger_rks_formation as _verify_v302_ger_rks_formation,
     _patch_v302_ger_ss_heavy_armor_company as _patch_v302_ger_ss_heavy_armor_company,
     _verify_v302_ger_ss_heavy_armor_company as _verify_v302_ger_ss_heavy_armor_company,
     V303_DEN_STRAITS_PAIRS as V303_DEN_STRAITS_PAIRS,
     _patch_v303_danish_straits_overlord_guard as _patch_v303_danish_straits_overlord_guard,
     _verify_v303_danish_straits_overlord_guard as _verify_v303_danish_straits_overlord_guard,
-    V303_OCC_GER_PAIRS as V303_OCC_GER_PAIRS,
-    V303_OCC_RKS_OLD as V303_OCC_RKS_OLD,
-    V303_OCC_RKS_NEW as V303_OCC_RKS_NEW,
-    _patch_v303_ger_rks_occ_law_and_telemetry as _patch_v303_ger_rks_occ_law_and_telemetry,
-    _verify_v303_ger_rks_occ_law_and_telemetry as _verify_v303_ger_rks_occ_law_and_telemetry,
-    V303_LOOP_OA_OLD as V303_LOOP_OA_OLD,
-    V303_LOOP_OA_NEW as V303_LOOP_OA_NEW,
-    V303_LOOP_WR_PAIRS as V303_LOOP_WR_PAIRS,
-    _patch_v303_mbf_barbarossa_groza_exclusions as _patch_v303_mbf_barbarossa_groza_exclusions,
-    _verify_v303_mbf_barbarossa_groza_exclusions as _verify_v303_mbf_barbarossa_groza_exclusions,
-    V303_FIN_WW12_OLD as V303_FIN_WW12_OLD,
-    V303_FIN_WW12_NEW as V303_FIN_WW12_NEW,
-    V303_FIN_CW1_OLD as V303_FIN_CW1_OLD,
-    V303_FIN_CW1_NEW as V303_FIN_CW1_NEW,
-    _patch_v303_fin_winter_and_continuation_war as _patch_v303_fin_winter_and_continuation_war,
-    _verify_v303_fin_winter_and_continuation_war as _verify_v303_fin_winter_and_continuation_war,
     V303_GER_PBM_SLO_PAIRS as V303_GER_PBM_SLO_PAIRS,
     _patch_v303_ger_pbm_slo_nonbelligerent_rules as _patch_v303_ger_pbm_slo_nonbelligerent_rules,
     _verify_v303_ger_pbm_slo_nonbelligerent_rules as _verify_v303_ger_pbm_slo_nonbelligerent_rules,
@@ -233,14 +167,6 @@ from .allies_west import (
     _verify_scw_residual_not_guards as _verify_scw_residual_not_guards,
     _patch_v220_colonial_events as _patch_v220_colonial_events,
     _verify_v220_colonial_events as _verify_v220_colonial_events,
-    V250_RECALL_OLD as V250_RECALL_OLD,
-    V250_RECALL_V250_PATCHED as V250_RECALL_V250_PATCHED,
-    V250_RECALL_NEW as V250_RECALL_NEW,
-    V250_NAVY_CARRIER_OLD as V250_NAVY_CARRIER_OLD,
-    V250_NAVY_CARRIER_NEW as V250_NAVY_CARRIER_NEW,
-    V250_CASE_FIX_SPECS as V250_CASE_FIX_SPECS,
-    _patch_v250_case_recall_and_navy_policy as _patch_v250_case_recall_and_navy_policy,
-    _verify_v250_case_recall_and_navy_policy as _verify_v250_case_recall_and_navy_policy,
     _patch_v302_vichy_case_anton_and_neutrality as _patch_v302_vichy_case_anton_and_neutrality,
     _verify_v302_vichy_case_anton_and_neutrality as _verify_v302_vichy_case_anton_and_neutrality,
     _patch_v302_usa_trinity_test_site as _patch_v302_usa_trinity_test_site,
@@ -270,10 +196,6 @@ from .soviet_med import (
     V241_SOV_AT_LOC_NEW as V241_SOV_AT_LOC_NEW,
     _patch_v241_sov_antitank_oob as _patch_v241_sov_antitank_oob,
     _verify_v241_sov_antitank_oob as _verify_v241_sov_antitank_oob,
-    V241_SOV_ECON_GATE_OLD as V241_SOV_ECON_GATE_OLD,
-    V241_SOV_ECON_GATE_NEW as V241_SOV_ECON_GATE_NEW,
-    _patch_v241_sov_econ_policy_unlock as _patch_v241_sov_econ_policy_unlock,
-    _verify_v241_sov_econ_policy_unlock as _verify_v241_sov_econ_policy_unlock,
     V301_EGY_FLIP_MARKER as V301_EGY_FLIP_MARKER,
     _patch_v301_egy_flip_guard as _patch_v301_egy_flip_guard,
     _verify_v301_egy_flip_guard as _verify_v301_egy_flip_guard,
@@ -289,6 +211,8 @@ from .soviet_med import (
     V303_ITA_GRE_NEW as V303_ITA_GRE_NEW,
     _patch_v303_axis_sov_pol_and_ita_gre_timing as _patch_v303_axis_sov_pol_and_ita_gre_timing,
     _verify_v303_axis_sov_pol_and_ita_gre_timing as _verify_v303_axis_sov_pol_and_ita_gre_timing,
+    _patch_sov_vlasov_decision_guard as _patch_sov_vlasov_decision_guard,
+    _verify_sov_vlasov_decision_guard as _verify_sov_vlasov_decision_guard,
 )
 from .east_asia import (
     _patch_chi_executive_yuan_title as _patch_chi_executive_yuan_title,
@@ -322,12 +246,8 @@ from .east_asia import (
 from .v310_wave0 import (
     apply_v310_wave0_patches as apply_v310_wave0_patches,
     verify_v310_wave0_patches as verify_v310_wave0_patches,
-    _patch_v310_dh_on_daily_unemployment_dirty_flag as _patch_v310_dh_on_daily_unemployment_dirty_flag,
-    _verify_v310_dh_on_daily_unemployment_dirty_flag as _verify_v310_dh_on_daily_unemployment_dirty_flag,
     _patch_v310_jap_advisor_owner_scope as _patch_v310_jap_advisor_owner_scope,
     _verify_v310_jap_advisor_owner_scope as _verify_v310_jap_advisor_owner_scope,
-    _patch_v310_occupation_laws_manpower as _patch_v310_occupation_laws_manpower,
-    _verify_v310_occupation_laws_manpower as _verify_v310_occupation_laws_manpower,
     _patch_v310_united_nations_shared_mount as _patch_v310_united_nations_shared_mount,
     _verify_v310_united_nations_shared_mount as _verify_v310_united_nations_shared_mount,
     _patch_v310_bul_scripted_triggers_rename as _patch_v310_bul_scripted_triggers_rename,
@@ -359,18 +279,15 @@ from .puppet_unification import (
 
 
 def apply_all_base_patches(out_mod: Path) -> int:
-    """Apply all v3.0.3 DH-base surgical patches (1..70) idempotently. Returns count of modified/created files."""
+    """Apply remaining DH-base surgical patches idempotently (Wave-1 decoupled in v4.5.0). Returns count of modified/created files."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return 0
     total = 0
-    total += _patch_dh_on_daily(out_mod)
-    total += _patch_dh_on_startup(out_mod)
     # NOTE [v2.1.1 P0-4]: Intentionally DO NOT patch _Diplomatic_action_scripted_gui.txt;
     # removing context_type = diplomatic_action causes HOI4 to default to player_context
     # with no visible trigger, pinning the War Room Intel panel permanently over topbar and breaking Esc.
     total += _patch_broken_yml_files(out_mod)
-    total += _patch_tech_tree_errors(out_mod)
     total += _patch_broken_dlc_music(out_mod)
     total += _patch_state_modifiers_gfx(out_mod)
     total += _patch_dlc_entity_stubs(out_mod)
@@ -385,8 +302,6 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_entity_missing_nodes(out_mod)
     total += _patch_spa_zh_ideas(out_mod)
     total += _patch_scw_residual_not_guards(out_mod)
-    total += _patch_factions_120_rules_and_manifests(out_mod)
-    total += _patch_base_tag_typos_and_formable_dups(out_mod)
     total += _patch_jap_collab_decisions_and_rng_scope(out_mod)
     total += _patch_v210_europe_and_act2_fixes(out_mod)
     total += _patch_autonomy_replace_loc(out_mod)
@@ -396,23 +311,17 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v230_curated_subideologies(out_mod)
     total += _patch_v230_naval_air_money_upkeep(out_mod)
     total += _patch_v230_postwar_fiscal_decisions(out_mod)
-    total += _patch_v241_map_modes_debounce(out_mod)
-    total += _patch_v241_script_enums_equipment(out_mod)
     total += _patch_v241_sov_antitank_oob(out_mod)
-    total += _patch_v241_sov_econ_policy_unlock(out_mod)
     total += _patch_v250_money_tooltip_navy_air(out_mod)
     total += _patch_v250_clamp_current_loans_sum(out_mod)
     total += _patch_v250_base_country_characters(out_mod)
-    total += _patch_v250_case_recall_and_navy_policy(out_mod)
     total += _patch_v251_special_projects_gui_unlock(out_mod)
     total += _patch_v280_base_country_characters(out_mod)
     total += _patch_v300_base_country_characters(out_mod)
     total += _patch_v301_colonial_governors(out_mod)
     total += _patch_v301_ets_khotan_scope(out_mod)
     total += _patch_v301_spy_collab_ai(out_mod)
-    total += _patch_v301_compliance_manpower(out_mod)
     total += _patch_v301_egy_flip_guard(out_mod)
-    total += _patch_v301_bul_coup_guard(out_mod)
     total += _patch_v302_sov_events_and_nuke_test(out_mod)
     total += _patch_v302_atrocity_5b_or_guard(out_mod)
     total += _patch_v302_swi_presidents(out_mod)
@@ -421,25 +330,18 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v302_sarawak_cn_unification(out_mod)
     total += _patch_v302_ger_events_schleicher_weserubung_danube(out_mod)
     total += _patch_v302_sov_decisions_persia_and_lit_claims(out_mod)
-    total += _patch_v302_war_room_pre1946_and_barbarossa_loops(out_mod)
     total += _patch_v302_vichy_case_anton_and_neutrality(out_mod)
-    total += _patch_v302_fin_bul_cobelligerent_and_marionettenstaat(out_mod)
-    total += _patch_v302_ger_rks_formation(out_mod)
     total += _patch_v302_ger_ss_heavy_armor_company(out_mod)
     total += _patch_v302_usa_trinity_test_site(out_mod)
     total += _patch_v302_jap_hakko_ichiu_ai_weight(out_mod)
     total += _patch_v303_danish_straits_overlord_guard(out_mod)
     total += _patch_v303_vichy_neutrality_and_mbf(out_mod)
     total += _patch_v303_fall_anton_mbf_neighbor(out_mod)
-    total += _patch_v303_ger_rks_occ_law_and_telemetry(out_mod)
-    total += _patch_v303_mbf_barbarossa_groza_exclusions(out_mod)
-    total += _patch_v303_fin_winter_and_continuation_war(out_mod)
     total += _patch_v303_ger_pbm_slo_nonbelligerent_rules(out_mod)
     total += _patch_v303_ecu_pru_bilateral_war(out_mod)
     total += _patch_v303_jap_indochina_vin_clean_peace(out_mod)
     total += _patch_v303_chi_fujian_isolation(out_mod)
     total += _patch_v303_axis_sov_pol_and_ita_gre_timing(out_mod)
-    total += _patch_v303_production_air_stray_enable(out_mod)
     total += _patch_v303_runtime_error_guards(out_mod)
     total += _patch_v303_duplicate_country_leader_role_guards(out_mod)
     total += _patch_v304_live_runtime_and_portrait_fixes(out_mod)
@@ -447,19 +349,17 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += apply_v320_overhaul_patches(out_mod)
     total += apply_v401_fix_patches(out_mod)
     total += apply_puppet_unification_patches(out_mod)
+    total += _patch_sov_vlasov_decision_guard(out_mod)
     return total
 
 
 def verify_all_base_patches(out_mod: Path) -> list[str]:
-    """Verify every applicable v3.0.3 DH-base patch (1..70) is intact. Returns list of error messages (empty = PASS)."""
+    """Verify every remaining DH-base patch is intact (Wave-1 decoupled in v4.5.0). Returns list of error messages (empty = PASS)."""
     out_mod = Path(out_mod)
     if not out_mod.is_dir():
         return []
     errs: list[str] = []
-    errs.extend(_verify_dh_on_daily(out_mod))
-    errs.extend(_verify_dh_on_startup(out_mod))
     errs.extend(_verify_broken_yml_files(out_mod))
-    errs.extend(_verify_tech_tree_errors(out_mod))
     errs.extend(_verify_broken_dlc_music(out_mod))
     errs.extend(_verify_state_modifiers_gfx(out_mod))
     errs.extend(_verify_dlc_entity_stubs(out_mod))
@@ -474,8 +374,6 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_entity_missing_nodes(out_mod))
     errs.extend(_verify_spa_zh_ideas(out_mod))
     errs.extend(_verify_scw_residual_not_guards(out_mod))
-    errs.extend(_verify_factions_120_rules_and_manifests(out_mod))
-    errs.extend(_verify_base_tag_typos_and_formable_dups(out_mod))
     errs.extend(_verify_jap_collab_decisions_and_rng_scope(out_mod))
     errs.extend(_verify_v210_europe_and_act2_fixes(out_mod))
     errs.extend(_verify_autonomy_replace_loc(out_mod))
@@ -485,23 +383,17 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v230_curated_subideologies(out_mod))
     errs.extend(_verify_v230_naval_air_money_upkeep(out_mod))
     errs.extend(_verify_v230_postwar_fiscal_decisions(out_mod))
-    errs.extend(_verify_v241_map_modes_debounce(out_mod))
-    errs.extend(_verify_v241_script_enums_equipment(out_mod))
     errs.extend(_verify_v241_sov_antitank_oob(out_mod))
-    errs.extend(_verify_v241_sov_econ_policy_unlock(out_mod))
     errs.extend(_verify_v250_money_tooltip_navy_air(out_mod))
     errs.extend(_verify_v250_clamp_current_loans_sum(out_mod))
     errs.extend(_verify_v250_base_country_characters(out_mod))
-    errs.extend(_verify_v250_case_recall_and_navy_policy(out_mod))
     errs.extend(_verify_v251_special_projects_gui_unlock(out_mod))
     errs.extend(_verify_v280_base_country_characters(out_mod))
     errs.extend(_verify_v300_base_country_characters(out_mod))
     errs.extend(_verify_v301_colonial_governors(out_mod))
     errs.extend(_verify_v301_ets_khotan_scope(out_mod))
     errs.extend(_verify_v301_spy_collab_ai(out_mod))
-    errs.extend(_verify_v301_compliance_manpower(out_mod))
     errs.extend(_verify_v301_egy_flip_guard(out_mod))
-    errs.extend(_verify_v301_bul_coup_guard(out_mod))
     errs.extend(_verify_v302_sov_events_and_nuke_test(out_mod))
     errs.extend(_verify_v302_atrocity_5b_or_guard(out_mod))
     errs.extend(_verify_v302_swi_presidents(out_mod))
@@ -510,25 +402,18 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v302_sarawak_cn_unification(out_mod))
     errs.extend(_verify_v302_ger_events_schleicher_weserubung_danube(out_mod))
     errs.extend(_verify_v302_sov_decisions_persia_and_lit_claims(out_mod))
-    errs.extend(_verify_v302_war_room_pre1946_and_barbarossa_loops(out_mod))
     errs.extend(_verify_v302_vichy_case_anton_and_neutrality(out_mod))
-    errs.extend(_verify_v302_fin_bul_cobelligerent_and_marionettenstaat(out_mod))
-    errs.extend(_verify_v302_ger_rks_formation(out_mod))
     errs.extend(_verify_v302_ger_ss_heavy_armor_company(out_mod))
     errs.extend(_verify_v302_usa_trinity_test_site(out_mod))
     errs.extend(_verify_v302_jap_hakko_ichiu_ai_weight(out_mod))
     errs.extend(_verify_v303_danish_straits_overlord_guard(out_mod))
     errs.extend(_verify_v303_vichy_neutrality_and_mbf(out_mod))
     errs.extend(_verify_v303_fall_anton_mbf_neighbor(out_mod))
-    errs.extend(_verify_v303_ger_rks_occ_law_and_telemetry(out_mod))
-    errs.extend(_verify_v303_mbf_barbarossa_groza_exclusions(out_mod))
-    errs.extend(_verify_v303_fin_winter_and_continuation_war(out_mod))
     errs.extend(_verify_v303_ger_pbm_slo_nonbelligerent_rules(out_mod))
     errs.extend(_verify_v303_ecu_pru_bilateral_war(out_mod))
     errs.extend(_verify_v303_jap_indochina_vin_clean_peace(out_mod))
     errs.extend(_verify_v303_chi_fujian_isolation(out_mod))
     errs.extend(_verify_v303_axis_sov_pol_and_ita_gre_timing(out_mod))
-    errs.extend(_verify_v303_production_air_stray_enable(out_mod))
     errs.extend(_verify_v303_runtime_error_guards(out_mod))
     errs.extend(_verify_v303_duplicate_country_leader_role_guards(out_mod))
     errs.extend(_verify_v304_live_runtime_and_portrait_fixes(out_mod))
@@ -536,4 +421,5 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(verify_v320_overhaul_patches(out_mod))
     errs.extend(verify_v401_fix_patches(out_mod))
     errs.extend(verify_puppet_unification_patches(out_mod))
+    errs.extend(_verify_sov_vlasov_decision_guard(out_mod))
     return errs

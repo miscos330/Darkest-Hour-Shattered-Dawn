@@ -1377,58 +1377,6 @@ V303_LEADER_ROLE_SPECS: tuple[tuple[str, str, str, str, str], ...] = (
         "\t\t}",
     ),
     (
-        "events/PRC_events.txt",
-        "PRC_Mao_Zedong",
-        "maoism",
-        "",
-        "\t\tadd_country_leader_role = {\n"
-        "\t\t\tcharacter = PRC_Mao_Zedong\n"
-        "\t\t\tpromote_leader = yes\n"
-        "\t\t\tcountry_leader = {\n"
-        "\t\t\t\tideology = maoism\n"
-        "\t\t\t\ttraits = {\n"
-        "\t\t\t\t\tPOSITION_Chairman\n"
-        "\t\t\t\t\tSUBIDEOLOGY_Maoism\n"
-        "\t\t\t\t}\n"
-        "\t\t\t}\n"
-        "\t\t}",
-    ),
-    (
-        "events/FIN_events.txt",
-        "FIN_Kyosti_Kallio",
-        "social_liberalism",
-        "",
-        "\t\tadd_country_leader_role = {\n"
-        "\t\t\tcharacter = FIN_Kyosti_Kallio\n"
-        "\t\t\tpromote_leader = yes\n"
-        "\t\t\tcountry_leader = {\n"
-        "\t\t\t\tideology = social_liberalism\n"
-        "\t\t\t\ttraits = {\n"
-        "\t\t\t\t\tPOSITION_President\n"
-        "\t\t\t\t\tSUBIDEOLOGY_Social_Liberalism\n"
-        "\t\t\t\t}\n"
-        "\t\t\t}\n"
-        "\t\t}",
-    ),
-    (
-        "events/FIN_events.txt",
-        "FIN_Risto_Ryti",
-        "social_liberalism",
-        "",
-        "\t\tadd_country_leader_role = {\n"
-        "\t\t\tcharacter = FIN_Risto_Ryti\n"
-        "\t\t\tpromote_leader = yes\n"
-        "\t\t\tcountry_leader = {\n"
-        "\t\t\t\tideology = social_liberalism\n"
-        "\t\t\t\ttraits = {\n"
-        "\t\t\t\t\tPOSITION_President\n"
-        "\t\t\t\t\tSUBIDEOLOGY_Social_Liberalism\n"
-        "\t\t\t\t\tL_Pragmatic_Statesman\n"
-        "\t\t\t\t}\n"
-        "\t\t\t}\n"
-        "\t\t}",
-    ),
-    (
         "events/AST_events.txt",
         "AST_Robert_Menzies",
         "social_conservatism",

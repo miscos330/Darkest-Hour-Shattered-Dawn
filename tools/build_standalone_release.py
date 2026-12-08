@@ -5,7 +5,7 @@ Merges in strict VFS precedence order (strictly READ-ONLY on source Workshop dir
   1. Base Engine & Map Layer  (DH 1.1.1.6: 3607150697)
   2. Base Chinese Loc & Fonts (DH CN 1.1:  2844183697)
   3. Shattered Dawn Overlay   (D:\\Dev\\DH-Germany-Expanded\\mod)
-  4. Standalone descriptor.mod (ZERO dependencies, all 95 replace_path entries, supported_version="1.20.*")
+  4. Standalone descriptor.mod (ZERO dependencies, authoritative replace_path entries from tools/descriptor_template.json, supported_version="1.20.*")
 
 Safe incremental mode (--preserve-base, auto-enabled if Workshop directories are absent):
   NEVER deletes or rmtrees release_standalone/ShatteredDawn; preserves all non-DHGE base
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -25,10 +26,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(r"D:\Dev\DH-Germany-Expanded")
+ROOT = Path(__file__).resolve().parent.parent
 DH_BASE = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\3607150697")
 DH_CN = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\2844183697")
 MOD_DIR = ROOT / "mod"
+DESCRIPTOR_TEMPLATE = Path(__file__).resolve().parent / "descriptor_template.json"
 OUT_ROOT = ROOT / "release_standalone"
 OUT_MOD = OUT_ROOT / "ShatteredDawn"
 OUT_DOTMOD = OUT_ROOT / "dhge_standalone.mod"
@@ -73,7 +75,7 @@ def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
     }
     nf_dir = mod_dir / "common" / "national_focus"
     if nf_dir.is_dir():
-        for fp in nf_dir.glob("DHGE_*.txt"):
+        for fp in nf_dir.glob("*.txt"):
             if fp.name == "DHGE_titlebar_styles.txt":
                 continue
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
@@ -82,7 +84,7 @@ def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
 
     ev_dir = mod_dir / "events"
     if ev_dir.is_dir():
-        for fp in ev_dir.rglob("DHGE_*.txt"):
+        for fp in ev_dir.rglob("*.txt"):
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             stats["events"] += len(
                 re.findall(r"^\s*(?:country_event|news_event|state_event|unit_leader_event)\s*=\s*\{", txt, re.M)
@@ -90,37 +92,37 @@ def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
 
     dec_dir = mod_dir / "common" / "decisions"
     if dec_dir.is_dir():
-        for fp in dec_dir.glob("DHGE_*.txt"):
+        for fp in dec_dir.glob("*.txt"):
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             stats["decisions"] += len(re.findall(r"^\t([A-Za-z0-9_]+)\s*=\s*\{", txt, re.M))
 
     bop_dir = mod_dir / "common" / "bop"
     if bop_dir.is_dir():
-        for fp in bop_dir.glob("DHGE_*.txt"):
+        for fp in bop_dir.glob("*.txt"):
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             stats["bops"] += len(re.findall(r"^[A-Za-z0-9_]+\s*=\s*\{", txt, re.M))
 
     dm_dir = mod_dir / "common" / "dynamic_modifiers"
     if dm_dir.is_dir():
-        for fp in dm_dir.glob("DHGE_*.txt"):
+        for fp in dm_dir.glob("*.txt"):
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             stats["dynamic_modifiers"] += len(re.findall(r"^[A-Za-z0-9_]+\s*=\s*\{", txt, re.M))
 
     sg_dir = mod_dir / "common" / "scripted_guis"
     if sg_dir.is_dir():
-        for fp in sg_dir.glob("DHGE_*.txt"):
+        for fp in sg_dir.glob("*.txt"):
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             stats["scripted_guis"] += len(re.findall(r"^\t([A-Za-z0-9_]+)\s*=\s*\{", txt, re.M))
 
     tag_dir = mod_dir / "common" / "country_tags"
     if tag_dir.is_dir():
-        for fp in tag_dir.glob("DHGE_*.txt"):
+        for fp in tag_dir.glob("*.txt"):
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             stats["custom_tags"] += len(re.findall(r"^[A-Z0-9]{3}\s*=", txt, re.M))
 
     icon_dir = mod_dir / "gfx" / "interface" / "ideas"
     if icon_dir.is_dir():
-        stats["idea_icons"] = len(list(icon_dir.glob("DHGE_idea_*.png"))) + len(list(icon_dir.glob("DHGE_idea_*.dds")))
+        stats["idea_icons"] = len(list(icon_dir.glob("*.png"))) + len(list(icon_dir.glob("*.dds")))
 
     loc_key_re = re.compile(r'^\s*[A-Za-z0-9_.\-]+\s*:\d*\s*"', re.M)
     for lang, stat_key in (("english", "loc_en"), ("simp_chinese", "loc_cn")):
@@ -152,7 +154,26 @@ is built upon the 1933 grand-strategy foundation created by the following commun
 """
 
 
+def load_template_replace_paths(template_path: Path = DESCRIPTOR_TEMPLATE) -> list[str]:
+    data = json.loads(template_path.read_text(encoding="utf-8"))
+    paths: list[str] = []
+    seen: set[str] = set()
+    for p in data.get("replace_paths", []):
+        norm = str(p).strip().rstrip("/")
+        if not norm or norm.lower() in seen:
+            continue
+        seen.add(norm.lower())
+        paths.append(norm)
+    assert len(paths) >= 90, f"Expected >=90 replace_path entries in {template_path}, got {len(paths)}"
+    return paths
+
+
 def extract_replace_paths(descriptor_path: Path) -> list[str]:
+    if DESCRIPTOR_TEMPLATE.is_file() and descriptor_path.resolve() in (
+        DESCRIPTOR_TEMPLATE.resolve(),
+        (OUT_MOD / "descriptor.mod").resolve(),
+    ):
+        return load_template_replace_paths(DESCRIPTOR_TEMPLATE)
     txt = descriptor_path.read_text(encoding="utf-8-sig")
     raw_paths = re.findall(r'^replace_path\s*=\s*"([^"]+)"', txt, re.M)
     paths: list[str] = []
@@ -296,9 +317,12 @@ def build_standalone(
 
     if preserve_base:
         assert out_mod.is_dir(), f"--preserve-base requires existing standalone directory: {out_mod}"
-        desc_src = (dh_base / "descriptor.mod") if (dh_base / "descriptor.mod").is_file() else (out_mod / "descriptor.mod")
-        assert desc_src.is_file(), f"Missing descriptor.mod to extract replace_path entries: {desc_src}"
-        replace_paths = extract_replace_paths(desc_src)
+        if out_mod.resolve() == OUT_MOD.resolve() and DESCRIPTOR_TEMPLATE.is_file():
+            replace_paths = load_template_replace_paths(DESCRIPTOR_TEMPLATE)
+        else:
+            desc_src = (dh_base / "descriptor.mod") if (dh_base / "descriptor.mod").is_file() else (out_mod / "descriptor.mod")
+            assert desc_src.is_file(), f"Missing descriptor.mod to extract replace_path entries: {desc_src}"
+            replace_paths = extract_replace_paths(desc_src)
 
         mod_manifest: dict[str, tuple[Path, Path]] = {}
         for dirpath, _, filenames in os.walk(mod_dir):
@@ -345,7 +369,11 @@ def build_standalone(
         total_files = len(all_fs)
         total_bytes = sum(p.stat().st_size for p in all_fs)
     else:
-        replace_paths = extract_replace_paths(dh_base / "descriptor.mod")
+        replace_paths = (
+            load_template_replace_paths(DESCRIPTOR_TEMPLATE)
+            if (out_mod.resolve() == OUT_MOD.resolve() and DESCRIPTOR_TEMPLATE.is_file())
+            else extract_replace_paths(dh_base / "descriptor.mod")
+        )
         manifest, layer_counts = build_manifest(dh_base=dh_base, dh_cn=dh_cn, mod_dir=mod_dir)
 
         canonical: dict[str, tuple[Path, Path, str]] = {}
@@ -381,7 +409,7 @@ def build_standalone(
                     copied += 1
                 else:
                     skipped += 1
-        total_files = len(canonical) + 1
+        total_files = len(canonical) + 2
 
     # Explicitly remove any stray root audit TSV artifacts regardless of build mode
     if out_mod.is_dir():
@@ -433,37 +461,7 @@ def build_standalone(
 
 
 def patch_dh_upstream_bugs(out_mod: Path) -> int:
-    """Apply minimal, idempotent post-merge fixes to upstream DH files in standalone build without forking huge files into mod/."""
-    patched = 0
-    # Fix DH common/decisions/SOV_decisions.txt:7193 (480x 'Input SOV_Andrey_Vlasov is not a valid character' when ROA/GER removes Vlasov)
-    sov_dec = out_mod / "common/decisions/SOV_decisions.txt"
-    if sov_dec.is_file():
-        raw = sov_dec.read_text(encoding="utf-8", errors="replace")
-        old_blk = (
-            "		available = {\n"
-            "			any_character = {\n"
-            "				is_character = SOV_Andrey_Vlasov\n"
-            "				is_corps_commander = yes\n"
-            "			}\n"
-            "			has_defensive_war_with = GER\n"
-            "		}"
-        )
-        old_blk_crlf = old_blk.replace("\n", "\r\n")
-        new_blk = (
-            "		available = {\n"
-            "			has_defensive_war_with = GER\n"
-            "			any_army_leader = {\n"
-            "				has_trait = winter_specialist\n"
-            "			}\n"
-            "		}"
-        )
-        if old_blk_crlf in raw:
-            sov_dec.write_text(raw.replace(old_blk_crlf, new_blk.replace("\n", "\r\n"), 1), encoding="utf-8")
-            patched += 1
-        elif old_blk in raw:
-            sov_dec.write_text(raw.replace(old_blk, new_blk, 1), encoding="utf-8")
-            patched += 1
-
+    """Apply all DH-base surgical patches cleanly via tools/base_patches/."""
     import sys as _sys
 
     _tools_dir = str(Path(__file__).resolve().parent)
@@ -471,8 +469,7 @@ def patch_dh_upstream_bugs(out_mod: Path) -> int:
         _sys.path.insert(0, _tools_dir)
     import dh_base_patch_specs  # type: ignore
 
-    patched += int(dh_base_patch_specs.apply_all_base_patches(out_mod))
-    return patched
+    return int(dh_base_patch_specs.apply_all_base_patches(out_mod))
 
 
 def verify_standalone(
@@ -492,12 +489,15 @@ def verify_standalone(
     errors: list[str] = []
     desc_fp = out_mod / "descriptor.mod"
     if replace_paths is None:
-        desc_src = (dh_base / "descriptor.mod") if (dh_base / "descriptor.mod").is_file() else desc_fp
-        if desc_src.is_file():
-            replace_paths = extract_replace_paths(desc_src)
+        if out_mod.resolve() == OUT_MOD.resolve() and DESCRIPTOR_TEMPLATE.is_file():
+            replace_paths = load_template_replace_paths(DESCRIPTOR_TEMPLATE)
         else:
-            errors.append(f"Missing descriptor.mod to verify replace_path entries: {desc_src}")
-            replace_paths = []
+            desc_src = (dh_base / "descriptor.mod") if (dh_base / "descriptor.mod").is_file() else desc_fp
+            if desc_src.is_file():
+                replace_paths = extract_replace_paths(desc_src)
+            else:
+                errors.append(f"Missing descriptor.mod to verify replace_path entries: {desc_src}")
+                replace_paths = []
 
     if not desc_fp.is_file():
         errors.append("Missing standalone descriptor.mod")
@@ -542,10 +542,6 @@ def verify_standalone(
     for chk_fp in (desc_fp, out_mod / "CREDITS_AND_ATTRIBUTION.md"):
         if chk_fp.is_file() and re.search(r"(kaiserredux|\bkaiserreich\b|\bkx\b|\bkr\b|\btno\b)", chk_fp.read_text(encoding="utf-8"), re.I):
             errors.append(f"Third-party mod reference leaked into {chk_fp.name}")
-
-    sov_dec_fp = out_mod / "common/decisions/SOV_decisions.txt"
-    if sov_dec_fp.is_file() and "is_character = SOV_Andrey_Vlasov" in sov_dec_fp.read_text(encoding="utf-8", errors="replace"):
-        errors.append("Unpatched upstream DH SOV_decisions.txt:7193 (SOV_Andrey_Vlasov) in standalone!")
 
     if (out_mod / "common/bookmarks/DHGE_1933_expanded.txt").exists():
         errors.append("Stale dual-bookmark common/bookmarks/DHGE_1933_expanded.txt still exists in standalone!")

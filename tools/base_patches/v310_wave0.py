@@ -60,86 +60,6 @@ def _load_bridge_map() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Patch 72: DH_on_daily.txt dirty-flag unemployment throttle
-# ---------------------------------------------------------------------------
-
-V310_UNEMP_PREV = (
-    "\t\t\t# UNEMPLOYMENT IMPACT #\n"
-    "\t\t\t# [Shattered Dawn v2.2.0] Skip daily unemployment recalculation on DH_Country_Optimised microstates\n"
-    "\t\t\tif = {\n"
-    "\t\t\t\tlimit = {\n"
-    "\t\t\t\t\tNOT = { has_country_flag = DH_Country_Optimised }\n"
-    "\t\t\t\t\tNOT = { check_expr = { value = current_unemployment equals = 0 } }\n"
-    "\t\t\t\t}\n"
-    "\t\t\t\tupdate_unemployment_modifier = yes\n"
-    "\t\t\t}"
-)
-
-V310_UNEMP_RAW = (
-    "\t\t\t# UNEMPLOYMENT IMPACT #\n"
-    "\t\t\tif = {\n"
-    "\t\t\t\tlimit = {\n"
-    "\t\t\t\t\tNOT = { check_expr = { value = current_unemployment equals = 0 } }\n"
-    "\t\t\t\t}\n"
-    "\t\t\t\tupdate_unemployment_modifier = yes\n"
-    "\t\t\t}"
-)
-
-V310_UNEMP_NEW = (
-    "\t\t\t# UNEMPLOYMENT IMPACT #\n"
-    "\t\t\t# [Shattered Dawn v3.1.0] Dirty-flag throttle: rebuild unemployment modifier only when value/factor changes\n"
-    "\t\t\tif = {\n"
-    "\t\t\t\tlimit = {\n"
-    "\t\t\t\t\tOR = {\n"
-    "\t\t\t\t\t\tNOT = { has_variable = DHGE_last_unemp_val }\n"
-    "\t\t\t\t\t\tNOT = { check_variable = { current_unemployment = DHGE_last_unemp_val } }\n"
-    "\t\t\t\t\t\tNOT = { check_variable = { unemployment_value_modifier = DHGE_last_unemp_mod } }\n"
-    "\t\t\t\t\t}\n"
-    "\t\t\t\t\tNOT = { has_country_flag = DH_Country_Optimised }\n"
-    "\t\t\t\t\tNOT = { check_expr = { value = current_unemployment equals = 0 } }\n"
-    "\t\t\t\t}\n"
-    "\t\t\t\tupdate_unemployment_modifier = yes\n"
-    "\t\t\t\tset_variable = { DHGE_last_unemp_val = current_unemployment }\n"
-    "\t\t\t\tset_variable = { DHGE_last_unemp_mod = unemployment_value_modifier }\n"
-    "\t\t\t}"
-)
-
-
-def _patch_v310_dh_on_daily_unemployment_dirty_flag(out_mod: Path) -> int:
-    fp = out_mod / "common/on_actions/DH_on_daily.txt"
-    if not fp.is_file():
-        return 0
-    text, _, nl = _read_text_meta(fp)
-    if "DHGE_last_unemp_val" in text:
-        return 0
-    new_text = text
-    if V310_UNEMP_PREV in new_text:
-        new_text = new_text.replace(V310_UNEMP_PREV, V310_UNEMP_NEW, 1)
-    elif V310_UNEMP_RAW in new_text:
-        new_text = new_text.replace(V310_UNEMP_RAW, V310_UNEMP_NEW, 1)
-    if new_text == text:
-        return 0
-    assert _check_braces_balanced(new_text), "[Patch 72] DH_on_daily.txt unbalanced braces"
-    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
-    return 1
-
-
-def _verify_v310_dh_on_daily_unemployment_dirty_flag(out_mod: Path) -> list[str]:
-    fp = out_mod / "common/on_actions/DH_on_daily.txt"
-    if not fp.is_file():
-        return []
-    text, has_bom, _ = _read_text_meta(fp)
-    errs: list[str] = []
-    if has_bom:
-        errs.append("[Patch 72] common/on_actions/DH_on_daily.txt must not have BOM")
-    if not _check_braces_balanced(text):
-        errs.append("[Patch 72] common/on_actions/DH_on_daily.txt unbalanced braces")
-    if "update_unemployment_modifier = yes" in _strip_comments(text) and "DHGE_last_unemp_val" not in text:
-        errs.append("[Patch 72] DH_on_daily.txt missing DHGE_last_unemp_val dirty-flag throttle")
-    return errs
-
-
-# ---------------------------------------------------------------------------
 # Patch 73: common/characters/JAP.txt — wrap 5 advisor on_add blocks in OWNER
 # ---------------------------------------------------------------------------
 
@@ -215,115 +135,6 @@ def _verify_v310_jap_advisor_owner_scope(out_mod: Path) -> list[str]:
     for fid, eff in _JAP_OWNER_SPECS:
         if _jap_on_add_old(fid, eff) in text:
             errs.append(f"[Patch 73] common/characters/JAP.txt unguarded on_add for {eff} (faction_id={fid})")
-    return errs
-
-
-# ---------------------------------------------------------------------------
-# Patch 74: common/occupation_laws/occupation_laws.txt — non-core manpower realism
-# ---------------------------------------------------------------------------
-
-_OCC_LAW_REPLACEMENTS = (
-    (
-        "local_police_force_garrison",
-        "\t\tresistance_damage_to_garrison\t= -0.5\n"
-        "\t\tlocal_factories \t\t\t\t= 0.00\n"
-        "\t\tlocal_resources \t\t\t\t= 0.00\n"
-        "\t}",
-        "\t\tresistance_damage_to_garrison\t= -0.5\n"
-        "\t\tlocal_factories \t\t\t\t= 0.00\n"
-        "\t\tlocal_resources \t\t\t\t= 0.00\n"
-        "\t\tlocal_manpower \t\t\t\t\t= -0.15 # [v3.1.0]\n"
-        "\t}",
-    ),
-    (
-        "secret_police_oversight",
-        "\t\tlocal_factories \t\t\t\t= 0.05\n"
-        "\t\tlocal_resources \t\t\t\t= 0.05\n"
-        "\t\tenemy_operative_detection_chance_over_occupied_tag = 1",
-        "\t\tlocal_factories \t\t\t\t= 0.05\n"
-        "\t\tlocal_resources \t\t\t\t= 0.05\n"
-        "\t\tlocal_manpower \t\t\t\t\t= -0.25 # [v3.1.0]\n"
-        "\t\tenemy_operative_detection_chance_over_occupied_tag = 1",
-    ),
-    (
-        "military_governor_occupation",
-        "\t\tlocal_resources \t\t\t= 0.10\n"
-        "\t\tlocal_manpower \t\t\t\t= 0.08\n"
-        "\t}",
-        "\t\tlocal_resources \t\t\t= 0.10\n"
-        "\t\tlocal_manpower \t\t\t\t= -0.35 # [v3.1.0]\n"
-        "\t}",
-    ),
-    (
-        "martial_law_occupation",
-        "\t\t#local_factories \t\t\t\t= 0.0\n"
-        "\t\tlocal_resources \t\t\t\t= 0.1\n"
-        "\t}",
-        "\t\t#local_factories \t\t\t\t= 0.0\n"
-        "\t\tlocal_resources \t\t\t\t= 0.1\n"
-        "\t\tlocal_manpower \t\t\t\t\t= -0.50 # [v3.1.0]\n"
-        "\t}",
-    ),
-    (
-        "forced_labor_occupation",
-        "\t\tlocal_resources \t\t\t\t\t= 0.40\n"
-        "\t\tlocal_factories \t\t\t\t\t= 0.05\n"
-        "\t\trepair_speed_infrastructure_factor \t= 0.25",
-        "\t\tlocal_resources \t\t\t\t\t= 0.40\n"
-        "\t\tlocal_factories \t\t\t\t\t= 0.05\n"
-        "\t\tlocal_manpower \t\t\t\t\t\t= -0.65 # [v3.1.0]\n"
-        "\t\trepair_speed_infrastructure_factor \t= 0.25",
-    ),
-    (
-        "harsh_quotas_occupation",
-        "\t\tlocal_factories \t\t\t\t= 0.25\n"
-        "\t\tlocal_resources \t\t\t\t= 0.05\n\n"
-        "\t\trepair_speed_arms_factory_factor = 0.25",
-        "\t\tlocal_factories \t\t\t\t= 0.25\n"
-        "\t\tlocal_resources \t\t\t\t= 0.05\n"
-        "\t\tlocal_manpower \t\t\t\t\t= -0.65 # [v3.1.0]\n\n"
-        "\t\trepair_speed_arms_factory_factor = 0.25",
-    ),
-    (
-        "brutally_oppressive_occupation",
-        "\t\tlocal_resources \t\t\t\t= 0.10\n"
-        "\t\tresistance_decay \t\t\t\t= 1.0\n"
-        "\t}",
-        "\t\tlocal_resources \t\t\t\t= 0.10\n"
-        "\t\tlocal_manpower \t\t\t\t\t= -0.85 # [v3.1.0]\n"
-        "\t\tresistance_decay \t\t\t\t= 1.0\n"
-        "\t}",
-    ),
-)
-
-
-def _patch_v310_occupation_laws_manpower(out_mod: Path) -> int:
-    fp = out_mod / "common/occupation_laws/occupation_laws.txt"
-    if not fp.is_file():
-        return 0
-    text, _, nl = _read_text_meta(fp)
-    new_text = text
-    for _law, old, new in _OCC_LAW_REPLACEMENTS:
-        if old in new_text:
-            new_text = new_text.replace(old, new, 1)
-    if new_text == text:
-        return 0
-    assert _check_braces_balanced(new_text), "[Patch 74] occupation_laws.txt unbalanced braces"
-    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
-    return 1
-
-
-def _verify_v310_occupation_laws_manpower(out_mod: Path) -> list[str]:
-    fp = out_mod / "common/occupation_laws/occupation_laws.txt"
-    if not fp.is_file():
-        return []
-    text, _, _ = _read_text_meta(fp)
-    errs: list[str] = []
-    if not _check_braces_balanced(text):
-        errs.append("[Patch 74] occupation_laws.txt unbalanced braces")
-    for law, old, _new in _OCC_LAW_REPLACEMENTS:
-        if old in text:
-            errs.append(f"[Patch 74] occupation_laws.txt missing v3.1.0 local_manpower in {law}")
     return errs
 
 
@@ -641,11 +452,9 @@ def _verify_v310_hun_spa_deputy_layout_dirty(out_mod: Path) -> list[str]:
 
 
 def apply_v310_wave0_patches(out_mod: Path) -> int:
-    """Apply all v3.1.0 Wave-0 DH-base patches (72-78). Returns count of modified files."""
+    """Apply all v3.1.0 Wave-0 DH-base patches (73, 75-78). Returns count of modified files."""
     total = 0
-    total += _patch_v310_dh_on_daily_unemployment_dirty_flag(out_mod)
     total += _patch_v310_jap_advisor_owner_scope(out_mod)
-    total += _patch_v310_occupation_laws_manpower(out_mod)
     total += _patch_v310_united_nations_shared_mount(out_mod)
     total += _patch_v310_bul_scripted_triggers_rename(out_mod)
     total += _patch_v310_dead_base_focus_bridges(out_mod)
@@ -654,11 +463,9 @@ def apply_v310_wave0_patches(out_mod: Path) -> int:
 
 
 def verify_v310_wave0_patches(out_mod: Path) -> list[str]:
-    """Verify all v3.1.0 Wave-0 DH-base patches (72-78) are intact."""
+    """Verify all v3.1.0 Wave-0 DH-base patches (73, 75-78) are intact."""
     errs: list[str] = []
-    errs.extend(_verify_v310_dh_on_daily_unemployment_dirty_flag(out_mod))
     errs.extend(_verify_v310_jap_advisor_owner_scope(out_mod))
-    errs.extend(_verify_v310_occupation_laws_manpower(out_mod))
     errs.extend(_verify_v310_united_nations_shared_mount(out_mod))
     errs.extend(_verify_v310_bul_scripted_triggers_rename(out_mod))
     errs.extend(_verify_v310_dead_base_focus_bridges(out_mod))

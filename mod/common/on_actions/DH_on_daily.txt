@@ -1,0 +1,100 @@
+on_actions = {
+	on_daily = {
+		effect = {
+			# UNEMPLOYMENT IMPACT #
+			# [Shattered Dawn v3.1.0] Dirty-flag throttle: rebuild unemployment modifier only when value/factor changes
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = DHGE_last_unemp_val }
+						NOT = { check_variable = { current_unemployment = DHGE_last_unemp_val } }
+						NOT = { check_variable = { unemployment_value_modifier = DHGE_last_unemp_mod } }
+					}
+					NOT = { has_country_flag = DH_Country_Optimised }
+					NOT = { check_expr = { value = current_unemployment equals = 0 } }
+				}
+				update_unemployment_modifier = yes
+				set_variable = { DHGE_last_unemp_val = current_unemployment }
+				set_variable = { DHGE_last_unemp_mod = unemployment_value_modifier }
+			}
+			if = {
+				limit = {
+					is_ai = no
+				}
+				# MONEY GUI UPDATE #
+				update_money_gui_effect = yes
+				# WAR ROOM #
+				## update the window, if opened
+				update_war_room_window = yes
+				# CUSTOM ALERTS #
+				## update custom alerts array
+				update_custom_alerts = yes
+				# DESIGNER'S WORKSHOP #
+				## update the window, if opened
+				update_design_workshop_window = yes
+				# SUBJECT MANAGER #
+				update_subject_manager_window = yes
+			}
+			if = {
+				limit = {
+					set_temp_variable = { amount = 1 }
+					has_amount_of_active_war_room_operations = yes
+				}
+				## unassign generals, if they are no longer available (e.g. died)
+				unassign_all_unavailable_generals_from_all_war_room_operations = yes
+				## add daily progress from assigned generals
+				for_each_loop = {
+					array = active_war_room_operations_array
+					value = value_temp
+					index = index_temp
+					set_temp_variable = { operation_id = value_temp }
+					if = {
+						limit = {
+							calculate_assigned_generals_daily_war_room_progress_gain = yes
+						}
+						set_temp_variable = { amount = total_daily_progress_temp }
+						add_war_room_operation_progress = yes
+					}
+				}
+			}
+			# GOALS AND ACHIEVEMENTS #
+			#if = {
+			#	limit = {
+			#		is_ai = no
+			#		NOT = { has_country_flag = dh_goals_and_achievements_alert_popup_gui_disabled }
+			#		NOT = { check_variable = { show_dh_goals_and_achievements_gui > 0 } }
+			#		NOT = { has_variable = show_dh_goals_and_achievements_alert_popup_gui }
+			#		check_variable = { dh_goals_and_achievements_array^num > 0 }
+			#		any_of = {
+			#			array = dh_goals_and_achievements_array
+			#			value = v
+			#			set_temp_variable = { goal_or_achievement_id = v }
+			#			meta_trigger = {
+			#				text = {
+			#					NOT = { has_country_flag = received_popup_alert_for_goal_or_achievement_[ID] }
+			#				}
+			#				ID = "[?goal_or_achievement_id]"
+			#			}
+			#			can_complete_goal_or_achievement = yes
+			#		}
+			#	}
+			#	set_variable = { show_dh_goals_and_achievements_alert_popup_gui = 1 }
+			#}
+		}
+	}
+	# [Shattered Dawn v2.1.0] Disabled dead on_daily_FRA (references superseded FRA_focus.txt)
+	# on_daily_FRA = {
+		# effect = {
+			# if = {
+				# limit = {
+					# has_completed_focus = FRA_Launch_the_Reform_of_the_State
+					# NOT = {
+						# has_completed_focus = FRA_The_Wise_of_Tournefeuille
+					# }
+				# }
+				# set_temp_variable = { reform_progress_to_add = FRA_Reform_of_the_State_Daily_Change }
+				# FRA_add_reform_of_the_state_progress = yes
+			# }
+		# }
+	# }
+}

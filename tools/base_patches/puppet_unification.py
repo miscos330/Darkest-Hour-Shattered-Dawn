@@ -28,23 +28,6 @@ _P87_IDS = (
     "JAP_Reinstate_the_Kingdom_of_Hawaii",
 )
 
-# Patch 88: Disable 12 duplicate vanilla DH GER RK formation decisions (keep GER_Expand_Moskowien_to_Urals)
-_P88_MARKER = "# [v4.1.0 Patch 88] superseded by unified global puppet registry"
-_P88_IDS = (
-    "GER_Form_RK_Norwegen",
-    "GER_Form_RK_Niederlande",
-    "GER_Form_RK_Belgien_Nordfrankreich",
-    "GER_Form_RK_Schweden",
-    "GER_Form_the_Generalgouvernement",
-    "GER_Form_RK_Ostland",
-    "GER_Form_RK_Ukraine",
-    "GER_Form_RK_Moskowien",
-    "GER_Form_RK_Kaukasien",
-    "GER_Form_RK_Turkestan",
-    "GER_Form_RK_Ural",
-    "GER_Form_RK_Sibirien",
-)
-
 # Patch 89: Disable colliding GER Lokot (ROA), ITA (MNT/TUN/EGY), USA (GUY); harmonize ENG Cyrenaica & UN trizone
 _P89_MARKER = "# [v4.1.0 Patch 89] harmonized with unified global puppet registry"
 _P89_DISABLE_MAP = {
@@ -62,8 +45,6 @@ _P90_ITA_MARKER = "# [v4.1.0 Patch 90] skip dynamic HLS when static IGR/RBL exis
 _P90_ENG_MARKER = "# [v4.1.0 Patch 90] skip dynamic EGL when static RBR exists"
 _P90_SOV_MARKER = "# [v4.1.0 Patch 90] prefer static POL/KUR/AZS before dynamic tags"
 
-# Patch 91: Tag Allied/UN decolonization with DHGE_colony_freed_by_allies
-_P91_MARKER = "# [v4.1.0 Patch 91] mark decolonized tags as freed"
 _P92_MARKER = "# [v4.2.0 Patch 92] guard AI Medium Tank Division spawn with Light/Inf fallback"
 _P93_MARKER = "# [v4.2.0 Patch 93] wire Art-Batch B portrait for KOR_Song_Jin_woo"
 _P93_SMALL_MARKER = "# [v4.3.0 Patch 93b] wire Art-Batch D-1 small card for KOR_Song_Jin_woo"
@@ -259,25 +240,6 @@ def _patch_v410_dynamic_event_guards(out_mod: Path) -> int:
             changed += 1
 
     return changed
-
-
-def _patch_v410_decolonization_flags(out_mod: Path) -> int:
-    fp = out_mod / "common/on_actions/DH_on_monthly.txt"
-    if not fp.is_file():
-        return 0
-    txt, _, nl = _read_text_meta(fp)
-    if _P91_MARKER in txt or "end_puppet = PREV" not in txt:
-        return 0
-    nt = txt.replace(
-        "end_puppet = PREV",
-        f"{_P91_MARKER}\n\t\t\t\tPREV = {{ set_country_flag = DHGE_colony_freed_by_allies }}\n\t\t\t\tend_puppet = PREV",
-        1,
-    )
-    if nt == txt:
-        return 0
-    assert _check_braces_balanced(nt), "[Patch 91] DH_on_monthly.txt unbalanced braces"
-    _write_text_meta(fp, nt, force_bom=False, nl=nl)
-    return 1
 
 
 def _patch_v420_ai_tank_template_fallback(out_mod: Path) -> int:
@@ -593,12 +555,10 @@ def _patch_v440_c3_ita_jap_large_portraits(out_mod: Path) -> int:
 def apply_puppet_unification_patches(out_mod: Path) -> int:
     total = 0
     total += _patch_disable_decision_list(out_mod, "common/decisions/JAP_decisions.txt", _P87_IDS, _P87_MARKER, "Patch 87")
-    total += _patch_disable_decision_list(out_mod, "common/decisions/_Occupation_GER_decisions.txt", _P88_IDS, _P88_MARKER, "Patch 88")
     for rel, ids in _P89_DISABLE_MAP.items():
         total += _patch_disable_decision_list(out_mod, rel, ids, _P89_MARKER, "Patch 89")
     total += _patch_v410_harmonize_eng_un(out_mod)
     total += _patch_v410_dynamic_event_guards(out_mod)
-    total += _patch_v410_decolonization_flags(out_mod)
     total += _patch_v420_ai_tank_template_fallback(out_mod)
     total += _patch_v420_kor_song_portrait(out_mod)
     total += _patch_v420_recruit_batch_b_chars(out_mod)
@@ -613,7 +573,6 @@ def apply_puppet_unification_patches(out_mod: Path) -> int:
 def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
     errs: list[str] = []
     errs.extend(_verify_disable_decision_list(out_mod, "common/decisions/JAP_decisions.txt", _P87_IDS, _P87_MARKER, "Patch 87"))
-    errs.extend(_verify_disable_decision_list(out_mod, "common/decisions/_Occupation_GER_decisions.txt", _P88_IDS, _P88_MARKER, "Patch 88"))
     for rel, ids in _P89_DISABLE_MAP.items():
         errs.extend(_verify_disable_decision_list(out_mod, rel, ids, _P89_MARKER, "Patch 89"))
     eng_cyr_fp = out_mod / "common/decisions/ENG_decisions.txt"
@@ -641,11 +600,6 @@ def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
         sov_txt = _read_text_meta(sov_fp)[0]
         if "SOV_Liberation_of_Europe.2" in sov_txt and _P90_SOV_MARKER not in sov_txt:
             errs.append("[Patch 90.3] events/SOV_events.txt missing static POL guard on SOV_Liberation_of_Europe.2")
-    mon_fp = out_mod / "common/on_actions/DH_on_monthly.txt"
-    if mon_fp.is_file():
-        mon_txt = _read_text_meta(mon_fp)[0]
-        if "end_puppet = PREV" in mon_txt and _P91_MARKER not in mon_txt:
-            errs.append("[Patch 91] common/on_actions/DH_on_monthly.txt missing decolonization flag marker")
     ai_fp = out_mod / "events/_AI_Balancing.txt"
     if ai_fp.is_file() and _P92_MARKER not in _read_text_meta(ai_fp)[0]:
         errs.append("[Patch 92] events/_AI_Balancing.txt missing AI Medium Tank Division fallback guard")
