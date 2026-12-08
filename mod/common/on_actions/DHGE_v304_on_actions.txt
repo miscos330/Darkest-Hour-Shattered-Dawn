@@ -279,8 +279,8 @@ on_actions = {
 							set_country_flag = DHGE_autonomy_locked
 						}
 						if = {
-							limit = { compare_autonomy_progress_ratio > 0.40 }
-							add_autonomy_score = { value = -300 }
+							limit = { compare_autonomy_progress_ratio > 0.15 }
+							add_autonomy_score = { value = -600 }
 							log = "DHGE_ITA_COLONY_AUTONOMY_CLAMPED tag=[THIS.GetTag] date=[GetDateText]"
 						}
 					}
@@ -301,17 +301,69 @@ on_actions = {
 							limit = { is_in_faction = yes NOT = { is_in_faction_with = ITA } }
 							leave_faction = yes
 						}
-						ITA = {
-							set_autonomy = {
-								target = PREV
-								autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
-								end_wars = no
+						if = {
+							limit = { ITA = { NOT = { has_war_with = ENG has_war_with = FRA } } }
+							if = { limit = { has_war_with = ENG } white_peace = ENG }
+							if = { limit = { has_war_with = FRA } white_peace = FRA }
+							ITA = {
+								set_autonomy = {
+									target = PREV
+									autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
+									end_wars = yes
+								}
+							}
+						}
+						else = {
+							ITA = {
+								set_autonomy = {
+									target = PREV
+									autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
+									end_wars = no
+								}
 							}
 						}
 						set_country_flag = DHGE_autonomy_locked
 						log = "DHGE_ITA_COLONY_RESTORED tag=[THIS.GetTag] overlord=ITA date=[GetDateText]"
 					}
 				}
+			}
+		}
+	}
+
+	on_subject_free = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = DHGE_act2_active }
+					NOT = { has_global_flag = Victory_In_Europe_Day }
+					is_ai = yes
+					OR = { original_tag = LBA original_tag = ERI original_tag = SOM }
+					has_country_flag = DHGE_colonial_origin_flag
+					NOT = { has_country_flag = DHGE_colony_freed_by_allies }
+					ITA = { exists = yes is_ai = yes has_capitulated = no is_subject = no OR = { has_government = fascist has_government = authoritarian } }
+				}
+				if = {
+					limit = { ITA = { NOT = { has_war_with = ENG has_war_with = FRA } } }
+					ITA = {
+						set_autonomy = {
+							target = ROOT
+							autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
+							end_wars = yes
+						}
+					}
+				}
+				else = {
+					ITA = {
+						set_autonomy = {
+							target = ROOT
+							autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
+							end_wars = no
+						}
+					}
+				}
+				set_country_flag = DHGE_autonomy_locked
+				add_autonomy_score = { value = -600 }
+				log = "DHGE_ITA_COLONY_RESTORED tag=[ROOT.GetTag] overlord=ITA src=on_subject_free date=[GetDateText]"
 			}
 		}
 	}

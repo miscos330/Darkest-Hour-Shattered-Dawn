@@ -506,6 +506,17 @@ ALLOWED_COLLISION_PATHS = {
     "common/scripted_triggers/_war_room_operations_spy_operations_scripted_triggers.txt",
     # v2.5.1 P1 #6: Restore HOI4 1.20.1.0 Experimental Facilities Roster (removes DH dog placeholder & hide=yes)
     "interface/special_projects/facility_roster.gui",
+    # v4.4.1 promoted base overrides (recruitment/economic/domestic laws, naval terrain, War Room floating harbor, AUS Dollfuss guard, CV Attacker)
+    "common/ideas/_domestic_policy.txt",
+    "common/ideas/_economic_policy.txt",
+    "common/ideas/_recruitment_laws.txt",
+    "common/scripted_effects/_war_room_operations_scripted_effects.txt",
+    "common/terrain/00_terrain.txt",
+    "common/units/equipment/air_attack_aircraft.txt",
+    "events/aus_events.txt",
+    # v4.4.1 HF-17: missing medium/small TGA counterparts for SA gfx/flags/uno.tga
+    "gfx/flags/medium/uno.tga",
+    "gfx/flags/small/uno.tga",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -2495,7 +2506,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.[0123](?:\.\d+)?\b|\bv4\.4(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.[0123](?:\.\d+)?\b|\bv4\.4(?!\.1\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"
@@ -4424,7 +4435,7 @@ def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list
         return errors
 
     _base_dh_name_only_ctags = frozenset(
-        {"AJC_BPA", "GER_GREATER_KAISERREICH", "GRE_Monarchy", "NBH", "THA"}
+        {"AJC_BPA", "AUS_REP", "GER_GREATER_KAISERREICH", "GRE_Monarchy", "NBH", "THA"}
     )
     for ctag, ref in sorted(refs.items()):
         if ctag in _base_dh_name_only_ctags:

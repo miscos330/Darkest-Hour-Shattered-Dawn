@@ -357,3 +357,111 @@ country_event = {
 		log = "DHGE_EXPLOIT event=greek_famine_doc choice=strict_requisitions actor=[THIS.GetTag] date=[GetDateText]"
 	}
 }
+
+# 8. [v4.4.1 P0 CTD Fix] Deferred non-belligerent white_peace for BUL (+ subjects e.g. MAC) vs SOV/MON/TAN
+# Never mutate war participants synchronously inside on_war_relation_added while engine attaches subjects.
+country_event = {
+	id = DHGE_v301_eu.8
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				original_tag = BUL
+				is_ai = yes
+				is_subject = no
+				46 = { controller = { NOT = { tag = SOV is_in_faction_with = SOV } } }
+				79 = { controller = { NOT = { tag = SOV is_in_faction_with = SOV } } }
+			}
+			every_subject_country = {
+				limit = {
+					OR = {
+						has_war_with = SOV
+						has_war_with = MON
+						has_war_with = TAN
+					}
+				}
+				if = { limit = { has_war_with = SOV } white_peace = SOV }
+				if = { limit = { has_war_with = MON } white_peace = MON }
+				if = { limit = { has_war_with = TAN } white_peace = TAN }
+			}
+			if = { limit = { has_war_with = SOV } white_peace = SOV }
+			if = { limit = { has_war_with = MON } white_peace = MON }
+			if = { limit = { has_war_with = TAN } white_peace = TAN }
+			if = {
+				limit = { NOT = { has_non_aggression_pact_with = SOV } }
+				diplomatic_relation = { country = SOV relation = non_aggression_pact active = yes }
+			}
+			log = "DHGE_NONBELLIG action=white_peace actor=BUL target=SOV src=deferred_event date=[GetDateText]"
+		}
+		clr_country_flag = DHGE_v441_bul_sov_peace_pending
+	}
+}
+
+# 9. [v4.4.1 P2-1] Deferred BUL (+ subjects) non-belligerent white_peace vs Allies/GRE prior to Marita/historical entry
+country_event = {
+	id = DHGE_v301_eu.9
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				original_tag = BUL
+				is_ai = yes
+				is_subject = no
+				is_historical_focus_on = yes
+				date < 1941.4.6
+			}
+			every_subject_country = {
+				if = { limit = { has_war_with = ENG } white_peace = ENG }
+				if = { limit = { has_war_with = FRA } white_peace = FRA }
+				if = { limit = { has_war_with = GRE } white_peace = GRE }
+				if = { limit = { has_war_with = CAN } white_peace = CAN }
+				if = { limit = { has_war_with = AST } white_peace = AST }
+				if = { limit = { has_war_with = NZL } white_peace = NZL }
+				if = { limit = { has_war_with = SAF } white_peace = SAF }
+				if = { limit = { has_war_with = RAJ } white_peace = RAJ }
+			}
+			if = { limit = { has_war_with = ENG } white_peace = ENG }
+			if = { limit = { has_war_with = FRA } white_peace = FRA }
+			if = { limit = { has_war_with = GRE } white_peace = GRE }
+			if = { limit = { has_war_with = CAN } white_peace = CAN }
+			if = { limit = { has_war_with = AST } white_peace = AST }
+			if = { limit = { has_war_with = NZL } white_peace = NZL }
+			if = { limit = { has_war_with = SAF } white_peace = SAF }
+			if = { limit = { has_war_with = RAJ } white_peace = RAJ }
+			log = "DHGE_NONBELLIG action=white_peace actor=BUL target=ENG_GRE src=deferred_event date=[GetDateText]"
+		}
+		clr_country_flag = DHGE_v441_bul_west_peace_pending
+	}
+}
+
+# 10. [v4.4.1 P1-1] Deferred isolation guard if LBA/AOI/ALB enters Allies war while peacetime ITA sits out (< 1940-06)
+country_event = {
+	id = DHGE_v301_eu.10
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				is_ai = yes
+				is_historical_focus_on = yes
+				date < 1940.6.1
+				OR = { original_tag = LBA original_tag = AOI original_tag = ERI original_tag = SOM original_tag = ALB }
+				ITA = { exists = yes is_ai = yes NOT = { has_war_with = ENG has_war_with = FRA } }
+			}
+			if = { limit = { has_war_with = ENG } white_peace = ENG }
+			if = { limit = { has_war_with = FRA } white_peace = FRA }
+			if = { limit = { has_war_with = CAN } white_peace = CAN }
+			if = { limit = { has_war_with = AST } white_peace = AST }
+			if = { limit = { has_war_with = NZL } white_peace = NZL }
+			if = { limit = { has_war_with = SAF } white_peace = SAF }
+			if = { limit = { has_war_with = RAJ } white_peace = RAJ }
+			if = { limit = { has_war_with = POL } white_peace = POL }
+			log = "DHGE_NONBELLIG action=white_peace actor=[THIS.GetTag] target=ALLIES src=ita_colony_guard date=[GetDateText]"
+		}
+	}
+}

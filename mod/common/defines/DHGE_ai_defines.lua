@@ -186,5 +186,4 @@ NDefines.NDiplomacy.PEACE_SCORE_SCALE_FACTOR = 2.15                      -- VAN:
 NDefines.NAI.AT_WAR_THREAT_FACTOR = 4.0                                  -- VAN: 2.0   | Concentrate wartime threat focus on active enemies
 NDefines.NAI.NEUTRAL_THREAT_PARANOIA = 2                                 -- VAN: 10    | Reduce peacetime-border division hoarding vs unlikely neutrals
 NDefines.NAI.ASSIGN_TANKS_TO_WAR_FRONT = 10.0                            -- VAN: 6.0   | Commit armor to fighting fronts
-NDefines.NAI.ASSIGN_TANKS_TO_NON_WAR_FRONT = 0.05                        -- VAN: 0.4   | Strip tanks off quiet neutral borders
-NDefines.NAI.REASSIGN_TO_ANOTHER_FRONT_FACTOR = 0.85                     -- VAN: 0.5   | Faster troop redeployment toward active combat fronts
+NDefines.NAI.ASSIGN_TANKS_TO_NON_WAR_FRONT = -10.0                      -- DH 01_DH.lua: -10.0 (keep armor completely off quiet neutral borders)

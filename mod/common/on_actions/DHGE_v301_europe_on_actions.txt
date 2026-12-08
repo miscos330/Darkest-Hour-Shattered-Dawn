@@ -14,7 +14,8 @@ on_actions = {
 	#######################################
 	on_war_relation_added = {
 		effect = {
-			# v4.4.0: Immediate BUL non-belligerent guard vs SOV on faction war drag-in
+			# v4.4.1 P0 CTD Fix: Defer BUL (+ subjects e.g. MAC) white_peace vs SOV to queued event (hours = 2)
+			# so CWar::AddParticipant never mutates mid-attachment inside on_war_relation_added.
 			if = {
 				limit = {
 					is_historical_focus_on = yes
@@ -23,14 +24,48 @@ on_actions = {
 						AND = { ROOT = { original_tag = BUL is_ai = yes is_subject = no } FROM = { original_tag = SOV } }
 						AND = { FROM = { original_tag = BUL is_ai = yes is_subject = no } ROOT = { original_tag = SOV } }
 					}
+					BUL = { NOT = { has_country_flag = DHGE_v441_bul_sov_peace_pending } }
 					46 = { controller = { NOT = { tag = SOV is_in_faction_with = SOV } } }
 					79 = { controller = { NOT = { tag = SOV is_in_faction_with = SOV } } }
 				}
 				BUL = {
-					white_peace = SOV
-					if = { limit = { has_war_with = MON } white_peace = MON }
-					if = { limit = { has_war_with = TAN } white_peace = TAN }
-					log = "DHGE_NONBELLIG action=white_peace actor=BUL target=SOV src=war_added date=[GetDateText]"
+					set_country_flag = { flag = DHGE_v441_bul_sov_peace_pending value = 1 days = 5 }
+					country_event = { id = DHGE_v301_eu.8 hours = 2 }
+				}
+			}
+			# v4.4.1 P2-1: Defer BUL white_peace if auto-dragged into GER/ITA Allies/GRE war before Operation Marita (1941-04-06)
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date < 1941.4.6
+					OR = {
+						AND = { ROOT = { original_tag = BUL is_ai = yes is_subject = no } FROM = { OR = { original_tag = ENG original_tag = FRA original_tag = GRE } } }
+						AND = { FROM = { original_tag = BUL is_ai = yes is_subject = no } ROOT = { OR = { original_tag = ENG original_tag = FRA original_tag = GRE } } }
+					}
+					BUL = { NOT = { has_country_flag = DHGE_v441_bul_west_peace_pending } }
+				}
+				BUL = {
+					set_country_flag = { flag = DHGE_v441_bul_west_peace_pending value = 1 days = 5 }
+					country_event = { id = DHGE_v301_eu.9 hours = 2 }
+				}
+			}
+			# v4.4.1 P1-1: Guard ITA colonies/subjects (LBA/AOI/ALB) from solo dragging ITA into WW2 before June 1940
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date < 1940.6.1
+					ITA = { exists = yes is_ai = yes NOT = { has_war_with = ENG has_war_with = FRA } }
+					OR = {
+						AND = { ROOT = { is_ai = yes OR = { original_tag = LBA original_tag = AOI original_tag = ERI original_tag = SOM original_tag = ALB } } FROM = { OR = { original_tag = ENG original_tag = FRA original_tag = POL } } }
+						AND = { FROM = { is_ai = yes OR = { original_tag = LBA original_tag = AOI original_tag = ERI original_tag = SOM original_tag = ALB } } ROOT = { OR = { original_tag = ENG original_tag = FRA original_tag = POL } } }
+					}
+				}
+				if = {
+					limit = { ROOT = { OR = { original_tag = LBA original_tag = AOI original_tag = ERI original_tag = SOM original_tag = ALB } } }
+					ROOT = { country_event = { id = DHGE_v301_eu.10 hours = 2 } }
+				}
+				else = {
+					FROM = { country_event = { id = DHGE_v301_eu.10 hours = 2 } }
 				}
 			}
 			# Poland 20-day initial defense (1939.8.31 - 1939.9.21); drops immediately on SOV war -> ~24-35d fall
@@ -1691,24 +1726,24 @@ on_actions = {
 							NOT = { has_idea = GER_Treaty_of_Versailles }
 							NOT = { has_idea = GER_Treaty_of_Versailles_2 }
 						}
-						# 1939.9: Wartime conscription (three_year_service 5.5%) & War Economy
+						# 1939.9: Wartime conscription (three_year_service) & War Economy — gated on manpower < 1.2M
 						if = {
 							limit = {
 								date > 1939.8.25
 								OR = { has_war = yes date > 1939.9.1 }
 							}
 							if = {
-								limit = { has_idea = law_volunteer_only }
+								limit = { has_idea = law_volunteer_only has_manpower < 1200000 }
 								swap_ideas = { remove_idea = law_volunteer_only add_idea = three_year_service }
 								log = "DHGE_GER_HIST_LAW law=three_year_service date=[GetDateText] mp_k=[?manpower_k|1]"
 							}
 							else_if = {
-								limit = { has_idea = one_year_service }
+								limit = { has_idea = one_year_service has_manpower < 1200000 }
 								swap_ideas = { remove_idea = one_year_service add_idea = three_year_service }
 								log = "DHGE_GER_HIST_LAW law=three_year_service date=[GetDateText] mp_k=[?manpower_k|1]"
 							}
 							else_if = {
-								limit = { has_idea = two_year_service }
+								limit = { has_idea = two_year_service has_manpower < 1200000 }
 								swap_ideas = { remove_idea = two_year_service add_idea = three_year_service }
 								log = "DHGE_GER_HIST_LAW law=three_year_service date=[GetDateText] mp_k=[?manpower_k|1]"
 							}
@@ -1728,12 +1763,13 @@ on_actions = {
 								log = "DHGE_GER_HIST_LAW law=law_war_economy date=[GetDateText] mp_k=[?manpower_k|1]"
 							}
 						}
-						# 1941.5: Pre-Barbarossa expanded conscription (law_service_by_requirement 8.0%)
+						# 1941.5: Pre-Barbarossa expanded conscription (law_service_by_requirement) — gated on manpower < 1.0M
 						if = {
 							limit = {
 								date > 1941.4.25
 								has_war = yes
 								has_idea = three_year_service
+								has_manpower < 1000000
 							}
 							swap_ideas = { remove_idea = three_year_service add_idea = law_service_by_requirement }
 							log = "DHGE_GER_HIST_LAW law=law_service_by_requirement date=[GetDateText] mp_k=[?manpower_k|1]"
@@ -1792,16 +1828,19 @@ on_actions = {
 							}
 							remove_ideas = DHGE_v303_ger_speer_rationalization
 						}
-						# 1943.2: Goebbels Total War (if losing / MP low) -> law_all_adults_serve (10.0%)
+						# 1943.2: Goebbels Total War (if losing / MP low) -> law_all_adults_serve
 						if = {
 							limit = {
 								date > 1943.1.25
 								has_war_with = SOV
 								has_idea = law_service_by_requirement
 								OR = {
-									has_manpower < 650000
+									has_manpower < 450000
 									surrender_progress > 0.08
-									SOV = { surrender_progress < 0.25 }
+									AND = {
+										has_manpower < 900000
+										SOV = { surrender_progress < 0.25 }
+									}
 								}
 							}
 							swap_ideas = { remove_idea = law_service_by_requirement add_idea = law_all_adults_serve }

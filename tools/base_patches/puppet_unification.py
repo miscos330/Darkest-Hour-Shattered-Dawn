@@ -241,9 +241,15 @@ def _patch_v410_dynamic_event_guards(out_mod: Path) -> int:
         def _guard_sov2(blk: str) -> str:
             if _P90_SOV_MARKER in blk:
                 return blk
+            if "trigger = {" in blk:
+                return blk.replace(
+                    "trigger = {",
+                    f"trigger = {{\n\t\t{_P90_SOV_MARKER}\n\t\tNOT = {{ POL = {{ is_subject_of = SOV }} }}",
+                    1,
+                )
             return blk.replace(
-                "trigger = {",
-                f"trigger = {{\n\t\t{_P90_SOV_MARKER}\n\t\tNOT = {{ POL = {{ is_subject_of = SOV }} }}",
+                "is_triggered_only = yes",
+                f"is_triggered_only = yes\n\n\ttrigger = {{\n\t\t{_P90_SOV_MARKER}\n\t\tNOT = {{ POL = {{ is_subject_of = SOV }} }}\n\t}}",
                 1,
             )
         nt = _patch_named_block(txt, r"^country_event\s*=\s*\{\s*\n\s*id\s*=\s*SOV_Liberation_of_Europe\.2\b", _guard_sov2)
@@ -610,9 +616,36 @@ def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_disable_decision_list(out_mod, "common/decisions/_Occupation_GER_decisions.txt", _P88_IDS, _P88_MARKER, "Patch 88"))
     for rel, ids in _P89_DISABLE_MAP.items():
         errs.extend(_verify_disable_decision_list(out_mod, rel, ids, _P89_MARKER, "Patch 89"))
+    eng_cyr_fp = out_mod / "common/decisions/ENG_decisions.txt"
+    if eng_cyr_fp.is_file():
+        eng_cyr_txt = _read_text_meta(eng_cyr_fp)[0]
+        m_cyr = re.search(r"(?m)^\tENG_Emirate_of_Cyrenaica\s*=\s*\{", eng_cyr_txt)
+        if m_cyr and _P89_MARKER not in eng_cyr_txt[m_cyr.start() : m_cyr.start() + 1500]:
+            errs.append("[Patch 89b] ENG_decisions.txt missing Cyrenaica marker")
+    un_fp = out_mod / "common/decisions/_UN_decisions.txt"
+    if un_fp.is_file():
+        un_txt = _read_text_meta(un_fp)[0]
+        m_un = re.search(r"(?m)^\tUN_Merge_the_Occupation_Zones\s*=\s*\{", un_txt)
+        if m_un and "DHGE_german_trizone_merged" not in un_txt[m_un.start() : m_un.start() + 1500]:
+            errs.append("[Patch 89b] _UN_decisions.txt missing DHGE_german_trizone_merged guard")
     ita_fp = out_mod / "events/ITA_events.txt"
     if ita_fp.is_file() and _P90_ITA_MARKER not in _read_text_meta(ita_fp)[0]:
         errs.append("[Patch 90] ITA_events.txt missing static IGR/RBL guard on ITA_Invasion_of_Greece.4")
+    vw_fp = out_mod / "events/GER_Victory_in_the_West_events.txt"
+    if vw_fp.is_file():
+        vw_txt = _read_text_meta(vw_fp)[0]
+        if "Third_Versailles.2" in vw_txt and _P90_ENG_MARKER not in vw_txt:
+            errs.append("[Patch 90.2] events/GER_Victory_in_the_West_events.txt missing static RBR guard on Third_Versailles.2")
+    sov_fp = out_mod / "events/SOV_events.txt"
+    if sov_fp.is_file():
+        sov_txt = _read_text_meta(sov_fp)[0]
+        if "SOV_Liberation_of_Europe.2" in sov_txt and _P90_SOV_MARKER not in sov_txt:
+            errs.append("[Patch 90.3] events/SOV_events.txt missing static POL guard on SOV_Liberation_of_Europe.2")
+    mon_fp = out_mod / "common/on_actions/DH_on_monthly.txt"
+    if mon_fp.is_file():
+        mon_txt = _read_text_meta(mon_fp)[0]
+        if "end_puppet = PREV" in mon_txt and _P91_MARKER not in mon_txt:
+            errs.append("[Patch 91] common/on_actions/DH_on_monthly.txt missing decolonization flag marker")
     ai_fp = out_mod / "events/_AI_Balancing.txt"
     if ai_fp.is_file() and _P92_MARKER not in _read_text_meta(ai_fp)[0]:
         errs.append("[Patch 92] events/_AI_Balancing.txt missing AI Medium Tank Division fallback guard")

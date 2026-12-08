@@ -1,4 +1,4 @@
-# Darkest Hour: Shattered Dawn — 官方文档维基（v4.4.0）
+# Darkest Hour: Shattered Dawn — 官方文档维基（v4.4.1）
 
 欢迎来到 **至暗时刻：破碎黎明 (`Darkest Hour: Shattered Dawn`)** 官方中文/英文综合百科！本模组面向 **Hearts of Iron IV `1.20.*` (Operation Postern)** 打造，采用**独立单订阅架构**（0 外部依赖、内置完整简中/英文双语本地化与中文字体），覆盖全部 **359 / 359 个 TAG**，并搭载十二大核心国高密度重做、五位一体闭环玩家自动化与全维度 AI 革新。
 
@@ -12,7 +12,7 @@
 - [核心系统（12 BoP、30 动态修正、7 议事台、30 可创立国家、40 超级事件）](./Systems-and-Mechanics.md)
 - [自定义开局规则（12 项 77 选项）与常见问题](./Custom-Game-Rules-and-FAQ.md)
 
-> v4.4.0 的更新内容与测试状态见 [v4.4.0 发布说明](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/docs/release/GITHUB_RELEASE_v4.4.0.md)（v4.4.0 为战斗伤亡/支援连/营人数大改、v431_live 修复与 Art-Batch C-3 的离线候选版本，尚未实机复测）。
+> v4.4.1 在 v4.4.0 基础上修复了 `v440_live` `1941-11-03` 同步白和 CTD、收紧征兵/经济/内政法令与意保入战隔离并合入多项静态修正；v4.4.0 主体说明见 [v4.4.0 发布说明](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/docs/release/GITHUB_RELEASE_v4.4.0.md)（v4.4.1 尚未实机复测）。
 
 ## v1.0.0 实测规模一览
 

@@ -33,13 +33,13 @@ OUT_ROOT = ROOT / "release_standalone"
 OUT_MOD = OUT_ROOT / "ShatteredDawn"
 OUT_DOTMOD = OUT_ROOT / "dhge_standalone.mod"
 
-VERSION = "4.4.0"
+VERSION = "4.4.1"
 MOD_NAME = "Darkest Hour: Shattered Dawn"
 SUPPORTED_VERSION = "1.20.*"
 
 SKIP_REL = {"descriptor.mod"}
 STRAY_ROOT_AUDIT_FILES = frozenset({"loc_breaks.tsv", "loc_missing.tsv"})
-EXTRA_REPLACE_PATHS = ["common/scripted_guis"]
+EXTRA_REPLACE_PATHS = ["common/scripted_guis", "common/units/names_railway_guns"]
 COLD_BACKUP_BASE = ROOT / "_cold_backup" / "ShatteredDawn_v202_raw"
 
 
@@ -154,13 +154,16 @@ is built upon the 1933 grand-strategy foundation created by the following commun
 
 def extract_replace_paths(descriptor_path: Path) -> list[str]:
     txt = descriptor_path.read_text(encoding="utf-8-sig")
-    paths = re.findall(r'^replace_path\s*=\s*"([^"]+)"', txt, re.M)
+    raw_paths = re.findall(r'^replace_path\s*=\s*"([^"]+)"', txt, re.M)
+    paths: list[str] = []
+    seen: set[str] = set()
+    for p in [*raw_paths, *EXTRA_REPLACE_PATHS]:
+        norm = p.strip().rstrip("/")
+        if not norm or norm.lower() in seen:
+            continue
+        seen.add(norm.lower())
+        paths.append(norm)
     assert len(paths) >= 90, f"Expected >=90 replace_path entries in {descriptor_path}, got {len(paths)}"
-    seen = {p.lower() for p in paths}
-    for extra in EXTRA_REPLACE_PATHS:
-        if extra.lower() not in seen:
-            paths.append(extra)
-            seen.add(extra.lower())
     return paths
 
 
@@ -461,17 +464,14 @@ def patch_dh_upstream_bugs(out_mod: Path) -> int:
             sov_dec.write_text(raw.replace(old_blk, new_blk, 1), encoding="utf-8")
             patched += 1
 
-    try:
-        import sys as _sys
+    import sys as _sys
 
-        _tools_dir = str(Path(__file__).resolve().parent)
-        if _tools_dir not in _sys.path:
-            _sys.path.insert(0, _tools_dir)
-        import dh_base_patch_specs  # type: ignore
+    _tools_dir = str(Path(__file__).resolve().parent)
+    if _tools_dir not in _sys.path:
+        _sys.path.insert(0, _tools_dir)
+    import dh_base_patch_specs  # type: ignore
 
-        patched += int(dh_base_patch_specs.apply_all_base_patches(out_mod))
-    except ImportError:
-        pass
+    patched += int(dh_base_patch_specs.apply_all_base_patches(out_mod))
     return patched
 
 
@@ -555,17 +555,14 @@ def verify_standalone(
             if root_fp.is_file() and is_stray_root_audit_file(root_fp.name.lower()):
                 errors.append(f"Stray root audit artifact present in standalone: {root_fp.name}")
 
-    try:
-        import sys as _sys
+    import sys as _sys
 
-        _tools_dir = str(Path(__file__).resolve().parent)
-        if _tools_dir not in _sys.path:
-            _sys.path.insert(0, _tools_dir)
-        import dh_base_patch_specs  # type: ignore
+    _tools_dir = str(Path(__file__).resolve().parent)
+    if _tools_dir not in _sys.path:
+        _sys.path.insert(0, _tools_dir)
+    import dh_base_patch_specs  # type: ignore
 
-        errors.extend(dh_base_patch_specs.verify_all_base_patches(out_mod))
-    except ImportError:
-        pass
+    errors.extend(dh_base_patch_specs.verify_all_base_patches(out_mod))
 
     if errors:
         print("[STANDALONE VERIFY] FAIL:")

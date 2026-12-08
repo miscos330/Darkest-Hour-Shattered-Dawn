@@ -1,7 +1,7 @@
-# Steam Workshop 独立单模组发布清单（`v4.4.0` / 条目 ID `3849924516`）
+# Steam Workshop 独立单模组发布清单（`v4.4.1` / 条目 ID `3849924516`）
 
 > **当前公开基线**：`v3.0.3`（`origin/main` `9317a32`）  
-> **目标版本**：`v4.4.0`（HOI4 `1.20.*` `Operation Postern`，0 依赖，96 项 `replace_path`）  
+> **目标版本**：`v4.4.1`（HOI4 `1.20.*` `Operation Postern`，0 依赖，97 项 `replace_path`）  
 > **红线**：在实机终测通过且获得明确发版确认前，**不得执行 `git push` 或上传 Steam 创意工坊**。
 
 ## 1. 离线构建与单订阅打包闸门
@@ -15,8 +15,8 @@
 - [x] `mod/thumbnail.png` 核验通过（`< 1 MB`，已同步至 `release_standalone/ShatteredDawn/thumbnail.png`）
 
 ## 2. 实机终测验收闸门（HOI4 `1.20.*` — 待 `v430_live` 回执通过后勾选）
-- [ ] 同步 `Documents\Paradox Interactive\Hearts of Iron IV\mod\dhge_standalone.mod` 至 `version="4.4.0"`（保留旧版备份）
-- [ ] 冷启动：无新增启动脚本错；主菜单左下显示 `v4.4.0`，内阁小头像、Batch C 肖像（含 C-3 19 张及 Patch 99）与 SGUI 框条带正常显示，无缺失贴图
+- [ ] 同步 `Documents\Paradox Interactive\Hearts of Iron IV\mod\dhge_standalone.mod` 至 `version="4.4.1"`（保留旧版备份）
+- [ ] 冷启动：无新增启动脚本错；主菜单左下显示 `v4.4.1`，内阁小头像、Batch C 肖像、新增头像修复与 SGUI 框条带正常显示，无缺失贴图
 - [ ] 日本 1933 开局国策树仅显示约 `47` 项（宽度 `<= 2` 屏）、1935/1936/1941 分期自动展开零重叠
 - [ ] 观察局（`1933 → 1943+`，0 CTD）：
   - [ ] 日苏在完成八月风暴或 `1945.5.1` 前保持停火，无早战死循环

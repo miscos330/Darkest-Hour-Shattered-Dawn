@@ -2,9 +2,16 @@
 -- Lowers raw strength/manpower bleed while accelerating org retreat so battles resolve
 -- via maneuver, supply, and encirclement instead of 10M-40M frontal meatgrinders.
 
-NDefines.NMilitary.LAND_COMBAT_STR_DAMAGE_MODIFIER = 0.032              -- VAN: 0.060 | ~47% lower raw strength bleed
-NDefines.NMilitary.LAND_COMBAT_ORG_DAMAGE_MODIFIER = 0.064              -- VAN: 0.053 | +21% org damage (retreat before annihilation)
+NDefines.NMilitary.LAND_COMBAT_STR_DAMAGE_MODIFIER = 0.036              -- VAN: 0.060 | ~40% lower raw strength bleed (v4.4.1 East Front pace)
+NDefines.NMilitary.LAND_COMBAT_ORG_DAMAGE_MODIFIER = 0.072              -- VAN: 0.053 | +36% org damage (decisive breakthroughs without meatgrinders)
 NDefines.NMilitary.LAND_AIR_COMBAT_STR_DAMAGE_MODIFIER = 0.018          -- VAN: 0.035 | Curb raw CAS manpower wipe
 NDefines.NMilitary.EQUIPMENT_COMBAT_LOSS_FACTOR = 0.58                  -- VAN: 0.70  | Higher battlefield equipment salvage/recovery
 NDefines.NMilitary.ENCIRCLED_DISBAND_MANPOWER_FACTOR = 0.15             -- VAN: 0.20  | Curb encircled disband cheese
 NDefines.NResistance.GARRISON_MANPOWER_LOST_BY_ATTACK = 0.010           -- VAN: 0.016 | Realistic occupation garrison bleed
+
+-- Uncap 1945-1964 jets & missiles (vanilla defaults clamped speed at 800 & bombing at 100)
+NDefines.NAir.AIR_WING_MAX_STATS_ATTACK = 250                           -- VAN: 100
+NDefines.NAir.AIR_WING_MAX_STATS_DEFENCE = 250                          -- VAN: 100
+NDefines.NAir.AIR_WING_MAX_STATS_AGILITY = 250                          -- VAN: 100
+NDefines.NAir.AIR_WING_MAX_STATS_SPEED = 3000                           -- VAN: 800
+NDefines.NAir.AIR_WING_MAX_STATS_BOMBING = 1200                         -- VAN: 100

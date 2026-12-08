@@ -77,10 +77,11 @@ def main() -> int:
         contract_ok = contract_total - len(missing)
         if missing:
             issues.append(f"GER_focus.txt missing {len(missing)} contract IDs: {missing[:8]}")
-        if ger_entry and ger_entry.get("sha256"):
+        ger_sha = (ger_entry or {}).get("current_sha256") or (ger_entry or {}).get("sha256")
+        if ger_entry and ger_sha:
             actual_sha = sha256_file(ger_fp)
-            if actual_sha != ger_entry["sha256"]:
-                issues.append(f"GER_focus.txt sha256 drift: actual={actual_sha[:16]} expected={ger_entry['sha256'][:16]}")
+            if actual_sha != ger_sha:
+                issues.append(f"GER_focus.txt sha256 drift: actual={actual_sha[:16]} expected={ger_sha[:16]}")
         req_tree = (ger_entry or {}).get("required_tree_id")
         if req_tree and not re.search(rf"\bid\s*=\s*{re.escape(req_tree)}\b", ger_txt):
             issues.append(f"GER_focus.txt missing required_tree_id '{req_tree}'")
@@ -91,18 +92,23 @@ def main() -> int:
     define_keys = 0
     for dfp in define_files:
         dtxt = dfp.read_text(encoding="utf-8-sig")
-        keys = re.findall(r"^\s*NDefines\.[A-Za-z0-9_.]+\s*=", dtxt, re.M)
+        keys = re.findall(r"^\s*NDefines(?:_[A-Za-z0-9]+)?\.[A-Za-z0-9_.]+\s*=", dtxt, re.M)
         define_keys += len(keys)
         if not keys:
             notes.append(f"{dfp.name}: no NDefines.* assignments matched")
 
     # 4. base_patches import check
     sys.path.insert(0, str(ROOT / "tools"))
+    patch_dir = ROOT / "tools/base_patches"
     try:
         import dh_base_patch_specs as bps  # type: ignore
-        patch_count = len(getattr(bps, "PATCH_SPECS", getattr(bps, "BASE_PATCH_SPECS", [])))
+        assert hasattr(bps, "apply_all_base_patches")
+        patch_functions = sum(
+            len(re.findall(r"^def _patch_", p.read_text(encoding="utf-8-sig"), re.M))
+            for p in patch_dir.glob("*.py")
+        )
     except Exception as exc:
-        patch_count = 0
+        patch_functions = 0
         issues.append(f"failed to import dh_base_patch_specs: {exc}")
 
     # 5. baseline/dh_hashes.json summary
@@ -121,8 +127,9 @@ def main() -> int:
         "ger_contract_ids": f"{contract_ok}/{contract_total}",
         "define_files": len(define_files),
         "define_keys": define_keys,
+        "patch_functions": patch_functions,
         "tracked_base_hashes": tracked_base,
-        "patch_module_loaded": patch_count >= 0 and not any("dh_base_patch_specs" in x for x in issues),
+        "patch_module_loaded": patch_functions > 0 and not any("dh_base_patch_specs" in x for x in issues),
         "issues": issues,
         "notes": notes,
     }
