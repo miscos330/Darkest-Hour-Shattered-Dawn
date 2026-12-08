@@ -1,4 +1,8 @@
-# Darkest Hour: Shattered Dawn (v3.7.0) — Dedicated New Fourth Army (N4A) Focus Tree (32 focuses)
+# Darkest Hour: Shattered Dawn (v4.6.0-s4a) — Rewritten New Fourth Army (N4A) Focus Tree (76 Focuses)
+# Preserves all 32 legacy DHGE_N4A_* focus IDs verbatim (incl. DHGE_N4A_liberate_4 for achievement compatibility)
+# while adding 44 new focuses across 9 clean non-overlapping columns (x = 2..34, dx = 4, y = 0..9, cost <= 35)
+# + Wannan Evacuation countdown mission, 7 Divisions consolidation, Yan'an coordination BoP & East China Field Army path.
+
 focus_tree = {
 	id = DHGE_n4a_tree
 	country = {
@@ -10,7 +14,11 @@ focus_tree = {
 	}
 	default = no
 	continuous_focus_position = { x = 50 y = 1400 }
+	shared_focus = DHGE_UF_joint_root
 
+	##################################################
+	# COL 1 (x = 2, 8f): Wannan Crisis & Yangtze Breakout
+	##################################################
 	focus = {
 		id = DHGE_N4A_wannan_1
 		icon = GFX_GENERIC_Drafted_Army
@@ -18,8 +26,13 @@ focus_tree = {
 		y = 0
 		cost = 35
 		available = { always = yes }
-		ai_will_do = { factor = 10 }
-		completion_reward = { add_manpower = 25000 add_political_power = 50 }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			add_manpower = 25000
+			add_political_power = 50
+			country_event = { id = DHGE_v460_n4a.1 days = 2 }
+			activate_mission = DHGE_n4a_wannan_countdown_mission
+		}
 	}
 
 	focus = {
@@ -31,8 +44,12 @@ focus_tree = {
 		relative_position_id = DHGE_N4A_wannan_1
 		cost = 35
 		available = { always = yes }
-		ai_will_do = { factor = 10 }
-		completion_reward = { army_experience = 20 add_command_power = 25 }
+		ai_will_do = { factor = 15 }
+		completion_reward = {
+			army_experience = 20
+			add_command_power = 25
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 600 }
+		}
 	}
 
 	focus = {
@@ -44,8 +61,12 @@ focus_tree = {
 		relative_position_id = DHGE_N4A_wannan_2
 		cost = 35
 		available = { always = yes }
-		ai_will_do = { factor = 10 }
-		completion_reward = { add_war_support = 0.05 add_manpower = 15000 }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_war_support = 0.05
+			add_manpower = 15000
+			add_doctrine_cost_reduction = { name = DHGE_N4A_wannan_3 cost_reduction = 0.35 uses = 1 category = land_doctrine }
+		}
 	}
 
 	focus = {
@@ -57,19 +78,264 @@ focus_tree = {
 		relative_position_id = DHGE_N4A_wannan_3
 		cost = 35
 		available = { always = yes }
-		ai_will_do = { factor = 10 }
-		completion_reward = { add_stability = 0.04 }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_stability = 0.04
+			if = {
+				limit = { has_active_mission = DHGE_n4a_wannan_countdown_mission }
+				set_country_flag = DHGE_n4a_wannan_evac_done
+			}
+			else_if = {
+				limit = { NOT = { has_idea = DHGE_v460_n4a_wannan_resolve } }
+				add_ideas = DHGE_v460_n4a_wannan_resolve
+			}
+		}
 	}
 
 	focus = {
-		id = DHGE_N4A_jiangnan_1
+		id = DHGE_N4A_wannan_5
+		icon = GFX_CHI_Promote_Competent_Officers
+		prerequisite = { focus = DHGE_N4A_wannan_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_wannan_4
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 20
+			add_tech_bonus = { name = DHGE_N4A_wannan_5 bonus = 0.50 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_wannan_6
+		icon = GFX_GENERIC_Road_Construction
+		prerequisite = { focus = DHGE_N4A_wannan_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_wannan_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_offsite_building = { type = industrial_complex level = 1 }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 150 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_wannan_7
 		icon = GFX_GENERIC_Draw_Borders
+		prerequisite = { focus = DHGE_N4A_wannan_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_wannan_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_command_power = 25
+			add_doctrine_cost_reduction = { name = DHGE_N4A_wannan_7 cost_reduction = 0.50 uses = 1 category = land_doctrine }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_wannan_8
+		icon = GFX_CHI_Chinese_National_Army
+		prerequisite = { focus = DHGE_N4A_wannan_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_wannan_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 25
+			add_manpower = 20000
+			add_war_support = 0.04
+		}
+	}
+
+	##################################################
+	# COL 2 (x = 6, 10f): The Seven Regular Divisions & Regional Commands
+	##################################################
+	focus = {
+		id = DHGE_N4A_div_1
+		icon = GFX_CHI_Chinese_National_Army
 		x = 6
 		y = 0
 		cost = 35
 		available = { always = yes }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_command_power = 25
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 800 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_2
+		icon = GFX_GENERIC_Drafted_Army
+		prerequisite = { focus = DHGE_N4A_div_1 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_1
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_manpower = 20000
+			army_experience = 15
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_3
+		icon = GFX_CHI_Promote_Competent_Officers
+		prerequisite = { focus = DHGE_N4A_div_2 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_2
+		cost = 35
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { army_experience = 20 }
+		completion_reward = {
+			add_manpower = 18000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 700 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_4
+		icon = GFX_GENERIC_Military_Academy
+		prerequisite = { focus = DHGE_N4A_div_3 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_3
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_manpower = 18000
+			add_tech_bonus = { name = DHGE_N4A_div_4 bonus = 0.50 uses = 1 category = infantry_weapons }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_5
+		icon = GFX_GENERIC_Tank_Destroyers
+		prerequisite = { focus = DHGE_N4A_div_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_4
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_manpower = 22000
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 80 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_6
+		icon = GFX_GENERIC_Draw_Borders
+		prerequisite = { focus = DHGE_N4A_div_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_manpower = 16000
+			army_experience = 15
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_7
+		icon = GFX_GENERIC_Anti_Air_Units
+		prerequisite = { focus = DHGE_N4A_div_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_manpower = 16000
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 150 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_8
+		icon = GFX_GENERIC_Road_Construction
+		prerequisite = { focus = DHGE_N4A_div_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_war_support = 0.04
+			add_tech_bonus = { name = DHGE_N4A_div_8 bonus = 0.50 uses = 1 category = support_tech }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_9
+		icon = GFX_GENERIC_Cabinet
+		prerequisite = { focus = DHGE_N4A_div_8 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_8
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			if = {
+				limit = { NOT = { has_idea = DHGE_v460_n4a_seven_divisions } }
+				add_ideas = DHGE_v460_n4a_seven_divisions
+			}
+			army_experience = 20
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_div_10
+		icon = GFX_GENERIC_Military_Production
+		prerequisite = { focus = DHGE_N4A_div_9 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_div_9
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_offsite_building = { type = arms_factory level = 1 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1000 }
+		}
+	}
+
+	##################################################
+	# COL 3 (x = 10, 8f): Jiangnan Guerrilla Web & Anti-Clearance
+	##################################################
+	focus = {
+		id = DHGE_N4A_jiangnan_1
+		icon = GFX_GENERIC_Draw_Borders
+		x = 10
+		y = 0
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 20
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 500 }
+		}
 	}
 
 	focus = {
@@ -82,7 +348,10 @@ focus_tree = {
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_war_support = 0.04 add_command_power = 20 }
+		completion_reward = {
+			add_war_support = 0.04
+			add_tech_bonus = { name = DHGE_N4A_jiangnan_2 bonus = 0.50 uses = 1 category = artillery }
+		}
 	}
 
 	focus = {
@@ -95,7 +364,10 @@ focus_tree = {
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_political_power = 45 add_manpower = 20000 }
+		completion_reward = {
+			add_political_power = 60
+			country_event = { id = DHGE_v460_n4a.5 days = 2 }
+		}
 	}
 
 	focus = {
@@ -108,18 +380,89 @@ focus_tree = {
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { navy_experience = 15 army_experience = 15 }
+		completion_reward = {
+			add_manpower = 20000
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 120 }
+		}
 	}
 
 	focus = {
+		id = DHGE_N4A_jiangnan_5
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		prerequisite = { focus = DHGE_N4A_jiangnan_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_jiangnan_4
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 20
+			add_command_power = 20
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_jiangnan_6
+		icon = GFX_GENERIC_Agrarian_Reform
+		prerequisite = { focus = DHGE_N4A_jiangnan_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_jiangnan_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_stability = 0.04
+			add_offsite_building = { type = industrial_complex level = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_jiangnan_7
+		icon = GFX_GENERIC_Economic_Cooperation
+		prerequisite = { focus = DHGE_N4A_jiangnan_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_jiangnan_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			country_event = { id = DHGE_v460_n4a.8 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_jiangnan_8
+		icon = GFX_CHI_Promote_Competent_Officers
+		prerequisite = { focus = DHGE_N4A_jiangnan_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_jiangnan_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_N4A_jiangnan_8 cost_reduction = 0.50 uses = 1 category = land_doctrine }
+		}
+	}
+
+	##################################################
+	# COL 4 (x = 14, 8f): Eastward Expansion & Huangqiao
+	##################################################
+	focus = {
 		id = DHGE_N4A_eastward_1
 		icon = GFX_GENERIC_Draw_Borders
-		x = 10
+		x = 14
 		y = 0
 		cost = 35
-		available = { date > 1938.6.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_political_power = 45 add_command_power = 20 }
+		completion_reward = {
+			add_command_power = 25
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 600 }
+		}
 	}
 
 	focus = {
@@ -130,9 +473,12 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_eastward_1
 		cost = 35
-		available = { date > 1938.6.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_state_core = 598 add_manpower = 30000 }
+		completion_reward = {
+			add_manpower = 30000
+			army_experience = 10
+		}
 	}
 
 	focus = {
@@ -143,9 +489,12 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_eastward_2
 		cost = 35
-		available = { date > 1938.6.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { army_experience = 30 }
+		completion_reward = {
+			army_experience = 25
+			country_event = { id = DHGE_v460_n4a.7 days = 2 }
+		}
 	}
 
 	focus = {
@@ -156,20 +505,99 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_eastward_3
 		cost = 35
-		available = { date > 1938.6.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_stability = 0.05 add_war_support = 0.05 }
+		completion_reward = {
+			add_stability = 0.05
+			add_political_power = 40
+		}
 	}
 
 	focus = {
+		id = DHGE_N4A_eastward_5
+		icon = GFX_GENERIC_Road_Construction
+		prerequisite = { focus = DHGE_N4A_eastward_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_eastward_4
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_N4A_eastward_5 bonus = 0.50 uses = 1 category = infantry_weapons }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_eastward_6
+		icon = GFX_GENERIC_Military_Production
+		prerequisite = { focus = DHGE_N4A_eastward_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_eastward_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_offsite_building = { type = arms_factory level = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_eastward_7
+		icon = GFX_GENERIC_Public_Works
+		prerequisite = { focus = DHGE_N4A_eastward_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_eastward_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_manpower = 15000
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_eastward_8
+		icon = GFX_GENERIC_Anti_Air_Units
+		prerequisite = { focus = DHGE_N4A_eastward_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_eastward_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 25
+			add_doctrine_cost_reduction = { name = DHGE_N4A_eastward_8 cost_reduction = 0.40 uses = 1 category = land_doctrine }
+		}
+	}
+
+	##################################################
+	# COL 5 (x = 18, 8f): Yancheng HQ & Yan'an Coordination BoP
+	##################################################
+	focus = {
 		id = DHGE_N4A_rebuild_1
 		icon = GFX_GENERIC_New_Constitution
-		x = 14
+		x = 18
 		y = 0
 		cost = 35
-		available = { date > 1940.1.1 }
-		ai_will_do = { factor = 10 }
-		completion_reward = { country_event = { id = DHGE_v370_aa.4 } add_state_core = 1621 }
+		available = { always = yes }
+		ai_will_do = { factor = 14 }
+		completion_reward = {
+			add_political_power = 75
+			country_event = { id = DHGE_v460_n4a.4 days = 2 }
+			if = {
+				limit = { NOT = { has_power_balance = { id = DHGE_n4a_yanan_bop } } }
+				set_power_balance = {
+					id = DHGE_n4a_yanan_bop
+					left_side = DHGE_n4a_bop_yanan
+					right_side = DHGE_n4a_bop_field
+				}
+			}
+		}
 	}
 
 	focus = {
@@ -180,9 +608,12 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_rebuild_1
 		cost = 35
-		available = { date > 1940.1.1 }
-		ai_will_do = { factor = 10 }
-		completion_reward = { add_manpower = 45000 army_experience = 25 }
+		available = { always = yes }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_manpower = 40000
+			army_experience = 10
+		}
 	}
 
 	focus = {
@@ -193,9 +624,12 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_rebuild_2
 		cost = 35
-		available = { date > 1940.1.1 }
-		ai_will_do = { factor = 10 }
-		completion_reward = { add_political_power = 60 add_command_power = 25 }
+		available = { always = yes }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_stability = 0.05
+			country_event = { id = DHGE_v460_n4a.9 days = 2 }
+		}
 	}
 
 	focus = {
@@ -206,20 +640,90 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_rebuild_3
 		cost = 35
-		available = { date > 1940.1.1 }
-		ai_will_do = { factor = 10 }
-		completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+		available = { always = yes }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_war_support = 0.05
+			country_event = { id = DHGE_v460_n4a.10 days = 2 }
+		}
 	}
 
 	focus = {
+		id = DHGE_N4A_rebuild_5
+		icon = GFX_GENERIC_Cabinet
+		prerequisite = { focus = DHGE_N4A_rebuild_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_rebuild_4
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_N4A_rebuild_5 bonus = 0.50 uses = 1 category = electronics }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_rebuild_6
+		icon = GFX_GENERIC_Continue_the_School_Program
+		prerequisite = { focus = DHGE_N4A_rebuild_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_rebuild_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_command_power = 25
+			add_political_power = 40
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_rebuild_7
+		icon = GFX_GENERIC_Electric_Grid
+		prerequisite = { focus = DHGE_N4A_rebuild_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_rebuild_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_offsite_building = { type = industrial_complex level = 1 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_rebuild_8
+		icon = GFX_CHI_Three_Principles_of_the_People
+		prerequisite = { focus = DHGE_N4A_rebuild_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_rebuild_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_N4A_rebuild_8 cost_reduction = 0.50 uses = 1 category = land_doctrine }
+		}
+	}
+
+	##################################################
+	# COL 6 (x = 22, 8f): Cheqiao Offensive & Anti-Mopping Tactics
+	##################################################
+	focus = {
 		id = DHGE_N4A_cheqiao_1
 		icon = GFX_GENERIC_Military_Academy
-		x = 18
+		x = 22
 		y = 0
 		cost = 35
-		available = { date > 1941.6.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { army_experience = 25 add_stability = 0.03 }
+		completion_reward = {
+			army_experience = 25
+			add_command_power = 20
+		}
 	}
 
 	focus = {
@@ -230,9 +734,12 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_cheqiao_1
 		cost = 35
-		available = { date > 1941.6.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_command_power = 25 }
+		completion_reward = {
+			add_war_support = 0.05
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
+		}
 	}
 
 	focus = {
@@ -243,9 +750,11 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_cheqiao_2
 		cost = 35
-		available = { date > 1941.6.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { army_experience = 35 add_war_support = 0.05 }
+		completion_reward = {
+			country_event = { id = DHGE_v460_n4a.6 days = 2 }
+		}
 	}
 
 	focus = {
@@ -256,20 +765,92 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_cheqiao_3
 		cost = 35
-		available = { date > 1941.6.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_manpower = 30000 }
+		completion_reward = {
+			add_manpower = 15000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 600 }
+		}
 	}
 
 	focus = {
-		id = DHGE_N4A_economy_1
-		icon = GFX_GENERIC_Nationalize_Banks
-		x = 22
-		y = 0
+		id = DHGE_N4A_cheqiao_5
+		icon = GFX_GENERIC_Military_Industrial_Complexes
+		prerequisite = { focus = DHGE_N4A_cheqiao_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_cheqiao_4
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { set_temp_variable = { money_to_gain = 220 } add_money_with_tooltip_effect = yes }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_N4A_cheqiao_5 bonus = 0.50 uses = 1 category = artillery }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_cheqiao_6
+		icon = GFX_GENERIC_Drafted_Army
+		prerequisite = { focus = DHGE_N4A_cheqiao_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_cheqiao_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 }
+			army_experience = 15
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_cheqiao_7
+		icon = GFX_CHI_Chinese_National_Army
+		prerequisite = { focus = DHGE_N4A_cheqiao_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_cheqiao_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_command_power = 25
+			add_war_support = 0.03
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_cheqiao_8
+		icon = GFX_CHI_Promote_Competent_Officers
+		prerequisite = { focus = DHGE_N4A_cheqiao_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_cheqiao_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 30
+			add_doctrine_cost_reduction = { name = DHGE_N4A_cheqiao_8 cost_reduction = 0.50 uses = 1 category = land_doctrine }
+		}
+	}
+
+	##################################################
+	# COL 7 (x = 26, 8f): Base Economy, Salt Tax, Foundries & Literacy
+	##################################################
+	focus = {
+		id = DHGE_N4A_economy_1
+		icon = GFX_GENERIC_Nationalize_Banks
+		x = 26
+		y = 0
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_political_power = 50
+			country_event = { id = DHGE_v460_n4a.11 days = 2 }
+		}
 	}
 
 	focus = {
@@ -282,7 +863,10 @@ focus_tree = {
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_stability = 0.05 }
+		completion_reward = {
+			add_stability = 0.04
+			add_tech_bonus = { name = DHGE_N4A_economy_2 bonus = 0.50 uses = 1 category = industry }
+		}
 	}
 
 	focus = {
@@ -294,8 +878,11 @@ focus_tree = {
 		relative_position_id = DHGE_N4A_economy_2
 		cost = 35
 		available = { always = yes }
-		ai_will_do = { factor = 10 }
-		completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			country_event = { id = DHGE_v460_n4a.12 days = 2 }
+			add_offsite_building = { type = arms_factory level = 1 }
+		}
 	}
 
 	focus = {
@@ -308,18 +895,90 @@ focus_tree = {
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+		completion_reward = {
+			add_offsite_building = { type = industrial_complex level = 1 }
+			add_tech_bonus = { name = DHGE_N4A_economy_4 bonus = 0.50 uses = 1 category = industry }
+		}
 	}
 
 	focus = {
+		id = DHGE_N4A_economy_5
+		icon = GFX_GENERIC_Continue_the_School_Program
+		prerequisite = { focus = DHGE_N4A_economy_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_economy_4
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			country_event = { id = DHGE_v460_n4a.14 days = 2 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_economy_6
+		icon = GFX_GENERIC_Agrarian_Reform
+		prerequisite = { focus = DHGE_N4A_economy_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_economy_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_manpower = 20000
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_economy_7
+		icon = GFX_GENERIC_Coal_Mining
+		prerequisite = { focus = DHGE_N4A_economy_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_economy_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_N4A_economy_7 bonus = 0.50 uses = 1 category = industry }
+			add_political_power = 40
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_economy_8
+		icon = GFX_ENG_Heavy_Industry_Expansion
+		prerequisite = { focus = DHGE_N4A_economy_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_economy_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_offsite_building = { type = arms_factory level = 1 }
+			add_offsite_building = { type = industrial_complex level = 1 }
+		}
+	}
+
+	##################################################
+	# COL 8 (x = 30, 8f): United Front & Anti-Puppet Subversion
+	##################################################
+	focus = {
 		id = DHGE_N4A_front_1
 		icon = GFX_GENERIC_Parliament
-		x = 26
+		x = 30
 		y = 0
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_political_power = 50 add_stability = 0.03 }
+		completion_reward = {
+			add_political_power = 60
+			add_command_power = 20
+		}
 	}
 
 	focus = {
@@ -332,7 +991,10 @@ focus_tree = {
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_stability = 0.05 }
+		completion_reward = {
+			add_war_support = 0.05
+			add_stability = 0.03
+		}
 	}
 
 	focus = {
@@ -345,7 +1007,10 @@ focus_tree = {
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { air_experience = 20 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_N4A_front_3 bonus = 0.50 uses = 1 category = air_equipment }
+			add_command_power = 20
+		}
 	}
 
 	focus = {
@@ -358,18 +1023,90 @@ focus_tree = {
 		cost = 35
 		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } } }
+		completion_reward = {
+			country_event = { id = DHGE_v460_n4a.13 days = 2 }
+		}
 	}
 
 	focus = {
+		id = DHGE_N4A_front_5
+		icon = GFX_GENERIC_Economic_Cooperation
+		prerequisite = { focus = DHGE_N4A_front_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_front_4
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 700 }
+			add_political_power = 40
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_front_6
+		icon = GFX_GENERIC_Cabinet
+		prerequisite = { focus = DHGE_N4A_front_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_front_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_stability = 0.04
+			add_tech_bonus = { name = DHGE_N4A_front_6 bonus = 0.50 uses = 1 category = electronics }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_front_7
+		icon = GFX_CHI_Commission_for_Industry_and_Mining
+		prerequisite = { focus = DHGE_N4A_front_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_front_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_manpower = 15000
+			army_experience = 20
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_front_8
+		icon = GFX_GENERIC_Public_Works
+		prerequisite = { focus = DHGE_N4A_front_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_front_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_war_support = 0.04
+			add_command_power = 25
+		}
+	}
+
+	##################################################
+	# COL 9 (x = 34, 10f): 1945 Counter-Offensive & East China Field Army
+	##################################################
+	focus = {
 		id = DHGE_N4A_liberate_1
 		icon = GFX_GENERIC_Drafted_Army
-		x = 30
+		x = 34
 		y = 0
 		cost = 35
-		available = { date > 1945.8.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { add_manpower = 60000 army_experience = 25 }
+		completion_reward = {
+			army_experience = 25
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 600 }
+		}
 	}
 
 	focus = {
@@ -380,9 +1117,12 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_liberate_1
 		cost = 35
-		available = { date > 1945.8.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } }
+		completion_reward = {
+			add_war_support = 0.05
+			add_tech_bonus = { name = DHGE_N4A_liberate_2 bonus = 0.50 uses = 1 category = artillery }
+		}
 	}
 
 	focus = {
@@ -393,9 +1133,12 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_liberate_2
 		cost = 35
-		available = { date > 1945.8.1 }
+		available = { always = yes }
 		ai_will_do = { factor = 10 }
-		completion_reward = { army_experience = 40 add_command_power = 35 }
+		completion_reward = {
+			add_manpower = 30000
+			country_event = { id = DHGE_v460_n4a.15 days = 2 }
+		}
 	}
 
 	focus = {
@@ -406,9 +1149,107 @@ focus_tree = {
 		y = 1
 		relative_position_id = DHGE_N4A_liberate_3
 		cost = 35
-		available = { date > 1945.8.1 }
-		ai_will_do = { factor = 10 }
-		completion_reward = { add_war_support = 0.08 add_state_core = 613 }
+		available = { always = yes }
+		ai_will_do = { factor = 12 }
+		completion_reward = {
+			add_political_power = 100
+			add_stability = 0.05
+			country_event = { id = DHGE_v460_n4a.16 days = 2 }
+		}
 	}
 
+	focus = {
+		id = DHGE_N4A_liberate_5
+		icon = GFX_CHI_Chinese_National_Army
+		prerequisite = { focus = DHGE_N4A_liberate_4 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_liberate_4
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_doctrine_cost_reduction = { name = DHGE_N4A_liberate_5 cost_reduction = 0.50 uses = 1 category = land_doctrine }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_liberate_6
+		icon = GFX_GENERIC_Tank_Destroyers
+		prerequisite = { focus = DHGE_N4A_liberate_5 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_liberate_5
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_N4A_liberate_6 bonus = 0.50 uses = 1 category = armor }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_liberate_7
+		icon = GFX_GENERIC_Military_Production
+		prerequisite = { focus = DHGE_N4A_liberate_6 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_liberate_6
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_offsite_building = { type = arms_factory level = 1 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 100 }
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_liberate_8
+		icon = GFX_ITA_Electrification_of_the_Railroads
+		prerequisite = { focus = DHGE_N4A_liberate_7 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_liberate_7
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_N4A_liberate_8 bonus = 0.50 uses = 1 category = industry }
+			add_command_power = 25
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_liberate_9
+		icon = GFX_CHI_Promote_Competent_Officers
+		prerequisite = { focus = DHGE_N4A_liberate_8 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_liberate_8
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			army_experience = 30
+			add_manpower = 25000
+		}
+	}
+
+	focus = {
+		id = DHGE_N4A_liberate_10
+		icon = GFX_CHI_Three_Principles_of_the_People
+		prerequisite = { focus = DHGE_N4A_liberate_9 }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_N4A_liberate_9
+		cost = 35
+		available = { always = yes }
+		ai_will_do = { factor = 10 }
+		completion_reward = {
+			add_political_power = 80
+			add_war_support = 0.05
+			add_stability = 0.05
+		}
+	}
 }

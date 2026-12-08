@@ -5653,7 +5653,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 13283)
+        self.assertEqual(non_ger_focuses, 13328)
 
         # Version parity 2.9.0
         self.assertEqual(bsr.VERSION, "4.5.0")
@@ -5934,7 +5934,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 13283)
+        self.assertEqual(non_ger_total, 13328)
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -7347,7 +7347,7 @@ class TestV400GrandOverhaulGates(unittest.TestCase):
         mod = Path(__file__).resolve().parent.parent / "mod"
         n4a = (mod / "common/national_focus/DHGE_n4a_focus.txt").read_text(encoding="utf-8-sig")
         self.assertIn("id = DHGE_n4a_tree", n4a)
-        self.assertEqual(len(_re.findall(r"^\tfocus\s*=\s*\{", n4a, _re.M)), 32)
+        self.assertEqual(len(_re.findall(r"^\tfocus\s*=\s*\{", n4a, _re.M)), 76)
 
         se_gfx = (mod / "interface/DHGE_v380_superevents.gfx").read_text(encoding="utf-8-sig")
         self.assertEqual(len(_re.findall(r'name\s*=\s*"GFX_DHGE_se_(?:8[1-9]|9\d|1[01]\d|120)"', se_gfx)), 40)
@@ -9773,6 +9773,81 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         en_keys = _re.findall(r"^ ([A-Za-z0-9_]+):0 ", en_fp.read_text(encoding="utf-8-sig"), _re.M)
         cn_keys = _re.findall(r"^ ([A-Za-z0-9_]+):0 ", cn_fp.read_text(encoding="utf-8-sig"), _re.M)
         self.assertEqual(len(en_keys), 185)
+        self.assertEqual(en_keys, cn_keys)
+
+    def test_v460_sprint4a_east_asia_n4a_uf_supply(self):
+        import json as _json
+        import re as _re
+        from pathlib import Path as _Path
+
+        repo = _Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        na_txt = (mod / "common/raids/DHGE_v460_non_air_raids.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"visible\s*=\s*\{\s*has_tech = Static_Line\s*\}", na_txt)), 4)
+        self.assertNotIn("has_tech = paratroopers", na_txt)
+
+        sn_fp = mod / "map/supply_nodes.txt"
+        self.assertTrue(sn_fp.is_file())
+        self.assertFalse(sn_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        sn_provs = [int(ln.split()[1]) for ln in sn_fp.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self.assertEqual(len(sn_provs), 850)
+        self.assertEqual(len(set(sn_provs)), 850)
+        for p in (6638, 10404, 16694, 1196, 1976, 12356, 13933, 7425):
+            self.assertIn(p, sn_provs)
+        for forb in (11801, 7633, 7222, 12036, 4196, 4169):
+            self.assertNotIn(forb, sn_provs)
+
+        cm_txt = (repo / "tools/check_mod.py").read_text(encoding="utf-8")
+        self.assertIn('"map/supply_nodes.txt"', cm_txt)
+        rec = _json.loads((repo / "baseline/override_receipts.json").read_text(encoding="utf-8"))["overrides"]
+        self.assertEqual(rec["map/supply_nodes.txt"]["status"], "promoted_from_sa_v460_s4a")
+
+        n4a_txt = (mod / "common/national_focus/DHGE_n4a_focus.txt").read_text(encoding="utf-8")
+        self.assertFalse((mod / "common/national_focus/DHGE_n4a_focus.txt").read_bytes().startswith(b"\xef\xbb\xbf"))
+        n4a_ids = _re.findall(r"^\t\tid = (DHGE_N4A_[A-Za-z0-9_]+)", n4a_txt, _re.M)
+        self.assertEqual(len(n4a_ids), 76)
+        self.assertEqual(len(set(n4a_ids)), 76)
+        for grp in ("wannan", "jiangnan", "eastward", "rebuild", "cheqiao", "economy", "front", "liberate"):
+            for i in range(1, 5):
+                self.assertIn(f"DHGE_N4A_{grp}_{i}", n4a_ids)
+        self.assertIn("shared_focus = DHGE_UF_joint_root", n4a_txt)
+        self.assertNotIn("cost = 60", n4a_txt)
+
+        ev_txt = (mod / "events/DHGE_v460_n4a_events.txt").read_text(encoding="utf-8")
+        evs = _re.findall(r"^country_event\s*=\s*\{", ev_txt, _re.M)
+        self.assertEqual(len(evs), 16)
+        self.assertEqual(len(_re.findall(r"\bis_triggered_only = yes\b", _re.sub(r"#[^\n]*", "", ev_txt))), 16)
+        self.assertNotIn("mean_time_to_happen", _re.sub(r"#[^\n]*", "", ev_txt))
+
+        self.assertIn("DHGE_n4a_yanan_bop =", (mod / "common/bop/DHGE_v460_n4a_bop.txt").read_text(encoding="utf-8"))
+        self.assertIn("DHGE_n4a_wannan_countdown_mission =", (mod / "common/decisions/DHGE_v460_n4a_missions.txt").read_text(encoding="utf-8"))
+
+        uf_txt = (mod / "common/national_focus/DHGE_v460_united_front_joint_focus.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^shared_focus\s*=\s*\{", uf_txt, _re.M)), 1)
+        self.assertEqual(len(_re.findall(r"^joint_focus\s*=\s*\{", uf_txt, _re.M)), 23)
+        self.assertIn("x = 8", uf_txt)
+        for fn in (
+            "DHGE_chi_focus.txt",
+            "DHGE_prc_focus.txt",
+            "DHGE_n4a_focus.txt",
+            "DHGE_shx_focus.txt",
+            "DHGE_gxc_focus.txt",
+            "DHGE_gnd_focus.txt",
+            "DHGE_yun_focus.txt",
+            "DHGE_scp_focus.txt",
+            "DHGE_xij_focus.txt",
+            "DHGE_china_warlords_focus.txt",
+        ):
+            self.assertIn("shared_focus = DHGE_UF_joint_root", (mod / "common/national_focus" / fn).read_text(encoding="utf-8"))
+
+        en_fp = mod / "localisation/english/DHGE_v460_sprint4a_l_english.yml"
+        cn_fp = mod / "localisation/simp_chinese/DHGE_v460_sprint4a_l_simp_chinese.yml"
+        self.assertTrue(en_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        en_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", en_fp.read_text(encoding="utf-8-sig"), _re.M)
+        cn_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", cn_fp.read_text(encoding="utf-8-sig"), _re.M)
+        self.assertEqual(len(en_keys), 232)
         self.assertEqual(en_keys, cn_keys)
 
 
