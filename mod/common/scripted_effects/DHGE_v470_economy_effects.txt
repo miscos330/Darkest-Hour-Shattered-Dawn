@@ -1,0 +1,348 @@
+# Darkest Hour: Shattered Dawn (v4.7.0-s1) — Sovereign Treasury 3.0 Scripted Effects
+# Wires the existing DHGE_v320_treasury_policy_dm dynamic modifier via monthly singleton pulse.
+# Strictly uses > and < operators, skips DH_Country_Optimised micro-tags.
+
+DHGE_v470_update_treasury_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+		}
+		# GDP proxy using 1.8 : 1.4 : 1.1 factory weight ratio scaled x10 to DH loan units + bounded manpower term
+		set_temp_variable = { DHGE_tmp_civ = num_of_civilian_factories }
+		multiply_temp_variable = { DHGE_tmp_civ = 18 }
+		set_temp_variable = { DHGE_tmp_mil = num_of_military_factories }
+		multiply_temp_variable = { DHGE_tmp_mil = 14 }
+		set_temp_variable = { DHGE_tmp_nav = num_of_naval_factories }
+		multiply_temp_variable = { DHGE_tmp_nav = 11 }
+		set_temp_variable = { DHGE_tmp_mp = manpower_k }
+		clamp_temp_variable = { var = DHGE_tmp_mp min = 0 max = 10000 }
+		multiply_temp_variable = { DHGE_tmp_mp = 0.04 }
+
+		set_variable = { DHGE_gdp = DHGE_tmp_civ }
+		add_to_variable = { DHGE_gdp = DHGE_tmp_mil }
+		add_to_variable = { DHGE_gdp = DHGE_tmp_nav }
+		add_to_variable = { DHGE_gdp = DHGE_tmp_mp }
+		clamp_variable = { var = DHGE_gdp min = 50 max = 500000 }
+		round_variable = DHGE_gdp
+
+		# Total sovereign obligations: DH loans + MEFO bills + 50% weight on postwar Lend-Lease ledger
+		set_variable = { DHGE_total_debt = 0 }
+		if = {
+			limit = { has_variable = current_loans_sum check_variable = { current_loans_sum > 0 } }
+			add_to_variable = { DHGE_total_debt = current_loans_sum }
+		}
+		if = {
+			limit = { has_variable = DHGE_mefo_debt check_variable = { DHGE_mefo_debt > 0 } }
+			add_to_variable = { DHGE_total_debt = DHGE_mefo_debt }
+		}
+		if = {
+			limit = { has_variable = DHGE_ll_debt_to_USA check_variable = { DHGE_ll_debt_to_USA > 0 } }
+			set_temp_variable = { DHGE_tmp_ll_half = DHGE_ll_debt_to_USA }
+			multiply_temp_variable = { DHGE_tmp_ll_half = 0.5 }
+			add_to_variable = { DHGE_total_debt = DHGE_tmp_ll_half }
+		}
+		clamp_variable = { var = DHGE_total_debt min = 0 max = 500000 }
+
+		set_variable = { DHGE_debt_to_gdp = DHGE_total_debt }
+		divide_variable = { DHGE_debt_to_gdp = DHGE_gdp }
+		multiply_variable = { DHGE_debt_to_gdp = 100 }
+		clamp_variable = { var = DHGE_debt_to_gdp min = 0 max = 400 }
+
+		# Credit-tier dynamic modifier writeback (4 tiers: <60.01, 60.01-120, 120.01-180, >180)
+		if = {
+			limit = { check_variable = { DHGE_debt_to_gdp < 60.01 } }
+			set_variable = { DHGE_credit_tier = 0 }
+			set_variable = { DHGE_v320_econ_cg = -0.02 }
+			set_variable = { DHGE_v320_econ_bld = 0.04 }
+			set_variable = { DHGE_v320_econ_ic = 0.02 }
+			set_variable = { DHGE_v320_econ_stab = 0.02 }
+			set_variable = { DHGE_v320_econ_res = 0.015 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_debt_to_gdp < 120.01 } }
+			set_variable = { DHGE_credit_tier = 1 }
+			set_variable = { DHGE_v320_econ_cg = 0.02 }
+			set_variable = { DHGE_v320_econ_bld = 0.0 }
+			set_variable = { DHGE_v320_econ_ic = 0.01 }
+			set_variable = { DHGE_v320_econ_stab = -0.01 }
+			set_variable = { DHGE_v320_econ_res = 0.0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_debt_to_gdp < 180.01 } }
+			set_variable = { DHGE_credit_tier = 2 }
+			set_variable = { DHGE_v320_econ_cg = 0.06 }
+			set_variable = { DHGE_v320_econ_bld = -0.05 }
+			set_variable = { DHGE_v320_econ_ic = -0.03 }
+			set_variable = { DHGE_v320_econ_stab = -0.04 }
+			set_variable = { DHGE_v320_econ_res = -0.02 }
+		}
+		else = {
+			set_variable = { DHGE_credit_tier = 3 }
+			if = {
+				limit = { is_ai = yes }
+				set_variable = { DHGE_v320_econ_cg = 0.07 }
+				set_variable = { DHGE_v320_econ_bld = -0.06 }
+				set_variable = { DHGE_v320_econ_ic = -0.04 }
+				set_variable = { DHGE_v320_econ_stab = -0.04 }
+				set_variable = { DHGE_v320_econ_res = -0.02 }
+			}
+			else = {
+				set_variable = { DHGE_v320_econ_cg = 0.12 }
+				set_variable = { DHGE_v320_econ_bld = -0.10 }
+				set_variable = { DHGE_v320_econ_ic = -0.07 }
+				set_variable = { DHGE_v320_econ_stab = -0.08 }
+				set_variable = { DHGE_v320_econ_res = -0.04 }
+			}
+			if = {
+				limit = {
+					NOT = { has_country_flag = DHGE_v470_debt_crisis_cd }
+					check_variable = { DHGE_total_debt > 300 }
+				}
+				set_country_flag = { flag = DHGE_v470_debt_crisis_cd value = 1 days = 730 }
+				country_event = { id = DHGE_v470_econ.1 days = 3 }
+			}
+		}
+
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_v320_treasury_policy_dm } } }
+			add_dynamic_modifier = { modifier = DHGE_v320_treasury_policy_dm }
+		}
+		else = {
+			force_update_dynamic_modifier = yes
+		}
+	}
+}
+
+DHGE_v470_tick_lend_lease_effect = {
+	if = {
+		limit = {
+			NOT = { original_tag = USA }
+			NOT = { has_country_flag = DH_Country_Optimised }
+			country_exists = USA
+			USA = {
+				NOT = { has_war_with = PREV }
+				num_of_factories > 40
+			}
+		}
+		if = {
+			limit = {
+				has_war = yes
+				OR = {
+					is_in_faction_with = USA
+					AND = {
+						date > 1941.3.1
+						USA = {
+							has_government = democratic
+							has_war_support > 0.25
+						}
+						OR = {
+							has_war_with = GER
+							has_war_with = JAP
+						}
+						OR = {
+							original_tag = ENG
+							original_tag = SOV
+							original_tag = CHI
+							original_tag = FRA
+						}
+					}
+				}
+				check_variable = { DHGE_ll_debt_to_USA < 4500 }
+			}
+			if = {
+				limit = { is_major = yes }
+				add_to_variable = { DHGE_ll_debt_to_USA = 45 }
+				USA = { add_to_variable = { DHGE_ll_receivables_total = 45 } }
+			}
+			else = {
+				add_to_variable = { DHGE_ll_debt_to_USA = 20 }
+				USA = { add_to_variable = { DHGE_ll_receivables_total = 20 } }
+			}
+			clamp_variable = { var = DHGE_ll_debt_to_USA min = 0 max = 4500 }
+		}
+		else_if = {
+			limit = {
+				has_war = no
+				date > 1945.5.1
+				check_variable = { DHGE_ll_debt_to_USA > 250 }
+				NOT = { has_country_flag = DHGE_v470_ll_settled }
+			}
+			set_country_flag = DHGE_v470_ll_settled
+			country_event = { id = DHGE_v470_econ.3 days = 14 }
+		}
+	}
+}
+
+DHGE_v470_tick_autofiscal_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+		}
+		# Player Auto-Fiscal Mode 1 (Steady Debt Paydown) or Mode 2 (Aggressive Surplus Infra)
+		if = {
+			limit = {
+				is_ai = no
+				OR = {
+					check_variable = { DHGE_autofiscal_mode = 1 }
+					check_variable = { DHGE_autofiscal_mode = 2 }
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { money > 1200 }
+					check_variable = { DHGE_mefo_debt > 150 }
+				}
+				set_temp_variable = { money_to_gain = -250 }
+				add_money_with_tooltip_effect = yes
+				subtract_from_variable = { DHGE_mefo_debt = 250 }
+				clamp_variable = { var = DHGE_mefo_debt min = 0 max = 100000 }
+				if = {
+					limit = { original_tag = GER }
+					subtract_from_variable = { DHGE_ger_mefo_debt = 8 }
+					clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+				}
+			}
+			else_if = {
+				limit = {
+					check_variable = { money > 1200 }
+					check_variable = { current_loans_sum > 150 }
+				}
+				set_temp_variable = { money_to_gain = -250 }
+				add_money_with_tooltip_effect = yes
+				subtract_from_variable = { current_loans_sum = 250 }
+				clamp_variable = { var = current_loans_sum min = 0 max = 100000 }
+			}
+			else_if = {
+				limit = {
+					check_variable = { DHGE_autofiscal_mode = 2 }
+					NOT = { has_country_flag = DHGE_v470_autofiscal_infra_cd }
+				}
+				if = {
+					limit = {
+						check_variable = { money > 2400 }
+						any_owned_state = {
+							is_controlled_by = ROOT
+							is_core_of = ROOT
+							infrastructure < 5
+						}
+					}
+					set_country_flag = { flag = DHGE_v470_autofiscal_infra_cd value = 1 days = 90 }
+					set_temp_variable = { money_to_gain = -700 }
+					add_money_with_tooltip_effect = yes
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT infrastructure < 5 }
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+					}
+				}
+				else_if = {
+					limit = {
+						check_variable = { money > 3600 }
+						any_owned_state = {
+							is_controlled_by = ROOT
+							is_core_of = ROOT
+						}
+					}
+					set_country_flag = { flag = DHGE_v470_autofiscal_infra_cd value = 1 days = 120 }
+					set_temp_variable = { money_to_gain = -1100 }
+					add_money_with_tooltip_effect = yes
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT }
+						add_extra_state_shared_building_slots = 1
+						add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+					}
+				}
+			}
+		}
+		# AI anti-hoarding fiscal recycler (prevents USA/major cash accumulation spirals)
+		else_if = {
+			limit = {
+				is_ai = yes
+				is_major = yes
+				check_variable = { money > 4500 }
+				NOT = { has_country_flag = DHGE_v470_autofiscal_infra_cd }
+			}
+			set_country_flag = { flag = DHGE_v470_autofiscal_infra_cd value = 1 days = 120 }
+			if = {
+				limit = { check_variable = { current_loans_sum > 300 } }
+				set_temp_variable = { money_to_gain = -600 }
+				add_money_with_tooltip_effect = yes
+				subtract_from_variable = { current_loans_sum = 600 }
+				clamp_variable = { var = current_loans_sum min = 0 max = 100000 }
+			}
+			else_if = {
+				limit = {
+					any_owned_state = {
+						is_controlled_by = ROOT
+						is_core_of = ROOT
+						infrastructure < 5
+					}
+				}
+				set_temp_variable = { money_to_gain = -900 }
+				add_money_with_tooltip_effect = yes
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT infrastructure < 5 }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else_if = {
+				limit = {
+					check_variable = { money > 7500 }
+					any_owned_state = {
+						is_controlled_by = ROOT
+						is_core_of = ROOT
+					}
+				}
+				set_temp_variable = { money_to_gain = -1500 }
+				add_money_with_tooltip_effect = yes
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+}
+
+DHGE_v470_tick_autocore_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_country_flag = DHGE_v470_autocore_enabled
+			NOT = { has_country_flag = DHGE_v470_autocore_cd }
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+			has_political_power > 199
+			any_owned_state = {
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				has_resistance = yes
+				compliance > 79.9
+			}
+		}
+		set_country_flag = { flag = DHGE_v470_autocore_cd value = 1 days = 25 }
+		add_political_power = -75
+		random_owned_controlled_state = {
+			limit = {
+				NOT = { is_core_of = ROOT }
+				has_resistance = yes
+				compliance > 79.9
+			}
+			if = {
+				limit = { has_state_flag = DHGE_v260_semi_integrated_flag }
+				ROOT = { add_political_power = 20 }
+			}
+			add_core_of = ROOT
+			clr_state_flag = DHGE_v260_semi_integrated_flag
+			if = {
+				limit = { has_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod } }
+				remove_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod }
+			}
+		}
+		DHGE_update_overextension_effect = yes
+	}
+}

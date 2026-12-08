@@ -1,0 +1,128 @@
+# Darkest Hour: Shattered Dawn (v4.7.0-s1) — Economy 3.0, Auto-Core & Auto-Medal Startup/Monthly Hooks
+# Zero on_daily; singleton 25-day on_monthly mutex; skips DH_Country_Optimised.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			random_country = {
+				if = {
+					limit = { NOT = { has_global_flag = DHGE_v470_econ3_init } }
+					set_global_flag = DHGE_v470_econ3_init
+					every_country = {
+						limit = {
+							exists = yes
+							NOT = { has_country_flag = DH_Country_Optimised }
+						}
+						set_variable = { DHGE_autofiscal_mode = 0 }
+						set_variable = { DHGE_ll_debt_to_USA = 0 }
+						set_variable = { DHGE_ll_receivables_total = 0 }
+						DHGE_v470_update_treasury_effect = yes
+						# Auto-Medal 2.0 lobby rule (AI stays OFF by default)
+						if = {
+							limit = {
+								is_ai = no
+								has_game_rule = {
+									rule = DHGE_rule_auto_medal
+									option = DHGE_AUTO_MEDAL_PLAYER_AUTO
+								}
+								NOT = { has_idea = DHGE_auto_medal_spirit }
+							}
+							add_ideas = DHGE_auto_medal_spirit
+							set_variable = { DHGE_auto_medal_enabled = 1 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v470_econ_monthly_lock } }
+				set_global_flag = { flag = DHGE_v470_econ_monthly_lock value = 1 days = 25 }
+				every_country = {
+					limit = {
+						exists = yes
+						NOT = { has_country_flag = DH_Country_Optimised }
+					}
+					DHGE_v470_tick_lend_lease_effect = yes
+					DHGE_v470_tick_autofiscal_effect = yes
+					DHGE_v470_update_treasury_effect = yes
+					DHGE_v470_tick_autocore_effect = yes
+				}
+				# Historical 1947 Sterling Convertibility Crisis (ENG, one-shot)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_v470_sterling_crisis_fired }
+						date > 1947.6.1
+						country_exists = ENG
+						ENG = {
+							has_war = no
+							OR = {
+								check_variable = { DHGE_ll_debt_to_USA > 200 }
+								check_variable = { DHGE_debt_to_gdp > 70 }
+							}
+						}
+					}
+					set_global_flag = DHGE_v470_sterling_crisis_fired
+					ENG = { country_event = { id = DHGE_v470_econ.4 days = 10 } }
+				}
+				# Bretton Woods Gold-Window Strain (USA, late 1950s+, one-shot)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_v470_gold_window_fired }
+						date > 1958.6.1
+						country_exists = USA
+						USA = {
+							has_idea = DHGE_v470_bretton_woods_anchor
+							OR = {
+								check_variable = { DHGE_debt_to_gdp > 55 }
+								has_war = yes
+							}
+						}
+					}
+					set_global_flag = DHGE_v470_gold_window_fired
+					USA = { country_event = { id = DHGE_v470_econ.6 days = 12 } }
+				}
+				# OPEC Formation & 18-Month Global Oil Shock (one-shot, 1960+)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_v470_opec_shock_fired }
+						OR = {
+							AND = {
+								has_global_flag = DHGE_v300_opec_active
+								date > 1960.1.1
+							}
+							date > 1961.9.1
+						}
+						any_country = {
+							exists = yes
+							is_subject = no
+							OR = {
+								original_tag = PER
+								original_tag = IRQ
+								original_tag = SAU
+								original_tag = VEN
+							}
+						}
+					}
+					set_global_flag = DHGE_v470_opec_shock_fired
+					random_country = {
+						limit = {
+							exists = yes
+							is_subject = no
+							OR = {
+								original_tag = SAU
+								original_tag = IRQ
+								original_tag = PER
+								original_tag = VEN
+							}
+						}
+						country_event = { id = DHGE_v470_econ.7 days = 7 }
+					}
+				}
+			}
+		}
+	}
+}

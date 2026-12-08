@@ -5,7 +5,7 @@
 -- =========================================================
 -- 1. Automatic Division Medals & AI History Pruning
 -- =========================================================
-NDefines.NMilitary.MAX_NUM_AUTOMEDALS = 8                                -- VAN: 6    (00_defines.lua L824)
+NDefines.NMilitary.MAX_NUM_AUTOMEDALS = 12                               -- VAN: 6    (00_defines.lua L824)
 NDefines.NMilitary.GENERATE_AI_DIV_COMMAND_HISTORY_ENTRIES = false       -- VAN: true (00_defines.lua L822)
 
 -- =========================================================

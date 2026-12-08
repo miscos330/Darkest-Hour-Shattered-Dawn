@@ -1,0 +1,294 @@
+# Darkest Hour: Shattered Dawn (v4.7.0-s1) — Economy 3.0 Macroeconomic & Crisis Events
+# Event-driven only, zero MTTH.
+
+add_namespace = DHGE_v470_econ
+
+# 1. Sovereign Debt Restructuring Crisis (debt-to-GDP > 180%)
+country_event = {
+	id = DHGE_v470_econ.1
+	title = DHGE_v470_econ.1.t
+	desc = DHGE_v470_econ.1.d
+	picture = GFX_report_AUS_Anschluss_Vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_v470_econ.1.a
+		multiply_variable = { current_loans_sum = 0.60 }
+		multiply_variable = { DHGE_mefo_debt = 0.70 }
+		add_stability = -0.06
+		add_political_power = -50
+		add_timed_idea = { idea = DHGE_v470_debt_restructure_spirit days = 365 }
+		DHGE_v470_update_treasury_effect = yes
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = DHGE_v470_econ.1.b
+		if = {
+			limit = { check_variable = { money > 500 } }
+			set_temp_variable = { money_to_gain = -450 }
+			add_money_with_tooltip_effect = yes
+			subtract_from_variable = { current_loans_sum = 450 }
+			clamp_variable = { var = current_loans_sum min = 0 max = 100000 }
+		}
+		else = {
+			add_political_power = -90
+			add_to_variable = { current_inflation = 0.03 }
+		}
+		add_stability = -0.03
+		DHGE_v470_update_treasury_effect = yes
+		ai_chance = { factor = 25 }
+	}
+}
+
+# 2. German MEFO 1938/39 Maturity & Rollover Crisis
+country_event = {
+	id = DHGE_v470_econ.2
+	title = DHGE_v470_econ.2.t
+	desc = DHGE_v470_econ.2.d
+	picture = GFX_report_AUS_Anschluss_Vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_v470_econ.2.a
+		add_to_variable = { current_loans_sum = 350 }
+		subtract_from_variable = { DHGE_mefo_debt = 250 }
+		clamp_variable = { var = DHGE_mefo_debt min = 0 max = 100000 }
+		subtract_from_variable = { DHGE_ger_mefo_debt = 10 }
+		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		add_to_variable = { current_inflation = 0.02 }
+		add_stability = -0.04
+		add_timed_idea = { idea = DHGE_v470_mefo_default_shock days = 180 }
+		DHGE_v470_update_treasury_effect = yes
+		ai_chance = { factor = 70 }
+	}
+	option = {
+		name = DHGE_v470_econ.2.b
+		set_country_flag = DHGE_v470_mefo_resolved
+		if = {
+			limit = { check_variable = { money > 600 } }
+			set_temp_variable = { money_to_gain = -600 }
+			add_money_with_tooltip_effect = yes
+		}
+		else = {
+			add_to_variable = { current_loans_sum = 600 }
+		}
+		set_variable = { DHGE_mefo_debt = 0 }
+		set_variable = { DHGE_ger_mefo_debt = 10 }
+		add_timed_idea = { idea = DHGE_v470_debt_restructure_spirit days = 365 }
+		DHGE_v470_update_treasury_effect = yes
+		ai_chance = { factor = 30 }
+	}
+}
+
+# 3. Postwar Lend-Lease Settlement
+country_event = {
+	id = DHGE_v470_econ.3
+	title = DHGE_v470_econ.3.t
+	desc = DHGE_v470_econ.3.d
+	picture = GFX_report_AUS_Anschluss_Vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_v470_econ.3.a
+		if = {
+			limit = { check_variable = { money > 400 } }
+			set_temp_variable = { money_to_gain = -350 }
+			add_money_with_tooltip_effect = yes
+		}
+		USA = {
+			set_temp_variable = { money_to_gain = 350 }
+			add_money_with_tooltip_effect = yes
+		}
+		multiply_variable = { DHGE_ll_debt_to_USA = 0.25 }
+		add_timed_idea = { idea = DHGE_v470_ll_settlement_spirit days = 730 }
+		DHGE_v470_update_treasury_effect = yes
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = DHGE_v470_econ.3.b
+		set_variable = { DHGE_ll_debt_to_USA = 0 }
+		add_political_power = -40
+		USA = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+		}
+		DHGE_v470_update_treasury_effect = yes
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 4 has_government = communist }
+		}
+	}
+}
+
+# 4. 1947 Sterling Convertibility Crisis (ENG)
+country_event = {
+	id = DHGE_v470_econ.4
+	title = DHGE_v470_econ.4.t
+	desc = DHGE_v470_econ.4.d
+	picture = GFX_report_AUS_Anschluss_Vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_v470_econ.4.a
+		add_timed_idea = { idea = DHGE_v470_sterling_strain days = 365 }
+		add_political_power = 25
+		set_temp_variable = { money_to_gain = 250 }
+		add_money_with_tooltip_effect = yes
+		ai_chance = { factor = 70 }
+	}
+	option = {
+		name = DHGE_v470_econ.4.b
+		if = {
+			limit = { check_variable = { money > 450 } }
+			set_temp_variable = { money_to_gain = -400 }
+			add_money_with_tooltip_effect = yes
+		}
+		else = {
+			add_to_variable = { current_loans_sum = 350 }
+		}
+		add_stability = 0.03
+		DHGE_v470_update_treasury_effect = yes
+		ai_chance = { factor = 30 }
+	}
+}
+
+# 5. Bretton Woods Monetary Accord (USA)
+country_event = {
+	id = DHGE_v470_econ.5
+	title = DHGE_v470_econ.5.t
+	desc = DHGE_v470_econ.5.d
+	picture = GFX_report_AUS_Anschluss_Vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_v470_econ.5.a
+		set_global_flag = DHGE_v470_bretton_woods_active
+		add_ideas = DHGE_v470_bretton_woods_anchor
+		add_political_power = 60
+		add_stability = 0.03
+		ai_chance = { factor = 90 }
+	}
+	option = {
+		name = DHGE_v470_econ.5.b
+		set_global_flag = DHGE_v470_bretton_woods_active
+		add_ideas = DHGE_v470_bretton_woods_anchor
+		every_allied_country = {
+			limit = {
+				exists = yes
+				NOT = { has_government = communist }
+				NOT = { has_idea = DHGE_v470_bretton_woods_anchor }
+			}
+			add_ideas = DHGE_v470_bretton_woods_anchor
+		}
+		if = {
+			limit = { check_variable = { money > 800 } }
+			set_temp_variable = { money_to_gain = -450 }
+			add_money_with_tooltip_effect = yes
+		}
+		ai_chance = { factor = 10 }
+	}
+}
+
+# 6. Bretton Woods Gold-Window Strain (USA)
+country_event = {
+	id = DHGE_v470_econ.6
+	title = DHGE_v470_econ.6.t
+	desc = DHGE_v470_econ.6.d
+	picture = GFX_report_AUS_Anschluss_Vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_v470_econ.6.a
+		if = {
+			limit = { check_variable = { money > 900 } }
+			set_temp_variable = { money_to_gain = -600 }
+			add_money_with_tooltip_effect = yes
+		}
+		add_timed_idea = { idea = DHGE_v470_gold_window_strain days = 365 }
+		ai_chance = { factor = 65 }
+	}
+	option = {
+		name = DHGE_v470_econ.6.b
+		set_global_flag = DHGE_v470_gold_window_closed
+		remove_ideas = DHGE_v470_bretton_woods_anchor
+		every_country = {
+			limit = { has_idea = DHGE_v470_bretton_woods_anchor }
+			remove_ideas = DHGE_v470_bretton_woods_anchor
+		}
+		set_temp_variable = { money_to_gain = 500 }
+		add_money_with_tooltip_effect = yes
+		add_stability = -0.04
+		ai_chance = { factor = 35 }
+	}
+}
+
+# 7. OPEC Formation & 18-Month Global Oil Shock
+country_event = {
+	id = DHGE_v470_econ.7
+	title = DHGE_v470_econ.7.t
+	desc = DHGE_v470_econ.7.d
+	picture = GFX_report_AUS_Anschluss_Vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_v470_econ.7.a
+		set_global_flag = DHGE_v300_opec_active
+		every_country = {
+			limit = {
+				exists = yes
+				NOT = { has_country_flag = DH_Country_Optimised }
+				OR = {
+					has_country_flag = DHGE_sphere_opec_member
+					original_tag = SAU
+					original_tag = IRQ
+					original_tag = PER
+					original_tag = VEN
+				}
+			}
+			add_timed_idea = { idea = DHGE_v470_oil_shock_producer days = 540 }
+			set_temp_variable = { money_to_gain = 300 }
+			add_money_with_tooltip_effect = yes
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				is_major = yes
+				NOT = { has_country_flag = DH_Country_Optimised }
+				NOT = { has_country_flag = DHGE_sphere_opec_member }
+				NOT = { original_tag = SAU }
+				NOT = { original_tag = IRQ }
+				NOT = { original_tag = PER }
+				NOT = { original_tag = VEN }
+			}
+			add_timed_idea = { idea = DHGE_v470_oil_shock_18m days = 540 }
+		}
+		ai_chance = { factor = 80 }
+	}
+	option = {
+		name = DHGE_v470_econ.7.b
+		set_global_flag = DHGE_v300_opec_active
+		add_political_power = 40
+		add_timed_idea = { idea = DHGE_v470_oil_shock_producer days = 365 }
+		ai_chance = { factor = 20 }
+	}
+}
+
+# 8. Axis Reichsmark / Military Yen Clearing Realignment
+country_event = {
+	id = DHGE_v470_econ.8
+	title = DHGE_v470_econ.8.t
+	desc = DHGE_v470_econ.8.d
+	picture = GFX_report_AUS_Anschluss_Vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_v470_econ.8.a
+		add_ideas = DHGE_v470_clearing_mark_bloc
+		set_temp_variable = { money_to_gain = 350 }
+		add_money_with_tooltip_effect = yes
+		every_subject_country = {
+			limit = { exists = yes NOT = { has_country_flag = DH_Country_Optimised } }
+			add_stability = -0.03
+			add_ideas = DHGE_v470_clearing_mark_bloc
+		}
+		ai_chance = { factor = 75 }
+	}
+	option = {
+		name = DHGE_v470_econ.8.b
+		add_ideas = DHGE_v470_clearing_mark_bloc
+		add_political_power = 35
+		add_stability = 0.02
+		ai_chance = { factor = 25 }
+	}
+}

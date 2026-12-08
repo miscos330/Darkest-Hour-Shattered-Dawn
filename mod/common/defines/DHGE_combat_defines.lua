@@ -43,3 +43,10 @@ NDefines.NCountry.AIR_SUPPLY_CONVERSION_SCALE = 0.05
 NDefines.NDoctrines.MAX_MONTHLY_MASTERY_GAIN = 28.0
 NDefines.NDoctrines.TRAINING_MASTERY_GAIN_FACTOR = 0.06
 NDefines.NDoctrines.MASTERY_BANK_MAX = 300.0
+
+-- v4.7.0 Naval 2.0 Recalibration (verified against HOI4 1.20 00_defines.lua; no duplicates vs 01_DH.lua)
+NDefines.NNavy.SUBMARINE_BASE_TORPEDO_REVEAL_CHANCE = 0.08              -- VAN: 0.035 (00_defines.lua L2183)
+NDefines.NNavy.CONVOY_DEFENSE_MAX_CONVOY_TO_SHIP_RATIO = 8.0            -- VAN: 12.0  (00_defines.lua L2153)
+NDefines.NNavy.SHORE_BOMBARDMENT_CAP = 0.40                             -- VAN: 0.33  (00_defines.lua L1697)
+NDefines.NAir.NAVAL_STRIKE_CARRIER_MULTIPLIER = 9.5                     -- VAN: 12.0  (00_defines.lua L1345)
+NDefines.NNavy.FUEL_COST_MULT = 0.14                                    -- VAN: 0.10  (00_defines.lua L1768)

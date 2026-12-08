@@ -11,9 +11,15 @@ scripted_gui = {
 		dirty = DHGE_stt_dirty
 
 		visible = {
-			has_game_rule = {
-				rule = DHGE_rule_state_transfer
-				option = DHGE_STT_PLAYER_ONLY
+			OR = {
+				has_game_rule = {
+					rule = DHGE_rule_state_transfer
+					option = DHGE_STT_PLAYER_ONLY
+				}
+				has_game_rule = {
+					rule = DHGE_rule_state_transfer
+					option = DHGE_STT_SANDBOX_FULL
+				}
 			}
 			ROOT = { is_ai = no }
 		}
@@ -47,9 +53,15 @@ scripted_gui = {
 		dirty = DHGE_stt_dirty
 
 		visible = {
-			has_game_rule = {
-				rule = DHGE_rule_state_transfer
-				option = DHGE_STT_PLAYER_ONLY
+			OR = {
+				has_game_rule = {
+					rule = DHGE_rule_state_transfer
+					option = DHGE_STT_PLAYER_ONLY
+				}
+				has_game_rule = {
+					rule = DHGE_rule_state_transfer
+					option = DHGE_STT_SANDBOX_FULL
+				}
 			}
 			ROOT = {
 				is_ai = no
@@ -64,18 +76,26 @@ scripted_gui = {
 					always = yes
 				}
 				else = {
-					NOT = { has_state_flag = DHGE_stt_cd }
-					owner = {
-						OR = {
-							tag = ROOT
-							is_subject_of = ROOT
+					OR = {
+						has_game_rule = {
+							rule = DHGE_rule_state_transfer
+							option = DHGE_STT_SANDBOX_FULL
 						}
-					}
-					controller = {
-						OR = {
-							tag = ROOT
-							is_subject_of = ROOT
-							is_in_faction_with = ROOT
+						AND = {
+							NOT = { has_state_flag = DHGE_stt_cd }
+							owner = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+								}
+							}
+							controller = {
+								OR = {
+									tag = ROOT
+									is_subject_of = ROOT
+									is_in_faction_with = ROOT
+								}
+							}
 						}
 					}
 					ROOT = {
@@ -106,18 +126,27 @@ scripted_gui = {
 						compare = greater_than
 					}
 				}
-				owner = {
-					OR = {
-						tag = ROOT
-						is_subject_of = ROOT
-						is_in_faction_with = ROOT
-						ROOT = { is_subject_of = PREV }
+				OR = {
+					has_game_rule = {
+						rule = DHGE_rule_state_transfer
+						option = DHGE_STT_SANDBOX_FULL
+					}
+					owner = {
+						OR = {
+							tag = ROOT
+							is_subject_of = ROOT
+							is_in_faction_with = ROOT
+							ROOT = { is_subject_of = PREV }
+						}
 					}
 				}
 			}
 
 			DHGE_stt_reclaim_btn_click_enabled = {
-				NOT = { has_state_flag = DHGE_stt_cd }
+				OR = {
+					has_game_rule = { rule = DHGE_rule_state_transfer option = DHGE_STT_SANDBOX_FULL }
+					NOT = { has_state_flag = DHGE_stt_cd }
+				}
 				is_capital = no
 				owner = { is_subject_of = ROOT }
 				controller = {
@@ -141,7 +170,10 @@ scripted_gui = {
 			}
 
 			DHGE_stt_grant_rr_btn_click_enabled = {
-				NOT = { has_state_flag = DHGE_stt_cd }
+				OR = {
+					has_game_rule = { rule = DHGE_rule_state_transfer option = DHGE_STT_SANDBOX_FULL }
+					NOT = { has_state_flag = DHGE_stt_cd }
+				}
 				NOT = { has_state_flag = DHGE_stt_rr_active }
 				OR = {
 					owner = { is_subject_of = ROOT }
@@ -164,7 +196,10 @@ scripted_gui = {
 			}
 
 			DHGE_stt_revoke_rr_btn_click_enabled = {
-				NOT = { has_state_flag = DHGE_stt_cd }
+				OR = {
+					has_game_rule = { rule = DHGE_rule_state_transfer option = DHGE_STT_SANDBOX_FULL }
+					NOT = { has_state_flag = DHGE_stt_cd }
+				}
 				has_state_flag = DHGE_stt_rr_active
 				owner = {
 					OR = {
@@ -347,26 +382,34 @@ scripted_gui = {
 					clr_state_flag = DHGE_stt_marked
 					if = {
 						limit = {
-							NOT = { has_state_flag = DHGE_stt_cd }
 							var:DHGE_stt_target_owner = {
 								NOT = { owns_state = PREV }
 							}
-							owner = {
-								OR = {
-									tag = ROOT
-									is_subject_of = ROOT
-								}
-							}
-							controller = {
-								OR = {
-									tag = ROOT
-									is_subject_of = ROOT
-									is_in_faction_with = ROOT
-								}
-							}
 							OR = {
-								is_capital = no
-								is_owned_by = ROOT
+								has_game_rule = {
+									rule = DHGE_rule_state_transfer
+									option = DHGE_STT_SANDBOX_FULL
+								}
+								AND = {
+									NOT = { has_state_flag = DHGE_stt_cd }
+									owner = {
+										OR = {
+											tag = ROOT
+											is_subject_of = ROOT
+										}
+									}
+									controller = {
+										OR = {
+											tag = ROOT
+											is_subject_of = ROOT
+											is_in_faction_with = ROOT
+										}
+									}
+									OR = {
+										is_capital = no
+										is_owned_by = ROOT
+									}
+								}
 							}
 						}
 						if = {
@@ -377,10 +420,20 @@ scripted_gui = {
 						var:DHGE_stt_target_owner = {
 							transfer_state = PREV
 						}
-						set_state_flag = {
-							flag = DHGE_stt_cd
-							value = 1
-							days = 45
+						if = {
+							limit = {
+								NOT = {
+									has_game_rule = {
+										rule = DHGE_rule_state_transfer
+										option = DHGE_STT_SANDBOX_FULL
+									}
+								}
+							}
+							set_state_flag = {
+								flag = DHGE_stt_cd
+								value = 1
+								days = 45
+							}
 						}
 						var:DHGE_stt_target_owner = {
 							DHGE_stt_log_transfer_effect = yes
@@ -395,7 +448,10 @@ scripted_gui = {
 			DHGE_stt_reclaim_btn_click = {
 				if = {
 					limit = {
-						NOT = { has_state_flag = DHGE_stt_cd }
+						OR = {
+							has_game_rule = { rule = DHGE_rule_state_transfer option = DHGE_STT_SANDBOX_FULL }
+							NOT = { has_state_flag = DHGE_stt_cd }
+						}
 						is_capital = no
 						owner = { is_subject_of = ROOT }
 					}
@@ -413,10 +469,13 @@ scripted_gui = {
 						clr_state_flag = DHGE_stt_rr_active
 					}
 					transfer_state_to = ROOT
-					set_state_flag = {
-						flag = DHGE_stt_cd
-						value = 1
-						days = 45
+					if = {
+						limit = { NOT = { has_game_rule = { rule = DHGE_rule_state_transfer option = DHGE_STT_SANDBOX_FULL } } }
+						set_state_flag = {
+							flag = DHGE_stt_cd
+							value = 1
+							days = 45
+						}
 					}
 					DHGE_stt_log_reclaim_effect = yes
 				}
@@ -445,10 +504,13 @@ scripted_gui = {
 						}
 					}
 					set_state_flag = DHGE_stt_rr_active
-					set_state_flag = {
-						flag = DHGE_stt_cd
-						value = 1
-						days = 45
+					if = {
+						limit = { NOT = { has_game_rule = { rule = DHGE_rule_state_transfer option = DHGE_STT_SANDBOX_FULL } } }
+						set_state_flag = {
+							flag = DHGE_stt_cd
+							value = 1
+							days = 45
+						}
 					}
 					DHGE_stt_log_grant_rr_overlord_effect = yes
 				}
@@ -464,10 +526,13 @@ scripted_gui = {
 						}
 					}
 					set_state_flag = DHGE_stt_rr_active
-					set_state_flag = {
-						flag = DHGE_stt_cd
-						value = 1
-						days = 45
+					if = {
+						limit = { NOT = { has_game_rule = { rule = DHGE_rule_state_transfer option = DHGE_STT_SANDBOX_FULL } } }
+						set_state_flag = {
+							flag = DHGE_stt_cd
+							value = 1
+							days = 45
+						}
 					}
 					var:ROOT.DHGE_stt_partner = {
 						DHGE_stt_log_grant_rr_partner_effect = yes
@@ -484,10 +549,13 @@ scripted_gui = {
 						remove_resource_rights = PREV
 					}
 					clr_state_flag = DHGE_stt_rr_active
-					set_state_flag = {
-						flag = DHGE_stt_cd
-						value = 1
-						days = 45
+					if = {
+						limit = { NOT = { has_game_rule = { rule = DHGE_rule_state_transfer option = DHGE_STT_SANDBOX_FULL } } }
+						set_state_flag = {
+							flag = DHGE_stt_cd
+							value = 1
+							days = 45
+						}
 					}
 					DHGE_stt_log_revoke_rr_effect = yes
 				}

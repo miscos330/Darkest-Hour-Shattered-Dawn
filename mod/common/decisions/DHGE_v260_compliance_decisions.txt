@@ -184,4 +184,164 @@ DHGE_v260_compliance_cat = {
 			}
 		}
 	}
+
+	# v4.7.0-s1 QoL 2.0: Batch Semi-Integrate (up to 5 states at compliance > 49.9)
+	DHGE_v470_batch_semi_integrate_dec = {
+		icon = GFX_decision_generic_political_discourse
+		cost = 100
+		days_remove = 45
+		days_re_enable = 15
+		visible = {
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+			any_owned_state = {
+				count > 1
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				has_resistance = yes
+				compliance > 49.9
+				NOT = { has_state_flag = DHGE_v260_semi_integrated_flag }
+			}
+		}
+		available = {
+			command_power > 14.9
+			any_owned_state = {
+				count > 1
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				has_resistance = yes
+				compliance > 49.9
+				NOT = { has_state_flag = DHGE_v260_semi_integrated_flag }
+			}
+		}
+		complete_effect = {
+			add_command_power = -15
+		}
+		remove_effect = {
+			set_temp_variable = { DHGE_batch_cnt = 0 }
+			while_loop_effect = {
+				limit = {
+					check_variable = { DHGE_batch_cnt < 5 }
+					any_owned_state = {
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+						has_resistance = yes
+						compliance > 49.9
+						NOT = { has_state_flag = DHGE_v260_semi_integrated_flag }
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						has_resistance = yes
+						compliance > 49.9
+						NOT = { has_state_flag = DHGE_v260_semi_integrated_flag }
+					}
+					set_state_flag = DHGE_v260_semi_integrated_flag
+					if = {
+						limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod } } }
+						add_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod }
+					}
+					add_resistance = -10
+				}
+				add_to_temp_variable = { DHGE_batch_cnt = 1 }
+			}
+			custom_effect_tooltip = DHGE_v470_batch_semi_done_tt
+		}
+		ai_will_do = {
+			base = 18
+			modifier = { factor = 0 has_political_power < 180 }
+			modifier = { factor = 0 command_power < 30 }
+		}
+	}
+
+	# v4.7.0-s1 QoL 2.0: Batch Core Integration (up to 4 states at compliance > 79.9)
+	DHGE_v470_batch_core_integrate_dec = {
+		icon = GFX_decision_generic_nationalism
+		cost = 200
+		days_remove = 60
+		days_re_enable = 15
+		visible = {
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+			any_owned_state = {
+				count > 1
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				has_resistance = yes
+				compliance > 79.9
+			}
+		}
+		available = {
+			any_owned_state = {
+				count > 1
+				is_controlled_by = ROOT
+				NOT = { is_core_of = ROOT }
+				has_resistance = yes
+				compliance > 79.9
+			}
+		}
+		remove_effect = {
+			set_temp_variable = { DHGE_batch_cnt = 0 }
+			while_loop_effect = {
+				limit = {
+					check_variable = { DHGE_batch_cnt < 4 }
+					any_owned_state = {
+						is_controlled_by = ROOT
+						NOT = { is_core_of = ROOT }
+						has_resistance = yes
+						compliance > 79.9
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						NOT = { is_core_of = ROOT }
+						has_resistance = yes
+						compliance > 79.9
+					}
+					if = {
+						limit = { has_state_flag = DHGE_v260_semi_integrated_flag }
+						ROOT = { add_political_power = 20 }
+					}
+					add_core_of = ROOT
+					clr_state_flag = DHGE_v260_semi_integrated_flag
+					if = {
+						limit = { has_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod } }
+						remove_dynamic_modifier = { modifier = DHGE_v260_semi_integrated_mod }
+					}
+				}
+				add_to_temp_variable = { DHGE_batch_cnt = 1 }
+			}
+			DHGE_update_overextension_effect = yes
+			custom_effect_tooltip = DHGE_v470_batch_core_done_tt
+		}
+		ai_will_do = {
+			base = 30
+			modifier = { factor = 0 has_political_power < 260 }
+		}
+	}
+
+	# v4.7.0-s1 QoL 2.0: Player Monthly Auto-Core Toggle (fires when PP > 199 via singleton on_monthly)
+	DHGE_v470_toggle_autocore_dec = {
+		icon = GFX_decision_generic_decision
+		cost = 0
+		days_re_enable = 1
+		visible = {
+			is_ai = no
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = DHGE_v470_autocore_enabled }
+				clr_country_flag = DHGE_v470_autocore_enabled
+				custom_effect_tooltip = DHGE_v470_autocore_off_tt
+			}
+			else = {
+				set_country_flag = DHGE_v470_autocore_enabled
+				custom_effect_tooltip = DHGE_v470_autocore_on_tt
+			}
+		}
+		ai_will_do = { factor = 0 }
+	}
 }

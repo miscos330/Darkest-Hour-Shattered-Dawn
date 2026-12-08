@@ -9961,6 +9961,120 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(len(bs["obsolete_base_focus_trees"]), 9)
         self.assertEqual(bs["obsolete_base_focus_trees_total_refs"], 482)
 
+    def test_v470_sprint1_econ3_naval2_qol(self) -> None:
+        import re as _re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Economy 3.0 ideas, scripted effects, singleton on_monthly (0 on_daily), scripted loc
+        ideas_txt = (mod / "common/ideas/DHGE_v470_economy_ideas.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^\t\t(DHGE_v470_[A-Za-z0-9_]+)\s*=\s*\{", ideas_txt, _re.M)), 9)
+
+        eff_txt = _re.sub(r"#[^\n]*", "", (mod / "common/scripted_effects/DHGE_v470_economy_effects.txt").read_text(encoding="utf-8"))
+        for tok in (
+            "DHGE_v470_update_treasury_effect =",
+            "DHGE_v470_tick_lend_lease_effect =",
+            "DHGE_v470_tick_autofiscal_effect =",
+            "DHGE_v470_tick_autocore_effect =",
+            "DHGE_gdp",
+            "DHGE_debt_to_gdp",
+            "DHGE_ll_debt_to_USA",
+            "DHGE_v320_econ_cg",
+            "DHGE_v320_treasury_policy_dm",
+            "DHGE_autofiscal_mode",
+        ):
+            self.assertIn(tok, eff_txt)
+        self.assertNotIn(">=", eff_txt)
+        self.assertNotIn("<=", eff_txt)
+
+        oa_txt = _re.sub(r"#[^\n]*", "", (mod / "common/on_actions/DHGE_v470_economy_on_actions.txt").read_text(encoding="utf-8"))
+        self.assertNotIn("on_daily", oa_txt)
+        self.assertIn("DHGE_v470_econ_monthly_lock", oa_txt)
+        self.assertIn("days = 25", oa_txt)
+        self.assertIn("DHGE_AUTO_MEDAL_PLAYER_AUTO", oa_txt)
+
+        sloc_txt = (mod / "common/scripted_localisation/DHGE_v470_economy_sloc.txt").read_text(encoding="utf-8")
+        for fn in ("DHGE_GetEconomyRegimeBadge", "DHGE_GetAutoFiscalModeText", "DHGE_GetAutoCoreModeText"):
+            self.assertIn(f"name = {fn}", sloc_txt)
+
+        # 2. Economy 3.0 decisions (MEFO mission + 4 gold rollovers + Bretton Woods + Clearing) & 8 events (0 MTTH)
+        dec_txt = _re.sub(r"#[^\n]*", "", (mod / "common/decisions/DHGE_v470_economy_decisions.txt").read_text(encoding="utf-8"))
+        for did in (
+            "DHGE_v470_autofiscal_cycle_dec =",
+            "DHGE_v470_mefo_maturity_mission =",
+            "DHGE_v470_mefo_gold_aus_dec =",
+            "DHGE_v470_mefo_gold_cze_dec =",
+            "DHGE_v470_mefo_gold_pol_dec =",
+            "DHGE_v470_mefo_gold_fra_dec =",
+            "DHGE_v470_emergency_war_bond_tranche =",
+            "DHGE_v470_settle_lend_lease_dec =",
+            "DHGE_v470_bretton_woods_dec =",
+            "DHGE_v470_join_bretton_woods_dec =",
+            "DHGE_v470_axis_clearing_dec =",
+        ):
+            self.assertIn(did, dec_txt)
+        self.assertNotIn(">=", dec_txt)
+        self.assertNotIn("<=", dec_txt)
+
+        ev_txt = _re.sub(r"#[^\n]*", "", (mod / "events/DHGE_v470_economy_events.txt").read_text(encoding="utf-8"))
+        self.assertEqual(len(_re.findall(r"^country_event\s*=\s*\{", ev_txt, _re.M)), 8)
+        self.assertEqual(len(_re.findall(r"\bis_triggered_only = yes\b", ev_txt)), 8)
+        self.assertNotIn("mean_time_to_happen", ev_txt)
+
+        v300_dec = (mod / "common/decisions/DHGE_v300_econ_decol_decisions.txt").read_text(encoding="utf-8")
+        self.assertGreaterEqual(v300_dec.count("add_money_with_tooltip_effect = yes"), 10)
+
+        # 3. Naval 2.0 defines (in-place in 01_DH.lua + non-duplicate additions in DHGE_combat_defines.lua) & Naval AI
+        dh_lua = (mod / "common/defines/01_DH.lua").read_text(encoding="utf-8")
+        self.assertIn("NDefines.NNavy.SUB_DETECTION_CHANCE_BASE = 4.5", dh_lua)
+        self.assertIn("NDefines.NNavy.CONVOY_EFFICIENCY_LOSS_MODIFIER = 1.45", dh_lua)
+        self.assertIn("NDefines.NNavy.CONVOY_EFFICIENCY_REGAIN_AFTER_DAYS = 7", dh_lua)
+
+        cbt_lua = (mod / "common/defines/DHGE_combat_defines.lua").read_text(encoding="utf-8")
+        for key in (
+            "NDefines.NNavy.SUBMARINE_BASE_TORPEDO_REVEAL_CHANCE = 0.08",
+            "NDefines.NNavy.CONVOY_DEFENSE_MAX_CONVOY_TO_SHIP_RATIO = 8.0",
+            "NDefines.NNavy.SHORE_BOMBARDMENT_CAP = 0.40",
+            "NDefines.NAir.NAVAL_STRIKE_CARRIER_MULTIPLIER = 9.5",
+            "NDefines.NNavy.FUEL_COST_MULT = 0.14",
+        ):
+            self.assertIn(key, cbt_lua)
+
+        nai_txt = _re.sub(r"#[^\n]*", "", (mod / "common/ai_strategy/DHGE_v470_naval_ai.txt").read_text(encoding="utf-8"))
+        self.assertEqual(len(_re.findall(r"^DHGE_v470_AI_[A-Za-z0-9_]+\s*=\s*\{", nai_txt, _re.M)), 5)
+        self.assertNotIn(">=", nai_txt)
+        self.assertNotIn("<=", nai_txt)
+
+        # 4. QoL 2.0: Compliance batch + auto-core toggle, MAX_NUM_AUTOMEDALS=12, Auto-Medal rule, STT SANDBOX_FULL
+        comp_txt = (mod / "common/decisions/DHGE_v260_compliance_decisions.txt").read_text(encoding="utf-8")
+        for cid in ("DHGE_v470_batch_semi_integrate_dec =", "DHGE_v470_batch_core_integrate_dec =", "DHGE_v470_toggle_autocore_dec ="):
+            self.assertIn(cid, comp_txt)
+
+        qol_lua = (mod / "common/defines/DHGE_qol_defines.lua").read_text(encoding="utf-8")
+        self.assertIn("NDefines.NMilitary.MAX_NUM_AUTOMEDALS = 12", qol_lua)
+        self.assertIn("NDefines.NMilitary.GENERATE_AI_DIV_COMMAND_HISTORY_ENTRIES = false", qol_lua)
+
+        gr_txt = (mod / "common/game_rules/DHGE_v230_game_rules.txt").read_text(encoding="utf-8")
+        self.assertIn("name = DHGE_STT_SANDBOX_FULL", gr_txt)
+        self.assertIn("DHGE_rule_auto_medal =", gr_txt)
+        self.assertIn("name = DHGE_AUTO_MEDAL_PLAYER_AUTO", gr_txt)
+
+        stt_txt = (mod / "common/scripted_guis/DHGE_state_transfer_gui.txt").read_text(encoding="utf-8")
+        self.assertGreaterEqual(stt_txt.count("DHGE_STT_SANDBOX_FULL"), 10)
+
+        # 5. BOM & 103 1:1 EN/CN keys + BOM on edited v320 loc
+        en_s1 = mod / "localisation/english/DHGE_v470_sprint1_l_english.yml"
+        cn_s1 = mod / "localisation/simp_chinese/DHGE_v470_sprint1_l_simp_chinese.yml"
+        self.assertTrue(en_s1.read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_s1.read_bytes().startswith(b"\xef\xbb\xbf"))
+        en_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", en_s1.read_text(encoding="utf-8-sig"), _re.M)
+        cn_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", cn_s1.read_text(encoding="utf-8-sig"), _re.M)
+        self.assertEqual(len(en_keys), 103)
+        self.assertEqual(en_keys, cn_keys)
+        self.assertTrue((mod / "localisation/english/DHGE_v320_l_english.yml").read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertTrue((mod / "localisation/simp_chinese/DHGE_v320_l_simp_chinese.yml").read_bytes().startswith(b"\xef\xbb\xbf"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
