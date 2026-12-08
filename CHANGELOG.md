@@ -1,5 +1,16 @@
 # Changelog / 更新日志
 
+## [v4.5.0] - 2026-12-09 (Zero Global MTTH, Wave-1 Decoupling, 65-File Model-B Focus Folding, 45/45 D-1 SGUI, `v441_live` Stabilization, 14/14 CI Guards, DXT1 `-87.09 MB` & 11 RK Flags)
+
+### Engine & Architecture (`Zero MTTH` + `Wave-1 Decoupling` + `14/14` CI Guards)
+- **Zero Global MTTH**: Promoted `_System_events.txt` (Sprint 3c) plus `13` additional base & major event files (5 in Sprint 3d + 8 in Sprint 3e: `_Political_events.txt` / `JAP_SOV_Border_Conflict.txt` / `GER_SOV_War_events.txt` / `_AI_Balancing.txt` / `SPA_events.txt` + `_UN_events.txt` / `CHI_events.txt` / `ENG_events.txt` / `FRA_events.txt` / `GER_events.txt` / `ITA_events.txt` / `JAP_events.txt` / `USA_events.txt`) and dispatched all 63 remaining base MTTH triggers cleanly through `DHGE_v450_base_mtth_on_actions.txt` (41 events) and `DHGE_v450_major_mtth_on_actions.txt` (22 events), achieving **`0` uncommented `mean_time_to_happen`** across all `mod/events/*.txt` and non-overridden standalone event files. Fixed latent `create_import` CTD in `GER_events.txt`, `party_popularity@fascist` in `_UN_events.txt`, `[nap-guard]` on `GER_SOV_War.14.A/B`, `SPN_CW_Foreign_Support.6` industrial check, and 3 bare `deactivate_advisor` blocks; retired 10 redundant single-file base patches (`64 -> 54`).
+- **Wave-1 Standalone Decoupling & Telemetry 2.0**: Decoupled standalone Army HQ, generic/regional MIOs, and unit modifiers; activated all `14/14` static CI guards in `tools/check_mod.py`; added `tools/historical_milestones.json` (100-pt P0–P2 rubric) and `--scorecard` evaluation in `tools/parse_live_telemetry.py` (`v441_live` baseline scored `72/100 Grade C`).
+
+### Content, UI, Live Stabilization (`v441_live`) & Assets (`DXT1` + `11` RK Flags)
+- **Model-B Focus Folding & UI**: Expanded Model-B chronological folding across 65 focus files (`1,385` nodes) + `113` `v340–v370` root gates + German tree inlay/cost cap; landed `45/45` D-1 obsidian/brass SGUI strips, Almanac Tab 5 casualties ledger, observer HUD silencer, and `95/95` Super-Event WAV remap.
+- **`v441_live` P0–P3 Stabilization**: Folded live-run fixes covering `CHI/WJW`, Middle East & `TUR`, `AOI/ETH`, manpower & fuel balance, Vichy, and dynamic war exhaustion hooks.
+- **Asset Optimization & Art-Batch C-4a**: Re-encoded all `12` `DHGE_load_01..12.dds` loadingscreens to single-mip `DXT1` (`99,534,336 B -> 12,443,136 B`, saving `87.09 MB / 83.06 MiB`); shipped `11` distinct 3-size procedural TGA flag sets (`33` files) for `RBF, RKA, RKS, RMO, RND, RNR, ROS, RSB, RTU, RUK, RUR` (`Art-Batch C-4b` external portraits remain tracked separately until verified).
+
 ## [v4.4.1] - 2026-12-08 (Hotfix Pack — `v440_live` `1941-11-03` CTD Fix, Manpower & Economic/Domestic Law Overhaul, ITA/BUL Isolation, Puppet/China Pacing & Static Fixes `HF-05..HF-18`)
 
 ### Live-Test Hotfixes (`v440_live` 1933-01 → 1941-11-03)

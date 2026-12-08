@@ -6,6 +6,13 @@
 
 ---
 
+## What's New in v4.5.0 (Zero Global MTTH, Wave-1 Decoupling, DXT1 -87.09 MB & `v441_live` Fixes)
+
+- **Zero Global MTTH & Latent Crash Cleanup**: Promoted `13` core base event files in two waves and retired all `63` remaining base MTTH blocks into `DHGE_v450_base_mtth_on_actions.txt` and `DHGE_v450_major_mtth_on_actions.txt`, achieving **`0` uncommented `mean_time_to_happen`** across all `mod/events/*.txt` and non-overridden standalone events; removed CTD-prone `create_import` in `GER_events.txt`, fixed `party_popularity@fascist` in `_UN_events.txt`, guarded bare `deactivate_advisor` blocks, and retired `10` additional base patches (`64 -> 54`).
+- **Wave-1 Decoupling, 65-File Focus Folding & `v441_live` Stabilization**: Shipped Wave-1 standalone base decoupling (Army HQ, generic & regional MIOs, unit modifiers), `65`-file Model-B focus folding (`1,385` nodes), `113` `v340–v370` root gates, `45/45` obsidian/brass SGUI kits, Almanac casualties tab, observer HUD silencer, `95/95` Super-Event WAV remap, and `v441_live` P0–P3 fixes across `CHI/WJW`, Mideast/`TUR`, `AOI/ETH`, manpower, Vichy, and fuel balance.
+- **CI Gates, `DXT1` Loadingscreens & 11 Distinct RK Flags**: Activated `14/14` static CI guards in `tools/check_mod.py` alongside `tools/historical_milestones.json` (`100`-pt P0–P2 rubric) and `tools/parse_live_telemetry.py --scorecard`; compressed all `12` loadingscreens to single-mip `DXT1` (`99.53 MB -> 12.44 MB`, saving **`87.09 MB`**); added **`11`** distinct 3-size TGA flag sets (`33` files) for German Reichskommissariats (`RBF/RKA/RKS/RMO/RND/RNR/ROS/RSB/RTU/RUK/RUR`); deferred external `Art-Batch C-4b` portraits until verified on disk.
+- **Testing Status**: `v4.5.0` has completed all offline checks and standalone build; **not yet verified in-game on `hoi4.exe`** (incorporates fixes from `v441_live`).
+
 ## What's New in v4.4.1 (Hotfix Pack & Manpower / Economic Law Overhaul)
 
 - **P0 `1941-11-03` CTD Fix & BUL/ITA War-Entry Isolation**: Deferred `BUL` + subject `white_peace` vs `SOV/MON/TAN` out of `on_war_relation_added` into 2h event `DHGE_v301_eu.8` (eliminating the `MAC` war-attach CTD), added `eu.9`/`eu.10` + `DHGE_v441_Axis_Dont_Call_BUL_Vs_West`, extended historical `1940.6` war-entry gates and `-600` autonomy clamping to `ITA` & `LBA/AOI/ERI/SOM/ALB`, and exempted `GER/ITA/JAP` overlords from Axis-puppet scrubbing while verifying post-AOI `ETH` cleanup.

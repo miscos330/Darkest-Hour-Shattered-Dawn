@@ -6,6 +6,13 @@
 
 ---
 
+## v4.5.0 架构解耦、零全局 MTTH 性能重构与 `v441_live` 全修复（离线门禁候选版）
+
+- **零全局 MTTH 事件架构与 CTD 清理**：分两批升级并分发 `13` 份原版底座核心事件文件（合计退休 `63` 处原版 MTTH，全部由 `DHGE_v450_base_mtth_on_actions.txt` 与 `DHGE_v450_major_mtth_on_actions.txt` 事件化精准派发），全模组与非覆写独立包均实现 **`0` 未注释 `mean_time_to_happen`**；同步移除 `GER_events.txt` 中导致崩溃的 `create_import`、修正 `_UN_events.txt` `party_popularity@fascist` 键名、补全 `deactivate_advisor` 安全判定并累计退役 `10` 项底座补丁（`64 → 54`）。
+- **Wave-1 底座解耦、65 国策树折叠与 `v441_live` 实测修复**：推进第一波独立底座解耦（自研陆军总部 / 通用与区域 MIO / 单位修正），合入全 65 份国策文件 Model-B 分期折叠（`1,385` 节点）、`113` 条 `v340–v370` 根前置门控、`45/45` 枚黑曜石·黄铜 SGUI 边框、年鉴伤亡页签、观察者 HUD 静音、`95/95` 有声超级事件重映射，以及针对 `v441_live` 回执的 `CHI/WJW`、中东/`TUR`、意属东非/`ETH`、人力/维希/燃油与系统级修复。
+- **工程门禁、`DXT1` 瘦身（`-87.09 MB`）与 11 国总督区独立旗帜**：`tools/check_mod.py` 扩展至 `14/14` 项守卫并配套 `tools/historical_milestones.json`（`100` 分评分）与 `--scorecard` 遥测评估；全 `12` 张载入图重编码为单级 `DXT1`（`99.53 MB → 12.44 MB`），并补齐 `11` 个德属专员辖区（`RBF/RKA/RKS/RMO/RND/RNR/ROS/RSB/RTU/RUK/RUR`）各自独立的三尺寸国旗（`33` 张 TGA）；`Art-Batch C-4b` 外部公有领域肖像留待后续核验引入，不用占位假图。
+- **测试状态**：已完成 `v4.5.0` 离线全门禁检查与独立包重打包；**`v4.5.0` 尚未在 `hoi4.exe` 内实机运行验证**（承接自 `v441_live` 实测回执与自动化遥测）。
+
 ## v4.4.1 热修与人力法令平衡更新（修复 `v440_live` `1941-11-03` CTD + 征兵/经济/内政法令收紧）
 
 - **P0 `1941-11-03` CTD 修复与保/意入战隔离**：将 `DHGE_v301_europe_on_actions.txt` 中 `BUL` 对苏同步白和移出 `on_war_relation_added`，改由延后 2 小时触发的隐藏事件 `DHGE_v301_eu.8` 先清附庸再白和；新增 `eu.9`/`eu.10` 与 `DHGE_v441_Axis_Dont_Call_BUL_Vs_West`；将 `ITA` 与 `LBA/AOI/ERI/SOM/ALB` 纳入 `1940.6` 前史实入战隔离与自治度钳制，修复解放后 `ETH` 政体清刷及 `MAN`/`MEN` 傀儡清刷豁免。

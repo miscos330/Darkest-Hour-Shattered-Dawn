@@ -639,6 +639,12 @@ ALLOWED_COLLISION_PATHS = {
     "events/ita_events.txt",
     "events/jap_events.txt",
     "events/usa_events.txt",
+    # v4.5.0 Sprint 4 Art-Batch C-4 Flag Dedup: 11 distinct RK flag sets (33 TGAs)
+    *(
+        f"gfx/flags/{sub}{tag.lower()}.tga"
+        for tag in ("RBF", "RKA", "RKS", "RMO", "RND", "RNR", "ROS", "RSB", "RTU", "RUK", "RUR")
+        for sub in ("", "medium/", "small/")
+    ),
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -1102,7 +1108,10 @@ def resolve_abs_x(fid: str, pos_map: dict[str, tuple[int, str | None]]) -> int |
 def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) -> bool:
     """Identify previously merged DHGE overlay files inside release_standalone/ShatteredDawn."""
     fname = rel_l.rsplit("/", 1)[-1]
-    if fname.startswith(("dhge_", "zzz_dhge_")) or rel_l == "credits_and_attribution.md":
+    if fname.startswith(("dhge_", "zzz_dhge_")) or rel_l in (
+        "credits_and_attribution.md",
+        "gfx/interface/archetype_motorized_equipment.dds",
+    ):
         return True
     if rel_l.startswith("history/countries/"):
         m_hc = re.match(r"^([a-z0-9]{3})\s*-\s*.+\.txt$", fname)

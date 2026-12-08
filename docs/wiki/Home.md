@@ -1,4 +1,4 @@
-# Darkest Hour: Shattered Dawn — 官方文档维基（v4.4.1）
+# Darkest Hour: Shattered Dawn — 官方文档维基（v4.5.0）
 
 欢迎来到 **至暗时刻：破碎黎明 (`Darkest Hour: Shattered Dawn`)** 官方中文/英文综合百科！本模组面向 **Hearts of Iron IV `1.20.*` (Operation Postern)** 打造，采用**独立单订阅架构**（0 外部依赖、内置完整简中/英文双语本地化与中文字体），覆盖全部 **359 / 359 个 TAG**，并搭载十二大核心国高密度重做、五位一体闭环玩家自动化与全维度 AI 革新。
 
@@ -12,7 +12,7 @@
 - [核心系统（12 BoP、30 动态修正、7 议事台、30 可创立国家、40 超级事件）](./Systems-and-Mechanics.md)
 - [自定义开局规则（12 项 77 选项）与常见问题](./Custom-Game-Rules-and-FAQ.md)
 
-> v4.4.1 在 v4.4.0 基础上修复了 `v440_live` `1941-11-03` 同步白和 CTD、收紧征兵/经济/内政法令与意保入战隔离并合入多项静态修正；v4.4.0 主体说明见 [v4.4.0 发布说明](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/docs/release/GITHUB_RELEASE_v4.4.0.md)（v4.4.1 尚未实机复测）。
+> v4.5.0 在 v4.4.1 基础上完成全模组零全局 MTTH 事件架构重构（63 处底座 MTTH 迁入 `on_actions`）、Wave-1 底座解耦、65 份国策树 Model-B 折叠、`45/45` D-1 SGUI 与观察者静音、`v441_live` P0–P3 实测修复、`14/14` CI 门禁与 `--scorecard` 遥测评估、`12` 张 `DXT1` 载入图瘦身（`-87.09 MB`）及 `11` 套德属总督区三尺寸国旗；**`v4.5.0` 已通过离线构建，尚未实机复测**。历史主线说明见 [v4.4.0 发布说明](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/docs/release/GITHUB_RELEASE_v4.4.0.md)。
 
 ## v1.0.0 实测规模一览
 
