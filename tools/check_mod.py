@@ -835,6 +835,11 @@ ALLOWED_COLLISION_PATHS = {
     "common/national_focus/01_dh_titlebar_styles.txt",
     "common/national_focus/generic_focus.txt",
     "common/national_focus/united_nations_shared.txt",
+    "common/state_category/state_category.txt",
+    "common/technology_sharing/00_tech_sharing_groups.txt",
+    "history/countries/hol - holland.txt",
+    "history/countries/pol - poland.txt",
+    "history/countries/swe - sweden.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -3910,16 +3915,18 @@ def check_mod(
                                 f"[sp-complexity-guard] {sprel} ({proj_node.key}): invalid complexity '{cval}'; must match sp_complexity.<level>"
                             )
 
-    # 8g-3. [scientist-traits-parity]: every trait used in DHGE_v250_scientists.txt must exist in mod/common/scientist_traits/*.txt
-    sci_fp = mod_dir / "common" / "characters" / "DHGE_v250_scientists.txt"
-    if sci_fp.is_file():
-        defined_sci_traits: set[str] = set()
-        sci_trait_dir = mod_dir / "common" / "scientist_traits"
-        if sci_trait_dir.is_dir():
-            for stfp in sorted(sci_trait_dir.glob("*.txt")):
-                for stn in parse_file(stfp):
-                    if stn.key and isinstance(stn.value, list):
-                        defined_sci_traits.add(stn.key)
+    # 8g-3. [scientist-traits-parity]: every trait used in scientist character files must exist in mod/common/scientist_traits/*.txt
+    sci_trait_dir = mod_dir / "common" / "scientist_traits"
+    defined_sci_traits: set[str] = set()
+    if sci_trait_dir.is_dir():
+        for stfp in sorted(sci_trait_dir.glob("*.txt")):
+            for stn in parse_file(stfp):
+                if stn.key and isinstance(stn.value, list):
+                    defined_sci_traits.add(stn.key)
+    for sci_fn in ("DHGE_v250_scientists.txt", "DHGE_v460_scientists_naval_land.txt"):
+        sci_fp = mod_dir / "common" / "characters" / sci_fn
+        if not sci_fp.is_file():
+            continue
         for root_n in parse_file(sci_fp):
             if root_n.key != "characters" or not isinstance(root_n.value, list):
                 continue
@@ -3934,7 +3941,7 @@ def check_mod(
                             tok = tn.key if tn.op is None and tn.key else None
                             if tok and tok not in defined_sci_traits:
                                 errors.append(
-                                    f"[scientist-traits-parity] common/characters/DHGE_v250_scientists.txt ({char_n.key}): "
+                                    f"[scientist-traits-parity] common/characters/{sci_fn} ({char_n.key}): "
                                     f"undefined scientist trait '{tok}' (not in mod/common/scientist_traits/*.txt)"
                                 )
 

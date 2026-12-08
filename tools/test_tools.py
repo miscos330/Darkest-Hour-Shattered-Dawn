@@ -5854,10 +5854,10 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
                 existing_mod_recruits.extend(v300_recs)
 
         p35_recruits = [cid for _, _, cids in pspec.V300_BASE_COUNTRY_CHARACTERS for cid in cids]
-        self.assertEqual(len(pspec.V300_BASE_COUNTRY_CHARACTERS), 9)
+        self.assertEqual(len(pspec.V300_BASE_COUNTRY_CHARACTERS), 8)
         self.assertEqual(len(new_tag_recruits), 80)
-        self.assertEqual(len(existing_mod_recruits), 19)
-        self.assertEqual(len(p35_recruits), 13)
+        self.assertEqual(len(existing_mod_recruits), 20)
+        self.assertEqual(len(p35_recruits), 12)
         self.assertEqual(set(new_tag_recruits) | set(existing_mod_recruits) | set(p35_recruits), set(defined))
         self.assertEqual(len(new_tag_recruits) + len(existing_mod_recruits) + len(p35_recruits), 112)
 
@@ -9466,6 +9466,142 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         for spr in ban_sprites:
             self.assertIn(f"picture = {spr}", cat_blob)
             self.assertIn(spr, credits_txt)
+
+    def test_v460_sprint2_air_scientists_laws(self):
+        import json as _json
+        import re as _re
+        from pathlib import Path as _Path
+
+        repo = _Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        dh_lua = (mod / "common/defines/01_DH.lua").read_text(encoding="utf-8")
+        self.assertIn("ANTI_AIR_PLANE_DAMAGE_FACTOR = 0.55", dh_lua)
+
+        combat_lua = (mod / "common/defines/DHGE_combat_defines.lua").read_text(encoding="utf-8")
+        for sym in (
+            "LAND_AIR_COMBAT_MAX_PLANES_PER_ENEMY_WIDTH = 2",
+            "LAND_AIR_COMBAT_ORG_DAMAGE_MODIFIER = 0.026",
+            "ENEMY_AIR_SUPERIORITY_IMPACT = -0.25",
+            "DISRUPTION_FACTOR = 6.5",
+            "ESCORT_FACTOR = 3.0",
+            "ANTI_AIR_PLANE_DAMAGE_CHANCE = 0.06",
+            "AA_INDUSTRY_AIR_DAMAGE_FACTOR = -0.08",
+            "DETECT_CHANCE_FROM_NIGHT = -0.40",
+            "CAS_NIGHT_ATTACK_FACTOR = 0.15",
+            "AIR_SUPPLY_CONVERSION_SCALE = 0.05",
+            "MAX_MONTHLY_MASTERY_GAIN = 28.0",
+            "TRAINING_MASTERY_GAIN_FACTOR = 0.06",
+            "MASTERY_BANK_MAX = 300.0",
+        ):
+            self.assertIn(sym, combat_lua)
+
+        fighters = (mod / "common/units/equipment/AIR_Fighters.txt").read_text(encoding="utf-8")
+        self.assertIn("Fighter_equipment_1945", fighters)
+        self.assertIn("air_range = 1300", fighters)
+        for rel_val, fuel_val in (("0.72", "0.34"), ("0.82", "0.38"), ("0.88", "0.42")):
+            self.assertIn(f"reliability = {rel_val}", fighters)
+            self.assertIn(f"fuel_consumption = {fuel_val}", fighters)
+
+        electronics = (mod / "common/technologies/Electronics.txt").read_text(encoding="utf-8")
+        self.assertIn("Air_Radar_Application", electronics)
+        self.assertIn("air_night_penalty = -0.14", electronics)
+        self.assertIn("air_night_penalty = -0.10", electronics)
+
+        tq_ideas = (mod / "common/ideas/DHGE_v460_training_quality.txt").read_text(encoding="utf-8")
+        for t in ("t1", "t2", "t3", "t4"):
+            self.assertIn(f"DHGE_air_navy_quality_{t}", tq_ideas)
+        self.assertIn("air_accidents_factor = -0.20", tq_ideas)
+        self.assertIn("air_accidents_factor = 0.25", tq_ideas)
+
+        tq_oa = (mod / "common/on_actions/DHGE_v460_training_quality_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("on_startup", tq_oa)
+        self.assertIn("on_monthly", tq_oa)
+        self.assertIn("DH_Country_Optimised", tq_oa)
+        self.assertNotIn("on_daily", _re.sub(r"#[^\n]*", "", tq_oa))
+
+        sc_fp = mod / "common/state_category/state_category.txt"
+        self.assertFalse(sc_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        sc_txt = sc_fp.read_text(encoding="utf-8")
+        self.assertIn("air_base = 2", sc_txt)
+        self.assertIn("naval_base = 3", sc_txt)
+        self.assertIn("naval_base = 6", sc_txt)
+        self.assertIn("air_base = 4", sc_txt)
+
+        v250_sci = (mod / "common/characters/DHGE_v250_scientists.txt").read_text(encoding="utf-8")
+        kt_match = _re.search(r"DHGE_sci_GER_Kurt_Tank\s*=\s*\{.*?\n\t\}", v250_sci, _re.S)
+        self.assertIsNotNone(kt_match)
+        self.assertNotIn("specialization_naval", kt_match.group(0))
+
+        traits_txt = (mod / "common/scientist_traits/DHGE_scientist_traits.txt").read_text(encoding="utf-8")
+        for tr in (
+            "scientist_trait_bright",
+            "scientist_trait_resourceful",
+            "scientist_trait_bombs_expert",
+            "scientist_trait_guidance_systems_expert",
+            "scientist_trait_schrodingers_trait",
+        ):
+            self.assertIn(f"{tr} =", traits_txt)
+
+        s2_sci_txt = (mod / "common/characters/DHGE_v460_scientists_naval_land.txt").read_text(encoding="utf-8")
+        s2_ids = _re.findall(r"^\t(DHGE_sci_[A-Za-z0-9_]+)\s*=", s2_sci_txt, _re.M)
+        v250_ids = set(_re.findall(r"^\t(DHGE_sci_[A-Za-z0-9_]+)\s*=", v250_sci, _re.M))
+        self.assertEqual(len(s2_ids), 24)
+        self.assertEqual(len(set(s2_ids)), 24)
+        self.assertEqual(set(s2_ids) & v250_ids, set())
+        self.assertEqual(len(_re.findall(r"\bspecialization_naval\s*=", s2_sci_txt)), 14)
+        self.assertEqual(len(_re.findall(r"\bspecialization_land\s*=", s2_sci_txt)), 10)
+        defined_traits = set(_re.findall(r"^(scientist_trait_[A-Za-z0-9_]+)\s*=", traits_txt, _re.M))
+        for tr_blk in _re.findall(r"\btraits\s*=\s*\{([^}]*)\}", s2_sci_txt):
+            for tok in tr_blk.split():
+                self.assertIn(tok, defined_traits)
+
+        hist_blob = "\n".join(
+            p.read_text(encoding="utf-8", errors="ignore")
+            for p in (mod / "history/countries").glob("*.txt")
+        )
+        for sid in s2_ids:
+            self.assertIn(f"recruit_character = {sid}", hist_blob)
+
+        occ_txt = (mod / "common/occupation_laws/occupation_laws.txt").read_text(encoding="utf-8")
+        occ_laws = _re.findall(r"^([A-Za-z0-9_]+)\s*=\s*\{", occ_txt, _re.M)
+        dhge_occ = [x for x in occ_laws if x.startswith("DHGE_occ_")]
+        self.assertEqual(len(occ_laws), 22)
+        self.assertEqual(len(dhge_occ), 10)
+        dhge_occ_tail = occ_txt[occ_txt.index("DHGE_occ_provisional_protectorate"):]
+        for ai_blk in _re.findall(r"\tai_will_do\s*=\s*\{(.*?)\n\}", dhge_occ_tail, _re.S):
+            stripped = _re.sub(r"FROM\s*=\s*\{[^}]*\}", "", ai_blk, flags=_re.S)
+            self.assertNotIn("has_government", stripped)
+            self.assertNotIn("has_war", stripped)
+
+        ts_00 = (mod / "common/technology_sharing/00_tech_sharing_groups.txt").read_text(encoding="utf-8")
+        ts_s2 = (mod / "common/technology_sharing/DHGE_v460_tech_sharing_groups.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^technology_sharing_group\s*=", ts_00, _re.M)), 10)
+        self.assertEqual(len(_re.findall(r"^technology_sharing_group\s*=", ts_s2, _re.M)), 25)
+
+        en_fp = mod / "localisation/english/DHGE_v460_sprint2_l_english.yml"
+        cn_fp = mod / "localisation/simp_chinese/DHGE_v460_sprint2_l_simp_chinese.yml"
+        self.assertTrue(en_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        en_keys = _re.findall(r"^ ([A-Za-z0-9_]+):0 ", en_fp.read_text(encoding="utf-8-sig"), _re.M)
+        cn_keys = _re.findall(r"^ ([A-Za-z0-9_]+):0 ", cn_fp.read_text(encoding="utf-8-sig"), _re.M)
+        self.assertEqual(len(en_keys), 116)
+        self.assertEqual(en_keys, cn_keys)
+
+        check_mod_txt = (repo / "tools/check_mod.py").read_text(encoding="utf-8")
+        receipts = _json.loads((repo / "baseline/override_receipts.json").read_text(encoding="utf-8"))["overrides"]
+        for rel in (
+            "common/state_category/state_category.txt",
+            "common/technology_sharing/00_tech_sharing_groups.txt",
+            "history/countries/HOL - Holland.txt",
+            "history/countries/POL - Poland.txt",
+            "history/countries/SWE - Sweden.txt",
+        ):
+            fp = mod / rel
+            self.assertTrue(fp.is_file(), f"Missing promoted file {rel}")
+            self.assertFalse(fp.read_bytes().startswith(b"\xef\xbb\xbf"), f"Unexpected BOM in {rel}")
+            self.assertIn(rel.lower(), check_mod_txt)
+            self.assertEqual(receipts[rel]["status"], "promoted_from_sa_v460_s2")
 
 
 if __name__ == "__main__":

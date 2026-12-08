@@ -1,0 +1,103 @@
+# Darkest Hour: Shattered Dawn (v4.6.0-s2) — 4-Tier Automatic Air & Naval Training Quality Effects
+# Called from on_startup and singleton 25-day mutex on_monthly (never on_daily, never DH_Country_Optimised).
+
+DHGE_v460_update_training_quality_effect = {
+	set_temp_variable = { DHGE_tq_score = 50 }
+
+	# Recruit training cycle law contribution
+	if = {
+		limit = { has_idea = DHGE_law_training_minimal }
+		add_to_temp_variable = { DHGE_tq_score = -30 }
+	}
+	else_if = {
+		limit = { has_idea = DHGE_law_training_thorough }
+		add_to_temp_variable = { DHGE_tq_score = 15 }
+	}
+	else_if = {
+		limit = { has_idea = DHGE_law_training_elite }
+		add_to_temp_variable = { DHGE_tq_score = 28 }
+	}
+
+	# Fuel stock / training sortie capacity contribution
+	if = {
+		limit = { fuel_ratio < 0.25 }
+		add_to_temp_variable = { DHGE_tq_score = -22 }
+	}
+	else_if = {
+		limit = { fuel_ratio < 0.50 }
+		add_to_temp_variable = { DHGE_tq_score = -10 }
+	}
+	else_if = {
+		limit = { fuel_ratio > 0.80 }
+		add_to_temp_variable = { DHGE_tq_score = 8 }
+	}
+
+	# Wartime deep conscription & rushed replacement crews
+	if = {
+		limit = {
+			has_war = yes
+			OR = {
+				has_idea = law_service_by_requirement
+				has_idea = law_all_adults_serve
+				has_idea = law_scraping_the_barrel
+			}
+		}
+		add_to_temp_variable = { DHGE_tq_score = -12 }
+	}
+
+	# Homeland emergency disruption
+	if = {
+		limit = { surrender_progress > 0.25 }
+		add_to_temp_variable = { DHGE_tq_score = -15 }
+	}
+
+	# Apply target tier cleanly (remove stale tiers only on transition)
+	# t1 = Elite (>= 75), t2 = Thorough (55..74), t3 = Standard/Strained (30..54), t4 = Emergency (< 30)
+	if = {
+		limit = { check_variable = { DHGE_tq_score < 30 } }
+		if = {
+			limit = { NOT = { has_idea = DHGE_air_navy_quality_t4 } }
+			remove_ideas = {
+				DHGE_air_navy_quality_t1
+				DHGE_air_navy_quality_t2
+				DHGE_air_navy_quality_t3
+			}
+			add_ideas = DHGE_air_navy_quality_t4
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_tq_score < 55 } }
+		if = {
+			limit = { NOT = { has_idea = DHGE_air_navy_quality_t3 } }
+			remove_ideas = {
+				DHGE_air_navy_quality_t1
+				DHGE_air_navy_quality_t2
+				DHGE_air_navy_quality_t4
+			}
+			add_ideas = DHGE_air_navy_quality_t3
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_tq_score < 75 } }
+		if = {
+			limit = { NOT = { has_idea = DHGE_air_navy_quality_t2 } }
+			remove_ideas = {
+				DHGE_air_navy_quality_t1
+				DHGE_air_navy_quality_t3
+				DHGE_air_navy_quality_t4
+			}
+			add_ideas = DHGE_air_navy_quality_t2
+		}
+	}
+	else = {
+		if = {
+			limit = { NOT = { has_idea = DHGE_air_navy_quality_t1 } }
+			remove_ideas = {
+				DHGE_air_navy_quality_t2
+				DHGE_air_navy_quality_t3
+				DHGE_air_navy_quality_t4
+			}
+			add_ideas = DHGE_air_navy_quality_t1
+		}
+	}
+}

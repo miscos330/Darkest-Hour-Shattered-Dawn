@@ -946,13 +946,7 @@ V300_BASE_COUNTRY_CHARACTERS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "DHGE_v300_COG_Patrice_Lumumba",
         ),
     ),
-    (
-        "history/countries/POL - Poland.txt",
-        "recruit_character = DHGE_v250_POL_Stanislaw_Ujejski",
-        (
-            "DHGE_v300_POL_Wladyslaw_Gomulka",
-        ),
-    ),
+    # (POL - Poland.txt promoted to mod/ in v4.6.0-s2 with DHGE_v300_POL_Wladyslaw_Gomulka baked in)
     (
         "history/countries/YUG - Yugoslavia.txt",
         "recruit_character = DHGE_sci_YUG_Pavle_Savic",
