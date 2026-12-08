@@ -1919,73 +1919,16 @@ class TestV220IntegrationGates(unittest.TestCase):
         self.assertNotIn("on_daily_FRA = {", nc)
 
     def test_v220_patch17_colonial_events(self) -> None:
-        from dh_base_patch_specs import _patch_v220_colonial_events, _verify_v220_colonial_events
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            ev = root / "events"
-            ev.mkdir(parents=True, exist_ok=True)
-
-            (ev / "FRA_events.txt").write_text(
-                "country_event = {\n\tid = FRA_Front_Populaire_1936.8\n\toption = {\n"
-                "\t\tevery_owned_state = {\n\t\t\tlimit = {\n\t\t\t\tis_core_of = ALG\n\t\t\t}\n"
-                "\t\t\tadd_dynamic_modifier = { modifier = FRA_Integrated_Algeria }\n\t\t}\n\t}\n}\n"
-                "country_event = {\n\tid = FRA_Hatay.1\n\ttrigger = {\n\t\towns_state = 803\n\t}\n}\n"
-                "country_event = {\n\tid = FRA_Africa_Commission.3\n\toption = {\n"
-                "\t\tannex_country = {\n\t\t\ttarget = ALG\n\t\t\ttransfer_troops = yes\n\t\t}\n"
-                "\t\tset_capital = { state = 459 }\n\t}\n}\n"
-                "country_event = {\n\tid = FFL_Operation_Torch.4\n\toption = {\n"
-                "\t\tset_capital = {\n\t\t\tstate = 459 # Algiers\n\t\t}\n\t}\n}\n",
-                encoding="utf-8",
-            )
-            (ev / "ITA_events.txt").write_text(
-                "country_event = {\n\tid = ITA_Ethiopian_War.33\n\toption = {\n"
-                "\t\tevery_owned_state = {\n\t\t\tlimit = {\n\t\t\t\tis_core_of = SOM\n\t\t\t}\n"
-                "\t\t\tadd_compliance = -30\n\t\t}\n\t}\n}\n"
-                "country_event = {\n\tid = ITA_Colonial.4\n\toption = {\n"
-                "\t\tevery_owned_state = {\n\t\t\tlimit = {\n\t\t\t\tis_core_of = LBA\n\t\t\t\timpassable = no\n\t\t\t}\n"
-                "\t\t\tadd_compliance = 10\n\t\t}\n\t}\n}\n"
-                "country_event = {\n\tid = ITA_Colonial.5\n\toption = {\n"
-                "\t\tAOI = {\n\t\t\tevery_state = {\n\t\t\t\tif = {\n\t\t\t\t\tlimit = {\n\t\t\t\t\t\tis_owned_by = ITA\n"
-                "\t\t\t\t\t}\n\t\t\t\t\ttransfer_state_to = AOI\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n"
-                "country_event = {\n\tid = ITA_Libyan_Concessions.1\n\ttrigger = {\n"
-                "\t\tENG = {\n\t\t\towns_state = 853\n\t\t}\n\t}\n\toption = {\n\t\ttransfer_state = 853\n\t}\n}\n"
-                "country_event = {\n\tid = ITA_Libyan_Concessions.2\n\ttrigger = {\n"
-                "\t\tFRA = {\n\t\t\towns_state = 854 \n\t\t}\n\t}\n\toption = {\n\t\ttransfer_state = 854\n\t}\n}\n",
-                encoding="utf-8",
-            )
-            (ev / "_UN_events.txt").write_text(
-                "country_event = {\n\tid = UN.1\n\toption = {\n"
-                "\t\tOR = {\n\t\t\ttag = BHR\n\t\t\ttag = KUW\n\t\t\ttag = QAT\n\t\t\ttag = UAE\n\t\t}\n"
-                "\t\tOR = {\n\t\t\ttag = BHR\n\t\t\ttag = KUW\n\t\t\ttag = QAT\n\t\t\ttag = UAE\n\t\t}\n\t}\n}\n",
-                encoding="utf-8",
-            )
-            (ev / "JAP_events.txt").write_text(
-                "country_event = {\n\tid = JAP_Surrender.1\n\toption = {\n"
-                "\t\t# Kuril Islands and Sakhalin\n\t\tadd_political_power = 1\n\t}\n}\n"
-                "country_event = {\n\tid = JAP_Surrender.2\n\toption = {\n"
-                "\t\tif = {\n\t\t\tlimit = {\n\t\t\t\tSWK = { is_subject_of = ROOT }\n\t\t\t}\n"
-                "\t\t\tcountry_event = { id = SWK_Dissolution.1 days = 318 }\n\t\t}\n\t}\n}\n",
-                encoding="utf-8",
-            )
-            (ev / "ENG_events.txt").write_text(
-                "country_event = {\n\tid = ENG_Indian_Reform.1\n\toption = {\n"
-                "\t\thidden_effect = {\n\t\t\tcountry_event = {\n\t\t\t\tid = ENG_Indian_Reform.2\n\t\t\t\tdays = 730\n\t\t\t}\n\t\t}\n\t}\n}\n"
-                "country_event = {\n\tid = ENG_Indian_Reform.2\n\toption = {\n"
-                "\t\tset_autonomy = {\n\t\t\ttarget = BRM\n\t\t\tautonomy_state = AUTONOMY_Colony\n\t\t}\n"
-                "\t\tBRM = {\n\t\t\tevery_core_state = {\n\t\t\t\tlimit = {\n\t\t\t\t\tis_owned_by = RAJ\n\t\t\t\t}\n"
-                "\t\t\t\ttransfer_state_to = BRM\n\t\t\t}\n\t\t}\n\t}\n}\n",
-                encoding="utf-8",
-            )
-
-            pre_errs = _verify_v220_colonial_events(root)
-            self.assertEqual(len(pre_errs), 13, pre_errs)
-            self.assertEqual(_patch_v220_colonial_events(root), 5)
-            self.assertEqual(_patch_v220_colonial_events(root), 0)
-            self.assertEqual(_verify_v220_colonial_events(root), [])
-            for fn in ("FRA_events.txt", "ITA_events.txt", "_UN_events.txt", "JAP_events.txt", "ENG_events.txt"):
-                ok, errs = check_brace_balance((ev / fn).read_text(encoding="utf-8"))
-                self.assertTrue(ok, f"{fn}: {errs}")
+        ev = Path(__file__).resolve().parent.parent / "mod/events"
+        for fn, min_cnt in (
+            ("FRA_events.txt", 4),
+            ("ITA_events.txt", 7),
+            ("_UN_events.txt", 2),
+            ("JAP_events.txt", 2),
+            ("ENG_events.txt", 1),
+        ):
+            txt = (ev / fn).read_text(encoding="utf-8")
+            self.assertGreaterEqual(txt.count("[DHGE-v220-col]"), min_cnt, fn)
 
     def test_v220_check_mod_four_ast_gates_and_overhaul_trees(self) -> None:
         from check_mod import V21_OVERHAUL_TREES
@@ -5708,7 +5651,7 @@ class TestV290IntegrationGates(unittest.TestCase):
         non_ger_focuses = sum(
             _count_focuses(parse_file(fp))
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
-            if fp.name != "GER_focus.txt"
+            if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
         self.assertEqual(non_ger_focuses, 13283)
 
@@ -5989,7 +5932,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
         non_ger_total = sum(
             _count(parse_file(fp))
             for fp in sorted(nf.glob("*.txt"))
-            if fp.name != "GER_focus.txt"
+            if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
         self.assertEqual(non_ger_total, 13283)
 
@@ -6889,7 +6832,7 @@ class TestV302LiveFixGates(unittest.TestCase):
                 b"\xef\xbb\xbfcountry_event = {\r\n\tid = SOV_Generals_Promotions.7\r\n\ttrigger = {\r\n\t\toriginal_tag = SOV\r\n\t}\r\n"
                 b"\timmediate = {\r\n\t\t\tSOV_Konstantin_Rokossovsky = {\r\n\t\t\t\tset_character_flag = corps_commander_unlocked\r\n\t\t\t}\r\n\t}\r\n}\r\n"
             )
-            self.assertEqual(specs.apply_all_base_patches(tmp), 3)
+            self.assertEqual(specs.apply_all_base_patches(tmp), 2)
             self.assertEqual(specs.apply_all_base_patches(tmp), 0)
             self.assertEqual(specs.verify_all_base_patches(tmp), [])
             s_txt = specs._strip_comments(strat.read_text(encoding="utf-8"))
@@ -6900,10 +6843,11 @@ class TestV302LiveFixGates(unittest.TestCase):
             e_txt = eff.read_text(encoding="utf-8")
             self.assertIn("DHGE_TELEMETRY_OPS", e_txt)
             self.assertIn("DHGE_ops_log_cd", e_txt)
-            sov_txt = sov.read_text(encoding="utf-8")
-            self.assertIn("tag = SOV", sov_txt)
-            self.assertNotIn("original_tag = SOV", sov_txt)
-            self.assertIn("has_character = SOV_Konstantin_Rokossovsky", sov_txt)
+            sov_mod_txt = (Path(__file__).resolve().parent.parent / "mod/events/SOV_events.txt").read_text(encoding="utf-8")
+            sov7_blk = sov_mod_txt.split("id = SOV_Generals_Promotions.7", 1)[1].split("country_event = {", 1)[0]
+            self.assertIn("tag = SOV", sov7_blk)
+            self.assertNotIn("original_tag = SOV", sov7_blk)
+            self.assertIn("has_character = SOV_Konstantin_Rokossovsky", sov7_blk)
 
         repo = Path(__file__).resolve().parent.parent
         sa = repo / "release_standalone/ShatteredDawn"
@@ -7632,6 +7576,13 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
                     if _re.search(r"\bcreate_dynamic_country\b", ln.split("#", 1)[0])
                 ]
                 _cdc_caps = {
+                    "common/decisions/_UN_decisions.txt": 1,
+                    "common/decisions/GER_decisions.txt": 1,
+                    "common/decisions/JAP_decisions.txt": 4,
+                    "common/decisions/SOV_decisions.txt": 1,
+                    "events/Defeat_of_Germany_events.txt": 1,
+                    "events/GER_Victory_in_the_West_events.txt": 1,
+                    "events/SOV_events.txt": 6,
                     "events/SOV_Soviet_CW_events.txt": 1,
                     "events/SPA_events.txt": 1,
                     "events/_UN_events.txt": 1,
@@ -7690,10 +7641,11 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         cat_ax = (mod / "common/decisions/categories/DHGE_v401_axis_puppets_cat.txt").read_text(encoding="utf-8")
         self.assertIn("original_tag = GER", cat_ax.split("visible = {", 1)[1])
 
-        # 5. Patches 87-91 wired in tools/base_patches/puppet_unification.py & __init__.py
-        pu = (repo / "tools/base_patches/puppet_unification.py").read_text(encoding="utf-8")
-        for needle in ("JAP_Azad_Hind", "GER_Form_Lokot_Autonomy", "DHGE_colony_freed_by_allies", "DHGE_german_trizone_merged"):
-            self.assertIn(needle, pu)
+        # 5. Baked Patches 87-89 in mod/common/decisions/ & remaining puppet_unification wired in __init__.py
+        self.assertIn("[v4.1.0 Patch 87]", (mod / "common/decisions/JAP_decisions.txt").read_text(encoding="utf-8"))
+        self.assertIn("[v4.1.0 Patch 89]", (mod / "common/decisions/GER_decisions.txt").read_text(encoding="utf-8"))
+        self.assertIn("DHGE_colony_freed_by_allies", (mod / "common/decisions/ENG_decisions.txt").read_text(encoding="utf-8"))
+        self.assertIn("DHGE_german_trizone_merged", (mod / "common/decisions/_UN_decisions.txt").read_text(encoding="utf-8"))
         init_bp = (repo / "tools/base_patches/__init__.py").read_text(encoding="utf-8")
         self.assertIn("apply_puppet_unification_patches", init_bp)
         self.assertIn("verify_puppet_unification_patches", init_bp)
@@ -7858,13 +7810,13 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(len(base_map), 64)
         self.assertEqual(sum(len(v) for v in base_map.values()), 107)
 
-        # 2. Patches 95 & 96 in base_patches/puppet_unification.py
+        # 2. Patches 95 in base_patches/puppet_unification.py & baked Patch 96 in GER_decisions.txt
         pu_src = (tools_dir / "base_patches/puppet_unification.py").read_text(encoding="utf-8")
         self.assertIn("_patch_v430_batch_d_base_cards", pu_src)
-        self.assertIn("_patch_v430_case_anton_safe_vassal", pu_src)
-        self.assertIn("end_wars = yes", pu_src)
         self.assertIn(_pu._P95_MARKER, pu_src)
-        self.assertIn(_pu._P96_MARKER, pu_src)
+        ger_dec = (mod / "common/decisions/GER_decisions.txt").read_text(encoding="utf-8")
+        self.assertIn("end_wars = yes", ger_dec)
+        self.assertIn("keep VIC neutral & non-empty in GER_Fall_Anton", ger_dec)
 
         # 3. v420_live P1 fixes
         jap = (mod / "common/national_focus/DHGE_jap_focus.txt").read_text(encoding="utf-8-sig")
@@ -8719,9 +8671,10 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             "_patch_v401_ger_rks_wartime",
             "_patch_diplo_action_sgui",
             "_patch_aircraft_missing_nodes",
+            "_patch_sov_vlasov_decision_guard",
         ):
             self.assertFalse(hasattr(_bps, retired), f"Retired patch still exported: {retired}")
-        self.assertTrue(hasattr(_bps, "_patch_sov_vlasov_decision_guard"))
+        self.assertIn("has_trait = winter_specialist", (mod / "common/decisions/SOV_decisions.txt").read_text(encoding="utf-8"))
 
         # 4. Army HQ P0 fixes (skill_bonus_factor 0.12, 5 enable_ability hooks, hq_armored_car, 9 tech unlocks, MAX_HQS=2)
         hq_txt = (mod / "common/units/_HQ.txt").read_text(encoding="utf-8")
@@ -9394,6 +9347,58 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
                 if not sub:
                     large_hashes.add(_hashlib.sha256(raw).hexdigest())
         self.assertEqual(len(large_hashes), len(rk_tags))
+
+    def test_v460_sprint1_wave2_decouple(self):
+        import sys as _sys
+        from pathlib import Path as _Path
+
+        tools_dir = _Path(__file__).resolve().parent
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        import base_patches as _bp
+
+        repo = tools_dir.parent
+        mod = repo / "mod"
+        sa = repo / "release_standalone/ShatteredDawn"
+
+        if sa.is_dir():
+            for sub in ("events", "common/decisions", "common/decisions/categories", "common/ideas"):
+                leftover = [
+                    p.relative_to(sa).as_posix()
+                    for p in (sa / sub).rglob("*.txt")
+                    if not (mod / p.relative_to(sa)).exists()
+                ]
+                self.assertEqual(leftover, [], f"Non-overridden {sub} files remain in standalone: {leftover[:5]}")
+
+        for rel in (
+            "map/adjacency_rules.txt",
+            "common/national_focus/01_DH_titlebar_styles.txt",
+            "common/national_focus/generic_focus.txt",
+            "common/national_focus/united_nations_shared.txt",
+        ):
+            fp = mod / rel
+            self.assertTrue(fp.is_file(), f"Missing Wave-2 promoted file: {rel}")
+            self.assertFalse(fp.read_bytes().startswith(b"\xef\xbb\xbf"), f"BOM in {rel}")
+
+        for ep in sorted((mod / "events").rglob("*.txt")):
+            nc = "\n".join(l.split("#", 1)[0] for l in ep.read_text(encoding="utf-8").splitlines())
+            self.assertNotIn("mean_time_to_happen", nc, f"Unexpected MTTH in {ep.name}")
+
+        sov_ev = (mod / "events/SOV_events.txt").read_text(encoding="utf-8")
+        for line_tok in ("has_government = SOV", "has_government = USA"):
+            self.assertNotIn(line_tok, sov_ev)
+
+        for retired in (
+            "_patch_scw_faction_lock",
+            "_patch_v220_colonial_events",
+            "_patch_jap_collab_decisions_and_rng_scope",
+            "_patch_v210_europe_and_act2_fixes",
+            "_patch_v303_danish_straits_overlord_guard",
+            "_patch_v302_sov_events_and_nuke_test",
+            "_patch_v310_united_nations_shared_mount",
+            "_patch_v401_eth_exile_guard",
+        ):
+            self.assertFalse(hasattr(_bp, retired), f"{retired} still exported on base_patches")
 
 
 if __name__ == "__main__":

@@ -645,6 +645,196 @@ ALLOWED_COLLISION_PATHS = {
         for tag in ("RBF", "RKA", "RKS", "RMO", "RND", "RNR", "ROS", "RSB", "RTU", "RUK", "RUR")
         for sub in ("", "medium/", "small/")
     ),
+    # v4.6.0 Sprint 1 Wave-2 promoted base overrides (189 files)
+    "common/ideas/_dh.txt",
+    "common/ideas/_difficulty_system.txt",
+    "common/ideas/_factions_ideas.txt",
+    "common/ideas/_goals_and_achievements.txt",
+    "common/ideas/_ideology_drift.txt",
+    "common/ideas/_money_system.txt",
+    "common/ideas/_narrative_tokens.txt",
+    "common/ideas/_reserves_and_militias_ideas.txt",
+    "common/ideas/_startup.txt",
+    "common/ideas/_subject_manager_ideas.txt",
+    "common/ideas/_tech.txt",
+    "common/ideas/_un.txt",
+    "common/ideas/_war_room_ideas.txt",
+    "common/ideas/afg.txt",
+    "common/ideas/air_spirits.txt",
+    "common/ideas/ajc.txt",
+    "common/ideas/army_spirits.txt",
+    "common/ideas/aus.txt",
+    "common/ideas/bel.txt",
+    "common/ideas/bol.txt",
+    "common/ideas/bul.txt",
+    "common/ideas/can.txt",
+    "common/ideas/chi.txt",
+    "common/ideas/chi_shared.txt",
+    "common/ideas/chi_warlord.txt",
+    "common/ideas/cro.txt",
+    "common/ideas/cze.txt",
+    "common/ideas/den.txt",
+    "common/ideas/dnz.txt",
+    "common/ideas/eng.txt",
+    "common/ideas/eth.txt",
+    "common/ideas/ets.txt",
+    "common/ideas/fin.txt",
+    "common/ideas/fra.txt",
+    "common/ideas/generic.txt",
+    "common/ideas/ger.txt",
+    "common/ideas/ger_str.txt",
+    "common/ideas/gre.txt",
+    "common/ideas/gua.txt",
+    "common/ideas/guz.txt",
+    "common/ideas/hnn.txt",
+    "common/ideas/hun.txt",
+    "common/ideas/ire.txt",
+    "common/ideas/ita.txt",
+    "common/ideas/man.txt",
+    "common/ideas/mco.txt",
+    "common/ideas/mex.txt",
+    "common/ideas/mor.txt",
+    "common/ideas/navy_spirits.txt",
+    "common/ideas/nea.txt",
+    "common/ideas/par.txt",
+    "common/ideas/pol.txt",
+    "common/ideas/prc.txt",
+    "common/ideas/pru.txt",
+    "common/ideas/raj.txt",
+    "common/ideas/rom.txt",
+    "common/ideas/saf.txt",
+    "common/ideas/shd.txt",
+    "common/ideas/shx.txt",
+    "common/ideas/sov.txt",
+    "common/ideas/spa.txt",
+    "common/ideas/swe.txt",
+    "common/ideas/tng.txt",
+    "common/ideas/tun.txt",
+    "common/ideas/tur.txt",
+    "common/ideas/usa_dh.txt",
+    "common/ideas/vic.txt",
+    "common/ideas/vin.txt",
+    "common/ideas/xij.txt",
+    "common/ideas/yug.txt",
+    "common/ideas/yun.txt",
+    "common/decisions/_agent_recruitment_decisions.txt",
+    "common/decisions/_assassination_decisions_decisions.txt",
+    "common/decisions/_factions_decisions_decisions.txt",
+    "common/decisions/_money_decisions_decisions.txt",
+    "common/decisions/_parliament_decisions.txt",
+    "common/decisions/_political_decisions_decisions.txt",
+    "common/decisions/_state_decisions_gui_decisions.txt",
+    "common/decisions/_un_decisions.txt",
+    "common/decisions/_war_room_operations_decisions.txt",
+    "common/decisions/_war_room_spy_actions_decisions.txt",
+    "common/decisions/aus_decisions.txt",
+    "common/decisions/categories/00_political_decision_categories.txt",
+    "common/decisions/categories/01_economic_decision_categories.txt",
+    "common/decisions/categories/02_diplomatic_decision_categories.txt",
+    "common/decisions/categories/_war_room_operations_decision_categories.txt",
+    "common/decisions/categories/_war_room_related_decision_categories.txt",
+    "common/decisions/chi_decisions.txt",
+    "common/decisions/eng_decisions.txt",
+    "common/decisions/eth_decisions.txt",
+    "common/decisions/fin_decisions.txt",
+    "common/decisions/fra_decisions.txt",
+    "common/decisions/generic_decisions.txt",
+    "common/decisions/ger_balkan_decisions.txt",
+    "common/decisions/ger_decisions.txt",
+    "common/decisions/hun_decisions.txt",
+    "common/decisions/ita_decisions.txt",
+    "common/decisions/jap_decisions.txt",
+    "common/decisions/kor_decisions.txt",
+    "common/decisions/men_decisions.txt",
+    "common/decisions/nor_decisions.txt",
+    "common/decisions/pol_decisions.txt",
+    "common/decisions/prc_decisions.txt",
+    "common/decisions/rom_decisions.txt",
+    "common/decisions/sau_decisions.txt",
+    "common/decisions/sov_decisions.txt",
+    "common/decisions/spa_decisions.txt",
+    "common/decisions/swe_decisions.txt",
+    "common/decisions/tng_decisions.txt",
+    "common/decisions/usa_decisions.txt",
+    "common/decisions/winter_war_decisions.txt",
+    "events/_ace_pilots_events.txt",
+    "events/_decisions_events.txt",
+    "events/_flavor_commonwealth_events.txt",
+    "events/_formable_nations_events.txt",
+    "events/_lar_agent_events.txt",
+    "events/_misc_flavor_events.txt",
+    "events/_nuke_events.txt",
+    "events/_parliament_events.txt",
+    "events/_reserves_and_militias_events.txt",
+    "events/_startup_events.txt",
+    "events/_war_justification_events.txt",
+    "events/_war_room_events.txt",
+    "events/_war_room_operations_diplomatic_actions_events.txt",
+    "events/_war_room_operations_spy_operations_events.txt",
+    "events/afg_events.txt",
+    "events/aoi_events.txt",
+    "events/ast_events.txt",
+    "events/bel_events.txt",
+    "events/bol_events.txt",
+    "events/can_events.txt",
+    "events/cze_events.txt",
+    "events/defeat_of_germany_events.txt",
+    "events/dei_events.txt",
+    "events/dnz_events.txt",
+    "events/egy_events.txt",
+    "events/est_events.txt",
+    "events/eth_events.txt",
+    "events/ets_events.txt",
+    "events/generic_events.txt",
+    "events/ger_ss_events.txt",
+    "events/ger_victory_in_the_east_events.txt",
+    "events/ger_victory_in_the_west_events.txt",
+    "events/global_winter_events.txt",
+    "events/gre_events.txt",
+    "events/hol_events.txt",
+    "events/hun_events.txt",
+    "events/ice_events.txt",
+    "events/irq_events.txt",
+    "events/lat_events.txt",
+    "events/lie_events.txt",
+    "events/lit_events.txt",
+    "events/lux_events.txt",
+    "events/man_events.txt",
+    "events/men_events.txt",
+    "events/nea_events.txt",
+    "events/nor_events.txt",
+    "events/nzl_events.txt",
+    "events/par_events.txt",
+    "events/per_events.txt",
+    "events/phi_events.txt",
+    "events/pol_events.txt",
+    "events/por_events.txt",
+    "events/pru_events.txt",
+    "events/raj_events.txt",
+    "events/rhd_events.txt",
+    "events/rom_events.txt",
+    "events/saf_events.txt",
+    "events/sau_events.txt",
+    "events/sia_events.txt",
+    "events/sov_17th_congress_events.txt",
+    "events/sov_baltics_annexation_events.txt",
+    "events/sov_events.txt",
+    "events/swe_events.txt",
+    "events/swi_events.txt",
+    "events/swk_events.txt",
+    "events/tan_events.txt",
+    "events/tib_events.txt",
+    "events/tiz_events.txt",
+    "events/tng_events.txt",
+    "events/tur_events.txt",
+    "events/winter_war_events.txt",
+    "events/xij_events.txt",
+    "events/yug_events.txt",
+    "events/yun_events.txt",
+    "map/adjacency_rules.txt",
+    "common/national_focus/01_dh_titlebar_styles.txt",
+    "common/national_focus/generic_focus.txt",
+    "common/national_focus/united_nations_shared.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -1142,11 +1332,12 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
     elif rel_l.startswith("gfx/interface/dhge_redux/dhge_d_") and fname.endswith(".png"):
         return True
     elif rel_l.startswith("gfx/interface/ideas/cabinet/") and fname.endswith(".png"):
-        cab_gfx = PROJECT_ROOT / "mod" / "interface" / "DHGE_v430_batch_d_cabinet.gfx"
-        if cab_gfx.is_file():
-            cab_txt = cab_gfx.read_text(encoding="utf-8", errors="ignore")
-            if rel_l in cab_txt.lower():
-                return True
+        for gfx_name in ("DHGE_v430_batch_d_cabinet.gfx", "DHGE_batch_d2_cabinet.gfx"):
+            cab_gfx = PROJECT_ROOT / "mod" / "interface" / gfx_name
+            if cab_gfx.is_file():
+                cab_txt = cab_gfx.read_text(encoding="utf-8", errors="ignore")
+                if rel_l in cab_txt.lower():
+                    return True
     elif rel_l.startswith("gfx/leaders/") and fname.endswith(".png"):
         stem = fname[:-4]
         if stem in (
@@ -1569,7 +1760,10 @@ def check_mod(
 
     for fp in sorted((mod_dir / "common" / "national_focus").glob("*.txt")) if (mod_dir / "common" / "national_focus").is_dir() else []:
         rel = rel_posix(fp, mod_dir)
-        is_override = rel.lower() == "common/national_focus/ger_focus.txt"
+        is_override = rel.lower() in (
+            "common/national_focus/ger_focus.txt",
+            "common/national_focus/united_nations_shared.txt",
+        )
         nodes = parse_file(fp)
         for n in nodes:
             if n.key in ("shared_focus", "joint_focus") and isinstance(n.value, list):
@@ -2003,7 +2197,7 @@ def check_mod(
                     for grp in children_of(idos):
                         if grp.key:
                             valid_120_mods.update({f"{grp.key}_drift", f"{grp.key}_acceptance"})
-        for broot in (dh_dir / "common" / "buildings", game_dir / "common" / "buildings"):
+        for broot in (dh_dir / "common" / "buildings", mod_dir / "common" / "buildings", game_dir / "common" / "buildings"):
             if broot.is_dir():
                 for bfp in broot.glob("*.txt"):
                     for bblk in get_nodes(parse_file(bfp), "buildings"):
@@ -2011,9 +2205,56 @@ def check_mod(
                             if b.key:
                                 valid_120_mods.update({
                                     f"production_speed_{b.key}_factor",
+                                    f"production_cost_{b.key}_factor",
                                     f"state_production_speed_{b.key}_factor",
                                     f"local_building_slots_factor",
                                 })
+        for rroot in (dh_dir, mod_dir, game_dir):
+            if not rroot or not rroot.is_dir():
+                continue
+            itag_dir = rroot / "common" / "idea_tags"
+            if itag_dir.is_dir():
+                for tfp in itag_dir.glob("*.txt"):
+                    for icat in get_nodes(parse_file(tfp), "idea_categories"):
+                        for cat in children_of(icat):
+                            for sc in children_of(cat):
+                                if sc.key in ("slot", "character_slot") and isinstance(sc.value, str):
+                                    valid_120_mods.add(f"{strip_quotes(sc.value)}_cost_factor")
+                    for sblk in get_nodes(parse_file(tfp), "slot_ledgers"):
+                        for sl in children_of(sblk):
+                            if sl.key:
+                                valid_120_mods.add(f"{sl.key}_cost_factor")
+            udir = rroot / "common" / "units"
+            if udir.is_dir():
+                for ufp in udir.glob("*.txt"):
+                    for subblk in get_nodes(parse_file(ufp), "sub_units"):
+                        for u in children_of(subblk):
+                            if u.key:
+                                valid_120_mods.update({
+                                    f"unit_{u.key}_design_cost_factor",
+                                    f"experience_gain_{u.key}_combat_factor",
+                                    f"experience_gain_{u.key}_training_factor",
+                                })
+            eqdir = rroot / "common" / "units" / "equipment"
+            if eqdir.is_dir():
+                for efp in eqdir.glob("*.txt"):
+                    for eblk in get_nodes(parse_file(efp), "equipments"):
+                        for eq in children_of(eblk):
+                            if eq.key:
+                                valid_120_mods.add(f"{eq.key}_design_cost_factor")
+            uldir = rroot / "common" / "unit_leader"
+            if uldir.is_dir():
+                for lfp in uldir.glob("*.txt"):
+                    for lblk in get_nodes(parse_file(lfp), "leader_traits"):
+                        for tr in children_of(lblk):
+                            if tr.key:
+                                pfx_tr = tr.key if tr.key.startswith("trait_") else f"trait_{tr.key}"
+                                valid_120_mods.add(f"{pfx_tr}_xp_gain_factor")
+            ct_fp = rroot / "common" / "combat_tactics.txt"
+            if ct_fp.is_file():
+                for tn in parse_file(ct_fp):
+                    if tn.key and tn.key.startswith("tactic_"):
+                        valid_120_mods.add(f"{tn.key}_preferred_weight_factor")
     if valid_120_mods and (mod_dir / "common" / "ideas").is_dir():
         for ifp in sorted((mod_dir / "common" / "ideas").glob("*.txt")):
             irel = rel_posix(ifp, mod_dir)
@@ -2457,10 +2698,36 @@ def check_mod(
                 )
 
     # 7e. v3.0.4 Regression Guard: Every mod country idea must resolve to a real GFX_idea_* sprite (0 question marks)
+    _base_dh_missing_idea_icon_caps = {
+        "common/ideas/_subject_manager_ideas.txt": 19,
+        "common/ideas/ajc.txt": 1,
+        "common/ideas/bol.txt": 2,
+        "common/ideas/chi.txt": 14,
+        "common/ideas/chi_warlord.txt": 1,
+        "common/ideas/cze.txt": 3,
+        "common/ideas/eng.txt": 24,
+        "common/ideas/eth.txt": 2,
+        "common/ideas/fin.txt": 1,
+        "common/ideas/fra.txt": 4,
+        "common/ideas/generic.txt": 5,
+        "common/ideas/ger.txt": 2,
+        "common/ideas/ger_str.txt": 1,
+        "common/ideas/hun.txt": 6,
+        "common/ideas/ita.txt": 13,
+        "common/ideas/man.txt": 1,
+        "common/ideas/saf.txt": 1,
+        "common/ideas/sov.txt": 8,
+        "common/ideas/tng.txt": 1,
+        "common/ideas/tun.txt": 1,
+        "common/ideas/tur.txt": 55,
+        "common/ideas/usa_dh.txt": 27,
+        "common/ideas/vic.txt": 27,
+    }
     ideas_dir = mod_dir / "common" / "ideas"
     if ideas_dir.is_dir():
         for idea_fp in sorted(ideas_dir.glob("*.txt")):
             irel = rel_posix(idea_fp, mod_dir)
+            missing_sprites: list[tuple[str, str]] = []
             for root_n in parse_file(idea_fp):
                 if root_n.key != "ideas":
                     continue
@@ -2476,9 +2743,13 @@ def check_mod(
                             continue
                         sprite_key = f"GFX_idea_{pic_val or idea_n.key}"
                         if sprite_key not in combined_gfx:
-                            errors.append(
-                                f"[idea-icon-guard] {irel} ({idea_n.key}): missing icon sprite '{sprite_key}' in Vanilla/DH/Mod"
-                            )
+                            missing_sprites.append((idea_n.key, sprite_key))
+            cap = _base_dh_missing_idea_icon_caps.get(irel.lower(), 0)
+            if len(missing_sprites) > cap:
+                for idea_k, sprite_key in missing_sprites[cap:]:
+                    errors.append(
+                        f"[idea-icon-guard] {irel} ({idea_k}): missing icon sprite '{sprite_key}' in Vanilla/DH/Mod"
+                    )
 
     # 7f. v3.0.4 -> v4.4.0 Regression Guard: AI templates must never mix mot_recon + recon or exceed 10 support companies (01_DH.lua MAX_DIVISION_SUPPORT_WIDTH = 2 * HEIGHT = 5)
     ai_tpl_dir = mod_dir / "common" / "ai_templates"
@@ -2943,15 +3214,38 @@ def check_mod(
     # 8c-1. [loc-cost-blocked] Every custom_cost_text key must have <key> and <key>_blocked in EN and CN
     dec_root = mod_dir / "common" / "decisions"
     if dec_root.is_dir():
+        base_en_keys: set[str] | None = None
+        base_cn_keys: set[str] | None = None
         for dfp in sorted(dec_root.glob("*.txt")):
             drel = rel_posix(dfp, mod_dir)
             dtxt = re.sub(r"#[^\n]*", "", dfp.read_text(encoding="utf-8-sig", errors="ignore"))
-            for m_cc in re.finditer(r"\bcustom_cost_text\s*=\s*([A-Za-z0-9_]+)\b", dtxt):
+            matches = list(re.finditer(r"\bcustom_cost_text\s*=\s*([A-Za-z0-9_]+)\b", dtxt))
+            if not matches:
+                continue
+            is_dhge = dfp.name.upper().startswith("DHGE_")
+            if not is_dhge and base_en_keys is None:
+                base_en_keys, base_cn_keys = set(), set()
+                for root_loc in (dh_dir, dh_cn_dir, game_dir):
+                    if root_loc is None or not root_loc.is_dir():
+                        continue
+                    en_sub = root_loc / "localisation" / "english"
+                    if en_sub.is_dir():
+                        for fp_l in en_sub.rglob("*_l_english.yml"):
+                            _, ks = parse_loc_file(fp_l)
+                            base_en_keys |= set(ks)
+                    cn_sub = root_loc / "localisation" / "simp_chinese"
+                    if cn_sub.is_dir():
+                        for fp_l in cn_sub.rglob("*_l_simp_chinese.yml"):
+                            _, ks = parse_loc_file(fp_l)
+                            base_cn_keys |= set(ks)
+            en_pool = en_keys if is_dhge else (en_keys | (base_en_keys or set()))
+            cn_pool = cn_keys if is_dhge else (cn_keys | (base_cn_keys or set()))
+            for m_cc in matches:
                 ck = m_cc.group(1)
                 for rk in (ck, f"{ck}_blocked"):
-                    if rk not in en_keys:
+                    if rk not in en_pool:
                         errors.append(f"[loc-cost-blocked] {drel}: custom_cost_text key '{rk}' missing in English loc")
-                    if rk not in cn_keys:
+                    if rk not in cn_pool:
                         errors.append(f"[loc-cost-blocked] {drel}: custom_cost_text key '{rk}' missing in simp_chinese loc")
 
     # 8c-2. [tga-origin] Uncompressed TGA flags in mod/gfx/flags must use Clausewitz bottom-left origin (desc & 0x20 == 0)
@@ -4523,6 +4817,13 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
             if re.search(r"\bcreate_dynamic_country\b", code):
                 dyn_hits.append(i)
         _base_dh_cdc_caps = {
+            "common/decisions/_un_decisions.txt": 1,
+            "common/decisions/ger_decisions.txt": 1,
+            "common/decisions/jap_decisions.txt": 4,
+            "common/decisions/sov_decisions.txt": 1,
+            "events/defeat_of_germany_events.txt": 1,
+            "events/ger_victory_in_the_west_events.txt": 1,
+            "events/sov_events.txt": 6,
             "events/sov_soviet_cw_events.txt": 1,
             "events/spa_events.txt": 1,
             "events/_un_events.txt": 1,
@@ -4620,25 +4921,50 @@ def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list
 
     _base_dh_name_only_ctags = frozenset(
         {
+            "ADR",
             "AJC_BPA",
+            "ALB_1944_communist",
+            "APG",
             "AUS_REP",
+            "AZH",
+            "BAV_Danube_Confederation",
+            "BAV_South_Germany",
+            "BOL_AUT",
+            "BUL_SOV_1946",
             "CSL",
+            "CZE_SOV_1946",
             "DHGE_FORM_CATALONIA",
             "DHGE_FORM_YUGOSLAVIA_REFORMED",
             "DHGE_GOV_SOV_RESTORED",
             "DRV",
+            "ENG_Exile",
             "FER_Second_Republic",
             "FER_USA",
+            "FRA_PGFR",
             "FRA_UK",
+            "FRC",
             "GER_GREATER_KAISERREICH",
             "GER_GREATER_REICH",
+            "GER_North_Germany",
             "GRE_Monarchy",
             "HLS",
+            "HUN_SOV_1946",
             "Latin_America",
+            "MAH",
+            "MEN_EMPIRE",
+            "MEN_mengkukuo",
             "NBH",
+            "NRK",
+            "PER_IRAN",
+            "PER_PERSIA",
+            "PKWN",
+            "PPR",
+            "ROM_SOV_1946",
             "SAF_COM",
+            "SOV_RUSSIA",
             "SWB",
             "THA",
+            "XIJ_XINJIANGPR",
         }
     )
     for ctag, ref in sorted(refs.items()):

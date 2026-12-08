@@ -1,0 +1,7260 @@
+#########################################################################
+#  Preserving the NUC (or not)
+#########################################################################
+factions_decision_category = {
+	##########################
+	# Promote Cabinet Unity
+	##########################
+	JAP_Promote_Cabinet_Unity = {
+		icon = generic_political_discourse
+		visible = {
+			has_completed_focus = JAP_Preserve_the_NUC
+		}
+		cost = 20
+		days_remove = 30
+		days_re_enable = 60
+		modifier = {
+			weekly_faction_25_influence = 0.05
+		}
+		remove_effect = {
+			set_temp_variable = { party_id = 4 }
+			set_temp_variable = { support_to_add = 0.05 }
+			JAP_change_party_support = yes
+			set_temp_variable = { party_id = 6 }
+			set_temp_variable = { support_to_add = 0.05 }
+			JAP_change_party_support = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	#########################
+	# Government Broadcasts
+	#########################
+	JAP_Government_Broadcasts = {
+		icon = hol_radio_oranje
+		visible = {
+			has_completed_focus = JAP_Preserve_the_NUC
+		}
+		cost = 20
+		days_remove = 30
+		days_re_enable = 30
+		modifier = {
+			political_power_cost = 0.05
+		}
+		remove_effect = {
+			add_stability = 0.04
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 10
+				has_stability < 0.5
+			}
+			modifier = {
+				factor = 5
+				has_political_power > 50
+				has_stability < 0.5
+			}
+		}
+	}
+	#########################
+	# Expand the Police
+	#########################
+	JAP_Expand_Police = {
+		icon = generic_police_action
+		visible = {
+			has_completed_focus = JAP_Curb_the_Extreme_Right
+			NOT = {
+				OR = { has_completed_focus = JAP_Shadow_of_2_26 has_country_flag = DHGE_bf_JAP_Shadow_of_2_26 }
+			}
+		}
+		cost = 25
+		days_remove = 30
+		days_re_enable = 30
+		modifier = {
+			weekly_faction_7_influence = -0.05
+		}
+		remove_effect = {
+			add_stability = 0.05
+			set_temp_variable = { faction_id = 7 }
+			set_temp_variable = { force_change_faction_loyalty_tooltip = 1 }
+			set_temp_variable = { loyalty_to_add = -5 }
+			change_faction_loyalty = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	#########################
+	# Extremist "Migration" to Manchuria 
+	#########################
+	JAP_Extremist_Manchuria = {
+		icon = SWE_set_army_budget
+		visible = {
+			has_completed_focus = JAP_Curb_the_Extreme_Right
+		}
+		fire_only_once = yes
+		cost = 15
+		days_remove = 30
+		complete_effect = {
+			add_popularity = {
+				ideology = communist
+				popularity = -0.05
+			}
+			add_popularity = {
+				ideology = fascist
+				popularity = -0.05
+			}
+			add_stability = 0.05
+			MAN = {
+				add_stability = -0.05
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	#########################
+	# Subsidise Private Companies
+	#########################
+	JAP_Subsidise_Private_Companies = {
+		icon = generic_factory
+		visible = {
+			has_completed_focus = JAP_Preserve_the_NUC
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		days_remove = 30
+		days_re_enable = 60
+		remove_effect = {
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			set_temp_variable = { faction_id = 26 }
+			set_temp_variable = { force_change_faction_loyalty_tooltip = 1 }
+			set_temp_variable = { loyalty_to_add = 5 }
+			change_faction_loyalty = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	#########################
+	# Placate the Admirals
+	#########################
+	JAP_Placate_Admirals = {
+		icon = generic_political_address
+		visible = {
+			has_completed_focus = JAP_Crack_Down_on_Communism
+			has_country_flag = IJN_Support_NUC
+		}
+		cost = 50
+		days_remove = 30
+		days_re_enable = 30
+		complete_effect = {
+			set_temp_variable = { faction_id = 9 }
+			set_temp_variable = { force_change_faction_loyalty_tooltip = 1 }
+			set_temp_variable = { loyalty_to_add = 5 }
+			change_faction_loyalty = yes
+
+			set_temp_variable = { faction_id = 10 }
+			set_temp_variable = { force_change_faction_loyalty_tooltip = 1 }
+			set_temp_variable = { loyalty_to_add = 5 }
+			change_faction_loyalty = yes
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	JAP_Pardons_for_the_Extremists = {
+		icon = SWI_support_humanitarian_efforts
+		visible = {
+			OR = { has_completed_focus = JAP_Shadow_of_2_26 has_country_flag = DHGE_bf_JAP_Shadow_of_2_26 }
+			NOT = {
+				has_country_flag = JAP_Special_Court_Martial
+			}
+		}
+		cost = 75
+		fire_only_once = yes
+		complete_effect = {
+			effect_tooltip = {
+				add_stability = -0.05
+				set_country_flag = JAP_Extremists_Pardoned
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	JAP_The_Special_Court_Martial = {
+		icon = generic_nationalism
+		activation = {
+			always = no
+		}
+		available = {
+			has_country_flag = JAP_Extremists_Pardoned
+		}
+		days_mission_timeout = 30
+		fire_only_once = yes
+		timeout_effect = {
+			retire_character = JAP_Sadao_Araki
+			retire_character = JAP_Yoshiyuki_Kawashima
+			add_stability = 0.025
+			set_country_flag = JAP_Special_Court_Martial
+		}
+	}
+}
+#########################################################################
+# The Manchurian Lifeline
+#########################################################################
+JAP_The_Manchurian_Lifeline = {
+	##########################
+	# Appropriate Manchurian Resources
+	##########################
+	JAP_Appropriate_Manchurian_Resources = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		visible = {
+			has_war = yes
+		}
+		cost = 10
+		ai_will_do = {
+			base = 100
+		}
+		complete_effect = {
+			MAN = {
+				give_resource_rights = {
+					receiver = JAP
+					state = 328 #Jilin
+				}
+				give_resource_rights = {
+					receiver = JAP
+					state = 716 #Liaoning
+				}
+			}
+		}
+	}
+	##########################
+	# Appropriate Manchurian Funds
+	##########################
+	JAP_Appropriate_Manchurian_Funds = {
+		icon = GFX_decision_hol_attract_foreign_investors
+		fire_only_once = no
+		days_remove = 30
+		days_re_enable = 330
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_Appropriate_Manchurian_Funds_tt_1
+				check_expr = { value = JAP.manchurian_budget greater_than = 0 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = JAP_Appropriate_Manchurian_Funds_tt_2
+				check_expr = { value = MAN.money greater_than = JAP.manchurian_budget }
+			}
+		}
+		cost = 50
+		ai_will_do = {
+			base = 0
+		}
+		remove_effect = {
+			set_temp_variable = { manchurian_budget_temp = JAP.manchurian_budget }
+			set_temp_variable = {
+				money_to_gain = {
+					value = manchurian_budget_temp
+					divide = 2
+				}
+			}
+			add_money_with_tooltip_effect = yes
+			MAN = {
+				set_temp_variable = {
+					money_to_gain = {
+						value = manchurian_budget_temp
+						divide = -2
+					}
+				}
+				add_money_with_tooltip_effect = yes
+			}
+			set_variable = { JAP.manchurian_budget = 0 }
+		}
+	}
+	##########################
+	# Meet Japanese Businessmen
+	##########################
+	JAP_Meet_Japanese_Businessmen = {
+		icon = GFX_decision_hol_exchange_intelligence_data
+		fire_only_once = no
+		days_remove = 30
+		days_re_enable = 90
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 60 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		modifier = {
+			production_speed_buildings_factor = -0.03
+		}
+		ai_will_do = {
+			base = 0
+		}
+		remove_effect = {
+			set_temp_variable = { money_to_invest = 60 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+	}
+	##########################
+	# Directly Invest into Manchuria
+	##########################
+	JAP_Directly_Invest_into_Manchuria = {
+		icon = GFX_decision_generic_welfare
+		fire_only_once = no
+		days_remove = 30
+		days_re_enable = 30
+		cost = 0
+		ai_will_do = {
+			base = 0
+		}
+		complete_effect = {
+			#Invest moneys
+			country_event = {
+				id = JAP_The_Manchurian_Lifeline.1
+			}
+		}
+	}
+	##########################
+	# Advertise Manchurian Prosperity
+	##########################
+	JAP_Advertise_Manchurian_Prosperity = {
+		icon = GFX_decision_eng_propaganda_campaigns
+		fire_only_once = no
+		days_remove = 60
+		days_re_enable = 90
+		visible = {
+			OR = { has_completed_focus = JAP_Carte_Blanche_to_the_Kwantung has_completed_focus = DHGE_JAP_kwantung_eastern_maginot }
+		}
+		modifier = {
+			monthly_population = -0.01
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		ai_will_do = {
+			base = 0
+		}
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 100 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			add_stability = 0.04
+			MAN = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = PREV }
+					add_extra_state_shared_building_slots = 1
+					add_manpower = 10000
+				}
+			}
+		}
+	}
+	##########################
+	# Solict Necessary Funds
+	##########################
+	JAP_Joint_Military_Exercises = {
+		icon = GFX_decision_generic_military
+		fire_only_once = no
+		days_remove = 30
+		days_re_enable = 300
+		visible = {
+			OR = { has_completed_focus = JAP_Carte_Blanche_to_the_Kwantung has_completed_focus = DHGE_JAP_kwantung_eastern_maginot }
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 50 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		ai_will_do = {
+			base = 100
+		}
+		modifier = {
+			experience_gain_army = 0.5
+		}
+		remove_effect = {
+			JAP = {
+				army_experience = 20
+			}
+			MAN = {
+				set_temp_variable = { money_to_gain = -50 }
+				add_money_with_tooltip_effect = yes
+				army_experience = 20
+			}
+		}
+	}
+	##########################
+	# Expand Industrial Zones
+	##########################
+	JAP_Expand_Industrial_Zones = {
+		icon = GFX_decision_generic_factory
+		fire_only_once = no
+		days_remove = 60
+		days_re_enable = 60
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 200
+				set_temp_variable = { amount_of_money_to_check = 250 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Expand_Industrial_Zones_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 250 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			MAN = {
+				random_owned_state = {
+					limit = {
+						free_building_slots = {
+							building = arms_factory
+							size > 1
+							include_locked = no
+						}
+					}
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = {
+						type = arms_factory
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Expand_Industrial_Zones_Done_By_AI
+			}
+		}
+	}
+	##########################
+	# Expand Commercial Zones
+	##########################
+	JAP_Expand_Commercial_Zones = {
+		icon = gre_investment_decisions
+		fire_only_once = no
+		days_remove = 60
+		days_re_enable = 60
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 150
+				set_temp_variable = { amount_of_money_to_check = 250 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Expand_Commercial_Zones_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 250 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			MAN = {
+				random_owned_state = {
+					limit = {
+						free_building_slots = {
+							building = industrial_complex
+							size > 1
+							include_locked = no
+						}
+					}
+					add_extra_state_shared_building_slots = 1
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Expand_Commercial_Zones_Done_By_AI
+			}
+		}
+	}
+	##########################
+	# Expand Manchurain Railways
+	##########################
+	JAP_Expand_Manchurian_Infra = {
+		icon = GFX_decision_generic_construction
+		fire_only_once = no
+		days_remove = 50
+		days_re_enable = 60
+		visible = {
+			has_completed_focus = JAP_The_Nihon_Lifeline
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 25
+				set_temp_variable = { amount_of_money_to_check = 200 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Expand_Manchurian_Infra_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 200 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 200 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			MAN = {
+				random_owned_state = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Expand_Manchurian_Infra_Done_By_AI
+			}
+		}
+	}
+	JAP_Expand_South_Manchuria_Railway = {
+		icon = GFX_decision_generic_train
+		fire_only_once = yes
+		days_remove = 220
+		visible = {
+			has_completed_focus = JAP_The_Nihon_Lifeline
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 25
+				set_temp_variable = { amount_of_money_to_check = 250 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Expand_South_Manchuria_Railway_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 250 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			build_railway = {
+				level = 1
+				build_only_on_allied = yes
+				fallback = yes
+				path = { 11771 987 9781 11764 964 3783 6851 1150 15229 }
+			}
+			build_railway = {
+				level = 1
+				build_only_on_allied = yes
+				fallback = yes
+				path = { 11771 9885 3895 3839 3870 6981 }
+			}
+			build_railway = {
+				level = 1
+				build_only_on_allied = yes
+				fallback = yes
+				start_province = 11771
+				target_province = 13621
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Expand_South_Manchuria_Railway_Done_By_AI
+			}
+		}
+	}
+	JAP_Expand_Eastern_Qing_Railway = {
+		icon = GFX_decision_generic_train
+		fire_only_once = yes
+		days_remove = 220
+		visible = {
+			has_completed_focus = JAP_The_Nihon_Lifeline
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 25
+				set_temp_variable = { amount_of_money_to_check = 250 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Expand_Eastern_Qing_Railway_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 250 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			build_railway = {
+				level = 1
+				build_only_on_allied = yes
+				fallback = yes
+				start_province = 13621
+				target_province = 10433
+			}
+			build_railway = {
+				level = 1
+				build_only_on_allied = yes
+				fallback = yes
+				start_province = 10433
+				target_province = 6811
+			}
+			build_railway = {
+				level = 1
+				build_only_on_allied = yes
+				fallback = yes
+				start_province = 10433
+				target_province = 1847
+			}
+			build_railway = {
+				level = 1
+				build_only_on_allied = yes
+				fallback = yes
+				start_province = 1847
+				target_province = 7743
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Expand_Eastern_Qing_Railway_Done_By_AI
+			}
+		}
+	}
+	##########################
+	# Expand Hsinking
+	##########################
+	JAP_Expand_Hsinking = {
+		icon = GFX_decision_infiltrate_state
+		fire_only_once = yes
+		days_remove = 45
+		visible = {
+			has_completed_focus = JAP_The_Nihon_Lifeline
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 50
+				set_temp_variable = { amount_of_money_to_check = 200 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Expand_Hsinking_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 200 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 200 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			MAN = {
+				328 = {
+					add_extra_state_shared_building_slots = 1
+				}
+				add_ideas = MAN_Colonization_Rush
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Expand_Hsinking_Done_By_AI
+			}
+		}
+	}
+	##########################
+	# Distribute Monopolies to State Companies
+	##########################
+	JAP_Distribute_Monopolies_to_State_Companies = {
+		icon = GFX_decision_gre_investment_decisions
+		fire_only_once = yes
+		visible = {
+			OR = { has_completed_focus = JAP_Carte_Blanche_to_the_Kwantung has_completed_focus = DHGE_JAP_kwantung_eastern_maginot }
+		}
+		cost = 20
+		ai_will_do = {
+			base = 10
+		}
+		complete_effect = {
+			MAN = {
+				add_ideas = MAN_Distribute_Monopolies_to_State_Companies
+			}
+		}
+	}
+	##########################
+	# Form Dowa Automobiles
+	##########################
+	JAP_Dowa_Automobiles = {
+		icon = GFX_decision_generic_factory
+		fire_only_once = yes
+		days_remove = 120
+		visible = {
+			OR = { has_completed_focus = JAP_Carte_Blanche_to_the_Kwantung has_completed_focus = DHGE_JAP_kwantung_eastern_maginot }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 500
+				set_temp_variable = { amount_of_money_to_check = 450 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Dowa_Automobiles_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 450 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 450 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			1387 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = arms_factory
+					level = 2
+					instant_build = yes
+				}
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Dowa_Automobiles_Done_By_AI
+			}
+		}
+	}
+	##########################
+	# Expand Showa Steel Works
+	##########################
+	JAP_Expand_Showa_Steel_Works = {
+		icon = GFX_decision_steel
+		fire_only_once = yes
+		days_remove = 180
+		visible = {
+			OR = { has_completed_focus = JAP_Carte_Blanche_to_the_Kwantung has_completed_focus = DHGE_JAP_kwantung_eastern_maginot }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 500
+				set_temp_variable = { amount_of_money_to_check = 500 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Expand_Showa_Steel_Works_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 500 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 500 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			716 = {
+				add_resource = {
+					type = steel
+					amount = 12
+				}
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Expand_Showa_Steel_Works_Done_By_AI
+			}
+		}
+	}
+	##########################
+	# Form Manchurian Chemical Industry
+	##########################
+	JAP_Manchurian_Chemical_Industry = {
+		icon = GFX_decision_generic_factory
+		fire_only_once = yes
+		days_remove = 120
+		visible = {
+			OR = { has_completed_focus = JAP_Carte_Blanche_to_the_Kwantung has_completed_focus = DHGE_JAP_kwantung_eastern_maginot }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 500
+				set_temp_variable = { amount_of_money_to_check = 300 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Manchurian_Chemical_Industry_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 300 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 300 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			MAN = {
+				random_owned_state = {
+					limit = {
+						free_building_slots = {
+							building = industrial_complex
+							size > 1
+							include_locked = no
+						}
+					}
+					add_extra_state_shared_building_slots = 2
+					add_building_construction = {
+						type = industrial_complex
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Manchurian_Chemical_Industry_Done_By_AI
+			}
+		}
+	}
+	##########################
+	# Form Manchurian Airplanes
+	##########################
+	JAP_Manchurian_Airplanes = {
+		icon = GFX_decision_generic_merge_plant_aircraft
+		fire_only_once = yes
+		days_remove = 120
+		visible = {
+			OR = { has_completed_focus = JAP_Carte_Blanche_to_the_Kwantung has_completed_focus = DHGE_JAP_kwantung_eastern_maginot }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 500
+				set_temp_variable = { amount_of_money_to_check = 300 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = {
+					has_country_flag = JAP_Manchurian_Airplanes_Done_By_AI
+				}
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 300 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 300 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+
+			set_country_flag = JAP_Formed_Manchurian_Airplanes
+		}
+		remove_effect = {
+			919 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_country_flag = JAP_Manchurian_Airplanes_Done_By_AI
+			}
+		}
+	}
+	Expand_Manchurian_Airfields = {
+		icon = GFX_decision_generic_merge_plant_aircraft
+		fire_only_once = yes
+		days_remove = 100
+		visible = {
+			OR = { has_completed_focus = JAP_Carte_Blanche_to_the_Kwantung has_completed_focus = DHGE_JAP_kwantung_eastern_maginot }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				set_temp_variable = { amount_of_money_to_check = 350 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				has_country_flag = JAP_Formed_Manchurian_Airplanes
+			}
+		}
+		custom_cost_trigger = {
+			set_temp_variable = { amount_of_money_to_check = 350 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		custom_cost_text = decision_cost_money
+		complete_effect = {
+			set_temp_variable = { money_to_invest = 350 }
+			JAP_Invest_to_Manchuria_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			328 = {
+				add_building_construction = {
+					type = air_base
+					level = 2
+					instant_build = yes
+				}
+			}
+			1387 = {
+				add_building_construction = {
+					type = air_base
+					level = 1
+					instant_build = yes
+				}
+			}
+			919 = {
+				add_building_construction = {
+					type = air_base
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+	}
+	##########################
+	# The Five Year Plan
+	##########################
+	JAP_The_Five_Year_Plan = {
+		icon = GFX_decision_generic_factory
+		fire_only_once = yes
+		days_remove = 90
+		visible = {
+			has_completed_focus = JAP_Shadow_Behind_Throne
+		}
+		cost = 40
+		ai_will_do = {
+			base = 100
+		}
+		modifier = {
+			consumer_goods_expected_value = 0.1
+		}
+		complete_effect = {
+			MAN = {
+				add_ideas = MAN_The_Five_Year_Plan
+				add_ideas = corporatism
+			}
+		}
+	}
+}
+#########################################################################
+# Hirota's Three Principles
+#########################################################################
+JAP_Hirotas_3_Principles_category = {
+	JAP_Establish_New_Dialogue_with_China = {
+		icon = GFX_decision_hol_exchange_intelligence_data
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			
+		}
+		available = {
+
+		}
+		cost = 50
+		ai_will_do = {
+			base = 10
+		}
+		complete_effect = {
+			CHI = {
+				country_event = { id = JAP_Three_Principles_of_Hirota.2 }
+			}
+		}
+	}
+	JAP_Continue_Mediation_with_Nanjing = {
+		icon = GFX_decision_eng_trade_unions_support
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			has_country_flag = {
+				flag = JAP_China_Negotiations
+				days > 90
+			}
+		}
+		available = {
+
+		}
+		cost = 50
+		ai_will_do = {
+			base = 10
+		}
+		complete_effect = {
+			clr_country_flag = JAP_China_Negotiations
+			country_event = { id = JAP_Three_Principles_of_Hirota.17 }
+		}
+	}
+}
+#########################################################################
+# Sino Japanese War
+#########################################################################
+JAP_Sino_Japanese_War_category = {
+	##########################
+	# Pacify the Countryside
+	##########################
+	JAP_Pacify_the_Countryside = {
+		icon = GFX_decision_generic_nationalism
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			original_tag = JAP
+			has_war_with = CHI
+		}
+		available = {
+			has_war = yes
+		}
+		cost = 20
+		days_remove = 50
+		days_re_enable = 100
+		modifier = {
+			resistance_target = -0.1
+		}
+		complete_effect = {
+			add_manpower = -5000
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	##########################
+	# Raise Local Levies
+	##########################
+	JAP_Raise_Local_Levies = {
+		icon = GFX_decision_generic_military
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			original_tag = JAP
+			has_war_with = CHI
+		}
+		available = {
+			has_war = yes
+		}
+		cost = 20
+		days_re_enable = 100
+		complete_effect = {
+			add_manpower = 10000
+			add_war_support = -0.02
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	##########################
+	# Launch Rice Offensives
+	##########################
+	JAP_Launch_Rice_Offensives = {
+		icon = GFX_decision_generic_military
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			original_tag = JAP
+			has_war_with = CHI
+			date > 1940.1.1
+			has_start_date < 1940.1.1
+		}
+		available = {
+			has_war = yes
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		days_re_enable = 60
+		days_remove = 30
+		custom_cost_text = JAP_Launch_Rice_Offensives_cost
+		modifier = {
+			army_attack_factor = 0.05
+			army_speed_factor = 0.05
+			army_org_factor = -0.05
+		}
+		complete_effect = {
+			add_manpower = 10000
+			add_war_support = -0.02
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		ai_will_do = {
+			base = 0
+		}
+	}
+	##########################
+	# Sweep the Northern Plains
+	##########################
+	JAP_Seize_Beijing = {
+		activation = {
+			always = no
+		}
+		available = {
+			controls_state = 608
+		}
+		cancel_trigger = {
+			NOT = {
+				has_war_with = CHI
+			}
+		}
+		icon = mission_icon
+		days_mission_timeout = 30
+		complete_effect = {
+			
+		}
+		timeout_effect = {
+			add_war_support = -0.05
+		}
+	}
+	JAP_Push_to_Nanjing = {
+		activation = {
+			always = no
+		}
+		available = {
+			controls_state = 613
+		}
+		cancel_trigger = {
+			NOT = {
+				has_war_with = CHI
+			}
+		}
+		icon = mission_icon
+		days_mission_timeout = 180
+		complete_effect = {
+			
+		}
+		timeout_effect = {
+			add_war_support = -0.05
+		}
+	}
+	##########################
+	# Launch Canton Operation
+	##########################
+	JAP_Launch_Canton_Operation = {
+		icon = GFX_decision_generic_naval
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			original_tag = JAP
+			has_war_with = CHI
+		}
+		available = {
+			NOT = {
+				controls_state = 592
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		days_remove = 100
+		custom_cost_text = JAP_Launch_Rice_Offensives_cost
+		modifier = {
+			invasion_preparation = -1
+			naval_invasion_penalty = -0.2
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 200
+				date > 1938.4.1
+			}
+		}
+	}
+	##########################
+	# Launch Operation Ichi Go
+	##########################
+	JAP_Launch_Ichi_Go = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			original_tag = JAP
+			has_war_with = CHI
+		}
+		available = {
+			613 = {
+				is_controlled_by_ROOT_or_subject = yes
+			}
+			608 = {
+				is_controlled_by_ROOT_or_subject = yes
+			}
+			592 = {
+				is_controlled_by_ROOT_or_subject = yes
+			}
+			620 = {
+				is_controlled_by_ROOT_or_subject = yes
+			}
+		}
+		custom_cost_trigger = {
+			command_power > 49
+		}
+		custom_cost_text = decision_cost_CP_50
+		days_remove = 150
+		modifier = {
+			army_attack_factor = 0.15
+			army_speed_factor = 0.1
+			army_morale_factor = -0.3
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -50
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 200
+				date > 1944.4.1
+			}
+		}
+	}
+	###########################
+	# The Great Way Municipal Government of Shanghai
+	###########################
+	JAP_The_Great_Way_Municipal_Government_of_Shanghai = {
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		allowed = {
+			always = no # Will be added in the China update as a tag alias of the International Settlement
+		}
+		visible = {
+			NOT = {
+				GWS = {
+					is_subject_of = JAP
+				}
+			}
+			NOT = {
+				country_exists = RNG
+			}
+			controls_state = 868
+		}
+		available = {
+			NOT = {
+				country_exists = GWS
+			}
+			controls_state = 868
+		}
+		ai_will_do = {
+			base = 100
+		}
+		complete_effect = {
+			GWS = {
+				transfer_state = 868
+				add_state_core = 868
+			}
+			hidden_effect = {
+				set_autonomy = {
+					target = GWS
+					autonomous_state = AUTONOMY_Imperial_Subject
+					end_wars = no
+				}
+			}
+		}
+	}
+	##########################
+	# Establish the Provisional Government of the Republic of China
+	##########################
+	# Wang Kemin's Regime in Beijing and Hebei-Shandong region
+	JAP_Establish_the_Provisional_Government_of_ROC = {
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		allowed = { always = no } # DHGE v2.1.0 U2: superseded by static NCG event DHGE_chi_detail.20
+		visible = {
+			NOT = {
+				country_exists = PGC
+				country_exists = RNG
+			}
+			has_war_with = CHI
+		}
+		available = {
+			EHB = { is_subject_of = ROOT }
+			NOT = { country_exists = SHD }
+			custom_trigger_tooltip = {
+				tooltip = JAP_Establish_the_Provisional_Government_of_ROC_tt
+				609 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				608 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				1559 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				614 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				597 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				1034 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				743 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				1446 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				OR = {
+					date > 1937.12.14
+					CHI = { surrender_progress > 0.5 }
+				}
+			}
+		}
+		complete_effect = {
+			EHB = {
+				set_cosmetic_tag = PGC
+				set_capital = { state = 608 }
+				add_ideas = RNG_Extension_of_the_Japanese_War_Effort
+				every_state = {
+					limit = {
+						NOT = { is_core_of = PGC }
+						OR = {
+							region = 474
+							region = 143
+							region = 15
+						}
+					}
+					add_core_of = PGC
+				}
+				every_core_state = {
+					limit = {
+						is_controlled_by_ROOT_or_ally = yes
+					}
+					if = {
+						limit = {
+							OR = {
+								region = 143
+								region = 474
+							}
+							NOT = {
+								state = 825
+							}
+						}
+						transfer_state_to = PGC
+					}
+				}
+				add_country_leader_role = {
+					character = EHB_Wang_Kemin
+					promote_leader = yes
+					country_leader = {
+						ideology = despotism
+						traits = {
+							POSITION_President
+							SUBIDEOLOGY_Despotism
+						}
+					}
+				}
+			}
+			every_country = {
+				limit = {
+					is_ally_with = JAP
+					NOT = { original_tag = EHB }
+				}
+				give_military_access = EHB
+				EHB = {
+					give_military_access = PREV
+				}
+			}
+			hidden_effect = {
+				set_autonomy = {
+					target = PGC
+					autonomous_state = AUTONOMY_Imperial_Subject
+					end_wars = no
+				}
+				PGC = {
+					set_party_name = {
+						ideology = authoritarian
+						name = PGC_authoritarian_party
+						long_name = PGC_authoritarian_party_long
+					}
+					set_politics = {
+						ruling_party = authoritarian
+						elections_allowed = no
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Establish the Reformed Government of the Republic of China
+	##########################
+	# Liang Hongzhi's Regime in Nanjing
+	JAP_Establish_the_Reformed_Government_of_ROC = {
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		allowed = { always = no } # DHGE v2.1.0 U2: superseded by static NRG event DHGE_chi_detail.21 (eliminates D02 duplicate)
+		visible = {
+			NOT = {
+				any_country = {
+					has_cosmetic_tag = RGC
+				}
+				any_country = {
+					has_cosmetic_tag = RNG
+				}
+			}
+			has_war_with = CHI
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_Establish_the_Reformed_Government_of_ROC_tt
+				613 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+				868 = {
+					is_controlled_by_ROOT_or_subject = yes
+				}
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				OR = {
+					date > 1938.3.12
+					CHI = { surrender_progress > 0.5 }
+				}
+			}
+		}
+		complete_effect = {
+			set_global_flag = Established_the_Reformed_Government_of_ROC
+			create_dynamic_country = {
+				original_tag = CHI
+				set_cosmetic_tag = RGC
+				add_ideas = RNG_Extension_of_the_Japanese_War_Effort
+				every_core_state = {
+					limit = {
+						is_controlled_by = JAP
+						OR = {
+							# Historical
+							region = 143
+							region = 210
+							region = 474
+							region = 331
+							region = 471
+							# Extension
+							region = 164
+							region = 473
+							region = 321
+							region = 165
+						}
+					}
+					transfer_state_to = PREV
+				}
+				every_possible_country = {
+					limit = { has_character = CHI_Liang_Hongzhi }
+					random_character = {
+						limit = { is_character = CHI_Liang_Hongzhi }
+						set_nationality = RGC
+						add_country_leader_role = {
+							promote_leader = yes
+							country_leader = {
+								ideology = despotism
+								traits = {
+									POSITION_President
+									SUBIDEOLOGY_Despotism
+								}
+							}
+						}
+					}
+				}
+			}
+			every_country = {
+				limit = {
+					is_ally_with = JAP
+				}
+				give_military_access = RGC
+				RGC = {
+					give_military_access = PREV
+				}
+			}
+			hidden_effect = {
+				set_autonomy = {
+					target = RGC
+					autonomous_state = AUTONOMY_Imperial_Subject
+					end_wars = no
+				}
+				RGC = {
+					set_capital = { state = 613 }
+					set_party_name = {
+						ideology = authoritarian
+						name = RGC_authoritarian_party
+						long_name = RGC_authoritarian_party_long
+					}
+					inherit_technology = CHI
+					set_politics = {
+						ruling_party = authoritarian
+						elections_allowed = no
+					}
+					division_template = {
+						name = "Xigéma dānwèi"
+						regiments = {
+							militia = { x = 0 y = 0 }
+							militia = { x = 0 y = 1 }
+							militia = { x = 0 y = 2 }
+							militia = { x = 0 y = 3 }
+							militia = { x = 1 y = 0 }
+							militia = { x = 1 y = 1 }
+							militia = { x = 1 y = 2 }
+							militia = { x = 1 y = 3 }
+						}
+					}
+					random_owned_controlled_state = {
+						create_unit = {
+							division = "name = \"1. Xigéma dānwèi\" division_template = \"Xigéma dānwèi\" start_equipment_factor = 1.0 start_experience_factor = 0.2"
+							owner = RGC
+						}
+						create_unit = {
+							division = "name = \"2. Xigéma dānwèi\" division_template = \"Xigéma dānwèi\" start_equipment_factor = 1.0 start_experience_factor = 0.2"
+							owner = RGC
+						}
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Establish the Reorganized Government of the Republic of China
+	##########################
+	# Wang Jingwei's regime in Beijing and Nanjing
+	JAP_Establish_the_Reorganized_Government_of_ROC = {
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		allowed = { always = no } # DHGE v2.1.0 U2: superseded by static WJW event DHGE_chi_detail.22
+		visible = {
+			any_country = {
+				exists = yes
+				has_cosmetic_tag = RGC
+				is_subject_of = JAP
+			}
+			any_country = {
+				exists = yes
+				has_cosmetic_tag = PGC
+				is_subject_of = JAP
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 200
+				OR = {
+					date > 1940.3.30
+					has_government = fascist
+					CHI = { surrender_progress > 0.6 }
+					NOT = { has_war_with = CHI }
+				}
+			}
+		}
+		complete_effect = {
+			set_global_flag = Established_the_Reorganized_Government_of_ROC
+			RGC = { # Reformed Government used as basis
+				set_cosmetic_tag = RNG # Changes to the Reorganized Government
+				annex_country = {
+					target = PGC # Annexed the Provisional Government
+					transfer_troops = yes
+				}
+				puppet = MEN # Mengjiang transfered to the RNG
+				set_party_name = {
+					ideology = fascist
+					name = RNG_fascist_party
+					long_name = RNG_fascist_party_long
+				}
+			}
+			every_country = {
+				limit = {
+					is_ally_with = JAP
+					NOT = { tag = RNG }
+				}
+				give_military_access = RNG
+				RNG = {
+					give_military_access = PREV
+				}
+			}
+			hidden_effect = {
+				news_event = {
+					id = SJW_RNG.1
+					hours = 6
+				}
+				KMT = {
+					random_character = {
+						limit = { is_character = CHI_Wang_Jingwei }
+						set_nationality = RNG
+						add_country_leader_role = {
+							promote_leader = yes
+							country_leader = {
+								ideology = fascism
+								traits = {
+									POSITION_President
+									SUBIDEOLOGY_Fascism
+								}
+							}
+						}
+					}
+					random_character = {
+						limit = { is_character = CHI_Chen_Gongbo }
+						set_nationality = RNG
+					}
+					random_character = {
+						limit = { is_character = CHI_Zhou_Fohai }
+						set_nationality = RNG
+					}
+				}
+				if = {
+					limit = {
+						has_global_flag = SJW_Japanese_Victory
+					}
+					set_autonomy = {
+						target = RNG
+						autonomous_state = AUTONOMY_Imperial_Associate
+						end_wars = no
+					}
+				}
+				if = {
+					limit = {
+						country_exists = RNG
+					}
+					RNG = {
+						if = {
+							limit = {
+								has_character = CHI_Zhou_Fohai
+							}
+							activate_advisor = CHI_Zhou_Fohai_Deputy
+						}
+						set_politics = {
+							ruling_party = fascist
+							elections_allowed = no
+						}
+						add_popularity = {
+							ideology = fascist
+							popularity = 0.5
+						}
+					}
+				}
+				PGC = {
+					every_core_state = {
+						remove_core_of = PGC
+					}
+				}
+			}
+		}
+	}
+}
+JAP_Soviet_Japanese_Border_Clashes_category = {
+	##########################
+	# Connect with Anti-Bolshevik Agents
+	##########################
+	JAP_Connect_with_Anti_Bolshevik_Agents = {
+		icon = GFX_decision_generic_political_discourse
+		fire_only_once = no
+		visible = {
+			original_tag = JAP
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = JAP_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = {
+					any_incident_going_on = yes
+				}
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 15
+		complete_effect = {
+			set_country_flag = JAP_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+			random_list = {
+				60 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.1
+						days = 1
+					}
+				}
+				30 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.2
+						days = 1
+					}
+				}
+				10 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.3
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Launch Limited Assault
+	##########################
+	JAP_Launch_Limited_Assault = {
+		icon = GFX_decision_infiltrate_state
+		fire_only_once = no
+		visible = {
+			original_tag = JAP
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = JAP_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = {
+					any_incident_going_on = yes
+				}
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 15
+		complete_effect = {
+			set_country_flag = JAP_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+			random_list = {
+				50 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.4
+						days = 1
+					}
+				}
+				30 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.5
+						days = 1
+					}
+				}
+				20 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.6
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Enlist Manchurian Aid
+	##########################
+	JAP_Enlist_Manchurian_Aid = {
+		icon = GFX_decision_hol_exchange_intelligence_data
+		fire_only_once = no
+		visible = {
+			original_tag = JAP
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = JAP_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = {
+					any_incident_going_on = yes
+				}
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 15
+		complete_effect = {
+			set_country_flag = JAP_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+			random_list = {
+				50 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.7
+						days = 1
+					}
+				}
+				40 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.8
+						days = 1
+					}
+				}
+				10 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.9
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Utilize Heavy Weaponry
+	##########################
+	JAP_Utilize_Heavy_Weaponry = {
+		icon = GFX_decision_generic_ignite_civil_war
+		fire_only_once = no
+		visible = {
+			original_tag = JAP
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = JAP_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = {
+					any_incident_going_on = yes
+				}
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 15
+		complete_effect = {
+			set_country_flag = JAP_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+			random_list = {
+				60 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.10
+						days = 1
+					}
+				}
+				25 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.11
+						days = 1
+					}
+				}
+				15 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.12
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Support Anti-Japanese Bandits
+	##########################
+	SOV_Support_Anti_Japanese_Bandits = {
+		icon = GFX_decision_revolt
+		fire_only_once = no
+		visible = {
+			original_tag = SOV
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = SOV_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = {
+					any_incident_going_on = yes
+				}
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 15
+		complete_effect = {
+			set_country_flag = SOV_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+			random_list = {
+				60 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.13
+						days = 1
+					}
+				}
+				30 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.14
+						days = 1
+					}
+				}
+				10 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.15
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Launch Limited Assault
+	##########################
+	SOV_Launch_Limited_Assault = {
+		icon = GFX_decision_infiltrate_state
+		fire_only_once = no
+		visible = {
+			original_tag = SOV
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = SOV_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = {
+					any_incident_going_on = yes
+				}
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 15
+		complete_effect = {
+			set_country_flag = SOV_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+			random_list = {
+				50 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.16
+						days = 1
+					}
+				}
+				30 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.17
+						days = 1
+					}
+				}
+				20 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.18
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Enlist Mongolian Aid
+	##########################
+	SOV_Enlist_Mongolian_Aid = {
+		icon = GFX_decision_hol_exchange_intelligence_data
+		fire_only_once = no
+		visible = {
+			original_tag = SOV
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = SOV_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = {
+					any_incident_going_on = yes
+				}
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 15
+		complete_effect = {
+			set_country_flag = SOV_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+			random_list = {
+				50 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.19
+						days = 1
+					}
+				}
+				40 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.20
+						days = 1
+					}
+				}
+				10 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.21
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Bring in the Tanks
+	##########################
+	SOV_Bring_in_the_Tanks = {
+		icon = GFX_decision_generic_tank
+		fire_only_once = no
+		visible = {
+			original_tag = SOV
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = SOV_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			hidden_trigger = {
+				NOT = {
+					any_incident_going_on = yes
+				}
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 15
+		complete_effect = {
+			set_country_flag = SOV_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+			random_list = {
+				60 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.22
+						days = 1
+					}
+				}
+				25 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.23
+						days = 1
+					}
+				}
+				15 = {
+					country_event = {
+						id = JAP_SOV_Decisions_Events.24
+						days = 1
+					}
+				}
+			}
+		}
+	}
+	##########################
+	# Call the IJA
+	##########################
+	JAP_Call_the_IJA = {
+		icon = GFX_decision_generic_army_support
+		fire_only_once = yes
+		visible = {
+			original_tag = JAP
+			has_global_flag = JAP_SOV_Kanchazu_Incident
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = JAP_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			NOT = {
+				has_global_flag = JAP_SOV_Kanchazu_Incident
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		days_remove = 20
+		complete_effect = {
+			set_country_flag = JAP_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+			country_event = {
+				id = JAP_SOV_Unique_Decisions_Events.1
+				days = 1
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	##########################
+	# Send in Gunboats
+	##########################
+	SOV_Send_in_Gunboats = {
+		icon = GFX_decision_generic_naval
+		fire_only_once = yes
+		visible = {
+			original_tag = SOV
+			has_global_flag = JAP_SOV_Kanchazu_Incident
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = SOV_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			NOT = {
+				has_global_flag = JAP_SOV_Kanchazu_Incident
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		days_remove = 20
+		complete_effect = {
+			set_country_flag = SOV_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+			country_event = {
+				id = JAP_SOV_Unique_Decisions_Events.2
+				days = 1
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	##########################
+	# Deploy an Armoured Train
+	##########################
+	JAP_Deploy_an_Armoured_Train = {
+		fire_only_once = yes
+		visible = {
+			original_tag = JAP
+			has_global_flag = JAP_SOV_Khasan_Incident
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = JAP_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			NOT = {
+				has_global_flag = JAP_SOV_Khasan_Incident
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		days_remove = 20
+		complete_effect = {
+			set_country_flag = JAP_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+			country_event = {
+				id = JAP_SOV_Unique_Decisions_Events.3
+				days = 1
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	##########################
+	# Launch the Bomber Squadron
+	##########################
+	SOV_Launch_the_Bomber_Squadron = {
+		icon = GFX_decision_generic_air
+		fire_only_once = yes
+		visible = {
+			original_tag = SOV
+			has_global_flag = JAP_SOV_Khasan_Incident
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = SOV_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			NOT = {
+				has_global_flag = JAP_SOV_Khasan_Incident
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		days_remove = 20
+		complete_effect = {
+			set_country_flag = SOV_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+			country_event = {
+				id = JAP_SOV_Unique_Decisions_Events.4
+				days = 1
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	##########################
+	# Strike Soviet Air Bases
+	##########################
+	JAP_Strike_Soviet_Air_Bases = {
+		icon = GFX_decision_generic_ignite_civil_war
+		fire_only_once = yes
+		visible = {
+			original_tag = JAP
+			has_global_flag = JAP_SOV_Khalkhin_Gol_Incident
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = JAP_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			NOT = {
+				has_global_flag = JAP_SOV_Khalkhin_Gol_Incident
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		days_remove = 20
+		complete_effect = {
+			set_country_flag = JAP_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+			country_event = {
+				id = JAP_SOV_Unique_Decisions_Events.5
+				days = 1
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	##########################
+	# Assign Zhukov to Command the 1st Soviet-Mongolian Army Group
+	##########################
+	SOV_Assign_Zhukov_to_Command = {
+		icon = GFX_decision_generic_army_support
+		fire_only_once = yes
+		visible = {
+			original_tag = SOV
+			has_global_flag = JAP_SOV_Khalkhin_Gol_Incident
+		}
+		available = {
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = SOV_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			NOT = {
+				has_global_flag = JAP_SOV_Khalkhin_Gol_Incident
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		days_remove = 20
+		complete_effect = {
+			set_country_flag = SOV_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+			country_event = {
+				id = JAP_SOV_Unique_Decisions_Events.6
+				days = 1
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	##########################
+	# Build Pontoon Bridges
+	##########################
+	JAP_Build_Pontoon_Bridges = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		visible = {
+			original_tag = JAP
+			has_global_flag = JAP_SOV_Heihe_Incident
+		}
+		available = {
+			has_tech = Pontoon_Bridges
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = JAP_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			NOT = {
+				has_global_flag = JAP_SOV_Heihe_Incident
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		days_remove = 20
+		complete_effect = {
+			set_country_flag = JAP_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Border_Decision_Active
+			country_event = {
+				id = JAP_SOV_Unique_Decisions_Events.7
+				days = 1
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	##########################
+	# Fortify Blagoveschensk
+	##########################
+	SOV_Fortify_Blagoveschensk = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		visible = {
+			original_tag = SOV
+			has_global_flag = JAP_SOV_Heihe_Incident
+		}
+		available = {
+			has_tech = Blockhouses
+			NOT = {
+				custom_trigger_tooltip = {
+					tooltip = JAP_SOV_BORDER_DECISION_ACTIVE_TT
+					has_country_flag = SOV_Border_Decision_Active
+				}
+			}
+		}
+		cancel_trigger = {
+			NOT = {
+				has_global_flag = JAP_SOV_Heihe_Incident
+			}
+		}
+		custom_cost_trigger = {
+			NOT = {
+				command_power < 10
+			}
+		}
+		custom_cost_text = JAP_SOV_Border_Clashes
+		days_remove = 20
+		complete_effect = {
+			set_country_flag = SOV_Border_Decision_Active
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		cancel_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+		}
+		remove_effect = {
+			clr_country_flag = SOV_Border_Decision_Active
+			country_event = {
+				id = JAP_SOV_Unique_Decisions_Events.8
+				days = 1
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	JAP_SOV_Fighting_Draws_to_a_Close = {
+		icon = GFX_decision_SWI_consolidate_council_power
+		fire_only_once = no
+		allowed = {
+			OR = {
+				original_tag = JAP
+				original_tag = SOV
+			}
+		}
+		available = {
+			always = no
+		}
+		visible = {
+			NOT = {
+				has_global_flag = JAP_SOV_Heihe_Incident
+			}
+		}
+		activation = {
+			OR = {
+				has_global_flag = JAP_SOV_Tauran_Incident
+				has_global_flag = JAP_SOV_Kanchazu_Incident
+				has_global_flag = JAP_SOV_Khasan_Incident
+				has_global_flag = JAP_SOV_Khalkhin_Gol_Incident
+			}
+			NOT = {
+				has_global_flag = JAP_SOV_Heihe_Incident
+			}
+		}
+		selectable_mission = no
+		days_mission_timeout = 90
+		is_good = yes
+		timeout_effect = {
+			hidden_effect = {
+				if = {
+					limit = {
+						has_global_flag = JAP_SOV_Tauran_Incident
+					}
+					if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 36 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.3
+								days = 1
+							}							# Total Defeat
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.7
+								days = 1
+							}							# Total Victory
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 45 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.4
+								days = 1
+							}							# Close Defeat
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.6
+								days = 1
+							}							# Pyrrhic Victory
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 56 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.5
+								days = 1
+							}							#Stalemate
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.5
+								days = 1
+							}							#Stalemate
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 65 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.6
+								days = 1
+							}							# Pyrrhic Victory
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.4
+								days = 1
+							}							# Close Defeat
+						}
+					}
+					else = {
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.7
+								days = 1
+							}							# Total Victory
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Tauran_Incident.3
+								days = 1
+							}							# Total Defeat
+						}
+					}
+					clr_global_flag = JAP_SOV_Tauran_Incident
+				}
+				else_if = {
+					limit = {
+						has_global_flag = JAP_SOV_Kanchazu_Incident
+					}
+					if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 36 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.4
+								days = 1
+							}							# Total Defeat
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.8
+								days = 1
+							}							# Total Victory
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 45 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.5
+								days = 1
+							}							# Close Defeat
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.7
+								days = 1
+							}							# Pyrrhic Victory
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 56 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.6
+								days = 1
+							}							#Stalemate
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.6
+								days = 1
+							}							#Stalemate
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 65 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.7
+								days = 1
+							}							# Pyrrhic Victory
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.5
+								days = 1
+							}							# Close Defeat
+						}
+					}
+					else = {
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.8
+								days = 1
+							}							# Total Victory
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Kanchazu_Incident.4
+								days = 1
+							}							# Total Defeat
+						}
+					}
+					clr_global_flag = JAP_SOV_Kanchazu_Incident
+				}
+				else_if = {
+					limit = {
+						has_global_flag = JAP_SOV_Khasan_Incident
+					}
+					if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 36 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.3
+								days = 1
+							}							# Total Defeat
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.7
+								days = 1
+							}							# Total Victory
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 45 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.4
+								days = 1
+							}							# Close Defeat
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.6
+								days = 1
+							}							# Pyrrhic Victory
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 56 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.5
+								days = 1
+							}							#Stalemate
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.5
+								days = 1
+							}							#Stalemate
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 65 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.6
+								days = 1
+							}							# Pyrrhic Victory
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.4
+								days = 1
+							}							# Close Defeat
+						}
+					}
+					else = {
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.7
+								days = 1
+							}							# Total Victory
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khasan_Incident.3
+								days = 1
+							}							# Total Defeat
+						}
+					}
+					clr_global_flag = JAP_SOV_Khasan_Incident
+				}
+				else_if = {
+					limit = {
+						has_global_flag = JAP_SOV_Khalkhin_Gol_Incident
+					}
+					if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 36 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.3
+								days = 1
+							}							# Total Defeat
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.7
+								days = 1
+							}							# Total Victory
+						}
+						every_country = {
+							news_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.8
+								days = 2
+							}
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 45 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.4
+								days = 1
+							}							# Close Defeat
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.6
+								days = 1
+							}							# Pyrrhic Victory
+						}
+						every_country = {
+							news_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.8
+								days = 2
+							}
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 56 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.5
+								days = 1
+							}							#Stalemate
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.5
+								days = 1
+							}							#Stalemate
+						}
+						every_country = {
+							news_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.9
+								days = 2
+							}
+						}
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = global.border_clashes_bop less_than = 65 }
+						}
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.6
+								days = 1
+							}							# Pyrrhic Victory
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.4
+								days = 1
+							}							# Close Defeat
+						}
+						every_country = {
+							news_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.10
+								days = 2
+							}
+						}
+					}
+					else = {
+						if = {
+							limit = {
+								original_tag = SOV
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.7
+								days = 1
+							}							# Total Victory
+						}
+						else_if = {
+							limit = {
+								original_tag = JAP
+							}
+							country_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.3
+								days = 1
+							}							# Total Defeat
+						}
+						every_country = {
+							news_event = {
+								id = JAP_SOV_Khalkhin_Gol_Incident.10
+								days = 2
+							}
+						}
+					}
+					clr_global_flag = JAP_SOV_Khalkhin_Gol_Incident
+				}
+			}
+		}
+	}
+	JAP_SOV_Fighting_Draws_to_a_Close_2 = {
+		icon = generic_economy
+		fire_only_once = no
+		allowed = {
+			OR = {
+				original_tag = JAP
+				original_tag = SOV
+			}
+		}
+		available = {
+			always = no
+		}
+		activation = {
+			has_global_flag = JAP_SOV_Heihe_Incident
+		}
+		cancel_trigger = {
+		}
+		days_mission_timeout = 150
+		is_good = no
+		complete_effect = {
+		}
+		timeout_effect = {
+			clr_global_flag = JAP_SOV_Heihe_Incident
+			hidden_effect = {
+				if = {
+					limit = {
+						check_expr = { value = global.border_clashes_bop less_than = 36 }
+					}
+					if = {
+						limit = {
+							original_tag = SOV
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.3
+							days = 1
+						}						# Total Defeat
+					}
+					else_if = {
+						limit = {
+							original_tag = JAP
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.7
+							days = 1
+						}						# Total Victory
+					}
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = global.border_clashes_bop less_than = 45 }
+					}
+					if = {
+						limit = {
+							original_tag = SOV
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.4
+							days = 1
+						}						# Close Defeat
+					}
+					else_if = {
+						limit = {
+							original_tag = JAP
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.6
+							days = 1
+						}						# Pyrrhic Victory
+					}
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = global.border_clashes_bop less_than = 56 }
+					}
+					if = {
+						limit = {
+							original_tag = SOV
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.5
+							days = 1
+						}						#Stalemate
+					}
+					else_if = {
+						limit = {
+							original_tag = JAP
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.5
+							days = 1
+						}						#Stalemate
+					}
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = global.border_clashes_bop less_than = 65 }
+					}
+					if = {
+						limit = {
+							original_tag = SOV
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.6
+							days = 1
+						}						# Pyrrhic Victory
+					}
+					else_if = {
+						limit = {
+							original_tag = JAP
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.4
+							days = 1
+						}						# Close Defeat
+					}
+				}
+				else = {
+					if = {
+						limit = {
+							original_tag = SOV
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.7
+							days = 1
+						}						# Total Victory
+					}
+					else_if = {
+						limit = {
+							original_tag = JAP
+						}
+						country_event = {
+							id = JAP_SOV_Heihe_Incident.3
+							days = 1
+						}						# Total Defeat
+					}
+				}
+			}
+		}
+	}
+}
+JAP_GEACPS_category = {
+	JAP_Invite_to_Yen_Bloc_Small_Puppet = {
+		icon = GFX_decision_hol_attract_foreign_investors
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_The_Yen_Bloc has_completed_focus = DHGE_JAP_v230_yen_bloc_clearing_union }
+		}
+		target_trigger = {
+			FROM = {
+				has_capitulated = no
+				exists = yes
+				is_subject_of = JAP
+				NOT = {
+					num_of_civilian_factories > 9
+				}
+				NOT = {
+					has_idea = JAP_Yen_Bloc_0
+				}
+			}
+		}
+		cost = 30
+		days_remove = 30
+		complete_effect = {
+		}
+		remove_effect = {
+			FROM = {
+				add_ideas = JAP_Yen_Bloc_0
+			}
+			add_to_variable = { JAP_Yen_Bloc_Members = 1 }
+			add_to_variable = { JAP_Yen_Bloc_Money_Gained = 0.03 }
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Invite_to_Yen_Bloc_Big_Puppet = {
+		icon = GFX_decision_hol_attract_foreign_investors
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_The_Yen_Bloc has_completed_focus = DHGE_JAP_v230_yen_bloc_clearing_union }
+		}
+		target_trigger = {
+			FROM = {
+				has_capitulated = no
+				exists = yes
+				is_subject_of = JAP
+				num_of_civilian_factories > 9
+				NOT = {
+					has_idea = JAP_Yen_Bloc_1
+				}
+			}
+		}
+		cost = 30
+		days_remove = 30
+		complete_effect = {
+		}
+		remove_effect = {
+			FROM = {
+				add_ideas = JAP_Yen_Bloc_1
+			}
+			add_to_variable = { JAP_Yen_Bloc_Members = 1 }
+			add_to_variable = { JAP_Yen_Bloc_Money_Gained = 0.05 }
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Invite_to_Yen_Bloc_India = {
+		icon = GFX_decision_hol_attract_foreign_investors
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			always = no
+			OR = { has_completed_focus = JAP_The_Yen_Bloc has_completed_focus = DHGE_JAP_v230_yen_bloc_clearing_union }
+			RAJ = {
+				NOT = {
+					OR = {
+						has_idea = JAP_Yen_Bloc_0
+						has_idea = JAP_Yen_Bloc_1
+						has_idea = JAP_Yen_Bloc_2
+					}
+				}
+			}
+		}
+		cost = 30
+		days_remove = 30
+		complete_effect = {
+		}
+		remove_effect = {
+			RAJ = {
+				add_ideas = JAP_Yen_Bloc_2 
+			}
+			add_to_variable = { JAP_Yen_Bloc_Members = 1 }
+			add_to_variable = { JAP_Yen_Bloc_Money_Gained = 0.03 }
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Invite_to_Yen_Bloc_Siam = {
+		icon = GFX_decision_hol_attract_foreign_investors
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_The_Yen_Bloc has_completed_focus = DHGE_JAP_v230_yen_bloc_clearing_union }
+			SIA = {
+				NOT = {
+					OR = {
+						has_idea = JAP_Yen_Bloc_0
+						has_idea = JAP_Yen_Bloc_1
+						has_idea = JAP_Yen_Bloc_2
+					}
+				}
+				is_in_faction_with = JAP
+				NOT = {
+					is_subject_of = JAP
+				}
+			}
+		}
+		cost = 30
+		days_remove = 30
+		complete_effect = {
+		}
+		remove_effect = {
+			SIA = {
+				add_ideas = JAP_Yen_Bloc_2 
+			}
+			add_to_variable = { JAP_Yen_Bloc_Members = 1 }
+			add_to_variable = { JAP_Yen_Bloc_Money_Gained = 0.03 }
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Land_Project_in_Philippines = {
+		icon = GFX_decision_generic_fortification
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			327 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+			PHI = {
+				exists = no
+			}
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		on_map_mode = map_and_decisions_view
+		highlight_states = {
+			highlight_state_targets = {
+				state = 327
+			}
+		}
+		days_remove = 200
+		modifier = {
+			civilian_factory_use = 2
+		}
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			effect_tooltip = {
+				random_list = {
+					50 = {
+						set_temp_variable = { hakko_ichiu_progress_to_add = -10 }
+						JAP_add_hakko_ichiu_progress = yes
+					}
+					30 = {
+						set_temp_variable = { hakko_ichiu_progress_to_add = 0 }
+						JAP_add_hakko_ichiu_progress = yes
+					}
+					20 = {
+						set_temp_variable = { hakko_ichiu_progress_to_add = 10 }
+						JAP_add_hakko_ichiu_progress = yes
+					}
+				}
+			}
+			hidden_effect = {
+				random_list = {
+					50 = {
+						set_country_flag = JAP_Philipphines_Project_Failure
+					}
+					30 = {
+						set_country_flag = JAP_Philipphines_Project_Partial_Success
+					}
+					20 = {
+						set_country_flag = JAP_Philipphines_Project_Success
+					}
+				}
+			}
+			country_event = {
+				id = JAP_226_Events.2
+				hours = 6
+			}
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Japanese_Settlers_in_Australia = {
+		icon = GFX_decision_generic_political_discourse
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			674 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+			AST = {
+				exists = no
+			}
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		on_map_mode = map_and_decisions_view
+		highlight_states = {
+			highlight_state_targets = {
+				state = 285
+				state = 517
+				state = 522
+				state = 519
+			}
+		}
+		days_remove = 400
+		modifier = {
+			civilian_factory_use = 2
+		}
+		complete_effect = {
+			add_stability = -0.05
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			282 = {
+				add_manpower = -400000
+			}
+			533 = {
+				add_manpower = -400000
+			}
+			532 = {
+				add_manpower = -400000
+			}
+			531 = {
+				add_manpower = -400000
+			}
+			528 = {
+				add_manpower = -400000
+			}
+			285 = {
+				add_manpower = 800000
+			}
+			517 = {
+				add_manpower = 800000
+			}
+			522 = {
+				add_manpower = 200000
+			}
+			519 = {
+				add_manpower = 200000
+			}
+			country_event = {
+				id = JAP_226_Events.3
+				hours = 6
+			}
+			set_temp_variable = { hakko_ichiu_progress_to_add = -10 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Invite_Jewish_Settlers_to_East_Asia = {
+		icon = GFX_decision_hol_exchange_intelligence_data
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		available = {
+			MAN = {
+				exists = yes
+				controls_state = 919
+			}
+		}
+		days_remove = 40
+		complete_effect = {
+		}
+		remove_effect = {
+			country_event = {
+				id = JAP_226_Events.4
+				hours = 6
+			}
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Found_the_Greater_East_Asian_Film_Sphere = {
+		icon = GFX_decision_generic_brainwash
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		cost = 10
+		complete_effect = {
+			add_stability = 0.05
+			country_event = {
+				id = JAP_226_Events.5
+				hours = 6
+			}
+			set_temp_variable = { hakko_ichiu_progress_to_add = 5 }
+			JAP_add_hakko_ichiu_progress = yes
+			set_country_flag = JAP_Founded_the_Greater_East_Asian_Film_Sphere
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Fund_and_Peddle_Propaganda = {
+		icon = GFX_decision_eng_propaganda_campaigns
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			has_country_flag = JAP_Founded_the_Greater_East_Asian_Film_Sphere
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			add_war_support = 0.05
+			set_temp_variable = { hakko_ichiu_progress_to_add = 5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Ingratiate_the_Japanese_Language_in_the_Sphere = {
+		icon = GFX_decision_jap_pacific_guardian
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			has_country_flag = JAP_Founded_the_Greater_East_Asian_Film_Sphere
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		days_remove = 180
+		modifier = {
+			resistance_growth = -0.1
+		}
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			set_temp_variable = { hakko_ichiu_progress_to_add = -5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		remove_effect = {
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Open_up_an_Exhibition_Street_in_Siam = {
+		icon = GFX_decision_generic_police_action
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			has_country_flag = JAP_Founded_the_Greater_East_Asian_Film_Sphere
+		}
+		highlight_states = {
+			highlight_state_targets = {
+				state = 289
+			}
+		}
+		on_map_mode = map_and_decisions_view
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		days_remove = 180
+		modifier = {
+			resistance_growth = -0.1
+		}
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			set_temp_variable = { hakko_ichiu_progress_to_add = 5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		remove_effect = {
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Unity_Marches_and_Parades = {
+		icon = GFX_decision_eng_blackshirt_march
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		days_remove = 60
+		cost = 10
+		complete_effect = {
+			set_temp_variable = { hakko_ichiu_progress_to_add = 5 }
+			JAP_add_hakko_ichiu_progress = yes
+			every_country = {
+				limit = {
+					is_subject_of = JAP
+				}
+				add_autonomy_score = {
+					value = -10
+				}
+			}
+		}
+		remove_effect = {
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Requisition_Extra_Resources = {
+		icon = GFX_decision_steel
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		days_remove = 60
+		cost = 10
+		modifier = {
+			industrial_capacity_factory = 0.05
+			local_resources_factor = 0.05
+		}
+		complete_effect = {
+			set_temp_variable = { hakko_ichiu_progress_to_add = -5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		remove_effect = {
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Hawaiian_Economic_Transformation = {
+		icon = GFX_decision_gre_investment_decisions
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = {
+				HWI = {
+					is_subject_of = JAP
+				}
+				629 = {
+					is_controlled_by_ROOT_or_ally = yes
+				}
+			}
+		}
+		cost = 10
+		complete_effect = {
+			country_event = {
+				id = JAP_226_Events.6
+				hours = 6
+			}
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Rebuild_Dutch_Oil_Wells = {
+		icon = GFX_decision_oil
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			672 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+			335 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+			334 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+		}
+		available = {
+			672 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+			335 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+			334 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+		}
+		on_map_mode = map_and_decisions_view
+		highlight_states = {
+			highlight_state_targets = {
+				state = 672
+				state = 335
+				state = 334
+			}
+		}
+		days_remove = 60
+		modifier = {
+			research_speed_factor = -0.05
+		}
+		complete_effect = {
+		}
+		remove_effect = {
+			add_resource = {
+				type = oil
+				amount = 8
+				state = 672
+			}
+			add_resource = {
+				type = oil
+				amount = 8
+				state = 335
+			}
+			add_resource = {
+				type = oil
+				amount = 3
+				state = 334
+			}
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Requisition_Forced_Labor = {
+		icon = GFX_decision_generic_merge_plant_materiel
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		target_trigger = {
+			FROM = {
+				has_capitulated = no
+				exists = yes
+				is_subject_of = JAP
+			}
+		}
+		cost = 10
+		days_remove = 60
+		modifier = {
+			production_factory_max_efficiency_factor = 0.05
+		}
+		complete_effect = {
+			add_manpower = 20000
+			FROM = {
+				add_manpower = -20000
+			}
+			set_temp_variable = { hakko_ichiu_progress_to_add = -5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		remove_effect = {
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Hold_the_Tokyo_Conference = {
+		icon = GFX_decision_generic_speech
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			date > 1943.1.1
+			has_start_date < 1943.1.1
+			any_country = {
+				is_subject_of = JAP
+			}
+		}
+		cost = 10
+		complete_effect = {
+			add_stability = 0.05
+			add_war_support = 0.05
+			set_temp_variable = { hakko_ichiu_progress_to_add = 10 }
+			JAP_add_hakko_ichiu_progress = yes
+			country_event = {
+				id = JAP_226_Events.7
+				hours = 6
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	JAP_Support_Native_Nationalist_Movements = {
+		icon = GFX_decision_generic_nationalism
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		modifier = {
+			resistance_growth = 0.05
+		}
+		days_remove = 60
+		cost = 10
+		complete_effect = {
+			set_temp_variable = { hakko_ichiu_progress_to_add = 5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Build_Shinto_Shrines = {
+		icon = GFX_decision_JAP_Build_Shinto_Shrines
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+		modifier = {
+			compliance_growth = 0.05
+		}
+		days_remove = 60
+		complete_effect = {
+			set_temp_variable = { money_to_gain = -100 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+			set_temp_variable = { hakko_ichiu_progress_to_add = 5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Embezzle_Money_Through_the_Yen_Bloc = {
+		icon = GFX_decision_generic_welfare
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		modifier = {
+			money_income_factor = 0.1
+			hidden_modifier = {
+				money_income_factor_from_decisions = 0.1
+			}
+		}
+		cost = 10
+		days_remove = 60
+		complete_effect = {
+			set_temp_variable = { hakko_ichiu_progress_to_add = -5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		remove_effect = {
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Launch_Pacification_Operations = {
+		icon = GFX_decision_oppression
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		available = {
+			has_army_experience > 10
+		}
+		modifier = {
+			resistance_target = -0.1
+		}
+		days_remove = 60
+		complete_effect = {
+			army_experience = -10
+			set_temp_variable = { hakko_ichiu_progress_to_add = -5 }
+			JAP_add_hakko_ichiu_progress = yes
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	###########################
+	# Azad Hind - Free India
+	###########################
+	JAP_Azad_Hind = {
+		allowed = { always = no } # [v4.1.0 Patch 87] superseded by unified global puppet registry
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		visible = {
+			NOT = { country_exists = AZH }
+			OR = {
+				has_war_with = RAJ
+				any_controlled_state = {
+					is_core_of = RAJ
+				}
+			}
+		}
+		available = {
+			has_completed_focus = JAP_Establish_the_Daitouashou
+			any_state = {
+				is_core_of = RAJ
+				is_controlled_by_ROOT_or_ally = yes
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+		complete_effect = {
+			hidden_effect = {
+				create_dynamic_country = {
+					original_tag = RAJ
+					set_cosmetic_tag = AZH
+					random_core_state = {
+						prioritize = { 439 733 }
+						limit = {
+							is_controlled_by = JAP
+						}
+						transfer_state_to = AZH # Entirely contested tags must still own their capital for the game to work
+					}
+					every_core_state = { # Just in case
+						limit = {
+							is_owned_by = JAP
+						}
+						transfer_state_to = AZH
+					}
+					every_core_state = {
+						limit = {
+							NOT = { is_owned_by = AZH }
+							is_controlled_by = JAP
+						}
+						add_contested_owner = AZH
+						set_state_controller_to = AZH
+					}
+					every_core_state = {
+						limit = {
+							NOT = {
+								is_owned_by = AZH 
+								is_controlled_by = JAP
+							}
+						}
+						add_contested_owner = AZH
+					}
+					every_possible_country = {
+						limit = { has_character = RAJ_Subhas_Chandra_Bose }
+						random_character = {
+							limit = { is_character = RAJ_Subhas_Chandra_Bose }
+							set_nationality = AZH
+							remove_country_leader_role = {
+								ideology = socialism
+							}
+							add_country_leader_role = {
+								promote_leader = yes
+								country_leader = {
+									ideology = fascism
+									traits = {
+										POSITION_President
+										SUBIDEOLOGY_Fascism
+										L_Naive_Optimist
+									}
+								}
+							}
+						}
+					}
+				}
+				set_autonomy = {
+					target = AZH
+					autonomous_state = AUTONOMY_Imperial_Protectorate
+					end_wars = no
+				}
+				AZH = {
+					inherit_technology = RAJ
+					add_popularity = {
+						ideology = fascist
+						popularity = 0.6
+					}
+					set_politics = {
+						ruling_party = fascist
+						elections_allowed = no
+					}
+					random_owned_controlled_state = {
+						create_unit = { # Placeholder to make tag not despawn, make proper oob later
+							division = "name = \"Indian National Army\" division_template = \"District Garrison\" start_equipment_factor = 1.0 start_experience_factor = 0.2"
+							owner = AZH
+						}
+					}
+				}
+			}
+		}
+	}
+	###########################
+	# State of Burma
+	###########################
+	JAP_State_of_Burma = {
+		allowed = { always = no } # [v4.1.0 Patch 87] superseded by unified global puppet registry
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		visible = {
+			NOT = {
+				any_country = {
+					original_tag = BRM
+					is_ally_with = JAP
+				}
+			}
+			OR = {
+				has_war_with = BRM
+				any_controlled_state = {
+					is_core_of = BRM
+				}
+			}
+		}
+		available = {
+			has_completed_focus = JAP_Establish_the_Daitouashou			
+			if = {
+				limit = {
+					BRM = {
+						exists = yes
+						has_war_with = JAP
+					}
+				}
+				BRM = {
+					has_capitulated = yes
+				}
+			}
+			288 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+		ai_will_do = {
+			base = 100
+		}
+		complete_effect = {
+			hidden_effect = {
+				create_dynamic_country = {
+					original_tag = BRM
+					set_cosmetic_tag = BMJ
+					transfer_state = 288 # Entirely contested tags must still own their capital for the game to work
+					every_core_state = { # Just in case
+						limit = {
+							is_owned_by = JAP
+						}
+						transfer_state_to = BMJ
+					}
+					every_core_state = {
+						limit = {
+							NOT = {
+								is_owned_by = BMJ 
+								is_claimed_by = SIA
+							}
+							controller = {
+								OR = {
+									tag = JAP
+									is_ally_with = JAP
+								}
+							}
+						}
+						add_contested_owner = BMJ
+						set_state_controller_to = BMJ
+					}
+					every_core_state = {
+						limit = {
+							NOT = {
+								is_owned_by = BMJ
+								is_claimed_by = SIA
+								controller = {
+									OR = {
+										tag = JAP
+										is_ally_with = JAP
+									}
+								}
+							}
+						}
+						add_contested_owner = BMJ
+					}
+					every_possible_country = {
+						limit = { has_character = BRM_Ba_Maw }
+						random_character = {
+							limit = { is_character = BRM_Ba_Maw }
+							set_nationality = BMJ
+							promote_character = yes
+						}
+					}
+				}
+				set_autonomy = {
+					target = BMJ
+					autonomous_state = AUTONOMY_Imperial_Protectorate
+					end_wars = no
+				}
+				BMJ = {
+					inherit_technology = BRM
+					add_popularity = {
+						ideology = fascist
+						popularity = 0.6
+					}
+					set_politics = {
+						ruling_party = fascist
+						elections_allowed = no
+					}
+					if = {
+						limit = {
+							JAP = {
+								has_country_flag = Trained_BIA
+							}
+						}
+						custom_effect_tooltip = JAP_BIA_tt
+						hidden_effect = {
+							load_oob = JAP_BIA
+						}
+					}
+				}
+				if = {
+					limit = {
+						BRM = {
+							is_subject_of = ENG
+							has_war_with = JAP
+						}
+					}
+					BRM = {
+						become_exiled_in = {
+							target = ENG
+						}
+					}
+				}
+			}
+		}
+	}
+	###########################
+	# A Collaborationist Malaya
+	###########################
+	JAP_A_Collaborationist_Malaya = {
+		allowed = { always = no } # [v4.1.0 Patch 87] superseded by unified global puppet registry
+		icon = rubber
+		fire_only_once = yes
+		visible = {
+			NOT = {
+				is_ally_with = MAL
+			}
+			OR = {
+				has_war_with = MAL
+				is_justifying_wargoal_against = MAL
+				MAL = { exists = no }
+			}
+		}
+		available = {
+			has_completed_focus = JAP_Establish_the_Daitouashou
+			NOT = {
+				country_exists = MAL
+			}
+			any_owned_state = {
+				is_core_of = MAL
+			}
+		}
+		ai_will_do = {
+			base = 50
+		}
+		complete_effect = {
+			every_owned_state = {
+				limit = {
+					is_core_of = MAL
+				}
+				transfer_state_to = MAL
+			}
+			every_owned_state = {
+				limit = {
+					region = 465 # North Borneo
+				}
+				transfer_state_to = MAL
+				add_core_of = MAL
+			}
+			set_autonomy = {
+				target = MAL
+				autonomous_state = AUTONOMY_Imperial_Protectorate
+			}
+			hidden_effect = {
+				MAL = {
+					drop_cosmetic_tag = yes
+					set_politics = {
+						ruling_party = socialist
+						elections_allowed = no
+					}
+					set_popularities = {
+						socialist = 35
+						democratic = 30
+						communist = 20
+						authoritarian = 15
+					}
+				}
+			}
+		}
+	}
+	###########################
+	# Execute Operation Meigo
+	###########################
+	JAP_Execute_Operation_Meigo = {
+		allowed = { always = no } # [v4.1.0 Patch 87] superseded by unified global puppet registry
+		icon = GFX_decision_infiltrate_state
+		fire_only_once = yes
+		visible = {
+			VIN = {
+				has_cosmetic_tag = FRI
+				is_subject_of = JAP
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				OR = {
+					surrender_progress > 0.05
+					has_global_flag = Victory_In_Europe_Day
+					has_global_flag = Fall_of_the_UK
+					AND = {
+						SIA = {
+							is_in_faction_with = JAP 
+							has_capitulated = yes
+						}
+					}
+					date > 1945.3.9
+				}
+			}
+		}
+		available = {
+			has_government = fascist
+		}
+		cost = 50
+		complete_effect = {
+			annex_country = {
+				target = VIN
+				transfer_troops = no
+			}
+			release = VIN
+			release = CAM
+			release = LAO
+			set_autonomy = {
+				target = VIN
+				autonomous_state = AUTONOMY_Imperial_Protectorate
+				end_wars = no
+			}
+			VIN = {
+				drop_cosmetic_tag = yes
+				activate_advisor = VIN_Tran_Trong_Kim_Deputy
+			}
+			set_autonomy = {
+				target = CAM
+				autonomous_state = AUTONOMY_Imperial_Protectorate
+				end_wars = no
+			}
+			set_autonomy = {
+				target = LAO
+				autonomous_state = AUTONOMY_Imperial_Protectorate
+				end_wars = no
+			}
+			hidden_effect = {
+				CAM = {
+					set_politics = {
+						ruling_party = authoritarian
+					}
+					add_popularity = {
+						ideology = authoritarian
+						popularity = 0.5
+					}
+				}
+				LAO = {
+					set_politics = {
+						ruling_party = authoritarian
+					}
+					add_popularity = {
+						ideology = authoritarian
+						popularity = 0.5
+					}
+				}
+				news_event = {
+					id = JAP_Indochina.4
+					hours = 6
+				}
+			}
+		}
+	}
+	###########################
+	# Republic of Indonesia
+	###########################
+	JAP_Republic_of_Indonesia = {
+		allowed = { always = no } # [v4.1.0 Patch 87] superseded by unified global puppet registry
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		visible = {
+			NOT = {
+				country_exists = INS
+			}
+			any_controlled_state = {
+				is_core_of = INS
+			}
+		}
+		available = {
+			has_completed_focus = JAP_Establish_the_Daitouashou
+			NOT = {
+				country_exists = INS
+			}
+			any_controlled_state = {
+				is_core_of = INS
+			}
+			controls_state = 335
+		}
+		ai_will_do = {
+			base = 100
+		}
+		complete_effect = {
+			INS = {
+				transfer_state = 335 # Entirely contested tags must still own their capital for the game to work
+				every_core_state = {
+					add_contested_owner = INS
+				}
+				every_core_state = {
+					limit = {
+						is_controlled_by = JAP
+					}
+					set_state_controller_to = INS
+				}
+				every_core_state = { # Just in case
+					limit = {
+						is_owned_by = JAP
+					}
+					transfer_state_to = INS
+				}
+			}
+			hidden_effect = {
+				set_autonomy = {
+					target = INS
+					autonomous_state = AUTONOMY_Imperial_Protectorate
+					end_wars = no
+				}
+				INS = {
+					set_politics = {
+						ruling_party = socialist
+						elections_allowed = no
+					}
+				}
+			}
+		}
+	}
+	###########################
+	# Second Philippine Republic
+	###########################
+	JAP_Second_Philippine_Republic = {
+		allowed = { always = no } # [v4.1.0 Patch 87] superseded by unified global puppet registry
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		visible = {
+			NOT = {
+				any_country = {
+					original_tag = PHI
+					is_ally_with = JAP
+				}
+			}
+			OR = {
+				has_war_with = PHI
+				any_controlled_state = {
+					is_core_of = PHI
+				}
+			}
+		}
+		available = {
+			has_completed_focus = JAP_Establish_the_Daitouashou
+			if = {
+				limit = {
+					has_war_with = PHI
+				}
+				PHI = {
+					has_capitulated = yes
+				}
+			}
+			327 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+		ai_will_do = {
+			base = 100
+		}
+		complete_effect = {
+			create_dynamic_country = {
+				original_tag = PHI
+				set_cosmetic_tag = PHJ
+				transfer_state = 327 # Entirely contested tags must still own their capital for the game to work
+				every_core_state = { # Just in case
+					limit = {
+						is_owned_by = JAP
+					}
+					transfer_state_to = PREV
+				}
+				every_core_state = {
+					limit = {
+						NOT = { is_owned_by = PREV }
+						is_controlled_by = JAP
+					}
+					add_contested_owner = PREV
+					set_state_controller_to = PREV
+				}
+				every_core_state = {
+					limit = {
+						NOT = {
+							is_owned_by = PHJ
+							is_controlled_by = JAP
+						}
+					}
+					add_contested_owner = PHJ
+				}
+				every_possible_country = {
+					limit = { has_character = PHI_Jose_P_Laurel }
+					random_character = {
+						limit = { is_character = PHI_Jose_P_Laurel }
+						set_nationality = PHJ
+						promote_character = yes
+					}
+				}
+			}
+			hidden_effect = {
+				set_autonomy = {
+					target = PHJ
+					autonomous_state = AUTONOMY_Imperial_Protectorate
+					end_wars = no
+				}
+				PHJ = {
+					inherit_technology = PHI
+					add_popularity = {
+						ideology = fascist
+						popularity = 0.6
+					}
+					set_politics = {
+						ruling_party = fascist
+						elections_allowed = no
+					}
+				}
+				PHI = {
+					if = {
+						limit = {
+							exists = yes
+							is_subject_of = USA
+							has_war_with = JAP
+						}
+						become_exiled_in = {
+							target = USA
+						}
+					}
+				}
+			}
+		}
+	}
+	###########################
+	# Reinstate the Kingdom of Hawaii
+	###########################
+	JAP_Reinstate_the_Kingdom_of_Hawaii = {
+		allowed = { always = no } # [v4.1.0 Patch 87] superseded by unified global puppet registry
+		icon = eng_trade_unions_support
+		fire_only_once = yes
+		visible = {
+			OR = {
+				owns_state = 629
+				629 = { owner = { has_war_with = ROOT } }
+			}
+		}
+		available = {
+			has_completed_focus = JAP_Establish_the_Daitouashou
+			629 = { is_owned_and_controlled_by = ROOT }
+		}
+		ai_will_do = {
+			base = 100
+		}
+		complete_effect = {
+			629 = { transfer_state_to = HWI }
+			set_autonomy = {
+				target = HWI
+				autonomy_state = AUTONOMY_Imperial_Protectorate
+			}
+			hidden_effect = {
+				HWI = {
+					set_politics = {
+						ruling_party = authoritarian
+						elections_allowed = no
+					}
+					set_popularities = {
+						authoritarian = 100
+					}
+				}
+			}
+		}
+	}
+}
+JAP_Imperial_General_Headquarters = {
+	JAP_Prop_up_the_Army_Control_Faction = {
+		icon = generic_army_support
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		available = {
+			NOT = {
+				has_country_flag = JAP_Rivalry_Decision_in_Progress
+			}
+		}
+		days_remove = 90
+		cost = 50
+		complete_effect = {
+			set_country_flag = JAP_Rivalry_Decision_in_Progress
+			JAP_Increase_Balance_Towards_Army = yes
+			add_war_support = -0.025
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Rivalry_Decision_in_Progress
+			set_temp_variable = { faction_id = 8 }
+			set_temp_variable = { force_change_faction_influence_tooltip = 1 }
+			set_temp_variable = { influence_to_add = 5 }
+			set_temp_variable = { force_change_faction_loyalty_tooltip = 1 }
+			set_temp_variable = { loyalty_to_add_to_add = 3 }
+			change_faction_influence = yes
+			change_faction_loyalty = yes
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 50
+				has_idea = JAP_Rivalries_Of_War_Army_Strengthened
+			}
+			modifier = {
+				add = 100
+				has_idea = JAP_Rivalries_Of_War_Army_Dominant
+			}
+		}
+	}
+	JAP_Prop_up_the_Naval_Treaty_Faction = {
+		icon = GFX_decision_generic_naval
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+		}
+		available = {
+			NOT = {
+				has_country_flag = JAP_Rivalry_Decision_in_Progress
+			}
+		}
+		days_remove = 90
+		cost = 50
+		complete_effect = {
+			set_country_flag = JAP_Rivalry_Decision_in_Progress
+			JAP_Increase_Balance_Towards_Navy = yes
+			add_war_support = -0.025
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Rivalry_Decision_in_Progress
+			set_temp_variable = { faction_id = 10 }
+			set_temp_variable = { force_change_faction_influence_tooltip = 1 }
+			set_temp_variable = { influence_to_add = 5 }
+			set_temp_variable = { force_change_faction_loyalty_tooltip = 1 }
+			set_temp_variable = { loyalty_to_add_to_add = 3 }
+			change_faction_influence = yes
+			change_faction_loyalty = yes
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 50
+				has_idea = JAP_Rivalries_Of_War_Navy_Strengthened
+			}
+			modifier = {
+				add = 100
+				has_idea = JAP_Rivalries_Of_War_Navy_Dominant
+			}
+		}
+	}
+	JAP_Prioritize_Available_Steel_for_Guns_and_Artillery = {
+		icon = GFX_decision_generic_industry
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			NOT = {
+				has_country_flag = JAP_Prioritized_Steel_for_Light_Ships
+			}
+		}
+		available = {
+			NOT = {
+				has_country_flag = JAP_Rivalry_Decision_in_Progress
+			}
+			NOT = {
+				has_country_flag = JAP_Prioritized_Steel_for_Light_Ships
+			}
+		}
+		days_remove = 90
+		cost = 50
+		complete_effect = {
+			set_country_flag = JAP_Rivalry_Decision_in_Progress
+			set_country_flag = JAP_Prioritized_Steel_for_Guns_and_Artillery
+			JAP_Increase_Balance_Towards_Army = yes
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = JAP
+				}
+				add_building_construction = {
+					type = arms_factory
+					level = 2
+					instant_build = yes
+				}
+				add_extra_state_shared_building_slots = 2
+			}
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Rivalry_Decision_in_Progress
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 50
+				has_idea = JAP_Rivalries_Of_War_Navy_Strengthened
+			}
+			modifier = {
+				add = 100
+				has_idea = JAP_Rivalries_Of_War_Navy_Dominant
+			}
+		}
+	}
+	JAP_Prioritize_Available_Steel_for_Light_Ships = {
+		icon = GFX_decision_generic_merge_plant_ship
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			NOT = {
+				has_country_flag = JAP_Prioritized_Steel_for_Guns_and_Artillery
+			}
+		}
+		available = {
+			NOT = {
+				has_country_flag = JAP_Rivalry_Decision_in_Progress
+			}
+			NOT = {
+				has_country_flag = JAP_Prioritized_Steel_for_Guns_and_Artillery
+			}
+		}
+		days_remove = 90
+		cost = 50
+		complete_effect = {
+			set_country_flag = JAP_Rivalry_Decision_in_Progress
+			set_country_flag = JAP_Prioritized_Steel_for_Light_Ships
+			JAP_Increase_Balance_Towards_Navy = yes
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = JAP
+				}
+				add_building_construction = {
+					type = dockyard
+					level = 2
+					instant_build = yes
+				}
+				add_extra_state_shared_building_slots = 2
+			}
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Rivalry_Decision_in_Progress
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 50
+				has_idea = JAP_Rivalries_Of_War_Army_Strengthened
+			}
+			modifier = {
+				add = 100
+				has_idea = JAP_Rivalries_Of_War_Army_Dominant
+			}
+		}
+	}
+	JAP_Invest_in_Ho_Ni_Tank_Destroyers = {
+		icon = GFX_decision_generic_tank
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			NOT = {
+				has_country_flag = JAP_Invested_in_Experimental_SR_Amphibious_Tanks
+			}
+		}
+		available = {
+			NOT = {
+				has_country_flag = JAP_Rivalry_Decision_in_Progress
+			}
+			NOT = {
+				has_country_flag = JAP_Invested_in_Experimental_SR_Amphibious_Tanks
+			}
+		}
+		days_remove = 90
+		cost = 50
+		complete_effect = {
+			set_country_flag = JAP_Rivalry_Decision_in_Progress
+			set_country_flag = JAP_Invested_in_Ho_Ni_Tank_Destroyer
+			JAP_Increase_Balance_Towards_Army = yes
+			add_tech_bonus = {
+				uses = 1
+				bonus = 0.25
+				category = tank_destroyers
+			}
+			army_experience = 15
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Rivalry_Decision_in_Progress
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 50
+				has_idea = JAP_Rivalries_Of_War_Navy_Strengthened
+			}
+			modifier = {
+				add = 100
+				has_idea = JAP_Rivalries_Of_War_Navy_Dominant
+			}
+		}
+	}
+	JAP_Invest_in_Experimental_SR_Amphibious_Tanks = {
+		icon = generic_army_support
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			NOT = {
+				has_country_flag = JAP_Invested_in_Ho_Ni_Tank_Destroyer
+			}
+		}
+		available = {
+			NOT = {
+				has_country_flag = JAP_Rivalry_Decision_in_Progress
+			}
+			NOT = {
+				has_country_flag = JAP_Invested_in_Ho_Ni_Tank_Destroyer
+			}
+		}
+		days_remove = 90
+		cost = 50
+		complete_effect = {
+			set_country_flag = JAP_Rivalry_Decision_in_Progress
+			set_country_flag = JAP_Invested_in_Experimental_SR_Amphibious_Tanks
+			JAP_Increase_Balance_Towards_Navy = yes
+			add_tech_bonus = {
+				uses = 1
+				bonus = 0.25
+				category = naval_equipment
+			}
+			navy_experience = 15
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Rivalry_Decision_in_Progress
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 50
+				has_idea = JAP_Rivalries_Of_War_Army_Strengthened
+			}
+			modifier = {
+				add = 100
+				has_idea = JAP_Rivalries_Of_War_Army_Dominant
+			}
+		}
+	}
+	JAP_Allocate_Spare_Resources_to_the_Kwangtung_Army = {
+		icon = GFX_decision_generic_military
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			NOT = {
+				has_country_flag = JAP_Allocated_Spare_Resources_to_the_SNLF
+			}
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 150 }
+			has_specific_amount_of_money_with_inflation_included = yes
+			NOT = {
+				has_country_flag = JAP_Rivalry_Decision_in_Progress
+			}
+			NOT = {
+				has_country_flag = JAP_Allocated_Spare_Resources_to_the_SNLF
+			}
+		}
+		days_remove = 90
+		cost = 50
+		modifier = {
+			experience_gain_army_factor = 0.15
+		}
+		complete_effect = {
+			set_country_flag = JAP_Rivalry_Decision_in_Progress
+			set_country_flag = JAP_Allocated_Spare_Resources_to_the_Kwangtung_Army
+			JAP_Increase_Balance_Towards_Army = yes
+			set_temp_variable = { money_to_gain = -150 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Rivalry_Decision_in_Progress
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 50
+				has_idea = JAP_Rivalries_Of_War_Navy_Strengthened
+			}
+			modifier = {
+				add = 100
+				has_idea = JAP_Rivalries_Of_War_Navy_Dominant
+			}
+		}
+	}
+	JAP_Allocate_Spare_Resources_to_the_SNLF = {
+		icon = generic_army_support
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			NOT = {
+				has_country_flag = JAP_Allocated_Spare_Resources_to_the_Kwangtung_Army
+			}
+		}
+		available = {
+			set_temp_variable = { amount_of_money_to_check = 150 }
+			has_specific_amount_of_money_with_inflation_included = yes
+			NOT = {
+				has_country_flag = JAP_Rivalry_Decision_in_Progress
+			}
+			NOT = {
+				has_country_flag = JAP_Allocated_Spare_Resources_to_the_Kwangtung_Army
+			}
+		}
+		days_remove = 90
+		cost = 50
+		modifier = {
+			experience_gain_navy_factor = 0.15
+		}
+		complete_effect = {
+			set_country_flag = JAP_Rivalry_Decision_in_Progress
+			set_country_flag = JAP_Allocated_Spare_Resources_to_the_SNLF
+			JAP_Increase_Balance_Towards_Navy = yes
+			set_temp_variable = { money_to_gain = -150 }
+			add_money_with_inflation_included_with_tooltip_effect = yes
+		}
+		remove_effect = {
+			clr_country_flag = JAP_Rivalry_Decision_in_Progress
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 50
+				has_idea = JAP_Rivalries_Of_War_Army_Strengthened
+			}
+			modifier = {
+				add = 100
+				has_idea = JAP_Rivalries_Of_War_Army_Dominant
+			}
+		}
+	}
+	JAP_Discontent_in_the_Imperial_Japanese_Army = {
+		icon = generic_army_support
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		available = {
+			has_idea = JAP_Rivalries_Of_War_Army_Strengthened
+		}
+		activation = {
+			has_country_flag = JAP_IJN_Domination
+			NOT = {
+				has_country_flag = JAP_IJN_Domination_Limit
+			}
+		}
+		cancel_trigger = {
+		}
+		days_mission_timeout = 60
+		is_good = no
+		complete_effect = {
+			clr_country_flag = JAP_Discontent
+			if = {
+				limit = {
+					has_idea = JAP_IJA_Outrage
+				}
+				remove_ideas = JAP_IJA_Outrage
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = JAP_Planning_Something
+			hidden_effect = {
+				activate_mission = JAP_Discontent_in_the_Imperial_Japanese_Army
+				random_list = {
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.3
+						}
+					}
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.4
+						}
+					}
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.5
+						}
+					}
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.6
+						}
+					}
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.7
+						}
+					}
+				}
+			}
+		}
+	}
+	JAP_Discontent_in_the_Imperial_Japanese_Navy = {
+		icon = generic_army_support
+		fire_only_once = no
+		allowed = {
+			original_tag = JAP
+		}
+		available = {
+			has_idea = JAP_Rivalries_Of_War_Navy_Strengthened
+		}
+		activation = {
+			has_country_flag = JAP_IJA_Domination
+			NOT = {
+				has_country_flag = JAP_IJA_Domination_Limit
+			}
+		}
+		cancel_trigger = {
+		}
+		days_mission_timeout = 60
+		is_good = no
+		complete_effect = {
+			clr_country_flag = JAP_Discontent
+			if = {
+				limit = {
+					has_idea = JAP_IJN_Outrage
+				}
+				remove_ideas = JAP_IJN_Outrage
+			}
+		}
+		timeout_effect = {
+			custom_effect_tooltip = JAP_Planning_Something
+			hidden_effect = {
+				activate_mission = JAP_Discontent_in_the_Imperial_Japanese_Navy
+				random_list = {
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.8
+						}
+					}
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.9
+						}
+					}
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.5
+						}
+					}
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.10
+						}
+					}
+					20 = {
+						country_event = {
+							id = JAP_Rivalries_of_War.11
+						}
+					}
+				}
+			}
+		}
+	}
+}
+JAP_Strike_North_category = {
+	JAP_Formulate_Plans_for_a_Mongolian_Campaign = {
+		icon = generic_army_support
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_North_Doctrine has_completed_focus = DHGE_JAP_kantokuen_siberia }
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		available = {
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		days_remove = 30
+		cost = 50
+		complete_effect = {
+		}
+		remove_effect = {
+			set_country_flag = JAP_Prepared_Plans_for_Mongolia
+			custom_effect_tooltip = JAP_Prepare_Plans_for_Mongolia
+			JAP_Increase_Balance_Towards_Army = yes
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 5
+				has_idea = JAP_Rivalries_Of_War_Navy_Strengthened
+			}
+			modifier = {
+				factor = 10
+				has_idea = JAP_Rivalries_Of_War_Navy_Dominant
+			}
+		}
+	}
+	JAP_Train_White_Russian_Emigrants = {
+		icon = GFX_decision_SOV_exiles_state
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_North_Doctrine has_completed_focus = DHGE_JAP_kantokuen_siberia }
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		available = {
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		days_remove = 30
+		cost = 50
+		complete_effect = {
+			set_country_flag = JAP_Trained_White_Russians
+			custom_effect_tooltip = JAP_Train_White_Russians
+		}
+		remove_effect = {
+			add_manpower = 10000
+			effect_tooltip = {
+				add_corps_commander_role = {
+					character = JAP_Grigory_Semyonov
+					traits = { cavalry_officer cavalry_leader }
+					skill = 2
+					attack_skill = 2
+					defense_skill = 2
+					planning_skill = 1
+					logistics_skill = 2
+				}
+			}
+			hidden_effect = {
+				JAP_Grigory_Semyonov = {
+					set_character_flag = corps_commander_unlocked
+				}
+			}
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Plan_an_Assault_on_Magadan = {
+		icon = GFX_decision_hol_draw_up_staff_plans
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_North_Doctrine has_completed_focus = DHGE_JAP_kantokuen_siberia }
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		available = {
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		days_remove = 30
+		cost = 50
+		complete_effect = {
+		}
+		remove_effect = {
+			country_event = {
+				id = JAP_Northern_Expansion.7
+				hours = 6
+			}
+			JAP_Increase_Balance_Towards_Navy = yes
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 5
+				has_idea = JAP_Rivalries_Of_War_Army_Strengthened
+			}
+			modifier = {
+				factor = 10
+				has_idea = JAP_Rivalries_Of_War_Army_Dominant
+			}
+		}
+	}
+	JAP_Prepare_to_Sabotage_the_Trans_Siberian = {
+		icon = generic_army_support
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_North_Doctrine has_completed_focus = DHGE_JAP_kantokuen_siberia }
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		available = {
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		days_remove = 30
+		cost = 50
+		complete_effect = {
+		}
+		remove_effect = {
+			set_country_flag = JAP_Prepared_for_Railway_Sabotage
+			custom_effect_tooltip = JAP_Prepare_to_Sabotage_Trans_Siberian
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+	JAP_Authorize_a_Surprise_Attack_on_Vladivostok = {
+		icon = GFX_decision_generic_naval
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_North_Doctrine has_completed_focus = DHGE_JAP_kantokuen_siberia }
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		available = {
+			NOT = {
+				has_non_aggression_pact_with = SOV
+			}
+			NOT = {
+				has_war_with = SOV
+			}
+		}
+		days_remove = 10
+		cost = 50
+		complete_effect = {
+		}
+		remove_effect = {
+			custom_effect_tooltip = SOV_Prepare_for_Attack_on_USSR
+			country_event = {
+				id = JAP_Northern_Expansion.1
+				hours = 6
+			}
+		}
+		ai_will_do = {
+			base = 1
+		}
+	}
+}
+JAP_Strike_South_category = {
+	JAP_Sue_for_Peace_with_the_West = {
+		icon = GFX_decision_SOV_Signing_Paper
+		visible = {
+			has_war_with = USA
+		}
+		available = {
+			USA = { is_in_faction = yes }
+			all_owned_state = {
+				is_controlled_by = JAP
+			}
+			327 = { # Manila
+				controller = {
+					is_ally_with = JAP
+				}
+			}
+			335 = { # Jakarta
+				controller = {
+					is_ally_with = JAP
+				}
+			}
+			326 = { # Hong Kong
+				controller = {
+					is_ally_with = JAP
+				}
+			}
+			336 = { # Singapore
+				controller = {
+					is_ally_with = JAP
+				}
+			}
+			288 = { # Rangoon
+				controller = {
+					is_ally_with = JAP
+				}
+			}
+			629 = { # Hawaii
+				controller = {
+					is_ally_with = JAP
+				}
+			}
+			439 = { # Delhi
+				controller = {
+					is_ally_with = JAP
+				}
+			}
+			285 = { # Sydney
+				controller = {
+					is_ally_with = JAP
+				}
+			}
+		}
+		cost = 50
+		days_re_enable = 180
+		complete_effect = {
+			USA = {
+				faction_leader = {
+					country_event = {
+						id = JAP_Southern_Expansion.1
+						days = 1
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			base = 100
+		}
+	}
+	JAP_Pressure_Siam = {
+		icon = generic_army_support
+		fire_only_once = yes
+		visible = {
+			has_completed_focus = JAP_Pressure_Siam
+			country_exists = SIA
+			NOT = {
+				has_war_with = SIA
+				is_ally_with = SIA
+			}
+		}
+		available = {
+			is_faction_leader = yes
+			any_country = {
+				is_ally_with = JAP
+				has_capitulated = no
+				is_neighbor_of = SIA
+			}
+		}
+		cost = 50
+		complete_effect = {
+			SIA = { country_event = JAP_Pan_Asianism.13 }
+			add_ai_strategy = {
+				type = protect
+				id = "SIA"
+				value = 100
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 500
+				date > 1941.12.8
+			}
+		}
+	}
+	JAP_Prepare_Operation_AI = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		visible = {
+			has_completed_focus = JAP_Strike_South_Doctrine
+			country_exists = USA
+			NOT = {
+				has_war_with = USA
+			}
+		}
+		available = {
+			629 = { is_controlled_by = USA }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 500
+				date > 1941.8.19
+			}
+		}
+		custom_cost_trigger = {
+			command_power > 9
+		}
+		custom_cost_text = decision_cost_CP_10
+		complete_effect = {
+			custom_effect_tooltip = JAP_Prepare_for_Attack_on_USA
+			country_event = {
+				id = JAP_Pearl_Harbor.1
+				hours = 6
+			}
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+	}
+	JAP_Operation_M = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_on_the_Southern_Resource_Area has_completed_focus = DHGE_JAP_strike_southern_resource_v13 }
+			country_exists = PHI
+			NOT = {
+				is_ally_with = PHI
+				has_war_with = PHI
+			}
+		}
+		days_remove = 30
+		custom_cost_trigger = {
+			command_power > 9
+		}
+		custom_cost_text = decision_cost_CP_10
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		remove_effect = {
+			declare_war_on = {
+				target = PHI
+				type = annex_everything
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				date > 1941.11.8
+			}
+		}
+	}
+	JAP_Operation_E = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_on_the_Southern_Resource_Area has_completed_focus = DHGE_JAP_strike_southern_resource_v13 }
+			country_exists = MAL
+			NOT = {
+				is_ally_with = MAL
+				has_war_with = MAL
+			}
+		}
+		days_remove = 30
+		custom_cost_trigger = {
+			command_power > 9
+		}
+		custom_cost_text = decision_cost_CP_10
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		remove_effect = {
+			declare_war_on = {
+				target = MAL
+				type = annex_everything
+			}
+			every_state = {
+				limit = {
+					OR = {
+						region = 188
+						region = 465
+					}
+					NOT = {
+						is_core_of = SIA
+						is_claimed_by = SIA
+					}
+				}
+				add_claim_by = JAP
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				date > 1941.11.8
+			}
+		}
+	}
+	JAP_Operation_DE = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_on_the_Southern_Resource_Area has_completed_focus = DHGE_JAP_strike_southern_resource_v13 }
+			country_exists = DEI
+			NOT = {
+				is_ally_with = DEI
+				has_war_with = DEI
+			}
+		}
+		days_remove = 30
+		custom_cost_trigger = {
+			command_power > 9
+		}
+		custom_cost_text = decision_cost_CP_10
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		remove_effect = {
+			declare_war_on = {
+				target = DEI
+				type = annex_everything
+			}
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				date > 1941.11.8
+			}
+		}
+	}
+	JAP_Operation_U_Go = {
+		icon = GFX_decision_generic_operation
+		fire_only_once = yes
+		visible = {
+			OR = { has_completed_focus = JAP_Strike_on_the_Southern_Resource_Area has_completed_focus = DHGE_JAP_strike_southern_resource_v13 }
+			has_war_with = RAJ
+		}
+		available = {
+			any_controlled_state = {
+				is_core_of = RAJ
+			}
+		}
+		days_remove = 100
+		custom_cost_trigger = {
+			command_power > 9
+		}
+		custom_cost_text = decision_cost_CP_10
+		targeted_modifier = {
+			tag = RAJ
+			attack_bonus_against = 0.1
+			defense_bonus_against = 0.1
+		}
+		complete_effect = {
+			hidden_effect = {
+				add_command_power = -10
+			}
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+	JAP_Begin_Training_a_Burmese_Independence_Army = {
+		icon = generic_army_support
+		fire_only_once = yes
+		visible = {
+			288 = {
+				is_controlled_by_ROOT_or_ally = yes
+			}
+		}
+		days_remove = 30
+		cost = 50
+		remove_effect = {
+			if = {
+				limit = {
+					BMJ = { is_subject_of = ROOT }
+				}
+				custom_effect_tooltip = JAP_BIA_tt
+				BMJ = {
+					hidden_effect = {
+						load_oob = JAP_BIA
+					}
+				}
+				else = {
+					custom_effect_tooltip = JAP_Training_Burmese_Army
+					set_country_flag = Trained_BIA
+				}
+			}
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
+}
+JAP_Defending_the_Empire_category = {
+	JAP_Fortify_Minamitorishima = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			648 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			controls_state = 648
+			has_completed_focus = JAP_Set_up_the_Pacific_Defense_Ring
+		}
+
+		days_remove = 60
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 648
+			}
+		}
+
+		remove_effect = {
+			648 = {
+				add_building_construction = {
+					type = air_base
+					level = 2
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = anti_air_building
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = radar_station
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+	}
+
+	JAP_Fortify_Saipan = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			646 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			controls_state = 646
+			has_completed_focus = JAP_Set_up_the_Pacific_Defense_Ring
+		}
+
+		days_remove = 90
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 646
+			}
+		}
+
+		remove_effect = {
+			646 = {
+				add_building_construction = {
+					type = air_base
+					level = 2
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = radar_station
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 1
+					instant_build = yes
+					province = 13024
+				}
+			}
+		}
+	}
+
+	JAP_Fortify_Palau = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			647 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			controls_state = 647
+			has_completed_focus = JAP_Set_up_the_Pacific_Defense_Ring
+		}
+
+		days_remove = 90
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 647
+			}
+		}
+
+		remove_effect = {
+			647 = {
+				add_building_construction = {
+					type = air_base
+					level = 2
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = radar_station
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 1
+					instant_build = yes
+					province = 4357
+				}
+			}
+		}
+	}
+
+	JAP_Fortify_Iwo_Jima = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			645 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			controls_state = 645
+			has_completed_focus = JAP_Set_up_the_Pacific_Defense_Ring
+		}
+
+		days_remove = 120
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 645
+			}
+		}
+
+		remove_effect = {
+			645 = {
+				add_building_construction = {
+					type = air_base
+					level = 2
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = anti_air_building
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = radar_station
+					level = 2
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 1
+					instant_build = yes
+					province = 13025
+				}
+			}
+		}
+	}
+
+	JAP_Fortify_Okinawa = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			526 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			controls_state = 526
+			has_completed_focus = JAP_Set_up_the_Pacific_Defense_Ring
+		}
+
+		days_remove = 120
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 526
+			}
+		}
+
+		remove_effect = {
+			526 = {
+				add_building_construction = {
+					type = air_base
+					level = 2
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = anti_air_building
+					level = 1
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = radar_station
+					level = 2
+					instant_build = yes
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 1
+					instant_build = yes
+					province = 11932
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 1
+					instant_build = yes
+					province = 14284
+				}
+			}
+		}
+	}
+	JAP_Fortify_the_Amur = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			714 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			has_completed_focus = JAP_The_Land_Buffer
+		}
+
+		days_remove = 150
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 714
+			}
+		}
+		remove_effect = {
+			714 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 10541
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 7848
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 10675
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 7832
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 12548
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 1693
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 10698
+				}
+			}
+			if = {
+				limit = {
+					717 = { is_fully_controlled_by = ROOT }
+				}
+				717 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 1732
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 10368
+					}
+				}
+			}
+		}
+	}
+	JAP_Fortify_the_Argun = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			761 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			has_completed_focus = JAP_The_Land_Buffer
+		}
+
+		days_remove = 120
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 761
+			}
+		}
+
+		remove_effect = {
+			761 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 12537
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 7697
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 7743
+				}
+			}
+		}
+	}
+	JAP_Fortify_the_Ussuri = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			717 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			has_completed_focus = JAP_The_Land_Buffer
+		}
+
+		days_remove = 150
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 717
+			}
+		}
+		remove_effect = {
+			717 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 4551
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 10521
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 7569
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 12500
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 9798
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 6863
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 3815
+				}
+			}
+			if = {
+				limit = {
+					916 = { is_fully_controlled_by = ROOT }
+				}
+				916 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 6811
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 738
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 6806
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 3944
+					}
+				}
+			}
+		}
+	}
+	JAP_Fortify_the_Sungari = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			328 = { is_fully_controlled_by = ROOT }
+			916 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			has_completed_focus = JAP_The_Land_Buffer
+		}
+
+		days_remove = 120
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 328
+				state = 916
+			}
+		}
+
+		remove_effect = {
+			910 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 10433
+				}
+			}
+			328 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 7652
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 12412
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 12355
+				}
+			}
+			if = {
+				limit = {
+					717 = { is_fully_controlled_by = ROOT }
+				}
+				717 = {
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 7670
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 10463
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 9623
+					}
+					add_building_construction = {
+						type = bunker
+						level = 2
+						instant_build = yes
+						province = 12342
+					}
+				}
+			}
+		}
+	}
+	JAP_Fortify_the_Yalu_and_Tumen = {
+		icon = GFX_decision_FRA_Maginot_line
+		fire_only_once = yes
+		available = {
+			980 = { is_fully_controlled_by = ROOT }
+			981 = { is_fully_controlled_by = ROOT }
+		}
+
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+
+		visible = {
+			has_completed_focus = JAP_The_Land_Buffer
+		}
+
+		days_remove = 150
+
+		ai_will_do = {
+			factor = 100
+		}
+
+		modifier = {
+			civilian_factory_use = 3
+		}
+
+		highlight_states = {
+			highlight_state_targets = {
+				state = 980
+				state = 981
+			}
+		}
+
+		remove_effect = {
+			980 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 11835
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 9918
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 9795
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 11828
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 6963
+				}
+			}
+			981 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 9899
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 13281
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 3803
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 3860
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 6822
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 898
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = 6944
+				}
+			}
+		}
+	}
+	# JAP_Volunteer_Fighting_Corps = {
+	# 	icon = GFX_decision_generic_military
+	# 	custom_cost_trigger = {
+	# 		command_power > 24
+	# 	}
+	# 	custom_cost_text = decision_cost_CP_25
+	# 	fire_only_once = yes
+	# 	days_remove = 90
+	# 	ai_will_do = {
+	# 		base = 200
+	# 	}
+	# 	complete_effect = {
+	# 		add_command_power = -25
+	# 	}
+	# 	remove_effect = {
+	# 		add_to_variable = { JAP_Bushido_CF_Var = 0.25 }
+	# 		add_to_variable = { JAP_Bushido_ACDF_Var = 0.05 }
+	# 		force_update_dynamic_modifier = yes
+	# 	}
+	# }
+	JAP_Mutsu_Go = {
+		icon = GFX_decision_FRA_Maginot_line
+		custom_cost_trigger = {
+			command_power > 24
+		}
+		custom_cost_text = decision_cost_CP_25
+		fire_only_once = yes
+		days_remove = 90
+		ai_will_do = {
+			base = 200
+		}
+		highlight_states = {
+			highlight_state_targets = {
+				state = 528
+			}
+		}
+		complete_effect = {
+			add_command_power = -25
+		}
+		modifier = {
+			civilian_factory_use = 6
+		}
+		remove_effect = {
+			528 = {
+				add_building_construction = {
+					type = coastal_bunker
+					level = 3
+					instant_build = yes
+					province = 9950
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 2
+					instant_build = yes
+					province = 4102
+				}
+				add_building_construction = {
+					type = anti_air_building
+					level = 2
+					instant_build = yes
+				}
+			}
+		}
+	}
+	JAP_Special_Bombers = {
+		icon = GFX_decision_generic_air
+		custom_cost_trigger = {
+			command_power > 14
+		}
+		custom_cost_text = decision_cost_CP_15
+		fire_only_once = yes
+		days_remove = 60
+		ai_will_do = {
+			base = 200
+		}
+		complete_effect = {
+			add_command_power = -15
+		}
+		remove_effect = {
+			add_to_variable = { JAP_Bushido_AUPPF_Var = -0.2 }
+			add_to_variable = { JAP_Bushido_AHDF_Var = 0.05 }
+			force_update_dynamic_modifier = yes
+			custom_effect_tooltip = {
+				localization_key = MODIFY_SPIRIT_TT
+				NAME_TT = JAP_Bushido
+				MODIFIER_TT = JAP_Bushido_8_TT
+			}
+			custom_effect_tooltip = One_Demarcator
+		}
+	}
+	JAP_Destroy_the_Ports = {
+		icon = GFX_decision_GENERIC_Detonate
+		custom_cost_trigger = {
+			command_power > 9
+		}
+		custom_cost_text = decision_cost_CP_10
+		fire_only_once = yes
+		days_remove = 7
+		ai_will_do = {
+			base = 200
+		}
+		complete_effect = {
+			add_command_power = -10
+		}
+		remove_effect = {
+			528 = {
+				damage_building = {
+					type = naval_base
+					damage = 5
+				}
+			}
+			529 = {
+				damage_building = {
+					type = naval_base
+					damage = 5
+				}
+			}
+			531 = {
+				damage_building = {
+					type = naval_base
+					damage = 5
+				}
+			}
+		}
+	}
+	JAP_Fortify_Tokyo_Bay = {
+		icon = GFX_decision_FRA_Maginot_line
+		custom_cost_trigger = {
+			num_of_civilian_factories > 2
+		}
+		custom_cost_text = decision_cost_CF_3
+		fire_only_once = yes
+		days_remove = 45
+		ai_will_do = {
+			base = 200
+		}
+		highlight_states = {
+			highlight_state_targets = {
+				state = 282
+			}
+		}
+		complete_effect = {
+		}
+		modifier = {
+			civilian_factory_use = 3
+		}
+		remove_effect = {
+			282 = {
+				add_building_construction = {
+					type = coastal_bunker
+					level = 3
+					instant_build = yes
+					province = 1182
+				}
+				add_building_construction = {
+					type = coastal_bunker
+					level = 3
+					instant_build = yes
+					province = 9998
+				}
+			}
+		}
+	}
+}
+JAP_Victory_In_China_category = {
+	###########################
+	# Tackle the Remnants
+	###########################
+	JAP_Tackle_The_Remnants = {
+		icon = GFX_decision_GENERIC_Step_on_a_Hand
+		fire_only_once = yes
+		visible = {
+			KMT = {
+				exists = yes
+				NOT = {
+					has_war_with = JAP 
+					is_ally_with = JAP
+				}
+			}
+		}
+		available = {
+			KMT = {
+				is_in_faction = no
+				is_subject = no
+			}
+			any_country = {
+				is_ally_with = JAP
+				is_neighbor_of = KMT
+			}
+		}
+		days_remove = 30
+		cost = 25
+		complete_effect = {
+			custom_effect_tooltip = JAP_Tackle_The_Remnants_tt
+		}
+		war_with_on_complete = CHI
+		remove_effect = {
+			declare_war_on = {
+				target = KMT
+				type = annex_everything
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				add = 100
+				has_war = no
+			}
+		}
+	}
+	###########################
+	# Tackle the Mas
+	###########################
+	JAP_Tackle_The_Mas = {
+		icon = GFX_decision_GENERIC_Step_on_a_Hand
+		fire_only_once = yes
+		visible = {
+			OR = {
+				AND = {
+					QIH = {
+						exists = yes
+						NOT = {
+							has_war_with = JAP 
+							is_ally_with = JAP
+						}
+					}
+				}
+				AND = {
+					NXA = {
+						exists = yes
+						NOT = {
+							has_war_with = JAP 
+							is_ally_with = JAP
+						}
+					}
+				}
+			}
+		}
+		available = {
+			if = {
+				limit = {
+					country_exists = QIH
+				}
+				QIH = {
+					is_in_faction = no
+					is_subject = no
+				}
+			}
+			if = {
+				limit = {
+					country_exists = NXA
+				}
+				NXA = {
+					is_in_faction = no
+					is_subject = no
+				}
+			}
+			any_country = {
+				is_ally_with = JAP
+				if = {
+					limit = {
+						country_exists = QIH
+					}
+					is_neighbor_of = QIH
+				}
+				if = {
+					limit = {
+						country_exists = NXA
+					}
+					is_neighbor_of = NXA
+				}
+			}
+		}
+		days_remove = 30
+		cost = 25
+		war_with_on_complete = QIH
+		war_with_on_complete = NXA
+		remove_effect = {
+			if = {
+				limit = {
+					country_exists = QIH
+				}
+				declare_war_on = {
+					target = QIH
+					type = annex_everything
+				}
+			}
+			if = {
+				limit = {
+					country_exists = NXA
+				}
+				declare_war_on = {
+					target = NXA
+					type = annex_everything
+				}
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 100
+				has_war = no
+			}
+		}
+	}
+	###########################
+	# Tackle Xikang
+	###########################
+	JAP_Tackle_Xikang = {
+		icon = GFX_decision_GENERIC_Step_on_a_Hand
+		fire_only_once = yes
+		visible = {
+			XIK = {
+				exists = yes
+				NOT = {
+					has_war_with = JAP 
+					is_ally_with = JAP
+				}
+			}
+		}
+		available = {
+			XIK = {
+				is_in_faction = no
+				is_subject = no
+			}
+			any_country = {
+				is_ally_with = JAP
+				is_neighbor_of = XIK
+			}
+		}
+		days_remove = 30
+		cost = 25
+		war_with_on_complete = XIK
+		remove_effect = {
+			declare_war_on = {
+				target = XIK
+				type = annex_everything
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 100
+				has_war = no
+			}
+		}
+	}
+	###########################
+	# Ultimatum to Yunnan
+	###########################
+	JAP_Ultimatum_to_Yunnan = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		fire_only_once = yes
+		visible = {
+			has_global_flag = SJW_Japanese_Victory
+			YUN = {
+				exists = yes
+				NOT = {
+					is_ally_with = JAP
+					has_war_with = JAP
+				}
+			}
+		}
+		available = {
+			YUN = {
+				is_in_faction = no
+				is_subject = no
+			}
+			any_country = {
+				is_ally_with = JAP
+				is_neighbor_of = YUN
+			}
+		}
+		days_remove = 14
+		cost = 25
+		war_with_on_complete = YUN
+		remove_effect = {
+			YUN = {
+				country_event = { id = SJW_Japanese_Victory.4 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 100
+				has_war = no
+			}
+		}
+	}
+	###########################
+	# Ultimatum to Xinjiang
+	###########################
+	JAP_Ultimatum_to_Xinjiang = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		fire_only_once = yes
+		visible = {
+			XIJ = {
+				exists = yes
+				NOT = { has_war_with = JAP }
+				NOT = { is_ally_with = JAP }
+			}
+		}
+		available = {
+			XIJ = {
+				is_in_faction = no
+				is_subject = no
+			}
+			any_country = {
+				is_ally_with = JAP
+				is_neighbor_of = XIJ
+			}
+		}
+		days_remove = 30
+		cost = 25
+		war_with_on_complete = XIJ
+		remove_effect = {
+			XIJ = {
+				country_event = { id = SJW_Japanese_Victory.4 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 100
+				has_war = no
+			}
+		}
+	}
+	###########################
+	# Ultimatum to Shanxi
+	###########################
+	JAP_Ultimatum_to_Shanxi = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		fire_only_once = yes
+		visible = {
+			SHX = {
+				exists = yes
+				NOT = { has_war_with = JAP }
+				NOT = { is_ally_with = JAP }
+			}
+		}
+		available = {
+			SHX = {
+				is_in_faction = no
+				is_subject = no
+			}
+			any_country = {
+				is_ally_with = JAP
+				is_neighbor_of = SHX
+			}
+		}
+		days_remove = 30
+		cost = 25
+		war_with_on_complete = SHX
+		remove_effect = {
+			SHX = {
+				country_event = { id = SJW_Japanese_Victory.4 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 100
+				has_war = no
+			}
+		}
+	}
+	###########################
+	# Ultimatum to Guangxi
+	###########################
+	JAP_Ultimatum_to_Guangxi = {
+		icon = GFX_decision_GENERIC_War_Declaration
+		fire_only_once = yes
+		visible = {
+			GXC = {
+				exists = yes
+				NOT = { has_war_with = JAP }
+				NOT = { is_ally_with = JAP }
+			}
+		}
+		available = {
+			GXC = {
+				is_in_faction = no
+				is_subject = no
+			}
+			any_country = {
+				is_ally_with = JAP
+				is_neighbor_of = GXC
+			}
+		}
+		days_remove = 30
+		cost = 25
+		war_with_on_complete = GXC
+		remove_effect = {
+			GXC = {
+				country_event = { id = SJW_Japanese_Victory.4 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 100
+				has_war = no
+			}
+		}
+	}
+	###########################
+	# Woo Tibet
+	###########################
+	JAP_Woo_Tibet = {
+		icon = GFX_decision_SOV_Signing_Paper
+		fire_only_once = yes
+		visible = {
+			TIB = {
+				exists = yes
+				NOT = { is_subject_of = JAP }
+			}
+		}
+		available = {
+			is_faction_leader = yes
+			TIB = {
+				is_in_faction = no
+				is_subject = no
+			}
+			custom_trigger_tooltip = {
+				tooltip = JAP_Woo_Tibet.tt
+				TIB = {
+					all_core_state = {
+						OR = {
+							is_owned_by = TIB
+							NOT = {
+								region = 342
+								region = 144
+								region = 200
+								region = 320
+							}
+							OWNER = { is_ally_with = JAP }
+						}
+					}
+				}
+			}
+		}
+		days_remove = 14
+		cost = 25
+		war_with_on_complete = TIB
+		remove_effect = {
+			TIB = {
+				country_event = { id = TIB_Sino_Japanese_War_Chinese_Defeat.1 days = 1 }
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				add = 100
+				has_war = no
+			}
+		}
+	}
+}
+JAP_Maru_Keikaku_category = {
+	JAP_First_Air_Fleet = {
+		icon = GFX_decision_generic_naval
+		available = {
+			has_navy_size = {
+				archetype = CV_equipment
+				size > 9
+			}
+		}
+		is_good = no
+		fire_only_once = yes
+		days_mission_timeout = 1825
+		activation = {
+			OR = { has_completed_focus = JAP_Long_Range_Assault has_completed_focus = DHGE_JAP_g3m_nell_long_range_bomber }
+		}
+		visible = {
+			OR = { has_completed_focus = JAP_Long_Range_Assault has_completed_focus = DHGE_JAP_g3m_nell_long_range_bomber }
+		}
+		complete_effect = {
+			add_war_support = 0.05
+			navy_experience = 100
+		}
+		timeout_effect = {
+			add_war_support = -0.1
+			set_temp_variable = { faction_id = 9 }	## Fleet faction
+			set_temp_variable = { loyalty_to_add = -20 }
+			change_faction_loyalty = yes
+		}
+	}
+	JAP_First_Battle_Fleet = {
+		icon = GFX_decision_generic_naval
+		available = {
+			has_navy_size = {
+				archetype = BB_equipment
+				size > 7
+			}
+			has_navy_size = {
+				archetype = CA_equipment
+				size > 7
+			}
+			has_navy_size = {
+				archetype = DD_equipment
+				size > 31
+			}
+		}
+		is_good = no
+		fire_only_once = yes
+		days_mission_timeout = 1825
+		activation = {
+			has_completed_focus = JAP_Decisive_Battle
+		}
+		visible = {
+			has_completed_focus = JAP_Decisive_Battle
+		}
+		complete_effect = {
+			add_war_support = 0.05
+			navy_experience = 100
+		}
+		timeout_effect = {
+			add_war_support = -0.1
+			set_temp_variable = { faction_id = 9 }	## Fleet faction
+			set_temp_variable = { loyalty_to_add = -20 }
+			change_faction_loyalty = yes
+		}
+	}
+	JAP_Second_Maru_Keikaku = {
+		icon = GFX_decision_generic_merge_plant_ship
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			
+		}
+		available = {
+			has_completed_focus = JAP_Continue_the_Maru_Keikaku
+		}
+		days_remove = 720
+		custom_cost_trigger = {
+			has_navy_experience > 9
+		}
+		custom_cost_text = decision_cost_NE_10
+		complete_effect = {
+			hidden_effect = {
+				navy_experience = -10
+			}
+			529 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = dockyard 
+					level = 1
+					instant_build = yes
+				}
+			}
+			282 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = dockyard 
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		modifier = {
+			industrial_capacity_dockyard = 0.1
+		}
+		remove_effect = {
+			set_country_flag = JAP_Second_Maru_Keikaku_Complete
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	JAP_Third_Maru_Keikaku = {
+		icon = GFX_decision_generic_merge_plant_ship
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			has_country_flag = JAP_Second_Maru_Keikaku_Complete
+		}
+		days_remove = 720
+		custom_cost_trigger = {
+			has_navy_experience > 39
+			command_power > 49
+		}
+		custom_cost_text = decision_cost_NE_40_CP_50
+		complete_effect = {
+			hidden_effect = {
+				navy_experience = -40
+				add_command_power = -50
+			}
+			528 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = dockyard 
+					level = 1
+					instant_build = yes
+				}
+			}
+			529 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = dockyard 
+					level = 1
+					instant_build = yes
+				}
+			}
+			531 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = dockyard 
+					level = 1
+					instant_build = yes
+				}
+			}
+			282 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = dockyard 
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		modifier = {
+			industrial_capacity_dockyard = 0.1
+			refit_speed = 0.2
+		}
+		remove_effect = {
+			set_country_flag = JAP_Third_Maru_Keikaku_Complete
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+	JAP_Fourth_Maru_Keikaku = {
+		icon = GFX_decision_generic_merge_plant_ship
+		fire_only_once = yes
+		allowed = {
+			original_tag = JAP
+		}
+		visible = {
+			has_country_flag = JAP_Third_Maru_Keikaku_Complete
+		}
+		days_remove = 720
+		custom_cost_trigger = {
+			has_air_experience > 39
+			has_navy_experience > 9
+			command_power > 49
+		}
+		custom_cost_text = decision_cost_AirE_40_NE_10_CP_50
+		complete_effect = {
+			528 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory 
+					level = 1
+					instant_build = yes
+				}
+			}
+			529 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory 
+					level = 1
+					instant_build = yes
+				}
+			}
+			531 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory 
+					level = 1
+					instant_build = yes
+				}
+			}
+			282 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory 
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		modifier = {
+			industrial_capacity_dockyard = 0.05
+			production_speed_air_base_factor = 0.2
+		}
+		remove_effect = {
+			set_country_flag = JAP_Second_Maru_Keikaku_Complete
+		}
+		ai_will_do = {
+			base = 50
+		}
+	}
+}

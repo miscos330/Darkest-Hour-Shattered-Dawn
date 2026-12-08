@@ -1,0 +1,485 @@
+add_namespace = PRU_Leticia_Dispute
+add_namespace = PRU_1939_Election
+add_namespace = PRU_Ecuador_War
+
+######################################
+# Assassination of Luis Miguel Sanchez
+######################################
+country_event = {
+	id = PRU_Leticia_Dispute.1
+	title = PRU_Leticia_Dispute.1.t
+	desc = PRU_Leticia_Dispute.1.d
+	picture = GFX_report_SPA_Political_Killings
+	fire_only_once = yes
+	
+	trigger = {
+		original_tag = PRU
+		has_start_date < 1933.4.30
+		date > 1933.4.30
+		PRU_Luis_Miguel_Sanchez_Cerro = {
+			is_country_leader = yes
+		}
+	}
+	
+	option = {
+		name = PRU_Leticia_Dispute.1.a
+		custom_effect_tooltip = PRU_Leticia_Dispute.1_tt
+		kill_country_leader = yes
+		set_politics = {
+			ruling_party = authoritarian	
+		}
+		add_stability = -0.10
+		hidden_effect = {
+			add_popularity = {
+				ideology = fascist
+				popularity = -0.50
+			}
+			add_popularity = {
+				ideology = authoritarian 
+				popularity = 0.50
+			}
+			if = {
+				limit = {
+					has_war_with = COL
+				}
+				COL = {
+					country_event = {
+						id = PRU_Leticia_Dispute.2
+						days = 14
+					}
+				}
+			}
+		}
+	}
+}
+################################
+# Peru Surrenders Leticia!
+################################
+country_event = {
+	id = PRU_Leticia_Dispute.2
+	title = PRU_Leticia_Dispute.2.t
+	desc = PRU_Leticia_Dispute.2.d
+	picture = GFX_report_FRA_French_Troops_Rhineland
+	is_triggered_only = yes
+	
+	option = {
+		name = PRU_Leticia_Dispute.2.a
+		custom_effect_tooltip = PRU_Leticia_Dispute.2_tt
+		add_stability = 0.05
+		hidden_effect = {
+			white_peace = PRU
+			1430 = {
+				remove_claim_by = PRU
+				set_demilitarized_zone = yes
+			}
+		}
+	}
+}
+################################
+# 1939 Peruvian Election
+################################
+country_event = {
+	id = PRU_1939_Election.1
+	title = PRU_1939_Election.1.t
+	desc = PRU_1939_Election.1.d
+	picture = GFX_report_USA_Congress
+	
+	fire_only_once = yes
+	
+	trigger = {
+		original_tag = PRU
+		has_war = no
+		has_start_date < 1939.10.21
+		date > 1939.10.21
+		PRU_Oscar_R_Benavides = {
+			is_country_leader = yes
+		}
+	}
+	
+	option = {
+		name = PRU_1939_Election.1.a
+		retire_country_leader = yes
+		add_country_leader_role = {
+			character = PRU_Manuel_Prado_Ugarteche
+			promote_leader = yes
+			country_leader = {
+				ideology = national_conservatism
+				traits = {
+					POSITION_President
+					SUBIDEOLOGY_National_Conservatism
+				}
+			}
+		}
+		custom_effect_tooltip = PRU_1939_Election.1_tt
+		hidden_effect = {
+			set_politics = {
+				ruling_party = democratic
+			}
+			add_stability = 0.05
+		}
+	}
+}
+#############################
+# La Guerra del 41
+#############################
+country_event = {
+	id = PRU_Ecuador_War.1
+	title = PRU_Ecuador_War.1.t
+	desc = PRU_Ecuador_War.1.d
+	picture = GFX_report_PRU_Invasion_of_Ecuador
+	fire_only_once = yes
+	
+	trigger = {
+		original_tag = PRU
+		has_start_date < 1941.7.4
+		date > 1941.7.4
+		NOT = {
+			is_in_faction_with = ECU
+			ECU = {
+				is_in_faction_with = USA
+			}
+		}
+	}
+	
+	option = {
+		name = PRU_Ecuador_War.1.a 
+		ai_chance = {
+			factor = 100
+		}
+		add_war_support = 0.15
+		custom_effect_tooltip = PRU_Ecuador_War.1_tt
+		hidden_effect = {
+			set_country_flag = PRU_Ecuador_War
+			if = {
+				limit = { is_in_faction = no }
+				set_country_flag = DHGE_ecu_pru_local_war
+				set_rule = { can_join_factions = no }
+			}
+			# [v4.0.3 Patch 86] PRU initiates war vs ECU
+			ECU = {
+				if = {
+					limit = { is_in_faction = no }
+					set_country_flag = DHGE_ecu_pru_local_war
+					set_rule = { can_join_factions = no }
+				}
+				country_event = {
+					id = PRU_Ecuador_War.2
+					days = 1
+				}
+			}
+			if = {
+				limit = { country_exists = ECU NOT = { has_war_with = ECU } }
+				declare_war_on = {
+					target = ECU
+					type = take_state
+					generator = { 1737 }
+				}
+			}
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.1.b
+		ai_chance = {
+			factor = 0
+		}
+	}
+}
+##############################
+# Peruvian Forces Mobilize!
+##############################
+country_event = {
+	id = PRU_Ecuador_War.2
+	title = PRU_Ecuador_War.2.t
+	desc = PRU_Ecuador_War.2.d
+	picture = GFX_report_PRU_Invasion_of_Ecuador
+	is_triggered_only = yes
+	
+	option = {
+		name = PRU_Ecuador_War.2.a
+		add_war_support = 0.15
+		custom_effect_tooltip = PRU_Ecuador_War.2_tt
+		hidden_effect = {
+			news_event = {
+				id = PRU_Ecuador_War.3
+				hours = 6
+			}
+		}
+	}
+}
+##############################
+# Peru Invades Ecuador - News
+##############################
+news_event = {
+	id = PRU_Ecuador_War.3
+	title = PRU_Ecuador_War.3.t
+	desc = PRU_Ecuador_War.3.d
+	picture = GFX_news_PRU_Peru_Invades_Ecuador
+	is_triggered_only = yes
+	major = yes
+	
+	option = {
+		name = PRU_Ecuador_War.3.a
+		trigger = {
+			original_tag = PRU
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.3.b
+		trigger = {
+			original_tag = ECU
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.3.c
+		trigger = {
+			NOT = {
+				original_tag = PRU
+				original_tag = ECU
+			}
+			has_war = yes
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.3.e
+		trigger = {
+			NOT = {
+				original_tag = PRU
+				original_tag = ECU
+			}
+			has_war = no
+		}
+	}
+}
+###################################################
+# Guerra del '41 - Peruvian victory (Historical)
+###################################################
+country_event = {
+	id = PRU_Ecuador_War.4
+	title = PRU_Ecuador_War.4.t
+	desc = PRU_Ecuador_War.4.d
+	picture = GFX_report_PRU_Invasion_of_Ecuador
+	fire_only_once = yes
+	
+	trigger = {
+		original_tag = PRU
+		has_war_with = ECU
+		has_country_flag = PRU_Ecuador_War
+		date > 1941.8.15
+		NOT = {
+			ECU = {
+				controls_state = 1736
+				controls_state = 1735
+				controls_state = 1478
+			}
+		}
+	}
+	
+	option = {
+		name = PRU_Ecuador_War.4.a
+		ECU = {
+			transfer_state = 1737
+			remove_state_core = 490
+			remove_state_core = 1735
+			remove_state_core = 1736
+			remove_state_core = 1478
+		}
+		hidden_effect = {
+			clr_country_flag = PRU_Ecuador_War
+			clr_country_flag = DHGE_ecu_pru_local_war
+			set_rule = { can_join_factions = yes }
+			set_country_flag = PRU_End_Ecuador_War
+			white_peace = ECU
+			ECU = {
+				clr_country_flag = DHGE_ecu_pru_local_war
+				set_rule = { can_join_factions = yes }
+				country_event = {
+					id = PRU_Ecuador_War.5
+					days = 1
+				}
+			}
+		}
+	}
+}
+###########################################
+# Peruvian Victory - Ecuadorian Response
+###########################################
+country_event = {
+	id = PRU_Ecuador_War.5
+	title = PRU_Ecuador_War.5.t
+	desc = PRU_Ecuador_War.5.d
+	picture = GFX_report_PRU_Invasion_of_Ecuador
+	is_triggered_only = yes
+	
+	option = {
+		name = PRU_Ecuador_War.5.a
+		add_stability = -0.1
+		add_war_support = -0.1
+		hidden_effect = {
+			news_event = {
+				id = PRU_Ecuador_War.6
+				hours = 6
+			}
+		}
+	}
+}
+########################################
+# Global News - Peru Defeats Ecuador
+########################################
+news_event = {
+	id = PRU_Ecuador_War.6
+	title = PRU_Ecuador_War.6.t
+	desc = PRU_Ecuador_War.6.d
+	picture = GFX_news_PRU_Peruvian_Victory
+	is_triggered_only = yes
+	major = yes
+
+	option = {
+		name = PRU_Ecuador_War.6.a
+		trigger = {
+			original_tag = PRU
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.6.b
+		trigger = {
+			original_tag = ECU
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.6.c
+		trigger = {
+			NOT = {
+				original_tag = PRU
+				original_tag = ECU
+			}
+			has_war = yes
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.6.e
+		trigger = {
+			NOT = {
+				original_tag = PRU
+				original_tag = ECU
+			}
+			has_war = no
+		}
+	}
+}
+########################################
+# Guerra del '41 - Ecuadorian Victory
+########################################
+country_event = {
+	id = PRU_Ecuador_War.7
+	title = PRU_Ecuador_War.7.t
+	desc = PRU_Ecuador_War.7.d
+	picture = GFX_report_PRU_Invasion_of_Ecuador
+	fire_only_once = yes
+	
+	trigger = {
+		original_tag = PRU
+		has_war_with = ECU
+		has_country_flag = PRU_Ecuador_War
+		ECU = {
+			controls_state = 1736
+			controls_state = 1735
+			controls_state = 1478
+		}
+	}
+	
+	option = {
+		name = PRU_Ecuador_War.7.a
+		add_stability = -0.10
+		add_war_support = -0.10
+		ECU = {
+			every_core_state = {
+				limit = {
+					is_owned_by = PRU
+				}
+				transfer_state_to = ECU
+			}
+		}
+		hidden_effect = {
+			white_peace = ECU
+			clr_country_flag = PRU_Ecuador_War
+			clr_country_flag = DHGE_ecu_pru_local_war
+			set_rule = { can_join_factions = yes }
+			set_country_flag = PRU_End_Ecuador_War
+			ECU = {
+				clr_country_flag = DHGE_ecu_pru_local_war
+				set_rule = { can_join_factions = yes }
+				country_event = {
+					id = PRU_Ecuador_War.8
+					days = 1
+				}
+			}
+		}
+	}
+}
+#############################################
+# Ecuadorian Victory - Ecuadorian Response
+#############################################
+country_event = {
+	id = PRU_Ecuador_War.8
+	title = PRU_Ecuador_War.8.t
+	desc = PRU_Ecuador_War.8.d
+	picture = GFX_report_PRU_Invasion_of_Ecuador
+	is_triggered_only = yes
+	
+	option = {
+		name = PRU_Ecuador_War.8.a
+		491 = {
+			set_demilitarized_zone = yes
+		}
+		hidden_effect = {
+			news_event = {
+				id = PRU_Ecuador_War.9
+				hours = 6
+			}
+		}
+	}
+}
+########################################
+# Global News - Ecuador Defeats Peru
+########################################
+news_event = {
+	id = PRU_Ecuador_War.9
+	title = PRU_Ecuador_War.9.t
+	desc = PRU_Ecuador_War.9.d
+	picture = GFX_news_PRU_Ecuadorian_Victory
+	is_triggered_only = yes
+	major = yes
+	
+	option = {
+		name = PRU_Ecuador_War.9.a
+		trigger = {
+			original_tag = PRU
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.9.b
+		trigger = {
+			original_tag = ECU
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.9.c
+		trigger = {
+			NOT = {
+				original_tag = PRU
+				original_tag = ECU
+			}
+			has_war = yes
+		}
+	}
+	option = {
+		name = PRU_Ecuador_War.9.e
+		trigger = {
+			NOT = {
+				original_tag = PRU
+				original_tag = ECU
+			}
+			has_war = no
+		}
+	}
+}

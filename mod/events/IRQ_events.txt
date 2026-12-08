@@ -1,0 +1,211 @@
+add_namespace = IRQ_Monarchy
+add_namespace = IRQ_Politics
+add_namespace = IRQ_Golden_Square
+#########################################################################
+# Death of Faysal I
+#########################################################################
+country_event = {
+	id = IRQ_Monarchy.1
+	title = IRQ_Monarchy.1.t
+	desc = IRQ_Monarchy.1.d
+	picture = GFX_report_IRQ_Death_of_Ghazi
+	fire_only_once = yes
+	trigger = {
+		original_tag = IRQ
+		date > 1933.9.8
+		has_start_date < 1933.9.8
+		IRQ_Faisal_I = {
+			is_country_leader = yes
+		}
+	}
+	option = {
+		name = IRQ_Monarchy.1.A
+		kill_country_leader = yes
+		add_country_leader_role = {
+			character = IRQ_Ghazi_I
+			promote_leader = yes
+			country_leader = {
+				ideology = monarchism
+				traits = {
+					POSITION_King
+					SUBIDEOLOGY_Monarchism
+				}
+			}
+		}
+	}
+}
+#########################################################################
+# Death of Ghazi I
+#########################################################################
+country_event = {
+	id = IRQ_Monarchy.2
+	title = IRQ_Monarchy.2.t
+	desc = IRQ_Monarchy.2.d
+	picture = GFX_report_IRQ_Death_of_Ghazi
+	fire_only_once = yes
+	trigger = {
+		original_tag = IRQ
+		date > 1939.4.4
+		has_start_date < 1939.4.4
+		IRQ_Ghazi_I = {
+			is_country_leader = yes
+		}
+	}
+	option = {
+		name = IRQ_Monarchy.2.A
+		kill_country_leader = yes
+		add_country_leader_role = {
+			character = IRQ_Abd_al_Ilah
+			promote_leader = yes
+			country_leader = {
+				ideology = monarchism
+				traits = {
+					POSITION_Regent
+					SUBIDEOLOGY_Monarchism
+				}
+			}
+		}
+	}
+}
+#########################################################################
+# Nuri as-Said Appointed Prime Minister
+#########################################################################
+country_event = {
+	id = IRQ_Politics.1
+	title = IRQ_Politics.1.t
+	desc = IRQ_Politics.1.d
+	picture = GFX_report_USA_Roosevelt_Cabinet
+	fire_only_once = yes
+	trigger = {
+		original_tag = IRQ
+		date > 1938.12.25
+		has_start_date < 1938.12.25
+		has_idea = IRQ_Naji_Shawkat_Deputy
+		has_character = IRQ_Nuri_al_Said
+	}
+	option = {
+		name = IRQ_Politics.1.A
+		add_ideas = IRQ_Nuri_al_Said_Deputy
+	}
+}
+#########################################################################
+# The Golden Square Coup
+#########################################################################
+country_event = {
+	id = IRQ_Golden_Square.1
+	title = IRQ_Golden_Square.1.t
+	desc = IRQ_Golden_Square.1.d
+	picture = GFX_report_IRQ_Golden_Square_Coup
+	trigger = {
+		original_tag = IRQ
+		NOT = { has_government = fascist }
+		date > 1941.4.1
+		has_start_date < 1941.4.1
+	}
+	fire_only_once = yes
+	option = {
+		name = IRQ_Golden_Square.1.A
+		set_cosmetic_tag = IRQ_NDG # placeholder for now, could use dynamic tags/civil war later
+		set_politics = {
+			ruling_party = fascist
+			elections_allowed = no
+		}
+		hidden_effect = {
+			add_ideas = IRQ_Sharaf_bin_Rajeh_Deputy
+	   	 	add_popularity = {
+				ideology = fascist
+				popularity = 0.2
+			}
+		}
+		if = {
+			limit = {
+				ENG = {
+					has_capitulated = no
+					NOT = { has_cosmetic_tag = ENG_Exile }
+					is_subject = no
+				}
+			}
+			ENG = {
+				country_event = { id = IRQ_Golden_Square.2 hours = 6 }
+			}
+		}
+		set_global_flag = IRQ_Golden_Square_Coup
+	}
+}
+#########################################################################
+# Coup in Iraq
+#########################################################################
+country_event = {
+	id = IRQ_Golden_Square.2
+	title = IRQ_Golden_Square.2.t
+	desc = IRQ_Golden_Square.2.d
+	picture = GFX_report_IRQ_Golden_Square_Coup
+	is_triggered_only = yes
+	option = {
+		name = IRQ_Golden_Square.2.A
+		trigger = {
+			NOT = { has_global_flag = Fall_of_the_UK }
+		}
+		if = {
+			limit = {
+				is_ai = yes
+			}
+			declare_war_on = {
+				target = IRQ
+				type = puppet_wargoal_focus
+			}
+			675 = {
+				create_unit = {
+					division = "name = \"RAF Habbaniya Garrison\" division_template = \"Colonial Brigade\" start_equipment_factor = 0.5 start_experience_factor = 0.3"
+					owner = ENG
+					prioritize_location = 12839
+					allow_spawning_on_enemy_provs = yes
+				}
+			}
+			else = { # Players always complain about being forced into this war
+				create_wargoal = {
+					type = puppet_wargoal_focus
+					target = IRQ
+				}
+			}
+		}
+	}
+	option = {
+		name = IRQ_Golden_Square.2.B
+		trigger = {
+			has_global_flag = Fall_of_the_UK
+		}
+	}
+}
+#########################################################################
+# Capitulation of Iraq
+#########################################################################
+country_event = {
+	id = IRQ_Golden_Square.3
+	title = IRQ_Golden_Square.3.t
+	desc = IRQ_Golden_Square.3.d
+	picture = GFX_report_ENG_Invasion_of_Iraq
+	is_triggered_only = yes
+	option = {
+		name = IRQ_Golden_Square.3.A
+		clr_global_flag = IRQ_Golden_Square_Coup
+		custom_effect_tooltip = IRQ_Golden_Square.3.effect_tt
+		hidden_effect = {
+			set_autonomy = {
+				target = IRQ
+				autonomous_state = AUTONOMY_Protectorate
+			}
+			IRQ = {
+				set_politics = {
+					ruling_party = authoritarian
+				}
+				add_popularity = {
+					ideology = authoritarian
+					popularity = 0.6
+				}
+				add_ideas = IRQ_Nuri_al_Said_Deputy
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
+}

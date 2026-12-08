@@ -1,0 +1,1821 @@
+# United Nations shared tree
+#!gfx:interface\_Goals.gfx
+shared_focus = {
+	# Assemble the United Nations
+	id = UN_Assemble_the_United_Nations
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	text_icon = united_nations_style
+	dynamic = yes 
+	cancelable = no
+	icon = GFX_UN_General_Assembly
+	x = 10
+	y = 0
+	cost = 10
+	available = {
+		Assembly_UN_Available = yes
+		if = {
+			limit = {
+				has_global_flag = Red_Dawn_Initiated
+			}
+			custom_trigger_tooltip = {
+				tooltip = UN_FORMED_IN_TIME_TT
+				always = no
+			}
+		}
+	}
+	allow_branch = {
+		NOT = { has_global_flag = World_War_3_Soviet_Victory_Total }
+		OR = {
+			date > 1944.6.1
+			has_global_flag = UN_Assembled
+			has_global_flag = DHGE_act2_active
+			Assembly_UN_Available = yes
+		}
+	}
+	offset = {
+		trigger = {
+			has_country_flag = USA_Landon_1936
+			NOT = { has_country_flag = USA_Landon_Wins_1940_Election }
+		}
+		x = 10
+		y = 0
+	}
+	offset = {
+		x = 20
+		y = 11
+		trigger = { has_focus_tree = USA_focus }
+	}
+	offset = {
+		x = 40
+		y = 9
+		trigger = { has_focus_tree = ENG_Democracy }
+	}
+	offset = {
+		x = 9
+		y = 8
+		trigger = { has_focus_tree = FRA_Democracy }
+	}
+	# [Shattered Dawn v3.1.0] Non-overlapping offsets (UN span x=1..21, disjoint from FORMEPI x=22..32)
+	offset = {
+		x = 0
+		y = 28
+		trigger = { has_focus_tree = DHGE_USA_act1_new_deal }
+	}
+	offset = {
+		x = 0
+		y = 32
+		trigger = { has_focus_tree = DHGE_ENG_act1_national_gov }
+	}
+	offset = {
+		x = 0
+		y = 30
+		trigger = { has_focus_tree = DHGE_FRA_act1_valse }
+	}
+	select_effect = {
+		hidden_effect = {
+			news_event = {
+				id = UN_News.1
+				days = 1
+			}
+		}
+	}
+	continue_if_invalid = yes
+	completion_reward = {
+		custom_effect_tooltip = CREATE_UNITED_NATIONS_TT
+		hidden_effect = {
+			country_event = { id = UN_UNSC.1 }
+			every_country = {
+				limit = {
+					is_in_faction_with = ROOT
+					NOT = { original_tag = ROOT }
+					OR = {
+						original_tag = FRA
+						original_tag = ENG
+						original_tag = USA
+					}
+				}
+				unlock_national_focus = UN_Assemble_the_United_Nations
+			}
+			news_event = { id = UN_News.2 days = 1 }
+		}
+	}
+	ai_will_do = {
+		factor = 1000
+	}
+}
+joint_focus = {
+	# Create the Hoover Commission
+	id = UN_Create_the_Hoover_Commission
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Assemble_the_United_Nations }
+	relative_position_id = UN_Assemble_the_United_Nations
+	text_icon = united_nations_style
+	icon = GFX_UN_Create_the_Hoover_Commission
+	x = -1
+	y = 1
+	cost = 10
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_MISSION_START_TT
+		custom_effect_tooltip = UN_MISSION_START_HOOVER_COMMISSION_TT
+		hidden_effect = {
+			var:global.un_leader_variable = {
+				activate_mission = UN_Create_the_Hoover_Commission_Mission
+			}
+			set_global_flag = Allow_UN_Create_the_Hoover_Commission_Mission
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Expel the Soviet Union
+	id = UN_Expel_the_Soviet_Union
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Assemble_the_United_Nations }
+	relative_position_id = UN_Assemble_the_United_Nations
+	text_icon = united_nations_style
+	icon = GFX_UN_Expel_Soviet_Union
+	x = 1
+	y = 1
+	cost = 10
+	bypass = {
+		has_war_with = SOV
+	}
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_MISSION_START_TT
+		custom_effect_tooltip = UN_MISSION_START_EXPEL_USSR_TT
+		hidden_effect = {
+			var:global.un_leader_variable = {
+				activate_mission = UN_Expel_the_Soviet_Union_Mission
+			}
+			set_global_flag = Allow_UN_Expel_the_Soviet_Union_Mission
+			clear_variable = global.un_focus_originator
+			set_variable = { global.un_focus_originator = THIS }
+		}
+	}
+	continue_if_invalid = yes
+}
+# **************************
+# First Part
+# **************************
+joint_focus = {
+	# Preparing the Sling
+	id = UN_Preparing_the_Sling
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Create_the_Hoover_Commission }
+	relative_position_id = UN_Create_the_Hoover_Commission
+	text_icon = united_nations_style
+	icon = GFX_UN_Preparing_the_Sling
+	x = -6
+	y = 1
+	cost = 7
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_TT
+		effect_tooltip = { add_stability = 0.05 }
+		for_each_scope_loop = {
+			array = global.un_members_array
+			add_stability = 0.05
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# The Race to Rebuild
+	id = UN_The_Race_to_Rebuild
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Preparing_the_Sling }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Race_to_Rebuild
+	x = 0
+	y = 1
+	cost = 56
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		unlock_decision_category_tooltip = UN_Marshall_Plan_Category
+		set_global_flag = Allow_Marshall_Plan
+		if = {
+			limit = {
+				NOT = { has_global_flag = Morgenthau_Plan_Enacted }
+			}
+			var:global.un_leader_variable = {
+				add_ideas = UN_Financing_the_Marshall_Plan 
+			}
+			every_country = {
+				limit = {
+					NOT = {
+						OR = {
+							Is_United_Nations_Leader = yes
+							has_idea = UN_Financing_the_Marshall_Plan 
+						}
+					}
+					capital_scope = { is_on_continent = europe }
+					Is_United_Nations_Faction_Member = yes
+				}
+				add_ideas = UN_Marshall_Plan
+			}
+		}
+		else = {
+			custom_effect_tooltip = UN_MORGENTHAU_PENALTY_TT
+			every_state = {
+				limit = {
+					is_controlled_by = global.un_leader_variable
+					is_core_of = GER
+				}
+				add_resistance = 5
+				add_compliance = -10
+			}
+			if = {
+				limit = { country_exists = BAV }
+				BAV = {
+					add_popularity = {
+						ideology = communist
+						popularity = 0.06
+					}
+					add_popularity = {
+						ideology = fascist
+						popularity = 0.05
+					}
+				}
+			}
+			every_country = {
+				limit = {
+					NOT = {
+						OR = {
+							Is_United_Nations_Leader = yes
+							has_idea = UN_Financing_the_Marshall_Plan 
+						}
+					}
+					capital_scope = { is_on_continent = europe }
+					Is_United_Nations_Faction_Member = yes
+				}
+				add_ideas = UN_Morgenthau_Plan
+			}
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Our Continental Allies
+	id = UN_Our_Continental_Allies
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_The_Race_to_Rebuild }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Our_Continental_Ally
+	x = -2
+	y = 2
+	cost = 14
+	available = {
+		Is_Unthinkable_Leader = yes
+		United_Nations_Available_Trigger = yes
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	bypass = {
+		OR = {
+			NOT = { country_exists = FRA }
+			FRA = {
+				NOT = { Is_United_Nations_Faction_Member = yes }
+			}
+		}
+	}
+	completion_reward_joint_originator = {
+		if = {
+			limit = {
+				country_exists = FRA
+				FRA = {
+					OR = {
+						has_country_leader = {
+							character = FRA_Henri_Giraud
+							ruling_only = yes
+						}
+						has_country_leader = {
+							character = FRA_JeanFrancois_Darlan
+							ruling_only = yes
+						}
+					}
+				}
+			}
+			FRA = { country_event = { id = UN_French_Events.1 } }
+		}
+		else_if = {
+			limit = { country_exists = FRA }
+			FRA = { country_event = { id = UN_Groups.2 } }
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Combat the Rising Red Tide
+	id = UN_Combat_the_Rising_Red_Tide
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Our_Continental_Allies }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Combat_the_Rising_Red_Tide
+	x = -2
+	y = 4
+	cost = 14
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_TT
+		effect_tooltip = {
+			add_popularity = {
+				ideology = communist
+				popularity = -0.15
+			}
+		}
+		hidden_effect = {
+			for_each_scope_loop = {
+				array = global.un_members_array
+				add_popularity = {
+					ideology = communist
+					popularity = -0.15
+				}
+			}
+		}
+		if = {
+			limit = { FRA = { Is_In_UN_Structure = yes } }
+			FRA = { country_event = { id = UN_Groups.3 } }
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Rescue Anglo-French Finances
+	id = UN_Rescue_Anglo_French_Finances
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Our_Continental_Allies }
+	prerequisite = { focus = UN_Apply_the_Bretton_Woods_System }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Rescue_Anglo-French_Finances
+	x = -1
+	y = 3
+	cost = 14
+	available = {
+		Is_United_Nations_Leader = yes
+		United_Nations_Available_Trigger = yes
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		if = {
+			limit = {
+				USA = { Is_United_Nations_Leader = yes }
+				any_country = {
+					NOT = { tag = USA }
+					Is_United_Nations_Faction_Member = yes
+				}
+			}
+			every_country = {
+				limit = {
+					Is_In_UN_Structure = yes
+					OR = {
+						tag = ENG
+						tag = FRA
+					}
+				}
+				set_temp_variable = { money_to_gain = 1000 }
+				add_money_with_tooltip_effect = yes
+				add_stability = 0.05
+				add_opinion_modifier = {
+					target = USA
+					modifier = rescue_anglo_french_finances_trade
+				}
+			}
+		}
+		else_if = {
+			limit = { any_country = { Is_United_Nations_Leader = yes } }
+			var:global.un_leader_variable = {
+				every_country = {
+					limit = {
+						NOT = { Is_United_Nations_Leader = yes }
+						Is_United_Nations_Faction_Member = yes
+						OR = {
+							tag = ENG
+							tag = FRA
+						}
+					}
+					set_temp_variable = { money_to_gain = 1000 }
+					add_money_with_tooltip_effect = yes
+					add_stability = 0.05
+					add_opinion_modifier = {
+						target = PREV
+						modifier = rescue_anglo_french_finances_trade
+					}
+				}
+			}
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Apply the Bretton Woods System
+	id = UN_Apply_the_Bretton_Woods_System
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_The_Race_to_Rebuild }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Apply_the_Bretton_Woods_System
+	x = 0
+	y = 2
+	cost = 28
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_NO_LEADER_TT
+		effect_tooltip = {
+			add_timed_idea = {
+				idea = UN_IBRD_Receiving
+				days = 730
+			}
+			set_temp_variable = { inflation_to_gain = -0.1 }
+			add_inflation_with_tooltip_effect = yes
+		}
+		for_each_scope_loop = {
+			array = global.un_members_array
+			add_timed_idea = {
+				idea = UN_IBRD_Receiving
+				days = 730
+			}
+			set_temp_variable = { inflation_to_gain = -0.1 }
+			add_inflation_with_tooltip_effect = yes
+		}
+		custom_effect_tooltip = UN_LEADER_TT
+		effect_tooltip = {
+			add_timed_idea = {
+				idea = UN_IBRD
+				days = 730
+			}
+		}
+		var:global.un_leader_variable = {
+			hidden_effect = { remove_ideas = UN_IBRD_Receiving }
+			add_timed_idea = {
+				idea = UN_IBRD
+				days = 730
+			}
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Enlist American Charities
+	id = UN_Enlist_American_Charities
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Apply_the_Bretton_Woods_System }
+	prerequisite = { focus = UN_Avert_Despair }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Enlist_American_Charities
+	x = 1
+	y = 3
+	cost = 14
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_FOCUS_ORIGINATOR_TT
+		effect_tooltip = {
+			set_temp_variable = { money_to_gain = 1500 }
+			add_money_with_tooltip_effect = yes
+		}
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_NO_ORIGINATOR_TT
+		effect_tooltip = {
+			set_temp_variable = { money_to_gain = 1000 }
+			add_money_with_tooltip_effect = yes
+		}
+		for_each_scope_loop = {
+			array = global.un_members_array
+			set_temp_variable = { money_to_gain = 500 }
+			add_money_with_tooltip_effect = yes
+		}
+		hidden_effect = {
+			set_temp_variable = { money_to_gain = 1000 }
+			add_money_with_tooltip_effect = yes
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Plant New Victory Gardens
+	id = UN_Plant_New_Victory_Gardens
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Our_Continental_Allies }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Plant_New_Victory_Gardens
+	x = 2
+	y = 4
+	cost = 28
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_LEADER_TT
+		effect_tooltip = { add_ideas = UN_Granary_of_a_New_Europe }
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_NO_LEADER_TT
+		effect_tooltip = { add_ideas = UN_Victory_Gardens }
+		hidden_effect = {
+			var:global.un_leader_variable = { add_ideas = UN_Granary_of_a_New_Europe }
+			United_Nations_Array_Organize = yes
+			every_country = {
+				limit = {
+					NOT = { Is_United_Nations_Leader = yes }
+					Is_In_UN_Structure = yes
+				}
+				add_to_temp_array = {
+					array = global.un_target_array_temp
+					value = THIS.id
+				}
+			}
+			for_each_scope_loop = {
+				array = global.un_target_array_temp
+				add_ideas = UN_Victory_Gardens
+			}
+			clear_temp_array = global.un_target_array_temp
+			clear_temp_array = global.un_target_array
+		}
+		hidden_effect = {
+			set_temp_variable = { this_type = token:ideas }
+			set_temp_variable = { this_container = token:UN_Granary_of_a_New_Europe }
+			United_Nations_Add_Content = yes
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Avert Despair
+	id = UN_Avert_Despair
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_The_Race_to_Rebuild }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Avert_Dispair
+	x = 2
+	y = 2
+	cost = 28
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_LEADER_TT
+		effect_tooltip = {
+			add_war_support = 0.1
+			add_stability = 0.1
+		}
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_NO_LEADER_TT
+		effect_tooltip = {
+			add_war_support = 0.05
+			add_stability = 0.1
+		}
+		for_each_scope_loop = {
+			array = global.un_members_array
+			add_war_support = 0.05
+			add_stability = 0.1
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Reignite the Ruhr Industrial Zone
+	id = UN_Reignite_the_Ruhr_Industrial_Zone
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Apply_the_Bretton_Woods_System }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Reignite_the_Ruhr_Industrial_Zone
+	x = 0
+	y = 4
+	cost = 56
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_FOCUS_ORIGINATOR_TT
+		effect_tooltip = {
+			add_ideas = UN_Steel_from_the_Ruhr_2 
+		}
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_NO_ORIGINATOR_TT
+		effect_tooltip = {
+			add_ideas = UN_Steel_from_the_Ruhr_1 
+		}
+		if = {
+			limit = {
+				809 = { controller = { Is_United_Nations_Faction_Member = yes } }
+			}
+			809 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = industrial_complex
+					level = 2
+					instant_build = yes
+				}
+				add_resource = {
+					type = steel
+					amount = 27
+				}
+			}
+		}
+		hidden_effect = {
+			United_Nations_Array_Organize = yes
+			for_each_scope_loop = {
+				array = global.un_target_array
+				add_ideas = UN_Steel_from_the_Ruhr_1
+			}
+			swap_ideas = {
+				remove_idea = UN_Steel_from_the_Ruhr_1
+				add_idea = UN_Steel_from_the_Ruhr_2
+			}
+			set_temp_variable = { this_type = token:ideas }
+			set_temp_variable = { this_container = token:UN_Steel_from_the_Ruhr_1 }
+			United_Nations_Add_Content = yes
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Together for Victory
+	id = UN_Together_for_Victory
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Combat_the_Rising_Red_Tide }
+	prerequisite = { focus = UN_Reignite_the_Ruhr_Industrial_Zone }
+	prerequisite = { focus = UN_Plant_New_Victory_Gardens }
+	relative_position_id = UN_Preparing_the_Sling
+	text_icon = united_nations_style
+	icon = GFX_UN_Together_for_Victory
+	x = 0
+	y = 5
+	cost = 56
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_FOCUS_ORIGINATOR_TT
+		effect_tooltip = {
+			add_ideas = UN_Spearhead_of_AntiBolshevism 
+		}
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_NO_ORIGINATOR_TT
+		effect_tooltip = {
+			add_ideas = UN_Together_for_Victory_Spirit 
+		}
+		hidden_effect = {
+			United_Nations_Array_Organize = yes
+			for_each_scope_loop = {
+				array = global.un_target_array
+				add_ideas = UN_Together_for_Victory_Spirit
+			}
+			swap_ideas = {
+				remove_idea = UN_Together_for_Victory_Spirit
+				add_idea = UN_Spearhead_of_AntiBolshevism
+			}
+			set_temp_variable = { this_type = token:ideas }
+			set_temp_variable = { this_container = token:UN_Together_for_Victory_Spirit }
+			United_Nations_Add_Content = yes
+		}
+	}
+	continue_if_invalid = yes
+}
+# End First Part
+# **************************
+# Second Part
+# **************************
+# HOOVER COMMISSION IS UP
+joint_focus = {
+	# Addressing Our Own Sins
+	id = UN_Addressing_Our_Own_Sins
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Create_the_Hoover_Commission }
+	prerequisite = { focus = UN_Expel_the_Soviet_Union }
+	relative_position_id = UN_Assemble_the_United_Nations
+	text_icon = united_nations_style
+	icon = GFX_UN_Addressing_our_Sins
+	x = 0
+	y = 2
+	cost = 10
+	available = {
+		United_Nations_Available_Trigger = yes
+		has_war = no
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_MISSION_START_TT
+		custom_effect_tooltip = UN_MISSION_START_ADDRESSING_OUR_OWN_SINS_TT
+		var:global.un_leader_variable = {
+			country_event = { id = UN_Focus.3 }
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Their Last Obligation
+	id = UN_Their_Last_Obligation
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	mutually_exclusive = { focus = UN_Sidestep_the_Issue }
+	prerequisite = { focus = UN_Addressing_Our_Own_Sins }
+	relative_position_id = UN_Addressing_Our_Own_Sins
+	text_icon = united_nations_style
+	icon = GFX_UN_Their_Last_Obligation
+	x = -1
+	y = 1
+	cost = 0
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = Automatic_Bypass
+			always = no
+		}
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_THEIR_LAST_OBLIGATION_TT
+		custom_effect_tooltip = UN_LEADER_TT
+		effect_tooltip = {
+			country_event = { id = UN_Focus.4 }
+		}
+		hidden_effect = {
+			var:global.un_leader_variable = {
+				country_event = { id = UN_Focus.4 }
+			}
+			set_global_flag = United_Nations_Decolonization
+			every_country = {
+				limit = {
+					Is_In_UN_Structure = yes
+					OR = {
+						tag = ENG
+						tag = FRA
+					}
+				}
+				set_country_flag = United_Nations_Decolonization_Country
+			}
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Abolish Mandates and Protectorates
+	id = UN_Abolish_Mandates_and_Protectorates
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Their_Last_Obligation }
+	relative_position_id = UN_Addressing_Our_Own_Sins
+	text_icon = united_nations_style
+	icon = GFX_UN_Abolish_Mandates_and_Protectorates
+	x = -2
+	y = 2
+	cost = 10
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_MISSION_START_TT
+		custom_effect_tooltip = UN_MISSION_START_ABOLISH_MANDATES_AND_PROTECTORATES_TT
+		hidden_effect = {
+			var:global.un_leader_variable = {
+				activate_mission = UN_Abolish_Mandates_and_Protectorates_Mission
+			}
+			set_global_flag = Allow_UN_Abolish_Mandates_and_Protectorates_Mission
+			clear_variable = global.un_focus_originator
+			set_variable = { global.un_focus_originator = THIS }
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# The Crown Jewel
+	id = UN_The_Crown_Jewel
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = {
+		focus = UN_Their_Last_Obligation
+		focus = UN_Sidestep_the_Issue
+	}
+	relative_position_id = UN_Addressing_Our_Own_Sins
+	text_icon = united_nations_style
+	icon = GFX_UN_The_Crown_Jewel
+	x = 0
+	y = 2
+	cost = 10
+	bypass = {
+		OR = {
+			country_exists = PAK
+			ENG = {
+				NOT = {
+					has_subject = RAJ
+				}
+			}
+		}
+	}
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		if = {
+			limit = {
+				ENG = {
+					Is_United_Nations_Faction_Member = yes
+				}
+			}
+			custom_effect_tooltip = UN_THE_CROWN_JEWEL_TT 
+			ENG = {
+				country_event = { id = UN_UNSC.3 }
+			}
+		}
+		else = {
+			custom_effect_tooltip = UN_INDIA_INDEPENCE_TT
+			custom_effect_tooltip = UN_PARTITION_PAKISTAN_TT
+			custom_effect_tooltip = UN_PARTITION_AZAD_HIND_TT
+			hidden_effect = {
+				PAK = {
+					every_core_state = {
+						limit = {
+							is_owned_by = RAJ
+							NOT = { region = 254 } # Kashmir
+						}
+						transfer_state_to = PAK
+					}
+					drop_cosmetic_tag = yes
+					inherit_technology = RAJ
+					load_oob = PAK_Independence
+					leave_faction = yes
+					set_politics = {
+						ruling_party = democratic
+						elections_allowed = no
+					}
+					add_popularity = {
+						ideology = authoritarian
+						popularity = 0.18
+					}
+					every_possible_country = {
+						limit = { has_character = RAJ_Frank_Messervy }
+						random_character = {
+							limit = { is_character = RAJ_Frank_Messervy }
+							set_nationality = PAK
+						}
+					}
+					every_possible_country = {
+						limit = { has_character = RAJ_Douglas_Gracey }
+						random_character = {
+							limit = { is_character = RAJ_Douglas_Gracey }
+							set_nationality = PAK
+						}
+					}
+				}
+				RAJ = {
+					ENG = {
+						end_puppet = PREV
+					}
+					every_core_state = {
+						limit = {
+							is_core_of = PAK
+							NOT = { region = 254 }
+						}
+						remove_core_of = RAJ
+					}
+					release = BRM
+					drop_cosmetic_tag = yes
+					leave_faction = yes
+					retire_character = RAJ_George_VI
+					retire_character = RAJ_Archibald_Wavell
+					add_ideas = RAJ_Rajendra_Prasad_Deputy
+					set_politics = {
+						ruling_party = democratic
+						elections_allowed = yes
+					}
+					add_popularity = {
+						ideology = authoritarian
+						popularity = -1
+					}
+					United_Nations_Remove_Member_Total = yes
+					United_Nations_Remove_Content = yes
+					United_Nations_Add_Member = yes
+					# Bose's faction
+					start_civil_war = {
+						ideology = fascist
+						keep_all_characters = yes
+						size = 0.45
+						army_ratio = 0.4
+						navy_ratio = 0.1
+						air_ratio = 0.3
+						states_filter = { region = 141 } # Bengal
+						set_cosmetic_tag = AZH
+					}
+				}
+				if = {
+					limit = { BRM = { is_subject_of = ENG } }
+					BRM = {
+						ENG = {
+							end_puppet = PREV
+						}
+						drop_cosmetic_tag = yes
+						set_politics = {
+							ruling_party = socialist
+							elections_allowed = no
+						}
+						add_popularity = {
+							ideology = socialist
+							popularity = 0.4
+						}
+					}
+				}
+				# Azad Hind Setup
+				AZH = {
+					set_politics = {
+						ruling_party = fascist
+						elections_allowed = no
+					}
+					add_popularity = {
+						ideology = fascist
+						popularity = 0.5
+					}
+					inherit_technology = RAJ
+					every_possible_country = {
+						limit = { has_character = RAJ_Subhas_Chandra_Bose }
+						random_character = {
+							limit = { is_character = RAJ_Subhas_Chandra_Bose }
+							set_nationality = AZH
+							remove_country_leader_role = { ideology = socialism }
+							add_country_leader_role = {
+								promote_leader = yes
+								country_leader = {
+									ideology = fascism
+									traits = {
+										POSITION_Prime_Minister
+										SUBIDEOLOGY_Fascism
+										L_Naive_Optimist
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Discuss Decolonization
+	id = UN_Discuss_Decolonization
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Abolish_Mandates_and_Protectorates }
+	prerequisite = { focus = UN_The_Crown_Jewel }
+	relative_position_id = UN_Addressing_Our_Own_Sins
+	text_icon = united_nations_style
+	icon = GFX_UN_Discuss_Decolonization
+	x = -1
+	y = 3
+	cost = 10
+	bypass = {
+		NOT = {
+			any_country = {
+				has_dynamic_modifier = { modifier = UN_The_Last_Crusade }
+				Is_United_Nations_Faction_Member = yes
+				any_owned_state = { is_on_continent = africa }
+			}
+		}
+	}
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_DISCUSS_DECOLONIZATION_TT
+		custom_effect_tooltip = UN_COLONIAL_POWERS_TT
+		custom_effect_tooltip = {
+			localization_key = MODIFY_SPIRIT_TT
+			NAME_TT = UN_The_Last_Crusade
+			MODIFIER_TT = UN_The_Last_Crusade_1_TT
+		}
+		hidden_effect = {
+			United_Nations_Array_Organize = yes
+			every_country = {
+				limit = {
+					any_owned_state = { is_on_continent = africa }
+					Is_In_UN_Structure = yes
+				}
+				add_to_temp_array = {
+					array = global.un_target_array_temp
+					value = THIS.id
+				}
+			}
+			clear_temp_array = global.un_target_array
+			for_each_scope_loop = {
+				array = global.un_target_array_temp
+				add_to_variable = { THIS.UN_Last_Crusade_army_org_factor = 0.05 }
+			}
+			clear_temp_array = global.un_target_array_temp
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Expanded Citizenship
+	id = UN_Expanded_Citizenship
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_The_Crown_Jewel }
+	prerequisite = { focus = UN_Colonial_Recruitment_Fund }
+	relative_position_id = UN_Addressing_Our_Own_Sins
+	text_icon = united_nations_style
+	icon = GFX_UN_Expanded_Citizenship
+	x = 1
+	y = 3
+	cost = 10
+	bypass = {
+		NOT = {
+			any_country = {
+				has_dynamic_modifier = { modifier = UN_The_Last_Crusade }
+				Is_United_Nations_Faction_Member = yes
+				any_owned_state = { is_on_continent = africa }
+			}
+		}
+	}
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_COLONIAL_POWERS_TT
+		custom_effect_tooltip = {
+			localization_key = MODIFY_SPIRIT_TT
+			NAME_TT = UN_The_Last_Crusade
+			MODIFIER_TT = UN_The_Last_Crusade_2_TT
+		}
+		hidden_effect = {
+			United_Nations_Array_Organize = yes
+			every_country = {
+				limit = {
+					any_owned_state = { is_on_continent = africa }
+					Is_In_UN_Structure = yes
+				}
+				add_to_temp_array = {
+					array = global.un_target_array_temp
+					value = THIS.id
+				}
+			}
+			clear_temp_array = global.un_target_array
+			for_each_scope_loop = {
+				array = global.un_target_array_temp
+				add_to_variable = { THIS.UN_Last_Crusade_stability_factor = -0.05 }
+				add_to_variable = { THIS.UN_Last_Crusade_monthly_population = 0.1 }
+			}
+			clear_temp_array = global.un_target_array_temp
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Once More Unto the Breach
+	id = UN_Once_More_Unto_the_Breach
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = {
+		focus = UN_Discuss_Decolonization 
+		focus = UN_Expanded_Citizenship 
+	}
+	relative_position_id = UN_Addressing_Our_Own_Sins
+	text_icon = united_nations_style
+	icon = GFX_UN_Once_More_Unto_the_Breach
+	x = 0
+	y = 4
+	cost = 10
+	bypass = {
+		AND = {
+			NOT = {
+				any_country = {
+					is_subject = yes
+					Is_United_Nations_Faction_Member = yes
+				}
+			}
+			NOT = {
+				any_country = {
+					num_subjects > 0
+					is_subject = no
+					Is_United_Nations_Faction_Member = yes
+				}
+			}
+		}
+	}
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_OVERLORDS_TT
+		effect_tooltip = {
+			add_ideas = UN_Unity_in_Strength 
+		}
+		custom_effect_tooltip = UN_EVERY_UN_SUBJECTS_TT
+		effect_tooltip = {
+			add_ideas = UN_Unity_Leads_to_Strength 
+		}
+		hidden_effect = {
+			United_Nations_Array_Organize = yes
+			every_country = {
+				limit = {
+					is_subject = yes
+					Is_United_Nations_Faction_Member = yes
+				}
+				add_to_temp_array = {
+					array = global.colonial_spirit_subject
+					value = THIS.id
+				}
+			}
+			every_country = {
+				limit = {
+					num_subjects > 0
+					is_subject = no
+					Is_United_Nations_Faction_Member = yes
+				}
+				add_to_temp_array = {
+					array = global.colonial_spirit_overlord
+					value = THIS.id
+				}
+			}
+			for_each_scope_loop = {
+				array = global.colonial_spirit_subject
+				add_ideas = UN_Unity_Leads_to_Strength
+			}
+			for_each_scope_loop = {
+				array = global.colonial_spirit_overlord
+				add_ideas = UN_Unity_in_Strength
+			}
+			clear_temp_array = global.colonial_spirit_subject
+			clear_temp_array = global.colonial_spirit_overlord
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Sidestep the Issue
+	id = UN_Sidestep_the_Issue
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	mutually_exclusive = { focus = UN_Their_Last_Obligation }
+	prerequisite = { focus = UN_Addressing_Our_Own_Sins }
+	relative_position_id = UN_Addressing_Our_Own_Sins
+	text_icon = united_nations_style
+	icon = GFX_UN_Sidestep_the_Issue
+	x = 1
+	y = 1
+	cost = 0
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = Automatic_Bypass
+			always = no
+		}
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_SIDESTEP_THE_ISSUE_TT
+		every_state = {
+			limit = {
+				is_on_continent = africa
+				NOT = { is_core_of = owner }
+				owner = { Is_United_Nations_Faction_Member = yes }
+			}
+			add_dynamic_modifier = { modifier = UN_Rejection_of_Colonization }
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Colonial Recruitment Fund
+	id = UN_Colonial_Recruitment_Fund
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Sidestep_the_Issue }
+	relative_position_id = UN_Addressing_Our_Own_Sins
+	text_icon = united_nations_style
+	icon = GFX_UN_Colonial_Recruitment_Fund
+	x = 2
+	y = 2
+	cost = 10
+	available = { United_Nations_Available_Trigger = yes }
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_MISSION_START_TT
+		custom_effect_tooltip = UN_MISSION_START_COLONIAL_RECRUITMENT_FUND_TT
+		hidden_effect = {
+			var:global.un_leader_variable = {
+				activate_mission = UN_Colonial_Recruitment_Fund_Mission
+			}
+			set_global_flag = Allow_UN_Colonial_Recruitment_Fund_Mission
+			clear_variable = global.un_focus_originator
+			set_variable = { global.un_focus_originator = THIS }
+		}
+	}
+	continue_if_invalid = yes
+}
+# End Second Part
+# **************************
+# Third Part
+# **************************
+joint_focus = {
+	# Preparing the Rock
+	id = UN_Preparing_the_Rock
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Expel_the_Soviet_Union }
+	relative_position_id = UN_Expel_the_Soviet_Union
+	text_icon = united_nations_style
+	icon = GFX_UN_Preparing_the_Rock
+	x = 7
+	y = 1
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_TT
+		effect_tooltip = { add_war_support = 0.05 }
+		custom_effect_tooltip = UN_LEADER_TT
+		set_temp_variable = { operation_id = 3 }
+		custom_effect_tooltip = ADD_ACTIVE_WAR_ROOM_OPERATION_TT
+		hidden_effect = {
+			var:global.un_leader_variable = {
+				set_country_flag = WW3_Possible
+				set_temp_variable = { operation_id = 3 }
+				add_active_war_room_operation = yes
+			}
+			for_each_scope_loop = {
+				array = global.un_members_array
+				add_war_support = 0.05
+			}
+			if = {
+				limit = {
+					USA = {
+						NOT = { Is_United_Nations_Leader = yes }
+					}
+				}
+				USA = {
+					set_temp_variable = { operation_id = 3 }
+					remove_possible_war_room_operation = yes
+				}
+			}
+			else_if = {
+				limit = {
+					ENG = {
+						NOT = { Is_United_Nations_Leader = yes }
+					}
+				}
+				ENG = {
+					set_temp_variable = { operation_id = 3 }
+					remove_possible_war_room_operation = yes
+				}
+			}
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# United High Command
+	id = UN_United_High_Command
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Preparing_the_Rock }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Unified_High_Command
+	x = 0
+	y = 1
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_MISSION_START_TT
+		custom_effect_tooltip = UN_MISSION_START_ALLIED_SUPREME_COMMAND_TT
+		hidden_effect = {
+			var:global.un_leader_variable = {
+				activate_mission = UN_United_High_Command_Mission
+			}
+			set_global_flag = Allow_UN_United_High_Command_Mission
+			clear_variable = global.un_focus_originator
+			set_variable = { global.un_focus_originator = THIS }
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Arms for Free Europe
+	id = UN_Arms_for_Free_Europe
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_United_High_Command }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Arms_for_Free_Europe
+	x = -3
+	y = 2
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = {
+			localization_key = MODIFY_SPIRIT_TT
+			NAME_TT = UN_The_Last_Crusade
+			MODIFIER_TT = UN_The_Last_Crusade_11_TT
+		}
+		hidden_effect = {
+			set_global_flag = un_infantry_eq_production_factor_allowed
+			United_Nations_Array_Organize = yes # Automatically applies the effect
+			clear_temp_array = global.un_target_array
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Unified Allied Doctrine
+	id = UN_Unified_Allied_Doctrine
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_United_High_Command }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Unified_Allied_Doctrine
+	x = -1
+	y = 2
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes
+		any_country = {
+			Is_United_Nations_Faction_Member = yes
+			has_any_grand_doctrine = land
+		}
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_TT
+		effect_tooltip = { custom_effect_tooltip = UN_DOCTRINES_TT }
+		hidden_effect = {
+			United_Nations_Array_Organize = yes
+			every_country = {
+				limit = {
+					Is_In_UN_Structure = yes
+					has_any_grand_doctrine = land
+				}
+				add_to_temp_array = {
+					array = global.un_target_array_temp
+					value = THIS.id
+				}
+			}
+			clear_temp_array = global.un_target_array
+			for_each_scope_loop = {
+				array = global.un_target_array_temp
+				if = {
+					limit = { has_doctrine = new_mobile_warfare }
+					add_to_variable = { THIS.UN_Last_Crusade_army_armor_speed_factor = 0.1 }
+				}
+				else_if = {
+					limit = { has_doctrine = superior_firepower }
+					set_technology = { United_Nations_Enhanced_Artillery = 1 }
+				}
+				else_if = {
+					limit = { has_doctrine = grand_battleplan }
+					add_to_variable = { THIS.UN_Last_Crusade_max_planning_factor = 0.1 }
+				}
+				else_if = {
+					limit = { has_doctrine = mass_assault }
+					add_to_variable = { THIS.UN_Last_Crusade_conscription_factor = 0.05 }
+				}
+			}
+			clear_temp_array = global.un_target_array_temp
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Master the Jet Engine
+	id = UN_Master_the_Jet_Engine
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Arms_for_Free_Europe }
+	prerequisite = { focus = UN_Unified_Allied_Doctrine }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Master_the_Jet_Engine
+	x = -2
+	y = 3
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_MAJOR_TT
+		effect_tooltip = {
+			add_tech_bonus = {
+				bonus = 2.0
+				uses = 1
+				category = jet_technology
+			}
+		}
+		hidden_effect = {
+			every_country = {
+				limit = {
+					is_major = yes
+					Is_United_Nations_Faction_Member = yes
+				}
+				add_to_temp_array = {
+					array = global.un_target_array_temp
+					value = THIS.id
+				}
+			}
+			for_each_scope_loop = {
+				array = global.un_target_array_temp
+				add_tech_bonus = {
+					bonus = 2.0
+					uses = 1
+					category = jet_technology
+				}
+			}
+			clear_temp_array = global.un_target_array_temp
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# The Torch Group
+	id = UN_The_Torch_Group
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Master_the_Jet_Engine }
+	mutually_exclusive = { focus = UN_Dust_Off_German_Designs }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_The_Torch_Group
+	x = -3
+	y = 4
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_TT
+		effect_tooltip = {
+			add_to_tech_sharing_group = united_nations_torch_group
+		}
+		hidden_effect = {
+			for_each_scope_loop = {
+				array = global.un_members_array
+				add_to_tech_sharing_group = united_nations_torch_group
+			}
+			set_global_flag = United_Nations_Torch_Group_System
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Dust Off German Designs
+	id = UN_Dust_Off_German_Designs
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Master_the_Jet_Engine }
+	mutually_exclusive = { focus = UN_The_Torch_Group }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Dust_Off_German_Designs
+	x = -1
+	y = 4
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_EVERY_UN_MEMBER_TT
+		effect_tooltip = {
+			GER = {
+				create_production_license = {
+					target = PREV
+					cost_factor = 0
+					equipment = {
+						type = Helicopter_equipment_1950
+						version = 0
+					}
+				}
+			}
+		}
+		hidden_effect = {
+			United_Nations_Array_Organize = yes
+			every_country = {
+				limit = { Is_In_UN_Structure = yes }
+				add_to_temp_array = {
+					array = global.un_target_array_temp
+					value = THIS.id
+				}
+			}
+			clear_temp_array = global.un_target_array
+			for_each_scope_loop = {
+				array = global.un_target_array_temp
+				GER = {
+					create_production_license = {
+						target = PREV
+						cost_factor = 0
+						equipment = {
+							type = Helicopter_equipment_1950
+							version = 0
+						}
+					}
+				}
+			}
+			clear_temp_array = global.un_target_array_temp
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Reinforce the Stimson Doctrine
+	id = UN_Reinforce_the_Stimson_Doctrine
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_United_High_Command }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Reinforce_the_Stimson_Doctrine
+	x = 1
+	y = 2
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_MISSION_START_TT
+		custom_effect_tooltip = UN_MISSION_START_THE_STIMSON_DOCTRINE_TT
+		hidden_effect = {
+			var:global.un_leader_variable = {
+				activate_mission = UN_Reinforce_the_Stimson_Doctrine_Mission
+			}
+			set_global_flag = Allow_UN_Reinforce_the_Stimson_Doctrine_Mission
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Rally the Exiles
+	id = UN_Rally_the_Exiles
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_United_High_Command }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Rally_the_Exiles
+	x = 3
+	y = 2
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		custom_trigger_tooltip = {
+			tooltip = UN_ASC_ENABLED_TT
+			has_global_flag = asc_enable_main
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_ASC_ALL_INCREASE_TT
+		United_Nations_Array_Organize = yes
+		custom_effect_tooltip = {
+			localization_key = MODIFY_SPIRIT_TT
+			NAME_TT = UN_The_Last_Crusade
+			MODIFIER_TT = UN_The_Last_Crusade_3_TT
+		}
+		for_each_scope_loop = {
+			array = global.un_target_array
+			add_to_variable = { THIS.UN_Last_Crusade_compliance_gain = 0.1 }
+		}
+		clear_temp_array = global.un_target_array
+		hidden_effect = {
+			set_temp_variable = { asc_target_group = token:pge }
+			set_temp_variable = { asc_change_value = 1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:roa }
+			set_temp_variable = { asc_change_value = 1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:spe }
+			set_temp_variable = { asc_change_value = 1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:oun }
+			set_temp_variable = { asc_change_value = 1 }
+			asc_effect = yes
+			if = {
+				limit = { country_exists = SPA }
+				var:global.un_leader_variable = {
+					country_event = { id = UN_Groups.1 days = 14 }
+				}
+			}
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Redrawing the Maps
+	id = UN_Redrawing_the_Maps
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Reinforce_the_Stimson_Doctrine }
+	prerequisite = { focus = UN_Rally_the_Exiles }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Redrawing_the_Maps
+	x = 2
+	y = 3
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_ALLOW_PROMISE_MAKING_TT
+		set_global_flag = asc_enable_promise_making
+		set_variable = { un_common_gui_d = 1 }
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Offer Redemption
+	id = UN_Offer_Redemption
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Redrawing_the_Maps }
+	mutually_exclusive = { focus = UN_Contain_the_New_Germany }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Offer_Redemption
+	x = 1
+	y = 4
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+		any_country = {
+			original_tag = GER
+			OR = {
+				has_cosmetic_tag = GER_Inter_Allied_Occupation_Zone
+				has_cosmetic_tag = FRG
+			}
+			Is_United_Nations_Faction_Member = yes
+		}
+		custom_trigger_tooltip = {
+			tooltip = UN_GERMAN_INFLUENCE_REQ_TT
+			check_expr = { value = global.german_influence greater_than_or_equals = 10 }
+		}
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		unlock_decision_tooltip = UN_Reinstate_the_Commands
+		custom_effect_tooltip = UN_ASC_ALL_DECREASE_TT
+		if = {
+			limit = {
+				GER = {
+					exists = yes
+					any_allied_country = { Is_United_Nations_Faction_Member = yes }
+				}
+			}
+			every_country = {
+				limit = {
+					is_major = yes
+					Is_United_Nations_Faction_Member = yes
+				}
+				GER = { add_opinion_modifier = { target = PREV modifier = offered_redemption } }
+			}
+		}
+		hidden_effect = {
+			set_temp_variable = { asc_target_group = token:pge }
+			set_temp_variable = { asc_change_value = -1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:roa }
+			set_temp_variable = { asc_change_value = -1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:spe }
+			set_temp_variable = { asc_change_value = -1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:oun }
+			set_temp_variable = { asc_change_value = -1 }
+			asc_effect = yes
+			set_global_flag = United_Nations_Offered_Redemption
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# Contain the New Germany
+	id = UN_Contain_the_New_Germany
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = { focus = UN_Redrawing_the_Maps }
+	mutually_exclusive = { focus = UN_Offer_Redemption }
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_Contain_the_New_Germany
+	x = 3
+	y = 4
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		custom_effect_tooltip = UN_ASC_ALL_INCREASE_TT
+		if = {
+			limit = {
+				GER = {
+					exists = yes
+					any_allied_country = { Is_United_Nations_Faction_Member = yes  }
+				}
+			}
+			every_country = {
+				limit = {
+					Is_United_Nations_Faction_Member = yes 
+					is_major = yes
+				}
+				GER = { add_opinion_modifier = { target = PREV modifier = oppressed_germany } }
+			}
+		}
+		hidden_effect = {
+			set_temp_variable = { asc_target_group = token:pge }
+			set_temp_variable = { asc_change_value = 1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:roa }
+			set_temp_variable = { asc_change_value = 1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:spe }
+			set_temp_variable = { asc_change_value = 1 }
+			asc_effect = yes
+			set_temp_variable = { asc_target_group = token:oun }
+			set_temp_variable = { asc_change_value = 1 }
+			asc_effect = yes
+		}
+	}
+	continue_if_invalid = yes
+}
+joint_focus = {
+	# No Step Back
+	id = UN_No_Step_Back
+	search_filters = { FOCUS_FILTER_POLITICAL }
+	prerequisite = {
+		focus = UN_The_Torch_Group
+		focus = UN_Dust_Off_German_Designs
+	}
+	prerequisite = {
+		focus = UN_Offer_Redemption
+		focus = UN_Contain_the_New_Germany
+	}
+	relative_position_id = UN_Preparing_the_Rock
+	text_icon = united_nations_style
+	icon = GFX_UN_No_Step_Back
+	x = 0
+	y = 5
+	cost = 10
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_DIDNT_START_TT
+			NOT = { has_global_flag = World_War_3_Started }
+		}
+		United_Nations_Available_Trigger = yes 
+	}
+	joint_trigger = { United_Nations_Joint_Trigger = yes }
+	completion_reward_joint_originator = {
+		United_Nations_Array_Organize = yes
+		for_each_scope_loop = {
+			array = global.un_target_array
+			add_to_variable = { THIS.UN_Last_Crusade_army_morale_factor = 0.05 }
+		}
+		custom_effect_tooltip = {
+			localization_key = MODIFY_SPIRIT_TT
+			NAME_TT = UN_The_Last_Crusade
+			MODIFIER_TT = UN_The_Last_Crusade_4_TT
+		}
+		clear_temp_array = global.un_target_array
+	}
+	continue_if_invalid = yes
+}
+# End Third Part

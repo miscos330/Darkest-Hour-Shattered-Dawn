@@ -138,88 +138,7 @@ def _verify_v310_jap_advisor_owner_scope(out_mod: Path) -> list[str]:
     return errs
 
 
-# ---------------------------------------------------------------------------
-# Patch 75: common/national_focus/united_nations_shared.txt — allow_branch & DHGE offsets
-# ---------------------------------------------------------------------------
-
-_UN_ALLOW_OLD = (
-    "\tallow_branch = {\n"
-    "\t\tNOT = { has_global_flag = World_War_3_Soviet_Victory_Total }\n"
-    "\t}"
-)
-_UN_ALLOW_NEW = (
-    "\tallow_branch = {\n"
-    "\t\tNOT = { has_global_flag = World_War_3_Soviet_Victory_Total }\n"
-    "\t\tOR = {\n"
-    "\t\t\tdate > 1944.6.1\n"
-    "\t\t\thas_global_flag = UN_Assembled\n"
-    "\t\t\thas_global_flag = DHGE_act2_started\n"
-    "\t\t\tAssembly_UN_Available = yes\n"
-    "\t\t}\n"
-    "\t}"
-)
-_UN_OFFSET_OLD = (
-    "\toffset = {\n"
-    "\t\tx = 9\n"
-    "\t\ty = 8\n"
-    "\t\ttrigger = { has_focus_tree = FRA_Democracy }\n"
-    "\t}"
-)
-_UN_OFFSET_NEW = (
-    "\toffset = {\n"
-    "\t\tx = 9\n"
-    "\t\ty = 8\n"
-    "\t\ttrigger = { has_focus_tree = FRA_Democracy }\n"
-    "\t}\n"
-    "\t# [Shattered Dawn v3.1.0] Non-overlapping offsets (UN span x=1..21, disjoint from FORMEPI x=22..32)\n"
-    "\toffset = {\n"
-    "\t\tx = 0\n"
-    "\t\ty = 28\n"
-    "\t\ttrigger = { has_focus_tree = DHGE_USA_act1_new_deal }\n"
-    "\t}\n"
-    "\toffset = {\n"
-    "\t\tx = 0\n"
-    "\t\ty = 32\n"
-    "\t\ttrigger = { has_focus_tree = DHGE_ENG_act1_national_gov }\n"
-    "\t}\n"
-    "\toffset = {\n"
-    "\t\tx = 0\n"
-    "\t\ty = 30\n"
-    "\t\ttrigger = { has_focus_tree = DHGE_FRA_act1_valse }\n"
-    "\t}"
-)
-
-
-def _patch_v310_united_nations_shared_mount(out_mod: Path) -> int:
-    fp = out_mod / "common/national_focus/united_nations_shared.txt"
-    if not fp.is_file():
-        return 0
-    text, _, nl = _read_text_meta(fp)
-    new_text = text
-    if _UN_ALLOW_OLD in new_text:
-        new_text = new_text.replace(_UN_ALLOW_OLD, _UN_ALLOW_NEW, 1)
-    if _UN_OFFSET_OLD in new_text and "DHGE_USA_act1_new_deal" not in new_text:
-        new_text = new_text.replace(_UN_OFFSET_OLD, _UN_OFFSET_NEW, 1)
-    if new_text == text:
-        return 0
-    assert _check_braces_balanced(new_text), "[Patch 75] united_nations_shared.txt unbalanced braces"
-    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
-    return 1
-
-
-def _verify_v310_united_nations_shared_mount(out_mod: Path) -> list[str]:
-    fp = out_mod / "common/national_focus/united_nations_shared.txt"
-    if not fp.is_file():
-        return []
-    text, _, _ = _read_text_meta(fp)
-    errs: list[str] = []
-    if not _check_braces_balanced(text):
-        errs.append("[Patch 75] united_nations_shared.txt unbalanced braces")
-    if _UN_ALLOW_OLD in text:
-        errs.append("[Patch 75] united_nations_shared.txt missing v3.1.0 date/flag allow_branch gate")
-    if "DHGE_USA_act1_new_deal" not in text or "DHGE_ENG_act1_national_gov" not in text or "DHGE_FRA_act1_valse" not in text:
-        errs.append("[Patch 75] united_nations_shared.txt missing DHGE USA/ENG/FRA offset blocks")
-    return errs
+# Patch 75 retired in v4.6.0-s1 (united_nations_shared.txt promoted to mod/)
 
 
 # ---------------------------------------------------------------------------
@@ -452,10 +371,9 @@ def _verify_v310_hun_spa_deputy_layout_dirty(out_mod: Path) -> list[str]:
 
 
 def apply_v310_wave0_patches(out_mod: Path) -> int:
-    """Apply all v3.1.0 Wave-0 DH-base patches (73, 75-78). Returns count of modified files."""
+    """Apply all v3.1.0 Wave-0 DH-base patches (73, 76-78; 75 retired v4.6.0-s1). Returns count of modified files."""
     total = 0
     total += _patch_v310_jap_advisor_owner_scope(out_mod)
-    total += _patch_v310_united_nations_shared_mount(out_mod)
     total += _patch_v310_bul_scripted_triggers_rename(out_mod)
     total += _patch_v310_dead_base_focus_bridges(out_mod)
     total += _patch_v310_hun_spa_deputy_layout_dirty(out_mod)
@@ -463,10 +381,9 @@ def apply_v310_wave0_patches(out_mod: Path) -> int:
 
 
 def verify_v310_wave0_patches(out_mod: Path) -> list[str]:
-    """Verify all v3.1.0 Wave-0 DH-base patches (73, 75-78) are intact."""
+    """Verify all v3.1.0 Wave-0 DH-base patches (73, 76-78; 75 retired v4.6.0-s1) are intact."""
     errs: list[str] = []
     errs.extend(_verify_v310_jap_advisor_owner_scope(out_mod))
-    errs.extend(_verify_v310_united_nations_shared_mount(out_mod))
     errs.extend(_verify_v310_bul_scripted_triggers_rename(out_mod))
     errs.extend(_verify_v310_dead_base_focus_bridges(out_mod))
     errs.extend(_verify_v310_hun_spa_deputy_layout_dirty(out_mod))

@@ -1,0 +1,160 @@
+add_namespace = NOR_Eastern_Greenland_Case
+add_namespace = NOR_Politics
+
+######################################
+# Event Chain - Eastern Greenland Case
+######################################
+
+country_event = { # Randomization Event
+	id = NOR_Eastern_Greenland_Case.1
+	fire_only_once = yes
+	hidden = yes
+	trigger = {
+		date > 1933.4.5
+		has_start_date < 1933.4.5
+		1096 = {
+			is_owned_by = NOR
+			is_claimed_by = DEN
+		}
+		1694 = {
+			is_owned_by = NOR
+			is_claimed_by = DEN
+		}
+		841 = { is_owned_by = DEN }
+		1693 = { is_owned_by = DEN }
+	}
+	immediate = {
+		if = {
+			limit = {
+				is_historical_focus_on = yes
+			}
+			news_event = NOR_Eastern_Greenland_Case.3
+			else = {
+				random_list = {
+					30 = { news_event = NOR_Eastern_Greenland_Case.2 }
+					70 = { news_event = NOR_Eastern_Greenland_Case.3 }
+				}
+			}
+		}
+	}
+}
+
+news_event = { # Eastern Greenland awarded to Norway (Alternate)
+	id = NOR_Eastern_Greenland_Case.2
+	title = NOR_Eastern_Greenland_Case.2.t
+	desc = NOR_Eastern_Greenland_Case.2.d
+	picture = GFX_news_NOR_Polar_Explorers
+	is_triggered_only = yes
+	major = yes
+	immediate = {
+		hidden_effect = {
+			sound_effect = "EVENTSOUND_Greenland_Norwegian_ALT"
+		}
+	}
+	option = { # Generic
+		name = NOR_Eastern_Greenland_Case.2.A
+		trigger = {
+			NOT = {
+				OR = {
+					tag = NOR
+					tag = DEN
+				}
+			}
+		}
+	}
+	option = { # Norway
+		name = NOR_Eastern_Greenland_Case.2.B
+		trigger = { tag = NOR }
+		add_political_power = 20
+		goto_state = 1096
+	}
+	option = { # Denmark
+		name = NOR_Eastern_Greenland_Case.2.C
+		trigger = { tag = DEN }
+		add_political_power = -20
+		remove_state_claim = 1096
+		goto_state = 1096
+	}
+}
+
+news_event = { # Eastern Greenland awarded to Denmark (Historical)
+	id = NOR_Eastern_Greenland_Case.3
+	title = NOR_Eastern_Greenland_Case.3.t
+	desc = NOR_Eastern_Greenland_Case.3.d
+	picture = GFX_news_NOR_Polar_Explorers
+	is_triggered_only = yes
+	major = yes
+	immediate = {
+		hidden_effect = {
+			sound_effect = "EVENTSOUND_Greenland_Danish"
+		}
+	}
+	option = { # Generic
+		name = NOR_Eastern_Greenland_Case.3.A
+		trigger = {
+			NOT = {
+				OR = {
+					tag = NOR
+					tag = DEN
+				}
+			}
+		}
+		effect_tooltip = {
+			DEN = {
+				transfer_state = 1096
+				transfer_state = 1694
+			}
+		}
+	}
+	option = { # Denmark
+		name = NOR_Eastern_Greenland_Case.2.B
+		trigger = { tag = DEN }
+		transfer_state = 1096
+		transfer_state = 1694
+		add_political_power = 20
+	}
+	option = { # Norway
+		name = NOR_Eastern_Greenland_Case.2.C
+		trigger = { tag = NOR }
+		add_political_power = -20
+	}
+}
+
+######################################
+# Event Category - Politics
+######################################
+
+country_event = { # Prime Minister Changed
+	id = NOR_Politics.1
+	title = NOR_Politics.1.t
+	desc = NOR_Politics.1.d
+	picture = GFX_Generic_Elections
+	fire_only_once = yes
+	trigger = {
+		tag = NOR
+		date > 1935.3.20
+		has_start_date < 1935.3.20
+	}
+	option = {
+		retire_country_leader = yes
+		if = {
+			limit = { NOR_Johan_Nygaardsvold = { has_ideology = social_democracy } }
+			promote_character = { character = NOR_Johan_Nygaardsvold ideology = social_democracy }
+		}
+		else = {
+			add_country_leader_role = {
+				character = NOR_Johan_Nygaardsvold
+				promote_leader = yes
+				country_leader = {
+					ideology = social_democracy
+					traits = {
+						POSITION_Prime_Minister
+						SUBIDEOLOGY_Social_Democracy
+						L_Ambitious_Union_Boss
+					}
+				}
+			}
+		}
+	}
+}
+

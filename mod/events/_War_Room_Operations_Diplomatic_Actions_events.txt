@@ -1,0 +1,369 @@
+add_namespace = War_Room_Operations_Diplomatic_Actions_events
+
+country_event = {
+	id = War_Room_Operations_Diplomatic_Actions_events.1
+	title = War_Room_Operations_Diplomatic_Actions_events.EVTNAME1
+	desc = War_Room_Operations_Diplomatic_Actions_events.EVTDESC1
+	picture = GFX_report_GER_Abwehr
+
+	is_triggered_only = yes
+
+	timeout_days = 5
+
+	option = {
+		name = War_Room_Operations_Diplomatic_Actions_events1.EVTOPT1
+
+		ai_chance = { factor = 100 }
+
+		hidden_effect = {
+			event_target:sender_target = {
+				ROOT = {
+					set_temp_variable = { operation_id = share_war_room_intel_with_ally_action_receive_intel_array_@PREV^0 }
+				}
+			}
+			random_other_country = {
+				limit = {
+					ROOT = {
+						knows_that_prev_is_planning_specific_war_room_operation = yes
+					}
+				}
+				set_temp_variable = { operation_planner = THIS.id }
+			}
+		}
+		var:operation_planner = {
+			ROOT = {
+				meta_effect = {
+					text = {
+						if = {
+							limit = {
+								is_in_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@event_target:sender_target = 1 }
+							}
+							effect_tooltip = {
+								add_war_room_operation_of_prev_intel_type_operation_name = yes
+							}
+							custom_effect_tooltip = War_Room_Operations_Diplomatic_Actions_events.1_tt.empty_line
+						}
+						if = {
+							limit = {
+								is_in_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@event_target:sender_target = 2 }
+							}
+							set_temp_variable = { operation_progress = investigated_war_room_operation_[ID]_progress_@PREV }
+							custom_effect_tooltip = War_Room_Operations_Diplomatic_Actions_events.1_tt.progress
+							custom_effect_tooltip = War_Room_Operations_Diplomatic_Actions_events.1_tt.empty_line
+						}
+						if = {
+							limit = {
+								is_in_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@event_target:sender_target = 3 }
+							}
+							effect_tooltip = {
+								add_war_room_operation_of_prev_intel_type_operation_goal = yes
+							}
+							custom_effect_tooltip = War_Room_Operations_Diplomatic_Actions_events.1_tt.empty_line
+						}
+						if = {
+							limit = {
+								is_in_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@event_target:sender_target = 4 }
+							}
+							effect_tooltip = {
+								add_war_room_operation_of_prev_intel_type_operation_launch_effect = yes
+							}
+							custom_effect_tooltip = War_Room_Operations_Diplomatic_Actions_events.1_tt.empty_line
+						}
+						if = {
+							limit = {
+								is_in_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@event_target:sender_target = 5 }
+							}
+							effect_tooltip = {
+								add_war_room_operation_of_prev_intel_type_operation_min_progress = yes
+							}
+							custom_effect_tooltip = War_Room_Operations_Diplomatic_Actions_events.1_tt.empty_line
+						}
+					}
+					ID = "[?operation_id]"
+				}
+			}
+		}
+		if = {
+			limit = {
+				event_target:sender_target = {
+					ROOT = {
+						check_expr = { value = share_war_room_intel_with_ally_action_receive_intel_array_@PREV^num greater_than = 1 }
+					}
+				}
+			}
+			custom_effect_tooltip = War_Room_Operations_Diplomatic_Actions_events.1_tt
+		}
+
+		hidden_effect = {
+			update_war_room_intel_window = yes
+			event_target:sender_target = {
+				ROOT = {
+					if = {
+						limit = {
+							is_ai = no
+							check_expr = { value = share_war_room_intel_with_ally_action_receive_intel_array_@PREV^num greater_than = 1 }
+						}
+						set_temp_variable = { operation_id = share_war_room_intel_with_ally_action_receive_intel_array_@PREV^0 }
+						meta_effect = {
+							text = {
+								clear_array = share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@PREV
+							}
+							ID = "[?operation_id]"
+						}
+						remove_from_array = {
+							array = share_war_room_intel_with_ally_action_receive_intel_array_@PREV
+							index = 0
+						}
+						country_event = { id = War_Room_Operations_Diplomatic_Actions_events.1 }
+					}
+					else = {
+						for_each_loop = {
+							array = share_war_room_intel_with_ally_action_receive_intel_array_@PREV
+							set_temp_variable = { operation_id = v }
+							meta_effect = {
+								text = {
+									clear_array = share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@PREV
+								}
+								ID = "[?operation_id]"
+							}
+						}
+						clear_array = share_war_room_intel_with_ally_action_receive_intel_array_@PREV
+						clr_country_flag = share_war_room_intel_with_ally_from_@PREV
+					}
+				}
+			}
+		}
+	}
+}
+
+country_event = {
+	id = War_Room_Operations_Diplomatic_Actions_events.2
+	title = War_Room_Operations_Diplomatic_Actions_events.EVTNAME2
+	desc = War_Room_Operations_Diplomatic_Actions_events.EVTDESC2
+	picture = GFX_report_GER_Abwehr
+
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			FROM = {
+				save_event_target_as = sender_target
+			}
+			country_event = { id = War_Room_Operations_Diplomatic_Actions_events.1 }
+		}
+	}
+
+	option = {
+		name = War_Room_Operations_Diplomatic_Actions_events2.EVTOPT1
+
+		ai_chance = { factor = 100 }
+	}
+}
+
+country_event = {
+	id = War_Room_Operations_Diplomatic_Actions_events.3
+	title = War_Room_Operations_Diplomatic_Actions_events.EVTNAME3
+	desc = War_Room_Operations_Diplomatic_Actions_events.EVTDESC3
+	picture = GFX_report_GER_Abwehr
+
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			FROM = {
+				country_event = { id = War_Room_Operations_Diplomatic_Actions_events.4 }
+			}
+		}
+	}
+
+	option = {
+		name = War_Room_Operations_Diplomatic_Actions_events3.EVTOPT1
+
+		ai_chance = { factor = 100 }
+	}
+}
+
+country_event = {
+	id = War_Room_Operations_Diplomatic_Actions_events.4
+	title = War_Room_Operations_Diplomatic_Actions_events.EVTNAME4
+	desc = War_Room_Operations_Diplomatic_Actions_events.EVTDESC4
+	picture = GFX_report_GER_Abwehr
+
+	is_triggered_only = yes
+
+	option = {
+		name = War_Room_Operations_Diplomatic_Actions_events4.EVTOPT1
+
+		ai_chance = { factor = 100 }
+
+		if = {
+			limit = {
+				has_country_flag = spy_action_investigate_active_war_room_operations_active_no_intel_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_active_war_room_operations_effect_tt_no_intel
+		}
+		else_if = {
+			limit = {
+				has_country_flag = spy_action_investigate_active_war_room_operations_active_intel_no_operation_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_active_war_room_operations_effect_tt_intel_no_operation
+		}
+		else_if = {
+			limit = {
+				has_country_flag = spy_action_investigate_active_war_room_operations_active_intel_operation_@FROM
+			}
+			set_temp_variable = { operation_id = spy_action_investigate_active_war_room_operations_active_intel_operation_@FROM }
+			custom_effect_tooltip = spy_operation_investigate_active_war_room_operations_effect_tt_intel_operation
+		}
+		else_if = {
+			limit = {
+				has_country_flag = spy_operation_investigate_active_war_room_operations_effect_small_intel_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_active_war_room_operations_effect_tt_small_intel
+		}
+		else = {
+			custom_effect_tooltip = spy_operation_investigate_active_war_room_operations_effect_tt_no_intel # shouldn't happen, but just in case
+		}
+		if = {
+			limit = {
+				has_country_flag = spy_action_investigate_active_war_room_operations_active_spies_discovered_@FROM
+			}
+			custom_effect_tooltip = spy_action_spies_discovered_tt
+		}
+		hidden_effect = {
+			clr_country_flag = spy_action_investigate_active_war_room_operations_active_no_intel_@FROM
+			clr_country_flag = spy_action_investigate_active_war_room_operations_active_intel_no_operation_@FROM
+			clr_country_flag = spy_action_investigate_active_war_room_operations_active_intel_operation_@FROM
+			clr_country_flag = spy_action_investigate_active_war_room_operations_active_spies_discovered_@FROM
+			clear_variable = spy_action_investigate_active_war_room_operations_active_intel_operation_@FROM
+			FROM = {
+				clr_country_flag = spy_action_investigate_active_war_room_operations_active_from_@ROOT
+			}
+		}
+	}
+}
+
+country_event = {
+	id = War_Room_Operations_Diplomatic_Actions_events.5
+	title = War_Room_Operations_Diplomatic_Actions_events.EVTNAME5
+	desc = War_Room_Operations_Diplomatic_Actions_events.EVTDESC5
+	picture = GFX_report_GER_Abwehr
+
+	is_triggered_only = yes
+	hidden = yes
+
+	immediate = {
+		hidden_effect = {
+			FROM = {
+				country_event = { id = War_Room_Operations_Diplomatic_Actions_events.6 }
+			}
+		}
+	}
+
+	option = {
+		name = War_Room_Operations_Diplomatic_Actions_events5.EVTOPT1
+
+		ai_chance = { factor = 100 }
+	}
+}
+
+country_event = {
+	id = War_Room_Operations_Diplomatic_Actions_events.6
+	title = War_Room_Operations_Diplomatic_Actions_events.EVTNAME6
+	desc = War_Room_Operations_Diplomatic_Actions_events.EVTDESC6
+	picture = GFX_report_GER_Abwehr
+
+	is_triggered_only = yes
+
+	option = {
+		name = War_Room_Operations_Diplomatic_Actions_events6.EVTOPT1
+
+		ai_chance = { factor = 100 }
+
+		set_temp_variable = { operation_id = investigated_war_room_operation_@FROM }
+		if = {
+			limit = {
+				has_country_flag = spy_action_investigate_specific_active_war_room_operation_no_intel_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_no_intel
+		}
+		else_if = {
+			limit = {
+				has_country_flag = spy_action_investigate_specific_active_war_room_operation_progress_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_progress
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success_end_no_dlc
+		}
+		else_if = {
+			limit = {
+				has_country_flag = spy_action_investigate_specific_active_war_room_operation_goal_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_goal
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success_end_no_dlc
+		}
+		else_if = {
+			limit = {
+				has_country_flag = spy_action_investigate_specific_active_war_room_operation_launch_effect_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_launch_effect
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success_end_no_dlc
+		}
+		else_if = {
+			limit = {
+				has_country_flag = spy_action_investigate_specific_active_war_room_operation_min_progress_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_min_progress
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success_end_no_dlc
+		}
+		else_if = {
+			limit = {
+				has_country_flag = spy_action_investigate_specific_active_war_room_operation_has_launched_@FROM
+			}
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_success
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_has_launched
+		}
+		else = {
+			custom_effect_tooltip = spy_operation_investigate_specific_active_war_room_operation_tt_no_intel # shouldn't happen, but just in case
+		}
+		if = {
+			limit = {
+				has_country_flag = spy_action_investigate_specific_active_war_room_operation_spies_discovered_@FROM
+			}
+			custom_effect_tooltip = spy_action_spies_discovered_tt
+		}
+		hidden_effect = {
+			clr_country_flag = spy_action_investigate_specific_active_war_room_operation_no_intel_@FROM
+			clr_country_flag = spy_action_investigate_specific_active_war_room_operation_progress_@FROM
+			clr_country_flag = spy_action_investigate_specific_active_war_room_operation_goal_@FROM
+			clr_country_flag = spy_action_investigate_specific_active_war_room_operation_launch_effect_@FROM
+			clr_country_flag = spy_action_investigate_specific_active_war_room_operation_min_progress_@FROM
+			clr_country_flag = spy_action_investigate_specific_active_war_room_operation_has_launched_@FROM
+			clr_country_flag = spy_action_investigate_specific_active_war_room_operation_spies_discovered_@FROM
+			clear_variable = investigated_war_room_operation_@FROM
+			FROM = {
+				clr_country_flag = spy_action_investigate_specific_active_war_room_operation_active_from_@ROOT
+			}
+		}
+	}
+}
+
+country_event = {
+	id = War_Room_Operations_Diplomatic_Actions_events.7
+	title = War_Room_Operations_Diplomatic_Actions_events.EVTNAME7
+	desc = War_Room_Operations_Diplomatic_Actions_events.EVTDESC7
+	picture = GFX_report_GER_Abwehr
+
+	is_triggered_only = yes
+
+	option = {
+		name = War_Room_Operations_Diplomatic_Actions_events7.EVTOPT1
+
+		ai_chance = { factor = 100 }
+	}
+}

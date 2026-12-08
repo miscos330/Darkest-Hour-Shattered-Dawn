@@ -1,0 +1,210 @@
+add_namespace = ETH_Flavour
+add_namespace = ETH_Italian_Loss_in_War
+add_namespace = ETH_Exile
+
+###########################
+#  We won the war
+###########################
+country_event = {
+	id = ETH_Italian_Loss_in_War.1
+	title = ETH_Italian_Loss_in_War.1.t
+	desc = ETH_Italian_Loss_in_War.1.d
+	picture = GFX_report_ETH_Colonialism_Refuted
+	fire_only_once = yes
+	trigger = {
+		original_tag = ETH
+		has_war_with = ITA
+		controls_state = 1049
+		controls_state = 550
+		controls_state = 1435
+		controls_state = 1050
+		controls_state = 1042
+		controls_state = 1043
+		controls_state = 559
+		controls_state = 1045
+		controls_state = 1046
+	}
+	option = {
+		name = ETH_Italian_Loss_in_War.1.A
+		white_peace = ITA
+		transfer_state = 1049
+		transfer_state = 550
+		transfer_state = 1435
+		transfer_state = 1050
+		transfer_state = 1042
+		transfer_state = 1043
+		transfer_state = 559
+		transfer_state = 1045
+		transfer_state = 1046
+		set_country_flag = ETH_Won_Second_Italio_Ethiopian_War
+		set_rule = {
+			can_join_factions = yes
+			can_send_volunteers = yes
+		}
+	}
+}
+###########################
+#  We lost the war (ITA)
+###########################
+country_event = {
+	id = ETH_Italian_Loss_in_War.2
+	title = ETH_Italian_Loss_in_War.2.t
+	desc = ETH_Italian_Loss_in_War.2.d
+	picture = GFX_event_picture
+	fire_only_once = yes
+	is_triggered_only = yes
+	option = {
+		name = ETH_Italian_Loss_in_War.2.A
+		
+	}
+}
+
+###########################
+#  John Robinson and Huber Julian Volunteer
+###########################
+country_event = {
+	id = ETH_Flavour.1
+	title = ETH_Flavour.1.t
+	desc = ETH_Flavour.1.d
+	picture = GFX_report_ETH_Ethiopian_Airforce
+	fire_only_once = yes
+	is_triggered_only = yes
+	option = {
+		name = ETH_Flavour.1.A
+		add_advisor_role = {
+			character = ETH_Hubert_Julian
+			advisor = {
+				slot = Chief_of_Airforce
+				idea_token = ETH_Hubert_Julian_CoAir
+				traits = {
+					
+					CoAir_Air_Superiority_Doctrine
+				}
+			}
+		}
+		add_advisor_role = {
+			character = ETH_John_Robinson
+			advisor = {
+				slot = Chief_of_Airforce
+				idea_token = ETH_John_Robinson_CoAir
+				traits = {
+					
+					CoAir_Airforce_Reformer
+				}
+			}
+		}
+	}
+}
+
+### EXILE
+# Events for the exile of Haile Selassie to the UK and subsequent return to Ethiopia in WW2
+
+### Liberation of Ethiopia (ENG POV)
+country_event = {
+	id = ETH_Exile.1
+	title = ETH_Exile.1.t
+	desc = ETH_Exile.1.d
+	picture = GFX_report_ETH_Colonialism_Refuted
+
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = ETH_Exile.1.A
+		ai_chance = {
+			base = 100
+		}
+		AOI = {
+			every_owned_state = {
+				limit = {
+					is_core_of = ETH
+					NOT = { state = 880 }
+				}
+				transfer_state_to = ETH
+			}
+		}
+		annex_country = {
+			target = AOI
+			transfer_troops = no
+		}
+		# [v4.0.1 Patch 83] safe ETH add_to_faction
+		if = {
+			limit = { country_exists = ETH }
+			ETH = {
+				if = { limit = { is_subject = yes NOT = { is_subject_of = ROOT } } OVERLORD = { end_puppet = ETH } }
+				if = { limit = { is_in_faction = yes NOT = { is_in_faction_with = ROOT } } leave_faction = yes }
+				if = { limit = { has_war_with = ROOT } white_peace = ROOT }
+			}
+			if = {
+				limit = { ETH = { is_in_faction = no NOT = { has_war_with = ROOT } } }
+				faction_leader = {
+					if = { limit = { NOT = { has_war_with = ETH } } add_to_faction = ETH }
+				}
+			}
+		}
+		hidden_effect = {
+			news_event = {
+				id = ETH_Exile.2
+				hours = 6
+			}
+		}
+	}
+	# Direct occupation
+	option = {
+		name = ETH_Exile.1.B
+		ai_chance = {
+			base = 0
+		}
+		AOI = {
+			become_exiled_in = { target = ITA }
+		}
+	}
+}
+
+### Italian East Africa Capitulates; Haile Selassie Restored - GLOBAL NEWS
+news_event = {
+	id = ETH_Exile.2
+	title = ETH_Exile.2.t
+	desc = ETH_Exile.2.d
+	picture = GFX_news_ETH_Anglo_Ethiopian_Agreement
+
+	is_triggered_only = yes
+	major = yes
+
+	option = {
+		name = ETH_Exile.2.A
+		trigger = {
+			tag = ETH
+		}
+	}
+	option = {
+		name = ETH_Exile.2.B
+		trigger = {
+			OR = {
+				tag = ENG
+				is_in_faction_with = ENG
+			}
+		}
+	}
+	option = {
+		name = ETH_Exile.2.C
+		trigger = {
+			OR = {
+				tag = ITA
+				is_in_faction_with = ITA
+			}
+		}
+	}
+	option = {
+		name = ETH_Exile.2.D
+		trigger = {
+			NOT = {
+				tag = ETH
+				tag = ENG
+				is_in_faction_with = ENG
+				tag = ITA
+				is_in_faction_with = ITA
+			}
+		}
+	}
+}

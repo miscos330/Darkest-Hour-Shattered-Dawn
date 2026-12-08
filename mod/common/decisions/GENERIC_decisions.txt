@@ -1,0 +1,881 @@
+political_actions = {
+	improved_worker_conditions = {
+		icon = GFX_decision_GENERIC_Improve_Worker_Conditions
+		available = {
+			num_of_controlled_factories > 0
+		}
+		visible = {
+			always = yes
+		}
+		fire_only_once = no
+		modifier = {
+			stability_weekly = 0.005
+			consumer_goods_expected_value = 0.05
+			industrial_capacity_factory = -0.1
+		}
+		days_remove = 180
+		days_re_enable = 540
+		cost = 100
+		complete_effect = {
+			if = {
+				limit = { is_ai = yes }
+				log = "AI has used the improved_worker_conditions"
+			}
+		}
+		ai_will_do = {
+			base = 25
+			modifier = {
+				add = 50
+				has_stability < 0.6
+			}
+			modifier = {
+				factor = 0
+				has_stability > 0.89
+			}
+		}
+	}
+	promises_of_peace = {
+		icon = GFX_decision_GENERIC_Promises_of_Peace
+		available = {
+			has_war = no
+			has_war_support > 0.2
+		}
+		visible = {
+			always = yes
+		}
+		cancel_trigger = {
+			has_war = yes
+			has_war_support < 0.05
+		}
+		fire_only_once = no
+		modifier = {
+			stability_weekly = 0.01
+			war_support_weekly = -0.007
+			political_power_gain = -0.5
+		}
+		days_remove = 105
+		days_re_enable = 360
+		cost = 50
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 10
+				NOT = {
+					OR = {
+						tag = ENG
+						tag = USA
+						tag = FRA
+						tag = GER
+						tag = ITA
+						tag = POL
+						tag = ETH
+						tag = SOV
+						tag = JAP
+					}
+				}
+				has_war_support > 0.9
+				has_stability < 0.3
+			}
+		}
+	}
+	open_new_industrial_jobs = {
+		icon = GFX_decision_GENERIC_Open_New_Industrial_Jobs
+		days_remove = 105
+		days_re_enable = 540
+		cost = 50
+		available = {
+			num_of_controlled_states > 0
+			has_stability < 0.7
+		}
+		cancel_trigger = {
+			has_stability > 0.7
+		}
+		visible = {
+			is_major = no
+			is_ai = no
+			# Decision is exclusive to countries who don't have any content
+			NOT = {
+				OR = {
+					tag = ENG
+					tag = USA
+					tag = FRA
+					tag = GER
+					tag = ITA
+					tag = POL
+					tag = ETH
+					tag = SOV
+					tag = JAP
+				}
+			}
+		}
+		fire_only_once = no
+		modifier = {
+			stability_weekly = 0.01
+			political_power_gain = -0.25
+			mobilization_speed = -0.05
+			base_fuel_gain_factor = -0.05
+			industrial_capacity_factory = 0.03
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 10
+				NOT = {
+					OR = {
+						tag = ENG
+						tag = USA
+						tag = FRA
+						tag = GER
+						tag = ITA
+						tag = POL
+						tag = ETH
+						tag = SOV
+						tag = JAP
+					}
+				}
+				has_stability < 0.2
+			}
+		}
+	}
+}
+propaganda_efforts = {
+	war_propaganda = {
+		icon = GFX_decision_GENERIC_War_Propaganda
+		available = {
+			NOT = {
+				has_country_flag = war_propaganda_campaign_running
+			}
+			threat > 0.5
+			has_war_support < 0.5
+			has_offensive_war = no
+		}
+		visible = {
+		}
+		fire_only_once = no
+		days_remove = 90
+		days_re_enable = 180
+		cost = 150
+		modifier = {
+			mobilization_speed = 0.025
+			war_support_weekly = 0.01
+			army_morale_factor = 0.005
+		}
+		complete_effect = {
+			set_country_flag = war_propaganda_campaign_running
+		}
+		remove_effect = {
+			clr_country_flag = war_propaganda_campaign_running
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 100
+				tag = GER
+				has_war_support < 0.4
+				has_war = yes
+				has_government = fascist
+			}
+		}
+	}
+	war_propaganda_against_warmonger = {
+		icon = generic_prepare_civil_war
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WAR_PROPAGANDA_AGAINST_WARMONGER_TT
+				NOT = {
+					has_country_flag = war_propaganda_campaign_running
+				}
+			}
+			has_war_support < 0.8
+		}
+		visible = {
+			has_war_support < 0.8
+			FROM = {
+				has_capitulated = no
+				exists = yes
+			}
+		}
+		target_trigger = {
+			FROM = {
+				has_added_tension_amount > 30
+				OR = {
+					is_justifying_wargoal_against = ROOT
+					has_offensive_war_with = ROOT
+				}
+			}
+		}
+		days_remove = 70
+		fire_only_once = yes
+		cost = 50
+		modifier = {
+			mobilization_speed = 0.025
+			war_support_weekly = 0.01
+			political_power_gain = -0.1
+		}
+		complete_effect = {
+			set_country_flag = war_propaganda_campaign_running
+		}
+		remove_effect = {
+			clr_country_flag = war_propaganda_campaign_running
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				add = 200
+				has_war_support < 0.5
+				OR = {
+					has_government = communist
+					has_government = fascist
+				}
+			}
+		}
+	}
+}
+operations = {
+	blow_suez_canal = {
+		icon = GFX_decision_generic_ignite_civil_war
+		available = {
+			has_war = yes
+			has_full_control_of_state = 773
+		}
+		visible = {
+			NOT = {
+				has_global_flag = SUEZ_CANAL_BLOCKED
+			}
+			has_full_control_of_state = 773
+			has_war = yes
+		}
+		fire_only_once = no
+		days_remove = 30
+		cost = 75
+		modifier = {
+			civilian_factory_use = 5
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = {
+						NOT = {
+							owns_state = 773
+						}
+					}
+					random_country = {
+						limit = {
+							owns_state = 773
+						}
+					}
+				}
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					has_full_control_of_state = 773
+				}
+				set_country_flag = blew_up_suez
+				set_global_flag = SUEZ_CANAL_BLOCKED
+				country_event = {
+					id = decisions.3
+					hours = 6
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+	blow_panama_canal = {
+		icon = GFX_decision_generic_ignite_civil_war
+		available = {
+			has_war = yes
+			has_full_control_of_state = 685
+		}
+		visible = {
+			NOT = {
+				has_global_flag = PANAMA_CANAL_BLOCKED
+			}
+			has_full_control_of_state = 685
+			has_war = yes
+		}
+		fire_only_once = no
+		days_remove = 30
+		cost = 75
+		modifier = {
+			civilian_factory_use = 5
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = {
+						NOT = {
+							owns_state = 685
+						}
+					}
+					random_country = {
+						limit = {
+							owns_state = 685
+						}
+					}
+				}
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					OR = {
+						has_full_control_of_state = 685
+						has_full_control_of_state = 304
+					}
+				}
+				set_country_flag = blew_up_panama
+				set_global_flag = PANAMA_CANAL_BLOCKED
+				country_event = {
+					id = decisions.4
+					hours = 6
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+	blow_kiel_canal = {
+		icon = GFX_decision_generic_ignite_civil_war
+		available = {
+			has_war = yes
+			OR = {
+				has_full_control_of_state = 1182
+				has_full_control_of_state = 58
+			}
+		}
+		visible = {
+			always = no
+			#has_war = yes
+			#NOT = { has_global_flag = KIEL_CANAL_BLOCKED }
+			#OR = {
+			#	has_full_control_of_state = 1182
+			#	has_full_control_of_state = 58
+			#}
+		}
+		fire_only_once = no
+		days_remove = 30
+		cost = 75
+		modifier = {
+			civilian_factory_use = 5
+		}
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = {
+						NOT = {
+							owns_state = 1182
+							owns_state = 58
+						}
+					}
+					random_country = {
+						limit = {
+							owns_state = 1182
+							owns_state = 58
+						}
+						#country_event = Yet to be made
+					}
+				}
+			}
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					OR = {
+						has_full_control_of_state = 1182
+						has_full_control_of_state = 58
+					}
+				}
+				set_country_flag = blew_up_kiel
+				set_global_flag = KIEL_CANAL_BLOCKED
+				#country_event = Yet to be made
+			}
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+}
+special_projects = {
+	rebuild_suez_canal = {
+		icon = GFX_decision_generic_special_project
+		available = {
+			num_of_civilian_factories > 50
+		}
+		visible = {
+			has_global_flag = SUEZ_CANAL_BLOCKED
+			has_full_control_of_state = 773
+		}
+		fire_only_once = no
+		days_remove = 365
+		cost = 250
+		modifier = {
+			civilian_factory_use = 50
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					has_full_control_of_state = 446
+					has_full_control_of_state = 453
+				}
+				set_country_flag = rebuilt_suez
+				clr_global_flag = SUEZ_CANAL_BLOCKED
+				country_event = {
+					id = decisions.5
+					hours = 6
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 50 # If factor = 0 it can crash the game
+		}
+	}
+	rebuild_panama_canal = {
+		icon = GFX_decision_generic_special_project
+		available = {
+			num_of_civilian_factories > 80
+		}
+		visible = {
+			has_global_flag = PANAMA_CANAL_BLOCKED
+			has_full_control_of_state = 685
+		}
+		fire_only_once = no
+		days_remove = 550
+		cost = 400
+		modifier = {
+			civilian_factory_use = 80
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					has_full_control_of_state = 685
+				}
+				set_country_flag = rebuilt_panama
+				clr_global_flag = PANAMA_CANAL_BLOCKED
+				country_event = {
+					id = decisions.6
+					hours = 6
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 50 # If factor = 0 it can crash the game
+		}
+	}
+	rebuild_kiel_canal = {
+		icon = GFX_decision_generic_special_project
+		available = {
+			num_of_civilian_factories > 50
+		}
+		visible = {
+			has_global_flag = KIEL_CANAL_BLOCKED
+			has_full_control_of_state = 1182
+			has_full_control_of_state = 58
+		}
+		fire_only_once = no
+		days_remove = 365
+		cost = 250
+		modifier = {
+			civilian_factory_use = 50
+		}
+		remove_effect = {
+			if = {
+				limit = {
+					has_full_control_of_state = 1182
+					has_full_control_of_state = 58
+				}
+				set_country_flag = rebuilt_kiel
+				clr_global_flag = KIEL_CANAL_BLOCKED
+				#country_event = Yet to be made
+			}
+		}
+		ai_will_do = {
+			factor = 50 # If factor = 0 it can crash the game
+		}
+	}
+}
+war_measures = {
+	emergency_factory_conversion_defensive = {
+		icon = generic_industry
+		available = {
+			num_of_civilian_factories > 5			#Change this if amount of factories change
+		}
+		visible = {
+			has_defensive_war = yes
+			has_offensive_war = no
+		}
+		fire_only_once = no
+		days_re_enable = 90
+		cost = 100
+		complete_effect = {
+			replace_civ_with_arms_factories = yes
+			add_war_support = -0.05
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+	emergency_factory_conversion_offensive = {
+		icon = generic_industry
+		available = {
+			num_of_civilian_factories > 5			#Change this if amount of factories change
+		}
+		visible = {
+			has_offensive_war = yes
+		}
+		fire_only_once = no
+		days_re_enable = 90
+		cost = 100
+		complete_effect = {
+			replace_civ_with_arms_factories = yes
+			add_war_support = -0.05
+			add_stability = -0.03
+		}
+		ai_will_do = {
+			factor = 0
+		}
+	}
+	desperate_defense = {
+		icon = generic_prepare_civil_war
+		available = {
+			surrender_progress > 0.5
+		}
+		visible = {
+			surrender_progress > 0
+		}
+		fire_only_once = no
+		days_remove = 45
+		days_re_enable = 360
+		cost = 50
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				surrender_progress > 0.6
+				factor = 10
+			}
+		}
+		modifier = {
+			defence = 0.2
+			dig_in_speed_factor = 0.5
+		}
+		complete_effect = {
+		}
+	}
+	women_in_the_workforce = {
+		icon = GENERIC_Women_In_Workforce
+		allowed = {
+			always = yes
+		}
+		available = {
+			has_war = yes
+			has_idea = law_total_mobilisation
+			OR = {
+				AND = {
+					has_government = democratic
+					has_war_support > 0.79
+				}
+				AND = {
+					has_government = communist
+					has_war_support > 0.79
+				}
+				AND = {
+					has_government = fascist
+					OR = {
+						has_war_support > 0.89
+						surrender_progress > 0
+					}
+				}
+				AND = {
+					has_government = authoritarian
+					has_war_support > 0.84
+					has_stability > 0.7
+				}
+			}
+		}
+		visible = {
+			has_war = yes
+		}
+		cost = 100
+		days_remove = -1
+		cancel_trigger = {
+			has_war = no
+		}
+		modifier = {
+			conscription = 0.03
+			stability_factor = -0.05
+		}
+		ai_will_do = {
+			factor = 1
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					tag = CAN
+				}
+			}
+		}
+	}
+	war_bonds = {
+		icon = GENERIC_War_Bonds
+		allowed = {
+			always = yes
+		}
+		available = {
+			has_war = yes
+			OR = {
+				AND = {
+					has_government = democratic
+					has_war_support > 0.79
+				}
+				AND = {
+					has_government = communist
+					has_war_support > 0.79
+				}
+				AND = {
+					has_government = fascist
+					OR = {
+						has_war_support > 0.89
+						surrender_progress > 0
+					}
+				}
+				AND = {
+					has_government = authoritarian
+					has_war_support > 0.84
+					has_stability > 0.7
+				}
+			}
+		}
+		visible = {
+			has_war = yes
+		}
+		fire_only_once = no
+		days_remove = 180
+		cost = GER_war_bonds_var?50
+		modifier = {
+			tax_efficiency_factor = 0.1
+		}
+		cancel_trigger = {
+			has_war = no
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				has_political_power < 150
+				factor = 0				#use as pp dump
+			}
+		}
+		remove_effect = {
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					NOT = {
+						check_expr = { value = GER_war_bonds_var greater_than_or_equals = 100 }
+					}
+				}
+				set_variable = { GER_war_bonds_var = 50 }
+			}
+			add_to_variable = { GER_war_bonds_var = 25 }
+			if = {
+				limit = {
+					check_expr = { value = GER_war_bonds_var greater_than_or_equals = 100 }
+					NOT = {
+						check_expr = { value = GER_war_bonds_war_support_var greater_than_or_equals = 5 }
+					}
+				}
+				set_variable = { GER_war_bonds_war_support_var = -5 }
+				add_war_support = GER_war_bonds_war_support_var
+			}
+			if = {
+				limit = {
+					check_expr = { value = GER_war_bonds_var greater_than_or_equals = 100 }
+					check_expr = { value = GER_war_bonds_war_support_var greater_than_or_equals = 5 }
+				}
+				add_to_variable = { GER_war_bonds_war_support_var = -2.5 }
+				add_war_support = GER_war_bonds_war_support_var
+			}
+		}
+	}
+}
+economy_decisions = {
+	infrastructure_building_slot = {
+		icon = generic_construction
+		allowed = {
+			always = yes
+		}
+		cost = 100
+		fire_only_once = no
+		days_re_enable = 30
+		available = {
+			any_state = {
+				NOT = {
+					has_state_flag = infrastructure_building_slot_flag
+				}
+				is_fully_controlled_by = ROOT
+				is_owned_by = ROOT
+				free_building_slots = {
+					building = infrastructure
+					size < 1
+				}
+			}
+		}
+		visible = {
+			any_state = {
+				NOT = {
+					has_state_flag = infrastructure_building_slot_flag
+				}
+				is_fully_controlled_by = ROOT
+				is_owned_by = ROOT
+				free_building_slots = {
+					building = infrastructure
+					size < 1
+				}
+			}
+		}
+		complete_effect = {
+			random_owned_state = {
+				limit = {
+					is_fully_controlled_by = ROOT
+					is_owned_by = ROOT
+					free_building_slots = {
+						building = industrial_complex
+						size > 1
+						include_locked = yes
+					}
+					free_building_slots = {
+						building = infrastructure
+						size < 1
+					}
+					NOT = {
+						has_state_flag = infrastructure_building_slot_flag
+					}
+				}
+				add_extra_state_shared_building_slots = 1
+				set_state_flag = infrastructure_building_slot_flag
+			}
+		}
+		ai_will_do = {
+			factor = 0
+			#modifier = {
+			#	factor = 10
+			#	any_owned_state = {
+			#		free_building_slots = {
+			#			building = industrial_complex
+			#			size < 1
+			#			include_locked = no
+			#		}
+			#	}
+			#}
+		}
+	}
+	war_building_slot = {
+		icon = generic_construction
+		allowed = {
+			always = yes
+		}
+		cost = 50
+		fire_only_once = no
+		available = {
+			any_state = {
+				NOT = {
+					has_state_flag = war_building_slot_flag
+				}
+				is_fully_controlled_by = ROOT
+				is_owned_by = ROOT
+			}
+			has_war = yes
+		}
+		visible = {
+			any_state = {
+				NOT = {
+					has_state_flag = war_building_slot_flag
+				}
+				is_fully_controlled_by = ROOT
+				is_owned_by = ROOT
+			}
+			has_war = yes
+		}
+		complete_effect = {
+			add_war_support = -0.025
+			add_stability = -0.025
+			random_owned_state = {
+				limit = {
+					is_fully_controlled_by = ROOT
+					is_owned_by = ROOT
+					free_building_slots = {
+						building = industrial_complex
+						size > 1
+						include_locked = yes
+					}
+					NOT = {
+						has_state_flag = infrastructure_building_slot_flag
+					}
+				}
+				add_extra_state_shared_building_slots = 1
+				set_state_flag = war_building_slot_flag
+			}
+		}
+		ai_will_do = {
+			factor = 0
+			#modifier = {
+			#	factor = 10
+			#	any_owned_state = {
+			#		free_building_slots = {
+			#			building = industrial_complex
+			#			size < 1
+			#			include_locked = no
+			#		}
+			#	}
+			#}
+		}
+	}
+}
+Unemployment_category = {
+	Wartime_Economic_Recovery = {
+		icon = GFX_decision_generic_consumer_goods
+		fire_only_once = no
+		allowed = {
+			NOT = {
+				tag = USA
+			}
+		}
+		available = {
+			has_war = yes
+		}
+		visible = {
+			has_war = yes
+			if = {
+				limit = {
+					tag = ITA
+				}
+				NOT = {
+					has_war_with = ETH
+				}
+			}
+			set_temp_variable = { unemployment_value = 0.001 }
+			has_at_least_unemployment_value = yes
+		}
+		ai_will_do = {
+			base = 100
+		}
+		days_remove = 100
+		remove_effect = {
+			if = {
+				limit = {
+					set_temp_variable = { unemployment_value = 0.02 }
+					has_less_than_unemployment_value = yes
+				}
+				set_temp_variable = { unemployment_value = -0.019 }
+				add_unemployment_effect = yes
+			}
+			else = {
+				set_temp_variable = { unemployment_value = -0.025 }
+				add_unemployment_effect = yes
+			}
+		}
+	}
+}

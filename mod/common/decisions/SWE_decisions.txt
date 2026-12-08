@@ -1,0 +1,116 @@
+operations = {
+	# Destroy the Lappland Mines
+	SWE_Destroy_the_Lappland_Mines = {
+		icon = GFX_decision_POL_Our_Final_Hour
+		fire_only_once = yes
+		available = {
+			controls_state = 1102
+			has_war_with = GER
+			has_capitulated = no 
+		}
+		allowed = {
+			original_tag = SWE
+		}
+		visible = {
+			OR = {
+				original_tag = SWE
+				1102 = {
+					is_owned_by = ROOT
+				}
+			}
+		}
+		complete_effect = {
+			add_stability = -0.05
+			custom_effect_tooltip = SWE_BLOW_UP_MINES_TT
+			custom_effect_tooltip = SWE_REPAIR_OUR_MINES_TT
+			hidden_effect = {
+				set_global_flag = SWE_Destroy_the_Lappland_Mines
+				activate_mission = SWE_Destroy_the_Lappland_Mines_Mission
+			}
+		}
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				add = 10
+				NOT = { surrender_progress < 0.01 }
+			}
+			modifier = {
+				factor = 100
+				any_owned_state = { NOT = { is_controlled_by = ROOT } }
+			}
+		}
+	}
+	# Destroying the Mines
+	SWE_Destroy_the_Lappland_Mines_Mission = {
+		icon = GFX_decision_POL_Our_Final_Hour
+		fire_only_once = yes
+		activation = { has_global_flag = SWE_Destroy_the_Lappland_Mines }
+		available = { always = no }
+		visible = {
+			has_war_with = GER 
+			OR = {
+				original_tag = SWE
+				1102 = {
+					is_owned_by = ROOT
+				}
+			}
+		}
+		allowed = {
+			original_tag = SWE
+		}
+		days_mission_timeout = 30
+		timeout_effect = {
+			custom_effect_tooltip = SWE_Germany_BLOWING_UP_TT
+			hidden_effect = {
+				country_event = { id = SWE_Germany.1 } # Blow Up Our Mines
+				GER = { country_event = { id = SWE_Germany.4 } }  # Germany fails to capture the mines
+				clr_global_flag = SWE_Destroy_the_Lappland_Mines
+			}
+		}
+		cancel_trigger = { NOT = { controls_state = 1102 } }
+		cancel_effect = {
+			custom_effect_tooltip = SWE_Germany_FAIL_TO_BLOW_UP_TT
+			hidden_effect = {
+				country_event = { id = SWE_Germany.3 } # Germany captures the mines
+				GER = { country_event = { id = SWE_Germany.3 } } # Germany captures the mines
+				clr_global_flag = SWE_Destroy_the_Lappland_Mines
+			}
+		}
+	}
+	# Repair Our Mines
+	SWE_Repair_Our_Mines = {
+		icon = GFX_decision_POL_Landing_Strip_Marshes
+		fire_only_once = yes
+		days_remove = 200
+		available = {
+			num_of_civilian_factories_available_for_projects > 5
+			has_war = no
+			has_capitulated = no
+		}
+		modifier = { civilian_factory_use = 6 }
+		visible = {
+			has_global_flag = SWE_Destroy_the_Lappland_Mines
+			any_owned_state = {
+				has_dynamic_modifier = { modifier = SWE_Mines_Blown_Up }
+				is_controlled_by = ROOT
+			}
+			OR = {
+				original_tag = SWE
+				1102 = {
+					is_owned_by = ROOT
+				}
+			}
+		}
+		allowed = {
+			original_tag = SWE
+		}
+		complete_effect = {
+			custom_effect_tooltip = SWE_REPAIRING_OUR_MINES_TT
+			country_event = { id = SWE_Germany.2 }
+			clr_global_flag = SWE_Destroy_the_Lappland_Mines
+		}
+		ai_will_do = {
+			factor = 1000
+		}
+	}
+}

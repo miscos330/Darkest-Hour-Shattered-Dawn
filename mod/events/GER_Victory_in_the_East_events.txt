@@ -1,0 +1,634 @@
+######################################################################
+# Darkest Hour Events : The Bitter Peace
+######################################################################
+add_namespace = Surrender_SOV
+add_namespace = Surrender_GER
+
+######################################################################
+# Curtains of Iron
+######################################################################
+country_event = {
+	id = Surrender_SOV.1
+	title = Surrender_SOV.1.t
+	desc = Surrender_SOV.1.d
+	picture = GFX_report_SOV_Stalin_and_Voroshilov
+
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_government = communist
+		GER = {
+			has_government = fascist
+			is_faction_leader = yes
+			has_war_with = ROOT
+		}
+		NOT = {
+			has_global_flag = Victory_In_Europe_Day
+		}
+		surrender_progress > 0.7
+	}
+
+	option = { # It can't be...it just can't be...
+		name = Surrender_SOV.1.A
+		add_ideas = SOV_Command_Structure_Paralyzed
+		hidden_effect = {
+			news_event = { id = Surrender_SOV.2 }
+			news_event = { id = Surrender_SOV.3 days = 10 }
+		}
+	}
+}
+######################################################################
+# General Secretary Stalin has Suffered a Stroke!
+######################################################################
+news_event = {
+	id = Surrender_SOV.2
+	title = Surrender_SOV.2.t
+	desc = Surrender_SOV.2.d
+	picture = GFX_news_SOV_Death_of_Stalin_Stroke
+	
+	is_triggered_only = yes
+	major = yes
+	fire_for_sender = no
+
+	option = { # Let's hope he remains like that.
+		trigger = {
+			OR = {
+				tag = GER
+				has_war_with = SOV
+				has_government = fascist
+			}
+		}
+		name = Surrender_SOV.2.A
+	}
+	option = { # Oh no!
+		trigger = {
+			NOT = {
+				tag = GER
+				has_war_with = SOV
+				has_government = fascist
+			}
+		}
+		name = Surrender_SOV.2.B
+	}
+}
+######################################################################
+# The Death of Stalin
+######################################################################
+news_event = {
+	id = Surrender_SOV.3
+	title = Surrender_SOV.3.t
+	desc = Surrender_SOV.3.d
+	picture = GFX_news_SOV_Death_of_Stalin_Stroke
+	
+	is_triggered_only = yes
+	major = yes
+	fire_for_sender = yes
+
+	option = { # Too bad we didn't get to kill him ourselves!
+		trigger = {
+			OR = {
+				tag = GER
+				has_war_with = SOV
+				has_government = fascist
+			}
+		}
+		name = Surrender_SOV.3.A
+	}
+	option = { # What now?
+		trigger = {
+			NOT = {
+				tag = GER
+				has_war_with = SOV
+				has_government = fascist
+				tag = SOV
+			}
+		}
+		name = Surrender_SOV.3.B
+	}
+	option = { # A great tragedy for all the Soviet people.
+		trigger = {
+			tag = SOV
+		}
+		name = Surrender_SOV.3.C
+		add_country_leader_role = {
+			character = SOV_Vyacheslav_Molotov
+			promote_leader = yes
+			country_leader = {
+				ideology = marxism_leninism
+				desc = SOV_Vyacheslav_Molotov_desc
+				traits = {
+					POSITION_General_Secretary
+					SUBIDEOLOGY_Marxism_Leninism
+					L_Autocratic_Charmer	
+				}
+			}
+		}
+		add_ideas = SOV_Andrei_Zhdanov_Deputy
+		remove_ideas = SOV_Command_Structure_Paralyzed
+		add_timed_idea = {
+			idea = SOV_Command_Structure_Paralyzed_2
+			days = 360
+		}
+		unlock_decision_tooltip = SOV_Negotiate_with_the_Germans
+		set_country_flag = SOV_Unlock_Surrender_Decision
+	}
+}
+######################################################################
+# Germans ask for unconditional withdrawal past the A-A Line
+######################################################################
+country_event = {
+	id = Surrender_SOV.4
+	title = Surrender_SOV.4.t
+	desc = Surrender_SOV.4.d
+	picture = GFX_report_GER_Hitler_and_Military
+	
+	is_triggered_only = yes
+
+	option = { # Accept
+		name = Surrender_SOV.4.A
+		ai_chance = {
+			base = 100
+		}
+		GER = { country_event = { id = Surrender_GER.2 } }
+	}
+	option = { # Refuse
+		name = Surrender_SOV.4.B
+		ai_chance = {
+			base = 0
+		}
+		set_global_flag = SOV_Continue_war_with_Germany
+	}
+}
+######################################################################
+# Germany refuses any negotiations!
+######################################################################
+country_event = {
+	id = Surrender_SOV.5
+	title = Surrender_SOV.5.t
+	desc = Surrender_SOV.5.d
+	picture = GFX_report_GER_Hitler_and_Military
+	
+	is_triggered_only = yes
+
+	option = { # Then we'll continue fighting
+		name = Surrender_SOV.5.A
+	}
+}
+######################################################################
+# We can't fight anymore
+######################################################################
+country_event = {
+	id = Surrender_SOV.6
+	title = Surrender_SOV.6.t
+	desc = Surrender_SOV.6.d
+	picture = GFX_
+	
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_war_with = GER
+		NOT = {
+			has_global_flag = Victory_In_Europe_Day
+		}
+		OR = {
+			has_global_flag = SOV_Continue_war_with_Germany
+			NOT = {
+				has_global_flag = SOV_Negotiated_Surrender_with_Germans
+			}
+		}
+		OR = {
+			NOT = {
+				controls_state = 1285
+				controls_state = 651
+				controls_state = 398
+				controls_state = 407
+				controls_state = 1490
+			}
+			surrender_progress > 0.85
+		}
+	}
+
+	option = { # This is the end of the war
+		name = Surrender_SOV.6.A
+		GER = {
+			country_event = { id = Surrender_GER.2 }
+		}
+	}
+}
+
+######################################################################
+# The Flight from the North
+######################################################################
+country_event = {
+	id = Surrender_GER.1
+	title = Surrender_GER.1.t
+	desc = Surrender_GER.1.d
+	picture = GFX_report_GER_Flight_from_the_North
+
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = { # To the Urals
+		name = Surrender_GER.1.A
+		ai_chance = {
+			factor = 0
+		}
+		custom_effect_tooltip = GER_Continue_to_Urals_tt
+		set_global_flag = SOV_Continue_war_with_Germany
+		SOV = { country_event = { id = Surrender_SOV.5 hours = 6 } }
+		custom_effect_tooltip = Two_Demarcators
+		add_ideas = GER_The_Endless_Front
+		hidden_effect = {
+			GER = {
+				news_event = { id = Surrender_GER.4 days = 1 }
+			}
+		}
+	}
+
+	option = { # Unconditional Withdrawal Past the A-A Line
+		name = Surrender_GER.1.B
+		ai_chance = {
+			factor = 100
+		}
+		custom_effect_tooltip = GET_Accept_A_A_Proposal_tt
+		SOV = { country_event = { id = Surrender_SOV.4 days = 1 } }
+	}
+}
+
+######################################################################
+# Victory in the East
+######################################################################
+country_event = {
+	id = Surrender_GER.2
+	title = Surrender_GER.2.t
+	desc = Surrender_GER.2.d
+	picture = GFX_report_GER_Luftwaffe_Parade
+
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = { # To a Thousand Year Reich!
+		name = Surrender_GER.2.A
+		hidden_effect = {
+			if = {
+				limit = {
+					SOV = {
+						has_war_with = POL
+					}
+				}
+				SOV = {
+					white_peace = POL
+				}
+			}
+			every_country = {
+				limit = {
+					is_subject_of = SOV
+					is_dynamic_country = no
+					capital_scope = {
+						is_on_continent = europe
+					}
+				}
+				drop_cosmetic_tag = yes
+				GER = {
+					set_autonomy = {
+						target = PREV
+						autonomous_state = AUTONOMY_Marionettenstaat
+					}
+				}
+			}
+			if = {
+				limit = {
+					is_in_faction_with = ROM
+				}
+				every_state = {
+					limit = {
+						is_owned_by = SOV
+						OR = {
+							is_core_of = ROM
+							is_claimed_by = ROM
+							state = 192
+							state = 1143
+							state = 1144
+						}
+					}
+					ROM = { transfer_state = PREV }
+				}
+			}
+			if = {
+				limit = {
+					is_in_faction_with = FIN
+				}
+				every_state = {
+					limit = {
+						is_owned_by = SOV
+						OR = {
+							is_core_of = FIN
+							is_claimed_by = FIN
+							region = 459
+							region = 263
+						}
+					}
+					FIN = { transfer_state = PREV }
+				}
+			}
+			PER = {
+				every_core_state = {
+					limit = {
+						is_owned_by = SOV
+					}
+					transfer_state_to = PER
+				}
+			}
+			every_state = {
+				limit = {
+					owner = { is_ally_with = SOV }
+					has_contested_owner = ROS
+				}
+				transfer_state_to = ROS
+			}
+			every_state = {
+				limit = {
+					owner = { is_ally_with = SOV }
+					has_contested_owner = RUK
+				}
+				transfer_state_to = RUK
+			}
+			every_state = {
+				limit = {
+					owner = { is_ally_with = SOV }
+					has_contested_owner = GGP
+				}
+				transfer_state_to = GGP
+			}
+			# The Lokot autonomy has served its purpose and is dissolved into the occupation administration
+			every_country = {
+				limit = {
+					original_tag = SOV
+					has_cosmetic_tag = RONA
+				}
+				every_owned_state = {
+					set_state_flag = GER_Dissolved_Lokot_Autonomy
+				}
+				GER = {
+					annex_country = {
+						target = PREV
+						transfer_troops = no
+					}
+				}
+			}
+			every_state = {
+				limit = {
+					has_state_flag = GER_Dissolved_Lokot_Autonomy
+				}
+				clr_state_flag = GER_Dissolved_Lokot_Autonomy
+				# RK Ukraine administers the Lokot district; when it is not formed yet
+				# GER_Form_RK_Moskowien hands state 1460 = Lokot over on its formation
+				if = {
+					limit = {
+						RUK = { exists = yes }
+					}
+					transfer_state_to = RUK
+				}
+			}
+			if = {
+				limit = {
+					any_country = {
+						original_tag = POL
+						has_cosmetic_tag = PKWN
+					}
+				}
+				GER = {
+					annex_country = {
+						target = PPR
+						transfer_troops = no
+					}
+				}
+			}
+			if = {
+				limit = {
+					has_global_flag = SOV_Continue_war_with_Germany
+				}
+				every_state = { # Transfer everything left to Germany
+					limit = {
+						is_owned_by = SOV
+						OR = {
+							is_on_continent = europe
+							region = 134
+							region = 271
+							region = 402
+							region = 405
+							region = 150
+							region = 401
+							region = 341
+							region = 277
+							region = 278
+							state = 651
+							state = 652
+						}
+					}
+					transfer_state_to = GER
+				}
+				GER = {
+					remove_ideas = GER_The_Endless_Front
+				}
+				# New capital - Novosibirsk
+				SOV = {
+					set_capital = {
+						state = 570
+						remember_old_capital = yes
+					}
+				}
+			}
+			else = {
+				every_state = {
+					limit = {
+						is_owned_by = SOV
+						OR = {
+							is_on_continent = europe
+							region = 134
+						}
+					}
+					transfer_state_to = GER
+				}
+				# New capital - Sverdlovsk
+				SOV = {
+					set_capital = {
+						state = 653
+						remember_old_capital = yes
+					}
+				}
+				# Arkhangelsk arms
+				if = {
+					limit = {
+						GER = { owns_state = 214 }
+						SOV = {
+							owns_state = 1805
+							owns_state = 1806
+						}
+					}
+					1805 = { set_demilitarized_zone = yes }
+					1806 = { set_demilitarized_zone = yes }
+				}
+			}
+			news_event = { id = Surrender_GER.3 hours = 12 }
+			white_peace = SOV
+		}
+		GER = {
+			clr_country_flag = GER_Advance_in_the_North_Second_Year
+			clr_country_flag = GER_Advance_in_the_Centre_Second_Year
+			clr_country_flag = GER_Advance_in_the_South_Second_Year
+		}
+		set_global_flag = GER_Victory_in_the_East
+		set_country_flag = germany_bitter_peace_military_occupation
+		custom_effect_tooltip = Lag_Warning
+		add_ideas = GER_The_Victory_Over_Bolshevism
+		custom_effect_tooltip = One_Demarcator
+		if = {
+			limit = {
+				any_country = {
+					original_tag = SOV
+					has_cosmetic_tag = RONA
+				}
+			}
+			custom_effect_tooltip = GER_Dissolve_Lokot_Autonomy_tt
+			custom_effect_tooltip = One_Demarcator
+		}
+		SOV = {
+			add_ideas = SOV_Crushed_Spirit_of_the_Revolution
+			load_focus_tree = generic_focus
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+}
+######################################################################
+# The End of the War in the East!
+######################################################################
+news_event = {
+	id = Surrender_GER.3
+	title = Surrender_GER.3.t
+	desc = {
+		text = Surrender_GER.3.d.AA
+		trigger = {
+			NOT = { has_global_flag = SOV_Continue_war_with_Germany }
+		}
+	}
+	desc = {
+		text = Surrender_GER.3.d.URALS
+		trigger = {
+			has_global_flag = SOV_Continue_war_with_Germany
+		}
+	}
+	picture = GFX_news_SOV_Soviets_Defeated
+
+	major = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			sound_effect = "EVENTSOUND_Victory_On_The_Eastern_Front"
+		}
+	}
+
+	option = { # 
+		name = Surrender_GER.3.A
+		trigger = {
+			has_government = communist
+		}
+	}
+	option = { # 
+		name = Surrender_GER.3.B
+		trigger = {
+			has_government = democratic
+		}
+	}
+	option = { # 
+		name = Surrender_GER.3.C
+		trigger = {
+			has_government = fascist
+		}
+	}
+	option = { # 
+		name = Surrender_GER.3.D
+		trigger = {
+			NOT = {
+				has_government = communist
+				has_government = democratic
+				has_government = fascist
+			}
+		}
+	}
+}
+######################################################################
+# The War Goes On
+######################################################################
+news_event = {
+	id = Surrender_GER.4
+	title = Surrender_GER.4.t
+	desc = Surrender_GER.4.d
+	picture = GFX_news_GER_Animated_The_War_Goes_On
+
+	major = yes
+
+	is_triggered_only = yes
+
+	option = { # 
+		name = Surrender_GER.4.A
+		trigger = {
+			has_government = communist
+		}
+	}
+	option = { # 
+		name = Surrender_GER.4.B
+		trigger = {
+			has_government = democratic
+		}
+	}
+	option = { # 
+		name = Surrender_GER.4.C
+		trigger = {
+			has_government = fascist
+		}
+	}
+	option = { # 
+		name = Surrender_GER.4.D
+		trigger = {
+			NOT = {
+				has_government = communist
+				has_government = democratic
+				has_government = fascist
+			}
+		}
+	}
+}
+
+### Hidden event to restart the war if the Allies near victory in the West so that a peace deal can happen
+country_event = {
+	id = Surrender_GER.5
+
+	hidden = yes
+	fire_only_once = yes
+
+	trigger = {
+		tag = SOV
+		has_government = communist
+		has_global_flag = GER_Victory_in_the_East
+		GER = {
+			has_government = fascist
+			surrender_progress > 0.3
+			OR = {
+				has_war_with = ENG
+				has_war_with = USA
+			}
+		}
+	}
+
+	immediate = {
+		remove_ideas = {
+			SOV_Crushed_Spirit_of_the_Revolution
+		}
+		declare_war_on = {
+			target = GER
+			type = annex_everything
+		}
+	}
+}
