@@ -8123,23 +8123,54 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             _sys.path.insert(0, str(tools_dir))
         from base_patches import puppet_unification as _pu
 
-        # 1. C-1 safe 3 GER portraits only (3 weak excluded)
-        for name in ("GER_Louis_Ferdinand.png", "GER_Hjalmar_Schacht.png", "GER_Claus_von_Stauffenberg.png"):
-            self.assertTrue((mod / "gfx/leaders/GER" / name).is_file(), name)
-        for bad in ("GER_August_Thalheimer.png", "GER_Ernst_Niekisch.png", "GER_Karl_Otto_Paetel.png"):
-            self.assertFalse((mod / "gfx/leaders/GER" / bad).exists(), bad)
+        # 1. Art-Batch C-1 + C-2: all 25 portrait PNGs present
+        c_portraits = [
+            "GER/GER_Louis_Ferdinand.png", "GER/GER_Hjalmar_Schacht.png", "GER/GER_Claus_von_Stauffenberg.png",
+            "GER/GER_August_Thalheimer.png", "GER/GER_Ernst_Niekisch.png", "GER/GER_Karl_Otto_Paetel.png",
+            "USA/USA_Smedley_Butler.png", "USA/USA_Charles_Lindbergh.png", "USA/USA_Howard_Scott.png",
+            "USA/USA_Charles_Coughlin.png", "USA/USA_William_Z_Foster.png", "USA/USA_Robert_La_Follette_Jr.png",
+            "USA/USA_Upton_Sinclair.png",
+            "SOV/SOV_Vladimir_Kirillovich.png", "SOV/SOV_Anton_Denikin.png", "SOV/SOV_Pyotr_Krasnov.png",
+            "SOV/SOV_Grigory_Zinoviev.png", "SOV/SOV_Lev_Kamenev.png",
+            "ENG/ENG_Arthur_Horner.png", "ENG/ENG_Ernest_Bevin.png", "ENG/ENG_Sylvia_Pankhurst.png",
+            "FRA/FRA_Louis_Napoleon.png", "FRA/FRA_Georges_Valois.png", "FRA/FRA_Henri_Comte_de_Paris.png",
+            "FRA/FRA_Jean_Duc_de_Guise.png",
+        ]
+        for rel_p in c_portraits:
+            self.assertTrue((mod / "gfx/leaders" / rel_p).is_file(), rel_p)
 
-        # 2. C-1 sprites, characters, GER recruit, Patch 97
+        # 2. 25 sprites, 6 fixed wrong/generic faces, 2 mod large portraits, 16 new reserves, Patch 97 & 98
         c_gfx = (mod / "interface/DHGE_v440_batch_c_portraits.gfx").read_text(encoding="utf-8")
-        self.assertEqual(len(_re.findall(r'name\s*=\s*"GFX_portrait_GER_', c_gfx)), 3)
+        self.assertEqual(len(_re.findall(r'name\s*=\s*"GFX_portrait_', c_gfx)), 25)
+        self.assertIn("GFX_portrait_GER_Ernst_Niekisch", (mod / "common/characters/DHGE_red_characters.txt").read_text(encoding="utf-8"))
+        usa_chr = (mod / "common/characters/DHGE_usa_v13_characters.txt").read_text(encoding="utf-8")
+        self.assertIn("GFX_portrait_USA_Charles_Lindbergh", usa_chr)
+        self.assertIn("GFX_portrait_USA_Charles_Coughlin", usa_chr)
+        sov12_chr = (mod / "common/characters/DHGE_sov_v12_characters.txt").read_text(encoding="utf-8")
+        self.assertIn("GFX_portrait_SOV_Grigory_Zinoviev", sov12_chr)
+        self.assertIn("GFX_portrait_SOV_Lev_Kamenev", sov12_chr)
+        self.assertIn("GFX_portrait_SOV_Pyotr_Krasnov", (mod / "common/characters/DHGE_v260_shell_fill.txt").read_text(encoding="utf-8"))
+        self.assertIn("GFX_portrait_SOV_Anton_Denikin", (mod / "common/characters/DHGE_sov_characters.txt").read_text(encoding="utf-8"))
+        self.assertIn("GFX_portrait_ENG_Ernest_Bevin", (mod / "common/characters/DHGE_v320_cabinet_ministers.txt").read_text(encoding="utf-8"))
+
         c_chr = (mod / "common/characters/DHGE_v440_batch_c_characters.txt").read_text(encoding="utf-8")
-        self.assertIn("DHGE_v440_GER_Louis_Ferdinand", c_chr)
-        self.assertIn("DHGE_v440_GER_Claus_von_Stauffenberg", c_chr)
-        ger_hist = (mod / "history/countries/GER - Germany.txt").read_text(encoding="utf-8")
-        self.assertIn("recruit_character = DHGE_v440_GER_Louis_Ferdinand", ger_hist)
-        self.assertIn("recruit_character = DHGE_v440_GER_Claus_von_Stauffenberg", ger_hist)
+        reserves_by_file = {
+            "GER - Germany.txt": ["DHGE_v440_GER_Louis_Ferdinand", "DHGE_v440_GER_Claus_von_Stauffenberg", "DHGE_v440_GER_August_Thalheimer", "DHGE_v440_GER_Karl_Otto_Paetel"],
+            "USA - USA.txt": ["DHGE_v440_USA_Smedley_Butler", "DHGE_v440_USA_Howard_Scott", "DHGE_v440_USA_William_Z_Foster", "DHGE_v440_USA_Robert_La_Follette_Jr", "DHGE_v440_USA_Upton_Sinclair"],
+            "SOV - Soviet union.txt": ["DHGE_v440_SOV_Vladimir_Kirillovich"],
+            "ENG - Britain.txt": ["DHGE_v440_ENG_Arthur_Horner", "DHGE_v440_ENG_Sylvia_Pankhurst"],
+            "FRA - France.txt": ["DHGE_v440_FRA_Louis_Napoleon", "DHGE_v440_FRA_Georges_Valois", "DHGE_v440_FRA_Henri_Comte_de_Paris", "DHGE_v440_FRA_Jean_Duc_de_Guise"],
+        }
+        self.assertEqual(sum(len(v) for v in reserves_by_file.values()), 16)
+        for hname, cids in reserves_by_file.items():
+            htxt = (mod / "history/countries" / hname).read_text(encoding="utf-8")
+            for cid in cids:
+                self.assertIn(cid, c_chr)
+                self.assertIn(f"recruit_character = {cid}", htxt)
+
         pu_src = (tools_dir / "base_patches/puppet_unification.py").read_text(encoding="utf-8")
         self.assertIn(_pu._P97_MARKER, pu_src)
+        self.assertIn(_pu._P98_MARKER, pu_src)
 
         # 3. 5 opening colonial flags (uncompressed 32bpp bottom-left TGA = 21,654 B, distinct from base)
         flag_pairs = [

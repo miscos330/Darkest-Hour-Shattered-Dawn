@@ -996,8 +996,17 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             "n4a_ye_ting", "nga_bernard_bourdillon", "nsg_xia_gong",
             "nyo_hisao_hayashi", "pal_harold_macmichael", "phc_jorge_b_vargas",
             "scg_yu_pinqing", "som_maurizio_rava",
-            # v4.4.0: Art-Batch C-1 safe GER portraits
+            # v4.4.0: Art-Batch C-1 & C-2 portraits
             "ger_louis_ferdinand", "ger_hjalmar_schacht", "ger_claus_von_stauffenberg",
+            "ger_august_thalheimer", "ger_ernst_niekisch", "ger_karl_otto_paetel",
+            "usa_smedley_butler", "usa_charles_lindbergh", "usa_howard_scott",
+            "usa_charles_coughlin", "usa_william_z_foster", "usa_robert_la_follette_jr",
+            "usa_upton_sinclair",
+            "sov_vladimir_kirillovich", "sov_anton_denikin", "sov_pyotr_krasnov",
+            "sov_grigory_zinoviev", "sov_lev_kamenev",
+            "eng_arthur_horner", "eng_ernest_bevin", "eng_sylvia_pankhurst",
+            "fra_louis_napoleon", "fra_georges_valois", "fra_henri_comte_de_paris",
+            "fra_jean_duc_de_guise",
         ):
             return True
     return False

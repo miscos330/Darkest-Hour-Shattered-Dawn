@@ -71,6 +71,7 @@ _P94_MARKER = "# [v4.2.0 Patch 94] recruit Art-Batch B historical characters"
 _P95_MARKER = "# [v4.3.0 Patch 95] wire Art-Batch D-1 cabinet small portraits"
 _P96_MARKER = "# [v4.3.0 Patch 96] keep VIC neutral & non-empty in GER_Fall_Anton"
 _P97_MARKER = "# [v4.4.0 Patch 97] wire Art-Batch C-1 civilian large portrait for GER_Hjalmar_Schacht"
+_P98_MARKER = "# [v4.4.0 Patch 98] wire Art-Batch C-2 civilian large portrait for ENG_Ernest_Bevin"
 
 _P94_RECRUIT_MAP: dict[str, tuple[str, ...]] = {
     "history/countries/LEB - Lebanon.txt": (
@@ -517,6 +518,35 @@ def _patch_v440_ger_schacht_large_portrait(out_mod: Path) -> int:
     return 1
 
 
+def _patch_v440_eng_bevin_large_portrait(out_mod: Path) -> int:
+    """Patch 98: Add Art-Batch C-2 civilian large portrait to base ENG_Ernest_Bevin without touching army.small."""
+    fp = out_mod / "common/characters/ENG.txt"
+    if not fp.is_file():
+        return 0
+    txt, _, nl = _read_text_meta(fp)
+    if _P98_MARKER in txt:
+        return 0
+
+    def _rep_bevin(blk: str) -> str:
+        if "civilian =" in blk or "GFX_portrait_ENG_Ernest_Bevin" in blk:
+            return blk
+        m_p = re.search(r"(?m)^(\t\tportraits\s*=\s*\{\s*\r?\n)", blk)
+        assert m_p, "[Patch 98] Expected portraits = { block inside ENG_Ernest_Bevin"
+        ins = (
+            f"\t\t\tcivilian = {{ {_P98_MARKER}\n"
+            '\t\t\t\tlarge = "GFX_portrait_ENG_Ernest_Bevin"\n'
+            "\t\t\t}\n"
+        )
+        return blk[: m_p.end()] + ins + blk[m_p.end() :]
+
+    nt = _patch_named_block(txt, r"^\tENG_Ernest_Bevin\s*=\s*\{", _rep_bevin)
+    if nt == txt:
+        return 0
+    assert _check_braces_balanced(nt), "[Patch 98] common/characters/ENG.txt unbalanced braces"
+    _write_text_meta(fp, nt, force_bom=False, nl=nl)
+    return 1
+
+
 def apply_puppet_unification_patches(out_mod: Path) -> int:
     total = 0
     total += _patch_disable_decision_list(out_mod, "common/decisions/JAP_decisions.txt", _P87_IDS, _P87_MARKER, "Patch 87")
@@ -532,6 +562,7 @@ def apply_puppet_unification_patches(out_mod: Path) -> int:
     total += _patch_v430_batch_d_base_cards(out_mod)
     total += _patch_v430_case_anton_safe_vassal(out_mod)
     total += _patch_v440_ger_schacht_large_portrait(out_mod)
+    total += _patch_v440_eng_bevin_large_portrait(out_mod)
     return total
 
 
@@ -574,6 +605,9 @@ def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
     ger_chr = out_mod / "common/characters/GER.txt"
     if ger_chr.is_file() and _P97_MARKER not in _read_text_meta(ger_chr)[0]:
         errs.append("[Patch 97] common/characters/GER.txt missing GER_Hjalmar_Schacht civilian large portrait")
+    eng_chr = out_mod / "common/characters/ENG.txt"
+    if eng_chr.is_file() and _P98_MARKER not in _read_text_meta(eng_chr)[0]:
+        errs.append("[Patch 98] common/characters/ENG.txt missing ENG_Ernest_Bevin civilian large portrait")
     return errs
 
 
