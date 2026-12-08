@@ -1,0 +1,347 @@
+# Darkest Hour: Shattered Dawn (v4.6.0-s4b) — Warlord Alignment Startup, Monthly Drift & Event Dispatch
+# Zero on_daily; zero >=/<=; uses singleton 25-day monthly mutex.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_wl_align_initialized } }
+				set_global_flag = DHGE_wl_align_initialized
+				SHX = {
+					set_variable = { DHGE_wl_chi = 48 }
+					set_variable = { DHGE_wl_prc = 22 }
+					set_variable = { DHGE_wl_ext = 45 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+					if = { limit = { NOT = { has_power_balance = { id = DHGE_shx_threeway_bop } } } set_power_balance = { id = DHGE_shx_threeway_bop set_value = 0.0 } }
+				}
+				GXC = {
+					set_variable = { DHGE_wl_chi = 38 }
+					set_variable = { DHGE_wl_prc = 18 }
+					set_variable = { DHGE_wl_ext = 42 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				GND = {
+					set_variable = { DHGE_wl_chi = 40 }
+					set_variable = { DHGE_wl_prc = 12 }
+					set_variable = { DHGE_wl_ext = 40 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				YUN = {
+					set_variable = { DHGE_wl_chi = 42 }
+					set_variable = { DHGE_wl_prc = 16 }
+					set_variable = { DHGE_wl_ext = 44 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				SCP = {
+					set_variable = { DHGE_wl_chi = 46 }
+					set_variable = { DHGE_wl_prc = 15 }
+					set_variable = { DHGE_wl_ext = 30 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				XIJ = {
+					set_variable = { DHGE_wl_chi = 18 }
+					set_variable = { DHGE_wl_prc = 42 }
+					set_variable = { DHGE_wl_ext = 68 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				FUJ = {
+					set_variable = { DHGE_wl_chi = 25 }
+					set_variable = { DHGE_wl_prc = 36 }
+					set_variable = { DHGE_wl_ext = 48 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				NWB = {
+					set_variable = { DHGE_wl_chi = 40 }
+					set_variable = { DHGE_wl_prc = 44 }
+					set_variable = { DHGE_wl_ext = 24 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				HCP = {
+					set_variable = { DHGE_wl_chi = 44 }
+					set_variable = { DHGE_wl_prc = 18 }
+					set_variable = { DHGE_wl_ext = 42 }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				every_country = {
+					limit = { is_ai = no }
+					set_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+			}
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v460_wl_monthly_lock } }
+				set_global_flag = { flag = DHGE_v460_wl_monthly_lock value = 1 days = 25 }
+				every_country = {
+					limit = {
+						exists = yes
+						OR = {
+							original_tag = SHX
+							original_tag = GXC
+							original_tag = GND
+							original_tag = YUN
+							original_tag = SCP
+							original_tag = XIJ
+							original_tag = FUJ
+							original_tag = NWB
+							original_tag = HCP
+						}
+					}
+					if = { limit = { has_war_with = JAP } add_to_variable = { DHGE_wl_chi = 1 } add_to_variable = { DHGE_wl_prc = 1 } }
+					if = { limit = { is_in_faction_with = CHI } add_to_variable = { DHGE_wl_chi = 1 } }
+					if = { limit = { is_in_faction_with = PRC } add_to_variable = { DHGE_wl_prc = 1 } }
+					clamp_variable = { var = DHGE_wl_chi min = 0 max = 100 }
+					clamp_variable = { var = DHGE_wl_prc min = 0 max = 100 }
+					clamp_variable = { var = DHGE_wl_ext min = 0 max = 100 }
+				}
+				every_country = {
+					limit = { is_ai = no }
+					add_to_variable = { DHGE_wl_gui_dirty = 1 }
+				}
+				if = {
+					limit = { date > 1933.7.1 country_exists = SHX NOT = { has_global_flag = DHGE_v460_swl_1_fired } }
+					set_global_flag = DHGE_v460_swl_1_fired
+					SHX = { country_event = { id = DHGE_v460_swl.1 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.3.1 country_exists = SHX NOT = { has_global_flag = DHGE_v460_swl_2_fired } }
+					set_global_flag = DHGE_v460_swl_2_fired
+					SHX = { country_event = { id = DHGE_v460_swl.2 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.11.1 country_exists = SHX NOT = { has_global_flag = DHGE_v460_swl_3_fired } }
+					set_global_flag = DHGE_v460_swl_3_fired
+					SHX = { country_event = { id = DHGE_v460_swl.3 days = 1 } }
+				}
+				if = {
+					limit = { date > 1935.8.1 country_exists = SHX NOT = { has_global_flag = DHGE_v460_swl_4_fired } }
+					set_global_flag = DHGE_v460_swl_4_fired
+					SHX = { country_event = { id = DHGE_v460_swl.4 days = 1 } }
+				}
+				if = {
+					limit = { date > 1936.5.1 country_exists = SHX NOT = { has_global_flag = DHGE_v460_swl_5_fired } }
+					set_global_flag = DHGE_v460_swl_5_fired
+					SHX = { country_event = { id = DHGE_v460_swl.5 days = 1 } }
+				}
+				if = {
+					limit = { date > 1937.2.1 country_exists = SHX NOT = { has_global_flag = DHGE_v460_swl_6_fired } }
+					set_global_flag = DHGE_v460_swl_6_fired
+					SHX = { country_event = { id = DHGE_v460_swl.6 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.1.1 country_exists = SHX NOT = { has_global_flag = DHGE_v460_swl_7_fired } }
+					set_global_flag = DHGE_v460_swl_7_fired
+					SHX = { country_event = { id = DHGE_v460_swl.7 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.11.1 country_exists = SHX NOT = { has_global_flag = DHGE_v460_swl_8_fired } }
+					set_global_flag = DHGE_v460_swl_8_fired
+					SHX = { country_event = { id = DHGE_v460_swl.8 days = 1 } }
+				}
+				if = {
+					limit = { date > 1933.7.1 country_exists = GXC NOT = { has_global_flag = DHGE_v460_swl_9_fired } }
+					set_global_flag = DHGE_v460_swl_9_fired
+					GXC = { country_event = { id = DHGE_v460_swl.9 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.3.1 country_exists = GXC NOT = { has_global_flag = DHGE_v460_swl_10_fired } }
+					set_global_flag = DHGE_v460_swl_10_fired
+					GXC = { country_event = { id = DHGE_v460_swl.10 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.11.1 country_exists = GXC NOT = { has_global_flag = DHGE_v460_swl_11_fired } }
+					set_global_flag = DHGE_v460_swl_11_fired
+					GXC = { country_event = { id = DHGE_v460_swl.11 days = 1 } }
+				}
+				if = {
+					limit = { date > 1935.8.1 country_exists = GXC NOT = { has_global_flag = DHGE_v460_swl_12_fired } }
+					set_global_flag = DHGE_v460_swl_12_fired
+					GXC = { country_event = { id = DHGE_v460_swl.12 days = 1 } }
+				}
+				if = {
+					limit = { date > 1936.5.1 country_exists = GXC NOT = { has_global_flag = DHGE_v460_swl_13_fired } }
+					set_global_flag = DHGE_v460_swl_13_fired
+					GXC = { country_event = { id = DHGE_v460_swl.13 days = 1 } }
+				}
+				if = {
+					limit = { date > 1937.2.1 country_exists = GXC NOT = { has_global_flag = DHGE_v460_swl_14_fired } }
+					set_global_flag = DHGE_v460_swl_14_fired
+					GXC = { country_event = { id = DHGE_v460_swl.14 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.1.1 country_exists = GXC NOT = { has_global_flag = DHGE_v460_swl_15_fired } }
+					set_global_flag = DHGE_v460_swl_15_fired
+					GXC = { country_event = { id = DHGE_v460_swl.15 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.11.1 country_exists = GXC NOT = { has_global_flag = DHGE_v460_swl_16_fired } }
+					set_global_flag = DHGE_v460_swl_16_fired
+					GXC = { country_event = { id = DHGE_v460_swl.16 days = 1 } }
+				}
+				if = {
+					limit = { date > 1933.7.1 country_exists = GND NOT = { has_global_flag = DHGE_v460_swl_17_fired } }
+					set_global_flag = DHGE_v460_swl_17_fired
+					GND = { country_event = { id = DHGE_v460_swl.17 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.3.1 country_exists = GND NOT = { has_global_flag = DHGE_v460_swl_18_fired } }
+					set_global_flag = DHGE_v460_swl_18_fired
+					GND = { country_event = { id = DHGE_v460_swl.18 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.11.1 country_exists = GND NOT = { has_global_flag = DHGE_v460_swl_19_fired } }
+					set_global_flag = DHGE_v460_swl_19_fired
+					GND = { country_event = { id = DHGE_v460_swl.19 days = 1 } }
+				}
+				if = {
+					limit = { date > 1935.8.1 country_exists = GND NOT = { has_global_flag = DHGE_v460_swl_20_fired } }
+					set_global_flag = DHGE_v460_swl_20_fired
+					GND = { country_event = { id = DHGE_v460_swl.20 days = 1 } }
+				}
+				if = {
+					limit = { date > 1936.5.1 country_exists = GND NOT = { has_global_flag = DHGE_v460_swl_21_fired } }
+					set_global_flag = DHGE_v460_swl_21_fired
+					GND = { country_event = { id = DHGE_v460_swl.21 days = 1 } }
+				}
+				if = {
+					limit = { date > 1937.2.1 country_exists = GND NOT = { has_global_flag = DHGE_v460_swl_22_fired } }
+					set_global_flag = DHGE_v460_swl_22_fired
+					GND = { country_event = { id = DHGE_v460_swl.22 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.1.1 country_exists = GND NOT = { has_global_flag = DHGE_v460_swl_23_fired } }
+					set_global_flag = DHGE_v460_swl_23_fired
+					GND = { country_event = { id = DHGE_v460_swl.23 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.11.1 country_exists = GND NOT = { has_global_flag = DHGE_v460_swl_24_fired } }
+					set_global_flag = DHGE_v460_swl_24_fired
+					GND = { country_event = { id = DHGE_v460_swl.24 days = 1 } }
+				}
+				if = {
+					limit = { date > 1933.7.1 country_exists = YUN NOT = { has_global_flag = DHGE_v460_swl_25_fired } }
+					set_global_flag = DHGE_v460_swl_25_fired
+					YUN = { country_event = { id = DHGE_v460_swl.25 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.3.1 country_exists = YUN NOT = { has_global_flag = DHGE_v460_swl_26_fired } }
+					set_global_flag = DHGE_v460_swl_26_fired
+					YUN = { country_event = { id = DHGE_v460_swl.26 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.11.1 country_exists = YUN NOT = { has_global_flag = DHGE_v460_swl_27_fired } }
+					set_global_flag = DHGE_v460_swl_27_fired
+					YUN = { country_event = { id = DHGE_v460_swl.27 days = 1 } }
+				}
+				if = {
+					limit = { date > 1935.8.1 country_exists = YUN NOT = { has_global_flag = DHGE_v460_swl_28_fired } }
+					set_global_flag = DHGE_v460_swl_28_fired
+					YUN = { country_event = { id = DHGE_v460_swl.28 days = 1 } }
+				}
+				if = {
+					limit = { date > 1936.5.1 country_exists = YUN NOT = { has_global_flag = DHGE_v460_swl_29_fired } }
+					set_global_flag = DHGE_v460_swl_29_fired
+					YUN = { country_event = { id = DHGE_v460_swl.29 days = 1 } }
+				}
+				if = {
+					limit = { date > 1937.2.1 country_exists = YUN NOT = { has_global_flag = DHGE_v460_swl_30_fired } }
+					set_global_flag = DHGE_v460_swl_30_fired
+					YUN = { country_event = { id = DHGE_v460_swl.30 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.1.1 country_exists = YUN NOT = { has_global_flag = DHGE_v460_swl_31_fired } }
+					set_global_flag = DHGE_v460_swl_31_fired
+					YUN = { country_event = { id = DHGE_v460_swl.31 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.11.1 country_exists = YUN NOT = { has_global_flag = DHGE_v460_swl_32_fired } }
+					set_global_flag = DHGE_v460_swl_32_fired
+					YUN = { country_event = { id = DHGE_v460_swl.32 days = 1 } }
+				}
+				if = {
+					limit = { date > 1933.7.1 country_exists = SCP NOT = { has_global_flag = DHGE_v460_swl_33_fired } }
+					set_global_flag = DHGE_v460_swl_33_fired
+					SCP = { country_event = { id = DHGE_v460_swl.33 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.3.1 country_exists = SCP NOT = { has_global_flag = DHGE_v460_swl_34_fired } }
+					set_global_flag = DHGE_v460_swl_34_fired
+					SCP = { country_event = { id = DHGE_v460_swl.34 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.11.1 country_exists = SCP NOT = { has_global_flag = DHGE_v460_swl_35_fired } }
+					set_global_flag = DHGE_v460_swl_35_fired
+					SCP = { country_event = { id = DHGE_v460_swl.35 days = 1 } }
+				}
+				if = {
+					limit = { date > 1935.8.1 country_exists = SCP NOT = { has_global_flag = DHGE_v460_swl_36_fired } }
+					set_global_flag = DHGE_v460_swl_36_fired
+					SCP = { country_event = { id = DHGE_v460_swl.36 days = 1 } }
+				}
+				if = {
+					limit = { date > 1936.5.1 country_exists = SCP NOT = { has_global_flag = DHGE_v460_swl_37_fired } }
+					set_global_flag = DHGE_v460_swl_37_fired
+					SCP = { country_event = { id = DHGE_v460_swl.37 days = 1 } }
+				}
+				if = {
+					limit = { date > 1937.2.1 country_exists = SCP NOT = { has_global_flag = DHGE_v460_swl_38_fired } }
+					set_global_flag = DHGE_v460_swl_38_fired
+					SCP = { country_event = { id = DHGE_v460_swl.38 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.1.1 country_exists = SCP NOT = { has_global_flag = DHGE_v460_swl_39_fired } }
+					set_global_flag = DHGE_v460_swl_39_fired
+					SCP = { country_event = { id = DHGE_v460_swl.39 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.11.1 country_exists = SCP NOT = { has_global_flag = DHGE_v460_swl_40_fired } }
+					set_global_flag = DHGE_v460_swl_40_fired
+					SCP = { country_event = { id = DHGE_v460_swl.40 days = 1 } }
+				}
+				if = {
+					limit = { date > 1933.7.1 country_exists = XIJ NOT = { has_global_flag = DHGE_v460_swl_41_fired } }
+					set_global_flag = DHGE_v460_swl_41_fired
+					XIJ = { country_event = { id = DHGE_v460_swl.41 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.3.1 country_exists = XIJ NOT = { has_global_flag = DHGE_v460_swl_42_fired } }
+					set_global_flag = DHGE_v460_swl_42_fired
+					XIJ = { country_event = { id = DHGE_v460_swl.42 days = 1 } }
+				}
+				if = {
+					limit = { date > 1934.11.1 country_exists = XIJ NOT = { has_global_flag = DHGE_v460_swl_43_fired } }
+					set_global_flag = DHGE_v460_swl_43_fired
+					XIJ = { country_event = { id = DHGE_v460_swl.43 days = 1 } }
+				}
+				if = {
+					limit = { date > 1935.8.1 country_exists = XIJ NOT = { has_global_flag = DHGE_v460_swl_44_fired } }
+					set_global_flag = DHGE_v460_swl_44_fired
+					XIJ = { country_event = { id = DHGE_v460_swl.44 days = 1 } }
+				}
+				if = {
+					limit = { date > 1936.5.1 country_exists = XIJ NOT = { has_global_flag = DHGE_v460_swl_45_fired } }
+					set_global_flag = DHGE_v460_swl_45_fired
+					XIJ = { country_event = { id = DHGE_v460_swl.45 days = 1 } }
+				}
+				if = {
+					limit = { date > 1937.2.1 country_exists = XIJ NOT = { has_global_flag = DHGE_v460_swl_46_fired } }
+					set_global_flag = DHGE_v460_swl_46_fired
+					XIJ = { country_event = { id = DHGE_v460_swl.46 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.1.1 country_exists = XIJ NOT = { has_global_flag = DHGE_v460_swl_47_fired } }
+					set_global_flag = DHGE_v460_swl_47_fired
+					XIJ = { country_event = { id = DHGE_v460_swl.47 days = 1 } }
+				}
+				if = {
+					limit = { date > 1938.11.1 country_exists = XIJ NOT = { has_global_flag = DHGE_v460_swl_48_fired } }
+					set_global_flag = DHGE_v460_swl_48_fired
+					XIJ = { country_event = { id = DHGE_v460_swl.48 days = 1 } }
+				}
+			}
+		}
+	}
+}

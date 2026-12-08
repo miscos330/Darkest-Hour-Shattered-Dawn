@@ -5653,7 +5653,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 13328)
+        self.assertEqual(non_ger_focuses, 13424)
 
         # Version parity 2.9.0
         self.assertEqual(bsr.VERSION, "4.5.0")
@@ -5934,7 +5934,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 13328)
+        self.assertEqual(non_ger_total, 13424)
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -9849,6 +9849,77 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         cn_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", cn_fp.read_text(encoding="utf-8-sig"), _re.M)
         self.assertEqual(len(en_keys), 232)
         self.assertEqual(en_keys, cn_keys)
+
+    def test_v460_sprint4b_east_asia_warlords_sgui(self) -> None:
+        import re as _re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. FUJ (36f), NWB (32f), HCP (28f)
+        for fn, tag, exp_n in (
+            ("DHGE_fuj_focus.txt", "FUJ", 36),
+            ("DHGE_nwb_focus.txt", "NWB", 32),
+            ("DHGE_hcp_focus.txt", "HCP", 28),
+        ):
+            fp = mod / "common/national_focus" / fn
+            self.assertFalse(fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+            txt = fp.read_text(encoding="utf-8")
+            fids = _re.findall(rf"^\t\tid = (DHGE_{tag}_[A-Za-z0-9_]+)", txt, _re.M)
+            self.assertEqual(len(fids), exp_n)
+            self.assertEqual(len(set(fids)), exp_n)
+            self.assertIn("add = 35", txt)
+            self.assertIn("shared_focus = DHGE_UF_joint_root", txt)
+            self.assertIn("shared_focus = DHGE_CUNIF_constitutional_charter", txt)
+            self.assertNotIn("cost = 60", txt)
+
+        # 2. GSU/NEA/NAJ dirty + UF mount + offset
+        naj_ev = (mod / "events/DHGE_naj_events.txt").read_text(encoding="utf-8")
+        dirty_hits = _re.findall(r"set_country_flag = DHGE_naj_act4_loaded\s+mark_focus_tree_layout_dirty = yes", naj_ev)
+        self.assertEqual(len(dirty_hits), 2)
+        for fn in ("DHGE_gsu_focus.txt", "DHGE_nea_focus.txt", "DHGE_naj_focus.txt"):
+            self.assertIn("shared_focus = DHGE_UF_joint_root", (mod / "common/national_focus" / fn).read_text(encoding="utf-8"))
+        uf_txt = (mod / "common/national_focus/DHGE_v460_united_front_joint_focus.txt").read_text(encoding="utf-8")
+        self.assertIn("y = 11", uf_txt)
+        self.assertIn("original_tag = NEA", uf_txt)
+        self.assertIn("original_tag = NAJ", uf_txt)
+
+        # 3. SHX BoP + 19 East Asia Ideas
+        self.assertIn("DHGE_shx_threeway_bop =", (mod / "common/bop/DHGE_v460_shx_bop.txt").read_text(encoding="utf-8"))
+        ideas_txt = (mod / "common/ideas/DHGE_v460_eastasia_ideas.txt").read_text(encoding="utf-8")
+        idea_ids = _re.findall(r"^\t\t(DHGE_v460_[A-Za-z0-9_]+)\s*=\s*\{", ideas_txt, _re.M)
+        self.assertEqual(len(idea_ids), 19)
+
+        # 4. Warlord Alignment SGUI + Batch D-1 cabinet panel
+        sgui_txt = (mod / "common/scripted_guis/DHGE_v460_warlord_alignment_gui.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_warlord_alignment_ui =", sgui_txt)
+        self.assertIn("dirty = DHGE_wl_gui_dirty", sgui_txt)
+        self.assertIn("ai_enabled = { always = no }", sgui_txt)
+        gui_txt = (mod / "interface/DHGE_v460_warlord_alignment.gui").read_text(encoding="utf-8")
+        self.assertIn("GFX_DHGE_d_cabinet_panel", gui_txt)
+
+        # 5. Branch (18) + Six Warlord (48) events (comment-stripped), 0 MTTH, 0 on_daily
+        for efn, exp_cnt in (
+            ("DHGE_v460_branch_warlords_events.txt", 18),
+            ("DHGE_v460_six_warlords_events.txt", 48),
+        ):
+            etxt = _re.sub(r"#[^\n]*", "", (mod / "events" / efn).read_text(encoding="utf-8"))
+            self.assertEqual(len(_re.findall(r"^country_event\s*=\s*\{", etxt, _re.M)), exp_cnt)
+            self.assertEqual(len(_re.findall(r"\bis_triggered_only = yes\b", etxt)), exp_cnt)
+            self.assertNotIn("mean_time_to_happen", etxt)
+
+        oa_txt = _re.sub(r"#[^\n]*", "", (mod / "common/on_actions/DHGE_v460_warlord_alignment_on_actions.txt").read_text(encoding="utf-8"))
+        self.assertNotIn("on_daily", oa_txt)
+
+        # 6. BOM & 538 EN/CN loc keys
+        en4b = mod / "localisation/english/DHGE_v460_sprint4b_l_english.yml"
+        cn4b = mod / "localisation/simp_chinese/DHGE_v460_sprint4b_l_simp_chinese.yml"
+        self.assertTrue(en4b.read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn4b.read_bytes().startswith(b"\xef\xbb\xbf"))
+        en4b_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", en4b.read_text(encoding="utf-8-sig"), _re.M)
+        cn4b_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", cn4b.read_text(encoding="utf-8-sig"), _re.M)
+        self.assertEqual(len(en4b_keys), 538)
+        self.assertEqual(en4b_keys, cn4b_keys)
 
 
 if __name__ == "__main__":

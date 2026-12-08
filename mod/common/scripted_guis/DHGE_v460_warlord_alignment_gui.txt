@@ -1,0 +1,169 @@
+# Darkest Hour: Shattered Dawn (v4.6.0-s4b) — China Warlord Alignment Matrix Scripted GUI
+# [sgui-dirty-guard] compliant: ai_enabled = no, dirty = DHGE_wl_gui_dirty mutated in EVERY button effect.
+
+scripted_gui = {
+	DHGE_warlord_alignment_ui = {
+		context_type = decision_category
+		window_name = "DHGE_warlord_alignment_window"
+		dirty = DHGE_wl_gui_dirty
+		ai_enabled = { always = no }
+		visible = {
+			OR = {
+				original_tag = CHI
+				original_tag = PRC
+				original_tag = N4A
+				original_tag = SHX
+				original_tag = GXC
+				original_tag = GND
+				original_tag = YUN
+				original_tag = SCP
+				original_tag = XIJ
+				original_tag = FUJ
+				original_tag = NWB
+				original_tag = HCP
+				original_tag = NEA
+				original_tag = GSU
+				original_tag = NAJ
+				original_tag = QIH
+				original_tag = NXA
+				original_tag = JAP
+				original_tag = SOV
+			}
+		}
+
+		effects = {
+			DHGE_wl_btn_send_arms_click = {
+				add_political_power = -25
+				add_command_power = -15
+				set_country_flag = { flag = DHGE_wl_cd_arms days = 60 value = 1 }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 350 producer = ROOT }
+				every_neighbor_country = {
+					limit = {
+						exists = yes
+						NOT = { has_war_with = ROOT }
+					}
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 250 producer = ROOT }
+					add_to_variable = { DHGE_wl_chi = 4 }
+					clamp_variable = { var = DHGE_wl_chi min = 0 max = 100 }
+				}
+				add_to_variable = { DHGE_wl_gui_dirty = 1 }
+			}
+
+			DHGE_wl_btn_arsenal_coop_click = {
+				add_political_power = -30
+				set_country_flag = { flag = DHGE_wl_cd_arsenal days = 90 value = 1 }
+				if = {
+					limit = { NOT = { has_idea = DHGE_v460_wl_arsenal_pact } }
+					add_timed_idea = { idea = DHGE_v460_wl_arsenal_pact days = 180 }
+				}
+				add_to_variable = { DHGE_wl_chi = 5 }
+				clamp_variable = { var = DHGE_wl_chi min = 0 max = 100 }
+				add_to_variable = { DHGE_wl_gui_dirty = 1 }
+			}
+
+			DHGE_wl_btn_border_truce_click = {
+				add_political_power = -20
+				set_country_flag = { flag = DHGE_wl_cd_truce days = 60 value = 1 }
+				add_stability = 0.03
+				add_war_support = 0.03
+				every_neighbor_country = {
+					limit = { exists = yes NOT = { has_war_with = ROOT } }
+					add_to_variable = { DHGE_wl_prc = 4 }
+					clamp_variable = { var = DHGE_wl_prc min = 0 max = 100 }
+				}
+				add_to_variable = { DHGE_wl_gui_dirty = 1 }
+			}
+
+			DHGE_wl_btn_envoy_tour_click = {
+				add_political_power = -25
+				set_country_flag = { flag = DHGE_wl_cd_envoy days = 60 value = 1 }
+				army_experience = 10
+				every_country = {
+					limit = {
+						exists = yes
+						OR = {
+							original_tag = SHX
+							original_tag = GXC
+							original_tag = GND
+							original_tag = YUN
+							original_tag = SCP
+							original_tag = XIJ
+							original_tag = FUJ
+							original_tag = NWB
+							original_tag = HCP
+						}
+					}
+					add_to_variable = { DHGE_wl_chi = 3 }
+					add_to_variable = { DHGE_wl_prc = 3 }
+					clamp_variable = { var = DHGE_wl_chi min = 0 max = 100 }
+					clamp_variable = { var = DHGE_wl_prc min = 0 max = 100 }
+				}
+				add_to_variable = { DHGE_wl_gui_dirty = 1 }
+			}
+
+			DHGE_wl_btn_united_fund_click = {
+				add_political_power = -35
+				set_country_flag = { flag = DHGE_wl_cd_fund days = 90 value = 1 }
+				add_war_support = 0.04
+				set_global_flag = DHGE_united_front_active
+				add_to_variable = { DHGE_wl_chi = 6 }
+				add_to_variable = { DHGE_wl_prc = 6 }
+				clamp_variable = { var = DHGE_wl_chi min = 0 max = 100 }
+				clamp_variable = { var = DHGE_wl_prc min = 0 max = 100 }
+				add_to_variable = { DHGE_wl_gui_dirty = 1 }
+			}
+
+			DHGE_wl_btn_counter_intel_click = {
+				add_command_power = -20
+				set_country_flag = { flag = DHGE_wl_cd_ci days = 75 value = 1 }
+				every_country = {
+					limit = {
+						exists = yes
+						OR = {
+							original_tag = SHX
+							original_tag = GXC
+							original_tag = GND
+							original_tag = YUN
+							original_tag = SCP
+							original_tag = XIJ
+							original_tag = FUJ
+							original_tag = NWB
+							original_tag = HCP
+						}
+					}
+					subtract_from_variable = { DHGE_wl_ext = 6 }
+					clamp_variable = { var = DHGE_wl_ext min = 0 max = 100 }
+				}
+				add_to_variable = { DHGE_wl_gui_dirty = 1 }
+			}
+		}
+
+		triggers = {
+			DHGE_wl_btn_send_arms_click_enabled = {
+				has_political_power > 24
+				command_power > 14
+				NOT = { has_country_flag = DHGE_wl_cd_arms }
+			}
+			DHGE_wl_btn_arsenal_coop_click_enabled = {
+				has_political_power > 29
+				NOT = { has_country_flag = DHGE_wl_cd_arsenal }
+			}
+			DHGE_wl_btn_border_truce_click_enabled = {
+				has_political_power > 19
+				NOT = { has_country_flag = DHGE_wl_cd_truce }
+			}
+			DHGE_wl_btn_envoy_tour_click_enabled = {
+				has_political_power > 24
+				NOT = { has_country_flag = DHGE_wl_cd_envoy }
+			}
+			DHGE_wl_btn_united_fund_click_enabled = {
+				has_political_power > 34
+				NOT = { has_country_flag = DHGE_wl_cd_fund }
+			}
+			DHGE_wl_btn_counter_intel_click_enabled = {
+				command_power > 19
+				NOT = { has_country_flag = DHGE_wl_cd_ci }
+			}
+		}
+	}
+}
