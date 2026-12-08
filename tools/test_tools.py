@@ -9603,6 +9603,111 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertIn(rel.lower(), check_mod_txt)
             self.assertEqual(receipts[rel]["status"], "promoted_from_sa_v460_s2")
 
+    def test_v460_sprint3a_facilities_slots_locations(self):
+        import json as _json
+        import re as _re
+        from pathlib import Path as _Path
+
+        repo = _Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        bmap = mod / "map/buildings.txt"
+        self.assertTrue(bmap.is_file())
+        self.assertFalse(bmap.read_bytes().startswith(b"\xef\xbb\xbf"))
+        b_lines = bmap.read_text(encoding="utf-8").splitlines()
+        counts: dict[str, int] = {}
+        for ln in b_lines:
+            ps = ln.split(";")
+            if len(ps) >= 2:
+                counts[ps[1]] = counts.get(ps[1], 0) + 1
+        self.assertEqual(counts.get("supply_node"), 13331)
+        self.assertEqual(counts.get("radar_station"), 1815)
+        self.assertEqual(counts.get("special_project_facility_spawn"), 13331)
+        self.assertEqual(counts.get("stronghold_network"), 1815)
+
+        cm_txt = (repo / "tools/check_mod.py").read_text(encoding="utf-8")
+        self.assertIn('"map/buildings.txt"', cm_txt)
+        rec = _json.loads((repo / "baseline/override_receipts.json").read_text(encoding="utf-8"))["overrides"]
+        self.assertEqual(rec["map/buildings.txt"]["status"], "promoted_from_sa_v460_s3a")
+
+        bld_txt = (mod / "common/buildings/00_buildings.txt").read_text(encoding="utf-8")
+        sh_blk = _re.search(r"stronghold_network\s*=\s*\{.*?\n\t\}", bld_txt, _re.S)
+        self.assertIsNotNone(sh_blk)
+        self.assertIn('dlc_allowed = { has_dlc = "Gotterdammerung" }', sh_blk.group(0))
+        self.assertNotIn("always = no", sh_blk.group(0))
+
+        ind_txt = (mod / "common/technologies/Industry_And_Resources.txt").read_text(encoding="utf-8")
+        hlt_blk = _re.search(r"Heavy_Load_Transport_Trucks\s*=\s*\{.*?\n\t\}", ind_txt, _re.S)
+        self.assertIsNotNone(hlt_blk)
+        self.assertIn("building = stronghold_network", hlt_blk.group(0))
+
+        oa_fp = mod / "common/on_actions/DHGE_v460_world_facilities_on_actions.txt"
+        self.assertTrue(oa_fp.is_file())
+        self.assertFalse(oa_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        oa_txt = oa_fp.read_text(encoding="utf-8")
+        self.assertIn("DHGE_v460_world_facilities_init", oa_txt)
+        self.assertNotIn("on_daily", _re.sub(r"#[^\n]*", "", oa_txt))
+
+        fac_hits = _re.findall(
+            r"(\d+)\s*=\s*\{\s*add_building_construction\s*=\s*\{\s*type\s*=\s*(land_facility|air_facility|naval_facility)\s+level\s*=\s*1\s+province\s*=\s*(\d+)",
+            oa_txt,
+        )
+        self.assertEqual(len(fac_hits), 16)
+        self.assertEqual(len({int(s) for s, _, _ in fac_hits}), 16)
+        self.assertEqual(sum(1 for _, t, _ in fac_hits if t == "land_facility"), 5)
+        self.assertEqual(sum(1 for _, t, _ in fac_hits if t == "air_facility"), 4)
+        self.assertEqual(sum(1 for _, t, _ in fac_hits if t == "naval_facility"), 7)
+
+        dam_hits = _re.findall(
+            r"(\d+)\s*=\s*\{\s*if\s*=\s*\{\s*limit\s*=\s*\{\s*hydro_power\s*<\s*1\s*\}\s*add_building_construction\s*=\s*\{\s*type\s*=\s*hydro_power",
+            oa_txt,
+        )
+        self.assertEqual(len(dam_hits), 10)
+        self.assertIn("809", dam_hits)
+
+        sl_prov = _re.findall(r"(\d+)\s*=\s*\{\s*strategic_province_location\s*=\s*\{\s*(\w+)\s*=\s*(\d+)\s*\}\s*\}", oa_txt)
+        sl_state = _re.findall(r"(\d+)\s*=\s*\{\s*strategic_state_location\s*=\s*\{\s*(\w+)\s*=\s*(\d+)\s*\}\s*\}", oa_txt)
+        self.assertEqual(len(sl_prov), 42)
+        self.assertEqual(len(sl_state), 6)
+
+        coastal = {
+            int(l.split(";")[0])
+            for l in (repo / "release_standalone/ShatteredDawn/map/definition.csv").read_text(encoding="utf-8", errors="ignore").splitlines()
+            if len(l.split(";")) >= 6 and l.split(";")[5].strip().lower() == "true"
+        }
+        state_map: dict[int, tuple[bool, set[int]]] = {}
+        for base in (repo / "release_standalone/ShatteredDawn/history/states", mod / "history/states"):
+            if not base.is_dir():
+                continue
+            for fp in base.glob("*.txt"):
+                t = fp.read_text(encoding="utf-8-sig", errors="ignore")
+                mid = _re.search(r"\bid\s*=\s*(\d+)", t)
+                if not mid:
+                    continue
+                mprovs = _re.search(r"\bprovinces\s*=\s*\{([^}]*)\}", t)
+                provs = {int(x) for x in mprovs.group(1).split()} if mprovs else set()
+                state_map[int(mid.group(1))] = ("set_demilitarized_zone = yes" in t, provs)
+
+        for sid_s, ftype, pid_s in fac_hits:
+            dmz, provs = state_map[int(sid_s)]
+            self.assertFalse(dmz, f"Facility placed in DMZ state {sid_s}")
+            self.assertIn(int(pid_s), provs)
+            if ftype == "naval_facility":
+                self.assertIn(int(pid_s), coastal)
+        for sid_s, key, pid_s in sl_prov + sl_state:
+            _, provs = state_map[int(sid_s)]
+            self.assertIn(int(pid_s), provs)
+            if key in ("natural_harbor", "defensible_coastline"):
+                self.assertIn(int(pid_s), coastal)
+
+        ai_txt = (mod / "common/ai_strategy/DHGE_v460_facility_ai.txt").read_text(encoding="utf-8")
+        ai_nc = _re.sub(r"#[^\n]*", "", ai_txt)
+        self.assertIn("DH_Country_Optimised", ai_nc)
+        self.assertNotIn(">=", ai_nc)
+        self.assertNotIn("<=", ai_nc)
+        for bid in ("land_facility", "air_facility", "naval_facility", "nuclear_facility", "stronghold_network"):
+            self.assertIn(f"id = {bid}", ai_nc)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

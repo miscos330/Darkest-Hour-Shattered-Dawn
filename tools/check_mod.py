@@ -832,6 +832,7 @@ ALLOWED_COLLISION_PATHS = {
     "events/yug_events.txt",
     "events/yun_events.txt",
     "map/adjacency_rules.txt",
+    "map/buildings.txt",
     "common/national_focus/01_dh_titlebar_styles.txt",
     "common/national_focus/generic_focus.txt",
     "common/national_focus/united_nations_shared.txt",
