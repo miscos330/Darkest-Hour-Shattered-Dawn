@@ -1,6 +1,6 @@
-# GitHub 与 Steam 创意工坊正式发布操作手册（`v4.3.1`）
+# GitHub 与 Steam 创意工坊正式发布操作手册（`v4.4.0`）
 
-> **当前闸门状态**：`v4.3.1` 离线热修构建、增量补丁包与双语发布文档已就绪；**在 `v431_live` 实机复测通过或明确下达发布指令前，请勿执行推送、打标签或工坊上传命令。**  
+> **当前闸门状态**：`v4.4.0` 战斗/支援连/营人数大改与 `Art-Batch C-3` 离线门禁就绪；**在 `v440_live` 实机复测通过或明确下达发布指令前，请勿执行推送、打标签或工坊上传命令。**  
 > **公开基线**：`origin/main` = `9317a32`（`v3.0.3`）｜**Steam Workshop 条目 ID**：`3849924516`
 
 ---
@@ -18,26 +18,26 @@
    python -X utf8 tools/hash_baseline.py --verify
    python -X utf8 tools/check_121_drift.py
    ```
-3. 将 `docs/release/GITHUB_RELEASE_v4.3.1.md`、`docs/workshop/STEAM_WORKSHOP_CN.bbcode`、`docs/workshop/STEAM_WORKSHOP_EN.bbcode` 与 `CHANGELOG.md` 中的“待终测”字样更新为 `v431_live` 实测摘要并提交。
+3. 将 `docs/release/GITHUB_RELEASE_v4.4.0.md`、`docs/workshop/STEAM_WORKSHOP_CN.bbcode`、`docs/workshop/STEAM_WORKSHOP_EN.bbcode` 与 `CHANGELOG.md` 中的“待终测”字样更新为 `v440_live` 实测摘要并提交。
 4. 确认工作区干净（`git status --short` 为空），且无任何 gitignored 交接单、存档或 1.89 GB 独立包被追踪。
 
 ---
 
 ## 二、GitHub 推送、Release 与 Wiki 同步
 
-1. **推送 `main` 并打 `v4.3.1` 附注标签**：
+1. **推送 `main` 并打 `v4.4.0` 附注标签**：
    ```powershell
    Set-Location 'D:\Dev\DH-Germany-Expanded'
    git status --short
-   git tag -a v4.3.1 -m "Darkest Hour: Shattered Dawn v4.3.1 (HOI4 1.20.*)"
+   git tag -a v4.4.0 -m "Darkest Hour: Shattered Dawn v4.4.0 (HOI4 1.20.*)"
    git push origin main
-   git push origin v4.3.1
+   git push origin v4.4.0
    ```
 2. **创建 GitHub Release**：
    ```powershell
-   gh release create v4.3.1 `
-     --title "Darkest Hour: Shattered Dawn v4.3.1" `
-     --notes-file docs/release/GITHUB_RELEASE_v4.3.1.md
+   gh release create v4.4.0 `
+     --title "Darkest Hour: Shattered Dawn v4.4.0" `
+     --notes-file docs/release/GITHUB_RELEASE_v4.4.0.md
    ```
    *(独立整包约 `1.9 GB`，超过 GitHub 附件推荐上限，玩家主分发渠道为 Steam 创意工坊 `3849924516`。)*
 3. **同步 GitHub Wiki**（在临时目录 `D:\Work\` 操作，勿在源码目录留副本）：
@@ -46,7 +46,7 @@
    Copy-Item -Force D:\Dev\DH-Germany-Expanded\docs\wiki\*.md D:\Work\dhge-wiki\
    Set-Location D:\Work\dhge-wiki
    git add -A
-   git commit -m "Sync v4.3.1 bilingual wiki"
+   git commit -m "Sync v4.4.0 bilingual wiki"
    git push origin master
    ```
 
@@ -57,9 +57,9 @@
 1. **先备份线上旧版简介**（参考 `tests/runs/release_v303/backup_live_v200_*.bbcode`），确保可随时回滚。
 2. **校验本地独立包**：
    ```powershell
-   python -X utf8 tools/build_standalone_release.py --verify-only --version 4.3.1
+   python -X utf8 tools/build_standalone_release.py --verify-only --version 4.4.0
    ```
-   确认 `release_standalone/ShatteredDawn/descriptor.mod` 中 `version="4.3.1"`、`supported_version="1.20.*"`、0 依赖、96 项 `replace_path`、`thumbnail.png` `< 1 MB`。
+   确认 `release_standalone/ShatteredDawn/descriptor.mod` 中 `version="4.4.0"`、`supported_version="1.20.*"`、0 依赖、96 项 `replace_path`、`thumbnail.png` `< 1 MB`。
 3. **上传内容**：
    - **方式 A（SteamCMD）**：参考 `tests/runs/release_v303/update_v303.vdf` 生成 `v4.3.0` VDF（`publishedfileid "3849924516"`、`contentfolder "D:\Dev\DH-Germany-Expanded\release_standalone\ShatteredDawn"`、`previewfile "D:\Dev\DH-Germany-Expanded\release_standalone\ShatteredDawn\thumbnail.png"`），写明简要 `changenote` 后执行 SteamCMD 上传。
    - **方式 B（HOI4 启动器）**：在启动器 → 所有已安装模组 → 上传模组 中选择指向 `release_standalone/ShatteredDawn` 的独立条目更新。

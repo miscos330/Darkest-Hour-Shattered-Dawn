@@ -54,15 +54,15 @@ NDefines.NAI.PLAN_MIN_SIZE_FOR_FALLBACK = 5000                           -- DH a
 -- Keeps AI decisive on favorable fronts while preventing suicidal 35%-strength meatgrinders
 -- into fortified tiles (fixes GER 3.66M & JAP 4.59M casualty bleed in v3.0.3).
 -- =========================================================
-NDefines.NAI.PLAN_VALUE_TO_EXECUTE = -0.25                               -- VAN: -0.5 | DH: -0.35 (balanced offensive trigger)
+NDefines.NAI.PLAN_VALUE_TO_EXECUTE = -0.05                               -- VAN: -0.5 | DH: -0.35 (require favorable plan edge before push)
 NDefines.NAI.PLAN_AVG_PREPARATION_TO_EXECUTE = 0.40                      -- VAN: 0.5  | Build brief planning bonus before push
 NDefines.NAI.PLAN_ACTIVATION_SUPERIORITY_AGGRO = 1.45                    -- VAN: 1.0  | DH: 2.0
 NDefines.NAI.ATTACK_HEAVILY_DEFENDED_LIMIT = 0.78                        -- VAN: 0.5  | DH: 0.9 (stop bashing Maginot/rivers/mountains)
-NDefines.NAI.CANCEL_COMBAT_MIN_DURATION_HOURS = 48                       -- VAN: 48   | DH: 60
+NDefines.NAI.CANCEL_COMBAT_MIN_DURATION_HOURS = 24                       -- VAN: 48   | DH: 60 (disengage doomed attacks twice as fast)
 NDefines.NAI.ORG_UNIT_NORMAL = 0.50                                      -- VAN: 0.35 | DH: 0.60 (preserve division cohesion)
-NDefines.NAI.STR_UNIT_NORMAL = 0.55                                      -- VAN: 0.40 | DH: 0.60 (stop hollowing manpower/rifles)
-NDefines.NAI.ORG_UNIT_WEAK = 0.32                                        -- VAN: 0.25 | DH: 0.45
-NDefines.NAI.STR_UNIT_WEAK = 0.38                                        -- VAN: 0.30 | DH: 0.45
+NDefines.NAI.STR_UNIT_NORMAL = 0.68                                      -- VAN: 0.40 | DH: 0.60 (stop hollowing manpower/rifles)
+NDefines.NAI.ORG_UNIT_WEAK = 0.36                                        -- VAN: 0.25 | DH: 0.45
+NDefines.NAI.STR_UNIT_WEAK = 0.45                                        -- VAN: 0.30 | DH: 0.45
 NDefines.NAI.PLAN_FACTION_STRONG_TO_EXECUTE = 0.48                       -- VAN: 0.50 | DH: 0.50
 NDefines.NAI.PLAN_FACTION_NORMAL_TO_EXECUTE = 0.60                       -- VAN: 0.65 | DH: 0.65
 NDefines.NAI.PLAN_FACTION_WEAK_TO_ABORT = 0.45                           -- VAN: 0.65 | DH: 0.45 (abort stalled meatgrinders)
@@ -179,3 +179,12 @@ NDefines.NAI.FRONT_EVAL_PERCENT_TO_ASSIST_ALLY_FRONT = 0.85              -- VAN:
 NDefines.NSupply.AI_FRONT_DIVISIONS_PER_SUPPLY_POINT = 0.7               -- VAN: 1.0   (00_defines.lua L4433) | Prevent AI overstacking low-supply fronts
 NDefines.NAI.CALL_ALLY_OVERLORD_INVITE_PUPPET = 250                      -- VAN: 20    (00_defines.lua L2553) | Closes neutral-puppet buffer exploit without extreme 1000 spam
 NDefines.NDiplomacy.PEACE_SCORE_SCALE_FACTOR = 2.15                      -- VAN: 1.35  (00_defines.lua L186)  | Prevent unresolved stalemate peace conferences
+
+-- =========================================================
+-- 9. v4.4.0 Wartime Active-Front Focus (curbs stacking on non-aligned neutral borders)
+-- =========================================================
+NDefines.NAI.AT_WAR_THREAT_FACTOR = 4.0                                  -- VAN: 2.0   | Concentrate wartime threat focus on active enemies
+NDefines.NAI.NEUTRAL_THREAT_PARANOIA = 2                                 -- VAN: 10    | Reduce peacetime-border division hoarding vs unlikely neutrals
+NDefines.NAI.ASSIGN_TANKS_TO_WAR_FRONT = 10.0                            -- VAN: 6.0   | Commit armor to fighting fronts
+NDefines.NAI.ASSIGN_TANKS_TO_NON_WAR_FRONT = 0.05                        -- VAN: 0.4   | Strip tanks off quiet neutral borders
+NDefines.NAI.REASSIGN_TO_ANOTHER_FRONT_FACTOR = 0.85                     -- VAN: 0.5   | Faster troop redeployment toward active combat fronts

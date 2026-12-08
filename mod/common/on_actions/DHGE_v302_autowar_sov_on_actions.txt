@@ -1376,4 +1376,39 @@ on_actions = {
 			}
 		}
 	}
+
+	# v4.4.0: Dedicated on_monthly_PRU so 45-day Zarumilla peace cannot be bypassed by singleton month_lock ordering
+	on_monthly_PRU = {
+		effect = {
+			if = {
+				limit = {
+					PRU = { is_ai = yes }
+					ECU = { exists = yes is_ai = yes has_war_with = PRU }
+					OR = {
+						has_global_flag = DHGE_v430_zarumilla_started
+						has_country_flag = DHGE_ecu_pru_local_war
+						ECU = { has_country_flag = DHGE_ecu_pru_local_war }
+					}
+					NOT = { has_global_flag = DHGE_v430_zarumilla_war_active }
+				}
+				PRU = { white_peace = ECU }
+				ECU = { white_peace = PRU }
+				clr_global_flag = DHGE_v430_zarumilla_started
+				log = "DHGE_ZARUMILLA_PEACE src=on_monthly_PRU date=[GetDateText]"
+			}
+			if = {
+				limit = {
+					has_global_flag = DHGE_v430_zarumilla_war_active
+					date < 1941.12.7
+					USA = { exists = yes is_ai = yes NOT = { has_war_with = GER has_war_with = JAP } }
+					OR = {
+						PRU = { has_war_with = USA }
+						ECU = { has_war_with = USA }
+					}
+				}
+				if = { limit = { PRU = { has_war_with = USA } } PRU = { white_peace = USA } }
+				if = { limit = { ECU = { has_war_with = USA } } ECU = { white_peace = USA } }
+			}
+		}
+	}
 }

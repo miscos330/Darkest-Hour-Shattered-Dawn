@@ -976,10 +976,11 @@ on_actions = {
 									}
 									country_event = { id = DHGE_china_collab.12 days = 3 }
 								}
-								# WJW Reorganized National Government (hist 1940-03-30 — v3.0.3 HARD AND date > 1940.3.15!)
+								# WJW Reorganized National Government (hist 1940-03-30 — v3.0.3 HARD AND date > 1940.3.15 + v4.4.0 political ready!)
 								if = {
 									limit = {
 										date > 1940.3.15
+										OR = { is_historical_focus_on = no has_global_flag = DHGE_v440_wjw_political_ready }
 										NOT = { country_exists = WJW }
 										NOT = { has_global_flag = DHGE_WJW_established }
 										613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
@@ -1608,11 +1609,12 @@ on_actions = {
 					#######################################
 					if = {
 						limit = { NOT = { has_global_flag = DHGE_act2_active } }
-						# J1. AI JAP 1937-1938 China Expeditionary Offensive Spirit (auto-tapers after 1939.1.15)
+						# J1. AI JAP 1937-1938.4 China Expeditionary Offensive Spirit (stops once CHI sp > 0.35 or 1938.5)
 						if = {
 							limit = {
 								date > 1937.7.1
-								date < 1939.1.15
+								date < 1938.5.1
+								CHI = { surrender_progress < 0.36 }
 								JAP = { is_ai = yes has_war_with = CHI NOT = { has_idea = DHGE_v303_JAP_china_expedition_1937 } }
 							}
 							JAP = { add_ideas = DHGE_v303_JAP_china_expedition_1937 }
@@ -1697,6 +1699,19 @@ on_actions = {
 								}
 								log = "DHGE_NYO_GARRISON_DEPLOYED date=[GetDateText]"
 							}
+						}
+						# J3c. v4.4.0: Unlock historical WJW release flag without placing date < inside DHGE_v401_axis_puppets_decisions.txt
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v440_wjw_political_ready }
+								OR = {
+									date > 1939.6.1
+									NOT = { country_exists = CHI }
+									CHI = { has_capitulated = yes }
+									has_global_flag = SJW_Japanese_Victory
+								}
+							}
+							set_global_flag = DHGE_v440_wjw_political_ready
 						}
 					}
 				}

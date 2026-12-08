@@ -163,6 +163,7 @@ DHGE_v302_GER_Case_Blue_South_Spearhead = {
 	allowed = { original_tag = GER }
 	enable = {
 		has_war_with = SOV
+		OR = { is_historical_focus_on = no date > 1942.5.1 }
 		surrender_progress < 0.12
 		strength_ratio = { tag = SOV ratio > 0.88 }
 		202 = { is_controlled_by_ROOT_or_ally = yes }
@@ -226,6 +227,35 @@ DHGE_v302_GER_Case_Blue_South_Spearhead = {
 	ai_strategy = { type = front_armor_score id = SOV value = 1100 }
 	ai_strategy = { type = force_concentration_front_factor area = south_russia value = 75 }
 	ai_strategy = { type = force_concentration_front_factor area = caucasus value = 50 }
+}
+
+# v4.4.0: Historical 1941 winter restraint on Caucasus & Lower Volga before Spring 1942 Case Blue
+DHGE_v440_GER_1941_Southern_Winter_Restraint = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_ai = yes
+		is_historical_focus_on = yes
+		has_war_with = SOV
+		date < 1942.4.15
+		OR = {
+			221 = { is_controlled_by_ROOT_or_ally = yes }
+			227 = { is_controlled_by_ROOT_or_ally = yes }
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_control
+		priority = 1650
+		area = caucasus
+		ordertype = front
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = { type = front_unit_request state = 217 value = -120 }
+	ai_strategy = { type = front_unit_request state = 234 value = -140 }
+	ai_strategy = { type = front_unit_request state = 1352 value = -140 }
+	ai_strategy = { type = front_unit_request state = 237 value = -160 }
 }
 
 DHGE_v303_Axis_Allies_Case_Blue_South = {
@@ -691,10 +721,42 @@ DHGE_v303_ITA_Air_Hard_Cap = {
 #######################################
 # 8. v3.0.3 West Front Fall Gelb (May-Jun 1940) & Mediterranean / Egypt / Afrika Korps
 #######################################
+# v4.4.0: Hold Westwall during historical Phoney War until Benelux / Fall Gelb opens (stops 1939 Maginot collapse)
+DHGE_v440_GER_Phoney_War_Maginot_Hold = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_ai = yes
+		is_historical_focus_on = yes
+		has_war_with = FRA
+		date < 1940.5.1
+		NOT = { has_global_flag = Fall_of_France }
+		NOT = { has_war_with = BEL }
+		NOT = { has_war_with = HOL }
+		NOT = { has_war_with = LUX }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		priority = 1650
+		country_trigger = { tag = FRA }
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
 DHGE_v303_GER_Fall_Gelb_Spearhead = {
 	allowed = { original_tag = GER }
 	enable = {
 		OR = { has_war_with = FRA has_war_with = BEL has_war_with = HOL }
+		OR = {
+			is_historical_focus_on = no
+			has_war_with = BEL
+			has_war_with = HOL
+			has_war_with = LUX
+			BEL = { has_capitulated = yes }
+		}
 		FRA = { has_capitulated = no }
 		NOT = { has_global_flag = Fall_of_France }
 	}

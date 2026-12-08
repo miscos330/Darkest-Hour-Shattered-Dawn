@@ -14,6 +14,25 @@ on_actions = {
 	#######################################
 	on_war_relation_added = {
 		effect = {
+			# v4.4.0: Immediate BUL non-belligerent guard vs SOV on faction war drag-in
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date < 1944.8.15
+					OR = {
+						AND = { ROOT = { original_tag = BUL is_ai = yes is_subject = no } FROM = { original_tag = SOV } }
+						AND = { FROM = { original_tag = BUL is_ai = yes is_subject = no } ROOT = { original_tag = SOV } }
+					}
+					46 = { controller = { NOT = { tag = SOV is_in_faction_with = SOV } } }
+					79 = { controller = { NOT = { tag = SOV is_in_faction_with = SOV } } }
+				}
+				BUL = {
+					white_peace = SOV
+					if = { limit = { has_war_with = MON } white_peace = MON }
+					if = { limit = { has_war_with = TAN } white_peace = TAN }
+					log = "DHGE_NONBELLIG action=white_peace actor=BUL target=SOV src=war_added date=[GetDateText]"
+				}
+			}
 			# Poland 20-day initial defense (1939.8.31 - 1939.9.21); drops immediately on SOV war -> ~24-35d fall
 			if = {
 				limit = {
@@ -904,6 +923,26 @@ on_actions = {
 							else_if = {
 								limit = { has_idea = DHGE_v430_sov_moscow_bulwark }
 								remove_ideas = DHGE_v430_sov_moscow_bulwark
+							}
+							if = {
+								limit = {
+									has_war_with = GER
+									date < 1942.5.15
+									217 = { is_controlled_by = SOV }
+									OR = {
+										NOT = { 221 = { is_controlled_by = SOV } }
+										NOT = { 227 = { is_controlled_by = SOV } }
+										NOT = { 218 = { is_controlled_by = SOV } }
+									}
+								}
+								if = {
+									limit = { NOT = { has_idea = DHGE_v440_sov_don_volga_bulwark } }
+									add_ideas = DHGE_v440_sov_don_volga_bulwark
+								}
+							}
+							else_if = {
+								limit = { has_idea = DHGE_v440_sov_don_volga_bulwark }
+								remove_ideas = DHGE_v440_sov_don_volga_bulwark
 							}
 
 							if = {
@@ -2125,6 +2164,19 @@ on_actions = {
 						else_if = { limit = { has_tech = Transport_Boats } set_temp_variable = { DHGE_t_lnd = 1 } }
 						log = "DHGE_TELEMETRY_TECH date=[GetDateText] tag=[THIS.GetTag] total=[?num_researched_technologies|0] sa=[?DHGE_t_sa|0] mt=[?DHGE_t_mt|0] ftr=[?DHGE_t_ftr|0] apc=[?DHGE_t_apc|0] rdr=[?DHGE_t_rdr|0] lnd=[?DHGE_t_lnd|0]"
 					}
+				}
+				# H. v4.4.0: GRE Pindus winter defense vs ITA until GER joins
+				if = {
+					limit = {
+						GRE = { exists = yes is_ai = yes has_war_with = ITA NOT = { has_war_with = GER } NOT = { has_idea = DHGE_v440_gre_pindus_winter_defense } }
+					}
+					GRE = { add_ideas = DHGE_v440_gre_pindus_winter_defense }
+				}
+				else_if = {
+					limit = {
+						GRE = { exists = yes has_idea = DHGE_v440_gre_pindus_winter_defense OR = { is_ai = no NOT = { has_war_with = ITA } has_war_with = GER } }
+					}
+					GRE = { remove_ideas = DHGE_v440_gre_pindus_winter_defense }
 				}
 			}
 		}

@@ -467,6 +467,34 @@ ALLOWED_COLLISION_PATHS = {
     "common/units/equipment/land_armor_medium.txt",
     "common/units/equipment/land_armor_heavy_super.txt",
     "common/units/equipment/zzz_dhge_v240_postwar_tiers_eq.txt",
+    # v4.4.0 Tier-1 Combat, Units & Support Overhaul (27 base overrides)
+    "common/units/support_anti_air.txt",
+    "common/units/support_anti_tank.txt",
+    "common/units/support_armor.txt",
+    "common/units/support_artillery.txt",
+    "common/units/support_desert_company.txt",
+    "common/units/support_engineers.txt",
+    "common/units/support_field_hospital.txt",
+    "common/units/support_logistics.txt",
+    "common/units/support_maintenance.txt",
+    "common/units/support_military_police.txt",
+    "common/units/support_recon.txt",
+    "common/units/support_signal.txt",
+    "common/units/support_snow_company.txt",
+    "common/units/unit_armored_car.txt",
+    "common/units/unit_artillery.txt",
+    "common/units/unit_cavalry.txt",
+    "common/units/unit_heavy_armor.txt",
+    "common/units/unit_infantry.txt",
+    "common/units/unit_light_armor.txt",
+    "common/units/unit_medium_armor.txt",
+    "common/units/unit_spaa.txt",
+    "common/units/unit_sp_artillery.txt",
+    "common/units/unit_schutzstaffel_battalions.txt",
+    "common/units/unit_super_heavy.txt",
+    "common/units/unit_tank_destroyers.txt",
+    "common/units/_hq.txt",
+    "common/units/equipment/land_infantry_eq.txt",
     # v2.8.0 Track 3 (Late Cold War 1958-1964 equipment) tail-loaded suffix file (0 forward refs)
     "common/units/equipment/zzz_dhge_v280_late_coldwar_eq.txt",
     # v2.5.0 P0-2: Clean legacy BBA/NSB *_airframe* / *_tank_chassis* MIO policy overrides (51 -> 0)
@@ -1007,6 +1035,14 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             "eng_arthur_horner", "eng_ernest_bevin", "eng_sylvia_pankhurst",
             "fra_louis_napoleon", "fra_georges_valois", "fra_henri_comte_de_paris",
             "fra_jean_duc_de_guise",
+            # v4.4.0: Art-Batch C-3 portraits
+            "ita_dino_grandi", "ita_antonio_gramsci", "ita_umberto_ii",
+            "ita_julius_evola", "ita_carlo_rosselli",
+            "jap_kita_ikki", "jap_nosaka_sanzo", "jap_ugaki_kazushige", "jap_minobe_tatsukichi",
+            "chi_chen_jiongming", "chi_liu_shaoqi", "chi_xiang_ying", "chi_zhang_junmai",
+            "ind_mohandas_gandhi", "ind_vallabhbhai_patel",
+            "brm_aung_san", "brm_ne_win",
+            "phi_emilio_aguinaldo", "phi_luis_taruc",
         ):
             return True
     return False
@@ -2300,7 +2336,7 @@ def check_mod(
                                 f"[idea-icon-guard] {irel} ({idea_n.key}): missing icon sprite '{sprite_key}' in Vanilla/DH/Mod"
                             )
 
-    # 7f. v3.0.4 Regression Guard: AI templates must never mix mot_recon + recon or exceed 5 support companies
+    # 7f. v3.0.4 -> v4.4.0 Regression Guard: AI templates must never mix mot_recon + recon or exceed 10 support companies (01_DH.lua MAX_DIVISION_SUPPORT_WIDTH = 2 * HEIGHT = 5)
     ai_tpl_dir = mod_dir / "common" / "ai_templates"
     if ai_tpl_dir.is_dir():
         for tpl_fp in sorted(ai_tpl_dir.glob("*.txt")):
@@ -2312,9 +2348,9 @@ def check_mod(
                         errors.append(
                             f"[ai-tpl-dup-recon] {trel} (line {nd.line}): illegal duplicate mot_recon + recon in same support block"
                         )
-                    if len(sup_keys) > 5:
+                    if len(sup_keys) > 10:
                         errors.append(
-                            f"[ai-tpl-sup-cap] {trel} (line {nd.line}): support block has {len(sup_keys)} > 5 companies"
+                            f"[ai-tpl-sup-cap] {trel} (line {nd.line}): support block has {len(sup_keys)} > 10 companies"
                         )
 
     # 7g. v1.0.0 Permanent Release Regression Guards:
@@ -2459,7 +2495,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.[012](?:\.\d+)?\b|\bv4\.3(?!\.1\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.[0123](?:\.\d+)?\b|\bv4\.4(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"

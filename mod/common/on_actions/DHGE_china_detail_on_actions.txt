@@ -223,13 +223,89 @@ on_actions = {
 					limit = { NOT = { has_idea = DHGE_CHI_mountain_interior_defense } }
 					add_ideas = DHGE_CHI_mountain_interior_defense
 				}
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date < 1945.9.1
+						OR = {
+							605 = { is_controlled_by = CHI }
+							863 = { is_controlled_by = CHI }
+						}
+						surrender_progress > 0.25
+						NOT = { has_idea = DHGE_v440_chi_protracted_defense }
+					}
+					add_ideas = DHGE_v440_chi_protracted_defense
+				}
+				if = {
+					limit = {
+						is_ai = yes
+						date < 1945.8.1
+						surrender_progress > 0.35
+						OR = {
+							605 = { is_controlled_by = CHI }
+							863 = { is_controlled_by = CHI }
+						}
+						NOT = { has_country_flag = DHGE_v440_chi_reserve_cd }
+					}
+					set_country_flag = { flag = DHGE_v440_chi_reserve_cd days = 180 value = 1 }
+					add_manpower = 150000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 20000 producer = CHI }
+					add_equipment_to_stockpile = { type = Support_equipment_1 amount = 600 producer = CHI }
+					if = {
+						limit = { num_divisions < 170 }
+						if = {
+							limit = { NOT = { has_template = "Chongqing Reserve Div" } }
+							division_template = {
+								name = "Chongqing Reserve Div"
+								regiments = {
+									infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+									infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+								}
+							}
+						}
+						if = {
+							limit = { 605 = { is_controlled_by = CHI } }
+							605 = {
+								create_unit = { division = "name = \"Chongqing Guard Div\" division_template = \"Chongqing Reserve Div\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = CHI count = 4 }
+							}
+						}
+						else_if = {
+							limit = { 863 = { is_controlled_by = CHI } }
+							863 = {
+								create_unit = { division = "name = \"Sichuan Guard Div\" division_template = \"Chongqing Reserve Div\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = CHI count = 4 }
+							}
+						}
+					}
+					log = "DHGE_CHI_RESERVES_MOBILIZED date=[GetDateText]"
+				}
+				if = {
+					limit = {
+						PRC = {
+							exists = yes
+							has_war_with = JAP
+							NOT = { has_idea = DHGE_PRC_guerrilla_resistance }
+						}
+					}
+					PRC = { add_ideas = DHGE_PRC_guerrilla_resistance }
+				}
 				every_allied_country = {
 					limit = {
 						has_war_with = JAP
-						OR = { original_tag = SHX original_tag = GXC original_tag = YUN original_tag = SCP original_tag = XIK original_tag = PRC original_tag = YUL original_tag = NXA original_tag = QIH original_tag = GSU original_tag = NWB }
-						NOT = { has_idea = DHGE_CHI_mountain_interior_defense }
+						OR = { original_tag = SHX original_tag = GXC original_tag = YUN original_tag = SCP original_tag = XIK original_tag = PRC original_tag = YUL original_tag = NXA original_tag = QIH original_tag = GSU original_tag = NWB original_tag = NEA original_tag = XIJ }
 					}
-					add_ideas = DHGE_CHI_mountain_interior_defense
+					if = {
+						limit = { NOT = { has_idea = DHGE_CHI_mountain_interior_defense } }
+						add_ideas = DHGE_CHI_mountain_interior_defense
+					}
+					if = {
+						limit = {
+							is_ai = yes
+							has_equipment = { infantry_equipment < 1500 }
+							NOT = { has_country_flag = DHGE_v440_wl_rifles_cd }
+						}
+						set_country_flag = { flag = DHGE_v440_wl_rifles_cd days = 180 value = 1 }
+						add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 producer = CHI }
+					}
 				}
 			}
 			else = {

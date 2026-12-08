@@ -72,6 +72,7 @@ _P95_MARKER = "# [v4.3.0 Patch 95] wire Art-Batch D-1 cabinet small portraits"
 _P96_MARKER = "# [v4.3.0 Patch 96] keep VIC neutral & non-empty in GER_Fall_Anton"
 _P97_MARKER = "# [v4.4.0 Patch 97] wire Art-Batch C-1 civilian large portrait for GER_Hjalmar_Schacht"
 _P98_MARKER = "# [v4.4.0 Patch 98] wire Art-Batch C-2 civilian large portrait for ENG_Ernest_Bevin"
+_P99_MARKER = "# [v4.4.0 Patch 99] wire Art-Batch C-3 civilian large portraits for ITA_Dino_Grandi & JAP_Ugaki_Kazushige"
 
 _P94_RECRUIT_MAP: dict[str, tuple[str, ...]] = {
     "history/countries/LEB - Lebanon.txt": (
@@ -547,6 +548,42 @@ def _patch_v440_eng_bevin_large_portrait(out_mod: Path) -> int:
     return 1
 
 
+def _patch_v440_c3_ita_jap_large_portraits(out_mod: Path) -> int:
+    """Patch 99: Add Art-Batch C-3 civilian large portraits to base ITA_Dino_Grandi & JAP_Ugaki_Kazushige without touching army.small."""
+    changed = 0
+    targets = (
+        ("common/characters/ITA.txt", r"^\tITA_Dino_Grandi\s*=\s*\{", "GFX_portrait_ITA_Dino_Grandi"),
+        ("common/characters/JAP.txt", r"^\tJAP_Ugaki_Kazushige\s*=\s*\{", "GFX_portrait_JAP_Ugaki_Kazushige"),
+    )
+    for rel, hdr_re, sprite in targets:
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        txt, _, nl = _read_text_meta(fp)
+        if _P99_MARKER in txt:
+            continue
+
+        def _rep(blk: str, _spr: str = sprite, _rel: str = rel) -> str:
+            if "civilian =" in blk or _spr in blk:
+                return blk
+            m_p = re.search(r"(?m)^(\t\tportraits\s*=\s*\{\s*\r?\n)", blk)
+            assert m_p, f"[Patch 99] Expected portraits = {{ block inside {_rel}"
+            ins = (
+                f"\t\t\tcivilian = {{ {_P99_MARKER}\n"
+                f'\t\t\t\tlarge = "{_spr}"\n'
+                "\t\t\t}\n"
+            )
+            return blk[: m_p.end()] + ins + blk[m_p.end() :]
+
+        nt = _patch_named_block(txt, hdr_re, _rep)
+        if nt == txt:
+            continue
+        assert _check_braces_balanced(nt), f"[Patch 99] {rel} unbalanced braces"
+        _write_text_meta(fp, nt, force_bom=False, nl=nl)
+        changed += 1
+    return changed
+
+
 def apply_puppet_unification_patches(out_mod: Path) -> int:
     total = 0
     total += _patch_disable_decision_list(out_mod, "common/decisions/JAP_decisions.txt", _P87_IDS, _P87_MARKER, "Patch 87")
@@ -563,6 +600,7 @@ def apply_puppet_unification_patches(out_mod: Path) -> int:
     total += _patch_v430_case_anton_safe_vassal(out_mod)
     total += _patch_v440_ger_schacht_large_portrait(out_mod)
     total += _patch_v440_eng_bevin_large_portrait(out_mod)
+    total += _patch_v440_c3_ita_jap_large_portraits(out_mod)
     return total
 
 
@@ -608,6 +646,13 @@ def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
     eng_chr = out_mod / "common/characters/ENG.txt"
     if eng_chr.is_file() and _P98_MARKER not in _read_text_meta(eng_chr)[0]:
         errs.append("[Patch 98] common/characters/ENG.txt missing ENG_Ernest_Bevin civilian large portrait")
+    for rel, cname in (
+        ("common/characters/ITA.txt", "ITA_Dino_Grandi"),
+        ("common/characters/JAP.txt", "JAP_Ugaki_Kazushige"),
+    ):
+        c_chr = out_mod / rel
+        if c_chr.is_file() and _P99_MARKER not in _read_text_meta(c_chr)[0]:
+            errs.append(f"[Patch 99] {rel} missing {cname} civilian large portrait")
     return errs
 
 
