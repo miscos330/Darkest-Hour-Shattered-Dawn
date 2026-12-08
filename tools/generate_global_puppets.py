@@ -1753,7 +1753,7 @@ def main() -> int:
     )
 
     reg_obj = {
-        "version": "4.3.0",
+        "version": "4.3.1",
         "stats": {
             "total_static_tags": data["total_tags"],
             "real_static_tags": len(data["real_tags"]),

@@ -254,7 +254,7 @@ on_actions = {
 					}
 				}
 
-				# 3h. v4.0.3 Italian colonial subject detachment guard (prevents LBA/ERI/SOM engine/reload drift into independent faction join)
+				# 3h. v4.0.3 -> v4.3.1 Italian colonial subject lock + autonomy drift prevention (prevents LBA/ERI/SOM engine independence drift)
 				if = {
 					limit = {
 						NOT = { has_global_flag = DHGE_act2_active }
@@ -264,6 +264,24 @@ on_actions = {
 							has_capitulated = no
 							is_subject = no
 							OR = { has_government = fascist has_government = authoritarian }
+						}
+					}
+					every_country = {
+						limit = {
+							OR = { original_tag = LBA original_tag = ERI original_tag = SOM }
+							exists = yes
+							is_ai = yes
+							is_subject_of = ITA
+							has_country_flag = DHGE_colonial_origin_flag
+						}
+						if = {
+							limit = { NOT = { has_country_flag = DHGE_autonomy_locked } }
+							set_country_flag = DHGE_autonomy_locked
+						}
+						if = {
+							limit = { compare_autonomy_progress_ratio > 0.40 }
+							add_autonomy_score = { value = -300 }
+							log = "DHGE_ITA_COLONY_AUTONOMY_CLAMPED tag=[THIS.GetTag] date=[GetDateText]"
 						}
 					}
 					every_country = {

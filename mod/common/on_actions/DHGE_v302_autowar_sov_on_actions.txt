@@ -92,6 +92,22 @@ on_actions = {
 				}
 			}
 
+			# v4.3.1 (P2-9): Release pre-war neutral faction lock once actually at war
+			if = {
+				limit = { ROOT = { has_country_flag = DHGE_v431_neutral_deferred } }
+				ROOT = {
+					clr_country_flag = DHGE_v431_neutral_deferred
+					set_rule = { can_join_factions = yes }
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
+				FROM = {
+					clr_country_flag = DHGE_v431_neutral_deferred
+					set_rule = { can_join_factions = yes }
+				}
+			}
+
 			# Emergency safety net: block unplanned historical AI SOV <-> Western Allies WW3 before 1946.1.1
 			# (outside explicit Act-II start / sandbox war / scripted WW3; preserves 1939.09 Poland,
 			#  1939.11 Winter War, 1941 joint neutral PER invasion, and 1945.08 August Storm vs JAP/MAN).
@@ -405,6 +421,36 @@ on_actions = {
 				GER = { give_military_access = HUN }
 				log = "DHGE_NONBELLIG action=defer_faction actor=HUN target=GER date=[GetDateText]"
 			}
+			# v4.3.1 (P2-9): Keep historical Western/Nordic/Greek neutrals out of Allies until actually attacked
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date < 1941.6.1
+					ROOT = { OR = { original_tag = ENG is_in_faction_with = ENG } }
+					FROM = {
+						is_ai = yes
+						is_subject = no
+						has_war = no
+						OR = {
+							original_tag = DEN
+							original_tag = NOR
+							original_tag = HOL
+							original_tag = BEL
+							original_tag = LUX
+							original_tag = GRE
+						}
+					}
+				}
+				FROM = {
+					if = {
+						limit = { is_in_faction_with = ROOT }
+						leave_faction = yes
+					}
+					set_country_flag = DHGE_v431_neutral_deferred
+					set_rule = { can_join_factions = no }
+				}
+				log = "DHGE_NONBELLIG action=defer_allies_neutral actor=[FROM.GetTag] target=[ROOT.GetTag] date=[GetDateText]"
+			}
 			# P2: Keep ECU and PRU out of global factions during 1941 bilateral border war
 			if = {
 				limit = {
@@ -607,6 +653,10 @@ on_actions = {
 							NOT = { country_exists = FRA }
 							FRA = { has_capitulated = yes }
 							16 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+							AND = {
+								date > 1941.3.1
+								GER = { has_war_with = ENG has_capitulated = no }
+							}
 						}
 					}
 					# HUN: Condition-driven Axis faction entry once France falls & date > 1940.10.20 (historical 1940-11-20)
@@ -904,6 +954,11 @@ on_actions = {
 							limit = { has_idea = DHGE_v430_vichy_armistice_army_cap }
 							remove_ideas = DHGE_v430_vichy_armistice_army_cap
 						}
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_v431_vichy_army_tel_cd } }
+							set_global_flag = { flag = DHGE_v431_vichy_army_tel_cd days = 90 value = 1 }
+							log = "DHGE_TELEMETRY_VICHY_ARMY date=[GetDateText] vic_divs=[?FRA.num_divisions|0]"
+						}
 					}
 					if = {
 						limit = { NOT = { has_global_flag = DHGE_v430_vichy_telem_cd } }
@@ -1106,10 +1161,14 @@ on_actions = {
 					}
 				}
 
-				# E. v3.0.4: Forced puppet white_peace (PBM) removed per user directive; ECU-PRU Zarumilla bilateral 45d cap + lock release kept below.
+				# E. v3.0.4 -> v4.3.1: Forced puppet white_peace (PBM) removed; ECU-PRU Zarumilla bilateral 45d cap + neutral lock release + GER-DEI scrubber.
 				if = {
 					limit = {
-						has_global_flag = DHGE_v430_zarumilla_started
+						OR = {
+							has_global_flag = DHGE_v430_zarumilla_started
+							ECU = { has_country_flag = DHGE_ecu_pru_local_war }
+							PRU = { has_country_flag = DHGE_ecu_pru_local_war }
+						}
 						ECU = { exists = yes is_ai = yes has_war_with = PRU }
 						PRU = { exists = yes is_ai = yes }
 					}
@@ -1131,6 +1190,7 @@ on_actions = {
 					if = {
 						limit = { NOT = { has_global_flag = DHGE_v430_zarumilla_war_active } }
 						PRU = { white_peace = ECU }
+						ECU = { white_peace = PRU }
 						clr_global_flag = DHGE_v430_zarumilla_started
 						log = "DHGE_ZARUMILLA_PEACE date=[GetDateText]"
 					}
@@ -1161,12 +1221,145 @@ on_actions = {
 						}
 					}
 				}
+
+				# F. v4.3.1: Fallback release of pre-war neutral faction deferral + Historical GER/European-Axis East Indies control scrubber
+				every_country = {
+					limit = {
+						has_country_flag = DHGE_v431_neutral_deferred
+						OR = {
+							has_war = yes
+							date > 1941.6.1
+						}
+					}
+					clr_country_flag = DHGE_v431_neutral_deferred
+					set_rule = { can_join_factions = yes }
+				}
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						NOT = { has_global_flag = DHGE_act2_active }
+						GER = { exists = yes is_ai = yes }
+					}
+					set_temp_variable = { DHGE_v431_dei_cleared = 0 }
+					every_state = {
+						limit = {
+							OR = { is_core_of = DEI is_core_of = INS state = 335 state = 672 }
+							controller = {
+								is_ai = yes
+								OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER }
+								NOT = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
+							}
+						}
+						set_temp_variable = { DHGE_v431_dei_cleared = 1 }
+						if = {
+							limit = {
+								JAP = { exists = yes has_capitulated = no OR = { has_war_with = HOL has_war_with = DEI has_war_with = ENG } }
+								OR = {
+									335 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+									672 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+									334 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+									336 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+									673 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+								}
+							}
+							set_state_controller_to = JAP
+						}
+						else_if = {
+							limit = { DEI = { exists = yes has_capitulated = no } }
+							set_state_controller_to = DEI
+						}
+						else_if = {
+							limit = { HOL = { exists = yes } }
+							set_state_controller_to = HOL
+						}
+					}
+					if = {
+						limit = { check_variable = { DHGE_v431_dei_cleared > 0 } }
+						log = "DHGE_GER_DEI_CONTROL_CLEARED date=[GetDateText]"
+					}
+				}
+			}
+		}
+	}
+
+	on_capitulation = {
+		effect = {
+			# v4.3.1: Historical HOL capitulation in Europe must never dissolve or hand East Indies (DEI) control to GER
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					NOT = { has_global_flag = DHGE_act2_active }
+					GER = { is_ai = yes }
+					ROOT = { original_tag = HOL }
+					FROM = {
+						OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER }
+						NOT = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
+					}
+					NOT = { country_exists = DEI }
+					any_state = {
+						OR = { is_core_of = DEI is_core_of = INS state = 335 state = 672 state = 334 state = 673 state = 667 state = 668 state = 669 state = 738 }
+						is_owned_by = HOL
+						NOT = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+					}
+				}
+				every_state = {
+					limit = {
+						OR = { is_core_of = DEI is_core_of = INS state = 335 state = 672 state = 334 state = 673 state = 667 state = 668 state = 669 state = 738 }
+						is_owned_by = HOL
+						NOT = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+					}
+					add_core_of = DEI
+					transfer_state_to = DEI
+					set_state_controller_to = DEI
+				}
+				if = {
+					limit = { 335 = { is_owned_by = DEI } }
+					DEI = { set_capital = { state = 335 } }
+				}
+				if = {
+					limit = { HOL = { exists = yes is_subject = no } }
+					HOL = { set_autonomy = { target = DEI autonomy_state = AUTONOMY_Colony end_wars = no } }
+				}
+				else_if = {
+					limit = { ENG = { exists = yes is_faction_leader = yes } DEI = { is_in_faction = no } }
+					ENG = { add_to_faction = DEI }
+				}
+				set_global_flag = DHGE_v431_dei_restored
+				log = "DHGE_HOL_DEI_RESTORED date=[GetDateText]"
 			}
 		}
 	}
 
 	on_war_relation_added = {
 		effect = {
+			if = {
+				limit = { ROOT = { has_country_flag = DHGE_v431_neutral_deferred } }
+				ROOT = {
+					clr_country_flag = DHGE_v431_neutral_deferred
+					set_rule = { can_join_factions = yes }
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
+				FROM = {
+					clr_country_flag = DHGE_v431_neutral_deferred
+					set_rule = { can_join_factions = yes }
+				}
+			}
+			if = {
+				limit = {
+					date < 1942.6.1
+					NOT = { has_global_flag = DHGE_v430_zarumilla_started }
+					OR = {
+						AND = { ROOT = { original_tag = ECU } FROM = { original_tag = PRU } }
+						AND = { ROOT = { original_tag = PRU } FROM = { original_tag = ECU } }
+					}
+					ECU = { is_ai = yes }
+					PRU = { is_ai = yes }
+				}
+				set_global_flag = { flag = DHGE_v430_zarumilla_war_active days = 45 value = 1 }
+				set_global_flag = DHGE_v430_zarumilla_started
+			}
 			if = {
 				limit = {
 					has_global_flag = DHGE_v430_zarumilla_war_active

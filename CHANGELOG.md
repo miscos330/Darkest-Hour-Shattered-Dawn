@@ -1,5 +1,18 @@
 # Changelog / 更新日志
 
+## [v4.3.1] - 2026-12-08 (Hotfix Pack — `v430_live` P1–P3 Fixes, GER–East Indies Guard, 25 Art-Batch C Portraits, 5 Colonial Flags & Perf Addon Builder)
+
+### Live-Test Hotfixes (`v430_live` 1933-01 → 1942-05-11, 0 CTD)
+- **Prevent Germany from Occupying the Dutch East Indies (4 Layers)**: Removed `has_war = yes` from `DHGE_HOL_v260_continue_war_in_batavia` so Holland does not pre-annex `DEI` in September 1939; locked historical AI `HOL` to `DHGE_v260_wnord.8.b` (keeping `DEI` autonomous); added `HOL` European `on_capitulation` restoration + monthly GER/Axis East Indies controller scrubber in `DHGE_v302_autowar_sov_on_actions.txt`; blocked historical & JAP-alive AI from `DHGE_v401_rel_GER_ostindien`; and added `DHGE_v431_GER_no_east_indies` (`invade = -500`, `conquer = -200`).
+- **Western Front & Balkan Axis Pacing (P1-2)**: Extended `DHGE_v303_ger_fall_gelb_sichelschnitt` (to `1940.10.1`, `+5%` breakthrough & speed) and `DHGE_v303_fra_sedan_command_shock` (to `1940.9.1`, both auto-cleared on French capitulation), and added a `date > 1941.3.1` active-Axis fallback on Balkan Axis entry.
+- **Italy Armistice & JAP–GER False-Positive Fratricide Guard (P1-3)**: Upgraded **Patch 82** (`[v4.3.1 Patch 82b/c]`) to require France's fall (or `date > 1942.6.1`) and serious collapse (`sp > 0.45`, both Rome+Sicily lost, or `date > 1943.5.1`) plus a recovery check inside `ITA_Fall_of_Fascism.3`; required `ITA = { is_in_faction_with = GER NOT = { has_war_with = GER ... } }` in `DHGE_v301_asia_on_actions.txt` so post-armistice Allied Italy no longer triggers `DHGE_JAP_GER_FRATRICIDE_FIXED` loops.
+- **Eastern Front Moscow Bulwark Gate (P1-4)**: Gated `DHGE_v430_sov_moscow_bulwark` to `date > 1941.10.15` AND (`surrender_progress > 0.25` OR Minsk `206` / Smolensk `242` lost), eliminating Day-1 Barbarossa stagnation.
+- **P2/P3 Resolutions**: Required `GER` at war with `YUG` / holding `107`/`45` on `HUN` `VOJ`/`SER` yield checks (`P2-3`); removed `VIN = { is_subject_of = JAP }` bypasses on premature Minghao cosmetic tag (`P2-4`); added `NYO` wartime island garrisons (`647/684/646`) and `JAP` AI protect/support for `BRC` & `NYO` (`P2-5/7`); reinforced 45-day Zarumilla white peace with `on_war_relation_added` fallback & symmetric peace (`P2-6`); added `LBA`/`ERI`/`SOM` autonomy-lock & `add_autonomy_score = -300` clamping (`P2-8`); added historical Allies pre-war neutral deferral (`DEN`/`NOR`/`HOL`/`BEL`/`LUX`/`GRE`) with automatic war-entry unlock (`P2-9`); wrapped HoG badge onto wide `DHGE_hog_badge_text` (`maxWidth = 320`); folded `DHGE_jap_focus.txt` Model-B roots cleanly (`37` opening nodes, 0 overlap); fixed `RND` log `cap=7` & added quarterly `DHGE_TELEMETRY_VICHY_ARMY`.
+
+### Visual Overhaul & Optional Performance Addon Tooling
+- **Art-Batch C-1 + C-2 (`25/25` Portraits + 5 Colonial Flags)**: Integrated all `25` verified `156×210` historical portraits (`mod/interface/DHGE_v440_batch_c_portraits.gfx`, fixing `6` wrong/generic faces, adding `16` reserve characters, plus **Patches 97–98** for `Hjalmar_Schacht` & `Ernest_Bevin`) and `5` upgraded colonial opening flag sets (`DHGE_EGY_ENG`, `DHGE_PHI_USA`, `DHGE_QAT_ENG`, `DHGE_GRL_DEN`, `TWG_GOVGEN`).
+- **Optional Standalone Performance Addon Stager (`tools/build_optional_perf_addon.py`)**: Stages a clean non-intrusive optional addon helper in `D:\Work\_build\dhge_optional_perf_addon\` preserving third-party `version.dll` setups and verifying exact SHA-256 digests.
+
 ## [v4.3.0] - 2026-12-08 (Pre-Release Candidate — Art-Batch D-1 + `v420_live` P1–P3 Fixes, JAP Era Focus Tree Folding, Vichy North Africa & Patches 95–96)
 
 ### Art-Batch D-1 Integration

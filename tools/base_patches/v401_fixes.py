@@ -86,12 +86,70 @@ _P82_LOGIC_CORE = (
     "\t\t\t}\n"
     "\t\t}"
 )
+_P82_V431_MARKER = "# [v4.3.1 Patch 82b] require FRA fallen (or mid-1942+) & real 1943+ / severe mainland collapse"
+_P82_LOGIC_V431 = (
+    f"\t\t{_P82_V431_MARKER}\n"
+    "\t\tOR = {\n"
+    "\t\t\tAND = {\n"
+    "\t\t\t\tis_historical_focus_on = yes\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tNOT = { country_exists = FRA }\n"
+    "\t\t\t\t\tFRA = { has_capitulated = yes }\n"
+    "\t\t\t\t\tdate > 1942.6.1\n"
+    "\t\t\t\t}\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tsurrender_progress > 0.45\n"
+    "\t\t\t\t\tAND = {\n"
+    "\t\t\t\t\t\tNOT = { 115 = { is_controlled_by = ITA } }\n"
+    "\t\t\t\t\t\tNOT = { 2 = { is_controlled_by = ITA } }\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t\tAND = {\n"
+    "\t\t\t\t\t\tdate > 1943.5.1\n"
+    "\t\t\t\t\t\tOR = {\n"
+    "\t\t\t\t\t\t\tNOT = { 115 = { is_controlled_by = ITA } }\n"
+    "\t\t\t\t\t\t\tsurrender_progress > 0.12\n"
+    "\t\t\t\t\t\t}\n"
+    "\t\t\t\t\t}\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t\tAND = {\n"
+    "\t\t\t\tis_historical_focus_on = no\n"
+    "\t\t\t\tOR = {\n"
+    "\t\t\t\t\tsurrender_progress > 0.25\n"
+    "\t\t\t\t\tNOT = { 2 = { is_controlled_by = ITA } }\n"
+    "\t\t\t\t}\n"
+    "\t\t\t}\n"
+    "\t\t}"
+)
+_P82_CASSIBILE_MARKER = "# [v4.3.1 Patch 82c] cancel delayed Cassibile armistice if ITA recovered mainland pre-1943.5"
+_P82_OLD_CASSIBILE_HEAD = (
+    "news_event = { # Cassibile Armistice\n"
+    "\tid = ITA_Fall_of_Fascism.3\n"
+    "\ttitle = ITA_Fall_of_Fascism.3.t\n"
+    "\tdesc = ITA_Fall_of_Fascism.3.d\n"
+    "\tpicture = GFX_news_ITA_Armistice_of_Cassibile\n"
+    "\tis_triggered_only = yes\n"
+    "\tmajor = yes\n"
+)
+_P82_NEW_CASSIBILE_HEAD = (
+    _P82_OLD_CASSIBILE_HEAD
+    + f"\t{_P82_CASSIBILE_MARKER}\n"
+    "\ttrigger = {\n"
+    "\t\tOR = {\n"
+    "\t\t\tis_historical_focus_on = no\n"
+    "\t\t\tdate > 1943.5.1\n"
+    "\t\t\tNOT = { 2 = { is_controlled_by = ITA } }\n"
+    "\t\t\tNOT = { 115 = { is_controlled_by = ITA } }\n"
+    "\t\t\tITA = { surrender_progress > 0.15 }\n"
+    "\t\t}\n"
+    "\t}\n"
+)
 _P82_NEW_1 = (
     "\t\t\t\tis_in_faction = yes\n"
     "\t\t\t}\n"
     "\t\t}\n"
     f"\t\t{_P82_MARKER_1}\n"
-    + _P82_LOGIC_CORE
+    + _P82_LOGIC_V431
     + "\n\t\tNOT = {\n"
     "\t\t\thas_global_flag = GER_Victory_in_the_East\n"
     "\t\t\thas_global_flag = Fall_of_the_UK\n"
@@ -220,7 +278,11 @@ def _patch_v401_ita_armistice_guard(out_mod: Path) -> int:
     if _P82_MARKER_1 not in new_text and _P82_OLD_1 in new_text:
         new_text = new_text.replace(_P82_OLD_1, _P82_NEW_1, 1)
     if _P82_V401_DATED_1 in new_text:
-        new_text = new_text.replace(_P82_V401_DATED_1, _P82_LOGIC_CORE, 1)
+        new_text = new_text.replace(_P82_V401_DATED_1, _P82_LOGIC_V431, 1)
+    if _P82_V431_MARKER not in new_text and _P82_LOGIC_CORE in new_text:
+        new_text = new_text.replace(_P82_LOGIC_CORE, _P82_LOGIC_V431, 1)
+    if _P82_CASSIBILE_MARKER not in new_text and _P82_OLD_CASSIBILE_HEAD in new_text:
+        new_text = new_text.replace(_P82_OLD_CASSIBILE_HEAD, _P82_NEW_CASSIBILE_HEAD, 1)
     if "DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3" not in new_text and _P82_OLD_3 in new_text:
         new_text = new_text.replace(_P82_OLD_3, _P82_NEW_3, 1)
     if "DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3" in new_text and "DHGE_v420_arm.1" not in new_text:
@@ -246,6 +308,10 @@ def _verify_v401_ita_armistice_guard(out_mod: Path) -> list[str]:
     errs: list[str] = []
     if _P82_MARKER_1 not in text:
         errs.append("[Patch 82] ITA_events.txt missing ITA_Fall_of_Fascism.1 timing guard")
+    if _P82_V431_MARKER not in text:
+        errs.append("[Patch 82] ITA_events.txt missing [v4.3.1 Patch 82b] FRA/collapse gate")
+    if _P82_CASSIBILE_MARKER not in text:
+        errs.append("[Patch 82] ITA_events.txt missing [v4.3.1 Patch 82c] Cassibile recovery guard")
     if "DHGE_ITA_ARMISTICE source=ITA_Fall_of_Fascism.3" not in text:
         errs.append("[Patch 82] ITA_events.txt missing DHGE_ITA_ARMISTICE telemetry / SE #48")
     if "DHGE_v420_arm.1" not in text:
