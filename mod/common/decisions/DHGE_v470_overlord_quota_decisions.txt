@@ -1,0 +1,160 @@
+# Darkest Hour: Shattered Dawn (v4.7.0-s3) — Shared Overlord Quotas, WJW Polish & 1945.3 Aung San Defection
+# Strictly uses > and < operators, anti-micro 180-240d cooldowns, concrete DH equipment variants.
+
+DHGE_v320_puppets_cat = {
+	# Shared Overlord Quotas (any overlord with at least 1 subject)
+	DHGE_v470_quota_resource_tithe = {
+		icon = GFX_decision_generic_industry
+		days_re_enable = 180
+		cost = 25
+		visible = {
+			num_subjects > 0
+			NOT = { has_country_flag = DH_Country_Optimised }
+		}
+		available = {
+			num_subjects > 0
+		}
+		complete_effect = {
+			set_temp_variable = { money_to_gain = 260 }
+			add_money_with_tooltip_effect = yes
+			add_fuel = 8000
+			every_subject_country = {
+				limit = { exists = yes NOT = { has_country_flag = DH_Country_Optimised } }
+				add_timed_idea = { idea = DHGE_v470_subject_quota_strain days = 120 }
+			}
+		}
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 check_variable = { money > 3500 } }
+		}
+	}
+
+	DHGE_v470_quota_machinery_levy = {
+		icon = GFX_decision_generic_construction
+		days_re_enable = 240
+		cost = 35
+		visible = {
+			num_subjects > 0
+			NOT = { has_country_flag = DH_Country_Optimised }
+		}
+		available = {
+			has_war = yes
+			NOT = { has_idea = DHGE_v470_overlord_machinery_boost }
+		}
+		complete_effect = {
+			add_timed_idea = { idea = DHGE_v470_overlord_machinery_boost days = 180 }
+			every_subject_country = {
+				limit = { exists = yes NOT = { has_country_flag = DH_Country_Optimised } }
+				add_stability = -0.02
+			}
+		}
+		ai_will_do = { factor = 6 }
+	}
+
+	DHGE_v470_quota_auxiliary_garrison = {
+		icon = GFX_decision_generic_prepare_civil_war
+		days_re_enable = 210
+		cost = 30
+		visible = {
+			num_subjects > 0
+			NOT = { has_country_flag = DH_Country_Optimised }
+		}
+		available = {
+			num_subjects > 0
+		}
+		complete_effect = {
+			add_manpower = 18000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 60 }
+		}
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 0 has_war = no }
+		}
+	}
+
+	DHGE_v470_quota_autonomy_concession = {
+		icon = GFX_decision_generic_political_discourse
+		days_re_enable = 180
+		cost = 30
+		visible = {
+			num_subjects > 0
+			NOT = { has_country_flag = DH_Country_Optimised }
+		}
+		complete_effect = {
+			add_stability = 0.02
+			every_subject_country = {
+				limit = { exists = yes NOT = { has_country_flag = DH_Country_Optimised } }
+				add_stability = 0.04
+				if = {
+					limit = { has_idea = DHGE_v470_subject_quota_strain }
+					remove_ideas = DHGE_v470_subject_quota_strain
+				}
+			}
+		}
+		ai_will_do = { factor = 2 }
+	}
+
+	# WJW (Reorganized National Government in Nanjing) Polish Decisions
+	DHGE_v470_wjw_currency_stabilize = {
+		icon = GFX_decision_generic_decision
+		allowed = { original_tag = WJW }
+		fire_only_once = yes
+		cost = 30
+		complete_effect = {
+			add_ideas = DHGE_v470_wjw_currency_reform
+			set_temp_variable = { money_to_gain = 220 }
+			add_money_with_tooltip_effect = yes
+			country_event = { id = DHGE_v470_puppet.15 days = 2 }
+		}
+		ai_will_do = { factor = 40 }
+	}
+
+	DHGE_v470_wjw_jiangnan_arsenal = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = WJW }
+		days_re_enable = 240
+		cost = 35
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1100 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
+			army_experience = 10
+		}
+		ai_will_do = { factor = 25 }
+	}
+
+	# BRC 1945.3 Aung San Antifascist Defection Mission
+	DHGE_v470_brc_aung_san_defection_mission = {
+		icon = GFX_decision_generic_nationalism
+		allowed = { original_tag = BRC }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 45
+		fire_only_once = yes
+		activation = {
+			original_tag = BRC
+			is_subject_of = JAP
+			NOT = { has_country_flag = DHGE_v470_aung_san_resolved }
+			OR = {
+				date > 1945.2.15
+				AND = {
+					date > 1944.6.1
+					640 = {
+						NOT = { is_controlled_by = BRC }
+						NOT = { is_controlled_by = JAP }
+					}
+				}
+			}
+		}
+		available = {
+			has_country_flag = DHGE_v470_aung_san_resolved
+		}
+		complete_effect = {
+			add_political_power = 25
+		}
+		timeout_effect = {
+			country_event = { id = DHGE_v470_puppet.1 days = 1 }
+		}
+	}
+}
