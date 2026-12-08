@@ -1,0 +1,390 @@
+# Darkest Hour: Shattered Dawn (v4.5.0 Sprint 3E) — Event-Driven Major Base MTTH Dispatcher
+# Replaces remaining 22 MTTH polling triggers across 8 promoted major event files (bringing base MTTH to 0/72):
+#   on_monthly: ENG.11, USA_Air_Force.9, USA_Operation_Husky.0 (3 slow events >= 30d MTTH)
+#   on_weekly:  UN_War_Exhaustion.2, CHI_Economy.10, ENG.12/13/16/17, FRA_Government_Collapse.1,
+#               GER_Heer.2, GER_Unternehmen_Barbarossa.4, ITA_Flavour_Events.1, JAP (5) + JAP_Panay_Incident.1 (USA), USA (3)
+
+on_actions = {
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { original_tag = ENG }
+				# ENG.11
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_ENG_11 }
+						original_tag = ENG
+						has_government = democratic
+						has_war_with = GER
+						GER = {
+							has_government = fascist
+						}
+					}
+					random = {
+						chance = 30
+						set_global_flag = DHGE_mtth_fired_ENG_11
+						news_event = { id = ENG.11 }
+					}
+				}
+			}
+			if = {
+				limit = { original_tag = USA }
+				# USA_Air_Force.9
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_USA_Air_Force_9 }
+						original_tag = USA
+						has_war = yes
+						NOT = {
+							has_global_flag = earhart_disappeared
+						}
+					}
+					set_global_flag = DHGE_mtth_fired_USA_Air_Force_9
+					country_event = { id = USA_Air_Force.9 }
+				}
+			}
+			if = {
+				limit = { has_global_flag = Operation_Torch_Successful }
+				# USA_Operation_Husky.0
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_USA_Operation_Husky_0 }
+						has_global_flag = Operation_Torch_Successful
+						is_faction_leader = yes
+						has_war_with = GER
+						has_war_with = ITA
+						country_exists = FFL
+						OR = {
+							tag = USA
+							tag = ENG
+							tag = FFL
+						}
+						USA = {
+							is_in_faction_with = ENG
+						}
+						FFL = {
+							is_in_faction_with = ENG
+						}
+					}
+					random = {
+						chance = 33
+						set_global_flag = DHGE_mtth_fired_USA_Operation_Husky_0
+						country_event = { id = USA_Operation_Husky.0 }
+					}
+				}
+			}
+		}
+	}
+	on_weekly = {
+		effect = {
+			if = {
+				limit = { has_country_flag = War_Exhaustion_The_Ticking_Clock }
+				# UN_War_Exhaustion.2
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_mtth_cd_UN_War_Exhaustion_2 }
+						Is_In_World_War_3 = yes
+						Is_World_War_3_Bloc_Leader = yes
+						check_expr = { value = the_clock_ticks_on_value less_than = 3 }
+						OR = {
+							AND = {
+								check_expr = { value = the_clock_ticks_on_value less_than = 1 }
+								set_temp_variable = { war_exhaustion_check = 25 }
+								war_exhaustion_greater_than = yes
+							}
+							AND = {
+								check_expr = { value = the_clock_ticks_on_value less_than = 2 }
+								set_temp_variable = { war_exhaustion_check = 50 }
+								war_exhaustion_greater_than = yes
+							}
+							AND = {
+								check_expr = { value = the_clock_ticks_on_value less_than = 3 }
+								set_temp_variable = { war_exhaustion_check = 75 }
+								war_exhaustion_greater_than = yes
+							}
+						}
+						NOT = { has_country_flag = War_Exhaustion_Times_Up }
+						set_temp_variable = { war_exhaustion_check = 100 }
+						war_exhaustion_less_than = yes
+						has_country_flag = War_Exhaustion_The_Ticking_Clock
+					}
+					set_country_flag = { flag = DHGE_mtth_cd_UN_War_Exhaustion_2 days = 14 value = 1 }
+					country_event = { id = UN_War_Exhaustion.2 }
+				}
+			}
+			if = {
+				limit = { tag = CHI }
+				# CHI_Economy.10
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_CHI_Economy_10 }
+						tag = CHI
+						date > 1936.1.1
+					}
+					set_global_flag = DHGE_mtth_fired_CHI_Economy_10
+					news_event = { id = CHI_Economy.10 }
+				}
+			}
+			if = {
+				limit = { original_tag = ENG }
+				# ENG.12
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_ENG_12 }
+						original_tag = ENG
+						has_government = democratic
+						has_damaged_buildings = yes
+						has_war_with = GER
+						FRA = {
+							has_capitulated = yes
+						}
+						NOT = {
+							has_global_flag = Overlord_Initiated
+						}
+					}
+					set_global_flag = DHGE_mtth_fired_ENG_12
+					news_event = { id = ENG.12 }
+				}
+				# ENG.13
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_ENG_13 }
+						original_tag = ENG
+						has_government = democratic
+						date > 1939.8.25
+						has_start_date < 1939.8.25
+					}
+					set_global_flag = DHGE_mtth_fired_ENG_13
+					news_event = { id = ENG.13 }
+				}
+				# ENG.16
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_ENG_16 }
+						original_tag = ENG
+						has_government = democratic
+						has_war_with = GER
+						GER = {
+							controls_state = 801
+						}
+						has_start_date < 1940.6.30
+					}
+					set_global_flag = DHGE_mtth_fired_ENG_16
+					news_event = { id = ENG.16 }
+				}
+				# ENG.17
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_ENG_17 }
+						original_tag = ENG
+						date > 1936.11.2
+						has_start_date < 1936.11.2
+					}
+					set_global_flag = DHGE_mtth_fired_ENG_17
+					news_event = { id = ENG.17 }
+				}
+			}
+			if = {
+				limit = { original_tag = FRA }
+				# FRA_Government_Collapse.1
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_mtth_cd_FRA_Government_Collapse_1 }
+						original_tag = FRA
+						has_idea = FRA_The_Third_Republic
+						set_temp_variable = { total_support_to_check = 0.4 }
+						has_less_parliament_total_support = yes
+						NOT = {
+							has_completed_focus = FRA_National_Union_Government
+							has_country_flag = FRA_Crisis
+						}
+					}
+					set_country_flag = { flag = DHGE_mtth_cd_FRA_Government_Collapse_1 days = 14 value = 1 }
+					country_event = { id = FRA_Government_Collapse.1 }
+				}
+			}
+			if = {
+				limit = { original_tag = GER }
+				# GER_Heer.2
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_GER_Heer_2 }
+						original_tag = GER
+						date > 1936.8.24
+						has_completed_focus = GER_Walk_in_the_Backyard
+						OR = {
+							has_idea = law_volunteer_only
+							has_idea = one_year_service
+						}
+					}
+					random = {
+						chance = 65
+						set_global_flag = DHGE_mtth_fired_GER_Heer_2
+						country_event = { id = GER_Heer.2 }
+					}
+				}
+				# GER_Unternehmen_Barbarossa.4
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_GER_Unternehmen_Barbarossa_4 }
+						set_temp_variable = { operation_id = 7 }
+						has_active_war_room_operation = yes
+						set_temp_variable = { operation_id = 7 }
+						set_temp_variable = { amount = 40 }
+						has_amount_of_war_room_operation_progress = yes
+					}
+					set_global_flag = DHGE_mtth_fired_GER_Unternehmen_Barbarossa_4
+					country_event = { id = GER_Unternehmen_Barbarossa.4 }
+				}
+			}
+			if = {
+				limit = { original_tag = ITA }
+				# ITA_Flavour_Events.1
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_ITA_Flavour_Events_1 }
+						original_tag = ITA
+						has_war_with = ENG
+						has_country_flag = ITA_Italo_Balbo_Appointed_Governor
+						has_country_flag = ITA_Renaming_to_Balbia
+						date > 1940.6.18
+						has_start_date < 1940.6.18
+					}
+					random = {
+						chance = 65
+						set_global_flag = DHGE_mtth_fired_ITA_Flavour_Events_1
+						country_event = { id = ITA_Flavour_Events.1 }
+					}
+				}
+			}
+			if = {
+				limit = { original_tag = JAP }
+				# JAP_Teijin_Incident.1
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_JAP_Teijin_Incident_1 }
+						original_tag = JAP
+						date > 1933.06.09
+						has_start_date < 1933.06.09
+					}
+					set_global_flag = DHGE_mtth_fired_JAP_Teijin_Incident_1
+					country_event = { id = JAP_Teijin_Incident.1 }
+				}
+				# JAP_Hirota_Cabinet.1
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_JAP_Hirota_Cabinet_1 }
+						original_tag = JAP
+						date > 1936.02.25
+						has_start_date < 1936.02.25
+					}
+					set_global_flag = DHGE_mtth_fired_JAP_Hirota_Cabinet_1
+					country_event = { id = JAP_Hirota_Cabinet.1 }
+				}
+				# JAP_Hirota_Cabinet.6
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_JAP_Hirota_Cabinet_6 }
+						tag = JAP
+						date > 1936.04.01
+					}
+					set_global_flag = DHGE_mtth_fired_JAP_Hirota_Cabinet_6
+					country_event = { id = JAP_Hirota_Cabinet.6 }
+				}
+				# JAP_Rivalries_of_War.1
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_mtth_cd_JAP_Rivalries_of_War_1 }
+						original_tag = JAP
+						has_country_flag = JAP_IJN_Domination
+						NOT = { has_country_flag = JAP_IJN_Domination_Limit }
+						NOT = { has_country_flag = JAP_Discontent }
+					}
+					set_country_flag = { flag = DHGE_mtth_cd_JAP_Rivalries_of_War_1 days = 14 value = 1 }
+					country_event = { id = JAP_Rivalries_of_War.1 }
+				}
+				# JAP_Rivalries_of_War.2
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_mtth_cd_JAP_Rivalries_of_War_2 }
+						original_tag = JAP
+						has_country_flag = JAP_IJA_Domination
+						NOT = { has_country_flag = JAP_IJA_Domination_Limit }
+						NOT = { has_country_flag = JAP_Discontent }
+					}
+					set_country_flag = { flag = DHGE_mtth_cd_JAP_Rivalries_of_War_2 days = 14 value = 1 }
+					country_event = { id = JAP_Rivalries_of_War.2 }
+				}
+			}
+			if = {
+				limit = { original_tag = USA }
+				# USA_Elections_1936.7
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_USA_Elections_1936_7 }
+						original_tag = USA
+						has_start_date < 1938.2.1
+						date > 1938.2.1
+					}
+					set_global_flag = DHGE_mtth_fired_USA_Elections_1936_7
+					country_event = { id = USA_Elections_1936.7 }
+				}
+				# USA.8
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_USA_8 }
+						original_tag = USA
+						has_defensive_war_with = JAP
+					}
+					random = {
+						chance = 65
+						set_global_flag = DHGE_mtth_fired_USA_8
+						news_event = { id = USA.8 }
+					}
+				}
+				# JAP_Panay_Incident.1
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_JAP_Panay_Incident_1 }
+						original_tag = USA
+						JAP = {
+							has_war_with = CHI
+						}
+						NOT = { has_war_with = JAP }
+						date > 1937.1.1
+						has_start_date < 1937.1.1
+						613 = {
+							OR = {
+								is_controlled_by = JAP
+								CONTROLLER = {
+									OR = {
+										is_subject_of = JAP
+										is_in_faction_with = JAP
+									}
+								}
+							}
+						}
+					}
+					random = {
+						chance = 33
+						set_global_flag = DHGE_mtth_fired_JAP_Panay_Incident_1
+						country_event = { id = JAP_Panay_Incident.1 }
+					}
+				}
+			}
+			if = {
+				limit = { has_country_flag = USA_Cash_and_Carry }
+				# USA_FDR_1936.7
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_mtth_fired_USA_FDR_1936_7 }
+						has_country_flag = USA_Cash_and_Carry
+						date > 1939.5.1
+					}
+					set_global_flag = DHGE_mtth_fired_USA_FDR_1936_7
+					country_event = { id = USA_FDR_1936.7 }
+				}
+			}
+		}
+	}
+}

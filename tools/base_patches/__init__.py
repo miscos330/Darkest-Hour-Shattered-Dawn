@@ -141,23 +141,16 @@ from .characters_loc import (
 from .germany_europe import (
     _patch_bormann_act2_available as _patch_bormann_act2_available,
     _verify_bormann_act2_available as _verify_bormann_act2_available,
-    _patch_anschluss_historical_peace as _patch_anschluss_historical_peace,
-    _verify_anschluss_historical_peace as _verify_anschluss_historical_peace,
     _AUS_CORE_STATES_1933 as _AUS_CORE_STATES_1933,
     _patch_v210_europe_and_act2_fixes as _patch_v210_europe_and_act2_fixes,
     _verify_v210_europe_and_act2_fixes as _verify_v210_europe_and_act2_fixes,
     _patch_v221_europe_barbarossa_and_greece as _patch_v221_europe_barbarossa_and_greece,
     _verify_v221_europe_barbarossa_and_greece as _verify_v221_europe_barbarossa_and_greece,
-    _patch_v302_ger_events_schleicher_weserubung_danube as _patch_v302_ger_events_schleicher_weserubung_danube,
-    _verify_v302_ger_events_schleicher_weserubung_danube as _verify_v302_ger_events_schleicher_weserubung_danube,
     _patch_v302_ger_ss_heavy_armor_company as _patch_v302_ger_ss_heavy_armor_company,
     _verify_v302_ger_ss_heavy_armor_company as _verify_v302_ger_ss_heavy_armor_company,
     V303_DEN_STRAITS_PAIRS as V303_DEN_STRAITS_PAIRS,
     _patch_v303_danish_straits_overlord_guard as _patch_v303_danish_straits_overlord_guard,
     _verify_v303_danish_straits_overlord_guard as _verify_v303_danish_straits_overlord_guard,
-    V303_GER_PBM_SLO_PAIRS as V303_GER_PBM_SLO_PAIRS,
-    _patch_v303_ger_pbm_slo_nonbelligerent_rules as _patch_v303_ger_pbm_slo_nonbelligerent_rules,
-    _verify_v303_ger_pbm_slo_nonbelligerent_rules as _verify_v303_ger_pbm_slo_nonbelligerent_rules,
 )
 from .allies_west import (
     _patch_scw_faction_lock as _patch_scw_faction_lock,
@@ -169,18 +162,6 @@ from .allies_west import (
     _verify_v220_colonial_events as _verify_v220_colonial_events,
     _patch_v302_vichy_case_anton_and_neutrality as _patch_v302_vichy_case_anton_and_neutrality,
     _verify_v302_vichy_case_anton_and_neutrality as _verify_v302_vichy_case_anton_and_neutrality,
-    _patch_v302_usa_trinity_test_site as _patch_v302_usa_trinity_test_site,
-    _verify_v302_usa_trinity_test_site as _verify_v302_usa_trinity_test_site,
-    V303_FRA_HUNK_2A_OLD as V303_FRA_HUNK_2A_OLD,
-    V303_FRA_HUNK_2A_NEW as V303_FRA_HUNK_2A_NEW,
-    V303_FRA_HUNK_2B_OLD as V303_FRA_HUNK_2B_OLD,
-    V303_FRA_HUNK_2B_NEW as V303_FRA_HUNK_2B_NEW,
-    V303_FRA_HUNK_2C_OLD as V303_FRA_HUNK_2C_OLD,
-    V303_FRA_HUNK_2C_NEW as V303_FRA_HUNK_2C_NEW,
-    V303_FRA_MORDACQ_OLD as V303_FRA_MORDACQ_OLD,
-    V303_FRA_MORDACQ_NEW as V303_FRA_MORDACQ_NEW,
-    _patch_v303_vichy_neutrality_and_mbf as _patch_v303_vichy_neutrality_and_mbf,
-    _verify_v303_vichy_neutrality_and_mbf as _verify_v303_vichy_neutrality_and_mbf,
     V303_GER_ANTON_OLD as V303_GER_ANTON_OLD,
     V303_GER_ANTON_NEW as V303_GER_ANTON_NEW,
     _patch_v303_fall_anton_mbf_neighbor as _patch_v303_fall_anton_mbf_neighbor,
@@ -196,9 +177,6 @@ from .soviet_med import (
     V241_SOV_AT_LOC_NEW as V241_SOV_AT_LOC_NEW,
     _patch_v241_sov_antitank_oob as _patch_v241_sov_antitank_oob,
     _verify_v241_sov_antitank_oob as _verify_v241_sov_antitank_oob,
-    V301_EGY_FLIP_MARKER as V301_EGY_FLIP_MARKER,
-    _patch_v301_egy_flip_guard as _patch_v301_egy_flip_guard,
-    _verify_v301_egy_flip_guard as _verify_v301_egy_flip_guard,
     _patch_v302_sov_events_and_nuke_test as _patch_v302_sov_events_and_nuke_test,
     _verify_v302_sov_events_and_nuke_test as _verify_v302_sov_events_and_nuke_test,
     _patch_v302_atrocity_5b_or_guard as _patch_v302_atrocity_5b_or_guard,
@@ -234,14 +212,6 @@ from .east_asia import (
     _verify_v302_sarawak_cn_unification as _verify_v302_sarawak_cn_unification,
     _patch_v302_jap_hakko_ichiu_ai_weight as _patch_v302_jap_hakko_ichiu_ai_weight,
     _verify_v302_jap_hakko_ichiu_ai_weight as _verify_v302_jap_hakko_ichiu_ai_weight,
-    V303_JAP_INDO2_OLD as V303_JAP_INDO2_OLD,
-    V303_JAP_INDO2_NEW as V303_JAP_INDO2_NEW,
-    _patch_v303_jap_indochina_vin_clean_peace as _patch_v303_jap_indochina_vin_clean_peace,
-    _verify_v303_jap_indochina_vin_clean_peace as _verify_v303_jap_indochina_vin_clean_peace,
-    V303_CHI_FUJ_OLD as V303_CHI_FUJ_OLD,
-    V303_CHI_FUJ_NEW as V303_CHI_FUJ_NEW,
-    _patch_v303_chi_fujian_isolation as _patch_v303_chi_fujian_isolation,
-    _verify_v303_chi_fujian_isolation as _verify_v303_chi_fujian_isolation,
 )
 from .v310_wave0 import (
     apply_v310_wave0_patches as apply_v310_wave0_patches,
@@ -297,7 +267,6 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_chief_executive_zh_loc(out_mod)
     total += _patch_bormann_act2_available(out_mod)
     total += _patch_sov_aircraft_crash_node(out_mod)
-    total += _patch_anschluss_historical_peace(out_mod)
     total += _patch_scw_faction_lock(out_mod)
     total += _patch_entity_missing_nodes(out_mod)
     total += _patch_spa_zh_ideas(out_mod)
@@ -321,26 +290,19 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v301_colonial_governors(out_mod)
     total += _patch_v301_ets_khotan_scope(out_mod)
     total += _patch_v301_spy_collab_ai(out_mod)
-    total += _patch_v301_egy_flip_guard(out_mod)
     total += _patch_v302_sov_events_and_nuke_test(out_mod)
     total += _patch_v302_atrocity_5b_or_guard(out_mod)
     total += _patch_v302_swi_presidents(out_mod)
     total += _patch_v302_missing_mosin_wav(out_mod)
     total += _patch_v302_men_assembly_date_guard(out_mod)
     total += _patch_v302_sarawak_cn_unification(out_mod)
-    total += _patch_v302_ger_events_schleicher_weserubung_danube(out_mod)
     total += _patch_v302_sov_decisions_persia_and_lit_claims(out_mod)
     total += _patch_v302_vichy_case_anton_and_neutrality(out_mod)
     total += _patch_v302_ger_ss_heavy_armor_company(out_mod)
-    total += _patch_v302_usa_trinity_test_site(out_mod)
     total += _patch_v302_jap_hakko_ichiu_ai_weight(out_mod)
     total += _patch_v303_danish_straits_overlord_guard(out_mod)
-    total += _patch_v303_vichy_neutrality_and_mbf(out_mod)
     total += _patch_v303_fall_anton_mbf_neighbor(out_mod)
-    total += _patch_v303_ger_pbm_slo_nonbelligerent_rules(out_mod)
     total += _patch_v303_ecu_pru_bilateral_war(out_mod)
-    total += _patch_v303_jap_indochina_vin_clean_peace(out_mod)
-    total += _patch_v303_chi_fujian_isolation(out_mod)
     total += _patch_v303_axis_sov_pol_and_ita_gre_timing(out_mod)
     total += _patch_v303_runtime_error_guards(out_mod)
     total += _patch_v303_duplicate_country_leader_role_guards(out_mod)
@@ -369,7 +331,6 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_chief_executive_zh_loc(out_mod))
     errs.extend(_verify_bormann_act2_available(out_mod))
     errs.extend(_verify_sov_aircraft_crash_node(out_mod))
-    errs.extend(_verify_anschluss_historical_peace(out_mod))
     errs.extend(_verify_scw_faction_lock(out_mod))
     errs.extend(_verify_entity_missing_nodes(out_mod))
     errs.extend(_verify_spa_zh_ideas(out_mod))
@@ -393,26 +354,19 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v301_colonial_governors(out_mod))
     errs.extend(_verify_v301_ets_khotan_scope(out_mod))
     errs.extend(_verify_v301_spy_collab_ai(out_mod))
-    errs.extend(_verify_v301_egy_flip_guard(out_mod))
     errs.extend(_verify_v302_sov_events_and_nuke_test(out_mod))
     errs.extend(_verify_v302_atrocity_5b_or_guard(out_mod))
     errs.extend(_verify_v302_swi_presidents(out_mod))
     errs.extend(_verify_v302_missing_mosin_wav(out_mod))
     errs.extend(_verify_v302_men_assembly_date_guard(out_mod))
     errs.extend(_verify_v302_sarawak_cn_unification(out_mod))
-    errs.extend(_verify_v302_ger_events_schleicher_weserubung_danube(out_mod))
     errs.extend(_verify_v302_sov_decisions_persia_and_lit_claims(out_mod))
     errs.extend(_verify_v302_vichy_case_anton_and_neutrality(out_mod))
     errs.extend(_verify_v302_ger_ss_heavy_armor_company(out_mod))
-    errs.extend(_verify_v302_usa_trinity_test_site(out_mod))
     errs.extend(_verify_v302_jap_hakko_ichiu_ai_weight(out_mod))
     errs.extend(_verify_v303_danish_straits_overlord_guard(out_mod))
-    errs.extend(_verify_v303_vichy_neutrality_and_mbf(out_mod))
     errs.extend(_verify_v303_fall_anton_mbf_neighbor(out_mod))
-    errs.extend(_verify_v303_ger_pbm_slo_nonbelligerent_rules(out_mod))
     errs.extend(_verify_v303_ecu_pru_bilateral_war(out_mod))
-    errs.extend(_verify_v303_jap_indochina_vin_clean_peace(out_mod))
-    errs.extend(_verify_v303_chi_fujian_isolation(out_mod))
     errs.extend(_verify_v303_axis_sov_pol_and_ita_gre_timing(out_mod))
     errs.extend(_verify_v303_runtime_error_guards(out_mod))
     errs.extend(_verify_v303_duplicate_country_leader_role_guards(out_mod))

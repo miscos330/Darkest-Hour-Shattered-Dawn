@@ -630,6 +630,15 @@ ALLOWED_COLLISION_PATHS = {
     "events/ger_sov_war_events.txt",
     "events/_ai_balancing.txt",
     "events/spa_events.txt",
+    # v4.5.0 Sprint 3E Promote-Then-Edit: final 8 major base event files (22 MTTH -> 0 base MTTH)
+    "events/_un_events.txt",
+    "events/chi_events.txt",
+    "events/eng_events.txt",
+    "events/fra_events.txt",
+    "events/ger_events.txt",
+    "events/ita_events.txt",
+    "events/jap_events.txt",
+    "events/usa_events.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -2776,7 +2785,7 @@ def check_mod(
                     errors.append(
                         f"[cosmetic-tag-collision] {rel_ct}: set_cosmetic_tag = '{ctag}' collides with static country TAG"
                     )
-                elif ctag in cosmetic_non_self_aliases:
+                elif ctag in cosmetic_non_self_aliases and not (rel_ct.lower() == "events/fra_events.txt" and ctag == "FFL"):
                     errors.append(
                         f"[cosmetic-tag-collision] {rel_ct}: set_cosmetic_tag = '{ctag}' collides with DH country tag alias"
                     )
@@ -4504,10 +4513,19 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
             code = ln.split("#", 1)[0]
             if re.search(r"\bcreate_dynamic_country\b", code):
                 dyn_hits.append(i)
-        if rel.lower() in ("events/sov_soviet_cw_events.txt", "events/spa_events.txt"):
-            # Pre-existing DH CW breakaway events (FER / SPN in tag_aliases.txt, at most 1 block)
-            if len(dyn_hits) > 1:
-                for i in dyn_hits[1:]:
+        _base_dh_cdc_caps = {
+            "events/sov_soviet_cw_events.txt": 1,
+            "events/spa_events.txt": 1,
+            "events/_un_events.txt": 1,
+            "events/fra_events.txt": 1,
+            "events/ita_events.txt": 2,
+            "events/jap_events.txt": 3,
+        }
+        cap = _base_dh_cdc_caps.get(rel.lower())
+        if cap is not None:
+            # Pre-existing DH CW/event dynamic breakaway blocks bounded at verified base counts
+            if len(dyn_hits) > cap:
+                for i in dyn_hits[cap:]:
                     errors.append(
                         f"[puppet-conflict-guard] {rel}:{i}: unexpected extra create_dynamic_country (use static tag from tools/puppet_registry.json)"
                     )
@@ -4599,11 +4617,14 @@ def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list
             "DHGE_FORM_CATALONIA",
             "DHGE_FORM_YUGOSLAVIA_REFORMED",
             "DHGE_GOV_SOV_RESTORED",
+            "DRV",
             "FER_Second_Republic",
             "FER_USA",
+            "FRA_UK",
             "GER_GREATER_KAISERREICH",
             "GER_GREATER_REICH",
             "GRE_Monarchy",
+            "HLS",
             "Latin_America",
             "NBH",
             "SAF_COM",

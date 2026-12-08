@@ -95,6 +95,10 @@
 | `economy_decisions` | decision_category | DH 原生财政经济决议分类（v2.3.0 Patch 23 幂等追加 `DHGE_postwar_debt_retirement_dec` 与 `DHGE_postwar_demob_dividend_dec`） | `common/decisions/_Money_decisions_decisions.txt:4` | 已启用（v2.3.0） |
 | `law_civilian_economy` / `law_early_mobilisation` | idea | DH 民用经济 / 早期动员法案（v2.3.0 Patch 23 战后复员红利决议前置与渐进动员追踪） | `common/ideas/_Economic_Policy.txt` | 已启用（v2.3.0） |
 | `incumbent_deputy_var` | variable | DH 原生在任副手/首相角色 ID 变量（v3.1.0 为 `mod/` 全部 105 名 `Deputy_Leader` 补齐 `OWNER = { set_variable / clear_variable = incumbent_deputy_var }` 与 `mark_focus_tree_layout_dirty = yes`） | `common/characters/HUN.txt:52`, `common/characters/SPA.txt:17` | 已启用（v3.1.0） |
+| `war_exhaustion_check` | temp_variable | DH 三战疲惫度阈值临时参数（v4.5.0 Sprint 3E `UN_War_Exhaustion.2` 事件驱动分发复用） | `events/_UN_events.txt`, `common/on_actions/DHGE_v450_major_mtth_on_actions.txt` | 已启用（v4.5.0） |
+| `total_support_to_check` | temp_variable | DH 法国议会支持度阈值临时参数（v4.5.0 Sprint 3E `FRA_Government_Collapse.1` 事件驱动分发复用） | `events/FRA_events.txt`, `common/on_actions/DHGE_v450_major_mtth_on_actions.txt` | 已启用（v4.5.0） |
+| `operation_id` | temp_variable | DH 作战室行动 ID 临时参数（v4.5.0 Sprint 3E `GER_Unternehmen_Barbarossa.4` 事件驱动分发复用） | `events/GER_events.txt`, `common/on_actions/DHGE_v450_major_mtth_on_actions.txt` | 已启用（v4.5.0） |
+| `amount` | temp_variable | DH 作战室行动进度阈值临时参数（v4.5.0 Sprint 3E `GER_Unternehmen_Barbarossa.4` 事件驱动分发复用） | `events/GER_events.txt`, `common/on_actions/DHGE_v450_major_mtth_on_actions.txt` | 已启用（v4.5.0） |
 
 ## 已登记的 `dh_base_patch_specs.py` v2.3.0 幂等底层补丁
 

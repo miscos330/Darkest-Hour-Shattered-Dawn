@@ -7548,7 +7548,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertNotIn("date < ", puppets)
         p81 = (repo / "tools/base_patches/v401_fixes.py").read_text(encoding="utf-8")
         self.assertNotIn("date > 1941.10.1\n", p81)
-        self.assertIn("NOT = { 448 = { is_controlled_by_ROOT_or_ally = yes } }", p81)
+        ita_ev = (repo / "mod/events/ITA_events.txt").read_text(encoding="utf-8")
+        self.assertIn("[v4.3.1 Patch 82b]", ita_ev)
         med = (repo / "mod/common/ai_strategy/DHGE_ai_theaters_med_africa.txt").read_text(encoding="utf-8")
         self.assertNotIn("date > 1941.3.1", med)
         self.assertIn("NOT = { 446 = { is_controlled_by_ROOT_or_ally = yes } }", med)
@@ -7580,9 +7581,9 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         ):
             self.assertIn(key, dec)
 
-        # Denmark vassal patch in germany_europe.py
-        ge = (repo / "tools/base_patches/germany_europe.py").read_text(encoding="utf-8")
-        self.assertIn("DHGE_DEN_VASSALIZED", ge)
+        # Denmark vassal patch promoted into mod/events/GER_events.txt in v4.5.0 Sprint 3E
+        ger_ev = (repo / "mod/events/GER_events.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_DEN_VASSALIZED", ger_ev)
 
         # AOI restraint covers AOI + ENG counteroffensive
         med = (repo / "mod/common/ai_strategy/DHGE_ai_theaters_med_africa.txt").read_text(encoding="utf-8")
@@ -7630,8 +7631,17 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
                     ln for ln in txt.splitlines()
                     if _re.search(r"\bcreate_dynamic_country\b", ln.split("#", 1)[0])
                 ]
-                if rel in ("events/SOV_Soviet_CW_events.txt", "events/SPA_events.txt"):
-                    self.assertLessEqual(len(hits), 1, f"Extra dynamic tag in {rel}")
+                _cdc_caps = {
+                    "events/SOV_Soviet_CW_events.txt": 1,
+                    "events/SPA_events.txt": 1,
+                    "events/_UN_events.txt": 1,
+                    "events/FRA_events.txt": 1,
+                    "events/ITA_events.txt": 2,
+                    "events/JAP_events.txt": 3,
+                }
+                cap = _cdc_caps.get(rel)
+                if cap is not None:
+                    self.assertLessEqual(len(hits), cap, f"Extra dynamic tag in {rel}")
                 else:
                     self.assertEqual(hits, [], f"Dynamic tag left in {rel}")
 
@@ -8144,9 +8154,10 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("cap=7", eff_403)
         self.assertNotIn("[RND.Capital.GetName]", eff_403)
 
-        # 3. Patch 82b / 82c guards
-        self.assertIn("[v4.3.1 Patch 82b]", _vf._P82_V431_MARKER)
-        self.assertIn("[v4.3.1 Patch 82c]", _vf._P82_CASSIBILE_MARKER)
+        # 3. Patch 82b / 82c guards (promoted into mod/events/ITA_events.txt in v4.5.0 Sprint 3E)
+        ita_ev = (mod / "events/ITA_events.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("[v4.3.1 Patch 82b]", ita_ev)
+        self.assertIn("[v4.3.1 Patch 82c]", ita_ev)
 
     def test_v440_combat_support_manpower_and_batch_c3(self):
         import re as _re
@@ -9250,6 +9261,83 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertEqual(sc_live["max_score"], 100)
             self.assertGreater(sc_live["score"], 0)
             self.assertLessEqual(sc_live["score"], 100)
+
+    def test_v450_sprint3e_zero_base_mtth(self):
+        import re as _re
+        import sys as _sys
+        from pathlib import Path as _Path
+
+        tools_dir = _Path(__file__).resolve().parent
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        import check_mod as _cm
+        import base_patches as _bp
+
+        repo = tools_dir.parent
+        mod = repo / "mod"
+        sa_ev = repo / "release_standalone/ShatteredDawn/events"
+
+        promoted_8 = (
+            "_UN_events.txt",
+            "CHI_events.txt",
+            "ENG_events.txt",
+            "FRA_events.txt",
+            "GER_events.txt",
+            "ITA_events.txt",
+            "JAP_events.txt",
+            "USA_events.txt",
+        )
+        for fn in promoted_8:
+            fp = mod / "events" / fn
+            self.assertTrue(fp.is_file(), f"Missing promoted {fn}")
+            raw = fp.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"BOM in {fn}")
+            nc = "\n".join(ln.split("#", 1)[0] for ln in raw.decode("utf-8").splitlines())
+            self.assertNotIn("mean_time_to_happen", nc, f"Leftover MTTH in {fn}")
+
+        # Zero MTTH across ALL non-overridden standalone events as well
+        if sa_ev.is_dir():
+            mod_ev_names = {p.name.lower() for p in (mod / "events").glob("*.txt")}
+            for sp in sorted(sa_ev.glob("*.txt")):
+                if sp.name.lower() not in mod_ev_names:
+                    s_nc = "\n".join(
+                        ln.split("#", 1)[0]
+                        for ln in sp.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+                    )
+                    self.assertNotIn("mean_time_to_happen", s_nc, f"Non-overridden SA MTTH in {sp.name}")
+
+        oa_txt = (mod / "common/on_actions/DHGE_v450_major_mtth_on_actions.txt").read_text(encoding="utf-8")
+        ev_calls = _re.findall(r"(country_event|news_event)\s*=\s*\{\s*id\s*=\s*([^\s}]+)", oa_txt)
+        self.assertEqual(len(ev_calls), 22)
+        self.assertEqual(len({eid for _, eid in ev_calls}), 22)
+        self.assertEqual(sum(1 for kind, _ in ev_calls if kind == "news_event"), 7)
+        self.assertEqual(sum(1 for kind, _ in ev_calls if kind == "country_event"), 15)
+
+        # JAP_Panay_Incident.1 triggers for USA, never under JAP
+        usa_sec = oa_txt.split("limit = { original_tag = USA }", 1)[1].split("limit = { has_country_flag = USA_Cash_and_Carry }", 1)[0]
+        self.assertIn("id = JAP_Panay_Incident.1", usa_sec)
+
+        ger_txt = (mod / "events/GER_events.txt").read_text(encoding="utf-8")
+        ger_nc = "\n".join(ln.split("#", 1)[0] for ln in ger_txt.splitlines())
+        self.assertNotIn("create_import", ger_nc)
+        self.assertIn("has_idea = GER_Kurt_von_Schleicher_Deputy", ger_txt.split("\n\tid = GER_Reichskanzler_Hitler.5", 1)[1].split("\n}", 1)[0])
+
+        un_txt = (mod / "events/_UN_events.txt").read_text(encoding="utf-8")
+        self.assertNotIn("party_popularity@fascism", un_txt)
+
+        usa_txt = (mod / "events/USA_events.txt").read_text(encoding="utf-8")
+        for adv_id in ("USA_John_Nance_Garner_Deputy", "USA_Charles_L_McNary_Deputy"):
+            self.assertIn(f"has_idea = {adv_id}", usa_txt)
+        self.assertEqual(_cm.check_advisor_slot_and_deactivate_guard(mod), [])
+
+        for retired in (
+            "_patch_v303_chi_fujian_isolation",
+            "_patch_v303_jap_indochina_vin_clean_peace",
+            "_patch_anschluss_historical_peace",
+            "_patch_v302_usa_trinity_test_site",
+            "_patch_v301_egy_flip_guard",
+        ):
+            self.assertFalse(hasattr(_bp, retired), f"{retired} still in base_patches.__init__")
 
 
 if __name__ == "__main__":
