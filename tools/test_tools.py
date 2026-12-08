@@ -5653,7 +5653,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 13424)
+        self.assertEqual(non_ger_focuses, 13700)
 
         # Version parity 2.9.0
         self.assertEqual(bsr.VERSION, "4.6.0")
@@ -5934,7 +5934,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 13424)
+        self.assertEqual(non_ger_total, 13700)
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -8560,8 +8560,11 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("DHGE_Carrier_Strike", tf)
         self.assertIn("DHGE_carrier_strike_fleet", fl)
         nb = (mod / "common/ai_strategy/DHGE_v440_neutral_border_focus.txt").read_text(encoding="utf-8")
-        for tag in ("SPA", "SPR", "D01", "VIC", "SAU", "PER", "ARG", "CHL"):
+        # SPR & VIC removed in v4.7.0-s3b (v460_live P0-2a: non-existent static tags in DH caused 1,816 error.log lines)
+        for tag in ("SPA", "D01", "SAU", "PER", "ARG", "CHL"):
             self.assertIn(f"tag = {tag}", nb)
+        self.assertNotIn("tag = VIC", nb)
+        self.assertNotIn("tag = SPR", nb)
 
         # 3. Eight Cold War / fiscal broken wires fixed
         for p in mod.rglob("*.txt"):
@@ -10150,6 +10153,158 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         cn_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", cn_s2.read_text(encoding="utf-8-sig"), _re.M)
         self.assertEqual(len(en_keys), 153)
         self.assertEqual(en_keys, cn_keys)
+
+    def test_v470_sprint3_puppets_and_quotas(self) -> None:
+        import re as _re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Dedicated puppet focus trees + 4 regional RK allow_branch submodules (276 nodes total)
+        expected = {
+            "DHGE_vic_focus.txt": 64,
+            "DHGE_mbf_focus.txt": 40,
+            "DHGE_ahd_focus.txt": 48,
+            "DHGE_phc_brc_focus.txt": 64,
+            "DHGE_rk_regional_submodules.txt": 60,
+        }
+        tot = 0
+        for fn, cnt in expected.items():
+            txt = _re.sub(r"#[^\n]*", "", (mod / "common/national_focus" / fn).read_text(encoding="utf-8"))
+            found = len(_re.findall(r"^\s*(?:focus|shared_focus)\s*=\s*\{", txt, _re.M))
+            self.assertEqual(found, cnt, f"Unexpected node count in {fn}: {found}")
+            self.assertNotIn(">=", txt)
+            self.assertNotIn("<=", txt)
+            tot += found
+        self.assertEqual(tot, 276)
+
+        rk_main = (mod / "common/national_focus/DHGE_commissariat_focus.txt").read_text(encoding="utf-8")
+        for sf in ("DHGE_RKSUB_EAST_root", "DHGE_RKSUB_WEST_root", "DHGE_RKSUB_MED_root", "DHGE_RKSUB_ATL_root"):
+            self.assertIn(f"shared_focus = {sf}", rk_main)
+
+        rk_sub = (mod / "common/national_focus/DHGE_rk_regional_submodules.txt").read_text(encoding="utf-8")
+        self.assertEqual(rk_sub.count("allow_branch = {"), 4)
+
+        # 2. Ideas (18), shared overlord quotas + WJW polish + BRC 1945.3 Aung San mission, 16 events (0 MTTH)
+        ideas = (mod / "common/ideas/DHGE_v470_puppet_ideas.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^\t\tDHGE_v470_[A-Za-z0-9_]+\s*=\s*\{", ideas, _re.M)), 18)
+
+        dec = _re.sub(r"#[^\n]*", "", (mod / "common/decisions/DHGE_v470_overlord_quota_decisions.txt").read_text(encoding="utf-8"))
+        for did in (
+            "DHGE_v470_quota_resource_tithe =",
+            "DHGE_v470_quota_machinery_levy =",
+            "DHGE_v470_quota_auxiliary_garrison =",
+            "DHGE_v470_quota_autonomy_concession =",
+            "DHGE_v470_wjw_currency_stabilize =",
+            "DHGE_v470_wjw_jiangnan_arsenal =",
+            "DHGE_v470_brc_aung_san_defection_mission =",
+        ):
+            self.assertIn(did, dec)
+
+        ev = _re.sub(r"#[^\n]*", "", (mod / "events/DHGE_v470_puppet_events.txt").read_text(encoding="utf-8"))
+        self.assertEqual(len(_re.findall(r"^country_event\s*=\s*\{", ev, _re.M)), 16)
+        self.assertEqual(len(_re.findall(r"\bis_triggered_only = yes\b", ev)), 16)
+        self.assertNotIn("mean_time_to_happen", ev)
+        self.assertIn("DHGE_v470_brc_defected_1945", ev)
+
+        # 3. BOM & 652 1:1 EN/CN keys
+        en_s3 = mod / "localisation/english/DHGE_v470_sprint3_l_english.yml"
+        cn_s3 = mod / "localisation/simp_chinese/DHGE_v470_sprint3_l_simp_chinese.yml"
+        self.assertTrue(en_s3.read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_s3.read_bytes().startswith(b"\xef\xbb\xbf"))
+        en_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", en_s3.read_text(encoding="utf-8-sig"), _re.M)
+        cn_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", cn_s3.read_text(encoding="utf-8-sig"), _re.M)
+        self.assertEqual(len(en_keys), 654)
+        self.assertEqual(en_keys, cn_keys)
+
+    def test_v470_sprint3b_v460_live_fixes_and_guards(self) -> None:
+        import sys as _sys
+        import tempfile as _tempfile
+
+        tools_dir = Path(__file__).resolve().parent
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        import check_mod as _cm
+        import parse_live_telemetry as _plt
+
+        repo = tools_dir.parent
+        mod = repo / "mod"
+
+        # 1. Real mod passes all 6 new v460_live regression guards with 0 errors
+        g_errs = _cm.check_v460_live_regression_guards(mod, game_dir=_cm.DEFAULT_GAME_DIR)
+        self.assertEqual(g_errs, [], f"Regression guards failed: {g_errs}")
+
+        pop = (mod / "interface/popupwindow.gui").read_text(encoding="utf-8")
+        self.assertIn('name = "facility_captured_popup_window"', pop)
+        self.assertIn('name = "project_research_completed"', pop)
+        self.assertIn('spriteType = "GFX_agency_popup_bg"', pop.split('name = "paper_background"', 1)[1][:220])
+
+        # 2. P0/P1/P2/P3 live-run spot assertions
+        asia_oa = (mod / "common/on_actions/DHGE_v301_asia_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("has_resistance = yes\n\t\t\t\t\t\t\t\t\t\t\tOR = { is_core_of = CHI is_core_of = N4A is_core_of = PRC }", asia_oa)
+        bw = (mod / "events/DHGE_v460_branch_warlords_events.txt").read_text(encoding="utf-8")
+        self.assertIn("add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 600 producer = NWB }", bw)
+        self.assertIn("add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 550 producer = HCP }", bw)
+        swl = (mod / "events/DHGE_v460_six_warlords_events.txt").read_text(encoding="utf-8")
+        self.assertEqual(swl.count("DHGE_V460_SWL id="), 48)
+        se_eff = (mod / "common/scripted_effects/DHGE_v380_superevents_effects.txt").read_text(encoding="utf-8")
+        self.assertNotIn('DHGE_se_id = 87 } } scoped_sound_effect = "EVENTSOUND_Roosevelts_Death"', se_eff)
+        ap_oa = (mod / "common/on_actions/DHGE_v403_axis_puppets_on_actions.txt").read_text(encoding="utf-8")
+        self.assertGreaterEqual(ap_oa.count("original_tag = SPA"), 3)
+        self.assertIn("OR = { is_historical_focus_on = no date > 1940.1.1 }", asia_oa)
+
+        # 3. Synthetic negative test confirming each of the 6 guards catches bad input
+        with _tempfile.TemporaryDirectory() as tmp:
+            tmod = Path(tmp)
+            (tmod / "interface").mkdir(parents=True)
+            (tmod / "common/decisions").mkdir(parents=True)
+            (tmod / "common/special_projects/projects").mkdir(parents=True)
+            (tmod / "common/military_industrial_organization/organizations").mkdir(parents=True)
+            (tmod / "events").mkdir(parents=True)
+            (tmod / "interface/popupwindow.gui").write_text('guiTypes = { containerWindowType = { name = "only_one" } }\n', encoding="utf-8")
+            (tmod / "interface/DHGE_bad.gui").write_text(
+                'guiTypes = {\n'
+                '  containerWindowType = {\n'
+                '    name = "w"\n'
+                '    instantTextBoxType = { name = "t" iconType = { name = "bad_nest" } }\n'
+                '    iconType = { name = "i" size = { width = 10 height = 10 } }\n'
+                '    buttonType = { name = "b" size = { width = 20 height = 20 } }\n'
+                '  }\n'
+                '}\n',
+                encoding="utf-8",
+            )
+            (tmod / "common/decisions/bad.txt").write_text("cat = { d = { available = { political_power > 20 } } }\n", encoding="utf-8")
+            (tmod / "events/bad.txt").write_text("country_event = {\n a\n d\n d\n e\n q\n p\n}\n", encoding="utf-8")
+            (tmod / "common/special_projects/projects/bad.txt").write_text(
+                "sp_x = { resource_cost = { resources = { oil = 2 } } ai_will_do = { modifier = { FROM = { is_major = yes } } } }\n",
+                encoding="utf-8",
+            )
+            (tmod / "common/military_industrial_organization/organizations/bad.txt").write_text(
+                "m = { trait = { equipment_bonus = { limit_to_equipment_type = { submarine } } } }\n",
+                encoding="utf-8",
+            )
+            bad_errs = "\n".join(_cm.check_v460_live_regression_guards(tmod, game_dir=None))
+            for tag in (
+                "[gui-vanilla-window-guard]",
+                "illegally nested inside",
+                "iconType does not support",
+                "buttonType size must use",
+                "[bare-political-power-guard]",
+                "[char-split-effect-guard]",
+                "oil is illegal",
+                "use ROOT = { ... }",
+                "[mio-limit-placement-guard]",
+            ):
+                self.assertIn(tag, bad_errs)
+
+        # 4. Scorecard marks future unmet windowed milestones as NOT_REACHED on partial runs (v460_live P3)
+        v460_dir = repo / "tests/runs/v460_live"
+        if v460_dir.is_dir():
+            sc460 = _plt.compute_scorecard(v460_dir)
+            by_title = {m["title"]: m["status"] for m in sc460["milestones"]}
+            self.assertEqual(by_title.get("Operation Barbarossa Declared (GER -> SOV, 1941-1942)"), "NOT_REACHED")
+            self.assertEqual(by_title.get("Pacific War Outbreak (JAP -> USA or ENG, 1941-1942)"), "NOT_REACHED")
+            self.assertEqual(by_title.get("Fall of France (FRA Capitulates in 1940-1941)"), "NOT_REACHED")
 
 
 if __name__ == "__main__":

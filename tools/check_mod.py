@@ -4101,6 +4101,7 @@ def check_mod(
     errors.extend(check_sgui_hygiene_guard(mod_dir))
     errors.extend(check_cjk_font_glyph_guard(mod_dir, dh_dir=dh_dir))
     errors.extend(check_replace_path_and_patch_verifier_guard(mod_dir))
+    errors.extend(check_v460_live_regression_guards(mod_dir, game_dir=game_dir))
 
     return {
         "ok": len(errors) == 0,
@@ -5756,6 +5757,153 @@ def check_replace_path_and_patch_verifier_guard(
                 errors.append(
                     f"[replace-path-patch-verifier] tools/base_patches/__init__.py: '{ac}' lacks matching '{expected_vc}'"
                 )
+    return errors
+
+
+def check_v460_live_regression_guards(mod_dir: Path, game_dir: Path | None = None) -> list[str]:
+    """6 static guards added after v460_live (CTD + 2,227 mod_script_error closure):
+    1. [gui-vanilla-window-guard] popupwindow.gui critical windows + full diff vs vanilla 1.20.
+    2. [gui-widget-syntax-guard] DHGE_*.gui illegal widget nesting, iconType size=, buttonType width/height.
+    3. [bare-political-power-guard] forbid bare 'political_power >/<' (must be has_political_power).
+    4. [char-split-effect-guard] forbid >=6 consecutive single-letter non-brace lines in events/decisions.
+    5. [sp-oil-and-scope-guard] forbid 'oil =' in SP resource_cost and 'FROM = {' in SP ai_will_do.
+    6. [mio-limit-placement-guard] forbid 'limit_to_equipment_type' inside MIO equipment_bonus blocks.
+    """
+    errors: list[str] = []
+    wpat = re.compile(r'\b(?:containerWindowType|windowType)\s*=\s*\{\s*(?:#[^\n]*\n\s*)*name\s*=\s*"([^"]+)"')
+
+    # 1. popupwindow.gui required vanilla 1.20.1 windows (CTD prevention)
+    mpop = mod_dir / "interface" / "popupwindow.gui"
+    if mpop.is_file():
+        mtxt = mpop.read_text(encoding="utf-8", errors="replace")
+        mn = set(wpat.findall(mtxt))
+        required = {
+            "facility_captured_popup_window",
+            "project_research_completed",
+            "research_finished_popup_window",
+            "confirmation_popup_window",
+        }
+        if game_dir is not None:
+            vpop = game_dir / "interface" / "popupwindow.gui"
+            if vpop.is_file():
+                required |= set(wpat.findall(vpop.read_text(encoding="utf-8", errors="replace")))
+        missing_w = sorted(required - mn)
+        if missing_w:
+            errors.append(
+                f"[gui-vanilla-window-guard] interface/popupwindow.gui: missing required vanilla window(s): {', '.join(missing_w)}"
+            )
+
+    # 2. DHGE_*.gui widget syntax & nesting (handles both single-line and multi-line widgets)
+    leaf_widgets = {"instantTextBoxType", "instantTextboxType", "buttonType", "background", "iconType"}
+    iface = mod_dir / "interface"
+    if iface.is_dir():
+        for gp in sorted(iface.glob("DHGE_*.gui")):
+            rel = gp.relative_to(mod_dir).as_posix()
+            stack: list[str] = []
+            for i, raw in enumerate(gp.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                s = re.sub(r'"[^"]*"', '""', raw.split("#", 1)[0])
+                for m in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\{|\{|\}", s):
+                    tok = m.group(0)
+                    if tok == "}":
+                        if stack:
+                            stack.pop()
+                    elif tok == "{":
+                        stack.append("sub")
+                    else:
+                        kw = m.group(1)
+                        parent = stack[-1] if stack else ""
+                        if kw in ("iconType", "containerWindowType") and parent in leaf_widgets:
+                            errors.append(
+                                f"[gui-widget-syntax-guard] {rel}:{i}: '{kw}' illegally nested inside '{parent}'"
+                            )
+                        if kw == "size" and parent == "iconType":
+                            errors.append(
+                                f"[gui-widget-syntax-guard] {rel}:{i}: iconType does not support 'size =' (use scale or containerWindowType)"
+                            )
+                        if kw == "size" and parent == "buttonType":
+                            rest = s[m.end():]
+                            end_b = rest.find("}")
+                            inner_s = rest[:end_b] if end_b != -1 else rest
+                            if re.search(r"\b(?:width|height)\b", inner_s):
+                                errors.append(
+                                    f"[gui-widget-syntax-guard] {rel}:{i}: buttonType size must use 'x / y', not 'width / height'"
+                                )
+                        stack.append(kw)
+                if len(stack) >= 2 and stack[-1] == "size" and stack[-2] == "buttonType":
+                    if re.search(r"\b(?:width|height)\s*=", s):
+                        errors.append(
+                            f"[gui-widget-syntax-guard] {rel}:{i}: buttonType size must use 'x / y', not 'width / height'"
+                        )
+
+    # 3. Bare political_power >/<
+    bpat = re.compile(r"(?<![A-Za-z0-9_])political_power\s*[<>]")
+    for sub in ("common/decisions", "common/national_focus", "common/on_actions", "common/scripted_triggers", "common/special_projects", "events"):
+        d = mod_dir / sub
+        if not d.is_dir():
+            continue
+        for p in sorted(d.rglob("*.txt")):
+            rel = p.relative_to(mod_dir).as_posix()
+            for i, ln in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                nc = ln.split("#", 1)[0]
+                if bpat.search(nc):
+                    errors.append(f"[bare-political-power-guard] {rel}:{i}: use 'has_political_power' instead of bare 'political_power'")
+
+    # 4. Char-split effect lines (>= 6 consecutive single-letter non-brace lines)
+    for sub in ("events", "common/decisions"):
+        d = mod_dir / sub
+        if not d.is_dir():
+            continue
+        for p in sorted(d.glob("*.txt")):
+            run = 0
+            for i, ln in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                st = ln.split("#", 1)[0].strip()
+                if len(st) == 1 and st.isalpha():
+                    run += 1
+                    if run == 6:
+                        errors.append(
+                            f"[char-split-effect-guard] {p.relative_to(mod_dir).as_posix()}:{i-5}: single-character split lines detected"
+                        )
+                else:
+                    run = 0
+
+    # 5. Special projects: forbid oil in resource_cost and FROM={ in ai_will_do
+    sp_dir = mod_dir / "common" / "special_projects" / "projects"
+    if sp_dir.is_dir():
+        for sp in sorted(sp_dir.glob("*.txt")):
+            rel = sp.relative_to(mod_dir).as_posix()
+            txt = re.sub(r"#[^\n]*", "", sp.read_text(encoding="utf-8", errors="replace"))
+            for key, pat, msg in (
+                ("resource_cost", r"\boil\s*=", "oil is illegal in special project resource_cost"),
+                ("ai_will_do", r"\bFROM\s*=\s*\{", "use ROOT = { ... } for country scope inside SP ai_will_do"),
+            ):
+                for m in re.finditer(rf"\b{key}\s*=\s*\{{", txt):
+                    st = m.end(); depth = 1; j = st
+                    while j < len(txt) and depth > 0:
+                        if txt[j] == "{": depth += 1
+                        elif txt[j] == "}": depth -= 1
+                        j += 1
+                    if re.search(pat, txt[st:j-1]):
+                        errors.append(f"[sp-oil-and-scope-guard] {rel}: {msg}")
+                        break
+
+    # 6. MIO limit_to_equipment_type inside equipment_bonus
+    mio_dir = mod_dir / "common" / "military_industrial_organization" / "organizations"
+    if mio_dir.is_dir():
+        for mp in sorted(mio_dir.glob("*.txt")):
+            rel = mp.relative_to(mod_dir).as_posix()
+            txt = re.sub(r"#[^\n]*", "", mp.read_text(encoding="utf-8", errors="replace"))
+            for m in re.finditer(r"\bequipment_bonus\s*=\s*\{", txt):
+                st = m.end(); depth = 1; j = st
+                while j < len(txt) and depth > 0:
+                    if txt[j] == "{": depth += 1
+                    elif txt[j] == "}": depth -= 1
+                    j += 1
+                if re.search(r"\blimit_to_equipment_type\s*=", txt[st:j-1]):
+                    errors.append(
+                        f"[mio-limit-placement-guard] {rel}: 'limit_to_equipment_type' must sit on trait block, not inside equipment_bonus"
+                    )
+                    break
+
     return errors
 
 

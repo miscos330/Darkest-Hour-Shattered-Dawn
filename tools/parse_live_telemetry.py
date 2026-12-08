@@ -749,6 +749,17 @@ def compute_scorecard(run_dir: Path, milestones_path: Path | None = None) -> dic
             else:
                 detail = f"{dpm:.2f} d/min < {ms.get('partial_d_per_min', ms['target_d_per_min'])}"
 
+        # Consistent NOT_REACHED verdict for unmet windowed milestones when run stopped before window_end
+        if (
+            status == "FAIL"
+            and last_iso
+            and mtype in ("war_pair", "capitulation", "capitulation_any", "war_or_cap", "war_count", "war_pair_any_target")
+            and ms.get("window_end")
+            and last_iso < str(ms["window_end"])
+        ):
+            status = "NOT_REACHED"
+            detail = f"run ended {last_iso} before {ms['window_end']} ({detail})"
+
         total_earned += earned
         results.append(
             {
