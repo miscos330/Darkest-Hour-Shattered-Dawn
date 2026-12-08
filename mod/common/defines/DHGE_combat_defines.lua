@@ -15,3 +15,16 @@ NDefines.NAir.AIR_WING_MAX_STATS_DEFENCE = 250                          -- VAN: 
 NDefines.NAir.AIR_WING_MAX_STATS_AGILITY = 250                          -- VAN: 100
 NDefines.NAir.AIR_WING_MAX_STATS_SPEED = 3000                           -- VAN: 800
 NDefines.NAir.AIR_WING_MAX_STATS_BOMBING = 1200                         -- VAN: 100
+
+-- v4.5.0 Tier-2 Land Combat: 8-step piercing curve, anti-space-marine weights & stacking
+NDefines.NMilitary.PIERCING_THRESHOLDS = { 1.00, 0.90, 0.80, 0.70, 0.60, 0.50, 0.35, 0.00 }
+NDefines.NMilitary.PIERCING_THRESHOLD_DAMAGE_VALUES = { 1.00, 0.93, 0.86, 0.78, 0.70, 0.60, 0.48, 0.38 }
+NDefines.NMilitary.ARMOR_VS_AVERAGE = 0.28
+NDefines.NMilitary.PEN_VS_AVERAGE = 0.35
+NDefines.NMilitary.RECON_SKILL_IMPACT = 8
+NDefines.NMilitary.DAMAGE_SPLIT_ON_FIRST_TARGET = 0.50
+NDefines.NMilitary.COMBAT_STACKING_START = 8
+NDefines.NMilitary.COMBAT_STACKING_EXTRA = 4
+NDefines.NMilitary.COMBAT_STACKING_PENALTY = -0.05
+NDefines.NMilitary.BASE_FORT_PENALTY = -0.18
+NDefines.NMilitary.BASE_CAPTURE_EQUIPMENT_RATIO = 0.04

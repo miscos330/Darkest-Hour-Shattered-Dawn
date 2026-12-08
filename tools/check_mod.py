@@ -517,6 +517,14 @@ ALLOWED_COLLISION_PATHS = {
     # v4.4.1 HF-17: missing medium/small TGA counterparts for SA gfx/flags/uno.tga
     "gfx/flags/medium/uno.tga",
     "gfx/flags/small/uno.tga",
+    # v4.5.0 Sprint 1 promoted base overrides (perf/map modes/weather/night/naval ai_equipment)
+    "common/on_actions/dh_on_monthly.txt",
+    "common/map_modes/dh_map_modes.txt",
+    "common/modifiers/00_static_modifiers.txt",
+    "common/ai_equipment/light_cruiser_role.txt",
+    "common/ai_equipment/destroyer_role.txt",
+    "common/ai_equipment/heavy_cruiser_role.txt",
+    "common/ai_equipment/battleship_role.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 

@@ -8769,6 +8769,98 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         ):
             self.assertIn(rel_l, _cm.ALLOWED_COLLISION_PATHS, rel_l)
 
+    def test_v450_sprint1_perf_navy_wires_and_combat_t2(self):
+        import re as _re
+        import sys as _sys
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+        tools_dir = repo / "tools"
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        import check_mod as _cm
+        from base_patches import puppet_unification as _pu
+
+        # 1. Perf guards & daily map-mode elimination
+        tpl_oa = (mod / "common/on_actions/DHGE_ai_templates_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("NOT = { has_country_flag = DH_Country_Optimised }", tpl_oa)
+        dh_mon = (mod / "common/on_actions/DH_on_monthly.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_un_decol_month_lock", dh_mon)
+        self.assertIn(_pu._P91_MARKER, dh_mon)
+        dh_mm = (mod / "common/map_modes/DH_Map_Modes.txt").read_text(encoding="utf-8")
+        self.assertNotIn("update_daily = yes", dh_mm)
+        self.assertGreaterEqual(dh_mm.count("update_daily = no"), 13)
+
+        # 2. ai_equipment radar pairing + CA/BC/SS + ai_navy + expanded neutral borders
+        dhge_ae = (mod / "common/ai_equipment/DHGE_ai_equipment.txt").read_text(encoding="utf-8")
+        for sym in (
+            "DHGE_CV_1940_NoRadar",
+            "DHGE_DD_1940_ASW_NoRadar",
+            "DHGE_DD_1945_Escort_NoRadar",
+            "DHGE_CL_1940_NoRadar",
+            "DHGE_CL_1945_NoRadar",
+            "DHGE_BB_1940_NoRadar",
+            "DHGE_SHBB_1945_NoRadar",
+            "DHGE_CA_1940_Radar",
+            "DHGE_BC_1940_Radar",
+            "DHGE_SS_1940_Ocean",
+        ):
+            self.assertIn(sym, dhge_ae, sym)
+        tf = (mod / "common/ai_navy/taskforce/DHGE_ai_taskforces.txt").read_text(encoding="utf-8")
+        fl = (mod / "common/ai_navy/fleet/DHGE_ai_fleets.txt").read_text(encoding="utf-8")
+        for s_txt in (tf, fl):
+            sc = _re.sub(r"#.*", "", s_txt)
+            self.assertEqual(sc.count("{"), sc.count("}"))
+        self.assertIn("DHGE_Carrier_Strike", tf)
+        self.assertIn("DHGE_carrier_strike_fleet", fl)
+        nb = (mod / "common/ai_strategy/DHGE_v440_neutral_border_focus.txt").read_text(encoding="utf-8")
+        for tag in ("SPA", "SPR", "D01", "VIC", "SAU", "PER", "ARG", "CHL"):
+            self.assertIn(f"tag = {tag}", nb)
+
+        # 3. Eight Cold War / fiscal broken wires fixed
+        for p in mod.rglob("*.txt"):
+            t = p.read_text(encoding="utf-8-sig", errors="ignore")
+            self.assertNotIn("DHGE_act2_started", t, str(p))
+            self.assertNotIn("DHGE_v340_space_stage", t, str(p))
+            self.assertNotIn("DHGE_v320_mefo_debt", t, str(p))
+        v320_oa = (mod / "common/on_actions/DHGE_v320_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v320_treasury_policy_dm", v320_oa)
+        cw_dec = (mod / "common/decisions/DHGE_v340_coldwar_decisions.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_space_stage < 9", cw_dec)
+        self.assertIn("DHGE_v300_econ_spheres_cat", cw_dec)
+        cw_ev = (mod / "events/DHGE_v340_coldwar_events.txt").read_text(encoding="utf-8")
+        self.assertNotIn("GFX_report_AUS_Anschluss_Vote", cw_ev)
+        self.assertIn("DHGE_v290_treaty_hotline_signed", cw_ev)
+        self.assertIn("DHGE_v290_escalate_defcon_effect", cw_ev)
+        cw_eff = (mod / "common/scripted_effects/DHGE_v290_cw_engines_effects.txt").read_text(encoding="utf-8")
+        recalc_blk = cw_eff.split("DHGE_v290_recalc_superpowers_effect =", 1)[1].split("set_variable = { global.DHGE_cw_track_id = 1 }", 1)[0]
+        self.assertIn("has_global_flag = Victory_In_Europe_Day", recalc_blk)
+
+        # 4. Land Combat Tier-2 + promoted allowlist
+        cdef = (mod / "common/defines/DHGE_combat_defines.lua").read_text(encoding="utf-8")
+        self.assertIn("ARMOR_VS_AVERAGE = 0.28", cdef)
+        self.assertIn("PIERCING_THRESHOLDS", cdef)
+        self.assertIn("max_organisation = 5", (mod / "common/units/UNIT_Medium_Armor.txt").read_text(encoding="utf-8"))
+        self.assertIn("supply_consumption = 0.28", (mod / "common/units/UNIT_Medium_Armor.txt").read_text(encoding="utf-8"))
+        smod = (mod / "common/modifiers/00_static_modifiers.txt").read_text(encoding="utf-8")
+        self.assertIn("attrition = 0.35", smod)
+        self.assertIn("ground_attack_factor = -0.65", smod)
+        trn = (mod / "common/terrain/00_terrain.txt").read_text(encoding="utf-8-sig")
+        atoll_blk = trn.split("atoll = {", 1)[1].split("water_fjords = {", 1)[0]
+        self.assertIn("combat_width = 60", atoll_blk)
+        self.assertIn("combat_support_width = 30", atoll_blk)
+
+        for rel_l in (
+            "common/on_actions/dh_on_monthly.txt",
+            "common/map_modes/dh_map_modes.txt",
+            "common/modifiers/00_static_modifiers.txt",
+            "common/ai_equipment/light_cruiser_role.txt",
+            "common/ai_equipment/destroyer_role.txt",
+            "common/ai_equipment/heavy_cruiser_role.txt",
+            "common/ai_equipment/battleship_role.txt",
+        ):
+            self.assertIn(rel_l, _cm.ALLOWED_COLLISION_PATHS, rel_l)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

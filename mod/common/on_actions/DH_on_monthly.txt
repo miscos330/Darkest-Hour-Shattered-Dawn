@@ -1,0 +1,544 @@
+on_actions = {
+	on_monthly = {
+		effect = {
+			######################################################
+			# UNEMPLOYMENT SYSTEM
+			######################################################
+			set_temp_variable = { unemployment_value = modifier@monthly_unemployment_change }
+			if = {
+				limit = {
+					NOT = { check_expr = { value = unemployment_value equals = 0 } }
+					OR = {
+						AND = {
+							check_expr = { value = unemployment_value greater_than = 0 }
+							check_expr = { value = current_unemployment less_than = 1 }
+						}
+						AND = {
+							check_expr = { value = unemployment_value less_than = 0 }
+							check_expr = { value = current_unemployment greater_than = 0 }
+						}
+					}
+				}
+				add_unemployment_effect = yes
+			}
+			######################################################
+			# United Nations Decolonization (v4.5.0 global 25d singleton lock)
+			######################################################
+			if = {
+				limit = {
+					has_global_flag = United_Nations_Decolonization
+					NOT = { has_global_flag = DHGE_un_decol_month_lock }
+				}
+				set_global_flag = { flag = DHGE_un_decol_month_lock value = 1 days = 25 }
+			# Disable decolonization
+			if = {
+				limit = {
+					has_global_flag = United_Nations_Decolonization
+					NOT = {
+						any_country = {
+							has_country_flag = United_Nations_Decolonization_Country
+						}
+					}
+				}
+				clr_global_flag = United_Nations_Decolonization
+				every_country = {
+					limit = {
+						Is_In_UN_Structure = yes
+						OR = {
+							tag = ENG
+							tag = FRA
+						}
+					}
+					country_event = { id = UN_Decolonization.3 }
+				}
+			}
+			# The process
+			if = {
+				limit = {
+					has_global_flag = United_Nations_Decolonization
+					check_expr = { value = global.decolonization_month_count equals = 1 }
+				}
+				# United Kingdom, Britain
+				if = {
+					limit = {
+						ENG = {
+							has_country_flag = United_Nations_Decolonization_Country
+							exists = yes
+						}
+					}
+					if = {
+						limit = {
+							OR = {
+								any_country = {
+									is_subject_of = ENG
+								}
+								any_country = {
+									is_dynamic_country = no
+									any_core_state = {
+										NOT = {
+											is_on_continent = europe
+											is_core_of = ENG 
+										}
+										is_owned_by = ENG
+										NOT = { is_core_of = ENG }
+									}
+								}
+							}
+						}
+						if = {
+							limit = {
+								any_country = {
+									is_subject_of = ENG
+								}
+							}
+							set_temp_variable = { ENG_Puppet_Chance = 50 }
+							set_temp_variable = { ENG_Country_Chance = 50 }
+						}
+						else = {
+							set_temp_variable = { ENG_Puppet_Chance = 0 }
+							set_temp_variable = { ENG_Country_Chance = 100 }
+						}
+						random_list = {
+							ENG_Puppet_Chance = {
+								random_country = { # Puppet
+									limit = {
+										is_subject_of = ENG
+										capital_scope = {
+											OR = {
+												is_on_continent = africa
+												is_on_continent = asia
+												is_on_continent = america
+											}
+										}
+									}
+									clear_array = ENG.Decolonization_Target_Puppet
+									add_to_array = {
+										array = ENG.Decolonization_Target_Puppet
+										value = THIS.id
+									}
+									if = {
+										limit = { overlord = { tag = ENG } }
+										overlord = {
+											country_event = { id = UN_Decolonization.1 }
+											# [v4.1.0 Patch 91] mark decolonized tags as freed
+				PREV = { set_country_flag = DHGE_colony_freed_by_allies }
+				end_puppet = PREV 
+										}
+									}
+									if = {
+										limit = { NOT = { Is_United_Nations_Faction_Member = yes } }
+										United_Nations_Add_Member = yes
+									}
+								}
+							}
+							ENG_Country_Chance = {
+								every_possible_country = { # Country
+									limit = {
+										exists = no
+										is_dynamic_country = no
+										any_core_state = {
+											is_owned_by = ENG
+											NOT = {
+												is_core_of = ENG
+											}
+										}
+										NOT = {
+											tag = ALG
+											tag = RAJ
+											any_core_state = { is_on_continent = europe }
+										}
+									}
+									clear_array = ENG.Decolonization_Target_Country
+									add_to_array = {
+										array = ENG.Decolonization_Target_Country
+										value = THIS.id
+									}
+									ENG = {
+										release_on_controlled = PREV
+										country_event = { id = UN_Decolonization.1 }
+									}
+									if = {
+										limit = { NOT = { Is_United_Nations_Faction_Member = yes } }
+										United_Nations_Add_Member = yes
+									}
+								}
+							}
+						}
+					}
+					else = { # Decolonization End for Britain
+						ENG = {
+							clr_country_flag = United_Nations_Decolonization_Country
+						}
+					}
+				}
+				# France
+				if = {
+					limit = {
+						FRA = {
+							has_country_flag = United_Nations_Decolonization_Country
+							exists = yes
+						}
+					}
+					if = {
+						limit = {
+							OR = {
+								any_country = {
+									is_subject_of = FRA
+								}
+								any_country = {
+									is_dynamic_country = no
+									any_core_state = {
+										NOT = {
+											is_on_continent = europe
+											is_core_of = FRA 
+										}
+										is_owned_by = FRA
+										NOT = { is_core_of = FRA }
+									}
+								}
+							}
+						}
+						if = {
+							limit = {
+								any_country = {
+									is_subject_of = FRA
+								}
+							}
+							set_temp_variable = { FRA_Puppet_Chance = 50 }
+							set_temp_variable = { FRA_Country_Chance = 50 }
+						}
+						else = {
+							set_temp_variable = { FRA_Puppet_Chance = 0 }
+							set_temp_variable = { FRA_Country_Chance = 100 }
+						}
+						random_list = {
+							FRA_Puppet_Chance = { # Puppet
+								random_country = {
+									limit = {
+										is_subject_of = FRA
+										capital_scope = {
+											OR = {
+												is_on_continent = africa
+												is_on_continent = asia
+												is_on_continent = america
+											}
+										}
+									}
+									clear_array = FRA.Decolonization_Target_Puppet
+									add_to_array = {
+										array = FRA.Decolonization_Target_Puppet
+										value = THIS.id
+									}
+									if = {
+										limit = { overlord = { tag = FRA } }
+										overlord = {
+											country_event = { id = UN_Decolonization.2 }
+											end_puppet = PREV 
+										}
+									}
+									if = {
+										limit = { NOT = { Is_United_Nations_Faction_Member = yes } }
+										United_Nations_Add_Member = yes
+									}
+								}
+							}
+							FRA_Country_Chance = { # Country
+								every_possible_country = {
+									limit = {
+										exists = no
+										is_dynamic_country = no
+										any_core_state = {
+											is_owned_by = FRA
+											NOT = {
+												is_core_of = FRA
+											}
+										}
+										NOT = {
+											tag = ALG
+											tag = RAJ
+											any_core_state = { is_on_continent = europe }
+										}
+									}
+									clear_array = FRA.Decolonization_Target_Country
+									add_to_array = {
+										array = FRA.Decolonization_Target_Country
+										value = THIS.id
+									}
+									FRA = {
+										release_on_controlled = PREV
+										country_event = { id = UN_Decolonization.2 }
+									}
+									if = {
+										limit = { NOT = { Is_United_Nations_Faction_Member = yes } }
+										United_Nations_Add_Member = yes
+									}
+								}
+							}
+						}
+					}
+					else = { # Decolonization End for France
+						FRA = {
+							clr_country_flag = United_Nations_Decolonization_Country
+						}
+					}
+				}
+				add_to_variable = { global.decolonization_month_count = -1 }
+			}
+			else_if = {
+				limit = {
+					has_global_flag = United_Nations_Decolonization
+					check_expr = { value = global.decolonization_month_count less_than = 1 }
+				}
+				add_to_variable = { global.decolonization_month_count = 1 }
+			}
+			}
+			######################################################
+			# Land Production AI Strategies
+			######################################################
+			if = {
+				limit = {
+					NOT = { date < 1934.1.1 }
+					is_major = yes
+					is_ai = yes
+				}
+				# Reset Array
+				for_each_loop = {
+					array = equipment_production_array
+					value = v
+					meta_effect = {
+						text = {
+							if = {
+								limit = {
+									has_equipment = { var:v > 0 }
+								}
+								clear_variable = production_weight_[EQUIPMENT]
+							}
+						}
+						EQUIPMENT = "[?v.GetTokenKey]"
+					}
+				}
+				clear_array = equipment_production_array
+				# Equipment Types
+				if = {
+					limit = {
+						NOT = { has_equipment = { infantry_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:infantry_equipment }
+				}
+				if = {
+					limit = {
+						NOT = { has_equipment = { Heavy_Weapons_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:Heavy_Weapons_equipment }
+				}
+				if = {
+					limit = {
+						NOT = { has_equipment = { support_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:support_equipment }
+				}
+				if = {
+					limit = {
+						NOT = { has_equipment = { Motorized_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:Motorized_equipment }
+				}
+				if = {
+					limit = {
+						has_template_containing_unit = artillery_battalion
+						NOT = { has_equipment = { artillery_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:artillery_equipment }
+				}
+				if = {
+					limit = {
+						OR = {
+							has_template_containing_unit = anti_tank_battalion
+							has_template_containing_unit = anti_tank_battery
+						}
+						NOT = { has_equipment = { anti_tank_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:anti_tank_equipment }
+				}
+				if = {
+					limit = {
+						OR = {
+							has_template_containing_unit = anti_air_battalion
+							has_template_containing_unit = anti_air_battery
+						}
+						NOT = { has_equipment = { anti_air_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:anti_air_equipment }
+				}
+				if = {
+					limit = {
+						has_template_majority_unit = light_armor
+						OR = {
+							date < 1937.1.1
+							NOT = {
+								has_template_majority_unit = heavy_armor
+								has_template_majority_unit = medium_armor
+							}
+						}
+						NOT = { has_equipment = { light_armor_equipment > 0 } }
+						is_historical_focus_on = no
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:light_armor_equipment }
+				}
+				if = {
+					limit = {
+						has_template_majority_unit = medium_armor
+						NOT = { has_equipment = { medium_armor_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:medium_armor_equipment }
+				}
+				if = {
+					limit = {
+						has_template_majority_unit = heavy_armor
+						OR = {
+							date > 1944.1.1
+							NOT = {
+								has_template_majority_unit = light_armor
+								has_template_majority_unit = medium_armor
+							}
+						}
+						NOT = { has_equipment = { heavy_armor_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:heavy_armor_equipment }
+				}
+				if = {
+					limit = {
+						has_template_containing_unit = medium_tank_destroyer_battalion
+						NOT = { has_equipment = { medium_tank_destroyer_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:medium_tank_destroyer_equipment }
+				}
+				if = {
+					limit = {
+						has_template_containing_unit = medium_sp_artillery_battalion
+						NOT = { has_equipment = { medium_tank_artillery_equipment > 0 } }
+					}
+					add_to_temp_array = { equipment_production_array_temp = token:medium_tank_artillery_equipment }
+				}
+				# Production Weight
+				for_each_loop = {
+					array = equipment_production_array_temp
+					value = v
+					if = {
+						limit = {
+							meta_trigger = {
+								text = {
+									check_expr = { value = production_weight_[EQUIPMENT] less_than = 5 }
+								}
+								EQUIPMENT = "[?v.GetTokenKey]"
+							}
+						}
+						meta_effect = {
+							text = {
+								if = {
+									limit = {
+										NOT = { has_variable = production_weight_[EQUIPMENT] }
+									}
+									set_variable = { production_weight_[EQUIPMENT] = 0 }
+								}
+								add_to_variable = { production_weight_[EQUIPMENT] = 1 }
+							}
+							EQUIPMENT = "[?v.GetTokenKey]"
+							debug = no
+						}
+					}
+					add_to_array = { equipment_production_array = v }
+				}
+			}
+			if = {
+				limit = {
+					is_ai = yes
+					has_war = no
+					NOT = { has_idea = AI_BALANCE_No_Supply_Consumption }
+				}
+				add_ideas = AI_BALANCE_No_Supply_Consumption
+			}
+			if = {
+				limit = {
+					has_game_rule = {
+						rule = rule_max_amount_of_divisions_per_general
+						option = plus_8
+					}
+				}
+				every_country = {
+					limit = {
+						is_ai = no
+					}
+					every_army_leader = {
+						limit = {
+							NOT = { has_trait = rule_max_amount_of_divisions_per_general_plus_8_trait }
+						}
+						add_unit_leader_trait = rule_max_amount_of_divisions_per_general_plus_8_trait
+					}
+				}
+			}
+		}
+	}
+	on_monthly_GER = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					has_template = "Infanterie-Division"
+				}
+				delete_unit_template_and_units = {
+					division_template = "Infanterie-Division"
+					disband = yes
+				}
+			}
+		}
+	}
+	on_monthly_ENG = {
+		effect = {
+			ENG = {
+				######################################################
+				# ENG Beach Mines
+				######################################################
+				if = {
+					limit = {
+						has_dlc = "Man the Guns"
+						has_mined = {
+							target = ENG
+							value < 1
+						}
+					}
+					every_owned_state = {
+						limit = {
+							is_controlled_by = ENG
+							OR = {
+								state = 122
+								state = 128
+								state = 1172
+								state = 123
+								state = 132
+								state = 131
+								state = 1712
+								state = 121
+								state = 120
+								state = 136
+								state = 942
+								state = 859
+								state = 130
+								state = 129
+								state = 125
+								state = 127
+							}
+						}
+						remove_province_modifier = {
+							static_modifiers = { ENG_Mined_Coastline_Static_Modifier }
+							province = {
+								all_provinces = yes
+								limit_to_coastal = yes
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

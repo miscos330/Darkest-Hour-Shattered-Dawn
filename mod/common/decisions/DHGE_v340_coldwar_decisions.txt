@@ -53,7 +53,7 @@ DHGE_v340_coldwar_cat = {
 		}
 		complete_effect = {
 			set_country_flag = DHGE_v340_alt_cw_entered
-			set_global_flag = DHGE_act2_started
+			set_global_flag = DHGE_act2_active
 			add_political_power = 75
 			add_stability = 0.05
 			log = "DHGE_CW_CRISIS kind=alt_coldwar_entry tag=[THIS.GetTag]"
@@ -217,38 +217,22 @@ DHGE_v340_coldwar_cat = {
 		icon = generic_research
 		days_re_enable = 365
 		cost = 40
-		visible = { is_major = yes date > 1955.1.1 check_variable = { DHGE_v340_space_stage < 5 } }
+		visible = { is_major = yes date > 1955.1.1 check_variable = { DHGE_space_stage < 9 } }
 		available = { check_variable = { money > 700 } }
 		complete_effect = {
 			set_temp_variable = { money_to_gain = -550 }
 			add_money_with_inflation_included_with_tooltip_effect = yes
-			add_to_variable = { DHGE_v340_space_stage = 1 }
+			add_to_variable = { DHGE_space_stage = 1 }
+			clamp_variable = { var = DHGE_space_stage min = 0 max = 9 }
 			add_timed_idea = { idea = DHGE_v340_space_race_momentum days = 300 }
 			add_political_power = 65
-			log = "DHGE_SPACE_RACE tag=[THIS.GetTag] stage=[?DHGE_v340_space_stage]"
+			log = "DHGE_SPACE_RACE tag=[THIS.GetTag] stage=[?DHGE_space_stage]"
 		}
 		ai_will_do = {
 			factor = 8
 			modifier = { factor = 0 check_variable = { money < 1400 } }
 			modifier = { factor = 3 OR = { original_tag = USA original_tag = SOV } }
 		}
-	}
-	# Cold War Economy 2.0: Comecon, Economic Miracles, Consumer Reform, 1954+ Civilian Nuclear
-	DHGE_v340_comecon_real_fund = {
-		icon = generic_industry
-		fire_only_once = yes
-		cost = 40
-		visible = { original_tag = SOV has_government = communist date > 1949.1.1 }
-		complete_effect = {
-			if = { limit = { check_variable = { money > 800 } } set_temp_variable = { money_to_gain = -500 } add_money_with_tooltip_effect = yes }
-			add_ideas = DHGE_v340_comecon_fund_member
-			every_allied_country = {
-				limit = { has_government = communist }
-				add_ideas = DHGE_v340_comecon_fund_member
-			}
-			log = "DHGE_CW_ECON kind=comecon_fund"
-		}
-		ai_will_do = { factor = 15 }
 	}
 	DHGE_v340_wgr_wirtschaftswunder_dec = {
 		icon = generic_construction
@@ -288,5 +272,30 @@ DHGE_v340_coldwar_cat = {
 			log = "DHGE_CW_ECON kind=civilian_nuclear tag=[THIS.GetTag]"
 		}
 		ai_will_do = { factor = 12 modifier = { factor = 0 check_variable = { money < 1200 } } }
+	}
+}
+
+# Unified Economic Spheres Comecon Extension (merged from legacy v340 duplicate entry)
+DHGE_v300_econ_spheres_cat = {
+	DHGE_v340_comecon_real_fund = {
+		icon = generic_industry
+		fire_only_once = yes
+		cost = 40
+		visible = { original_tag = SOV has_government = communist date > 1949.1.1 }
+		complete_effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v300_comecon_active } }
+				set_global_flag = DHGE_v300_comecon_active
+				DHGE_v300_join_econ_sphere_comecon_effect = yes
+			}
+			if = { limit = { check_variable = { money > 800 } } set_temp_variable = { money_to_gain = -500 } add_money_with_tooltip_effect = yes }
+			add_ideas = DHGE_v340_comecon_fund_member
+			every_allied_country = {
+				limit = { has_government = communist }
+				add_ideas = DHGE_v340_comecon_fund_member
+			}
+			log = "DHGE_CW_ECON kind=comecon_fund"
+		}
+		ai_will_do = { factor = 15 }
 	}
 }
