@@ -819,6 +819,7 @@ PROMOTE_HIST = [('ENG', 'BOZ'), ('ENG', 'LBA'), ('FRA', 'FOZ'), ('FRA', 'SAR'), 
 PROMOTE_HIST = set(map(tuple, PROMOTE_HIST))
 PROMOTE_MACRO = [('ARG', 'BOL'), ('ARG', 'CHL'), ('ARG', 'PAR'), ('ARG', 'RGS'), ('ARG', 'URG'), ('AST', 'FIJ'), ('AST', 'NZL'), ('AST', 'SOL'), ('AST', 'WPA'), ('BRA', 'ARG'), ('BRA', 'BOL'), ('BRA', 'PAR'), ('BRA', 'URG'), ('BUL', 'MAC'), ('BUL', 'SER'), ('CHI', 'BRM'), ('CHI', 'CAM'), ('CHI', 'FES'), ('CHI', 'HOK'), ('CHI', 'INS'), ('CHI', 'JAP'), ('CHI', 'KOR'), ('CHI', 'LAO'), ('CHI', 'MAL'), ('CHI', 'PHI'), ('CHI', 'RYU'), ('CHI', 'SHN'), ('CHI', 'SIA'), ('CHI', 'VIN'), ('EGY', 'LBA'), ('EGY', 'PAL'), ('EGY', 'SUD'), ('EGY', 'SYR'), ('ENG', 'ARG'), ('ENG', 'BAN'), ('ENG', 'BRM'), ('ENG', 'BWI'), ('ENG', 'EGY'), ('ENG', 'GHA'), ('ENG', 'GRE'), ('ENG', 'HAN'), ('ENG', 'IRQ'), ('ENG', 'JOR'), ('ENG', 'KEN'), ('ENG', 'MAD'), ('ENG', 'MAL'), ('ENG', 'NAM'), ('ENG', 'NGA'), ('ENG', 'PAK'), ('ENG', 'RAJ'), ('ENG', 'SUD'), ('ENG', 'SYR'), ('ENG', 'TZN'), ('ENG', 'UGA'), ('ENG', 'WGR'), ('ENG', 'YEM'), ('ENG', 'ZAM'), ('ENG', 'ZIM'), ('ETH', 'DJI'), ('ETH', 'ERI'), ('ETH', 'SOM'), ('ETH', 'SUD'), ('FIN', 'EST'), ('FRA', 'BAV'), ('FRA', 'BEL'), ('FRA', 'COG'), ('FRA', 'HAI'), ('FRA', 'HAN'), ('FRA', 'HOL'), ('FRA', 'LUX'), ('FRA', 'POL'), ('FRA', 'QUE'), ('FRA', 'RHI'), ('FRA', 'SWI'), ('FRA', 'VNS'), ('FRA', 'WGR'), ('GER', 'AFG'), ('GER', 'AHD'), ('GER', 'ALG'), ('GER', 'ARG'), ('GER', 'BAN'), ('GER', 'CHL'), ('GER', 'CMR'), ('GER', 'COL'), ('GER', 'CUB'), ('GER', 'EGY'), ('GER', 'IRE'), ('GER', 'IRQ'), ('GER', 'LBA'), ('GER', 'MAD'), ('GER', 'MOR'), ('GER', 'NAM'), ('GER', 'NZL'), ('GER', 'PAK'), ('GER', 'PHI'), ('GER', 'PNG'), ('GER', 'POR'), ('GER', 'PRU'), ('GER', 'SHD'), ('GER', 'SUD'), ('GER', 'SYR'), ('GER', 'TOG'), ('GER', 'TUN'), ('GER', 'TZN'), ('GER', 'VEN'), ('GRE', 'ALB'), ('GRE', 'BUL'), ('GRE', 'CYP'), ('GRE', 'MAC'), ('HUN', 'SER'), ('HUN', 'SLO'), ('HUN', 'TRN'), ('ITA', 'ALG'), ('ITA', 'BOS'), ('ITA', 'BRA'), ('ITA', 'CHL'), ('ITA', 'CRS'), ('ITA', 'CYP'), ('ITA', 'DJI'), ('ITA', 'HEJ'), ('ITA', 'JOR'), ('ITA', 'KEN'), ('ITA', 'LEB'), ('ITA', 'MAC'), ('ITA', 'MLT'), ('ITA', 'MOR'), ('ITA', 'OMA'), ('ITA', 'PAL'), ('ITA', 'PAR'), ('ITA', 'SAU'), ('ITA', 'SER'), ('ITA', 'SYR'), ('ITA', 'TZN'), ('ITA', 'UGA'), ('ITA', 'URG'), ('ITA', 'YEM'), ('JAP', 'ACE'), ('JAP', 'BAL'), ('JAP', 'BAN'), ('JAP', 'CAL'), ('JAP', 'CHL'), ('JAP', 'FIJ'), ('JAP', 'HWI'), ('JAP', 'NZL'), ('JAP', 'PAK'), ('JAP', 'PAN'), ('JAP', 'PNG'), ('JAP', 'PRU'), ('JAP', 'SAM'), ('JAP', 'SHN'), ('JAP', 'SOL'), ('JAP', 'WPA'), ('MEX', 'CAL'), ('MEX', 'CUB'), ('MEX', 'PAN'), ('MEX', 'TEX'), ('PER', 'AFG'), ('PER', 'AZR'), ('PER', 'BAL'), ('PER', 'IRQ'), ('POL', 'BLR'), ('POL', 'LIT'), ('POL', 'PRS'), ('POL', 'UKR'), ('PRC', 'BAN'), ('PRC', 'BRM'), ('PRC', 'CAM'), ('PRC', 'DPR'), ('PRC', 'HOK'), ('PRC', 'INS'), ('PRC', 'JAP'), ('PRC', 'KAZ'), ('PRC', 'LAO'), ('PRC', 'MAL'), ('PRC', 'MON'), ('PRC', 'PAK'), ('PRC', 'PHI'), ('PRC', 'RAJ'), ('PRC', 'RYU'), ('PRC', 'SHN'), ('PRC', 'SIA'), ('PRC', 'VIN'), ('RAJ', 'AFG'), ('RAJ', 'BRM'), ('RAJ', 'TIB'), ('ROM', 'BUL'), ('ROM', 'CRM'), ('SAF', 'ANG'), ('SAF', 'MZB'), ('SAF', 'ZAM'), ('SAF', 'ZIM'), ('SAU', 'IRQ'), ('SAU', 'JOR'), ('SAU', 'KUW'), ('SAU', 'OMA'), ('SAU', 'YEM'), ('SIA', 'BRM'), ('SIA', 'CAM'), ('SIA', 'LAO'), ('SIA', 'MAL'), ('SIA', 'SHN'), ('SOV', 'AFG'), ('SOV', 'AUS'), ('SOV', 'AZS'), ('SOV', 'DEN'), ('SOV', 'FIN'), ('SOV', 'GRE'), ('SOV', 'HOK'), ('SOV', 'IRQ'), ('SOV', 'JAP'), ('SOV', 'KHU'), ('SOV', 'KUR'), ('SOV', 'MAN'), ('SOV', 'MON'), ('SOV', 'NOR'), ('SOV', 'PAK'), ('SOV', 'PER'), ('SOV', 'PRC'), ('SOV', 'RAJ'), ('SOV', 'SUI'), ('SOV', 'SWE'), ('SOV', 'SYR'), ('SOV', 'TIB'), ('SOV', 'TUR'), ('SOV', 'XIJ'), ('SPA', 'BOL'), ('SPA', 'BRA'), ('SPA', 'CHL'), ('SPA', 'COL'), ('SPA', 'DOM'), ('SPA', 'ECU'), ('SPA', 'EQG'), ('SPA', 'PAN'), ('SPA', 'PAR'), ('SPA', 'PHI'), ('SPA', 'POR'), ('SPA', 'RIF'), ('SPA', 'URG'), ('SPA', 'VEN'), ('SWE', 'DEN'), ('SWE', 'EST'), ('SWE', 'FIN'), ('SWE', 'LAT'), ('SWE', 'NOR'), ('TUR', 'AZR'), ('TUR', 'AZS'), ('TUR', 'BUL'), ('TUR', 'CRM'), ('TUR', 'CYP'), ('TUR', 'EGY'), ('TUR', 'GRE'), ('TUR', 'IRQ'), ('TUR', 'SYR'), ('USA', 'BRA'), ('USA', 'BWI'), ('USA', 'CAN'), ('USA', 'COL'), ('USA', 'CUB'), ('USA', 'DOM'), ('USA', 'FRA'), ('USA', 'FSM'), ('USA', 'GRL'), ('USA', 'GUY'), ('USA', 'HAI'), ('USA', 'HOK'), ('USA', 'ICE'), ('USA', 'ITA'), ('USA', 'LIB'), ('USA', 'MEX'), ('USA', 'MHL'), ('USA', 'MRI'), ('USA', 'NAU'), ('USA', 'PAN'), ('USA', 'SAM'), ('USA', 'VEN'), ('USA', 'VNS'), ('USA', 'WGR'), ('YUG', 'ALB'), ('YUG', 'BUL'), ('YUG', 'GRE'), ('YUG', 'TRS')]
 PROMOTE_MACRO = set(map(tuple, PROMOTE_MACRO))
+HIST_YIELD_TO_GER = {("HUN", "SER"), ("ROM", "CRM"), ("BUL", "SER")}
 
 TIER_EFFECT = {
     "macro": "DHGE_v410_grant_macro_security_force_effect",
@@ -1099,6 +1100,7 @@ def emit_bespoke_decision(
             "\t\tai_will_do = {",
             "\t\t\tfactor = 65",
             "\t\t\tmodifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }",
+            *(["\t\t\tmodifier = { factor = 0 is_historical_focus_on = yes is_in_faction_with = GER GER = { exists = yes has_capitulated = no } }"] if (overlord, tag) in HIST_YIELD_TO_GER else []),
             "\t\t}",
         ]
     else:  # macro (active in AUTO_RELEASE and GRANULAR_BALKANIZE)
@@ -1107,6 +1109,7 @@ def emit_bespoke_decision(
             "\t\t\tfactor = 45",
             "\t\t\tmodifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }",
             "\t\t\tmodifier = { factor = 0 has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = HISTORICAL_ONLY } }",
+            *(["\t\t\tmodifier = { factor = 0 is_historical_focus_on = yes is_in_faction_with = GER GER = { exists = yes has_capitulated = no } }"] if (overlord, tag) in HIST_YIELD_TO_GER else []),
             "\t\t}",
         ]
 
@@ -1750,7 +1753,7 @@ def main() -> int:
     )
 
     reg_obj = {
-        "version": "4.2.0",
+        "version": "4.3.0",
         "stats": {
             "total_static_tags": data["total_tags"],
             "real_static_tags": len(data["real_tags"]),

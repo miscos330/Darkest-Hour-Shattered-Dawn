@@ -882,6 +882,86 @@ on_actions = {
 								}
 								add_ideas = DHGE_v301_sov_moscow_emergency_hold
 							}
+
+							# v4.3.0 (P1-4): Moscow-Volga Bulwark & 180-day SOV Emergency Reserve Mobilization
+							if = {
+								limit = {
+									has_war_with = GER
+									date < 1943.7.1
+									219 = { is_controlled_by = SOV }
+								}
+								if = {
+									limit = { NOT = { has_idea = DHGE_v430_sov_moscow_bulwark } }
+									add_ideas = DHGE_v430_sov_moscow_bulwark
+								}
+							}
+							else_if = {
+								limit = { has_idea = DHGE_v430_sov_moscow_bulwark }
+								remove_ideas = DHGE_v430_sov_moscow_bulwark
+							}
+
+							if = {
+								limit = {
+									date < 1944.1.1
+									has_war_with = GER
+									has_capitulated = no
+									NOT = { has_country_flag = DHGE_v430_sov_reserves_cd }
+									OR = {
+										surrender_progress > 0.42
+										AND = { date > 1942.6.1 num_divisions < 280 }
+									}
+								}
+								set_country_flag = { flag = DHGE_v430_sov_reserves_cd days = 180 value = 1 }
+								add_manpower = 250000
+								add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 25000 producer = SOV }
+								add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 1200 producer = SOV }
+								add_equipment_to_stockpile = { type = Support_equipment_1 amount = 1500 producer = SOV }
+								if = {
+									limit = { NOT = { has_template = "Strelkovaya Diviziya Reserve" } }
+									division_template = {
+										name = "Strelkovaya Diviziya Reserve"
+										regiments = {
+											infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+											infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+											infantry = { x = 2 y = 0 } infantry = { x = 2 y = 1 } infantry = { x = 2 y = 2 }
+										}
+									}
+								}
+								if = {
+									limit = { 219 = { is_controlled_by = SOV } }
+									219 = {
+										create_unit = { division = "name = \"Reserve Rifle Div\" division_template = \"Strelkovaya Diviziya Reserve\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = SOV count = 2 }
+									}
+								}
+								else = {
+									capital_scope = {
+										create_unit = { division = "name = \"Reserve Rifle Div\" division_template = \"Strelkovaya Diviziya Reserve\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = SOV count = 2 }
+									}
+								}
+								if = {
+									limit = { 217 = { is_controlled_by = SOV } }
+									217 = {
+										create_unit = { division = "name = \"Volga Reserve Div\" division_template = \"Strelkovaya Diviziya Reserve\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = SOV count = 2 }
+									}
+								}
+								else = {
+									capital_scope = {
+										create_unit = { division = "name = \"Volga Reserve Div\" division_template = \"Strelkovaya Diviziya Reserve\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = SOV count = 2 }
+									}
+								}
+								if = {
+									limit = { 249 = { is_controlled_by = SOV } }
+									249 = {
+										create_unit = { division = "name = \"Kazan Reserve Div\" division_template = \"Strelkovaya Diviziya Reserve\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = SOV count = 2 }
+									}
+								}
+								else = {
+									capital_scope = {
+										create_unit = { division = "name = \"Kazan Reserve Div\" division_template = \"Strelkovaya Diviziya Reserve\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = SOV count = 2 }
+									}
+								}
+								log = "DHGE_SOV_RESERVES_MOBILIZED date=[GetDateText] mp_k=[?manpower_k|0] divs=[?num_divisions|0] sp=[?surrender_progress|3]"
+							}
 						}
 					}
 
@@ -1024,7 +1104,7 @@ on_actions = {
 						SOV = { exists = yes }
 					}
 					set_variable = { global.DHGE_v302_ef_was_at_war = 1 }
-					log = "DHGE_TELEMETRY_EASTFRONT date=[GetDateText] phase=[?global.DHGE_v301_ef_phase|0] sub=[?global.DHGE_v302_ef_sub|0] sov_sp=[?SOV.surrender_progress|3] ger_sp=[?GER.surrender_progress|3] ger_divs=[?GER.num_divisions|0] sov_divs=[?SOV.num_divisions|0] ger_own=[?GER.num_owned_states|0] msk=[219.Controller.GetTag] len=[195.Controller.GetTag] stg=[217.Controller.GetTag] rst=[218.Controller.GetTag] khv=[221.Controller.GetTag] kyv=[202.Controller.GetTag] mnk=[206.Controller.GetTag] mkp=[1352.Controller.GetTag] kbn=[234.Controller.GetTag] ber=[1057.Controller.GetTag]"
+					log = "DHGE_TELEMETRY_EASTFRONT date=[GetDateText] phase=[?global.DHGE_v301_ef_phase|0] sub=[?global.DHGE_v302_ef_sub|0] sov_sp=[?SOV.surrender_progress|3] ger_sp=[?GER.surrender_progress|3] ger_divs=[?GER.num_divisions|0] sov_divs=[?SOV.num_divisions|0] sov_mp_k=[?SOV.manpower_k|0] ger_mp_k=[?GER.manpower_k|0] ger_own=[?GER.num_owned_states|0] msk=[219.Controller.GetTag] len=[195.Controller.GetTag] stg=[217.Controller.GetTag] rst=[218.Controller.GetTag] khv=[221.Controller.GetTag] kyv=[202.Controller.GetTag] mnk=[206.Controller.GetTag] mkp=[1352.Controller.GetTag] kbn=[234.Controller.GetTag] ber=[1057.Controller.GetTag]"
 				}
 				else_if = {
 					limit = { check_variable = { global.DHGE_v302_ef_was_at_war = 1 } }
@@ -1619,7 +1699,7 @@ on_actions = {
 								has_idea = law_war_economy
 								OR = {
 									surrender_progress > 0.08
-									AND = { has_war_with = SOV has_manpower < 400000 }
+									AND = { date > 1942.11.1 has_war_with = SOV has_manpower < 350000 }
 									AND = { has_war_with = SOV has_war_with = ENG has_war_with = USA enemies_strength_ratio > 1.55 NOT = { 219 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } } } }
 									AND = { has_war_with = USA has_war_with = ENG enemies_strength_ratio > 1.65 }
 								}

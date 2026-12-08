@@ -969,6 +969,14 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             return True
         if any(stem.startswith(f"{t}_") for t in overlay_tags_lower):
             return True
+    elif rel_l.startswith("gfx/interface/dhge_redux/dhge_d_") and fname.endswith(".png"):
+        return True
+    elif rel_l.startswith("gfx/interface/ideas/cabinet/") and fname.endswith(".png"):
+        cab_gfx = PROJECT_ROOT / "mod" / "interface" / "DHGE_v430_batch_d_cabinet.gfx"
+        if cab_gfx.is_file():
+            cab_txt = cab_gfx.read_text(encoding="utf-8", errors="ignore")
+            if rel_l in cab_txt.lower():
+                return True
     elif rel_l.startswith("gfx/leaders/") and fname.endswith(".png"):
         stem = fname[:-4]
         if stem in (
@@ -1527,7 +1535,7 @@ def check_mod(
     # Character small-portrait historical identity check (forbid borrowing another person's face)
     char_dir = mod_dir / "common" / "characters"
     if char_dir.is_dir():
-        char_stop = {"dhge", "sa", "mil", "wei", "red", "fin", "sov", "prc", "chi", "fra", "eng", "usa", "jap", "ita", "spa", "rep", "advisor", "chief", "flieger"}
+        char_stop = {"dhge", "sa", "mil", "wei", "red", "fin", "sov", "prc", "chi", "fra", "eng", "usa", "jap", "ita", "spa", "rep", "advisor", "chief", "flieger", "chair", "patriot", "cab", "act1", "adv", "sr", "linlithgow"}
         for fp in sorted(char_dir.glob("*.txt")):
             rel = rel_posix(fp, mod_dir)
             for cb in get_nodes(parse_file(fp), "characters"):
@@ -2440,7 +2448,7 @@ def check_mod(
                 )
 
     stale_loc_re = re.compile(
-        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.[01](?:\.\d+)?\b|\bv4\.2(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
+        r"\bDHSD\b|\bv2\.0(?!\.\d)\b|\bv3\.[0-9](?:\.\d+)?\b|\bv4\.[012](?:\.\d+)?\b|\bv4\.3(?!\.0\b)(?:\.\d+)?\b|\b10 Majors\b|十大主要|十大国|164\s*国策",
         re.IGNORECASE,
     )
     loc_root = mod_dir / "localisation"

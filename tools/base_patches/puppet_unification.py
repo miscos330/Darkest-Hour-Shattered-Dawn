@@ -66,7 +66,10 @@ _P90_SOV_MARKER = "# [v4.1.0 Patch 90] prefer static POL/KUR/AZS before dynamic 
 _P91_MARKER = "# [v4.1.0 Patch 91] mark decolonized tags as freed"
 _P92_MARKER = "# [v4.2.0 Patch 92] guard AI Medium Tank Division spawn with Light/Inf fallback"
 _P93_MARKER = "# [v4.2.0 Patch 93] wire Art-Batch B portrait for KOR_Song_Jin_woo"
+_P93_SMALL_MARKER = "# [v4.3.0 Patch 93b] wire Art-Batch D-1 small card for KOR_Song_Jin_woo"
 _P94_MARKER = "# [v4.2.0 Patch 94] recruit Art-Batch B historical characters"
+_P95_MARKER = "# [v4.3.0 Patch 95] wire Art-Batch D-1 cabinet small portraits"
+_P96_MARKER = "# [v4.3.0 Patch 96] keep VIC neutral & non-empty in GER_Fall_Anton"
 
 _P94_RECRUIT_MAP: dict[str, tuple[str, ...]] = {
     "history/countries/LEB - Lebanon.txt": (
@@ -334,17 +337,32 @@ def _patch_v420_ai_tank_template_fallback(out_mod: Path) -> int:
 
 
 def _patch_v420_kor_song_portrait(out_mod: Path) -> int:
-    """Patch 93: Wire Art-Batch B verified portrait onto base DH common/characters/KOR.txt (KOR_Song_Jin_woo)."""
+    """Patch 93: Wire Art-Batch B large + D-1 small portrait onto base DH common/characters/KOR.txt (KOR_Song_Jin_woo)."""
     fp = out_mod / "common/characters/KOR.txt"
     if not fp.is_file():
         return 0
     txt, _, nl = _read_text_meta(fp)
-    if _P93_MARKER in txt:
+    if _P93_MARKER in txt and _P93_SMALL_MARKER in txt:
         return 0
     def _rep_song(blk: str) -> str:
-        if "GFX_P_Vacant" not in blk:
-            return blk
-        return blk.replace('large = "GFX_P_Vacant"', f'large = "GFX_portrait_KOR_Song_Jin_woo" {_P93_MARKER}', 1)
+        nblk = blk
+        if _P93_MARKER not in nblk and "GFX_P_Vacant" in nblk:
+            nblk = nblk.replace('large = "GFX_P_Vacant"', f'large = "GFX_portrait_KOR_Song_Jin_woo" {_P93_MARKER}', 1)
+        if _P93_SMALL_MARKER not in nblk:
+            if re.search(r'\bsmall\s*=\s*"GFX_(?:idea_Generic_Minister|P_Vacant)"', nblk):
+                nblk = re.sub(
+                    r'small\s*=\s*"GFX_(?:idea_Generic_Minister|P_Vacant)"',
+                    f'small = "GFX_idea_Song_Jin_woo" {_P93_SMALL_MARKER}',
+                    nblk,
+                )
+            elif "small =" not in nblk:
+                nblk = re.sub(
+                    r'(large\s*=\s*"GFX_portrait_KOR_Song_Jin_woo"[^\r\n]*)',
+                    rf'\1\n\t\t\t\tsmall = "GFX_idea_Song_Jin_woo" {_P93_SMALL_MARKER}',
+                    nblk,
+                    count=1,
+                )
+        return nblk
     nt = _patch_named_block(txt, r"^\tKOR_Song_Jin_woo\s*=\s*\{", _rep_song)
     if nt == txt:
         return 0
@@ -374,6 +392,101 @@ def _patch_v420_recruit_batch_b_chars(out_mod: Path) -> int:
     return patched
 
 
+def _patch_v430_batch_d_base_cards(out_mod: Path) -> int:
+    """Patch 95: Wire Art-Batch D-1 cabinet small portraits onto base DH common/characters/*.txt."""
+    import json as _json
+
+    map_fp = Path(__file__).resolve().parent / "v430_batch_d_base_cards.json"
+    if not map_fp.is_file():
+        return 0
+    card_map: dict[str, list[list[str]]] = _json.loads(map_fp.read_text(encoding="utf-8"))
+    patched = 0
+    for rel, pairs in card_map.items():
+        fp = out_mod / rel
+        if not fp.is_file():
+            continue
+        txt, _, nl = _read_text_meta(fp)
+        if _P95_MARKER in txt:
+            continue
+        nt = txt
+        for cid, new_sp in pairs:
+            def _rep_card(blk: str, sp: str = new_sp) -> str:
+                if f'small = "{sp}"' in blk:
+                    return blk
+                if re.search(r'\bsmall\s*=\s*"[^"]+"', blk):
+                    return re.sub(r'(\bsmall\s*=\s*)"[^"]+"', rf'\1"{sp}"', blk)
+                return re.sub(r'(\blarge\s*=\s*"[^"]+")', rf'\1{nl}\t\t\t\tsmall = "{sp}"', blk, count=1)
+            nt = _patch_named_block(nt, rf"^\t{re.escape(cid)}\s*=\s*\{{", _rep_card)
+        nt = nt.rstrip() + nl + nl + _P95_MARKER + nl
+        assert _check_braces_balanced(nt), f"[Patch 95] {rel} unbalanced braces"
+        _write_text_meta(fp, nt, force_bom=False, nl=nl)
+        patched += 1
+    return patched
+
+
+def _patch_v430_case_anton_safe_vassal(out_mod: Path) -> int:
+    """Patch 96: Keep Vichy neutral & prevent 0-division SOV capitulation in GER_Fall_Anton."""
+    fp = out_mod / "common/decisions/GER_decisions.txt"
+    if not fp.is_file():
+        return 0
+    txt, _, nl = _read_text_meta(fp)
+    if _P96_MARKER in txt:
+        return 0
+
+    def _rep_anton(blk: str) -> str:
+        if _P96_MARKER in blk:
+            return blk
+        nblk = blk
+        old_aut = (
+            "\t\t\tset_autonomy = {\n"
+            "\t\t\t\ttarget = VIC\n"
+            "\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+            "\t\t\t\tend_wars = no\n"
+            "\t\t\t}"
+        )
+        new_aut = (
+            f"\t\t\t{_P96_MARKER}\n"
+            "\t\t\tVIC = {\n"
+            "\t\t\t\tif = { limit = { is_in_faction = yes } leave_faction = yes }\n"
+            "\t\t\t\tevery_enemy_country = { white_peace = PREV }\n"
+            "\t\t\t\tset_rule = { can_decline_call_to_war = yes }\n"
+            "\t\t\t}\n"
+            "\t\t\tset_autonomy = {\n"
+            "\t\t\t\ttarget = VIC\n"
+            "\t\t\t\tautonomy_state = AUTONOMY_Marionettenstaat\n"
+            "\t\t\t\tend_wars = yes\n"
+            "\t\t\t}"
+        )
+        assert old_aut in nblk, "[Patch 96] Unexpected set_autonomy layout in GER_Fall_Anton"
+        nblk = nblk.replace(old_aut, new_aut, 1)
+        old_del = (
+            "\t\t\tVIC = {\n"
+            "\t\t\t\tdelete_unit = {\n"
+            "\t\t\t\t\tdisband = yes # Refunds equipment & manpower\n"
+            "\t\t\t\t}"
+        )
+        new_del = (
+            old_del
+            + "\n\t\t\t\thidden_effect = {\n"
+            "\t\t\t\t\tif = {\n"
+            '\t\t\t\t\t\tlimit = { NOT = { has_template = "Garde Mobile" } }\n'
+            '\t\t\t\t\t\tdivision_template = { name = "Garde Mobile" is_locked = no regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } } }\n'
+            "\t\t\t\t\t}\n"
+            '\t\t\t\t\tcapital_scope = { create_unit = { division = "name = \\"1re Garde Mobile\\" division_template = \\"Garde Mobile\\" start_experience_factor = 0.1 start_equipment_factor = 0.6" owner = VIC } }\n'
+            "\t\t\t\t}"
+        )
+        assert old_del in nblk, "[Patch 96] Unexpected delete_unit layout in GER_Fall_Anton"
+        nblk = nblk.replace(old_del, new_del, 1)
+        return nblk
+
+    nt = _patch_named_block(txt, r"^\tGER_Fall_Anton\s*=\s*\{", _rep_anton)
+    if nt == txt:
+        return 0
+    assert _check_braces_balanced(nt), "[Patch 96] common/decisions/GER_decisions.txt unbalanced braces"
+    _write_text_meta(fp, nt, force_bom=False, nl=nl)
+    return 1
+
+
 def apply_puppet_unification_patches(out_mod: Path) -> int:
     total = 0
     total += _patch_disable_decision_list(out_mod, "common/decisions/JAP_decisions.txt", _P87_IDS, _P87_MARKER, "Patch 87")
@@ -386,6 +499,8 @@ def apply_puppet_unification_patches(out_mod: Path) -> int:
     total += _patch_v420_ai_tank_template_fallback(out_mod)
     total += _patch_v420_kor_song_portrait(out_mod)
     total += _patch_v420_recruit_batch_b_chars(out_mod)
+    total += _patch_v430_batch_d_base_cards(out_mod)
+    total += _patch_v430_case_anton_safe_vassal(out_mod)
     return total
 
 
@@ -402,8 +517,10 @@ def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
     if ai_fp.is_file() and _P92_MARKER not in _read_text_meta(ai_fp)[0]:
         errs.append("[Patch 92] events/_AI_Balancing.txt missing AI Medium Tank Division fallback guard")
     kor_fp = out_mod / "common/characters/KOR.txt"
-    if kor_fp.is_file() and _P93_MARKER not in _read_text_meta(kor_fp)[0]:
-        errs.append("[Patch 93] common/characters/KOR.txt missing KOR_Song_Jin_woo Art-Batch B portrait")
+    if kor_fp.is_file():
+        ktxt = _read_text_meta(kor_fp)[0]
+        if _P93_MARKER not in ktxt or _P93_SMALL_MARKER not in ktxt:
+            errs.append("[Patch 93] common/characters/KOR.txt missing KOR_Song_Jin_woo large/small portrait")
     for rel, cids in _P94_RECRUIT_MAP.items():
         fp = out_mod / rel
         if fp.is_file():
@@ -413,6 +530,16 @@ def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
             for cid in cids:
                 if not re.search(rf"\brecruit_character\s*=\s*{re.escape(cid)}\b", ftxt):
                     errs.append(f"[Patch 94] {rel} missing recruit_character = {cid}")
+    import json as _json
+    map_fp = Path(__file__).resolve().parent / "v430_batch_d_base_cards.json"
+    if map_fp.is_file():
+        for rel in _json.loads(map_fp.read_text(encoding="utf-8")):
+            fp = out_mod / rel
+            if fp.is_file() and _P95_MARKER not in _read_text_meta(fp)[0]:
+                errs.append(f"[Patch 95] {rel} missing Art-Batch D-1 base card marker")
+    ger_dec = out_mod / "common/decisions/GER_decisions.txt"
+    if ger_dec.is_file() and _P96_MARKER not in _read_text_meta(ger_dec)[0]:
+        errs.append("[Patch 96] common/decisions/GER_decisions.txt missing GER_Fall_Anton safe vassal guard")
     return errs
 
 
