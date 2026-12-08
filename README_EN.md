@@ -6,6 +6,13 @@
 
 ---
 
+## What's New in v4.6.0 (Internal RC — Wave-2 Decoupling, East Asia Epic, Air/Facilities/Raids & Art-Batch D-2/D-2a)
+
+- **Wave-2 Decoupling, Air Combat, Facilities & Non-Air Raids**: Promoted 189 base files in Wave-2 (`baseline/build_state.json` tracks the remaining 51 patch functions and 9 legacy major trees pending Wave-3 bridging); calibrated air disruption/escort/jet/radar defines with 4-tier automatic air & naval training spirits, island building caps, 24 Naval/Land scientists, `22` occupation laws, and `35` tech sharing groups; deployed 16 starting special project facilities, 10 `hydro_power` dams, `stronghold_network`, 48 coastal/strategic locations, 3 non-air raid categories (with project-progress sabotage and scientist injury), and 13 additional native Special Projects (`42` prototype rewards).
+- **East Asia Epic, United Front `joint_focus` & Alignment SGUI**: Rewrote `N4A` (`32 -> 76` focuses + Yan'an BoP + Wannan mission + 16 events), shipped the 24-node Anti-Japanese United Front `joint_focus` tree (`DHGE_UF_joint_root`), added dedicated `FUJ` (`36f`), `NWB` (`32f`), and `HCP` (`28f`) trees, `SHX` BoP, `18 + 48` warlord deepening events, and the obsidian-brass Warlord Alignment Matrix SGUI; fixed `NAJ` Act-4 layout dirty refresh and added 8 inland rear supply hubs (`842 -> 850` unique provinces, avoiding `Rehe/Hefei/Minbei`).
+- **Art-Batch D-2 & D-2a**: Integrated `39` D-2 cabinet cards + `22` autonomy icons + `8` banners alongside `30` deterministic identity-verified `53x65` derived D-2a cabinet cards repointing `56` generic small portrait slots across `11` character files (`0` borrowed faces, `0` unverified photos).
+- **Testing Status**: `v4.6.0` has completed all offline checks and standalone internal RC build; **not yet verified in-game on `hoi4.exe`**.
+
 ## What's New in v4.5.0 (Zero Global MTTH, Wave-1 Decoupling, DXT1 -87.09 MB & `v441_live` Fixes)
 
 - **Zero Global MTTH & Latent Crash Cleanup**: Promoted `13` core base event files in two waves and retired all `63` remaining base MTTH blocks into `DHGE_v450_base_mtth_on_actions.txt` and `DHGE_v450_major_mtth_on_actions.txt`, achieving **`0` uncommented `mean_time_to_happen`** across all `mod/events/*.txt` and non-overridden standalone events; removed CTD-prone `create_import` in `GER_events.txt`, fixed `party_popularity@fascist` in `_UN_events.txt`, guarded bare `deactivate_advisor` blocks, and retired `10` additional base patches (`64 -> 54`).

@@ -1,5 +1,18 @@
 # Changelog / 更新日志
 
+## [v4.6.0] - 2026-12-09 (Internal RC — Wave-2 Decoupling, East Asia Epic, Air Combat/Facilities/Raids & Art-Batch D-2/D-2a)
+
+### Engine, Decoupling & Art (`Wave-2` + `Air/Radar/Facilities/Raids` + `D-2/D-2a`)
+- **Wave-2 Base Decoupling & Ledger**: Promoted 189 additional base files with 26 base fixes and 22 legacy patch functions retired (`build_state.json` tracks remaining `51` base-patch functions and 9 legacy major focus trees pending Wave-3 event bridging).
+- **Air Combat, `NDoctrines`, Scientists, Occupation Laws & Tech Sharing**: Tuned air disruption/escort/jet/radar night penalty defines, added 4-tier automatic air & naval pilot/crew training quality spirits, relaxed island state-category building caps, fixed `Kurt_Tank` specialization, restored 5 vanilla `scientist_traits` and added 24 Naval/Land scientists (`HOL/POL/SWE` promoted), expanded occupation laws (`12 -> 22`) and tech sharing groups (`10 -> 35`).
+- **World Facilities, Hydro Dams, Non-Air Raids & Native Special Projects**: Generated `mod/map/buildings.txt` (`13,331` facility spawns + `1,815` stronghold networks), unlocked `stronghold_network`, placed 16 starting facilities + 10 `hydro_power` dams + 48 coastal/strategic locations, enabled 3 non-air raid categories (`+12 -> 34` raids) with project-progress reduction & scientist injury mechanics, added 13 native special projects (`-> 40`) with `42` prototype rewards, and gated legacy decision SP fallbacks on missing Gotterdammerung DLC.
+- **Art-Batch D-2 & D-2a**: Integrated `Art-Batch D-2` (`39` cabinet cards, `22` autonomy icons, `8` PD banners) plus `Art-Batch D-2a` (`30` identity-verified derived `53x65` cabinet cards repointed across `56` character blocks in `11` files, `0` borrowed faces, `0` new external unverified photos).
+
+### East Asia Epic & Warlord Alignment Matrix
+- **N4A Rewrite & United Front `joint_focus`**: Rewrote `DHGE_n4a_focus.txt` (`32 -> 76` focuses + Yan'an BoP + Wannan countdown mission + 12 spirits + 16 triggered events); added the 24-node Anti-Japanese United Front `joint_focus` tree (`DHGE_UF_joint_root`) across Chinese focus trees (`x = 8, y = 21`, with `NEA`/`NAJ` vertical offset); added 8 inland rear supply hubs (`842 -> 850` unique provinces) strictly avoiding the northern/coastal Japanese advance axis (`Rehe/Hefei/Minbei`).
+- **Branch Warlord Trees, Six-Warlord Deepening & Alignment SGUI**: Added dedicated trees for `FUJ` (`36f`), `NWB` (`32f`), and `HCP` (`28f`), `SHX` Three-Way BoP, `19` East Asia spirits, `18` branch warlord events + `48` deepening events across `SHX/GXC/GND/YUN/SCP/XIJ`, and the Warlord Alignment Matrix SGUI (`DHGE_v460_warlord_alignment.gui`, D-1 obsidian/brass kit); fixed `DHGE_naj_act4_loaded` dirty layout refresh.
+- **Verification**: Offline gates and standalone RC build (`version=4.6.0`) verified; internal RC not yet live-tested in `hoi4.exe`.
+
 ## [v4.5.0] - 2026-12-09 (Zero Global MTTH, Wave-1 Decoupling, 65-File Model-B Focus Folding, 45/45 D-1 SGUI, `v441_live` Stabilization, 14/14 CI Guards, DXT1 `-87.09 MB` & 11 RK Flags)
 
 ### Engine & Architecture (`Zero MTTH` + `Wave-1 Decoupling` + `14/14` CI Guards)
