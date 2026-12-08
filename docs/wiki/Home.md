@@ -1,4 +1,4 @@
-# Darkest Hour: Shattered Dawn — 官方文档维基（v4.6.0）
+# Darkest Hour: Shattered Dawn — 官方文档维基（v4.7.0）
 
 欢迎来到 **至暗时刻：破碎黎明 (`Darkest Hour: Shattered Dawn`)** 官方中文/英文综合百科！本模组面向 **Hearts of Iron IV `1.20.*` (Operation Postern)** 打造，采用**独立单订阅架构**（0 外部依赖、内置完整简中/英文双语本地化与中文字体），覆盖全部 **436 / 436 个静态 TAG**，并搭载十二大核心国高密度重做、五位一体闭环玩家自动化与全维度 AI 革新。
 
@@ -12,7 +12,9 @@
 - [核心系统（12 BoP、30 动态修正、7 议事台、30 可创立国家、40 超级事件）](./Systems-and-Mechanics.md)
 - [自定义开局规则（12 项 77 选项）与常见问题](./Custom-Game-Rules-and-FAQ.md)
 
-> **当前内部 RC 状态（`v4.6.0`）**：在 `v4.5.0` 基础上完成 Wave-2 底座解耦（189 份文件）、空战与 4 档海空训练品质、16 开局研究设施 / 10 水电站 / 3 类非空军突袭 / 13 项原生特别计划、东亚史诗扩充（`N4A` 76f + 24 节点《抗日民族统一战线》`joint_focus` + `FUJ/NWB/HCP` + `66` 军阀事件 + 军阀阵营对齐面板 + 8 座后方补给站）及 `Art-Batch D-2` / `D-2a`（+30 张身份核验衍生内阁小卡）；**`v4.6.0` 已通过全部离线门禁（内部 RC，未推送、未实机运行 `hoi4.exe`）**。历史主线说明见 [v4.4.0 发布说明](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/docs/release/GITHUB_RELEASE_v4.4.0.md)。
+> **当前内部 RC 状态（`v4.7.0`）**：在 `v4.6.0` 基础上完成经济 3.0 / 海军 2.0、八强统一 `DHGE_faction_card` 面板与 5 套 1933 危机、+276 项傀儡专属树（`VIC/MBF/AHD/PHC/BRC` + 4 `RK` 子模块）、`v460_live` 全量 P0–P3 修复（含 `popupwindow.gui` 闪退、`2,227` 脚本错与 6 道永久 CI 守卫）、`v310–v370` 269 个空心国策清零、附庸统筹署 2.0、顶栏 `7→3` 抽屉、Auto-Hub 7–8 页、HTD `84→96`、Wave-3a `38/38` 装备全自主及 Phase T-1 +12 枚冷战六级 MtG 舰船模块（`98→110`）；**`v4.7.0` 已通过全部离线门禁（内部 RC，未推送、未实机运行 `hoi4.exe`）**。
+>
+> 历史 `v4.6.0` 状态：在 `v4.5.0` 基础上完成 Wave-2 底座解耦（189 份文件）、空战与 4 档海空训练品质、16 开局研究设施 / 10 水电站 / 3 类非空军突袭 / 13 项原生特别计划、东亚史诗扩充（`N4A` 76f + 24 节点《抗日民族统一战线》`joint_focus` + `FUJ/NWB/HCP` + `66` 军阀事件 + 军阀阵营对齐面板 + 8 座后方补给站）及 `Art-Batch D-2` / `D-2a`（+30 张身份核验衍生内阁小卡）；**`v4.6.0` 已通过全部离线门禁（内部 RC，未推送、未实机运行 `hoi4.exe`）**。历史主线说明见 [v4.4.0 发布说明](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/docs/release/GITHUB_RELEASE_v4.4.0.md)。
 
 ## v1.0.0 实测规模一览
 
