@@ -14,6 +14,7 @@ import hashlib
 import json
 import re
 import statistics
+import struct
 import sys
 from collections import Counter
 from pathlib import Path
@@ -623,6 +624,12 @@ ALLOWED_COLLISION_PATHS = {
     # v4.5.0 Sprint 3C Promote-Then-Edit: JAP manpower + _System_events MTTH retirement
     "common/ideas/jap.txt",
     "events/_system_events.txt",
+    # v4.5.0 Sprint 3D Promote-Then-Edit: 5 low-coupling base event files (40 MTTH retired)
+    "events/_political_events.txt",
+    "events/jap_sov_border_conflict.txt",
+    "events/ger_sov_war_events.txt",
+    "events/_ai_balancing.txt",
+    "events/spa_events.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
@@ -3762,6 +3769,18 @@ def check_mod(
     errors.extend(check_puppet_tree_routing_guard(mod_dir))
     errors.extend(check_shadow_focus_tree_guard(mod_dir))
 
+    # 8g-16. [v4.5.0 Sprint 3D] Remaining §9.6 CI guards (14/14 suite)
+    errors.extend(check_focus_coord_collision_guard(mod_dir))
+    errors.extend(check_focus_density_budget_guard(mod_dir))
+    errors.extend(check_ai_equipment_slots(mod_dir))
+    errors.extend(check_defines_duplicates(mod_dir))
+    errors.extend(check_ai_strategy_min_factories_sum(mod_dir))
+    errors.extend(check_mtth_and_on_actions_perf(mod_dir))
+    errors.extend(check_encoding_and_dds_headers(mod_dir))
+    errors.extend(check_sgui_hygiene_guard(mod_dir))
+    errors.extend(check_cjk_font_glyph_guard(mod_dir, dh_dir=dh_dir))
+    errors.extend(check_replace_path_and_patch_verifier_guard(mod_dir))
+
     return {
         "ok": len(errors) == 0,
         "errors": errors,
@@ -4485,8 +4504,8 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
             code = ln.split("#", 1)[0]
             if re.search(r"\bcreate_dynamic_country\b", code):
                 dyn_hits.append(i)
-        if rel.lower() == "events/sov_soviet_cw_events.txt":
-            # Pre-existing DH Russian CW Far Eastern Republic event (alias FER in tag_aliases.txt, at most 1 block)
+        if rel.lower() in ("events/sov_soviet_cw_events.txt", "events/spa_events.txt"):
+            # Pre-existing DH CW breakaway events (FER / SPN in tag_aliases.txt, at most 1 block)
             if len(dyn_hits) > 1:
                 for i in dyn_hits[1:]:
                     errors.append(
@@ -4755,6 +4774,623 @@ def check_shadow_focus_tree_guard(mod_dir: Path) -> list[str]:
                     errors.append(
                         f"[shadow-focus-tree-guard] {rel}:{line}: forbidden load_focus_tree to deprecated base tree '{tid}'"
                     )
+    return errors
+
+
+_LEGACY_MISSING_FZYH_CJK_CHARS = frozenset("內勷卍叡呂奭峇惣斿槃槻氹漖潟濛烺瑈璈畑瞭箓糎級蹚邨鄜闿霨鱵麿")
+_STAT_ONLY_REWARD_KEYS = frozenset(
+    {
+        "add_political_power",
+        "add_stability",
+        "add_war_support",
+        "army_experience",
+        "navy_experience",
+        "air_experience",
+        "add_command_power",
+    }
+)
+_NPOT_MIP_ALLOWED_DDS = frozenset({"map/terrain/fow_rgb_waterspec_a.dds"})
+_V450_PLUS_FOCUS_PREFIXES = ("dhge_v450_", "dhge_v460_", "dhge_v470_", "dhge_v480_", "dhge_v490_", "dhge_v500_")
+
+
+def check_focus_coord_collision_guard(mod_dir: Path) -> list[str]:
+    """[focus-coord-collision-guard] Reject two focuses sharing resolved (x,y) in the same reachable allow_branch scope."""
+    nf_dir = mod_dir / "common" / "national_focus"
+    if not nf_dir.is_dir():
+        return []
+    errors: list[str] = []
+    for fp in sorted(nf_dir.glob("*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        for top in parse_file(fp):
+            if top.key != "focus_tree":
+                continue
+            tid = "unknown"
+            fmap: dict[str, tuple[int, int, str | None, bool, list[str]]] = {}
+            for ch in children_of(top):
+                if ch.key == "id":
+                    tid = strip_quotes(str(ch.value or "")) or "unknown"
+                elif ch.key == "focus":
+                    fid: str | None = None
+                    x = 0
+                    y = 0
+                    rp: str | None = None
+                    ab = False
+                    prereqs: list[str] = []
+                    for fc in children_of(ch):
+                        fk = fc.key
+                        if fk == "id":
+                            fid = strip_quotes(str(fc.value or ""))
+                        elif fk == "x":
+                            try:
+                                x = int(float(str(fc.value)))
+                            except (TypeError, ValueError):
+                                pass
+                        elif fk == "y":
+                            try:
+                                y = int(float(str(fc.value)))
+                            except (TypeError, ValueError):
+                                pass
+                        elif fk == "relative_position_id":
+                            rp = strip_quotes(str(fc.value or ""))
+                        elif fk == "allow_branch":
+                            ab = True
+                        elif fk == "prerequisite":
+                            for pc in children_of(fc):
+                                if pc.key == "focus" and pc.value is not None:
+                                    prereqs.append(strip_quotes(str(pc.value)))
+                    if fid:
+                        fmap[fid] = (x, y, rp, ab, prereqs)
+            pos_cache: dict[str, tuple[int, int] | None] = {}
+            ab_cache: dict[str, frozenset[str]] = {}
+
+            def _get_pos(fid: str, seen: set[str] | None = None) -> tuple[int, int] | None:
+                if fid in pos_cache:
+                    return pos_cache[fid]
+                if fid not in fmap:
+                    return None
+                if seen is None:
+                    seen = set()
+                if fid in seen:
+                    return None
+                seen.add(fid)
+                fx, fy, frp, _, _ = fmap[fid]
+                if frp and frp in fmap:
+                    pp = _get_pos(frp, seen)
+                    if pp is None:
+                        return None
+                    res: tuple[int, int] | None = (pp[0] + fx, pp[1] + fy)
+                else:
+                    res = (fx, fy)
+                pos_cache[fid] = res
+                return res
+
+            def _get_ab_roots(fid: str, seen: set[str] | None = None) -> frozenset[str]:
+                if fid in ab_cache:
+                    return ab_cache[fid]
+                if fid not in fmap:
+                    return frozenset()
+                if seen is None:
+                    seen = set()
+                if fid in seen:
+                    return frozenset()
+                seen.add(fid)
+                _, _, _, has_ab, prs = fmap[fid]
+                roots = {fid} if has_ab else set()
+                for pr in prs:
+                    roots |= set(_get_ab_roots(pr, seen))
+                fres = frozenset(roots)
+                ab_cache[fid] = fres
+                return fres
+
+            by_xy: dict[tuple[int, int], list[tuple[str, frozenset[str]]]] = {}
+            for fid in fmap:
+                pos = _get_pos(fid)
+                if pos is not None:
+                    by_xy.setdefault(pos, []).append((fid, _get_ab_roots(fid)))
+            for xy, items in sorted(by_xy.items()):
+                if len(items) < 2:
+                    continue
+                by_ab: dict[frozenset[str], list[str]] = {}
+                for fid, abr in items:
+                    by_ab.setdefault(abr, []).append(fid)
+                for fids in by_ab.values():
+                    if len(fids) > 1:
+                        errors.append(
+                            f"[focus-coord-collision-guard] {rel} ({tid}): focuses {fids} collide at resolved coord {xy}"
+                        )
+    return errors
+
+
+def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
+    """[focus-density-budget-guard] Reject empty completion_reward everywhere and enforce stat_only/cost/y_max budgets on v4.5.0+ focus files."""
+    nf_dir = mod_dir / "common" / "national_focus"
+    if not nf_dir.is_dir():
+        return []
+    errors: list[str] = []
+    for fp in sorted(nf_dir.glob("*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        is_new_tree = fp.name.lower().startswith(_V450_PLUS_FOCUS_PREFIXES)
+        nodes = parse_file(fp)
+        tree_focuses: list[Node] = []
+        for top in nodes:
+            if top.key == "focus_tree":
+                tree_focuses.extend(ch for ch in children_of(top) if ch.key == "focus")
+            elif top.key == "shared_focus":
+                tree_focuses.append(top)
+        stat_only_count = 0
+        cost60_count = 0
+        max_open_y = 0
+        for fn in tree_focuses:
+            fid = "?"
+            cost_val: float | None = None
+            y_val: int | None = None
+            has_rel_pos = False
+            for fc in children_of(fn):
+                if fc.key == "id":
+                    fid = strip_quotes(str(fc.value or ""))
+                elif fc.key == "cost":
+                    try:
+                        cost_val = float(str(fc.value))
+                    except (TypeError, ValueError):
+                        pass
+                elif fc.key == "y":
+                    try:
+                        y_val = int(float(str(fc.value)))
+                    except (TypeError, ValueError):
+                        pass
+                elif fc.key == "relative_position_id":
+                    has_rel_pos = True
+                elif fc.key == "completion_reward":
+                    r_children = children_of(fc)
+                    if isinstance(fc.value, list) and len(r_children) == 0:
+                        errors.append(
+                            f"[focus-density-budget-guard] {rel}:{fn.line}: focus '{fid}' has empty completion_reward"
+                        )
+                    elif is_new_tree and r_children and all(
+                        rc.key in _STAT_ONLY_REWARD_KEYS and not isinstance(rc.value, list)
+                        for rc in r_children
+                    ):
+                        stat_only_count += 1
+            if is_new_tree:
+                if cost_val is not None and cost_val >= 60.0:
+                    cost60_count += 1
+                if not has_rel_pos and y_val is not None:
+                    max_open_y = max(max_open_y, y_val)
+        if is_new_tree and len(tree_focuses) >= 5:
+            total = len(tree_focuses)
+            if (stat_only_count / total) > 0.35:
+                errors.append(
+                    f"[focus-density-budget-guard] {rel}: stat_only ratio {stat_only_count}/{total} exceeds 0.35"
+                )
+            if (cost60_count / total) > 0.05:
+                errors.append(
+                    f"[focus-density-budget-guard] {rel}: cost>=60 ratio {cost60_count}/{total} exceeds 0.05"
+                )
+            if max_open_y > 20:
+                errors.append(
+                    f"[focus-density-budget-guard] {rel}: root open y_max={max_open_y} exceeds 20"
+                )
+    return errors
+
+
+def check_ai_equipment_slots(mod_dir: Path) -> list[str]:
+    """[ai-equipment-slots] Validate common/ai_equipment naval variant modules against sea_*.txt module_slots inheritance."""
+    ai_eq_dir = mod_dir / "common" / "ai_equipment"
+    eq_dir = mod_dir / "common" / "units" / "equipment"
+    sm_fp = eq_dir / "modules" / "00_ship_modules.txt"
+    if not ai_eq_dir.is_dir() or not sm_fp.is_file():
+        return []
+    hull_defs: dict[str, tuple[str | None, dict[str, tuple[str, set[str] | str]]]] = {}
+    for p in sorted(eq_dir.glob("sea_*.txt")):
+        for top in parse_file(p):
+            if top.key != "equipments":
+                continue
+            for eq in children_of(top):
+                if not eq.key or not isinstance(eq.value, list):
+                    continue
+                parent: str | None = None
+                slots: dict[str, tuple[str, set[str] | str]] = {}
+                for ch in children_of(eq):
+                    if ch.key in ("archetype", "parent") and ch.value is not None:
+                        if ch.key == "parent" or parent is None:
+                            parent = strip_quotes(str(ch.value))
+                    elif ch.key == "module_slots" and isinstance(ch.value, list):
+                        for sn in children_of(ch):
+                            if not sn.key:
+                                continue
+                            if isinstance(sn.value, str):
+                                slots[sn.key] = ("REF", strip_quotes(sn.value))
+                            elif isinstance(sn.value, list):
+                                cats: set[str] = set()
+                                for sc in children_of(sn):
+                                    if sc.key == "allowed_module_categories" and isinstance(sc.value, list):
+                                        for cc in children_of(sc):
+                                            tok = cc.key or (str(cc.value) if isinstance(cc.value, str) else "")
+                                            if tok:
+                                                cats.add(strip_quotes(tok))
+                                slots[sn.key] = ("CATS", cats)
+                hull_defs[eq.key] = (parent, slots)
+
+    slot_cache: dict[str, dict[str, set[str]]] = {}
+
+    def _resolve_slots(eq_name: str, seen: set[str] | None = None) -> dict[str, set[str]]:
+        if eq_name in slot_cache:
+            return slot_cache[eq_name]
+        if eq_name not in hull_defs:
+            return {}
+        if seen is None:
+            seen = set()
+        if eq_name in seen:
+            return {}
+        seen.add(eq_name)
+        parent, own = hull_defs[eq_name]
+        res: dict[str, set[str]] = {k: set(v) for k, v in _resolve_slots(parent, seen).items()} if parent else {}
+        for sk, (kind, val) in own.items():
+            if kind == "CATS" and isinstance(val, set):
+                res[sk] = set(val)
+            elif val == "inherit":
+                pass
+            elif val == "none":
+                res.pop(sk, None)
+            elif isinstance(val, str) and val in res:
+                res[sk] = set(res[val])
+        slot_cache[eq_name] = res
+        return res
+
+    mod_cat: dict[str, str] = {}
+    for top in parse_file(sm_fp):
+        if top.key == "equipment_modules":
+            for mn in children_of(top):
+                if mn.key and isinstance(mn.value, list):
+                    for mc in children_of(mn):
+                        if mc.key == "category" and mc.value is not None:
+                            mod_cat[mn.key] = strip_quotes(str(mc.value))
+
+    errors: list[str] = []
+    for p in sorted(ai_eq_dir.glob("*.txt")):
+        rel = rel_posix(p, mod_dir)
+        for top in parse_file(p):
+            if not isinstance(top.value, list):
+                continue
+            for grp in children_of(top):
+                if not isinstance(grp.value, list):
+                    continue
+                for gc in children_of(grp):
+                    if gc.key == "target_variant" and isinstance(gc.value, list):
+                        eq_type: str | None = None
+                        mods: dict[str, str] = {}
+                        for tc in children_of(gc):
+                            if tc.key == "type" and tc.value is not None:
+                                eq_type = strip_quotes(str(tc.value))
+                            elif tc.key == "modules" and isinstance(tc.value, list):
+                                for mc in children_of(tc):
+                                    if mc.key and isinstance(mc.value, str):
+                                        mods[mc.key] = strip_quotes(mc.value)
+                        if eq_type and eq_type in hull_defs:
+                            rslots = _resolve_slots(eq_type)
+                            for sk, mv in mods.items():
+                                if mv in ("empty", "none"):
+                                    continue
+                                if sk not in rslots:
+                                    errors.append(
+                                        f"[ai-equipment-slots] {rel}: {grp.key} ({eq_type}) slot '{sk}' does not exist"
+                                    )
+                                else:
+                                    allowed = rslots[sk]
+                                    cat = mod_cat.get(mv, mv)
+                                    if allowed and mv not in allowed and cat not in allowed:
+                                        errors.append(
+                                            f"[ai-equipment-slots] {rel}: {grp.key} ({eq_type}) slot '{sk}' module '{mv}' category '{cat}' not in {sorted(allowed)}"
+                                        )
+    return errors
+
+
+def check_defines_duplicates(mod_dir: Path) -> list[str]:
+    """[defines-duplicates] Detect duplicate NDefines keys (same-file or cross-DHGE) and numeric sign flips vs 01_DH.lua."""
+    def_dir = mod_dir / "common" / "defines"
+    if not def_dir.is_dir():
+        return []
+    errors: list[str] = []
+    base_defs: dict[str, str] = {}
+    dhge_defs: dict[str, list[tuple[str, int, str]]] = {}
+    for p in sorted(def_dir.glob("*.lua")):
+        rel = rel_posix(p, mod_dir)
+        seen: set[str] = set()
+        for lineno, ln in enumerate(p.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
+            code = ln.split("--", 1)[0]
+            m = re.match(r"^\s*(NDefines(?:_[A-Za-z0-9]+)?\.[A-Za-z0-9_.]+)\s*=\s*([^\s,;}]+)", code)
+            if not m:
+                continue
+            k, v = m.group(1), m.group(2)
+            if k in seen:
+                errors.append(f"[defines-duplicates] {rel}:{lineno}: duplicate NDefines key '{k}' in same file")
+            seen.add(k)
+            if p.name.lower() == "01_dh.lua":
+                base_defs[k] = v
+            else:
+                dhge_defs.setdefault(k, []).append((rel, lineno, v))
+    for k, occs in sorted(dhge_defs.items()):
+        files_distinct = {o[0] for o in occs}
+        if len(files_distinct) > 1:
+            locs = ", ".join(f"{r}:{ln}" for r, ln, _ in occs)
+            errors.append(f"[defines-duplicates] cross-file duplicate NDefines key '{k}' in {locs}")
+        if k in base_defs:
+            try:
+                bv = float(base_defs[k])
+                nv = float(occs[-1][2])
+                if bv != 0 and nv != 0 and (bv < 0) != (nv < 0):
+                    errors.append(
+                        f"[defines-duplicates] {occs[-1][0]}:{occs[-1][1]}: sign flip vs 01_DH.lua for '{k}' ({bv} -> {nv})"
+                    )
+            except ValueError:
+                pass
+    return errors
+
+
+def check_ai_strategy_min_factories_sum(mod_dir: Path, threshold: int = 50) -> list[str]:
+    """[ai-strategy-min-factories] Reject per-archetype equipment_production_min_factories_archetype sums exceeding threshold."""
+    ais_dir = mod_dir / "common" / "ai_strategy"
+    if not ais_dir.is_dir():
+        return []
+    errors: list[str] = []
+    for fp in sorted(ais_dir.glob("*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        for top in parse_file(fp):
+            if not isinstance(top.value, list):
+                continue
+            by_arch: dict[str, int] = {}
+            for ch in children_of(top):
+                if ch.key == "ai_strategy":
+                    tc = {c.key: c.value for c in children_of(ch)}
+                    if strip_quotes(str(tc.get("type", ""))) == "equipment_production_min_factories_archetype":
+                        arch = strip_quotes(str(tc.get("id", "")))
+                        try:
+                            val = int(float(str(tc.get("value", 0))))
+                            by_arch[arch] = by_arch.get(arch, 0) + val
+                        except (TypeError, ValueError):
+                            pass
+            for arch, tot in sorted(by_arch.items()):
+                if tot > threshold:
+                    errors.append(
+                        f"[ai-strategy-min-factories] {rel}: strategy '{top.key}' sums {tot} > {threshold} for '{arch}'"
+                    )
+    return errors
+
+
+def check_error_log_regression(error_log_path: Path) -> dict:
+    """Classify runtime error.log lines into external_env / engine_cmd_drop / engine_ai_invalid / mod_script_error."""
+    counts = {
+        "external_env": 0,
+        "engine_cmd_drop": 0,
+        "engine_ai_invalid": 0,
+        "mod_script_error": 0,
+        "other_engine": 0,
+    }
+    mod_errors: list[str] = []
+    if not error_log_path.is_file():
+        return {"present": False, "total_lines": 0, "counts": counts, "mod_script_errors": mod_errors, "ok": True}
+
+    ext_re = re.compile(
+        r"steam|dlc|checksum|shader|audio|workshop|graphics|driver|discord|launcher|telemetry|pdx_|paradox account",
+        re.I,
+    )
+    mod_re = re.compile(
+        r"\bDHGE_|events/|common/|interface/|history/|localisation/|Invalid scope|Unknown effect|"
+        r"Unknown trigger|Unexpected token|Malformed token|Invalid focus|Duplicate ID|Missing localization|"
+        r"non-existing|does not exist in|failed to find texture",
+        re.I,
+    )
+    total = 0
+    for raw_line in error_log_path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        total += 1
+        cur = line
+        while True:
+            pm = re.match(r"^\[\d{2}:\d{2}:\d{2}\]\[[^\]]+\]:\s*(.*)$", cur)
+            if not pm:
+                break
+            cur = pm.group(1)
+        if "AI tried to post an invalid command:" in cur:
+            counts["engine_ai_invalid"] += 1
+        elif "Dropped command:" in cur or ("rejected" in cur.lower() and "command" in cur.lower()):
+            counts["engine_cmd_drop"] += 1
+        elif ext_re.search(cur):
+            counts["external_env"] += 1
+        elif mod_re.search(cur):
+            counts["mod_script_error"] += 1
+            if len(mod_errors) < 50:
+                mod_errors.append(cur)
+        else:
+            counts["other_engine"] += 1
+    return {
+        "present": True,
+        "total_lines": total,
+        "counts": counts,
+        "mod_script_errors": mod_errors,
+        "ok": counts["mod_script_error"] == 0,
+    }
+
+
+def check_mtth_and_on_actions_perf(mod_dir: Path) -> list[str]:
+    """[mtth-on-actions-perf] Forbid mean_time_to_happen in mod/events/ and non-whitelisted on_daily* hooks."""
+    errors: list[str] = []
+    ev_dir = mod_dir / "events"
+    if ev_dir.is_dir():
+        for fp in sorted(ev_dir.glob("*.txt")):
+            nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace"))
+            if re.search(r"\bmean_time_to_happen\b", nc):
+                rel = rel_posix(fp, mod_dir)
+                errors.append(f"[mtth-on-actions-perf] {rel}: forbidden mean_time_to_happen in mod/events/")
+    oa_dir = mod_dir / "common" / "on_actions"
+    if oa_dir.is_dir():
+        for fp in sorted(oa_dir.glob("*.txt")):
+            rel = rel_posix(fp, mod_dir)
+            nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace"))
+            if rel.lower() != "common/on_actions/dh_on_daily.txt" and re.search(
+                r"\bon_daily(?:_[A-Za-z0-9]{3})?\s*=\s*\{", nc
+            ):
+                errors.append(f"[mtth-on-actions-perf] {rel}: forbidden on_daily* hook outside DH_on_daily.txt")
+            if rel.lower() == "common/on_actions/dh_on_monthly.txt" and "United_Nations_Decolonization" in nc:
+                if "DHGE_un_decol_month_lock" not in nc:
+                    errors.append(
+                        f"[mtth-on-actions-perf] {rel}: missing DHGE_un_decol_month_lock global singleton guard"
+                    )
+    return errors
+
+
+def check_encoding_and_dds_headers(mod_dir: Path) -> list[str]:
+    """[encoding-dds-guard] Enforce BOM rules (.txt no BOM, .yml with BOM) and valid non-NPOT-mip DDS headers."""
+    errors: list[str] = []
+    for fp in sorted(mod_dir.rglob("*")):
+        if not fp.is_file():
+            continue
+        suf = fp.suffix.lower()
+        rel = rel_posix(fp, mod_dir)
+        if suf == ".txt":
+            with fp.open("rb") as fh:
+                if fh.read(3) == b"\xef\xbb\xbf":
+                    errors.append(f"[encoding-dds-guard] {rel}: .txt file must NOT have UTF-8 BOM")
+        elif suf == ".yml" and rel.lower().startswith("localisation/"):
+            with fp.open("rb") as fh:
+                if fh.read(3) != b"\xef\xbb\xbf":
+                    errors.append(f"[encoding-dds-guard] {rel}: .yml file must have UTF-8 BOM")
+        elif suf == ".dds":
+            with fp.open("rb") as fh:
+                hdr = fh.read(128)
+            if len(hdr) < 128 or hdr[:4] != b"DDS ":
+                errors.append(f"[encoding-dds-guard] {rel}: invalid/fake DDS header")
+                continue
+            ht, wt = struct.unpack_from("<II", hdr, 12)
+            mips = struct.unpack_from("<I", hdr, 28)[0]
+            is_pot = wt > 0 and (wt & (wt - 1)) == 0 and ht > 0 and (ht & (ht - 1)) == 0
+            if mips > 1 and not is_pot and rel.lower() not in _NPOT_MIP_ALLOWED_DDS:
+                errors.append(
+                    f"[encoding-dds-guard] {rel}: NPOT DDS ({wt}x{ht}) with mipMapCount={mips} (>1) corrupts UI"
+                )
+    return errors
+
+
+def check_sgui_hygiene_guard(mod_dir: Path) -> list[str]:
+    """[sgui-hygiene-guard] Require dirty + ai_enabled={always=no} and forbid meta_*/update_daily=yes in DHGE_*.txt SGUIs."""
+    sgui_dir = mod_dir / "common" / "scripted_guis"
+    if not sgui_dir.is_dir():
+        return []
+    errors: list[str] = []
+    for fp in sorted(sgui_dir.glob("DHGE_*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace"))
+        if "meta_effect" in nc or "meta_trigger" in nc:
+            errors.append(f"[sgui-hygiene-guard] {rel}: forbidden meta_effect/meta_trigger in SGUI")
+        if re.search(r"\bupdate_daily\s*=\s*yes\b", nc):
+            errors.append(f"[sgui-hygiene-guard] {rel}: forbidden update_daily = yes in SGUI")
+        for top in parse_text(nc):
+            if top.key == "scripted_gui":
+                for ch in children_of(top):
+                    if not isinstance(ch.value, list):
+                        continue
+                    c_map = {c.key: c for c in children_of(ch)}
+                    if "dirty" not in c_map:
+                        errors.append(f"[sgui-hygiene-guard] {rel}: SGUI '{ch.key}' missing 'dirty = <var>'")
+                    if "ai_enabled" not in c_map:
+                        errors.append(f"[sgui-hygiene-guard] {rel}: SGUI '{ch.key}' missing 'ai_enabled'")
+                    else:
+                        ai_ch = children_of(c_map["ai_enabled"])
+                        if not (
+                            len(ai_ch) == 1
+                            and ai_ch[0].key == "always"
+                            and strip_quotes(str(ai_ch[0].value or "")) == "no"
+                        ):
+                            errors.append(
+                                f"[sgui-hygiene-guard] {rel}: SGUI '{ch.key}' ai_enabled must be {{ always = no }}"
+                            )
+    return errors
+
+
+def check_cjk_font_glyph_guard(mod_dir: Path, dh_dir: Path | None = None) -> list[str]:
+    """[cjk-font-glyph-guard] Ensure simp_chinese/*.yml CJK ideographs exist in fzyh_16.fnt (minus frozen 30-char legacy allowlist)."""
+    fnt_fp: Path | None = None
+    for cand_root in (mod_dir, dh_dir):
+        if cand_root is not None:
+            cand = cand_root / "gfx" / "fonts" / "fzyh_16.fnt"
+            if cand.is_file():
+                fnt_fp = cand
+                break
+    cn_dir = mod_dir / "localisation" / "simp_chinese"
+    if fnt_fp is None or not cn_dir.is_dir():
+        return []
+    fnt_ids = {int(m.group(1)) for m in re.finditer(r"\bid=(\d+)", fnt_fp.read_text(encoding="utf-8-sig", errors="replace"))}
+    if not fnt_ids:
+        return []
+    errors: list[str] = []
+    for yml in sorted(cn_dir.rglob("*.yml")):
+        rel = rel_posix(yml, mod_dir)
+        for lineno, ln in enumerate(yml.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
+            s = ln.strip()
+            if not s or s.startswith("#") or s.startswith("l_simp_chinese"):
+                continue
+            q1 = s.find('"')
+            q2 = s.rfind('"')
+            val = s[q1 + 1 : q2] if (q1 >= 0 and q2 > q1) else ""
+            bad: list[str] = []
+            for ch in val:
+                cp = ord(ch)
+                if 0x4E00 <= cp <= 0x9FFF and cp not in fnt_ids and ch not in _LEGACY_MISSING_FZYH_CJK_CHARS:
+                    tok = f"{ch}(U+{cp:04X})"
+                    if tok not in bad:
+                        bad.append(tok)
+            if bad:
+                errors.append(f"[cjk-font-glyph-guard] {rel}:{lineno}: unmapped CJK glyph(s) not in fzyh_16.fnt: {', '.join(bad[:6])}")
+    return errors
+
+
+def check_replace_path_and_patch_verifier_guard(
+    mod_dir: Path, project_root: Path | None = None
+) -> list[str]:
+    """[replace-path-patch-verifier] Validate replace_paths hygiene and _patch_* -> _verify_* parity in tools/base_patches/."""
+    errors: list[str] = []
+    desc_fp = mod_dir / "descriptor.mod"
+    if desc_fp.is_file():
+        for lineno, ln in enumerate(desc_fp.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
+            code = ln.split("#", 1)[0].strip()
+            m = re.match(r'replace_path\s*=\s*"([^"]+)"', code)
+            if m and (m.group(1).endswith("/") or "\\" in m.group(1)):
+                errors.append(f"[replace-path-patch-verifier] descriptor.mod:{lineno}: invalid replace_path '{m.group(1)}'")
+
+    is_explicit_root = project_root is not None
+    eff_root = project_root if project_root is not None else PROJECT_ROOT
+    if not is_explicit_root and mod_dir.resolve() != (eff_root / "mod").resolve():
+        return errors
+
+    tpl_fp = eff_root / "tools" / "descriptor_template.json"
+    if tpl_fp.is_file():
+        try:
+            tdata = json.loads(tpl_fp.read_text(encoding="utf-8"))
+            rps = tdata.get("replace_paths", [])
+            seen_rps: set[str] = set()
+            for rp in rps:
+                if not isinstance(rp, str) or not rp or rp.endswith("/") or "\\" in rp or rp.startswith("/"):
+                    errors.append(f"[replace-path-patch-verifier] descriptor_template.json: malformed replace_path '{rp}'")
+                elif rp in seen_rps:
+                    errors.append(f"[replace-path-patch-verifier] descriptor_template.json: duplicate replace_path '{rp}'")
+                seen_rps.add(rp)
+        except Exception as exc:
+            errors.append(f"[replace-path-patch-verifier] failed reading descriptor_template.json: {exc}")
+
+    bp_init = eff_root / "tools" / "base_patches" / "__init__.py"
+    if bp_init.is_file():
+        btxt = bp_init.read_text(encoding="utf-8", errors="replace")
+        apply_calls = set(re.findall(r"\b((?:_patch|apply)_[A-Za-z0-9_]+)\s*\(", btxt))
+        verify_calls = set(re.findall(r"\b((?:_verify|verify)_[A-Za-z0-9_]+)\s*\(", btxt))
+        for ac in sorted(apply_calls):
+            if ac == "apply_all_base_patches" or ac in ("_patch_character_file", "_patch_named_block"):
+                continue
+            expected_vc = ac.replace("_patch_", "_verify_", 1) if ac.startswith("_patch_") else ac.replace("apply_", "verify_", 1)
+            if expected_vc not in verify_calls:
+                errors.append(
+                    f"[replace-path-patch-verifier] tools/base_patches/__init__.py: '{ac}' lacks matching '{expected_vc}'"
+                )
     return errors
 
 

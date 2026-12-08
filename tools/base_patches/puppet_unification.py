@@ -45,7 +45,6 @@ _P90_ITA_MARKER = "# [v4.1.0 Patch 90] skip dynamic HLS when static IGR/RBL exis
 _P90_ENG_MARKER = "# [v4.1.0 Patch 90] skip dynamic EGL when static RBR exists"
 _P90_SOV_MARKER = "# [v4.1.0 Patch 90] prefer static POL/KUR/AZS before dynamic tags"
 
-_P92_MARKER = "# [v4.2.0 Patch 92] guard AI Medium Tank Division spawn with Light/Inf fallback"
 _P93_MARKER = "# [v4.2.0 Patch 93] wire Art-Batch B portrait for KOR_Song_Jin_woo"
 _P93_SMALL_MARKER = "# [v4.3.0 Patch 93b] wire Art-Batch D-1 small card for KOR_Song_Jin_woo"
 _P94_MARKER = "# [v4.2.0 Patch 94] recruit Art-Batch B historical characters"
@@ -240,71 +239,6 @@ def _patch_v410_dynamic_event_guards(out_mod: Path) -> int:
             changed += 1
 
     return changed
-
-
-def _patch_v420_ai_tank_template_fallback(out_mod: Path) -> int:
-    """Patch 92: Guard AI Medium Tank Division spawns in events/_AI_Balancing.txt with Light Tank / Infantry fallbacks."""
-    fp = out_mod / "events/_AI_Balancing.txt"
-    if not fp.is_file():
-        return 0
-    txt, _, nl = _read_text_meta(fp)
-    if _P92_MARKER in txt:
-        return 0
-    needle = r'division_template = \"AI Medium Tank Division\"'
-    lit_needle = r'division_template = \"AI Light Tank Division\"'
-    inf_needle = r'division_template = \"AI Infantry Division\"'
-    lines = txt.splitlines()
-    out_lines: list[str] = []
-    i = 0
-    changed = 0
-    while i < len(lines):
-        ln = lines[i]
-        m = re.match(r"^([ \t]+)create_unit\s*=\s*\{\s*$", ln)
-        if m:
-            indent = m.group(1)
-            blk = [ln]
-            depth = ln.count("{") - ln.count("}")
-            i += 1
-            while i < len(lines) and depth > 0:
-                code = lines[i].split("#", 1)[0]
-                depth += code.count("{") - code.count("}")
-                blk.append(lines[i])
-                i += 1
-            btxt = "\n".join(blk)
-            if needle in btxt and _P92_MARKER not in btxt:
-                changed += 1
-                m_own = re.search(r"\bowner\s*=\s*([A-Z0-9_]{3}|ROOT|PREV|FROM)\b", btxt)
-                own_scope = m_own.group(1) if m_own else "ROOT"
-                med_ind = btxt
-                lit_ind = btxt.replace(needle, lit_needle)
-                inf_ind = btxt.replace(needle, inf_needle)
-                wrapped = (
-                    f"{indent}{_P92_MARKER}\n"
-                    f"{indent}if = {{\n"
-                    f'{indent}\tlimit = {{ {own_scope} = {{ has_template = "AI Medium Tank Division" }} }}\n'
-                    + "\n".join("\t" + x for x in med_ind.splitlines())
-                    + f"\n{indent}}}\n"
-                    f"{indent}else_if = {{\n"
-                    f'{indent}\tlimit = {{ {own_scope} = {{ has_template = "AI Light Tank Division" }} }}\n'
-                    + "\n".join("\t" + x for x in lit_ind.splitlines())
-                    + f"\n{indent}}}\n"
-                    f"{indent}else_if = {{\n"
-                    f'{indent}\tlimit = {{ {own_scope} = {{ has_template = "AI Infantry Division" }} }}\n'
-                    + "\n".join("\t" + x for x in inf_ind.splitlines())
-                    + f"\n{indent}}}"
-                )
-                out_lines.extend(wrapped.splitlines())
-            else:
-                out_lines.extend(blk)
-        else:
-            out_lines.append(ln)
-            i += 1
-    if not changed:
-        return 0
-    nt = nl.join(out_lines) + nl
-    assert _check_braces_balanced(nt), "[Patch 92] events/_AI_Balancing.txt unbalanced braces"
-    _write_text_meta(fp, nt, force_bom=False, nl=nl)
-    return 1
 
 
 def _patch_v420_kor_song_portrait(out_mod: Path) -> int:
@@ -559,7 +493,6 @@ def apply_puppet_unification_patches(out_mod: Path) -> int:
         total += _patch_disable_decision_list(out_mod, rel, ids, _P89_MARKER, "Patch 89")
     total += _patch_v410_harmonize_eng_un(out_mod)
     total += _patch_v410_dynamic_event_guards(out_mod)
-    total += _patch_v420_ai_tank_template_fallback(out_mod)
     total += _patch_v420_kor_song_portrait(out_mod)
     total += _patch_v420_recruit_batch_b_chars(out_mod)
     total += _patch_v430_batch_d_base_cards(out_mod)
@@ -600,9 +533,6 @@ def verify_puppet_unification_patches(out_mod: Path) -> list[str]:
         sov_txt = _read_text_meta(sov_fp)[0]
         if "SOV_Liberation_of_Europe.2" in sov_txt and _P90_SOV_MARKER not in sov_txt:
             errs.append("[Patch 90.3] events/SOV_events.txt missing static POL guard on SOV_Liberation_of_Europe.2")
-    ai_fp = out_mod / "events/_AI_Balancing.txt"
-    if ai_fp.is_file() and _P92_MARKER not in _read_text_meta(ai_fp)[0]:
-        errs.append("[Patch 92] events/_AI_Balancing.txt missing AI Medium Tank Division fallback guard")
     kor_fp = out_mod / "common/characters/KOR.txt"
     if kor_fp.is_file():
         ktxt = _read_text_meta(kor_fp)[0]

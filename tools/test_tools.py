@@ -7630,7 +7630,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
                     ln for ln in txt.splitlines()
                     if _re.search(r"\bcreate_dynamic_country\b", ln.split("#", 1)[0])
                 ]
-                if rel == "events/SOV_Soviet_CW_events.txt":
+                if rel in ("events/SOV_Soviet_CW_events.txt", "events/SPA_events.txt"):
                     self.assertLessEqual(len(hits), 1, f"Extra dynamic tag in {rel}")
                 else:
                     self.assertEqual(hits, [], f"Dynamic tag left in {rel}")
@@ -7803,10 +7803,13 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         jap_ext = (mod / "common/national_focus/DHGE_v370_axis_asia_focus.txt").read_text(encoding="utf-8")
         self.assertGreaterEqual(jap_ext.count("allow_branch = {"), 6)
 
-        # 6. Patches 92, 93, 94 + ai_mode counts in puppet_registry.json
+        # 6. Patch 92 (promoted into mod/events/_AI_Balancing.txt in v4.5.0 Sprint 3D), Patches 93-94 + ai_mode counts
+        ai_bal = (mod / "events/_AI_Balancing.txt").read_text(encoding="utf-8")
+        self.assertGreaterEqual(
+            ai_bal.count("# [v4.2.0 Patch 92] guard AI Medium Tank Division spawn with Light/Inf fallback"),
+            14,
+        )
         pu_src = (tools_dir / "base_patches/puppet_unification.py").read_text(encoding="utf-8")
-        self.assertIn(r'division_template = \"AI Medium Tank Division\"', pu_src)
-        self.assertIn(_pu._P92_MARKER, pu_src)
         self.assertIn(_pu._P93_MARKER, pu_src)
         self.assertIn(_pu._P94_MARKER, pu_src)
         reg = _json.loads((tools_dir / "puppet_registry.json").read_text(encoding="utf-8"))
@@ -9021,6 +9024,232 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         _, _, res_vals = _cm.parse_loc_file_with_values(mod / "localisation/simp_chinese/replace/_Research_l_simp_chinese.yml")
         self.assertEqual(res_vals.get("Recon_1900"), "侦察连")
         self.assertEqual(res_vals.get("Analytical_Engine_Computing_Unit"), "分析机计算单元")
+
+    def test_v450_sprint3d_mtth_ci_guards_and_scorecard(self):
+        import json as _json
+        import re as _re
+        import struct as _struct
+        import sys as _sys
+        import tempfile as _tempfile
+        from pathlib import Path as _Path
+
+        tools_dir = _Path(__file__).resolve().parent
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        import check_mod as _cm
+        import parse_live_telemetry as _plt
+        from base_patches import puppet_unification as _pu
+
+        repo = tools_dir.parent
+        mod = repo / "mod"
+
+        # 1. Zero mean_time_to_happen in mod/events/*.txt & exact 41+1 dispatches
+        for p in sorted((mod / "events").glob("*.txt")):
+            nc = "\n".join(ln.split("#", 1)[0] for ln in p.read_text(encoding="utf-8-sig").splitlines())
+            self.assertNotIn("mean_time_to_happen", nc, f"Leftover MTTH in {p.name}")
+
+        sys_oa = (mod / "common/on_actions/DHGE_v450_system_events_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("id = SYSTEM_Economic_Laws.3", sys_oa)
+
+        base_oa = (mod / "common/on_actions/DHGE_v450_base_mtth_on_actions.txt").read_text(encoding="utf-8")
+        ev_calls = _re.findall(r"(?:country_event|news_event)\s*=\s*\{\s*id\s*=\s*([^\s}]+)", base_oa)
+        unique_evs = set(ev_calls)
+        self.assertEqual(len(unique_evs), 41)
+        self.assertIn("AUS_Politics.5", unique_evs)
+        self.assertEqual(len({e for e in unique_evs if e.startswith("JAP_SOV_")}), 9)
+        self.assertEqual(len({e for e in unique_evs if e.startswith("Political.")}), 14)
+        self.assertEqual(len({e for e in unique_evs if e.startswith("GER_SOV_War.")}), 2)
+        self.assertEqual(len({e for e in unique_evs if e.startswith("AI_Divisions.")}), 15)
+
+        spa_txt = (mod / "events/SPA_events.txt").read_text(encoding="utf-8")
+        self.assertIn("industrial_complex > 0", spa_txt)
+        gsw_txt = (mod / "events/GER_SOV_War_events.txt").read_text(encoding="utf-8")
+        self.assertIn("has_non_aggression_pact_with = JAP", gsw_txt)
+        self.assertFalse(hasattr(_pu, "_patch_v420_ai_tank_template_fallback"))
+
+        # 2. Synthetic unit tests for all 11 new §9.6 CI guards
+        with _tempfile.TemporaryDirectory() as tmp:
+            troot = _Path(tmp)
+            tmod = troot / "mod"
+            (tmod / "common/national_focus").mkdir(parents=True)
+            (tmod / "common/ai_equipment").mkdir(parents=True)
+            (tmod / "common/units/equipment/modules").mkdir(parents=True)
+            (tmod / "common/defines").mkdir(parents=True)
+            (tmod / "common/ai_strategy").mkdir(parents=True)
+            (tmod / "common/on_actions").mkdir(parents=True)
+            (tmod / "common/scripted_guis").mkdir(parents=True)
+            (tmod / "events").mkdir(parents=True)
+            (tmod / "gfx/fonts").mkdir(parents=True)
+            (tmod / "gfx/interface").mkdir(parents=True)
+            (tmod / "localisation/simp_chinese").mkdir(parents=True)
+            (troot / "tools/base_patches").mkdir(parents=True)
+
+            # Focus coord collision + allow_branch + density budget
+            (tmod / "common/national_focus/DHGE_v450_bad.txt").write_text(
+                "focus_tree = {\n"
+                "\tid = test_tree\n"
+                "\tfocus = { id = F1 x = 2 y = 0 cost = 60 completion_reward = { add_political_power = 10 } }\n"
+                "\tfocus = { id = F2 x = 2 y = 0 cost = 60 completion_reward = { add_political_power = 10 } }\n"
+                "\tfocus = { id = F3 x = 4 y = 21 cost = 35 completion_reward = {} }\n"
+                "\tfocus = { id = F4 x = 6 y = 0 allow_branch = { tag = NFL } completion_reward = { army_experience = 5 } }\n"
+                "\tfocus = { id = F5 x = 6 y = 0 allow_branch = { tag = RHD } completion_reward = { navy_experience = 5 } }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            c_errs = _cm.check_focus_coord_collision_guard(tmod)
+            self.assertEqual(len(c_errs), 1)
+            self.assertIn("['F1', 'F2']", c_errs[0])
+            d_errs = _cm.check_focus_density_budget_guard(tmod)
+            self.assertTrue(any("empty completion_reward" in e for e in d_errs))
+            self.assertTrue(any("stat_only ratio" in e for e in d_errs))
+            self.assertTrue(any("cost>=60 ratio" in e for e in d_errs))
+            self.assertTrue(any("y_max=21" in e for e in d_errs))
+
+            # ai_equipment_slots
+            (tmod / "common/units/equipment/sea_test.txt").write_text(
+                "equipments = {\n"
+                "\tship_hull_light = {\n"
+                "\t\tmodule_slots = {\n"
+                "\t\t\tslot_a = { allowed_module_categories = { cat_light } }\n"
+                "\t\t}\n"
+                "\t}\n"
+                "\tDD_1 = { parent = ship_hull_light module_slots = { slot_a = inherit } }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (tmod / "common/units/equipment/modules/00_ship_modules.txt").write_text(
+                "equipment_modules = {\n"
+                "\tmod_ok = { category = cat_light }\n"
+                "\tmod_bad = { category = cat_heavy }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (tmod / "common/ai_equipment/test_eq.txt").write_text(
+                "dd_grp = {\n\tV1 = {\n\t\ttarget_variant = {\n\t\t\ttype = DD_1\n\t\t\tmodules = { slot_a = mod_bad }\n\t\t}\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            eq_errs = _cm.check_ai_equipment_slots(tmod)
+            self.assertEqual(len(eq_errs), 1)
+            self.assertIn("mod_bad", eq_errs[0])
+
+            # defines_duplicates
+            (tmod / "common/defines/01_DH.lua").write_text("NDefines.NMilitary.TEST_VAL = -1.0\n", encoding="utf-8")
+            (tmod / "common/defines/DHGE_a.lua").write_text(
+                "NDefines.NMilitary.TEST_VAL = 1.0\nNDefines.NMilitary.DUP_SAME = 2\nNDefines.NMilitary.DUP_SAME = 3\n",
+                encoding="utf-8",
+            )
+            (tmod / "common/defines/DHGE_b.lua").write_text("NDefines.NMilitary.TEST_VAL = 2.0\n", encoding="utf-8")
+            def_errs = _cm.check_defines_duplicates(tmod)
+            self.assertTrue(any("same file" in e for e in def_errs))
+            self.assertTrue(any("cross-file duplicate" in e for e in def_errs))
+            self.assertTrue(any("sign flip" in e for e in def_errs))
+
+            # ai_strategy_min_factories_sum
+            (tmod / "common/ai_strategy/test_ais.txt").write_text(
+                "strat_over = {\n"
+                "\tai_strategy = { type = equipment_production_min_factories_archetype id = fighter_equipment value = 30 }\n"
+                "\tai_strategy = { type = equipment_production_min_factories_archetype id = fighter_equipment value = 25 }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(len(_cm.check_ai_strategy_min_factories_sum(tmod)), 1)
+
+            # error_log_regression
+            err_fp = troot / "error.log"
+            err_fp.write_text(
+                "[01:00:00][1936.01.01.01]: AI tried to post an invalid command: foo\n"
+                "[01:00:00][1936.01.01.01]: Dropped command: bar\n"
+                "[01:00:00][1936.01.01.01]: Steam overlay not initialized\n"
+                "[01:00:00][1936.01.01.01]: Invalid scope in events/DHGE_test.txt line 12\n",
+                encoding="utf-8",
+            )
+            er_cls = _cm.check_error_log_regression(err_fp)
+            self.assertFalse(er_cls["ok"])
+            self.assertEqual(er_cls["counts"]["engine_ai_invalid"], 1)
+            self.assertEqual(er_cls["counts"]["engine_cmd_drop"], 1)
+            self.assertEqual(er_cls["counts"]["external_env"], 1)
+            self.assertEqual(er_cls["counts"]["mod_script_error"], 1)
+
+            # mtth & on_actions perf
+            (tmod / "events/bad.txt").write_text("country_event = { id = bad.1 mean_time_to_happen = { days = 5 } }\n", encoding="utf-8")
+            (tmod / "common/on_actions/bad_oa.txt").write_text("on_actions = { on_daily = { effect = {} } }\n", encoding="utf-8")
+            perf_errs = _cm.check_mtth_and_on_actions_perf(tmod)
+            self.assertEqual(len(perf_errs), 2)
+
+            # encoding & DDS headers (BOM + fake DDS + NPOT mipmap)
+            (tmod / "events/bom.txt").write_bytes(b"\xef\xbb\xbfcountry_event = {}\n")
+            (tmod / "localisation/simp_chinese/bad_l_simp_chinese.yml").write_bytes(b'l_simp_chinese:\n k:0 "x"\n')
+            (tmod / "gfx/interface/fake.dds").write_bytes(b"NOTDDS")
+            npot_hdr = bytearray(128)
+            npot_hdr[0:4] = b"DDS "
+            _struct.pack_into("<III", npot_hdr, 12, 100, 120, 128)  # h=100, w=120 NPOT
+            _struct.pack_into("<I", npot_hdr, 28, 4)  # mipMapCount=4 (>1)
+            (tmod / "gfx/interface/npot_mip.dds").write_bytes(bytes(npot_hdr))
+            enc_errs = _cm.check_encoding_and_dds_headers(tmod)
+            self.assertEqual(len(enc_errs), 4)
+
+            # sgui hygiene
+            (tmod / "common/scripted_guis/DHGE_bad_sgui.txt").write_text(
+                "scripted_gui = {\n\tbad_win = {\n\t\tupdate_daily = yes\n\t\tai_enabled = { always = yes }\n\t}\n}\n",
+                encoding="utf-8",
+            )
+            sg_errs = _cm.check_sgui_hygiene_guard(tmod)
+            self.assertTrue(len(sg_errs) >= 3)
+
+            # cjk font glyph guard (20013='中', miss '测', allow legacy '瞭')
+            (tmod / "gfx/fonts/fzyh_16.fnt").write_text("char id=20013 x=0 y=0\n", encoding="utf-8")
+            (tmod / "localisation/simp_chinese/cjk_l_simp_chinese.yml").write_bytes(
+                b"\xef\xbb\xbf" + 'l_simp_chinese:\n K_OK:0 "中瞭测"\n'.encode("utf-8")
+            )
+            cjk_errs = _cm.check_cjk_font_glyph_guard(tmod)
+            self.assertEqual(len(cjk_errs), 1)
+            self.assertIn("测", cjk_errs[0])
+            self.assertNotIn("瞭", cjk_errs[0])
+
+            # replace_path + patch/verifier parity
+            (troot / "tools/descriptor_template.json").write_text(
+                _json.dumps({"replace_paths": ["common/abilities/", "common/abilities/"]}),
+                encoding="utf-8",
+            )
+            (troot / "tools/base_patches/__init__.py").write_text(
+                "def apply_all_base_patches(out_mod):\n\t_patch_foo(out_mod)\ndef verify_all_base_patches(out_mod):\n\treturn []\n",
+                encoding="utf-8",
+            )
+            rp_errs = _cm.check_replace_path_and_patch_verifier_guard(tmod, project_root=troot)
+            self.assertTrue(any("descriptor_template.json" in e for e in rp_errs))
+            self.assertTrue(any("_patch_foo" in e for e in rp_errs))
+
+            # 3. Telemetry 2.0 historical_milestones.json & dual-track scorecard
+            ms_data = _json.loads((repo / "tools/historical_milestones.json").read_text(encoding="utf-8"))
+            self.assertEqual(sum(int(m["points"]) for m in ms_data["milestones"]), 100)
+
+            run_dir = troot / "run_demo"
+            (run_dir / "logs_final").mkdir(parents=True)
+            (run_dir / "hoi4_perf_accel_days.csv").write_text(
+                "date,ms\n1940-01-01,600\n1940-01-02,300\n",
+                encoding="utf-8",
+            )
+            (run_dir / "logs_final/error.log").write_text(
+                "[01:00:00][1940.06.01.01]: Steam cloud ok\n",
+                encoding="utf-8",
+            )
+            (run_dir / "logs_final/game.log").write_text(
+                "[01:00:00][1937.07.15.01]: DHGE_DECLARE_WAR initiator=JAP target=CHI date=1\n"
+                "[01:00:05][1942.02.01.01]: DHGE_TELEMETRY_ANNUAL date=1 GER divs=50\n",
+                encoding="utf-8",
+            )
+            sc = _plt.compute_scorecard(run_dir)
+            self.assertEqual(sc["max_score"], 100)
+            self.assertEqual(sc["dual_track_speed"]["track"], "hoi4_perf_accel_days.csv")
+            self.assertAlmostEqual(sc["dual_track_speed"]["month_start_spike"], 2.0, places=2)
+            self.assertIn("Telemetry 2.0 Scorecard", _plt.render_scorecard_markdown(sc))
+
+        v441_dir = repo / "tests/runs/v441_live"
+        if v441_dir.is_dir():
+            sc_live = _plt.compute_scorecard(v441_dir)
+            self.assertEqual(sc_live["max_score"], 100)
+            self.assertGreater(sc_live["score"], 0)
+            self.assertLessEqual(sc_live["score"], 100)
 
 
 if __name__ == "__main__":

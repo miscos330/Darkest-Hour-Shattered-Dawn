@@ -34,7 +34,7 @@ from ._common import (
 
 
 def _patch_scw_faction_lock(out_mod: Path) -> int:
-    """Fix DH SPA_La_Guerra_Civil self-cancelling NOT={A B} bug and close the 2-day SCW faction gap."""
+    """Fix DH SPA_La_Guerra_Civil self-cancelling NOT={A B} bug (events/SPA_events.txt promoted in v4.5.0 Sprint 3D)."""
     patched = 0
 
     # 11c. common/ideas/SPA.txt
@@ -90,45 +90,6 @@ def _patch_scw_faction_lock(out_mod: Path) -> int:
             _write_text_meta(fp_idea, text.replace(old_idea, new_idea, 1), force_bom=False, nl=nl)
             patched += 1
 
-    # 11d. events/SPA_events.txt
-    fp_ev = out_mod / "events/SPA_events.txt"
-    if fp_ev.is_file():
-        text, _, nl = _read_text_meta(fp_ev)
-        new_text = text
-        m1 = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*SPA_Civil_War_Outbreak\.1\b", new_text)
-        if m1:
-            e1_open = new_text.index("{", m1.start())
-            e1_close = _find_matching_brace(new_text, e1_open)
-            if e1_close > 0:
-                eblk = new_text[m1.start() : e1_close + 1]
-                if "leave_faction = yes" not in _strip_comments(eblk):
-                    old_war = (
-                        "\t\t\tSPN = {\n"
-                        "\t\t\t\tset_province_controller = 14875\n"
-                        "\t\t\t\tdeclare_war_on = {\n"
-                        "\t\t\t\t\ttarget = SPA\n"
-                        "\t\t\t\t\ttype = civil_war\n"
-                        "\t\t\t\t}\n"
-                        "\t\t\t}"
-                    )
-                    new_war = (
-                        old_war
-                        + "\n\t\t\tSPA = {"
-                        + "\n\t\t\t\tif = { limit = { is_in_faction = yes } leave_faction = yes }"
-                        + "\n\t\t\t\tadd_ideas = SPA_La_Guerra_Civil"
-                        + "\n\t\t\t}"
-                        + "\n\t\t\tSPN = {"
-                        + "\n\t\t\t\tif = { limit = { is_in_faction = yes } leave_faction = yes }"
-                        + "\n\t\t\t\tadd_ideas = SPA_La_Guerra_Civil"
-                        + "\n\t\t\t}"
-                    )
-                    if old_war in eblk:
-                        eblk = eblk.replace(old_war, new_war, 1)
-                        new_text = new_text[: m1.start()] + eblk + new_text[e1_close + 1 :]
-        if new_text != text:
-            _write_text_meta(fp_ev, new_text, force_bom=False, nl=nl)
-            patched += 1
-
     return patched
 
 
@@ -142,19 +103,6 @@ def _verify_scw_faction_lock(out_mod: Path) -> list[str]:
         nc = _strip_comments(text)
         if "any_enemy_country" not in nc or "can_create_factions = no" not in nc:
             errs.append("Unpatched common/ideas/SPA.txt: SPA_La_Guerra_Civil missing any_enemy_country cancel / faction lock")
-    fp_ev = out_mod / "events/SPA_events.txt"
-    if fp_ev.is_file():
-        text, has_bom, _ = _read_text_meta(fp_ev)
-        if has_bom:
-            errs.append("events/SPA_events.txt must not have UTF-8 BOM")
-        m1 = re.search(r"(?m)^country_event\s*=\s*\{\s*\n\s*id\s*=\s*SPA_Civil_War_Outbreak\.1\b", _strip_comments(text))
-        if m1:
-            nc = _strip_comments(text)
-            e1_close = _find_matching_brace(nc, nc.index("{", m1.start()))
-            if e1_close > 0:
-                blk1 = nc[m1.start() : e1_close + 1]
-                if "leave_faction = yes" not in blk1 or "add_ideas = SPA_La_Guerra_Civil" not in blk1:
-                    errs.append("Unpatched events/SPA_events.txt: SPA_Civil_War_Outbreak.1 missing immediate SCW faction lock")
     return errs
 
 _SCW_RESIDUAL_NOT_RE = re.compile(

@@ -1,14 +1,8 @@
-"""Parse Darkest Hour: Shattered Dawn live observer run telemetry into Markdown.
+"""Parse Darkest Hour: Shattered Dawn live observer run telemetry into Markdown or Telemetry 2.0 Scorecard.
 
 Usage:
     python -X utf8 tools/parse_live_telemetry.py <run_dir> [--top 15] [--output summary.md]
-
-Reads:
-    - observe_monitor.tsv        (wall clock + game_date -> yearly & overall days/min)
-    - logs_startup/error.log     (cold startup error count & top entries)
-    - logs_*/error.log           (latest/largest runtime error.log -> top errors & AI command drops)
-    - logs_*/game.log            (DHGE_TELEMETRY_ANNUAL, DHGE_TELEMETRY_MONEY, DHGE_SE_FIRED,
-                                  and DHGE_CAPITULATION events)
+    python -X utf8 tools/parse_live_telemetry.py <run_dir> --scorecard [--milestones tools/historical_milestones.json] [--json]
 """
 
 from __future__ import annotations
@@ -16,13 +10,17 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import json
 import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+_SCRIPT_DIR = Path(__file__).resolve().parent
+_DEFAULT_MILESTONES_PATH = _SCRIPT_DIR / "historical_milestones.json"
+
 _LOG_PREFIX_RE = re.compile(r"^\[(\d{2}:\d{2}:\d{2})\]\[([^\]]+)\]:\s*(.*)$")
-_GAME_DATE_RE = re.compile(r"^(\d{4})\.(\d{2})\.(\d{2})(?:\.\d{2})?$")
+_GAME_DATE_RE = re.compile(r"^(\d{4})[.\-](\d{2})[.\-](\d{2})(?:\.\d{2})?$")
 _KV_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)")
 _ANNUAL_TAG_RE = re.compile(r"\b([A-Z][A-Z0-9]{2})\s+divs=")
 _AI_INVALID_CMD_RE = re.compile(r"AI tried to post an invalid command:\s*([A-Za-z0-9_.\-]+)", re.I)
@@ -41,6 +39,10 @@ _V302_TELEMETRY_PREFIXES: tuple[str, ...] = (
     "DHGE_ITA_ARMISTICE",
     "DHGE_SCW_PHASE",
     "DHGE_COLLAB_CREATED",
+    "DHGE_COLLAB_FOUNDED",
+    "DHGE_AXIS_PUPPET_CREATED",
+    "DHGE_AXIS_PUPPET_DIAG",
+    "DHGE_TELEMETRY_FUEL",
     "DHGE_PMC_ESTABLISHED",
     "DHGE_NONBELLIG",
     "DHGE_JAP_GER_FRATRICIDE_FIXED",
@@ -284,53 +286,96 @@ def parse_error_log(path: Path | None) -> dict:
 
 
 def parse_game_log(path: Path | None) -> dict:
-    """Parse game.log for DHGE telemetry markers and capitulations."""
+    """Parse game.log for DHGE telemetry markers, wars, puppets, collabs, fuel, and capitulations."""
     if path is None or not path.is_file():
         return {
             "present": False,
             "path": None,
             "annual": [],
             "money": [],
+            "fuel": [],
+            "wars": [],
+            "puppets": [],
+            "collabs": [],
             "super_events": [],
             "capitulations": [],
             "v302_markers": Counter(),
+            "first_date": None,
+            "last_date": None,
         }
 
     annual: list[dict] = []
     money: list[dict] = []
+    fuel: list[dict] = []
+    wars: list[dict] = []
+    puppets: list[dict] = []
+    collabs: list[dict] = []
     super_events: list[tuple[str, str]] = []
     capitulations: list[dict] = []
     v302_markers: Counter[str] = Counter()
+    first_date: str | None = None
+    last_date: str | None = None
 
     for raw_line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
         stripped = strip_log_prefixes(raw_line)
         if stripped is None:
             continue
         date_tok, msg = stripped
-        year = date_tok[:4] if _GAME_DATE_RE.match(date_tok) else "?"
-        short_date = date_tok[:10] if _GAME_DATE_RE.match(date_tok) else date_tok
+        is_gdate = bool(_GAME_DATE_RE.match(date_tok))
+        year = date_tok[:4] if is_gdate else "?"
+        short_date = date_tok[:10].replace(".", "-") if is_gdate else date_tok
+        dotted_date = date_tok[:10] if is_gdate else date_tok
+        if is_gdate:
+            if first_date is None:
+                first_date = short_date
+            last_date = short_date
 
         if msg.startswith("DHGE_TELEMETRY_ANNUAL"):
             tm = _ANNUAL_TAG_RE.search(msg)
             tag = tm.group(1) if tm else "?"
             kv = dict(_KV_RE.findall(msg[tm.start() :] if tm else msg))
-            annual.append({"year": year, "date": short_date, "tag": tag, **kv})
+            annual.append({"year": year, "date": dotted_date, "tag": tag, **kv})
         elif msg.startswith("DHGE_TELEMETRY_MONEY"):
             idx = msg.find("tag=")
             kv = dict(_KV_RE.findall(msg[idx:] if idx >= 0 else msg))
-            money.append({"year": year, "date": short_date, **kv})
+            money.append({"year": year, "date": dotted_date, **kv})
+        elif msg.startswith("DHGE_TELEMETRY_FUEL"):
+            idx = msg.find("tag=")
+            kv = dict(_KV_RE.findall(msg[idx:] if idx >= 0 else msg))
+            fuel.append({"year": year, "date": dotted_date, **kv})
+            v302_markers["DHGE_TELEMETRY_FUEL"] += 1
         elif msg.startswith("DHGE_SE_FIRED"):
             kv = dict(_KV_RE.findall(msg))
-            super_events.append((short_date, kv.get("id", "?")))
+            super_events.append((dotted_date, kv.get("id", "?")))
         elif msg.startswith("DHGE_CAPITULATION"):
             kv = dict(_KV_RE.findall(msg))
             capitulations.append(
                 {
-                    "date": short_date,
+                    "date": dotted_date,
+                    "iso_date": short_date,
                     "loser": kv.get("loser", "?"),
                     "winner": kv.get("winner", "?"),
                 }
             )
+        elif msg.startswith("DHGE_DECLARE_WAR"):
+            kv = dict(_KV_RE.findall(msg))
+            wars.append(
+                {
+                    "date": dotted_date,
+                    "iso_date": short_date,
+                    "initiator": kv.get("initiator", "?"),
+                    "target": kv.get("target", "?"),
+                }
+            )
+            v302_markers["DHGE_DECLARE_WAR"] += 1
+        elif msg.startswith("DHGE_AXIS_PUPPET_CREATED"):
+            kv = dict(_KV_RE.findall(msg))
+            puppets.append({"date": dotted_date, "iso_date": short_date, **kv})
+            v302_markers["DHGE_AXIS_PUPPET_CREATED"] += 1
+        elif msg.startswith("DHGE_COLLAB_FOUNDED"):
+            kv = dict(_KV_RE.findall(msg))
+            collabs.append({"date": dotted_date, "iso_date": short_date, **kv})
+            v302_markers["DHGE_COLLAB_FOUNDED"] += 1
         else:
             for pfx in _V302_TELEMETRY_PREFIXES:
                 if msg.startswith(pfx):
@@ -342,10 +387,441 @@ def parse_game_log(path: Path | None) -> dict:
         "path": path,
         "annual": annual,
         "money": money,
+        "fuel": fuel,
+        "wars": wars,
+        "puppets": puppets,
+        "collabs": collabs,
         "super_events": super_events,
         "capitulations": capitulations,
         "v302_markers": v302_markers,
+        "first_date": first_date,
+        "last_date": last_date,
     }
+
+
+def parse_dual_track_speed(run_dir: Path, game_log_path: Path | None) -> dict:
+    """Dual-track simulation speed: Track 1 hoi4_perf_accel_days.csv; Track 2 observe_monitor.tsv or game.log (dt<=20s)."""
+    csv_cands = sorted(run_dir.rglob("hoi4_perf_accel_days.csv"))
+    for csv_fp in csv_cands:
+        try:
+            with csv_fp.open("r", encoding="utf-8-sig", errors="replace") as fh:
+                rows = list(csv.DictReader(fh))
+        except Exception:
+            rows = []
+        day_ms: list[tuple[dt.date | None, float]] = []
+        for r in rows:
+            val_s = r.get("ms") or r.get("duration_ms") or r.get("elapsed_ms") or ""
+            d_s = r.get("date") or r.get("game_date") or ""
+            try:
+                ms_v = float(val_s)
+            except ValueError:
+                continue
+            day_ms.append((_parse_game_date(d_s), ms_v))
+        if day_ms:
+            avg_ms = sum(v for _, v in day_ms) / len(day_ms)
+            d_per_min = round(60000.0 / avg_ms, 2) if avg_ms > 0 else 0.0
+            first_day_ms = [v for d, v in day_ms if d is not None and d.day == 1]
+            other_ms = [v for d, v in day_ms if d is not None and d.day != 1]
+            spike = round((sum(first_day_ms) / len(first_day_ms)) / (sum(other_ms) / len(other_ms)), 2) if (
+                first_day_ms and other_ms and sum(other_ms) > 0
+            ) else None
+            return {
+                "track": "hoi4_perf_accel_days.csv",
+                "samples": len(day_ms),
+                "avg_ms_per_day": round(avg_ms, 2),
+                "d_per_min": d_per_min,
+                "month_start_spike": spike,
+                "yearly": [],
+            }
+
+    mon = parse_monitor_tsv(run_dir / "observe_monitor.tsv")
+    if mon.get("overall") and mon["overall"].get("minutes", 0) > 0:
+        ov = mon["overall"]
+        dpm = ov["d_per_min"]
+        return {
+            "track": "observe_monitor.tsv",
+            "samples": mon.get("samples", 0),
+            "avg_ms_per_day": round(60000.0 / dpm, 2) if dpm > 0 else None,
+            "d_per_min": dpm,
+            "month_start_spike": None,
+            "yearly": mon.get("yearly", []),
+        }
+
+    # Track 2b fallback: game.log [HH:MM:SS][YYYY.MM.DD.HH]: wall clock minus pauses (dt > 20s)
+    if game_log_path is not None and game_log_path.is_file():
+        samples: list[tuple[int, dt.date]] = []
+        day_offset = 0
+        prev_sec: int | None = None
+        for ln in game_log_path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+            m = _LOG_PREFIX_RE.match(ln)
+            if not m:
+                continue
+            hms = _parse_hms(m.group(1))
+            if hms is None:
+                continue
+            st = strip_log_prefixes(ln)
+            if st is None:
+                continue
+            gdate = _parse_game_date(st[0])
+            if gdate is None:
+                continue
+            if prev_sec is not None and hms < prev_sec - 60:
+                day_offset += 86400
+            prev_sec = hms
+            samples.append((day_offset + hms, gdate))
+        if len(samples) >= 2:
+            active_sec = 0.0
+            active_days = 0
+            year_sec: dict[int, float] = defaultdict(float)
+            year_days: dict[int, int] = defaultdict(int)
+            for (t0, d0), (t1, d1) in zip(samples, samples[1:]):
+                dt_s = t1 - t0
+                dd = (d1 - d0).days
+                if dt_s < 0 or dt_s > 20 or dd <= 0:
+                    continue
+                active_sec += dt_s
+                active_days += dd
+                year_sec[d0.year] += dt_s
+                year_days[d0.year] += dd
+            if active_sec > 0 and active_days > 0:
+                dpm = round(active_days / (active_sec / 60.0), 2)
+                yearly = [
+                    {
+                        "year": yr,
+                        "days": float(year_days[yr]),
+                        "minutes": round(year_sec[yr] / 60.0, 2),
+                        "d_per_min": round(year_days[yr] / (year_sec[yr] / 60.0), 2) if year_sec[yr] > 0 else 0.0,
+                    }
+                    for yr in sorted(year_sec)
+                    if year_sec[yr] > 0
+                ]
+                return {
+                    "track": "game.log(filtered_dt<=20s)",
+                    "samples": len(samples),
+                    "avg_ms_per_day": round((active_sec * 1000.0) / active_days, 2),
+                    "d_per_min": dpm,
+                    "month_start_spike": None,
+                    "yearly": yearly,
+                }
+
+    return {"track": "unavailable", "samples": 0, "avg_ms_per_day": None, "d_per_min": None, "month_start_spike": None, "yearly": []}
+
+
+def _in_window(iso_date: str, start: str | None, end: str | None) -> bool:
+    if not iso_date or len(iso_date) < 10:
+        return False
+    if start and iso_date < start:
+        return False
+    if end and iso_date > end:
+        return False
+    return True
+
+
+def _load_error_classifier():
+    if str(_SCRIPT_DIR) not in sys.path:
+        sys.path.insert(0, str(_SCRIPT_DIR))
+    from check_mod import check_error_log_regression
+    return check_error_log_regression
+
+
+def compute_scorecard(run_dir: Path, milestones_path: Path | None = None) -> dict:
+    """Compute Telemetry 2.0 0-100 scorecard against tools/historical_milestones.json."""
+    mpath = milestones_path or _DEFAULT_MILESTONES_PATH
+    spec = json.loads(mpath.read_text(encoding="utf-8"))
+    rt_err_path, _ = _pick_primary_log(run_dir, "error.log")
+    rt_err = parse_error_log(rt_err_path)
+    game_log_path, _ = _pick_primary_log(run_dir, "game.log")
+    glog = parse_game_log(game_log_path)
+    speed = parse_dual_track_speed(run_dir, game_log_path)
+
+    classify_err = _load_error_classifier()
+    err_cls = classify_err(rt_err_path) if rt_err_path is not None else {
+        "present": False,
+        "total_lines": 0,
+        "counts": {"external_env": 0, "engine_cmd_drop": 0, "engine_ai_invalid": 0, "mod_script_error": 0, "other_engine": 0},
+        "mod_script_errors": [],
+        "ok": True,
+    }
+
+    last_iso = glog.get("last_date") or ""
+    wars = glog.get("wars", [])
+    caps = glog.get("capitulations", [])
+    annual = glog.get("annual", [])
+    se_cnt = len(glog.get("super_events", []))
+    total_ai_cmd = sum(rt_err.get("ai_commands", {}).values())
+
+    cap_by_loser: dict[str, list[dict]] = defaultdict(list)
+    for c in caps:
+        cap_by_loser[c.get("loser", "")].append(c)
+
+    annual_years_by_tag: dict[str, set[int]] = defaultdict(set)
+    for a in annual:
+        try:
+            annual_years_by_tag[a.get("tag", "")].add(int(a.get("year", 0)))
+        except (TypeError, ValueError):
+            pass
+
+    results: list[dict] = []
+    total_earned = 0
+    total_possible = 0
+    for ms in spec.get("milestones", []):
+        pts_max = int(ms["points"])
+        total_possible += pts_max
+        mtype = ms["type"]
+        earned = 0
+        status = "FAIL"
+        detail = ""
+
+        if mtype == "mod_script_error_max":
+            cnt = err_cls["counts"]["mod_script_error"]
+            if not err_cls["present"]:
+                status = "NOT_REACHED"
+                detail = "no runtime error.log"
+            elif cnt <= int(ms.get("max_count", 0)):
+                earned = pts_max
+                status = "PASS"
+                detail = f"mod_script_error={cnt}"
+            else:
+                detail = f"mod_script_error={cnt} (limit {ms.get('max_count', 0)})"
+        elif mtype == "min_end_date":
+            tgt = ms["target_date"]
+            if last_iso and last_iso >= tgt:
+                earned = pts_max
+                status = "PASS"
+                detail = f"last_date={last_iso} >= {tgt}"
+            else:
+                detail = f"last_date={last_iso or 'none'} < {tgt}"
+        elif mtype == "runtime_error_max":
+            rt_cnt = int(rt_err.get("runtime_lines", 0))
+            if not rt_err.get("present"):
+                status = "NOT_REACHED"
+                detail = "no runtime error.log"
+            elif rt_cnt < int(ms["max_count"]):
+                earned = pts_max
+                status = "PASS"
+                detail = f"runtime_lines={rt_cnt} < {ms['max_count']}"
+            elif "partial_max" in ms and rt_cnt < int(ms["partial_max"]):
+                earned = int(ms.get("partial_points", 0))
+                status = "PARTIAL"
+                detail = f"runtime_lines={rt_cnt} < {ms['partial_max']}"
+            else:
+                detail = f"runtime_lines={rt_cnt}"
+        elif mtype == "ai_cmd_max":
+            if not rt_err.get("present"):
+                status = "NOT_REACHED"
+                detail = "no runtime error.log"
+            elif total_ai_cmd < int(ms["max_count"]):
+                earned = pts_max
+                status = "PASS"
+                detail = f"ai_commands={total_ai_cmd} < {ms['max_count']}"
+            elif "partial_max" in ms and total_ai_cmd < int(ms["partial_max"]):
+                earned = int(ms.get("partial_points", 0))
+                status = "PARTIAL"
+                detail = f"ai_commands={total_ai_cmd} < {ms['partial_max']}"
+            else:
+                detail = f"ai_commands={total_ai_cmd}"
+        elif mtype == "war_pair":
+            hits = [
+                w["iso_date"]
+                for w in wars
+                if w["initiator"] == ms["initiator"]
+                and w["target"] == ms["target"]
+                and _in_window(w["iso_date"], ms.get("window_start"), ms.get("window_end"))
+            ]
+            if hits:
+                earned = pts_max
+                status = "PASS"
+                detail = hits[0]
+            else:
+                detail = f"no {ms['initiator']}->{ms['target']} war in window"
+        elif mtype == "survival_past":
+            tag = ms["tag"]
+            min_date = ms["min_date"]
+            min_yr = int(min_date[:4])
+            early_caps = [c["iso_date"] for c in cap_by_loser.get(tag, []) if c["iso_date"] < min_date]
+            if last_iso and last_iso < min_date and not early_caps:
+                status = "NOT_REACHED"
+                detail = f"run ended {last_iso} before {min_date}"
+            elif not early_caps and (any(y >= min_yr for y in annual_years_by_tag.get(tag, set())) or last_iso >= min_date):
+                earned = pts_max
+                status = "PASS"
+                detail = f"{tag} intact >= {min_date}"
+            else:
+                detail = f"{tag} capitulated {early_caps[0]}" if early_caps else f"{tag} missing >= {min_date}"
+        elif mtype == "capitulation":
+            loser = ms["loser"]
+            winner = ms.get("winner")
+            hits = [
+                c["iso_date"]
+                for c in cap_by_loser.get(loser, [])
+                if (winner is None or c["winner"] == winner)
+                and _in_window(c["iso_date"], ms.get("window_start"), ms.get("window_end"))
+            ]
+            if hits:
+                earned = pts_max
+                status = "PASS"
+                detail = hits[0]
+            else:
+                detail = f"{loser} did not cap in window"
+        elif mtype == "capitulation_any":
+            losers = set(ms.get("losers", []))
+            hits = [
+                f"{c['loser']}({c['iso_date']})"
+                for c in caps
+                if c["loser"] in losers and _in_window(c["iso_date"], ms.get("window_start"), ms.get("window_end"))
+            ]
+            if hits:
+                earned = pts_max
+                status = "PASS"
+                detail = hits[0]
+            else:
+                detail = "none capitulated in window"
+        elif mtype == "war_or_cap":
+            whits = [
+                w["iso_date"]
+                for w in wars
+                if w["initiator"] == ms["initiator"]
+                and w["target"] == ms["target"]
+                and _in_window(w["iso_date"], ms.get("window_start"), ms.get("window_end"))
+            ]
+            chits = [
+                c["iso_date"]
+                for c in cap_by_loser.get(ms["target"], [])
+                if _in_window(c["iso_date"], ms.get("window_start"), ms.get("window_end"))
+            ]
+            if whits or chits:
+                earned = pts_max
+                status = "PASS"
+                detail = whits[0] if whits else chits[0]
+            else:
+                detail = f"missing {ms['initiator']}/{ms['target']}"
+        elif mtype == "war_count":
+            targets = set(ms.get("targets", []))
+            hit_tags = sorted(
+                {
+                    w["target"]
+                    for w in wars
+                    if w["initiator"] == ms["initiator"]
+                    and w["target"] in targets
+                    and _in_window(w["iso_date"], ms.get("window_start"), ms.get("window_end"))
+                }
+            )
+            if len(hit_tags) >= int(ms["min_hits"]):
+                earned = pts_max
+                status = "PASS"
+                detail = ",".join(hit_tags)
+            else:
+                detail = f"hits={hit_tags} (<{ms['min_hits']})"
+        elif mtype == "war_pair_any_target":
+            targets = set(ms.get("targets", []))
+            hits = [
+                f"{w['target']}({w['iso_date']})"
+                for w in wars
+                if w["initiator"] == ms["initiator"]
+                and w["target"] in targets
+                and _in_window(w["iso_date"], ms.get("window_start"), ms.get("window_end"))
+            ]
+            if hits:
+                earned = pts_max
+                status = "PASS"
+                detail = hits[0]
+            else:
+                detail = f"no {ms['initiator']} Pacific war"
+        elif mtype == "super_events_min":
+            mc = int(ms["min_count"])
+            if se_cnt >= mc:
+                earned = pts_max
+                status = "PASS"
+            detail = f"SE={se_cnt} (min {mc})"
+        elif mtype == "tick_speed":
+            dpm = speed.get("d_per_min")
+            if dpm is None:
+                status = "NOT_REACHED"
+                detail = "no speed samples"
+            elif dpm >= float(ms["target_d_per_min"]):
+                earned = pts_max
+                status = "PASS"
+                detail = f"{dpm:.2f} d/min ({speed['track']})"
+            elif "partial_d_per_min" in ms and dpm >= float(ms["partial_d_per_min"]):
+                earned = int(ms.get("partial_points", 0))
+                status = "PARTIAL"
+                detail = f"{dpm:.2f} d/min ({speed['track']})"
+            else:
+                detail = f"{dpm:.2f} d/min < {ms.get('partial_d_per_min', ms['target_d_per_min'])}"
+
+        total_earned += earned
+        results.append(
+            {
+                "id": ms["id"],
+                "priority": ms["priority"],
+                "title": ms["title"],
+                "status": status,
+                "earned": earned,
+                "points": pts_max,
+                "detail": detail,
+            }
+        )
+
+    pct = (total_earned / total_possible * 100.0) if total_possible > 0 else 0.0
+    grade = "A" if pct >= 90 else ("B" if pct >= 80 else ("C" if pct >= 70 else ("D" if pct >= 60 else "F")))
+    return {
+        "run_dir": str(run_dir),
+        "score": total_earned,
+        "max_score": total_possible,
+        "grade": grade,
+        "date_span": {"first": glog.get("first_date"), "last": last_iso or None},
+        "dual_track_speed": speed,
+        "error_buckets": err_cls["counts"],
+        "mod_script_errors_sample": err_cls["mod_script_errors"][:10],
+        "counts": {
+            "wars": len(wars),
+            "capitulations": len(caps),
+            "super_events": se_cnt,
+            "axis_puppets": len(glog.get("puppets", [])),
+            "collabs": len(glog.get("collabs", [])),
+            "annual_rows": len(annual),
+            "fuel_rows": len(glog.get("fuel", [])),
+            "money_rows": len(glog.get("money", [])),
+        },
+        "milestones": results,
+    }
+
+
+def render_scorecard_markdown(sc: dict) -> str:
+    """Render compute_scorecard() dict into a concise P0-P2 Markdown scorecard."""
+    sp = sc["dual_track_speed"]
+    eb = sc["error_buckets"]
+    cnt = sc["counts"]
+    out: list[str] = [
+        f"# Telemetry 2.0 Scorecard — `{Path(sc['run_dir']).name}`",
+        "",
+        f"- **Score**: **`{sc['score']} / {sc['max_score']}`** (Grade **{sc['grade']}**)",
+        f"- **Span**: `{sc['date_span'].get('first') or '?'}` -> `{sc['date_span'].get('last') or '?'}`",
+        f"- **Speed (`{sp['track']}`)**: `d/min={sp['d_per_min']}`, `ms/day={sp['avg_ms_per_day']}`"
+        + (f", `month_start_spike={sp['month_start_spike']}x`" if sp.get("month_start_spike") is not None else ""),
+        f"- **Counters**: wars={cnt['wars']}, caps={cnt['capitulations']}, SE={cnt['super_events']}, "
+        f"puppets={cnt['axis_puppets']}, collabs={cnt['collabs']}, fuel_rows={cnt['fuel_rows']}",
+        "",
+        "## Error Buckets",
+        "| Bucket | Count |",
+        "|---|---:|",
+    ]
+    for k in ("mod_script_error", "engine_ai_invalid", "engine_cmd_drop", "external_env", "other_engine"):
+        out.append(f"| `{k}` | {eb.get(k, 0)} |")
+    out.extend(
+        [
+            "",
+            "## Historical & Stability Milestones (P0-P2)",
+            "| Priority | Milestone | Status | Score | Detail |",
+            "|---|---|---|---:|---|",
+        ]
+    )
+    for m in sc["milestones"]:
+        out.append(
+            f"| {m['priority']} | {m['title']} | **{m['status']}** | {m['earned']}/{m['points']} | `{_md_escape(str(m['detail']))}` |"
+        )
+    out.append("")
+    return "\n".join(out)
 
 
 def _md_escape(text: str) -> str:
@@ -508,23 +984,35 @@ def render_markdown(run_dir: Path, top_n: int = 15) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Summarize a live HOI4 observer run directory into Markdown.")
-    parser.add_argument("run_dir", type=Path, help="Path to observer run directory (e.g. tests/runs/20261205_v240_live2)")
+    parser = argparse.ArgumentParser(description="Summarize a live HOI4 observer run directory or compute Telemetry 2.0 scorecard.")
+    parser.add_argument("run_dir", type=Path, help="Path to observer run directory (e.g. tests/runs/v441_live)")
     parser.add_argument("--top", type=int, default=15, help="Max top error/command rows to print (default: 15)")
-    parser.add_argument("--output", type=Path, default=None, help="Optional file path to write Markdown output")
+    parser.add_argument("--output", type=Path, default=None, help="Optional file path to write output")
+    parser.add_argument("--scorecard", action="store_true", help="Compute 0-100 P0-P2 historical & stability scorecard")
+    parser.add_argument("--milestones", type=Path, default=None, help="Override path to historical_milestones.json")
+    parser.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
     args = parser.parse_args(argv)
 
     if not args.run_dir.is_dir():
         print(f"[ERROR] Run directory not found: {args.run_dir}", file=sys.stderr)
         return 1
 
-    md = render_markdown(args.run_dir, top_n=max(1, args.top))
+    if args.scorecard:
+        sc = compute_scorecard(args.run_dir, milestones_path=args.milestones)
+        rendered = json.dumps(sc, indent=2, ensure_ascii=False) if args.as_json else render_scorecard_markdown(sc)
+    else:
+        if args.as_json:
+            sc = compute_scorecard(args.run_dir, milestones_path=args.milestones)
+            rendered = json.dumps(sc, indent=2, ensure_ascii=False)
+        else:
+            rendered = render_markdown(args.run_dir, top_n=max(1, args.top))
+
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(md, encoding="utf-8")
-        print(f"[OK] Wrote telemetry summary to {args.output} ({len(md)} chars)")
+        args.output.write_text(rendered, encoding="utf-8")
+        print(f"[OK] Wrote telemetry output to {args.output} ({len(rendered)} chars)")
     else:
-        print(md)
+        print(rendered)
     return 0
 
 
