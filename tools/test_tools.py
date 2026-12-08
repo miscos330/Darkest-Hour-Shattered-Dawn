@@ -8757,6 +8757,94 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(en_keys, cn_keys)
         self.assertGreaterEqual(len(en_keys), 350)
 
+    def test_v450_sprint3a_sgui_almanac_observer_audio_routing(self):
+        import re as _re
+        from collections import Counter as _Counter
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. 45/45 Art-Batch D-1 sprites wired & 0 GFX_tiled_* remaining in DHGE_*.gui
+        gfx_txt = (mod / "interface/DHGE_v430_batch_d_sgui.gfx").read_text(encoding="utf-8-sig")
+        d1_sprites = set(_re.findall(r'name\s*=\s*"(GFX_DHGE_d_[^"]+)"', gfx_txt))
+        self.assertEqual(len(d1_sprites), 45)
+        gui_files = sorted((mod / "interface").glob("DHGE_*.gui"))
+        self.assertGreater(len(gui_files), 20)
+        all_gui = "\n".join(fp.read_text(encoding="utf-8-sig") for fp in gui_files)
+        used_d1 = set(_re.findall(r'\b(GFX_DHGE_d_[A-Za-z0-9_]+)\b', all_gui))
+        self.assertEqual(d1_sprites - used_d1, set())
+        for fp in gui_files:
+            txt = fp.read_text(encoding="utf-8-sig")
+            self.assertNotIn("GFX_tiled_", txt, f"GFX_tiled_ left in {fp.name}")
+
+        # 2. World Almanac Tab 5 (Casualties & War Cost) + array cleanup
+        alm_gui = (mod / "interface/DHGE_almanac.gui").read_text(encoding="utf-8-sig")
+        alm_sgui = (mod / "common/scripted_guis/DHGE_almanac_gui.txt").read_text(encoding="utf-8-sig")
+        alm_eff = (mod / "common/scripted_effects/DHGE_v260_almanac_effects.txt").read_text(encoding="utf-8-sig")
+        alm_loc = (mod / "common/scripted_localisation/DHGE_v260_almanac_loc.txt").read_text(encoding="utf-8-sig")
+        for tok in ("DHGE_alm_tab_5_btn", "DHGE_alm_cas_panel", "DHGE_alm_bench_btn", "DHGE_alm_cas_grid", "DHGE_alm_cas_entry"):
+            self.assertIn(tok, alm_gui)
+        self.assertIn("DHGE_alm_tab_5_btn_click", alm_sgui)
+        self.assertIn("DHGE_alm_cas_panel_visible", alm_sgui)
+        self.assertIn("DHGE_v260_almanac_sample_cas", alm_eff)
+        self.assertIn("casualties_k", alm_eff)
+        self.assertIn("clear_array = DHGE_alm_cas_tags", alm_eff)
+        self.assertIn("DHGE_GetAlmanacHistBench", alm_loc)
+
+        # 3. Observer HUD silencer (zero invalid is_observer anywhere in mod/) & SE dispatcher fixes
+        rules_txt = (mod / "common/game_rules/DHGE_v220_game_rules.txt").read_text(encoding="utf-8-sig")
+        for tok in ("DHGE_rule_observer_hud", "DHGE_OBS_SILENT_TOAST", "DHGE_OBS_FULL_MODALS", "DHGE_OBS_MINIMAL_TICKER"):
+            self.assertIn(tok, rules_txt)
+        for sub in ("common", "events", "interface"):
+            for fp in sorted((mod / sub).rglob("*")):
+                if fp.is_file() and fp.suffix.lower() in (".txt", ".gui"):
+                    code = _re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace"))
+                    self.assertNotRegex(code, r"\bis_observer\b", f"Invalid is_observer in {fp.relative_to(mod)}")
+        redux_eff = (mod / "common/scripted_effects/DHGE_redux_ui_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("DHGE_play_super_event_sound_v380_effect = yes", redux_eff)
+        self.assertLess(
+            redux_eff.index("DHGE_se_id > 80"),
+            redux_eff.index("DHGE_se_id > 60"),
+        )
+        v380_eff = (mod / "common/scripted_effects/DHGE_v380_superevents_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("clear_variable = global.DHGE_se_pending", v380_eff)
+
+        # 4. 95/95 Super-Event WAV zero-byte remap (max count <= 2, total 120 slots)
+        se_paths = (
+            mod / "common/scripted_effects/DHGE_redux_ui_effects.txt",
+            mod / "common/scripted_effects/DHGE_v290_superevents_effects.txt",
+            mod / "common/scripted_effects/DHGE_v300_superevents_effects.txt",
+            mod / "common/scripted_effects/DHGE_v380_superevents_effects.txt",
+        )
+        counts = _Counter()
+        for sp in se_paths:
+            counts.update(_re.findall(r'scoped_sound_effect\s*=\s*"(EVENTSOUND_[^"]+)"', sp.read_text(encoding="utf-8")))
+        self.assertEqual(sum(counts.values()), 120)
+        self.assertEqual(len(counts), 95)
+        self.assertLessEqual(max(counts.values()), 2)
+
+        # 5. P0 Puppet & Country Focus Routing
+        self.assertIn("tag = MBF", (mod / "common/national_focus/DHGE_commissariat_focus.txt").read_text(encoding="utf-8"))
+        asia_txt = (mod / "common/national_focus/DHGE_asia_regional_focus.txt").read_text(encoding="utf-8")
+        self.assertIn("add = 22", asia_txt)
+        self.assertIn("tag = PHC", asia_txt)
+        self.assertIn("tag = BRC", asia_txt)
+        self.assertNotIn("tag = AHD", asia_txt)
+        self.assertIn("is_subject_of = ITA", (mod / "common/national_focus/DHGE_axis_collab_focus.txt").read_text(encoding="utf-8"))
+        raj_txt = (mod / "common/national_focus/DHGE_raj_focus.txt").read_text(encoding="utf-8")
+        self.assertRegex(raj_txt, r"add\s*=\s*30\s+tag\s*=\s*AHD")
+        isr_txt = (mod / "common/national_focus/DHGE_act2_yalta_isr_focus.txt").read_text(encoding="utf-8")
+        self.assertRegex(isr_txt, r"add\s*=\s*35\s+original_tag\s*=\s*ISR")
+
+        # 6. EN/CN BOM & key parity for DHGE_v450_sprint3a_l_*.yml
+        en_raw = (mod / "localisation/english/DHGE_v450_sprint3a_l_english.yml").read_bytes()
+        cn_raw = (mod / "localisation/simp_chinese/DHGE_v450_sprint3a_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf") and cn_raw.startswith(b"\xef\xbb\xbf"))
+        en_keys = set(_re.findall(r"^\s+([A-Za-z0-9_]+):\d+\s+\"", en_raw[3:].decode("utf-8"), _re.M))
+        cn_keys = set(_re.findall(r"^\s+([A-Za-z0-9_]+):\d+\s+\"", cn_raw[3:].decode("utf-8"), _re.M))
+        self.assertEqual(en_keys, cn_keys)
+        self.assertGreaterEqual(len(en_keys), 35)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

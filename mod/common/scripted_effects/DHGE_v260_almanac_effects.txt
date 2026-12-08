@@ -12,9 +12,15 @@ DHGE_v260_almanac_clear_arrays = {
 		array = DHGE_alm_nav_tags
 		clear_variable = DHGE_alm_row_coal
 	}
+	for_each_scope_loop = {
+		array = DHGE_alm_cas_tags
+		clear_variable = DHGE_alm_row_cas_pct
+		clear_variable = DHGE_alm_row_fac_cas_k
+	}
 	clear_array = DHGE_alm_ind_tags
 	clear_array = DHGE_alm_mil_tags
 	clear_array = DHGE_alm_nav_tags
+	clear_array = DHGE_alm_cas_tags
 	clear_array = DHGE_alm_se_ids
 	clear_variable = DHGE_alm_pick
 }
@@ -31,6 +37,10 @@ DHGE_v260_almanac_refresh_active_tab = {
 	else_if = {
 		limit = { check_variable = { DHGE_almanac_tab = 4 } }
 		DHGE_v260_almanac_sample_se = yes
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_almanac_tab = 5 } }
+		DHGE_v260_almanac_sample_cas = yes
 	}
 	else = {
 		set_variable = { DHGE_almanac_tab = 1 }
@@ -354,4 +364,86 @@ DHGE_v260_almanac_sample_se = {
 		if = { limit = { NOT = { has_global_flag = DHGE_se_79_fired } } add_to_array = { DHGE_alm_se_ids = 79 } }
 		if = { limit = { NOT = { has_global_flag = DHGE_se_80_fired } } add_to_array = { DHGE_alm_se_ids = 80 } }
 	}
+}
+
+# Tab 5: Casualties & War Cost Ledger (Top-10 lazy click-sampled; sort 0=casualties_k, 1=core_loss_pct)
+DHGE_v260_almanac_sample_cas = {
+	DHGE_v260_almanac_clear_arrays = yes
+	set_variable = { DHGE_alm_world_nations = 0 }
+	set_variable = { DHGE_alm_world_cas_k = 0 }
+	set_variable = { DHGE_alm_world_war_nations = 0 }
+	every_country = {
+		limit = { exists = yes }
+		ROOT = {
+			add_to_variable = { DHGE_alm_world_nations = 1 }
+			add_to_variable = { DHGE_alm_world_cas_k = PREV.casualties_k }
+		}
+		if = {
+			limit = { check_variable = { casualties_k > 0 } }
+			ROOT = { add_to_variable = { DHGE_alm_world_war_nations = 1 } }
+		}
+	}
+	set_temp_variable = { DHGE_alm_tmp_rank = 0 }
+	while_loop_effect = {
+		limit = { check_variable = { DHGE_alm_tmp_rank < 10 } }
+		set_variable = { DHGE_alm_pick = 0 }
+		set_temp_variable = { DHGE_alm_best_sc = -9999999 }
+		every_country = {
+			limit = {
+				exists = yes
+				NOT = { is_in_array = { ROOT.DHGE_alm_cas_tags = THIS } }
+			}
+			if = {
+				limit = { ROOT = { check_variable = { DHGE_alm_cas_sort = 1 } } }
+				set_temp_variable = { DHGE_alm_sc = casualties_k }
+				if = {
+					limit = { check_variable = { max_manpower_k > 0 } }
+					multiply_temp_variable = { DHGE_alm_sc = 100 }
+					divide_temp_variable = { DHGE_alm_sc = max_manpower_k }
+				}
+				else = {
+					set_temp_variable = { DHGE_alm_sc = 0 }
+				}
+			}
+			else = {
+				set_temp_variable = { DHGE_alm_sc = casualties_k }
+			}
+			if = {
+				limit = { check_variable = { DHGE_alm_sc > DHGE_alm_best_sc } }
+				set_temp_variable = { DHGE_alm_best_sc = DHGE_alm_sc }
+				ROOT = { set_variable = { DHGE_alm_pick = PREV.id } }
+			}
+		}
+		if = {
+			limit = { NOT = { check_variable = { DHGE_alm_pick = 0 } } }
+			var:DHGE_alm_pick = {
+				set_variable = { DHGE_alm_row_cas_pct = casualties_k }
+				if = {
+					limit = { check_variable = { max_manpower_k > 0 } }
+					multiply_variable = { DHGE_alm_row_cas_pct = 100 }
+					divide_variable = { DHGE_alm_row_cas_pct = max_manpower_k }
+				}
+				else = {
+					set_variable = { DHGE_alm_row_cas_pct = 0 }
+				}
+				set_variable = { DHGE_alm_row_fac_cas_k = casualties_k }
+				if = {
+					limit = { is_in_faction = yes }
+					every_other_country = {
+						limit = {
+							exists = yes
+							is_in_faction_with = PREV
+						}
+						PREV = { add_to_variable = { DHGE_alm_row_fac_cas_k = PREV.casualties_k } }
+					}
+				}
+				add_to_array = { ROOT.DHGE_alm_cas_tags = THIS }
+			}
+			add_to_temp_variable = { DHGE_alm_tmp_rank = 1 }
+		}
+		else = {
+			set_temp_variable = { DHGE_alm_tmp_rank = 10 }
+		}
+	}
+	clear_variable = DHGE_alm_pick
 }
