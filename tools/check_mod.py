@@ -276,6 +276,18 @@ ALLOWED_REPLACE_LOC_PATHS = {
     "localisation/simp_chinese/replace/zzz_dhge_frontend_replace_l_simp_chinese.yml",
     "localisation/english/replace/zzz_dhge_tech_cn_fill_l_english.yml",
     "localisation/simp_chinese/replace/zzz_dhge_tech_cn_fill_l_simp_chinese.yml",
+    "localisation/english/replace/_research_l_english.yml",
+    "localisation/simp_chinese/replace/_research_l_simp_chinese.yml",
+    "localisation/english/replace/_technologies_air_l_english.yml",
+    "localisation/simp_chinese/replace/_technologies_air_l_simp_chinese.yml",
+    "localisation/english/replace/_technologies_armor_l_english.yml",
+    "localisation/simp_chinese/replace/_technologies_armor_l_simp_chinese.yml",
+    "localisation/english/replace/_technologies_artillery_l_english.yml",
+    "localisation/simp_chinese/replace/_technologies_artillery_l_simp_chinese.yml",
+    "localisation/english/replace/_technologies_infantry_l_english.yml",
+    "localisation/simp_chinese/replace/_technologies_infantry_l_simp_chinese.yml",
+    "localisation/english/replace/_technologies_naval_l_english.yml",
+    "localisation/simp_chinese/replace/_technologies_naval_l_simp_chinese.yml",
 }
 ALLOWED_COLLISION_PATHS = {
     "descriptor.mod",
@@ -608,6 +620,9 @@ ALLOWED_COLLISION_PATHS = {
     "events/bul_events.txt",
     "events/fin_events.txt",
     "events/sov_soviet_cw_events.txt",
+    # v4.5.0 Sprint 3C Promote-Then-Edit: JAP manpower + _System_events MTTH retirement
+    "common/ideas/jap.txt",
+    "events/_system_events.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 

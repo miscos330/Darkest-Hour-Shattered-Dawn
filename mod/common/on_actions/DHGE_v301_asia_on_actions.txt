@@ -1016,16 +1016,25 @@ on_actions = {
 								}
 								# Regional Peace Maintenance Committees (Hangzhou 596, Wuhan 620, Guangzhou 592, Xiamen 1002, Taiyuan/Shanxi 615)
 								if = {
-									limit = { NOT = { has_global_flag = DHGE_v301_comm_hangzhou } 596 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+									limit = {
+										NOT = { has_global_flag = DHGE_v301_comm_hangzhou }
+										OR = { is_historical_focus_on = no date > 1937.11.15 }
+										596 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+									}
 									country_event = { id = DHGE_china_collab.21 days = 4 }
 								}
 								if = {
-									limit = { NOT = { has_global_flag = DHGE_v301_comm_wuhan } 620 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
+									limit = {
+										NOT = { has_global_flag = DHGE_v301_comm_wuhan }
+										OR = { is_historical_focus_on = no date > 1938.8.1 }
+										620 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+									}
 									country_event = { id = DHGE_china_collab.22 days = 4 }
 								}
 								if = {
 									limit = {
 										NOT = { has_global_flag = DHGE_v301_comm_guangzhou }
+										OR = { is_historical_focus_on = no date > 1938.8.1 }
 										592 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
 										592 = { NOT = { owner = { is_subject_of = JAP } } }
 									}
@@ -1038,6 +1047,32 @@ on_actions = {
 								if = {
 									limit = { NOT = { has_global_flag = DHGE_v301_comm_taiyuan } 615 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }
 									country_event = { id = DHGE_china_collab.28 days = 4 }
+								}
+								# Behind-lines wartime guerrilla sabotage against JAP if China suffers deep inland push
+								if = {
+									limit = {
+										NOT = { has_global_flag = DHGE_v450_guerrilla_surge_cd }
+										OR = {
+											CHI = { has_capitulated = yes }
+											CHI = { surrender_progress > 0.40 }
+										}
+										OR = {
+											N4A = { exists = yes }
+											PRC = { exists = yes }
+										}
+									}
+									set_global_flag = { flag = DHGE_v450_guerrilla_surge_cd value = 1 days = 180 }
+									every_state = {
+										limit = {
+											OR = { is_core_of = CHI is_core_of = N4A is_core_of = PRC }
+											CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+										}
+										add_resistance = 12
+									}
+									if = {
+										limit = { N4A = { exists = yes is_subject = no } }
+										N4A = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1800 producer = N4A } }
+									}
 								}
 								# §4.5 Hundred Regiments / Behind-Lines Partisan Disruption
 								if = {
@@ -1098,12 +1133,19 @@ on_actions = {
 									}
 								}
 							}
-							# v3.0.4: Include is_in_faction_with = JAP (e.g. SIA taking Rangoon 288!) so BRC spawns in 1942 instead of 1944
+							# v3.0.4: BRC requires historical June 1942+ & BRM fallen (prevents premature Feb 1942 puppet!)
 							if = {
 								limit = {
 									NOT = { has_global_flag = DHGE_v301_comm_brm_formed }
 									288 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
 									OR = { has_war_with = ENG has_war_with = BRM BRM = { is_subject_of = JAP } NOT = { country_exists = BRM } }
+									OR = {
+										is_historical_focus_on = no
+										AND = {
+											date > 1942.6.1
+											OR = { NOT = { country_exists = BRM } BRM = { has_capitulated = yes } }
+										}
+									}
 								}
 								country_event = { id = DHGE_china_collab.26 days = 2 }
 							}
@@ -1721,11 +1763,23 @@ on_actions = {
 							limit = {
 								NOT = { has_global_flag = DHGE_v440_wjw_political_ready }
 								OR = {
-									date > 1940.1.1
+									has_global_flag = DHGE_wang_jingwei_defected
+									AND = {
+										date > 1940.1.1
+										NOT = { has_global_flag = CHI_Sino_Japanese_War }
+									}
 									NOT = { country_exists = CHI }
 									CHI = { has_capitulated = yes }
 									has_global_flag = SJW_Japanese_Victory
 								}
+							}
+							if = {
+								limit = {
+									date > 1940.1.1
+									is_historical_focus_on = yes
+									CHI = { exists = yes NOT = { has_country_flag = DHGE_CHI_wang_defected } NOT = { has_country_flag = DHGE_CHI_wang_detained } }
+								}
+								CHI = { country_event = { id = DHGE_chi_exp.62 days = 1 } }
 							}
 							set_global_flag = DHGE_v440_wjw_political_ready
 						}

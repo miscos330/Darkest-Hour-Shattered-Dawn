@@ -15,6 +15,14 @@ on_actions = {
 	on_declare_war = {
 		effect = {
 			log = "DHGE_DECLARE_WAR initiator=[ROOT.GetTag] target=[FROM.GetTag] date=[GetDateText]"
+			# v4.5.0: Clear pre-war neutral deferral flag when directly attacked
+			if = {
+				limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
+				FROM = {
+					clr_country_flag = DHGE_v431_neutral_deferred
+					set_rule = { can_join_factions = yes }
+				}
+			}
 
 			# v3.0.3: Historical Barbarossa -> schedule FIN independent separate Continuation War (+7d, ~1941-06-25)
 			if = {
@@ -541,6 +549,33 @@ on_actions = {
 				}
 				log = "DHGE_ECU_PRU_FACTION_BLOCKED member=[ROOT.GetTag] leader=[FROM.GetTag] src=join date=[GetDateText]"
 			}
+			# v4.5.0 (P2): Eject DEN/NOR/HOL/BEL/LUX/GRE if ENG pulls a peaceful neutral into Allies before historical war!
+			if = {
+				limit = {
+					is_historical_focus_on = yes
+					date < 1941.6.1
+					FROM = { OR = { original_tag = ENG is_in_faction_with = ENG } }
+					ROOT = {
+						is_ai = yes
+						is_subject = no
+						has_war = no
+						OR = {
+							original_tag = DEN
+							original_tag = NOR
+							original_tag = HOL
+							original_tag = BEL
+							original_tag = LUX
+							original_tag = GRE
+						}
+					}
+				}
+				ROOT = {
+					if = { limit = { is_in_faction_with = FROM } leave_faction = yes }
+					set_country_flag = DHGE_v431_neutral_deferred
+					set_rule = { can_join_factions = no }
+				}
+				log = "DHGE_NONBELLIG action=eject_allies_neutral actor=[ROOT.GetTag] target=[FROM.GetTag] src=join date=[GetDateText]"
+			}
 		}
 	}
 
@@ -862,7 +897,7 @@ on_actions = {
 										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
 										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
 									}
-									PREV = { create_unit = { division = "name = \"Division d'Alger\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = PREV count = 2 } }
+									PREV = { create_unit = { division = "name = \"Division d'Alger\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 1145 count = 2 } }
 								}
 							}
 						}
@@ -874,7 +909,7 @@ on_actions = {
 										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
 										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
 									}
-									PREV = { create_unit = { division = "name = \"Division de Constantine\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = PREV count = 2 } }
+									PREV = { create_unit = { division = "name = \"Division de Constantine\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 13878 count = 2 } }
 								}
 							}
 						}
@@ -889,7 +924,7 @@ on_actions = {
 										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
 										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
 									}
-									PREV = { create_unit = { division = "name = \"Division de Casablanca\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = PREV count = 2 } }
+									PREV = { create_unit = { division = "name = \"Division de Casablanca\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 7069 count = 2 } }
 								}
 							}
 						}
@@ -901,7 +936,7 @@ on_actions = {
 										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
 										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
 									}
-									PREV = { create_unit = { division = "name = \"Division de Marrakech\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = PREV count = 1 } }
+									PREV = { create_unit = { division = "name = \"Division de Marrakech\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 13668 count = 1 } }
 								}
 							}
 						}
@@ -916,7 +951,7 @@ on_actions = {
 										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
 										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
 									}
-									PREV = { create_unit = { division = "name = \"Division de Tunisie\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.25 start_equipment_factor = 0.85" owner = PREV count = 2 } }
+									PREV = { create_unit = { division = "name = \"Division de Tunisie\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 7180 count = 2 } }
 								}
 							}
 						}
@@ -930,11 +965,11 @@ on_actions = {
 										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
 										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
 									}
-									PREV = { create_unit = { division = "name = \"Tirailleurs du Senegal\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.85" owner = PREV count = 2 } }
+									PREV = { create_unit = { division = "name = \"Tirailleurs du Senegal\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 4948 count = 2 } }
 								}
 							}
 						}
-						log = "DHGE_VICHY_ARMEE_DAFRIQUE_DEPLOYED date=[GetDateText] alg=[?ALG.num_divisions|0] mor=[?MOR.num_divisions|0] tun=[?TUN.num_divisions|0] aof=[?AOF.num_divisions|0]"
+						log = "DHGE_VICHY_ARMEE_DAFRIQUE_DEPLOYED date=[GetDateText] alg_ctrl=[459.Controller.GetTag] alg=[?ALG.num_divisions|0] mor=[?MOR.num_divisions|0] tun=[?TUN.num_divisions|0] aof=[?AOF.num_divisions|0]"
 					}
 					every_country = {
 						limit = { original_tag = FRA has_cosmetic_tag = VIC exists = yes }
@@ -949,6 +984,23 @@ on_actions = {
 								limit = { NOT = { has_idea = DHGE_v430_vichy_armistice_army_cap } }
 								add_ideas = DHGE_v430_vichy_armistice_army_cap
 							}
+							if = {
+								limit = { has_manpower > 60000 }
+								add_manpower = -40000
+							}
+							every_owned_state = {
+								limit = {
+									is_on_continent = europe
+									is_capital = no
+									PREV = {
+										num_divisions > 8
+										divisions_in_state = { state = PREV size > 0 }
+									}
+								}
+								PREV = {
+									delete_unit = { state = PREV disband = yes }
+								}
+							}
 						}
 						else_if = {
 							limit = { has_idea = DHGE_v430_vichy_armistice_army_cap }
@@ -957,7 +1009,7 @@ on_actions = {
 						if = {
 							limit = { NOT = { has_global_flag = DHGE_v431_vichy_army_tel_cd } }
 							set_global_flag = { flag = DHGE_v431_vichy_army_tel_cd days = 90 value = 1 }
-							log = "DHGE_TELEMETRY_VICHY_ARMY date=[GetDateText] vic_divs=[?FRA.num_divisions|0]"
+							log = "DHGE_TELEMETRY_VICHY_ARMY date=[GetDateText] vic_divs=[?FRA.num_divisions|0] alg_divs=[?ALG.num_divisions|0] mor_divs=[?MOR.num_divisions|0] tun_divs=[?TUN.num_divisions|0]"
 						}
 					}
 					if = {

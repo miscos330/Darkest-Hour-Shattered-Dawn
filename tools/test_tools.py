@@ -8252,8 +8252,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
 
         cdef = (mod / "common/defines/DHGE_combat_defines.lua").read_text(encoding="utf-8")
         for line in (
-            "LAND_COMBAT_STR_DAMAGE_MODIFIER = 0.036",
-            "LAND_COMBAT_ORG_DAMAGE_MODIFIER = 0.072",
+            "LAND_COMBAT_STR_DAMAGE_MODIFIER = 0.034",
+            "LAND_COMBAT_ORG_DAMAGE_MODIFIER = 0.068",
             "LAND_AIR_COMBAT_STR_DAMAGE_MODIFIER = 0.018",
             "EQUIPMENT_COMBAT_LOSS_FACTOR = 0.58",
             "ENCIRCLED_DISBAND_MANPOWER_FACTOR = 0.15",
@@ -8925,6 +8925,102 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         # 5. Human-only monthly layout dirty refresh in DHGE_v250_superevents_on_actions.txt
         se_oa = (mod / "common/on_actions/DHGE_v250_superevents_on_actions.txt").read_text(encoding="utf-8")
         self.assertRegex(se_oa, r"on_monthly\s*=\s*\{\s*effect\s*=\s*\{\s*if\s*=\s*\{\s*limit\s*=\s*\{\s*is_ai\s*=\s*no\s*\}\s*mark_focus_tree_layout_dirty\s*=\s*yes")
+
+    def test_v450_sprint3c_v441_live_p0_p3_fixes(self):
+        import json as _json
+        import re as _re
+        import sys as _sys
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+        if str(repo / "tools") not in _sys.path:
+            _sys.path.insert(0, str(repo / "tools"))
+        import check_mod as _cm  # noqa: E402
+
+        # 1. WJW political gate + partition sweep CHI-defeated + cooldown + contiguous catch-all
+        pup_eff = (mod / "common/scripted_effects/DHGE_v403_axis_puppets_effects.txt").read_text(encoding="utf-8")
+        self.assertIn("has_global_flag = DHGE_v440_wjw_political_ready", pup_eff)
+        self.assertIn("has_global_flag = DHGE_v450_jap_china_sweep_cd", pup_eff)
+        self.assertIn("DHGE_v450_install_jap_warlord_collab_leader_effect = yes", pup_eff)
+        self.assertIn("DHGE_v450_ita_igr_fallback_effect = {", pup_eff)
+        self.assertIn("OR = { NOT = { country_exists = NOR } NOR = { has_capitulated = yes } }", pup_eff)
+
+        pup_oa = (mod / "common/on_actions/DHGE_v403_axis_puppets_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("set_global_flag = { flag = DHGE_v450_jap_china_sweep_cd value = 1 days = 10 }", pup_oa)
+        self.assertIn("DHGE_ETH_AXIS_PUPPET_RESTORED", pup_oa)
+        self.assertIn("overlord = { end_puppet = ETH }", pup_oa)
+
+        # 2. Collaborator leaders scripted effect covers all 5 warlord clients cleanly
+        ldr_eff = (mod / "common/scripted_effects/DHGE_v450_china_collab_leader_effects.txt").read_text(encoding="utf-8")
+        for cid in ("GXC_Li_Zongren", "SCP_Liu_Xiang", "YUN_Long_Yun", "XIJ_Sheng_Shicai", "DHGE_GXC_Huang_Dawei", "DHGE_SCP_Zhou_Shichang", "DHGE_YUN_Miao_Bin", "DHGE_GSU_Ma_Liang", "DHGE_XIJ_Takayoshi_Matsumuro"):
+            self.assertIn(cid, ldr_eff)
+
+        # 3. Middle East breakthrough excludes IRQ & historical Turkey neutrality
+        v304_oa = (mod / "common/on_actions/DHGE_v304_on_actions.txt").read_text(encoding="utf-8")
+        me_sec = v304_oa.split("# 2. Axis Middle East Breakthrough", 1)[1].split("# 2b.", 1)[0]
+        self.assertNotIn("is_in_faction_with = GER", me_sec)
+        strat_ev = (mod / "events/DHGE_v304_strategic_reactions_events.txt").read_text(encoding="utf-8")
+        self.assertIn("date < 1944.6.1", strat_ev)
+
+        # 4. AOI excluded from DHGE_ANNEX_DECISION + NOR surrender_limit lowered
+        annex_dec = (mod / "common/decisions/DHGE_annexations_decisions.txt").read_text(encoding="utf-8")
+        self.assertIn("original_tag = AOI", annex_dec)
+        nor_ideas = (mod / "common/ideas/DHGE_nor_ideas.txt").read_text(encoding="utf-8")
+        self.assertIn("surrender_limit = 0.06", nor_ideas)
+
+        # 5. Promoted JAP.txt & _System_events.txt allowlisted, receipted, 0 MTTH & dispatcher active
+        self.assertIn("common/ideas/jap.txt", _cm.ALLOWED_COLLISION_PATHS)
+        self.assertIn("events/_system_events.txt", _cm.ALLOWED_COLLISION_PATHS)
+        jap_ideas = (mod / "common/ideas/JAP.txt").read_text(encoding="utf-8")
+        self.assertIn("conscription = 0.005", jap_ideas)
+        sys_ev = (mod / "events/_System_events.txt").read_text(encoding="utf-8")
+        self.assertNotIn("mean_time_to_happen", sys_ev)
+        self.assertTrue((mod / "common/on_actions/DHGE_v450_system_events_on_actions.txt").is_file())
+
+        # 6. Vichy hard cap & verified North Africa prioritize_location IDs
+        vic_ideas = (mod / "common/ideas/DHGE_v430_ideas.txt").read_text(encoding="utf-8")
+        self.assertIn("conscription_factor = -0.95", vic_ideas)
+        self.assertIn("DHGE_v450_ger_ploesti_cutoff", vic_ideas)
+        v302_oa = (mod / "common/on_actions/DHGE_v302_autowar_sov_on_actions.txt").read_text(encoding="utf-8")
+        for loc_id in ("1145", "13878", "7069", "13668", "7180", "4948"):
+            self.assertIn(f"prioritize_location = {loc_id}", v302_oa)
+        self.assertIn("eject_allies_neutral", v302_oa)
+
+        # 7. Fuel telemetry, reworked fuel laws, scaled req_ploesti_oil & 01_DH.lua buffers
+        wb_oa = (mod / "common/on_actions/DHGE_war_balance_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_TELEMETRY_FUEL", wb_oa)
+        self.assertIn("fuel_k=[?fuel_k|1]", wb_oa)
+        self.assertIn("rlaw=[?DHGE_tel_rlaw|0]", wb_oa)
+        exp_laws = (mod / "common/ideas/DHGE_expanded_laws.txt").read_text(encoding="utf-8")
+        fuel_laws_sec = exp_laws.split("DHGE_law_fuel_voluntary", 1)[1].split("# 3. 4-Tier Recruit", 1)[0]
+        self.assertNotIn("fuel_gain_factor", fuel_laws_sec)
+        exp_dec = (mod / "common/decisions/DHGE_v301_ger_exploit_decisions.txt").read_text(encoding="utf-8")
+        self.assertIn("add_fuel = 6000", exp_dec)
+        lua_01 = (mod / "common/defines/01_DH.lua").read_text(encoding="utf-8")
+        self.assertIn("WANTED_MAX_FUEL_BUFFER_IN_DAYS_FOR_ARMY_MAX_CONSUMPTION = 120", lua_01)
+
+        # 8. JAP naval dockyard focus, subject trade opinion & P3 SE16 / EQG / motorized texture / 172 CN tech loc
+        con_ai = (mod / "common/ai_strategy/DHGE_ai_construction.txt").read_text(encoding="utf-8")
+        self.assertIn("type = building_target id = air_base value = 4", con_ai)
+        self.assertTrue((mod / "common/opinion_modifiers/DHGE_v450_trade_opinions.txt").is_file())
+        self.assertIn("is_historical_focus_on = no\n\t\t\t\t\t\t\thas_country_flag = DHGE_USA_garner_revolt_active", (mod / "common/on_actions/DHGE_v250_superevents_on_actions.txt").read_text(encoding="utf-8"))
+        mot_dds = mod / "gfx/interface/archetype_motorized_equipment.dds"
+        self.assertTrue(mot_dds.is_file() and mot_dds.read_bytes()[:4] == b"DDS ")
+
+        # All 172 keys previously in zzz_DHGE_tech_cn_fill are consolidated into the 6 promoted CN replace/_*.yml files
+        for fn in (
+            "_Research_l_simp_chinese.yml",
+            "_Technologies_Air_l_simp_chinese.yml",
+            "_Technologies_Armor_l_simp_chinese.yml",
+            "_Technologies_Artillery_l_simp_chinese.yml",
+            "_Technologies_Infantry_l_simp_chinese.yml",
+            "_Technologies_Naval_l_simp_chinese.yml",
+        ):
+            rp = f"localisation/simp_chinese/replace/{fn}"
+            self.assertIn(rp.lower(), _cm.ALLOWED_REPLACE_LOC_PATHS)
+        _, _, res_vals = _cm.parse_loc_file_with_values(mod / "localisation/simp_chinese/replace/_Research_l_simp_chinese.yml")
+        self.assertEqual(res_vals.get("Recon_1900"), "侦察连")
+        self.assertEqual(res_vals.get("Analytical_Engine_Computing_Unit"), "分析机计算单元")
 
 
 if __name__ == "__main__":

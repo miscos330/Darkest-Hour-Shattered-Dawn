@@ -128,24 +128,22 @@ on_actions = {
 				}
 				log = "DHGE_LIBERATED_TAG_CLEANED tag=[THIS.GetTag] date=[GetDateText]"
 			}
-			# Immediate JAP post-peace China partition sweep (respects PLAYER_ONLY)
+			# Immediate JAP post-peace China partition sweep deferred to next monthly tick (only on CHI peace, prevents same-day annex+release)
 			if = {
 				limit = {
 					JAP = { exists = yes is_ai = yes is_subject = no }
 					NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
-					OR = {
-						ROOT = { original_tag = JAP }
-						FROM = { original_tag = CHI }
-					}
+					ROOT = { original_tag = JAP }
+					FROM = { original_tag = CHI }
 				}
-				JAP = { DHGE_v403_jap_china_partition_sweep_effect = yes }
+				set_global_flag = { flag = DHGE_v450_jap_china_sweep_cd value = 1 days = 10 }
 			}
 		}
 	}
 
 	on_capitulation = {
 		effect = {
-			# P1-4: When AOI capitulates to ENG/Allies, return BEA (Kenya) & TZN (Tanganyika) cores cleanly
+			# P1-4 / P1-2: When AOI capitulates to ENG/Allies, restore BEA (Kenya), TZN (Tanganyika), and forcefully flip/free ETH/ERI/SOM from Axis
 			if = {
 				limit = {
 					ROOT = { original_tag = AOI }
@@ -163,24 +161,63 @@ on_actions = {
 				}
 				log = "DHGE_AOI_EAST_AFRICA_RESTORED winner=[FROM.GetTag] date=[GetDateText]"
 				if = {
-					limit = {
+					limit = { ETH = { exists = yes } }
+					if = {
+						limit = { ETH = { is_subject = yes } }
 						ETH = {
-							exists = yes
-							OR = {
-								is_subject = no
-								overlord = { NOT = { tag = ITA tag = GER tag = AOI has_government = fascist } }
+							if = {
+								limit = { overlord = { OR = { original_tag = AOI original_tag = ITA original_tag = GER has_government = fascist is_in_faction_with = GER is_in_faction_with = ITA } } }
+								overlord = { end_puppet = ETH }
 							}
 						}
 					}
 					ETH = {
+						if = {
+							limit = { is_in_faction = yes NOT = { is_in_faction_with = ENG } }
+							leave_faction = yes
+						}
+						every_enemy_country = {
+							limit = { OR = { tag = ENG is_in_faction_with = ENG is_subject_of = ENG } }
+							white_peace = ETH
+						}
 						drop_cosmetic_tag = yes
 						clr_country_flag = DHGE_v401_axis_puppet
 						clr_country_flag = DHGE_managed_puppet
 						set_politics = { ruling_party = authoritarian elections_allowed = no }
 						set_popularities = { authoritarian = 75 democratic = 12 fascist = 5 socialist = 4 communist = 4 }
 						if = { limit = { has_character = ETH_Haile_Selassie } promote_character = ETH_Haile_Selassie }
-						log = "DHGE_LIBERATED_TAG_CLEANED tag=ETH date=[GetDateText]"
 					}
+					every_state = {
+						limit = { is_core_of = ETH OR = { is_owned_by = AOI is_controlled_by = AOI is_owned_by = ITA is_controlled_by = ITA } }
+						if = { limit = { OR = { is_owned_by = AOI is_owned_by = ITA } } transfer_state_to = ETH }
+						else = { set_state_controller_to = ETH }
+					}
+					log = "DHGE_ETH_AXIS_PUPPET_RESTORED winner=[FROM.GetTag] date=[GetDateText]"
+					log = "DHGE_LIBERATED_TAG_CLEANED tag=ETH date=[GetDateText]"
+				}
+				every_country = {
+					limit = {
+						exists = yes
+						OR = { original_tag = ERI original_tag = SOM }
+						OR = {
+							is_in_faction_with = ITA
+							is_in_faction_with = GER
+							AND = { is_subject = yes overlord = { OR = { original_tag = AOI original_tag = ITA original_tag = GER } } }
+						}
+					}
+					if = { limit = { is_subject = yes } overlord = { end_puppet = PREV } }
+					if = { limit = { is_in_faction = yes } leave_faction = yes }
+					every_enemy_country = {
+						limit = { OR = { tag = ENG is_in_faction_with = ENG is_subject_of = ENG } }
+						white_peace = PREV
+					}
+					drop_cosmetic_tag = yes
+					clr_country_flag = DHGE_v401_axis_puppet
+					clr_country_flag = DHGE_managed_puppet
+				}
+				every_state = {
+					limit = { OR = { is_core_of = ERI is_core_of = SOM } owner = { OR = { original_tag = AOI original_tag = ITA original_tag = ERI original_tag = SOM } } }
+					transfer_state_to = ENG
 				}
 			}
 		}
@@ -311,13 +348,17 @@ on_actions = {
 						NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 						OR = { has_government = fascist has_government = authoritarian }
 					}
-					# Run China partition whenever CHI is defeated/gone or JAP owns non-core Chinese states
+					# Run China partition whenever CHI is defeated/gone (never on the exact peace day!)
 					if = {
 						limit = {
+							NOT = { has_global_flag = DHGE_v450_jap_china_sweep_cd }
 							OR = {
 								NOT = { country_exists = CHI }
 								CHI = { has_capitulated = yes }
-								NOT = { has_war_with = CHI }
+								AND = {
+									NOT = { has_war_with = CHI }
+									date > 1939.1.1
+								}
 							}
 							any_owned_state = {
 								NOT = { is_core_of = JAP }
@@ -361,6 +402,16 @@ on_actions = {
 					OR = { has_government = fascist has_government = authoritarian }
 				}
 				DHGE_v403_ger_rk_fallback_effect = yes
+			}
+
+			# 4. Italy 60-day historical Greek Governatorato fallback (IGR)
+			if = {
+				limit = {
+					tag = ITA exists = yes is_ai = yes is_subject = no
+					NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+					OR = { has_government = fascist has_government = authoritarian }
+				}
+				DHGE_v450_ita_igr_fallback_effect = yes
 			}
 		}
 	}
