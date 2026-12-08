@@ -10075,6 +10075,82 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertTrue((mod / "localisation/english/DHGE_v320_l_english.yml").read_bytes().startswith(b"\xef\xbb\xbf"))
         self.assertTrue((mod / "localisation/simp_chinese/DHGE_v320_l_simp_chinese.yml").read_bytes().startswith(b"\xef\xbb\xbf"))
 
+    def test_v470_sprint2_faction_card_and_1933_crises(self) -> None:
+        import re as _re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Unified DHGE_faction_card effects (8 majors, floor > 30, reversion to 60, hysteresis 30-40, 180d lease, FRA gauge)
+        eff = _re.sub(r"#[^\n]*", "", (mod / "common/scripted_effects/DHGE_v470_faction_card_effects.txt").read_text(encoding="utf-8"))
+        for tag in ("GER", "SOV", "CHI", "ENG", "FRA", "ITA", "JAP", "USA"):
+            self.assertIn(f"original_tag = {tag}", eff)
+        for tok in (
+            "DHGE_fc_reg_loyalty < 30",
+            "DHGE_fc_reg_loyalty > 39.9",
+            "DHGE_fc_reg_loyalty > 30",
+            "DHGE_fc_f1 < 59.5",
+            "DHGE_fc_lease_timer",
+            "days = 180",
+            "DHGE_fra_collapse_pressure",
+            "DHGE_inner_circle_mod",
+        ):
+            self.assertIn(tok, eff)
+        self.assertNotIn(">=", eff)
+        self.assertNotIn("<=", eff)
+
+        # 2. On-actions: zero on_daily, 25d singleton lock
+        oa = _re.sub(r"#[^\n]*", "", (mod / "common/on_actions/DHGE_v470_faction_card_on_actions.txt").read_text(encoding="utf-8"))
+        self.assertNotIn("on_daily", oa)
+        self.assertIn("DHGE_v470_fc_monthly_lock", oa)
+        self.assertIn("days = 25", oa)
+
+        # 3. SGUI hygiene & D-1 obsidian-brass GUI
+        sgui = (mod / "common/scripted_guis/DHGE_v470_faction_card_gui.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_faction_card_ui =", sgui)
+        self.assertIn("dirty = DHGE_fc_dirty", sgui)
+        self.assertIn("ai_enabled = { always = no }", sgui)
+        self.assertEqual(sgui.count("_click = {"), 6)
+        self.assertGreaterEqual(sgui.count("add_to_variable = { DHGE_fc_dirty = 1 }"), 6)
+        self.assertNotIn("meta_effect", sgui)
+        self.assertNotIn("meta_trigger", sgui)
+
+        gui = (mod / "interface/DHGE_v470_faction_card.gui").read_text(encoding="utf-8")
+        for spr in ("GFX_DHGE_d_cabinet_panel", "GFX_DHGE_d_cabinet_slot", "GFX_DHGE_d_cabinet_plaque", "GFX_DHGE_d_coldwar_crisis_fill"):
+            self.assertIn(spr, gui)
+
+        # 4. Five 1933 120d crisis missions & 12 triggered-only events (0 MTTH)
+        dec = _re.sub(r"#[^\n]*", "", (mod / "common/decisions/DHGE_v470_1933_crises_decisions.txt").read_text(encoding="utf-8"))
+        for mid in (
+            "DHGE_v470_c33_usa_bank_holiday =",
+            "DHGE_v470_c33_eng_ottawa_strain =",
+            "DHGE_v470_c33_fra_budget_storm =",
+            "DHGE_v470_c33_sov_grain_crunch =",
+            "DHGE_v470_c33_ger_enabling_clock =",
+        ):
+            self.assertIn(mid, dec)
+        self.assertEqual(dec.count("days_mission_timeout = 120"), 5)
+        self.assertNotIn(">=", dec)
+        self.assertNotIn("<=", dec)
+
+        ev = _re.sub(r"#[^\n]*", "", (mod / "events/DHGE_v470_council_events.txt").read_text(encoding="utf-8"))
+        self.assertEqual(len(_re.findall(r"^country_event\s*=\s*\{", ev, _re.M)), 12)
+        self.assertEqual(len(_re.findall(r"\bis_triggered_only = yes\b", ev)), 12)
+        self.assertNotIn("mean_time_to_happen", ev)
+
+        # 5. Ideas (8) & BOM loc (153 1:1 EN/CN keys)
+        ideas = (mod / "common/ideas/DHGE_v470_council_ideas.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^\t\tDHGE_(?:fc|v470)_[A-Za-z0-9_]+\s*=\s*\{", ideas, _re.M)), 8)
+
+        en_s2 = mod / "localisation/english/DHGE_v470_sprint2_l_english.yml"
+        cn_s2 = mod / "localisation/simp_chinese/DHGE_v470_sprint2_l_simp_chinese.yml"
+        self.assertTrue(en_s2.read_bytes().startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_s2.read_bytes().startswith(b"\xef\xbb\xbf"))
+        en_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", en_s2.read_text(encoding="utf-8-sig"), _re.M)
+        cn_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", cn_s2.read_text(encoding="utf-8-sig"), _re.M)
+        self.assertEqual(len(en_keys), 153)
+        self.assertEqual(en_keys, cn_keys)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

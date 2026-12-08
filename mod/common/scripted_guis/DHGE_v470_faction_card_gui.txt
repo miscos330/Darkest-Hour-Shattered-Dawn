@@ -1,0 +1,130 @@
+# Darkest Hour: Shattered Dawn (v4.7.0-s2) — Unified DHGE_faction_card SGUI (8 Majors)
+# [sgui-hygiene-guard] compliant: dirty = DHGE_fc_dirty mutated in EVERY button, ai_enabled = no, zero meta_*.
+
+scripted_gui = {
+	DHGE_faction_card_ui = {
+		context_type = decision_category
+		window_name = "DHGE_faction_card_window"
+		dirty = DHGE_fc_dirty
+		ai_enabled = { always = no }
+
+		visible = {
+			OR = {
+				original_tag = GER
+				original_tag = SOV
+				original_tag = CHI
+				original_tag = ENG
+				original_tag = FRA
+				original_tag = ITA
+				original_tag = JAP
+				original_tag = USA
+			}
+		}
+
+		triggers = {
+			DHGE_fc_fra_gauge_bg_visible = {
+				original_tag = FRA
+				has_government = democratic
+			}
+			DHGE_fc_fra_gauge_fill_visible = {
+				original_tag = FRA
+				has_government = democratic
+				check_variable = { DHGE_fra_collapse_pressure > 64.9 }
+			}
+			DHGE_fc_fra_gauge_text_visible = {
+				original_tag = FRA
+				has_government = democratic
+			}
+
+			DHGE_fc_btn_f1_click_enabled = {
+				has_political_power > 24.9
+				NOT = { has_country_flag = DHGE_fc_cd_f1 }
+			}
+			DHGE_fc_btn_f2_click_enabled = {
+				has_political_power > 24.9
+				NOT = { has_country_flag = DHGE_fc_cd_f2 }
+			}
+			DHGE_fc_btn_f3_click_enabled = {
+				has_political_power > 24.9
+				NOT = { has_country_flag = DHGE_fc_cd_f3 }
+			}
+			DHGE_fc_btn_reg_click_enabled = {
+				has_political_power > 29.9
+				NOT = { has_country_flag = DHGE_fc_cd_reg }
+			}
+			DHGE_fc_btn_lease_click_enabled = {
+				NOT = { has_country_flag = DHGE_fc_lease_timer }
+				OR = {
+					AND = {
+						check_variable = { DHGE_fc_lease_cost < 60 }
+						has_political_power > 49.9
+					}
+					has_political_power > 74.9
+				}
+			}
+			DHGE_fc_btn_balance_click_enabled = {
+				has_political_power > 34.9
+				NOT = { has_country_flag = DHGE_fc_cd_balance }
+			}
+		}
+
+		effects = {
+			DHGE_fc_btn_f1_click = {
+				add_political_power = -25
+				set_country_flag = { flag = DHGE_fc_cd_f1 value = 1 days = 60 }
+				add_to_variable = { DHGE_fc_f1 = 9 }
+				if = { limit = { check_variable = { DHGE_fc_f2 > 32 } } subtract_from_variable = { DHGE_fc_f2 = 2 } }
+				DHGE_v470_fc_sync_modifier_effect = yes
+				add_to_variable = { DHGE_fc_dirty = 1 }
+			}
+			DHGE_fc_btn_f2_click = {
+				add_political_power = -25
+				set_country_flag = { flag = DHGE_fc_cd_f2 value = 1 days = 60 }
+				add_to_variable = { DHGE_fc_f2 = 9 }
+				if = { limit = { check_variable = { DHGE_fc_f3 > 32 } } subtract_from_variable = { DHGE_fc_f3 = 2 } }
+				DHGE_v470_fc_sync_modifier_effect = yes
+				add_to_variable = { DHGE_fc_dirty = 1 }
+			}
+			DHGE_fc_btn_f3_click = {
+				add_political_power = -25
+				set_country_flag = { flag = DHGE_fc_cd_f3 value = 1 days = 60 }
+				add_to_variable = { DHGE_fc_f3 = 9 }
+				if = { limit = { check_variable = { DHGE_fc_f1 > 32 } } subtract_from_variable = { DHGE_fc_f1 = 2 } }
+				DHGE_v470_fc_sync_modifier_effect = yes
+				add_to_variable = { DHGE_fc_dirty = 1 }
+			}
+			DHGE_fc_btn_reg_click = {
+				add_political_power = -30
+				set_country_flag = { flag = DHGE_fc_cd_reg value = 1 days = 75 }
+				if = {
+					limit = { check_variable = { money > 300 } }
+					set_temp_variable = { money_to_gain = -120 }
+					add_money_with_tooltip_effect = yes
+				}
+				add_to_variable = { DHGE_fc_reg_loyalty = 12 }
+				add_stability = 0.015
+				DHGE_v470_fc_sync_modifier_effect = yes
+				add_to_variable = { DHGE_fc_dirty = 1 }
+			}
+			DHGE_fc_btn_lease_click = {
+				DHGE_v470_fc_sign_lease_effect = yes
+				add_to_variable = { DHGE_fc_dirty = 1 }
+			}
+			DHGE_fc_btn_balance_click = {
+				add_political_power = -35
+				set_country_flag = { flag = DHGE_fc_cd_balance value = 1 days = 90 }
+				add_to_variable = { DHGE_fc_f1 = 4 }
+				add_to_variable = { DHGE_fc_f2 = 4 }
+				add_to_variable = { DHGE_fc_f3 = 4 }
+				add_stability = 0.02
+				if = {
+					limit = { original_tag = FRA has_government = democratic }
+					subtract_from_variable = { DHGE_fra_collapse_pressure = 18 }
+					clamp_variable = { var = DHGE_fra_collapse_pressure min = 0 max = 100 }
+				}
+				DHGE_v470_fc_sync_modifier_effect = yes
+				add_to_variable = { DHGE_fc_dirty = 1 }
+			}
+		}
+	}
+}
