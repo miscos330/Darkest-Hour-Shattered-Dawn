@@ -7424,7 +7424,8 @@ class TestV304LiveFixGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         hog = (repo / "mod/interface/DHGE_hog_and_warend.gui").read_text(encoding="utf-8")
-        self.assertIn('text = "[This.leader_title_two]"', hog)
+        self.assertIn('text = "DHGE_HOG_BADGE_WRAP"', hog)
+        self.assertNotIn("[This.leader_", hog)
         tbr = (repo / "mod/interface/DHGE_topbar_resources.gui").read_text(encoding="utf-8")
         self.assertIn("position = { x = 763 y = 74 }", tbr)
         self.assertIn("GFX_unit_rifle_detachment_icon_small", (repo / "mod/interface/DHGE_v240_units.gfx").read_text(encoding="utf-8"))
@@ -7709,8 +7710,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertNotIn("deif", fra)
 
         hog_gui = (repo / "mod/interface/DHGE_hog_and_warend.gui").read_text(encoding="utf-8")
-        self.assertIn('text = "[This.leader_title_two]"', hog_gui)
-        self.assertIn('text = "[This.leader_name_two]"', hog_gui)
+        self.assertIn('text = "DHGE_HOG_BADGE_WRAP"', hog_gui)
+        self.assertNotIn("[This.leader_", hog_gui)
         self.assertNotIn('text = "[This.DHGE_GetHogBadgeLine]"', hog_gui)
 
     def test_v401_fratricide_live_faction_and_se_gates(self):
@@ -8107,6 +8108,158 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), rel)
             self.assertIn("DHGE_v430_sov_moscow_bulwark:", raw[3:].decode("utf-8"))
+
+    def test_v440_pre_batch_c1_flags_hog_and_jap_model_b(self):
+        import hashlib as _hashlib
+        import re as _re
+        import struct as _struct
+        import sys as _sys
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+        sa = repo / "release_standalone" / "ShatteredDawn"
+        tools_dir = repo / "tools"
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        from base_patches import puppet_unification as _pu
+
+        # 1. C-1 safe 3 GER portraits only (3 weak excluded)
+        for name in ("GER_Louis_Ferdinand.png", "GER_Hjalmar_Schacht.png", "GER_Claus_von_Stauffenberg.png"):
+            self.assertTrue((mod / "gfx/leaders/GER" / name).is_file(), name)
+        for bad in ("GER_August_Thalheimer.png", "GER_Ernst_Niekisch.png", "GER_Karl_Otto_Paetel.png"):
+            self.assertFalse((mod / "gfx/leaders/GER" / bad).exists(), bad)
+
+        # 2. C-1 sprites, characters, GER recruit, Patch 97
+        c_gfx = (mod / "interface/DHGE_v440_batch_c_portraits.gfx").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r'name\s*=\s*"GFX_portrait_GER_', c_gfx)), 3)
+        c_chr = (mod / "common/characters/DHGE_v440_batch_c_characters.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v440_GER_Louis_Ferdinand", c_chr)
+        self.assertIn("DHGE_v440_GER_Claus_von_Stauffenberg", c_chr)
+        ger_hist = (mod / "history/countries/GER - Germany.txt").read_text(encoding="utf-8")
+        self.assertIn("recruit_character = DHGE_v440_GER_Louis_Ferdinand", ger_hist)
+        self.assertIn("recruit_character = DHGE_v440_GER_Claus_von_Stauffenberg", ger_hist)
+        pu_src = (tools_dir / "base_patches/puppet_unification.py").read_text(encoding="utf-8")
+        self.assertIn(_pu._P97_MARKER, pu_src)
+
+        # 3. 5 opening colonial flags (uncompressed 32bpp bottom-left TGA = 21,654 B, distinct from base)
+        flag_pairs = [
+            ("DHGE_EGY_ENG", "EGY_authoritarian"),
+            ("DHGE_PHI_USA", "PHI_authoritarian"),
+            ("DHGE_QAT_ENG", "QAT_authoritarian"),
+            ("DHGE_GRL_DEN", "GRL_authoritarian"),
+            ("TWG_GOVGEN", "TWG"),
+        ]
+        for stem, base in flag_pairs:
+            total_b = 0
+            for sub in ("", "medium/", "small/"):
+                raw = (mod / f"gfx/flags/{sub}{stem}.tga").read_bytes()
+                total_b += len(raw)
+                id_l, cm_t, im_t, _, _, _, _, _, _, _, bpp, desc = _struct.unpack("<BBBHHBHHHHBB", raw[:18])
+                self.assertEqual((id_l, cm_t, im_t, bpp, desc), (0, 0, 2, 32, 0x08), f"{sub}{stem}")
+                bp_mod = mod / f"gfx/flags/{sub}{base}.tga"
+                bp_sa = sa / f"gfx/flags/{sub}{base}.tga"
+                bp = bp_mod if bp_mod.is_file() else (bp_sa if bp_sa.is_file() else None)
+                if bp is not None:
+                    self.assertNotEqual(
+                        _hashlib.sha256(raw).hexdigest(),
+                        _hashlib.sha256(bp.read_bytes()).hexdigest(),
+                        f"{sub}{stem} matches {base}",
+                    )
+            self.assertEqual(total_b, 21654, stem)
+
+        # 4. HoG badge fix + BOM tooltip Root scope
+        hog_gui = (mod / "interface/DHGE_hog_and_warend.gui").read_text(encoding="utf-8")
+        self.assertNotIn("[This.leader_", hog_gui)
+        self.assertIn("DHGE_HOG_BADGE_WRAP", hog_gui)
+        m_mw = _re.search(r"DHGE_hog_badge_text[\s\S]*?maxWidth\s*=\s*(\d+)", hog_gui)
+        self.assertIsNotNone(m_mw)
+        self.assertGreaterEqual(int(m_mw.group(1)), 300)
+        for lang in ("english", "simp_chinese"):
+            p = mod / f"localisation/{lang}/DHGE_v260_ui_l_{lang}.yml"
+            raw = p.read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), lang)
+            tt_line = [ln for ln in raw[3:].decode("utf-8").splitlines() if "DHGE_HOG_BADGE_TT:0" in ln][0]
+            self.assertIn("[Root.leader_name_two]", tt_line)
+            self.assertIn("[Root.leader_title_two]", tt_line)
+            self.assertNotIn("[This.leader_", tt_line)
+
+        # 5. JAP focus tree Model-B AST invariant: 0 focuses combine allow_branch + prerequisite, <= 42 visible at 1933-01
+        jap_fp = mod / "common/national_focus/DHGE_jap_focus.txt"
+        jap_raw = jap_fp.read_bytes()
+        self.assertFalse(jap_raw.startswith(b"\xef\xbb\xbf"))
+        jap_txt = jap_raw.decode("utf-8")
+        depth = 0
+        for ln in jap_txt.splitlines():
+            sc = _re.sub(r"#.*$", "", ln)
+            depth += sc.count("{") - sc.count("}")
+        self.assertEqual(depth, 0)
+
+        def _extract(s: str, kw: str):
+            out = []
+            i = 0
+            pat = _re.compile(rf"(?m)^[ \t]*{kw}\s*=\s*\{{")
+            while True:
+                m = pat.search(s, i)
+                if not m:
+                    break
+                st = m.start()
+                d = 0
+                j = m.end() - 1
+                ic = False
+                while j < len(s):
+                    c = s[j]
+                    if c == "#":
+                        ic = True
+                    elif c == "\n":
+                        ic = False
+                    elif not ic:
+                        if c == "{":
+                            d += 1
+                        elif c == "}":
+                            d -= 1
+                            if d == 0:
+                                out.append(s[st : j + 1])
+                                break
+                    j += 1
+                i = j + 1
+            return out
+
+        nodes = {}
+        for blk in _extract(jap_txt, r"(?:focus|shared_focus)"):
+            mid = _re.search(r"(?m)^\s*id\s*=\s*([A-Za-z0-9_]+)", blk)
+            if not mid:
+                continue
+            fid = mid.group(1)
+            ab = _extract(blk, "allow_branch")
+            prs = [_re.findall(r"\bfocus\s*=\s*([A-Za-z0-9_]+)", pb) for pb in _extract(blk, "prerequisite")]
+            self.assertFalse(bool(ab and prs), f"{fid} combines allow_branch and prerequisite")
+            nodes[fid] = (ab[0] if ab else None, prs)
+
+        vis = set(nodes.keys())
+        chg = True
+        while chg:
+            chg = False
+            for fid in list(vis):
+                ab, prs = nodes[fid]
+                if not prs and ab:
+                    # Evaluate 1933-01-01 Model-B visibility: hide date-gated (>=1935), flag-gated, or completed-focus-gated branches
+                    ab1 = _re.sub(r"\s+", " ", ab)
+                    if "has_game_rule" not in ab1 or any(k in ab1 for k in ("date <", "date >", "has_country_flag", "has_completed_focus = DHGE_JAP_kodoha_north", "has_completed_focus = DHGE_JAP_toseiha_south", "has_completed_focus = DHGE_JAP_taisho_democracy", "has_completed_focus = DHGE_JAP_strike_southern_resource_v13")):
+                        if "NOT = { has_completed_focus =" not in ab1 or "OR =" in ab1 or "if =" not in ab1:
+                            vis.remove(fid)
+                            chg = True
+                elif prs:
+                    for grp in prs:
+                        if not any(g in vis for g in grp):
+                            vis.remove(fid)
+                            chg = True
+                            break
+        self.assertLessEqual(len(vis), 42, f"Expected <=42 visible at 1933-01 under Model B, got {len(vis)}")
+
+        # 6. Optional Perf Companion generator pins exact SHA-256 constants
+        perf_src = (tools_dir / "build_optional_perf_addon.py").read_text(encoding="utf-8")
+        self.assertIn("8a450eee6cc76a43848689f18a22abfdfccc53d0bd2f5aa7cfe6e2122e1784f0", perf_src)
+        self.assertIn("7bb0b750d3e253c370e5f01291be1d510c1f9a3b0f1701ea179a3cb19247a3df", perf_src)
 
 
 if __name__ == "__main__":

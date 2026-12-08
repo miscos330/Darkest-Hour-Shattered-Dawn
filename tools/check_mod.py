@@ -996,6 +996,8 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             "n4a_ye_ting", "nga_bernard_bourdillon", "nsg_xia_gong",
             "nyo_hisao_hayashi", "pal_harold_macmichael", "phc_jorge_b_vargas",
             "scg_yu_pinqing", "som_maurizio_rava",
+            # v4.4.0: Art-Batch C-1 safe GER portraits
+            "ger_louis_ferdinand", "ger_hjalmar_schacht", "ger_claus_von_stauffenberg",
         ):
             return True
     return False

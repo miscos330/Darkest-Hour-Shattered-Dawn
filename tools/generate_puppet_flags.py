@@ -242,10 +242,21 @@ def render_colonial_flag(mode: str, tgt: str = "") -> Image.Image:
         d.rectangle([CW * 52 // 100, 0, CW * 58 // 100, CH], fill=(235, 198, 42, 255))
         canton = draw_overlord_canton("ENG", CW * 44 // 100, CH // 2)
         im.paste(canton, (0, 0))
-    elif mode == "OMA_ENG":
-        im = load_flag_8x("OMA")
-        canton = draw_overlord_canton("ENG", CW * 42 // 100, CH * 46 // 100)
-        d.rectangle([0, 0, CW * 42 // 100 + 8, CH * 46 // 100 + 8], fill=(215, 178, 52, 255))
+    elif mode in {"OMA_ENG", "EGY_ENG", "PHI_USA", "QAT_ENG", "GRL_DEN", "TWG_GOVGEN"}:
+        base_map = {
+            "OMA_ENG": ("OMA", "ENG", 42, 46),
+            "EGY_ENG": ("EGY_authoritarian", "ENG", 42, 46),
+            "PHI_USA": ("PHI_authoritarian", "USA", 42, 46),
+            "QAT_ENG": ("QAT_authoritarian", "ENG", 42, 46),
+            "GRL_DEN": ("GRL_authoritarian", "DEN", 44, 48),
+            "TWG_GOVGEN": ("TWG", "JAP", 44, 48),
+        }
+        base_tag, ovl_tag, wpct, hpct = base_map[mode]
+        im = load_flag_8x(base_tag)
+        d = ImageDraw.Draw(im)
+        cw_c, ch_c = CW * wpct // 100, CH * hpct // 100
+        canton = draw_overlord_canton(ovl_tag, cw_c, ch_c)
+        d.rectangle([0, 0, cw_c + 8, ch_c + 8], fill=(215, 178, 52, 255))
         im.paste(canton, (0, 0))
     elif mode == "SCHUTZGEBIET":
         d.rectangle([0, 0, CW, CH // 3], fill=(18, 18, 22, 255))
@@ -381,17 +392,32 @@ def main() -> int:
         ("ALG_HCFA", "DHGE_ALG_WW2_FRA"),
         ("AEF", "DHGE_AEF_WW2_FRA"),
         ("AOF", "DHGE_AOF_WW2_FRA"),
-        ("EGY_authoritarian", "DHGE_EGY_ENG"),
-        ("PHI_authoritarian", "DHGE_PHI_USA"),
-        ("QAT_authoritarian", "DHGE_QAT_ENG"),
-        ("GRL_authoritarian", "DHGE_GRL_DEN"),
     ]
     for s, d in col_copies:
         if not has_all_three(d):
             assert copy_tga_set(s, d, approved, copied), f"Missing colonial source {s}"
 
-    for d, mode in (("DHGE_SYR_FRA", "SYR_FRA"), ("DHGE_TUN_FRA", "TUN_FRA"), ("DHGE_MOR_FRA", "MOR_FRA"), ("DHGE_ZNB_ENG", "ZNB_ENG"), ("OMA_ENG", "OMA_ENG")):
-        if not has_all_three(d):
+    def is_identical_to_base(stem: str, base_stem: str) -> bool:
+        p_mod = MOD / f"gfx/flags/{stem}.tga"
+        p_base = find_base_tga(base_stem)
+        if not p_mod.is_file() or p_base is None:
+            return False
+        return p_mod.read_bytes() == p_base.read_bytes()
+
+    colonial_rendered = [
+        ("DHGE_SYR_FRA", "SYR_FRA", None),
+        ("DHGE_TUN_FRA", "TUN_FRA", None),
+        ("DHGE_MOR_FRA", "MOR_FRA", None),
+        ("DHGE_ZNB_ENG", "ZNB_ENG", None),
+        ("OMA_ENG", "OMA_ENG", None),
+        ("DHGE_EGY_ENG", "EGY_ENG", "EGY_authoritarian"),
+        ("DHGE_PHI_USA", "PHI_USA", "PHI_authoritarian"),
+        ("DHGE_QAT_ENG", "QAT_ENG", "QAT_authoritarian"),
+        ("DHGE_GRL_DEN", "GRL_DEN", "GRL_authoritarian"),
+        ("TWG_GOVGEN", "TWG_GOVGEN", "TWG"),
+    ]
+    for d, mode, plain_base in colonial_rendered:
+        if not has_all_three(d) or (plain_base is not None and is_identical_to_base(d, plain_base)):
             save_tga_set(d, render_colonial_flag(mode), approved, created)
 
     # Part B: Reuse all 44 existing <TAG>_<OVERLORD> flags for v4.1.0 cosmetic tags
