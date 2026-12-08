@@ -842,6 +842,21 @@ ALLOWED_COLLISION_PATHS = {
     "history/countries/hol - holland.txt",
     "history/countries/pol - poland.txt",
     "history/countries/swe - sweden.txt",
+    # v4.7.0 Sprint 5 Wave-3a promoted base equipment & upgrade overrides (14 files -> 38/38 equipment ownership)
+    "common/units/equipment/land_aa.txt",
+    "common/units/equipment/land_armor_heavy.txt",
+    "common/units/equipment/land_armor_light.txt",
+    "common/units/equipment/land_armor_modern.txt",
+    "common/units/equipment/land_armored_cars.txt",
+    "common/units/equipment/land_at.txt",
+    "common/units/equipment/land_mechanized.txt",
+    "common/units/equipment/land_motorized.txt",
+    "common/units/equipment/land_railway_gun.txt",
+    "common/units/equipment/land_support_eq.txt",
+    "common/units/equipment/land_trains.txt",
+    "common/units/equipment/land_utility_helicopters.txt",
+    "common/units/equipment/upgrades/air_upgrades.txt",
+    "common/units/equipment/upgrades/land_upgrades.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 

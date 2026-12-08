@@ -10407,6 +10407,81 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(en_keys, cn_keys)
         self.assertEqual(len(en_keys), 123)
 
+    def test_v470_sprint5_wave3_and_phase_t1(self) -> None:
+        import json as _json
+        import re as _re
+        from pdx_parser import children_of as _children_of, parse_file as _parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+        sa = repo / "release_standalone" / "ShatteredDawn"
+
+        # 1. Wave-3a: 100% top-level equipment files + land/air/naval upgrades owned in mod/
+        expected_land = (
+            "LAND_AA.txt", "LAND_AT.txt", "LAND_Armor_Heavy.txt", "LAND_Armor_Light.txt",
+            "LAND_Armor_Modern.txt", "LAND_Armored_Cars.txt", "LAND_Mechanized.txt",
+            "LAND_Motorized.txt", "LAND_Railway_Gun.txt", "LAND_Support_eq.txt",
+            "LAND_Trains.txt", "LAND_Utility_Helicopters.txt",
+        )
+        rec = _json.loads((repo / "baseline/override_receipts.json").read_text(encoding="utf-8"))
+        for fn in expected_land:
+            fp = mod / "common/units/equipment" / fn
+            self.assertTrue(fp.is_file(), f"Missing promoted {fn}")
+            self.assertFalse(fp.read_bytes().startswith(b"\xef\xbb\xbf"), f"BOM in {fn}")
+            self.assertIn(f"common/units/equipment/{fn}", rec["overrides"])
+        if (sa / "common/units/equipment").is_dir():
+            sa_eq = {p.name for p in (sa / "common/units/equipment").glob("*.txt")}
+            mod_eq = {p.name for p in (mod / "common/units/equipment").glob("*.txt")}
+            self.assertEqual(sa_eq - mod_eq, set(), f"Unpromoted equipment files: {sorted(sa_eq - mod_eq)}")
+
+        # 2. Phase T-1: land_upgrades (7 tracks) & air_upgrades (11 tracks) raised to max_level = 8
+        for ufn, expected_cnt in (("land_upgrades.txt", 7), ("air_upgrades.txt", 11)):
+            ufp = mod / "common/units/equipment/upgrades" / ufn
+            self.assertTrue(ufp.is_file(), ufn)
+            levels = [int(x) for x in _re.findall(r"\bmax_level\s*=\s*(\d+)", ufp.read_text(encoding="utf-8"))]
+            self.assertEqual(len(levels), expected_cnt, ufn)
+            self.assertTrue(all(lv == 8 for lv in levels), f"{ufn} levels={levels}")
+
+        # 3. Phase T-1: +12 additive Tier-6 Cold War MtG ship modules (88 + 10 + 12 = 110 total), all tech-wired
+        def _mod_ids(fp: Path) -> list[str]:
+            out: list[str] = []
+            for n in _parse_file(fp):
+                if n.key == "equipment_modules" and isinstance(n.value, list):
+                    for ch in _children_of(n):
+                        if ch.key and ch.key != "limit" and isinstance(ch.value, list):
+                            out.append(ch.key)
+            return out
+
+        m_base = _mod_ids(mod / "common/units/equipment/modules/00_ship_modules.txt")
+        m_v270 = _mod_ids(mod / "common/units/equipment/modules/DHGE_v270_ship_modules.txt")
+        m_v470 = _mod_ids(mod / "common/units/equipment/modules/DHGE_v470_ship_modules.txt")
+        self.assertEqual(len(m_base), 88)
+        self.assertEqual(len(m_v270), 10)
+        self.assertEqual(len(m_v470), 12)
+        self.assertEqual(len(set(m_base) | set(m_v270) | set(m_v470)), 110)
+
+        tech_blob = "\n".join(
+            (mod / "common/technologies" / tf).read_text(encoding="utf-8")
+            for tf in ("Electronics.txt", "SEA_Capital_Ships.txt", "SEA_Screens.txt")
+        )
+        for mid in m_v470:
+            self.assertIn(mid, tech_blob, f"Ship module {mid} not wired to any tech")
+
+        # 4. Phase T-1: 8 unified designer-prep equipment groups (zero non-existent tank_chassis/airframe refs)
+        pg_txt = (mod / "common/equipment_groups/DHGE_v470_designer_prep_groups.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^dhge_prep_[a-z0-9_]+\s*=\s*\{", pg_txt, _re.M)), 8)
+        pg_code = _re.sub(r"#[^\n]*", "", pg_txt)
+        self.assertNotRegex(pg_code, r"(tank_chassis|airframe)")
+
+        # 5. BOM 1:1 EN/CN sprint5 loc parity
+        en_raw = (mod / "localisation/english/DHGE_v470_sprint5_l_english.yml").read_bytes()
+        cn_raw = (mod / "localisation/simp_chinese/DHGE_v470_sprint5_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf") and cn_raw.startswith(b"\xef\xbb\xbf"))
+        en_keys = _re.findall(r"^\s+([A-Za-z0-9_.\-]+):\d+\s+\"", en_raw.decode("utf-8-sig"), _re.M)
+        cn_keys = _re.findall(r"^\s+([A-Za-z0-9_.\-]+):\d+\s+\"", cn_raw.decode("utf-8-sig"), _re.M)
+        self.assertEqual(en_keys, cn_keys)
+        self.assertEqual(len(en_keys), 32)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
