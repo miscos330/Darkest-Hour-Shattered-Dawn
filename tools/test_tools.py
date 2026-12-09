@@ -5653,7 +5653,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 13700)
+        self.assertEqual(non_ger_focuses, 13705)
 
         # Version parity 2.9.0
         self.assertEqual(bsr.VERSION, "4.7.0")
@@ -5934,7 +5934,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 13700)
+        self.assertEqual(non_ger_total, 13705)
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -9765,7 +9765,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         v460_sp_ids = _re.findall(r"^(sp_dhge_v460_[a-z0-9_]+)\s*=\s*\{", v460_sp, _re.M)
         self.assertEqual(len(v460_sp_ids), 13)
         all_sp_ids = _re.findall(r"^(sp_[a-z0-9_]+)\s*=\s*\{", "\n".join(p.read_text(encoding="utf-8") for p in sorted(sp_dir.glob("*.txt"))), _re.M)
-        self.assertEqual(len(all_sp_ids), 40)
+        self.assertEqual(len(all_sp_ids), 44)
         self.assertEqual(len(_re.findall(r"complexity = sp_complexity\.", v460_sp)), 13)
         self.assertIn("Multi_Charge_Large_Caliber_Gun = 1", v460_sp)
 
@@ -10745,6 +10745,48 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", en_raw.decode("utf-8-sig"), _re.M)),
             set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", cn_raw.decode("utf-8-sig"), _re.M)),
         )
+
+    def test_v480_sprint5_refineries_joints_and_sp(self) -> None:
+        """v4.8.0-s5: 3 resource refineries, logistics defines, 5 joint_focus trees (+40f), 8 faction goals, 4 Cold War SPs."""
+        import re as _re
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        bld = (mod / "common/buildings/00_buildings.txt").read_text(encoding="utf-8")
+        ind = (mod / "common/technologies/Industry_And_Resources.txt").read_text(encoding="utf-8")
+        rai = (mod / "common/ai_strategy/DHGE_v480_refinery_ai.txt").read_text(encoding="utf-8")
+        for rname in ("dhge_steel_refinery", "dhge_aluminium_refinery", "dhge_rubber_refinery"):
+            self.assertIn(f"{rname} =", bld)
+            self.assertIn(f"building = {rname}", ind)
+            self.assertIn(f"id = {rname}", rai)
+        self.assertIn("resource@steel < -16", rai)
+        self.assertIn("resource@aluminium < -16", rai)
+        self.assertIn("resource@rubber < -16", rai)
+
+        ed = (mod / "common/defines/DHGE_economy_defines.lua").read_text(encoding="utf-8")
+        self.assertIn("MILITARY_FACTORY_COHERENCY_BONUS = 500", ed)
+        self.assertIn("PRODUCTION_RESOURCE_LACK_PENALTY = -0.07", ed)
+        self.assertIn("RAILWAY_CONVERSION_COOLDOWN = 13", ed)
+
+        jf = (mod / "common/national_focus/DHGE_v480_joint_trees.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^shared_focus\s*=\s*\{", jf, _re.M)), 5)
+        self.assertEqual(len(_re.findall(r"^joint_focus\s*=\s*\{", jf, _re.M)), 35)
+
+        fg = (mod / "common/factions/goals/DHGE_v480_faction_goals.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^faction_goal_dhge_v480_[a-z_]+\s*=\s*\{", fg, _re.M)), 8)
+
+        sp = (mod / "common/special_projects/projects/DHGE_v480_designer_projects.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"^sp_dhge_v480_[a-z0-9_]+\s*=\s*\{", sp, _re.M)), 4)
+        self.assertNotIn("oil =", sp)
+        self.assertIn("ROOT = { is_major = yes }", sp)
+
+        en_raw = (mod / "localisation/english/DHGE_v480_s5_content_l_english.yml").read_bytes()
+        cn_raw = (mod / "localisation/simp_chinese/DHGE_v480_s5_content_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf") and cn_raw.startswith(b"\xef\xbb\xbf"))
+        ek = set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", en_raw.decode("utf-8-sig"), _re.M))
+        ck = set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", cn_raw.decode("utf-8-sig"), _re.M))
+        self.assertEqual(ek, ck)
+        self.assertGreaterEqual(len(ek), 130)
 
 
 if __name__ == "__main__":

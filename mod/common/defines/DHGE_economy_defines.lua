@@ -36,3 +36,12 @@ NDefines.NTechnology.BASE_TECH_COST = 90                                -- VAN: 
 NDefines.NCountry.LOCAL_MANPOWER_ACCESSIBLE_NON_CORE_FACTOR = 0.01      -- VAN: 0.02   | DH: unset
 NDefines.NCountry.MAX_NON_CORE_MANPOWER_FACTOR = 0.25                   -- VAN: 1.00   | DH: unset
 NDefines.NResistance.INITIAL_HISTORY_COMPLIANCE = 70.0                  -- VAN: 70.0   | DH: 100.0
+
+-- =========================================================
+-- 5. Logistics & Production Line Stability (v4.8.0-s5)
+-- Verified verbatim against HOI4 1.20.1 common/defines/00_defines.lua (zero duplicates vs 01_DH.lua).
+-- Note: PRODUCTION_RESOURCE_LACK_PENALTY is per missing unit per factory (VAN -0.05 -> -0.07 = +40% scarcity bite without bricking lines).
+-- =========================================================
+NDefines.NProduction.MILITARY_FACTORY_COHERENCY_BONUS = 500             -- VAN: 250   (stops AI production line flapping)
+NDefines.NProduction.PRODUCTION_RESOURCE_LACK_PENALTY = -0.07           -- VAN: -0.05 (pairs with 3 new resource refineries)
+NDefines.NSupply.RAILWAY_CONVERSION_COOLDOWN = 13                       -- VAN: 10    (authentic post-capture rail gauge delay)
