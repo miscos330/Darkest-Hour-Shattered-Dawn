@@ -10636,6 +10636,65 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(ek, ck)
         self.assertGreaterEqual(len(ek), 130)
 
+    def test_v480_sprint3_bba_plane_designer(self) -> None:
+        """v4.8.0-s3 (Phase T-3): Dual-mode BBA Plane Designer (89 modules, 50 DIY airframes, 447 blueprints, thrust>=weight, AI roles, BOM loc)."""
+        import re as _re
+        import sys as _sys
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+        tools_dir = repo / "tools"
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        import check_mod as _cm
+
+        # 1. DHGE_v480_plane_modules.txt gated on BBA, >=85 modules, 100% unlocked across AIR_{Light,Heavy}_Aircraft.txt
+        pm_fp = mod / "common/units/equipment/modules/DHGE_v480_plane_modules.txt"
+        self.assertFalse(pm_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        pm = pm_fp.read_text(encoding="utf-8")
+        self.assertIn('limit = { has_dlc = "By Blood Alone" }', pm)
+        mids = [m for m in _re.findall(r"^\t([A-Za-z0-9_]+)\s*=\s*\{", pm, _re.M) if m != "limit"]
+        self.assertGreaterEqual(len(mids), 85)
+        air_techs = (
+            (mod / "common/technologies/AIR_Light_Aircraft.txt").read_text(encoding="utf-8")
+            + "\n"
+            + (mod / "common/technologies/AIR_Heavy_Aircraft.txt").read_text(encoding="utf-8")
+        )
+        for mid in mids:
+            self.assertIn(mid, air_techs, f"Plane module {mid} missing from AIR tech trees")
+
+        # 2. zzz_DHGE_v480_plane_diy_eq.txt defines 50 DIY airframes on native DH archetypes, all tech-wired
+        aeq_fp = mod / "common/units/equipment/zzz_DHGE_v480_plane_diy_eq.txt"
+        self.assertFalse(aeq_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        aeq = aeq_fp.read_text(encoding="utf-8")
+        aids = _re.findall(r"^\t(dhge_[a-z_]+_diy_\d+)\s*=\s*\{", aeq, _re.M)
+        self.assertEqual(len(aids), 50)
+        for aid in aids:
+            self.assertIn(aid, air_techs, f"DIY airframe {aid} missing from AIR tech trees")
+
+        # 3. Blueprint GUI covers all 50 airframes
+        bp = (mod / "interface/equipmentdesigner/planes/DHGE_v480_plane_blueprints.gui").read_text(encoding="utf-8")
+        for aid in aids:
+            self.assertIn(f'name = "equipment_designer_{aid}"', bp)
+
+        # 4. Multi-domain check_ai_equipment_slots validates ship + tank + plane roles cleanly
+        self.assertEqual(_cm.check_ai_equipment_slots(mod), [])
+
+        # 5. Day-1 on_startup seed includes both tank & plane (zero on_daily)
+        oa = (mod / "common/on_actions/DHGE_v480_designer_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v480_tank_diy_seed_done", oa)
+        self.assertIn("DHGE_v480_plane_diy_seed_done", oa)
+        self.assertNotIn("on_daily", _re.sub(r"#[^\n]*", "", oa))
+
+        # 6. BOM EN/CN loc parity (194 keys)
+        en_raw = (mod / "localisation/english/DHGE_v480_plane_designer_l_english.yml").read_bytes()
+        cn_raw = (mod / "localisation/simp_chinese/DHGE_v480_plane_designer_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_raw.startswith(b"\xef\xbb\xbf"))
+        ek = set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", en_raw.decode("utf-8-sig"), _re.M))
+        ck = set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", cn_raw.decode("utf-8-sig"), _re.M))
+        self.assertEqual(ek, ck)
+        self.assertGreaterEqual(len(ek), 190)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
