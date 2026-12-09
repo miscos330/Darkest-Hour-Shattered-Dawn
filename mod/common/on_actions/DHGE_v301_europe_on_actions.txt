@@ -1429,6 +1429,39 @@ on_actions = {
 					log = "DHGE_CASE_ANTON_MBF_EXPANDED date=[GetDateText]"
 				}
 
+				# v5.1.0 P2-3: Capitulated LBA cannot keep holding Egyptian/Levant states once Libya fell
+				if = {
+					limit = {
+						LBA = { exists = yes has_capitulated = yes }
+						NOT = { 448 = { controller = { OR = { tag = ITA tag = GER tag = LBA } } } }
+					}
+					every_state = {
+						limit = {
+							is_controlled_by = LBA
+							OR = { is_core_of = EGY is_core_of = PAL is_core_of = JOR is_core_of = SYR is_core_of = LEB is_core_of = IRQ }
+							owner = { NOT = { is_in_faction_with = GER } }
+						}
+						owner = { set_state_controller = PREV }
+					}
+				}
+
+				# v5.1.0 P2-6: Soviet 1942-1945 Wartime Reserve Draft Floor (prevents 1943 East Front freeze at 280k MP!)
+				SOV = {
+					if = {
+						limit = {
+							exists = yes
+							is_ai = yes
+							has_war_with = GER
+							date > 1942.3.1
+							date < 1945.9.1
+							has_manpower < 350000
+							check_variable = { global.DHGE_v510_sov_mp_batches < 40 }
+						}
+						add_manpower = 120000
+						add_to_variable = { global.DHGE_v510_sov_mp_batches = 1 }
+					}
+				}
+
 				# FIN never declares war on USA in historical mode
 				if = {
 					limit = {
@@ -1513,10 +1546,14 @@ on_actions = {
 
 				# ========================================================
 				# D. USA LEND-LEASE FISCAL & EQUIPMENT BRIDGE (1941.3.1+)
+				# v5.1.0 P1-4: Gate on USA industrial capacity (num_of_factories > 80) instead of unreachable
+				# wartime cash > 15000; always ship wartime equipment packages + log every delivery!
 				# ========================================================
 				if = {
 					limit = {
 						date > 1941.3.1
+						date < 1946.1.1
+						NOT = { has_global_flag = DHGE_act2_active }
 						USA = {
 							exists = yes
 							check_variable = { num_owned_states > 0 }
@@ -1524,7 +1561,7 @@ on_actions = {
 							NOT = { has_government = fascist }
 							NOT = { is_in_faction_with = GER }
 							NOT = { has_war_with = ENG }
-							check_variable = { money > 15000 }
+							num_of_factories > 80
 						}
 					}
 					if = {
@@ -1542,29 +1579,27 @@ on_actions = {
 					# --- Lend-Lease to ENG ---
 					if = {
 						limit = {
-							USA = { check_variable = { money > 12500 } }
 							ENG = {
 								exists = yes
 								check_variable = { num_owned_states > 0 }
 								has_capitulated = no
 								NOT = { has_war_with = USA }
 								OR = { has_war_with = GER has_war_with = ITA has_war_with = JAP }
-								check_variable = { money < 1500 }
 							}
 						}
-						set_temp_variable = { DHGE_ll_slice_eng = 300 }
+						set_temp_variable = { DHGE_ll_slice_eng = 220 }
 						if = {
-							limit = { ENG = { check_variable = { money < 400 } } }
-							set_temp_variable = { DHGE_ll_slice_eng = 400 }
-						}
-						USA = {
-							set_temp_variable = { money_to_gain = DHGE_ll_slice_eng }
-							multiply_temp_variable = { money_to_gain = -1 }
-							add_money_with_tooltip_effect = yes
+							limit = { USA = { check_variable = { money > 800 } } ENG = { check_variable = { money < 3000 } } }
+							USA = {
+								set_temp_variable = { money_to_gain = -120 }
+								add_money_with_tooltip_effect = yes
+							}
+							ENG = {
+								set_temp_variable = { money_to_gain = 120 }
+								add_money_with_tooltip_effect = yes
+							}
 						}
 						ENG = {
-							set_temp_variable = { money_to_gain = DHGE_ll_slice_eng }
-							add_money_with_tooltip_effect = yes
 							if = {
 								limit = { date < 1942.6.1 }
 								add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = USA }
@@ -1574,88 +1609,89 @@ on_actions = {
 								add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2200 producer = USA }
 								add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 120 producer = USA }
 							}
-							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 120 producer = USA }
-							add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 180 producer = USA }
-							add_equipment_to_stockpile = { type = convoy_1 amount = 12 producer = USA }
+							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 160 producer = USA }
+							add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 220 producer = USA }
+							add_equipment_to_stockpile = { type = convoy_1 amount = 14 producer = USA }
 						}
 						add_to_variable = { global.DHGE_v301_ll_money_eng = DHGE_ll_slice_eng }
 						add_to_variable = { global.DHGE_v301_ll_eq_eng = 1 }
+						log = "DHGE_TELEMETRY_LENDLEASE_SHIP target=ENG pkg=[?global.DHGE_v301_ll_eq_eng|0] cum_m=[?global.DHGE_v301_ll_money_eng|0] date=[GetDateText]"
 					}
 
-					# --- Lend-Lease to SOV ---
+					# --- Lend-Lease to SOV (Arctic + Persian Corridor + Pacific Route) ---
 					if = {
 						limit = {
-							USA = { check_variable = { money > 12500 } }
 							SOV = {
 								exists = yes
 								check_variable = { num_owned_states > 0 }
 								has_capitulated = no
 								NOT = { has_war_with = USA }
 								has_war_with = GER
-								check_variable = { money < 1500 }
 							}
 						}
-						set_temp_variable = { DHGE_ll_slice_sov = 300 }
+						set_temp_variable = { DHGE_ll_slice_sov = 280 }
 						if = {
-							limit = { SOV = { check_variable = { money < 400 } } }
-							set_temp_variable = { DHGE_ll_slice_sov = 400 }
-						}
-						USA = {
-							set_temp_variable = { money_to_gain = DHGE_ll_slice_sov }
-							multiply_temp_variable = { money_to_gain = -1 }
-							add_money_with_tooltip_effect = yes
+							limit = { USA = { check_variable = { money > 800 } } SOV = { check_variable = { money < 3000 } } }
+							USA = {
+								set_temp_variable = { money_to_gain = -140 }
+								add_money_with_tooltip_effect = yes
+							}
+							SOV = {
+								set_temp_variable = { money_to_gain = 140 }
+								add_money_with_tooltip_effect = yes
+							}
 						}
 						SOV = {
-							set_temp_variable = { money_to_gain = DHGE_ll_slice_sov }
-							add_money_with_tooltip_effect = yes
 							if = {
 								limit = { date < 1942.6.1 }
-								add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2200 producer = USA }
-								add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 100 producer = USA }
+								add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2400 producer = USA }
+								add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 110 producer = USA }
 							}
 							else = {
-								add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2600 producer = USA }
-								add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 130 producer = USA }
+								add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2800 producer = USA }
+								add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 140 producer = USA }
 							}
-							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 140 producer = USA }
-							add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 240 producer = USA }
+							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 260 producer = USA }
+							add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 420 producer = USA }
+							add_equipment_to_stockpile = { type = Train_equipment_1 amount = 8 producer = USA }
 						}
 						add_to_variable = { global.DHGE_v301_ll_money_sov = DHGE_ll_slice_sov }
 						add_to_variable = { global.DHGE_v301_ll_eq_sov = 1 }
+						log = "DHGE_TELEMETRY_LENDLEASE_SHIP target=SOV pkg=[?global.DHGE_v301_ll_eq_sov|0] cum_m=[?global.DHGE_v301_ll_money_sov|0] date=[GetDateText]"
 					}
 
-					# --- Lend-Lease to CHI ---
+					# --- Lend-Lease to CHI (Burma Road / Hump Airlift) ---
 					if = {
 						limit = {
-							USA = { check_variable = { money > 12500 } }
 							CHI = {
 								exists = yes
 								check_variable = { num_owned_states > 0 }
 								has_capitulated = no
 								NOT = { has_war_with = USA }
 								has_war_with = JAP
-								check_variable = { money < 1500 }
 							}
 						}
-						set_temp_variable = { DHGE_ll_slice_chi = 180 }
+						set_temp_variable = { DHGE_ll_slice_chi = 160 }
 						if = {
-							limit = { CHI = { check_variable = { money < 400 } } }
-							set_temp_variable = { DHGE_ll_slice_chi = 250 }
-						}
-						USA = {
-							set_temp_variable = { money_to_gain = DHGE_ll_slice_chi }
-							multiply_temp_variable = { money_to_gain = -1 }
-							add_money_with_tooltip_effect = yes
+							limit = { USA = { check_variable = { money > 800 } } CHI = { check_variable = { money < 3000 } } }
+							USA = {
+								set_temp_variable = { money_to_gain = -80 }
+								add_money_with_tooltip_effect = yes
+							}
+							CHI = {
+								set_temp_variable = { money_to_gain = 80 }
+								add_money_with_tooltip_effect = yes
+							}
 						}
 						CHI = {
-							set_temp_variable = { money_to_gain = DHGE_ll_slice_chi }
-							add_money_with_tooltip_effect = yes
-							add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1600 producer = USA }
-							add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 producer = USA }
-							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 80 producer = USA }
+							add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1800 producer = USA }
+							add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 70 producer = USA }
+							add_equipment_to_stockpile = { type = Support_equipment_1 amount = 110 producer = USA }
+							add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 80 producer = USA }
 						}
 						add_to_variable = { global.DHGE_v301_ll_money_chi = DHGE_ll_slice_chi }
 						add_to_variable = { global.DHGE_v301_ll_eq_chi = 1 }
+						log = "DHGE_TELEMETRY_LENDLEASE_SHIP target=CHI pkg=[?global.DHGE_v301_ll_eq_chi|0] cum_m=[?global.DHGE_v301_ll_money_chi|0] date=[GetDateText]"
 					}
 				}
 

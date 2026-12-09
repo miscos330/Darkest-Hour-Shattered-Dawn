@@ -788,10 +788,11 @@ def compute_scorecard(run_dir: Path, milestones_path: Path | None = None, profil
             else:
                 detail = "none capitulated in window"
         elif mtype == "war_or_cap":
+            inits = set(ms.get("alt_initiators") or [ms["initiator"]])
             whits = [
                 w["iso_date"]
                 for w in wars
-                if w["initiator"] == ms["initiator"]
+                if w["initiator"] in inits
                 and w["target"] == ms["target"]
                 and _in_window(w["iso_date"], ms.get("window_start"), ms.get("window_end"))
             ]
@@ -800,10 +801,15 @@ def compute_scorecard(run_dir: Path, milestones_path: Path | None = None, profil
                 for c in cap_by_loser.get(ms["target"], [])
                 if _in_window(c["iso_date"], ms.get("window_start"), ms.get("window_end"))
             ]
+            unannexed_after = ms.get("pass_if_target_unannexed_after")
             if whits or chits:
                 earned = pts_max
                 status = "PASS"
                 detail = whits[0] if whits else chits[0]
+            elif unannexed_after and last_iso and last_iso >= str(unannexed_after) and not cap_by_loser.get(ms["target"]):
+                earned = pts_max
+                status = "PASS"
+                detail = f"{ms['target']} remained independent through {unannexed_after}"
             else:
                 detail = f"missing {ms['initiator']}/{ms['target']}"
         elif mtype == "war_count":

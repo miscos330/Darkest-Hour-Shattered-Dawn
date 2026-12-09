@@ -233,6 +233,73 @@ on_actions = {
 					log = "DHGE_N4A_GUERRILLA_UNDERGROUND tag=N4A status=exile_active date=[GetDateText]"
 				}
 
+				# 3d-bis. v5.1.0 Post-War AI Integration for LSW & LPA -> CHI and DJZ -> PRC/CHI (post-Aug 1945)
+				if = {
+					limit = {
+						date > 1945.9.1
+						OR = {
+							has_global_flag = Victory_Over_Japan_Day
+							NOT = { country_exists = JAP }
+							JAP = { has_capitulated = yes }
+							JAP = { is_subject_of = USA }
+						}
+					}
+					if = {
+						limit = {
+							LSW = { exists = yes is_ai = yes NOT = { has_war_with = JAP has_war_with = CHI } }
+							CHI = { exists = yes check_variable = { num_owned_states > 0 } }
+							NOT = { has_global_flag = DHGE_v510_lsw_integrated }
+						}
+						set_global_flag = DHGE_v510_lsw_integrated
+						CHI = { annex_country = { target = LSW transfer_troops = yes } }
+						log = "DHGE_ORPHAN_TAG_CLEANUP tag=LSW target=CHI date=[GetDateText]"
+					}
+					if = {
+						limit = {
+							LPA = { exists = yes is_ai = yes NOT = { has_war_with = JAP has_war_with = CHI } }
+							CHI = { exists = yes check_variable = { num_owned_states > 0 } }
+							NOT = { has_global_flag = DHGE_v510_lpa_integrated }
+						}
+						set_global_flag = DHGE_v510_lpa_integrated
+						CHI = { annex_country = { target = LPA transfer_troops = yes } }
+						log = "DHGE_ORPHAN_TAG_CLEANUP tag=LPA target=CHI date=[GetDateText]"
+					}
+					if = {
+						limit = {
+							DJZ = { exists = yes is_ai = yes NOT = { has_war_with = JAP } }
+							NOT = { has_global_flag = DHGE_v510_djz_integrated }
+						}
+						set_global_flag = DHGE_v510_djz_integrated
+						if = {
+							limit = { PRC = { exists = yes check_variable = { num_owned_states > 0 } NOT = { has_war_with = DJZ } } }
+							PRC = { annex_country = { target = DJZ transfer_troops = yes } }
+							log = "DHGE_ORPHAN_TAG_CLEANUP tag=DJZ target=PRC date=[GetDateText]"
+						}
+						else_if = {
+							limit = { CHI = { exists = yes check_variable = { num_owned_states > 0 } NOT = { has_war_with = DJZ } } }
+							CHI = { annex_country = { target = DJZ transfer_troops = yes } }
+							log = "DHGE_ORPHAN_TAG_CLEANUP tag=DJZ target=CHI date=[GetDateText]"
+						}
+					}
+				}
+
+				# 3e-ter. v5.1.0 LSW / LPA / DJZ underground guerrilla survival guard if HQ falls mid-war
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_v510_kmt_guerrilla_exile_cd }
+						OR = {
+							LSW = { exists = yes is_ai = yes has_war_with = JAP has_capitulated = yes }
+							LPA = { exists = yes is_ai = yes has_war_with = JAP has_capitulated = yes }
+							DJZ = { exists = yes is_ai = yes has_war_with = JAP has_capitulated = yes }
+						}
+					}
+					set_global_flag = { flag = DHGE_v510_kmt_guerrilla_exile_cd value = 1 days = 180 }
+					if = { limit = { LSW = { exists = yes has_war_with = JAP has_capitulated = yes } } LSW = { add_manpower = 8000 } }
+					if = { limit = { LPA = { exists = yes has_war_with = JAP has_capitulated = yes } } LPA = { add_manpower = 6000 } }
+					if = { limit = { DJZ = { exists = yes has_war_with = JAP has_capitulated = yes } } DJZ = { add_manpower = 6000 } }
+					if = { limit = { CHI = { exists = yes has_war_with = JAP } } CHI = { add_command_power = 8 } }
+				}
+
 				# 3e-bis. v4.8.0-s6 NAJ behind-lines underground survival guard (keeps Manchurian resistance alive if 981 falls)
 				if = {
 					limit = {

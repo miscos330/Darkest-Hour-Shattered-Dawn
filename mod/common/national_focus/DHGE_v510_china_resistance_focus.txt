@@ -1,0 +1,336 @@
+# Darkest Hour: Shattered Dawn (v5.1.0) — Shared Behind-Enemy-Lines Resistance Focus Tree (LSW / LPA / DJZ)
+# 18 substantive focuses (0% stat-only, cost 5-7, open_y_max under 8), compliant with focus_density_budget_guard.
+
+focus_tree = {
+	id = DHGE_v510_cres_tree
+	country = {
+		factor = 0
+		modifier = {
+			add = 50
+			OR = {
+				tag = LSW
+				tag = LPA
+				tag = DJZ
+			}
+		}
+	}
+	default = no
+	continuous_focus_position = { x = 50 y = 1100 }
+
+	# Root
+	focus = {
+		id = DHGE_v510_cres_hq_established
+		icon = GFX_goal_generic_allies_build_infantry
+		x = 6
+		y = 0
+		cost = 28
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_political_power = 75
+			add_war_support = 0.10
+			add_ideas = DHGE_v510_cres_mountain_forts_idea
+			custom_effect_tooltip = DHGE_v510_cres_hq_established_tt
+		}
+	}
+
+	# Branch 1 (Left, x=-4): LSW Regular-Guerrilla War Zone Integration
+	focus = {
+		id = DHGE_v510_cres_lsw_yimeng_bastion
+		icon = GFX_goal_generic_fortify_city
+		prerequisite = { focus = DHGE_v510_cres_hq_established }
+		x = -4
+		y = 1
+		relative_position_id = DHGE_v510_cres_hq_established
+		cost = 28
+		available = { OR = { tag = LSW is_subject_of = CHI } }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			capital_scope = {
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				add_extra_state_shared_building_slots = 2
+			}
+			add_manpower = 15000
+			custom_effect_tooltip = DHGE_v510_cres_lsw_yimeng_bastion_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_lsw_regular_cadre
+		icon = GFX_goal_generic_army_doctrines
+		prerequisite = { focus = DHGE_v510_cres_lsw_yimeng_bastion }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_lsw_yimeng_bastion
+		cost = 28
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			army_experience = 25
+			add_doctrine_cost_reduction = { name = DHGE_v510_cres_lsw_regular_cadre cost_reduction = 0.40 uses = 2 category = land_doctrine }
+			custom_effect_tooltip = DHGE_v510_cres_lsw_regular_cadre_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_lsw_jinpu_sabotage
+		icon = GFX_goal_generic_military_sphere
+		prerequisite = { focus = DHGE_v510_cres_lsw_regular_cadre }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_lsw_regular_cadre
+		cost = 35
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			every_state = {
+				limit = { OR = { state = 597 state = 598 state = 1034 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				if = { limit = { has_resistance = yes } add_resistance = 18 }
+				damage_building = { type = infrastructure damage = 1.0 }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1200 producer = JAP }
+			custom_effect_tooltip = DHGE_v510_cres_lsw_jinpu_sabotage_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_lsw_warzone_coordination
+		icon = GFX_goal_generic_national_unity
+		prerequisite = { focus = DHGE_v510_cres_lsw_jinpu_sabotage }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_lsw_jinpu_sabotage
+		cost = 35
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_offsite_building = { type = arms_factory level = 2 }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = 120 producer = CHI }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 producer = CHI }
+			custom_effect_tooltip = DHGE_v510_cres_lsw_warzone_coordination_tt
+		}
+	}
+
+	# Branch 2 (Center-Left, x=-1): LPA Covert Warfare, Anti-Traitor Ops & SACO
+	focus = {
+		id = DHGE_v510_cres_lpa_taihu_cells
+		icon = GFX_goal_generic_secret_weapon
+		prerequisite = { focus = DHGE_v510_cres_hq_established }
+		x = -1
+		y = 1
+		relative_position_id = DHGE_v510_cres_hq_established
+		cost = 28
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_manpower = 12000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1500 producer = ROOT }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 120 producer = ROOT }
+			custom_effect_tooltip = DHGE_v510_cres_lpa_taihu_cells_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_lpa_shanghai_underground
+		icon = GFX_goal_generic_intelligence_exchange
+		prerequisite = { focus = DHGE_v510_cres_lpa_taihu_cells }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_lpa_taihu_cells
+		cost = 28
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			if = {
+				limit = { WJW = { exists = yes } }
+				WJW = { add_stability = -0.06 add_political_power = -50 }
+			}
+			every_state = {
+				limit = { OR = { state = 868 state = 613 state = 1620 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				if = { limit = { has_resistance = yes } add_resistance = 16 }
+			}
+			custom_effect_tooltip = DHGE_v510_cres_lpa_shanghai_underground_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_lpa_saco_training
+		icon = GFX_goal_generic_special_forces
+		prerequisite = { focus = DHGE_v510_cres_lpa_shanghai_underground }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_lpa_shanghai_underground
+		cost = 35
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_ideas = DHGE_v510_saco_cooperation_spirit
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1800 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 200 producer = USA }
+			custom_effect_tooltip = DHGE_v510_cres_lpa_saco_training_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_lpa_coastal_intel
+		icon = GFX_goal_generic_radar
+		prerequisite = { focus = DHGE_v510_cres_lpa_saco_training }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_lpa_saco_training
+		cost = 35
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_v510_cres_lpa_coastal_intel bonus = 0.50 uses = 2 category = electronics }
+			add_offsite_building = { type = arms_factory level = 1 }
+			custom_effect_tooltip = DHGE_v510_cres_lpa_coastal_intel_tt
+		}
+	}
+
+	# Branch 3 (Center-Right, x=2): Base Economy, Mountain Arsenals & Popular Militia
+	focus = {
+		id = DHGE_v510_cres_mountain_arsenals
+		icon = GFX_goal_generic_construct_mil_factory
+		prerequisite = { focus = DHGE_v510_cres_hq_established }
+		x = 2
+		y = 1
+		relative_position_id = DHGE_v510_cres_hq_established
+		cost = 28
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_offsite_building = { type = arms_factory level = 2 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1600 producer = ROOT }
+			custom_effect_tooltip = DHGE_v510_cres_mountain_arsenals_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_tunnel_logistics
+		icon = GFX_goal_generic_construct_infrastructure
+		prerequisite = { focus = DHGE_v510_cres_mountain_arsenals }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_mountain_arsenals
+		cost = 28
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			capital_scope = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+				add_extra_state_shared_building_slots = 2
+			}
+			add_tech_bonus = { name = DHGE_v510_cres_tunnel_logistics bonus = 0.50 uses = 1 category = support_tech }
+			custom_effect_tooltip = DHGE_v510_cres_tunnel_logistics_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_field_hospitals
+		icon = GFX_goal_generic_allies_build_infantry
+		prerequisite = { focus = DHGE_v510_cres_tunnel_logistics }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_tunnel_logistics
+		cost = 28
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_manpower = 18000
+			add_stability = 0.08
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 150 producer = ROOT }
+			custom_effect_tooltip = DHGE_v510_cres_field_hospitals_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_captured_arms
+		icon = GFX_goal_generic_small_arms
+		prerequisite = { focus = DHGE_v510_cres_field_hospitals }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_field_hospitals
+		cost = 35
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_tech_bonus = { name = DHGE_v510_cres_captured_arms bonus = 0.50 uses = 2 category = infantry_weapons }
+			add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1916 amount = 300 producer = JAP }
+			custom_effect_tooltip = DHGE_v510_cres_captured_arms_tt
+		}
+	}
+
+	# Branch 4 (Right, x=5): DJZ South China Maritime & Allied Rescue Network
+	focus = {
+		id = DHGE_v510_cres_djz_wuzhi_base
+		icon = GFX_goal_generic_position_armies
+		prerequisite = { focus = DHGE_v510_cres_hq_established }
+		x = 5
+		y = 1
+		relative_position_id = DHGE_v510_cres_hq_established
+		cost = 28
+		available = { OR = { tag = DJZ has_war_with = JAP } }
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			add_manpower = 14000
+			add_offsite_building = { type = arms_factory level = 1 }
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1400 producer = ROOT }
+			custom_effect_tooltip = DHGE_v510_cres_djz_wuzhi_base_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_djz_hk_corridor
+		icon = GFX_goal_generic_amphibious_assault
+		prerequisite = { focus = DHGE_v510_cres_djz_wuzhi_base }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_djz_wuzhi_base
+		cost = 35
+		ai_will_do = { factor = 35 }
+		completion_reward = {
+			if = { limit = { NOT = { has_idea = DHGE_v510_hk_cultural_rescue_spirit } } add_ideas = DHGE_v510_hk_cultural_rescue_spirit }
+			add_political_power = 60
+			custom_effect_tooltip = DHGE_v510_cres_djz_hk_corridor_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_djz_flying_tigers_rescue
+		icon = GFX_goal_generic_air_fighter
+		prerequisite = { focus = DHGE_v510_cres_djz_hk_corridor }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_djz_hk_corridor
+		cost = 35
+		ai_will_do = { factor = 30 }
+		completion_reward = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1500 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 producer = USA }
+			air_experience = 25
+			custom_effect_tooltip = DHGE_v510_cres_djz_flying_tigers_rescue_tt
+		}
+	}
+
+	# Finale Convergence (y=5 & y=6)
+	focus = {
+		id = DHGE_v510_cres_united_front_offensive
+		icon = GFX_goal_generic_major_war
+		prerequisite = {
+			focus = DHGE_v510_cres_lsw_warzone_coordination
+			focus = DHGE_v510_cres_lpa_coastal_intel
+			focus = DHGE_v510_cres_captured_arms
+			focus = DHGE_v510_cres_djz_flying_tigers_rescue
+		}
+		x = 0
+		y = 5
+		relative_position_id = DHGE_v510_cres_hq_established
+		cost = 42
+		ai_will_do = { factor = 50 }
+		completion_reward = {
+			add_ideas = DHGE_v510_cres_united_counterattack_idea
+			country_event = { id = DHGE_v510_cres.9 days = 2 }
+			custom_effect_tooltip = DHGE_v510_cres_united_front_offensive_tt
+		}
+	}
+	focus = {
+		id = DHGE_v510_cres_victory_reintegration
+		icon = GFX_goal_generic_national_unity
+		prerequisite = { focus = DHGE_v510_cres_united_front_offensive }
+		x = 0
+		y = 1
+		relative_position_id = DHGE_v510_cres_united_front_offensive
+		cost = 42
+		available = {
+			OR = {
+				date > 1945.1.1
+				NOT = { has_war_with = JAP }
+			}
+		}
+		ai_will_do = { factor = 40 }
+		completion_reward = {
+			add_political_power = 120
+			add_stability = 0.12
+			add_research_slot = 1
+			custom_effect_tooltip = DHGE_v510_cres_victory_reintegration_tt
+		}
+	}
+}

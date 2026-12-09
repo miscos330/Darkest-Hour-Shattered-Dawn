@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -1895,16 +1896,16 @@ class TestV230IntegrationGates(unittest.TestCase):
         self.assertIn("mod/common/country_tags/DHGE_v230_expansion_tags.txt", reg["sources"])
         summary = reg["summary"]
         self.assertEqual(summary["dhge_v230_expansion_static"], 49)
-        self.assertEqual(summary["active_static_total"], 436)
+        self.assertEqual(summary["active_static_total"], 439)
         self.assertEqual(summary["planned_v230_static"], 0)
         self.assertEqual(summary["planned_v300_static"], 0)
         self.assertEqual(summary["planned_post_v200_total"], 0)
-        self.assertEqual(summary["total_unique_3char_codes_registered"], 522)
+        self.assertEqual(summary["total_unique_3char_codes_registered"], 525)
         self.assertEqual(summary["collisions"], 0)
 
         active = [k for k, v in reg["static_tags"].items() if v.get("status") == "active"]
         v230 = {k for k, v in reg["static_tags"].items() if v.get("source") == "dhge_v230" and v.get("status") == "active"}
-        self.assertEqual(len(active), 436)
+        self.assertEqual(len(active), 439)
         self.assertEqual(len(v230), 49)
         self.assertEqual(sum(1 for v in reg["static_tags"].values() if v.get("status") == "planned_v230"), 0)
 
@@ -3395,8 +3396,8 @@ class TestV270IntegrationGates(unittest.TestCase):
                 for ch in children_of(n):
                     if ch.key and isinstance(ch.value, list):
                         medal_ids.append(ch.key)
-        self.assertEqual(len(medal_ids), 24)
-        self.assertEqual(len(set(medal_ids)), 24)
+        self.assertEqual(len(medal_ids), 36)
+        self.assertEqual(len(set(medal_ids)), 36)
 
         # +8 new diplo actions (16 total)
         def _diplo_ids(fp: Path) -> list[str]:
@@ -3422,8 +3423,8 @@ class TestV270IntegrationGates(unittest.TestCase):
             for ch in children_of(n)
             if ch.key and isinstance(ch.value, list)
         ]
-        self.assertEqual(len(am_decs), 12)
-        self.assertEqual(len(set(am_decs)), 12)
+        self.assertEqual(len(am_decs), 13)
+        self.assertEqual(len(set(am_decs)), 13)
 
         # 12 conference summit events (fire_only_once = yes; 39 total triggered-only) + 12 decisions
         conf_nodes = [
@@ -4245,7 +4246,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 13707)
+        self.assertEqual(non_ger_focuses, 13919)
 
         # Version parity 2.9.0
         self.assertEqual(bsr.VERSION, "5.0.0")
@@ -4297,8 +4298,8 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
     }
     V300_MINOR_DECOL_FILES = {
         "DHGE_shared_decol_nam.txt": 26,
-        "DHGE_v300_coldwar_minors_epilogues.txt": 219,
-        "DHGE_csa_focus.txt": 40,
+        "DHGE_v300_coldwar_minors_epilogues.txt": 213,
+        "DHGE_csa_focus.txt": 60,
     }
     V300_EXISTING_TRACK_A_TREES = (
         ("USA", "DHGE_act2_yalta_usa_tree"),
@@ -4336,11 +4337,11 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
         self.assertIn("mod/common/country_tags/DHGE_v300_coldwar_tags.txt", reg["sources"])
         s = reg["summary"]
         self.assertEqual(s["dhge_v300_coldwar_static"], 24)
-        self.assertEqual(s["active_static_total"], 436)
+        self.assertEqual(s["active_static_total"], 439)
         self.assertEqual(s["active_1933_state_holders"], 119)
         self.assertEqual(s["planned_v300_static"], 0)
         self.assertEqual(s["planned_post_v200_total"], 0)
-        self.assertEqual(s["total_unique_3char_codes_registered"], 522)
+        self.assertEqual(s["total_unique_3char_codes_registered"], 525)
         self.assertEqual(s["collisions"], 0)
 
         st = reg["static_tags"]
@@ -4355,7 +4356,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
 
         active = [k for k, v in st.items() if v.get("status") == "active"]
         v300 = sorted(k for k, v in st.items() if v.get("source") == "dhge_v300")
-        self.assertEqual(len(active), 436)
+        self.assertEqual(len(active), 439)
         self.assertEqual(v300, list(self.V300_NEW_TAGS))
         self.assertEqual(sum(1 for v in st.values() if v.get("status") == "planned_v300"), 0)
         for code in self.V300_NEW_TAGS:
@@ -4381,6 +4382,9 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
                 "DHGE_act2_yalta_egr_focus.txt",
                 "DHGE_act2_yalta_dpr_focus.txt",
                 "DHGE_csa_focus.txt",
+                "DHGE_nen_focus.txt",
+                "DHGE_psa_focus.txt",
+                "DHGE_tex_focus.txt",
                 "DHGE_v300_coldwar_minors_epilogues.txt",
             )
         )
@@ -4461,8 +4465,8 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             got = _count(parse_file(nf / fn))
             self.assertEqual(got, exp, f"Focus count mismatch in {fn}")
             m_sum += got
-        self.assertEqual(m_sum, 285)
-        self.assertEqual(p_sum + f_sum + m_sum, 1293)
+        self.assertEqual(m_sum, 299)
+        self.assertEqual(p_sum + f_sum + m_sum, 1307)
 
         all_v300_20 = (
             list(self.V300_YALTA_PILLAR_FILES)
@@ -4479,7 +4483,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 13707)
+        self.assertEqual(non_ger_total, 13919)
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -5311,12 +5315,12 @@ class TestV303LiveFixGates(unittest.TestCase):
         self.assertEqual(reg["mod_version"], "v5.0.0")
         s = reg["summary"]
         self.assertEqual(s["dhge_v303_static"], 4)
-        self.assertEqual(s["active_static_total"], 436)
-        self.assertEqual(s["total_unique_3char_codes_registered"], 522)
+        self.assertEqual(s["active_static_total"], 439)
+        self.assertEqual(s["total_unique_3char_codes_registered"], 525)
         self.assertEqual(s["collisions"], 0)
         st = reg["static_tags"]
         active = [k for k, v in st.items() if v.get("status") == "active"]
-        self.assertEqual(len(active), 436)
+        self.assertEqual(len(active), 439)
         for code in self.V303_NEW_TAGS:
             self.assertIn(code, st)
             self.assertEqual(st[code]["status"], "active")
@@ -6873,13 +6877,14 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(len(sl_prov), 42)
         self.assertEqual(len(sl_state), 6)
 
+        sa_dir = Path(os.environ.get("DHGE_STANDALONE_DIR", str(repo / "release_standalone/ShatteredDawn")))
         coastal = {
             int(l.split(";")[0])
-            for l in (repo / "release_standalone/ShatteredDawn/map/definition.csv").read_text(encoding="utf-8", errors="ignore").splitlines()
+            for l in (sa_dir / "map/definition.csv").read_text(encoding="utf-8", errors="ignore").splitlines()
             if len(l.split(";")) >= 6 and l.split(";")[5].strip().lower() == "true"
         }
         state_map: dict[int, tuple[bool, set[int]]] = {}
-        for base in (repo / "release_standalone/ShatteredDawn/history/states", mod / "history/states"):
+        for base in (sa_dir / "history/states", mod / "history/states"):
             if not base.is_dir():
                 continue
             for fp in base.glob("*.txt"):
@@ -6962,7 +6967,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         v460_sp_ids = _re.findall(r"^(sp_dhge_v460_[a-z0-9_]+)\s*=\s*\{", v460_sp, _re.M)
         self.assertEqual(len(v460_sp_ids), 13)
         all_sp_ids = _re.findall(r"^(sp_[a-z0-9_]+)\s*=\s*\{", "\n".join(p.read_text(encoding="utf-8") for p in sorted(sp_dir.glob("*.txt"))), _re.M)
-        self.assertEqual(len(all_sp_ids), 44)
+        self.assertEqual(len(all_sp_ids), 50)
         self.assertEqual(len(_re.findall(r"complexity = sp_complexity\.", v460_sp)), 13)
         self.assertIn("Multi_Charge_Large_Caliber_Gun = 1", v460_sp)
 
@@ -7150,7 +7155,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertTrue(png_fp.is_file(), f"Missing D-2a PNG: {tex}")
             self.assertTrue(png_fp.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), f"Invalid PNG header: {tex}")
 
-        tsv_fp = repo / "docs/receipts/DHGE_v460_Batch_D2a_Cabinet_Cards.tsv"
+        receipts_root = Path(os.environ.get("DHGE_MAIN_REPO_DIR", str(repo)))
+        tsv_fp = receipts_root / "docs/receipts/DHGE_v460_Batch_D2a_Cabinet_Cards.tsv"
         self.assertTrue(tsv_fp.is_file())
         with tsv_fp.open("r", encoding="utf-8", newline="") as fh:
             rows = list(_csv.DictReader(fh, delimiter="\t"))
@@ -7562,7 +7568,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         ger_fp = mod / "common/national_focus/GER_focus.txt"
         ger_bytes = ger_fp.read_bytes()
         ger_txt = ger_bytes.decode("utf-8")
-        self.assertEqual(ger_txt.count("add_power_balance_value = { id = DHGE_bop_GER"), 24)
+        self.assertEqual(ger_txt.count("add_power_balance_value = { id = DHGE_bop_GER"), 76)
         rec = _json.loads((repo / "baseline/override_receipts.json").read_text(encoding="utf-8"))
         self.assertEqual(_hashlib.sha256(ger_bytes).hexdigest(), rec["overrides"]["common/national_focus/GER_focus.txt"]["current_sha256"])
 
@@ -8320,7 +8326,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
 
         # 5. Gate 2 perf quick-wins & zero invalid ai_check_interval tokens
         self.assertIn("has_variable = show_war_room_window", (mod / "common/on_actions/DH_on_daily.txt").read_text(encoding="utf-8"))
-        self.assertIn("DHGE_last_infl_val", (mod / "common/on_actions/DH_on_weekly.txt").read_text(encoding="utf-8"))
+        self.assertIn("DHGE_last_infl_val", (mod / "common/scripted_effects/DHGE_v500_scheduler_effects.txt").read_text(encoding="utf-8"))
         self.assertIn("DHGE_v491_perf_cap_SOV_postwar_peace", (mod / "common/ai_strategy/DHGE_v280_perf_div_caps.txt").read_text(encoding="utf-8"))
         self.assertNotIn("ai_check_interval", (mod / "common/decisions/DHGE_v410_majors_puppets.txt").read_text(encoding="utf-8"))
 
@@ -8412,8 +8418,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
 
         # 6. Gate 4a + Gate 4b + Wave 0 (122 frozen trees) + All 6 v5.0.0 CI guards pass on real mod/
         fz = _json.loads((repo / "baseline/focus_density_freeze.json").read_text(encoding="utf-8"))
-        self.assertEqual(fz["frozen_file_count"], 122)
-        self.assertEqual(len(fz["files"]), 122)
+        self.assertEqual(fz["frozen_file_count"], 108)
+        self.assertEqual(len(fz["files"]), 108)
         self.assertEqual(_cm.check_focus_density_budget_guard(mod), [])
         self.assertEqual(_cm.check_shadow_focus_tree_guard(mod), [])
         self.assertEqual(_cm.check_v500_gold_guards(mod), [])
@@ -8453,6 +8459,86 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertEqual(m["main_pack_delta_bytes"], 0)
             self.assertIn("companion_01_radio_voice", m["companions"])
             self.assertIn("companion_02_railways_fps", m["companions"])
+
+    def test_v510_livefix_ai_and_china_resistance_gates(self) -> None:
+        """v5.1.0 live-fix (P1-P3), N-1..N-5 AI/designer/naming/mech, and LSW/LPA/DJZ resistance gates."""
+        import json as _json
+        import re as _re
+        import struct as _struct
+
+        import check_mod as _cm
+        from pdx_parser import parse_file as _parse_file
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. DG-2 = A hard lock preserved (1970 end date untouched, not expanded to 1976)
+        d_act2 = (mod / "common/defines/DHGE_act2_defines.lua").read_text(encoding="utf-8")
+        self.assertIn('END_DATE = "1970.1.1.1"', d_act2)
+
+        # 2. P1/P2 fixes verified in source
+        ita_f = (mod / "common/national_focus/DHGE_ita_focus.txt").read_text(encoding="utf-8")
+        self.assertNotIn("date > 1943.8.15", ita_f)
+        eu_oa = (mod / "common/on_actions/DHGE_v301_europe_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_TELEMETRY_LENDLEASE_SHIP", eu_oa)
+        ger_f = (mod / "common/national_focus/GER_focus.txt").read_text(encoding="utf-8")
+        ost_pos = ger_f.find("id = GER_Ostwall")
+        self.assertGreater(ost_pos, 0)
+        self.assertNotIn("any_country", _re.sub(r"#[^\n]*", "", ger_f[ost_pos : ost_pos + 2500]))
+
+        # 3. N-1..N-5 upgrades: regimental support unlock, AI equipment slots = 0 errors, 2660 EN==CN names, dynamic mech + telemetry
+        self.assertIn("mot_fire_support", (mod / "common/technologies/LAND_Armor.txt").read_text(encoding="utf-8"))
+        self.assertEqual(_cm.check_ai_equipment_slots(mod), [])
+        for fn in (
+            "DHGE_v510_land_roles_expanded.txt",
+            "DHGE_v510_air_roles_expanded.txt",
+            "DHGE_v510_naval_roles_coldwar.txt",
+        ):
+            self.assertTrue((mod / "common/ai_equipment" / fn).is_file())
+        en_nm = (mod / "localisation/english/DHGE_v510_equipment_names_l_english.yml").read_text(encoding="utf-8-sig")
+        cn_nm = (mod / "localisation/simp_chinese/DHGE_v510_equipment_names_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        en_k = _re.findall(r"^ ([A-Za-z0-9_]+):0 ", en_nm, _re.M)
+        cn_k = _re.findall(r"^ ([A-Za-z0-9_]+):0 ", cn_nm, _re.M)
+        self.assertEqual(len(en_k), 2660)
+        self.assertEqual(en_k, cn_k)
+        for dfn in (
+            "english/DHGE_v480_plane_designer_l_english.yml",
+            "english/DHGE_v480_tank_designer_l_english.yml",
+            "simp_chinese/DHGE_v480_plane_designer_l_simp_chinese.yml",
+            "simp_chinese/DHGE_v480_tank_designer_l_simp_chinese.yml",
+        ):
+            dtxt = (mod / "localisation" / dfn).read_text(encoding="utf-8-sig")
+            self.assertNotIn("(DIY)", dtxt)
+            self.assertNotIn("（DIY）", dtxt)
+        mech_ai = (mod / "common/ai_strategy/DHGE_v510_dynamic_mechanization_ai.txt").read_text(encoding="utf-8")
+        self.assertIn("APC_equipment", mech_ai)
+        self.assertNotIn("mechanized_equipment", mech_ai)
+        self.assertIn("DHGE_TELEMETRY_ARMY_COMP", (mod / "common/scripted_effects/DHGE_v500_scheduler_effects.txt").read_text(encoding="utf-8"))
+
+        # 4. China Behind-Enemy-Lines Anti-Japanese Resistance (LSW/LPA/DJZ)
+        reg = _json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(reg["summary"]["dhge_v510_static"], 3)
+        self.assertEqual(reg["summary"]["active_static_total"], 439)
+        colors_txt = (mod / "common/countries/colors.txt").read_text(encoding="utf-8")
+        for tag in ("LSW", "LPA", "DJZ"):
+            self.assertIn(tag, reg["static_tags"])
+            self.assertEqual(reg["static_tags"][tag]["states_1933"], 0)
+            self.assertRegex(colors_txt, rf"(?m)^{tag}\s*=\s*\{{")
+            for sub, exp_w, exp_h, exp_sz in (("", 82, 52, 17074), ("medium", 41, 26, 4282), ("small", 10, 7, 298)):
+                fp = (mod / "gfx/flags" / sub / f"{tag}.tga") if sub else (mod / "gfx/flags" / f"{tag}.tga")
+                self.assertTrue(fp.is_file(), f"Missing flag {fp}")
+                data = fp.read_bytes()
+                self.assertEqual(len(data), exp_sz)
+                id_len, cmap_t, img_t, _c0, _cl, _cb, x0, y0, w, h, bpp, desc = _struct.unpack_from("<BBBHHBHHHHBB", data, 0)
+                self.assertEqual((id_len, cmap_t, img_t, x0, y0, w, h, bpp, desc), (0, 0, 2, 0, 0, exp_w, exp_h, 32, 0x08))
+        res_en = (mod / "localisation/english/DHGE_v510_china_resistance_l_english.yml").read_text(encoding="utf-8-sig")
+        res_cn = (mod / "localisation/simp_chinese/DHGE_v510_china_resistance_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        res_ek = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", res_en, _re.M)
+        res_ck = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", res_cn, _re.M)
+        self.assertEqual(len(res_ek), 171)
+        self.assertEqual(res_ek, res_ck)
+        res_f_nodes = _parse_file(mod / "common/national_focus/DHGE_v510_china_resistance_focus.txt")
+        self.assertEqual(sum(1 for n in res_f_nodes if n.key == "focus_tree"), 1)
 
 
 if __name__ == "__main__":

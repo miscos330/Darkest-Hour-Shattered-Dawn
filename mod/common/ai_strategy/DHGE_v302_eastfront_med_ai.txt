@@ -818,14 +818,17 @@ DHGE_v303_GER_Call_ITA_June1940 = {
 	ai_strategy = { type = diplo_action_desire id = ITA target = call_allies value = 2500 }
 }
 
-# Italian Western Desert push into Egypt (452 Northwestern Desert / 447 Nile Delta) from Sept 1940
+# Italian Western Desert push into Egypt (452 / 447) — bounded to historical 1940.09–1942.11 window (v5.1.0 P1-1)
 DHGE_v303_ITA_Egypt_Offensive_1940 = {
 	allowed = { original_tag = ITA }
 	enable = {
 		has_war_with = ENG
+		date > 1940.8.15
+		date < 1942.12.1
 		448 = { is_controlled_by_ROOT_or_ally = yes }
 		NOT = { 446 = { is_controlled_by_ROOT_or_ally = yes } }
-		surrender_progress < 0.15
+		NOT = { 459 = { controller = { OR = { tag = USA tag = ENG is_in_faction_with = ENG } } } }
+		surrender_progress < 0.05
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = {
@@ -838,6 +841,12 @@ DHGE_v303_ITA_Egypt_Offensive_1940 = {
 		manual_attack = no
 	}
 	ai_strategy = { type = area_priority id = north_africa value = 95 }
+	ai_strategy = { type = area_priority id = middle_east value = -250 }
+	ai_strategy = { type = conquer id = PAL value = -500 }
+	ai_strategy = { type = conquer id = JOR value = -500 }
+	ai_strategy = { type = conquer id = SYR value = -500 }
+	ai_strategy = { type = conquer id = LEB value = -500 }
+	ai_strategy = { type = conquer id = IRQ value = -500 }
 	ai_strategy = { type = front_unit_request strategic_region = 242 value = 105 } # Cyrenaica (452)
 	ai_strategy = { type = front_unit_request strategic_region = 128 value = 80 } # Nile Egypt (447)
 	ai_strategy = { type = front_unit_request state = 452 value = 115 } # Northwestern Desert
@@ -847,41 +856,114 @@ DHGE_v303_ITA_Egypt_Offensive_1940 = {
 	ai_strategy = { type = consider_weak id = EGY value = 15 }
 }
 
-# Measured German Afrika Korps support (early 1941 - spring 1943) bounded so it does not overwhelm Egypt/Levant alone
+# Measured German Afrika Korps support (1941.01–1943.02) bounded so Axis stops at Egypt and yields under Torch pressure (v5.1.0 P1-1)
 DHGE_v303_GER_Afrika_Korps_Support = {
 	allowed = { original_tag = GER }
 	enable = {
 		has_war_with = ENG
+		date > 1941.1.1
+		date < 1943.3.1
 		is_in_faction_with = ITA
 		ITA = { has_war_with = ENG has_capitulated = no }
 		448 = { is_controlled_by_ROOT_or_ally = yes }
-		surrender_progress < 0.15
+		NOT = { 459 = { controller = { OR = { tag = USA tag = ENG is_in_faction_with = ENG } } } }
+		surrender_progress < 0.08
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = { type = area_priority id = north_africa value = 25 }
+	ai_strategy = { type = area_priority id = middle_east value = -250 }
+	ai_strategy = { type = conquer id = PAL value = -500 }
+	ai_strategy = { type = conquer id = JOR value = -500 }
+	ai_strategy = { type = conquer id = SYR value = -500 }
+	ai_strategy = { type = conquer id = LEB value = -500 }
+	ai_strategy = { type = conquer id = IRQ value = -500 }
 	ai_strategy = { type = front_unit_request state = 452 value = 35 }
 	ai_strategy = { type = front_unit_request state = 451 value = 30 }
 	ai_strategy = { type = front_unit_request state = 447 value = 30 }
 	ai_strategy = { type = front_armor_score id = EGY value = 200 }
 }
 
-# v3.0.4: Allied defense of Egypt / Torch North African bridgeheads (459 Algiers, 461 Casablanca)
+# v5.1.0 P1-1 & P2-3: Axis Middle East Stop Line & Capitulated LBA Offensive Freeze
+DHGE_v510_Axis_Middle_East_Stop_Line = {
+	allowed = {
+		OR = {
+			original_tag = ITA
+			original_tag = GER
+			original_tag = LBA
+		}
+	}
+	enable = {
+		is_ai = yes
+		has_war = yes
+		is_historical_focus_on = yes
+		NOT = { has_global_flag = DHGE_act2_active }
+		OR = {
+			date > 1942.11.15
+			has_capitulated = yes
+			459 = { controller = { OR = { tag = USA tag = ENG is_in_faction_with = ENG } } }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = area_priority id = middle_east value = -350 }
+	ai_strategy = { type = conquer id = PAL value = -800 }
+	ai_strategy = { type = conquer id = JOR value = -800 }
+	ai_strategy = { type = conquer id = SYR value = -800 }
+	ai_strategy = { type = conquer id = LEB value = -800 }
+	ai_strategy = { type = conquer id = IRQ value = -800 }
+	ai_strategy = { type = conquer id = EGY value = -300 }
+	ai_strategy = { type = front_unit_request area = middle_east value = -300 }
+	ai_strategy = {
+		type = front_control
+		area = north_africa
+		priority = 1660
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+}
+
+# v5.1.0 P1-1 & P2-8: Allied North Africa Counter-Offensive (El Alamein -> Tunisia -> Operation Husky Sicily/Italy!)
 DHGE_v304_Allies_Torch_Defense = {
 	allowed = {
 		OR = {
 			original_tag = ENG
 			original_tag = USA
+			original_tag = CAN
+			original_tag = AST
+			original_tag = NZL
+			original_tag = SAF
 		}
 	}
 	enable = {
-		OR = { has_war_with = GER has_war_with = ITA }
-		OR = { 459 = { is_controlled_by_ROOT_or_ally = yes } 461 = { is_controlled_by_ROOT_or_ally = yes } }
+		OR = { has_war_with = GER has_war_with = ITA has_war_with = LBA }
+		NOT = { has_global_flag = DHGE_act2_active }
+		OR = {
+			459 = { is_controlled_by_ROOT_or_ally = yes }
+			461 = { is_controlled_by_ROOT_or_ally = yes }
+			446 = { is_controlled_by_ROOT_or_ally = yes }
+			date > 1942.11.1
+		}
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = area_priority id = north_africa value = 115 }
+	ai_strategy = { type = area_priority id = north_africa value = 165 }
 	ai_strategy = { type = front_unit_request state = 459 value = 120 } # Algiers
 	ai_strategy = { type = front_unit_request state = 461 value = 90 } # Casablanca
-	ai_strategy = { type = front_unit_request area = north_africa value = 85 }
+	ai_strategy = { type = front_unit_request state = 448 value = 140 } # Tripoli
+	ai_strategy = { type = front_unit_request state = 450 value = 130 } # Benghazi
+	ai_strategy = { type = front_unit_request area = north_africa value = 135 }
+	ai_strategy = { type = invade id = ITA value = 220 }
+	ai_strategy = { type = invasion_unit_request state = 115 value = 110 } # Sicily (Husky)
+	ai_strategy = { type = invasion_unit_request state = 156 value = 90 } # Calabria
+	ai_strategy = {
+		type = front_control
+		area = north_africa
+		priority = 1680
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = yes
+	}
 }
 
 # v4.2.0 (P2-2): Balkan Axis minor defensive discipline (keep forces coherent on European/Balkan fronts)
@@ -980,4 +1062,62 @@ DHGE_v430_SOV_1942_Uranus_Window = {
 	ai_strategy = { type = front_unit_request state = 217 value = 280 }
 	ai_strategy = { type = front_unit_request state = 218 value = 220 }
 	ai_strategy = { type = front_unit_request state = 219 value = 260 }
+}
+
+# v5.1.0 P2-6: Eastern Front Dynamic Pacing — 1942 Case Blue Drive & 1943–1945 Soviet Counter-Offensive
+DHGE_v510_GER_Case_Blue_1942_Push = {
+	allowed = { original_tag = GER }
+	enable = {
+		is_ai = yes
+		has_war_with = SOV
+		date > 1942.5.1
+		date < 1942.11.20
+		surrender_progress < 0.15
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request state = 217 value = 160 } # Stalingrad
+	ai_strategy = { type = front_unit_request state = 218 value = 140 } # Rostov
+	ai_strategy = { type = front_unit_request state = 234 value = 120 } # Krasnodar / Caucasus
+	ai_strategy = {
+		type = front_control
+		tag = SOV
+		priority = 1715
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = no
+	}
+}
+
+DHGE_v510_SOV_1943_1945_Counteroffensive = {
+	allowed = { original_tag = SOV }
+	enable = {
+		is_ai = yes
+		has_war_with = GER
+		date > 1943.3.1
+		NOT = { has_global_flag = DHGE_act2_active }
+		surrender_progress < 0.55
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_unit_request tag = GER value = 220 }
+	ai_strategy = { type = front_unit_request tag = ROM value = 140 }
+	ai_strategy = { type = front_unit_request tag = HUN value = 120 }
+	ai_strategy = {
+		type = front_control
+		tag = GER
+		priority = 1720
+		ordertype = front
+		execution_type = balanced
+		execute_order = yes
+		manual_attack = no
+	}
+	ai_strategy = {
+		type = front_control
+		tag = ROM
+		priority = 1705
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+		manual_attack = no
+	}
 }

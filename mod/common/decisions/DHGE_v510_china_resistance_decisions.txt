@@ -1,0 +1,307 @@
+# Darkest Hour: Shattered Dawn (v5.1.0) — KMT & South China Behind-Enemy-Lines Resistance Decisions
+# Strictly > / < triggers; capped division spawns (LSW max 10, LPA max 8, DJZ max 8).
+
+DHGE_v510_china_guerrilla_cat = {
+	# 1. CHI: Manually establish LSW (鲁苏战区)
+	DHGE_v510_dec_form_lsw = {
+		icon = GFX_decision_generic_prepare_civil_war
+		visible = {
+			original_tag = CHI
+			NOT = { has_global_flag = DHGE_v510_lsw_formed }
+			has_war_with = JAP
+		}
+		available = {
+			date > 1938.3.1
+			OR = {
+				597 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+			}
+		}
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = { factor = 80 }
+		complete_effect = {
+			set_global_flag = DHGE_v510_lsw_formed
+			country_event = { id = DHGE_v510_cres.1 }
+		}
+	}
+
+	# 2. CHI: Manually establish LPA (忠义救国军)
+	DHGE_v510_dec_form_lpa = {
+		icon = GFX_decision_generic_military
+		visible = {
+			original_tag = CHI
+			NOT = { has_global_flag = DHGE_v510_lpa_formed }
+			has_war_with = JAP
+		}
+		available = {
+			date > 1938.1.15
+			OR = {
+				868 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+			}
+		}
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = { factor = 80 }
+		complete_effect = {
+			set_global_flag = DHGE_v510_lpa_formed
+			country_event = { id = DHGE_v510_cres.2 }
+		}
+	}
+
+	# 3. CHI: Smuggle Arms & Funds to KMT Behind-Lines Commands (LSW & LPA)
+	DHGE_v510_dec_chi_supply_behind_lines = {
+		icon = GFX_decision_generic_industry
+		visible = {
+			original_tag = CHI
+			has_war_with = JAP
+			OR = {
+				LSW = { exists = yes has_war_with = JAP }
+				LPA = { exists = yes has_war_with = JAP }
+			}
+		}
+		available = {
+			has_equipment = { infantry_equipment > 1500 }
+		}
+		cost = 20
+		days_remove = 20
+		days_re_enable = 180
+		ai_will_do = { factor = 35 }
+		complete_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -1000 }
+		}
+		remove_effect = {
+			if = {
+				limit = { LSW = { exists = yes has_war_with = JAP } }
+				LSW = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 producer = CHI } add_manpower = 6000 }
+			}
+			if = {
+				limit = { LPA = { exists = yes has_war_with = JAP } }
+				LPA = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1000 producer = CHI } add_manpower = 5000 }
+			}
+			army_experience = 8
+		}
+	}
+
+	# 4. CHI/SHX: Hebei-Chahar & Zhongtiao Behind-Lines Sabotage Raid
+	DHGE_v510_dec_kmt_zhongtiao_raid = {
+		icon = GFX_decision_category_military_operation
+		visible = {
+			OR = { original_tag = CHI original_tag = SHX }
+			has_war_with = JAP
+			OR = {
+				614 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				615 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				905 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+			}
+		}
+		available = { has_manpower > 3000 }
+		cost = 25
+		days_remove = 25
+		days_re_enable = 180
+		ai_will_do = { factor = 30 }
+		complete_effect = { add_manpower = -1500 }
+		remove_effect = {
+			every_state = {
+				limit = { OR = { state = 614 state = 615 state = 905 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				if = { limit = { has_resistance = yes } add_resistance = 12 }
+				damage_building = { type = infrastructure damage = 0.5 }
+			}
+			if = { limit = { JAP = { exists = yes has_war_with = ROOT } } JAP = { add_timed_idea = { idea = DHGE_v510_jap_rear_harassment days = 75 } } }
+			army_experience = 10
+		}
+	}
+
+	# 5. CHI: Dabie Mountains 5th War Zone Behind-Lines Raid (大别山游击破袭)
+	DHGE_v510_dec_kmt_dabie_raid = {
+		icon = GFX_decision_category_military_operation
+		visible = {
+			original_tag = CHI
+			has_war_with = JAP
+			OR = {
+				620 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				606 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+			}
+		}
+		available = { has_manpower > 3000 }
+		cost = 25
+		days_remove = 25
+		days_re_enable = 180
+		ai_will_do = { factor = 30 }
+		complete_effect = { add_manpower = -1500 }
+		remove_effect = {
+			every_state = {
+				limit = { OR = { state = 620 state = 606 state = 1525 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				if = { limit = { has_resistance = yes } add_resistance = 12 }
+				damage_building = { type = infrastructure damage = 0.5 }
+			}
+			army_experience = 10
+		}
+	}
+
+	# 6. LSW: Jinpu & Jiaoji Railway Sabotage (津浦/胶济铁路破袭)
+	DHGE_v510_dec_lsw_rail_raid = {
+		icon = GFX_decision_category_military_operation
+		visible = { original_tag = LSW has_war_with = JAP }
+		available = { has_manpower > 2000 }
+		cost = 20
+		days_remove = 20
+		days_re_enable = 150
+		ai_will_do = { factor = 40 }
+		complete_effect = { add_manpower = -1000 }
+		remove_effect = {
+			every_state = {
+				limit = { OR = { state = 597 state = 598 state = 743 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				if = { limit = { has_resistance = yes } add_resistance = 14 }
+				damage_building = { type = infrastructure damage = 0.6 }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 500 producer = JAP }
+			army_experience = 10
+		}
+	}
+
+	# 7. LSW: Mobilize Shandong-Jiangsu Guerrilla Column (capped < 10 divs)
+	DHGE_v510_dec_lsw_raise_column = {
+		icon = GFX_decision_generic_prepare_civil_war
+		visible = { original_tag = LSW has_war_with = JAP }
+		available = {
+			num_divisions < 10
+			has_manpower > 6000
+			1034 = { is_owned_and_controlled_by = LSW }
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 210
+		ai_will_do = { factor = 35 modifier = { factor = 0 num_divisions > 7 } }
+		remove_effect = {
+			if = {
+				limit = { num_divisions < 10 1034 = { is_owned_and_controlled_by = LSW } }
+				1034 = { create_unit = { division = "name = \"鲁苏敌后游击补充纵队\" division_template = \"鲁苏敌后游击纵队\" start_experience_factor = 0.28 start_equipment_factor = 0.82" owner = LSW } }
+			}
+		}
+	}
+
+	# 8. LPA: Anti-Traitor & Shanghai-Nanjing Covert Strike (淞沪宁杭锄奸破袭)
+	DHGE_v510_dec_lpa_anti_traitor_strike = {
+		icon = GFX_decision_generic_political_discourse
+		visible = { original_tag = LPA has_war_with = JAP }
+		available = { has_manpower > 1500 }
+		cost = 20
+		days_remove = 20
+		days_re_enable = 150
+		ai_will_do = { factor = 45 }
+		complete_effect = { add_manpower = -800 }
+		remove_effect = {
+			if = { limit = { WJW = { exists = yes } } WJW = { add_stability = -0.05 add_political_power = -40 } }
+			every_state = {
+				limit = { OR = { state = 868 state = 613 state = 596 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				if = { limit = { has_resistance = yes } add_resistance = 14 }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 450 producer = JAP }
+			army_experience = 10
+		}
+	}
+
+	# 9. LPA/CHI: SACO Special-Ops Air Drop & Sabotage (中美合作所空投特战补给)
+	DHGE_v510_dec_saco_airdrop = {
+		icon = GFX_decision_generic_air
+		visible = {
+			OR = { original_tag = LPA original_tag = CHI }
+			has_global_flag = DHGE_v510_saco_established
+			has_war_with = JAP
+			USA = { exists = yes has_war_with = JAP }
+		}
+		cost = 25
+		days_remove = 15
+		days_re_enable = 210
+		ai_will_do = { factor = 40 }
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1400 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 producer = USA }
+			army_experience = 10
+		}
+	}
+
+	# 10. LPA: Raise Loyal Patriotic Detachment (capped < 8 divs)
+	DHGE_v510_dec_lpa_raise_detachment = {
+		icon = GFX_decision_generic_military
+		visible = { original_tag = LPA has_war_with = JAP }
+		available = {
+			num_divisions < 8
+			has_manpower > 5000
+			1620 = { is_owned_and_controlled_by = LPA }
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 210
+		ai_will_do = { factor = 35 modifier = { factor = 0 num_divisions > 5 } }
+		remove_effect = {
+			if = {
+				limit = { num_divisions < 8 1620 = { is_owned_and_controlled_by = LPA } }
+				1620 = { create_unit = { division = "name = \"忠义救国军敌后别动支队\" division_template = \"忠义救国军别动纵队\" start_experience_factor = 0.30 start_equipment_factor = 0.85" owner = LPA } }
+			}
+		}
+	}
+
+	# 11. DJZ: Kowloon-Canton Railway Raid (广九铁路破袭)
+	DHGE_v510_dec_djz_guangjiu_raid = {
+		icon = GFX_decision_category_military_operation
+		visible = { original_tag = DJZ has_war_with = JAP }
+		available = { has_manpower > 1500 }
+		cost = 20
+		days_remove = 20
+		days_re_enable = 150
+		ai_will_do = { factor = 40 }
+		complete_effect = { add_manpower = -800 }
+		remove_effect = {
+			every_state = {
+				limit = { OR = { state = 592 state = 593 state = 326 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				if = { limit = { has_resistance = yes } add_resistance = 14 }
+				damage_building = { type = infrastructure damage = 0.6 }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 450 producer = JAP }
+			army_experience = 10
+		}
+	}
+
+	# 12. DJZ: Rescue Downed Allied / Flying Tigers Airmen (营救盟军飞虎队飞行员)
+	DHGE_v510_dec_djz_rescue_allied_pilots = {
+		icon = GFX_decision_generic_air
+		visible = {
+			original_tag = DJZ
+			has_war_with = JAP
+			USA = { exists = yes has_war_with = JAP }
+		}
+		cost = 15
+		days_remove = 15
+		days_re_enable = 240
+		ai_will_do = { factor = 35 }
+		remove_effect = {
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 800 producer = USA }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 120 producer = USA }
+			add_political_power = 35
+		}
+	}
+
+	# 13. DJZ: Raise South China Guerrilla Column (capped < 8 divs)
+	DHGE_v510_dec_djz_raise_column = {
+		icon = GFX_decision_generic_prepare_civil_war
+		visible = { original_tag = DJZ has_war_with = JAP }
+		available = {
+			num_divisions < 8
+			has_manpower > 5000
+			591 = { is_owned_and_controlled_by = DJZ }
+		}
+		cost = 30
+		days_remove = 30
+		days_re_enable = 210
+		ai_will_do = { factor = 35 modifier = { factor = 0 num_divisions > 5 } }
+		remove_effect = {
+			if = {
+				limit = { num_divisions < 8 591 = { is_owned_and_controlled_by = DJZ } }
+				591 = { create_unit = { division = "name = \"华南敌后抗日新编纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.30 start_equipment_factor = 0.85" owner = DJZ } }
+			}
+		}
+	}
+}

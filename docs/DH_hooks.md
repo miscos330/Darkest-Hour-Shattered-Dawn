@@ -99,6 +99,11 @@
 | `total_support_to_check` | temp_variable | DH 法国议会支持度阈值临时参数（v4.5.0 Sprint 3E `FRA_Government_Collapse.1` 事件驱动分发复用） | `events/FRA_events.txt`, `common/on_actions/DHGE_v450_major_mtth_on_actions.txt` | 已启用（v4.5.0） |
 | `operation_id` | temp_variable | DH 作战室行动 ID 临时参数（v4.5.0 Sprint 3E `GER_Unternehmen_Barbarossa.4` 事件驱动分发复用） | `events/GER_events.txt`, `common/on_actions/DHGE_v450_major_mtth_on_actions.txt` | 已启用（v4.5.0） |
 | `amount` | temp_variable | DH 作战室行动进度阈值临时参数（v4.5.0 Sprint 3E `GER_Unternehmen_Barbarossa.4` 事件驱动分发复用） | `events/GER_events.txt`, `common/on_actions/DHGE_v450_major_mtth_on_actions.txt` | 已启用（v4.5.0） |
+| `inflation_political_power_gain` | variable | DH 通胀动态修正政治点惩罚变量（v5.1.0 Slot 2 月度经济调度复写） | `common/dynamic_modifiers/dh_money_dynamic_modifiers.txt:5`, `common/scripted_effects/_money_scripted_effects.txt:119` | 已启用（v5.1.0） |
+| `inflation_stability_factor` | variable | DH 通胀动态修正稳定度惩罚变量（v5.1.0 Slot 2 月度经济调度复写） | `common/dynamic_modifiers/dh_money_dynamic_modifiers.txt:4`, `common/scripted_effects/_money_scripted_effects.txt` | 已启用（v5.1.0） |
+| `loans_amount` | temp_variable | DH 自动借贷脚本 `take_loan_effect` 笔数入参（v5.1.0 Slot 2 月度经济调度复用） | `common/scripted_effects/_money_scripted_effects.txt:268` | 已启用（v5.1.0） |
+| `show_automatic_loan_popup` | variable | DH 自动借贷弹窗显示旗标变量（v5.1.0 Slot 2 月度经济调度写入） | `common/scripted_guis/_Money_scripted_gui.txt:1051` | 已启用（v5.1.0） |
+| `automatic_loan_amount` | variable | DH 自动借贷弹窗借贷笔数显示变量（v5.1.0 Slot 2 月度经济调度写入） | `common/scripted_guis/_Money_scripted_gui.txt:1061`, `localisation/english/_Money_l_english.yml:125` | 已启用（v5.1.0） |
 
 ## 已登记的 `dh_base_patch_specs.py` v2.3.0 幂等底层补丁
 
