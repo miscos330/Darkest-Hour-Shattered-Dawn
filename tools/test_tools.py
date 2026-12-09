@@ -10695,6 +10695,57 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(ek, ck)
         self.assertGreaterEqual(len(ek), 190)
 
+    def test_v480_sprint4_ai2_perf_and_peace(self) -> None:
+        """v4.8.0-s4: 7 Pacific AI areas, AI 2.0 staging/fuel/lend-lease, anti-enclave peace AI, perf & difficulty rules."""
+        import re as _re
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        pa = (mod / "common/ai_areas/DHGE_v480_pacific_areas.txt").read_text(encoding="utf-8")
+        for an in (
+            "dhge_pac_hawaii_midway",
+            "dhge_pac_solomons_ng",
+            "dhge_pac_gilbert_marshall",
+            "dhge_pac_marianas_palau",
+            "dhge_pac_philippines",
+            "dhge_pac_iwo_okinawa",
+            "dhge_pac_home_islands",
+        ):
+            self.assertIn(f"{an} =", pa)
+
+        for rel in (
+            "common/ai_strategy/DHGE_v480_ai2_theaters.txt",
+            "common/ai_strategy/DHGE_v480_ai_fuel_governor.txt",
+            "common/ai_strategy/DHGE_v480_ai_lend_lease.txt",
+        ):
+            fp = mod / rel
+            self.assertTrue(fp.is_file(), rel)
+            t = _re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8"))
+            self.assertNotIn(">=", t, rel)
+            self.assertNotIn("<=", t, rel)
+
+        pc = (mod / "common/peace_conference/ai_peace/DHGE_peace_ai.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_pc_v480_anti_enclave =", pc)
+        self.assertIn("ai_desire = -600", pc)
+        self.assertIn("DHGE_pc_v480_anti_dup_puppet =", pc)
+        self.assertIn("ai_desire = -500", pc)
+
+        gr = (mod / "common/game_rules/DHGE_v230_game_rules.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_rule_perf_mode =", gr)
+        self.assertIn("DHGE_rule_ai_difficulty =", gr)
+
+        oa = (mod / "common/on_actions/DHGE_v480_perf_difficulty_on_actions.txt").read_text(encoding="utf-8")
+        self.assertNotIn("on_daily", _re.sub(r"#[^\n]*", "", oa))
+        self.assertIn("DHGE_v480_perf_diff_cd", oa)
+
+        en_raw = (mod / "localisation/english/DHGE_v480_ai2_perf_l_english.yml").read_bytes()
+        cn_raw = (mod / "localisation/simp_chinese/DHGE_v480_ai2_perf_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf") and cn_raw.startswith(b"\xef\xbb\xbf"))
+        self.assertEqual(
+            set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", en_raw.decode("utf-8-sig"), _re.M)),
+            set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", cn_raw.decode("utf-8-sig"), _re.M)),
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

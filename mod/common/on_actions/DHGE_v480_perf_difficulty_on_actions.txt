@@ -1,0 +1,97 @@
+# Darkest Hour: Shattered Dawn (v4.8.0-s4) — Perf Mode & AI Difficulty Lifecycle (Zero on_daily)
+# Uses one-shot on_startup + 90-day global mutex inside on_monthly. Auto-wakes any nation that enters war or becomes human.
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = {
+					has_game_rule = { rule = DHGE_rule_perf_mode option = DHGE_PERF_BALANCED }
+					NOT = { has_global_flag = DHGE_v480_perf_init_done }
+				}
+				set_global_flag = DHGE_v480_perf_init_done
+				every_country = {
+					limit = {
+						exists = yes is_ai = yes is_major = no has_war = no
+						num_of_factories < 8
+						NOT = { original_tag = PRC original_tag = N4A original_tag = SPA original_tag = FIN original_tag = NOR original_tag = DEN original_tag = HOL original_tag = BEL original_tag = POL original_tag = GRE original_tag = YUG original_tag = ETH }
+					}
+					set_country_flag = DH_Country_Optimised
+					add_ideas = DHGE_v480_perf_neutral_sleep
+				}
+			}
+			else_if = {
+				limit = {
+					has_game_rule = { rule = DHGE_rule_perf_mode option = DHGE_PERF_TURBO }
+					NOT = { has_global_flag = DHGE_v480_perf_init_done }
+				}
+				set_global_flag = DHGE_v480_perf_init_done
+				every_country = {
+					limit = {
+						exists = yes is_ai = yes is_major = no has_war = no
+						num_of_factories < 12
+						NOT = { original_tag = PRC original_tag = N4A original_tag = SPA original_tag = FIN original_tag = NOR original_tag = DEN original_tag = HOL original_tag = BEL original_tag = POL original_tag = GRE original_tag = YUG original_tag = HUN original_tag = ROM original_tag = BUL original_tag = CAN original_tag = AST original_tag = RAJ original_tag = ETH }
+					}
+					set_country_flag = DH_Country_Optimised
+					add_ideas = DHGE_v480_perf_neutral_sleep
+				}
+			}
+			if = {
+				limit = {
+					has_game_rule = { rule = DHGE_rule_ai_difficulty option = DHGE_AI_DIFF_EXPERT }
+					NOT = { has_global_flag = DHGE_v480_aidiff_init_done }
+				}
+				set_global_flag = DHGE_v480_aidiff_init_done
+				every_country = {
+					limit = { exists = yes is_ai = yes is_major = yes }
+					add_ideas = DHGE_v480_ai_diff_expert
+				}
+			}
+		}
+	}
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_v480_perf_diff_cd } }
+				set_global_flag = { flag = DHGE_v480_perf_diff_cd value = 1 days = 85 }
+				every_country = {
+					limit = {
+						has_idea = DHGE_v480_perf_neutral_sleep
+						OR = { is_ai = no has_war = yes is_major = yes num_of_factories > 14 }
+					}
+					remove_ideas = DHGE_v480_perf_neutral_sleep
+					clr_country_flag = DH_Country_Optimised
+				}
+				if = {
+					limit = { has_game_rule = { rule = DHGE_rule_ai_difficulty option = DHGE_AI_DIFF_EXPERT } }
+					every_country = {
+						limit = { is_ai = no has_idea = DHGE_v480_ai_diff_expert }
+						remove_ideas = DHGE_v480_ai_diff_expert
+					}
+					every_country = {
+						limit = { exists = yes is_ai = yes is_major = yes NOT = { has_idea = DHGE_v480_ai_diff_expert } }
+						add_ideas = DHGE_v480_ai_diff_expert
+					}
+				}
+				if = {
+					limit = { has_game_rule = { rule = DHGE_rule_ai_difficulty option = DHGE_AI_DIFF_DYNAMIC } }
+					every_country = {
+						limit = {
+							exists = yes is_ai = yes is_major = yes has_war = yes
+							surrender_progress > 0.20
+							NOT = { has_idea = DHGE_v480_ai_diff_dynamic }
+						}
+						add_ideas = DHGE_v480_ai_diff_dynamic
+					}
+					every_country = {
+						limit = {
+							has_idea = DHGE_v480_ai_diff_dynamic
+							OR = { is_ai = no has_war = no surrender_progress < 0.08 }
+						}
+						remove_ideas = DHGE_v480_ai_diff_dynamic
+					}
+				}
+			}
+		}
+	}
+}
