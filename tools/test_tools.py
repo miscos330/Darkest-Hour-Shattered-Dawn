@@ -8936,7 +8936,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         annex_dec = (mod / "common/decisions/DHGE_annexations_decisions.txt").read_text(encoding="utf-8")
         self.assertIn("original_tag = AOI", annex_dec)
         nor_ideas = (mod / "common/ideas/DHGE_nor_ideas.txt").read_text(encoding="utf-8")
-        self.assertIn("surrender_limit = 0.06", nor_ideas)
+        self.assertIn("surrender_limit = -0.10", nor_ideas)
 
         # 5. Promoted JAP.txt & _System_events.txt allowlisted, receipted, 0 MTTH & dispatcher active
         self.assertIn("common/ideas/jap.txt", _cm.ALLOWED_COLLISION_PATHS)
@@ -10529,6 +10529,44 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             "DHGE_v480_AI_ITA_Prewar_Mil_Restraint",
         ):
             self.assertIn(f"{blk} =", bal)
+
+    def test_v480_sprint1b_ctd_and_mio_gfx(self) -> None:
+        """v4.8.0-s1b: Facility need_detection=no CTD bypass, MIO department icon aliases, SCW EQG & NOR surrender."""
+        import re as _re
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. All 4 Special Project facilities use need_detection = no (no need_detection = yes left)
+        bld = _re.sub(r"#[^\n]*", "", (mod / "common/buildings/00_buildings.txt").read_text(encoding="utf-8"))
+        self.assertNotRegex(bld, r"\bneed_detection\s*=\s*yes\b")
+        self.assertEqual(len(_re.findall(r"\bneed_detection\s*=\s*no\b", bld)), 4)
+
+        # 2. MIO department icon aliases cover the 3 v470_live spammed keys + all core DH archetypes
+        gfx_fp = mod / "interface/DHGE_v480_mio_department_icons.gfx"
+        self.assertTrue(gfx_fp.is_file())
+        self.assertFalse(gfx_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        gtxt = gfx_fp.read_text(encoding="utf-8")
+        sprites = _re.findall(r'name\s*=\s*"([^"]+)"', gtxt)
+        self.assertEqual(len(sprites), len(set(sprites)), "Duplicate sprite name in MIO aliases")
+        self.assertGreaterEqual(len(sprites), 90)
+        for req in (
+            "GFX_military_industrial_organization_Attacker_equipment",
+            "GFX_military_industrial_organization_tac_bomber_equipment",
+            "GFX_military_industrial_organization_strat_bomber_equipment",
+            "GFX_military_industrial_organization_light_armor_equipment",
+            "GFX_military_industrial_organization_medium_armor_equipment",
+            "GFX_military_industrial_organization_fighter_equipment",
+            "GFX_military_industrial_organization_DD_equipment",
+        ):
+            self.assertIn(req, sprites)
+
+        # 3. SPA EQG release guarded against mid-SCW firing; NOR Weserubung surrender_limit tightened
+        mp = (mod / "common/decisions/DHGE_v410_majors_puppets.txt").read_text(encoding="utf-8")
+        m_eqg = _re.search(r"DHGE_v410_rel_SPA_guinea\s*=\s*\{.*?ai_will_do", mp, _re.S)
+        self.assertIsNotNone(m_eqg)
+        self.assertIn("has_civil_war = no", m_eqg.group(0))
+        nor = (mod / "common/ideas/DHGE_nor_ideas.txt").read_text(encoding="utf-8")
+        self.assertIn("surrender_limit = -0.10", nor)
 
 
 if __name__ == "__main__":

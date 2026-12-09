@@ -5355,14 +5355,17 @@ def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
 
 
 def check_ai_equipment_slots(mod_dir: Path) -> list[str]:
-    """[ai-equipment-slots] Validate common/ai_equipment naval variant modules against sea_*.txt module_slots inheritance."""
+    """[ai-equipment-slots] Validate common/ai_equipment ship/tank/plane variant modules against equipment module_slots inheritance."""
     ai_eq_dir = mod_dir / "common" / "ai_equipment"
     eq_dir = mod_dir / "common" / "units" / "equipment"
-    sm_fp = eq_dir / "modules" / "00_ship_modules.txt"
-    if not ai_eq_dir.is_dir() or not sm_fp.is_file():
+    mod_files_dir = eq_dir / "modules"
+    if not ai_eq_dir.is_dir() or not mod_files_dir.is_dir():
         return []
-    hull_defs: dict[str, tuple[str | None, dict[str, tuple[str, set[str] | str]]]] = {}
-    for p in sorted(eq_dir.glob("sea_*.txt")):
+    module_txts = sorted(mod_files_dir.glob("*.txt"))
+    if not module_txts:
+        return []
+    hull_defs: dict[str, tuple[str | None, dict[str, tuple[str, set[str] | str]], bool]] = {}
+    for p in sorted(eq_dir.glob("*.txt")):
         for top in parse_file(p):
             if top.key != "equipments":
                 continue
@@ -5371,11 +5374,17 @@ def check_ai_equipment_slots(mod_dir: Path) -> list[str]:
                     continue
                 parent: str | None = None
                 slots: dict[str, tuple[str, set[str] | str]] = {}
+                inherit_all = False
                 for ch in children_of(eq):
                     if ch.key in ("archetype", "parent") and ch.value is not None:
                         if ch.key == "parent" or parent is None:
                             parent = strip_quotes(str(ch.value))
+                    elif ch.key == "module_slots" and isinstance(ch.value, str):
+                        sv = strip_quotes(ch.value)
+                        if sv == "inherit":
+                            inherit_all = True
                     elif ch.key == "module_slots" and isinstance(ch.value, list):
+                        inherit_all = True
                         for sn in children_of(ch):
                             if not sn.key:
                                 continue
@@ -5390,7 +5399,7 @@ def check_ai_equipment_slots(mod_dir: Path) -> list[str]:
                                             if tok:
                                                 cats.add(strip_quotes(tok))
                                 slots[sn.key] = ("CATS", cats)
-                hull_defs[eq.key] = (parent, slots)
+                hull_defs[eq.key] = (parent, slots, inherit_all)
 
     slot_cache: dict[str, dict[str, set[str]]] = {}
 
@@ -5404,8 +5413,8 @@ def check_ai_equipment_slots(mod_dir: Path) -> list[str]:
         if eq_name in seen:
             return {}
         seen.add(eq_name)
-        parent, own = hull_defs[eq_name]
-        res: dict[str, set[str]] = {k: set(v) for k, v in _resolve_slots(parent, seen).items()} if parent else {}
+        parent, own, inherit_all = hull_defs[eq_name]
+        res: dict[str, set[str]] = {k: set(v) for k, v in _resolve_slots(parent, seen).items()} if (parent and inherit_all) else {}
         for sk, (kind, val) in own.items():
             if kind == "CATS" and isinstance(val, set):
                 res[sk] = set(val)
@@ -5419,13 +5428,14 @@ def check_ai_equipment_slots(mod_dir: Path) -> list[str]:
         return res
 
     mod_cat: dict[str, str] = {}
-    for top in parse_file(sm_fp):
-        if top.key == "equipment_modules":
-            for mn in children_of(top):
-                if mn.key and isinstance(mn.value, list):
-                    for mc in children_of(mn):
-                        if mc.key == "category" and mc.value is not None:
-                            mod_cat[mn.key] = strip_quotes(str(mc.value))
+    for sm_fp in module_txts:
+        for top in parse_file(sm_fp):
+            if top.key == "equipment_modules":
+                for mn in children_of(top):
+                    if mn.key and mn.key != "limit" and isinstance(mn.value, list):
+                        for mc in children_of(mn):
+                            if mc.key == "category" and mc.value is not None:
+                                mod_cat[mn.key] = strip_quotes(str(mc.value))
 
     errors: list[str] = []
     for p in sorted(ai_eq_dir.glob("*.txt")):
@@ -5439,30 +5449,43 @@ def check_ai_equipment_slots(mod_dir: Path) -> list[str]:
                 for gc in children_of(grp):
                     if gc.key == "target_variant" and isinstance(gc.value, list):
                         eq_type: str | None = None
-                        mods: dict[str, str] = {}
+                        mods: dict[str, list[str]] = {}
                         for tc in children_of(gc):
                             if tc.key == "type" and tc.value is not None:
                                 eq_type = strip_quotes(str(tc.value))
                             elif tc.key == "modules" and isinstance(tc.value, list):
                                 for mc in children_of(tc):
-                                    if mc.key and isinstance(mc.value, str):
-                                        mods[mc.key] = strip_quotes(mc.value)
+                                    if not mc.key:
+                                        continue
+                                    if isinstance(mc.value, str):
+                                        mods[mc.key] = [strip_quotes(mc.value)]
+                                    elif isinstance(mc.value, list):
+                                        vals: list[str] = []
+                                        for sub in children_of(mc):
+                                            if sub.key == "any_of" and isinstance(sub.value, list):
+                                                for item in children_of(sub):
+                                                    tok = item.key or (str(item.value) if isinstance(item.value, str) else "")
+                                                    if tok:
+                                                        vals.append(strip_quotes(tok))
+                                        if vals:
+                                            mods[mc.key] = vals
                         if eq_type and eq_type in hull_defs:
                             rslots = _resolve_slots(eq_type)
-                            for sk, mv in mods.items():
-                                if mv in ("empty", "none"):
-                                    continue
-                                if sk not in rslots:
-                                    errors.append(
-                                        f"[ai-equipment-slots] {rel}: {grp.key} ({eq_type}) slot '{sk}' does not exist"
-                                    )
-                                else:
-                                    allowed = rslots[sk]
-                                    cat = mod_cat.get(mv, mv)
-                                    if allowed and mv not in allowed and cat not in allowed:
+                            for sk, mv_list in mods.items():
+                                for mv in mv_list:
+                                    if mv in ("empty", "none"):
+                                        continue
+                                    if sk not in rslots:
                                         errors.append(
-                                            f"[ai-equipment-slots] {rel}: {grp.key} ({eq_type}) slot '{sk}' module '{mv}' category '{cat}' not in {sorted(allowed)}"
+                                            f"[ai-equipment-slots] {rel}: {grp.key} ({eq_type}) slot '{sk}' does not exist"
                                         )
+                                    else:
+                                        allowed = rslots[sk]
+                                        cat = mod_cat.get(mv, mv)
+                                        if allowed and mv not in allowed and cat not in allowed:
+                                            errors.append(
+                                                f"[ai-equipment-slots] {rel}: {grp.key} ({eq_type}) slot '{sk}' module '{mv}' category '{cat}' not in {sorted(allowed)}"
+                                            )
     return errors
 
 
@@ -5918,6 +5941,26 @@ def check_v460_live_regression_guards(mod_dir: Path, game_dir: Path | None = Non
                         f"[mio-limit-placement-guard] {rel}: 'limit_to_equipment_type' must sit on trait block, not inside equipment_bonus"
                     )
                     break
+
+    # 7. [v470-facility-need-detection-guard] HOI4 1.20.1 CBuildingTemplate::IsVisibleTo NULL-deref CTD
+    #    (RVA 0x1AD132C) when on_startup add_building_construction spawns a need_detection=yes facility.
+    bld_fp = mod_dir / "common" / "buildings" / "00_buildings.txt"
+    wf_fp = mod_dir / "common" / "on_actions" / "DHGE_v460_world_facilities_on_actions.txt"
+    if bld_fp.is_file() and wf_fp.is_file():
+        btxt = re.sub(r"#[^\n]*", "", bld_fp.read_text(encoding="utf-8", errors="replace"))
+        for fname in ("naval_facility", "nuclear_facility", "air_facility", "land_facility"):
+            bm = re.search(rf"\b{fname}\s*=\s*\{{", btxt)
+            if bm:
+                st = bm.end(); depth = 1; j = st
+                while j < len(btxt) and depth > 0:
+                    if btxt[j] == "{": depth += 1
+                    elif btxt[j] == "}": depth -= 1
+                    j += 1
+                if re.search(r"\bneed_detection\s*=\s*yes\b", btxt[st:j-1]):
+                    errors.append(
+                        f"[v470-facility-need-detection-guard] common/buildings/00_buildings.txt: "
+                        f"{fname} must keep need_detection = no while on_startup spawns facilities"
+                    )
 
     return errors
 
