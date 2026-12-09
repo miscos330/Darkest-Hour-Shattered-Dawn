@@ -1,4 +1,4 @@
-version="4.8.1"
+version="4.9.0"
 name="Darkest Hour: Shattered Dawn"
 tags={
 	"National Focuses"

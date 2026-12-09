@@ -2,9 +2,17 @@
 
 > **A standalone, single-subscription 1933 Historical & Alternate-History Total Conversion for Hearts of Iron IV `1.20.*` (Operation Postern), featuring native English & Simplified Chinese localization, a bespoke 1930s Art Deco frontend & 16-nation selection experience, 12 flagship major-power overhauls, a 5-way closed-loop player automation suite, and a comprehensive AI overhaul out of the box.**
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v4.8.1 Release Notes](./docs/release/GITHUB_RELEASE_v4.8.1.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [Steam Workshop Copy (EN)](./docs/workshop/STEAM_WORKSHOP_EN.bbcode) · [v4.9.0 Release Notes](./docs/release/GITHUB_RELEASE_v4.9.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
 ---
+
+## What's New in v4.9.0 (Cold War Act II 2.0, 1946–1968 Tech/Equipment Closure & `Art-Batch F2/F3`)
+
+- **Cold War Act II 2.0 Engine & UNSC P5 Chamber**: Expanded Cold War polarity to 5 tracks (adding Track D Allies vs. Comintern); upgraded proxy flashpoints to 3-pole influence tracking, 6-major scoring, zero-`meta_effect` per-target volunteer caps (`DHGE_vol_cap_@FROM`), and real map settlement on victory; added Hawk Support / War Weariness / International Prestige domestic bars with anti-war hysteresis (`>65`/`<45`); added the single-slot UNSC P5 Chamber (propose, yes/no, 60 PP veto, 180d boycott bypass) in Tab 2 and click-sampled 7-Sea Projection & Nuclear Triad Readiness % in Tab 1.
+- **8 Cold War Crisis Packs (`20` Events) & NATO/WP Joint Trees (`+36f`)**: Added 20 triggered events spanning Greece/Truman Doctrine, Palestine 1948/1967, Malaya/Indonesia, Algeria/Fifth Republic, 1956 Hungary + Suez Twin Storm, Congo/Katanga, 1961 Berlin Wall & 1968 Prague Spring, and Stalin Note/Ostpolitik/Abadan Oil/Second Indochina; mounted NATO/Marshall Plan (18f) and Warsaw Pact/Comecon (18f) `joint_focus` trees across 8 Yalta trees; enriched all 10 remaining numeric-only focuses in `DHGE_v340_yalta_expansion_focus.txt` (0% stat-only).
+- **`1946–1968` Tech/Equipment Closure, Subdoctrines & Name Pools**: Added 14 linear postwar and 1967–1968 equipment tiers (0 new archetypes, incl. FFG/LPH/SPG & 1967–1968 MBT/small arms/Gen-2 gunship/swing-wing fighter/Gen-2 SSN, all in `script_enums.txt`), unified 1950–1956 MBT progression into the Gen-3 spine, added 12 capstone techs (`792` total) with matching `1967`/`1968` tech-tree UI rows and full `gen_auto_research.py` sync, added 3 subdoctrines (Night Air Defense, Wolfpack Raiding, Combined-Arms Siege), 4 permanent Cold War designer SP spirits, and clean-room railway gun + Cold War naval/air name pools.
+- **`Art-Batch F2 + F3` (`181` Bespoke Icons)**: Completed **44/44 Special Projects** and **172/172 MIOs**, eliminating all 43 previously blank MIO icons.
+- **Testing Status**: **`v4.9.0` has not been tested in-game** (offline gates and standalone packaging passed; public baseline is `v4.8.1` `1fbfc90`; `TD-05` 49 sub-ideology icons remain staged outside `mod/`).
 
 ## What's New in v4.8.1 (`v480_live` Closure, Pure Modular Designers, Theater Rebalance & `Art-Batch E/F`)
 

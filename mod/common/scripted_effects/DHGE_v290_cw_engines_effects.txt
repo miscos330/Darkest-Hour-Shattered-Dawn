@@ -251,6 +251,7 @@ DHGE_v290_init_flashpoints_effect = {
 		set_variable = { global.DHGE_px_hot_count = 0 }
 		set_variable = { global.DHGE_px_peak_tier = 0 }
 	}
+	DHGE_v490_init_coldwar2_effect = yes
 }
 
 # Recompute cached summary counts across all 17 flashpoints in O(17)
@@ -368,6 +369,7 @@ DHGE_v290_px_sync_selected_effect = {
 			}
 		}
 	}
+	DHGE_v490_px_sync_selected_3pole_effect = yes
 }
 
 # Helper: compute bloc balance delta sign (+1 for democratic/Western/TOFA, -1 for rival blocs)
@@ -481,6 +483,9 @@ DHGE_v290_px_escalate_selected_effect = {
 		clamp_temp_variable = { var = DHGE_t_cur_bal min = -100 max = 100 }
 		set_variable = { global.DHGE_px_bal^DHGE_t_si = DHGE_t_cur_bal }
 
+		set_temp_variable = { DHGE_t_p_gain = 16 }
+		DHGE_v490_px_apply_3pole_shift_effect = yes
+
 		add_to_variable = { DHGE_cw_proxy_pts = 15 }
 		if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 15 } }
 		else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 15 } }
@@ -523,6 +528,9 @@ DHGE_v290_px_airlift_selected_effect = {
 		add_to_temp_variable = { DHGE_t_cur_bal = DHGE_t_bal_shift }
 		clamp_temp_variable = { var = DHGE_t_cur_bal min = -100 max = 100 }
 		set_variable = { global.DHGE_px_bal^DHGE_t_si = DHGE_t_cur_bal }
+
+		set_temp_variable = { DHGE_t_p_gain = 22 }
+		DHGE_v490_px_apply_3pole_shift_effect = yes
 
 		add_to_variable = { DHGE_cw_proxy_pts = 12 }
 		if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 12 } }
@@ -608,6 +616,9 @@ DHGE_v290_px_resolve_selected_effect = {
 				DHGE_v290_recall_volunteers_from_scope_effect = yes
 			}
 		}
+
+		# v4.9.0: Real map settlement (opinion, NAP, military access, sphere dividend & ideology shift)
+		DHGE_v490_px_apply_map_settlement_effect = yes
 
 		country_event = { id = DHGE_v290_cw.11 days = 1 }
 		DHGE_v290_recalc_superpowers_effect = yes
@@ -1481,7 +1492,7 @@ DHGE_v290_calc_country_cw_score_effect = {
 }
 
 DHGE_v290_recalc_superpowers_effect = {
-	# Detect Track A / B / C geopolitical polarity for scoreboard banner
+	# v4.9.0 5-Track World Polarity Matrix (1 Yalta Bipolar, 2 Axis Tripolar, 3 GER-USA Bipolar, 4 Unholy Split / Red Europe, 5 Sino-Soviet Split / Multipolar)
 	if = {
 		limit = { has_global_flag = DHGE_act2_tripolar }
 		set_variable = { global.DHGE_cw_track_id = 2 }
@@ -1489,6 +1500,35 @@ DHGE_v290_recalc_superpowers_effect = {
 	else_if = {
 		limit = { has_global_flag = DHGE_act2_bipolar }
 		set_variable = { global.DHGE_cw_track_id = 3 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_global_flag = DHGE_se_78_fired
+				AND = {
+					date > 1955.1.1
+					SOV = { exists = yes OR = { has_government = communist has_government = socialist } }
+					OR = {
+						PRC = { exists = yes num_of_factories > 79 NOT = { is_in_faction_with = SOV } }
+						CHI = { exists = yes num_of_factories > 79 NOT = { is_in_faction_with = SOV } NOT = { is_in_faction_with = USA } }
+					}
+				}
+			}
+		}
+		set_variable = { global.DHGE_cw_track_id = 5 }
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_global_flag = DHGE_se_84_fired
+				AND = {
+					GER = { exists = yes has_capitulated = no OR = { has_government = communist has_government = socialist } }
+					SOV = { exists = yes has_capitulated = no }
+				}
+			}
+			NOT = { has_global_flag = Victory_In_Europe_Day }
+		}
+		set_variable = { global.DHGE_cw_track_id = 4 }
 	}
 	else_if = {
 		limit = {
@@ -1505,7 +1545,7 @@ DHGE_v290_recalc_superpowers_effect = {
 		set_variable = { global.DHGE_cw_track_id = 1 }
 	}
 	else = {
-		set_variable = { global.DHGE_cw_track_id = 4 }
+		set_variable = { global.DHGE_cw_track_id = 5 }
 	}
 
 	# Clear previous ranking flags & array
@@ -1731,6 +1771,9 @@ DHGE_v290_cw_monthly_master_effect = {
 
 	# 5. Engine 4: Refresh global.SD_superpowers top 3-5 ranking & DHGE_triad_score
 	DHGE_v290_recalc_superpowers_effect = yes
+
+	# 5b. v4.9.0 Cold War Act II 2.0 monthly pulse (UNSC 30d vote clock + Domestic Opinion hysteresis)
+	DHGE_v490_cw2_monthly_pulse_effect = yes
 
 	# 6. Refresh dirty counters ONLY for players who currently have a panel open
 	every_country = {

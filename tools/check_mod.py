@@ -860,6 +860,7 @@ ALLOWED_COLLISION_PATHS = {
     # v4.8.0 Phase T-2/T-3: late-loading modular NSB tank & BBA plane DIY frames (must sort after base archetypes)
     "common/units/equipment/zzz_dhge_v480_tank_diy_eq.txt",
     "common/units/equipment/zzz_dhge_v480_plane_diy_eq.txt",
+    "common/units/equipment/zzz_dhge_v490_postwar_eq.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
