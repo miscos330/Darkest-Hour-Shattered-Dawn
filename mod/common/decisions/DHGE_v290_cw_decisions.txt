@@ -595,6 +595,68 @@ DHGE_v290_arms_control_cat = {
 		}
 	}
 
+	# Treaty 4 (v5.1.0): 1968 Nuclear Non-Proliferation Treaty (NPT — requires PTBT)
+	DHGE_v290_treaty_npt_dec = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = {
+			has_global_flag = DHGE_v290_treaty_ptbt_signed
+			NOT = { has_global_flag = DHGE_v510_treaty_npt_signed }
+			OR = {
+				is_major = yes
+				is_in_array = { array = global.SD_superpowers value = THIS }
+			}
+		}
+		available = {
+			has_political_power > 89
+			has_war = no
+			check_variable = { global.DHGE_defcon_level > 3 }
+			OR = {
+				DHGE_cw_year_1967 = yes
+				date > 1966.1.1
+			}
+		}
+		cost = 90
+		fire_only_once = yes
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				has_war = no
+				date > 1967.6.1
+				has_political_power > 180
+			}
+		}
+		complete_effect = {
+			set_global_flag = DHGE_v510_treaty_npt_signed
+			add_to_variable = { global.DHGE_v290_treaties_count = 1 }
+			add_named_threat = { threat = -5 name = DHGE_v290_treaty_detente_threat }
+			add_to_variable = { DHGE_cw_intl_prestige = 8 }
+			clamp_variable = { var = DHGE_cw_intl_prestige min = 0 max = 100 }
+			DHGE_v510_sync_cw_opinion_dm_effect = yes
+			every_country = {
+				limit = {
+					exists = yes
+					check_variable = { num_owned_states > 0 }
+					NOT = { has_idea = DHGE_v290_idea_treaty_abrogator }
+					NOT = { has_country_flag = DH_Country_Optimised }
+				}
+				if = {
+					limit = { OR = { num_of_nukes > 0 has_tech = Nuclear_Bomb_Tech } }
+					add_ideas = DHGE_v510_idea_npt_nuclear_state
+				}
+				else_if = {
+					limit = {
+						NOT = { original_tag = ISR original_tag = RAJ original_tag = PAK original_tag = SAF }
+					}
+					add_ideas = DHGE_v510_idea_npt_non_nuclear
+				}
+			}
+			log = "DHGE_CW2_CRISIS type=npt_signed actor=[THIS.GetTag] date=[GetDateText]"
+			DHGE_v290_mark_all_guis_dirty_effect = yes
+		}
+	}
+
 	# Withdraw / Abrogate Arms Control Treaties
 	DHGE_v290_abrogate_treaties_dec = {
 		icon = generic_prepare_civil_war
@@ -603,6 +665,8 @@ DHGE_v290_arms_control_cat = {
 			OR = {
 				has_idea = DHGE_v290_idea_ptbt_signatory
 				has_idea = DHGE_v290_idea_salt1_cap
+				has_idea = DHGE_v510_idea_npt_nuclear_state
+				has_idea = DHGE_v510_idea_npt_non_nuclear
 			}
 		}
 		available = {
@@ -613,6 +677,8 @@ DHGE_v290_arms_control_cat = {
 		ai_will_do = { base = 0 }
 		complete_effect = {
 			remove_ideas = {
+				DHGE_v510_idea_npt_nuclear_state
+				DHGE_v510_idea_npt_non_nuclear
 				DHGE_v290_idea_ptbt_signatory
 				DHGE_v290_idea_salt1_cap
 			}

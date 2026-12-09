@@ -17,181 +17,12 @@ on_actions = {
 				}
 				remove_ideas = DHGE_colonial_passive_admin
 			}
-			if = {
-				limit = {
-					NOT = {
-						has_country_flag = DH_Country_Optimised
-					}
-				}
-				# MONEY SYSTEM #
-				set_temp_variable = { gained_money = 0 }
-				if = {
-					limit = {
-						calculate_money_balance = yes # calculates the money
-						OR = {
-							check_expr = { value = money less_than = 2000000 }
-							NOT = { check_expr = { value = total_balance_temp greater_than = 0 } }
-						}
-						OR = {
-							check_expr = { value = money greater_than = -2000000 }
-							NOT = { check_expr = { value = total_balance_temp less_than = 0 } }
-						}
-					}
-					set_temp_variable = { gained_money = total_balance_temp }
-					add_to_variable = { money = gained_money }
-				}
-				if = {
-					limit = {
-						check_expr = { value = money greater_than = 2000000 }
-					}
-					set_variable = { money = 2000000 }
-				}
-				else_if = {
-					limit = {
-						check_expr = { value = money less_than = -2000000 }
-					}
-					set_variable = { money = -2000000 }
-				}
-				if = {
-					limit = {
-						calculate_inflation_change = yes # calculates the inflation change
-					}
-					add_to_variable = { current_inflation = daily_inflation_change }
-				}
-				if = {
-					limit = {
-						check_expr = { value = current_inflation less_than = 0 }
-					}
-					set_variable = { current_inflation = 0 }
-				}
-				else_if = {
-					limit = {
-						check_expr = { value = current_inflation greater_than = 20000 }
-					}
-					set_variable = { current_inflation = 20000 }
-				}
-				# [Shattered Dawn v2.2.2] Realistic 8% soft inflation cap for AI (prevents -1.25/day PP bankruptcy spiral)
-				if = {
-					limit = {
-						is_ai = yes
-						check_expr = { value = current_inflation greater_than = 0.08 }
-					}
-					set_variable = { current_inflation = 0.08 }
-				}
-				set_variable = {
-					inflation_political_power_gain = {
-						value = current_inflation
-						multiply = -5
-						
-						if = {
-							limit = {
-								value = inflation_political_power_gain
-								greater_than = 0
-							}
-							multiply = 0
-						}
-					}
-				}
-				set_variable = {
-					inflation_stability_factor = {
-						value = current_inflation
-						multiply = -1
-						clamp = { min = -0.75 max = 0 }
-					}
-				}
-				# [v4.9.1] Dirty-value guard: only force_update_dynamic_modifier when inflation actually changed
-				if = {
-					limit = {
-						NOT = { has_idea = DHGE_colonial_passive_admin }
-						OR = {
-							NOT = { has_variable = DHGE_last_infl_val }
-							NOT = { check_variable = { current_inflation = DHGE_last_infl_val } }
-						}
-					}
-					set_variable = { DHGE_last_infl_val = current_inflation }
-					force_update_dynamic_modifier = yes
-				}
-				if = {
-					limit = {
-						is_ai = no
-						check_expr = { value = money less_than = 0 }
-					}
-					set_temp_variable = {
-						loans_amount = {
-							value = 0
-							subtract = money
-							divide = 100
-							add = 0.5
-							round = yes
-						}
-					}
-					take_loan_effect = yes
-					if = {
-						limit = {
-							is_ai = no
-							check_expr = { value = current_loans_sum greater_than = 0 }
-						}
-						set_variable = { show_automatic_loan_popup = 1 }
-						set_variable = { automatic_loan_amount = loans_amount }
-					}
-				}
-				# [Shattered Dawn v2.2.2] AI fiscal stabilization (prevents -24K runaway deficit & War Room money soft-locks)
-				if = {
-					limit = {
-						is_ai = yes
-						check_expr = { value = money less_than = -1500 }
-					}
-					set_variable = { money = -400 }
-				}
-				if = {
-					limit = {
-						is_ai = yes
-						check_expr = { value = money less_than = 0 }
-						NOT = { has_country_flag = DHGE_ai_fiscal_stabilization_cd }
-					}
-					add_to_variable = { money = 1200 }
-					if = {
-						limit = { check_expr = { value = money less_than = 250 } }
-						set_variable = { money = 250 }
-					}
-					add_to_variable = { current_inflation = 0.01 }
-					if = {
-						limit = {
-							check_expr = { value = current_inflation greater_than = 0.08 }
-						}
-						set_variable = { current_inflation = 0.08 }
-					}
-					set_country_flag = { flag = DHGE_ai_fiscal_stabilization_cd value = 1 days = 30 }
-				}
-				if = {
-					limit = {
-						is_ai = no
-					}
-					update_money_gui_effect = yes
-				}
-			}
-			# [Shattered Dawn v2.2.1] Guard Unemployment & Domestic Factions on optimised microstates
+			# [Shattered Dawn v5.1.0] Money / Inflation / Unemployment folded into Slot B monthly
+			# (DHGE_v510_monthly_money_unemployment_effect in DHGE_v500_scheduler_effects.txt, x4.33 monthly scaling).
+			# [Shattered Dawn v2.2.1] Guard Domestic Factions on optimised microstates
 			if = {
 				limit = {
 					NOT = { has_country_flag = DH_Country_Optimised }
-				}
-				# UNEMPLOYMENT SYSTEM #
-				set_temp_variable = { unemployment_value = modifier@weekly_unemployment_change }
-				if = {
-					limit = {
-						NOT = { check_expr = { value = unemployment_value equals = 0 } }
-						OR = {
-							AND = {
-								check_expr = { value = unemployment_value greater_than = 0 }
-								check_expr = { value = current_unemployment less_than = 1 }
-							}
-							AND = {
-								check_expr = { value = unemployment_value less_than = 0 }
-								check_expr = { value = current_unemployment greater_than = 0 }
-							}
-						}
-					}
-					add_unemployment_effect = yes
 				}
 				# FACTIONS #
 				if = {
@@ -264,6 +95,9 @@ on_actions = {
 						var:global.un_leader_variable = { check_expr = { value = hoover_commission_funds less_than = 1500 } }
 					}
 					var:global.un_leader_variable = {
+						if = {
+							limit = { calculate_money_income = yes }
+						}
 						set_temp_variable = {
 							hoover_commission_funds_temp = {
 								value = total_income_temp

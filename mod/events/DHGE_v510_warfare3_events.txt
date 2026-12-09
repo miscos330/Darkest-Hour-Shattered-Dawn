@@ -1,0 +1,82 @@
+# Darkest Hour: Shattered Dawn (v5.1.0) — Warfare 3.0 Diplomatic POW General Exchange Events
+add_namespace = DHGE_v510_warfare
+
+# Target captor receives Red Cross / neutral-channel general exchange proposal
+country_event = {
+	id = DHGE_v510_warfare.1
+	title = DHGE_v510_warfare.1.t
+	desc = DHGE_v510_warfare.1.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	# Option A: Accept mutual exchange / humanitarian ransom
+	option = {
+		name = DHGE_v510_warfare.1.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 FROM = { has_any_general_captured_by = ROOT } }
+			modifier = { factor = 1.5 has_war = no }
+		}
+		release_captured_generals_from = FROM
+		FROM = {
+			if = {
+				limit = { ROOT = { has_any_general_captured_by = FROM } }
+				release_captured_generals_from = ROOT
+			}
+			else = {
+				set_temp_variable = { money_to_gain = -150 }
+				add_money_with_tooltip_effect = yes
+			}
+			country_event = { id = DHGE_v510_warfare.2 days = 3 }
+		}
+		if = {
+			limit = { NOT = { has_any_general_captured_by = FROM } }
+			set_temp_variable = { money_to_gain = 150 }
+			add_money_with_tooltip_effect = yes
+		}
+		add_political_power = 15
+	}
+
+	# Option B: Refuse release to keep propaganda leverage
+	option = {
+		name = DHGE_v510_warfare.1.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 0.2 has_war = no }
+		}
+		add_war_support = 0.02
+		FROM = {
+			country_event = { id = DHGE_v510_warfare.3 days = 3 }
+		}
+	}
+}
+
+# Proposal accepted
+country_event = {
+	id = DHGE_v510_warfare.2
+	title = DHGE_v510_warfare.2.t
+	desc = DHGE_v510_warfare.2.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v510_warfare.2.a
+		add_war_support = 0.02
+		army_experience = 10
+	}
+}
+
+# Proposal rejected
+country_event = {
+	id = DHGE_v510_warfare.3
+	title = DHGE_v510_warfare.3.t
+	desc = DHGE_v510_warfare.3.d
+	picture = GFX_report_event_generic_conference
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v510_warfare.3.a
+		add_war_support = 0.015
+		add_political_power = -10
+	}
+}

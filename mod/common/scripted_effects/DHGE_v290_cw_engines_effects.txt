@@ -1294,13 +1294,30 @@ DHGE_v290_launch_dynamic_mad_effect = {
 			save_event_target_as = dhge_v290_mad_victim
 			capital_scope = {
 				set_temp_variable = { DHGE_t_mad_cap_state = THIS.id }
-				add_dynamic_modifier = {
-					modifier = fallout_atomic
-					days = 540
+			}
+			# v5.1.0 ABM Interception vs MIRV Penetration + Second-Strike Survivability (SSBN / Hardened Silos)
+			if = {
+				limit = {
+					OR = {
+						has_country_flag = DHGE_v460_sp_abm_shield_done
+						has_tech = DHGE_ABM_Precursor_1964
+					}
+					event_target:dhge_v290_mad_initiator = {
+						NOT = { has_tech = DHGE_MIRV_Deployment_1968 }
+					}
 				}
-				if = {
-					limit = { infrastructure > 0 }
-					damage_building = { type = infrastructure damage = 2.00 }
+				# ABM shield intercepts part of incoming salvo, halving fallout duration on capital
+				capital_scope = {
+					add_dynamic_modifier = { modifier = fallout_atomic days = 270 }
+				}
+			}
+			else = {
+				capital_scope = {
+					add_dynamic_modifier = { modifier = fallout_atomic days = 540 }
+					if = {
+						limit = { infrastructure > 0 }
+						damage_building = { type = infrastructure damage = 2.00 }
+					}
 				}
 			}
 			event_target:dhge_v290_mad_initiator = {
@@ -1309,12 +1326,24 @@ DHGE_v290_launch_dynamic_mad_effect = {
 					use_nuke = no
 				}
 			}
-			# If victim is nuclear-capable, flag retaliatory second strike against initiator's dynamic capital
+			# Guaranteed un-interceptable Second-Strike if defender holds SSBN or Hardened Launch Silos (true MAD!)
 			if = {
 				limit = {
 					OR = {
-						num_of_nukes > 0
-						has_tech = Nuclear_Bomb_Tech
+						has_tech = DHGE_SSBN_Ballistic_Sub_1964
+						has_tech = DHGE_Gen2_SSN_SSBN_1968
+						has_tech = DHGE_Hardened_Launch_Silos_1958
+						num_of_nukes > 2
+					}
+				}
+				set_temp_variable = { DHGE_t_mad_retaliation = 1 }
+				save_event_target_as = dhge_v290_mad_retaliator
+			}
+			else_if = {
+				limit = {
+					OR = { num_of_nukes > 0 has_tech = Nuclear_Bomb_Tech }
+					event_target:dhge_v290_mad_initiator = {
+						NOT = { has_tech = DHGE_MIRV_Deployment_1968 }
 					}
 				}
 				set_temp_variable = { DHGE_t_mad_retaliation = 1 }

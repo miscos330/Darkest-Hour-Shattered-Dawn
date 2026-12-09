@@ -1,0 +1,296 @@
+# Darkest Hour: Shattered Dawn (v5.1.0) — Warfare 3.0 Captured General Rescue Raids (+2 Raids)
+# Uses verified HOI4 1.20 Raid Instance scope:
+#   var:victim_country = { release_captured_generals_from = var:ROOT.actor_country }
+# Strictly checks has_any_general_captured_by = FROM in show_target / available / launchable.
+
+types = {
+	dhge_land_raid_rescue_general = {
+		category = dhge_land_infiltration_raids
+		days_to_prepare = 40
+		days_re_enable = 180
+		speed_multiplier = 9
+		max_distance = 22
+		command_power = 25
+		ai_min_success_chance = 0.60
+
+		ai_will_do = {
+			base = 4
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = { factor = 0 NOT = { has_any_general_captured_by = FROM } }
+			modifier = { factor = 0 command_power < 50 }
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { }
+		show_target = {
+			has_war_with = FROM
+			has_any_general_captured_by = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_capital = yes
+			}
+		}
+		available = {
+			has_war_with = FROM
+			has_any_general_captured_by = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_capital = yes
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			has_any_general_captured_by = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_capital = yes
+			}
+		}
+		target_type = {
+			state = { is_capital = yes }
+		}
+		target_icon = GFX_DHGE_bf_raid_target_hq_command
+		custom_map_icon = GFX_raid_type_icon_dhge_bf_dhge_land_raid_cold_war_specops
+		launch_sound = raid_land_launchable_sound
+		arrow = { type = land }
+		unit_model = { entity = motorized_vehicle_entity }
+		starting_point = {
+			building_types = { supply_node }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { infantry = { min = 3 } }
+		}
+		unit_requirements = {
+			battalion_types = { mountaineers = { min = 3 } }
+		}
+
+		success_factors = {
+			success = {
+				base = 0.50
+				experience = { weight = 0.25 start_weight = -0.15 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				enemy_units = { reference = 4 weight = -0.35 }
+				intel = { weight = 0.25 reference = 100 }
+			}
+			critical = { base = 0.18 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 35 str_damage = 14 }
+					raid_add_unit_experience = 0.06
+					var:actor_country = { add_war_support = -0.01 }
+				}
+				victim_effects = {
+					var:victim_country = { add_political_power = 15 }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 24 str_damage = 9 }
+					raid_add_unit_experience = 0.15
+					var:actor_country = {
+						army_experience = 10
+						add_war_support = 0.02
+						log = "DHGE_RESCUE_RAID type=land outcome=limited actor=[THIS.GetTag] date=[GetDateText]"
+					}
+					var:victim_country = {
+						release_captured_generals_from = var:ROOT.actor_country
+					}
+				}
+				victim_effects = {
+					var:victim_country = { add_political_power = -15 }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 15 str_damage = 5 }
+					raid_add_unit_experience = 0.25
+					var:actor_country = {
+						army_experience = 15
+						add_war_support = 0.03
+						add_political_power = 20
+						log = "DHGE_RESCUE_RAID type=land outcome=success actor=[THIS.GetTag] date=[GetDateText]"
+					}
+					var:victim_country = {
+						release_captured_generals_from = var:ROOT.actor_country
+					}
+				}
+				victim_effects = {
+					var:victim_country = { add_political_power = -25 add_war_support = -0.02 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 8 str_damage = 2 }
+					raid_add_unit_experience = 0.35
+					var:actor_country = {
+						army_experience = 25
+						add_war_support = 0.05
+						add_political_power = 35
+						log = "DHGE_RESCUE_RAID type=land outcome=critical actor=[THIS.GetTag] date=[GetDateText]"
+					}
+					var:victim_country = {
+						release_captured_generals_from = var:ROOT.actor_country
+					}
+				}
+				victim_effects = {
+					var:victim_country = { add_political_power = -40 add_war_support = -0.04 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+		}
+	}
+
+	dhge_para_raid_rescue_general = {
+		category = dhge_paratrooper_raids
+		days_to_prepare = 35
+		days_re_enable = 180
+		command_power = 30
+		ai_min_success_chance = 0.60
+
+		ai_will_do = {
+			base = 4
+			modifier = { factor = 0 has_war = no }
+			modifier = { factor = 0 NOT = { has_war_with = FROM } }
+			modifier = { factor = 0 NOT = { has_any_general_captured_by = FROM } }
+			modifier = { factor = 0 command_power < 55 }
+		}
+
+		allowed = { has_dlc = "Gotterdammerung" }
+		visible = { has_tech = Static_Line }
+		show_target = {
+			has_war_with = FROM
+			has_any_general_captured_by = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_capital = yes
+			}
+		}
+		available = {
+			has_war_with = FROM
+			has_any_general_captured_by = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_capital = yes
+			}
+		}
+		launchable = {
+			has_war_with = FROM
+			has_any_general_captured_by = FROM
+			var:target_state = {
+				is_controlled_by = FROM
+				is_capital = yes
+			}
+		}
+		target_type = {
+			state = { is_capital = yes }
+		}
+		target_icon = GFX_DHGE_bf_raid_target_hq_command
+		custom_map_icon = GFX_raid_type_icon_dhge_bf_dhge_para_raid_bruneval_radar
+		launch_sound = raid_launch_paratrooper
+		arrow = { type = air }
+		unit_model = { equipment = air_transport }
+		starting_point = {
+			types = { air_base }
+			allow_faction_buildings = yes
+		}
+		unit_requirements = {
+			battalion_types = { paratrooper = { min = 3 } }
+		}
+		essential_equipment = { transport_plane_equipment = 10 }
+
+		success_factors = {
+			success = {
+				base = 0.55
+				experience = { weight = 0.25 start_weight = -0.15 reference = 1.0 }
+				organisation = { weight = 0.10 start_weight = -0.10 reference = 100 }
+				strength = { weight = 0.10 start_weight = -0.10 reference = 1 }
+				air_superiority = { reference = 1.0 weight = 0.15 start_weight = -0.15 }
+				enemy_units = { reference = 4 weight = -0.35 }
+				intel = { weight = 0.25 reference = 100 }
+			}
+			critical = { base = 0.20 }
+		}
+
+		success_levels = {
+			failure = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 38 str_damage = 16 }
+					raid_add_unit_experience = 0.06
+					var:actor_country = { add_war_support = -0.015 }
+				}
+				victim_effects = {
+					var:victim_country = { add_political_power = 20 }
+				}
+				visual_effect = { entity = "raid_failed_entity" animation = "attack" }
+			}
+			limited_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 25 str_damage = 10 }
+					raid_add_unit_experience = 0.18
+					var:actor_country = {
+						army_experience = 12
+						air_experience = 8
+						add_war_support = 0.025
+						log = "DHGE_RESCUE_RAID type=para outcome=limited actor=[THIS.GetTag] date=[GetDateText]"
+					}
+					var:victim_country = {
+						release_captured_generals_from = var:ROOT.actor_country
+					}
+				}
+				victim_effects = {
+					var:victim_country = { add_political_power = -20 }
+				}
+				visual_effect = { entity = "air_raids_2_limited_success_entity" animation = "attack" }
+			}
+			success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 15 str_damage = 5 }
+					raid_add_unit_experience = 0.28
+					var:actor_country = {
+						army_experience = 18
+						air_experience = 12
+						add_war_support = 0.04
+						add_political_power = 25
+						log = "DHGE_RESCUE_RAID type=para outcome=success actor=[THIS.GetTag] date=[GetDateText]"
+					}
+					var:victim_country = {
+						release_captured_generals_from = var:ROOT.actor_country
+					}
+				}
+				victim_effects = {
+					var:victim_country = { add_political_power = -30 add_war_support = -0.025 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+			critical_success = {
+				actor_effects = {
+					raid_damage_units = { org_damage = 8 str_damage = 2 }
+					raid_add_unit_experience = 0.40
+					var:actor_country = {
+						army_experience = 25
+						air_experience = 20
+						add_war_support = 0.06
+						add_political_power = 40
+						log = "DHGE_RESCUE_RAID type=para outcome=critical actor=[THIS.GetTag] date=[GetDateText]"
+					}
+					var:victim_country = {
+						release_captured_generals_from = var:ROOT.actor_country
+					}
+				}
+				victim_effects = {
+					var:victim_country = { add_political_power = -45 add_war_support = -0.05 }
+				}
+				visual_effect = { entity = "air_raids_2_success_entity" animation = "attack" }
+			}
+		}
+	}
+}

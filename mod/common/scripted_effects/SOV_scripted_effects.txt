@@ -19,15 +19,49 @@ set_up_red_vanguard = {
 	}
 }
 
-# clears the persistent detection_chance_*/*_unavailable pair one DECISION/TARGET combo leaves behind
+# clears the persistent per-target detection chance / unavailable state without meta_effect
 clear_RV_detection_variables = {
-	meta_effect = {
-		text = {
-			clear_variable = detection_chance_[DECISION]_[TARGET]
-			clear_variable = [DECISION]_[TARGET]_unavailable
+	var:target = {
+		if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Bolster_Communists } }
+			clear_variable = SOV_RV_det_Bolster_Communists
+			clr_country_flag = SOV_RV_Bolster_Communists_unavail
 		}
-		DECISION = "[?decision_id.GetTokenKey]"
-		TARGET = "[?target.GetTag]"
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Send_Guns_to_Guerillas } }
+			clear_variable = SOV_RV_det_Send_Guns_to_Guerillas
+			clr_country_flag = SOV_RV_Send_Guns_to_Guerillas_unavail
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Train_Partisans } }
+			clear_variable = SOV_RV_det_Train_Partisans
+			clr_country_flag = SOV_RV_Train_Partisans_unavail
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Target_Infrastructure } }
+			clear_variable = SOV_RV_det_Target_Infrastructure
+			clr_country_flag = SOV_RV_Target_Infrastructure_unavail
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Military_Industry } }
+			clear_variable = SOV_RV_det_Attack_Military_Industry
+			clr_country_flag = SOV_RV_Attack_Military_Industry_unavail
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Civilian_Industry } }
+			clear_variable = SOV_RV_det_Attack_Civilian_Industry
+			clr_country_flag = SOV_RV_Attack_Civilian_Industry_unavail
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Naval_Industry } }
+			clear_variable = SOV_RV_det_Attack_Naval_Industry
+			clr_country_flag = SOV_RV_Attack_Naval_Industry_unavail
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Raise_a_New_Partisan_Division } }
+			clear_variable = SOV_RV_det_Raise_a_New_Partisan_Division
+			clr_country_flag = SOV_RV_Raise_a_New_Partisan_Division_unavail
+		}
 	}
 }
 
@@ -71,81 +105,154 @@ end_red_vanguard = {
 }
 
 increase_detection_chance = {
-	meta_effect = {
-		text = {
-			set_temp_variable = { current_chance = 0 }
-			if = {
-				limit = {
-					has_variable = detection_chance_[DECISION]_[TARGET]
-				}
-				set_temp_variable = { current_chance = detection_chance_[DECISION]_[TARGET] }
-			}
-			set_temp_variable = {
-				new_chance = {
-					value = current_chance
-					add = add_chance
-					clamp = { min = 0 max = 100 }
-				}
-			}
-			custom_effect_tooltip = SOV_INCREASE_DETECTION_CHANCE_TT
-			custom_effect_tooltip = One_Demarcator
-			set_variable = {
-				detection_chance_[DECISION]_[TARGET] = {
-					value = detection_chance_[DECISION]_[TARGET]
-					add = add_chance
-					clamp = { min = 0 max = 100 }
-				}
-			}
-			set_temp_variable = {
-				undetected_chance = {
-					value = 100
-					subtract = new_chance
-					clamp = { min = 0 max = 100 }
-				}
-			}
-			random_list = {
-				undetected_chance = {
-					# Detection avoided
-				}
-				new_chance = {
-					# Caught
-					var:red_vanguard_selected_country = {
-						if = {
-							limit = {
-								original_tag = GER
-							}
-							country_event = { id = SOV_Red_Vanguard_GER.1 }
-						}
-						else_if = {
-							limit = {
-								original_tag = ITA
-							}
-							country_event = { id = SOV_Red_Vanguard_ITA.1 }
-						}
-						else_if = {
-							limit = {
-								original_tag = ENG
-							}
-							country_event = { id = SOV_Red_Vanguard_ENG.1 }
-						}
-						else_if = {
-							limit = {
-								original_tag = FRA
-							}
-							country_event = { id = SOV_Red_Vanguard_FRA.1 }
-						}
-						else = {
-							country_event = { id = SOV_Red_Vanguard_[TARGET].1 }
+	set_temp_variable = { current_chance = 0 }
+	var:red_vanguard_selected_country = {
+		if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Bolster_Communists } has_variable = SOV_RV_det_Bolster_Communists }
+			set_temp_variable = { current_chance = SOV_RV_det_Bolster_Communists }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Send_Guns_to_Guerillas } has_variable = SOV_RV_det_Send_Guns_to_Guerillas }
+			set_temp_variable = { current_chance = SOV_RV_det_Send_Guns_to_Guerillas }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Train_Partisans } has_variable = SOV_RV_det_Train_Partisans }
+			set_temp_variable = { current_chance = SOV_RV_det_Train_Partisans }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Target_Infrastructure } has_variable = SOV_RV_det_Target_Infrastructure }
+			set_temp_variable = { current_chance = SOV_RV_det_Target_Infrastructure }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Military_Industry } has_variable = SOV_RV_det_Attack_Military_Industry }
+			set_temp_variable = { current_chance = SOV_RV_det_Attack_Military_Industry }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Civilian_Industry } has_variable = SOV_RV_det_Attack_Civilian_Industry }
+			set_temp_variable = { current_chance = SOV_RV_det_Attack_Civilian_Industry }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Naval_Industry } has_variable = SOV_RV_det_Attack_Naval_Industry }
+			set_temp_variable = { current_chance = SOV_RV_det_Attack_Naval_Industry }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Raise_a_New_Partisan_Division } has_variable = SOV_RV_det_Raise_a_New_Partisan_Division }
+			set_temp_variable = { current_chance = SOV_RV_det_Raise_a_New_Partisan_Division }
+		}
+	}
+	set_temp_variable = {
+		new_chance = {
+			value = current_chance
+			add = add_chance
+			clamp = { min = 0 max = 100 }
+		}
+	}
+	custom_effect_tooltip = SOV_INCREASE_DETECTION_CHANCE_TT
+	custom_effect_tooltip = One_Demarcator
+	var:red_vanguard_selected_country = {
+		if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Bolster_Communists } }
+			set_variable = { SOV_RV_det_Bolster_Communists = new_chance }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Send_Guns_to_Guerillas } }
+			set_variable = { SOV_RV_det_Send_Guns_to_Guerillas = new_chance }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Train_Partisans } }
+			set_variable = { SOV_RV_det_Train_Partisans = new_chance }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Target_Infrastructure } }
+			set_variable = { SOV_RV_det_Target_Infrastructure = new_chance }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Military_Industry } }
+			set_variable = { SOV_RV_det_Attack_Military_Industry = new_chance }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Civilian_Industry } }
+			set_variable = { SOV_RV_det_Attack_Civilian_Industry = new_chance }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Attack_Naval_Industry } }
+			set_variable = { SOV_RV_det_Attack_Naval_Industry = new_chance }
+		}
+		else_if = {
+			limit = { check_variable = { decision_id = token:SOV_RV_Raise_a_New_Partisan_Division } }
+			set_variable = { SOV_RV_det_Raise_a_New_Partisan_Division = new_chance }
+		}
+	}
+	set_temp_variable = {
+		undetected_chance = {
+			value = 100
+			subtract = new_chance
+			clamp = { min = 0 max = 100 }
+		}
+	}
+	random_list = {
+		undetected_chance = {
+			# Detection avoided
+		}
+		new_chance = {
+			# Caught
+			var:red_vanguard_selected_country = {
+				if = {
+					limit = {
+						OR = {
+							original_tag = GER
+							original_tag = WGR
 						}
 					}
-					set_variable = { [DECISION]_[TARGET]_unavailable = 1 }
+					country_event = { id = SOV_Red_Vanguard_GER.1 }
+				}
+				else_if = {
+					limit = { original_tag = ITA }
+					country_event = { id = SOV_Red_Vanguard_ITA.1 }
+				}
+				else_if = {
+					limit = { original_tag = ENG }
+					country_event = { id = SOV_Red_Vanguard_ENG.1 }
+				}
+				else = {
+					country_event = { id = SOV_Red_Vanguard_FRA.1 }
+				}
+				if = {
+					limit = { check_variable = { decision_id = token:SOV_RV_Bolster_Communists } }
+					set_country_flag = SOV_RV_Bolster_Communists_unavail
+				}
+				else_if = {
+					limit = { check_variable = { decision_id = token:SOV_RV_Send_Guns_to_Guerillas } }
+					set_country_flag = SOV_RV_Send_Guns_to_Guerillas_unavail
+				}
+				else_if = {
+					limit = { check_variable = { decision_id = token:SOV_RV_Train_Partisans } }
+					set_country_flag = SOV_RV_Train_Partisans_unavail
+				}
+				else_if = {
+					limit = { check_variable = { decision_id = token:SOV_RV_Target_Infrastructure } }
+					set_country_flag = SOV_RV_Target_Infrastructure_unavail
+				}
+				else_if = {
+					limit = { check_variable = { decision_id = token:SOV_RV_Attack_Military_Industry } }
+					set_country_flag = SOV_RV_Attack_Military_Industry_unavail
+				}
+				else_if = {
+					limit = { check_variable = { decision_id = token:SOV_RV_Attack_Civilian_Industry } }
+					set_country_flag = SOV_RV_Attack_Civilian_Industry_unavail
+				}
+				else_if = {
+					limit = { check_variable = { decision_id = token:SOV_RV_Attack_Naval_Industry } }
+					set_country_flag = SOV_RV_Attack_Naval_Industry_unavail
+				}
+				else_if = {
+					limit = { check_variable = { decision_id = token:SOV_RV_Raise_a_New_Partisan_Division } }
+					set_country_flag = SOV_RV_Raise_a_New_Partisan_Division_unavail
 				}
 			}
-			custom_effect_tooltip = One_Demarcator
 		}
-		DECISION = "[?decision_id.GetTokenKey]"
-		TARGET = "[?ROOT.red_vanguard_selected_country.GetTag]"
 	}
+	custom_effect_tooltip = One_Demarcator
 }
 
 change_RV_Divisions = {

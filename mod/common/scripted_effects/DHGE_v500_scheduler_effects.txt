@@ -1,12 +1,167 @@
 # Darkest Hour: Shattered Dawn (v5.0.0) — 4-Slot Delayed Event Scheduler Scripted Effects
 # Moves heavy monthly/yearly singleton loops off Day 1 (01:00) onto Day 8, Day 15, and Day 22.
 
+# v5.1.0: Folded base DH weekly money / inflation / unemployment (x4.33 monthly scaling) into Slot 2
+DHGE_v510_monthly_money_unemployment_effect = {
+	# MONEY SYSTEM (x4.33 weekly->monthly equivalent)
+	set_temp_variable = { gained_money = 0 }
+	if = {
+		limit = {
+			calculate_money_balance = yes
+			OR = {
+				check_expr = { value = money less_than = 2000000 }
+				NOT = { check_expr = { value = total_balance_temp greater_than = 0 } }
+			}
+			OR = {
+				check_expr = { value = money greater_than = -2000000 }
+				NOT = { check_expr = { value = total_balance_temp less_than = 0 } }
+			}
+		}
+		set_temp_variable = { gained_money = total_balance_temp }
+		multiply_temp_variable = { gained_money = 4.33 }
+		add_to_variable = { money = gained_money }
+	}
+	if = {
+		limit = { check_expr = { value = money greater_than = 2000000 } }
+		set_variable = { money = 2000000 }
+	}
+	else_if = {
+		limit = { check_expr = { value = money less_than = -2000000 } }
+		set_variable = { money = -2000000 }
+	}
+	if = {
+		limit = { calculate_inflation_change = yes }
+		set_temp_variable = { DHGE_monthly_infl_delta = daily_inflation_change }
+		multiply_temp_variable = { DHGE_monthly_infl_delta = 4.33 }
+		add_to_variable = { current_inflation = DHGE_monthly_infl_delta }
+	}
+	if = {
+		limit = { check_expr = { value = current_inflation less_than = 0 } }
+		set_variable = { current_inflation = 0 }
+	}
+	else_if = {
+		limit = { check_expr = { value = current_inflation greater_than = 20000 } }
+		set_variable = { current_inflation = 20000 }
+	}
+	if = {
+		limit = {
+			is_ai = yes
+			check_expr = { value = current_inflation greater_than = 0.08 }
+		}
+		set_variable = { current_inflation = 0.08 }
+	}
+	set_variable = {
+		inflation_political_power_gain = {
+			value = current_inflation
+			multiply = -5
+			if = {
+				limit = {
+					value = inflation_political_power_gain
+					greater_than = 0
+				}
+				multiply = 0
+			}
+		}
+	}
+	set_variable = {
+		inflation_stability_factor = {
+			value = current_inflation
+			multiply = -1
+			clamp = { min = -0.75 max = 0 }
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+			OR = {
+				NOT = { has_variable = DHGE_last_infl_val }
+				NOT = { check_variable = { current_inflation = DHGE_last_infl_val } }
+			}
+		}
+		set_variable = { DHGE_last_infl_val = current_inflation }
+		force_update_dynamic_modifier = yes
+	}
+	if = {
+		limit = {
+			is_ai = no
+			check_expr = { value = money less_than = 0 }
+		}
+		set_temp_variable = {
+			loans_amount = {
+				value = 0
+				subtract = money
+				divide = 100
+				add = 0.5
+				round = yes
+			}
+		}
+		take_loan_effect = yes
+		if = {
+			limit = {
+				is_ai = no
+				check_expr = { value = current_loans_sum greater_than = 0 }
+			}
+			set_variable = { show_automatic_loan_popup = 1 }
+			set_variable = { automatic_loan_amount = loans_amount }
+		}
+	}
+	if = {
+		limit = {
+			is_ai = yes
+			check_expr = { value = money less_than = -1500 }
+		}
+		set_variable = { money = -400 }
+	}
+	if = {
+		limit = {
+			is_ai = yes
+			check_expr = { value = money less_than = 0 }
+			NOT = { has_country_flag = DHGE_ai_fiscal_stabilization_cd }
+		}
+		add_to_variable = { money = 1200 }
+		if = {
+			limit = { check_expr = { value = money less_than = 250 } }
+			set_variable = { money = 250 }
+		}
+		add_to_variable = { current_inflation = 0.01 }
+		if = {
+			limit = { check_expr = { value = current_inflation greater_than = 0.08 } }
+			set_variable = { current_inflation = 0.08 }
+		}
+		set_country_flag = { flag = DHGE_ai_fiscal_stabilization_cd value = 1 days = 30 }
+	}
+	if = {
+		limit = { is_ai = no }
+		update_money_gui_effect = yes
+	}
+	# UNEMPLOYMENT SYSTEM (x4.33 weekly->monthly equivalent)
+	set_temp_variable = { unemployment_value = modifier@weekly_unemployment_change }
+	multiply_temp_variable = { unemployment_value = 4.33 }
+	if = {
+		limit = {
+			NOT = { check_expr = { value = unemployment_value equals = 0 } }
+			OR = {
+				AND = {
+					check_expr = { value = unemployment_value greater_than = 0 }
+					check_expr = { value = current_unemployment less_than = 1 }
+				}
+				AND = {
+					check_expr = { value = unemployment_value less_than = 0 }
+					check_expr = { value = current_unemployment greater_than = 0 }
+				}
+			}
+		}
+		add_unemployment_effect = yes
+	}
+}
+
 DHGE_v500_slot2_economy_effect = {
 	every_country = {
 		limit = {
 			exists = yes
 			NOT = { has_country_flag = DH_Country_Optimised }
 		}
+		DHGE_v510_monthly_money_unemployment_effect = yes
 		DHGE_v470_tick_lend_lease_effect = yes
 		DHGE_v470_tick_autofiscal_effect = yes
 		DHGE_v470_update_treasury_effect = yes
@@ -353,4 +508,25 @@ DHGE_v500_slot4_perf_yearly_effect = {
 			if = { limit = { has_equipment = { Armored_Car_equipment_1936 > 400 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1936 amount = -160 } }
 		}
 	}
+
+	# C. v5.1.0 Telemetry 3.0 Annual 1-Line Global Perf Snapshot (DHGE_PERF_SNAP)
+	set_temp_variable = { DHGE_snap_divs = 0 }
+	set_temp_variable = { DHGE_snap_ships = 0 }
+	set_temp_variable = { DHGE_snap_wings = 0 }
+	set_temp_variable = { DHGE_snap_active = 0 }
+	set_temp_variable = { DHGE_snap_sleep = 0 }
+	every_country = {
+		limit = { exists = yes }
+		add_to_temp_variable = { DHGE_snap_divs = num_divisions }
+		add_to_temp_variable = { DHGE_snap_ships = num_ships }
+		add_to_temp_variable = { DHGE_snap_wings = num_deployed_planes }
+		if = {
+			limit = { has_country_flag = DH_Country_Optimised }
+			add_to_temp_variable = { DHGE_snap_sleep = 1 }
+		}
+		else = {
+			add_to_temp_variable = { DHGE_snap_active = 1 }
+		}
+	}
+	log = "DHGE_PERF_SNAP date=[GetDateText] year=[?global.year|0] divs=[?DHGE_snap_divs|0] ships=[?DHGE_snap_ships|0] wings=[?DHGE_snap_wings|0] active_tags=[?DHGE_snap_active|0] sleep_tags=[?DHGE_snap_sleep|0]"
 }

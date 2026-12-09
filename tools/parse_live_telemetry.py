@@ -92,6 +92,11 @@ _V302_TELEMETRY_PREFIXES: tuple[str, ...] = (
     "DHGE_CW2_JOINT_FOCUS",
     "DHGE_CW2_TRACK_INIT",
     "DHGE_DESIGNER_INIT",
+    "DHGE_PERF_SNAP",
+    "DHGE_CW3_CRISIS",
+    "DHGE_2ACW_EVENT",
+    "DHGE_RESCUE_RAID",
+    "DHGE_ECON4_INIT",
 )
 
 
@@ -326,6 +331,9 @@ def parse_game_log(path: Path | None) -> dict:
             "collabs": [],
             "super_events": [],
             "capitulations": [],
+            "perf_snaps": [],
+            "butterfly_presets": [],
+            "oos_lines": [],
             "v302_markers": Counter(),
             "first_date": None,
             "last_date": None,
@@ -339,6 +347,9 @@ def parse_game_log(path: Path | None) -> dict:
     collabs: list[dict] = []
     super_events: list[tuple[str, str]] = []
     capitulations: list[dict] = []
+    perf_snaps: list[dict] = []
+    butterfly_presets: list[str] = []
+    oos_lines: list[str] = []
     v302_markers: Counter[str] = Counter()
     first_date: str | None = None
     last_date: str | None = None
@@ -403,7 +414,18 @@ def parse_game_log(path: Path | None) -> dict:
             kv = dict(_KV_RE.findall(msg))
             collabs.append({"date": dotted_date, "iso_date": short_date, **kv})
             v302_markers["DHGE_COLLAB_FOUNDED"] += 1
+        elif msg.startswith("DHGE_PERF_SNAP"):
+            kv = dict(_KV_RE.findall(msg))
+            perf_snaps.append({"year": year, "date": dotted_date, **kv})
+            v302_markers["DHGE_PERF_SNAP"] += 1
+        elif msg.startswith("DHGE_BUTTERFLY_ACTIVE"):
+            kv = dict(_KV_RE.findall(msg))
+            if kv.get("preset"):
+                butterfly_presets.append(kv["preset"])
+            v302_markers["DHGE_BUTTERFLY_ACTIVE"] += 1
         else:
+            if "Out of Sync" in msg or "OOS" in msg.split():
+                oos_lines.append(f"{dotted_date}: {msg[:140]}")
             for pfx in _V302_TELEMETRY_PREFIXES:
                 if msg.startswith(pfx):
                     v302_markers[pfx] += 1
@@ -420,6 +442,9 @@ def parse_game_log(path: Path | None) -> dict:
         "collabs": collabs,
         "super_events": super_events,
         "capitulations": capitulations,
+        "perf_snaps": perf_snaps,
+        "butterfly_presets": butterfly_presets,
+        "oos_lines": oos_lines,
         "v302_markers": v302_markers,
         "first_date": first_date,
         "last_date": last_date,
@@ -445,20 +470,47 @@ def parse_dual_track_speed(run_dir: Path, game_log_path: Path | None) -> dict:
                 continue
             day_ms.append((_parse_game_date(d_s), ms_v))
         if day_ms:
-            avg_ms = sum(v for _, v in day_ms) / len(day_ms)
+            vals = sorted(v for _, v in day_ms)
+            n = len(vals)
+            avg_ms = sum(vals) / n
             d_per_min = round(60000.0 / avg_ms, 2) if avg_ms > 0 else 0.0
+            p50 = round(vals[int(0.50 * (n - 1))], 2)
+            p95 = round(vals[int(0.95 * (n - 1))], 2)
+            p99 = round(vals[int(0.99 * (n - 1))], 2)
             first_day_ms = [v for d, v in day_ms if d is not None and d.day == 1]
             other_ms = [v for d, v in day_ms if d is not None and d.day != 1]
-            spike = round((sum(first_day_ms) / len(first_day_ms)) / (sum(other_ms) / len(other_ms)), 2) if (
+            spike_ratio = round((sum(first_day_ms) / len(first_day_ms)) / (sum(other_ms) / len(other_ms)), 2) if (
                 first_day_ms and other_ms and sum(other_ms) > 0
             ) else None
+            yr_buckets: dict[int, list[float]] = defaultdict(list)
+            for d, v in day_ms:
+                if d is not None:
+                    yr_buckets[d.year].append(v)
+            yearly_csv = []
+            for yr in sorted(yr_buckets):
+                bv = yr_buckets[yr]
+                yavg = sum(bv) / len(bv)
+                yearly_csv.append({
+                    "year": yr,
+                    "days": float(len(bv)),
+                    "minutes": round(sum(bv) / 60000.0, 2),
+                    "avg_ms_per_day": round(yavg, 2),
+                    "d_per_min": round(60000.0 / yavg, 2) if yavg > 0 else 0.0,
+                })
             return {
                 "track": "hoi4_perf_accel_days.csv",
-                "samples": len(day_ms),
+                "samples": n,
                 "avg_ms_per_day": round(avg_ms, 2),
                 "d_per_min": d_per_min,
-                "month_start_spike": spike,
-                "yearly": [],
+                "p50_ms": p50,
+                "p95_ms": p95,
+                "p99_ms": p99,
+                "month_start_spike": {
+                    "ratio": spike_ratio,
+                    "avg_s": round((sum(first_day_ms) / len(first_day_ms)) / 1000.0, 2) if first_day_ms else None,
+                    "max_s": round(max(first_day_ms) / 1000.0, 2) if first_day_ms else None,
+                } if first_day_ms else spike_ratio,
+                "yearly": yearly_csv,
             }
 
     mon = parse_monitor_tsv(run_dir / "observe_monitor.tsv")
@@ -845,6 +897,79 @@ def compute_scorecard(run_dir: Path, milestones_path: Path | None = None, profil
             elif earned > 0:
                 status = "PARTIAL"
             detail = ", ".join(parts)
+        elif mtype == "era_speed_floor":
+            yr_checks = ms.get("eras", [])
+            sub_earned = 0
+            parts = []
+            reached_any = False
+            for ec in yr_checks:
+                yr = int(ec["year"])
+                min_dpm = float(ec["min_d_per_min"])
+                sub_pts = int(ec["points"])
+                row = yearly_by_yr.get(yr)
+                if row and row.get("d_per_min") is not None:
+                    reached_any = True
+                    actual_dpm = float(row["d_per_min"])
+                    if actual_dpm >= min_dpm:
+                        sub_earned += sub_pts
+                        parts.append(f"{yr}:{actual_dpm:.1f}d/m OK")
+                    else:
+                        parts.append(f"{yr}:{actual_dpm:.1f}<{min_dpm:.1f}")
+                else:
+                    parts.append(f"{yr}:N/A")
+            earned = min(pts_max, sub_earned)
+            status = "NOT_REACHED" if not reached_any else ("PASS" if earned >= pts_max else ("PARTIAL" if earned > 0 else "FAIL"))
+            detail = ", ".join(parts)
+        elif mtype == "month_spike_max_s":
+            max_allowed = float(ms.get("max_s", 5.0))
+            sp_info = speed.get("month_start_spike")
+            if isinstance(sp_info, dict) and sp_info.get("max_s") is not None:
+                actual_max = float(sp_info["max_s"])
+                if actual_max <= max_allowed:
+                    earned = pts_max
+                    status = "PASS"
+                detail = f"month_spike_max={actual_max:.2f}s (limit {max_allowed:.2f}s)"
+            else:
+                status = "NOT_REACHED"
+                detail = "no month-start spike telemetry"
+        elif mtype == "demob_cap_compliance":
+            snaps = glog.get("perf_snaps", [])
+            min_yr = int(ms.get("min_year", 1950))
+            max_divs = int(ms.get("max_global_divs", 2500))
+            rel_snaps = [s for s in snaps if str(s.get("year", "")).isdigit() and int(s["year"]) >= min_yr]
+            if not rel_snaps:
+                status = "NOT_REACHED"
+                detail = f"no DHGE_PERF_SNAP >= {min_yr}"
+            else:
+                peak_divs = max(int(float(s.get("divs", 0))) for s in rel_snaps)
+                if peak_divs <= max_divs:
+                    earned = pts_max
+                    status = "PASS"
+                detail = f"peak_global_divs={peak_divs} (limit {max_divs}, snaps={len(rel_snaps)})"
+        elif mtype == "butterfly_divergence_check":
+            expected = ms.get("preset")
+            presets = glog.get("butterfly_presets", [])
+            if expected:
+                if expected in presets:
+                    earned = pts_max
+                    status = "PASS"
+                detail = f"presets={presets} (expected {expected})"
+            else:
+                if presets or v302_markers.get("DHGE_BUTTERFLY_ACTIVE", 0) > 0:
+                    earned = pts_max
+                    status = "PASS"
+                detail = f"butterfly_hits={v302_markers.get('DHGE_BUTTERFLY_ACTIVE', 0)}"
+        elif mtype == "mp_oos_static_and_log_audit":
+            oos_hits = list(glog.get("oos_lines", []))
+            oos_dir = run_dir / "oos"
+            if oos_dir.is_dir():
+                oos_hits.extend(p.name for p in sorted(oos_dir.glob("*")) if p.is_file())
+            if not oos_hits:
+                earned = pts_max
+                status = "PASS"
+                detail = "0 OOS events detected"
+            else:
+                detail = f"{len(oos_hits)} OOS hits: {oos_hits[:3]}"
 
         # Consistent NOT_REACHED verdict for unmet windowed milestones when run stopped before window_end
         if (
@@ -1091,14 +1216,53 @@ def render_markdown(run_dir: Path, top_n: int = 15) -> str:
     return "\n".join(out)
 
 
+def compare_runs_markdown(current_dir: Path, baseline_dir: Path, profile: str = "default", milestones_path: Path | None = None) -> str:
+    """Telemetry 3.0 regression diff comparing current run against a baseline run directory (>8% slowdown flagged)."""
+    cur = compute_scorecard(current_dir, milestones_path=milestones_path, profile=profile)
+    base = compute_scorecard(baseline_dir, milestones_path=milestones_path, profile=profile)
+    cur_yr = {int(r["year"]): r for r in cur["dual_track_speed"].get("yearly", []) if "year" in r}
+    base_yr = {int(r["year"]): r for r in base["dual_track_speed"].get("yearly", []) if "year" in r}
+    all_yrs = sorted(set(cur_yr) | set(base_yr))
+
+    out: list[str] = [
+        f"# Telemetry 3.0 Regression Compare: `{current_dir.name}` vs `{baseline_dir.name}`",
+        "",
+        f"- **Profile**: `{profile}`",
+        f"- **Score**: `{base['score']}/{base['max_score']} ({base['grade']})` -> **`{cur['score']}/{cur['max_score']} ({cur['grade']})`** (`{cur['score'] - base['score']:+d}`)",
+        f"- **Mod Script Errors**: `{base['error_buckets'].get('mod_script_error', 0)}` -> **`{cur['error_buckets'].get('mod_script_error', 0)}`**",
+        f"- **AI Invalid/Dropped**: `{base['error_buckets'].get('engine_ai_invalid', 0) + base['error_buckets'].get('engine_cmd_drop', 0)}` -> **`{cur['error_buckets'].get('engine_ai_invalid', 0) + cur['error_buckets'].get('engine_cmd_drop', 0)}`**",
+        "",
+        "## Yearly Speed Regression Table (`> +8%` ms/day triggers REGRESSION flag)",
+        "",
+        "| Year | Baseline ms/d | Current ms/d | Delta % | Verdict |",
+        "|---:|---:|---:|---:|---|",
+    ]
+    regressions = 0
+    for yr in all_yrs:
+        b = base_yr.get(yr, {}).get("avg_ms_per_day")
+        c = cur_yr.get(yr, {}).get("avg_ms_per_day")
+        if b and c and b > 0:
+            delta_pct = (c - b) / b * 100.0
+            verdict = "REGRESSION (>+8%)" if delta_pct > 8.0 else ("IMPROVED" if delta_pct < -5.0 else "OK")
+            if delta_pct > 8.0:
+                regressions += 1
+            out.append(f"| {yr} | {b:.1f} | {c:.1f} | {delta_pct:+.1f}% | {verdict} |")
+        else:
+            out.append(f"| {yr} | {b if b is not None else '-'} | {c if c is not None else '-'} | - | N/A |")
+    out.append("")
+    out.append(f"**Overall Regression Gate**: `{'FAIL (' + str(regressions) + ' yearly regressions > 8%)' if regressions else 'PASS (0 regressions > 8%)'}`")
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Summarize a live HOI4 observer run directory or compute Telemetry 2.0 scorecard.")
-    parser.add_argument("run_dir", type=Path, help="Path to observer run directory (e.g. tests/runs/v441_live)")
+    parser = argparse.ArgumentParser(description="Summarize a live HOI4 observer run directory or compute Telemetry 3.0 scorecard.")
+    parser.add_argument("run_dir", type=Path, help="Path to observer run directory (e.g. tests/runs/v500_live)")
     parser.add_argument("--top", type=int, default=15, help="Max top error/command rows to print (default: 15)")
     parser.add_argument("--output", type=Path, default=None, help="Optional file path to write output")
     parser.add_argument("--scorecard", action="store_true", help="Compute 0-100 P0-P2 historical & stability scorecard")
     parser.add_argument("--milestones", type=Path, default=None, help="Override path to historical_milestones.json")
-    parser.add_argument("--profile", type=str, default="default", help="Scorecard milestone profile (default | act2_coldwar_1945_1968)")
+    parser.add_argument("--profile", type=str, default="default", help="Scorecard milestone profile (default | act2_coldwar_1945_1968 | 2acw | tripolar)")
+    parser.add_argument("--compare", type=Path, default=None, help="Baseline run directory for Telemetry 3.0 regression diff")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
     args = parser.parse_args(argv)
 
@@ -1106,7 +1270,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[ERROR] Run directory not found: {args.run_dir}", file=sys.stderr)
         return 1
 
-    if args.scorecard:
+    if args.compare is not None:
+        if not args.compare.is_dir():
+            print(f"[ERROR] Baseline run directory not found: {args.compare}", file=sys.stderr)
+            return 1
+        rendered = compare_runs_markdown(args.run_dir, args.compare, profile=args.profile, milestones_path=args.milestones)
+    elif args.scorecard:
         sc = compute_scorecard(args.run_dir, milestones_path=args.milestones, profile=args.profile)
         rendered = json.dumps(sc, indent=2, ensure_ascii=False) if args.as_json else render_scorecard_markdown(sc)
     else:

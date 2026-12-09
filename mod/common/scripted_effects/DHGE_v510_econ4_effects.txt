@@ -1,0 +1,167 @@
+# Darkest Hour: Shattered Dawn (v5.1.0) — Economy 4.0 P1 90-Day Human+Major 4-Axis Development Effects
+# Strictly skips DH_Country_Optimised and non-major AI; zero on_daily, zero meta_effect, zero >= / <=.
+
+DHGE_v510_init_4axis_dev_effect = {
+	if = {
+		limit = { NOT = { has_variable = DHGE_dev_acad } }
+		if = {
+			limit = { num_of_factories > 60 }
+			set_variable = { DHGE_dev_acad = 60 }
+			set_variable = { DHGE_dev_ind = 62 }
+			set_variable = { DHGE_dev_adm = 58 }
+			set_variable = { DHGE_dev_mil = 58 }
+		}
+		else_if = {
+			limit = { num_of_factories > 25 }
+			set_variable = { DHGE_dev_acad = 46 }
+			set_variable = { DHGE_dev_ind = 46 }
+			set_variable = { DHGE_dev_adm = 46 }
+			set_variable = { DHGE_dev_mil = 48 }
+		}
+		else = {
+			set_variable = { DHGE_dev_acad = 30 }
+			set_variable = { DHGE_dev_ind = 28 }
+			set_variable = { DHGE_dev_adm = 32 }
+			set_variable = { DHGE_dev_mil = 34 }
+		}
+		DHGE_v510_sync_4axis_ideas_effect = yes
+	}
+}
+
+DHGE_v510_tick_4axis_dev_effect = {
+	if = {
+		limit = {
+			OR = { is_ai = no is_major = yes }
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+		}
+		DHGE_v510_init_4axis_dev_effect = yes
+
+		# Axis 1: Academic Education drifts with treasury surplus, peace, and stability
+		if = {
+			limit = { has_stability > 0.65 check_variable = { money > 300 } }
+			add_to_variable = { DHGE_dev_acad = 1.5 }
+		}
+		else_if = {
+			limit = { OR = { has_stability < 0.35 check_variable = { DHGE_credit_tier = 3 } } }
+			subtract_from_variable = { DHGE_dev_acad = 1.0 }
+		}
+		else = {
+			add_to_variable = { DHGE_dev_acad = 0.4 }
+		}
+
+		# Axis 2: Industrial Tech drifts with factory count and low debt stress
+		if = {
+			limit = { num_of_factories > 80 check_variable = { DHGE_credit_tier < 2 } }
+			add_to_variable = { DHGE_dev_ind = 1.6 }
+		}
+		else_if = {
+			limit = { num_of_factories > 35 }
+			add_to_variable = { DHGE_dev_ind = 0.8 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_credit_tier = 3 } }
+			subtract_from_variable = { DHGE_dev_ind = 0.8 }
+		}
+
+		# Axis 3: Administrative Efficiency drifts with stability and credit tier
+		if = {
+			limit = { has_stability > 0.70 check_variable = { DHGE_credit_tier < 2 } }
+			add_to_variable = { DHGE_dev_adm = 1.5 }
+		}
+		else_if = {
+			limit = { OR = { check_variable = { DHGE_credit_tier = 3 } has_stability < 0.35 } }
+			subtract_from_variable = { DHGE_dev_adm = 1.5 }
+		}
+
+		# Axis 4: Military Professionalism drifts with combat/XP and officer readiness
+		if = {
+			limit = { OR = { has_war = yes has_army_experience > 60 } }
+			add_to_variable = { DHGE_dev_mil = 1.6 }
+		}
+		else_if = {
+			limit = { num_divisions > 24 }
+			add_to_variable = { DHGE_dev_mil = 0.6 }
+		}
+
+		clamp_variable = { var = DHGE_dev_acad min = 0 max = 100 }
+		clamp_variable = { var = DHGE_dev_ind min = 0 max = 100 }
+		clamp_variable = { var = DHGE_dev_adm min = 0 max = 100 }
+		clamp_variable = { var = DHGE_dev_mil min = 0 max = 100 }
+		DHGE_v510_sync_4axis_ideas_effect = yes
+	}
+}
+
+DHGE_v510_sync_4axis_ideas_effect = {
+	# Academic tier (0-20, 20-40, 40-60, 60-80, 80-100)
+	set_temp_variable = { DHGE_t_a = 3 }
+	if = { limit = { check_variable = { DHGE_dev_acad < 20 } } set_temp_variable = { DHGE_t_a = 1 } }
+	else_if = { limit = { check_variable = { DHGE_dev_acad < 40 } } set_temp_variable = { DHGE_t_a = 2 } }
+	else_if = { limit = { check_variable = { DHGE_dev_acad < 60 } } set_temp_variable = { DHGE_t_a = 3 } }
+	else_if = { limit = { check_variable = { DHGE_dev_acad < 80 } } set_temp_variable = { DHGE_t_a = 4 } }
+	else = { set_temp_variable = { DHGE_t_a = 5 } }
+	if = {
+		limit = { NOT = { check_variable = { DHGE_dev_acad_tier = DHGE_t_a } } }
+		set_variable = { DHGE_dev_acad_tier = DHGE_t_a }
+		remove_ideas = { DHGE_v510_dev_acad_1 DHGE_v510_dev_acad_2 DHGE_v510_dev_acad_3 DHGE_v510_dev_acad_4 DHGE_v510_dev_acad_5 }
+		if = { limit = { check_variable = { DHGE_t_a = 1 } } add_ideas = DHGE_v510_dev_acad_1 }
+		else_if = { limit = { check_variable = { DHGE_t_a = 2 } } add_ideas = DHGE_v510_dev_acad_2 }
+		else_if = { limit = { check_variable = { DHGE_t_a = 3 } } add_ideas = DHGE_v510_dev_acad_3 }
+		else_if = { limit = { check_variable = { DHGE_t_a = 4 } } add_ideas = DHGE_v510_dev_acad_4 }
+		else = { add_ideas = DHGE_v510_dev_acad_5 }
+	}
+
+	# Industrial tier
+	set_temp_variable = { DHGE_t_i = 3 }
+	if = { limit = { check_variable = { DHGE_dev_ind < 20 } } set_temp_variable = { DHGE_t_i = 1 } }
+	else_if = { limit = { check_variable = { DHGE_dev_ind < 40 } } set_temp_variable = { DHGE_t_i = 2 } }
+	else_if = { limit = { check_variable = { DHGE_dev_ind < 60 } } set_temp_variable = { DHGE_t_i = 3 } }
+	else_if = { limit = { check_variable = { DHGE_dev_ind < 80 } } set_temp_variable = { DHGE_t_i = 4 } }
+	else = { set_temp_variable = { DHGE_t_i = 5 } }
+	if = {
+		limit = { NOT = { check_variable = { DHGE_dev_ind_tier = DHGE_t_i } } }
+		set_variable = { DHGE_dev_ind_tier = DHGE_t_i }
+		remove_ideas = { DHGE_v510_dev_ind_1 DHGE_v510_dev_ind_2 DHGE_v510_dev_ind_3 DHGE_v510_dev_ind_4 DHGE_v510_dev_ind_5 }
+		if = { limit = { check_variable = { DHGE_t_i = 1 } } add_ideas = DHGE_v510_dev_ind_1 }
+		else_if = { limit = { check_variable = { DHGE_t_i = 2 } } add_ideas = DHGE_v510_dev_ind_2 }
+		else_if = { limit = { check_variable = { DHGE_t_i = 3 } } add_ideas = DHGE_v510_dev_ind_3 }
+		else_if = { limit = { check_variable = { DHGE_t_i = 4 } } add_ideas = DHGE_v510_dev_ind_4 }
+		else = { add_ideas = DHGE_v510_dev_ind_5 }
+	}
+
+	# Administrative tier
+	set_temp_variable = { DHGE_t_ad = 3 }
+	if = { limit = { check_variable = { DHGE_dev_adm < 20 } } set_temp_variable = { DHGE_t_ad = 1 } }
+	else_if = { limit = { check_variable = { DHGE_dev_adm < 40 } } set_temp_variable = { DHGE_t_ad = 2 } }
+	else_if = { limit = { check_variable = { DHGE_dev_adm < 60 } } set_temp_variable = { DHGE_t_ad = 3 } }
+	else_if = { limit = { check_variable = { DHGE_dev_adm < 80 } } set_temp_variable = { DHGE_t_ad = 4 } }
+	else = { set_temp_variable = { DHGE_t_ad = 5 } }
+	if = {
+		limit = { NOT = { check_variable = { DHGE_dev_adm_tier = DHGE_t_ad } } }
+		set_variable = { DHGE_dev_adm_tier = DHGE_t_ad }
+		remove_ideas = { DHGE_v510_dev_adm_1 DHGE_v510_dev_adm_2 DHGE_v510_dev_adm_3 DHGE_v510_dev_adm_4 DHGE_v510_dev_adm_5 }
+		if = { limit = { check_variable = { DHGE_t_ad = 1 } } add_ideas = DHGE_v510_dev_adm_1 }
+		else_if = { limit = { check_variable = { DHGE_t_ad = 2 } } add_ideas = DHGE_v510_dev_adm_2 }
+		else_if = { limit = { check_variable = { DHGE_t_ad = 3 } } add_ideas = DHGE_v510_dev_adm_3 }
+		else_if = { limit = { check_variable = { DHGE_t_ad = 4 } } add_ideas = DHGE_v510_dev_adm_4 }
+		else = { add_ideas = DHGE_v510_dev_adm_5 }
+	}
+
+	# Military Professionalism tier
+	set_temp_variable = { DHGE_t_m = 3 }
+	if = { limit = { check_variable = { DHGE_dev_mil < 20 } } set_temp_variable = { DHGE_t_m = 1 } }
+	else_if = { limit = { check_variable = { DHGE_dev_mil < 40 } } set_temp_variable = { DHGE_t_m = 2 } }
+	else_if = { limit = { check_variable = { DHGE_dev_mil < 60 } } set_temp_variable = { DHGE_t_m = 3 } }
+	else_if = { limit = { check_variable = { DHGE_dev_mil < 80 } } set_temp_variable = { DHGE_t_m = 4 } }
+	else = { set_temp_variable = { DHGE_t_m = 5 } }
+	if = {
+		limit = { NOT = { check_variable = { DHGE_dev_mil_tier = DHGE_t_m } } }
+		set_variable = { DHGE_dev_mil_tier = DHGE_t_m }
+		remove_ideas = { DHGE_v510_dev_mil_1 DHGE_v510_dev_mil_2 DHGE_v510_dev_mil_3 DHGE_v510_dev_mil_4 DHGE_v510_dev_mil_5 }
+		if = { limit = { check_variable = { DHGE_t_m = 1 } } add_ideas = DHGE_v510_dev_mil_1 }
+		else_if = { limit = { check_variable = { DHGE_t_m = 2 } } add_ideas = DHGE_v510_dev_mil_2 }
+		else_if = { limit = { check_variable = { DHGE_t_m = 3 } } add_ideas = DHGE_v510_dev_mil_3 }
+		else_if = { limit = { check_variable = { DHGE_t_m = 4 } } add_ideas = DHGE_v510_dev_mil_4 }
+		else = { add_ideas = DHGE_v510_dev_mil_5 }
+	}
+}

@@ -6326,6 +6326,34 @@ def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> l
                 if bare_pound_re.search(ln):
                     errors.append(f"[loc-texticon-guard] {rel}:{lno}: bare currency '£' before digit breaks HOI4 texticon parser")
 
+        # 2b. [loc-untranslated-cn-guard] (v5.1.0: 0 untranslated tech/research strings in replace/_*.yml)
+        en_rep_dir = loc_dir / "english" / "replace"
+        cn_rep_dir = loc_dir / "simp_chinese" / "replace"
+        if en_rep_dir.is_dir() and cn_rep_dir.is_dir():
+            loc_kv_re = re.compile(r'^\s+([A-Za-z0-9_.\-]+):\d*\s+"(.*)"\s*(?:#.*)?$')
+            cjk_check_re = re.compile(r"[\u4e00-\u9fff]")
+            fmt_strip_re = re.compile(r"\[[^\]]*\]|\$[^\$]*\$|§[!A-Za-z0-9_]|£[A-Za-z0-9_]+£?|\\n")
+            en_rep_map: dict[str, str] = {}
+            for efp in sorted(en_rep_dir.glob("_*.yml")):
+                for eln in efp.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+                    em = loc_kv_re.match(eln)
+                    if em:
+                        en_rep_map[em.group(1)] = em.group(2)
+            for cfp in sorted(cn_rep_dir.glob("_*.yml")):
+                rel_c = rel_posix(cfp, mod_dir)
+                for clno, cln in enumerate(cfp.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
+                    cm = loc_kv_re.match(cln)
+                    if not cm:
+                        continue
+                    ck, cv = cm.group(1), cm.group(2)
+                    ev = en_rep_map.get(ck)
+                    if ev is not None and cv == ev and not cjk_check_re.search(cv):
+                        cleaned = fmt_strip_re.sub(" ", cv).strip()
+                        if len(cleaned) >= 12 and re.search(r"[A-Za-z]{4,}", cleaned):
+                            errors.append(
+                                f"[loc-untranslated-cn-guard] {rel_c}:{clno}: untranslated English string for '{ck}'"
+                            )
+
     # 4. [mp-oos-guard]
     sgui_dir = mod_dir / "common" / "scripted_guis"
     if sgui_dir.is_dir():
@@ -6346,6 +6374,10 @@ def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> l
         "common/on_actions/dh_on_monthly.txt",
         "common/scripted_guis/_war_room_event_scripted_gui.txt",
         "common/scripted_effects/_dh_production_ground.txt",
+        "common/scripted_effects/dhge_annexation_effects.txt",
+        "common/scripted_effects/sov_scripted_effects.txt",
+        "common/scripted_localisation/sov_scripted_localisation.txt",
+        "common/scripted_effects/_war_room_operations_scripted_effects.txt",
     }
     mt_re = re.compile(r"\bmeta_trigger\b")
     me_re = re.compile(r"\bmeta_effect\b")
@@ -6368,12 +6400,12 @@ def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> l
                         errors.append(f"[meta-script-ratchet-guard] {rel}:{lno}: forbidden meta_trigger in zero-meta file")
                 if me_re.search(code):
                     me_total += 1
-                    if is_zero_target and rel_l != "common/scripted_effects/dhge_annexation_effects.txt":
+                    if is_zero_target:
                         errors.append(f"[meta-script-ratchet-guard] {rel}:{lno}: forbidden meta_effect in zero-meta file")
-    if mt_total > 105:
-        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v5.0.0 ratchet ceiling 105")
-    if me_total > 156:
-        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v5.0.0 ratchet ceiling 156")
+    if mt_total > 89:
+        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v5.1.0 ratchet ceiling 89")
+    if me_total > 126:
+        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v5.1.0 ratchet ceiling 126")
 
     # 6. [hardcoded-path-guard]
     eff_root = project_root if project_root is not None else PROJECT_ROOT

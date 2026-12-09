@@ -157,12 +157,58 @@ DHGE_v280_update_peacetime_demob_effect = {
 		add_to_variable = { DHGE_peacetime_months = 1 }
 		clamp_variable = { var = DHGE_peacetime_months min = 0 max = 240 }
 
-		# Trigger soft x0.65 reserve cap once peacetime >= 6 months (180 days: > 5)
+		# Trigger soft min(x0.65 peak, era_peace_cap) reserve cap once peacetime >= 6 months (180 days: > 5)
 		if = {
 			limit = { check_variable = { DHGE_peacetime_months > 5 } }
 			set_variable = { DHGE_demob_div_cap = DHGE_demob_peak_divisions }
 			multiply_variable = { DHGE_demob_div_cap = 0.65 }
 			round_variable = DHGE_demob_div_cap
+
+			# v5.1.0 Era Peacetime Standing Cap Ceiling (min(0.65*peak, era_peace_cap))
+			set_temp_variable = { DHGE_era_peace_cap = 90 }
+			if = {
+				limit = { original_tag = SOV }
+				set_temp_variable = { DHGE_era_peace_cap = 115 }
+			}
+			else_if = {
+				limit = { OR = { original_tag = PRC original_tag = CHI } }
+				set_temp_variable = { DHGE_era_peace_cap = 100 }
+			}
+			else_if = {
+				limit = { original_tag = GER }
+				set_temp_variable = { DHGE_era_peace_cap = 90 }
+			}
+			else_if = {
+				limit = { original_tag = USA }
+				set_temp_variable = { DHGE_era_peace_cap = 75 }
+			}
+			else_if = {
+				limit = { OR = { original_tag = FRA original_tag = JAP } }
+				set_temp_variable = { DHGE_era_peace_cap = 60 }
+			}
+			else_if = {
+				limit = { OR = { original_tag = ENG original_tag = ITA } }
+				set_temp_variable = { DHGE_era_peace_cap = 55 }
+			}
+			else_if = {
+				limit = { is_major = yes }
+				set_temp_variable = { DHGE_era_peace_cap = 55 }
+			}
+			else_if = {
+				limit = { is_subject = yes }
+				set_temp_variable = { DHGE_era_peace_cap = 10 }
+			}
+			else_if = {
+				limit = { num_of_factories > 25 }
+				set_temp_variable = { DHGE_era_peace_cap = 35 }
+			}
+			else = {
+				set_temp_variable = { DHGE_era_peace_cap = 14 }
+			}
+			if = {
+				limit = { check_variable = { DHGE_demob_div_cap > DHGE_era_peace_cap } }
+				set_variable = { DHGE_demob_div_cap = DHGE_era_peace_cap }
+			}
 
 			if = {
 				limit = {
@@ -190,6 +236,14 @@ DHGE_v280_update_peacetime_demob_effect = {
 				if = {
 					limit = { NOT = { has_idea = DHGE_v280_peacetime_demob_idea } }
 					add_ideas = DHGE_v280_peacetime_demob_idea
+				}
+				# v5.1.0 Active AI Peacetime Demobilization Closure (strictly AI-only, excess > 8 divs)
+				if = {
+					limit = {
+						is_ai = yes
+						check_variable = { DHGE_demob_excess_divs > 8 }
+					}
+					DHGE_v280_disband_batch_effect = yes
 				}
 			}
 			else = {

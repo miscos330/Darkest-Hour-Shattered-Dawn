@@ -53,3 +53,9 @@ NDefines.NNavy.FUEL_COST_MULT = 0.14                                    -- VAN: 
 
 -- v5.0.0 Scorched Earth & Total War Calibration
 NDefines.NMilitary.SCORCHED_EARTH_STATE_COST = 10                       -- VAN: 5 | Doubles PP cost to deter scorched-earth spam
+
+-- v5.1.0 Warfare 3.0 Naval & Air Logistics Calibration (pairs with native repair_ship & support_ship)
+NDefines.NNavy.ATTRITION_WHILE_MOVING_FACTOR = 1.45                     -- VAN: 1.20 | Blue-water patrol wear drives fleet logistics ships
+NDefines.NNavy.ATTRITION_DAMAGE_ORG = 0.015                             -- VAN: 0.010 | Sustained out-of-port org wear
+NDefines.NNavy.OUT_OF_FUEL_RANGE_FACTOR = -0.35                         -- VAN: 0.00 | Fuel-starved fleets lose operational reach
+NDefines.NAir.ACCIDENT_CHANCE_RELIABILITY_MULT = 2.6                    -- VAN: 2.00 | Rewards BBA reliability & air-refuel modules

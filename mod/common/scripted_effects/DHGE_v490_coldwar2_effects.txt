@@ -174,6 +174,53 @@ DHGE_v490_px_apply_3pole_shift_effect = {
 	clamp_variable = { var = DHGE_cw_war_weariness min = 0 max = 100 }
 	clamp_variable = { var = DHGE_cw_intl_prestige min = 0 max = 100 }
 	DHGE_v490_px_sync_selected_3pole_effect = yes
+	DHGE_v510_sync_cw_opinion_dm_effect = yes
+}
+
+# v5.1.0: Wire DHGE_cw_hawk_support & DHGE_cw_intl_prestige into dirty-guarded DHGE_v510_cw_opinion_dm
+DHGE_v510_sync_cw_opinion_dm_effect = {
+	if = {
+		limit = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_country_flag = DH_Country_Optimised }
+			OR = { is_ai = no is_major = yes }
+		}
+		set_temp_variable = { DHGE_op_tier = 0 }
+		set_variable = { DHGE_cw_dm_trade_op = 0 }
+		set_variable = { DHGE_cw_dm_pp = 0 }
+		set_variable = { DHGE_cw_dm_ws = 0 }
+		set_variable = { DHGE_cw_dm_cp = 0 }
+		set_variable = { DHGE_cw_dm_cg = 0 }
+		if = {
+			limit = { check_variable = { DHGE_cw_intl_prestige > 75 } }
+			set_variable = { DHGE_cw_dm_trade_op = 0.15 }
+			set_variable = { DHGE_cw_dm_pp = 0.05 }
+			add_to_temp_variable = { DHGE_op_tier = 10 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_cw_intl_prestige < 30 } }
+			set_variable = { DHGE_cw_dm_trade_op = -0.15 }
+			set_variable = { DHGE_cw_dm_pp = -0.05 }
+			add_to_temp_variable = { DHGE_op_tier = 20 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_cw_hawk_support > 70 } }
+			set_variable = { DHGE_cw_dm_ws = 0.08 }
+			set_variable = { DHGE_cw_dm_cp = 20 }
+			set_variable = { DHGE_cw_dm_cg = 0.02 }
+			add_to_temp_variable = { DHGE_op_tier = 1 }
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_v510_cw_opinion_dm } } }
+			add_dynamic_modifier = { modifier = DHGE_v510_cw_opinion_dm }
+			set_variable = { DHGE_last_cw_opinion_tier = DHGE_op_tier }
+		}
+		else_if = {
+			limit = { NOT = { check_variable = { DHGE_last_cw_opinion_tier = DHGE_op_tier } } }
+			set_variable = { DHGE_last_cw_opinion_tier = DHGE_op_tier }
+			force_update_dynamic_modifier = yes
+		}
+	}
 }
 
 # Real Map Settlement on Proxy Victory (called inside DHGE_v290_px_resolve_selected_effect)
@@ -233,8 +280,25 @@ DHGE_v490_px_apply_map_settlement_effect = {
 				else = {
 					add_popularity = { ideology = authoritarian popularity = 0.15 }
 				}
+				# v5.1.0 Economy 4.0: Native give_market_access + AAT proxy arms subsidy network
+				if = {
+					limit = { has_dlc = "Arms Against Tyranny" }
+					if = {
+						limit = { NOT = { has_market_access_with = event_target:dhge_v490_px_victor } }
+						event_target:dhge_v490_px_victor = { give_market_access = PREV }
+					}
+					add_equipment_subsidy = {
+						cic = 650
+						equipment_type = infantry_equipment
+						seller_tags = { USA SOV GER ENG FRA PRC WGR CZE SWE }
+					}
+				}
+				else = {
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 450 }
+				}
 				event_target:dhge_v490_px_victor = {
 					set_variable = { DHGE_vol_cap_@PREV = 0 }
+					DHGE_v510_sync_cw_opinion_dm_effect = yes
 				}
 			}
 		}
