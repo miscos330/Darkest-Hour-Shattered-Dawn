@@ -1,0 +1,249 @@
+# Darkest Hour: Shattered Dawn (v4.8.0-s6) — Chinese Behind-Enemy-Lines Anti-Japanese Resistance Forces
+# Adds active on-map guerrilla formations & sabotage for Eighth Route Army (PRC), KMT Behind-Lines Columns (CHI),
+# 1939 Shandong/Hebei-Central Guerrilla Wave, and upgraded 1940 Hundred Regiments Offensive.
+# Strictly event-driven (is_triggered_only = yes; ZERO MTTH; ZERO >= / <=).
+
+add_namespace = DHGE_v480_cres
+
+# 1. Nov 1937+: Eighth Route Army North China Behind-Enemy-Lines Anti-Japanese Bases (晋察冀 / 晋冀鲁豫 / 山东)
+country_event = {
+	id = DHGE_v480_cres.1
+	title = DHGE_v480_cres.1.t
+	desc = DHGE_v480_cres.1.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v480_cres.1.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v480_cres_8ra_fired
+		add_manpower = 18000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 producer = PRC }
+		hidden_effect = {
+			if = {
+				limit = { NOT = { has_template = "八路军敌后抗日纵队" } }
+				division_template = {
+					name = "八路军敌后抗日纵队"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						militia = { x = 2 y = 0 }
+						militia = { x = 2 y = 1 }
+					}
+				}
+			}
+			if = {
+				limit = { num_divisions < 40 }
+				capital_scope = {
+					create_unit = {
+						division = "name = \"晋察冀敌后抗日纵队\" division_template = \"八路军敌后抗日纵队\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
+						owner = PRC
+					}
+					create_unit = {
+						division = "name = \"晋冀鲁豫敌后纵队\" division_template = \"八路军敌后抗日纵队\" start_experience_factor = 0.32 start_equipment_factor = 0.85"
+						owner = PRC
+					}
+					create_unit = {
+						division = "name = \"山东敌后抗日纵队\" division_template = \"八路军敌后抗日纵队\" start_experience_factor = 0.30 start_equipment_factor = 0.82"
+						owner = PRC
+					}
+				}
+			}
+		}
+		every_state = {
+			limit = {
+				OR = { state = 608 state = 609 state = 614 state = 615 state = 597 }
+				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = { limit = { has_resistance = yes } add_resistance = 18 }
+			damage_building = { type = infrastructure damage = 0.8 }
+		}
+		log = "DHGE_CN_RESISTANCE type=eighth_route_bases actor=[THIS.GetTag] divs=[?num_divisions|0] date=[GetDateText]"
+	}
+}
+
+# 2. Feb 1938+: KMT Behind-Enemy-Lines Guerrilla Columns / Loyal Patriotic Army (忠义救国军 / 鲁苏冀察游击纵队)
+country_event = {
+	id = DHGE_v480_cres.2
+	title = DHGE_v480_cres.2.t
+	desc = DHGE_v480_cres.2.d
+	picture = GFX_DHGE_rep_chi
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v480_cres.2.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v480_cres_kmt_fired
+		add_manpower = 22000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2400 producer = CHI }
+		hidden_effect = {
+			if = {
+				limit = { NOT = { has_template = "敌后抗日游击纵队" } }
+				division_template = {
+					name = "敌后抗日游击纵队"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						militia = { x = 2 y = 0 }
+						militia = { x = 2 y = 1 }
+					}
+				}
+			}
+			if = {
+				limit = { num_divisions < 240 }
+				capital_scope = {
+					create_unit = {
+						division = "name = \"江南忠义救国军纵队\" division_template = \"敌后抗日游击纵队\" start_experience_factor = 0.28 start_equipment_factor = 0.82"
+						owner = CHI
+					}
+					create_unit = {
+						division = "name = \"鲁苏战区敌后游击纵队\" division_template = \"敌后抗日游击纵队\" start_experience_factor = 0.28 start_equipment_factor = 0.82"
+						owner = CHI
+					}
+					create_unit = {
+						division = "name = \"冀察战区游击纵队\" division_template = \"敌后抗日游击纵队\" start_experience_factor = 0.28 start_equipment_factor = 0.80"
+						owner = CHI
+					}
+				}
+			}
+		}
+		every_state = {
+			limit = {
+				OR = { state = 597 state = 598 state = 606 state = 613 state = 596 }
+				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = { limit = { has_resistance = yes } add_resistance = 16 }
+			damage_building = { type = infrastructure damage = 0.7 }
+		}
+		log = "DHGE_CN_RESISTANCE type=kmt_guerrilla_columns actor=[THIS.GetTag] divs=[?num_divisions|0] date=[GetDateText]"
+	}
+}
+
+# 3. Aug-Dec 1940: Active Hundred Regiments Offensive (百团大战 — PRC assault columns + rail sabotage)
+country_event = {
+	id = DHGE_v480_cres.3
+	title = DHGE_v480_cres.3.t
+	desc = DHGE_v480_cres.3.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v480_cres.3.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v480_cres_100reg_prc_fired
+		add_timed_idea = { idea = DHGE_v480_hundred_regiments_surge days = 90 }
+		add_manpower = 18000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2200 producer = PRC }
+		hidden_effect = {
+			if = {
+				limit = { NOT = { has_template = "百团大战破袭纵队" } }
+				division_template = {
+					name = "百团大战破袭纵队"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						light_infantry = { x = 2 y = 0 }
+						light_infantry = { x = 2 y = 1 }
+					}
+				}
+			}
+			if = {
+				limit = { num_divisions < 45 }
+				capital_scope = {
+					create_unit = {
+						division = "name = \"正太铁路破袭纵队\" division_template = \"百团大战破袭纵队\" start_experience_factor = 0.40 start_equipment_factor = 0.88"
+						owner = PRC
+					}
+					create_unit = {
+						division = "name = \"同蒲平汉破袭纵队\" division_template = \"百团大战破袭纵队\" start_experience_factor = 0.38 start_equipment_factor = 0.86"
+						owner = PRC
+					}
+					create_unit = {
+						division = "name = \"晋察冀百团主攻纵队\" division_template = \"百团大战破袭纵队\" start_experience_factor = 0.40 start_equipment_factor = 0.88"
+						owner = PRC
+					}
+				}
+			}
+		}
+		every_state = {
+			limit = {
+				OR = { state = 608 state = 609 state = 611 state = 614 state = 615 state = 597 }
+				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = { limit = { has_resistance = yes } add_resistance = 22 }
+			damage_building = { type = infrastructure damage = 1.5 }
+		}
+		log = "DHGE_CN_RESISTANCE type=hundred_regiments_prc actor=[THIS.GetTag] divs=[?num_divisions|0] date=[GetDateText]"
+	}
+}
+
+# 4. Mar 1939+: Shandong & Central Hebei Behind-Enemy-Lines Guerrilla Surge (冀中平原游击与山东纵队扩编)
+country_event = {
+	id = DHGE_v480_cres.4
+	title = DHGE_v480_cres.4.t
+	desc = DHGE_v480_cres.4.d
+	picture = GFX_DHGE_rep_prc
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v480_cres.4.a
+		ai_chance = { factor = 100 }
+		set_global_flag = DHGE_v480_cres_shandong_fired
+		add_manpower = 15000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1800 producer = PRC }
+		hidden_effect = {
+			if = {
+				limit = { NOT = { has_template = "八路军敌后抗日纵队" } }
+				division_template = {
+					name = "八路军敌后抗日纵队"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						militia = { x = 2 y = 0 }
+						militia = { x = 2 y = 1 }
+					}
+				}
+			}
+			if = {
+				limit = { num_divisions < 42 }
+				capital_scope = {
+					create_unit = {
+						division = "name = \"冀中平原游击纵队\" division_template = \"八路军敌后抗日纵队\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
+						owner = PRC
+					}
+					create_unit = {
+						division = "name = \"胶东鲁中抗日纵队\" division_template = \"八路军敌后抗日纵队\" start_experience_factor = 0.35 start_equipment_factor = 0.85"
+						owner = PRC
+					}
+				}
+			}
+			if = {
+				limit = { N4A = { exists = yes has_war_with = JAP } }
+				N4A = {
+					add_manpower = 10000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 1200 producer = N4A }
+				}
+			}
+		}
+		every_state = {
+			limit = {
+				OR = { state = 597 state = 614 state = 609 state = 598 state = 606 }
+				CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			}
+			if = { limit = { has_resistance = yes } add_resistance = 16 }
+		}
+		log = "DHGE_CN_RESISTANCE type=shandong_jizhong_wave actor=[THIS.GetTag] divs=[?num_divisions|0] date=[GetDateText]"
+	}
+}

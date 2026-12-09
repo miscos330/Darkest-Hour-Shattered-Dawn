@@ -461,6 +461,25 @@ country_event = {
 			if = { limit = { has_war_with = SAF } white_peace = SAF }
 			if = { limit = { has_war_with = RAJ } white_peace = RAJ }
 			if = { limit = { has_war_with = POL } white_peace = POL }
+			# [v4.8.0-s6] HOI4 separate white_peace can detach a subject; immediately re-anchor LBA/ERI/SOM to ITA
+			if = {
+				limit = {
+					is_subject = no
+					OR = { original_tag = LBA original_tag = ERI original_tag = SOM }
+					NOT = { has_country_flag = DHGE_colony_freed_by_allies }
+					ITA = { exists = yes has_capitulated = no is_subject = no }
+				}
+				ITA = {
+					set_autonomy = {
+						target = ROOT
+						autonomy_state = DHGE_AUTONOMY_Italian_Governatorato
+						end_wars = no
+					}
+				}
+				set_country_flag = DHGE_autonomy_locked
+				add_autonomy_score = { value = -600 }
+				log = "DHGE_ITA_COLONY_RESTORED tag=[THIS.GetTag] overlord=ITA src=eu10_immediate date=[GetDateText]"
+			}
 			log = "DHGE_NONBELLIG action=white_peace actor=[THIS.GetTag] target=ALLIES src=ita_colony_guard date=[GetDateText]"
 		}
 	}

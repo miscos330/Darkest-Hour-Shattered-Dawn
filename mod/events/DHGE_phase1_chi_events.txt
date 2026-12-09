@@ -182,14 +182,40 @@ country_event = {
 	option = {
 		name = DHGE_chi_exp.9.a
 		ai_chance = { factor = 85 }
-		if = { limit = { country_exists = GND GND = { is_ai = yes NOT = { has_war_with = CHI } } } annex_country = { target = GND transfer_troops = yes } }
+		if = {
+			limit = {
+				country_exists = GND
+				GND = { is_ai = yes NOT = { has_war_with = CHI } }
+			}
+			# [v4.8.0-s6] Preserve historical Guangdong survival until the May-Jul 1936 Liangguang Incident (CHI_Liangguang.1..3)
+			if = {
+				limit = { is_historical_focus_on = yes date < 1936.5.1 }
+				add_to_variable = { global.DHGE_wl_gnd = 18 }
+				clamp_variable = { var = global.DHGE_wl_gnd min = 0 max = 100 }
+				add_political_power = 25
+				if = {
+					limit = { GND = { is_subject_of = CHI } }
+					GND = { add_autonomy_score = { value = -60 } }
+				}
+			}
+			else = {
+				annex_country = { target = GND transfer_troops = yes }
+			}
+		}
 		add_equipment_to_stockpile = { type = Fighter_equipment_1933 amount = 35 producer = CHI }
 		if = { limit = { country_exists = GXC } GXC = { add_opinion_modifier = { target = CHI modifier = medium_increase } } }
 	}
 	option = {
 		name = DHGE_chi_exp.9.b
 		ai_chance = { factor = 15 }
-		if = { limit = { country_exists = GND GND = { is_ai = yes NOT = { has_war_with = CHI } } } annex_country = { target = GND transfer_troops = yes } }
+		if = {
+			limit = {
+				country_exists = GND
+				GND = { is_ai = yes NOT = { has_war_with = CHI } }
+				OR = { is_historical_focus_on = no date > 1936.5.1 }
+			}
+			annex_country = { target = GND transfer_troops = yes }
+		}
 		add_power_balance_value = { id = DHGE_bop_CHI value = -0.10 }
 		add_stability = -0.03
 	}

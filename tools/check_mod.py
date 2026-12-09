@@ -5587,6 +5587,10 @@ def check_error_log_regression(error_log_path: Path) -> dict:
         r"non-existing|does not exist in|failed to find texture",
         re.I,
     )
+    dh_base_ignore_re = re.compile(
+        r"_Diplomatic_action_scripted_gui\.txt.*context_type|context_type.*_Diplomatic_action_scripted_gui\.txt",
+        re.I,
+    )
     total = 0
     for raw_line in error_log_path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
         line = raw_line.strip()
@@ -5605,6 +5609,8 @@ def check_error_log_regression(error_log_path: Path) -> dict:
             counts["engine_cmd_drop"] += 1
         elif ext_re.search(cur):
             counts["external_env"] += 1
+        elif dh_base_ignore_re.search(cur):
+            counts["other_engine"] += 1
         elif mod_re.search(cur):
             counts["mod_script_error"] += 1
             if len(mod_errors) < 50:

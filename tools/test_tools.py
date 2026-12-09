@@ -10788,6 +10788,103 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(ek, ck)
         self.assertGreaterEqual(len(ek), 130)
 
+    def test_v480_sprint6_v470_live_deep_fixes(self):
+        """v4.8.0-s6: v470_live deep fixes — DH base whitelist, NAJ+China resistance, GND 1936, LBA guard, 1933 crisis PP, 23 large portraits, SE#17."""
+        import re as _re
+        import tempfile as _tf
+        from tools import check_mod as _cm
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Telemetry whitelist: frozen DH _Diplomatic_action_scripted_gui.txt context_type ignored, real DHGE error still caught
+        with _tf.TemporaryDirectory() as td:
+            ef = Path(td) / "error.log"
+            ef.write_text(
+                "[11:48:00][1933.01.01.01]: common/scripted_guis/_Diplomatic_action_scripted_gui.txt:3: Unknown context_type\n"
+                "[11:48:00][1933.01.01.01]: common/scripted_guis/_Diplomatic_action_scripted_gui.txt:4: Unknown context_type\n",
+                encoding="utf-8",
+            )
+            res = _cm.check_error_log_regression(ef)
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["counts"]["mod_script_error"], 0)
+            self.assertEqual(res["counts"]["other_engine"], 2)
+
+            ef2 = Path(td) / "error2.log"
+            ef2.write_text(
+                "[11:48:00][1933.01.01.01]: common/events/DHGE_test.txt:1: Unknown effect foo\n",
+                encoding="utf-8",
+            )
+            res2 = _cm.check_error_log_regression(ef2)
+            self.assertFalse(res2["ok"])
+            self.assertEqual(res2["counts"]["mod_script_error"], 1)
+
+        # 2. NAJ wartime emergence + underground survival + annex guard + perf exclusion
+        naj_oa = (mod / "common/on_actions/DHGE_naj_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_naj_wartime_uprising_spawned", naj_oa)
+        self.assertIn("DHGE_NAJ_WARTIME_UPRISING", naj_oa)
+        v304_oa = (mod / "common/on_actions/DHGE_v304_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_NAJ_GUERRILLA_UNDERGROUND", v304_oa)
+        perf_oa = (mod / "common/on_actions/DHGE_v480_perf_difficulty_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("original_tag = NAJ", perf_oa)
+        for p in (
+            "common/decisions/DHGE_china_collab_decisions.txt",
+            "events/DHGE_china_collab_events.txt",
+            "events/DHGE_china_detail_events.txt",
+        ):
+            self.assertIn("is_owned_by = NAJ", (mod / p).read_text(encoding="utf-8"))
+
+        # 3. Behind-enemy-lines Chinese resistance events + on_actions + BOM loc + Hundred Regiments hook
+        cres_ev = (mod / "events/DHGE_v480_china_resistance_events.txt").read_text(encoding="utf-8")
+        for eid in ("DHGE_v480_cres.1", "DHGE_v480_cres.2", "DHGE_v480_cres.3", "DHGE_v480_cres.4"):
+            self.assertIn(f"id = {eid}", cres_ev)
+        cres_ev_nc = _re.sub(r"#[^\n]*", "", cres_ev)
+        self.assertNotIn("mean_time_to_happen", cres_ev_nc)
+        cres_oa = (mod / "common/on_actions/DHGE_v480_china_resistance_on_actions.txt").read_text(encoding="utf-8")
+        cres_oa_nc = _re.sub(r"#[^\n]*", "", cres_oa)
+        self.assertNotIn("on_daily", cres_oa_nc)
+        self.assertIn("DHGE_v480_cres.1", cres_oa)
+        asia_oa = (mod / "common/on_actions/DHGE_v301_asia_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("id = DHGE_v480_cres.3", asia_oa)
+        en_c = (mod / "localisation/english/DHGE_v480_china_resistance_l_english.yml").read_bytes()
+        cn_c = (mod / "localisation/simp_chinese/DHGE_v480_china_resistance_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_c.startswith(b"\xef\xbb\xbf") and cn_c.startswith(b"\xef\xbb\xbf"))
+        self.assertEqual(
+            set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", en_c.decode("utf-8-sig"), _re.M)),
+            set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", cn_c.decode("utf-8-sig"), _re.M)),
+        )
+
+        # 4. GND historical 1936 survival guard
+        chi_ev = (mod / "events/DHGE_phase1_chi_events.txt").read_text(encoding="utf-8")
+        self.assertIn("is_historical_focus_on = yes date < 1936.5.1", chi_ev)
+
+        # 5. LBA/ITA colony pre-1940-06 call_allies AI block + immediate re-anchor in eu.10
+        wj_ai = (mod / "common/ai_strategy/DHGE_v241_west_jap_ai.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v480_ITA_Colonies_Hold_Off_WW2", wj_ai)
+        self.assertIn("DHGE_v480_GER_No_Call_ITA_Colonies_Early", wj_ai)
+        eu_ev = (mod / "events/DHGE_v301_europe_events.txt").read_text(encoding="utf-8")
+        self.assertIn("src=eu10_immediate", eu_ev)
+
+        # 6. 1933 crisis PP recalibration + FRA resolve PP parity + Fall Gelb calibration
+        c33 = (mod / "common/decisions/DHGE_v470_1933_crises_decisions.txt").read_text(encoding="utf-8")
+        self.assertNotIn("cost = 25", c33)
+        self.assertNotIn("cost = 20", c33)
+        self.assertEqual(len(_re.findall(r"\bcost = 10\b", c33)), 10)
+        cev = (mod / "events/DHGE_v470_council_events.txt").read_text(encoding="utf-8")
+        self.assertIn("add_timed_idea = { idea = DHGE_v470_fra_republic_steady days = 365 }\n\t\tadd_political_power = 30", cev)
+        ef_id = (mod / "common/ideas/DHGE_v302_ef_med_ideas.txt").read_text(encoding="utf-8")
+        self.assertIn("army_core_defence_factor = -0.18", ef_id)
+
+        # 7. Remaining 23 GFX_P_* large portraits wired (BNB Brooke, BHC Sobhuza, RBR Joyce, etc.) & SE #17 1936 title
+        sf = (mod / "common/characters/DHGE_v260_shell_fill.txt").read_text(encoding="utf-8")
+        self.assertIn('large = "GFX_P_SWK_Charles_Vyner_Brooke_0"', sf)
+        self.assertIn('large = "GFX_P_SWZ_Sobhuza_II_0"', sf)
+        self.assertIn('large = "GFX_P_ENG_William_Joyce_0"', sf)
+        se_cn = (mod / "localisation/simp_chinese/DHGE_redux_ui_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        se_en = (mod / "localisation/english/DHGE_redux_ui_l_english.yml").read_text(encoding="utf-8-sig")
+        self.assertIn('DHGE_SE_17_TITLE:0 "昭和维新：二二六风暴"', se_cn)
+        self.assertIn('DHGE_SE_17_TITLE:0 "Showa Restoration: The February Crisis"', se_en)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

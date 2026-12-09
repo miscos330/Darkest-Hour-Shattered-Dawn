@@ -337,12 +337,55 @@ on_actions = {
 		}
 	}
 
-	# AI-Zero-State Automatic 1945.8 Liberation Uprising (fires ONLY when NAJ is 0-state & SOV/China breaches Manchuria)
+	# AI-Zero-State Automatic Wartime (1937.8) + 1945.8 Liberation Uprising for NAJ
 	on_monthly_MAN = {
 		effect = {
+			# [v4.8.0-s6] Wartime Anti-Japanese Uprising in Jiandao (981) once Sino-Japanese War erupts
 			if = {
 				limit = {
 					NOT = { country_exists = NAJ }
+					NOT = { has_global_flag = DHGE_naj_wartime_uprising_spawned }
+					date > 1937.8.1
+					JAP = { has_war_with = CHI }
+					981 = { CONTROLLER = { OR = { tag = MAN tag = JAP is_subject_of = JAP } } }
+				}
+				set_global_flag = DHGE_naj_wartime_uprising_spawned
+				981 = {
+					add_core_of = NAJ
+					transfer_state_to = NAJ
+					add_building_construction = { type = bunker level = 2 province = 944 instant_build = yes }
+					add_building_construction = { type = bunker level = 2 province = 861 instant_build = yes }
+				}
+				NAJ = {
+					set_capital = { state = 981 }
+					load_oob = "NAJ_1933"
+					add_offsite_building = { type = arms_factory level = 2 }
+					add_offsite_building = { type = industrial_complex level = 2 }
+					add_manpower = 28000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 producer = NAJ }
+					if = { limit = { has_cosmetic_tag = DHGE_NAJ_REV_ARMY } drop_cosmetic_tag = yes }
+					if = { limit = { NOT = { has_idea = DHGE_naj_covert_guerrilla_survival } } add_ideas = DHGE_naj_covert_guerrilla_survival }
+					if = {
+						limit = { NOT = { has_focus_tree = DHGE_NAJ_act1_unify } }
+						load_focus_tree = { tree = DHGE_NAJ_act1_unify keep_completed = yes }
+					}
+					mark_focus_tree_layout_dirty = yes
+					if = {
+						limit = { NOT = { has_war_with = MAN } }
+						log = "DHGE_WAR_DECL src=DHGE_naj_on_actions.txt actor=[THIS.GetTag] target=MAN date=[GetDateText]"
+						declare_war_on = { target = MAN type = annex_everything }
+					}
+					if = {
+						limit = { JAP = { exists = yes } NOT = { has_war_with = JAP } }
+						log = "DHGE_WAR_DECL src=DHGE_naj_on_actions.txt actor=[THIS.GetTag] target=JAP date=[GetDateText]"
+						declare_war_on = { target = JAP type = annex_everything }
+					}
+					log = "DHGE_NAJ_WARTIME_UPRISING tag=NAJ hq=981 divs=[?NAJ.num_divisions|0] date=[GetDateText]"
+				}
+			}
+			# 1945.8 Soviet August Storm / High-Heat Manchuria Liberation Surge
+			if = {
+				limit = {
 					NOT = { has_global_flag = DHGE_naj_ai_uprising_spawned }
 					OR = {
 						has_war_with = SOV
@@ -368,8 +411,8 @@ on_actions = {
 				if = {
 					limit = { country_exists = NAJ }
 					NAJ = {
-						set_capital = { state = 981 }
-						load_oob = "NAJ_1933"
+						if = { limit = { 981 = { is_owned_by = NAJ } } set_capital = { state = 981 } }
+						if = { limit = { num_divisions < 6 } load_oob = "NAJ_1933" }
 						if = { limit = { has_cosmetic_tag = DHGE_NAJ_REV_ARMY } drop_cosmetic_tag = yes }
 						if = { limit = { has_idea = DHGE_NAJ_forest_truce_guard } remove_ideas = DHGE_NAJ_forest_truce_guard }
 						if = { limit = { has_idea = DHGE_naj_covert_guerrilla_survival } remove_ideas = DHGE_naj_covert_guerrilla_survival }
@@ -380,7 +423,11 @@ on_actions = {
 							load_focus_tree = { tree = DHGE_NAJ_act1_unify keep_completed = yes }
 						}
 						mark_focus_tree_layout_dirty = yes
-						log = "DHGE_WAR_DECL src=DHGE_naj_on_actions.txt actor=[THIS.GetTag] target=MAN date=[GetDateText]" declare_war_on = { target = MAN type = annex_everything }
+						if = {
+							limit = { NOT = { has_war_with = MAN } }
+							log = "DHGE_WAR_DECL src=DHGE_naj_on_actions.txt actor=[THIS.GetTag] target=MAN date=[GetDateText]"
+							declare_war_on = { target = MAN type = annex_everything }
+						}
 					}
 				}
 			}
