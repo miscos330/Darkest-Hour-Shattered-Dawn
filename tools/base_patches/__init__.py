@@ -38,8 +38,6 @@ from .core_engine import (
     _verify_state_modifiers_gfx as _verify_state_modifiers_gfx,
     _patch_dlc_entity_stubs as _patch_dlc_entity_stubs,
     _verify_dlc_entity_stubs as _verify_dlc_entity_stubs,
-    _patch_bonus_runtime_collisions as _patch_bonus_runtime_collisions,
-    _verify_bonus_runtime_collisions as _verify_bonus_runtime_collisions,
     AIRCRAFT_MISSING_NODE_RULES as AIRCRAFT_MISSING_NODE_RULES,
     ENTITY_MISSING_NODE_STRIP_RULES as ENTITY_MISSING_NODE_STRIP_RULES,
     ENTITY_MISSING_NODE_REMAP_RULES as ENTITY_MISSING_NODE_REMAP_RULES,
@@ -53,9 +51,6 @@ from .core_engine import (
     V251_NAVAL_AIR_WAR_MULT_NEW as V251_NAVAL_AIR_WAR_MULT_NEW,
     _patch_v230_naval_air_money_upkeep as _patch_v230_naval_air_money_upkeep,
     _verify_v230_naval_air_money_upkeep as _verify_v230_naval_air_money_upkeep,
-    V230_POSTWAR_FISCAL_DECISIONS as V230_POSTWAR_FISCAL_DECISIONS,
-    _patch_v230_postwar_fiscal_decisions as _patch_v230_postwar_fiscal_decisions,
-    _verify_v230_postwar_fiscal_decisions as _verify_v230_postwar_fiscal_decisions,
     V250_MONEY_TT_SPECS as V250_MONEY_TT_SPECS,
     V280_MONEY_TT_NUCLEAR_SPECS as V280_MONEY_TT_NUCLEAR_SPECS,
     _patch_v250_money_tooltip_navy_air as _patch_v250_money_tooltip_navy_air,
@@ -134,9 +129,6 @@ from .characters_loc import (
     V302_SWI_MARKER as V302_SWI_MARKER,
     _patch_v302_swi_presidents as _patch_v302_swi_presidents,
     _verify_v302_swi_presidents as _verify_v302_swi_presidents,
-    V303_LEADER_ROLE_SPECS as V303_LEADER_ROLE_SPECS,
-    _patch_v303_duplicate_country_leader_role_guards as _patch_v303_duplicate_country_leader_role_guards,
-    _verify_v303_duplicate_country_leader_role_guards as _verify_v303_duplicate_country_leader_role_guards,
 )
 from .germany_europe import (
     _patch_bormann_act2_available as _patch_bormann_act2_available,
@@ -163,8 +155,6 @@ from .east_asia import (
     V301_ETS_PATCH_MARKER as V301_ETS_PATCH_MARKER,
     _patch_v301_ets_khotan_scope as _patch_v301_ets_khotan_scope,
     _verify_v301_ets_khotan_scope as _verify_v301_ets_khotan_scope,
-    _patch_v302_men_assembly_date_guard as _patch_v302_men_assembly_date_guard,
-    _verify_v302_men_assembly_date_guard as _verify_v302_men_assembly_date_guard,
     V302_SARAWAK_CN_FILES as V302_SARAWAK_CN_FILES,
     _patch_v302_sarawak_cn_unification as _patch_v302_sarawak_cn_unification,
     _verify_v302_sarawak_cn_unification as _verify_v302_sarawak_cn_unification,
@@ -194,10 +184,6 @@ from .v320_overhaul import (
     apply_v320_overhaul_patches as apply_v320_overhaul_patches,
     verify_v320_overhaul_patches as verify_v320_overhaul_patches,
 )
-from .v401_fixes import (
-    apply_v401_fix_patches as apply_v401_fix_patches,
-    verify_v401_fix_patches as verify_v401_fix_patches,
-)
 from .puppet_unification import (
     apply_puppet_unification_patches as apply_puppet_unification_patches,
     verify_puppet_unification_patches as verify_puppet_unification_patches,
@@ -218,7 +204,6 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_state_modifiers_gfx(out_mod)
     total += _patch_dlc_entity_stubs(out_mod)
     total += _patch_characters_small_portraits(out_mod)
-    total += _patch_bonus_runtime_collisions(out_mod)
     total += _patch_chi_executive_yuan_title(out_mod)
     total += _patch_chief_executive_zh_loc(out_mod)
     total += _patch_bormann_act2_available(out_mod)
@@ -230,7 +215,6 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v221_eastasia_fixes(out_mod)
     total += _patch_v230_curated_subideologies(out_mod)
     total += _patch_v230_naval_air_money_upkeep(out_mod)
-    total += _patch_v230_postwar_fiscal_decisions(out_mod)
     total += _patch_v241_sov_antitank_oob(out_mod)
     total += _patch_v250_money_tooltip_navy_air(out_mod)
     total += _patch_v250_clamp_current_loans_sum(out_mod)
@@ -243,16 +227,13 @@ def apply_all_base_patches(out_mod: Path) -> int:
     total += _patch_v301_spy_collab_ai(out_mod)
     total += _patch_v302_swi_presidents(out_mod)
     total += _patch_v302_missing_mosin_wav(out_mod)
-    total += _patch_v302_men_assembly_date_guard(out_mod)
     total += _patch_v302_sarawak_cn_unification(out_mod)
     total += _patch_v302_ger_ss_heavy_armor_company(out_mod)
     total += _patch_v302_jap_hakko_ichiu_ai_weight(out_mod)
     total += _patch_v303_runtime_error_guards(out_mod)
-    total += _patch_v303_duplicate_country_leader_role_guards(out_mod)
     total += _patch_v304_live_runtime_and_portrait_fixes(out_mod)
     total += apply_v310_wave0_patches(out_mod)
     total += apply_v320_overhaul_patches(out_mod)
-    total += apply_v401_fix_patches(out_mod)
     total += apply_puppet_unification_patches(out_mod)
     return total
 
@@ -268,7 +249,6 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_state_modifiers_gfx(out_mod))
     errs.extend(_verify_dlc_entity_stubs(out_mod))
     errs.extend(_verify_characters_small_portraits(out_mod))
-    errs.extend(_verify_bonus_runtime_collisions(out_mod))
     errs.extend(_verify_chi_executive_yuan_title(out_mod))
     errs.extend(_verify_chief_executive_zh_loc(out_mod))
     errs.extend(_verify_bormann_act2_available(out_mod))
@@ -280,7 +260,6 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v221_eastasia_fixes(out_mod))
     errs.extend(_verify_v230_curated_subideologies(out_mod))
     errs.extend(_verify_v230_naval_air_money_upkeep(out_mod))
-    errs.extend(_verify_v230_postwar_fiscal_decisions(out_mod))
     errs.extend(_verify_v241_sov_antitank_oob(out_mod))
     errs.extend(_verify_v250_money_tooltip_navy_air(out_mod))
     errs.extend(_verify_v250_clamp_current_loans_sum(out_mod))
@@ -293,15 +272,12 @@ def verify_all_base_patches(out_mod: Path) -> list[str]:
     errs.extend(_verify_v301_spy_collab_ai(out_mod))
     errs.extend(_verify_v302_swi_presidents(out_mod))
     errs.extend(_verify_v302_missing_mosin_wav(out_mod))
-    errs.extend(_verify_v302_men_assembly_date_guard(out_mod))
     errs.extend(_verify_v302_sarawak_cn_unification(out_mod))
     errs.extend(_verify_v302_ger_ss_heavy_armor_company(out_mod))
     errs.extend(_verify_v302_jap_hakko_ichiu_ai_weight(out_mod))
     errs.extend(_verify_v303_runtime_error_guards(out_mod))
-    errs.extend(_verify_v303_duplicate_country_leader_role_guards(out_mod))
     errs.extend(_verify_v304_live_runtime_and_portrait_fixes(out_mod))
     errs.extend(verify_v310_wave0_patches(out_mod))
     errs.extend(verify_v320_overhaul_patches(out_mod))
-    errs.extend(verify_v401_fix_patches(out_mod))
     errs.extend(verify_puppet_unification_patches(out_mod))
     return errs

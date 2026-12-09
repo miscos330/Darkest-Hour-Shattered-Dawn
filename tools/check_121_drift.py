@@ -85,6 +85,24 @@ def main() -> int:
         req_tree = (ger_entry or {}).get("required_tree_id")
         if req_tree and not re.search(rf"\bid\s*=\s*{re.escape(req_tree)}\b", ger_txt):
             issues.append(f"GER_focus.txt missing required_tree_id '{req_tree}'")
+        # Full override_receipts.json SHA-256 verification across all tracked entries
+        if isinstance(entries, dict):
+            drifted_overrides: list[str] = []
+            for rel_k, meta in entries.items():
+                if not isinstance(meta, dict):
+                    continue
+                exp_sha = meta.get("current_sha256") or meta.get("sha256")
+                if not exp_sha:
+                    continue
+                fp_chk = MOD / rel_k
+                if not fp_chk.is_file():
+                    drifted_overrides.append(f"{rel_k}:missing")
+                else:
+                    act_sha = sha256_file(fp_chk)
+                    if act_sha != exp_sha:
+                        drifted_overrides.append(f"{rel_k}:{act_sha[:10]}!={exp_sha[:10]}")
+            if drifted_overrides:
+                issues.append(f"override_receipts.json sha256 drift on {len(drifted_overrides)} file(s): {drifted_overrides[:6]}")
 
     # 3. Defines check
     def_dir = MOD / "common/defines"

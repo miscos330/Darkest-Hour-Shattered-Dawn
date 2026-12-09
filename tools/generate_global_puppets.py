@@ -1063,11 +1063,20 @@ def emit_bespoke_decision(
 ) -> str:
     icon = "ger_reichskommissariats" if overlord in AXIS_OVERLORDS else "GFX_decision_generic_political_discourse"
     cd_flag = f"DHGE_v410_cd_{overlord}_{tag}"
+    if ai_mode == "never":
+        vis_ai_guard = "\t\t\tis_ai = no"
+    elif ai_mode == "granular":
+        vis_ai_guard = "\t\t\tOR = { is_ai = no has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = GRANULAR_BALKANIZE } }"
+    elif ai_mode == "historical":
+        vis_ai_guard = "\t\t\tOR = { is_ai = no NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } } }"
+    else:
+        vis_ai_guard = "\t\t\tOR = { is_ai = no AND = { NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } } NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = HISTORICAL_ONLY } } } }"
     lines = [
         f"\t{dec_id} = {{",
         f"\t\ticon = {icon}",
         f"\t\tallowed = {{ original_tag = {overlord} }}",
         f"\t\tvisible = {{",
+        vis_ai_guard,
         f"\t\t\tNOT = {{ has_country_flag = {cd_flag} }}",
         f"\t\t\tNOT = {{ country_exists = {tag} }}",
         f"\t\t\tNOT = {{ {cap} = {{ is_core_of = ROOT }} }}",
@@ -1753,7 +1762,7 @@ def main() -> int:
     )
 
     reg_obj = {
-        "version": "4.9.0",
+        "version": "4.9.1",
         "stats": {
             "total_static_tags": data["total_tags"],
             "real_static_tags": len(data["real_tags"]),

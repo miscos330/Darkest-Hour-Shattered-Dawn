@@ -101,7 +101,7 @@ NDefines.NAI.AIFC_TARGET_SUPPLY_HUB_BASE_SCORE = 35.0                    -- VAN:
 -- Larger, faster, decisively executed amphibious corps; rapid pivot away from failed ports.
 -- =========================================================
 NDefines.NNavy.BASE_NAVAL_INVASION_DIVISION_CAP = 10                     -- VAN: 4    | DH: 5 (5-div landings got crushed)
-NDefines.NNavy.NAVAL_INVASION_PLAN_CAP = 3                               -- VAN: 1    | DH: 4 (v2.2.1: curbs concurrent invasion_source retries)
+NDefines.NNavy.NAVAL_INVASION_PLAN_CAP = 2                               -- VAN: 1    | DH: 4 (v4.9.1: lowered 3 -> 2 to curb invasion_source rejects)
 NDefines.NNavy.NAVAL_INVASION_PREPARE_DAYS = 35                          -- VAN: 60   | Faster amphibious tempo
 NDefines.NAI.MIN_INVASION_PLAN_VALUE_TO_EXECUTE = 0.22                   -- VAN: 0.3  | DH: 0.1 (v2.4.1: raised 0.15 -> 0.22 to curb invalid-source retries)
 NDefines.NAI.MIN_INVASION_ORG_FACTOR_TO_EXECUTE = 0.38                   -- VAN: 0.4  | DH: 0.5
@@ -150,7 +150,7 @@ NDefines.NAI.LAND_COMBAT_CAS_PER_ENEMY_ARMY = 20                         -- Matc
 NDefines.NAI.LAND_COMBAT_ANTI_LOGISTICS_PER_ENEMY_ARMY = 0.0             -- Matches DH 0 (prevents strategic_air_enable)
 NDefines.NAI.LAND_DEFENSE_AIR_SUPERIORITY_IMPORTANCE = 1.2               -- VAN: 1.5   | DH: 0.8
 NDefines.NAI.NUM_HOURS_SINCE_LAST_COMBAT_TO_SUPPORT_UNITS_VIA_AIR = 72   -- VAN: 72    | DH: 24 (00_defines.lua L2970; fixes 24h expiry race causing strategic_air_enable rejects)
-NDefines.NAI.MAX_AIR_REGIONS_TO_CARE_ABOUT = 8                           -- VAN: 6     | DH: 10 (00_defines.lua L3014; trims distant stale air-region churn & CPU)
+NDefines.NAI.MAX_AIR_REGIONS_TO_CARE_ABOUT = 6                           -- VAN: 6     | DH: 10 (v4.9.1: lowered 8 -> 6 matching VAN; curbs strategic_air_enable rejects & CPU)
 NDefines.NAI.STR_BOMB_MIN_EXCORT_PLANES = 800                            -- Matches DH 800
 NDefines.NAI.MAX_SCREEN_TASKFORCES_FOR_CONVOY_DEFENSE_MAX = 0.40         -- Matches DH 0.40 (curbs naval_mission_move & merge_navies)
 

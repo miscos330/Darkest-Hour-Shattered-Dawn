@@ -993,49 +993,6 @@ def _verify_v301_ets_khotan_scope(out_mod: Path) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# Patch 46 (v3.0.2): common/decisions/MEN_decisions.txt — delay MEN_ASSEMBLY to 1939.8.31
-# ---------------------------------------------------------------------------
-def _patch_v302_men_assembly_date_guard(out_mod: Path) -> int:
-    fp = out_mod / "common/decisions/MEN_decisions.txt"
-    if not fp.is_file():
-        return 0
-    text, has_bom, nl = _read_text_meta(fp)
-    old = "\t\t\tmodifier = {\n\t\t\t\tfactor = 0\n\t\t\t\tdate < 1936.6.6\n\t\t\t}"
-    new = "\t\t\tmodifier = {\n\t\t\t\tfactor = 0\n\t\t\t\tdate < 1939.8.31\n\t\t\t}"
-    new_text = _patch_named_block(
-        text,
-        r"^\tMEN_Second_Assembly_Of_The_Mongols\s*=\s*\{",
-        lambda blk: blk.replace(old, new, 1) if old in blk else blk,
-    )
-    if new_text == text and not has_bom:
-        return 0
-    assert _check_braces_balanced(new_text), "[Patch 46] MEN_decisions.txt brace balance failed"
-    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
-    return 1
-
-
-def _verify_v302_men_assembly_date_guard(out_mod: Path) -> list[str]:
-    errs: list[str] = []
-    fp = out_mod / "common/decisions/MEN_decisions.txt"
-    if not fp.is_file():
-        return errs
-    text, has_bom, _ = _read_text_meta(fp)
-    if has_bom:
-        errs.append("[Patch 46] common/decisions/MEN_decisions.txt must not have UTF-8 BOM")
-    if not _check_braces_balanced(text):
-        errs.append("[Patch 46] common/decisions/MEN_decisions.txt has unbalanced braces")
-        return errs
-    nc = _strip_comments(text)
-    m = re.search(r"(?m)^\tMEN_Second_Assembly_Of_The_Mongols\s*=\s*\{", nc)
-    if m:
-        end = _find_matching_brace(nc, nc.index("{", m.start()))
-        blk = nc[m.start() : end + 1] if end > 0 else ""
-        if "date < 1936.6.6" in blk or "date < 1939.8.31" not in blk:
-            errs.append("[Patch 46] MEN_Second_Assembly_Of_The_Mongols missing date < 1939.8.31 guard")
-    return errs
-
-
-# ---------------------------------------------------------------------------
 # Patch 47 (v3.0.2): Unify Sarawak CN name (沙捞越 -> 砂拉越) preserving UTF-8 BOM & LF
 # ---------------------------------------------------------------------------
 V302_SARAWAK_CN_FILES: tuple[str, ...] = (

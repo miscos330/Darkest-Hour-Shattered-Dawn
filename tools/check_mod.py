@@ -1321,6 +1321,59 @@ def resolve_abs_x(fid: str, pos_map: dict[str, tuple[int, str | None]]) -> int |
     return total
 
 
+_TD05_SUBIDEOLOGY_DDS = frozenset({
+    "a_colonial_technocracy.dds",
+    "a_guided_democracy.dds",
+    "a_integralism_auth.dds",
+    "a_kemalist_etatism.dds",
+    "a_military_junta.dds",
+    "a_nasserism.dds",
+    "a_oligarchic_republic.dds",
+    "a_paternal_autocracy.dds",
+    "a_peronism.dds",
+    "a_salazarism.dds",
+    "a_sanationism.dds",
+    "c_bukharinism.dds",
+    "c_eurocommunism.dds",
+    "c_guevarism.dds",
+    "c_hoxhaism.dds",
+    "c_khrushchevism.dds",
+    "c_left_communism.dds",
+    "c_leninism_orthodox.dds",
+    "c_titoism.dds",
+    "d_agrarian_democracy.dds",
+    "d_christian_democracy.dds",
+    "d_constitutional_monarchism.dds",
+    "d_gaullism.dds",
+    "d_market_liberalism.dds",
+    "d_new_deal_liberalism.dds",
+    "d_nordic_social_democracy.dds",
+    "d_one_nation_conservatism.dds",
+    "d_progressive_democracy.dds",
+    "d_radical_republicanism.dds",
+    "d_welfare_liberalism.dds",
+    "f_austro_fascism.dds",
+    "f_corporatist_fascism.dds",
+    "f_esoteric_militarism.dds",
+    "f_integral_nationalism.dds",
+    "f_national_bolshevism.dds",
+    "f_national_syndicalism.dds",
+    "f_neo_imperial_militarism.dds",
+    "f_showa_statism.dds",
+    "f_ultranationalism.dds",
+    "f_ustashism.dds",
+    "s_agrarian_socialism.dds",
+    "s_anarcho_syndicalism.dds",
+    "s_baathism_left.dds",
+    "s_council_communism.dds",
+    "s_fabianism.dds",
+    "s_guild_socialism.dds",
+    "s_popular_frontism.dds",
+    "s_posadism.dds",
+    "s_reformist_socialism.dds",
+})
+
+
 def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) -> bool:
     """Identify previously merged DHGE overlay files inside release_standalone/ShatteredDawn."""
     fname = rel_l.rsplit("/", 1)[-1]
@@ -1361,6 +1414,8 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
         if any(stem.startswith(f"{t}_") for t in overlay_tags_lower):
             return True
     elif rel_l.startswith("gfx/interface/dhge_redux/dhge_d_") and fname.endswith(".png"):
+        return True
+    elif rel_l.startswith("gfx/interface/ideologies/") and fname in _TD05_SUBIDEOLOGY_DDS:
         return True
     elif rel_l.startswith("gfx/interface/ideas/cabinet/") and fname.endswith(".png"):
         for gfx_name in ("DHGE_v430_batch_d_cabinet.gfx", "DHGE_batch_d2_cabinet.gfx"):
@@ -5291,21 +5346,112 @@ def check_focus_coord_collision_guard(mod_dir: Path) -> list[str]:
     return errors
 
 
+_SUBSTANTIVE_REWARD_KEYS = frozenset(
+    {
+        "country_event",
+        "news_event",
+        "state_event",
+        "unit_leader_event",
+        "add_ideas",
+        "add_timed_idea",
+        "swap_ideas",
+        "remove_ideas",
+        "add_dynamic_modifier",
+        "remove_dynamic_modifier",
+        "add_power_balance_value",
+        "set_power_balance",
+        "remove_power_balance",
+        "declare_war_on",
+        "create_wargoal",
+        "activate_mission",
+        "unlock_decision_tooltip",
+        "unlock_decision_category_tooltip",
+        "set_country_flag",
+        "set_global_flag",
+        "clr_country_flag",
+        "clr_global_flag",
+        "set_variable",
+        "add_to_variable",
+        "subtract_from_variable",
+        "add_research_slot",
+        "puppet",
+        "annex_country",
+        "transfer_state",
+        "add_state_core",
+        "create_faction",
+        "add_to_faction",
+        "diplomatic_relation",
+        "add_opinion_modifier",
+        "create_unit",
+        "load_oob",
+        "add_equipment_to_stockpile",
+        "create_equipment_variant",
+        "start_border_war",
+        "start_civil_war",
+        "set_politics",
+        "retire_character",
+        "recruit_character",
+        "promote_character",
+        "add_corps_commander_role",
+        "add_field_marshal_role",
+        "add_advisor_role",
+        "add_scientist_role",
+        "add_country_leader_role",
+        "custom_effect_tooltip",
+        "effect_tooltip",
+        "give_guarantee",
+        "give_military_access",
+        "send_equipment",
+        "set_autonomy",
+        "release_puppet",
+        "release",
+        "white_peace",
+        "mark_focus_tree_layout_dirty",
+    }
+)
+
+
+def _reward_has_substantive_effect(nodes: list[Node]) -> bool:
+    """Return True if a focus reward AST subtree contains any real narrative/systemic/gameplay effect."""
+    for rc in nodes:
+        k = (rc.key or "").strip()
+        if k in _SUBSTANTIVE_REWARD_KEYS:
+            return True
+        if (k.endswith("_effect") or k.startswith("DHGE_")) and not isinstance(rc.value, list):
+            return True
+        if isinstance(rc.value, list) and _reward_has_substantive_effect(children_of(rc)):
+            return True
+    return False
+
+
 def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
-    """[focus-density-budget-guard] Reject empty completion_reward everywhere and enforce stat_only/cost/y_max budgets on v4.5.0+ focus files."""
+    """[focus-density-budget-guard] Reject empty rewards everywhere (incl. joint_focus), enforce strict AST pureNum <= 0.15 on v5.0+/new trees, and enforce monotonic legacy freeze."""
     nf_dir = mod_dir / "common" / "national_focus"
     if not nf_dir.is_dir():
         return []
+    freeze_fp = mod_dir.parent / "baseline" / "focus_density_freeze.json"
+    frozen_map: dict[str, dict] = {}
+    if freeze_fp.is_file():
+        try:
+            fdata = json.loads(freeze_fp.read_text(encoding="utf-8"))
+            if isinstance(fdata, dict) and isinstance(fdata.get("files"), dict):
+                frozen_map = fdata["files"]
+        except Exception:
+            frozen_map = {}
+
     errors: list[str] = []
     for fp in sorted(nf_dir.glob("*.txt")):
+        if fp.name == "DHGE_titlebar_styles.txt":
+            continue
         rel = rel_posix(fp, mod_dir)
-        is_new_tree = fp.name.lower().startswith(_V450_PLUS_FOCUS_PREFIXES)
+        is_legacy_frozen = fp.name in frozen_map
+        is_new_strict = not is_legacy_frozen
         nodes = parse_file(fp)
         tree_focuses: list[Node] = []
         for top in nodes:
             if top.key == "focus_tree":
                 tree_focuses.extend(ch for ch in children_of(top) if ch.key == "focus")
-            elif top.key == "shared_focus":
+            elif top.key in ("shared_focus", "joint_focus"):
                 tree_focuses.append(top)
         stat_only_count = 0
         cost60_count = 0
@@ -5315,6 +5461,7 @@ def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
             cost_val: float | None = None
             y_val: int | None = None
             has_rel_pos = False
+            reward_blocks: list[Node] = []
             for fc in children_of(fn):
                 if fc.key == "id":
                     fid = strip_quotes(str(fc.value or ""))
@@ -5330,36 +5477,42 @@ def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
                         pass
                 elif fc.key == "relative_position_id":
                     has_rel_pos = True
-                elif fc.key == "completion_reward":
+                elif fc.key in ("completion_reward", "completion_reward_joint_originator", "completion_reward_joint_member"):
+                    reward_blocks.append(fc)
                     r_children = children_of(fc)
                     if isinstance(fc.value, list) and len(r_children) == 0:
                         errors.append(
-                            f"[focus-density-budget-guard] {rel}:{fn.line}: focus '{fid}' has empty completion_reward"
+                            f"[focus-density-budget-guard] {rel}:{fn.line}: focus '{fid}' has empty {fc.key}"
                         )
-                    elif is_new_tree and r_children and all(
-                        rc.key in _STAT_ONLY_REWARD_KEYS and not isinstance(rc.value, list)
-                        for rc in r_children
-                    ):
-                        stat_only_count += 1
-            if is_new_tree:
+            non_empty_rewards = [children_of(rb) for rb in reward_blocks if children_of(rb)]
+            if non_empty_rewards and not any(_reward_has_substantive_effect(rc) for rc in non_empty_rewards):
+                stat_only_count += 1
+            if is_new_strict:
                 if cost_val is not None and cost_val >= 60.0:
                     cost60_count += 1
                 if not has_rel_pos and y_val is not None:
                     max_open_y = max(max_open_y, y_val)
-        if is_new_tree and len(tree_focuses) >= 5:
-            total = len(tree_focuses)
-            if (stat_only_count / total) > 0.35:
-                errors.append(
-                    f"[focus-density-budget-guard] {rel}: stat_only ratio {stat_only_count}/{total} exceeds 0.35"
-                )
-            if (cost60_count / total) > 0.05:
-                errors.append(
-                    f"[focus-density-budget-guard] {rel}: cost>=60 ratio {cost60_count}/{total} exceeds 0.05"
-                )
-            if max_open_y > 20:
-                errors.append(
-                    f"[focus-density-budget-guard] {rel}: root open y_max={max_open_y} exceeds 20"
-                )
+        total = len(tree_focuses)
+        if total >= 5:
+            if is_legacy_frozen:
+                max_allowed = int(frozen_map[fp.name].get("max_stat_only", total))
+                if stat_only_count > max_allowed:
+                    errors.append(
+                        f"[focus-density-budget-guard] {rel}: legacy frozen stat_only count regressed {stat_only_count}/{total} > frozen ceiling {max_allowed}"
+                    )
+            else:
+                if (stat_only_count / total) > 0.15:
+                    errors.append(
+                        f"[focus-density-budget-guard] {rel}: stat_only ratio {stat_only_count}/{total} ({stat_only_count / total:.1%}) exceeds 0.15 (target <= 0.10)"
+                    )
+                if (cost60_count / total) > 0.05:
+                    errors.append(
+                        f"[focus-density-budget-guard] {rel}: cost>=60 ratio {cost60_count}/{total} exceeds 0.05"
+                    )
+                if max_open_y > 20:
+                    errors.append(
+                        f"[focus-density-budget-guard] {rel}: root open y_max={max_open_y} exceeds 20"
+                    )
     return errors
 
 

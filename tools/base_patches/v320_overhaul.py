@@ -42,29 +42,6 @@ _DEP_REM_NEW = (
 )
 
 
-def _patch_v320_pol_cabinet_ministers(out_mod: Path) -> int:
-    fp = out_mod / "history/countries/POL - Poland.txt"
-    if not fp.is_file():
-        return 0
-    text, _, nl = _read_text_meta(fp)
-    adds = [f"recruit_character = {c}" for c in _POL_MINISTERS if f"recruit_character = {c}" not in text]
-    if not adds:
-        return 0
-    new_text = text.rstrip() + "\n\n# [Shattered Dawn v3.2.0] Cabinet 2.0 Historical Ministers\n" + "\n".join(adds) + "\n"
-    assert _check_braces_balanced(new_text), "[Patch 79] POL - Poland.txt unbalanced braces"
-    _write_text_meta(fp, new_text, force_bom=False, nl=nl)
-    return 1
-
-
-def _verify_v320_pol_cabinet_ministers(out_mod: Path) -> list[str]:
-    fp = out_mod / "history/countries/POL - Poland.txt"
-    if not fp.is_file():
-        return []
-    text, _, _ = _read_text_meta(fp)
-    missing = [c for c in _POL_MINISTERS if f"recruit_character = {c}" not in text]
-    return [f"[Patch 79] POL - Poland.txt missing {missing}"] if missing else []
-
-
 def _patch_v320_wave1_deputy_layout_dirty(out_mod: Path) -> int:
     changed = 0
     for tag in ("FRA", "ENG", "JAP", "USA"):
@@ -95,13 +72,11 @@ def _verify_v320_wave1_deputy_layout_dirty(out_mod: Path) -> list[str]:
 
 def apply_v320_overhaul_patches(out_mod: Path) -> int:
     total = 0
-    total += _patch_v320_pol_cabinet_ministers(out_mod)
     total += _patch_v320_wave1_deputy_layout_dirty(out_mod)
     return total
 
 
 def verify_v320_overhaul_patches(out_mod: Path) -> list[str]:
     errs: list[str] = []
-    errs.extend(_verify_v320_pol_cabinet_ministers(out_mod))
     errs.extend(_verify_v320_wave1_deputy_layout_dirty(out_mod))
     return errs

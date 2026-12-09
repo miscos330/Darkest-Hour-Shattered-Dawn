@@ -35,7 +35,7 @@ OUT_ROOT = ROOT / "release_standalone"
 OUT_MOD = OUT_ROOT / "ShatteredDawn"
 OUT_DOTMOD = OUT_ROOT / "dhge_standalone.mod"
 
-VERSION = "4.9.0"
+VERSION = "4.9.1"
 MOD_NAME = "Darkest Hour: Shattered Dawn"
 SUPPORTED_VERSION = "1.20.*"
 
@@ -87,7 +87,7 @@ def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
         for fp in ev_dir.rglob("*.txt"):
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             stats["events"] += len(
-                re.findall(r"^\s*(?:country_event|news_event|state_event|unit_leader_event)\s*=\s*\{", txt, re.M)
+                re.findall(r"^(?:country_event|news_event|state_event|unit_leader_event)\s*=\s*\{", txt, re.M)
             )
 
     dec_dir = mod_dir / "common" / "decisions"
@@ -122,7 +122,7 @@ def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
 
     icon_dir = mod_dir / "gfx" / "interface" / "ideas"
     if icon_dir.is_dir():
-        stats["idea_icons"] = len(list(icon_dir.glob("*.png"))) + len(list(icon_dir.glob("*.dds")))
+        stats["idea_icons"] = len(list(icon_dir.rglob("*.png"))) + len(list(icon_dir.rglob("*.dds")))
 
     loc_key_re = re.compile(r'^\s*[A-Za-z0-9_.\-]+\s*:\d*\s*"', re.M)
     for lang, stat_key in (("english", "loc_en"), ("simp_chinese", "loc_cn")):
@@ -429,6 +429,8 @@ def build_standalone(
     desc_text = render_standalone_descriptor(replace_paths, version=version, local_path=None)
     (out_mod / "descriptor.mod").write_text(desc_text, encoding="utf-8", newline="\n")
     (out_mod / "CREDITS_AND_ATTRIBUTION.md").write_text(credits_text.strip() + "\n", encoding="utf-8", newline="\n")
+    if out_mod.resolve() == OUT_MOD.resolve():
+        (ROOT / "CREDITS_AND_ATTRIBUTION.md").write_text(credits_text.strip() + "\n", encoding="utf-8", newline="\n")
 
     out_dotmod.parent.mkdir(parents=True, exist_ok=True)
     dotmod_text = render_standalone_descriptor(
@@ -560,6 +562,18 @@ def verify_standalone(
 
     errors.extend(dh_base_patch_specs.verify_all_base_patches(out_mod))
 
+    if total_files is None or total_bytes is None:
+        all_fs = [p for p in out_mod.rglob("*") if p.is_file()]
+        total_files = len(all_fs)
+        total_bytes = sum(p.stat().st_size for p in all_fs)
+
+    # Steam Workshop 1.99 GB (1,990 MB) soft ceiling budget guard
+    total_mb = total_bytes / 1_000_000.0
+    if total_mb > 1980.0:
+        errors.append(f"Standalone package size {total_mb:.2f} MB exceeds 1,980.00 MB hard budget cap (1.99 GB soft ceiling)")
+    elif total_mb > 1920.0:
+        print(f"[STANDALONE VERIFY] WARN: package size {total_mb:.2f} MB > 1,920.00 MB soft warning threshold (headroom {1990.0 - total_mb:.2f} MB)")
+
     if errors:
         print("[STANDALONE VERIFY] FAIL:")
         for e in errors[:30]:
@@ -567,14 +581,8 @@ def verify_standalone(
         return 1
 
     if not write_receipt:
-        print(f"[STANDALONE VERIFY] PASS (version={version}, overlay_sha256_checked={mod_checked}, replace_paths={len(replace_paths)}, dependencies=0)")
+        print(f"[STANDALONE VERIFY] PASS (version={version}, overlay_sha256_checked={mod_checked}, replace_paths={len(replace_paths)}, size={total_mb:.2f} MB, headroom={1990.0 - total_mb:+.2f} MB, dependencies=0)")
         return 0
-
-    # Write standalone packaging receipt
-    if total_files is None or total_bytes is None:
-        all_fs = [p for p in out_mod.rglob("*") if p.is_file()]
-        total_files = len(all_fs)
-        total_bytes = sum(p.stat().st_size for p in all_fs)
 
     key_files = [
         ("descriptor.mod", out_mod / "descriptor.mod"),

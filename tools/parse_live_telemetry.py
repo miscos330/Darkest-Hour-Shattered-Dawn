@@ -20,7 +20,7 @@ _SCRIPT_DIR = Path(__file__).resolve().parent
 _DEFAULT_MILESTONES_PATH = _SCRIPT_DIR / "historical_milestones.json"
 
 _LOG_PREFIX_RE = re.compile(r"^\[(\d{2}:\d{2}:\d{2})\]\[([^\]]+)\]:\s*(.*)$")
-_GAME_DATE_RE = re.compile(r"^(\d{4})[.\-](\d{2})[.\-](\d{2})(?:\.\d{2})?$")
+_GAME_DATE_RE = re.compile(r"^(\d{4})[.\-](\d{2})[.\-](\d{2})(?:\.(\d{2}))?$")
 _KV_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)")
 _ANNUAL_TAG_RE = re.compile(r"\b([A-Z][A-Z0-9]{2})\s+divs=")
 _AI_INVALID_CMD_RE = re.compile(r"AI tried to post an invalid command:\s*([A-Za-z0-9_.\-]+)", re.I)
@@ -77,6 +77,21 @@ _V302_TELEMETRY_PREFIXES: tuple[str, ...] = (
     "DHGE_SPACE_RACE",
     "DHGE_CW_ECON",
     "DHGE_GER_OVERHAUL",
+    "DHGE_CN_RESISTANCE",
+    "DHGE_NAJ_WARTIME_UPRISING",
+    "DHGE_PRC_GUERRILLA_UNDERGROUND",
+    "DHGE_BUTTERFLY_ACTIVE",
+    "DHGE_LIBERATED_TAG_CLEANED",
+    "DHGE_ITA_COLONY_RESTORED",
+    "DHGE_AOI_EAST_AFRICA_RESTORED",
+    "DHGE_TELEMETRY_MED",
+    "DHGE_TELEMETRY_VICHY_ARMY",
+    "DHGE_CW2_CRISIS",
+    "DHGE_UNSC_RES",
+    "DHGE_PX_SETTLE",
+    "DHGE_CW2_JOINT_FOCUS",
+    "DHGE_CW2_TRACK_INIT",
+    "DHGE_DESIGNER_INIT",
 )
 
 
@@ -112,6 +127,18 @@ def _parse_game_date(text: str) -> dt.date | None:
         return None
     try:
         return dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
+
+
+def _parse_game_datetime_hours(text: str) -> tuple[dt.date, int] | None:
+    m = _GAME_DATE_RE.match(text.strip())
+    if not m:
+        return None
+    try:
+        d = dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        h = int(m.group(4)) if m.group(4) is not None else 0
+        return d, max(0, min(23, h))
     except ValueError:
         return None
 
@@ -452,6 +479,9 @@ def parse_dual_track_speed(run_dir: Path, game_log_path: Path | None) -> dict:
         samples: list[tuple[int, dt.date]] = []
         day_offset = 0
         prev_sec: int | None = None
+        samples: list[tuple[int, dt.date, int]] = []
+        day_offset = 0
+        prev_sec: int | None = None
         for ln in game_log_path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
             m = _LOG_PREFIX_RE.match(ln)
             if not m:
@@ -462,45 +492,67 @@ def parse_dual_track_speed(run_dir: Path, game_log_path: Path | None) -> dict:
             st = strip_log_prefixes(ln)
             if st is None:
                 continue
-            gdate = _parse_game_date(st[0])
-            if gdate is None:
+            gdt = _parse_game_datetime_hours(st[0])
+            if gdt is None:
                 continue
             if prev_sec is not None and hms < prev_sec - 60:
                 day_offset += 86400
             prev_sec = hms
-            samples.append((day_offset + hms, gdate))
+            samples.append((day_offset + hms, gdt[0], gdt[1]))
         if len(samples) >= 2:
             active_sec = 0.0
-            active_days = 0
+            active_hours = 0.0
             year_sec: dict[int, float] = defaultdict(float)
-            year_days: dict[int, int] = defaultdict(int)
-            for (t0, d0), (t1, d1) in zip(samples, samples[1:]):
+            year_hours: dict[int, float] = defaultdict(float)
+            month_spikes: list[float] = []
+            for (t0, d0, h0), (t1, d1, h1) in zip(samples, samples[1:]):
                 dt_s = t1 - t0
-                dd = (d1 - d0).days
-                if dt_s < 0 or dt_s > 20 or dd <= 0:
+                dh = (d1 - d0).days * 24 + (h1 - h0)
+                if dt_s < 0 or dh < 0:
+                    continue
+                # Skip real human pauses (>120s or >60s with <=2h progress) while preserving intra-day ticks (dd==0) and 4-55s month-start spikes
+                if dt_s > 120 or (dt_s > 60 and dh <= 2):
+                    continue
+                if dh == 0 and dt_s == 0:
                     continue
                 active_sec += dt_s
-                active_days += dd
+                active_hours += dh
                 year_sec[d0.year] += dt_s
-                year_days[d0.year] += dd
+                year_hours[d0.year] += dh
+                if d1.day == 1 and h1 <= 2 and dt_s >= 4.0:
+                    month_spikes.append(float(dt_s))
+            active_days = active_hours / 24.0
             if active_sec > 0 and active_days > 0:
                 dpm = round(active_days / (active_sec / 60.0), 2)
-                yearly = [
+                yearly = []
+                for yr in sorted(year_sec):
+                    ys = year_sec[yr]
+                    yd = year_hours[yr] / 24.0
+                    if ys > 0 and yd > 0:
+                        yearly.append(
+                            {
+                                "year": yr,
+                                "days": round(yd, 2),
+                                "minutes": round(ys / 60.0, 2),
+                                "avg_ms_per_day": round((ys * 1000.0) / yd, 2),
+                                "d_per_min": round(yd / (ys / 60.0), 2),
+                            }
+                        )
+                spike_summary = (
                     {
-                        "year": yr,
-                        "days": float(year_days[yr]),
-                        "minutes": round(year_sec[yr] / 60.0, 2),
-                        "d_per_min": round(year_days[yr] / (year_sec[yr] / 60.0), 2) if year_sec[yr] > 0 else 0.0,
+                        "count_ge4s": len(month_spikes),
+                        "avg_s": round(sum(month_spikes) / len(month_spikes), 2),
+                        "max_s": round(max(month_spikes), 2),
                     }
-                    for yr in sorted(year_sec)
-                    if year_sec[yr] > 0
-                ]
+                    if month_spikes
+                    else None
+                )
                 return {
-                    "track": "game.log(filtered_dt<=20s)",
+                    "track": "game.log(hourly_all_ticks)",
                     "samples": len(samples),
                     "avg_ms_per_day": round((active_sec * 1000.0) / active_days, 2),
                     "d_per_min": dpm,
-                    "month_start_spike": None,
+                    "month_start_spike": spike_summary,
                     "yearly": yearly,
                 }
 
@@ -524,7 +576,7 @@ def _load_error_classifier():
     return check_error_log_regression
 
 
-def compute_scorecard(run_dir: Path, milestones_path: Path | None = None) -> dict:
+def compute_scorecard(run_dir: Path, milestones_path: Path | None = None, profile: str = "default") -> dict:
     """Compute Telemetry 2.0 0-100 scorecard against tools/historical_milestones.json."""
     mpath = milestones_path or _DEFAULT_MILESTONES_PATH
     spec = json.loads(mpath.read_text(encoding="utf-8"))
@@ -549,6 +601,8 @@ def compute_scorecard(run_dir: Path, milestones_path: Path | None = None) -> dic
     annual = glog.get("annual", [])
     se_cnt = len(glog.get("super_events", []))
     total_ai_cmd = sum(rt_err.get("ai_commands", {}).values())
+    v302_markers = glog.get("v302_markers", Counter())
+    yearly_by_yr = {int(r["year"]): r for r in speed.get("yearly", []) if "year" in r}
 
     cap_by_loser: dict[str, list[dict]] = defaultdict(list)
     for c in caps:
@@ -561,10 +615,15 @@ def compute_scorecard(run_dir: Path, milestones_path: Path | None = None) -> dic
         except (TypeError, ValueError):
             pass
 
+    if profile and profile != "default" and isinstance(spec.get("profiles"), dict) and profile in spec["profiles"]:
+        ms_list = spec["profiles"][profile]
+    else:
+        ms_list = spec.get("milestones", [])
+
     results: list[dict] = []
     total_earned = 0
     total_possible = 0
-    for ms in spec.get("milestones", []):
+    for ms in ms_list:
         pts_max = int(ms["points"])
         total_possible += pts_max
         mtype = ms["type"]
@@ -748,6 +807,44 @@ def compute_scorecard(run_dir: Path, milestones_path: Path | None = None) -> dic
                 detail = f"{dpm:.2f} d/min ({speed['track']})"
             else:
                 detail = f"{dpm:.2f} d/min < {ms.get('partial_d_per_min', ms['target_d_per_min'])}"
+        elif mtype == "marker_count_min":
+            prefixes = ms.get("prefixes") or ([ms["prefix"]] if "prefix" in ms else [])
+            mc = int(ms.get("min_count", 1))
+            hits_cnt = sum(int(v302_markers.get(p, 0)) for p in prefixes)
+            if hits_cnt >= mc:
+                earned = pts_max
+                status = "PASS"
+            elif last_iso and ms.get("window_end") and last_iso < str(ms["window_end"]):
+                status = "NOT_REACHED"
+            detail = f"{'+'.join(prefixes)}={hits_cnt} (min {mc})"
+        elif mtype == "yearly_speed_max_ms":
+            yr_checks = ms.get("years", [])
+            sub_earned = 0
+            parts = []
+            reached_any = False
+            for yc in yr_checks:
+                yr = int(yc["year"])
+                max_ms = float(yc["max_ms_per_day"])
+                sub_pts = int(yc["points"])
+                row = yearly_by_yr.get(yr)
+                if row and row.get("avg_ms_per_day") is not None:
+                    reached_any = True
+                    actual_ms = float(row["avg_ms_per_day"])
+                    if actual_ms <= max_ms:
+                        sub_earned += sub_pts
+                        parts.append(f"{yr}:{actual_ms:.0f}ms OK")
+                    else:
+                        parts.append(f"{yr}:{actual_ms:.0f}ms>{max_ms:.0f}")
+                else:
+                    parts.append(f"{yr}:N/A")
+            earned = min(pts_max, sub_earned)
+            if not reached_any:
+                status = "NOT_REACHED"
+            elif earned >= pts_max:
+                status = "PASS"
+            elif earned > 0:
+                status = "PARTIAL"
+            detail = ", ".join(parts)
 
         # Consistent NOT_REACHED verdict for unmet windowed milestones when run stopped before window_end
         if (
@@ -1001,6 +1098,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=None, help="Optional file path to write output")
     parser.add_argument("--scorecard", action="store_true", help="Compute 0-100 P0-P2 historical & stability scorecard")
     parser.add_argument("--milestones", type=Path, default=None, help="Override path to historical_milestones.json")
+    parser.add_argument("--profile", type=str, default="default", help="Scorecard milestone profile (default | act2_coldwar_1945_1968)")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
     args = parser.parse_args(argv)
 
@@ -1009,11 +1107,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.scorecard:
-        sc = compute_scorecard(args.run_dir, milestones_path=args.milestones)
+        sc = compute_scorecard(args.run_dir, milestones_path=args.milestones, profile=args.profile)
         rendered = json.dumps(sc, indent=2, ensure_ascii=False) if args.as_json else render_scorecard_markdown(sc)
     else:
         if args.as_json:
-            sc = compute_scorecard(args.run_dir, milestones_path=args.milestones)
+            sc = compute_scorecard(args.run_dir, milestones_path=args.milestones, profile=args.profile)
             rendered = json.dumps(sc, indent=2, ensure_ascii=False)
         else:
             rendered = render_markdown(args.run_dir, top_n=max(1, args.top))
