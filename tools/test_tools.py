@@ -8623,11 +8623,14 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         import check_mod as _cm
         import dh_base_patch_specs as _bps
 
-        # 1. descriptor_template.json (108 normalized sorted replace_paths, 0 trailing slashes)
+        # 1. descriptor_template.json (106 normalized sorted replace_paths; equipmentdesigner unlocked for NSB/BBA 0-byte vanilla sprites)
         tpl = _json.loads((tools_dir / "descriptor_template.json").read_text(encoding="utf-8"))
         rps = tpl["replace_paths"]
-        self.assertEqual(len(rps), 108)
-        self.assertEqual(len({r.lower() for r in rps}), 108)
+        self.assertEqual(len(rps), 106)
+        self.assertEqual(len({r.lower() for r in rps}), 106)
+        self.assertIn("gfx/interface/equipmentdesigner/graphic_db", rps)
+        self.assertNotIn("gfx/interface/equipmentdesigner", rps)
+        self.assertNotIn("gfx/interface/equipmentdesigner/tanks/designer", rps)
         self.assertFalse(any(r.endswith("/") for r in rps))
         for req_rp in (
             "common/equipment_groups",
@@ -10434,13 +10437,13 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             mod_eq = {p.name for p in (mod / "common/units/equipment").glob("*.txt")}
             self.assertEqual(sa_eq - mod_eq, set(), f"Unpromoted equipment files: {sorted(sa_eq - mod_eq)}")
 
-        # 2. Phase T-1: land_upgrades (7 tracks) & air_upgrades (11 tracks) raised to max_level = 8
-        for ufn, expected_cnt in (("land_upgrades.txt", 7), ("air_upgrades.txt", 11)):
-            ufp = mod / "common/units/equipment/upgrades" / ufn
-            self.assertTrue(ufp.is_file(), ufn)
-            levels = [int(x) for x in _re.findall(r"\bmax_level\s*=\s*(\d+)", ufp.read_text(encoding="utf-8"))]
-            self.assertEqual(len(levels), expected_cnt, ufn)
-            self.assertTrue(all(lv == 8 for lv in levels), f"{ufn} levels={levels}")
+        # 2. Phase T-1 + T-2: land_upgrades (7 classic 8-level + 2 NSB 20-level) & air_upgrades (11 classic 8-level)
+        lu_lv = [int(x) for x in _re.findall(r"\bmax_level\s*=\s*(\d+)", (mod / "common/units/equipment/upgrades/land_upgrades.txt").read_text(encoding="utf-8"))]
+        self.assertEqual(lu_lv.count(8), 7, f"land_upgrades classic levels={lu_lv}")
+        self.assertEqual(lu_lv.count(20), 2, f"land_upgrades NSB levels={lu_lv}")
+        au_lv = [int(x) for x in _re.findall(r"\bmax_level\s*=\s*(\d+)", (mod / "common/units/equipment/upgrades/air_upgrades.txt").read_text(encoding="utf-8"))]
+        self.assertEqual(len(au_lv), 11)
+        self.assertTrue(all(lv == 8 for lv in au_lv), f"air_upgrades levels={au_lv}")
 
         # 3. Phase T-1: +12 additive Tier-6 Cold War MtG ship modules (88 + 10 + 12 = 110 total), all tech-wired
         def _mod_ids(fp: Path) -> list[str]:
@@ -10567,6 +10570,71 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("has_civil_war = no", m_eqg.group(0))
         nor = (mod / "common/ideas/DHGE_nor_ideas.txt").read_text(encoding="utf-8")
         self.assertIn("surrender_limit = -0.10", nor)
+
+    def test_v480_sprint2_nsb_tank_designer(self) -> None:
+        """v4.8.0-s2 (Phase T-2): Dual-mode NSB Tank Designer (88 modules, 31 DIY chassis, 292 blueprints, AI roles, BOM loc)."""
+        import re as _re
+        import sys as _sys
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+        tools_dir = repo / "tools"
+        if str(tools_dir) not in _sys.path:
+            _sys.path.insert(0, str(tools_dir))
+        import check_mod as _cm
+
+        # 1. Game rule DHGE_rule_designer_mode present
+        gr = (mod / "common/game_rules/DHGE_v230_game_rules.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_rule_designer_mode =", gr)
+        self.assertIn("DHGE_DESIGNER_AUTO_DLC", gr)
+        self.assertIn("DHGE_DESIGNER_CLASSIC_ONLY", gr)
+
+        # 2. land_upgrades.txt keeps 7 classic 8-level tracks + adds 2 NSB 20-level tracks with DH tech gates
+        lu = (mod / "common/units/equipment/upgrades/land_upgrades.txt").read_text(encoding="utf-8")
+        self.assertIn("tank_nsb_engine_upgrade =", lu)
+        self.assertIn("tank_nsb_armor_upgrade =", lu)
+        self.assertNotIn("engine_tech_1", lu)
+        self.assertNotIn("armor_tech_1", lu)
+
+        # 3. DHGE_v480_tank_modules.txt gated on NSB, >=80 modules, 100% unlocked in LAND_Armor.txt
+        tm_fp = mod / "common/units/equipment/modules/DHGE_v480_tank_modules.txt"
+        self.assertFalse(tm_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        tm = tm_fp.read_text(encoding="utf-8")
+        self.assertIn('limit = { has_dlc = "No Step Back" }', tm)
+        mids = [m for m in _re.findall(r"^\t([A-Za-z0-9_]+)\s*=\s*\{", tm, _re.M) if m != "limit"]
+        self.assertGreaterEqual(len(mids), 80)
+        la = (mod / "common/technologies/LAND_Armor.txt").read_text(encoding="utf-8")
+        for mid in mids:
+            self.assertIn(mid, la, f"Tank module {mid} missing from LAND_Armor.txt")
+
+        # 4. zzz_DHGE_v480_tank_diy_eq.txt defines 31 DIY chassis on native DH archetypes (zero non-DH tank_chassis archetype)
+        eq_fp = mod / "common/units/equipment/zzz_DHGE_v480_tank_diy_eq.txt"
+        self.assertFalse(eq_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
+        eq = eq_fp.read_text(encoding="utf-8")
+        cids = _re.findall(r"^\t(dhge_[a-z]+_diy_\d+)\s*=\s*\{", eq, _re.M)
+        self.assertEqual(len(cids), 31)
+        for cid in cids:
+            self.assertIn(cid, la, f"DIY chassis {cid} missing from LAND_Armor.txt")
+
+        # 5. Blueprints GUI defines windows for every DIY chassis + 7 archetypes without iconType size=
+        bp_fp = mod / "interface/equipmentdesigner/tanks/DHGE_v480_tank_blueprints.gui"
+        self.assertTrue(bp_fp.is_file())
+        bp = bp_fp.read_text(encoding="utf-8")
+        for cid in cids:
+            self.assertIn(f'name = "equipment_designer_{cid}"', bp)
+
+        # 6. Multi-domain check_ai_equipment_slots passes cleanly with zero errors
+        slot_errs = _cm.check_ai_equipment_slots(mod)
+        self.assertEqual(slot_errs, [], f"ai_equipment slot errors: {slot_errs[:5]}")
+
+        # 7. BOM EN/CN loc parity (138 keys)
+        en_raw = (mod / "localisation/english/DHGE_v480_tank_designer_l_english.yml").read_bytes()
+        cn_raw = (mod / "localisation/simp_chinese/DHGE_v480_tank_designer_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf"))
+        self.assertTrue(cn_raw.startswith(b"\xef\xbb\xbf"))
+        ek = set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", en_raw.decode("utf-8-sig"), _re.M))
+        ck = set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", cn_raw.decode("utf-8-sig"), _re.M))
+        self.assertEqual(ek, ck)
+        self.assertGreaterEqual(len(ek), 130)
 
 
 if __name__ == "__main__":

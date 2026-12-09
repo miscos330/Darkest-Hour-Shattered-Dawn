@@ -857,6 +857,8 @@ ALLOWED_COLLISION_PATHS = {
     "common/units/equipment/land_utility_helicopters.txt",
     "common/units/equipment/upgrades/air_upgrades.txt",
     "common/units/equipment/upgrades/land_upgrades.txt",
+    # v4.8.0 Phase T-2: late-loading modular NSB tank DIY chassis (must sort after LAND_Armor_*.txt archetypes)
+    "common/units/equipment/zzz_dhge_v480_tank_diy_eq.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
