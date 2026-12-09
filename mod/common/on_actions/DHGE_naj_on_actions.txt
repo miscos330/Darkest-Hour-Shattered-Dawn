@@ -353,16 +353,30 @@ on_actions = {
 				981 = {
 					add_core_of = NAJ
 					transfer_state_to = NAJ
-					add_building_construction = { type = bunker level = 2 province = 944 instant_build = yes }
-					add_building_construction = { type = bunker level = 2 province = 861 instant_build = yes }
+					add_building_construction = { type = bunker level = 4 province = 944 instant_build = yes }
+					add_building_construction = { type = bunker level = 4 province = 861 instant_build = yes }
+					add_building_construction = { type = bunker level = 3 province = 927 instant_build = yes }
+					add_building_construction = { type = bunker level = 3 province = 973 instant_build = yes }
 				}
 				NAJ = {
 					set_capital = { state = 981 }
 					load_oob = "NAJ_1933"
+					981 = {
+						create_unit = {
+							division = "name = \"抗联第一路军主力\" division_template = \"Kanglian Shanlin Zhidui\" start_experience_factor = 0.35 start_equipment_factor = 0.88"
+							owner = NAJ
+							prioritize_location = 944
+						}
+						create_unit = {
+							division = "name = \"抗联第二路军密营纵队\" division_template = \"Kanglian Shanlin Zhidui\" start_experience_factor = 0.35 start_equipment_factor = 0.88"
+							owner = NAJ
+							prioritize_location = 861
+						}
+					}
 					add_offsite_building = { type = arms_factory level = 2 }
 					add_offsite_building = { type = industrial_complex level = 2 }
-					add_manpower = 28000
-					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 2500 producer = NAJ }
+					add_manpower = 42000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 4000 producer = NAJ }
 					if = { limit = { has_cosmetic_tag = DHGE_NAJ_REV_ARMY } drop_cosmetic_tag = yes }
 					if = { limit = { NOT = { has_idea = DHGE_naj_covert_guerrilla_survival } } add_ideas = DHGE_naj_covert_guerrilla_survival }
 					if = {
@@ -370,6 +384,26 @@ on_actions = {
 						load_focus_tree = { tree = DHGE_NAJ_act1_unify keep_completed = yes }
 					}
 					mark_focus_tree_layout_dirty = yes
+					# [v4.8.1] Bind NAJ into the Chinese United Front war with CHI/PRC so MAN cannot separately annex NAJ at peace conference!
+					if = {
+						limit = { CHI = { exists = yes is_faction_leader = yes has_war_with = JAP } }
+						CHI = { add_to_faction = NAJ }
+						add_to_war = { targeted_alliance = CHI enemy = JAP hostility_reason = asked_to_join }
+					}
+					else_if = {
+						limit = { PRC = { exists = yes is_in_faction = yes has_war_with = JAP } }
+						add_to_war = { targeted_alliance = PRC enemy = JAP hostility_reason = asked_to_join }
+					}
+					if = {
+						limit = { CHI = { exists = yes NOT = { has_war_with = NAJ } } }
+						give_military_access = CHI
+						CHI = { give_military_access = NAJ }
+					}
+					if = {
+						limit = { PRC = { exists = yes NOT = { has_war_with = NAJ } } }
+						give_military_access = PRC
+						PRC = { give_military_access = NAJ }
+					}
 					if = {
 						limit = { NOT = { has_war_with = MAN } }
 						log = "DHGE_WAR_DECL src=DHGE_naj_on_actions.txt actor=[THIS.GetTag] target=MAN date=[GetDateText]"

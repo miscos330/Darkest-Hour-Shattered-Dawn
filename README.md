@@ -2,11 +2,19 @@
 
 > **面向《钢铁雄心 IV》`1.20.*`（Operation Postern）打造的独立大型 1933 历史与架空历史总转化模组——内置完整简体中文/英文双语本地化、全新 1930s Art Deco 原创前端与选国界面、十二大核心国高密度重做、五位一体闭环自动化与全维度 AI 革新，玩家仅需订阅这一个独立模组即可开箱即玩！**
 
-[English README](./README_EN.md) · [更新日志](./CHANGELOG.md) · [文档维基](./docs/wiki/Home.md) · [Steam 工坊简介（中文）](./docs/workshop/STEAM_WORKSHOP_CN.bbcode) · [v4.4.0 发布说明](./docs/release/GITHUB_RELEASE_v4.4.0.md) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[English README](./README_EN.md) · [更新日志](./CHANGELOG.md) · [文档维基](./docs/wiki/Home.md) · [Steam 工坊简介（中文）](./docs/workshop/STEAM_WORKSHOP_CN.bbcode) · [v4.8.1 发布说明](./docs/release/GITHUB_RELEASE_v4.8.1.md) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
 ---
 
-## v4.8.0 双轨坦克/飞机 DIY 设计器、`v470_live` CTD 闭环、AI 2.0 与联合聚焦（内部 RC 候选版）
+## v4.8.1 `v480_live` 闭环、全模块化 DIY 设计器、战区重校与 Art-Batch E/F 实装（内部 RC 候选版）
+
+- **`v480_live` 实测验收与 `120` 项启动日志清零**：`v4.8.0` 实机观察局（`1933-01 → 1941-08-04`）全程 **0 CTD**，顺利通过 `1940-06-06` 与 `1940-12-13` 双节点。`v4.8.1` 据此全面清理 `DHGE_v480_{tank,plane}_roles.txt` 全部 `36` 处 `any_of = { ... empty }`（同步消除 `155` 次空转造装日志）并在 `tools/check_mod.py` 固化静态守卫；对 3 类资源精炼厂设置 `show_on_map = 0` 清零实体报错，在 `common/script_enums.txt` 补齐全部 `91` 型 DIY 装备注册清零枚举提示。
+- **100% 纯模块化坦克/飞机 DIY（DLC 启用时全替代旧固定线）**：利用原生 `can_be_produced` 联动 `DHGE_rule_designer_mode`，在 NSB/BBA DLC 激活且非经典固定线模式时自动隐藏全部 `153` 型旧固定坦克/战机产线（完整保留开局编制、库存与 MIO）；扩展模块化自研底盘（`31→37` 型，含自行火炮/坦歼/防空车）与战斗轰炸机机体（`50→54` 型），全面补实蓝图与开局模板中文显示名。
+- **中国抗战、军阀上限与欧战/地中海/西战 P1–P3 修复**：封堵附庸态军阀限师漏算（`SHX/GXC/YUN/XIJ` 等纳入分段限师），强化 `CHI` 持久抗战与重庆内迁，将 `NAJ` 1937-09 起义拉入反日阵营并加筑长白山要塞，解锁 `PRC` 敌后破袭/百团大战与地下生存守护并将 `SE #112` 约束于皖南之后，将资源缺口惩罚恢复至 `-0.05`；将法兰西战役 `DHGE_v303_fra_sedan_command_shock` 延后至比利时投降且 `1940.6.1` 后生效以还原 3–5 周战役节奏；延长西班牙内战第一/二阶段防线并防 `EQG` 对 `D01` 早放，压制英国 `1943.4` 前早登意大利与战前军工扩张，约束 `SOM`/`FRA`/`KOR` 决议触发并上调 `DHGE_ITA_annex_albania_1939` AI 权重（`26→150`）。
+- **视觉大更新（`Art-Batch E` + `Art-Batch F` 全量接线）**：合入 **`Art-Batch E`**（`#41–#120` 全部 `80` 张 `580×320` DXT1 超级事件海报 + `20` 张 `488×82` 决议横幅，`171` 条 Wikimedia Commons 公有领域/CC0 档案来源已归档 `docs/HISTORICAL_PHOTO_CREDITS.txt`；保留 `#01–#40` PNG）与 **`Art-Batch F`**（全部 `61` 项成就 `183` 枚 DXT5 三态徽章、`35` 枚旗舰国策 `_shine` 图标、`20` 枚特殊项目 DXT5 与 `15` 枚 MIO 图标）。
+- **测试状态**：已完成 `v4.8.1` 全部 `7/7` 离线门禁与独立包构建（内部 RC）；**`v4.8.1` 尚未在 `hoi4.exe` 内完成实机终测（待跑 `v481_live` 验收通过后推送与同步工坊）**，`TD-05` 49 枚子意识形态图标仍暂存库外待视觉签核。
+
+## v4.8.0 双轨坦克/飞机 DIY 设计器、`v470_live` CTD 闭环、AI 2.0 与联合聚焦（已通过 `v480_live` `0 CTD` 验证）
 
 - **`v470_live` 实测闭环与 `1940-12-13` 闪退修复（`s1`–`s1b`）**：通过 WinDbg 定位 `1940-12-13` `C0000005`（`CBuildingTemplate::IsVisibleTo` 在 `need_detection = yes` 的 `on_startup` 设施上未判空 `Find(CBuilding*)`），将 4 类特殊项目设施改为 `need_detection = no` 并固化防回归守卫；新增 94 条 `GFX_military_industrial_organization_*` 图标别名清零 `1,893` 行缺键刷屏；改接 49 名严格核验角色（63 个 `53×65` 槽位）、11 槽超级事件音效重排、保护 `N4A` 不被日伪提前吞并、解锁游击 AI、抑制战前军工膨胀、`SPA` 内战禁放 `EQG` 与 `NOR` 投降阈值收紧。
 - **双轨 NSB 坦克 DIY + BBA 飞机 DIY 设计器（`s2`–`s3`，`1917–1968`）**：缩窄 `replace_paths`（`108→106`）以 **`0 B` 美术增量**复用原版图标与蓝图；上线 `DHGE_rule_designer_mode` 双轨规则（默认随 DLC 自动开启 DIY 且保留经典固定装备线，100% 兼容 OOB/国策/MIO）。坦克线含 **`88` 模块（含 17 个冷战模块）+ `31` 底盘 + `292` 蓝图窗口 + `9` 组 AI 角色**；飞机线含 **`89` 模块（含 19 个冷战模块）+ `50` 机体（全量校验推重比）+ `447` 蓝图窗口 + `10` 组 AI 角色**，并配开局 `on_startup` 自动种子与 `check_ai_equipment_slots()` 跨三军静态校验。

@@ -1,6 +1,6 @@
-# GitHub 与 Steam 创意工坊正式发布操作手册（`v4.8.0`）
+# GitHub 与 Steam 创意工坊正式发布操作手册（`v4.8.1`）
 
-> **当前闸门状态**：`v4.8.0`（零全局 MTTH、Wave-1 解耦、65 国策折叠、`14/14` CI 守卫、`DXT1` 瘦身与 `v441_live` 修复）离线门禁就绪；**在 `v450_live` 实机复测通过或明确下达发布指令前，请勿执行推送、打标签或工坊上传命令。**  
+> **当前闸门状态**：`v4.8.1`（`v480_live` P1–P3 闭环、100% 纯模块化坦克/飞机 DIY + 120 项启动日志清零、中国/欧战/西战平衡与 `Art-Batch E/F` 实装）离线门禁就绪；**在 `v481_live` 实机复测通过或明确下达发布指令前，请勿执行推送、打标签或工坊上传命令。**  
 > **公开基线**：`origin/main` = `9317a32`（`v3.0.3`）｜**Steam Workshop 条目 ID**：`3849924516`
 
 ---
@@ -57,9 +57,9 @@
 1. **先备份线上旧版简介**（参考 `tests/runs/release_v303/backup_live_v200_*.bbcode`），确保可随时回滚。
 2. **校验本地独立包**：
    ```powershell
-   python -X utf8 tools/build_standalone_release.py --verify-only --version 4.8.0
+   python -X utf8 tools/build_standalone_release.py --verify-only --version 4.8.1
    ```
-   确认 `release_standalone/ShatteredDawn/descriptor.mod` 中 `version="4.8.0"`、`supported_version="1.20.*"`、0 依赖、`replace_path`、`thumbnail.png` `< 1 MB`。
+   确认 `release_standalone/ShatteredDawn/descriptor.mod` 中 `version="4.8.1"`、`supported_version="1.20.*"`、0 依赖、`replace_path`、`thumbnail.png` `< 1 MB`。
 3. **上传内容**：
    - **方式 A（SteamCMD）**：参考 `tests/runs/release_v303/update_v303.vdf` 生成 `v4.3.0` VDF（`publishedfileid "3849924516"`、`contentfolder "D:\Dev\DH-Germany-Expanded\release_standalone\ShatteredDawn"`、`previewfile "D:\Dev\DH-Germany-Expanded\release_standalone\ShatteredDawn\thumbnail.png"`），写明简要 `changenote` 后执行 SteamCMD 上传。
    - **方式 B（HOI4 启动器）**：在启动器 → 所有已安装模组 → 上传模组 中选择指向 `release_standalone/ShatteredDawn` 的独立条目更新。

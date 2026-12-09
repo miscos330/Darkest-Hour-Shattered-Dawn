@@ -1323,9 +1323,14 @@ def resolve_abs_x(fid: str, pos_map: dict[str, tuple[int, str | None]]) -> int |
 def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) -> bool:
     """Identify previously merged DHGE overlay files inside release_standalone/ShatteredDawn."""
     fname = rel_l.rsplit("/", 1)[-1]
-    if fname.startswith(("dhge_", "zzz_dhge_")) or rel_l in (
-        "credits_and_attribution.md",
-        "gfx/interface/archetype_motorized_equipment.dds",
+    if (
+        fname.startswith(("dhge_", "zzz_dhge_", "sp_dhge_"))
+        or "/dhge_batch_f/" in rel_l
+        or rel_l
+        in (
+            "credits_and_attribution.md",
+            "gfx/interface/archetype_motorized_equipment.dds",
+        )
     ):
         return True
     if rel_l.startswith("history/countries/"):
@@ -5469,7 +5474,12 @@ def check_ai_equipment_slots(mod_dir: Path) -> list[str]:
                                                 for item in children_of(sub):
                                                     tok = item.key or (str(item.value) if isinstance(item.value, str) else "")
                                                     if tok:
-                                                        vals.append(strip_quotes(tok))
+                                                        st = strip_quotes(tok)
+                                                        if st == "empty":
+                                                            errors.append(
+                                                                f"[ai-equipment-slots] {rel}: {grp.key} ({eq_type}) slot '{mc.key}' uses forbidden 'empty' inside any_of"
+                                                            )
+                                                        vals.append(st)
                                         if vals:
                                             mods[mc.key] = vals
                         if eq_type and eq_type in hull_defs:

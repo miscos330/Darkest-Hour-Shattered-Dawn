@@ -40,8 +40,8 @@ NDefines.NResistance.INITIAL_HISTORY_COMPLIANCE = 70.0                  -- VAN: 
 -- =========================================================
 -- 5. Logistics & Production Line Stability (v4.8.0-s5)
 -- Verified verbatim against HOI4 1.20.1 common/defines/00_defines.lua (zero duplicates vs 01_DH.lua).
--- Note: PRODUCTION_RESOURCE_LACK_PENALTY is per missing unit per factory (VAN -0.05 -> -0.07 = +40% scarcity bite without bricking lines).
+-- Note: PRODUCTION_RESOURCE_LACK_PENALTY kept at vanilla -0.05 (v4.8.1: avoids mid-war resource-shortage production slowdown and preserves AI pace).
 -- =========================================================
 NDefines.NProduction.MILITARY_FACTORY_COHERENCY_BONUS = 500             -- VAN: 250   (stops AI production line flapping)
-NDefines.NProduction.PRODUCTION_RESOURCE_LACK_PENALTY = -0.07           -- VAN: -0.05 (pairs with 3 new resource refineries)
+NDefines.NProduction.PRODUCTION_RESOURCE_LACK_PENALTY = -0.05           -- VAN: -0.05 (restored in v4.8.1 after v480_live perf & pace review)
 NDefines.NSupply.RAILWAY_CONVERSION_COOLDOWN = 13                       -- VAN: 10    (authentic post-capture rail gauge delay)
