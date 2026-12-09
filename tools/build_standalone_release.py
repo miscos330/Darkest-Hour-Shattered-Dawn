@@ -1,17 +1,18 @@
 """Build and verify the self-contained single-subscription standalone package for
 Darkest Hour: Shattered Dawn (至暗时刻：破碎黎明).
 
-Merges in strict VFS precedence order (strictly READ-ONLY on source Workshop directories):
-  1. Base Engine & Map Layer  (DH 1.1.1.6: 3607150697)
-  2. Base Chinese Loc & Fonts (DH CN 1.1:  2844183697)
-  3. Shattered Dawn Overlay   (D:\\Dev\\DH-Germany-Expanded\\mod)
-  4. Standalone descriptor.mod (ZERO dependencies, authoritative replace_path entries from tools/descriptor_template.json, supported_version="1.20.*")
+v5.0.0 Zero-Patch Standalone Architecture:
+  1. Tier-B Binary/Map/State Layer (locked in baseline/assets_base_lock.json)
+  2. Shattered Dawn Complete Script/UI/Loc Source Layer (mod/ — 100% self-contained)
+  3. Vanilla zero-byte stubs (tools/vanilla_zero_stubs.json — 0 runtime base_patches!)
+  4. Standalone descriptor.mod (ZERO dependencies, authoritative replace_path entries from
+     tools/descriptor_template.json, supported_version="1.20.*")
 
 Safe incremental mode (--preserve-base, auto-enabled if Workshop directories are absent):
-  NEVER deletes or rmtrees release_standalone/ShatteredDawn; preserves all non-DHGE base
-  DH+CN files, syncs 100% of current mod/ files, prunes only stale deleted DHGE_* files,
-  regenerates descriptor.mod / dhge_standalone.mod / dynamic CREDITS_AND_ATTRIBUTION.md,
-  and SHA-256 verifies every overlay file.
+  NEVER deletes or rmtrees release_standalone/ShatteredDawn; preserves all Tier-B assets,
+  syncs 100% of current mod/ files, prunes deleted overlay files via .dhge_build_manifest.json,
+  materializes tools/vanilla_zero_stubs.json, regenerates descriptor.mod / dhge_standalone.mod /
+  dynamic CREDITS_AND_ATTRIBUTION.md, and SHA-256 verifies every overlay file in parallel.
 """
 
 from __future__ import annotations
@@ -22,20 +23,29 @@ import json
 import os
 import re
 import shutil
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DH_BASE = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\3607150697")
-DH_CN = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\2844183697")
+_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+from _paths import DEFAULT_DH_CN_DIR, DEFAULT_DH_DIR  # noqa: E402
+
+ROOT = _TOOLS_DIR.parent
+DH_BASE = DEFAULT_DH_DIR
+DH_CN = DEFAULT_DH_CN_DIR
 MOD_DIR = ROOT / "mod"
-DESCRIPTOR_TEMPLATE = Path(__file__).resolve().parent / "descriptor_template.json"
+DESCRIPTOR_TEMPLATE = _TOOLS_DIR / "descriptor_template.json"
+ZERO_STUBS_JSON = _TOOLS_DIR / "vanilla_zero_stubs.json"
+ASSETS_LOCK_JSON = ROOT / "baseline" / "assets_base_lock.json"
 OUT_ROOT = ROOT / "release_standalone"
 OUT_MOD = OUT_ROOT / "ShatteredDawn"
 OUT_DOTMOD = OUT_ROOT / "dhge_standalone.mod"
+BUILD_MANIFEST = OUT_ROOT / ".dhge_build_manifest.json"
 
-VERSION = "4.9.1"
+VERSION = "5.0.0"
 MOD_NAME = "Darkest Hour: Shattered Dawn"
 SUPPORTED_VERSION = "1.20.*"
 
@@ -338,7 +348,15 @@ def build_standalone(
         for _, dst in mod_manifest.values():
             dst.parent.mkdir(parents=True, exist_ok=True)
 
-        # NEVER rmtree out_mod! Prune ONLY stale deleted DHGE_* / zzz_dhge_* files.
+        # NEVER rmtree out_mod! Prune stale deleted DHGE_* files + previously synced overlay entries in manifest.
+        prev_overlay: set[str] = set()
+        manifest_fp = out_mod.parent / ".dhge_build_manifest.json"
+        if manifest_fp.is_file():
+            try:
+                prev_overlay = set(json.loads(manifest_fp.read_text(encoding="utf-8")).get("overlay_files", []))
+            except Exception:
+                prev_overlay = set()
+
         pruned = 0
         base_preserved = 0
         for dirpath, _, filenames in os.walk(out_mod):
@@ -348,7 +366,7 @@ def build_standalone(
                 rel_l = fp.relative_to(out_mod).as_posix().lower()
                 if rel_l in ("descriptor.mod", "credits_and_attribution.md") or rel_l in mod_manifest:
                     continue
-                if is_prunable_stale_dhge_file(rel_l) or is_stray_root_audit_file(rel_l):
+                if is_prunable_stale_dhge_file(rel_l) or is_stray_root_audit_file(rel_l) or rel_l in prev_overlay:
                     fp.unlink()
                     pruned += 1
                 else:
@@ -364,6 +382,11 @@ def build_standalone(
                 else:
                     skipped += 1
 
+        manifest_fp.write_text(
+            json.dumps({"schema_version": 1, "version": version, "overlay_files": sorted(mod_manifest.keys())}, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         layer_counts = {"DH_BASE": base_preserved, "DH_CN": 0, "MOD": len(mod_manifest)}
         all_fs = [p for p in out_mod.rglob("*") if p.is_file()]
         total_files = len(all_fs)
@@ -462,16 +485,25 @@ def build_standalone(
     )
 
 
+def load_vanilla_zero_stubs(stubs_path: Path = ZERO_STUBS_JSON) -> list[str]:
+    if not stubs_path.is_file():
+        return []
+    return list(json.loads(stubs_path.read_text(encoding="utf-8")).get("stubs", []))
+
+
 def patch_dh_upstream_bugs(out_mod: Path) -> int:
-    """Apply all DH-base surgical patches cleanly via tools/base_patches/."""
-    import sys as _sys
-
-    _tools_dir = str(Path(__file__).resolve().parent)
-    if _tools_dir not in _sys.path:
-        _sys.path.insert(0, _tools_dir)
-    import dh_base_patch_specs  # type: ignore
-
-    return int(dh_base_patch_specs.apply_all_base_patches(out_mod))
+    """v5.0.0 Zero-Patch Standalone: materialize declared 0-byte vanilla isolation stubs (0 base_patches!)."""
+    out_mod = Path(out_mod)
+    if not out_mod.is_dir():
+        return 0
+    created = 0
+    for rel in load_vanilla_zero_stubs():
+        dst = out_mod / rel
+        if not dst.is_file():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(b"")
+            created += 1
+    return created
 
 
 def verify_standalone(
@@ -524,21 +556,28 @@ def verify_standalone(
     if not out_dotmod.is_file():
         errors.append(f"Missing standalone launcher stub: {out_dotmod}")
 
-    # Verify EVERY file from mod/ matches SHA-256 byte-for-byte in out_mod
-    mod_checked = 0
-    for src in sorted(mod_dir.rglob("*")):
-        if not src.is_file():
-            continue
-        rel = src.relative_to(mod_dir).as_posix()
-        if rel.lower() == "descriptor.mod" or is_stray_root_audit_file(rel.lower()):
-            continue
-        dst = out_mod / rel
+    # Verify EVERY file from mod/ matches SHA-256 byte-for-byte in out_mod (parallel ThreadPoolExecutor)
+    mod_items = [
+        (src, out_mod / src.relative_to(mod_dir).as_posix(), src.relative_to(mod_dir).as_posix())
+        for src in sorted(mod_dir.rglob("*"))
+        if src.is_file()
+        and src.relative_to(mod_dir).as_posix().lower() != "descriptor.mod"
+        and not is_stray_root_audit_file(src.relative_to(mod_dir).as_posix().lower())
+    ]
+
+    def _verify_one(item: tuple[Path, Path, str]) -> str | None:
+        src, dst, rel = item
         if not dst.is_file():
-            errors.append(f"Missing overlay file in standalone: {rel}")
-            continue
+            return f"Missing overlay file in standalone: {rel}"
         if sha256_file(src) != sha256_file(dst):
-            errors.append(f"SHA-256 mismatch in standalone: {rel}")
-        mod_checked += 1
+            return f"SHA-256 mismatch in standalone: {rel}"
+        return None
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for err in ex.map(_verify_one, mod_items):
+            if err:
+                errors.append(err)
+    mod_checked = len(mod_items)
 
     # Verify zero third-party mod strings in standalone descriptor or CREDITS_AND_ATTRIBUTION.md
     for chk_fp in (desc_fp, out_mod / "CREDITS_AND_ATTRIBUTION.md"):
@@ -553,14 +592,12 @@ def verify_standalone(
             if root_fp.is_file() and is_stray_root_audit_file(root_fp.name.lower()):
                 errors.append(f"Stray root audit artifact present in standalone: {root_fp.name}")
 
-    import sys as _sys
-
-    _tools_dir = str(Path(__file__).resolve().parent)
-    if _tools_dir not in _sys.path:
-        _sys.path.insert(0, _tools_dir)
-    import dh_base_patch_specs  # type: ignore
-
-    errors.extend(dh_base_patch_specs.verify_all_base_patches(out_mod))
+    # Verify 0 base_patches remain and declared vanilla zero-byte stubs exist (real repo builds)
+    if mod_dir.resolve() == MOD_DIR.resolve():
+        for rel in load_vanilla_zero_stubs():
+            dst = out_mod / rel
+            if not dst.is_file():
+                errors.append(f"Missing vanilla zero-byte stub in standalone: {rel}")
 
     if total_files is None or total_bytes is None:
         all_fs = [p for p in out_mod.rglob("*") if p.is_file()]

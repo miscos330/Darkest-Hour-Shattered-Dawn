@@ -1,0 +1,416 @@
+scripted_diplomatic_actions = {
+	share_war_room_intel_with_ally_action = {
+		allowed = {
+			always = yes
+		}
+		visible = {
+			OR = {
+				is_in_faction_with = ROOT
+				is_subject_of = ROOT
+				ROOT = { is_subject_of = PREV }
+			}
+		}
+		selectable = {
+			custom_trigger_tooltip = {
+				tooltip = NOT_VIEWING_INTEL_FROM_SHARE_WAR_ROOM_INTEL_TT
+				NOT = { has_country_flag = share_war_room_intel_with_ally_from_@ROOT }
+			}
+			ROOT = {
+				custom_trigger_tooltip = {
+					tooltip = CAN_SHARE_WAR_ROOM_INTEL_TT
+					set_temp_variable = { diplo_target = PREV.id }
+					any_of_scopes = {
+						array = war_room_intel_targets
+						NOT = { tag = var:diplo_target }
+						ROOT = {
+							any_of = {
+								array = investigated_war_room_operations_of_@PREV
+								PREV = {
+									set_temp_variable = { operation_id = v }
+									has_active_war_room_operation = yes
+									has_not_launched_war_room_operation = yes
+									OR = {
+										var:diplo_target = {
+											NOT = { knows_that_prev_is_planning_specific_war_room_operation = yes }
+										}
+										AND = {
+											ROOT = {
+												has_progress_intel_for_specific_war_room_operation_of_prev = yes
+											}
+											var:diplo_target = {
+												OR = {
+													NOT = { has_progress_intel_for_specific_war_room_operation_of_prev = yes }
+													AND = {
+														meta_trigger = {
+															text = {
+																set_temp_variable = { operation_progress_diplo_target = investigated_war_room_operation_[ID]_progress_@PREV }
+																set_temp_variable = { operation_progress_us = ROOT.investigated_war_room_operation_[ID]_progress_@PREV }
+															}
+															ID = "[?operation_id]"
+														}
+														check_expr = { value = operation_progress_us greater_than = operation_progress_diplo_target }
+													}
+												}
+											}
+										}
+										AND = {
+											ROOT = {
+												has_goal_intel_for_specific_war_room_operation_of_prev = yes
+											}
+											var:diplo_target = {
+												NOT = { has_goal_intel_for_specific_war_room_operation_of_prev = yes }
+											}
+										}
+										AND = {
+											ROOT = {
+												has_launch_effect_intel_for_specific_war_room_operation_of_prev = yes
+											}
+											var:diplo_target = {
+												NOT = { has_launch_effect_intel_for_specific_war_room_operation_of_prev = yes }
+											}
+										}
+										AND = {
+											ROOT = {
+												has_min_progress_intel_for_specific_war_room_operation_of_prev = yes
+											}
+											var:diplo_target = {
+												NOT = { has_min_progress_intel_for_specific_war_room_operation_of_prev = yes }
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		cost = 0
+		icon = 1
+
+		requires_acceptance = no
+
+		complete_effect = {
+			set_country_flag = share_war_room_intel_with_ally_from_@ROOT
+			clear_array = share_war_room_intel_with_ally_action_receive_intel_array_@ROOT
+			ROOT = {
+				set_temp_variable = { diplo_target = PREV.id }
+				for_each_scope_loop = {
+					array = war_room_intel_targets
+					if = {
+						limit = {
+							NOT = { tag = var:diplo_target }
+						}
+						ROOT = {
+							for_each_loop = {
+								array = investigated_war_room_operations_of_@PREV
+								set_temp_variable = { operation_id = v }
+								if = {
+									limit = {
+										is_in_array = { share_war_room_intel_with_ally_action_send_intel_array_selected = operation_id }
+									}
+									var:diplo_target = {
+										meta_effect = {
+											text = {
+												clear_array = share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@ROOT
+											}
+											ID = "[?operation_id]"
+										}
+										add_to_array = { share_war_room_intel_with_ally_action_receive_intel_array_@ROOT = operation_id }
+									}
+									PREV = {
+										if = {
+											limit = {
+												var:diplo_target = {
+													NOT = { knows_that_prev_is_planning_specific_war_room_operation = yes }
+												}
+											}
+											var:diplo_target = {
+												add_war_room_operation_of_prev_intel_type_operation_name = yes
+												meta_effect = {
+													text = {
+														add_to_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@ROOT = 1 }
+													}
+													ID = "[?operation_id]"
+												}
+											}
+										}
+										if = {
+											limit = {
+												ROOT = {
+													has_progress_intel_for_specific_war_room_operation_of_prev = yes
+												}
+												var:diplo_target = {
+													OR = {
+														NOT = { has_progress_intel_for_specific_war_room_operation_of_prev = yes }
+														AND = {
+															meta_trigger = {
+																text = {
+																	set_temp_variable = { operation_progress_diplo_target = investigated_war_room_operation_[ID]_progress_@PREV }
+																	set_temp_variable = { operation_progress_us = ROOT.investigated_war_room_operation_[ID]_progress_@PREV }
+																}
+																ID = "[?operation_id]"
+															}
+															check_expr = { value = operation_progress_us greater_than = operation_progress_diplo_target }
+														}
+													}
+												}
+											}
+											var:diplo_target = {
+												meta_effect = {
+													text = {
+														set_variable = { investigated_war_room_operation_[ID]_progress_@PREV = ROOT.investigated_war_room_operation_[ID]_progress_@PREV }
+														add_to_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@ROOT = 2 }
+													}
+													ID = "[?operation_id]"
+												}
+											}
+										}
+										if = {
+											limit = {
+												ROOT = {
+													has_goal_intel_for_specific_war_room_operation_of_prev = yes
+												}
+												var:diplo_target = {
+													NOT = { has_goal_intel_for_specific_war_room_operation_of_prev = yes }
+												}
+											}
+											var:diplo_target = {
+												add_war_room_operation_of_prev_intel_type_operation_goal = yes
+												meta_effect = {
+													text = {
+														add_to_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@ROOT = 3 }
+													}
+													ID = "[?operation_id]"
+												}
+											}
+										}
+										if = {
+											limit = {
+												ROOT = {
+													has_launch_effect_intel_for_specific_war_room_operation_of_prev = yes
+												}
+												var:diplo_target = {
+													NOT = { has_launch_effect_intel_for_specific_war_room_operation_of_prev = yes }
+												}
+											}
+											var:diplo_target = {
+												add_war_room_operation_of_prev_intel_type_operation_launch_effect = yes
+												meta_effect = {
+													text = {
+														add_to_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@ROOT = 4 }
+													}
+													ID = "[?operation_id]"
+												}
+											}
+										}
+										if = {
+											limit = {
+												ROOT = {
+													has_min_progress_intel_for_specific_war_room_operation_of_prev = yes
+												}
+												var:diplo_target = {
+													NOT = { has_min_progress_intel_for_specific_war_room_operation_of_prev = yes }
+												}
+											}
+											var:diplo_target = {
+												add_war_room_operation_of_prev_intel_type_operation_min_progress = yes
+												meta_effect = {
+													text = {
+														add_to_array = { share_war_room_intel_with_ally_action_receive_intel_type_[ID]_array_@ROOT = 5 }
+													}
+													ID = "[?operation_id]"
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				clear_array = share_war_room_intel_with_ally_action_send_intel_array
+				clear_array = share_war_room_intel_with_ally_action_send_intel_array_selected
+			}
+			country_event = { id = War_Room_Operations_Diplomatic_Actions_events.2 hours = 1 } # save sender as event target and trigger event for receiver
+		}
+
+		# SEND POPUP CUSTOMIZATION
+		# use diplomatic_action as context in scripted gui
+		send_scripted_gui = share_war_room_intel_with_ally_action_send_gui
+		reset_send_effect = {
+			ROOT = {
+				set_temp_variable = { diplo_target = PREV.id }
+				clear_array = share_war_room_intel_with_ally_action_send_intel_array
+				clear_array = share_war_room_intel_with_ally_action_send_intel_array_selected
+				for_each_scope_loop = {
+					array = war_room_intel_targets
+					if = {
+						limit = {
+							NOT = { tag = var:diplo_target }
+						}
+						ROOT = {
+							for_each_loop = {
+								array = investigated_war_room_operations_of_@PREV
+								set_temp_variable = { operation_id = v }
+								if = {
+									limit = {
+										PREV = {
+											has_active_war_room_operation = yes
+											has_not_launched_war_room_operation = yes
+											OR = {
+												var:diplo_target = {
+													NOT = { knows_that_prev_is_planning_specific_war_room_operation = yes }
+												}
+												AND = {
+													ROOT = {
+														has_progress_intel_for_specific_war_room_operation_of_prev = yes
+													}
+													var:diplo_target = {
+														OR = {
+															NOT = { has_progress_intel_for_specific_war_room_operation_of_prev = yes }
+															AND = {
+																meta_trigger = {
+																	text = {
+																		set_temp_variable = { operation_progress_diplo_target = investigated_war_room_operation_[ID]_progress_@PREV }
+																		set_temp_variable = { operation_progress_us = ROOT.investigated_war_room_operation_[ID]_progress_@PREV }
+																	}
+																	ID = "[?operation_id]"
+																}
+																check_expr = { value = operation_progress_us greater_than = operation_progress_diplo_target }
+															}
+														}
+													}
+												}
+												AND = {
+													ROOT = {
+														has_goal_intel_for_specific_war_room_operation_of_prev = yes
+													}
+													var:diplo_target = {
+														NOT = { has_goal_intel_for_specific_war_room_operation_of_prev = yes }
+													}
+												}
+												AND = {
+													ROOT = {
+														has_launch_effect_intel_for_specific_war_room_operation_of_prev = yes
+													}
+													var:diplo_target = {
+														NOT = { has_launch_effect_intel_for_specific_war_room_operation_of_prev = yes }
+													}
+												}
+												AND = {
+													ROOT = {
+														has_min_progress_intel_for_specific_war_room_operation_of_prev = yes
+													}
+													var:diplo_target = {
+														NOT = { has_min_progress_intel_for_specific_war_room_operation_of_prev = yes }
+													}
+												}
+											}
+										}
+									}
+									add_to_array = { share_war_room_intel_with_ally_action_send_intel_array = operation_id }
+									add_to_array = { share_war_room_intel_with_ally_action_send_intel_array_selected = operation_id }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		can_be_sent = {
+			ROOT = {
+				check_expr = { value = share_war_room_intel_with_ally_action_send_intel_array_selected^num greater_than = 0 }
+			}
+		}
+
+		ai_desire = {
+			base = 0
+		}
+	}
+
+	spy_action_investigate_active_war_room_operations = {
+		allowed = {
+			always = yes
+		}
+		visible = {
+			NOT = { has_dlc = "La Resistance" } # allowed doesn't work
+			set_temp_variable = { amount = 1 }
+			has_amount_of_possible_war_room_operations = yes
+		}
+		selectable = {
+			ROOT = {
+				custom_trigger_tooltip = {
+					tooltip = HAS_CREATED_THE_WAR_ROOM_INTELLIGENCE_DEPARTMENT_TT
+					has_country_flag = dh_war_room_intelligence_department_created
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = NOT_SPY_ACTION_INVESTIGATE_ACTIVE_WAR_ROOM_OPERATIONS_ACTIVE_ON_TARGET_TT
+				NOT = { has_country_flag = spy_action_investigate_active_war_room_operations_active_from_@ROOT }
+				NOT = { has_country_flag = spy_action_investigate_active_war_room_operations_cooldown_@ROOT }
+			}
+		}
+
+		cost = 25
+		icon = 1
+
+		requires_acceptance = no
+
+		complete_effect = {
+			set_country_flag = spy_action_investigate_active_war_room_operations_active_from_@ROOT
+			ROOT = {
+				activate_targeted_decision = { target = PREV decision = war_room_spy_action_decision_investigate_active_war_room_operations }
+			}
+		}
+
+		ai_desire = {
+			base = 0
+		}
+	}
+
+	spy_action_investigate_specific_active_war_room_operation = {
+		allowed = {
+			always = yes
+		}
+		visible = {
+			NOT = { has_dlc = "La Resistance" } # allowed doesn't work
+			set_temp_variable = { amount = 1 }
+			ROOT = {
+				has_found_at_least_amount_of_active_war_room_operations_in_prev = yes
+				any_found_war_room_operation_of_prev_is_active_and_not_launched = yes
+			}
+		}
+		selectable = {
+			ROOT = {
+				custom_trigger_tooltip = {
+					tooltip = HAS_CREATED_THE_WAR_ROOM_INTELLIGENCE_DEPARTMENT_TT
+					has_country_flag = dh_war_room_intelligence_department_created
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = NOT_SPY_ACTION_INVESTIGATE_SPECIFIC_ACTIVE_WAR_ROOM_OPERATION_ACTIVE_ON_TARGET_TT
+				NOT = { has_country_flag = spy_action_investigate_specific_active_war_room_operation_active_from_@ROOT }
+				NOT = { has_country_flag = spy_action_investigate_specific_active_war_room_operation_cooldown_@ROOT }
+			}
+		}
+
+		cost = 50
+		icon = 1
+
+		requires_acceptance = no
+
+		complete_effect = {
+			set_country_flag = spy_action_investigate_specific_active_war_room_operation_active_from_@ROOT
+			country_event = { id = War_Room_Operations_Spy_Operations_events.1 }
+			ROOT = {
+				activate_targeted_decision = { target = PREV decision = war_room_spy_action_decision_investigate_specific_active_war_room_operation }
+			}
+		}
+
+		ai_desire = {
+			base = 0
+		}
+	}
+}

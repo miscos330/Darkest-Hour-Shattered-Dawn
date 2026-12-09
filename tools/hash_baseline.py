@@ -11,14 +11,15 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
-DEFAULT_DH_DIR = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\3607150697")
-DEFAULT_DH_CN_DIR = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\2844183697")
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+from _paths import DEFAULT_DH_CN_DIR, DEFAULT_DH_DIR  # noqa: E402
+
 DEFAULT_STANDALONE_DIR = PROJECT_ROOT / "release_standalone" / "ShatteredDawn"
 DEFAULT_COLD_BACKUP_DIR = PROJECT_ROOT / "_cold_backup" / "ShatteredDawn_v202_raw"
 DEFAULT_MOD_DIR = PROJECT_ROOT / "mod"
 
-# KEY_DH_FILES intentionally patched post-merge by tools/dh_base_patch_specs.py
-# (verified against cold backup raw copy when available, rather than flagging expected patch diffs as drift)
+# KEY_DH_FILES promoted into mod/ (0 base_patches in v5.0.0)
 BASE_PATCHED_KEY_FILES = {
     "events/ger_events.txt",
     "events/ger_victory_in_the_west_events.txt",

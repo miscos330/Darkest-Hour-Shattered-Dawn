@@ -1,0 +1,238 @@
+#https://hoi4.paradoxwikis.com/AI_modding#AI_strategies
+CHI_Build_Factories_In_Specific_States = {
+	allowed = {
+		original_tag = CHI
+	}
+	enable = {
+		date < 1941.1.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = factory_build_score_factor
+		target = 620
+		value = 300
+	}
+	ai_strategy = {
+		type = factory_build_score_factor
+		target = 744
+		value = 300
+	}
+	ai_strategy = {
+		type = factory_build_score_factor
+		target = 756
+		value = -500
+	}
+	ai_strategy = {
+		type = factory_build_score_factor
+		target = 622
+		value = -500
+	}
+}
+
+CHI_Defend_Coast = {
+	allowed = {
+		original_tag = CHI
+	}
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = put_unit_buffers
+		states = {
+			595
+			596
+			868
+			598
+			1034
+			597
+		}
+		ratio = 0.1
+		area = asia
+		subtract_invasions_from_need = no
+		subtract_fronts_from_need = yes
+	}
+}
+
+CHI_Warlords_Send_Troops_to_Help = {
+	allowed = {
+		NOT = {
+			original_tag = CHI
+		}
+		is_chinese_country = yes
+	}
+	enable = {
+		has_idea = CHI_Chinese_United_Front
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = garrison_reinforcement_priority
+		value = -200
+	}
+	ai_strategy = {
+		type = garrison
+		value = -500
+	}
+	ai_strategy = {
+		type = force_defend_ally_borders
+		id = CHI
+		value = 200
+	}
+}
+
+CHI_Prepare_for_War_Interwar = {
+	allowed = {
+		is_chinese_country = yes
+	}
+	enable = {
+		NOT = { has_global_flag = Sino_Japanese_War_Ended }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = prepare_for_war
+		id = JAP
+		value = 100
+	}
+}
+
+CHI_Prepare_for_Sino_Japanese_War = {
+	allowed = {
+		is_chinese_country = yes
+	}
+	enable = {
+		date > 1936.1.1
+		NOT = { has_global_flag = Sino_Japanese_War_Ended }
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = force_build_armies
+		value = 100
+	}
+	ai_strategy = {
+		type = garrison_reinforcement_priority
+		value = -20
+	}
+	ai_strategy = {
+		type = front_unit_request
+		tag = JAP
+		value = 1000
+	}
+	ai_strategy = {
+		type = prepare_for_war
+		id = JAP
+		value = 100
+	}
+}
+
+CHI_Sino_Japanese_War = {
+	allowed = {
+		is_chinese_country = yes
+	}
+	enable = {
+		has_war_with = JAP
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = front_unit_request
+		country_trigger = {
+			OR = {
+				original_tag = JAP
+				is_ally_with = JAP
+			}
+		}
+		value = 200
+	}
+}
+
+CHI_Army_During_War = {
+	allowed = {
+		original_tag = CHI
+	}
+	enable = {
+		date < 1944.1.1
+		has_war_with = JAP
+		surrender_progress < 0.5
+		fighting_army_strength_ratio = {
+			tag = JAP
+			ratio > 0.8
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_army
+		id = infantry
+		value = -200
+	}
+	ai_strategy = {
+		type = force_build_armies
+		value = -2000
+	}
+}
+
+CHI_Befriend_Germany_if_Allied = {
+	allowed = {
+		original_tag = CHI
+	}
+	enable = {
+		has_global_flag = GER_CHI_Treaty_of_Eternal_Friendship
+		NOT = { has_war_with = GER }
+		has_war_with = JAP
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = befriend
+		id = GER
+		value = 200
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = GER
+		value = -200
+	}
+	ai_strategy = {
+		type = send_lend_lease_desire
+		id = GER
+		value = -200
+	}
+}
+
+CHI_Xinjiang_War = {
+	allowed = {
+		original_tag = CHI
+	}
+	enable = {
+		TNG = {
+			has_war_with = XIJ 
+			is_subject_of = CHI
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = dont_join_wars_with
+		id = TNG
+		value = 100
+		target_country = XIJ
+	}
+}
+
+PRC_CW_Foreign_Support = {
+	enable = {
+		has_government = communist
+		PRC = { has_war_with = CHI }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = send_lend_lease_desire
+		id = PRC
+		value = 500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = PRC
+		value = 500
+	}
+}

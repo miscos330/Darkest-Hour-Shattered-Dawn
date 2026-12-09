@@ -2,7 +2,7 @@
 
 > **面向《钢铁雄心 IV》`1.20.*`（Operation Postern）打造的独立大型 1933 历史与架空历史总转化模组——内置完整简体中文/英文双语本地化、全新 1930s Art Deco 原创前端与选国界面、十二大核心国高密度重做、五位一体闭环自动化与全维度 AI 革新，玩家仅需订阅这一个独立模组即可开箱即玩！**
 
-[English README](./README_EN.md) · [更新日志](./CHANGELOG.md) · [文档维基](./docs/wiki/Home.md) · [Steam 工坊简介（中文）](./docs/workshop/STEAM_WORKSHOP_CN.bbcode) · [v4.9.0 发布说明](./docs/release/GITHUB_RELEASE_v4.9.0.md) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[English README](./README_EN.md) · [更新日志](./CHANGELOG.md) · [文档维基](./docs/wiki/Home.md) · [Steam 工坊简介（中文）](./docs/workshop/STEAM_WORKSHOP_CN.bbcode) · [v5.0.0 Gold 说明](./docs/release/GITHUB_RELEASE_v4.9.0.md) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
 ---
 

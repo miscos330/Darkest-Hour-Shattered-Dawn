@@ -133,7 +133,7 @@ DHGE_v490_px_apply_3pole_shift_effect = {
 	else_if = { limit = { tag = PRC } add_to_variable = { global.DHGE_cw_prc_proxy_pts = DHGE_t_p_gain } }
 	else_if = { limit = { tag = ENG } add_to_variable = { global.DHGE_cw_eng_proxy_pts = DHGE_t_p_gain } }
 
-	# Zero-meta_effect per-target volunteer cap variable DHGE_vol_cap_@FROM
+	# Zero-meta_effect per-target volunteer cap variable DHGE_vol_cap_@FROM + live DM bonus
 	set_temp_variable = { DHGE_t_esc49 = global.DHGE_px_esc^DHGE_t_si49 }
 	save_event_target_as = dhge_v490_px_actor
 	var:DHGE_px_sel_state = {
@@ -142,10 +142,19 @@ DHGE_v490_px_apply_3pole_shift_effect = {
 				if = {
 					limit = { check_variable = { DHGE_t_esc49 > 6 } }
 					set_variable = { DHGE_vol_cap_@PREV = 3 }
+					if = { limit = { check_variable = { DHGE_cw_proxy_vol_bonus < 3 } } set_variable = { DHGE_cw_proxy_vol_bonus = 3 } }
 				}
 				else_if = {
 					limit = { check_variable = { DHGE_t_esc49 > 3 } }
 					set_variable = { DHGE_vol_cap_@PREV = 1 }
+					if = { limit = { check_variable = { DHGE_cw_proxy_vol_bonus < 1 } } set_variable = { DHGE_cw_proxy_vol_bonus = 1 } }
+				}
+				if = {
+					limit = {
+						check_variable = { DHGE_cw_proxy_vol_bonus > 0 }
+						NOT = { has_dynamic_modifier = { modifier = DHGE_v490_proxy_vol_cap_dm } }
+					}
+					add_dynamic_modifier = { modifier = DHGE_v490_proxy_vol_cap_dm }
 				}
 			}
 		}
@@ -268,7 +277,7 @@ DHGE_v490_sample_maritime_and_triad_effect = {
 	else_if = { limit = { OR = { has_tech = DHGE_MRBM_1950 has_tech = Ballistic_Missile_Tech } } add_to_temp_variable = { DHGE_t_tpct = 20 } }
 	if = { limit = { num_of_nukes > 9 } add_to_temp_variable = { DHGE_t_tpct = 20 } }
 	else_if = { limit = { num_of_nukes > 0 } add_to_temp_variable = { DHGE_t_tpct = 10 } }
-	if = { limit = { OR = { has_global_flag = DHGE_v380_proj_nuc_sub_done has_navy_size = { type = submarine size > 25 } } } add_to_temp_variable = { DHGE_t_tpct = 15 } }
+	if = { limit = { OR = { has_tech = DHGE_SSBN_Ballistic_Sub_1964 has_tech = DHGE_Gen2_SSN_SSBN_1968 has_navy_size = { type = submarine size > 25 } } } add_to_temp_variable = { DHGE_t_tpct = 15 } }
 	clamp_temp_variable = { var = DHGE_t_tpct min = 0 max = 100 }
 	set_variable = { DHGE_cw_triad_pct = DHGE_t_tpct }
 }
@@ -277,12 +286,14 @@ DHGE_v490_sample_maritime_and_triad_effect = {
 # UNSC SECURITY COUNCIL P5 VOTING, VETO & 180-DAY BOYCOTT ENGINE (Single-Slot Mutex)
 # =============================================================================
 DHGE_v490_unsc_ai_cast_votes_effect = {
+	var:global.DHGE_unsc_sponsor = { save_event_target_as = dhge_unsc_sponsor_et }
 	for_each_scope_loop = {
 		array = global.SD_superpowers
 		if = {
 			limit = {
 				exists = yes
 				is_ai = yes
+				check_variable = { global.DHGE_unsc_active_res_id > 0 }
 				NOT = { has_country_flag = DHGE_v490_unsc_voted }
 				NOT = { has_country_flag = DHGE_unsc_boycotting }
 			}
@@ -290,18 +301,34 @@ DHGE_v490_unsc_ai_cast_votes_effect = {
 			if = {
 				limit = {
 					OR = {
-						tag = var:global.DHGE_unsc_sponsor
-						is_in_faction_with = var:global.DHGE_unsc_sponsor
-						has_opinion = { target = var:global.DHGE_unsc_sponsor value > 24 }
+						tag = event_target:dhge_unsc_sponsor_et
+						is_in_faction_with = event_target:dhge_unsc_sponsor_et
+						has_opinion = { target = event_target:dhge_unsc_sponsor_et value > 24 }
 					}
 				}
 				add_to_variable = { global.DHGE_unsc_votes_yes = 1 }
 			}
 			else_if = {
 				limit = {
+					check_variable = { DHGE_sp_rank > 0 }
+					check_variable = { DHGE_sp_rank < 6 }
+					has_political_power > 59
 					OR = {
-						has_war_with = var:global.DHGE_unsc_sponsor
-						has_opinion = { target = var:global.DHGE_unsc_sponsor value < -39 }
+						check_variable = { global.DHGE_unsc_active_res_id = 2 }
+						check_variable = { global.DHGE_unsc_active_res_id = 3 }
+					}
+					OR = {
+						has_war_with = event_target:dhge_unsc_sponsor_et
+						has_opinion = { target = event_target:dhge_unsc_sponsor_et value < -55 }
+					}
+				}
+				DHGE_v490_unsc_veto_effect = yes
+			}
+			else_if = {
+				limit = {
+					OR = {
+						has_war_with = event_target:dhge_unsc_sponsor_et
+						has_opinion = { target = event_target:dhge_unsc_sponsor_et value < -39 }
 					}
 				}
 				add_to_variable = { global.DHGE_unsc_votes_no = 1 }
@@ -460,15 +487,26 @@ DHGE_v490_unsc_resolve_effect = {
 				}
 				else_if = {
 					limit = { check_variable = { DHGE_t_rid = 2 } }
-					# 2: Economic Sanctions
+					# 2: Deterministic Economic Sanctions (zero random_other_country OOS)
 					add_political_power = 20
-					random_other_country = {
+					save_event_target_as = dhge_unsc_sanction_sponsor
+					set_temp_variable = { DHGE_t_sanction_applied = 0 }
+					every_country = {
 						limit = {
+							check_variable = { DHGE_t_sanction_applied = 0 }
+							exists = yes
 							is_major = yes
-							OR = { has_war_with = PREV has_opinion = { target = PREV value < -40 } }
+							NOT = { tag = event_target:dhge_unsc_sanction_sponsor }
+							NOT = { is_in_faction_with = event_target:dhge_unsc_sanction_sponsor }
+							OR = {
+								has_war_with = event_target:dhge_unsc_sanction_sponsor
+								has_opinion = { target = event_target:dhge_unsc_sanction_sponsor value < -40 }
+							}
 							NOT = { has_idea = DHGE_v490_unsc_sanctions_spirit }
 						}
+						set_temp_variable = { DHGE_t_sanction_applied = 1 }
 						add_timed_idea = { idea = DHGE_v490_unsc_sanctions_spirit days = 365 }
+						event_target:dhge_unsc_sanction_sponsor = { send_embargo = PREV }
 					}
 				}
 				else_if = {
@@ -506,11 +544,11 @@ DHGE_v490_unsc_resolve_effect = {
 					}
 				}
 			}
-			log = "DHGE_UNSC_RES action=pass id=[?global.DHGE_unsc_last_res_id|0] actor=[?global.DHGE_unsc_sponsor.GetTag]"
+			log = "DHGE_UNSC_RES action=pass id=[?global.DHGE_unsc_last_res_id|0] actor=[?global.DHGE_unsc_sponsor.GetTag] yes=[?global.DHGE_unsc_votes_yes|0] no=[?global.DHGE_unsc_votes_no|0] abs=[?global.DHGE_unsc_votes_abstain|0]"
 		}
 		else = {
 			set_variable = { global.DHGE_unsc_last_outcome = 3 } # 3 = Rejected
-			log = "DHGE_UNSC_RES action=reject id=[?global.DHGE_unsc_last_res_id|0] actor=[?global.DHGE_unsc_sponsor.GetTag]"
+			log = "DHGE_UNSC_RES action=reject id=[?global.DHGE_unsc_last_res_id|0] actor=[?global.DHGE_unsc_sponsor.GetTag] yes=[?global.DHGE_unsc_votes_yes|0] no=[?global.DHGE_unsc_votes_no|0] abs=[?global.DHGE_unsc_votes_abstain|0]"
 		}
 		set_variable = { global.DHGE_unsc_active_res_id = 0 }
 		set_variable = { global.DHGE_unsc_days_left = 0 }
@@ -526,6 +564,32 @@ DHGE_v490_unsc_resolve_effect = {
 # Monthly singleton pulse hook (invoked strictly inside DHGE_v290_cw_monthly_master_effect)
 DHGE_v490_cw2_monthly_pulse_effect = {
 	DHGE_v490_init_coldwar2_effect = yes
+
+	# 0. Enhanced 1933 Jumpstart 2.0 Virtual Cold War Clock (+1/12 year per month)
+	if = {
+		limit = { has_global_flag = DHGE_act2_jumpstart }
+		if = {
+			limit = { check_variable = { global.DHGE_cw_virtual_year < 1946 } }
+			set_variable = { global.DHGE_cw_virtual_year = 1946 }
+		}
+		else = {
+			add_to_variable = { global.DHGE_cw_virtual_year = 0.0833 }
+		}
+	}
+
+	# 0b. Crisis Heat -> DEFCON Coupling (with safety clamp when heat > 80)
+	if = {
+		limit = {
+			has_global_flag = DHGE_act2_active
+			check_variable = { global.DHGE_act2_crisis_heat > 80 }
+			check_variable = { global.DHGE_defcon_level > 2 }
+			NOT = { has_global_flag = DHGE_v500_heat_defcon_cd }
+		}
+		set_global_flag = { flag = DHGE_v500_heat_defcon_cd value = 1 days = 180 }
+		DHGE_v290_escalate_defcon_effect = yes
+		subtract_from_variable = { global.DHGE_act2_crisis_heat = 15 }
+		clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+	}
 
 	# 1. Tick active UNSC resolution (2-phase monthly clock prevents 1-day race on day 29)
 	if = {
@@ -545,7 +609,7 @@ DHGE_v490_cw2_monthly_pulse_effect = {
 			has_global_flag = DHGE_act2_active
 			NOT = { has_global_flag = DHGE_v490_unsc_ai_cd }
 		}
-		set_global_flag = { flag = DHGE_v490_unsc_ai_cd value = 1 days = 180 }
+		set_global_flag = { flag = DHGE_v490_unsc_ai_cd value = 1 days = 120 }
 		for_each_scope_loop = {
 			array = global.SD_superpowers
 			if = {
@@ -553,7 +617,7 @@ DHGE_v490_cw2_monthly_pulse_effect = {
 					check_variable = { global.DHGE_unsc_active_res_id = 0 }
 					exists = yes
 					is_ai = yes
-					has_political_power > 74
+					has_political_power > 59
 					NOT = { has_country_flag = DHGE_unsc_boycotting }
 				}
 				DHGE_v490_unsc_propose_effect = yes
@@ -602,14 +666,14 @@ DHGE_v490_cw2_monthly_pulse_effect = {
 	DHGE_v490_cwc_monthly_dispatch_effect = yes
 }
 
-# Monthly Cold War Act II 8-Pack Historical Crisis Dispatcher (called strictly under DHGE_act2_active)
+# Monthly Cold War Act II 8-Pack Historical Crisis Dispatcher (v5.0.0: Jumpstart 2.0 virtual clock + map-reality guards)
 DHGE_v490_cwc_monthly_dispatch_effect = {
 	if = {
 		limit = { has_global_flag = DHGE_act2_active }
 		# Pack 1: Greek Civil War & Truman Doctrine (1946-1949; Yalta/Multipolar only)
 		if = {
 			limit = {
-				date > 1946.6.1
+				DHGE_cw_year_1946_6 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p1_fired }
 				OR = { check_variable = { global.DHGE_cw_track_id = 1 } check_variable = { global.DHGE_cw_track_id = 5 } }
 			}
@@ -620,7 +684,7 @@ DHGE_v490_cwc_monthly_dispatch_effect = {
 		# Pack 2a: Palestine Mandate Partition (1948)
 		if = {
 			limit = {
-				date > 1948.4.1
+				DHGE_cw_year_1948_4 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p2a_fired }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 2 } }
 			}
@@ -628,22 +692,25 @@ DHGE_v490_cwc_monthly_dispatch_effect = {
 			if = { limit = { ENG = { exists = yes } } ENG = { country_event = { id = DHGE_v490_cwc.3 days = 5 } } }
 			else_if = { limit = { USA = { exists = yes } } USA = { country_event = { id = DHGE_v490_cwc.3 days = 5 } } }
 		}
-		# Pack 3: Malayan Emergency & Indonesian Independence (1948)
+		# Pack 3: Malayan Emergency & Indonesian Independence (1948, with map-reality guard)
 		if = {
 			limit = {
-				date > 1948.7.1
+				DHGE_cw_year_1948_7 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p3_fired }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 2 } }
 			}
 			set_global_flag = DHGE_v490_cwc_p3_fired
 			if = { limit = { ENG = { exists = yes } } ENG = { country_event = { id = DHGE_v490_cwc.5 days = 7 } } }
-			if = { limit = { HOL = { exists = yes } } HOL = { country_event = { id = DHGE_v490_cwc.6 days = 18 } } }
-			else_if = { limit = { USA = { exists = yes } } USA = { country_event = { id = DHGE_v490_cwc.6 days = 18 } } }
+			if = {
+				limit = { OR = { country_exists = DEI INS = { is_subject = yes } } }
+				if = { limit = { HOL = { exists = yes } } HOL = { country_event = { id = DHGE_v490_cwc.6 days = 18 } } }
+				else_if = { limit = { USA = { exists = yes } } USA = { country_event = { id = DHGE_v490_cwc.6 days = 18 } } }
+			}
 		}
 		# Pack 8a: Stalin Note (1952; Yalta/Multipolar only)
 		if = {
 			limit = {
-				date > 1952.2.1
+				DHGE_cw_year_1952_2 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p8a_fired }
 				OR = { check_variable = { global.DHGE_cw_track_id = 1 } check_variable = { global.DHGE_cw_track_id = 5 } }
 			}
@@ -654,7 +721,7 @@ DHGE_v490_cwc_monthly_dispatch_effect = {
 		# Pack 8b: Iran Abadan Oil Nationalization (1953)
 		if = {
 			limit = {
-				date > 1953.7.1
+				DHGE_cw_year_1953_7 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p8b_fired }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 2 } }
 			}
@@ -662,24 +729,35 @@ DHGE_v490_cwc_monthly_dispatch_effect = {
 			if = { limit = { ENG = { exists = yes } } ENG = { country_event = { id = DHGE_v490_cwc.19 days = 8 } } }
 			else_if = { limit = { USA = { exists = yes } } USA = { country_event = { id = DHGE_v490_cwc.19 days = 8 } } }
 		}
-		# Pack 4a: Algerian Insurrection & May 1958 Crisis
+		# Pack 4a: Algerian Insurrection & May 1958 Crisis (handles both FRA and dynamic Free France D02!)
 		if = {
 			limit = {
-				date > 1955.6.1
+				DHGE_cw_year_1955_6 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p4a_fired }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 2 } }
+				OR = {
+					459 = { owner = { original_tag = FRA } }
+					ALG = { is_subject = yes }
+				}
 			}
 			set_global_flag = DHGE_v490_cwc_p4a_fired
 			if = { limit = { FRA = { exists = yes } } FRA = { country_event = { id = DHGE_v490_cwc.7 days = 10 } } }
+			else = {
+				every_country = {
+					limit = { original_tag = FRA exists = yes check_variable = { num_owned_states > 0 } }
+					country_event = { id = DHGE_v490_cwc.7 days = 10 }
+				}
+			}
 		}
-		# Pack 5: 1956 Twin Storm (Hungary gated to Yalta/Multipolar; Suez runs when ENG/USA exist)
+		# Pack 5: 1956 Twin Storm (Hungary gated to Yalta/Multipolar; Suez syncs SE #71)
 		if = {
 			limit = {
-				date > 1956.9.1
+				DHGE_cw_year_1956_9 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p5_fired }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 2 } }
 			}
 			set_global_flag = DHGE_v490_cwc_p5_fired
+			set_global_flag = DHGE_act2_nc4_suez_started
 			if = {
 				limit = {
 					SOV = { exists = yes }
@@ -693,7 +771,7 @@ DHGE_v490_cwc_monthly_dispatch_effect = {
 		# Pack 6: The Congo Crisis & Katanga (1960; Yalta/Red Europe/Multipolar)
 		if = {
 			limit = {
-				date > 1960.6.1
+				DHGE_cw_year_1960_6 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p6_fired }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 2 } }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 3 } }
@@ -702,33 +780,49 @@ DHGE_v490_cwc_monthly_dispatch_effect = {
 			if = { limit = { USA = { exists = yes } } USA = { country_event = { id = DHGE_v490_cwc.12 days = 5 } } }
 			if = { limit = { SOV = { exists = yes } } SOV = { country_event = { id = DHGE_v490_cwc.13 days = 20 } } }
 		}
-		# Pack 7a: Berlin Wall Crisis (1961; Yalta/Multipolar only)
+		# Pack 7a: Berlin Wall Crisis (1961; map-reality guard: requires divided Germany WGR + EGR!)
 		if = {
 			limit = {
-				date > 1961.7.1
+				DHGE_cw_year_1961_7 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p7a_fired }
 				OR = { check_variable = { global.DHGE_cw_track_id = 1 } check_variable = { global.DHGE_cw_track_id = 5 } }
+				country_exists = WGR
+				country_exists = EGR
 			}
 			set_global_flag = DHGE_v490_cwc_p7a_fired
 			if = { limit = { SOV = { exists = yes } } SOV = { country_event = { id = DHGE_v490_cwc.14 days = 6 } } }
 			else_if = { limit = { EGR = { exists = yes } } EGR = { country_event = { id = DHGE_v490_cwc.14 days = 6 } } }
 		}
-		# Pack 4b: Evian Accords (1962)
+		# Pack 4b: Evian Accords (1962; handles dynamic Free France D02!)
 		if = {
 			limit = {
-				date > 1962.2.1
+				DHGE_cw_year_1962_2 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p4b_fired }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 2 } }
+				OR = {
+					459 = { owner = { original_tag = FRA } }
+					ALG = { is_subject = yes }
+				}
 			}
 			set_global_flag = DHGE_v490_cwc_p4b_fired
 			if = { limit = { FRA = { exists = yes } } FRA = { country_event = { id = DHGE_v490_cwc.8 days = 8 } } }
+			else = {
+				every_country = {
+					limit = { original_tag = FRA exists = yes check_variable = { num_owned_states > 0 } }
+					country_event = { id = DHGE_v490_cwc.8 days = 8 }
+				}
+			}
 		}
-		# Pack 8c: Second Indochina Escalation (1964; Yalta/Multipolar)
+		# Pack 8c: Second Indochina Escalation (1964; map-reality guard: requires VNS or active Indochina divide)
 		if = {
 			limit = {
-				date > 1964.7.1
+				DHGE_cw_year_1964_7 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p8c_fired }
 				OR = { check_variable = { global.DHGE_cw_track_id = 1 } check_variable = { global.DHGE_cw_track_id = 5 } }
+				OR = {
+					country_exists = VNS
+					VIN = { has_war = yes }
+				}
 			}
 			set_global_flag = DHGE_v490_cwc_p8c_fired
 			if = { limit = { USA = { exists = yes } } USA = { country_event = { id = DHGE_v490_cwc.20 days = 6 } } }
@@ -736,7 +830,7 @@ DHGE_v490_cwc_monthly_dispatch_effect = {
 		# Pack 2b: Six-Day Levant Escalation (1967)
 		if = {
 			limit = {
-				date > 1967.5.1
+				DHGE_cw_year_1967_5 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p2b_fired }
 				NOT = { check_variable = { global.DHGE_cw_track_id = 2 } }
 			}
@@ -747,7 +841,7 @@ DHGE_v490_cwc_monthly_dispatch_effect = {
 		# Pack 7b & 8d: Prague Spring & Ostpolitik Detente (1968; Yalta/Multipolar only)
 		if = {
 			limit = {
-				date > 1968.7.1
+				DHGE_cw_year_1968_7 = yes
 				NOT = { has_global_flag = DHGE_v490_cwc_p7b_fired }
 				OR = { check_variable = { global.DHGE_cw_track_id = 1 } check_variable = { global.DHGE_cw_track_id = 5 } }
 			}

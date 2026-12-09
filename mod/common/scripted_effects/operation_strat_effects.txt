@@ -1,0 +1,338 @@
+update_operation_ai = {
+	# old target is no longer relevant
+	if = {
+		limit = {
+			NOT = { check_expr = { value = generic_operation_target equals = 0 } }
+			var:generic_operation_target = {
+				OR = {
+					exists = no
+					has_capitulated = yes
+					is_ally_with = PREV
+				}
+			}
+		}
+		set_variable = { generic_operation_target = 0 }
+	}
+
+	# pick an operation target
+	get_highest_scored_country = {
+		scorer = ai_generic_operation_target_scorer
+		var = generic_operation_target
+	}
+
+	# this variable will be our limiting factor for actually doing operations
+
+	# check if we have any operatives that are captured
+	# find the captor so they can be rescued
+	set_temp_variable = { captor = 0 }
+
+	every_operative = {
+		limit = { is_operative_captured = yes }
+		add_to_temp_variable = { min_needed_operative_for_operations = 1 }
+		if = {
+			limit = { check_expr = { value = captor equals = 0 } }
+			set_temp_variable = { captor = operative_captor }
+		}
+	}
+	set_variable = { rescue_operative_from = 0 }
+	if = {
+		limit = { NOT = { check_expr = { value = captor equals = 0 } } }
+		set_variable = { rescue_operative_from = captor } # used in ai strat generic_operation_ai_rescue
+		add_to_temp_variable = { min_needed_operative_for_operations = 2 }
+	}
+
+	# if we have too few of operatives clear operative target
+	set_temp_variable = {
+		t = {
+			value = min_needed_operative_for_operations
+			subtract = 2
+		}
+	}
+	if = {
+		limit = { num_of_operatives < t }
+		set_variable = { generic_operation_target = 0 }
+	}
+
+	if = {
+		# if found a target pick an operation
+		limit = {
+			NOT = { check_expr = { value = generic_operation_target equals = 0 } }
+			# if we are already preparing for current one no need to recalc
+			OR = {
+				check_expr = { value = generic_operation_type_to_run equals = 0 }
+				NOT = {
+					is_preparing_operation = {
+						target = var:generic_operation_target
+						operation = var:generic_operation_type_to_run
+					}
+				}
+			}
+		}
+
+		if = {
+			limit = {
+				num_of_operatives > min_needed_operative_for_operations
+			}
+
+			# these two arrays are filled with operation tokens and corresponding score
+			clear_temp_array = operation_types
+			clear_temp_array = operation_types_scores
+
+			# civilian infiltration
+			set_temp_variable = { score = 100 }
+			add_to_temp_array = { operation_types = token:operation_infiltrate_civilian }
+			add_to_temp_array = { operation_types_scores = score }
+
+			# army infiltration
+			set_temp_variable = {
+				score = {
+					value = 50
+					add = num_armies
+					min = 180
+				}
+			}
+			add_to_temp_array = { operation_types = token:operation_infiltrate_armed_forces_army }
+			add_to_temp_array = { operation_types_scores = score }
+
+			# air infiltration
+			set_temp_variable = {
+				score = {
+					value = 50
+					add = {
+						value = num_deployed_planes
+						divide = 10
+					}
+					min = 180
+				}
+			}
+			add_to_temp_array = { operation_types = token:operation_infiltrate_armed_forces_airforce }
+			add_to_temp_array = { operation_types_scores = score }
+
+			# navy infiltration
+			var:generic_operation_target = {
+				if = {
+					limit = {
+						has_navy_size = { size > 0 }
+						PREV = {
+							has_navy_size = { size > 0 }
+						}
+					}
+					set_temp_variable = {
+						score = {
+							value = num_ships
+							add = {
+								value = num_ships_with_type@carrier
+								multiply = 20
+							}
+							add = {
+								value = num_ships_with_type@capital
+								multiply = 10
+							}
+							min = 180
+						}
+					}
+
+					add_to_temp_array = { operation_types = token:operation_infiltrate_armed_forces_navy }
+					add_to_temp_array = { operation_types_scores = score }
+				}
+			}
+
+			# get token for boost resistance
+			var:generic_operation_target = {
+				# only do on fascist
+				if = {
+					limit = {
+						PREV = {
+							NOT = { has_government = fascist }
+							NOT = {
+								has_operation_token = {
+									tag = var:generic_operation_target
+									token = token_resistance_contacts
+								}
+							}
+						}
+						has_government = fascist
+						check_expr = { value = occupied_countries^num greater_than = 0 }
+						has_added_tension_amount > 20
+					}
+
+					# ~number of occupied_states
+					set_temp_variable = {
+						score = {
+							value = 1
+							add = num_controlled_states
+							subtract = num_owned_states
+							max = 1
+							multiply = 15
+							add = 50
+							min = 200
+						}
+					}
+
+					add_to_temp_array = { operation_types = token:operation_make_resistance_contacts }
+					add_to_temp_array = { operation_types_scores = score }
+				}
+			}
+			# boost resistance
+			if = {
+				limit = {
+					has_operation_token = {
+						tag = var:generic_operation_target
+						token = token_resistance_contacts
+					}
+				}
+
+				add_to_temp_array = { operation_types = token:operation_boost_resistance }
+				add_to_temp_array = { operation_types_scores = 1000 }
+			}
+			# [Shattered Dawn v3.0.1 Patch 38] Spy/Collab AI — include DHGE collab, cryptanalysis, tech-steal & sabotage ops
+			if = {
+				limit = {
+					has_dlc = "La Resistance"
+					is_major = yes
+					num_of_operatives > 1
+					has_collaboration = {
+						target = var:generic_operation_target
+						value < 0.75
+					}
+					OR = {
+						has_government = fascist
+						has_government = communist
+						has_government = authoritarian
+						has_war_with = var:generic_operation_target
+					}
+				}
+				add_to_temp_array = { operation_types = token:dhge_op_enhanced_collab }
+				add_to_temp_array = { operation_types_scores = 260 }
+			}
+			if = {
+				limit = {
+					has_dlc = "La Resistance"
+					num_of_operatives > 1
+					has_done_agency_upgrade = upgrade_form_department
+					has_tech = Basic_Computing_Machine
+					has_war_with = var:generic_operation_target
+				}
+				add_to_temp_array = { operation_types = token:dhge_op_ultra_enigma }
+				add_to_temp_array = { operation_types_scores = 240 }
+			}
+			if = {
+				limit = {
+					has_dlc = "La Resistance"
+					is_major = yes
+					num_of_operatives > 1
+					has_operation_token = {
+						tag = var:generic_operation_target
+						token = token_army
+					}
+				}
+				add_to_temp_array = { operation_types = token:operation_steal_tech_army }
+				add_to_temp_array = { operation_types_scores = 280 }
+			}
+			if = {
+				limit = {
+					has_dlc = "La Resistance"
+					is_major = yes
+					num_of_operatives > 1
+					has_operation_token = {
+						tag = var:generic_operation_target
+						token = token_civilian
+					}
+				}
+				add_to_temp_array = { operation_types = token:operation_steal_tech_civilian }
+				add_to_temp_array = { operation_types_scores = 240 }
+			}
+			if = {
+				limit = {
+					has_dlc = "La Resistance"
+					num_of_operatives > 1
+					has_war_with = var:generic_operation_target
+					has_operation_token = {
+						tag = var:generic_operation_target
+						token = token_resistance_contacts
+					}
+				}
+				add_to_temp_array = { operation_types = token:operation_targeted_sabotage_industry }
+				add_to_temp_array = { operation_types_scores = 320 }
+			}
+			if = {
+				limit = {
+					has_dlc = "La Resistance"
+					is_major = yes
+					num_of_operatives > 1
+					date > 1941.1.1
+					var:generic_operation_target = { has_tech = Atomic_Research_Tech }
+				}
+				add_to_temp_array = { operation_types = token:dhge_op_heavy_water_sabotage }
+				add_to_temp_array = { operation_types_scores = 300 }
+			}
+
+			for_each_loop = {
+				array = operation_types
+
+				# randomization by half
+				multiply_temp_variable = {
+					operation_types_scores^i = {
+						value = random
+						multiply = 0.5
+						add = 0.5
+					}
+				}
+
+				if = {
+					limit = {
+						num_finished_operations = {
+							target = var:generic_operation_target
+							operation = var:v
+							value > 0
+						}
+					}
+
+					# lower score if we have a finished operation
+					multiply_temp_variable = { operation_types_scores^i = 0.5 }
+
+					# cancel if more than 1 is executed
+					if = {
+						limit = {
+							num_finished_operations = {
+								target = var:generic_operation_target
+								operation = var:v
+								value > 1
+							}
+						}
+
+						set_temp_variable = { operation_types_scores^i = -1 }
+					}
+				}
+			}
+
+			# highest score will be selected
+			find_highest_in_array = {
+				array = operation_types_scores
+			}
+			if = {
+				limit = { check_expr = { value = v greater_than = 0 } }
+				set_variable = { generic_operation_type_to_run = operation_types^i } # used in ai strat generic_operation_ai
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_ops_log_cd }
+						OR = {
+							original_tag = GER
+							original_tag = SOV
+							original_tag = ENG
+							original_tag = USA
+							original_tag = JAP
+							original_tag = ITA
+							original_tag = FRA
+						}
+					}
+					set_country_flag = { flag = DHGE_ops_log_cd value = 1 days = 90 }
+					log = "DHGE_TELEMETRY_OPS actor=[THIS.GetTag] target=[?generic_operation_target.GetTag] op=[?generic_operation_type_to_run.GetTokenKey] ops=[?num_of_operatives|0] date=[GetDateText]"
+				}
+			}
+		}
+		else = {
+			set_variable = { generic_operation_type_to_run = 0 }
+		}
+	}
+}

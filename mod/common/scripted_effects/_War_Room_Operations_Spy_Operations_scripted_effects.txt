@@ -1,0 +1,140 @@
+# usage:
+## update_war_room_intel_window = yes
+update_war_room_intel_window = {
+	if = {
+		limit = {
+			has_variable = show_dh_war_room_intel_window
+		}
+		add_to_variable = { show_dh_war_room_intel_window = 1 }
+	}
+}
+
+# usage:
+## set_temp_variable = { operation_id = 1 }
+## add_war_room_operation_of_prev_intel_type_operation_name = yes
+add_war_room_operation_of_prev_intel_type_operation_name = {
+	if = {
+		limit = {
+			NOT = { knows_that_prev_is_planning_specific_war_room_operation = yes }
+		}
+		add_to_array = { investigated_war_room_operations_of_@PREV = operation_id }
+		if = {
+			limit = {
+				NOT = { is_in_array = { war_room_intel_targets = PREV.id } }
+			}
+			add_to_array = { war_room_intel_targets = PREV.id }
+		}
+		update_war_room_intel_window = yes
+	}
+	custom_effect_tooltip = ADD_WAR_ROOM_OPERATION_OF_PREV_INTEL_TYPE_OPERATION_NAME_TT
+}
+
+# usage:
+## set_temp_variable = { operation_id = 1 }
+## add_war_room_operation_of_prev_intel_type_operation_progress = yes
+add_war_room_operation_of_prev_intel_type_operation_progress = {
+	if = {
+		limit = {
+			knows_that_prev_is_planning_specific_war_room_operation = yes
+			PREV = {
+				has_active_war_room_operation = yes
+				has_not_launched_war_room_operation = yes
+			}
+		}
+		if = {
+			limit = {
+				PREV = { calculate_war_room_operation_progress = yes }
+			}
+			# just used to grab temp variable
+		}
+		meta_effect = {
+			text = {
+				set_variable = { investigated_war_room_operation_[ID]_progress_@PREV = operation_progress }
+			}
+			ID = "[?operation_id]"
+		}
+		update_war_room_intel_window = yes
+		custom_effect_tooltip = ADD_WAR_ROOM_OPERATION_OF_PREV_INTEL_TYPE_OPERATION_PROGRESS_TT
+	}
+}
+
+# usage:
+## set_temp_variable = { operation_id = 1 }
+## add_war_room_operation_of_prev_intel_type_operation_goal = yes
+add_war_room_operation_of_prev_intel_type_operation_goal = {
+	if = {
+		limit = {
+			knows_that_prev_is_planning_specific_war_room_operation = yes
+			PREV = {
+				has_active_war_room_operation = yes
+				has_not_launched_war_room_operation = yes
+			}
+		}
+		meta_effect = {
+			text = {
+				set_country_flag = spy_operation_investigate_specific_active_war_room_operation_[ID]_goal_@PREV
+			}
+			ID = "[?operation_id]"
+		}
+		update_war_room_intel_window = yes
+		custom_effect_tooltip = ADD_WAR_ROOM_OPERATION_OF_PREV_INTEL_TYPE_OPERATION_GOAL_TT
+	}
+}
+
+# usage:
+## set_temp_variable = { operation_id = 1 }
+## add_war_room_operation_of_prev_intel_type_operation_launch_effect = yes
+add_war_room_operation_of_prev_intel_type_operation_launch_effect = {
+	if = {
+		limit = {
+			knows_that_prev_is_planning_specific_war_room_operation = yes
+			PREV = {
+				has_active_war_room_operation = yes
+				has_not_launched_war_room_operation = yes
+			}
+		}
+		meta_effect = {
+			text = {
+				set_temp_variable = { decision_id = global.war_room_operation_[ID]_decisions_array^0 }
+				set_country_flag = spy_operation_investigate_specific_active_war_room_operation_[ID]_launch_effect_@PREV
+			}
+			ID = "[?operation_id]"
+		}
+		update_war_room_intel_window = yes
+		custom_effect_tooltip = ADD_WAR_ROOM_OPERATION_OF_PREV_INTEL_TYPE_OPERATION_LAUNCH_EFFECT_TT
+	}
+}
+
+# usage:
+## set_temp_variable = { operation_id = 1 }
+## add_war_room_operation_of_prev_intel_type_operation_min_progress = yes
+add_war_room_operation_of_prev_intel_type_operation_min_progress = {
+	if = {
+		limit = {
+			knows_that_prev_is_planning_specific_war_room_operation = yes
+			PREV = {
+				has_active_war_room_operation = yes
+				has_not_launched_war_room_operation = yes
+			}
+		}
+		meta_effect = {
+			text = {
+				set_country_flag = spy_operation_investigate_specific_active_war_room_operation_[ID]_min_progress_@PREV
+			}
+			ID = "[?operation_id]"
+		}
+		if = {
+			limit = {
+				PREV = {
+					OR = {
+						is_war_room_operation_progress_phase_1_active = yes
+						always = yes
+					}
+				}
+			}
+			# just used to grab temp variable
+		}
+		update_war_room_intel_window = yes
+		custom_effect_tooltip = ADD_WAR_ROOM_OPERATION_OF_PREV_INTEL_TYPE_OPERATION_MIN_PROGRESS_TT
+	}
+}

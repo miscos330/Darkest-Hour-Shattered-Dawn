@@ -1,0 +1,3512 @@
+##################################
+######		TEMPLATE		######
+##################################
+## <operation id> is a placeholder for the ID assigned (added in the array and used in scripted loc to grab the name)
+## <decision name> is a placeholder for the code name of the specific decision
+############################################################################################################################################################################################################################################
+#### Operation Specific ###
+###########################
+##	can_complete_war_room_operation_<operation id> = {
+##		# the triggers that must be fulfilled to successfully complete the operation after it has been launched
+##	}
+##
+##	can_fail_war_room_operation_<operation id> = {
+##		# the triggers that must be fulfilled to fail the operation after it has been launched
+##	}
+##
+##	has_progress_phase_1_for_war_room_operation_<operation id> = {
+##		# use always = yes if the operation uses at least 1 phases to give additional bonuses when launching based on amount of preparation done
+##		#	 first phase is used to display required amount of progress to launch, so this should be used in most cases
+##		# else use always = no
+##		# if it uses always = yes, set the position for the phase icon with the temp var below: (0 is the min (left), 385 the max (right))
+##		set_temp_variable = { active_operation_phase_1_x = 134 }
+##	}
+##
+##	is_progress_phase_1_active_for_war_room_operation_<operation id> = {
+##		# check for the required progress to reach the phase, e.g.:
+##		#	set_temp_variable = { amount = 25 }
+##		#	has_amount_of_war_room_operation_progress = yes
+##		# if the operation doesn't use that many phases, use always = no instead
+##	}
+##
+##	has_progress_phase_2_for_war_room_operation_<operation id> = {
+##		# use always = yes if the operation uses at least 2 phases to give additional bonuses when launching based on amount of preparation done
+##		# else use always = no
+##		# if it uses always = yes, set the position for the phase icon with the temp var below: (0 is the min (left), 385 the max (right))
+##		set_temp_variable = { active_operation_phase_2_x = 134 }
+##	}
+##
+##	is_progress_phase_2_active_for_war_room_operation_<operation id> = {
+##		# check for the required progress to reach the phase, e.g.:
+##		#	set_temp_variable = { amount = 50 }
+##		#	has_amount_of_war_room_operation_progress = yes
+##		# if the operation doesn't use that many phases, use always = no instead
+##	}
+##
+##	has_progress_phase_3_for_war_room_operation_<operation id> = {
+##		# use always = yes if the operation uses at least 3 phases to give additional bonuses when launching based on amount of preparation done
+##		# else use always = no
+##		# if it uses always = yes, set the position for the phase icon with the temp var below: (0 is the min (left), 385 the max (right))
+##		set_temp_variable = { active_operation_phase_3_x = 134 }
+##	}
+##
+##	is_progress_phase_3_active_for_war_room_operation_<operation id> = {
+##		# check for the required progress to reach the phase, e.g.:
+##		#	set_temp_variable = { amount = 75 }
+##		#	has_amount_of_war_room_operation_progress = yes
+##		# if the operation doesn't use that many phases, use always = no instead
+##	}
+##
+##	has_progress_phase_4_for_war_room_operation_<operation id> = {
+##		# use always = yes if the operation uses 4 phases to give additional bonuses when launching based on amount of preparation done
+##		# else use always = no
+##		# if it uses always = yes, set the position for the phase icon with the temp var below: (0 is the min (left), 385 the max (right))
+##		set_temp_variable = { active_operation_phase_4_x = 134 }
+##	}
+##
+##	is_progress_phase_4_active_for_war_room_operation_<operation id> = {
+##		# check for the required progress to reach the phase, e.g.:
+##		#	set_temp_variable = { amount = 100 }
+##		#	has_amount_of_war_room_operation_progress = yes
+##		# if the operation doesn't use that many phases, use always = no instead
+##	}
+##
+##	has_progress_phase_5_for_war_room_operation_<operation id> = {
+##		# use always = yes if the operation uses 5 phases to give additional bonuses when launching based on amount of preparation done
+##		# else use always = no
+##		# if it uses always = yes, set the position for the phase icon with the temp var below: (0 is the min (left), 385 the max (right))
+##		set_temp_variable = { active_operation_phase_5_x = 134 }
+##	}
+##
+##	is_progress_phase_5_active_for_war_room_operation_<operation id> = {
+##		# check for the required progress to reach the phase, e.g.:
+##		#	set_temp_variable = { amount = 100 }
+##		#	has_amount_of_war_room_operation_progress = yes
+##		# if the operation doesn't use that many phases, use always = no instead
+##	}
+##
+########################
+### Decision Specific ##
+########################
+##	war_room_operation_decision_visible_trigger_<decision name> = {
+##		# the triggers that must be fulfilled for this decision to be visible, excluding the is_ai = yes condition that is additionally added to the decision
+##		# use always = yes if there are no additional conditions required
+##	}
+##	war_room_operation_decision_available_trigger_<decision name> = {
+##		# the triggers that must be fulfilled for this decision to enactabe, excluding the costs
+##		# all decisions must require has_not_launched_war_room_operation = yes in order to prevent taking them after launching
+##		# the launch decision itself must also require the following triggers in order to prevent weird stuff from potentially happening:
+##		## 	is_not_any_war_room_operation_decision_in_progress = yes
+##		## 	has_not_pending_war_room_events = yes
+##	}
+##	war_room_operation_decision_remove_trigger_<decision name> = {
+##		# the triggers that must be fulfilled for this decision to be removed after it was enacted (useful if it has a timer and you want it to end earlier), used for the launch decision for the complete triggers
+##		# use always = no if the decision should never be removed early
+##	}
+##	war_room_operation_decision_cancel_trigger_<decision name> = {
+##		# the triggers that must be fulfilled for this decision to be canceled after it was enacted, used for the launch decision for the fail triggers
+##		## if the decision is cancelled, it will not count as completed and instead appear again in the decision list for the player if the triggers are met. if it should not be possible to take it again, add a condition to prevent that.
+##		## if it should be possible to take the decision again after it has been canceled, make sure to set the decision to fire_only_once = no and add a condition that prevents it from being taken again once completed successfuly, so that AI can actually take it again when it was canceled but not anymore after completing it
+##		# use always = no if the decision should never be canceled
+##	}
+##	war_room_operation_decision_cost_calculation_<decision name> = {
+##		# set the two temp variables cp_cost (command power) & generals_cost (assigned generals required while active, max is 4)
+##		# set generals_cost to 0 for decisions that are instant and have no remove timer
+##	}
+############################################################################################################################################################################################################################################
+
+#############
+### GROZA ###
+#############
+
+can_complete_war_room_operation_1 = {
+	has_capitulated = no
+	surrender_progress < 0.5
+	controls_state = 1057
+	OR = {
+		NOT = { country_exists = GER }
+		AND = {
+			has_war_with = GER
+			OR = {
+				GER = { has_capitulated = yes }
+				GER = { surrender_progress > 0.5 }
+			}
+		}
+	}
+}
+
+can_fail_war_room_operation_1 = {
+	OR = {
+		has_capitulated = yes
+		surrender_progress > 0.5
+		AND = {
+			country_exists = GER
+			OR = {
+				NOT = { has_war_with = GER }
+				has_defensive_war_with = GER
+			}
+			has_global_flag = Barbarossa_Initiated
+		}
+		AND = {
+			NOT = { country_exists = GER }
+			NOT = {
+				controls_state = 1057
+				controls_state = 1621
+			}
+		}
+	}
+}
+
+has_progress_phase_1_for_war_room_operation_1 = {
+	set_temp_variable = { active_operation_phase_1_x = 38 }
+	always = yes
+}
+
+is_progress_phase_1_active_for_war_room_operation_1 = {
+	set_temp_variable = { amount = 20 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_2_for_war_room_operation_1 = {
+	set_temp_variable = { active_operation_phase_2_x = 174 }
+	always = yes
+}
+
+is_progress_phase_2_active_for_war_room_operation_1 = {
+	set_temp_variable = { amount = 70 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_3_for_war_room_operation_1 = {
+	set_temp_variable = { active_operation_phase_3_x = 296 }
+	always = yes
+}
+
+is_progress_phase_3_active_for_war_room_operation_1 = {
+	set_temp_variable = { amount = 85 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_4_for_war_room_operation_1 = {
+	set_temp_variable = { active_operation_phase_4_x = 358 }
+	always = yes
+}
+
+is_progress_phase_4_active_for_war_room_operation_1 = {
+	set_temp_variable = { amount = 100 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_5_for_war_room_operation_1 = {
+	always = no
+}
+
+is_progress_phase_5_active_for_war_room_operation_1 = {
+	always = no
+}
+
+## Decisions ##
+war_room_operation_decision_visible_trigger_operation_groza_decision_launch_operation = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_launch_operation = {
+	has_not_launched_war_room_operation = yes
+	is_not_any_war_room_operation_decision_in_progress = yes
+	has_not_pending_war_room_events = yes
+	is_war_room_operation_progress_phase_1_active = yes
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_launch_operation = {
+	can_complete_war_room_operation = yes
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_launch_operation = {
+	can_fail_war_room_operation = yes
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_launch_operation = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 0 }
+}
+########################################################################################
+# Evaluate the Stavka
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_evaluate_the_stavka = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_evaluate_the_stavka = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_evaluate_the_stavka = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_evaluate_the_stavka = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_evaluate_the_stavka = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Introduce New Construction Projects
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_introduce_new_construction_projects = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_evaluate_the_stavka }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_introduce_new_construction_projects = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_introduce_new_construction_projects = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_introduce_new_construction_projects = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_introduce_new_construction_projects = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# All Roads Lead to Berlin
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_all_roads_lead_to_berlin = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_all_roads_lead_to_berlin = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_all_roads_lead_to_berlin = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_all_roads_lead_to_berlin = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_all_roads_lead_to_berlin = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Red Forts
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_red_forts = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:operation_groza_decision_draft_mobilization_order_41 }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_red_forts = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_red_forts = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_red_forts = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_red_forts = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Supply Issues
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_supply_issues = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_supply_issues = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_supply_issues = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_supply_issues = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_supply_issues = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Open New Industrial Jobs
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_open_new_industrial_jobs = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_open_new_industrial_jobs = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_open_new_industrial_jobs = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_open_new_industrial_jobs = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_open_new_industrial_jobs = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Industry Projects
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_industry_projects = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_evaluate_the_stavka }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_industry_projects = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_industry_projects = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_industry_projects = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_industry_projects = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Soviet War Machine
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_soviet_war_machine = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_industry_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_soviet_war_machine = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_soviet_war_machine = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_soviet_war_machine = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_soviet_war_machine = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# The Worker Spirit
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_the_worker_spirit = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_industry_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_the_worker_spirit = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_the_worker_spirit = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_the_worker_spirit = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_the_worker_spirit = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 30 }
+}
+
+########################################################################################
+# Draft Mobilization Order 41
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_draft_mobilization_order_41 = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_evaluate_the_stavka }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_draft_mobilization_order_41 = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 35
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_draft_mobilization_order_41 = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_draft_mobilization_order_41 = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_draft_mobilization_order_41 = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 60 }
+}
+
+########################################################################################
+# Prepare Stalin's Vanguard
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_prepare_stalin_vanguard = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_draft_mobilization_order_41 }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_prepare_stalin_vanguard = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 40
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_prepare_stalin_vanguard = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_prepare_stalin_vanguard = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_prepare_stalin_vanguard = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+########################################################################################
+# Fighting On Their Territory
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_fighting_on_their_territory = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_draft_mobilization_order_41 }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_fighting_on_their_territory = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_fighting_on_their_territory = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_fighting_on_their_territory = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_fighting_on_their_territory = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+########################################################################################
+# Prepare the Military Marine Fleet
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_prepare_the_military_marine_fleet = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_prepare_the_military_marine_fleet = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_prepare_the_military_marine_fleet = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_prepare_the_military_marine_fleet = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_prepare_the_military_marine_fleet = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+########################################################################################
+# Bird's Nest
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_birds_nest = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_birds_nest = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_birds_nest = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_birds_nest = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_birds_nest = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+########################################################################################
+# Strategy for Finland
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_strategy_for_finland = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_evaluate_the_stavka }
+	is_war_room_operation_decision_completed = yes
+	FIN = {
+		exists = yes
+		is_subject_of = SOV
+	}
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_strategy_for_finland = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 25
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_strategy_for_finland = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_strategy_for_finland = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_strategy_for_finland = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 40 }
+}
+########################################################################################
+# All Roads Lead to Berlin
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_all_roads_lead_to_berlin = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_all_roads_lead_to_berlin = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_all_roads_lead_to_berlin = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_all_roads_lead_to_berlin = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_all_roads_lead_to_berlin = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Red Forts
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_red_forts = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:operation_groza_decision_draft_mobilization_order_41 }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_red_forts = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_red_forts = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_red_forts = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_red_forts = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Supply Issues
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_supply_issues = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_supply_issues = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_supply_issues = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_supply_issues = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_supply_issues = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Open New Industrial Jobs
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_open_new_industrial_jobs = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_open_new_industrial_jobs = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_open_new_industrial_jobs = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_open_new_industrial_jobs = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_open_new_industrial_jobs = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Industry Projects
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_industry_projects = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_evaluate_the_stavka }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_industry_projects = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_industry_projects = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_industry_projects = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_industry_projects = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Soviet War Machine
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_soviet_war_machine = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_industry_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_soviet_war_machine = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_soviet_war_machine = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_soviet_war_machine = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_soviet_war_machine = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# The Worker Spirit
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_the_worker_spirit = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_industry_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_the_worker_spirit = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_the_worker_spirit = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_the_worker_spirit = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_the_worker_spirit = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 30 }
+}
+
+########################################################################################
+# Draft Mobilization Order 41
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_draft_mobilization_order_41 = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_evaluate_the_stavka }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_draft_mobilization_order_41 = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 200
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_draft_mobilization_order_41 = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_draft_mobilization_order_41 = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_draft_mobilization_order_41 = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 60 }
+}
+
+########################################################################################
+# Prepare Stalin's Vanguard
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_prepare_stalin_vanguard = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_draft_mobilization_order_41 }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_prepare_stalin_vanguard = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 200
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_prepare_stalin_vanguard = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_prepare_stalin_vanguard = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_prepare_stalin_vanguard = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+########################################################################################
+# Fighting On Their Territory
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_fighting_on_their_territory = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_draft_mobilization_order_41 }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_fighting_on_their_territory = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 200
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_fighting_on_their_territory = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_fighting_on_their_territory = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_fighting_on_their_territory = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+########################################################################################
+# Prepare the Military Marine Fleet
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_prepare_the_military_marine_fleet = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_prepare_the_military_marine_fleet = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 200
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_prepare_the_military_marine_fleet = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_prepare_the_military_marine_fleet = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_prepare_the_military_marine_fleet = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+########################################################################################
+# Bird's Nest
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_birds_nest = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_introduce_new_construction_projects }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_birds_nest = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 200
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_birds_nest = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_birds_nest = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_birds_nest = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+########################################################################################
+# Strategy for Finland
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_groza_decision_strategy_for_finland = {
+	set_temp_variable = { decision_id = token:operation_groza_decision_evaluate_the_stavka }
+	is_war_room_operation_decision_completed = yes
+	FIN = {
+		exists = yes
+		is_subject_of = SOV
+	}
+}
+war_room_operation_decision_available_trigger_operation_groza_decision_strategy_for_finland = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 200
+}
+war_room_operation_decision_remove_trigger_operation_groza_decision_strategy_for_finland = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_groza_decision_strategy_for_finland = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_groza_decision_strategy_for_finland = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 40 }
+}
+
+###################
+###  RED DAWN   ###
+###################
+
+can_complete_war_room_operation_2 = {
+	has_capitulated = no
+	surrender_progress < 0.5
+	OR = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_SOVIET_VICTORY_TT
+			has_global_flag = World_War_3_Soviet_Victory
+		}
+		AND = {
+			controls_state = 126
+			controls_state = 132
+			OR = {
+				NOT = { country_exists = ENG }
+				ENG = {
+					has_war_with = PREV
+					OR = {
+						has_capitulated = yes
+						surrender_progress > 0.75
+					}
+				}
+			}
+		}
+	}
+}
+
+can_fail_war_room_operation_2 = {
+	OR = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_ALLIED_VICTORY_TT
+			has_global_flag = World_War_3_Allied_Victory
+		}
+		has_capitulated = yes
+		surrender_progress > 0.5
+		NOT = {
+			country_exists = ENG
+			controls_state = 126
+			controls_state = 132
+		}
+		AND = {
+			country_exists = global.un_leader_variable
+			has_global_flag = Unthinkable_Initiated
+			NOT = { has_global_flag = Red_Dawn_Initiated }
+		}
+	}
+}
+has_progress_phase_1_for_war_room_operation_2 = {
+	set_temp_variable = { active_operation_phase_1_x = 55 }
+	always = yes
+}
+
+is_progress_phase_1_active_for_war_room_operation_2 = {
+	set_temp_variable = { amount = 30 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_2_for_war_room_operation_2 = {
+	set_temp_variable = { active_operation_phase_2_x = 155 }
+	always = yes
+}
+
+is_progress_phase_2_active_for_war_room_operation_2 = {
+	set_temp_variable = { amount = 50 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_3_for_war_room_operation_2 = {
+	set_temp_variable = { active_operation_phase_3_x = 240 }
+	always = yes
+}
+
+is_progress_phase_3_active_for_war_room_operation_2 = {
+	set_temp_variable = { amount = 75 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_4_for_war_room_operation_2 = {
+	set_temp_variable = { active_operation_phase_4_x = 335 }
+	always = yes
+}
+
+is_progress_phase_4_active_for_war_room_operation_2 = {
+	set_temp_variable = { amount = 100 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_5_for_war_room_operation_2 = {
+	always = no
+}
+
+is_progress_phase_5_active_for_war_room_operation_2 = {
+	always = no
+}
+
+## Decisions ##
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_launch_operation = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_launch_operation = {
+	has_not_launched_war_room_operation = yes
+	is_not_any_war_room_operation_decision_in_progress = yes
+	has_not_pending_war_room_events = yes
+	is_war_room_operation_progress_phase_1_active = yes
+	has_war = no
+	OR = {
+		is_ai = no
+		is_historical_focus_on = no
+		has_global_flag = DHGE_act2_sandbox_war_unlocked
+		date > 1946.1.1
+	}
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_launch_operation = {
+	can_complete_war_room_operation = yes
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_launch_operation = {
+	can_fail_war_room_operation = yes
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_launch_operation = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 0 }
+}
+########################################################################################
+# Towards the Liberation of Europe
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_towards_the_liberation_of_europe = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_towards_the_liberation_of_europe = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_towards_the_liberation_of_europe = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_towards_the_liberation_of_europe = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_towards_the_liberation_of_europe = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 0 }
+	set_temp_variable = { cp_cost = 20 }
+}
+########################################################################################
+# Rebuilding the Union
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_rebuilding_the_union = {
+	set_temp_variable = { decision_id = token:operation_red_dawn_decision_towards_the_liberation_of_europe }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_rebuilding_the_union = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 20
+	set_temp_variable = { amount_of_money_to_check = 200 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_rebuilding_the_union = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_rebuilding_the_union = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_rebuilding_the_union = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Shifting Production
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_shifting_production = {
+	set_temp_variable = { decision_id = token:operation_red_dawn_decision_rebuilding_the_union }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_shifting_production = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_shifting_production = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_shifting_production = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_shifting_production = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Allocate funds to Voyenno Morskoy Flot
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_voyenno_morskoy_flot = {
+	set_temp_variable = { decision_id = token:operation_red_dawn_decision_rebuilding_the_union }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_voyenno_morskoy_flot = {
+	has_not_launched_war_room_operation = yes
+	has_navy_experience > 15
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_voyenno_morskoy_flot = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_voyenno_morskoy_flot = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_voyenno_morskoy_flot = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# The Northern Plains of Europe
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_the_northern_plains_of_europe = {
+	set_temp_variable = { decision_id = token:operation_red_dawn_decision_the_eve_to_a_new_era }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_the_northern_plains_of_europe = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_the_northern_plains_of_europe = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_the_northern_plains_of_europe = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_the_northern_plains_of_europe = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 20 }
+}
+########################################################################################
+# The Southern Flank
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_the_southern_flank = {
+	set_temp_variable = { decision_id = token:operation_red_dawn_decision_the_eve_to_a_new_era }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_the_southern_flank = {
+	has_not_launched_war_room_operation = yes
+	CZE = {
+		exists = yes
+		NOT = {
+			is_subject_of = SOV
+			has_government = communist
+		}
+	}
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_the_southern_flank = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_the_southern_flank = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_the_southern_flank = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 4 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# The Eve to a new Era
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_the_eve_to_a_new_era = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_the_eve_to_a_new_era = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_the_eve_to_a_new_era = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_the_eve_to_a_new_era = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_the_eve_to_a_new_era = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 3 }
+}
+########################################################################################
+# Establish Connections in the West
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_establish_connections_in_the_west = {
+	has_country_flag = DHGE_legacy_SOV_Reach_Out_To_Western_Communists
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_establish_connections_in_the_west = {
+	has_intelligence_agency = yes
+	has_not_launched_war_room_operation = yes
+	has_political_power > 50
+	set_temp_variable = { amount_of_money_to_check = 400 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_establish_connections_in_the_west = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_establish_connections_in_the_west = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_establish_connections_in_the_west = {
+	# set the temp variables generals_cost & cp_cost
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Inspire Resistance
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_red_dawn_decision_inspire_resistance = {
+	set_temp_variable = { decision_id = token:operation_red_dawn_decision_establish_connections_in_the_west }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_red_dawn_decision_inspire_resistance = {
+	has_not_launched_war_room_operation = yes
+	has_intelligence_agency = yes
+	has_political_power > 30
+}
+war_room_operation_decision_remove_trigger_operation_red_dawn_decision_inspire_resistance = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_red_dawn_decision_inspire_resistance = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_red_dawn_decision_inspire_resistance = {
+	set_temp_variable = { generals_cost = 1 }
+}
+
+###################
+### UNTHINKABLE ###
+###################
+
+can_complete_war_room_operation_3 = {
+	has_capitulated = no
+	surrender_progress < 0.15
+	OR = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_ALLIED_VICTORY_TT
+			has_global_flag = World_War_3_Allied_Victory
+		}
+		NOT = { country_exists = SOV }
+		SOV = {
+			has_war_with = PREV
+			OR = {
+				has_capitulated = yes
+				surrender_progress > 0.5
+			}
+		}
+	}
+}
+
+can_fail_war_room_operation_3 = {
+	OR = {
+		custom_trigger_tooltip = {
+			tooltip = UN_WORLD_WAR_3_SOVIET_VICTORY_TT
+			has_global_flag = World_War_3_Soviet_Victory
+		}
+		has_capitulated = yes
+		surrender_progress > 0.5
+		NOT = { country_exists = SOV }
+		AND = {
+			country_exists = SOV
+			has_global_flag = Red_Dawn_Initiated
+			NOT = { has_global_flag = Unthinkable_Initiated }
+		}
+	}
+}
+
+has_progress_phase_1_for_war_room_operation_3 = {
+	set_temp_variable = { active_operation_phase_1_x = 57 }
+	always = yes
+}
+
+is_progress_phase_1_active_for_war_room_operation_3 = {
+	set_temp_variable = { amount = 30 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_2_for_war_room_operation_3 = {
+	set_temp_variable = { active_operation_phase_2_x = 154 }
+	always = yes
+}
+
+is_progress_phase_2_active_for_war_room_operation_3 = {
+	set_temp_variable = { amount = 50 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_3_for_war_room_operation_3 = {
+	set_temp_variable = { active_operation_phase_3_x = 240 }
+	always = yes
+}
+
+is_progress_phase_3_active_for_war_room_operation_3 = {
+	set_temp_variable = { amount = 75 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_4_for_war_room_operation_3 = {
+	set_temp_variable = { active_operation_phase_4_x = 335 }
+	always = yes
+}
+
+is_progress_phase_4_active_for_war_room_operation_3 = {
+	set_temp_variable = { amount = 100 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_5_for_war_room_operation_3 = {
+	always = no
+}
+
+is_progress_phase_5_active_for_war_room_operation_3 = {
+	always = no
+}
+# Launch
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_launch_operation = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_launch_operation = {
+	has_not_launched_war_room_operation = yes
+	is_not_any_war_room_operation_decision_in_progress = yes
+	has_not_pending_war_room_events = yes
+	is_war_room_operation_progress_phase_1_active = yes
+	custom_trigger_tooltip = {
+		tooltip = UN_ASC_PROMISE_MAKING_COMPLETE_TT
+		has_global_flag = un_asc_promise_making_complete
+	}
+	has_war = no
+	NOT = { has_global_flag = Red_Dawn_Initiated }
+	OR = {
+		is_ai = no
+		is_historical_focus_on = no
+		has_global_flag = DHGE_act2_sandbox_war_unlocked
+		date > 1946.1.1
+	}
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_launch_operation = {
+	can_complete_war_room_operation = yes
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_launch_operation = {
+	can_fail_war_room_operation = yes
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_launch_operation = {
+	set_temp_variable = { generals_cost = 0 }
+}
+########################################################################################
+# Scout Soviet Defenses in Europe
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_scout_soviet_defenses_in_europe = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_scout_soviet_defenses_in_europe = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_scout_soviet_defenses_in_europe = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_scout_soviet_defenses_in_europe = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_scout_soviet_defenses_in_europe = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Inter-Allied Intelligence Sharing
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_inter_allied_intelligence_sharing = {
+	set_temp_variable = { decision_id = token:operation_unthinkable_decision_scout_soviet_defenses_in_europe }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_inter_allied_intelligence_sharing = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_inter_allied_intelligence_sharing = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_inter_allied_intelligence_sharing = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_inter_allied_intelligence_sharing = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 15 }
+}
+########################################################################################
+# Lessons of the Ostfront
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_lessons_of_the_ostfront = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_lessons_of_the_ostfront = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_lessons_of_the_ostfront = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_lessons_of_the_ostfront = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_lessons_of_the_ostfront = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Aiming the Blow
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_aiming_the_blow = {
+	set_temp_variable = { decision_id = token:operation_unthinkable_decision_lessons_of_the_ostfront }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_aiming_the_blow = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_aiming_the_blow = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_aiming_the_blow = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_aiming_the_blow = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 15 }
+}
+########################################################################################
+# Prepare Weapons of Mass Destruction
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_prepare_weapons_of_mass_destruction = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_prepare_weapons_of_mass_destruction = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_prepare_weapons_of_mass_destruction = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_prepare_weapons_of_mass_destruction = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_prepare_weapons_of_mass_destruction = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 15 }
+}
+########################################################################################
+# Prepare for a Red Dawn
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_prepare_for_a_red_dawn = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_prepare_for_a_red_dawn = {
+	has_not_launched_war_room_operation = yes
+	num_of_civilian_factories_available_for_projects > 4
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_prepare_for_a_red_dawn = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_prepare_for_a_red_dawn = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_prepare_for_a_red_dawn = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 15 }
+}
+########################################################################################
+# The Harris-LeMay Plan
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_the_harris_lemay_plan = {
+	custom_trigger_tooltip = {
+		tooltip = UN_MERGED_THE_OCCUPATION_ZONES_NOT_TT
+		NOT = {
+			any_country = {
+				original_tag = GER
+				is_in_faction_with = var:un_leader_variable
+			}
+		}
+	}
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_the_harris_lemay_plan = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_the_harris_lemay_plan = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_the_harris_lemay_plan = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_the_harris_lemay_plan = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Co-Ordinate with Sympathetic Czechs
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_coordinate_with_sympathetic_czechs = {
+	NOT = {
+		CZE = { Is_In_UN_Structure = yes }
+	}
+	NOT = {
+		custom_trigger_tooltip = {
+			tooltip = SOV_BENES_SUBMITS_TO_MOSCOW_TT
+			has_global_flag = Benes_Submits_to_Moscow
+		}
+	}
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_coordinate_with_sympathetic_czechs = {
+	has_not_launched_war_room_operation = yes
+	is_progress_phase_2_active_for_war_room_operation_1 = yes
+	num_of_civilian_factories_available_for_projects > 2
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_coordinate_with_sympathetic_czechs = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_coordinate_with_sympathetic_czechs = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_coordinate_with_sympathetic_czechs = {
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Knock Out Vladivostok
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_knock_out_vladivostok = {
+	408 = { is_controlled_by = SOV }
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_knock_out_vladivostok = {
+	has_not_launched_war_room_operation = yes
+	is_progress_phase_2_active_for_war_room_operation_1 = yes
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_knock_out_vladivostok = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_knock_out_vladivostok = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_knock_out_vladivostok = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Cut the Baku Lifeline
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_unthinkable_decision_cut_the_baku_lifeline = {
+	229 = { is_controlled_by = SOV }
+}
+war_room_operation_decision_available_trigger_operation_unthinkable_decision_cut_the_baku_lifeline = {
+	has_not_launched_war_room_operation = yes
+	is_progress_phase_2_active_for_war_room_operation_1 = yes
+}
+war_room_operation_decision_remove_trigger_operation_unthinkable_decision_cut_the_baku_lifeline = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_unthinkable_decision_cut_the_baku_lifeline = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_unthinkable_decision_cut_the_baku_lifeline = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 15 }
+}
+
+#######################
+### FALL WESERÜBUNG ###
+#######################
+can_complete_war_room_operation_4 = {
+	custom_trigger_tooltip = {
+		tooltip = FALL_WESERUEBUNG_COMPLETE_TT
+		has_capitulated = no
+		OR = {
+			DEN = {
+				is_subject_of = GER
+			}
+			AND = {
+				37 = {
+					is_controlled_by_ROOT_or_ally = yes
+				}
+				1082 = {
+					is_controlled_by_ROOT_or_ally = yes
+				}
+				99 = {
+					is_controlled_by_ROOT_or_ally = yes
+				}
+				804 = {
+					is_controlled_by_ROOT_or_ally = yes
+				}
+			}
+		}
+		NOR = {
+			has_capitulated = yes
+		}
+	}
+}
+
+can_fail_war_room_operation_4 = {
+	OR = {
+		has_capitulated = yes
+		surrender_progress > 0.5
+	}
+}
+
+has_progress_phase_1_for_war_room_operation_4 = {
+	set_temp_variable = { active_operation_phase_1_x = 66 }
+	always = yes
+}
+
+is_progress_phase_1_active_for_war_room_operation_4 = {
+	set_temp_variable = { amount = 35 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_2_for_war_room_operation_4 = {
+	set_temp_variable = { active_operation_phase_2_x = 162 }
+	always = yes
+}
+
+is_progress_phase_2_active_for_war_room_operation_4 = {
+	set_temp_variable = { amount = 50 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_3_for_war_room_operation_4 = {
+	set_temp_variable = { active_operation_phase_3_x = 248 }
+	always = yes
+}
+
+is_progress_phase_3_active_for_war_room_operation_4 = {
+	set_temp_variable = { amount = 80 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_4_for_war_room_operation_4 = {
+	set_temp_variable = { active_operation_phase_4_x = 344 }
+	always = yes
+}
+
+is_progress_phase_4_active_for_war_room_operation_4 = {
+	set_temp_variable = { amount = 100 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_5_for_war_room_operation_4 = {
+	always = no
+}
+
+is_progress_phase_5_active_for_war_room_operation_4 = {
+	always = no
+}
+# Launch
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_launch_operation = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_launch_operation = {
+	has_not_launched_war_room_operation = yes
+	is_not_any_war_room_operation_decision_in_progress = yes
+	has_not_pending_war_room_events = yes
+	is_war_room_operation_progress_phase_1_active = yes
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_establish_the_hoheres_kommando }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_launch_operation = {
+	can_complete_war_room_operation = yes
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_launch_operation = {
+	can_fail_war_room_operation = yes
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_launch_operation = {
+	set_temp_variable = { generals_cost = 0 }
+}
+########################################################################################
+# Appoint the Sonderstabes Gruppe XXI
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Prepare Case Study North
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_prepare_case_study_north = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_prepare_case_study_north = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_prepare_case_study_north = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_prepare_case_study_north = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_prepare_case_study_north = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Brief the Diplomats
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_brief_the_diplomats = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_brief_the_diplomats = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_brief_the_diplomats = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_brief_the_diplomats = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_brief_the_diplomats = {
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Establish the Höheres Kommando z.b.V. XXXI
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_establish_the_hoheres_kommando = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_establish_the_hoheres_kommando = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_establish_the_hoheres_kommando = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_establish_the_hoheres_kommando = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_establish_the_hoheres_kommando = {
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Wehrmacht Combined Operations Trials
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_wehrmacht_combined_operations_trials = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_wehrmacht_combined_operations_trials = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_wehrmacht_combined_operations_trials = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_wehrmacht_combined_operations_trials = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_wehrmacht_combined_operations_trials = {
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Our Soldiers in the North
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_our_soldiers_in_the_north = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_wehrmacht_combined_operations_trials }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_our_soldiers_in_the_north = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_our_soldiers_in_the_north = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_our_soldiers_in_the_north = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_our_soldiers_in_the_north = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 15 }
+}
+########################################################################################
+# Consolidate the X. Fliegerkorps
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_consolidate_the_x_fliegerkorps = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_wehrmacht_combined_operations_trials }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_consolidate_the_x_fliegerkorps = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_consolidate_the_x_fliegerkorps = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_consolidate_the_x_fliegerkorps = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_consolidate_the_x_fliegerkorps = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 15 }
+}
+########################################################################################
+# Reorganize Marinegruppenkommando West
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_reorganize_marinegruppenkommando_west = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_wehrmacht_combined_operations_trials }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_reorganize_marinegruppenkommando_west = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_reorganize_marinegruppenkommando_west = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_reorganize_marinegruppenkommando_west = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_reorganize_marinegruppenkommando_west = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 15 }
+}
+########################################################################################
+# Organize the Taskforces
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_organize_the_taskforces = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_appoint_the_sonderstabes_gruppe_xxi }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_organize_the_taskforces = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_organize_the_taskforces = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_organize_the_taskforces = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_organize_the_taskforces = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Reassess Fuel Priorities
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_weserubung_decision_reassess_fuel_priorities = {
+	set_temp_variable = { decision_id = token:operation_weserubung_decision_organize_the_taskforces }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_weserubung_decision_reassess_fuel_priorities = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_weserubung_decision_reassess_fuel_priorities = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_weserubung_decision_reassess_fuel_priorities = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_weserubung_decision_reassess_fuel_priorities = {
+	set_temp_variable = { generals_cost = 2 }
+}
+##########################
+### OPERATION OVERLORD ###
+##########################
+can_complete_war_room_operation_5 = {
+	has_global_flag = Fall_of_France
+	OR = {
+		has_global_flag = ENG_Operation_Overlord_Secured_Beachhead
+		any_allied_country = {
+			OR = {
+				tag = ENG
+				is_ally_with = ENG
+			}
+			controls_province = 11506
+		}
+	}
+}
+
+can_fail_war_room_operation_5 = {
+	OR = {
+		has_global_flag = ENG_Operation_Overlord_Failed_to_Secure_Beachhead
+		has_capitulated = yes
+		surrender_progress > 0.5
+	}
+}
+
+has_progress_phase_1_for_war_room_operation_5 = {
+	set_temp_variable = { active_operation_phase_1_x = 60 }
+	always = yes
+}
+
+is_progress_phase_1_active_for_war_room_operation_5 = {
+	set_temp_variable = { amount = 30 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_2_for_war_room_operation_5 = {
+	set_temp_variable = { active_operation_phase_2_x = 200 }
+	always = yes
+}
+
+is_progress_phase_2_active_for_war_room_operation_5 = {
+	set_temp_variable = { amount = 75 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_3_for_war_room_operation_5 = {
+	set_temp_variable = { active_operation_phase_3_x = 335 }
+	always = yes
+}
+
+is_progress_phase_3_active_for_war_room_operation_5 = {
+	set_temp_variable = { amount = 100 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_4_for_war_room_operation_5 = {
+	always = no
+}
+
+is_progress_phase_4_active_for_war_room_operation_5 = {
+	always = no
+}
+
+has_progress_phase_5_for_war_room_operation_5 = {
+	always = no
+}
+
+is_progress_phase_5_active_for_war_room_operation_5 = {
+	always = no
+}
+# Launch
+war_room_operation_decision_visible_trigger_operation_overlord_decision_launch_operation = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_launch_operation = {
+	has_not_launched_war_room_operation = yes
+	is_not_any_war_room_operation_decision_in_progress = yes
+	has_not_pending_war_room_events = yes
+	is_war_room_operation_progress_phase_1_active = yes
+	has_naval_control = 18
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_launch_operation = {
+	can_complete_war_room_operation = yes
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_launch_operation = {
+	can_fail_war_room_operation = yes
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_launch_operation = {
+	set_temp_variable = { generals_cost = 0 }
+}
+########################################################################################
+# Coordinate with the FFI
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_overlord_decision_coordinate_with_the_ffi = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_coordinate_with_the_ffi = {
+	has_not_launched_war_room_operation = yes
+	any_country_with_original_tag = {
+		original_tag_to_check = FRA
+		has_government = democratic
+		is_in_faction_with = ENG
+	}
+	has_equipment = { infantry_equipment > 1999 }
+	has_equipment = { support_equipment > 299 }
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_coordinate_with_the_ffi = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_coordinate_with_the_ffi = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_coordinate_with_the_ffi = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 35 }
+}
+########################################################################################
+# Operation Bodyguard
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_overlord_decision_operation_bodyguard = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_operation_bodyguard = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_operation_bodyguard = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_operation_bodyguard = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_operation_bodyguard = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 15 }
+}
+########################################################################################
+# Operation Jubilee
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_overlord_decision_operation_jubilee = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_operation_jubilee = {
+	has_not_launched_war_room_operation = yes
+	has_tech = Amphibious_Landing
+	OR = { has_completed_focus = DHGE_ENG_royal_marines_commandos has_completed_focus = DHGE_ENG_royal_marines_commandos }
+	has_equipment = { convoy > 9 }
+	has_equipment = { support_equipment > 499 }
+	has_equipment = { infantry_equipment > 2999 }
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_operation_jubilee = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_operation_jubilee = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_operation_jubilee = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 30 }
+}
+########################################################################################
+# Prepare Operation Neptune
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_overlord_decision_prepare_operation_neptune = {
+	set_temp_variable = { decision_id = token:operation_overlord_decision_operation_jubilee }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_prepare_operation_neptune = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_prepare_operation_neptune = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_prepare_operation_neptune = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_prepare_operation_neptune = {
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 50 }
+}
+########################################################################################
+# Build Floating Harbours
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_overlord_decision_build_floating_harbours = {
+	set_temp_variable = { decision_id = token:operation_overlord_decision_prepare_operation_neptune }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_build_floating_harbours = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_build_floating_harbours = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_build_floating_harbours = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_build_floating_harbours = {
+	set_temp_variable = { generals_cost = 0 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Allied Warship Coordination
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_overlord_decision_allied_warship_coordination = {
+	set_temp_variable = { decision_id = token:operation_overlord_decision_prepare_operation_neptune }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_allied_warship_coordination = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 19
+	has_navy_experience > 24
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_allied_warship_coordination = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_allied_warship_coordination = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_allied_warship_coordination = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 50 }
+}
+########################################################################################
+# Mobilise the Airborne Divisions
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_overlord_decision_mobilise_the_airborne_divisions = {
+	set_temp_variable = { decision_id = token:operation_overlord_decision_prepare_operation_neptune }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_mobilise_the_airborne_divisions = {
+	has_not_launched_war_room_operation = yes
+	has_tech = Airborne_Assault
+	has_equipment = { infantry_equipment > 1999 }
+	has_air_experience > 19
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_mobilise_the_airborne_divisions = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_mobilise_the_airborne_divisions = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_mobilise_the_airborne_divisions = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 20 }
+}
+########################################################################################
+# Prepare for Mass Bombing
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_overlord_decision_prepare_for_mass_bombing = {
+	set_temp_variable = { decision_id = token:operation_overlord_decision_prepare_operation_neptune }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_overlord_decision_prepare_for_mass_bombing = {
+	has_not_launched_war_room_operation = yes
+	OR = {
+		has_equipment = {
+			tac_bomber_equipment > 1499
+		}
+		has_equipment = {
+			strat_bomber_equipment > 1499
+		}
+	}
+}
+war_room_operation_decision_remove_trigger_operation_overlord_decision_prepare_for_mass_bombing = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_overlord_decision_prepare_for_mass_bombing = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_overlord_decision_prepare_for_mass_bombing = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 30 }
+}
+##########
+### R4 ###
+##########
+can_complete_war_room_operation_6 = {
+	custom_trigger_tooltip = {
+		tooltip = ENG_R4_COMPLETE_TRIGGER_TT
+		ENG = {
+			has_country_flag = ENG_R4_Completed
+		}
+	}
+	has_capitulated = no
+}
+
+can_fail_war_room_operation_6 = {
+	OR = {
+		custom_trigger_tooltip = {
+			tooltip = ENG_R4_FAIL_TRIGGER_TT
+			has_country_flag = ENG_R4_Failed
+		}
+		GER = {
+			OR = {
+				has_war_with = DEN
+				has_war_with = NOR
+			}
+		}
+		has_capitulated = yes
+		surrender_progress > 0.5
+	}
+}
+
+has_progress_phase_1_for_war_room_operation_6 = {
+	set_temp_variable = { active_operation_phase_1_x = 134 }
+	always = yes
+}
+
+is_progress_phase_1_active_for_war_room_operation_6 = {
+	set_temp_variable = { amount = 70 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_2_for_war_room_operation_6 = {
+	set_temp_variable = { active_operation_phase_2_x = 307 }
+	always = yes
+}
+
+is_progress_phase_2_active_for_war_room_operation_6 = {
+	set_temp_variable = { amount = 90 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_3_for_war_room_operation_6 = {
+	set_temp_variable = { active_operation_phase_3_x = 366 }
+	always = yes
+}
+
+is_progress_phase_3_active_for_war_room_operation_6 = {
+	set_temp_variable = { amount = 100 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_4_for_war_room_operation_6 = {
+	always = no
+}
+
+is_progress_phase_4_active_for_war_room_operation_6 = {
+	always = no
+}
+
+has_progress_phase_5_for_war_room_operation_6 = {
+	always = no
+}
+
+is_progress_phase_5_active_for_war_room_operation_6 = {
+	always = no
+}
+# Launch
+war_room_operation_decision_visible_trigger_plan_r4_decision_launch_operation = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_launch_operation = {
+	has_not_launched_war_room_operation = yes
+	is_not_any_war_room_operation_decision_in_progress = yes
+	has_not_pending_war_room_events = yes
+	is_war_room_operation_progress_phase_1_active = yes
+	set_temp_variable = { decision_id = token:plan_r4_decision_ultimatum_to_target }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_launch_operation = {
+	can_complete_war_room_operation = yes
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_launch_operation = {
+	can_fail_war_room_operation = yes
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_launch_operation = {
+	set_temp_variable = { generals_cost = 0 }
+}
+########################################################################################
+# Choosing the Goal of Campaign
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_choosing_the_goal_of_campaign = {
+	set_temp_variable = { decision_id = token:plan_r4_decision_layout_the_plans_with_war_cabinet }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_choosing_the_goal_of_campaign = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { decision_id = token:plan_r4_decision_first_minelaying_plans }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:plan_r4_decision_second_minelaying_plans }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:plan_r4_decision_ultimatum_to_target }
+	is_not_war_room_operation_decision_completed = yes
+	NOT = { has_decision = plan_r4_decision_ultimatum_to_target }
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_choosing_the_goal_of_campaign = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_choosing_the_goal_of_campaign = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_choosing_the_goal_of_campaign = {
+	set_temp_variable = { generals_cost = 0 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Ultimatum to Norway / Sweden
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_ultimatum_to_target = {
+	has_variable = english_scandinavian_target
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_ultimatum_to_target = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_ultimatum_to_target = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_ultimatum_to_target = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_ultimatum_to_target = {
+	set_temp_variable = { generals_cost = 0 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Layout the Plans with War Cabinet
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_layout_the_plans_with_war_cabinet = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_layout_the_plans_with_war_cabinet = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_layout_the_plans_with_war_cabinet = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_layout_the_plans_with_war_cabinet = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_layout_the_plans_with_war_cabinet = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# First Minelaying Plans
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_first_minelaying_plans = {
+	set_temp_variable = { decision_id = token:plan_r4_decision_layout_the_plans_with_war_cabinet }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_first_minelaying_plans = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_first_minelaying_plans = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_first_minelaying_plans = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_first_minelaying_plans = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Second Minelaying Plan
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_second_minelaying_plans = {
+	set_temp_variable = { decision_id = token:plan_r4_decision_first_minelaying_plans }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_second_minelaying_plans = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_second_minelaying_plans = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_second_minelaying_plans = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_second_minelaying_plans = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Try to Communicate with Scandinavians
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_try_to_communicate_with_scandinavians = {
+	has_country_flag = ENG_Plan_R4_Communicate_With_Scandinavians
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_try_to_communicate_with_scandinavians = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_try_to_communicate_with_scandinavians = {
+	hidden_trigger = {
+		has_country_flag = ENG_Plan_R4_Operation_Wilfred_Enable
+	}
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_try_to_communicate_with_scandinavians = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_try_to_communicate_with_scandinavians = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Try to Persuade the French
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_try_to_persuade_the_french = {
+	has_country_flag = ENG_Plan_R4_Persuade_the_French
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_try_to_persuade_the_french = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_try_to_persuade_the_french = {
+	hidden_trigger = {
+		has_country_flag = ENG_Plan_R4_Operation_Royal_Marine_Enable
+	}
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_try_to_persuade_the_french = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_try_to_persuade_the_french = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Our Special Forces
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_our_special_forces = {
+	set_temp_variable = { decision_id = token:plan_r4_decision_layout_the_plans_with_war_cabinet }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_our_special_forces = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_our_special_forces = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_our_special_forces = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_our_special_forces = {
+	set_temp_variable = { generals_cost = 3 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Hire Oxford Meteorologists
+########################################################################################
+war_room_operation_decision_visible_trigger_plan_r4_decision_hire_oxford_meteorologists = {
+	set_temp_variable = { decision_id = token:plan_r4_decision_layout_the_plans_with_war_cabinet }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_plan_r4_decision_hire_oxford_meteorologists = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_plan_r4_decision_hire_oxford_meteorologists = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_plan_r4_decision_hire_oxford_meteorologists = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_plan_r4_decision_hire_oxford_meteorologists = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 25 }
+}
+##############################
+### UNTERNEHMEN BARBAROSSA ###
+##############################
+can_complete_war_room_operation_7 = {
+	has_capitulated = no
+	surrender_progress < 0.2
+	custom_trigger_tooltip = {
+		tooltip = GER_UNTERNEHMEN_BARBAROSSA_WAS_COMPLETED_TT
+		has_country_flag = GER_Operation_Barbarossa_Successful
+	}
+}
+
+can_fail_war_room_operation_7 = {
+	OR = {
+		custom_trigger_tooltip = {
+			tooltip = GER_UNTERNEHMEN_BARBAROSSA_WAS_FAILED_TT
+			has_country_flag = GER_Operation_Barbarossa_Failed
+		}
+		has_capitulated = yes
+		surrender_progress > 0.5
+		AND = {
+			country_exists = SOV
+			OR = {
+				NOT = { has_war_with = SOV }
+				has_defensive_war_with = SOV
+			}
+			has_global_flag = Groza_Initiated
+		}
+	}
+}
+has_progress_phase_1_for_war_room_operation_7 = {
+	set_temp_variable = { active_operation_phase_1_x = 55 }
+	always = yes
+}
+
+is_progress_phase_1_active_for_war_room_operation_7 = {
+	set_temp_variable = { amount = 30 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_2_for_war_room_operation_7 = {
+	set_temp_variable = { active_operation_phase_2_x = 155 }
+	always = yes
+}
+
+is_progress_phase_2_active_for_war_room_operation_7 = {
+	set_temp_variable = { amount = 50 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_3_for_war_room_operation_7 = {
+	set_temp_variable = { active_operation_phase_3_x = 240 }
+	always = yes
+}
+
+is_progress_phase_3_active_for_war_room_operation_7 = {
+	set_temp_variable = { amount = 75 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_4_for_war_room_operation_7 = {
+	set_temp_variable = { active_operation_phase_4_x = 335 }
+	always = yes
+}
+
+is_progress_phase_4_active_for_war_room_operation_7 = {
+	set_temp_variable = { amount = 100 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_5_for_war_room_operation_7 = {
+	always = no
+}
+
+is_progress_phase_5_active_for_war_room_operation_7 = {
+	always = no
+}
+# Launch
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_launch_operation = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_launch_operation = {
+	has_not_launched_war_room_operation = yes
+	is_not_any_war_room_operation_decision_in_progress = yes
+	has_not_pending_war_room_events = yes
+	is_war_room_operation_progress_phase_1_active = yes
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_begin_preparations_for_unternehmen_otto }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_initiate_aufbau_ost }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_launch_operation = {
+	can_complete_war_room_operation = yes
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_launch_operation = {
+	can_fail_war_room_operation = yes
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_launch_operation = {
+	set_temp_variable = { generals_cost = 0 }
+}
+########################################################################################
+# Begin Preparations for Unternehmen Otto
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_begin_preparations_for_unternehmen_otto = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_begin_preparations_for_unternehmen_otto = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_LOSSBERG_STUDY_TT
+		has_country_flag = GER_The_Lossberg_Study
+	}
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_begin_preparations_for_unternehmen_otto = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_begin_preparations_for_unternehmen_otto = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_begin_preparations_for_unternehmen_otto = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 20 }
+}
+########################################################################################
+# Conduct Reconnaissance Flights Over Soviet Airspace
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_conduct_reconnaissance_flights_over_soviet_airspace = {
+	check_expr = { value = conducted_flights less_than = 5 }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_conduct_reconnaissance_flights_over_soviet_airspace = {
+	has_not_launched_war_room_operation = yes
+	if = {
+		limit = {
+			is_ai = no
+		}
+		has_equipment = { Unarmed_Recon_equipment_1910 > 19 }
+	}
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_conduct_reconnaissance_flights_over_soviet_airspace = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_conduct_reconnaissance_flights_over_soviet_airspace = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_conduct_reconnaissance_flights_over_soviet_airspace = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Re-assesss our Intelligence
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_reassess_our_intelligence = {
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_reassess_our_intelligence = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_TAKEN_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Has_Taken_The_Advice_Of_Paulus_And_Thomas_To_Heart
+	}
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_reassess_our_intelligence = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_reassess_our_intelligence = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_reassess_our_intelligence = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Revise our Eastern Maps
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_revise_our_eastern_maps = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_reassess_our_intelligence }
+	is_war_room_operation_decision_completed = yes
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_revise_our_eastern_maps = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 200 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_revise_our_eastern_maps = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_revise_our_eastern_maps = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_revise_our_eastern_maps = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Expand Subsection II of Fremde Heer Ost
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_expand_subsection_ii_of_fremde_heer_ost = {
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_expand_subsection_ii_of_fremde_heer_ost = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 200 }
+	has_specific_amount_of_money_with_inflation_included = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_APPROVED_NEW_BUDGET_TT
+		has_country_flag = GER_The_New_Intelligence_Budget_was_Approved
+	}
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_expand_subsection_ii_of_fremde_heer_ost = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_expand_subsection_ii_of_fremde_heer_ost = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_expand_subsection_ii_of_fremde_heer_ost = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Dispatch Section II
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_dispatch_section_ii = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_expand_subsection_ii_of_fremde_heer_ost }
+	is_war_room_operation_decision_completed = yes
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+	check_expr = { value = dispatched_sections less_than = 3 }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_dispatch_section_ii = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 200 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_dispatch_section_ii = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_dispatch_section_ii = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_dispatch_section_ii = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Operation Haifisch
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_operation_haifisch = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_operation_haifisch = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_operation_haifisch = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_operation_haifisch = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_operation_haifisch = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Operation Harpune
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_operation_harpune = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_operation_harpune = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_operation_harpune = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_operation_harpune = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_operation_harpune = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Ready the Brandenburgers
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_ready_the_brandenburgers = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_ready_the_brandenburgers = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_ready_the_brandenburgers = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_ready_the_brandenburgers = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_ready_the_brandenburgers = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Initiate Aufbau Ost
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_initiate_aufbau_ost = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_initiate_aufbau_ost = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 49
+	OR = {
+		is_ai = yes
+		AND = {
+			set_temp_variable = { amount_of_money_to_check = 200 }
+			has_specific_amount_of_money_with_inflation_included = yes
+		}
+	}
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_initiate_aufbau_ost = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_initiate_aufbau_ost = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_initiate_aufbau_ost = {
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Expand the Eisenbahnpioniere
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_expand_the_eisenbahnpioniere = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_initiate_aufbau_ost }
+	is_war_room_operation_decision_completed = yes
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_expand_the_eisenbahnpioniere = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 150 }
+	has_specific_amount_of_money_with_inflation_included = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_REPORTS_FROM_THE_EAST_REQUIREMENT_TT
+		check_expr = { value = dispatched_sections greater_than = 2 }
+	}
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_expand_the_eisenbahnpioniere = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_expand_the_eisenbahnpioniere = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_expand_the_eisenbahnpioniere = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Increase our Rolling Stock
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_increase_our_rolling_stock = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_initiate_aufbau_ost }
+	is_war_room_operation_decision_completed = yes
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_increase_our_rolling_stock = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 150 }
+	has_specific_amount_of_money_with_inflation_included = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_REPORTS_FROM_THE_EAST_REQUIREMENT_TT
+		check_expr = { value = dispatched_sections greater_than = 2 }
+	}
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_increase_our_rolling_stock = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_increase_our_rolling_stock = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_increase_our_rolling_stock = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Launch the Otto-Programm
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_launch_the_otto_programm = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_launch_the_otto_programm = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_initiate_aufbau_ost }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { amount_of_money_to_check = 500 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_launch_the_otto_programm = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_launch_the_otto_programm = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_launch_the_otto_programm = {
+	set_temp_variable = { generals_cost = 3 }
+}
+########################################################################################
+# Build-up Eastern Infrastructure
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_build_up_eastern_infrastructure = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_launch_the_otto_programm }
+	is_war_room_operation_decision_completed = yes
+	check_expr = { value = building_up_eastern_infrastructure less_than = 3 }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_build_up_eastern_infrastructure = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 200 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_build_up_eastern_infrastructure = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_build_up_eastern_infrastructure = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_build_up_eastern_infrastructure = {
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Prepare Forward Airfields
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_prepare_forward_airfields = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_launch_the_otto_programm }
+	is_war_room_operation_decision_completed = yes
+	check_expr = { value = preparing_forward_airfields less_than = 3 }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_prepare_forward_airfields = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 150 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_prepare_forward_airfields = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_prepare_forward_airfields = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_prepare_forward_airfields = {
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Deploy the Deutsche Heeresmission in Rumänien
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_deploy_the_deutsche_heeresmission_in_rumaenien = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_deploy_the_deutsche_heeresmission_in_rumaenien = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_ROMANIA_IS_IN_AXIS_TT
+		is_ally_with = ROM
+	}
+	set_temp_variable = { amount_of_money_to_check = 150 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_deploy_the_deutsche_heeresmission_in_rumaenien = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_deploy_the_deutsche_heeresmission_in_rumaenien = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_deploy_the_deutsche_heeresmission_in_rumaenien = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Deutschen Luftwaffenmission in Rumänien
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_deploy_the_deutsche_luftwaffenmission_in_rumaenien = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_deploy_the_deutsche_heeresmission_in_rumaenien }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_deploy_the_deutsche_luftwaffenmission_in_rumaenien = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_ROMANIA_IS_IN_AXIS_TT
+		is_ally_with = ROM
+	}
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_deploy_the_deutsche_luftwaffenmission_in_rumaenien = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_deploy_the_deutsche_luftwaffenmission_in_rumaenien = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_deploy_the_deutsche_luftwaffenmission_in_rumaenien = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Fortify the Ploesti Oil Fields
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_deploy_the_fortify_the_ploesti_oil_fields = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_deploy_the_deutsche_luftwaffenmission_in_rumaenien }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_deploy_the_fortify_the_ploesti_oil_fields = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_ROMANIA_IS_IN_AXIS_TT
+		is_ally_with = ROM
+	}
+	set_temp_variable = { amount_of_money_to_check = 400 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_deploy_the_fortify_the_ploesti_oil_fields = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_deploy_the_fortify_the_ploesti_oil_fields = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_deploy_the_fortify_the_ploesti_oil_fields = {
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Secure Swedish Transit Rights
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_secure_swedish_transit_rights = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_secure_swedish_transit_rights }
+	is_not_war_room_operation_decision_completed = yes
+	NOT = {
+		is_ally_with = SWE
+		has_war_with = SWE
+	}
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_secure_swedish_transit_rights = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 39
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_secure_swedish_transit_rights = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_secure_swedish_transit_rights = {
+	has_war_with = SWE
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_secure_swedish_transit_rights = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Secure Finnish Co-Belligerence
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_secure_finnish_co_belligerence = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_secure_finnish_co_belligerence }
+	is_not_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_begin_preparations_for_unternehmen_otto }
+	is_war_room_operation_decision_completed = yes
+	NOT = {
+		is_ally_with = FIN
+		has_war_with = FIN
+	}
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_secure_finnish_co_belligerence = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 39
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_secure_finnish_co_belligerence = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_secure_finnish_co_belligerence = {
+	has_war_with = FIN
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_secure_finnish_co_belligerence = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Secure the Friendship of the Turks
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_secure_the_friendship_of_the_turks = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_secure_the_friendship_of_the_turks }
+	is_not_war_room_operation_decision_completed = yes
+	NOT = {
+		is_ally_with = TUR
+		has_war_with = TUR
+	}
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_secure_the_friendship_of_the_turks = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_TURKEY_IS_NOT_IN_AXIS_TT
+		NOT = {
+			is_ally_with = TUR
+		}
+	}
+	has_political_power > 39
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_secure_the_friendship_of_the_turks = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_secure_the_friendship_of_the_turks = {
+	has_war_with = TUR
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_secure_the_friendship_of_the_turks = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Resolve the Armaments Dispute
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_resolve_the_armaments_dispute = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_begin_preparations_for_unternehmen_otto }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_resolve_the_armaments_dispute = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 49
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_resolve_the_armaments_dispute = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_resolve_the_armaments_dispute = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_resolve_the_armaments_dispute = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Prioritize Steel Allocation
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_prioritize_steel_allocation = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_resolve_the_armaments_dispute }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_prioritize_steel_allocation = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 39
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_prioritize_steel_allocation = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_prioritize_steel_allocation = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_prioritize_steel_allocation = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Mobilize Labor for War Production
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_mobilize_labor_for_war_production = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_resolve_the_armaments_dispute }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_mobilize_labor_for_war_production = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 39
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_mobilize_labor_for_war_production = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_mobilize_labor_for_war_production = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_mobilize_labor_for_war_production = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Establish the Main Committee for Tanks
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_establish_the_main_commitee_for_tanks = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_prioritize_steel_allocation }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_mobilize_labor_for_war_production }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_establish_the_main_commitee_for_tanks = {
+	has_not_launched_war_room_operation = yes
+	has_political_power > 39
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_establish_the_main_commitee_for_tanks = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_establish_the_main_commitee_for_tanks = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_establish_the_main_commitee_for_tanks = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Expand the Panzerwerke Network
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_expand_the_panzerwerke_network = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_establish_the_main_commitee_for_tanks }
+	is_war_room_operation_decision_completed = yes
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_expand_the_panzerwerke_network = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_REPORTS_FROM_THE_EAST_REQUIREMENT_TT
+		check_expr = { value = dispatched_sections greater_than = 0 }
+	}
+	set_temp_variable = { amount_of_money_to_check = 800 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_expand_the_panzerwerke_network = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_expand_the_panzerwerke_network = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_expand_the_panzerwerke_network = {
+	set_temp_variable = { generals_cost = 3 }
+}
+########################################################################################
+# Panzer Division Reorganization
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_panzer_division_reorganization = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_establish_the_main_commitee_for_tanks }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_panzer_division_reorganization = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_panzer_division_reorganization = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_panzer_division_reorganization = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_panzer_division_reorganization = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Emergency Armor Modernization
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_emergency_armor_modernization = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_establish_the_main_commitee_for_tanks }
+	is_war_room_operation_decision_completed = yes
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_emergency_armor_modernization = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_REPORTS_FROM_THE_EAST_REQUIREMENT_TT
+		check_expr = { value = dispatched_sections greater_than = 1 }
+	}
+	set_temp_variable = { amount_of_money_to_check = 600 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_emergency_armor_modernization = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_emergency_armor_modernization = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_emergency_armor_modernization = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 20 }
+}
+########################################################################################
+# Motorization Initiative
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_motorization_initiative = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_prioritize_steel_allocation }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_mobilize_labor_for_war_production }
+	is_war_room_operation_decision_completed = yes
+	NOT = { has_country_flag = GER_The_OKW_Ignored_The_Advice }
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_motorization_initiative = {
+	has_not_launched_war_room_operation = yes
+	custom_trigger_tooltip = {
+		tooltip = GER_REPORTS_FROM_THE_EAST_REQUIREMENT_TT
+		check_expr = { value = dispatched_sections greater_than = 2 }
+	}
+	set_temp_variable = { amount_of_money_to_check = 350 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_motorization_initiative = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_motorization_initiative = {
+	custom_trigger_tooltip = {
+		tooltip = GER_THE_OKW_HAS_IGNORED_THE_ADVICE_TT
+		has_country_flag = GER_The_OKW_Ignored_The_Advice
+	}
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_motorization_initiative = {
+	set_temp_variable = { generals_cost = 2 }
+}
+########################################################################################
+# Expand General Weapons Production
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_expand_general_weapons_production = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_prioritize_steel_allocation }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_mobilize_labor_for_war_production }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_expand_general_weapons_production = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 200 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_expand_general_weapons_production = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_expand_general_weapons_production = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_expand_general_weapons_production = {
+	set_temp_variable = { generals_cost = 1 }
+}
+########################################################################################
+# Develop Strategic Synthetic Industries
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_develop_strategic_synthetic_industries = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_prioritize_steel_allocation }
+	is_war_room_operation_decision_completed = yes
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_mobilize_labor_for_war_production }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_develop_strategic_synthetic_industries = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { amount_of_money_to_check = 850 }
+	has_specific_amount_of_money_with_inflation_included = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_develop_strategic_synthetic_industries = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_develop_strategic_synthetic_industries = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_develop_strategic_synthetic_industries = {
+	set_temp_variable = { generals_cost = 3 }
+}
+########################################################################################
+# Expand the Ostheer
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_expand_the_ostheer = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_resolve_the_armaments_dispute }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_expand_the_ostheer = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_expand_the_ostheer = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_expand_the_ostheer = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_expand_the_ostheer = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Prepare our Officers
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_prepare_our_officers = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_expand_the_ostheer }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_prepare_our_officers = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_prepare_our_officers = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_prepare_our_officers = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_prepare_our_officers = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Gebirgsjäger Training
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_gebirgsjager_training = {
+	set_temp_variable = { decision_id = token:operation_barbarossa_decision_resolve_the_armaments_dispute }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_gebirgsjager_training = {
+	has_not_launched_war_room_operation = yes
+	controls_state = 1471
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_gebirgsjager_training = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_gebirgsjager_training = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_gebirgsjager_training = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 10 }
+}
+########################################################################################
+# Ready the Reich and Heer for a Protracted War
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_barbarossa_decision_ready_the_reich_and_heer_for_a_protracted_war = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_barbarossa_decision_ready_the_reich_and_heer_for_a_protracted_war = {
+	has_not_launched_war_room_operation = yes
+	if = {
+		limit = {
+			NOT = {
+				has_country_flag = GER_The_OKW_Has_Taken_The_Advice_Of_Paulus_And_Thomas_To_Heart
+			}
+		}
+		custom_trigger_tooltip = {
+			tooltip = GER_THE_OKW_HAS_TAKEN_THE_ADVICE_TT
+			has_country_flag = GER_The_OKW_Has_Taken_The_Advice_Of_Paulus_And_Thomas_To_Heart
+		}
+	}
+	else = {
+		set_temp_variable = { decision_id = token:operation_barbarossa_decision_expand_the_panzerwerke_network }
+		is_war_room_operation_decision_completed = yes
+		set_temp_variable = { decision_id = token:operation_barbarossa_decision_emergency_armor_modernization }
+		is_war_room_operation_decision_completed = yes
+		set_temp_variable = { decision_id = token:operation_barbarossa_decision_motorization_initiative }
+		is_war_room_operation_decision_completed = yes
+	}
+	has_equipment = { support_equipment > 1999 }
+}
+war_room_operation_decision_remove_trigger_operation_barbarossa_decision_ready_the_reich_and_heer_for_a_protracted_war = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_barbarossa_decision_ready_the_reich_and_heer_for_a_protracted_war = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_barbarossa_decision_ready_the_reich_and_heer_for_a_protracted_war = {
+	set_temp_variable = { generals_cost = 4 }
+	set_temp_variable = { cp_cost = 50 }
+}
+##############################
+### HUSKY ###
+##############################
+can_complete_war_room_operation_8 = {
+	OR = {
+		custom_trigger_tooltip = {
+			tooltip = USA_MUST_CONTROL_OTHER_STATES_EXCEPT_SICILY_TT
+			ITA = {
+				any_core_state = {
+					NOT = { state = 115 }
+					controller = { is_controlled_by_ROOT_or_ally = yes }
+				}
+			}
+		}
+		NOT = { has_war_with = ITA }
+	}
+}
+
+can_fail_war_room_operation_8 = {
+	custom_trigger_tooltip = {
+		tooltip = USA_OPERATION_HUSKY_FAILED_TT
+		has_global_flag = Husky_Initiated
+		NOT = { has_global_flag = USA_Operation_Husky_Timer }
+	}
+}
+has_progress_phase_1_for_war_room_operation_8 = {
+	set_temp_variable = { active_operation_phase_1_x = 60 }
+	always = yes
+}
+
+is_progress_phase_1_active_for_war_room_operation_8 = {
+	set_temp_variable = { amount = 30 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_2_for_war_room_operation_8 = {
+	set_temp_variable = { active_operation_phase_2_x = 195 }
+	always = yes
+}
+
+is_progress_phase_2_active_for_war_room_operation_8 = {
+	set_temp_variable = { amount = 70 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_3_for_war_room_operation_8 = {
+	set_temp_variable = { active_operation_phase_3_x = 325 }
+	always = yes
+}
+
+is_progress_phase_3_active_for_war_room_operation_8 = {
+	set_temp_variable = { amount = 100 }
+	has_amount_of_war_room_operation_progress = yes
+}
+
+has_progress_phase_4_for_war_room_operation_8 = {
+	always = no
+}
+
+is_progress_phase_4_active_for_war_room_operation_8 = {
+	always = no
+}
+
+has_progress_phase_5_for_war_room_operation_8 = {
+	always = no
+}
+
+is_progress_phase_5_active_for_war_room_operation_8 = {
+	always = no
+}
+# Launch
+war_room_operation_decision_visible_trigger_operation_husky_decision_launch_operation = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_husky_decision_launch_operation = {
+	has_not_launched_war_room_operation = yes
+	is_not_any_war_room_operation_decision_in_progress = yes
+	has_not_pending_war_room_events = yes
+	set_temp_variable = { amount = 30 }
+	has_amount_of_war_room_operation_progress = yes
+	has_tech = Beachmasters
+	has_tech = Amtracs
+	has_tech = Assault_Landing_Craft
+}
+war_room_operation_decision_remove_trigger_operation_husky_decision_launch_operation = {
+	can_complete_war_room_operation = yes
+}
+war_room_operation_decision_cancel_trigger_operation_husky_decision_launch_operation = {
+	can_fail_war_room_operation = yes
+}
+war_room_operation_decision_cost_calculation_operation_husky_decision_launch_operation = {
+	set_temp_variable = { generals_cost = 0 }
+}
+########################################################################################
+# Operation Mincemeat
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_husky_decision_operation_mincemeat = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_husky_decision_operation_mincemeat = {
+	has_not_launched_war_room_operation = yes
+	if = {
+		limit = { has_dlc = "La Resistance" }
+		has_intelligence_agency = yes
+	}
+	else = {
+		has_political_power > 49
+	}
+}
+war_room_operation_decision_remove_trigger_operation_husky_decision_operation_mincemeat = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_husky_decision_operation_mincemeat = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_husky_decision_operation_mincemeat = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 25 }
+}
+########################################################################################
+# Operation Pointblank
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_husky_decision_operation_pointblank = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_husky_decision_operation_pointblank = {
+	has_not_launched_war_room_operation = yes
+}
+war_room_operation_decision_remove_trigger_operation_husky_decision_operation_pointblank = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_husky_decision_operation_pointblank = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_husky_decision_operation_pointblank = {
+	set_temp_variable = { generals_cost = 1 }
+	set_temp_variable = { cp_cost = 20 }
+}
+########################################################################################
+# Operation Corkscrew
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_husky_decision_operation_corkscrew = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_husky_decision_operation_corkscrew = {
+	has_not_launched_war_room_operation = yes
+	set_temp_variable = { decision_id = token:operation_husky_decision_operation_pointblank }
+	is_war_room_operation_decision_completed = yes
+}
+war_room_operation_decision_remove_trigger_operation_husky_decision_operation_corkscrew = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_husky_decision_operation_corkscrew = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_husky_decision_operation_corkscrew = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 20 }
+}
+########################################################################################
+# Allies Warship Coordination
+########################################################################################
+war_room_operation_decision_visible_trigger_operation_husky_decision_allies_warship_coordination = {
+	always = yes
+}
+war_room_operation_decision_available_trigger_operation_husky_decision_allies_warship_coordination = {
+	has_not_launched_war_room_operation = yes
+	has_navy_experience > 4
+}
+war_room_operation_decision_remove_trigger_operation_husky_decision_allies_warship_coordination = {
+	always = no
+}
+war_room_operation_decision_cancel_trigger_operation_husky_decision_allies_warship_coordination = {
+	always = no
+}
+war_room_operation_decision_cost_calculation_operation_husky_decision_allies_warship_coordination = {
+	set_temp_variable = { generals_cost = 2 }
+	set_temp_variable = { cp_cost = 20 }
+}

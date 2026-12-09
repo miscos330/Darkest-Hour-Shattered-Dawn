@@ -50,3 +50,6 @@ NDefines.NNavy.CONVOY_DEFENSE_MAX_CONVOY_TO_SHIP_RATIO = 8.0            -- VAN: 
 NDefines.NNavy.SHORE_BOMBARDMENT_CAP = 0.40                             -- VAN: 0.33  (00_defines.lua L1697)
 NDefines.NAir.NAVAL_STRIKE_CARRIER_MULTIPLIER = 9.5                     -- VAN: 12.0  (00_defines.lua L1345)
 NDefines.NNavy.FUEL_COST_MULT = 0.14                                    -- VAN: 0.10  (00_defines.lua L1768)
+
+-- v5.0.0 Scorched Earth & Total War Calibration
+NDefines.NMilitary.SCORCHED_EARTH_STATE_COST = 10                       -- VAN: 5 | Doubles PP cost to deter scorched-earth spam

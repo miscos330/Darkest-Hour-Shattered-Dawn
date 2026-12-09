@@ -1,0 +1,269 @@
+scripted_gui = {
+	open_dh_message_log_window = {
+		context_type = player_context
+
+		window_name = "open_dh_message_log_window"
+		parent_window_token = top_bar
+
+		visible = {
+			is_ai = no
+			NOT = { has_variable = show_dh_message_log_window }
+		}
+
+		dirty = show_dh_message_log_window
+
+		effects = {
+			open_button_click = {
+				set_variable = { show_dh_message_log_window = 1 }
+			}
+		}
+	}
+
+	dh_message_log_window_panel = {
+		context_type = player_context
+
+		window_name = "dh_message_log_window_panel"
+		parent_window_token = top_bar
+
+		visible = {
+			is_ai = no
+		}
+
+		dirty = show_dh_message_log_window
+	}
+
+	dh_message_log_window = {
+		context_type = player_context
+
+		window_name = "dh_message_log_window"
+		parent_window_name = "dh_message_log_window_panel_instance"
+
+		visible = {
+			is_ai = no
+			has_variable = show_dh_message_log_window
+		}
+
+		dirty = show_dh_message_log_window
+
+		effects = {
+			close_button_click = {
+				clear_variable = show_dh_message_log_window
+			}
+			clear_button_click = {
+				clear_message_log_effect = yes
+			}
+			# Settings Buttons
+			gained_state_logs_button_click = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_gained_state
+					}
+					clr_country_flag = dh_message_log_hide_gained_state
+				}
+				else = {
+					set_country_flag = dh_message_log_hide_gained_state
+				}
+				update_dh_message_log_window = yes
+			}
+			lost_state_logs_button_click = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_lost_state
+					}
+					clr_country_flag = dh_message_log_hide_lost_state
+				}
+				else = {
+					set_country_flag = dh_message_log_hide_lost_state
+				}
+				update_dh_message_log_window = yes
+			}
+			lost_state_allies_logs_button_click = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_lost_state_allies
+					}
+					clr_country_flag = dh_message_log_hide_lost_state_allies
+				}
+				else = {
+					set_country_flag = dh_message_log_hide_lost_state_allies
+				}
+				update_dh_message_log_window = yes
+			}
+			naval_invasion_logs_button_click = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_naval_invasion
+					}
+					clr_country_flag = dh_message_log_hide_naval_invasion
+				}
+				else = {
+					set_country_flag = dh_message_log_hide_naval_invasion
+				}
+				update_dh_message_log_window = yes
+			}
+			paradrop_logs_button_click = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_paradrop
+					}
+					clr_country_flag = dh_message_log_hide_paradrop
+				}
+				else = {
+					set_country_flag = dh_message_log_hide_paradrop
+				}
+				update_dh_message_log_window = yes
+			}
+
+			# Message Log Entry
+			entry_button_click = {
+				set_temp_variable = { message_value = v }
+				meta_effect = {
+					text = {
+						set_temp_variable = { message_log_id = dh_message_log_entry_details_array_[ID]^0 }
+					}
+					ID = "[?message_value]"
+				}
+				message_log_entry_click_effect = yes
+			}
+			entry_button_right_click = {
+				set_temp_variable = { message_value = v }
+				remove_message_from_message_log_effect = yes
+			}
+		}
+
+		triggers = {
+			clear_button_click_enabled = {
+				check_expr = { value = dh_message_log_array^num greater_than = 0 }
+			}
+			no_messages_info_text_visible = {
+				OR = {
+					check_expr = { value = dh_message_log_array^num less_than = 1 }
+					all_of = {
+						array = dh_message_log_array
+						value = value_temp
+						index = index_temp
+						meta_trigger = {
+							text = {
+								set_temp_variable = { message_log_id = dh_message_log_entry_details_array_[ID]^0 }
+							}
+							ID = "[?value_temp]"
+						}
+						has_disabled_message_log_for_type = yes
+					}
+				}
+			}
+			# Settings Buttons
+			gained_state_logs_button_visible = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_gained_state
+					}
+					set_temp_variable = { gained_state_logs_button_frame = 1 }
+				}
+				else = {
+					set_temp_variable = { gained_state_logs_button_frame = 2 }
+				}
+			}
+			lost_state_logs_button_visible = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_lost_state
+					}
+					set_temp_variable = { lost_state_logs_button_frame = 1 }
+				}
+				else = {
+					set_temp_variable = { lost_state_logs_button_frame = 2 }
+				}
+			}
+			lost_state_allies_logs_button_visible = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_lost_state_allies
+					}
+					set_temp_variable = { lost_state_allies_logs_button_frame = 1 }
+				}
+				else = {
+					set_temp_variable = { lost_state_allies_logs_button_frame = 2 }
+				}
+			}
+			naval_invasion_logs_button_visible = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_naval_invasion
+					}
+					set_temp_variable = { naval_invasion_logs_button_frame = 1 }
+				}
+				else = {
+					set_temp_variable = { naval_invasion_logs_button_frame = 2 }
+				}
+			}
+			paradrop_logs_button_visible = {
+				if = {
+					limit = {
+						has_country_flag = dh_message_log_hide_paradrop
+					}
+					set_temp_variable = { paradrop_logs_button_frame = 1 }
+				}
+				else = {
+					set_temp_variable = { paradrop_logs_button_frame = 2 }
+				}
+			}
+
+			# Message Log Entry
+			entry_flag_left_visible = {
+				set_temp_variable = { message_value = v }
+				meta_trigger = {
+					text = {
+						check_expr = { value = dh_message_log_entry_details_array_[ID]^num greater_than = 3 }
+						set_temp_variable = { left_flag_target = dh_message_log_entry_details_array_[ID]^3 }
+					}
+					ID = "[?message_value]"
+				}
+			}
+			entry_flag_right_visible = {
+				set_temp_variable = { message_value = v }
+				meta_trigger = {
+					text = {
+						check_expr = { value = dh_message_log_entry_details_array_[ID]^num greater_than = 4 }
+						set_temp_variable = { right_flag_target = dh_message_log_entry_details_array_[ID]^4 }
+					}
+					ID = "[?message_value]"
+				}
+			}
+		}
+
+		properties = {
+			gained_state_logs_button = {
+				frame = gained_state_logs_button_frame
+			}
+			lost_state_logs_button = {
+				frame = lost_state_logs_button_frame
+			}
+			lost_state_allies_logs_button = {
+				frame = lost_state_allies_logs_button_frame
+			}
+			naval_invasion_logs_button = {
+				frame = naval_invasion_logs_button_frame
+			}
+			paradrop_logs_button = {
+				frame = paradrop_logs_button_frame
+			}
+			entry_flag_left = {
+				image = "[?left_flag_target.GetFlag]"
+			}
+			entry_flag_right = {
+				image = "[?right_flag_target.GetFlag]"
+			}
+			entry_button = {
+				image = "[This.GetMessageLogEntryButton]"
+			}
+		}
+
+		dynamic_lists = {
+			message_log_gridbox = {
+				array = dh_message_log_array
+				entry_container = "[This.GetMessageLogEntryContainer]"
+			}
+		}
+	}
+}

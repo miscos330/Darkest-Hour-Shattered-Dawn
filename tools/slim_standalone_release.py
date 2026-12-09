@@ -47,7 +47,10 @@ DEFAULT_OUT_MOD = ROOT / "release_standalone" / "ShatteredDawn_v210_stage"
 DEFAULT_OUT_DOTMOD = ROOT / "release_standalone" / "dhge_standalone.mod"
 DEFAULT_MANIFEST = SCRIPT_DIR / "dh_base_prune_manifest.json"
 DEFAULT_RECEIPT = ROOT / "docs" / "receipts" / "DHGE_v211_Slimming_Receipt.json"
-DEFAULT_VANILLA_DIR = Path(r"D:\SteamLibrary\steamapps\common\Hearts of Iron IV")
+import sys as _sys
+if str(Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _paths import DEFAULT_GAME_DIR as DEFAULT_VANILLA_DIR  # noqa: E402
 
 MiB = 1024 * 1024
 MB = 1_000_000

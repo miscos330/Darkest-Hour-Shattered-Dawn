@@ -1,0 +1,141 @@
+scripted_gui = {
+	dh_topbar_window = {
+		context_type = player_context
+
+		window_name = "dh_topbar_window"
+		parent_window_token = top_bar
+
+		visible = {
+			is_ai = no
+		}
+
+		effects = {
+			open_welcome_screen_button_click = {
+				set_variable = { show_dh_welcome_screen_window = 1 }
+			}
+		}
+
+		triggers = {
+			open_welcome_screen_button_visible = {
+				country_gets_dh_welcome_screen = yes
+			}
+			stability_indicator_icon_visible = {
+				set_temp_variable = { stability_indicator = modifier@stability_weekly }
+				if = {
+					limit = {
+						check_expr = { value = stability_indicator greater_than = 0 }
+					}
+					set_temp_variable = { stability_indicator_icon_frame = 1 }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = stability_indicator less_than = 0 }
+					}
+					set_temp_variable = { stability_indicator_icon_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { stability_indicator_icon_frame = 3 }
+				}
+			}
+			war_support_indicator_icon_visible = {
+				set_temp_variable = { war_support_indicator = modifier@war_support_weekly }
+				if = {
+					limit = {
+						check_expr = { value = war_support_indicator greater_than = 0 }
+					}
+					set_temp_variable = { war_support_indicator_icon_frame = 1 }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = war_support_indicator less_than = 0 }
+					}
+					set_temp_variable = { war_support_indicator_icon_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { war_support_indicator_icon_frame = 3 }
+				}
+			}
+		}
+
+		properties = {
+			stability_indicator_icon = {
+				frame = stability_indicator_icon_frame
+			}
+			war_support_indicator_icon = {
+				frame = war_support_indicator_icon_frame
+			}
+		}
+	}
+
+	dh_topbar_extension_panel_window = {
+		context_type = player_context
+
+		window_name = "dh_topbar_extension_panel_window"
+		parent_window_name = "dh_topbar_extension_window_anchor"
+
+		visible = {
+			is_ai = no
+		}
+
+		effects = {
+			extend_topbar_button_click = {
+				set_country_flag = dh_topbar_extended
+			}
+		}
+
+		triggers = {
+			extend_topbar_button_visible = {
+				NOT = { has_country_flag = dh_topbar_extended }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_topbar_extension_window = {
+		context_type = player_context
+
+		window_name = "dh_topbar_extension_window"
+		parent_window_name = "dh_topbar_extension_panel_window_instance"
+
+		visible = {
+			has_country_flag = dh_topbar_extended
+		}
+
+		effects = {
+			close_button_click = {
+				clr_country_flag = dh_topbar_extended
+			}
+		}
+
+		triggers = {
+			entry_icon_visible = {
+				set_temp_variable = {
+					resource_entry_frame = {
+						value = i
+						add = 1
+					}
+				}
+			}
+		}
+
+		properties = {
+			entry_icon = {
+				frame = resource_entry_frame
+			}
+		}
+
+		dynamic_lists = {
+			resources_gridbox = {
+				array = global.resources_array
+				entry_container = dh_topbar_extension_resource_entry
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+}

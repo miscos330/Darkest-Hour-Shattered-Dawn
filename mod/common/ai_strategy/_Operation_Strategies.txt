@@ -1,0 +1,422 @@
+build_intelligence_agency_as_minor = {
+	enable = {
+		is_major = no
+		OR = {
+			has_war = yes
+			date > 1938.1.1
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = intelligence_agency_usable_factories
+		value = 5
+	}
+}
+build_intelligence_agency = {
+	enable = {
+		date > 1936.1.1
+		has_war = no
+		num_of_civilian_factories > 25
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = intelligence_agency_usable_factories
+		value = 5
+	}
+}
+upgrade_intelligence_agency = {
+	enable = {
+		date > 1937.1.1
+		num_of_civilian_factories > 60
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = intelligence_agency_usable_factories
+		value = 10
+	}
+}
+upgrade_intelligence_agency_as_spy_master = {
+	enable = {
+		is_spymaster = yes
+		OR = {
+			has_war = no
+			num_of_civilian_factories > 60
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = intelligence_agency_usable_factories
+		value = 10
+	}
+}
+addintelligence_agency_normal_upgrade_prio = {
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = intelligence_agency_branch_desire_factor
+		id = branch_intelligence
+		value = 800
+	}
+	ai_strategy = {
+		type = intelligence_agency_branch_desire_factor
+		id = branch_defense
+		value = 800
+	}
+	ai_strategy = {
+		type = intelligence_agency_branch_desire_factor
+		id = branch_operation
+		value = 800
+	}
+	ai_strategy = {
+		type = intelligence_agency_branch_desire_factor
+		id = branch_operative
+		value = 800
+	}
+	ai_strategy = {
+		type = intelligence_agency_branch_desire_factor
+		id = branch_crypto
+		value = 800
+	}
+}
+ask_foreign_manpower_as_major = {
+	allowed = { OR = { tag = GER tag = ITA tag = JAP tag = ENG tag = FRA tag = USA tag = SOV } }
+	enable = {
+		garrison_manpower_need > 200000
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = asking_foreign_garrison
+		value = 100
+	}
+}
+more_upgrades_as_spymaster = {
+	enable = {
+		is_spymaster = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = agency_ai_base_num_factories_factor
+		value = -50    # -50% on the define
+	}
+	ai_strategy = {
+		type = agency_ai_per_upgrade_factories_factor
+		value = -25    # -25% on the define
+	}
+}
+counterintelligence_mission = {
+	enable = {
+		has_intelligence_agency = yes
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = operative_mission
+		mission = counter_intelligence
+		value = 20000
+		mission_target = ROOT
+		num_operatives = 1
+	}
+}
+# Note that an operative mission has to be enabled through strategies first
+# before its potential targets are evaluated.
+#
+# The weight set in strategies is added to the weight of the target as
+# determined in scorers/country/operative_mission_scorer.txt
+# enable some missions for all countries having an agency
+enable_operative_missions = {
+	# enabled once the first operative has been recruited
+	enable = {
+		num_of_operatives > 0
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = operative_mission
+		mission = build_intel_network
+		value = 100
+	}
+	ai_strategy = {
+		type = operative_mission
+		mission = counter_intelligence
+		value = 100
+	}
+#	ai_strategy = {
+#		type = operative_mission
+#		mission = quiet_network
+#		value = 100
+#	}
+#	ai_strategy = {
+#		type = operative_mission
+#		mission = boost_ideology
+#		value = 100
+#	}
+#	ai_strategy = {
+#		type = operative_mission
+#		mission = propaganda
+#		value = 100
+#	}
+	# [Shattered Dawn v3.0.1 Patch 38] Major Pre-War Missions
+	ai_strategy = {
+		type = operative_mission
+		mission = root_out_resistance
+		value = 100
+	}
+	ai_strategy = {
+		type = operative_mission
+		mission = control_trade
+		value = 100
+	}
+#	ai_strategy = {
+#		type = operative_mission
+#		mission = diplomatic_pressure
+#		value = 100
+#	}
+}
+run_generic_operation = {
+	enable = {
+		NOT = { check_expr = { value = generic_operation_target equals = 0 } }
+		NOT = { check_expr = { value = generic_operation_type_to_run equals = 0 } }
+		var:generic_operation_target = {
+			exists = yes
+			has_capitulated = no
+			NOT = { is_ally_with = PREV }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = operative_operation
+		operation = var:generic_operation_type_to_run
+		value = 900
+		operation_target = var:generic_operation_target
+	}
+	ai_strategy = {
+		type = operation_equipment_priority
+		value = 100
+	}
+	ai_strategy = {
+		type = operative_mission
+		mission = build_intel_network
+		value = 800
+		mission_target = var:generic_operation_target
+	}
+}
+run_generic_operation_add_more_operatives = {
+	enable = {
+		num_of_operatives > 4
+		NOT = { check_expr = { value = generic_operation_target equals = 0 } }
+		NOT = { check_expr = { value = generic_operation_type_to_run equals = 0 } }
+		var:generic_operation_target = {
+			exists = yes
+			has_capitulated = no
+			NOT = { is_ally_with = PREV }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = operative_mission
+		mission = build_intel_network
+		value = 800
+		mission_target = var:generic_operation_target
+		num_operatives = 2
+	}
+}
+run_generic_rescue_operation = {
+	enable = {
+		NOT = { check_expr = { value = rescue_operative_from equals = 0 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = operative_operation
+		operation = operation_rescue_operative
+		value = 1000
+		operation_target = var:rescue_operative_from
+	}
+	ai_strategy = {
+		type = operation_equipment_priority
+		value = 100
+	}
+	ai_strategy = {
+		type = operative_mission
+		mission = build_intel_network
+		value = 900
+		mission_target = var:rescue_operative_from
+	}
+}
+
+ENG_boost_french_resistance = {
+	allowed = {
+		tag = ENG
+	}
+	
+	enable = {
+		date > 1940.1.1
+		has_war_with = GER
+		num_of_operatives > 3
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = operative_operation
+		operation = operation_make_resistance_contacts
+		value = 2500
+		operation_target = GER
+	}
+	ai_strategy = {
+		type = operative_operation
+		operation = operation_boost_resistance
+		value = 2505
+		operation_target = GER
+	}
+	
+	ai_strategy = {
+		type = operation_equipment_priority
+		value = 100
+	}
+	
+	ai_strategy = {
+		type = operative_mission
+		mission = build_intel_network
+		value = 1000
+		mission_target = GER
+		num_operatives = 2
+		state = 844 # Paris
+		state = 774
+		state = 14
+	}
+}
+
+ENG_boost_french_resistance_make_contant = {
+	allowed = {
+		tag = ENG
+	}
+
+	enable = {
+		date > 1941.1.1
+		has_war_with = GER
+		num_of_operatives > 3
+
+		num_finished_operations = {
+			operation = operation_make_resistance_contacts
+			target = GER
+			value < 1
+		}
+		NOT = {
+			has_operation_token = {
+				tag = GER
+				token = token_resistance_contacts
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = operative_operation
+		operation = operation_make_resistance_contacts
+		value = 1200
+		operation_target = GER
+	}
+}
+
+ENG_heavy_water_raids = {
+	allowed = {
+		tag = ENG
+	}
+	
+	enable = {
+		has_global_flag = GER_heavy_water_production_underway
+		has_war_with = GER
+		num_of_operatives > 4
+		GER = {
+			controls_state = 110
+		}
+		110 = {
+			resistance > 52
+		}
+	}
+	abort_when_not_enabled = yes
+	
+	
+	ai_strategy = {
+		type = operative_operation
+		operation = heavy_water_raid
+		value = 2000
+		operation_target = GER
+	}
+	
+	ai_strategy = {
+		type = operative_mission
+		mission = build_intel_network
+		value = 1200
+		mission_target = GER
+		state = 110
+	}
+	
+	ai_strategy = {
+		type = operation_equipment_priority
+		value = 100
+	}
+}
+
+SOV_build_intel_network_near_front = {
+	allowed = {
+		tag = SOV
+		always = no
+	}
+	
+	enable = {
+		date > 1940.1.1
+		has_war_with = GER
+		num_of_operatives > 3
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = operative_operation
+		operation = operation_make_resistance_contacts
+		value = 1000
+		operation_target = GER
+	}
+	ai_strategy = {
+		type = operative_operation
+		operation = operation_boost_resistance
+		value = 1000
+		operation_target = GER
+	}
+	
+	ai_strategy = {
+		type = operation_equipment_priority
+		value = 100
+	}
+	
+	ai_strategy = {
+		type = operative_mission
+		mission = build_intel_network
+		value = 2000
+		mission_target = GER
+		num_operatives = 2
+		state = 206
+		priority = 100
+	}
+}
+
+# [Shattered Dawn v3.0.1 Patch 38] Major Pre-War Missions
+DHGE_v301_major_prewar_operative_missions = {
+	enable = {
+		has_dlc = "La Resistance"
+		is_major = yes
+		num_of_operatives > 2
+		date > 1936.1.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = operative_mission
+		mission = quiet_network
+		value = 60
+	}
+	ai_strategy = {
+		type = operative_mission
+		mission = control_trade
+		value = 80
+	}
+}

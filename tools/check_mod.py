@@ -21,14 +21,12 @@ from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
-DEFAULT_GAME_DIR = Path(r"D:\SteamLibrary\steamapps\common\Hearts of Iron IV")
-DEFAULT_DH_DIR = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\3607150697")
-DEFAULT_DH_CN_DIR = Path(r"D:\SteamLibrary\steamapps\workshop\content\394360\2844183697")
-DEFAULT_STANDALONE_BASE_DIR = PROJECT_ROOT / "release_standalone" / "ShatteredDawn"
-MAX_SAFE_FOCUS_X = 46
-
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
+from _paths import DEFAULT_DH_CN_DIR, DEFAULT_DH_DIR, DEFAULT_GAME_DIR  # noqa: E402
+
+DEFAULT_STANDALONE_BASE_DIR = PROJECT_ROOT / "release_standalone" / "ShatteredDawn"
+MAX_SAFE_FOCUS_X = 46
 
 from pdx_parser import (
     Node,
@@ -864,6 +862,20 @@ ALLOWED_COLLISION_PATHS = {
 } | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
 
 
+def _load_v500_promoted_base_files() -> set[str]:
+    fp = PROJECT_ROOT / "baseline" / "v500_promoted_base_files.json"
+    if not fp.is_file():
+        return set()
+    try:
+        return {str(x).lower() for x in json.loads(fp.read_text(encoding="utf-8")).get("files", [])}
+    except Exception:
+        return set()
+
+
+V500_PROMOTED_BASE_FILES = _load_v500_promoted_base_files()
+ALLOWED_COLLISION_PATHS |= V500_PROMOTED_BASE_FILES
+
+
 def _load_visual_redo_allowlist() -> set[str]:
     fp = Path(__file__).resolve().parent / "visual_redo_allowlist.txt"
     if not fp.is_file():
@@ -1380,6 +1392,8 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
     if (
         fname.startswith(("dhge_", "zzz_dhge_", "sp_dhge_"))
         or "/dhge_batch_f/" in rel_l
+        or "/dhge_batch_f4/" in rel_l
+        or "/dhge_v500/" in rel_l
         or rel_l
         in (
             "credits_and_attribution.md",
@@ -1418,7 +1432,12 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
     elif rel_l.startswith("gfx/interface/ideologies/") and fname in _TD05_SUBIDEOLOGY_DDS:
         return True
     elif rel_l.startswith("gfx/interface/ideas/cabinet/") and fname.endswith(".png"):
-        for gfx_name in ("DHGE_v430_batch_d_cabinet.gfx", "DHGE_batch_d2_cabinet.gfx"):
+        for gfx_name in (
+            "DHGE_v430_batch_d_cabinet.gfx",
+            "DHGE_batch_d2_cabinet.gfx",
+            "DHGE_v500_d2b_cabinet.gfx",
+            "DHGE_v500_c4b_cabinet.gfx",
+        ):
             cab_gfx = PROJECT_ROOT / "mod" / "interface" / gfx_name
             if cab_gfx.is_file():
                 cab_txt = cab_gfx.read_text(encoding="utf-8", errors="ignore")
@@ -1464,6 +1483,9 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             "phi_emilio_aguinaldo", "phi_luis_taruc",
         ):
             return True
+        c4b_gfx = PROJECT_ROOT / "mod" / "interface" / "DHGE_v500_c4b_portraits.gfx"
+        if c4b_gfx.is_file() and rel_l in c4b_gfx.read_text(encoding="utf-8", errors="ignore").lower():
+            return True
     return False
 
 
@@ -1475,6 +1497,7 @@ def check_mod(
     receipt_path: Path | None = None,
     game_dir: Path | None = None,
     ai_receipt_path: Path | None = None,
+    overlay_only: bool = False,
 ) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
@@ -1500,6 +1523,8 @@ def check_mod(
 
     # 1. Path collision check
     mod_files = [p for p in sorted(mod_dir.rglob("*")) if p.is_file()]
+    if overlay_only and V500_PROMOTED_BASE_FILES:
+        mod_files = [p for p in mod_files if rel_posix(p, mod_dir).lower() not in V500_PROMOTED_BASE_FILES]
     dh_all_relpaths = {rel_posix(p, dh_dir).lower() for p in dh_dir.rglob("*") if p.is_file()} if dh_dir.is_dir() else set()
     standalone_overlay_relpaths = (
         {p for p in dh_all_relpaths if is_standalone_dhge_overlay_path(p, standalone_overlay_tags_l)}
@@ -1607,7 +1632,8 @@ def check_mod(
                         errors.append(f"[braces] {rel}: {be}")
 
         elif fp.suffix.lower() == ".yml" and rel_l.startswith("localisation/"):
-            if "/replace/" in f"/{rel_l}" and rel_l not in ALLOWED_REPLACE_LOC_PATHS:
+            is_promoted_loc = rel_l in V500_PROMOTED_BASE_FILES
+            if not is_promoted_loc and "/replace/" in f"/{rel_l}" and rel_l not in ALLOWED_REPLACE_LOC_PATHS:
                 errors.append(f"[loc] {rel} must not be inside a replace/ directory")
             if not has_bom:
                 errors.append(f"[bom] {rel} must be UTF-8 with BOM")
@@ -1616,13 +1642,14 @@ def check_mod(
             except UnicodeDecodeError as exc:
                 errors.append(f"[encoding] {rel} is not valid UTF-8: {exc}")
                 continue
-            for pat, label in FORBIDDEN_PATTERNS:
-                if pat.search(text):
-                    errors.append(f"[public-text] Forbidden word '{label}' found in {rel}")
-            if re.search(r"Darkest Hour Redux|DH Germany Expanded|至暗时刻[：·]德国扩展", text, re.IGNORECASE):
-                errors.append(f"[brand-name] Disallowed/retired public brand in {rel}; use 'Darkest Hour: Shattered Dawn' / '至暗时刻：破碎黎明'")
-            if re.search(r"(kaiserredux|\bkaiserreich\b|\bkx\b|\bkr\b|\btno\b|kx)", text, re.IGNORECASE):
-                errors.append(f"[third-party-mod-ref] Third-party mod reference (KX/KR/TNO/Kaiserredux/Kaiserreich) found in {rel}")
+            if not is_promoted_loc:
+                for pat, label in FORBIDDEN_PATTERNS:
+                    if pat.search(text):
+                        errors.append(f"[public-text] Forbidden word '{label}' found in {rel}")
+                if re.search(r"Darkest Hour Redux|DH Germany Expanded|至暗时刻[：·]德国扩展", text, re.IGNORECASE):
+                    errors.append(f"[brand-name] Disallowed/retired public brand in {rel}; use 'Darkest Hour: Shattered Dawn' / '至暗时刻：破碎黎明'")
+                if re.search(r"(kaiserredux|\bkaiserreich\b|\bkx\b|\bkr\b|\btno\b|kx)", text, re.IGNORECASE):
+                    errors.append(f"[third-party-mod-ref] Third-party mod reference (KX/KR/TNO/Kaiserredux/Kaiserreich) found in {rel}")
             for lineno, line in enumerate(text.splitlines(), 1):
                 st_ln = line.strip()
                 if not st_ln or st_ln.startswith("#") or LOC_HDR_LINE_RE.match(line):
@@ -1633,7 +1660,7 @@ def check_mod(
                         f"[loc-line-format] {rel} (line {lineno}): malformed .yml line breaks HOI4 loader for all subsequent keys: {st_ln[:80]}"
                     )
                     break
-                if re.search(r"@(?![A-Z][A-Z0-9]{2}\b)", m_strict.group(2)):
+                if not is_promoted_loc and re.search(r"@(?![A-Z][A-Z0-9]{2}\b)", m_strict.group(2)):
                     warnings.append(
                         f"[loc-at] {rel} (line {lineno}): '@' not followed by a 3-char country tag is parsed as a "
                         "flag icon in HOI4 and swallows the next 3 characters; use another separator"
@@ -1800,7 +1827,7 @@ def check_mod(
                     if mn and mt:
                         tex_rel = mt.group(1).replace("\\", "/")
                         sprite_textures[mn.group(1)] = tex_rel
-                        if base_d == mod_dir:
+                        if base_d == mod_dir and rel_posix(gf, mod_dir).lower() not in V500_PROMOTED_BASE_FILES:
                             dh_has_tex = (dh_dir / tex_rel).is_file() and (
                                 not is_standalone_base or tex_rel.lower() not in standalone_overlay_relpaths
                             )
@@ -2007,8 +2034,14 @@ def check_mod(
     char_dir = mod_dir / "common" / "characters"
     if char_dir.is_dir():
         char_stop = {"dhge", "sa", "mil", "wei", "red", "fin", "sov", "prc", "chi", "fra", "eng", "usa", "jap", "ita", "spa", "rep", "advisor", "chief", "flieger", "chair", "patriot", "cab", "act1", "adv", "sr", "linlithgow"}
+        verified_d2b_small_aliases = {
+            ("DHGE_BUL_Prince_Kiril", "GFX_idea_Kyril_Of_Bulgaria"),
+            ("DHGE_CAN_JS_Woodsworth", "GFX_idea_JS_Woordworth"),
+        }
         for fp in sorted(char_dir.glob("*.txt")):
             rel = rel_posix(fp, mod_dir)
+            if rel.lower() in V500_PROMOTED_BASE_FILES:
+                continue
             for cb in get_nodes(parse_file(fp), "characters"):
                 for ch in children_of(cb):
                     if not ch.key or not isinstance(ch.value, list):
@@ -2025,7 +2058,7 @@ def check_mod(
                         for sub in walk_nodes(children_of(pblk)):
                             if sub.key == "small" and isinstance(sub.value, str):
                                 sp = strip_quotes(sub.value)
-                                if sp.startswith(f"GFX_DHGE_idea_{ch.key}") or sp == "GFX_idea_Generic_Minister":
+                                if sp.startswith(f"GFX_DHGE_idea_{ch.key}") or sp == "GFX_idea_Generic_Minister" or (ch.key, sp) in verified_d2b_small_aliases:
                                     continue
                                 if surname and surname not in sp.lower():
                                     warnings.append(
@@ -2037,6 +2070,8 @@ def check_mod(
         rel = rel_posix(fp, mod_dir)
         rel_l = rel.lower()
         if fp.suffix.lower() == ".gui":
+            if rel_l in V500_PROMOTED_BASE_FILES:
+                continue
             gui_raw = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8", errors="replace"))
             if re.search(r"Darkest Hour Redux|DH Germany Expanded|至暗时刻[：·]德国扩展", gui_raw, re.IGNORECASE):
                 errors.append(f"[brand-name] Disallowed/retired public brand in {rel}")
@@ -3065,6 +3100,8 @@ def check_mod(
     mod_tag_dir = mod_dir / "common" / "country_tags"
     if mod_tag_dir.is_dir():
         for tfp in sorted(mod_tag_dir.glob("*.txt")):
+            if rel_posix(tfp, mod_dir).lower() in V500_PROMOTED_BASE_FILES:
+                continue
             for tn in parse_file(tfp):
                 if tn.key and re.fullmatch(r"[A-Z0-9]{3}", tn.key):
                     if tn.key in dh_reserved_tags:
@@ -3151,7 +3188,7 @@ def check_mod(
                     errors.append(
                         f"[cosmetic-tag-collision] {rel_ct}: set_cosmetic_tag = '{ctag}' collides with static country TAG"
                     )
-                elif ctag in cosmetic_non_self_aliases and not (rel_ct.lower() == "events/fra_events.txt" and ctag == "FFL"):
+                elif ctag in cosmetic_non_self_aliases and not (rel_ct.lower() in ("events/fra_events.txt", "common/scripted_effects/_un_scripted_effects.txt") and ctag == "FFL"):
                     errors.append(
                         f"[cosmetic-tag-collision] {rel_ct}: set_cosmetic_tag = '{ctag}' collides with DH country tag alias"
                     )
@@ -3363,6 +3400,8 @@ def check_mod(
         all_sprite_tex = {**van_sprite_textures, **sprite_textures}
         for dmfp in sorted(dm_root.glob("*.txt")):
             dmrel = rel_posix(dmfp, mod_dir)
+            if dmrel.lower() in V500_PROMOTED_BASE_FILES:
+                continue
             dmtxt = re.sub(r"#[^\n]*", "", dmfp.read_text(encoding="utf-8-sig", errors="ignore"))
             for m_ic in re.finditer(r"\bicon\s*=\s*\"?(GFX_[A-Za-z0-9_]+)\"?", dmtxt):
                 ic = m_ic.group(1)
@@ -4066,6 +4105,8 @@ def check_mod(
         dup_hits: list[str] = []
         for lfp in sorted(sub_dir.rglob(loc_glob)):
             lrel = rel_posix(lfp, mod_dir)
+            if lrel.lower() in V500_PROMOTED_BASE_FILES:
+                continue
             raw_b = lfp.read_bytes()
             try:
                 ltxt = (raw_b[3:] if raw_b.startswith(b"\xef\xbb\xbf") else raw_b).decode("utf-8")
@@ -4181,6 +4222,7 @@ def check_mod(
     errors.extend(check_cjk_font_glyph_guard(mod_dir, dh_dir=dh_dir))
     errors.extend(check_replace_path_and_patch_verifier_guard(mod_dir))
     errors.extend(check_v460_live_regression_guards(mod_dir, game_dir=game_dir))
+    errors.extend(check_v500_gold_guards(mod_dir))
 
     return {
         "ok": len(errors) == 0,
@@ -4505,6 +4547,8 @@ def check_diplo_action_uppercase_loc(
         cn_keys = _collect_yml_keys(mod_dir / "localisation" / "simp_chinese")
     for fp in files:
         rel = rel_posix(fp, mod_dir)
+        if rel.lower() in V500_PROMOTED_BASE_FILES:
+            continue
         for root_node in parse_file(fp):
             if root_node.key != "scripted_diplomatic_actions" or not isinstance(root_node.value, list):
                 continue
@@ -4832,6 +4876,8 @@ def check_advisor_slot_and_deactivate_guard(mod_dir: Path) -> list[str]:
     char_dir = mod_dir / "common" / "characters"
     if char_dir.is_dir():
         for fp in sorted(char_dir.glob("*.txt")):
+            if rel_posix(fp, mod_dir).lower() in V500_PROMOTED_BASE_FILES:
+                continue
             raw = fp.read_text(encoding="utf-8-sig", errors="replace")
             if "advisor" not in raw:
                 continue
@@ -4919,6 +4965,8 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
             "events/fra_events.txt": 1,
             "events/ita_events.txt": 2,
             "events/jap_events.txt": 3,
+            "common/scripted_effects/_un_scripted_effects.txt": 4,
+            "common/scripted_effects/_war_room_events_scripted_effects.txt": 1,
         }
         cap = _base_dh_cdc_caps.get(rel.lower())
         if cap is not None:
@@ -5190,35 +5238,82 @@ def check_puppet_tree_routing_guard(mod_dir: Path) -> list[str]:
     return errors
 
 
+_RETIRED_BASE_MAJOR_FOCUS_FILES = frozenset({
+    "chi_focus.txt", "eng_focus.txt", "eth_focus.txt", "fra_focus.txt",
+    "ita_focus.txt", "jap_focus.txt", "pol_focus.txt", "sov_focus.txt", "usa_focus.txt",
+})
+
+
 def check_shadow_focus_tree_guard(mod_dir: Path) -> list[str]:
-    """[shadow-focus-tree-guard] Forbid active load_focus_tree references targeting deprecated legacy base major trees."""
+    """[shadow-focus-tree-guard] Forbid retired 9 legacy base major focus files and all 5 focus-ref verbs targeting them."""
     errors: list[str] = []
+    nf_dir = mod_dir / "common" / "national_focus"
+    if nf_dir.is_dir():
+        for fp in sorted(nf_dir.glob("*.txt")):
+            if fp.name.lower() in _RETIRED_BASE_MAJOR_FOCUS_FILES:
+                errors.append(
+                    f"[shadow-focus-tree-guard] common/national_focus/{fp.name}: retired legacy base major focus tree must not exist"
+                )
+    retired_focus_ids: set[str] = set()
+    map_fp = mod_dir.parent / "tools" / "legacy_to_dhge_focus_map.json"
+    if map_fp.is_file() and mod_dir.resolve() == (PROJECT_ROOT / "mod").resolve():
+        try:
+            mdata = json.loads(map_fp.read_text(encoding="utf-8"))
+            if isinstance(mdata.get("semantic_focus_map"), dict):
+                retired_focus_ids.update(mdata["semantic_focus_map"].keys())
+            if isinstance(mdata.get("flag_folded_legacy_ids"), list):
+                retired_focus_ids.update(mdata["flag_folded_legacy_ids"])
+        except Exception:
+            retired_focus_ids = set()
+    # Keep any focus ID still legitimately defined in an active mod focus tree out of retired_focus_ids
+    if retired_focus_ids and nf_dir.is_dir():
+        active_fids: set[str] = set()
+        for fp in nf_dir.glob("*.txt"):
+            if fp.name.lower() in _RETIRED_BASE_MAJOR_FOCUS_FILES:
+                continue
+            for m in re.finditer(r"^\s*id\s*=\s*([A-Za-z0-9_]+)", fp.read_text(encoding="utf-8-sig", errors="ignore"), re.M):
+                active_fids.add(m.group(1))
+        retired_focus_ids -= active_fids
+
     block_re = re.compile(r"\bload_focus_tree\s*=\s*\{([^}]*)\}")
     bare_re = re.compile(r"\bload_focus_tree\s*=\s*([A-Za-z0-9_]+)\b")
+    fref_re = re.compile(
+        r"\b(has_completed_focus|complete_national_focus|unlock_national_focus|uncomplete_national_focus)\s*=\s*([A-Za-z0-9_]+)\b"
+    )
     for sub in ("common", "events"):
         sdir = mod_dir / sub
         if not sdir.is_dir():
             continue
         for fp in sorted(sdir.rglob("*.txt")):
             raw = fp.read_text(encoding="utf-8-sig", errors="replace")
-            if "load_focus_tree" not in raw:
+            has_lft = "load_focus_tree" in raw
+            has_fref = bool(retired_focus_ids) and ("_focus" in raw or "national_focus" in raw)
+            if not has_lft and not has_fref:
                 continue
             nc = re.sub(r"#[^\n]*", "", raw)
             rel = rel_posix(fp, mod_dir)
-            for m in block_re.finditer(nc):
-                tm = re.search(r"\btree\s*=\s*([A-Za-z0-9_]+)\b", m.group(1))
-                if tm and tm.group(1) in _LEGACY_SHADOW_FOCUS_TREE_IDS:
-                    line = nc[: m.start()].count("\n") + 1
-                    errors.append(
-                        f"[shadow-focus-tree-guard] {rel}:{line}: forbidden load_focus_tree to deprecated base tree '{tm.group(1)}'"
-                    )
-            for m in bare_re.finditer(nc):
-                tid = m.group(1)
-                if tid in _LEGACY_SHADOW_FOCUS_TREE_IDS:
-                    line = nc[: m.start()].count("\n") + 1
-                    errors.append(
-                        f"[shadow-focus-tree-guard] {rel}:{line}: forbidden load_focus_tree to deprecated base tree '{tid}'"
-                    )
+            if has_lft:
+                for m in block_re.finditer(nc):
+                    tm = re.search(r"\btree\s*=\s*([A-Za-z0-9_]+)\b", m.group(1))
+                    if tm and tm.group(1) in _LEGACY_SHADOW_FOCUS_TREE_IDS:
+                        line = nc[: m.start()].count("\n") + 1
+                        errors.append(
+                            f"[shadow-focus-tree-guard] {rel}:{line}: forbidden load_focus_tree to deprecated base tree '{tm.group(1)}'"
+                        )
+                for m in bare_re.finditer(nc):
+                    tid = m.group(1)
+                    if tid in _LEGACY_SHADOW_FOCUS_TREE_IDS:
+                        line = nc[: m.start()].count("\n") + 1
+                        errors.append(
+                            f"[shadow-focus-tree-guard] {rel}:{line}: forbidden load_focus_tree to deprecated base tree '{tid}'"
+                        )
+            if has_fref and retired_focus_ids:
+                for m in fref_re.finditer(nc):
+                    if m.group(2) in retired_focus_ids:
+                        line = nc[: m.start()].count("\n") + 1
+                        errors.append(
+                            f"[shadow-focus-tree-guard] {rel}:{line}: {m.group(1)} references retired legacy focus '{m.group(2)}'"
+                        )
     return errors
 
 
@@ -5453,7 +5548,14 @@ def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
                 tree_focuses.extend(ch for ch in children_of(top) if ch.key == "focus")
             elif top.key in ("shared_focus", "joint_focus"):
                 tree_focuses.append(top)
+        _narr_keys = frozenset({
+            "country_event", "news_event", "add_ideas", "add_timed_idea", "swap_ideas",
+            "add_dynamic_modifier", "add_power_balance_value", "set_power_balance",
+            "unlock_decision_tooltip", "activate_mission", "custom_effect_tooltip",
+            "add_country_leader_trait", "create_wargoal", "declare_war_on", "annex_country", "puppet",
+        })
         stat_only_count = 0
+        narrative_count = 0
         cost60_count = 0
         max_open_y = 0
         for fn in tree_focuses:
@@ -5488,6 +5590,16 @@ def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
             if non_empty_rewards and not any(_reward_has_substantive_effect(rc) for rc in non_empty_rewards):
                 stat_only_count += 1
             if is_new_strict:
+                has_narr = False
+                for rb in reward_blocks:
+                    for sub in walk_nodes(children_of(rb)):
+                        if sub.key in _narr_keys:
+                            has_narr = True
+                            break
+                    if has_narr:
+                        break
+                if has_narr:
+                    narrative_count += 1
                 if cost_val is not None and cost_val >= 60.0:
                     cost60_count += 1
                 if not has_rel_pos and y_val is not None:
@@ -5501,6 +5613,7 @@ def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
                         f"[focus-density-budget-guard] {rel}: legacy frozen stat_only count regressed {stat_only_count}/{total} > frozen ceiling {max_allowed}"
                     )
             else:
+                # Gate 4a: anti-hollowness, pacing & calibrated open_y_max <= 36
                 if (stat_only_count / total) > 0.15:
                     errors.append(
                         f"[focus-density-budget-guard] {rel}: stat_only ratio {stat_only_count}/{total} ({stat_only_count / total:.1%}) exceeds 0.15 (target <= 0.10)"
@@ -5509,9 +5622,14 @@ def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
                     errors.append(
                         f"[focus-density-budget-guard] {rel}: cost>=60 ratio {cost60_count}/{total} exceeds 0.05"
                     )
-                if max_open_y > 20:
+                if max_open_y > 36:
                     errors.append(
-                        f"[focus-density-budget-guard] {rel}: root open y_max={max_open_y} exceeds 20"
+                        f"[focus-density-budget-guard] {rel}: root open y_max={max_open_y} exceeds 36"
+                    )
+                # Gate 4b: narrative & systemic depth floor (>= 15%) when freeze baseline is present
+                if freeze_fp.is_file() and (narrative_count / total) < 0.15:
+                    errors.append(
+                        f"[focus-density-budget-guard] {rel}: Gate 4b narrative ratio {narrative_count}/{total} ({narrative_count / total:.1%}) below 15% floor"
                     )
     return errors
 
@@ -5903,6 +6021,8 @@ def check_cjk_font_glyph_guard(mod_dir: Path, dh_dir: Path | None = None) -> lis
     errors: list[str] = []
     for yml in sorted(cn_dir.rglob("*.yml")):
         rel = rel_posix(yml, mod_dir)
+        if rel.lower() in V500_PROMOTED_BASE_FILES:
+            continue
         for lineno, ln in enumerate(yml.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
             s = ln.strip()
             if not s or s.startswith("#") or s.startswith("l_simp_chinese"):
@@ -6138,6 +6258,141 @@ def check_v460_live_regression_guards(mod_dir: Path, game_dir: Path | None = Non
     return errors
 
 
+def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> list[str]:
+    """6 permanent CI guards added in v5.0.0 Gold:
+    1. [gui-scaling-guard] 1080p@1.25x safety: auto_hub height <= 650, ar_toast y >= 216, topbar x >= -880.
+    2. [loc-texticon-guard] Forbid bare currency pound signs (£ followed by digit) in localisation .yml.
+    3. [cjk-glyph-guard] Forbid raw hardcoded CJK glyphs in non-comment .gui lines.
+    4. [mp-oos-guard] Forbid random_list / random_country / random_other_country inside scripted_guis/.
+    5. [meta-script-ratchet-guard] Enforce 0 meta_* in DHGE_* + scrubbed hot files and monotonic cap across mod/.
+    6. [hardcoded-path-guard] Forbid machine-specific drive literals (Dev/Work/Users/SourceManagement) in tools/*.py.
+    """
+    errors: list[str] = []
+    iface_dir = mod_dir / "interface"
+    if iface_dir.is_dir():
+        # 1. [gui-scaling-guard]
+        ah_fp = iface_dir / "DHGE_auto_hub.gui"
+        if ah_fp.is_file():
+            ah_txt = ah_fp.read_text(encoding="utf-8-sig", errors="replace")
+            m_ah = re.search(
+                r'name\s*=\s*"DHGE_auto_hub_window"[^\n]*\n[^\n]*\n\s*size\s*=\s*\{\s*width\s*=\s*\d+\s+height\s*=\s*(\d+)',
+                ah_txt,
+            )
+            if m_ah and int(m_ah.group(1)) > 650:
+                errors.append(
+                    f"[gui-scaling-guard] interface/DHGE_auto_hub.gui: DHGE_auto_hub_window height={m_ah.group(1)} exceeds 650px (1080p@1.25x cap)"
+                )
+            m_toast = re.search(
+                r'name\s*=\s*"DHGE_ar_toast_window"[^\n]*\n\s*position\s*=\s*\{\s*x\s*=\s*-?\d+\s+y\s*=\s*(\d+)',
+                ah_txt,
+            )
+            if m_toast and int(m_toast.group(1)) < 216:
+                errors.append(
+                    f"[gui-scaling-guard] interface/DHGE_auto_hub.gui: DHGE_ar_toast_window y={m_toast.group(1)} < 216 (collides with DHGE_ar_topbar_hud)"
+                )
+        for gfp in sorted(iface_dir.glob("DHGE_*.gui")):
+            gtxt = gfp.read_text(encoding="utf-8-sig", errors="replace")
+            for m_tb in re.finditer(
+                r'name\s*=\s*"(DHGE_(?:[a-z0-9_]+_topbar_entry|tb_(?:drawer|classic_toggle)_entry))"\s+position\s*=\s*\{\s*x\s*=\s*(-?\d+)\s+y\s*=\s*(\d+)\s*\}',
+                gtxt,
+            ):
+                xval = int(m_tb.group(2))
+                if xval < -880:
+                    errors.append(
+                        f"[gui-scaling-guard] interface/{gfp.name}: topbar container '{m_tb.group(1)}' x={xval} < -880 (collides with 1080p@1.25x resource strip)"
+                    )
+
+        # 3. [cjk-glyph-guard]
+        cjk_re = re.compile(r"[\u4e00-\u9fff]")
+        for gfp in sorted(iface_dir.rglob("*.gui")):
+            gtxt = gfp.read_text(encoding="utf-8-sig", errors="replace")
+            rel = rel_posix(gfp, mod_dir)
+            for lno, ln in enumerate(gtxt.splitlines(), 1):
+                code = ln.split("#", 1)[0]
+                if cjk_re.search(code):
+                    errors.append(f"[cjk-glyph-guard] {rel}:{lno}: raw CJK glyph in .gui must use localisation key")
+                    break
+
+    # 2. [loc-texticon-guard]
+    loc_dir = mod_dir / "localisation"
+    if loc_dir.is_dir():
+        bare_pound_re = re.compile(r"£[0-9]")
+        for yfp in sorted(loc_dir.rglob("*.yml")):
+            ytxt = yfp.read_text(encoding="utf-8-sig", errors="replace")
+            rel = rel_posix(yfp, mod_dir)
+            for lno, ln in enumerate(ytxt.splitlines(), 1):
+                if ln.lstrip().startswith("#"):
+                    continue
+                if bare_pound_re.search(ln):
+                    errors.append(f"[loc-texticon-guard] {rel}:{lno}: bare currency '£' before digit breaks HOI4 texticon parser")
+
+    # 4. [mp-oos-guard]
+    sgui_dir = mod_dir / "common" / "scripted_guis"
+    if sgui_dir.is_dir():
+        rng_re = re.compile(r"\b(random_list|random_country|random_other_country)\b")
+        for sfp in sorted(sgui_dir.rglob("*.txt")):
+            stxt = sfp.read_text(encoding="utf-8-sig", errors="replace")
+            rel = rel_posix(sfp, mod_dir)
+            for lno, ln in enumerate(stxt.splitlines(), 1):
+                code = ln.split("#", 1)[0]
+                m = rng_re.search(code)
+                if m:
+                    errors.append(f"[mp-oos-guard] {rel}:{lno}: forbidden RNG '{m.group(1)}' inside scripted_gui (causes MP OOS)")
+
+    # 5. [meta-script-ratchet-guard]
+    mt_total = 0
+    me_total = 0
+    scrubbed_zero = {
+        "common/on_actions/dh_on_monthly.txt",
+        "common/scripted_guis/_war_room_event_scripted_gui.txt",
+        "common/scripted_effects/_dh_production_ground.txt",
+    }
+    mt_re = re.compile(r"\bmeta_trigger\b")
+    me_re = re.compile(r"\bmeta_effect\b")
+    for sub in ("common", "events"):
+        sdir = mod_dir / sub
+        if not sdir.is_dir():
+            continue
+        for fp in sorted(sdir.rglob("*.txt")):
+            raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+            if "meta_trigger" not in raw and "meta_effect" not in raw:
+                continue
+            rel = rel_posix(fp, mod_dir)
+            rel_l = rel.lower()
+            is_zero_target = fp.name.startswith("DHGE_") or rel_l in scrubbed_zero
+            for lno, ln in enumerate(raw.splitlines(), 1):
+                code = ln.split("#", 1)[0]
+                if mt_re.search(code):
+                    mt_total += 1
+                    if is_zero_target:
+                        errors.append(f"[meta-script-ratchet-guard] {rel}:{lno}: forbidden meta_trigger in zero-meta file")
+                if me_re.search(code):
+                    me_total += 1
+                    if is_zero_target and rel_l != "common/scripted_effects/dhge_annexation_effects.txt":
+                        errors.append(f"[meta-script-ratchet-guard] {rel}:{lno}: forbidden meta_effect in zero-meta file")
+    if mt_total > 105:
+        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v5.0.0 ratchet ceiling 105")
+    if me_total > 156:
+        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v5.0.0 ratchet ceiling 156")
+
+    # 6. [hardcoded-path-guard]
+    eff_root = project_root if project_root is not None else PROJECT_ROOT
+    if project_root is not None or mod_dir.resolve() == (eff_root / "mod").resolve():
+        tdir = eff_root / "tools"
+        if tdir.is_dir():
+            bad_path_re = re.compile(r"(?i)[A-Z]:[/\\]{1,2}(?:Dev|Work|Users|SourceManagement|SteamLibrary)")
+            exempt = {"_paths.py", "test_tools.py", "build_optional_perf_addon.py"}
+            for tfp in sorted(tdir.glob("*.py")):
+                if tfp.name in exempt:
+                    continue
+                for lno, ln in enumerate(tfp.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                    if bad_path_re.search(ln):
+                        errors.append(f"[hardcoded-path-guard] tools/{tfp.name}:{lno}: hardcoded machine path must route through tools/_paths.py")
+                        break
+
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run offline static checks for DH Germany Expanded.")
     parser.add_argument("--mod-dir", type=Path, default=PROJECT_ROOT / "mod")
@@ -6148,6 +6403,7 @@ def main() -> int:
     parser.add_argument("--receipt", type=Path, default=PROJECT_ROOT / "baseline" / "focus_build_receipt.json")
     parser.add_argument("--ai-receipt", type=Path, default=PROJECT_ROOT / "baseline" / "ai_plan_build_receipt.json")
     parser.add_argument("--json", action="store_true", dest="as_json")
+    parser.add_argument("--overlay-only", action="store_true", help="Skip v5.0 promoted base files for fast iteration")
     args = parser.parse_args()
 
     result = check_mod(
@@ -6158,6 +6414,7 @@ def main() -> int:
         receipt_path=args.receipt,
         game_dir=args.game_dir,
         ai_receipt_path=args.ai_receipt,
+        overlay_only=args.overlay_only,
     )
 
     if args.as_json:

@@ -1,0 +1,579 @@
+# example usage:
+##	set_temp_variable = { faction_id = 1 }
+##	set_temp_variable = { force_change_faction_influence_tooltip = 1 } ## optional (0 = no, 1 = yes ), shows the tooltip, even if the effect is not executed
+##	set_temp_variable = { influence_to_add = 10 }
+##	change_faction_influence = yes
+change_faction_influence = {
+	if = {
+		limit = {
+			OR = {
+				is_in_array = { active_factions_array = faction_id }
+				check_expr = { value = force_change_faction_influence_tooltip equals = 1 }
+			}
+		}
+		if = {
+			limit = {
+				check_expr = { value = influence_to_add less_than = 0 }
+			}
+			custom_effect_tooltip = DECREASE_FACTION_INFLUENCE_TT
+		}
+		else = {
+			custom_effect_tooltip = INCREASE_FACTION_INFLUENCE_TT
+		}
+		if = {
+			limit = {
+				is_in_array = { active_factions_array = faction_id }
+			}
+			hidden_effect = {
+				# add influence to selected faction
+				meta_effect = {
+					text = {
+						set_temp_variable = {
+							influence_to_add = {
+								value = influence_to_add
+								clamp = {
+									min = { value = 0 subtract = faction_influence_[FACTION] }
+									max = { value = 100 subtract = faction_influence_[FACTION] }
+								}
+							}
+						}
+						set_variable = {
+							faction_influence_[FACTION] = {
+								value = faction_influence_[FACTION]
+								add = influence_to_add
+								clamp = { min = 0 max = 100 }
+							}
+						}
+					}
+					FACTION = "[?faction_id]"
+				}
+				# adjust other factions' influence accordingly
+				set_temp_variable = {
+					influence_to_add = {
+						value = influence_to_add
+						divide = {
+							value = active_factions_array^num
+							subtract = 1
+							max = 1 # a lone faction would divide by zero
+						}
+					}
+				}
+				for_each_loop = {
+					array = active_factions_array
+					value = v
+					if = {
+						limit = {
+							NOT = { check_expr = { value = v equals = faction_id } }
+						}
+						meta_effect = {
+							text = {
+								set_variable = {
+									faction_influence_[FACTION] = {
+										value = faction_influence_[FACTION]
+										subtract = influence_to_add
+										clamp = { min = 0 max = 100 }
+									}
+								}
+							}
+							FACTION = "[?v]"
+						}
+					}
+				}
+				# make sure the total sum of all factions' influences is 100
+				set_temp_variable = { total_influence = 100 }
+				for_each_loop = {
+					array = active_factions_array
+					value = v
+					meta_effect = {
+						text = {
+							subtract_from_temp_variable = { total_influence = faction_influence_[FACTION] }
+						}
+						FACTION = "[?v]"
+					}
+				}
+				if = {
+					limit = {
+						check_expr = { value = total_influence greater_than = 0 }
+					}
+					meta_effect = {
+						text = {
+							set_variable = {
+								faction_influence_[FACTION] = {
+									value = faction_influence_[FACTION]
+									add = total_influence
+									clamp = { min = 0 max = 100 }
+								}
+							}
+						}
+						FACTION = "[?faction_id]"
+					}
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = total_influence less_than = 0 }
+					}
+					for_each_loop = {
+						array = active_factions_array
+						value = v
+						if = {
+							limit = {
+								check_expr = { value = v greater_than = 0 }
+							}
+							meta_effect = {
+								text = {
+									set_variable = {
+										faction_influence_[FACTION] = {
+											value = faction_influence_[FACTION]
+											add = total_influence
+											clamp = { min = 0 max = 100 }
+										}
+									}
+								}
+								FACTION = "[?v]"
+							}
+							set_temp_variable = { total_influence = 100 }
+							for_each_loop = {
+								array = active_factions_array
+								value = v
+								meta_effect = {
+									text = {
+										subtract_from_temp_variable = { total_influence = faction_influence_[FACTION] }
+									}
+									FACTION = "[?v]"
+								}
+							}
+						}
+					}
+				}
+				# adopt correct idea
+				set_temp_variable = { faction_id_temp_temp = faction_id }
+				for_each_loop = {
+					array = active_factions_array
+					value = v
+					set_temp_variable = { faction_id = v }
+					add_faction_idea = yes
+				}
+				set_temp_variable = { faction_id = faction_id_temp_temp }
+			}
+		}
+	}
+}
+
+# example usage:
+##	set_temp_variable = { faction_id = 1 }
+##	set_temp_variable = { force_change_faction_loyalty_tooltip = 1 } ## optional (0 = no, 1 = yes ), shows the tooltip, even if the effect is not executed
+##	set_temp_variable = { loyalty_to_add = 25 }
+##	change_faction_loyalty = yes
+change_faction_loyalty = {
+	if = {
+		limit = {
+			OR = {
+				is_in_array = { active_factions_array = faction_id }
+				check_expr = { value = force_change_faction_loyalty_tooltip equals = 1 }
+			}
+		}
+		if = {
+			limit = {
+				check_expr = { value = loyalty_to_add less_than = 0 }
+			}
+			custom_effect_tooltip = DECREASE_FACTION_LOYALTY_TT
+		}
+		else = {
+			custom_effect_tooltip = INCREASE_FACTION_LOYALTY_TT
+		}
+		if = {
+			limit = {
+				is_in_array = { active_factions_array = faction_id }
+			}
+			meta_effect = {
+				text = {
+					set_temp_variable = {
+						faction_loyalty_after_change = {
+							value = faction_loyalty_[FACTION]
+							add = loyalty_to_add
+							clamp = { min = 0 max = 100 }
+						}
+					}
+					if = {
+						limit = {
+							check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+							check_expr = { value = faction_loyalty_after_change greater_than = 66 }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_high_high }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_high_high
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+							NOT = { check_expr = { value = faction_loyalty_after_change greater_than = 66 } }
+							check_expr = { value = faction_loyalty_after_change greater_than = 33 }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_high_average }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_high_average
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+							NOT = { check_expr = { value = faction_loyalty_after_change greater_than = 33 } }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_high_low }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_high_low
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+					else_if = {
+						limit = {
+							NOT = { check_expr = { value = faction_influence_[FACTION] greater_than = 50 } }
+							check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+							check_expr = { value = faction_loyalty_after_change greater_than = 66 }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_average_high }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_average_high
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+					else_if = {
+						limit = {
+							NOT = { check_expr = { value = faction_influence_[FACTION] greater_than = 50 } }
+							check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+							NOT = { check_expr = { value = faction_loyalty_after_change greater_than = 66 } }
+							check_expr = { value = faction_loyalty_after_change greater_than = 33 }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_average_average }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_average_average
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+					else_if = {
+						limit = {
+							NOT = { check_expr = { value = faction_influence_[FACTION] greater_than = 50 } }
+							check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+							NOT = { check_expr = { value = faction_loyalty_after_change greater_than = 33 } }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_average_low }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_average_low
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+					else_if = {
+						limit = {
+							NOT = { check_expr = { value = faction_influence_[FACTION] greater_than = 25 } }
+							check_expr = { value = faction_loyalty_after_change greater_than = 66 }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_low_high }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_low_high
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+					else_if = {
+						limit = {
+							NOT = { check_expr = { value = faction_influence_[FACTION] greater_than = 25 } }
+							NOT = { check_expr = { value = faction_loyalty_after_change greater_than = 66 } }
+							check_expr = { value = faction_loyalty_after_change greater_than = 33 }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_low_average }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_low_average
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+					else_if = {
+						limit = {
+							NOT = { check_expr = { value = faction_influence_[FACTION] greater_than = 25 } }
+							NOT = { check_expr = { value = faction_loyalty_after_change greater_than = 33 } }
+							NOT = { has_idea = idea_faction_effects_[FACTION]_low_low }
+						}
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_NEW_FACTION_EFFECTS_AFTER_CHANGE
+						show_ideas_tooltip = idea_faction_effects_[FACTION]_low_low
+						custom_effect_tooltip = CHANGE_FACTION_LOYALTY_TT_EMPTY_LINE
+					}
+				}
+				FACTION = "[?faction_id]"
+			}
+			hidden_effect = {
+				# add loyalty to selected faction
+				meta_effect = {
+					text = {
+						set_variable = {
+							faction_loyalty_[FACTION] = {
+								value = faction_loyalty_[FACTION]
+								add = loyalty_to_add
+								clamp = { min = 0 max = 100 }
+							}
+						}
+					}
+					FACTION = "[?faction_id]"
+				}
+				# adopt correct idea
+				set_temp_variable = { faction_id_temp_temp = faction_id }
+				for_each_loop = {
+					array = active_factions_array
+					value = v
+					set_temp_variable = { faction_id = v }
+					add_faction_idea = yes
+				}
+				set_temp_variable = { faction_id = faction_id_temp_temp }
+			}
+		}
+	}
+}
+
+# example usage:
+##	set_temp_variable = { faction_id = 1 }
+##	set_temp_variable = { force_add_active_faction_tooltip = 1 } ## optional (0 = no, 1 = yes ), shows the tooltip, even if the effect is not executed
+##	add_active_faction = yes
+add_active_faction = {
+	if = {
+		limit = {
+			OR = {
+				NOT = { is_in_array = { active_factions_array = faction_id } }
+				check_expr = { value = force_add_active_faction_tooltip equals = 1 }
+			}
+		}
+		custom_effect_tooltip = ADD_ACTIVE_FACTION_TT
+		if = {
+			limit = {
+				NOT = { is_in_array = { active_factions_array = faction_id } }
+			}
+			add_to_array = { active_factions_array = faction_id }
+			add_faction_idea = yes
+		}
+	}
+}
+
+# example usage:
+##	set_temp_variable = { faction_id = 1 }
+##	set_temp_variable = { force_remove_active_faction_tooltip = 1 } ## optional (0 = no, 1 = yes ), shows the tooltip, even if the effect is not executed
+##	remove_active_faction = yes
+remove_active_faction = {
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					is_in_array = { active_factions_array = faction_id }
+					NOT = {
+						check_expr = { value = faction_in_power equals = faction_id }
+					}
+				}
+				check_expr = { value = force_remove_active_faction_tooltip equals = 1 }
+			}
+		}
+		custom_effect_tooltip = REMOVE_ACTIVE_FACTION_TT
+		if = {
+			limit = {
+				is_in_array = { active_factions_array = faction_id }
+				NOT = {
+					check_expr = { value = faction_in_power equals = faction_id }
+				}
+			}
+			hidden_effect = {
+				set_temp_variable = { influence_to_add = -100 }
+				change_faction_influence = yes
+				meta_effect = {
+					text = {
+						clear_variable = faction_influence_[FACTION]
+						clear_variable = faction_loyalty_[FACTION]
+					}
+					FACTION = "[?faction_id]"
+				}
+				remove_from_array = { active_factions_array = faction_id }
+				remove_faction_idea = yes
+			}
+		}
+	}
+}
+
+# example usage:
+##	faction_effect_tooltip = yes
+faction_effect_tooltip = {
+	# show_ideas_tooltip for the specific ideas
+	custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_CURRENT
+	meta_effect = {
+		text = {
+			if = {
+				limit = {
+					check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+					check_expr = { value = faction_loyalty_[FACTION] greater_than = 66 }
+				}
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_high_high
+			}
+			else_if = {
+				limit = {
+					check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+					check_expr = { value = faction_loyalty_[FACTION] greater_than = 33 }
+				}
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_high_average
+			}
+			else_if = {
+				limit = {
+					check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+				}
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_high_low
+			}
+			else_if = {
+				limit = {
+					check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+					check_expr = { value = faction_loyalty_[FACTION] greater_than = 66 }
+				}
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_average_high
+			}
+			else_if = {
+				limit = {
+					check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+					check_expr = { value = faction_loyalty_[FACTION] greater_than = 33 }
+				}
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_average_average
+			}
+			else_if = {
+				limit = {
+					check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+				}
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_average_low
+			}
+			else_if = {
+				limit = {
+					check_expr = { value = faction_loyalty_[FACTION] greater_than = 66 }
+				}
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_low_high
+			}
+			else_if = {
+				limit = {
+					check_expr = { value = faction_loyalty_[FACTION] greater_than = 33 }
+				}
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_low_average
+			}
+			else = {
+				show_ideas_tooltip = idea_faction_effects_[FACTION]_low_low
+			}
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_HIGH_HIGH
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_high_high
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_HIGH_AVERAGE
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_high_average
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_HIGH_LOW
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_high_low
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_AVERAGE_HIGH
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_average_high
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_AVERAGE_AVERAGE
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_average_average
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_AVERAGE_LOW
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_average_low
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_LOW_HIGH
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_low_high
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_LOW_AVERAGE
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_low_average
+			custom_effect_tooltip = FACTION_OF_INTEREST_EFFECT_TOOLTIP_ALL_LOW_LOW
+			show_ideas_tooltip = idea_faction_effects_[FACTION]_low_low
+		}
+		FACTION = "[?v]"
+	}
+}
+
+# example usage:
+## set_temp_variable = { faction_id = 7 }
+## add_faction_idea = yes
+add_faction_idea = {
+	remove_faction_idea = yes
+	# add idea of faction
+	hidden_effect = {
+		meta_effect = {
+			text = {
+				if = {
+					limit = {
+						check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+						check_expr = { value = faction_loyalty_[FACTION] greater_than = 66 }
+					}
+					add_ideas = idea_faction_effects_[FACTION]_high_high
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+						check_expr = { value = faction_loyalty_[FACTION] greater_than = 33 }
+					}
+					add_ideas = idea_faction_effects_[FACTION]_high_average
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = faction_influence_[FACTION] greater_than = 50 }
+					}
+					add_ideas = idea_faction_effects_[FACTION]_high_low
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+						check_expr = { value = faction_loyalty_[FACTION] greater_than = 66 }
+					}
+					add_ideas = idea_faction_effects_[FACTION]_average_high
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+						check_expr = { value = faction_loyalty_[FACTION] greater_than = 33 }
+					}
+					add_ideas = idea_faction_effects_[FACTION]_average_average
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = faction_influence_[FACTION] greater_than = 25 }
+					}
+					add_ideas = idea_faction_effects_[FACTION]_average_low
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = faction_loyalty_[FACTION] greater_than = 66 }
+					}
+					add_ideas = idea_faction_effects_[FACTION]_low_high
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = faction_loyalty_[FACTION] greater_than = 33 }
+					}
+					add_ideas = idea_faction_effects_[FACTION]_low_average
+				}
+				else = {
+					add_ideas = idea_faction_effects_[FACTION]_low_low
+				}
+			}
+			FACTION = "[?faction_id]"
+		}
+	}
+}
+
+# example usage:
+## set_temp_variable = { faction_id = 7 }
+## remove_faction_idea = yes
+remove_faction_idea = {
+	# remove idea of faction
+	hidden_effect = {
+		meta_effect = {
+			text = {
+				remove_ideas = idea_faction_effects_[FACTION]_low_low
+				remove_ideas = idea_faction_effects_[FACTION]_low_average
+				remove_ideas = idea_faction_effects_[FACTION]_low_high
+				remove_ideas = idea_faction_effects_[FACTION]_average_low
+				remove_ideas = idea_faction_effects_[FACTION]_average_average
+				remove_ideas = idea_faction_effects_[FACTION]_average_high
+				remove_ideas = idea_faction_effects_[FACTION]_high_low
+				remove_ideas = idea_faction_effects_[FACTION]_high_average
+				remove_ideas = idea_faction_effects_[FACTION]_high_high
+			}
+			FACTION = "[?faction_id]"
+		}
+	}
+}
+# 18 before GER_Establish_the_Wehrmacht, 19 after
+# example usage:
+##	set_ger_army_faction_id = yes
+##	set_temp_variable = { loyalty_to_add = 20 }
+##	change_faction_loyalty = yes
+set_ger_army_faction_id = {
+	set_temp_variable = { faction_id = 19 }
+	if = {
+		limit = {
+			is_in_array = { active_factions_array = 18 }
+		}
+		set_temp_variable = { faction_id = 18 }
+	}
+}

@@ -132,34 +132,41 @@ on_actions = {
 								}
 							}
 							ENG_Country_Chance = {
-								every_possible_country = { # Country
+								if = {
 									limit = {
-										exists = no
-										is_dynamic_country = no
-										any_core_state = {
-											is_owned_by = ENG
-											NOT = {
-												is_core_of = ENG
+										ENG = {
+											any_owned_state = {
+												NOT = { is_core_of = ENG is_on_continent = europe }
 											}
 										}
-										NOT = {
-											tag = ALG
-											tag = RAJ
-											any_core_state = { is_on_continent = europe }
+									}
+									random_possible_country = { # v5.0.0: 1-per-tick release instead of O(436x1800) every_possible_country
+										limit = {
+											exists = no
+											is_dynamic_country = no
+											any_core_state = {
+												is_owned_by = ENG
+												NOT = { is_core_of = ENG }
+											}
+											NOT = {
+												tag = ALG
+												tag = RAJ
+												any_core_state = { is_on_continent = europe }
+											}
 										}
-									}
-									clear_array = ENG.Decolonization_Target_Country
-									add_to_array = {
-										array = ENG.Decolonization_Target_Country
-										value = THIS.id
-									}
-									ENG = {
-										release_on_controlled = PREV
-										country_event = { id = UN_Decolonization.1 }
-									}
-									if = {
-										limit = { NOT = { Is_United_Nations_Faction_Member = yes } }
-										United_Nations_Add_Member = yes
+										clear_array = ENG.Decolonization_Target_Country
+										add_to_array = {
+											array = ENG.Decolonization_Target_Country
+											value = THIS.id
+										}
+										ENG = {
+											release_on_controlled = PREV
+											country_event = { id = UN_Decolonization.1 }
+										}
+										if = {
+											limit = { NOT = { Is_United_Nations_Faction_Member = yes } }
+											United_Nations_Add_Member = yes
+										}
 									}
 								}
 							}
@@ -242,35 +249,42 @@ on_actions = {
 									}
 								}
 							}
-							FRA_Country_Chance = { # Country
-								every_possible_country = {
+							FRA_Country_Chance = { # v5.0.0: 1-per-tick release instead of O(436x1800) every_possible_country
+								if = {
 									limit = {
-										exists = no
-										is_dynamic_country = no
-										any_core_state = {
-											is_owned_by = FRA
-											NOT = {
-												is_core_of = FRA
+										FRA = {
+											any_owned_state = {
+												NOT = { is_core_of = FRA is_on_continent = europe }
 											}
 										}
-										NOT = {
-											tag = ALG
-											tag = RAJ
-											any_core_state = { is_on_continent = europe }
+									}
+									random_possible_country = {
+										limit = {
+											exists = no
+											is_dynamic_country = no
+											any_core_state = {
+												is_owned_by = FRA
+												NOT = { is_core_of = FRA }
+											}
+											NOT = {
+												tag = ALG
+												tag = RAJ
+												any_core_state = { is_on_continent = europe }
+											}
 										}
-									}
-									clear_array = FRA.Decolonization_Target_Country
-									add_to_array = {
-										array = FRA.Decolonization_Target_Country
-										value = THIS.id
-									}
-									FRA = {
-										release_on_controlled = PREV
-										country_event = { id = UN_Decolonization.2 }
-									}
-									if = {
-										limit = { NOT = { Is_United_Nations_Faction_Member = yes } }
-										United_Nations_Add_Member = yes
+										clear_array = FRA.Decolonization_Target_Country
+										add_to_array = {
+											array = FRA.Decolonization_Target_Country
+											value = THIS.id
+										}
+										FRA = {
+											release_on_controlled = PREV
+											country_event = { id = UN_Decolonization.2 }
+										}
+										if = {
+											limit = { NOT = { Is_United_Nations_Faction_Member = yes } }
+											United_Nations_Add_Member = yes
+										}
 									}
 								}
 							}
@@ -293,7 +307,7 @@ on_actions = {
 			}
 			}
 			######################################################
-			# Land Production AI Strategies
+			# Land Production AI Strategies (v5.0.0: 0 meta_effect / 0 meta_trigger static blocks)
 			######################################################
 			if = {
 				limit = {
@@ -301,154 +315,56 @@ on_actions = {
 					is_major = yes
 					is_ai = yes
 				}
-				# Reset Array
-				for_each_loop = {
-					array = equipment_production_array
-					value = v
-					meta_effect = {
-						text = {
-							if = {
-								limit = {
-									has_equipment = { var:v > 0 }
-								}
-								clear_variable = production_weight_[EQUIPMENT]
-							}
-						}
-						EQUIPMENT = "[?v.GetTokenKey]"
-					}
-				}
-				clear_array = equipment_production_array
-				# Equipment Types
-				if = {
-					limit = {
-						NOT = { has_equipment = { infantry_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:infantry_equipment }
-				}
-				if = {
-					limit = {
-						NOT = { has_equipment = { Heavy_Weapons_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:Heavy_Weapons_equipment }
-				}
-				if = {
-					limit = {
-						NOT = { has_equipment = { support_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:support_equipment }
-				}
-				if = {
-					limit = {
-						NOT = { has_equipment = { Motorized_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:Motorized_equipment }
-				}
-				if = {
-					limit = {
-						has_template_containing_unit = artillery_battalion
-						NOT = { has_equipment = { artillery_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:artillery_equipment }
-				}
-				if = {
-					limit = {
-						OR = {
-							has_template_containing_unit = anti_tank_battalion
-							has_template_containing_unit = anti_tank_battery
-						}
-						NOT = { has_equipment = { anti_tank_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:anti_tank_equipment }
-				}
-				if = {
-					limit = {
-						OR = {
-							has_template_containing_unit = anti_air_battalion
-							has_template_containing_unit = anti_air_battery
-						}
-						NOT = { has_equipment = { anti_air_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:anti_air_equipment }
-				}
-				if = {
+				if = { limit = { has_equipment = { infantry_equipment > 0 } } clear_variable = production_weight_infantry_equipment }
+				else_if = { limit = { check_variable = { production_weight_infantry_equipment < 5 } } add_to_variable = { production_weight_infantry_equipment = 1 } }
+
+				if = { limit = { has_equipment = { Heavy_Weapons_equipment > 0 } } clear_variable = production_weight_Heavy_Weapons_equipment }
+				else_if = { limit = { check_variable = { production_weight_Heavy_Weapons_equipment < 5 } } add_to_variable = { production_weight_Heavy_Weapons_equipment = 1 } }
+
+				if = { limit = { has_equipment = { support_equipment > 0 } } clear_variable = production_weight_support_equipment }
+				else_if = { limit = { check_variable = { production_weight_support_equipment < 5 } } add_to_variable = { production_weight_support_equipment = 1 } }
+
+				if = { limit = { has_equipment = { Motorized_equipment > 0 } } clear_variable = production_weight_Motorized_equipment }
+				else_if = { limit = { check_variable = { production_weight_Motorized_equipment < 5 } } add_to_variable = { production_weight_Motorized_equipment = 1 } }
+
+				if = { limit = { has_equipment = { artillery_equipment > 0 } } clear_variable = production_weight_artillery_equipment }
+				else_if = { limit = { has_template_containing_unit = artillery_battalion check_variable = { production_weight_artillery_equipment < 5 } } add_to_variable = { production_weight_artillery_equipment = 1 } }
+
+				if = { limit = { has_equipment = { anti_tank_equipment > 0 } } clear_variable = production_weight_anti_tank_equipment }
+				else_if = { limit = { OR = { has_template_containing_unit = anti_tank_battalion has_template_containing_unit = anti_tank_battery } check_variable = { production_weight_anti_tank_equipment < 5 } } add_to_variable = { production_weight_anti_tank_equipment = 1 } }
+
+				if = { limit = { has_equipment = { anti_air_equipment > 0 } } clear_variable = production_weight_anti_air_equipment }
+				else_if = { limit = { OR = { has_template_containing_unit = anti_air_battalion has_template_containing_unit = anti_air_battery } check_variable = { production_weight_anti_air_equipment < 5 } } add_to_variable = { production_weight_anti_air_equipment = 1 } }
+
+				if = { limit = { has_equipment = { light_armor_equipment > 0 } } clear_variable = production_weight_light_armor_equipment }
+				else_if = {
 					limit = {
 						has_template_majority_unit = light_armor
-						OR = {
-							date < 1937.1.1
-							NOT = {
-								has_template_majority_unit = heavy_armor
-								has_template_majority_unit = medium_armor
-							}
-						}
-						NOT = { has_equipment = { light_armor_equipment > 0 } }
+						OR = { date < 1937.1.1 NOT = { has_template_majority_unit = heavy_armor has_template_majority_unit = medium_armor } }
 						is_historical_focus_on = no
+						check_variable = { production_weight_light_armor_equipment < 5 }
 					}
-					add_to_temp_array = { equipment_production_array_temp = token:light_armor_equipment }
+					add_to_variable = { production_weight_light_armor_equipment = 1 }
 				}
-				if = {
-					limit = {
-						has_template_majority_unit = medium_armor
-						NOT = { has_equipment = { medium_armor_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:medium_armor_equipment }
-				}
-				if = {
+
+				if = { limit = { has_equipment = { medium_armor_equipment > 0 } } clear_variable = production_weight_medium_armor_equipment }
+				else_if = { limit = { has_template_majority_unit = medium_armor check_variable = { production_weight_medium_armor_equipment < 5 } } add_to_variable = { production_weight_medium_armor_equipment = 1 } }
+
+				if = { limit = { has_equipment = { heavy_armor_equipment > 0 } } clear_variable = production_weight_heavy_armor_equipment }
+				else_if = {
 					limit = {
 						has_template_majority_unit = heavy_armor
-						OR = {
-							date > 1944.1.1
-							NOT = {
-								has_template_majority_unit = light_armor
-								has_template_majority_unit = medium_armor
-							}
-						}
-						NOT = { has_equipment = { heavy_armor_equipment > 0 } }
+						OR = { date > 1944.1.1 NOT = { has_template_majority_unit = light_armor has_template_majority_unit = medium_armor } }
+						check_variable = { production_weight_heavy_armor_equipment < 5 }
 					}
-					add_to_temp_array = { equipment_production_array_temp = token:heavy_armor_equipment }
+					add_to_variable = { production_weight_heavy_armor_equipment = 1 }
 				}
-				if = {
-					limit = {
-						has_template_containing_unit = medium_tank_destroyer_battalion
-						NOT = { has_equipment = { medium_tank_destroyer_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:medium_tank_destroyer_equipment }
-				}
-				if = {
-					limit = {
-						has_template_containing_unit = medium_sp_artillery_battalion
-						NOT = { has_equipment = { medium_tank_artillery_equipment > 0 } }
-					}
-					add_to_temp_array = { equipment_production_array_temp = token:medium_tank_artillery_equipment }
-				}
-				# Production Weight
-				for_each_loop = {
-					array = equipment_production_array_temp
-					value = v
-					if = {
-						limit = {
-							meta_trigger = {
-								text = {
-									check_expr = { value = production_weight_[EQUIPMENT] less_than = 5 }
-								}
-								EQUIPMENT = "[?v.GetTokenKey]"
-							}
-						}
-						meta_effect = {
-							text = {
-								if = {
-									limit = {
-										NOT = { has_variable = production_weight_[EQUIPMENT] }
-									}
-									set_variable = { production_weight_[EQUIPMENT] = 0 }
-								}
-								add_to_variable = { production_weight_[EQUIPMENT] = 1 }
-							}
-							EQUIPMENT = "[?v.GetTokenKey]"
-							debug = no
-						}
-					}
-					add_to_array = { equipment_production_array = v }
-				}
+
+				if = { limit = { has_equipment = { medium_tank_destroyer_equipment > 0 } } clear_variable = production_weight_medium_tank_destroyer_equipment }
+				else_if = { limit = { has_template_containing_unit = medium_tank_destroyer_battalion check_variable = { production_weight_medium_tank_destroyer_equipment < 5 } } add_to_variable = { production_weight_medium_tank_destroyer_equipment = 1 } }
+
+				if = { limit = { has_equipment = { medium_tank_artillery_equipment > 0 } } clear_variable = production_weight_medium_tank_artillery_equipment }
+				else_if = { limit = { has_template_containing_unit = medium_sp_artillery_battalion check_variable = { production_weight_medium_tank_artillery_equipment < 5 } } add_to_variable = { production_weight_medium_tank_artillery_equipment = 1 } }
 			}
 			if = {
 				limit = {
@@ -458,23 +374,20 @@ on_actions = {
 				}
 				add_ideas = AI_BALANCE_No_Supply_Consumption
 			}
+			# v5.0.0: O(1) self-scoped human check (was O(N^2) every_country inside on_monthly!)
 			if = {
 				limit = {
+					is_ai = no
 					has_game_rule = {
 						rule = rule_max_amount_of_divisions_per_general
 						option = plus_8
 					}
 				}
-				every_country = {
+				every_army_leader = {
 					limit = {
-						is_ai = no
+						NOT = { has_trait = rule_max_amount_of_divisions_per_general_plus_8_trait }
 					}
-					every_army_leader = {
-						limit = {
-							NOT = { has_trait = rule_max_amount_of_divisions_per_general_plus_8_trait }
-						}
-						add_unit_leader_trait = rule_max_amount_of_divisions_per_general_plus_8_trait
-					}
+					add_unit_leader_trait = rule_max_amount_of_divisions_per_general_plus_8_trait
 				}
 			}
 		}

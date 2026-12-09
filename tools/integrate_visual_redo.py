@@ -33,7 +33,10 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT = SCRIPT_DIR.parent
 MOD = ROOT / "mod"
 STANDALONE = ROOT / "release_standalone" / "ShatteredDawn"
-VANILLA = Path(r"D:\SteamLibrary\steamapps\common\Hearts of Iron IV")
+import sys as _sys
+if str(Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _paths import DEFAULT_GAME_DIR as VANILLA  # noqa: E402
 WORK = ROOT / "work" / "visual_redo_20261204"
 PACK_ROOT = WORK / "pack_root"
 ALLOWLIST_FILE = SCRIPT_DIR / "visual_redo_allowlist.txt"

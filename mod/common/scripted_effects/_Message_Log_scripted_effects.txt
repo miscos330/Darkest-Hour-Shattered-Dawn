@@ -1,0 +1,159 @@
+# usage:
+## update_dh_message_log_window = yes
+update_dh_message_log_window = {
+	if = {
+		limit = {
+			has_variable = show_dh_message_log_window
+		}
+		if = {
+			limit = {
+				check_expr = { value = show_dh_message_log_window greater_than = 1000 }
+			}
+			set_variable = { show_dh_message_log_window = 1 }
+		}
+		add_to_variable = { show_dh_message_log_window = 1 }
+	}
+}
+
+# usage:
+## set_temp_variable = { message_log_id = 1 }
+## clear_temp_array = message_log_targets
+## add_to_temp_array = { message_log_targets = <state> } # depends on context, but e.g. this is the gained or lost state
+## add_to_temp_array = { message_log_targets = <player/ally> } # depends on context, but e.g. is the new controller of a gained or old controller of a lost state
+## add_to_temp_array = { message_log_targets = <enemy> } # depends on context, but e.g. is the old controller of a gained or new controller of a lost state
+## add_message_to_message_log_effect = yes
+add_message_to_message_log_effect = {
+	if = {
+		limit = {
+			check_expr = { value = dh_message_log_array^num greater_than = 1000 }
+		}
+		# reduce size of the message log from > 1000 to 99 (so it's 100 with the new log entry)
+		clear_temp_array = dh_message_log_array_temp
+		for_each_loop = {
+			array = dh_message_log_array
+			value = value_temp
+			index = index_temp
+			if = {
+				limit = {
+					check_expr = { value = index_temp greater_than = 98 }
+				}
+				add_to_temp_array = { dh_message_log_array_temp = value_temp }
+			}
+		}
+		for_each_loop = {
+			array = dh_message_log_array_temp
+			value = value_temp
+			index = index_temp
+			set_temp_variable = { message_value = value_temp }
+			remove_message_from_message_log_effect = yes
+		}
+		clear_temp_array = dh_message_log_array_temp
+	}
+	if = {
+		limit = {
+			check_expr = { value = dh_message_log_array^num greater_than = 0 }
+		}
+		find_highest_in_array = {
+			array = dh_message_log_array
+			value = temp_value
+			index = temp_index
+		}
+		add_to_temp_variable = { temp_value = 1 }
+	}
+	else = {
+		set_temp_variable = { temp_value = 1 }
+	}
+	set_temp_variable = { message_value = temp_value }
+	add_to_array = {
+		array = dh_message_log_array
+		value = message_value
+		index = 0
+	}
+	meta_effect = {
+		text = {
+			clear_array = dh_message_log_entry_details_array_[ID]
+			add_to_array = { dh_message_log_entry_details_array_[ID] = message_log_id }
+			add_to_array = { dh_message_log_entry_details_array_[ID] = global.date }
+			if = {
+				limit = {
+					check_expr = { value = message_log_targets^num greater_than = 0 }
+				}
+				for_each_loop = {
+					array = message_log_targets
+					add_to_array = { dh_message_log_entry_details_array_[ID] = v }
+				}
+			}
+		}
+		ID = "[?message_value]"
+	}
+	clear_temp_array = message_log_targets
+	update_dh_message_log_window = yes
+}
+
+# usage:
+## set_temp_variable = { message_value = v }
+## remove_message_from_message_log_effect = yes
+remove_message_from_message_log_effect = {
+	meta_effect = {
+		text = {
+			clear_array = dh_message_log_entry_details_array_[ID]
+		}
+		ID = "[?message_value]"
+	}
+	if = {
+		limit = {
+			is_in_array = { dh_message_log_array = message_value }
+		}
+		remove_from_array = { dh_message_log_array = message_value }
+	}
+	update_dh_message_log_window = yes
+}
+
+# usage:
+## clear_message_log_effect = yes
+clear_message_log_effect = {
+	for_each_loop = {
+		array = dh_message_log_array
+		value = value_temp
+		index = index_temp
+		meta_effect = {
+			text = {
+				clear_array = dh_message_log_entry_details_array_[ID]
+			}
+			ID = "[?value_temp]"
+		}
+	}
+	clear_array = dh_message_log_array
+	update_dh_message_log_window = yes
+}
+
+# usage:
+## set_temp_variable = { message_log_id = 1 }
+## set_temp_variable = { message_value = 1 }
+## message_log_entry_click_effect = yes
+message_log_entry_click_effect = {
+	if = {
+		limit = {
+			OR = {
+				check_expr = { value = message_log_id equals = 1 }
+				check_expr = { value = message_log_id equals = 2 }
+				check_expr = { value = message_log_id equals = 3 }
+				check_expr = { value = message_log_id equals = 4 }
+				check_expr = { value = message_log_id equals = 5 }
+			}
+		}
+		meta_effect = {
+			text = {
+				if = {
+					limit = {
+						check_expr = { value = dh_message_log_entry_details_array_[ID]^num greater_than = 2 }
+					}
+					var:dh_message_log_entry_details_array_[ID]^2 = {
+						ROOT = { goto_state = PREV }
+					}
+				}
+			}
+			ID = "[?message_value]"
+		}
+	}
+}

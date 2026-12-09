@@ -33,7 +33,10 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MOD_DIR = PROJECT_ROOT / "mod"
 RAW_DIR = PROJECT_ROOT / "_cold_backup" / "ShatteredDawn_v202_raw"
-VAN_DIR = Path(r"D:\SteamLibrary\steamapps\common\Hearts of Iron IV")
+import sys as _sys
+if str(Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _paths import DEFAULT_GAME_DIR as VAN_DIR  # noqa: E402
 FONTS_WIN_DIR = Path(r"C:\Windows\Fonts")
 
 # ---------------------------------------------------------------------------

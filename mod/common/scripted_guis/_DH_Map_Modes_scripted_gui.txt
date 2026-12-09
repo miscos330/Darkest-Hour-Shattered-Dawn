@@ -1,0 +1,293 @@
+scripted_gui = {
+	##############################################
+	##### Integrated from the Map Modes+ mod #####
+	##############################################
+	dh_map_mode_map_mode_window = {
+		context_type = player_context
+
+		window_name = "dh_map_mode_map_mode_window"
+		parent_window_token = top_bar
+
+		mapmode = dh_map_mode_anti_air_map_mode
+		mapmode = dh_map_mode_air_base_map_mode
+
+		visible = {
+			is_ai = no
+		}
+
+		effects = {
+			button_click = {
+				if = {
+					limit = {
+						has_country_flag = disable_dh_map_mode_map_mode_mapicons
+					}
+					clr_country_flag = disable_dh_map_mode_map_mode_mapicons
+				}
+				else = {
+					set_country_flag = disable_dh_map_mode_map_mode_mapicons
+				}
+			}
+		}
+
+		triggers = {
+			button_visible = {
+				if = {
+					limit = {
+						has_country_flag = disable_dh_map_mode_map_mode_mapicons
+					}
+					set_temp_variable = { button_frame = 1 }
+				}
+				else = {
+					set_temp_variable = { button_frame = 2 }
+				}
+			}
+		}
+
+		properties = {
+			button = {
+				frame = button_frame
+			}
+		}
+	}
+
+	dh_map_mode_anti_air_map_mode_mapicons_window = {
+		context_type = state_mapicon
+
+		window_name = "dh_map_mode_anti_air_map_mode_mapicons_window"
+		mapmode = dh_map_mode_anti_air_map_mode
+
+		visible = {
+			ROOT = {
+				is_ai = no
+				NOT = { has_country_flag = disable_dh_map_mode_map_mode_mapicons }
+			}
+		}
+
+		mapicon_targets = {
+			target_array = global.states
+			target_trigger = {
+				FROM = {
+					OR = {
+						is_controlled_by = ROOT
+						CONTROLLER = {
+							OR = {
+								has_war_with = ROOT
+								is_ally_with = ROOT
+							}
+						}
+					}
+					anti_air_building > 0
+				}
+			}
+		}
+	}
+
+	dh_map_mode_air_base_map_mode_mapicons_window = {
+		context_type = state_mapicon
+
+		window_name = "dh_map_mode_air_base_map_mode_mapicons_window"
+		mapmode = dh_map_mode_air_base_map_mode
+
+		visible = {
+			ROOT = {
+				is_ai = no
+				NOT = { has_country_flag = disable_dh_map_mode_map_mode_mapicons }
+			}
+		}
+
+		mapicon_targets = {
+			target_array = global.states
+			target_trigger = {
+				FROM = {
+					OR = {
+						is_controlled_by = ROOT
+						CONTROLLER = {
+							OR = {
+								has_war_with = ROOT
+								is_ally_with = ROOT
+							}
+						}
+					}
+					air_base > 0
+				}
+			}
+		}
+	}
+
+	dh_map_mode_country_map_mode_window = {
+		context_type = player_context
+
+		window_name = "dh_map_mode_country_map_mode_window"
+		parent_window_token = top_bar
+
+		mapmode = dh_map_mode_guarantees_map_mode
+		mapmode = dh_map_mode_subjects_map_mode
+		mapmode = dh_map_mode_market_access_map_mode
+
+		visible = {
+			is_ai = no
+			var:ROOT.dh_map_mode_country_map_mode_target?ROOT.id = {
+				set_temp_variable = { temp_target = THIS.id }
+			}
+		}
+
+		effects = {
+			button_click = {
+				if = {
+					limit = {
+						has_variable = show_dh_map_mode_country_map_mode_list_window
+					}
+					clear_variable = show_dh_map_mode_country_map_mode_list_window
+				}
+				else = {
+					set_variable = { show_dh_map_mode_country_map_mode_list_window = 1 }
+				}
+			}
+			button_right_click = {
+				clear_variable = dh_map_mode_country_map_mode_target
+				force_update_map_mode = {
+					limit = {
+						tag = ROOT
+					}
+					mapmode = dh_map_mode_guarantees_map_mode
+				}
+				force_update_map_mode = {
+					limit = {
+						tag = ROOT
+					}
+					mapmode = dh_map_mode_subjects_map_mode
+				}
+				force_update_map_mode = {
+					limit = {
+						tag = ROOT
+					}
+					mapmode = dh_map_mode_market_access_map_mode
+				}
+			}
+		}
+	}
+
+	dh_map_mode_country_map_mode_list_window = {
+		context_type = player_context
+
+		window_name = "dh_map_mode_country_map_mode_list_window"
+		parent_window_name = "dh_map_mode_country_map_mode_window_instance"
+
+		mapmode = dh_map_mode_guarantees_map_mode
+		mapmode = dh_map_mode_subjects_map_mode
+		mapmode = dh_map_mode_market_access_map_mode
+
+		visible = {
+			is_ai = no
+			has_variable = show_dh_map_mode_country_map_mode_list_window
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = show_dh_map_mode_country_map_mode_list_window
+			}
+			entry_button_click = {
+				if = {
+					limit = {
+						tag = ROOT
+					}
+					clear_variable = dh_map_mode_country_map_mode_target
+				}
+				else = {
+					ROOT = { set_variable = { dh_map_mode_country_map_mode_target = PREV.id } }
+				}
+				ROOT = {
+					force_update_map_mode = {
+						limit = {
+							tag = ROOT
+						}
+						mapmode = dh_map_mode_guarantees_map_mode
+					}
+					force_update_map_mode = {
+						limit = {
+							tag = ROOT
+						}
+						mapmode = dh_map_mode_subjects_map_mode
+					}
+					force_update_map_mode = {
+						limit = {
+							tag = ROOT
+						}
+						mapmode = dh_map_mode_market_access_map_mode
+					}
+					clear_variable = show_dh_map_mode_country_map_mode_list_window
+				}
+			}
+		}
+
+		dynamic_lists = {
+			dh_map_mode_country_map_mode_country_list_gridbox = {
+				array = global.countries
+				entry_container = "[This.GetDhMapModeCountryMapModeCountryListEntryContainer]"
+				change_scope = yes
+			}
+		}
+	}
+
+	dh_map_mode_country_map_mode_mapicons_window = {
+		context_type = country_mapicon
+
+		window_name = "dh_map_mode_country_map_mode_mapicons_window"
+		mapmode = dh_map_mode_guarantees_map_mode
+		mapmode = dh_map_mode_subjects_map_mode
+		mapmode = dh_map_mode_market_access_map_mode
+
+		visible = {
+			ROOT = {
+				is_ai = no
+			}
+		}
+
+		effects = {
+			button_click = {
+				if = {
+					limit = {
+						tag = ROOT
+					}
+					clear_variable = dh_map_mode_country_map_mode_target
+				}
+				else = {
+					ROOT = { set_variable = { dh_map_mode_country_map_mode_target = PREV.id } }
+				}
+				ROOT = {
+					force_update_map_mode = {
+						limit = {
+							tag = ROOT
+						}
+						mapmode = dh_map_mode_guarantees_map_mode
+					}
+					force_update_map_mode = {
+						limit = {
+							tag = ROOT
+						}
+						mapmode = dh_map_mode_subjects_map_mode
+					}
+					force_update_map_mode = {
+						limit = {
+							tag = ROOT
+						}
+						mapmode = dh_map_mode_market_access_map_mode
+					}
+					clear_variable = show_dh_map_mode_country_map_mode_list_window
+				}
+			}
+		}
+
+		triggers = {
+			button_visible = {
+				ROOT = {
+					NOT = { check_variable = { dh_map_mode_country_map_mode_target = PREV.id } }
+				}
+				OR = {
+					NOT = { tag = ROOT }
+					ROOT = { has_variable = dh_map_mode_country_map_mode_target }
+				}
+			}
+		}
+	}
+}

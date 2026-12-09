@@ -43,7 +43,7 @@ DHGE_v300_refresh_global_research_offset_effect = {
 	if = {
 		limit = {
 			has_global_flag = DHGE_act2_jumpstart
-			date < 1946.1.1
+			check_variable = { global.DHGE_cw_virtual_year < 1969 }
 		}
 		every_country = {
 			limit = {
@@ -80,7 +80,7 @@ DHGE_v300_refresh_global_research_offset_effect = {
 	else_if = {
 		limit = {
 			has_global_flag = DHGE_act2_jumpstart
-			date > 1945.12.31
+			check_variable = { global.DHGE_cw_virtual_year > 1968.99 }
 			NOT = { has_global_flag = DHGE_v300_research_offset_retired }
 		}
 		set_global_flag = DHGE_v300_research_offset_retired
@@ -768,6 +768,8 @@ DHGE_v300_consolidate_prc_1949_effect = {
 					is_owned_by = HNN
 					is_owned_by = QIH
 					is_owned_by = XIJ
+					is_owned_by = WJW
+					is_owned_by = NCG
 				}
 			}
 			add_core_of = PRC
@@ -779,12 +781,18 @@ DHGE_v300_consolidate_prc_1949_effect = {
 			set_politics = { ruling_party = communist elections_allowed = no }
 			add_stability = 0.08
 			add_political_power = 100
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_prc_act4_loaded } }
+				country_event = { id = DHGE_prc_cw.104 days = 3 }
+			}
 		}
 		CHI = {
 			if = { limit = { owns_state = 524 } set_capital = { state = 524 } }
 			add_stability = 0.04
 		}
 		if = { limit = { USA = { exists = yes } CHI = { exists = yes } } USA = { give_guarantee = CHI } }
+		if = { limit = { NOT = { has_global_flag = DHGE_se_66_fired } } DHGE_fire_super_event_66 = yes }
+		log = "DHGE_PRC_CONSOLIDATE_1949 source=yalta_or_ccw date=[GetDateText]"
 	}
 }
 
@@ -1087,15 +1095,16 @@ DHGE_v300_decol_wave_asia_1947_effect = {
 			NOT = { has_global_flag = DHGE_decol_mode_off }
 		}
 		set_global_flag = DHGE_v300_decol_asia_1947_done
+		log = "DHGE_DECOL_WAVE wave=asia_1947 date=[GetDateText]"
 
-		# Syria (SYR) & Lebanon (LEB) from FRA
+		# Syria (SYR) & Lebanon (LEB) from FRA (including dynamic Free France D02!)
 		every_state = {
-			limit = { is_owned_by = FRA is_core_of = SYR NOT = { state = 803 } }
+			limit = { owner = { original_tag = FRA } is_core_of = SYR NOT = { state = 803 } }
 			transfer_state_to = SYR
 		}
-		if = { limit = { 803 = { is_owned_by = FRA } country_exists = TUR } 803 = { transfer_state_to = TUR } }
+		if = { limit = { 803 = { owner = { original_tag = FRA } } country_exists = TUR } 803 = { transfer_state_to = TUR } }
 		every_state = {
-			limit = { is_owned_by = FRA is_core_of = LEB }
+			limit = { owner = { original_tag = FRA } is_core_of = LEB }
 			transfer_state_to = LEB
 		}
 		if = { limit = { country_exists = SYR } SYR = { set_capital = { state = 554 } set_politics = { ruling_party = democratic elections_allowed = yes } } }
@@ -1193,6 +1202,7 @@ DHGE_v300_decol_wave_levant_1948_effect = {
 			NOT = { has_global_flag = DHGE_decol_mode_off }
 		}
 		set_global_flag = DHGE_v300_decol_levant_1948_done
+		log = "DHGE_DECOL_WAVE wave=levant_1948 date=[GetDateText]"
 		if = { limit = { JOR = { is_subject = yes } } JOR = { overlord = { end_puppet = JOR } } }
 		if = { limit = { IRQ = { is_subject = yes } } IRQ = { overlord = { end_puppet = IRQ } } }
 		if = { limit = { EGY = { is_subject = yes } } EGY = { overlord = { end_puppet = EGY } } }
@@ -1240,7 +1250,10 @@ DHGE_v300_decol_wave_maghreb_malaya_1956_effect = {
 			NOT = { has_global_flag = DHGE_decol_mode_off }
 		}
 		set_global_flag = DHGE_v300_decol_maghreb_1956_done
-		# Morocco & Tunisia full sovereignty
+		log = "DHGE_DECOL_WAVE wave=maghreb_malaya_1956 date=[GetDateText]"
+		# Morocco & Tunisia full sovereignty (both puppet & direct FRA/D02 holdings)
+		every_state = { limit = { owner = { original_tag = FRA } is_core_of = MOR } transfer_state_to = MOR }
+		every_state = { limit = { owner = { original_tag = FRA } is_core_of = TUN } transfer_state_to = TUN }
 		if = { limit = { MOR = { is_subject = yes } } MOR = { overlord = { end_puppet = MOR } } }
 		if = { limit = { TUN = { is_subject = yes } } TUN = { overlord = { end_puppet = TUN } } }
 		every_state = {
@@ -1289,8 +1302,13 @@ DHGE_v300_decol_wave_africa_1960_effect = {
 			NOT = { has_global_flag = DHGE_decol_mode_off }
 		}
 		set_global_flag = DHGE_v300_decol_africa_1960_done
+		log = "DHGE_DECOL_WAVE wave=africa_1960 date=[GetDateText]"
 
-		# Congo (COG) independence from BEL
+		# Congo (COG) independence from BEL (both puppet & directly owned states!)
+		every_state = {
+			limit = { owner = { original_tag = BEL } is_core_of = COG }
+			transfer_state_to = COG
+		}
 		if = { limit = { COG = { is_subject = yes } } COG = { overlord = { end_puppet = COG } } }
 		if = { limit = { country_exists = COG } COG = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
 
@@ -1308,9 +1326,9 @@ DHGE_v300_decol_wave_africa_1960_effect = {
 		}
 		if = { limit = { country_exists = SOM } SOM = { set_politics = { ruling_party = democratic elections_allowed = yes } } }
 
-		# Madagascar (MAD) from FRA
+		# Madagascar (MAD) from FRA/D02
 		every_state = {
-			limit = { is_owned_by = FRA is_core_of = MAD }
+			limit = { owner = { original_tag = FRA } is_core_of = MAD }
 			transfer_state_to = MAD
 		}
 		if = { limit = { country_exists = MAD } MAD = { set_politics = { ruling_party = democratic elections_allowed = yes } } }
@@ -1324,21 +1342,21 @@ DHGE_v300_decol_wave_africa_1960_effect = {
 
 		if = {
 			limit = { has_global_flag = DHGE_decol_mode_full }
-			# FULL_HISTORICAL: release individual sovereign nations
-			every_state = { limit = { is_owned_by = FRA is_core_of = SEN } transfer_state_to = SEN }
-			every_state = { limit = { is_owned_by = FRA is_core_of = MLI } transfer_state_to = MLI }
-			every_state = { limit = { is_owned_by = FRA is_core_of = GNA } transfer_state_to = GNA }
-			every_state = { limit = { is_owned_by = FRA is_core_of = IVO } transfer_state_to = IVO }
-			every_state = { limit = { is_owned_by = FRA is_core_of = VOL } transfer_state_to = VOL }
-			every_state = { limit = { is_owned_by = FRA is_core_of = NGR } transfer_state_to = NGR }
-			every_state = { limit = { is_owned_by = FRA is_core_of = BEN } transfer_state_to = BEN }
-			every_state = { limit = { is_owned_by = FRA is_core_of = MRT } transfer_state_to = MRT }
-			every_state = { limit = { is_owned_by = FRA is_core_of = TOG } transfer_state_to = TOG }
-			every_state = { limit = { is_owned_by = FRA is_core_of = CHA } transfer_state_to = CHA }
-			every_state = { limit = { is_owned_by = FRA is_core_of = CAR } transfer_state_to = CAR }
-			every_state = { limit = { is_owned_by = FRA is_core_of = GAB } transfer_state_to = GAB }
-			every_state = { limit = { is_owned_by = FRA is_core_of = RCG } transfer_state_to = RCG }
-			every_state = { limit = { OR = { is_owned_by = FRA is_owned_by = ENG } is_core_of = CMR } transfer_state_to = CMR }
+			# FULL_HISTORICAL: release individual sovereign nations (supports FRA + dynamic Free France D02)
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = SEN } transfer_state_to = SEN }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = MLI } transfer_state_to = MLI }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = GNA } transfer_state_to = GNA }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = IVO } transfer_state_to = IVO }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = VOL } transfer_state_to = VOL }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = NGR } transfer_state_to = NGR }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = BEN } transfer_state_to = BEN }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = MRT } transfer_state_to = MRT }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = TOG } transfer_state_to = TOG }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = CHA } transfer_state_to = CHA }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = CAR } transfer_state_to = CAR }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = GAB } transfer_state_to = GAB }
+			every_state = { limit = { owner = { original_tag = FRA } is_core_of = RCG } transfer_state_to = RCG }
+			every_state = { limit = { OR = { owner = { original_tag = FRA } is_owned_by = ENG } is_core_of = CMR } transfer_state_to = CMR }
 			every_state = { limit = { is_owned_by = ENG is_core_of = GHA } transfer_state_to = GHA }
 			every_state = { limit = { is_owned_by = ENG is_core_of = SIE } transfer_state_to = SIE }
 			every_state = { limit = { is_owned_by = ENG is_core_of = GAM } transfer_state_to = GAM }
@@ -1359,7 +1377,7 @@ DHGE_v300_decol_wave_africa_1960_effect = {
 			# 1. AOF (West African Federation: SEN/MLI/GNA/IVO/VOL/NGR/BEN/MRT/TOG -> 1 TAG, -8)
 			every_state = {
 				limit = {
-					is_owned_by = FRA
+					owner = { original_tag = FRA }
 					OR = {
 						is_core_of = SEN is_core_of = MLI is_core_of = GNA is_core_of = IVO
 						is_core_of = VOL is_core_of = NGR is_core_of = BEN is_core_of = MRT is_core_of = TOG
@@ -1368,17 +1386,19 @@ DHGE_v300_decol_wave_africa_1960_effect = {
 				add_core_of = AOF
 				transfer_state_to = AOF
 			}
+			if = { limit = { AOF = { is_subject = yes } } AOF = { overlord = { end_puppet = AOF } } }
 			if = { limit = { country_exists = AOF } AOF = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
 
 			# 2. AEF (Equatorial African Federation: CHA/CAR/GAB/RCG/CMR -> 1 TAG, -4)
 			every_state = {
 				limit = {
-					OR = { is_owned_by = FRA is_owned_by = ENG }
+					OR = { owner = { original_tag = FRA } is_owned_by = ENG }
 					OR = { is_core_of = CHA is_core_of = CAR is_core_of = GAB is_core_of = RCG is_core_of = CMR }
 				}
 				add_core_of = AEF
 				transfer_state_to = AEF
 			}
+			if = { limit = { AEF = { is_subject = yes } } AEF = { overlord = { end_puppet = AEF } } }
 			if = { limit = { country_exists = AEF } AEF = { set_politics = { ruling_party = democratic elections_allowed = yes } set_country_flag = DHGE_dnam_shared_unlocked } }
 
 			# 3. BWA (Gold Coast / West African Union: GHA/SIE/GAM -> 1 TAG, -2)
@@ -1450,12 +1470,14 @@ DHGE_v300_decol_wave_algeria_late_1962_effect = {
 			NOT = { has_global_flag = DHGE_decol_mode_off }
 		}
 		set_global_flag = DHGE_v300_decol_algeria_1962_done
-		# Evian Accords: Algeria (ALG) independence
+		log = "DHGE_DECOL_WAVE wave=algeria_late_1962 date=[GetDateText]"
+		# Evian Accords: Algeria (ALG) independence (supports FRA + dynamic Free France D02)
 		every_state = {
-			limit = { is_owned_by = FRA OR = { is_core_of = ALG is_core_of = KBY } }
+			limit = { owner = { original_tag = FRA } OR = { is_core_of = ALG is_core_of = KBY } }
 			add_core_of = ALG
 			transfer_state_to = ALG
 		}
+		if = { limit = { ALG = { is_subject = yes } } ALG = { overlord = { end_puppet = ALG } } }
 		if = {
 			limit = { country_exists = ALG }
 			ALG = {
@@ -1464,8 +1486,8 @@ DHGE_v300_decol_wave_algeria_late_1962_effect = {
 			}
 		}
 		# Rwanda & Burundi (note BRD = Burundi in DH!)
-		every_state = { limit = { is_owned_by = BEL is_core_of = RWA } transfer_state_to = RWA }
-		every_state = { limit = { is_owned_by = BEL is_core_of = BRD } transfer_state_to = BRD }
+		every_state = { limit = { owner = { original_tag = BEL } is_core_of = RWA } transfer_state_to = RWA }
+		every_state = { limit = { owner = { original_tag = BEL } is_core_of = BRD } transfer_state_to = BRD }
 		# Malta (MLT)
 		every_state = { limit = { is_owned_by = ENG is_core_of = MLT } transfer_state_to = MLT }
 		# Aden (ADN) / South Arabia & Western Pacific (WPC)

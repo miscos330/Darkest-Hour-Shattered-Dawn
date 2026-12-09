@@ -1,0 +1,1445 @@
+scripted_gui = {
+	topbar_money_info_window = {
+		context_type = player_context
+
+		window_name = "topbar_money_info_window"
+		parent_window_token = top_bar
+
+		dirty = dh_money_gui_update_var
+
+		visible = {
+			always = yes
+		}
+
+		triggers = {
+			# the money tooltip on the background reads the temp variables set here
+			balance_indicator_icon_visible = {
+				is_ai = no
+				calculate_money_balance = yes
+				set_temp_variable = {
+					balance_indicator_icon_frame = {
+						value = 1
+						if = {
+							limit = {
+								value = total_balance_temp
+								less_than = 0
+							}
+							multiply = 0
+							add = 2
+						}
+						else_if = {
+							limit = {
+								value = total_balance_temp
+								equals = 0
+							}
+							multiply = 0
+							add = 3
+						}
+					}
+				}
+			}
+		}
+
+		properties = {
+			balance_indicator_icon = {
+				frame = balance_indicator_icon_frame
+			}
+		}
+	}
+
+	open_economy_window = {
+		context_type = player_context
+
+		window_name = "open_economy_window"
+		parent_window_token = politics_tab
+
+		visible = {
+			always = yes
+		}
+
+		effects = {
+			open_button_click = {
+				if = {
+					limit = {
+						has_variable = show_economy_window
+					}
+					clear_variable = show_economy_window
+				}
+				else = {
+					clear_variable = show_parliament_political_tab_window
+					set_variable = { show_economy_window = 1 }
+					clear_variable = dh_subject_manager_update_var
+					clear_array = dh_subject_manager_actions_array
+					clear_variable = dh_subject_manager_pick_action_target_action_id
+					clear_array = dh_subject_manager_pick_action_target_array
+				}
+				update_money_gui_effect = yes
+			}
+		}
+
+		triggers = {
+			dh_tutorial_button_glow_visible = {
+				has_country_flag = dh_tutorial_flag
+				check_expr = { value = show_dh_tutorial_window_politics_tab equals = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = yes
+		}
+
+		ai_test_interval = 168
+		ai_test_variance = 0.5
+
+		ai_check = {
+			has_taken_a_loan = yes
+			set_temp_variable = { amount_of_money_to_check = 200 }
+			has_specific_amount_of_money = yes
+		}
+
+		ai_weights = {
+			open_button_click = {
+				ai_will_do = {
+					factor = 1
+				}
+			}
+		}
+	}
+
+	economy_panel_window = {
+		context_type = player_context
+
+		window_name = "economy_panel_window"
+		parent_window_token = politics_tab
+
+		visible = {
+			always = yes
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	economy_window = {
+		context_type = player_context
+
+		window_name = "economy_window"
+		parent_window_name = "economy_panel_window_instance"
+
+		dirty = dh_money_gui_update_var
+
+		visible = {
+			check_expr = { value = show_economy_window greater_than = 0 }
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = show_economy_window
+				update_money_gui_effect = yes
+			}
+			pay_loan_button_click = {
+				set_temp_variable = { loan_size = 100 }
+				if = {
+					limit = {
+						is_ai = no
+					}
+					set_variable = { show_pay_loan_confirm_popup = 1 }
+					set_variable = { pay_loan_confirm_popup_amount = loan_size }
+				}
+				else = {
+					set_temp_variable = {
+						loan_size = {
+							value = loan_size
+							multiply = -1
+						}
+					}
+					add_to_variable = { current_loans_sum = loan_size }
+					set_temp_variable = { money_to_gain = loan_size }
+					add_money_with_tooltip_effect = yes
+				}
+			}
+			pay_loan_button_shift_click = {
+				set_temp_variable = {
+					loan_size = {
+						value = current_loans_sum
+						if = {
+							limit = {
+								value = money
+								less_than = current_loans_sum
+							}
+							multiply = 0
+							add = {
+								value = money
+								divide = 100
+								subtract = 0.5
+								round = yes
+								multiply = 100
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						is_ai = no
+					}
+					set_variable = { show_pay_loan_confirm_popup = 1 }
+					set_variable = { pay_loan_confirm_popup_amount = loan_size }
+				}
+				else = {
+					set_temp_variable = {
+						loan_size = {
+							value = loan_size
+							multiply = -1
+						}
+					}
+					add_to_variable = { current_loans_sum = loan_size }
+					set_temp_variable = { money_to_gain = loan_size }
+					add_money_with_tooltip_effect = yes
+				}
+			}
+			take_loan_button_click = {
+				set_temp_variable = { loan_size = 100 }
+				set_temp_variable = { money_to_gain = loan_size }
+				set_temp_variable = { inflation_to_gain = 0.01 }
+				effect_tooltip = {
+					add_money_with_tooltip_effect = yes
+					add_inflation_with_tooltip_effect = yes
+				}
+				set_variable = { show_take_loan_confirm_popup = 1 }
+			}
+			take_loan_button_control_click = {
+				set_variable = { show_take_loan_confirm_popup = 10 }
+			}
+			take_loan_button_shift_click = {
+				set_variable = { show_take_loan_confirm_popup = 100 }
+			}
+
+			# Sliders:
+			## Taxation Level:
+			income_entry_taxes_slider_icon_1_click = {
+				set_temp_variable = { taxation_level = 1 }
+				show_ideas_tooltip = taxation_level_1
+				if = {
+					limit = {
+						has_idea = taxation_level_1
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_INCOME_ENTRY_TAXES_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_taxes_slider_icon_2_click = {
+				set_temp_variable = { taxation_level = 2 }
+				show_ideas_tooltip = taxation_level_2
+				if = {
+					limit = {
+						has_idea = taxation_level_2
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_INCOME_ENTRY_TAXES_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_taxes_slider_icon_3_click = {
+				set_temp_variable = { taxation_level = 3 }
+				show_ideas_tooltip = taxation_level_3
+				if = {
+					limit = {
+						has_idea = taxation_level_3
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_INCOME_ENTRY_TAXES_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_taxes_slider_icon_4_click = {
+				set_temp_variable = { taxation_level = 4 }
+				show_ideas_tooltip = taxation_level_4
+				if = {
+					limit = {
+						has_idea = taxation_level_4
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_INCOME_ENTRY_TAXES_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_taxes_slider_icon_5_click = {
+				set_temp_variable = { taxation_level = 5 }
+				show_ideas_tooltip = taxation_level_5
+				if = {
+					limit = {
+						has_idea = taxation_level_5
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_INCOME_ENTRY_TAXES_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_taxes_slider_left_button_click = {
+				if = {
+					limit = {
+						has_idea = taxation_level_1
+					}
+					effect_tooltip = {
+						decrease_slider_taxes = yes
+					}
+				}
+				else = {
+					effect_tooltip = {
+						add_political_power = -50
+						decrease_slider_taxes = yes
+					}
+					set_variable = { show_change_economic_slider_confirm_popup = 1.1 }
+				}
+			}
+			income_entry_taxes_slider_right_button_click = {
+				if = {
+					limit = {
+						has_idea = taxation_level_5
+					}
+					effect_tooltip = {
+						increase_slider_taxes = yes
+					}
+				}
+				else = {
+					effect_tooltip = {
+						add_political_power = -50
+						increase_slider_taxes = yes
+					}
+					set_variable = { show_change_economic_slider_confirm_popup = 1.2 }
+				}
+			}
+			## Social Spending Level:
+			income_entry_social_spending_slider_icon_1_click = {
+				set_temp_variable = { social_spending_level = 1 }
+				show_ideas_tooltip = social_spending_level_1
+				if = {
+					limit = {
+						has_idea = social_spending_level_1
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_SOCIAL_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_social_spending_slider_icon_2_click = {
+				set_temp_variable = { social_spending_level = 2 }
+				show_ideas_tooltip = social_spending_level_2
+				if = {
+					limit = {
+						has_idea = social_spending_level_2
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_SOCIAL_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_social_spending_slider_icon_3_click = {
+				set_temp_variable = { social_spending_level = 3 }
+				show_ideas_tooltip = social_spending_level_3
+				if = {
+					limit = {
+						has_idea = social_spending_level_3
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_SOCIAL_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_social_spending_slider_icon_4_click = {
+				set_temp_variable = { social_spending_level = 4 }
+				show_ideas_tooltip = social_spending_level_4
+				if = {
+					limit = {
+						has_idea = social_spending_level_4
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_SOCIAL_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_social_spending_slider_icon_5_click = {
+				set_temp_variable = { social_spending_level = 5 }
+				show_ideas_tooltip = social_spending_level_5
+				if = {
+					limit = {
+						has_idea = social_spending_level_5
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_SOCIAL_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_social_spending_slider_left_button_click = {
+				if = {
+					limit = {
+						has_idea = social_spending_level_1
+					}
+					effect_tooltip = {
+						decrease_slider_social_spending = yes
+					}
+				}
+				else = {
+					effect_tooltip = {
+						add_political_power = -50
+						decrease_slider_social_spending = yes
+					}
+					set_variable = { show_change_economic_slider_confirm_popup = 2.1 }
+				}
+			}
+			income_entry_social_spending_slider_right_button_click = {
+				if = {
+					limit = {
+						has_idea = social_spending_level_5
+					}
+					effect_tooltip = {
+						increase_slider_social_spending = yes
+					}
+				}
+				else = {
+					effect_tooltip = {
+						add_political_power = -50
+						increase_slider_social_spending = yes
+					}
+					set_variable = { show_change_economic_slider_confirm_popup = 2.2 }
+				}
+			}
+			## Research and Education Spending Level:
+			income_entry_research_spending_slider_icon_1_click = {
+				set_temp_variable = { research_spending_level = 1 }
+				show_ideas_tooltip = research_spending_level_1
+				if = {
+					limit = {
+						has_idea = research_spending_level_1
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_RESEARCH_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_research_spending_slider_icon_2_click = {
+				set_temp_variable = { research_spending_level = 2 }
+				show_ideas_tooltip = research_spending_level_2
+				if = {
+					limit = {
+						has_idea = research_spending_level_2
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_RESEARCH_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_research_spending_slider_icon_3_click = {
+				set_temp_variable = { research_spending_level = 3 }
+				show_ideas_tooltip = research_spending_level_3
+				if = {
+					limit = {
+						has_idea = research_spending_level_3
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_RESEARCH_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_research_spending_slider_icon_4_click = {
+				set_temp_variable = { research_spending_level = 4 }
+				show_ideas_tooltip = research_spending_level_4
+				if = {
+					limit = {
+						has_idea = research_spending_level_4
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_RESEARCH_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_research_spending_slider_icon_5_click = {
+				set_temp_variable = { research_spending_level = 5 }
+				show_ideas_tooltip = research_spending_level_5
+				if = {
+					limit = {
+						has_idea = research_spending_level_5
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_RESEARCH_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_research_spending_slider_left_button_click = {
+				if = {
+					limit = {
+						has_idea = research_spending_level_1
+					}
+					effect_tooltip = {
+						decrease_slider_research_spending = yes
+					}
+				}
+				else = {
+					effect_tooltip = {
+						add_political_power = -50
+						decrease_slider_research_spending = yes
+					}
+					set_variable = { show_change_economic_slider_confirm_popup = 3.1 }
+				}
+			}
+			income_entry_research_spending_slider_right_button_click = {
+				if = {
+					limit = {
+						has_idea = research_spending_level_5
+					}
+					effect_tooltip = {
+						increase_slider_research_spending = yes
+					}
+				}
+				else = {
+					effect_tooltip = {
+						add_political_power = -50
+						increase_slider_research_spending = yes
+					}
+					set_variable = { show_change_economic_slider_confirm_popup = 3.2 }
+				}
+			}
+			## Army Spending Level:
+			income_entry_army_spending_slider_icon_1_click = {
+				set_temp_variable = { army_spending_level = 1 }
+				show_ideas_tooltip = army_spending_level_1
+				if = {
+					limit = {
+						has_idea = army_spending_level_1
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_ARMY_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_army_spending_slider_icon_2_click = {
+				set_temp_variable = { army_spending_level = 2 }
+				show_ideas_tooltip = army_spending_level_2
+				if = {
+					limit = {
+						has_idea = army_spending_level_2
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_ARMY_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_army_spending_slider_icon_3_click = {
+				set_temp_variable = { army_spending_level = 3 }
+				show_ideas_tooltip = army_spending_level_3
+				if = {
+					limit = {
+						has_idea = army_spending_level_3
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_ARMY_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_army_spending_slider_icon_4_click = {
+				set_temp_variable = { army_spending_level = 4 }
+				show_ideas_tooltip = army_spending_level_4
+				if = {
+					limit = {
+						has_idea = army_spending_level_4
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_ARMY_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_army_spending_slider_icon_5_click = {
+				set_temp_variable = { army_spending_level = 5 }
+				show_ideas_tooltip = army_spending_level_5
+				if = {
+					limit = {
+						has_idea = army_spending_level_5
+					}
+					custom_effect_tooltip = ECONOMY_WINDOW_EXPENSES_ENTRY_ARMY_SPENDING_SLIDER_ICON_ACTIVE_TT
+				}
+			}
+			income_entry_army_spending_slider_left_button_click = {
+				if = {
+					limit = {
+						has_idea = army_spending_level_1
+					}
+					effect_tooltip = {
+						decrease_slider_army = yes
+					}
+				}
+				else = {
+					effect_tooltip = {
+						add_political_power = -50
+						decrease_slider_army = yes
+					}
+					set_variable = { show_change_economic_slider_confirm_popup = 4.1 }
+				}
+			}
+			income_entry_army_spending_slider_right_button_click = {
+				if = {
+					limit = {
+						has_idea = army_spending_level_5
+					}
+					effect_tooltip = {
+						increase_slider_army = yes
+					}
+				}
+				else = {
+					effect_tooltip = {
+						add_political_power = -50
+						increase_slider_army = yes
+					}
+					set_variable = { show_change_economic_slider_confirm_popup = 4.2 }
+				}
+			}
+		}
+
+		triggers = {
+			economy_window_get_values_visible = {
+				is_ai = no
+				calculate_money_balance = yes
+				calculate_inflation_change = yes
+			}
+			pay_loan_button_click_enabled = {
+				set_temp_variable = {
+					loan_size = {
+						value = current_loans_sum
+						if = {
+							limit = {
+								value = money
+								less_than = current_loans_sum
+							}
+							multiply = 0
+							add = {
+								value = money
+								divide = 100
+								subtract = 0.5
+								round = yes
+								multiply = 100
+							}
+						}
+					}
+				}
+				set_temp_variable = { possible_max_money_to_repay = loan_size }
+				if = {
+					limit = {
+						has_taken_a_loan = yes
+					}
+					set_temp_variable = { amount_of_money_to_check = 100 }
+					has_specific_amount_of_money = yes
+				}
+				else = {
+					has_taken_a_loan = yes
+				}
+			}
+			pay_loan_button_shift_click_enabled = {
+				if = {
+					limit = {
+						has_taken_a_loan = yes
+					}
+					set_temp_variable = { amount_of_money_to_check = 100 }
+					has_specific_amount_of_money = yes
+				}
+				else = {
+					has_taken_a_loan = yes
+				}
+			}
+			take_loan_button_click_enabled = {
+				set_temp_variable = { loan_size = 100 }
+				set_temp_variable = {
+					amount_of_money_to_check = {
+						value = 2000000
+						subtract = loan_size
+					}
+				}
+				set_temp_variable = { loan_size_to_check = amount_of_money_to_check }
+				if = {
+					limit = {
+						has_specific_loan_size = yes
+					}
+					has_less_than_specific_loan_size = yes
+				}
+				else = {
+					if = {
+						limit = {
+							has_specific_amount_of_money = yes
+						}
+						has_less_than_specific_amount_of_money = yes
+					}
+					else = {
+						NOT = { has_idea = bankruptcy }
+					}
+				}
+			}
+			take_loan_button_control_click_enabled = {
+				set_temp_variable = { loan_size = 1000 }
+				set_temp_variable = {
+					amount_of_money_to_check = {
+						value = 2000000
+						subtract = loan_size
+					}
+				}
+				set_temp_variable = { loan_size_to_check = amount_of_money_to_check }
+				if = {
+					limit = {
+						has_specific_loan_size = yes
+					}
+					has_less_than_specific_loan_size = yes
+				}
+				else = {
+					if = {
+						limit = {
+							has_specific_amount_of_money = yes
+						}
+						has_less_than_specific_amount_of_money = yes
+					}
+					else = {
+						NOT = { has_idea = bankruptcy }
+					}
+				}
+			}
+			take_loan_button_shift_click_enabled = {
+				set_temp_variable = { loan_size = 5000 }
+				set_temp_variable = {
+					amount_of_money_to_check = {
+						value = 2000000
+						subtract = loan_size
+					}
+				}
+				set_temp_variable = { loan_size_to_check = amount_of_money_to_check }
+				if = {
+					limit = {
+						has_specific_loan_size = yes
+					}
+					has_less_than_specific_loan_size = yes
+				}
+				else = {
+					if = {
+						limit = {
+							has_specific_amount_of_money = yes
+						}
+						has_less_than_specific_amount_of_money = yes
+					}
+					else = {
+						NOT = { has_idea = bankruptcy }
+					}
+				}
+			}
+
+			# Sliders:
+			## Taxation Level:
+			income_entry_taxes_slider_icon_1_click_enabled = {
+				always = no
+			}
+			income_entry_taxes_slider_icon_2_click_enabled = {
+				always = no
+			}
+			income_entry_taxes_slider_icon_3_click_enabled = {
+				always = no
+			}
+			income_entry_taxes_slider_icon_4_click_enabled = {
+				always = no
+			}
+			income_entry_taxes_slider_icon_5_click_enabled = {
+				always = no
+			}
+			income_entry_taxes_slider_icon_visible = {
+				set_temp_variable = { income_entry_taxes_slider_icon_x_position = 0 }
+				if = {
+					limit = {
+						has_idea = taxation_level_1
+					}
+					set_temp_variable = { income_entry_taxes_slider_icon_x_position = 0 }
+				}
+				else_if = {
+					limit = {
+						has_idea = taxation_level_2
+					}
+					set_temp_variable = { income_entry_taxes_slider_icon_x_position = 52 }
+				}
+				else_if = {
+					limit = {
+						has_idea = taxation_level_3
+					}
+					set_temp_variable = { income_entry_taxes_slider_icon_x_position = 105 }
+				}
+				else_if = {
+					limit = {
+						has_idea = taxation_level_4
+					}
+					set_temp_variable = { income_entry_taxes_slider_icon_x_position = 158 }
+				}
+				else_if = {
+					limit = {
+						has_idea = taxation_level_5
+					}
+					set_temp_variable = { income_entry_taxes_slider_icon_x_position = 210 }
+				}
+			}
+			income_entry_taxes_slider_left_button_click_enabled = {
+				NOT = { has_idea = taxation_level_1 }
+				NOT = { has_country_flag = taxes_slider_decrease_blocked }
+				has_political_power > 50
+			}
+			income_entry_taxes_slider_right_button_click_enabled = {
+				NOT = { has_idea = taxation_level_5 }
+				NOT = { has_country_flag = taxes_slider_increase_blocked }
+				has_political_power > 50
+			}
+			## Social Spending Level:
+			income_entry_social_spending_slider_icon_1_click_enabled = {
+				always = no
+			}
+			income_entry_social_spending_slider_icon_2_click_enabled = {
+				always = no
+			}
+			income_entry_social_spending_slider_icon_3_click_enabled = {
+				always = no
+			}
+			income_entry_social_spending_slider_icon_4_click_enabled = {
+				always = no
+			}
+			income_entry_social_spending_slider_icon_5_click_enabled = {
+				always = no
+			}
+			income_entry_social_spending_slider_icon_visible = {
+				set_temp_variable = { income_entry_social_spending_slider_icon_x_position = 0 }
+				if = {
+					limit = {
+						has_idea = social_spending_level_1
+					}
+					set_temp_variable = { income_entry_social_spending_slider_icon_x_position = 0 }
+				}
+				else_if = {
+					limit = {
+						has_idea = social_spending_level_2
+					}
+					set_temp_variable = { income_entry_social_spending_slider_icon_x_position = 52 }
+				}
+				else_if = {
+					limit = {
+						has_idea = social_spending_level_3
+					}
+					set_temp_variable = { income_entry_social_spending_slider_icon_x_position = 105 }
+				}
+				else_if = {
+					limit = {
+						has_idea = social_spending_level_4
+					}
+					set_temp_variable = { income_entry_social_spending_slider_icon_x_position = 158 }
+				}
+				else_if = {
+					limit = {
+						has_idea = social_spending_level_5
+					}
+					set_temp_variable = { income_entry_social_spending_slider_icon_x_position = 210 }
+				}
+			}
+			income_entry_social_spending_slider_left_button_click_enabled = {
+				NOT = { has_idea = social_spending_level_1 }
+				NOT = { has_country_flag = social_spending_slider_decrease_blocked }
+				has_political_power > 50
+			}
+			income_entry_social_spending_slider_right_button_click_enabled = {
+				NOT = { has_idea = social_spending_level_5 }
+				NOT = { has_country_flag = social_spending_slider_increase_blocked }
+				has_political_power > 50
+			}
+			## Research and Education Spending Level:
+			income_entry_research_spending_slider_icon_1_click_enabled = {
+				always = no
+			}
+			income_entry_research_spending_slider_icon_2_click_enabled = {
+				always = no
+			}
+			income_entry_research_spending_slider_icon_3_click_enabled = {
+				always = no
+			}
+			income_entry_research_spending_slider_icon_4_click_enabled = {
+				always = no
+			}
+			income_entry_research_spending_slider_icon_5_click_enabled = {
+				always = no
+			}
+			income_entry_research_spending_slider_icon_visible = {
+				set_temp_variable = { income_entry_research_spending_slider_icon_x_position = 0 }
+				if = {
+					limit = {
+						has_idea = research_spending_level_1
+					}
+					set_temp_variable = { income_entry_research_spending_slider_icon_x_position = 0 }
+				}
+				else_if = {
+					limit = {
+						has_idea = research_spending_level_2
+					}
+					set_temp_variable = { income_entry_research_spending_slider_icon_x_position = 52 }
+				}
+				else_if = {
+					limit = {
+						has_idea = research_spending_level_3
+					}
+					set_temp_variable = { income_entry_research_spending_slider_icon_x_position = 105 }
+				}
+				else_if = {
+					limit = {
+						has_idea = research_spending_level_4
+					}
+					set_temp_variable = { income_entry_research_spending_slider_icon_x_position = 158 }
+				}
+				else_if = {
+					limit = {
+						has_idea = research_spending_level_5
+					}
+					set_temp_variable = { income_entry_research_spending_slider_icon_x_position = 210 }
+				}
+			}
+			income_entry_research_spending_slider_left_button_click_enabled = {
+				NOT = { has_idea = research_spending_level_1 }
+				NOT = { has_country_flag = research_spending_slider_decrease_blocked }
+				has_political_power > 50
+			}
+			income_entry_research_spending_slider_right_button_click_enabled = {
+				NOT = { has_idea = research_spending_level_5 }
+				NOT = { has_country_flag = research_spending_slider_increase_blocked }
+				has_political_power > 50
+			}
+			## Army Spending Level:
+			income_entry_army_spending_slider_icon_1_click_enabled = {
+				always = no
+			}
+			income_entry_army_spending_slider_icon_2_click_enabled = {
+				always = no
+			}
+			income_entry_army_spending_slider_icon_3_click_enabled = {
+				always = no
+			}
+			income_entry_army_spending_slider_icon_4_click_enabled = {
+				always = no
+			}
+			income_entry_army_spending_slider_icon_5_click_enabled = {
+				always = no
+			}
+			income_entry_army_spending_slider_icon_visible = {
+				set_temp_variable = { income_entry_army_spending_slider_icon_x_position = 0 }
+				if = {
+					limit = {
+						has_idea = army_spending_level_1
+					}
+					set_temp_variable = { income_entry_army_spending_slider_icon_x_position = 0 }
+				}
+				else_if = {
+					limit = {
+						has_idea = army_spending_level_2
+					}
+					set_temp_variable = { income_entry_army_spending_slider_icon_x_position = 52 }
+				}
+				else_if = {
+					limit = {
+						has_idea = army_spending_level_3
+					}
+					set_temp_variable = { income_entry_army_spending_slider_icon_x_position = 105 }
+				}
+				else_if = {
+					limit = {
+						has_idea = army_spending_level_4
+					}
+					set_temp_variable = { income_entry_army_spending_slider_icon_x_position = 158 }
+				}
+				else_if = {
+					limit = {
+						has_idea = army_spending_level_5
+					}
+					set_temp_variable = { income_entry_army_spending_slider_icon_x_position = 210 }
+				}
+			}
+			income_entry_army_spending_slider_left_button_click_enabled = {
+				NOT = { has_idea = army_spending_level_1 }
+				NOT = { has_country_flag = army_spending_slider_decrease_blocked }
+				has_political_power > 50
+			}
+			income_entry_army_spending_slider_right_button_click_enabled = {
+				NOT = { has_idea = army_spending_level_5 }
+				NOT = { has_country_flag = army_spending_slider_increase_blocked }
+				has_political_power > 50
+			}
+		}
+
+		properties = {
+			income_entry_taxes_slider_icon = {
+				x = income_entry_taxes_slider_icon_x_position
+			}
+			income_entry_social_spending_slider_icon = {
+				x = income_entry_social_spending_slider_icon_x_position
+			}
+			income_entry_army_spending_slider_icon = {
+				x = income_entry_army_spending_slider_icon_x_position
+			}
+			income_entry_research_spending_slider_icon = {
+				x = income_entry_research_spending_slider_icon_x_position
+			}
+		}
+
+		ai_enabled = {
+			always = yes
+		}
+
+		ai_test_interval = 48
+		ai_test_variance = 1
+
+		ai_check = {
+			check_expr = { value = show_economy_window greater_than = 0 }
+		}
+
+		ai_weights = {
+			close_button_click = {
+				ai_will_do = {
+					factor = 0
+					modifier = {
+						add = 1000
+						OR = {
+							NOT = { has_taken_a_loan = yes }
+							AND = {
+								set_temp_variable = { amount_of_money_to_check = 200 }
+								NOT = { has_specific_amount_of_money = yes }
+							}
+						}
+					}
+				}
+			}
+			pay_loan_button_click = {
+				ai_will_do = {
+					factor = 0
+					modifier = {
+						add = 100
+						set_temp_variable = { amount_of_money_to_check = 200 }
+						has_specific_amount_of_money = yes
+					}
+				}
+			}
+			pay_loan_button_shift_click = {
+				ai_will_do = {
+					factor = 0
+					modifier = {
+						add = 1000
+						check_expr = {
+							value = money
+							add = 100
+							greater_than = current_loans_sum
+						}
+					}
+				}
+			}
+		}
+	}
+
+	research_tab_research_level_information_window = {
+		context_type = player_context
+
+		window_name = "research_tab_research_level_information_window"
+		parent_window_name = "research_win_top"
+
+		visible = {
+			is_ai = no
+		}
+
+		effects = {
+			research_level_icon_click = {
+				if = {
+					limit = {
+						has_idea = research_spending_level_1
+					}
+					show_ideas_tooltip = research_spending_level_1
+				}
+				else_if = {
+					limit = {
+						has_idea = research_spending_level_2
+					}
+					show_ideas_tooltip = research_spending_level_2
+				}
+				else_if = {
+					limit = {
+						has_idea = research_spending_level_3
+					}
+					show_ideas_tooltip = research_spending_level_3
+				}
+				else_if = {
+					limit = {
+						has_idea = research_spending_level_4
+					}
+					show_ideas_tooltip = research_spending_level_4
+				}
+				else_if = {
+					limit = {
+						has_idea = research_spending_level_5
+					}
+					show_ideas_tooltip = research_spending_level_5
+				}
+			}
+		}
+	}
+
+	automatic_loan_popup_window = {
+		context_type = player_context
+
+		window_name = "automatic_loan_popup_window"
+
+		dirty = show_automatic_loan_popup
+
+		visible = {
+			is_ai = no
+			check_expr = { value = show_automatic_loan_popup greater_than = 0 }
+		}
+
+		effects = {
+			ok_button_click = {
+				clear_variable = show_automatic_loan_popup
+				clear_variable = automatic_loan_amount
+			}
+		}
+	}
+
+	bankruptcy_popup_window = {
+		context_type = player_context
+
+		window_name = "bankruptcy_popup_window"
+
+		dirty = show_bankruptcy_popup
+
+		visible = {
+			is_ai = no
+			check_expr = { value = show_bankruptcy_popup greater_than = 0 }
+		}
+
+		effects = {
+			ok_button_click = {
+				clear_variable = show_bankruptcy_popup
+				effect_tooltip = {
+					become_bankrupt_effect = yes
+				}
+			}
+		}
+	}
+
+	change_economic_slider_confirm_popup_window = {
+		context_type = player_context
+
+		window_name = "change_economic_slider_confirm_popup_window"
+
+		dirty = show_change_economic_slider_confirm_popup
+
+		visible = {
+			is_ai = no
+			check_expr = { value = show_change_economic_slider_confirm_popup greater_than = 0 }
+		}
+
+		effects = {
+			cancel_button_click = {
+				clear_variable = show_change_economic_slider_confirm_popup
+				update_money_gui_effect = yes
+			}
+			ok_button_click = {
+				if = {
+					limit = {
+						has_political_power > 50
+						if = {
+							limit = {
+								check_expr = { value = show_change_economic_slider_confirm_popup equals = 1.1 }
+							}
+							NOT = { has_idea = taxation_level_1 }
+							NOT = { has_country_flag = taxes_slider_decrease_blocked }
+						}
+						else_if = {
+							limit = {
+								check_expr = { value = show_change_economic_slider_confirm_popup equals = 1.2 }
+							}
+							NOT = { has_idea = taxation_level_5 }
+							NOT = { has_country_flag = taxes_slider_increase_blocked }
+						}
+						else_if = {
+							limit = {
+								check_expr = { value = show_change_economic_slider_confirm_popup equals = 2.1 }
+							}
+							NOT = { has_idea = social_spending_level_1 }
+							NOT = { has_country_flag = social_spending_slider_decrease_blocked }
+						}
+						else_if = {
+							limit = {
+								check_expr = { value = show_change_economic_slider_confirm_popup equals = 2.2 }
+							}
+							NOT = { has_idea = social_spending_level_5 }
+							NOT = { has_country_flag = social_spending_slider_increase_blocked }
+						}
+						else_if = {
+							limit = {
+								check_expr = { value = show_change_economic_slider_confirm_popup equals = 3.1 }
+							}
+							NOT = { has_idea = research_spending_level_1 }
+							NOT = { has_country_flag = research_spending_slider_decrease_blocked }
+						}
+						else_if = {
+							limit = {
+								check_expr = { value = show_change_economic_slider_confirm_popup equals = 3.2 }
+							}
+							NOT = { has_idea = research_spending_level_5 }
+							NOT = { has_country_flag = research_spending_slider_increase_blocked }
+						}
+						else_if = {
+							limit = {
+								check_expr = { value = show_change_economic_slider_confirm_popup equals = 4.1 }
+							}
+							NOT = { has_idea = army_spending_level_1 }
+							NOT = { has_country_flag = army_spending_slider_decrease_blocked }
+						}
+						else_if = {
+							limit = {
+								check_expr = { value = show_change_economic_slider_confirm_popup equals = 4.2 }
+							}
+							NOT = { has_idea = army_spending_level_5 }
+							NOT = { has_country_flag = army_spending_slider_increase_blocked }
+						}
+					}
+					custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_EFFECTS
+					add_political_power = -50
+					if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 1.1 }
+						}
+						decrease_slider_taxes = yes
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 1.2 }
+						}
+						increase_slider_taxes = yes
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 2.1 }
+						}
+						decrease_slider_social_spending = yes
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 2.2 }
+						}
+						increase_slider_social_spending = yes
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 3.1 }
+						}
+						decrease_slider_research_spending = yes
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 3.2 }
+						}
+						increase_slider_research_spending = yes
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 4.1 }
+						}
+						decrease_slider_army = yes
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 4.2 }
+						}
+						increase_slider_army = yes
+					}
+				}
+				else = {
+					if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 1.1 }
+						}
+						custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_BLOCKED_LEFT_TAXES
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 1.2 }
+						}
+						custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_BLOCKED_RIGHT_TAXES
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 2.1 }
+						}
+						custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_BLOCKED_LEFT_SOCIAL_SPENDING
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 2.2 }
+						}
+						custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_BLOCKED_RIGHT_SOCIAL_SPENDING
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 3.1 }
+						}
+						custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_BLOCKED_LEFT_RESEARCH_SPENDING
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 3.2 }
+						}
+						custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_BLOCKED_RIGHT_RESEARCH_SPENDING
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 4.1 }
+						}
+						custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_BLOCKED_LEFT_ARMY_SPENDING
+					}
+					else_if = {
+						limit = {
+							check_expr = { value = show_change_economic_slider_confirm_popup equals = 4.2 }
+						}
+						custom_effect_tooltip = CHANGE_ECONOMIC_SLIDER_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_BLOCKED_RIGHT_ARMY_SPENDING
+					}
+				}
+				clear_variable = show_change_economic_slider_confirm_popup
+				update_money_gui_effect = yes
+			}
+		}
+
+		triggers = {
+			ok_button_click_enabled = {
+				has_political_power > 50
+				if = {
+					limit = {
+						check_expr = { value = show_change_economic_slider_confirm_popup equals = 1.1 }
+					}
+					NOT = { has_idea = taxation_level_1 }
+					NOT = { has_country_flag = taxes_slider_decrease_blocked }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = show_change_economic_slider_confirm_popup equals = 1.2 }
+					}
+					NOT = { has_idea = taxation_level_5 }
+					NOT = { has_country_flag = taxes_slider_increase_blocked }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = show_change_economic_slider_confirm_popup equals = 2.1 }
+					}
+					NOT = { has_idea = social_spending_level_1 }
+					NOT = { has_country_flag = social_spending_slider_decrease_blocked }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = show_change_economic_slider_confirm_popup equals = 2.2 }
+					}
+					NOT = { has_idea = social_spending_level_5 }
+					NOT = { has_country_flag = social_spending_slider_increase_blocked }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = show_change_economic_slider_confirm_popup equals = 3.1 }
+					}
+					NOT = { has_idea = research_spending_level_1 }
+					NOT = { has_country_flag = research_spending_slider_decrease_blocked }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = show_change_economic_slider_confirm_popup equals = 3.2 }
+					}
+					NOT = { has_idea = research_spending_level_5 }
+					NOT = { has_country_flag = research_spending_slider_increase_blocked }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = show_change_economic_slider_confirm_popup equals = 4.1 }
+					}
+					NOT = { has_idea = army_spending_level_1 }
+					NOT = { has_country_flag = army_spending_slider_decrease_blocked }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = show_change_economic_slider_confirm_popup equals = 4.2 }
+					}
+					NOT = { has_idea = army_spending_level_5 }
+					NOT = { has_country_flag = army_spending_slider_increase_blocked }
+				}
+			}
+		}
+	}
+
+	take_loan_confirm_popup_window = {
+		context_type = player_context
+
+		window_name = "take_loan_confirm_popup_window"
+
+		dirty = show_take_loan_confirm_popup
+
+		visible = {
+			is_ai = no
+			check_expr = { value = show_take_loan_confirm_popup greater_than = 0 }
+		}
+
+		effects = {
+			cancel_button_click = {
+				clear_variable = show_take_loan_confirm_popup
+				update_money_gui_effect = yes
+			}
+			ok_button_click = {
+				set_temp_variable = { loans_amount = show_take_loan_confirm_popup }
+				take_loan_effect = yes
+				clear_variable = show_take_loan_confirm_popup
+				update_money_gui_effect = yes
+			}
+		}
+
+		triggers = {
+			ok_button_click_enabled = {
+				set_temp_variable = {
+					loan_size = {
+						value = 100
+						multiply = show_take_loan_confirm_popup
+					}
+				}
+				set_temp_variable = {
+					amount_of_money_to_check = {
+						value = 2000000
+						subtract = loan_size
+					}
+				}
+				set_temp_variable = { loan_size_to_check = amount_of_money_to_check }
+				if = {
+					limit = {
+						has_specific_loan_size = yes
+					}
+					has_less_than_specific_loan_size = yes
+				}
+				else = {
+					if = {
+						limit = {
+							has_specific_amount_of_money = yes
+						}
+						has_less_than_specific_amount_of_money = yes
+					}
+					else = {
+						NOT = { has_idea = bankruptcy }
+					}
+				}
+			}
+		}
+	}
+
+	pay_loan_confirm_popup_window = {
+		context_type = player_context
+
+		window_name = "pay_loan_confirm_popup_window"
+
+		dirty = pay_loan_confirm_popup_amount
+
+		visible = {
+			is_ai = no
+			check_expr = { value = show_pay_loan_confirm_popup greater_than = 0 }
+		}
+
+		effects = {
+			cancel_button_click = {
+				clear_variable = pay_loan_confirm_popup_amount
+				clear_variable = show_pay_loan_confirm_popup
+				update_money_gui_effect = yes
+			}
+			ok_button_click = {
+				set_temp_variable = {
+					loan_size = {
+						value = pay_loan_confirm_popup_amount
+						multiply = -1
+					}
+				}
+				add_to_variable = { current_loans_sum = loan_size }
+				set_temp_variable = { money_to_gain = loan_size }
+				add_money_with_tooltip_effect = yes
+				set_temp_variable = {
+					repaid_loans_amount = {
+						value = loan_size
+						divide = -100
+					}
+				}
+				custom_effect_tooltip = PAY_LOAN_CONFIRM_POPUP_WINDOW_OK_BUTTON_TT_LOANS_AMOUNT
+				clear_variable = pay_loan_confirm_popup_amount
+				clear_variable = show_pay_loan_confirm_popup
+				update_money_gui_effect = yes
+			}
+		}
+
+		triggers = {
+			ok_button_click_enabled = {
+				has_taken_a_loan = yes
+				set_temp_variable = { amount_of_money_to_check = pay_loan_confirm_popup_amount }
+				has_specific_amount_of_money = yes
+			}
+		}
+	}
+}

@@ -449,7 +449,7 @@ country_event = {
 	option = {
 		name = JAP_Hirota_Cabinet.1.A
 		set_country_flag = JAP_February_26
-		if = { limit = { has_focus_tree = JAP_focustree } complete_national_focus = JAP_Shadow_of_2_26 } else = { set_country_flag = DHGE_bf_JAP_Shadow_of_2_26 }
+		if = { limit = { has_focus_tree = JAP_focustree } set_country_flag = DHGE_legacy_JAP_Shadow_of_2_26 } else = { set_country_flag = DHGE_bf_JAP_Shadow_of_2_26 }
 		retire_country_leader = yes
 		retire_character = JAP_Takahashi_Korekiyo
 		hidden_effect = {
@@ -714,15 +714,24 @@ country_event = {
 	fire_only_once = yes
 	option = { #Senjurou Hayashi becomes PM
 		name = JAP_Hayashi_Cabinet.6.A
-		add_country_leader_role = {
-			character = JAP_Senjuro_Hayashi
-			promote_leader = yes
-			country_leader = {
-				ideology = authoritarian_conservatism
-				traits = {
-					POSITION_Prime_Minister
-					SUBIDEOLOGY_Authoritarian_Conservatism
-					L_Marshal_of_Korea
+		if = {
+			limit = { has_character = JAP_Senjuro_Hayashi }
+			if = {
+				limit = { JAP_Senjuro_Hayashi = { can_be_country_leader = yes } }
+				promote_character = { character = JAP_Senjuro_Hayashi ideology = authoritarian_conservatism }
+			}
+			else = {
+				add_country_leader_role = {
+					character = JAP_Senjuro_Hayashi
+					promote_leader = yes
+					country_leader = {
+						ideology = authoritarian_conservatism
+						traits = {
+							POSITION_Prime_Minister
+							SUBIDEOLOGY_Authoritarian_Conservatism
+							L_Marshal_of_Korea
+						}
+					}
 				}
 			}
 		}
@@ -1183,7 +1192,7 @@ country_event = {
 	trigger = {
 		tag = JAP 
 		focus_progress = {
-			focus = JAP_Strike_on_the_Southern_Resource_Area
+			focus = DHGE_JAP_strike_southern_resource_v13
 			progress > 0.2
 		}
 	}
@@ -1201,7 +1210,7 @@ country_event = {
 	trigger = {
 		tag = JAP 
 		focus_progress = {
-			focus = JAP_Strike_on_the_Southern_Resource_Area
+			focus = DHGE_JAP_strike_southern_resource_v13
 			progress > 0.4
 		}
 	}
@@ -1219,7 +1228,7 @@ country_event = {
 	trigger = {
 		tag = JAP 
 		focus_progress = {
-			focus = JAP_Strike_on_the_Southern_Resource_Area
+			focus = DHGE_JAP_strike_southern_resource_v13
 			progress > 0.6
 		}
 	}
@@ -1237,7 +1246,7 @@ country_event = {
 	trigger = {
 		tag = JAP 
 		focus_progress = {
-			focus = JAP_Strike_on_the_Southern_Resource_Area
+			focus = DHGE_JAP_strike_southern_resource_v13
 			progress > 0.8
 		}
 	}
@@ -1783,78 +1792,93 @@ country_event = {
 				}
 			}
 		}
-		# North Korea
+		# North Korea (v5.0.0 P1-2: Static DPR tag — never dynamic NRK — triggered on SOV-JAP war OR Yalta 1945 commitment)
 		if = {
 			limit = {
 				SOV = {
-					has_war_with = JAP
+					exists = yes
+					has_government = communist
+					has_capitulated = no
+					OR = {
+						has_war_with = JAP
+						date > 1945.5.1
+					}
 				}
 			}
 			custom_effect_tooltip = JAP_Surrender.1_tt_SCAK
 			hidden_effect = {
-				create_dynamic_country = {
-					original_tag = KOR
+				every_state = {
+					limit = { OR = { state = 982 state = 527 state = 983 state = 979 state = 816 } }
+					add_core_of = DPR
+					transfer_state_to = DPR
+				}
+				if = {
+					limit = {
+						NOT = { USA = { has_war_with = JAP } }
+					}
+					every_state = {
+						limit = { OR = { state = 525 state = 817 state = 984 state = 985 state = 986 state = 987 state = 988 state = 1356 } }
+						add_core_of = DPR
+						transfer_state_to = DPR
+					}
+				}
+				DPR = {
 					set_cosmetic_tag = SCAK
+					if = { limit = { owns_state = 527 } set_capital = { state = 527 remember_old_capital = no } }
+					set_politics = { ruling_party = communist elections_allowed = no }
+					set_popularities = { communist = 72 socialist = 12 authoritarian = 10 democratic = 4 fascist = 2 }
+				}
+				if = {
+					limit = { KOR = { has_character = KOR_Kim_Il_Sung } }
+					KOR = {
+						random_character = {
+							limit = { is_character = KOR_Kim_Il_Sung }
+							set_nationality = DPR
+						}
+					}
+				}
+				SOV = {
+					set_autonomy = {
+						target = DPR
+						autonomy_state = AUTONOMY_Integrated_Puppet
+					}
+					if = {
+						limit = { has_character = SOV_Terentii_Shtykov }
+						random_character = {
+							limit = { is_character = SOV_Terentii_Shtykov }
+							set_nationality = DPR
+							if = {
+								limit = { can_be_country_leader = no }
+								add_country_leader_role = {
+									promote_leader = yes
+									country_leader = {
+										ideology = stalinism
+										traits = {
+											POSITION_Military_Governor
+											SUBIDEOLOGY_Stalinism
+										}
+									}
+								}
+							}
+							else = {
+								promote_character = yes
+							}
+						}
+					}
+				}
+				set_global_flag = DHGE_v300_korea_partitioned
+				log = "DHGE_KOREA_PARTITION_38TH tag=DPR source=JAP_Surrender.1 date=[GetDateText]"
+			}
+		}
+		else = { # Unified Korea under USAMGIK if USSR not communist/eligible
+			custom_effect_tooltip = JAP_Surrender.1_tt_USAMGIK_2
+			hidden_effect = {
+				KOR = {
 					transfer_state = 982
 					transfer_state = 527
 					transfer_state = 983
 					transfer_state = 979
 					transfer_state = 816
-					if = {
-						limit = {
-							NOT = { USA = { has_war_with = JAP } }
-						}
-						transfer_state = 525
-						transfer_state = 817
-						transfer_state = 984
-						transfer_state = 985
-						transfer_state = 986
-						transfer_state = 987
-						transfer_state = 988
-						transfer_state = 1356
-					}
-					set_capital = {
-						state = 527
-						remember_old_capital = no
-					}
-					KOR = {
-						random_character = {
-							limit = { is_character = KOR_Kim_Il_Sung }
-							set_nationality = NRK
-						}
-					}
-					SOV = {
-						set_autonomy = {
-							target = NRK
-							autonomy_state = AUTONOMY_Integrated_Puppet
-						}
-						random_character = {
-							limit = { is_character = SOV_Terentii_Shtykov }
-							set_nationality = NRK
-							add_country_leader_role = {
-								promote_leader = yes
-								country_leader = {
-									ideology = stalinism
-									traits = {
-										POSITION_Military_Governor
-										SUBIDEOLOGY_Stalinism
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-			else = { # Unified Korea under USAMGIK if USSR not involved in the war
-				custom_effect_tooltip = JAP_Surrender.1_tt_USAMGIK_2
-				hidden_effect = {
-					KOR = {
-						transfer_state = 982
-						transfer_state = 527
-						transfer_state = 983
-						transfer_state = 979
-						transfer_state = 816
-					}
 				}
 			}
 		}
@@ -2131,12 +2155,15 @@ country_event = {
 					random_character = {
 						limit = { is_character = USA_Douglas_MacArthur }
 						set_nationality = JAP
-						add_country_leader_role = {
-							promote_leader = yes
-							country_leader = {
-								ideology = military_dictatorship
-								traits = {
-									POSITION_Military_Governor
+						if = {
+							limit = { can_be_country_leader = no }
+							add_country_leader_role = {
+								promote_leader = yes
+								country_leader = {
+									ideology = military_dictatorship
+									traits = {
+										POSITION_Military_Governor
+									}
 								}
 							}
 						}
@@ -3986,7 +4013,7 @@ country_event = {
 		date > 1940.9.1 # To at the earliest have it trigger historically
 		OR = {
 			has_war_with = CHI
-			has_completed_focus = JAP_Strike_South_Doctrine
+			has_country_flag = DHGE_legacy_JAP_Strike_South_Doctrine
 		}
 		VIN = {
 			is_subject = yes
@@ -5333,7 +5360,7 @@ country_event = {
 	option = {
 		name = JAP_Panay_Incident.1.A
 		trigger = {
-			has_completed_focus = USA_A_Defense_Against_Agression
+			has_country_flag = DHGE_legacy_USA_A_Defense_Against_Agression
 		}
 		ai_chance = {
 			base = 0
@@ -6028,7 +6055,7 @@ country_event = {
 			days = 360
 		}
 		hidden_effect = {
-			if = { limit = { has_focus_tree = JAP_focustree } complete_national_focus = JAP_Umi_Yukaba } else = { set_country_flag = DHGE_bf_JAP_Umi_Yukaba }
+			if = { limit = { has_focus_tree = JAP_focustree } set_country_flag = DHGE_legacy_JAP_Umi_Yukaba } else = { set_country_flag = DHGE_bf_JAP_Umi_Yukaba }
 		}
 	}
 }
@@ -6080,7 +6107,7 @@ country_event = {
 			days = 360
 		}
 		hidden_effect = {
-			if = { limit = { has_focus_tree = JAP_focustree } complete_national_focus = JAP_Umi_Yukaba } else = { set_country_flag = DHGE_bf_JAP_Umi_Yukaba }
+			if = { limit = { has_focus_tree = JAP_focustree } set_country_flag = DHGE_legacy_JAP_Umi_Yukaba } else = { set_country_flag = DHGE_bf_JAP_Umi_Yukaba }
 		}
 	}
 }
@@ -6140,7 +6167,7 @@ country_event = {
 			days = 360
 		}
 		hidden_effect = {
-			if = { limit = { has_focus_tree = JAP_focustree } complete_national_focus = JAP_Umi_Yukaba } else = { set_country_flag = DHGE_bf_JAP_Umi_Yukaba }
+			if = { limit = { has_focus_tree = JAP_focustree } set_country_flag = DHGE_legacy_JAP_Umi_Yukaba } else = { set_country_flag = DHGE_bf_JAP_Umi_Yukaba }
 		}
 	}
 }

@@ -1,0 +1,1497 @@
+scripted_gui = {
+	dh_open_war_room_window = {
+		context_type = player_context
+
+		window_name = "dh_open_war_room_window"
+		parent_window_name = "dh_war_room_open_button_topbar_anchor"
+
+		visible = {
+			always = yes
+		}
+
+		effects = {
+			open_button_click = {
+				if = {
+					limit = {
+						has_variable = show_war_room_window
+					}
+					clear_variable = show_war_room_window
+				}
+				else = {
+					set_variable = { show_war_room_window = 1 }
+				}
+				if = {
+					limit = {
+						set_temp_variable = { amount = 1 }
+						has_amount_of_active_war_room_operations = yes
+					}
+					set_temp_variable = { operation_id = active_war_room_operations_array^0 }
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_OPERATIONS_LIST_TT
+					if = {
+						limit = {
+							set_temp_variable = { amount = 2 }
+							has_amount_of_active_war_room_operations = yes
+						}
+						set_temp_variable = { operation_id = active_war_room_operations_array^1 }
+						custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_OPERATIONS_LIST_TT
+						if = {
+							limit = {
+								set_temp_variable = { amount = 3 }
+								has_amount_of_active_war_room_operations = yes
+							}
+							set_temp_variable = { operation_id = active_war_room_operations_array^2 }
+							custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_OPERATIONS_LIST_TT
+							if = {
+								limit = {
+									set_temp_variable = { amount = 4 }
+									has_amount_of_active_war_room_operations = yes
+								}
+								set_temp_variable = { operation_id = active_war_room_operations_array^3 }
+								custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_OPERATIONS_LIST_TT
+								if = {
+									limit = {
+										set_temp_variable = { amount = 5 }
+										has_amount_of_active_war_room_operations = yes
+									}
+									set_temp_variable = { operation_id = active_war_room_operations_array^4 }
+									custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_OPERATIONS_LIST_TT
+									if = {
+										limit = {
+											set_temp_variable = { amount = 6 }
+											has_amount_of_active_war_room_operations = yes
+										}
+										custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_OPERATIONS_LIST_TT_MORE
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		triggers = {
+			open_button_click_enabled = {
+				if = {
+					limit = {
+						has_variable = show_war_room_window
+					}
+					set_temp_variable = { open_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { open_button_frame = 1 }
+					set_temp_variable = { amount = 1 }
+					has_amount_of_possible_war_room_operations = yes
+				}
+			}
+			value_bg_visible = {
+				set_temp_variable = { amount = 1 }
+				has_amount_of_active_war_room_operations = yes
+			}
+			value_visible = {
+				set_temp_variable = { amount = 1 }
+				has_amount_of_active_war_room_operations = yes
+			}
+		}
+
+		properties = {
+			open_button = {
+				frame = open_button_frame
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_war_room_window = {
+		context_type = player_context
+
+		window_name = "dh_war_room_window"
+
+		dirty = show_war_room_window
+
+		visible = {
+			has_variable = show_war_room_window
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = show_dh_war_room_assign_general_confirm_popup_window
+				clear_variable = dh_war_room_assign_general_confirm_popup_general_id
+				clear_variable = show_dh_war_room_assign_generals_window
+				clear_variable = show_war_room_window
+			}
+			# Spirits:
+			war_room_ideas_entry_icon_click = {
+				set_temp_variable = { idea_id = v }
+				meta_effect = {
+					text = {
+						show_ideas_tooltip = [ID]
+					}
+					ID = "[?idea_id.GetTokenKey]"
+				}
+			}
+			war_room_ideas_entry_icon_right_click = {
+				set_temp_variable = { idea_id = v }
+				meta_effect = {
+					text = {
+						custom_effect_tooltip = [ID]_desc
+					}
+					ID = "[?idea_id.GetTokenKey]"
+				}
+			}
+			# Active Operations:
+			## expand/collapse buttons
+			active_operation_expand_button_click = {
+				clear_variable = show_dh_war_room_assign_general_confirm_popup_window
+				clear_variable = dh_war_room_assign_general_confirm_popup_general_id
+				clear_variable = show_dh_war_room_assign_generals_window
+				set_temp_variable = { operation_id = v }
+				expand_war_room_operation_tab = yes
+			}
+			active_operation_collapse_button_click = {
+				clear_variable = show_dh_war_room_assign_general_confirm_popup_window
+				clear_variable = dh_war_room_assign_general_confirm_popup_general_id
+				clear_variable = show_dh_war_room_assign_generals_window
+				set_temp_variable = { operation_id = v }
+				collapse_war_room_operation_tab = yes
+			}
+			## get tooltips for effects
+			active_operation_complete_conditions_and_effects_click = {
+				# just used for tooltips
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { no_tooltip = 1 }
+				effect_tooltip = {
+					complete_war_room_operation = yes
+				}
+			}
+			active_operation_fail_conditions_and_effects_click = {
+				# just used for tooltips
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { no_tooltip = 1 }
+				effect_tooltip = {
+					fail_war_room_operation = yes
+				}
+			}
+			## generals
+			active_operation_assign_general_button_click = {
+				set_temp_variable = { operation_id = v }
+				set_variable = { show_dh_war_room_assign_generals_window = operation_id }
+				update_war_room_window = yes
+			}
+			## tabs
+			active_operation_tab_button_description_click = {
+				set_temp_variable = { operation_id = v }
+				deselect_decisions_tab_for_war_room_operation = yes
+			}
+			active_operation_tab_button_decisions_click = {
+				set_temp_variable = { operation_id = v }
+				select_decisions_tab_for_war_room_operation = yes
+			}
+			## decisions
+			decision_name_click = {
+				set_temp_variable = { decision_id = decision_v }
+				meta_effect = {
+					text = {
+						custom_effect_tooltip = [ID]_desc
+					}
+					ID = "[?decision_id.GetTokenKey]"
+				}
+			}
+			decision_button_click = {
+				clear_variable = show_dh_war_room_assign_general_confirm_popup_window
+				clear_variable = dh_war_room_assign_general_confirm_popup_general_id
+				clear_variable = show_dh_war_room_assign_generals_window
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { decision_id = decision_v }
+				hidden_effect = {
+					meta_effect = {
+						text = {
+							activate_decision = [ID]
+						}
+						ID = "[?decision_id.GetTokenKey]"
+					}
+				}
+				set_temp_variable = { show_tooltip = 1 }
+				set_temp_variable = { no_tooltip = 0 }
+				effect_tooltip = {
+					if = {
+						limit = {
+							NOT = { is_war_room_operation_decision_in_progress = yes }
+						}
+						execute_complete_effect_war_room_operation_decision = yes
+					}
+					execute_remove_effect_war_room_operation_decision = yes
+					execute_cancel_effect_war_room_operation_decision = yes
+				}
+			}
+			## progressbar
+			active_operation_progressbar_indicator_click = {
+				# get tooltip for current phase
+				set_temp_variable = { operation_id = v }
+				if = {
+					limit = {
+						OR = {
+							has_war_room_operation_progress_phase_1 = yes
+							has_war_room_operation_progress_phase_2 = yes
+							has_war_room_operation_progress_phase_3 = yes
+							has_war_room_operation_progress_phase_4 = yes
+							has_war_room_operation_progress_phase_5 = yes
+						}
+					}
+					if = {
+						limit = {
+							has_war_room_operation_progress_phase_5 = yes
+							is_war_room_operation_progress_phase_5_active = yes
+						}
+						custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_CURRENT_PHASE_TT_5
+						effect_tooltip = {
+							execute_war_room_operation_progress_phase_5_effect = yes
+						}
+					}
+					else_if = {
+						limit = {
+							has_war_room_operation_progress_phase_4 = yes
+							is_war_room_operation_progress_phase_4_active = yes
+						}
+						custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_CURRENT_PHASE_TT_4
+						effect_tooltip = {
+							execute_war_room_operation_progress_phase_4_effect = yes
+						}
+					}
+					else_if = {
+						limit = {
+							has_war_room_operation_progress_phase_3 = yes
+							is_war_room_operation_progress_phase_3_active = yes
+						}
+						custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_CURRENT_PHASE_TT_3
+						effect_tooltip = {
+							execute_war_room_operation_progress_phase_3_effect = yes
+						}
+					}
+					else_if = {
+						limit = {
+							has_war_room_operation_progress_phase_2 = yes
+							is_war_room_operation_progress_phase_2_active = yes
+						}
+						custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_CURRENT_PHASE_TT_2
+						effect_tooltip = {
+							execute_war_room_operation_progress_phase_2_effect = yes
+						}
+					}
+					else_if = {
+						limit = {
+							has_war_room_operation_progress_phase_1 = yes
+							is_war_room_operation_progress_phase_1_active = yes
+						}
+						custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_CURRENT_PHASE_TT_1
+						effect_tooltip = {
+							execute_war_room_operation_progress_phase_1_effect = yes
+						}
+						custom_effect_tooltip = DH_WAR_ROOM_OPERATION_CAN_BE_STARTED_TT
+					}
+					else = {
+						custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_CURRENT_PHASE_TT_NONE
+					}
+				}
+			}
+			active_operation_phase_icon_1_click = {
+				# get tooltip for current phase
+				set_temp_variable = { operation_id = v }
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_1_active = yes
+					}
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_1_TT_ACTIVE
+				}
+				else = {
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_1_TT_INACTIVE
+				}
+				effect_tooltip = {
+					execute_war_room_operation_progress_phase_1_effect = yes
+				}
+				custom_effect_tooltip = DH_WAR_ROOM_OPERATION_CAN_BE_STARTED_TT
+			}
+			active_operation_phase_icon_2_click = {
+				# get tooltip for current phase
+				set_temp_variable = { operation_id = v }
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_2_active = yes
+					}
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_2_TT_ACTIVE
+				}
+				else = {
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_2_TT_INACTIVE
+				}
+				effect_tooltip = {
+					execute_war_room_operation_progress_phase_2_effect = yes
+				}
+			}
+			active_operation_phase_icon_3_click = {
+				# get tooltip for current phase
+				set_temp_variable = { operation_id = v }
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_3_active = yes
+					}
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_3_TT_ACTIVE
+				}
+				else = {
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_3_TT_INACTIVE
+				}
+				effect_tooltip = {
+					execute_war_room_operation_progress_phase_3_effect = yes
+				}
+			}
+			active_operation_phase_icon_4_click = {
+				# get tooltip for current phase
+				set_temp_variable = { operation_id = v }
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_4_active = yes
+					}
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_4_TT_ACTIVE
+				}
+				else = {
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_4_TT_INACTIVE
+				}
+				effect_tooltip = {
+					execute_war_room_operation_progress_phase_4_effect = yes
+				}
+			}
+			active_operation_phase_icon_5_click = {
+				# get tooltip for current phase
+				set_temp_variable = { operation_id = v }
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_5_active = yes
+					}
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_5_TT_ACTIVE
+				}
+				else = {
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_ACTIVE_ENTRY_PROGRESS_BAR_PHASE_5_TT_INACTIVE
+				}
+				effect_tooltip = {
+					execute_war_room_operation_progress_phase_5_effect = yes
+				}
+			}
+		}
+
+		triggers = {
+			# Spirits:
+			active_operations_get_ideas_visible = {
+				clear_temp_array = war_room_ideas_array_temp
+				all_of = {
+					array = global.war_room_operations_ideas_array
+					value = value_temp
+					index = index_temp
+					set_temp_variable = { idea_id = value_temp }
+					if = {
+						limit = {
+							has_idea = var:idea_id
+						}
+						add_to_temp_array = { war_room_ideas_array_temp = idea_id }
+					}
+				}
+			}
+			ideas_info_text_visible = {
+				NOT = { check_expr = { value = war_room_ideas_array_temp^num greater_than = 0 } }
+			}
+			# Possible Operations:
+			operation_icon_visible = {
+				set_temp_variable = { operation_id = v }
+				if = {
+					limit = {
+						has_active_war_room_operation = yes
+					}
+					set_temp_variable = { operation_icon_frame = 1 }
+				}
+				else_if = {
+					limit = {
+						has_completed_war_room_operation = yes
+					}
+					set_temp_variable = { operation_icon_frame = 3 }
+				}
+				else_if = {
+					limit = {
+						has_failed_war_room_operation = yes
+					}
+					set_temp_variable = { operation_icon_frame = 4 }
+				}
+				else = {
+					set_temp_variable = { operation_icon_frame = 2 }
+				}
+			}
+			# only exists in the shared entry, and reads the frame set by operation_icon_visible
+			operation_shared_icon_visible = {
+				clear_temp_array = war_room_shared_operation_countries_array_temp
+				set_temp_variable = { operation_id = v }
+				NOT = { check_variable = { operation_icon_frame = 3 } }
+				NOT = { check_variable = { operation_icon_frame = 4 } }
+				if = {
+					limit = {
+						OR = {
+							check_variable = { operation_icon_frame = 1 }
+							is_active_shared_war_room_operation = yes
+						}
+					}
+					set_temp_variable = { operation_shared_icon_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { operation_shared_icon_frame = 1 }
+				}
+				all_country = {
+					if = {
+						limit = {
+							has_possible_war_room_operation = yes
+						}
+						add_to_temp_array = { war_room_shared_operation_countries_array_temp = THIS }
+					}
+				}
+			}
+			operation_name_visible = {
+				OR = {
+					check_variable = { operation_icon_frame = 1 }
+					check_variable = { operation_icon_frame = 3 }
+				}
+			}
+			operation_name_failed_visible = {
+				check_variable = { operation_icon_frame = 4 }
+			}
+			# Active Operations:
+			## read by the later triggers and properties of the entry
+			active_operation_get_state_visible = {
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { active_operation_decisions_tab = 0 }
+				if = {
+					limit = {
+						has_war_room_operation_selected_decisions_tab = yes
+					}
+					set_temp_variable = { active_operation_decisions_tab = 1 }
+				}
+				set_temp_variable = { active_operation_launched = 0 }
+				if = {
+					limit = {
+						has_launched_war_room_operation = yes
+					}
+					set_temp_variable = { active_operation_launched = 1 }
+				}
+				set_temp_variable = { active_operation_progressbar_shown = 0 }
+				if = {
+					limit = {
+						check_variable = { active_operation_decisions_tab = 1 }
+						check_variable = { active_operation_launched = 0 }
+					}
+					set_temp_variable = { active_operation_progressbar_shown = 1 }
+				}
+				set_temp_variable = {
+					active_operation_tab_button_description_frame = {
+						value = active_operation_decisions_tab
+						add = 1
+					}
+				}
+				set_temp_variable = {
+					active_operation_tab_button_decisions_frame = {
+						value = 2
+						subtract = active_operation_decisions_tab
+					}
+				}
+				calculate_amount_of_war_room_operation_used_generals = yes
+				calculate_amount_of_war_room_operation_assigned_generals = yes
+				set_temp_variable = { active_operation_assigned_general_1_bg_frame = 1 }
+				set_temp_variable = { active_operation_assigned_general_2_bg_frame = 1 }
+				set_temp_variable = { active_operation_assigned_general_3_bg_frame = 1 }
+				set_temp_variable = { active_operation_assigned_general_4_bg_frame = 1 }
+				if = {
+					limit = {
+						check_expr = { value = used_generals greater_than_or_equals = 1 }
+						check_expr = { value = assigned_generals greater_than_or_equals = 1 }
+					}
+					set_temp_variable = { active_operation_assigned_general_1_bg_frame = 2 }
+				}
+				if = {
+					limit = {
+						check_expr = { value = used_generals greater_than_or_equals = 2 }
+						check_expr = { value = assigned_generals greater_than_or_equals = 2 }
+					}
+					set_temp_variable = { active_operation_assigned_general_2_bg_frame = 2 }
+				}
+				if = {
+					limit = {
+						check_expr = { value = used_generals greater_than_or_equals = 3 }
+						check_expr = { value = assigned_generals greater_than_or_equals = 3 }
+					}
+					set_temp_variable = { active_operation_assigned_general_3_bg_frame = 2 }
+				}
+				if = {
+					limit = {
+						check_expr = { value = used_generals greater_than_or_equals = 4 }
+						check_expr = { value = assigned_generals greater_than_or_equals = 4 }
+					}
+					set_temp_variable = { active_operation_assigned_general_4_bg_frame = 2 }
+				}
+			}
+			## get tooltips for conditions
+			active_operation_complete_conditions_and_effects_visible = {
+				set_temp_variable = { operation_id = v }
+				can_complete_war_room_operation = yes
+				hidden_trigger = {
+					always = no # just used for tooltips
+				}
+			}
+			active_operation_fail_conditions_and_effects_visible = {
+				set_temp_variable = { operation_id = v }
+				can_fail_war_room_operation = yes
+				hidden_trigger = {
+					always = no # just used for tooltips
+				}
+			}
+			## progress text when collapsed
+			active_operation_collapsed_progress_text_bg_visible = {
+				set_temp_variable = { operation_id = v }
+				has_not_launched_war_room_operation = yes
+			}
+			active_operation_collapsed_progress_text_visible = {
+				set_temp_variable = { operation_id = v }
+				has_not_launched_war_room_operation = yes
+				calculate_war_room_operation_progress = yes
+			}
+			## launched stamp
+			active_operation_launched_stamp_icon_visible = {
+				set_temp_variable = { operation_id = v }
+				has_launched_war_room_operation = yes
+			}
+			## generals
+			active_operation_assign_general_button_click_enabled = {
+				set_temp_variable = { active_operation_assign_general_button_frame = 2 }
+				set_temp_variable = { operation_id = v }
+				has_not_launched_war_room_operation = yes
+				set_temp_variable = { amount = 4 }
+				has_less_amount_of_war_room_operation_assigned_generals = yes
+				set_temp_variable = { active_operation_assign_general_button_frame = 1 }
+			}
+			active_operation_assigned_general_1_name_visible = {
+				check_variable = { active_operation_assigned_general_1_bg_frame = 1 }
+			}
+			active_operation_assigned_general_1_name_red_visible = {
+				check_variable = { active_operation_assigned_general_1_bg_frame = 2 }
+			}
+			active_operation_assigned_general_2_name_visible = {
+				check_variable = { active_operation_assigned_general_2_bg_frame = 1 }
+			}
+			active_operation_assigned_general_2_name_red_visible = {
+				check_variable = { active_operation_assigned_general_2_bg_frame = 2 }
+			}
+			active_operation_assigned_general_3_name_visible = {
+				check_variable = { active_operation_assigned_general_3_bg_frame = 1 }
+			}
+			active_operation_assigned_general_3_name_red_visible = {
+				check_variable = { active_operation_assigned_general_3_bg_frame = 2 }
+			}
+			active_operation_assigned_general_4_name_visible = {
+				check_variable = { active_operation_assigned_general_4_bg_frame = 1 }
+			}
+			active_operation_assigned_general_4_name_red_visible = {
+				check_variable = { active_operation_assigned_general_4_bg_frame = 2 }
+			}
+			## desc
+			active_operation_desc_visible = {
+				check_variable = { active_operation_decisions_tab = 0 }
+			}
+			## decisions
+			active_operation_get_decisions_visible = {
+				clear_temp_array = active_operation_decisions_array_temp
+				clear_temp_array = active_operation_decisions_array_active_temp
+				clear_temp_array = active_operation_decisions_array_completed_temp
+				clear_temp_array = active_operation_decisions_array_visible_temp
+				set_temp_variable = { operation_id = v }
+				check_variable = { active_operation_decisions_tab = 1 }
+				meta_trigger = {
+					text = {
+						all_of = {
+							array = global.war_room_operation_[ID]_decisions_array
+							value = value_temp
+							index = index_temp
+							if = {
+								limit = {
+									set_temp_variable = { decision_id = value_temp }
+									set_temp_variable = { decision_id_temp = decision_id }
+									is_war_room_operation_decision_in_progress = yes
+								}
+								add_to_temp_array = { active_operation_decisions_array_active_temp = decision_id }
+							}
+							else_if = {
+								limit = {
+									set_temp_variable = { decision_id = value_temp }
+									set_temp_variable = { decision_id_temp = decision_id }
+									is_war_room_operation_decision_completed = yes
+								}
+								add_to_temp_array = { active_operation_decisions_array_completed_temp = decision_id }
+							}
+							else_if = {
+								limit = {
+									set_temp_variable = { decision_id = value_temp }
+									set_temp_variable = { decision_id_temp = decision_id }
+									is_war_room_operation_decision_visible = yes
+								}
+								add_to_temp_array = { active_operation_decisions_array_visible_temp = decision_id }
+							}
+						}
+					}
+					ID = "[?operation_id]"
+				}
+				if = {
+					limit = {
+						check_expr = { value = active_operation_decisions_array_active_temp^num greater_than = 0 }
+					}
+					all_of = {
+						array = active_operation_decisions_array_active_temp
+						value = value_temp
+						index = index_temp
+						add_to_temp_array = { active_operation_decisions_array_temp = value_temp }
+					}
+				}
+				if = {
+					limit = {
+						check_expr = { value = active_operation_decisions_array_visible_temp^num greater_than = 0 }
+					}
+					all_of = {
+						array = active_operation_decisions_array_visible_temp
+						value = value_temp
+						index = index_temp
+						add_to_temp_array = { active_operation_decisions_array_temp = value_temp }
+					}
+				}
+				if = {
+					limit = {
+						check_expr = { value = active_operation_decisions_array_completed_temp^num greater_than = 0 }
+					}
+					all_of = {
+						array = active_operation_decisions_array_completed_temp
+						value = value_temp
+						index = index_temp
+						add_to_temp_array = { active_operation_decisions_array_temp = value_temp }
+					}
+				}
+			}
+			### individual decisions
+			decision_get_remove_and_cancel_triggers_visible = {
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { decision_id = decision_v }
+				is_war_room_operation_decision_removing = yes
+				hidden_trigger = {
+					always = no # just used for tooltips
+				}
+			}
+			decision_get_remove_and_cancel_triggers_click_enabled = {
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { decision_id = decision_v }
+				is_war_room_operation_decision_canceling = yes
+			}
+			decision_background_click_enabled = {
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { decision_id = decision_v }
+				is_war_room_operation_decision_available = yes
+				hidden_trigger = {
+					can_afford_war_room_operation_decision_cost = yes
+				}
+			}
+			decision_button_click_enabled = {
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { decision_id = decision_v }
+				is_war_room_operation_decision_available = yes
+				hidden_trigger = {
+					can_afford_war_room_operation_decision_cost = yes
+				}
+			}
+			decision_cost_icon_generals_visible = {
+				set_temp_variable = { cost_icon_y = 0 }
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { decision_id = decision_v }
+				calculate_war_room_operation_decision_cost = yes
+				check_expr = { value = generals_cost greater_than = 0 }
+				if = {
+					limit = {
+						check_expr = { value = cp_cost equals = 0 }
+					}
+					set_temp_variable = { cost_icon_y = 8 }
+				}
+			}
+			# the cost below was calculated by decision_cost_icon_generals_visible
+			decision_cost_value_generals_visible = {
+				check_expr = { value = generals_cost greater_than = 0 }
+			}
+			decision_cost_icon_command_power_visible = {
+				check_expr = { value = cp_cost greater_than = 0 }
+				if = {
+					limit = {
+						check_expr = { value = generals_cost equals = 0 }
+					}
+					set_temp_variable = { cost_icon_y = -8 }
+				}
+			}
+			decision_cost_value_command_power_visible = {
+				check_expr = { value = cp_cost greater_than = 0 }
+			}
+			decision_background_active_progressbar_visible = {
+				set_temp_variable = { decision_id = decision_v }
+				set_temp_variable = { decision_has_duration = 0 }
+				meta_trigger = {
+					text = {
+						check_expr = { value = war_room_operation_decision_duration_[ID] greater_than = 0 }
+						set_temp_variable = { decision_has_duration = 1 }
+						# calculate time the decision has already been active for
+						## current date - start date of decision returns the difference in hours, where 0.00001 = 1 hour
+						## multiply by 100000 to get 1 = 1 hour
+						## divide by 24 to get the amount of days
+						## round to remove any decimals
+						set_temp_variable = {
+							decision_run_time = {
+								value = global.date
+								subtract = war_room_operation_decision_start_date_[ID]
+								multiply = 100000
+								divide = 24
+								round = yes
+							}
+						}
+						# calculate time the decision has still left before being removed
+						## total duration of the decision - time the decision has already been active for
+						set_temp_variable = {
+							decision_time_left = {
+								value = war_room_operation_decision_duration_[ID]
+								subtract = decision_run_time
+							}
+						}
+						# calculate progress percentage of the decision
+						## time the decision has already been active for divided by the total duration of the decision
+						## multiply by 100 to get the progress in a value between 0 and 100
+						## round to remove any decimals
+						## clamp to make sure the value is between 1 and 100 (for the frames of the progressbar)
+						set_temp_variable = {
+							decision_progress = {
+								value = decision_run_time
+								divide = war_room_operation_decision_duration_[ID]
+								multiply = 100
+								round = yes
+								clamp = { min = 1 max = 100 }
+							}
+						}
+					}
+					ID = "[?decision_id.GetTokenKey]"
+				}
+			}
+			decision_background_active_animated_bar_visible = {
+				check_variable = { decision_has_duration = 0 }
+			}
+			## info text
+			active_operation_launched_info_text_title_visible = {
+				check_variable = { active_operation_decisions_tab = 1 }
+				check_variable = { active_operation_launched = 1 }
+			}
+			active_operation_launched_info_text_visible = {
+				check_variable = { active_operation_decisions_tab = 1 }
+				check_variable = { active_operation_launched = 1 }
+			}
+			## progressbar
+			active_operation_progressbar_background_visible = {
+				check_variable = { active_operation_progressbar_shown = 1 }
+			}
+			active_operation_progressbar_visible = {
+				check_variable = { active_operation_progressbar_shown = 1 }
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { amount = 1 }
+				has_amount_of_war_room_operation_progress = yes
+			}
+			active_operation_progressbar_frame_visible = {
+				check_variable = { active_operation_progressbar_shown = 1 }
+			}
+			active_operation_progressbar_indicator_visible = {
+				check_variable = { active_operation_progressbar_shown = 1 }
+				set_temp_variable = { operation_id = v }
+				calculate_war_room_operation_progress = yes
+				set_temp_variable = {
+					active_operation_progressbar_indicator_x = {
+						value = operation_progress
+						multiply = 3.85
+						round = yes
+					}
+				}
+			}
+			active_operation_progressbar_indicator_text_visible = {
+				check_variable = { active_operation_progressbar_shown = 1 }
+			}
+			active_operation_phase_icon_1_visible = {
+				set_temp_variable = { active_operation_phase_1_frame = 0 }
+				check_variable = { active_operation_progressbar_shown = 1 }
+				set_temp_variable = { operation_id = v }
+				has_war_room_operation_progress_phase_1 = yes
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_1_active = yes
+					}
+					set_temp_variable = { active_operation_phase_1_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { active_operation_phase_1_frame = 1 }
+				}
+			}
+			active_operation_phase_text_1_visible = {
+				check_variable = { active_operation_phase_1_frame = 1 }
+			}
+			active_operation_phase_text_1_active_visible = {
+				check_variable = { active_operation_phase_1_frame = 2 }
+			}
+			active_operation_phase_icon_2_visible = {
+				set_temp_variable = { active_operation_phase_2_frame = 0 }
+				check_variable = { active_operation_progressbar_shown = 1 }
+				set_temp_variable = { operation_id = v }
+				has_war_room_operation_progress_phase_2 = yes
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_2_active = yes
+					}
+					set_temp_variable = { active_operation_phase_2_frame = 4 }
+				}
+				else = {
+					set_temp_variable = { active_operation_phase_2_frame = 3 }
+				}
+			}
+			active_operation_phase_text_2_visible = {
+				check_variable = { active_operation_phase_2_frame = 3 }
+			}
+			active_operation_phase_text_2_active_visible = {
+				check_variable = { active_operation_phase_2_frame = 4 }
+			}
+			active_operation_phase_icon_3_visible = {
+				set_temp_variable = { active_operation_phase_3_frame = 0 }
+				check_variable = { active_operation_progressbar_shown = 1 }
+				set_temp_variable = { operation_id = v }
+				has_war_room_operation_progress_phase_3 = yes
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_3_active = yes
+					}
+					set_temp_variable = { active_operation_phase_3_frame = 6 }
+				}
+				else = {
+					set_temp_variable = { active_operation_phase_3_frame = 5 }
+				}
+			}
+			active_operation_phase_text_3_visible = {
+				check_variable = { active_operation_phase_3_frame = 5 }
+			}
+			active_operation_phase_text_3_active_visible = {
+				check_variable = { active_operation_phase_3_frame = 6 }
+			}
+			active_operation_phase_icon_4_visible = {
+				set_temp_variable = { active_operation_phase_4_frame = 0 }
+				check_variable = { active_operation_progressbar_shown = 1 }
+				set_temp_variable = { operation_id = v }
+				has_war_room_operation_progress_phase_4 = yes
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_4_active = yes
+					}
+					set_temp_variable = { active_operation_phase_4_frame = 8 }
+				}
+				else = {
+					set_temp_variable = { active_operation_phase_4_frame = 7 }
+				}
+			}
+			active_operation_phase_text_4_visible = {
+				check_variable = { active_operation_phase_4_frame = 7 }
+			}
+			active_operation_phase_text_4_active_visible = {
+				check_variable = { active_operation_phase_4_frame = 8 }
+			}
+			active_operation_phase_icon_5_visible = {
+				set_temp_variable = { active_operation_phase_5_frame = 0 }
+				check_variable = { active_operation_progressbar_shown = 1 }
+				set_temp_variable = { operation_id = v }
+				has_war_room_operation_progress_phase_5 = yes
+				if = {
+					limit = {
+						is_war_room_operation_progress_phase_5_active = yes
+					}
+					set_temp_variable = { active_operation_phase_5_frame = 10 }
+				}
+				else = {
+					set_temp_variable = { active_operation_phase_5_frame = 9 }
+				}
+			}
+			active_operation_phase_text_5_visible = {
+				check_variable = { active_operation_phase_5_frame = 9 }
+			}
+			active_operation_phase_text_5_active_visible = {
+				check_variable = { active_operation_phase_5_frame = 10 }
+			}
+		}
+
+		dynamic_lists = {
+			war_room_ideas_gridbox = {
+				array = war_room_ideas_array_temp
+				entry_container = war_room_ideas_entry
+			}
+			war_room_possible_operations_gridbox = {
+				array = possible_war_room_operations_array
+				entry_container = "[This.GetWarRoomPossibleOperationEntryContainer]"
+			}
+			war_room_shared_operation_countries_gridbox = {
+				array = war_room_shared_operation_countries_array_temp
+				entry_container = "[This.GetWarRoomPossibleOperationSharedFlagsEntryContainer]"
+				change_scope = yes
+			}
+			war_room_active_operations_gridbox = {
+				array = active_war_room_operations_array
+				entry_container = "[This.GetWarRoomActiveOperationEntryContainer]"
+			}
+			war_room_operations_decisions_gridbox = {
+				array = active_operation_decisions_array_temp
+				entry_container = "[This.GetWarRoomOperationDecisionEntryContainer]"
+				value = decision_v
+				index = decision_i
+			}
+		}
+
+		properties = {
+			# war room
+			war_room_background = {
+				image = "[This.GetWarRoomBackground]"
+			}
+			war_room_icon = {
+				image = "[This.GetWarRoomIcon]"
+			}
+			# spirits
+			war_room_ideas_entry_icon = {
+				image = "GFX_idea_[?v.GetTokenKey]"
+			}
+			# possible operations
+			operation_icon = {
+				frame = operation_icon_frame
+			}
+			operation_shared_icon = {
+				frame = operation_shared_icon_frame
+			}
+			shared_entry_flag = {
+				image = "[This.GetFlag]"
+			}
+			# active operations
+			active_operation_picture = {
+				image = "GFX_war_room_operation_picture_[?v]"
+			}
+			active_operation_assign_general_button = {
+				frame = active_operation_assign_general_button_frame
+			}
+			active_operation_tab_button_description = {
+				frame = active_operation_tab_button_description_frame
+			}
+			active_operation_tab_button_decisions = {
+				frame = active_operation_tab_button_decisions_frame
+			}
+			active_operation_assigned_general_1_bg = {
+				frame = active_operation_assigned_general_1_bg_frame
+			}
+			active_operation_assigned_general_2_bg = {
+				frame = active_operation_assigned_general_2_bg_frame
+			}
+			active_operation_assigned_general_3_bg = {
+				frame = active_operation_assigned_general_3_bg_frame
+			}
+			active_operation_assigned_general_4_bg = {
+				frame = active_operation_assigned_general_4_bg_frame
+			}
+			## decisions
+			decision_icon = {
+				image = "GFX_operation_decision_[?decision_v.GetTokenKey]"
+			}
+			decision_cost_icon_generals = {
+				y = cost_icon_y
+			}
+			decision_cost_value_generals = {
+				y = cost_icon_y
+			}
+			decision_cost_icon_command_power = {
+				y = cost_icon_y
+			}
+			decision_cost_value_command_power = {
+				y = cost_icon_y
+			}
+			decision_background_active_progressbar = {
+				frame = decision_progress
+			}
+			## progressbars
+			active_operation_progressbar_background = {
+				image = "[This.GetWarRoomActiveOperationProgressBarBg]"
+			}
+			active_operation_progressbar = {
+				image = "[This.GetWarRoomActiveOperationProgressBar]"
+				frame = operation_progress
+			}
+			active_operation_progressbar_frame = {
+				image = "[This.GetWarRoomActiveOperationProgressBarFrame]"
+			}
+			active_operation_progressbar_indicator = {
+				image = "[This.GetWarRoomActiveOperationProgressBarIndicator]"
+				x = active_operation_progressbar_indicator_x
+			}
+			active_operation_progressbar_indicator_text = {
+				x = active_operation_progressbar_indicator_x
+			}
+			active_operation_phase_icon_1 = {
+				image = "[This.GetWarRoomActiveOperationProgressBarPhaseIcon]"
+				frame = active_operation_phase_1_frame
+				x = active_operation_phase_1_x
+			}
+			active_operation_phase_text_1 = {
+				x = active_operation_phase_1_x
+			}
+			active_operation_phase_text_1_active = {
+				x = active_operation_phase_1_x
+			}
+			active_operation_phase_icon_2 = {
+				image = "[This.GetWarRoomActiveOperationProgressBarPhaseIcon]"
+				frame = active_operation_phase_2_frame
+				x = active_operation_phase_2_x
+			}
+			active_operation_phase_text_2 = {
+				x = active_operation_phase_2_x
+			}
+			active_operation_phase_text_2_active = {
+				x = active_operation_phase_2_x
+			}
+			active_operation_phase_icon_3 = {
+				image = "[This.GetWarRoomActiveOperationProgressBarPhaseIcon]"
+				frame = active_operation_phase_3_frame
+				x = active_operation_phase_3_x
+			}
+			active_operation_phase_text_3 = {
+				x = active_operation_phase_3_x
+			}
+			active_operation_phase_text_3_active = {
+				x = active_operation_phase_3_x
+			}
+			active_operation_phase_icon_4 = {
+				image = "[This.GetWarRoomActiveOperationProgressBarPhaseIcon]"
+				frame = active_operation_phase_4_frame
+				x = active_operation_phase_4_x
+			}
+			active_operation_phase_text_4 = {
+				x = active_operation_phase_4_x
+			}
+			active_operation_phase_text_4_active = {
+				x = active_operation_phase_4_x
+			}
+			active_operation_phase_icon_5 = {
+				image = "[This.GetWarRoomActiveOperationProgressBarPhaseIcon]"
+				frame = active_operation_phase_5_frame
+				x = active_operation_phase_5_x
+			}
+			active_operation_phase_text_5 = {
+				x = active_operation_phase_5_x
+			}
+			active_operation_phase_text_5_active = {
+				x = active_operation_phase_5_x
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_war_room_assign_generals_window_panel = {
+		context_type = player_context
+
+		window_name = "dh_war_room_assign_generals_window_panel"
+		parent_window_name = "dh_war_room_window"
+
+		dirty = show_war_room_window
+
+		visible = {
+			has_variable = show_war_room_window
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_war_room_assign_generals_window = {
+		context_type = player_context
+
+		window_name = "dh_war_room_assign_generals_window"
+		parent_window_name = "dh_war_room_assign_generals_window_panel_instance"
+
+		dirty = show_war_room_window
+
+		visible = {
+			has_variable = show_dh_war_room_assign_generals_window
+		}
+
+		triggers = {
+			assign_button_visible = {
+				ROOT = {
+					set_temp_variable = { operation_id = show_dh_war_room_assign_generals_window }
+					has_active_war_room_operation = yes
+				}
+			}
+			assign_button_click_enabled = {
+				ROOT = {
+					set_temp_variable = { operation_id = show_dh_war_room_assign_generals_window }
+					has_not_launched_war_room_operation = yes
+					set_temp_variable = { amount = 4 }
+					has_less_amount_of_war_room_operation_assigned_generals = yes
+				}
+				set_temp_variable = { general_id = v }
+				ROOT = {
+					is_not_general_assigned_to_any_war_room_operation = yes
+				}
+			}
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = show_dh_war_room_assign_general_confirm_popup_window
+				clear_variable = dh_war_room_assign_general_confirm_popup_general_id
+				clear_variable = show_dh_war_room_assign_generals_window
+				update_war_room_window = yes
+			}
+			assign_button_click = {
+				ROOT = {
+					set_temp_variable = { operation_id = show_dh_war_room_assign_generals_window }
+					set_temp_variable = { general_id = PREV.id }
+					set_variable = { show_dh_war_room_assign_general_confirm_popup_window = operation_id }
+					set_variable = { dh_war_room_assign_general_confirm_popup_general_id = general_id }
+				}
+			}
+		}
+
+		dynamic_lists = {
+			war_room_operations_assign_general_gridbox = {
+				array = army_leaders
+				entry_container = war_room_operations_assign_general_entry
+				change_scope = yes
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_war_room_operations_completed_popup_window = {
+		context_type = player_context
+
+		window_name = "dh_war_room_operations_completed_popup_window"
+
+		dirty = war_room_operations_popup_completed_array^num
+
+		visible = {
+			is_ai = no
+			check_expr = { value = war_room_operations_popup_completed_array^num greater_than = 0 }
+		}
+
+		triggers = {
+			operation_stamp_icon_visible = {
+				set_temp_variable = { operation_id = v }
+				meta_trigger = {
+					text = {
+						NOT = { has_country_flag = war_room_operations_popup_[ID]_bypassed }
+					}
+					ID = "[?operation_id]"
+				}
+			}
+			operation_stamp_icon_bypassed_visible = {
+				set_temp_variable = { operation_id = v }
+				meta_trigger = {
+					text = {
+						has_country_flag = war_room_operations_popup_[ID]_bypassed
+					}
+					ID = "[?operation_id]"
+				}
+			}
+		}
+
+		effects = {
+			entry_close_button_click = {
+				set_temp_variable = { operation_id = v }
+				remove_from_array = { war_room_operations_popup_completed_array = operation_id }
+				if = {
+					limit = {
+						meta_trigger = {
+							text = {
+								NOT = { has_country_flag = war_room_operations_popup_[ID]_bypassed }
+							}
+							ID = "[?operation_id]"
+						}
+					}
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_POPUP_ENTRY_EFFECTS_TT_COMPLETED
+					meta_effect = {
+						text = {
+							effect_tooltip = {
+								complete_war_room_operation_[ID] = yes
+							}
+							clear_array = war_room_operation_[ID]_post_effect_display_generals_array
+						}
+						ID = "[?operation_id]"
+					}
+				}
+				else = {
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_POPUP_ENTRY_EFFECTS_TT_COMPLETED_NO_EFFECT
+					meta_effect = {
+						text = {
+							clr_country_flag = war_room_operations_popup_[ID]_bypassed
+						}
+						ID = "[?operation_id]"
+					}
+				}
+			}
+		}
+
+		properties = {
+			operation_picture = {
+				image = "GFX_war_room_operation_picture_[?v]"
+			}
+			operation_stamp_icon = {
+				frame = 1
+			}
+			operation_stamp_icon_bypassed = {
+				frame = 2
+			}
+		}
+
+		dynamic_lists = {
+			war_room_operations_popup_completed_gridbox = {
+				array = war_room_operations_popup_completed_array
+				entry_container = war_room_operations_popup_entry
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_war_room_operations_failed_popup_window = {
+		context_type = player_context
+
+		window_name = "dh_war_room_operations_failed_popup_window"
+
+		dirty = war_room_operations_popup_failed_array^num
+
+		visible = {
+			is_ai = no
+			check_expr = { value = war_room_operations_popup_failed_array^num greater_than = 0 }
+		}
+
+		triggers = {
+			operation_stamp_icon_visible = {
+				set_temp_variable = { operation_id = v }
+				meta_trigger = {
+					text = {
+						NOT = { has_country_flag = war_room_operations_popup_[ID]_bypassed }
+					}
+					ID = "[?operation_id]"
+				}
+			}
+			operation_stamp_icon_bypassed_visible = {
+				set_temp_variable = { operation_id = v }
+				meta_trigger = {
+					text = {
+						has_country_flag = war_room_operations_popup_[ID]_bypassed
+					}
+					ID = "[?operation_id]"
+				}
+			}
+		}
+
+		effects = {
+			entry_close_button_click = {
+				set_temp_variable = { operation_id = v }
+				remove_from_array = { war_room_operations_popup_failed_array = operation_id }
+				if = {
+					limit = {
+						meta_trigger = {
+							text = {
+								NOT = { has_country_flag = war_room_operations_popup_[ID]_bypassed }
+							}
+							ID = "[?operation_id]"
+						}
+					}
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_POPUP_ENTRY_EFFECTS_TT_FAILED
+					meta_effect = {
+						text = {
+							effect_tooltip = {
+								fail_war_room_operation_[ID] = yes
+							}
+							clear_array = war_room_operation_[ID]_post_effect_display_generals_array
+						}
+						ID = "[?operation_id]"
+					}
+				}
+				else = {
+					custom_effect_tooltip = DH_WAR_ROOM_OPERATION_POPUP_ENTRY_EFFECTS_TT_FAILED_NO_EFFECT
+					meta_effect = {
+						text = {
+							clr_country_flag = war_room_operations_popup_[ID]_bypassed
+						}
+						ID = "[?operation_id]"
+					}
+				}
+			}
+		}
+
+		properties = {
+			operation_picture = {
+				image = "GFX_war_room_operation_picture_[?v]"
+			}
+			operation_stamp_icon = {
+				frame = 2
+			}
+			operation_stamp_icon_bypassed = {
+				frame = 1
+			}
+		}
+
+		dynamic_lists = {
+			war_room_operations_popup_failed_gridbox = {
+				array = war_room_operations_popup_failed_array
+				entry_container = war_room_operations_popup_entry
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_war_room_operations_new_popup_window = {
+		context_type = player_context
+
+		window_name = "dh_war_room_operations_new_popup_window"
+
+		dirty = war_room_operations_popup_new_array^num
+
+		visible = {
+			is_ai = no
+			check_expr = { value = war_room_operations_popup_new_array^num greater_than = 0 }
+		}
+
+		effects = {
+			entry_close_button_click = {
+				set_temp_variable = { operation_id = v }
+				meta_effect = {
+					text = {
+						clear_variable = war_room_operation_[ID]_random_number
+					}
+					ID = "[?operation_id]"
+				}
+				remove_from_array = { war_room_operations_popup_new_array = operation_id }
+				if = {
+					limit = {
+						has_variable = show_war_room_window
+					}
+					update_war_room_window = yes
+				}
+				else = {
+					set_variable = { show_war_room_window = 1 }
+				}
+			}
+			entry_close_button_right_click = {
+				set_temp_variable = { operation_id = v }
+				meta_effect = {
+					text = {
+						clear_variable = war_room_operation_[ID]_random_number
+					}
+					ID = "[?operation_id]"
+				}
+				remove_from_array = { war_room_operations_popup_new_array = operation_id }
+				update_war_room_window = yes
+			}
+		}
+
+		triggers = {
+			operation_name_visible = {
+				set_temp_variable = { operation_id = v }
+				meta_trigger = {
+					text = {
+						set_temp_variable = { random_temp_number = war_room_operation_[ID]_random_number }
+					}
+					ID = "[?operation_id]"
+				}
+			}
+		}
+
+		properties = {
+			operation_picture = {
+				image = "GFX_war_room_operation_picture_[?v]"
+			}
+		}
+
+		dynamic_lists = {
+			war_room_operations_popup_new_gridbox = {
+				array = war_room_operations_popup_new_array
+				entry_container = war_room_operations_popup_new_entry
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_war_room_assign_general_confirm_popup_window = {
+		context_type = player_context
+
+		window_name = "dh_war_room_assign_general_confirm_popup_window"
+
+		visible = {
+			is_ai = no
+			check_expr = { value = show_dh_war_room_assign_general_confirm_popup_window greater_than = 0 }
+		}
+
+		effects = {
+			cancel_button_click = {
+				clear_variable = show_dh_war_room_assign_general_confirm_popup_window
+				clear_variable = dh_war_room_assign_general_confirm_popup_general_id
+				update_war_room_window = yes
+			}
+			ok_button_click = {
+				set_temp_variable = { operation_id = show_dh_war_room_assign_general_confirm_popup_window }
+				set_temp_variable = { general_id = dh_war_room_assign_general_confirm_popup_general_id }
+				assign_general_to_war_room_operation = yes
+				update_war_room_window = yes
+				clear_variable = show_dh_war_room_assign_general_confirm_popup_window
+				clear_variable = dh_war_room_assign_general_confirm_popup_general_id
+				if = {
+					limit = {
+						meta_trigger = {
+							text = {
+								check_expr = { value = war_room_operation_[ID]_assigned_generals_array^num equals = 4 }
+							}
+							ID = "[?operation_id]"
+						}
+					}
+					clear_variable = show_dh_war_room_assign_generals_window
+				}
+				update_war_room_window = yes
+			}
+		}
+
+		triggers = {
+			ok_button_click_enabled = {
+				set_temp_variable = { operation_id = show_dh_war_room_assign_general_confirm_popup_window }
+				has_active_war_room_operation = yes
+				has_not_launched_war_room_operation = yes
+				set_temp_variable = { amount = 4 }
+				has_less_amount_of_war_room_operation_assigned_generals = yes
+				set_temp_variable = { general_id = dh_war_room_assign_general_confirm_popup_general_id }
+				is_in_array = { army_leaders = general_id }
+				is_not_general_assigned_to_any_war_room_operation = yes
+			}
+		}
+	}
+}

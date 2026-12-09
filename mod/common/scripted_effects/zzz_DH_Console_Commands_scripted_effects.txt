@@ -1,0 +1,797 @@
+@MAX_AMOUNT_OF_FACTIONS = 36
+@MAX_AMOUNT_OF_PARTIES = 9
+
+# usage without the "d_" in the console
+## general command that lists all commands
+d_darkest_hour_console_commands = {
+	log = D_DARKEST_HOUR_CONSOLE_COMMANDS_TT
+	log = D_DARKEST_HOUR_CONSOLE_COMMANDS_TT_2
+	log = "   darkest_hour_console_commands"
+	## Money Console Commands
+	log = "   add_money"
+	log = "   add_inflation"
+	log = "   set_unemployment"
+	log = "   add_unemployment"
+	log = "   change_unemployment_impact"
+	## Faction Console Commands
+	log = "   add_faction_influence"
+	log = "   add_faction_loyalty"
+	log = "   add_faction_to_country"
+	log = "   remove_faction_from_country"
+	## Parliament Console Commands
+	log = "   add_party_support"
+	log = "   set_parliament_ruling_party"
+	log = "   add_party_to_parliament"
+	log = "   remove_party_from_parliament"
+	log = "   add_relative_party_popularity"
+	## Other Console Commands
+	log = "   add_research_slot"
+	log = "   log_country_factories"
+	## War Room Operation Console Commands
+	log = "   activate_war_room_operation"
+	log = "   complete_war_room_operation"
+	log = "   complete_war_room_operation_no_effect"
+	log = "   fail_war_room_operation"
+	log = "   fail_war_room_operation_no_effect"
+	log = "   set_war_room_operation_progress"
+	log = "   add_war_room_operation_progress"
+	log = "   war_room_event"
+	log = "   remove_active_war_room_operation_decisions"
+	## Narratives Console Commands
+	log = "   add_narrative"
+	log = "   add_narrative_text"
+	log = "   clear_all_narratives"
+	log = " "
+	log = D_DARKEST_HOUR_CONSOLE_COMMANDS_TT_3
+	log = D_DARKEST_HOUR_CONSOLE_COMMANDS_TT_4
+}
+
+## Money Console Commands
+d_add_money = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		set_temp_variable = { money_to_gain = args^0?1000 }
+		add_money_with_tooltip_effect = yes
+		if = {
+			limit = {
+				check_expr = { value = money_to_gain greater_than = 0 }
+			}
+			log = D_ADD_MONEY_TT
+		}
+		else = {
+			log = D_SUBTRACT_MONEY_TT
+		}
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_add_inflation = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		set_temp_variable = { inflation_to_gain = args^0?0.1 }
+		add_inflation_with_tooltip_effect = yes
+		log = D_ADD_INFLATION_TT
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_set_unemployment = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		set_temp_variable = { unemployment_value = args^0?0.1 }
+		set_unemployment_effect = yes
+		log = D_SET_UNEMPLOYMENT_TT
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_add_unemployment = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		set_temp_variable = { unemployment_value = args^0?0.1 }
+		add_unemployment_effect = yes
+		log = D_ADD_UNEMPLOYMENT_TT
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_change_unemployment_impact = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		set_temp_variable = { modifier_value = args^0?0.1 }
+		change_unemployment_value_modifier = yes
+		log = D_CHANGE_UNEMPLOYMENT_IMPACT_TT
+		log = D_CHANGE_UNEMPLOYMENT_IMPACT_TT_2
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+## Faction Console Commands
+d_add_faction_influence = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		if = {
+			limit = {
+				check_expr = { value = args^num equals = 2 }
+			}
+			set_temp_variable = { faction_id = args^0 }
+			set_temp_variable = { influence_to_add = args^1 }
+			if = {
+				limit = {
+					is_in_array = { active_factions_array = faction_id }
+				}
+				log = D_ADD_FACTION_INFLUENCE_TT
+				change_faction_influence = yes
+				log = D_ADD_FACTION_INFLUENCE_TT_2
+			}
+			else = {
+				log = D_ADD_FACTION_INFLUENCE_TT_FACTION_NOT_ACTIVE
+			}
+		}
+		else = {
+			log = D_ADD_FACTION_INFLUENCE_TT_FACTION_NOT_SPECIFIED
+		}
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_add_faction_loyalty = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		if = {
+			limit = {
+				check_expr = { value = args^num equals = 2 }
+			}
+			set_temp_variable = { faction_id = args^0 }
+			set_temp_variable = { loyalty_to_add = args^1 }
+			if = {
+				limit = {
+					is_in_array = { active_factions_array = faction_id }
+				}
+				log = D_ADD_FACTION_LOYALTY_TT
+				change_faction_loyalty = yes
+			}
+			else = {
+				log = D_ADD_FACTION_LOYALTY_TT_FACTION_NOT_ACTIVE
+			}
+		}
+		else = {
+			log = D_ADD_FACTION_LOYALTY_TT_FACTION_NOT_SPECIFIED
+		}
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_add_faction_to_country = {
+	if = {
+		limit = {
+			is_debug = yes
+		}
+		if = {
+			limit = {
+				exists = yes
+			}
+			if = {
+				limit = {
+					check_expr = { value = args^num equals = 1 }
+				}
+				clamp_temp_variable = { var = args^0 min = 1 max = @MAX_AMOUNT_OF_FACTIONS }
+				set_temp_variable = { faction_id = args^0 }
+				if = {
+					limit = {
+						NOT = { is_in_array = { active_factions_array = faction_id } }
+					}
+					add_active_faction = yes
+					log = D_ADD_FACTION_TO_COUNTRY_TT
+					log = D_ADD_FACTION_TO_COUNTRY_TT_2
+				}
+				else = {
+					log = D_ADD_FACTION_TO_COUNTRY_TT_FACTION_IS_ACTIVE
+				}
+			}
+			else = {
+				log = D_ADD_FACTION_TO_COUNTRY_TT_FACTION_NOT_SPECIFIED
+			}
+		}
+		else = {
+			log = "Command was used in wrong scope!"
+		}
+	}
+	else = {
+		log = "The game must be in debug mode to use this command."
+	}
+}
+
+d_remove_faction_from_country = {
+	if = {
+		limit = {
+			is_debug = yes
+		}
+		if = {
+			limit = {
+				exists = yes
+			}
+			if = {
+				limit = {
+					check_expr = { value = args^num equals = 1 }
+				}
+				set_temp_variable = { faction_id = args^0 }
+				if = {
+					limit = {
+						is_in_array = { active_factions_array = faction_id }
+					}
+					remove_active_faction = yes
+					log = D_REMOVE_FACTION_FROM_COUNTRY_TT
+					log = D_REMOVE_FACTION_FROM_COUNTRY_TT_2
+				}
+				else = {
+					log = D_REMOVE_FACTION_FROM_COUNTRY_TT_FACTION_NOT_ACTIVE
+				}
+			}
+			else = {
+				log = D_REMOVE_FACTION_FROM_COUNTRY_TT_FACTION_NOT_SPECIFIED
+			}
+		}
+		else = {
+			log = "Command was used in wrong scope!"
+		}
+	}
+	else = {
+		log = "The game must be in debug mode to use this command."
+	}
+}
+
+d_add_research_slot = {
+	if = {
+		limit = {
+			is_debug = yes
+		}
+		log = D_ADD_RESEARCH_SLOT_TT
+		meta_effect = {
+			text = {
+				FROM = {
+					add_research_slot = [NUM]
+				}
+			}
+			NUM = "[?args^0?1]"
+		}
+	}
+	else = {
+		log = "The game must be in debug mode to use this command."
+	}
+}
+
+d_add_party_support = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		if = {
+			limit = {
+				check_expr = { value = args^num equals = 2 }
+			}
+			set_temp_variable = { party_id = args^0 }
+			set_temp_variable = {
+				support_to_add = {
+					value = args^1
+					clamp = { min = -1 max = 1 }
+				}
+			}
+			if = {
+				limit = {
+					is_in_array = { parliament_array = party_id }
+				}
+				log = D_ADD_PARTY_SUPPORT_TT
+				change_party_support = yes
+			}
+			else = {
+				log = D_ADD_PARTY_SUPPORT_TT_PARTY_NOT_ACTIVE
+			}
+		}
+		else = {
+			log = D_ADD_PARTY_SUPPORT_TT_PARTY_NOT_SPECIFIED
+		}
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_set_parliament_ruling_party = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		if = {
+			limit = {
+				check_expr = { value = args^num equals = 1 }
+			}
+			set_temp_variable = { party_id = args^0 }
+			if = {
+				limit = {
+					OR = {
+						check_expr = { value = party_id equals = 0 }
+						is_in_array = { parliament_array = party_id }
+					}
+				}
+				set_parliament_ruling_party = yes
+				if = {
+					limit = {
+						check_expr = { value = party_id equals = 0 }
+					}
+					log = D_SET_PARLIAMENT_RULING_PARTY_TT_NO_RULING_PARTY
+				}
+				else = {
+					log = D_SET_PARLIAMENT_RULING_PARTY_TT
+				}
+			}
+			else = {
+				log = D_SET_PARLIAMENT_RULING_PARTY_TT_INVALID_PARTY
+			}
+		}
+		else = {
+			log = D_SET_PARLIAMENT_RULING_PARTY_TT_INVALID_ARGUMENTS
+		}
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_add_party_to_parliament = {
+	if = {
+		limit = {
+			is_debug = yes
+		}
+		if = {
+			limit = {
+				exists = yes
+			}
+			if = {
+				limit = {
+					check_expr = { value = args^num equals = 1 }
+				}
+				set_temp_variable = {
+					party_id = {
+						value = args^0
+						clamp = { min = 1 max = @MAX_AMOUNT_OF_PARTIES }
+					}
+				}
+				if = {
+					limit = {
+						NOT = { is_in_array = { parliament_array = party_id } }
+					}
+					log = D_ADD_PARTY_TO_PARLIAMENT_TT
+					add_party_to_parliament = yes
+				}
+				else = {
+					log = D_ADD_PARTY_TO_PARLIAMENT_TT_PARTY_IS_ACTIVE
+				}
+			}
+			else = {
+				log = D_ADD_PARTY_TO_PARLIAMENT_TT_PARTY_NOT_SPECIFIED
+			}
+		}
+		else = {
+			log = "Command was used in wrong scope!"
+		}
+	}
+	else = {
+		log = "The game must be in debug mode to use this command."
+	}
+}
+
+d_remove_party_from_parliament = {
+	if = {
+		limit = {
+			is_debug = yes
+		}
+		if = {
+			limit = {
+				exists = yes
+			}
+			if = {
+				limit = {
+					check_expr = { value = args^num equals = 1 }
+				}
+				set_temp_variable = { party_id = args^0 }
+				if = {
+					limit = {
+						is_in_array = { parliament_array = party_id }
+					}
+					if = {
+						limit = {
+							check_expr = { value = parliament_ruling_party equals = party_id }
+						}
+						log = D_REMOVE_PARTY_FROM_PARLIAMENT_TT_FACTION_IS_RULING_PARTY
+					}
+					remove_party_from_parliament = yes
+					log = D_REMOVE_PARTY_FROM_PARLIAMENT_TT
+				}
+				else = {
+					log = D_REMOVE_PARTY_FROM_PARLIAMENT_TT_PARTY_NOT_ACTIVE
+				}
+			}
+			else = {
+				log = D_REMOVE_PARTY_FROM_PARLIAMENT_TT_PARTY_NOT_SPECIFIED
+			}
+		}
+		else = {
+			log = "Command was used in wrong scope!"
+		}
+	}
+	else = {
+		log = "The game must be in debug mode to use this command."
+	}
+}
+
+d_add_relative_party_popularity = {
+	if = {
+		limit = {
+			exists = yes
+		}
+		if = {
+			limit = {
+				check_expr = { value = args^num equals = 2 }
+			}
+			set_temp_variable = { party_id = args^0 }
+			if = {
+				limit = {
+					is_in_array = { parliament_array = party_id }
+				}
+				set_temp_variable = {
+					popularity_to_add = {
+						value = args^1
+						clamp = { min = -1 max = 1 }
+					}
+				}
+				add_relative_popularity_to_parliament_party = yes
+				log = D_ADD_RELATIVE_PARTY_POPULARITY_TT
+				log = D_ADD_RELATIVE_PARTY_POPULARITY_TT_2
+			}
+			else = {
+				log = D_ADD_RELATIVE_PARTY_POPULARITY_TT_INVALID_PARTY
+			}
+		}
+		else = {
+			log = D_ADD_RELATIVE_PARTY_POPULARITY_TT_INVALID_ARGUMENTS
+		}
+	}
+	else = {
+		log = "Command was used in wrong scope!"
+	}
+}
+
+d_log_country_factories = {
+	every_country = {
+		log = "D_LOG_COUNTRY_FACTORIES_CIVILIAN_FACTORIES"
+		log = "D_LOG_COUNTRY_FACTORIES_MILITARY_FACTORIES"
+		log = "D_LOG_COUNTRY_FACTORIES_DOCKYARDS"
+		log = "D_LOG_COUNTRY_TOTAL_FACTORIES"
+		log = " "
+	}
+	log = "D_LOG_COUNTRY_FACTORIES_1"
+	log = "D_LOG_COUNTRY_FACTORIES_2"
+}
+
+## War Room Operations Console Commands ##
+d_activate_war_room_operation = {
+	set_temp_variable = { operation_id = args^0 }
+	if = {
+		limit = {
+			NOT = { check_expr = { value = operation_id equals = 0 } }
+			FROM = { has_possible_war_room_operation = yes }
+		}
+		log = D_ACTIVATE_WAR_ROOM_OPERATION_TT
+		FROM = {
+			add_active_war_room_operation = yes
+		}
+	}
+	else = {
+		log = D_ACTIVATE_WAR_ROOM_OPERATION_TT_INVALID
+	}
+}
+
+d_complete_war_room_operation = {
+	set_temp_variable = { operation_id = args^0 }
+	if = {
+		limit = {
+			NOT = { check_expr = { value = operation_id equals = 0 } }
+			FROM = { has_active_war_room_operation = yes }
+		}
+		log = D_COMPLETE_WAR_ROOM_OPERATION_TT
+		FROM = {
+			complete_war_room_operation = yes
+		}
+	}
+	else = {
+		log = D_COMPLETE_WAR_ROOM_OPERATION_TT_INVALID
+	}
+}
+
+d_complete_war_room_operation_no_effect = {
+	set_temp_variable = { operation_id = args^0 }
+	set_temp_variable = { no_effect = 1 }
+	if = {
+		limit = {
+			NOT = { check_expr = { value = operation_id equals = 0 } }
+			FROM = { has_active_war_room_operation = yes }
+		}
+		log = D_COMPLETE_WAR_ROOM_OPERATION_TT
+		FROM = {
+			complete_war_room_operation = yes
+		}
+	}
+	else = {
+		log = D_COMPLETE_WAR_ROOM_OPERATION_TT_INVALID
+	}
+}
+
+d_fail_war_room_operation = {
+	set_temp_variable = { operation_id = args^0 }
+	if = {
+		limit = {
+			NOT = { check_expr = { value = operation_id equals = 0 } }
+			FROM = { has_active_war_room_operation = yes }
+		}
+		log = D_FAIL_WAR_ROOM_OPERATION_TT
+		FROM = {
+			fail_war_room_operation = yes
+		}
+	}
+	else = {
+		log = D_FAIL_WAR_ROOM_OPERATION_TT_INVALID
+	}
+}
+
+d_fail_war_room_operation_no_effect = {
+	set_temp_variable = { operation_id = args^0 }
+	set_temp_variable = { no_effect = 1 }
+	if = {
+		limit = {
+			NOT = { check_expr = { value = operation_id equals = 0 } }
+			FROM = { has_active_war_room_operation = yes }
+		}
+		log = D_FAIL_WAR_ROOM_OPERATION_TT
+		FROM = {
+			fail_war_room_operation = yes
+		}
+	}
+	else = {
+		log = D_FAIL_WAR_ROOM_OPERATION_TT_INVALID
+	}
+}
+
+d_set_war_room_operation_progress = {
+	set_temp_variable = { operation_id = args^0 }
+	set_temp_variable = { amount = args^1?10 }
+	if = {
+		limit = {
+			NOT = { check_expr = { value = operation_id equals = 0 } }
+			FROM = { has_active_war_room_operation = yes }
+		}
+		log = D_SET_WAR_ROOM_OPERATION_PROGRESS_TT
+		FROM = {
+			set_war_room_operation_progress = yes
+		}
+	}
+	else = {
+		log = D_SET_WAR_ROOM_OPERATION_PROGRESS_TT_INVALID
+	}
+}
+
+d_add_war_room_operation_progress = {
+	set_temp_variable = { operation_id = args^0 }
+	set_temp_variable = { amount = args^1?10 }
+	if = {
+		limit = {
+			NOT = { check_expr = { value = operation_id equals = 0 } }
+			FROM = { has_active_war_room_operation = yes }
+		}
+		log = D_ADD_WAR_ROOM_OPERATION_PROGRESS_TT
+		FROM = {
+			add_war_room_operation_progress = yes
+		}
+	}
+	else = {
+		log = D_ADD_WAR_ROOM_OPERATION_PROGRESS_TT_INVALID
+	}
+}
+
+d_war_room_event = {
+	FROM = {
+		if = {
+			limit = {
+				check_expr = { value = args^0 greater_than = 0 }
+			}
+			set_temp_variable = { war_room_event_id = args^0 }
+			trigger_war_room_event = yes
+			log = D_WAR_ROOM_EVENT_TT
+		}
+		else = {
+			log = D_WAR_ROOM_EVENT_TT_INVALID
+		}
+	}
+}
+
+d_remove_active_war_room_operation_decisions = {
+	if = {
+		limit = {
+			check_expr = { value = args^num greater_than = 0 }
+		}
+		set_temp_variable = { operation_id = args^0 }
+		if = {
+			limit = {
+				NOT = { check_expr = { value = operation_id equals = 0 } }
+				FROM = {
+					has_active_war_room_operation = yes
+					has_not_launched_war_room_operation = yes
+					has_not_completed_war_room_operation = yes
+					has_not_failed_war_room_operation = yes
+				}
+			}
+			log = D_REMOVE_ACTIVE_WAR_ROOM_OPERATION_DECISIONS_TT
+			FROM = {
+				clear_temp_array = war_room_operation_decisions_to_remove_array_temp
+				meta_effect = {
+					text = {
+						for_each_loop = {
+							array = global.war_room_operation_[ID]_decisions_array
+							value = value_temp
+							index = index_temp
+							add_to_temp_array = { war_room_operation_decisions_to_remove_array_temp = value_temp }
+						}
+					}
+					ID = "[?operation_id]"
+				}
+				for_each_loop = {
+					array = war_room_operation_decisions_to_remove_array_temp
+					value = decision_id
+					meta_effect = {
+						text = {
+							if = {
+								limit = {
+									has_decision = [DECISION]
+								}
+								remove_decision = [DECISION]
+							}
+							clear_variable = war_room_operation_decision_duration_[DECISION]
+							clear_variable = war_room_operation_decision_start_date_[DECISION]
+							if = {
+								limit = {
+									is_in_array = { war_room_operation_active_decisions_array = decision_id }
+								}
+								remove_from_array = { war_room_operation_active_decisions_array = decision_id }
+							}
+						}
+						DECISION = "[?decision_id.GetTokenKey]"
+					}
+				}
+				clear_temp_array = war_room_operation_decisions_to_remove_array_temp
+				meta_effect = {
+					text = {
+						set_variable = { war_room_operation_[ID]_used_generals_amount = 0 }
+					}
+					ID = "[?operation_id]"
+				}
+				update_war_room_window = yes
+			}
+		}
+		else = {
+			log = D_REMOVE_ACTIVE_WAR_ROOM_OPERATION_DECISIONS_TT_OPERATION_NOT_ACTIVE
+		}
+	}
+	else = {
+		log = D_REMOVE_ACTIVE_WAR_ROOM_OPERATION_DECISIONS_TT_INVALID
+	}
+}
+
+## Narratives Console Commands ##
+d_add_narrative = {
+	FROM = {
+		if = {
+			limit = {
+				check_expr = { value = console_narrative equals = 0 }
+			}
+			log = D_ADD_NARRATIVE_TT_INVALID
+		}
+		else = {
+			set_temp_variable = { narrative_id = console_narrative }
+			if = {
+				limit = {
+					has_narrative = yes
+				}
+				log = D_ADD_NARRATIVE_TT_ALREADY_ADDED
+			}
+			else = {
+				add_new_narrative = yes
+				log = D_ADD_NARRATIVE_TT
+			}
+		}
+		clear_variable = console_narrative
+	}
+}
+
+d_add_narrative_text = {
+	FROM = {
+		if = {
+			limit = {
+				OR = {
+					check_expr = { value = console_narrative equals = 0 }
+					check_expr = { value = console_narrative_text equals = 0 }
+				}
+			}
+			log = D_ADD_NARRATIVE_TEXT_TT_INVALID
+		}
+		else = {
+			set_temp_variable = { narrative_id = console_narrative }
+			set_temp_variable = { narrative_text_id = console_narrative_text }
+			if = {
+				limit = {
+					NOT = { has_narrative = yes }
+				}
+				log = D_ADD_NARRATIVE_TT
+				log = D_ADD_NARRATIVE_TEXT_TT
+			}
+			else = {
+				log = D_ADD_NARRATIVE_TEXT_TT
+			}
+			add_new_narrative_text = yes
+		}
+		clear_variable = console_narrative
+		clear_variable = console_narrative_text
+	}
+}
+
+d_clear_all_narratives = {
+	FROM = {
+		log = D_CLEAR_ALL_NARRATIVES_TT
+		for_each_loop = {
+			array = dh_narratives_array
+			value = narrative_id
+			meta_effect = {
+				text = {
+					clear_array = dh_narrative_[ID]_texts_array
+				}
+				ID = "[?narrative_id.GetTokenKey]"
+			}
+		}
+		clear_variable = dh_narratives_page
+		clear_variable = dh_narratives_selected_text
+		clear_variable = dh_narratives_selected_text_page
+		clear_variable = dh_narratives_selected_text_max_page
+		clear_array = dh_narratives_favourite_texts
+		clear_array = dh_narratives_read_texts
+		clear_array = dh_narratives_array
+		clear_array = dh_narratives_display_array
+		clear_variable = show_dh_narratives_window
+	}
+}

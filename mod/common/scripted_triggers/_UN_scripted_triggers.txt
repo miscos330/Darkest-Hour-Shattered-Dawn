@@ -1,0 +1,403 @@
+# General UN related
+## Assembly of UNO can happen; is available
+## Boolean set TRUE after ROA event chain >>UN_Unthinkable
+Assembly_UN_Available = {
+	custom_trigger_tooltip = {
+		tooltip = UN_CAN_BE_ASSEMBLED_TT
+		has_global_flag = Allow_United_Nations_Creation
+	}
+}
+## United Nations Exists
+## WAS FORMED
+##! DOESN'T MEAN IT'S ACTIVE
+United_Nations_Exists = {
+	custom_trigger_tooltip = {
+		tooltip = UN_EXISTS_TT
+		has_global_flag = Ahistorical_UN_Formed
+		any_country = {
+			Is_United_Nations_Faction_Member = yes
+			any_allied_country = { Is_United_Nations_Faction_Member = yes }
+		}
+	}
+}
+
+## Checks whether the country is a leading member of a political bloc in World War 3
+Is_World_War_3_Bloc_Leader = {
+	OR = {
+		Is_United_Nations_Leader = yes
+		tag = SOV
+	}
+}
+World_War_3_Soviet_Side = {
+	OR = {
+		tag = SOV
+		is_ally_with = SOV
+		has_war_together_with = SOV
+	}
+}
+World_War_3_Allied_Side = {
+	NOT = { World_War_3_Soviet_Side = yes }
+	OR = {
+		Is_United_Nations_Faction_Member = yes
+		is_ally_with = var:global.un_leader_variable
+		has_war_with = SOV
+	}
+}
+## The Allies restored a German government through the United Nations content
+WW3_German_Government_Restored = {
+	any_country = {
+		original_tag = GER
+		OR = {
+			has_cosmetic_tag = TRZ
+			has_cosmetic_tag = FRG
+		}
+	}
+}
+## State scope, Polish after an Allied victory. A missing Allied Strategy Conference decision counts as its default
+WW3_Polish_Settlement_State = {
+	OR = {
+		AND = {
+			is_core_of = POL
+			NOT = {
+				is_core_of = GER
+				is_core_of = UKR
+				is_core_of = BLR
+				is_core_of = LIT
+			}
+		}
+		# Oder-Neisse line, only a restored Germany in a Major Allied Victory can move it
+		AND = {
+			OR = {
+				region = 221 # Silesia
+				region = 468 # Eastern Pomerania
+				state = 85 # Danzig
+			}
+			NOT = {
+				AND = {
+					check_expr = { value = global.ww3_outcome greater_than_or_equals = 2 }
+					WW3_German_Government_Restored = yes
+					OR = {
+						has_global_flag = un_asc_1937_boundary
+						AND = {
+							has_global_flag = un_asc_eastern_silesia_to_pol
+							NOT = {
+								state = 67 # Oberschlesien
+								state = 85
+							}
+						}
+					}
+				}
+			}
+		}
+		# East Prussia and the Kresy change hands only in a Decisive Allied Victory
+		AND = {
+			state = 768 # Ermland-Masuren
+			NOT = {
+				AND = {
+					check_expr = { value = global.ww3_outcome greater_than_or_equals = 3 }
+					has_global_flag = un_asc_prussia_to_germany
+					WW3_German_Government_Restored = yes
+				}
+			}
+		}
+		AND = {
+			check_expr = { value = global.ww3_outcome greater_than_or_equals = 3 }
+			OR = {
+				AND = {
+					state = 5 # Konigsberg
+					NOT = {
+						AND = {
+							OR = {
+								has_global_flag = un_asc_prussia_split
+								has_global_flag = un_asc_prussia_to_germany
+							}
+							WW3_German_Government_Restored = yes
+						}
+					}
+				}
+				AND = {
+					region = 39 # Western Ukraine
+					is_core_of = POL
+					has_global_flag = un_asc_curzon_to_poland
+				}
+				AND = {
+					state = 91 # Lwow
+					has_global_flag = un_asc_curzon_split
+				}
+				AND = {
+					OR = {
+						state = 805 # Wilno
+						state = 885 # Grodno
+						state = 1171 # Druskieniki
+					}
+					has_global_flag = un_asc_wilno_to_poland
+				}
+			}
+		}
+	}
+}
+
+## Is UN LEADER; scope will also be Unthinkable leader
+Is_United_Nations_Leader = {
+	custom_trigger_tooltip = {
+		tooltip = UN_IS_FACTION_LEADER_TT
+		check_variable = { global.un_leader_variable = THIS }
+		OR = {
+			has_country_flag = United_Nations_Leader
+			AND = {
+				is_faction_leader = yes
+				is_in_array = { global.un_members_array = THIS.id }
+			}
+		}
+	}
+}
+
+## Is UN FACTION member
+Is_United_Nations_Faction_Member = {
+	NOT = { Is_Expelled_From_United_Nations = yes }
+	custom_trigger_tooltip = {
+		tooltip = UN_IS_FACTION_MEMBER_TT
+		OR = {
+			Is_United_Nations_Leader = yes
+			any_allied_country = { Is_United_Nations_Leader = yes }
+		}
+		is_in_array = { global.un_members_array = THIS.id }
+	}
+}
+
+## Is UN FOREIGN member
+Is_United_Nations_Non_Integrated_Member = {
+	NOT = { Is_Expelled_From_United_Nations = yes }
+	custom_trigger_tooltip = {
+		tooltip = UN_IS_NON_INTEGRATED_MEMBER_TT
+	}
+}
+
+## TARGET is POSSIBLE UN member
+## Possible targets are hard coded
+Is_Potential_United_Nations_Member = {
+	NOT = { Is_Expelled_From_United_Nations = yes }
+	NOT = {
+		any_country = {
+			Is_In_UN_Structure = yes
+			OR = {
+				has_war_with = PREV
+				any_allied_country = { has_war_with = PREV.PREV }
+			}
+		}
+	}
+}
+
+## UNSC Member check
+Is_UNSC_Member = {
+	NOT = { Is_Expelled_From_United_Nations = yes }
+	NOT = { Is_Expelled_From_UNSC = yes }
+	custom_trigger_tooltip = {
+		tooltip = UN_IS_UNSC_MEMBER_TT
+		OR = {
+			has_country_flag = United_Nations_UNSC_Member
+			is_in_array = { global.un_unsc_council = THIS.id }
+		}
+		OR = {
+			Is_United_Nations_Faction_Member = yes
+			Is_United_Nations_Non_Integrated_Member = yes
+		}
+	}
+}
+
+## Has expelled flag UN (overall) scope
+Is_Expelled_From_United_Nations = {
+	custom_trigger_tooltip = {
+		tooltip = UN_IS_EXPELLED_FROM_UN_TT
+		has_country_flag = Expelled_From_United_Nations
+	}
+}
+## Has expelled flag UNSC scope
+Is_Expelled_From_UNSC = {
+	custom_trigger_tooltip = {
+		tooltip = UN_IS_EXPELLED_FROM_UNSC_TT
+		has_country_flag = Expelled_From_UNSC
+	}
+}
+## UN exists, joint trigger is available
+United_Nations_Available_Trigger = {
+	custom_trigger_tooltip = {
+		tooltip = UN_STRUCTURE_EXISTS_TT
+		United_Nations_Exists = yes
+		United_Nations_Joint_Trigger = yes
+		any_allied_country = { United_Nations_Joint_Trigger = yes }
+	}
+}
+## Joint focus tree trigger, is in structure & is major
+United_Nations_Joint_Trigger = {
+	custom_trigger_tooltip = {
+		tooltip = UN_JOINT_TRIGGER_TT
+		is_major = yes
+		Is_In_UN_Structure = yes
+	}
+}
+## Sames as UN leader, different tooltip
+Is_Unthinkable_Leader = {
+	custom_trigger_tooltip = {
+		tooltip = UN_IS_UNTHINKABLE_LEADER_TT
+		Is_United_Nations_Leader = yes
+	}
+}
+## Any UNSC Seat is vacant
+Any_UNSC_Seat_Vacant = {
+	check_expr = { value = global.un_unsc_council^num less_than = 5 }
+}
+## Is FACTION, NON-INTEGRATED or UNSC member of UN organization
+Is_Related_To_UN = {
+	exists = yes
+	OR = {
+		Is_United_Nations_Faction_Member = yes
+		Is_United_Nations_Non_Integrated_Member = yes
+		Is_UNSC_Member = yes
+	}
+}
+## Is some type of UN member and is in UN arrays
+Is_In_UN_Structure = {
+	custom_trigger_tooltip = {
+		tooltip = UN_IS_IN_ARRAY_STRUCTURE_TT
+		Is_Related_To_UN = yes
+		OR = {
+			is_in_array = { global.un_target_array = THIS.id }
+			is_in_array = { global.un_members_array = THIS.id }
+		}
+	}
+}
+## Is War Exhaustion target/scope
+Is_In_World_War_3 = {
+	NOT = { has_global_flag = World_War_3_Over }
+	has_global_flag = World_War_3_Started
+	OR = {
+		AND = {
+			Is_In_UN_Structure = yes
+			has_war_with = SOV
+		}
+		AND = {
+			OR = {
+				tag = SOV
+				is_ally_with = SOV
+			}
+			any_country = {
+				Is_In_UN_Structure = yes
+				has_war_with = SOV
+			}
+		}
+	}
+}
+#GUI related
+un_asc_visible_trigger = {
+	if = {
+		limit = { check_expr = { value = un_asc_visible equals = 1 } }
+		custom_trigger_tooltip = {
+			tooltip = UN_ASC_NOT_ONGOING_TT
+			NOT = { has_global_flag = asc_decision_ongoing }
+		}
+	}
+	if = {
+		limit = { check_expr = { value = un_asc_visible equals = 2 } }
+		has_global_flag = asc_enable_main
+		has_global_flag = asc_show_promise_making
+		Is_United_Nations_Faction_Member = yes
+	}
+	else_if = {
+		limit = { check_expr = { value = un_asc_visible equals = 3 } }
+		has_global_flag = asc_enable_main
+		has_global_flag = asc_show_recruitment
+		Is_United_Nations_Faction_Member = yes
+	}
+	else_if = {
+		limit = {
+			OR = {
+				NOT = { has_variable = un_asc_visible }
+				check_expr = { value = un_asc_visible less_than = 1 }
+			}
+		}
+		United_Nations_Exists = yes
+		has_global_flag = asc_enable_main
+		OR = {
+			has_global_flag = asc_show_recruitment
+			has_global_flag = asc_show_promise_making
+		}
+	}
+}
+# War Exhaustion
+war_exhaustion_greater_than = {
+	custom_trigger_tooltip = {
+		tooltip = UN_WAR_EXHAUSTION_GREATER_THAN_TT
+		round_temp_variable = war_exhaustion_check
+		OR = {
+			AND = {
+				check_expr = { value = global.un_war_exhaustion greater_than = war_exhaustion_check }
+				Is_United_Nations_Leader = yes
+			}
+			AND = {
+				check_expr = { value = global.su_war_exhaustion greater_than = war_exhaustion_check }
+				original_tag = SOV
+			}
+		}
+	}
+}
+war_exhaustion_less_than = {
+	custom_trigger_tooltip = {
+		tooltip = UN_WAR_EXHAUSTION_LESS_THAN_TT
+		round_temp_variable = war_exhaustion_check
+		OR = {
+			AND = {
+				check_expr = { value = global.un_war_exhaustion less_than = war_exhaustion_check }
+				Is_United_Nations_Leader = yes
+			}
+			AND = {
+				check_expr = { value = global.su_war_exhaustion less_than = war_exhaustion_check }
+				original_tag = SOV
+			}
+		}
+	}
+}
+## State scope, ROOT is a bloc leader. A target of ROOT's current tier that the other side holds and ROOT has not captured yet
+war_exhaustion_open_target = {
+	check_expr = { value = ww3_target_tier equals = ROOT.war_exhaustion_current_tier }
+	OR = {
+		AND = {
+			check_expr = { value = ww3_target_side equals = 1 }
+			ROOT = { Is_United_Nations_Leader = yes }
+			# an ally that has not joined the war yet still holds the target
+			controller = { World_War_3_Soviet_Side = yes }
+			NOT = { is_in_array = { un_we_captured_states = THIS } }
+		}
+		AND = {
+			check_expr = { value = ww3_target_side equals = 2 }
+			ROOT = { tag = SOV }
+			controller = { World_War_3_Allied_Side = yes }
+			NOT = { is_in_array = { su_we_captured_states = THIS } }
+		}
+	}
+}
+## global.ww3_outcome is at least war_exhaustion_check tiers in this bloc leader's favour
+war_exhaustion_outcome_at_least = {
+	OR = {
+		AND = {
+			Is_United_Nations_Leader = yes
+			check_expr = { value = global.ww3_outcome greater_than_or_equals = war_exhaustion_check }
+		}
+		AND = {
+			tag = SOV
+			check_expr = { value = global.ww3_outcome multiply = -1 greater_than_or_equals = war_exhaustion_check }
+		}
+	}
+}
+hoover_commission_effect_availability = {
+	OR = {
+		is_controlled_by = FROM
+		is_owned_by = FROM
+	}
+	NOT = {
+		OR = {
+			is_in_array = { hoover_commission_target_states = THIS }
+			has_dynamic_modifier = { modifier = UN_Hoover_Commission_Modifier }
+		}
+	}
+}

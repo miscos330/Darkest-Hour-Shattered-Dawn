@@ -1,0 +1,822 @@
+scripted_gui = {
+	decision_ruler_mood_window = {
+		context_type = decision_category
+
+		window_name = "decision_ruler_mood_window"
+
+		properties = {
+			leader_mood_bar_red = {
+				x = leader_mood_bar_red_position
+			}
+			leader_mood_bar_green = {
+				x = leader_mood_bar_green_position
+			}
+		}
+	}
+
+	decision_assassination_window = {
+		context_type = decision_category
+
+		window_name = "decision_assassination_window"
+
+		effects = {
+			select_method_button_click = {
+				set_variable = { assassination_method = v }
+				set_base_success_chance_of_assassination = yes
+			}
+			unselect_method_button_click = {
+				clear_variable = assassination_method
+				clear_variable = assassination_success_chance
+			}
+			select_situation_button_click = {
+				set_variable = { assassination_situation = v }
+				set_base_success_chance_of_assassination = yes
+			}
+			unselect_situation_button_click = {
+				clear_variable = assassination_situation
+				clear_variable = assassination_success_chance
+			}
+		}
+
+		triggers = {
+			no_methods_info_text_visible = {
+				check_expr = { value = dh_assassination_methods_array^num less_than = 1 }
+			}
+			no_situations_info_text_visible = {
+				check_expr = { value = dh_assassination_situations_array^num less_than = 1 }
+			}
+
+			select_method_button_visible = {
+				NOT = { check_expr = { value = assassination_method equals = v } }
+			}
+			select_method_button_click_enabled = {
+				if = {
+					limit = {
+						check_expr = { value = v equals = 6 }
+					}
+					NOT = { check_expr = { value = assassination_situation equals = 2 } }
+					NOT = { check_expr = { value = assassination_situation equals = 3 } }
+					NOT = { check_expr = { value = assassination_situation equals = 4 } }
+				}
+			}
+			unselect_method_button_visible = {
+				check_expr = { value = assassination_method equals = v }
+			}
+			select_situation_button_visible = {
+				NOT = { check_expr = { value = assassination_situation equals = v } }
+			}
+			select_situation_button_click_enabled = {
+				if = {
+					limit = {
+						check_expr = { value = assassination_method equals = 6 }
+					}
+					check_expr = { value = v equals = 1 }
+				}
+			}
+			unselect_situation_button_visible = {
+				check_expr = { value = assassination_situation equals = v }
+			}
+		}
+
+		properties = {
+			method_icon = {
+				frame = v
+			}
+			situation_icon = {
+				frame = v
+			}
+		}
+
+		dynamic_lists = {
+			dh_assassination_methods_gridbox = {
+				array = dh_assassination_methods_array
+				entry_container = decision_assassination_methods_entry
+			}
+			dh_assassination_situations_gridbox = {
+				array = dh_assassination_situations_array
+				entry_container = decision_assassination_situations_entry
+			}
+		}
+	}
+
+	parliament_decision_category_scripted_gui = {
+		context_type = decision_category
+
+		window_name = "parliament_decision_category_scripted_gui"
+
+		properties = {
+			parliament_support_bar_green = {
+				x = parliament_support_bar_x_position
+			}
+			piechart_item = {
+				frame = v
+			}
+			party_color_icon = {
+				frame = v
+			}
+		}
+
+		dynamic_lists = {
+			parliament_piechart_gridbox = {
+				array = parliament_piechart_array
+				entry_container = "parliament_piechart_entry_[?i]"
+			}
+			parliament_party_gridbox = {
+				array = parliament_array
+				entry_container = parliament_party_entry
+			}
+		}
+	}
+
+	factions_decision_category_scripted_gui = {
+		context_type = decision_category
+
+		window_name = "factions_decision_category_scripted_gui"
+
+		effects = {
+			faction_ghost_button_for_effects_click = {
+				faction_effect_tooltip = yes
+			}
+		}
+
+		triggers = {
+			faction_ghost_button_for_effects_visible = {
+				always = no
+			}
+			faction_background_red_visible = {
+				is_ai = no
+				set_temp_variable = { faction_loyalty_below_50 = 0 }
+				NOT = { check_expr = { value = faction_in_power equals = v } }
+				meta_trigger = {
+					text = {
+						check_expr = { value = faction_loyalty_[FACTION] less_than = 50 }
+					}
+					FACTION = "[?v]"
+				}
+				set_temp_variable = { faction_loyalty_below_50 = 1 }
+			}
+			# reads the loyalty check of faction_background_red_visible
+			faction_background_green_visible = {
+				is_ai = no
+				NOT = { check_expr = { value = faction_in_power equals = v } }
+				check_variable = { faction_loyalty_below_50 = 0 }
+			}
+			faction_loyalty_indicator_visible = {
+				is_ai = no
+				set_temp_variable = { faction_id = v }
+				calculate_weekly_faction_loyalty_change = yes
+				if = {
+					limit = {
+						check_expr = { value = weekly_faction_loyalty_change greater_than = 0 }
+					}
+					set_temp_variable = { faction_loyalty_indicator_frame = 1 }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = weekly_faction_loyalty_change less_than = 0 }
+					}
+					set_temp_variable = { faction_loyalty_indicator_frame = 3 }
+				}
+				else = {
+					set_temp_variable = { faction_loyalty_indicator_frame = 2 }
+				}
+			}
+			faction_influence_indicator_visible = {
+				is_ai = no
+				set_temp_variable = { faction_id = v }
+				calculate_weekly_faction_influence_change = yes
+				if = {
+					limit = {
+						check_expr = { value = weekly_faction_influence_change greater_than = 0 }
+					}
+					set_temp_variable = { faction_influence_indicator_frame = 1 }
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = weekly_faction_influence_change less_than = 0 }
+					}
+					set_temp_variable = { faction_influence_indicator_frame = 3 }
+				}
+				else = {
+					set_temp_variable = { faction_influence_indicator_frame = 2 }
+				}
+			}
+		}
+
+		properties = {
+			leading_faction_icon = {
+				image = [This.GetLeadingFactionIcon]
+			}
+			faction_icon = {
+				image = [This.GetActiveFactionIcon]
+			}
+			faction_loyalty_indicator = {
+				frame = faction_loyalty_indicator_frame
+			}
+			faction_influence_indicator = {
+				frame = faction_influence_indicator_frame
+			}
+		}
+
+		dynamic_lists = {
+			active_factions_gridbox = {
+				array = active_factions_array
+				entry_container = active_factions_entry
+			}
+		}
+	}
+
+	tur_rebelliousness_of_the_minorities_decision_gui = {
+		context_type = decision_category
+
+		window_name = "tur_rebelliousness_of_the_minorities_decision_gui"
+
+		properties = {
+			progress_bar = {
+				x = tur_rebelliousness_of_the_minorities_progress?-350
+			}
+		}
+	}
+
+	fra_reform_of_the_state_decision_gui = {
+		context_type = decision_category
+
+		window_name = "fra_reform_of_the_state_decision_gui"
+
+		properties = {
+			progress_bar = {
+				x = fra_reform_of_the_state_progress?-350
+			}
+		}
+	}
+
+	ita_drain_swamps_gui = {
+		context_type = decision_category
+
+		window_name = "ita_drain_swamps_gui"
+
+		properties = {
+			progress_bar = {
+				x = ita_drain_swamps_gui_progress?-350
+			}
+		}
+	}
+
+	usa_economic_stabilisation_decision_gui = {
+		context_type = decision_category
+
+		window_name = "usa_economic_stabilisation_decision_gui"
+
+		properties = {
+			progress_bar = {
+				x = usa_economic_stabilisation_progress?-350
+			}
+		}
+	}
+
+	usa_demilitarization_decision_gui = {
+		context_type = decision_category
+
+		window_name = "usa_demilitarization_decision_gui"
+
+		properties = {
+			progress_bar = {
+				x = usa_de_militarization_progress_progress?-350
+			}
+		}
+	}
+
+	sov_public_loans_decision_gui = {
+		context_type = decision_category
+
+		window_name = "sov_public_loans_decision_gui"
+
+		triggers = {
+			issue_new_loans_button_click_enabled = {
+				has_political_power > 99
+				NOT = { has_country_flag = SOV_Issue_New_Loans_Time }
+			}
+			repay_old_loans_button_click_enabled = {
+				set_temp_variable = { amount_of_money_to_check = 600 }
+				has_specific_amount_of_money_with_inflation_included = yes
+				NOT = { check_expr = { value = SOV_Total_Loans_Taken equals = 0 } }
+			}
+			convert_old_loans_button_click_enabled = {
+				has_political_power > 99
+				NOT = { check_expr = { value = SOV_Total_Loans_Taken equals = 0 } }
+			}
+		}
+
+		effects = {
+			issue_new_loans_button_click = {
+				if = {
+					limit = {
+						check_expr = { value = SOV_Current_Population_Suspicion equals = 0 }
+					}
+					set_temp_variable = { money_to_gain = 500 }
+					add_money_with_inflation_included_with_tooltip_effect = yes
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = SOV_Current_Population_Suspicion equals = 1 }
+					}
+					set_temp_variable = { money_to_gain = 450 }
+					add_money_with_inflation_included_with_tooltip_effect = yes
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = SOV_Current_Population_Suspicion equals = 2 }
+					}
+					set_temp_variable = { money_to_gain = 350 }
+					add_money_with_inflation_included_with_tooltip_effect = yes
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = SOV_Current_Population_Suspicion equals = 3 }
+					}
+					set_temp_variable = { money_to_gain = 250 }
+					add_money_with_inflation_included_with_tooltip_effect = yes
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = SOV_Current_Population_Suspicion equals = 4 }
+					}
+					set_temp_variable = { money_to_gain = 150 }
+					add_money_with_inflation_included_with_tooltip_effect = yes
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = SOV_Current_Population_Suspicion equals = 5 }
+					}
+					set_temp_variable = { money_to_gain = 50 }
+					add_money_with_inflation_included_with_tooltip_effect = yes
+				}
+				set_temp_variable = { inflation_to_gain = -0.01 }
+				add_inflation_with_tooltip_effect = yes
+				set_country_flag = { flag = SOV_Issue_New_Loans_Time days = 365 value = 1 }
+				custom_effect_tooltip = SOV_Loan_Counter_Reset
+				hidden_effect = {
+					remove_mission = SOV_Loans_Due_Date
+					activate_mission = SOV_Loans_Due_Date
+				}
+				add_to_variable = { SOV_Total_Loans_Taken = 500 }
+				clamp_variable = {
+					var = SOV_Total_Loans_Taken
+					min = 0
+					max = 50000
+				}
+				add_political_power = -100
+				add_stability = -0.02
+			}
+			repay_old_loans_button_click = {
+				set_temp_variable = { money_to_gain = -600 }
+				add_money_with_inflation_included_with_tooltip_effect = yes
+				add_stability = -0.02
+				custom_effect_tooltip = SOV_Population_Suspicion_Decrease
+				add_to_variable = { SOV_Current_Population_Suspicion = -1 }
+				set_temp_variable = { inflation_to_gain = 0.02 }
+				add_inflation_with_tooltip_effect = yes
+				clamp_variable = {
+					var = SOV_Current_Population_Suspicion
+					min = 0
+					max = 5
+				}
+				subtract_from_variable = { SOV_Total_Loans_Taken = 500 }
+				clamp_variable = {
+					var = SOV_Total_Loans_Taken
+					min = 0
+					max = 50000
+				}
+			}
+			convert_old_loans_button_click = {
+				custom_effect_tooltip = SOV_Loan_Counter_Reset
+				hidden_effect = {
+					remove_mission = SOV_Loans_Due_Date
+					activate_mission = SOV_Loans_Due_Date
+				}
+				custom_effect_tooltip = SOV_Population_Suspicion_Raises
+				add_to_variable = { SOV_Current_Population_Suspicion = 1 }
+				clamp_variable = {
+					var = SOV_Current_Population_Suspicion
+					min = 0
+					max = 5
+				}
+				add_political_power = -100
+			}
+		}
+	}
+
+	sov_the_great_purge_gui = {
+		context_type = decision_category
+
+		window_name = "sov_the_great_purge_gui"
+		visible = {
+			is_ai = no
+		}
+
+		triggers = {
+			sov_the_great_purge_phase_2_visible = {
+				if = {
+					limit = {
+						OR = {
+							has_country_flag = SOV_Purge_Phase_3
+							has_country_flag = SOV_Purge_Phase_4
+						}
+					}
+					set_temp_variable = { sov_the_great_purge_phase_2_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { sov_the_great_purge_phase_2_frame = 1 }
+				}
+			}
+			sov_the_great_purge_phase_3_visible = {
+				if = {
+					limit = {
+						has_country_flag = SOV_Purge_Phase_4
+					}
+					set_temp_variable = { sov_the_great_purge_phase_3_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { sov_the_great_purge_phase_3_frame = 1 }
+				}
+			}
+			# Fire
+			sov_the_great_purge_fire_1_visible = {
+				SOV_The_Great_Terror_Calculate_Fire_Size = yes
+				check_expr = { value = fire_size equals = 1 }
+			}
+			sov_the_great_purge_fire_2_visible = {
+				SOV_The_Great_Terror_Calculate_Fire_Size = yes
+				check_expr = { value = fire_size equals = 2 }
+			}
+			sov_the_great_purge_fire_3_visible = {
+				SOV_The_Great_Terror_Calculate_Fire_Size = yes
+				check_expr = { value = fire_size equals = 3 }
+			}
+			sov_the_great_purge_fire_4_visible = {
+				SOV_The_Great_Terror_Calculate_Fire_Size = yes
+				check_expr = { value = fire_size equals = 4 }
+			}
+			sov_the_great_purge_fire_5_visible = {
+				SOV_The_Great_Terror_Calculate_Fire_Size = yes
+				check_expr = { value = fire_size equals = 5 }
+			}
+			# Paper
+			sov_the_great_purge_papers_1_visible = {
+				has_country_flag = SOV_Purge_Phase_2
+				NOT = { has_country_flag = SOV_Purge_Phase_3 }
+				NOT = { has_country_flag = SOV_Purge_Phase_4 }
+			}
+			sov_the_great_purge_papers_2_visible = {
+				has_country_flag = SOV_Purge_Phase_3
+				NOT = { has_country_flag = SOV_Purge_Phase_4 }
+			}
+			sov_the_great_purge_papers_3_visible = {
+				has_country_flag = SOV_Purge_Phase_4
+			}
+			# Tables
+			sov_the_great_purge_table_visible = { # This is never shown because the decision category disappears upon the Purge being failed
+				has_country_flag = SOV_Purge_Failed
+			}
+		}
+		properties = {
+			sov_the_great_purge_nkvd_leaders_character_icon = {
+				image = "[THIS.GetPurgeCharacterIcon]"
+			}
+			sov_purged_characters_character_icon = {
+				image = "[THIS.GetPurgeCharacterIcon]"
+			}
+			sov_the_great_purge_background = {
+				frame = sov_the_great_purge_background_frame
+			}
+			sov_the_great_purge_phase_2 = {
+				frame = sov_the_great_purge_phase_2_frame
+			}
+			sov_the_great_purge_phase_3 = {
+				frame = sov_the_great_purge_phase_3_frame
+			}
+		}
+		dynamic_lists = {
+			sov_the_great_purge_nkvd_leaders_gridbox = {
+				array = sov_nkvd_leaders_array
+				entry_container = sov_the_great_purge_nkvd_leaders_entry
+				value = value
+				index = index
+			}
+			sov_the_great_purge_purged_characters_gridbox = {
+				array = sov_purged_characters_array
+				entry_container = sov_purged_characters_entry
+				value = value
+				index = index
+			}
+		}
+	}
+
+	sov_the_red_vanguard_decision_gui = {
+		context_type = decision_category
+		window_name = "sov_the_red_vanguard_decision_gui"
+
+		effects = {
+			country_bg_click = {
+				if = {
+					limit = {
+						is_in_faction_with = ENG
+					}
+					ROOT = {
+						set_variable = { red_vanguard_selected_country = v }
+					}
+				}
+			}
+		}
+
+		triggers = {
+			country_name_visible = {
+				if = {
+					limit = { is_in_faction_with = ENG }
+					set_temp_variable = { flag_or_box_background_x = -9 }
+					set_temp_variable = { flag_or_box_background_y = -18 }
+					always = yes
+				}
+				else = {
+					set_temp_variable = { flag_or_box_background_x = 0 }
+					set_temp_variable = { flag_or_box_background_y = 54 }
+					always = no
+				}
+			}
+
+			division_display_frame_visible = {
+				is_in_faction_with = ENG
+			}
+
+			division_display_text_visible = {
+				is_in_faction_with = ENG
+			}
+
+			equipment_display_frame_visible = {
+				is_in_faction_with = ENG
+			}
+
+			equipment_display_text_visible = {
+				is_in_faction_with = ENG
+			}
+		}
+
+		properties = {
+			country_bg = {
+				image = "[GetRedVanguardAvailableState]"
+				x = flag_or_box_background_x
+				y = flag_or_box_background_y
+			}
+		}
+
+		dynamic_lists = {
+			SOV_the_red_vanguard_countries_gridbox = {
+				array = red_vanguard_target_countries
+				entry_container = "SOV_the_red_vanguard_country_entry_window_[?i]"
+				change_scope = yes
+			}
+		}
+	}
+
+	fra_1936_electtion_decision_gui = {
+		context_type = decision_category
+
+		window_name = "fra_1936_electtion_decision_gui"
+
+		triggers = {
+			fp_support_bar_visible = {
+				check_expr = { value = FRA_FP_Support greater_than = 0 }
+			}
+			nbn_support_bar_visible = {
+				check_expr = { value = FRA_NBN_Support greater_than = 0 }
+			}
+			other_support_bar_visible = {
+				check_expr = { value = FRA_Undecided_Support greater_than = 0 }
+			}
+		}
+
+		properties = {
+			fp_support_bar = {
+				frame = FRA_FP_Support
+			}
+			nbn_support_bar = {
+				frame = FRA_NBN_Support
+			}
+			other_support_bar = {
+				frame = FRA_Undecided_Support
+			}
+		}
+	}
+
+	jap_sov_incidents_decision_gui = {
+		context_type = decision_category
+
+		window_name = "jap_sov_incidents_decision_gui"
+
+		effects = {
+			left_flag_icon_click = {
+				SOV = {
+					capital_scope = {
+						ROOT = {
+							goto_state = PREV
+						}
+					}
+				}
+			}
+			right_flag_icon_click = {
+				JAP = {
+					capital_scope = {
+						ROOT = {
+							goto_state = PREV
+						}
+					}
+				}
+			}
+		}
+
+		triggers = {
+			progress_bar_visible = {
+				check_expr = { value = global.border_clashes_bop greater_than = 0 }
+			}
+		}
+
+		properties = {
+			left_flag_icon = {
+				image = "[SOV.GetFlag]"
+			}
+			right_flag_icon = {
+				image = "[JAP.GetFlag]"
+			}
+			progress_bar = {
+				frame = global.border_clashes_bop
+			}
+		}
+	}
+
+	jap_faction_list_decision_gui = {
+		context_type = decision_category
+
+		window_name = "jap_faction_list_decision_gui"
+
+		dynamic_lists = {
+			jap_faction_list_gridbox = {
+				array = faction_members
+				entry_container = jap_faction_list_entry
+				change_scope = yes
+			}
+		}
+	}
+
+	eng_shadow_scheme_gui = {
+		context_type = decision_category
+
+		window_name = "eng_shadow_scheme_gui"
+
+	}
+
+	eng_minelaying_operations_gui = {
+		context_type = decision_category
+
+		window_name = "eng_minelaying_operations_gui"
+	}
+
+	un_asc_gui = {
+		context_type = decision_category
+		window_name = "un_asc_gui_window"
+		dirty = un_common_gui_d
+
+		visible = {
+			has_global_flag = asc_enable_main
+			any_country = { Is_In_UN_Structure = yes }
+			United_Nations_Exists = yes
+		}
+
+		properties = {
+			un_asc_opinion_icon_1 = {
+				image = "[?THIS.GetPolishExilesOpinionIcon]"
+			}
+			un_asc_opinion_icon_2 = {
+				image = "[?THIS.GetRussianExilesOpinionIcon]"
+			}
+			un_asc_opinion_icon_3 = {
+				image = "[?THIS.GetSpanishExilesOpinionIcon]"
+			}
+			un_asc_opinion_icon_4 = {
+				image = "[?THIS.GetUkrainianExilesOpinionIcon]"
+			}
+		}
+
+		effects = {
+			un_asc_button_recruitment_click = {
+				clr_global_flag = asc_show_promise_making
+				set_global_flag = asc_show_recruitment
+			}
+			un_asc_button_promisemaking_click = {
+				set_global_flag = asc_show_promise_making
+				clr_global_flag = asc_show_recruitment
+			}
+		}
+
+		triggers = {
+			un_asc_button_recruitment_click_enabled = {
+				has_global_flag = asc_enable_recruitment
+			}
+			un_asc_button_promisemaking_click_enabled = {
+				has_global_flag = asc_enable_promise_making
+			}
+			un_asc_button_recruitment_visible = {
+				has_global_flag = asc_enable_recruitment
+			}
+			un_asc_button_promisemaking_visible = {
+				has_global_flag = asc_enable_promise_making
+			}
+			un_asc_button_promisemaking_unavailable_click_enabled = {
+				always = no
+			}
+			un_asc_button_promisemaking_unavailable_visible = {
+				NOT = {
+					has_global_flag = asc_enable_promise_making 
+				}
+			}
+		}
+	}
+
+	un_unsc_gui = {
+		context_type = decision_category
+		dirty = un_common_gui_d
+		window_name = "un_unsc_gui_window"
+
+		ai_enabled = {
+			always = no 
+		}
+		visible = {
+			United_Nations_Exists = yes
+			any_country = { Is_In_UN_Structure = yes }
+		}
+		dynamic_lists = {
+			un_unsc_members_gridbox = {
+				array = global.un_unsc_council
+				entry_container = "[THIS.GetUNSCGuiMembersEntry]"
+				value = value
+				index = index
+			}
+		}
+		properties = {
+			un_unsc_member_country_flag = {
+				image = "[?value.GetFlag]"
+			}
+		}
+	}
+
+	un_war_exhaustion_gui = {
+		context_type = decision_category
+		dirty = un_common_gui_d
+		window_name = "un_war_exhaustion_gui_window"
+
+		ai_enabled = {
+			always = no 
+		}
+		ai_check = {
+			OR = {
+				Is_World_War_3_Bloc_Leader = yes
+				Is_UNSC_Member = yes
+			}
+			any_country = {
+				Is_In_World_War_3 = yes 
+			}
+		}
+		visible = {
+			OR = {
+				Is_World_War_3_Bloc_Leader = yes
+				Is_UNSC_Member = yes
+			}
+			any_country = {
+				Is_In_World_War_3 = yes 
+			}
+		}
+		properties = {
+			war_exhaustion_united_nations_progressbar = {
+				image = "GFX_war_exhaustion_progress_bar"
+				frame = global.un_war_exhaustion
+			}
+			war_exhaustion_soviet_union_progressbar = {
+				image = "GFX_war_exhaustion_progress_bar"
+				frame = global.su_war_exhaustion
+			}
+		}
+	}
+
+	un_hoover_commission_gui = {
+		context_type = decision_category
+		dirty = un_hoover_dirty_d
+		window_name = "un_hoover_commission_gui"
+
+		ai_enabled = {
+			always = no 
+		}
+		visible = {
+			has_global_flag = United_Nations_Hoover_Commission
+			NOT = { has_global_flag = United_Nations_Hoover_Commission_Over }
+		}
+	}
+}

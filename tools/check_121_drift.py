@@ -115,19 +115,32 @@ def main() -> int:
         if not keys:
             notes.append(f"{dfp.name}: no NDefines.* assignments matched")
 
-    # 4. base_patches import check
-    sys.path.insert(0, str(ROOT / "tools"))
+    # 4. v5.0.0 Zero-Patch Independence check (assets_base_lock.json + vanilla_zero_stubs.json, 0 base_patches!)
+    assets_lock_fp = ROOT / "baseline/assets_base_lock.json"
+    zero_stubs_fp = ROOT / "tools/vanilla_zero_stubs.json"
     patch_dir = ROOT / "tools/base_patches"
-    try:
-        import dh_base_patch_specs as bps  # type: ignore
-        assert hasattr(bps, "apply_all_base_patches")
+    patch_functions = 0
+    if patch_dir.is_dir():
         patch_functions = sum(
             len(re.findall(r"^def _patch_", p.read_text(encoding="utf-8-sig"), re.M))
             for p in patch_dir.glob("*.py")
         )
-    except Exception as exc:
-        patch_functions = 0
-        issues.append(f"failed to import dh_base_patch_specs: {exc}")
+        if patch_functions > 0:
+            issues.append(f"v5.0.0 zero-patch regression: {patch_functions} base_patch functions still present")
+
+    assets_lock_count = 0
+    if assets_lock_fp.is_file():
+        aldata = json.loads(assets_lock_fp.read_text(encoding="utf-8"))
+        assets_lock_count = int(aldata.get("count", len(aldata.get("files", {}))))
+    else:
+        issues.append("missing baseline/assets_base_lock.json")
+
+    zero_stubs_count = 0
+    if zero_stubs_fp.is_file():
+        zsdata = json.loads(zero_stubs_fp.read_text(encoding="utf-8"))
+        zero_stubs_count = int(zsdata.get("count", len(zsdata.get("stubs", []))))
+    else:
+        issues.append("missing tools/vanilla_zero_stubs.json")
 
     # 5. baseline/dh_hashes.json summary
     hashes_fp = ROOT / "baseline/dh_hashes.json"
@@ -146,8 +159,10 @@ def main() -> int:
         "define_files": len(define_files),
         "define_keys": define_keys,
         "patch_functions": patch_functions,
+        "assets_base_lock_files": assets_lock_count,
+        "vanilla_zero_stubs": zero_stubs_count,
         "tracked_base_hashes": tracked_base,
-        "patch_module_loaded": patch_functions > 0 and not any("dh_base_patch_specs" in x for x in issues),
+        "zero_patch_independent": patch_functions == 0 and assets_lock_count > 0 and zero_stubs_count > 0,
         "issues": issues,
         "notes": notes,
     }
@@ -157,6 +172,7 @@ def main() -> int:
         print(
             f"[121-DRIFT] {payload['status']} supported={cur_sup} target={args.target_version} "
             f"ger_contracts={contract_ok}/{contract_total} defines={len(define_files)}/{define_keys} "
+            f"base_patches={patch_functions} assets_lock={assets_lock_count} zero_stubs={zero_stubs_count} "
             f"base_hashes={tracked_base} issues={len(issues)}"
         )
         for iss in issues:

@@ -1,0 +1,203 @@
+scripted_gui = {
+	open_dh_war_room_intel_window = {
+		context_type = player_context
+
+		window_name = "open_dh_war_room_intel_window"
+		parent_window_name = "countryintelligenceagencyview"
+
+		visible = {
+			is_ai = no
+			has_dlc = "La Resistance"
+		}
+
+		effects = {
+			open_button_click = {
+				if = {
+					limit = {
+						has_variable = show_dh_war_room_intel_window
+					}
+					clear_variable = show_dh_war_room_intel_window
+				}
+				else = {
+					set_variable = { show_dh_war_room_intel_window = 1 }
+				}
+			}
+		}
+
+		triggers = {
+			dh_tutorial_button_glow_visible = {
+				has_country_flag = dh_tutorial_flag
+				check_expr = { value = show_dh_tutorial_window_agency_tab equals = 2 }
+			}
+		}
+	}
+
+	open_dh_war_room_intel_window_no_dlc = {
+		context_type = player_context
+
+		window_name = "open_dh_war_room_intel_window"
+		parent_window_token = diplomacy_tab
+
+		visible = {
+			is_ai = no
+			NOT = { has_dlc = "La Resistance" }
+		}
+
+		effects = {
+			open_button_click = {
+				if = {
+					limit = {
+						has_variable = show_dh_war_room_intel_window
+					}
+					clear_variable = show_dh_war_room_intel_window
+				}
+				else = {
+					set_variable = { show_dh_war_room_intel_window = 1 }
+				}
+			}
+		}
+
+		triggers = {
+			dh_tutorial_button_glow_visible = {
+				has_country_flag = dh_tutorial_flag
+				check_expr = { value = show_dh_tutorial_window_diplomacy_tab equals = 3 }
+			}
+		}
+	}
+
+	dh_war_room_intel_window = {
+		context_type = player_context
+
+		window_name = "dh_war_room_intel_window"
+		parent_window_name = "countryintelligenceagencyview"
+
+		dirty = show_dh_war_room_intel_window
+
+		visible = {
+			is_ai = no
+			has_dlc = "La Resistance"
+			has_variable = show_dh_war_room_intel_window
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = show_dh_war_room_intel_window
+			}
+		}
+
+		triggers = {
+			no_intel_text_visible = {
+				check_expr = { value = war_room_intel_targets^num less_than = 1 }
+			}
+			operation_entry_background_visible = {
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { operation_entry_background_frame = 1 }
+				if = {
+					limit = {
+						ROOT = {
+							has_min_progress_intel_for_specific_war_room_operation_of_prev = yes
+							has_progress_intel_for_specific_war_room_operation_of_prev = yes
+						}
+						is_war_room_operation_progress_phase_1_active = yes # just to grab value for tooltip
+						NOT = { check_expr = { value = amount greater_than = operation_progress } }
+					}
+					set_temp_variable = { operation_entry_background_frame = 2 }
+				}
+			}
+		}
+
+		properties = {
+			war_room_icon = {
+				image = "[This.GetWarRoomIcon]"
+			}
+			entry_flag = {
+				image = "[This.GetFlag]"
+			}
+			operation_entry_background = {
+				frame = operation_entry_background_frame
+			}
+		}
+
+		dynamic_lists = {
+			war_room_intel_country_targets_gridbox = {
+				array = war_room_intel_targets
+				entry_container = war_room_intel_country_targets_entry
+				change_scope = yes
+				value = country_value
+				index = country_index
+			}
+			war_room_intel_operations_gridbox = {
+				array = ROOT.investigated_war_room_operations_of_@PREV
+				entry_container = war_room_intel_operations_entry
+			}
+		}
+	}
+
+	dh_war_room_intel_window_no_dlc = {
+		context_type = player_context
+
+		window_name = "dh_war_room_intel_window"
+		parent_window_token = diplomacy_tab
+
+		dirty = show_dh_war_room_intel_window
+
+		visible = {
+			is_ai = no
+			NOT = { has_dlc = "La Resistance" }
+			has_variable = show_dh_war_room_intel_window
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = show_dh_war_room_intel_window
+			}
+		}
+
+		triggers = {
+			no_intel_text_visible = {
+				check_expr = { value = war_room_intel_targets^num less_than = 1 }
+			}
+			operation_entry_background_visible = {
+				set_temp_variable = { operation_id = v }
+				set_temp_variable = { operation_entry_background_frame = 1 }
+				if = {
+					limit = {
+						ROOT = {
+							has_min_progress_intel_for_specific_war_room_operation_of_prev = yes
+							has_progress_intel_for_specific_war_room_operation_of_prev = yes
+						}
+						is_war_room_operation_progress_phase_1_active = yes # just to grab value for tooltip
+						NOT = { check_expr = { value = amount greater_than = operation_progress } }
+					}
+					set_temp_variable = { operation_entry_background_frame = 2 }
+				}
+			}
+		}
+
+		properties = {
+			war_room_icon = {
+				image = "[This.GetWarRoomIcon]"
+			}
+			entry_flag = {
+				image = "[This.GetFlag]"
+			}
+			operation_entry_background = {
+				frame = operation_entry_background_frame
+			}
+		}
+
+		dynamic_lists = {
+			war_room_intel_country_targets_gridbox = {
+				array = war_room_intel_targets
+				entry_container = war_room_intel_country_targets_entry
+				change_scope = yes
+				value = country_value
+				index = country_index
+			}
+			war_room_intel_operations_gridbox = {
+				array = ROOT.investigated_war_room_operations_of_@PREV
+				entry_container = war_room_intel_operations_entry
+			}
+		}
+	}
+}

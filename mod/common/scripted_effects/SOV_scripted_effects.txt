@@ -1,0 +1,175 @@
+set_up_red_vanguard = {
+	hidden_effect = {
+		add_to_array = { red_vanguard_target_countries = FRG }
+		add_to_array = { red_vanguard_target_countries = FRA }
+		add_to_array = { red_vanguard_target_countries = ITA }
+		add_to_array = { red_vanguard_target_countries = ENG }
+		for_each_scope_loop = {
+			array = red_vanguard_target_countries
+			set_temp_variable = { amount = 2 }
+			set_temp_variable = { target = THIS }
+			change_RV_Divisions = yes
+			set_temp_variable = { amount = 1000 }
+			set_temp_variable = { target = THIS }
+			change_RV_Equipment = yes
+		}
+		set_variable = { red_vanguard_selected_country = red_vanguard_target_countries^0 }
+		set_variable = { SOV_RV_decision_reenable_long = 50 }
+		set_variable = { SOV_RV_decision_reenable_short = 30 }
+	}
+}
+
+# clears the persistent detection_chance_*/*_unavailable pair one DECISION/TARGET combo leaves behind
+clear_RV_detection_variables = {
+	meta_effect = {
+		text = {
+			clear_variable = detection_chance_[DECISION]_[TARGET]
+			clear_variable = [DECISION]_[TARGET]_unavailable
+		}
+		DECISION = "[?decision_id.GetTokenKey]"
+		TARGET = "[?target.GetTag]"
+	}
+}
+
+end_red_vanguard = {
+	clear_variable = FRG.RV_Equipment
+	clear_variable = FRG.RV_Divisions
+	clear_variable = FRA.RV_Equipment
+	clear_variable = FRA.RV_Divisions
+	clear_variable = ITA.RV_Equipment
+	clear_variable = ITA.RV_Divisions
+	clear_variable = ENG.RV_Equipment
+	clear_variable = ENG.RV_Divisions
+	add_to_temp_array = { RV_all_targets = FRG }
+	add_to_temp_array = { RV_all_targets = FRA }
+	add_to_temp_array = { RV_all_targets = ITA }
+	add_to_temp_array = { RV_all_targets = ENG }
+	for_each_scope_loop = {
+		array = RV_all_targets
+		set_temp_variable = { target = THIS }
+		set_temp_variable = { decision_id = token:SOV_RV_Bolster_Communists }
+		clear_RV_detection_variables = yes
+		set_temp_variable = { decision_id = token:SOV_RV_Send_Guns_to_Guerillas }
+		clear_RV_detection_variables = yes
+		set_temp_variable = { decision_id = token:SOV_RV_Train_Partisans }
+		clear_RV_detection_variables = yes
+		set_temp_variable = { decision_id = token:SOV_RV_Target_Infrastructure }
+		clear_RV_detection_variables = yes
+		set_temp_variable = { decision_id = token:SOV_RV_Attack_Military_Industry }
+		clear_RV_detection_variables = yes
+		set_temp_variable = { decision_id = token:SOV_RV_Attack_Civilian_Industry }
+		clear_RV_detection_variables = yes
+		set_temp_variable = { decision_id = token:SOV_RV_Attack_Naval_Industry }
+		clear_RV_detection_variables = yes
+		set_temp_variable = { decision_id = token:SOV_RV_Raise_a_New_Partisan_Division }
+		clear_RV_detection_variables = yes
+	}
+	clear_array = red_vanguard_target_countries
+	clear_variable = red_vanguard_selected_country
+	clear_variable = SOV_RV_decision_reenable_long
+	clear_variable = SOV_RV_decision_reenable_short
+}
+
+increase_detection_chance = {
+	meta_effect = {
+		text = {
+			set_temp_variable = { current_chance = 0 }
+			if = {
+				limit = {
+					has_variable = detection_chance_[DECISION]_[TARGET]
+				}
+				set_temp_variable = { current_chance = detection_chance_[DECISION]_[TARGET] }
+			}
+			set_temp_variable = {
+				new_chance = {
+					value = current_chance
+					add = add_chance
+					clamp = { min = 0 max = 100 }
+				}
+			}
+			custom_effect_tooltip = SOV_INCREASE_DETECTION_CHANCE_TT
+			custom_effect_tooltip = One_Demarcator
+			set_variable = {
+				detection_chance_[DECISION]_[TARGET] = {
+					value = detection_chance_[DECISION]_[TARGET]
+					add = add_chance
+					clamp = { min = 0 max = 100 }
+				}
+			}
+			set_temp_variable = {
+				undetected_chance = {
+					value = 100
+					subtract = new_chance
+					clamp = { min = 0 max = 100 }
+				}
+			}
+			random_list = {
+				undetected_chance = {
+					# Detection avoided
+				}
+				new_chance = {
+					# Caught
+					var:red_vanguard_selected_country = {
+						if = {
+							limit = {
+								original_tag = GER
+							}
+							country_event = { id = SOV_Red_Vanguard_GER.1 }
+						}
+						else_if = {
+							limit = {
+								original_tag = ITA
+							}
+							country_event = { id = SOV_Red_Vanguard_ITA.1 }
+						}
+						else_if = {
+							limit = {
+								original_tag = ENG
+							}
+							country_event = { id = SOV_Red_Vanguard_ENG.1 }
+						}
+						else_if = {
+							limit = {
+								original_tag = FRA
+							}
+							country_event = { id = SOV_Red_Vanguard_FRA.1 }
+						}
+						else = {
+							country_event = { id = SOV_Red_Vanguard_[TARGET].1 }
+						}
+					}
+					set_variable = { [DECISION]_[TARGET]_unavailable = 1 }
+				}
+			}
+			custom_effect_tooltip = One_Demarcator
+		}
+		DECISION = "[?decision_id.GetTokenKey]"
+		TARGET = "[?ROOT.red_vanguard_selected_country.GetTag]"
+	}
+}
+
+change_RV_Divisions = {
+	add_to_variable = {
+		target:RV_Divisions = {
+			value = target:RV_Divisions
+			add = amount
+			min = 10
+		}
+	}
+	custom_effect_tooltip = change_RV_Divisions_tt
+}
+
+change_RV_Equipment = {
+	set_variable = {
+		target:RV_Equipment = {
+			value = target:RV_Equipment
+			add = amount
+			# ceiling of 1000 equipment per division
+			min = {
+				value = target:RV_Divisions
+				multiply = 1000
+			}
+		}
+	}
+	custom_effect_tooltip = change_RV_Equipment_tt
+}

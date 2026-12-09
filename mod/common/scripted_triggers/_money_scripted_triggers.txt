@@ -1,0 +1,723 @@
+# example usage:
+## has_taken_a_loan = yes
+has_taken_a_loan = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_TAKEN_A_LOAN
+		check_expr = { value = current_loans_sum greater_than = 0 }
+	}
+}
+
+# example usage:
+## set_temp_variable = { loan_size_to_check = 100 }
+## has_specific_loan_size = yes
+has_specific_loan_size = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_SPECIFIC_LOAN_SIZE
+		check_expr = {
+			value = current_loans_sum
+			greater_than_or_equals = loan_size_to_check
+		}
+	}
+}
+
+# example usage:
+## set_temp_variable = { loan_size_to_check = 100 }
+## has_less_than_specific_loan_size = yes
+has_less_than_specific_loan_size = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_LESS_THAN_SPECIFIC_LOAN_SIZE
+		check_expr = { value = current_loans_sum less_than = loan_size_to_check }
+	}
+}
+
+# example usage:
+## set_temp_variable = { amount_of_money_to_check = 100 }
+## has_specific_amount_of_money = yes
+has_specific_amount_of_money = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_SPECIFIC_AMOUNT_OF_MONEY
+		check_expr = {
+			value = money
+			greater_than_or_equals = amount_of_money_to_check
+		}
+	}
+}
+
+# example usage:
+## set_temp_variable = { amount_of_money_to_check = 100 }
+## has_less_than_specific_amount_of_money = yes
+has_less_than_specific_amount_of_money = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_LESS_THAN_SPECIFIC_AMOUNT_OF_MONEY
+		check_expr = { value = money less_than = amount_of_money_to_check }
+	}
+}
+
+# example usage:
+## set_temp_variable = { amount_of_money_to_check = 100 }
+## has_specific_amount_of_money_with_inflation_included = yes
+has_specific_amount_of_money_with_inflation_included = {
+	set_temp_variable = {
+		amount_of_money_to_check = {
+			value = amount_of_money_to_check
+			multiply = {
+				value = 1
+				add = current_inflation
+			}
+		}
+	}
+	custom_trigger_tooltip = {
+		tooltip = HAS_SPECIFIC_AMOUNT_OF_MONEY
+		check_expr = {
+			value = money
+			greater_than_or_equals = amount_of_money_to_check
+		}
+	}
+}
+
+# example usage:
+## set_temp_variable = { amount_of_money_to_check = 100 }
+## has_less_than_specific_amount_of_money_with_inflation_included = yes
+has_less_than_specific_amount_of_money_with_inflation_included = {
+	set_temp_variable = {
+		amount_of_money_to_check = {
+			value = amount_of_money_to_check
+			multiply = {
+				value = 1
+				add = current_inflation
+			}
+		}
+	}
+	custom_trigger_tooltip = {
+		tooltip = HAS_LESS_THAN_SPECIFIC_AMOUNT_OF_MONEY
+		check_expr = { value = money less_than = amount_of_money_to_check }
+	}
+}
+
+# example usage:
+## set_temp_variable = { unemployment_value = 1 }
+## has_at_least_unemployment_value = yes
+has_at_least_unemployment_value = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_AT_LEAST_UNEMPLOYMENT_VALUE_TT
+		check_expr = {
+			value = current_unemployment
+			greater_than_or_equals = unemployment_value
+		}
+	}
+}
+
+# example usage:
+## set_temp_variable = { unemployment_value = 1 }
+## has_less_than_unemployment_value = yes
+has_less_than_unemployment_value = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_LESS_THAN_UNEMPLOYMENT_VALUE_TT
+		check_expr = { value = current_unemployment less_than = unemployment_value }
+	}
+}
+
+# example usage:
+## has_balance_in_positive = yes
+has_balance_in_positive = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_BALANCE_IN_POSITIVE
+		calculate_money_balance = yes
+		check_expr = { value = total_balance_temp greater_than = 0 }
+	}
+}
+
+# example usage:
+## has_balance_in_negative = yes
+has_balance_in_negative = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_BALANCE_IN_NEGATIVE
+		calculate_money_balance = yes
+		check_expr = { value = total_balance_temp less_than = 0 }
+	}
+}
+
+# example usage:
+## set_temp_variable = { income_value = 1 }
+## has_more_than_income = yes
+has_more_than_income = {
+	custom_trigger_tooltip = {
+		tooltip = HAS_MORE_THAN_INCOME
+		calculate_money_balance = yes
+		check_expr = { value = income_value less_than = total_balance_temp }
+	}
+}
+
+# example usage:
+## calculate_money_balance = yes
+calculate_money_balance = {
+	set_temp_variable = { total_balance_temp = 0 }
+
+	# Income:
+	calculate_money_income = yes
+
+	# Expenses:
+	calculate_money_expenses = yes
+
+	# Balance:
+	set_temp_variable = {
+		total_balance_temp = {
+			value = total_balance_temp
+			add = total_income_temp
+			add = total_expenses_temp
+		}
+	}
+}
+
+# example usage:
+## calculate_inflation_change = yes
+calculate_inflation_change = {
+	# Flat Inflation Change Modifiers:
+	set_temp_variable = { daily_inflation_change = modifier@inflation_change }
+	# Clamp Inflation Change Factor Modifiers:
+	set_temp_variable = {
+		daily_inflation_change_factor = {
+			value = 1
+			## If you have a bonus to inflation gain factors (e.g. -10%) this should decrease inflation gain and increase inflation loss
+			if = {
+				limit = {
+					value = daily_inflation_change
+					greater_than = 0
+				}
+				add = modifier@inflation_change_factor
+			}
+			else = {
+				subtract = modifier@inflation_change_factor
+			}
+			max = 0
+		}
+	}
+
+	# Apply Inflation Change Factor Modifiers:
+	multiply_temp_variable = { daily_inflation_change = daily_inflation_change_factor }
+
+	# Setting Display Variable:
+	set_temp_variable = { daily_inflation_change_factor_display = modifier@inflation_change_factor }
+	set_temp_variable = { daily_inflation_change_factor_from_ideas = modifier@inflation_change_factor_from_ideas }
+	set_temp_variable = { daily_inflation_change_factor_from_decisions = modifier@inflation_change_factor_from_decisions }
+	set_temp_variable = {
+		daily_inflation_change_factor_from_other = {
+			value = daily_inflation_change_factor_display
+			subtract = daily_inflation_change_factor_from_ideas
+			subtract = daily_inflation_change_factor_from_decisions
+		}
+	}
+	set_temp_variable = {
+		daily_inflation_change_factor_display = {
+			value = daily_inflation_change_factor_display
+			max = -1
+		}
+	}
+}
+
+# example usage:
+## calculate_money_income = yes
+calculate_money_income = {
+	set_temp_variable = { total_income_temp = 0 }
+
+	# Taxes
+	set_temp_variable = { income_from_our_taxes = 0 }
+	hidden_trigger = {
+		set_temp_variable = {
+			income_from_our_taxes_core = {
+				value = 0
+				every_collection = {
+					named_collection = owned_core_states
+					add = state_population_k
+				}
+			}
+		}
+		set_temp_variable = {
+			income_from_our_taxes_non_core = {
+				value = 0
+				every_collection = {
+					named_collection = owned_non_core_states
+					add = state_population_k
+				}
+			}
+		}
+	}
+	add_to_temp_variable = {
+		income_from_our_taxes = {
+			value = income_from_our_taxes_core
+			divide = 9000
+			add = {
+				value = income_from_our_taxes_non_core
+				divide = 300000
+			}
+			multiply = 7
+			clamp = { min = 0 max = 2000000 }
+		}
+	}
+
+	# Tax Affecting Modifiers:
+	calculate_tax_modifiers = yes
+
+	# Consumer Goods Factories:
+	set_temp_variable = {
+		income_from_our_consumer_goods_factories = {
+			value = num_of_civilian_factories
+			multiply = modifier@consumer_goods_expected_value
+			round = yes
+			max = 0
+			multiply = 0.3
+			multiply = 7
+		}
+	}
+
+	# Consumer Goods Factories Modifiers:
+	calculate_consumer_goods_modifiers = yes
+
+	# Free Civilian Factories:
+	set_temp_variable = {
+		income_from_our_free_civilian_factories = {
+			value = num_of_available_civilian_factories
+			multiply = 0.08
+			multiply = 7
+			max = 0
+		}
+	}
+	add_to_temp_variable = { total_income_temp = income_from_our_free_civilian_factories }
+
+	# Other Income:
+	set_temp_variable = {
+		income_from_other_sources = {
+			value = modifier@money_income
+			max = 0
+		}
+	}
+	add_to_temp_variable = { total_income_temp = income_from_other_sources }
+
+	# Income Affecting Modifiers:
+	calculate_money_income_modifiers = yes
+}
+
+# example usage:
+## calculate_tax_modifiers = yes
+calculate_tax_modifiers = {
+	# Tax Modifiers:
+	set_temp_variable = {
+		tax_efficiency_modifier = {
+			value = 1
+			add = modifier@tax_efficiency_factor
+			max = 0
+		}
+	}
+	set_temp_variable = {
+		income_from_our_taxes = {
+			value = income_from_our_taxes
+			multiply = tax_efficiency_modifier
+			max = 0
+		}
+	}
+	add_to_temp_variable = { total_income_temp = income_from_our_taxes }
+
+	# Setting Display Variable:
+	set_temp_variable = { tax_modifier = modifier@tax_efficiency_factor }
+	set_temp_variable = { tax_modifier_from_ideas = modifier@tax_efficiency_factor_from_ideas }
+	set_temp_variable = { tax_modifier_from_decisions = modifier@tax_efficiency_factor_from_decisions }
+	set_temp_variable = {
+		tax_modifier_from_other = {
+			value = tax_modifier
+			subtract = tax_modifier_from_ideas
+			subtract = tax_modifier_from_decisions
+		}
+	}
+	set_temp_variable = {
+		tax_modifier = {
+			value = tax_modifier
+			max = -1
+		}
+	}
+}
+
+# example usage:
+## calculate_consumer_goods_modifiers = yes
+calculate_consumer_goods_modifiers = {
+	# Consumer Goods Factories Modifiers:
+	set_temp_variable = {
+		consumer_goods_income_modifier = {
+			value = 1
+			add = modifier@consumer_goods_income_factor
+			max = 0
+		}
+	}
+	set_temp_variable = {
+		income_from_our_consumer_goods_factories = {
+			value = income_from_our_consumer_goods_factories
+			multiply = consumer_goods_income_modifier
+			max = 0
+		}
+	}
+	add_to_temp_variable = { total_income_temp = income_from_our_consumer_goods_factories }
+
+	# Setting Display Variable:
+	set_temp_variable = { consumer_goods_modifier = modifier@consumer_goods_income_factor }
+	set_temp_variable = { consumer_goods_modifier_from_ideas = modifier@consumer_goods_income_factor_from_ideas }
+	set_temp_variable = { consumer_goods_modifier_from_decisions = modifier@consumer_goods_income_factor_from_decisions }
+	set_temp_variable = {
+		consumer_goods_modifier_from_other = {
+			value = consumer_goods_modifier
+			subtract = consumer_goods_modifier_from_ideas
+			subtract = consumer_goods_modifier_from_decisions
+		}
+	}
+	set_temp_variable = {
+		consumer_goods_modifier = {
+			value = consumer_goods_modifier
+			max = -1
+		}
+	}
+}
+
+# example usage:
+## calculate_money_income_modifiers = yes
+calculate_money_income_modifiers = {
+	# Calculation:
+	set_temp_variable = {
+		income_modifier_calculation = {
+			value = 1
+			add = modifier@money_income_factor
+			max = 0
+		}
+	}
+
+	# Other Sources:
+	multiply_temp_variable = { total_income_temp = income_modifier_calculation }
+
+	# Setting Display Variable:
+	set_temp_variable = { income_modifier = modifier@money_income_factor }
+	set_temp_variable = { income_modifier_from_ideas = modifier@money_income_factor_from_ideas }
+	set_temp_variable = { income_modifier_from_decisions = modifier@money_income_factor_from_decisions }
+	set_temp_variable = {
+		income_modifier_from_other = {
+			value = income_modifier
+			subtract = income_modifier_from_ideas
+			subtract = income_modifier_from_decisions
+		}
+	}
+	set_temp_variable = {
+		income_modifier = {
+			value = income_modifier
+			max = -1
+		}
+	}
+}
+
+# example usage:
+## calculate_money_expenses = yes
+calculate_money_expenses = {
+	set_temp_variable = { total_expenses_temp = 0 }
+
+	# Social Spending:
+	set_temp_variable = {
+		expenses_from_our_social_spending = {
+			value = 0
+			every_collection = {
+				named_collection = owned_core_states
+				add = state_population_k
+			}
+			divide = 2000
+			multiply = -0.05
+			multiply = 7
+		}
+	}
+
+	# Social Spending Affecting Modifiers:
+	calculate_social_spending_modifiers = yes
+
+	# Research and Education Spending:
+	set_temp_variable = {
+		expenses_from_our_research_spending = {
+			value = amount_research_slots
+			multiply = -0.2
+			multiply = 7
+		}
+	}
+
+	# Research and Education Spending Affecting Modifiers:
+	calculate_research_spending_modifiers = yes
+
+	# Army Spending:
+	set_temp_variable = {
+		expenses_from_our_army_spending = {
+			value = num_battalions
+			multiply = -0.003
+			multiply = 7
+		}
+	}
+
+	# Army Spending Affecting Modifiers:
+	calculate_army_spending_modifiers = yes
+
+	# [Shattered Dawn v2.3.0] Conservative Naval & Air Force Upkeep (AI-spiral guarded)
+	set_temp_variable = { expenses_from_our_navy_air_spending = 0 }
+	hidden_trigger = {
+		if = {
+			limit = {
+				NOT = { has_country_flag = DH_Country_Optimised }
+				NOT = { has_idea = DHGE_colonial_passive_admin }
+				OR = {
+					is_ai = no
+					check_expr = { value = money greater_than = 600 }
+				}
+			}
+			set_temp_variable = {
+				dhge_naval_upkeep_tmp = {
+					value = num_ships
+					multiply = -0.012
+					multiply = 7
+					min = 0
+				}
+			}
+			set_temp_variable = {
+				dhge_air_upkeep_tmp = {
+					value = num_deployed_planes
+					multiply = -0.0006
+					multiply = 7
+					min = 0
+				}
+			}
+			set_temp_variable = {
+				expenses_from_our_navy_air_spending = {
+					value = dhge_naval_upkeep_tmp
+					add = dhge_air_upkeep_tmp
+					min = 0
+				}
+			}
+			if = {
+				limit = { is_ai = yes }
+				if = {
+					limit = { has_war = yes }
+					multiply_temp_variable = { expenses_from_our_navy_air_spending = 0.08 }
+				}
+				else = {
+					multiply_temp_variable = { expenses_from_our_navy_air_spending = 0.20 }
+				}
+				set_temp_variable = {
+					dhge_na_floor_tmp = {
+						value = total_income_temp
+						multiply = -0.12
+						min = 0
+					}
+				}
+				if = {
+					limit = { check_expr = { value = expenses_from_our_navy_air_spending less_than = dhge_na_floor_tmp } }
+					set_temp_variable = { expenses_from_our_navy_air_spending = dhge_na_floor_tmp }
+				}
+			}
+			else = {
+				set_temp_variable = {
+					dhge_na_floor_tmp = {
+						value = total_income_temp
+						multiply = -0.35
+						max = -45
+						min = 0
+					}
+				}
+				if = {
+					limit = { check_expr = { value = expenses_from_our_navy_air_spending less_than = dhge_na_floor_tmp } }
+					set_temp_variable = { expenses_from_our_navy_air_spending = dhge_na_floor_tmp }
+				}
+			}
+			add_to_temp_variable = { total_expenses_temp = expenses_from_our_navy_air_spending }
+		}
+	}
+
+	# Used Military Factories:
+	set_temp_variable = {
+		expenses_from_our_used_mil_factories = {
+			value = num_of_military_factories
+			subtract = num_of_available_military_factories
+			round = yes
+			multiply = -0.085
+			multiply = 7
+			min = 0
+		}
+	}
+	add_to_temp_variable = { total_expenses_temp = expenses_from_our_used_mil_factories }
+
+	# Interests from Loans:
+	set_temp_variable = {
+		expenses_from_loans = {
+			value = current_loans_sum
+			divide = -1000
+		}
+	}
+	add_to_temp_variable = { total_expenses_temp = expenses_from_loans }
+
+	# Other Expanses:
+	set_temp_variable = {
+		expenses_from_other_sources = {
+			value = modifier@money_expenses
+			min = 0
+		}
+	}
+	add_to_temp_variable = { total_expenses_temp = expenses_from_other_sources }
+
+	# Expenses Affecting Modifiers:
+	calculate_money_expenses_modifiers = yes
+}
+
+# example usage:
+## calculate_social_spending_modifiers = yes
+calculate_social_spending_modifiers = {
+	# Social Spending Modifiers:
+	set_temp_variable = {
+		social_spending_modifier = {
+			value = 1
+			add = modifier@social_spending_cost_factor
+			max = 0
+		}
+	}
+	set_temp_variable = {
+		expenses_from_our_social_spending = {
+			value = expenses_from_our_social_spending
+			multiply = social_spending_modifier
+			min = 0
+		}
+	}
+	add_to_temp_variable = { total_expenses_temp = expenses_from_our_social_spending }
+
+	# Setting Display Variable:
+	set_temp_variable = { social_spending_cost_modifier = modifier@social_spending_cost_factor }
+	set_temp_variable = { social_spending_cost_modifier_from_ideas = modifier@social_spending_cost_factor_from_ideas }
+	set_temp_variable = { social_spending_cost_modifier_from_decisions = modifier@social_spending_cost_factor_from_decisions }
+	set_temp_variable = {
+		social_spending_cost_modifier_from_other = {
+			value = social_spending_cost_modifier
+			subtract = social_spending_cost_modifier_from_ideas
+			subtract = social_spending_cost_modifier_from_decisions
+		}
+	}
+	set_temp_variable = {
+		social_spending_cost_modifier = {
+			value = social_spending_cost_modifier
+			max = -1
+		}
+	}
+}
+
+# example usage:
+## calculate_research_spending_modifiers = yes
+calculate_research_spending_modifiers = {
+	# Research and Education Spending Modifiers:
+	set_temp_variable = {
+		research_spending_modifier = {
+			value = 1
+			add = modifier@research_spending_cost_factor
+			max = 0
+		}
+	}
+	set_temp_variable = {
+		expenses_from_our_research_spending = {
+			value = expenses_from_our_research_spending
+			multiply = research_spending_modifier
+			min = 0
+		}
+	}
+	add_to_temp_variable = { total_expenses_temp = expenses_from_our_research_spending }
+
+	# Setting Display Variable:
+	set_temp_variable = { research_spending_cost_modifier = modifier@research_spending_cost_factor }
+	set_temp_variable = { research_spending_cost_modifier_from_ideas = modifier@research_spending_cost_factor_from_ideas }
+	set_temp_variable = { research_spending_cost_modifier_from_decisions = modifier@research_spending_cost_factor_from_decisions }
+	set_temp_variable = {
+		research_spending_cost_modifier_from_other = {
+			value = research_spending_cost_modifier
+			subtract = research_spending_cost_modifier_from_ideas
+			subtract = research_spending_cost_modifier_from_decisions
+		}
+	}
+	set_temp_variable = {
+		research_spending_cost_modifier = {
+			value = research_spending_cost_modifier
+			max = -1
+		}
+	}
+}
+
+# example usage:
+## calculate_army_spending_modifiers = yes
+calculate_army_spending_modifiers = {
+	# Army Spending Modifiers:
+	set_temp_variable = {
+		army_spending_modifier = {
+			value = 1
+			add = modifier@army_spending_cost_factor
+			max = 0
+		}
+	}
+	set_temp_variable = {
+		expenses_from_our_army_spending = {
+			value = expenses_from_our_army_spending
+			multiply = army_spending_modifier
+			min = 0
+		}
+	}
+	add_to_temp_variable = { total_expenses_temp = expenses_from_our_army_spending }
+
+	# Setting Display Variable:
+	set_temp_variable = { army_spending_cost_modifier = modifier@army_spending_cost_factor }
+	set_temp_variable = { army_spending_cost_modifier_from_ideas = modifier@army_spending_cost_factor_from_ideas }
+	set_temp_variable = { army_spending_cost_modifier_from_decisions = modifier@army_spending_cost_factor_from_decisions }
+	set_temp_variable = {
+		army_spending_cost_modifier_from_other = {
+			value = army_spending_cost_modifier
+			subtract = army_spending_cost_modifier_from_ideas
+			subtract = army_spending_cost_modifier_from_decisions
+		}
+	}
+	set_temp_variable = {
+		army_spending_cost_modifier = {
+			value = army_spending_cost_modifier
+			max = -1
+		}
+	}
+}
+
+# example usage:
+## calculate_money_expenses_modifiers = yes
+calculate_money_expenses_modifiers = {
+	# Calculation:
+	set_temp_variable = {
+		expenses_modifier_calculation = {
+			value = 1
+			add = current_inflation
+			add = modifier@money_expenses_factor
+			max = 0
+		}
+	}
+
+	# Other Sources:
+	multiply_temp_variable = { total_expenses_temp = expenses_modifier_calculation }
+
+	# Setting Display Variable:
+	set_temp_variable = {
+		expenses_modifier = {
+			value = modifier@money_expenses_factor
+			add = current_inflation
+		}
+	}
+	set_temp_variable = { expenses_modifier_from_ideas = modifier@money_expenses_factor_from_ideas }
+	set_temp_variable = { expenses_modifier_from_decisions = modifier@money_expenses_factor_from_decisions }
+	set_temp_variable = {
+		expenses_modifier_from_other = {
+			value = expenses_modifier
+			subtract = expenses_modifier_from_ideas
+			subtract = expenses_modifier_from_decisions
+			subtract = current_inflation
+		}
+	}
+	set_temp_variable = {
+		expenses_modifier = {
+			value = expenses_modifier
+			max = -1
+		}
+	}
+}

@@ -23,27 +23,10 @@ on_actions = {
 
 	on_monthly = {
 		effect = {
-			# Singleton 25-day mutex — fires ONCE globally per month, tag-agnostic (never GER-bound!)
 			if = {
 				limit = { NOT = { has_global_flag = DHGE_v280_demob_upkeep_monthly_lock } }
 				set_global_flag = { flag = DHGE_v280_demob_upkeep_monthly_lock value = 1 days = 25 }
-
-				# Safety floor: keep global.DHGE_defcon_level valid in [1, 5] if unset or corrupted
-				if = {
-					limit = { NOT = { has_variable = global.DHGE_defcon_level } }
-					set_variable = { global.DHGE_defcon_level = 5 }
-				}
-
-				every_country = {
-					limit = {
-						exists = yes
-						check_variable = { num_owned_states > 0 }
-						NOT = { has_country_flag = DH_Country_Optimised }
-						NOT = { has_idea = DHGE_colonial_passive_admin }
-					}
-					DHGE_v280_calc_nuclear_upkeep_effect = yes
-					DHGE_v280_update_peacetime_demob_effect = yes
-				}
+				country_event = { id = DHGE_v500_sched.41 days = 21 }
 			}
 		}
 	}

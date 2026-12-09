@@ -1,0 +1,1005 @@
+DEFAULT_Stockpile_Management_Casual = {
+	allowed = {
+		always = yes
+	}
+	enable = {
+		has_war = no
+		num_divisions > 150
+		#if = {
+		#	limit = {
+		#		has_war = yes
+		#	}
+		#	surrender_progress < 0.1
+		#	NOT = {
+		#		any_enemy_country = {
+		#			fighting_army_strength_ratio = {
+		#				tag = PREV
+		#				ratio < 1
+		#			}
+		#		}
+		#	}
+		#}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_stockpile_surplus_ratio
+		value = 30
+	}
+}
+DEFAULT_Stockpile_Management_Desperate = {
+	enable = {
+		has_war = yes
+		surrender_progress > 0.1
+		num_divisions > 100
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_stockpile_surplus_ratio
+		value = 10
+	}
+	ai_strategy = {
+		type = force_build_armies
+		value = 200
+	}
+	ai_strategy = {
+		type = added_military_to_civilian_factory_ratio
+		value = 70
+	}
+}
+DEFAULT_Surplus_Management = {
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = equipment_production_surplus_management
+		id = infantry_equipment
+		value = 5
+	}
+	ai_strategy = {
+		type = equipment_production_surplus_management
+		id = support_equipment
+		value = 5
+	}
+	ai_strategy = {
+		type = equipment_production_surplus_management
+		id = artillery_equipment
+		value = 5
+	}
+	ai_strategy = {
+		type = equipment_production_surplus_management
+		id = anti_air_equipment
+		value = 3
+	}
+	ai_strategy = {
+		type = equipment_production_surplus_management
+		id = anti_tank_equipment
+		value = 2
+	}
+	ai_strategy = {
+		type = equipment_production_surplus_management
+		id = convoy
+		value = 5
+	}
+}
+DEFAULT_Railway_Gun_Management = {
+	enable = {
+		num_divisions > 150
+		is_major = yes
+		has_dlc = "No Step Back"
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = railway_gun_divisions_ratio
+		value = 4
+	}
+}
+DEFAULT_Save_Admiral_PP = {
+	enable = {
+		has_war = no
+		threat < 0.3
+		has_political_power < 500
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = pp_spend_priority
+		id = admiral
+		value = -100
+	}
+}
+DEFAULT_Dont_Waste_PP_If_Manpower_Problems = {
+	enable = {
+		manpower_per_military_factory < 500
+		has_war = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = pp_spend_priority
+		id = relation
+		value = -9999
+	}
+	ai_strategy = {
+		type = pp_spend_priority
+		id = guarantee
+		value = -9999
+	}
+}
+DEFAULT_Dont_Waste_PP_Relations = {
+	enable = {
+		has_political_power < 300
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = pp_spend_priority
+		id = relation
+		value = -9999
+	}
+}
+DEFAULT_Dont_Embargo = {
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = pp_spend_priority
+		id = embargo
+		value = -2000
+	}
+}
+DEFAULT_Build_Intelligence_Agency_as_Major = {
+	enable = {
+		OR = {
+			is_major = yes
+			tag = POL
+			tag = CHI
+		}
+		OR = {
+			has_war = yes
+			date > 1938.1.1
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = intelligence_agency_usable_factories
+		value = 5
+	}
+}
+DEFAULT_Garrisons_High_Prio = {
+	enable = {
+		has_war = no
+		NOT = {
+			any_country = {
+				PREV = {
+					has_wargoal_against = PREV
+				}
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = garrison
+		value = 100
+	}
+	ai_strategy = {
+		type = garrison_reinforcement_priority
+		value = 100
+	}
+}
+DEFAULT_Avoid_Endgame_Wars = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = USA
+			original_tag = SOV
+			is_in_faction_with = SOV
+			is_in_faction_with = USA
+			is_in_faction_with = ENG
+		}
+	}
+	enable = {
+		NOT = {
+			any_country = {
+				has_country_flag = WW3_Possible
+			}
+		}
+		OR = {
+			NOT = { country_exists = GER }
+			GER = { has_war = yes }
+		}
+		date > 1944.1.1
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = {
+		type = avoid_starting_wars
+		value = -2000
+	}
+}
+# Finish off encirclements
+DEFAULT_EndPocket = {
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = front_control
+		state_trigger = {
+			OR = {
+				AND = {
+					is_controlled_by = FROM.FROM
+					NOT = {
+						is_fully_controlled_by = FROM.FROM
+					}
+				}
+				controller = { has_war_with = FROM.FROM }
+			}
+			all_neighbor_state = {
+				controller = {
+					NOT = {
+						has_war_with = FROM.FROM
+					}
+				}
+			}
+		}
+		priority = 250
+		ordertype = front
+		execution_type = rush
+		execute_order = yes
+	}
+	ai_strategy = {
+		type = front_unit_request
+		state_trigger = {
+			OR = {
+				AND = {
+					is_controlled_by = FROM.FROM
+					NOT = { is_fully_controlled_by = FROM.FROM }
+				}
+				controller = {
+					has_war_with = FROM.FROM
+				}
+			}
+			all_neighbor_state = {
+				controller = {
+					NOT = { has_war_with = FROM.FROM }
+				}
+			}
+		}
+		value = 25 
+	}
+}
+DEFAULT_Ally_Germany_if_Tripartite = {
+	enable = { has_country_flag = GER_Tripartite_Pact }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = befriend
+		id = GER
+		value = 1000
+	}
+	ai_strategy = {
+		type = alliance
+		id = GER
+		value = 1000
+	}
+}
+DEFAULT_Antagonize_if_not_Tripartite = {
+	enable = {
+		has_country_flag = GER_Tripartite_Pact_Denied
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = befriend
+		id = GER
+		value = -100
+	}
+	ai_strategy = {
+		type = alliance
+		id = GER
+		value = -1000
+	}
+	ai_strategy = {
+		type = antagonize
+		id = GER
+		value = 100
+	}
+}
+DEFAULT_Do_Not_Guarantee = {
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = diplo_action_desire
+		id = SWI
+		value = -1000
+		target = guarantee
+	}
+	ai_strategy = {
+		type = diplo_action_desire
+		id = SPA
+		value = -1000
+		target = guarantee
+	}
+	ai_strategy = {
+		type = diplo_action_desire
+		id = SWE
+		value = -1000
+		target = guarantee
+	}
+}
+DEFAULT_Produce_Floating_Harbors = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = USA
+			is_historical_focus_on = no
+		}
+	}
+	enable = {
+		has_war = yes
+		num_of_naval_factories > 25
+		num_of_military_factories > 40 # floating harbors are used for invasions. Why do large invasions if you don't have the industrial capacity?
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = unit_ratio
+		id = floating_harbor # for floating harbors, 'unit_ratio' is actually not a ratio but an absolute desired number
+		value = 10
+	}
+}
+DEFAULT_East_and_West_Dont_Mix = {
+	allowed = {
+		OR = {
+			original_tag = JAP
+			original_tag = CHI
+			original_tag = PRC
+			original_tag = MAN
+			original_tag = MEN
+			original_tag = XIJ
+			original_tag = QIH
+			original_tag = SHX
+			original_tag = NEA
+			original_tag = GUZ
+			original_tag = YUN
+			original_tag = GXC
+			original_tag = GND
+			original_tag = SCP
+			original_tag = SHD
+			original_tag = XIK
+		}
+	}
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = alliance
+		id = GER
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = ITA
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = ENG
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = FRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = USA
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = HUN
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = ROM
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = FIN
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = BUL
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = SPA
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = HOL
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = BEL
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = LUX
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = DEN
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = AUS
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = SWI
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = POL
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = IRQ
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = PER
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = SAU
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = OMA
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = YEM
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = EGY
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = ETH
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = SAF
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = RAJ
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = VEN
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = COL
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = PRU
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = ARG
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = CHL
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = BOL
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = ECU
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = URG
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = MEX
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = CAN
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = TUR
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = ICE
+		value = -5000
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ICE
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = GER
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ITA
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = AOI
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ETH
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = FIN
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SWE
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = IRQ
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = PER
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ROM
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = HUN
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = BUL
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SLO
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = IRQ
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = PER
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SAU
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = OMA
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = YEM
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = EGY
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ETH
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = SAF
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = RAJ
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = BRA
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = VEN
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = COL
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = PRU
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ARG
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = CHL
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = BOL
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = ECU
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = URG
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = MEX
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = CAN
+		value = -500
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = TUR
+		value = -500
+	}
+}
+DEFAULT_West_and_East_Dont_Mix = {
+	allowed = {
+		OR = {
+			original_tag = ENG
+			original_tag = FRA
+			original_tag = BEL
+			original_tag = HOL
+			original_tag = LUX
+			original_tag = SPA
+			original_tag = POR
+			original_tag = SWI
+			original_tag = AUS
+			original_tag = CZE
+			original_tag = POL
+			original_tag = ROM
+			original_tag = HUN
+			original_tag = YUG
+			original_tag = BUL
+			original_tag = GRE
+			original_tag = ITA
+			original_tag = DEN
+			original_tag = NOR
+			original_tag = SWE
+			original_tag = FIN
+			original_tag = LAT
+			original_tag = LIT
+			original_tag = EST
+			original_tag = CRO
+			original_tag = SLO
+			original_tag = IRE
+			original_tag = ICE
+			original_tag = IRQ
+			original_tag = PER
+			original_tag = SAU
+			original_tag = OMA
+			original_tag = YEM
+			original_tag = EGY
+			original_tag = ETH
+			original_tag = SAF
+			original_tag = RAJ
+			original_tag = BRA
+			original_tag = VEN
+			original_tag = COL
+			original_tag = PRU
+			original_tag = ARG
+			original_tag = CHL
+			original_tag = BOL
+			original_tag = ECU
+			original_tag = URG
+			original_tag = MEX
+			original_tag = CAN
+			original_tag = TUR
+		}
+	}
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = alliance
+		id = JAP
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = CHI
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = PRC
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = GXC
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = QIH
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = YUN
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = SHX
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = XIJ
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = GND
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = GUZ
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = SHD
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = SCP
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = XIK
+		value = -5000
+	}
+	ai_strategy = {
+		type = alliance
+		id = NEA
+		value = -5000
+	}
+}
+DEFAULT_Dont_Ask_For_Docking_Rights_to_GER = {
+	allowed = {
+		NOT = { tag = SPA }
+		NOT = { tag = GER }
+	}
+	enable = {
+		NOT = { is_in_faction_with = GER }
+		NOT = { is_subject_of = GER }
+		NOT = { has_war_with = GER }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = diplo_action_desire
+		id = GER
+		target = docking_rights
+		value = -5000
+	}
+}
+DEFAULT_Dont_Ask_For_Docking_Rights_to_SOV = {
+	allowed = { NOT = { tag = SOV } }
+	enable = {
+		NOT = { is_in_faction_with = SOV }
+		NOT = { is_subject_of = SOV }
+		NOT = { has_war_with = SOV }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = diplo_action_desire
+		id = SOV
+		target = docking_rights
+		value = -5000
+	}
+}
+MAP_SIMPLIFICATION_Leave_Latin_America_Alone = {
+	allowed = {
+		NOT = {
+			original_tag = BRA
+		}
+	}
+	enable = {
+		is_Latin_America_simplified = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = ignore
+		id = BRA
+		value = 1000
+	}
+	ai_strategy = {
+		type = ignore_claim
+		id = BRA
+		value = 1
+	}
+	ai_strategy = {
+		type = alliance
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = befriend
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = influence
+		id = BRA
+		value = -5000
+	}
+	# negative protect prevents guaranteeing outright, it does not just discourage it
+	ai_strategy = {
+		type = protect
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = antagonize
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = contain
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = conquer
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = declare_war
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = prepare_for_war
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = invade
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = send_volunteers_desire
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = send_lend_lease_desire
+		id = BRA
+		value = -5000
+	}
+	ai_strategy = {
+		type = diplo_action_desire
+		id = BRA
+		target = improve_relation
+		value = -2000
+	}
+	ai_strategy = {
+		type = diplo_action_desire
+		id = BRA
+		target = guarantee
+		value = -2000
+	}
+	ai_strategy = {
+		type = diplo_action_desire
+		id = BRA
+		target = military_access
+		value = -2000
+	}
+	ai_strategy = {
+		type = diplo_action_desire
+		id = BRA
+		target = docking_rights
+		value = -2000
+	}
+	ai_strategy = {
+		type = diplo_action_desire
+		id = BRA
+		target = lend_lease
+		value = -2000
+	}
+}

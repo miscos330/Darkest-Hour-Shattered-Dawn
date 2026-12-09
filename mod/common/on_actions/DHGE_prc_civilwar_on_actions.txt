@@ -314,6 +314,39 @@ on_actions = {
 				country_event = { id = DHGE_prc_cw.70 days = 3 }
 			}
 
+			# 10b. v5.0.0 P1-1 CCW Failsafe: If Japan is defeated and post-1946.7 KMT-CCP still at peace without coalition deal, ignite Liberation War
+			if = {
+				limit = {
+					date > 1946.7.1
+					NOT = { has_global_flag = DHGE_prc_liberation_war_active }
+					NOT = { has_global_flag = DHGE_prc_peaceful_coalition_agreed }
+					NOT = { has_global_flag = DHGE_v500_ccw_failsafe_fired }
+					NOT = { has_global_flag = DHGE_v300_prc_founded }
+					NOT = { has_war_with = JAP }
+					NOT = { has_war_with = CHI }
+					country_exists = CHI
+					CHI = {
+						NOT = { has_war_with = JAP }
+						check_variable = { num_owned_states > 3 }
+					}
+					PRC = {
+						has_government = communist
+						check_variable = { num_owned_states > 0 }
+					}
+					OR = {
+						has_global_flag = Victory_Over_Japan_Day
+						NOT = { country_exists = JAP }
+						JAP = { has_capitulated = yes }
+						JAP = { is_subject_of = USA }
+						date > 1947.1.1
+					}
+				}
+				set_global_flag = DHGE_v500_ccw_failsafe_fired
+				set_global_flag = DHGE_prc_liberation_war_active
+				country_event = { id = DHGE_prc_cw.79 days = 2 }
+				log = "DHGE_PRC_CW_FAILSAFE trigger=1946_7_postwar_ccw date=[GetDateText]"
+			}
+
 			# 11. Mainland Victory -> Act IV Founding of New China
 			if = {
 				limit = {

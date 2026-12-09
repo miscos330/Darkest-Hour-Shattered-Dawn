@@ -1,0 +1,1004 @@
+scripted_gui = {
+	open_subject_manager_window = {
+		context_type = player_context
+
+		window_name = "open_subject_manager_window"
+		parent_window_token = politics_tab
+
+		visible = {
+			is_ai = no
+			is_subject = no
+		}
+
+		effects = {
+			open_button_click = {
+				if = {
+					limit = {
+						has_variable = dh_subject_manager_update_var
+					}
+					clear_variable = dh_subject_manager_update_var
+					clear_array = dh_subject_manager_actions_array
+					clear_variable = dh_subject_manager_pick_action_target_action_id
+					clear_array = dh_subject_manager_pick_action_target_array
+				}
+				else = {
+					set_variable = { dh_subject_manager_update_var = 1 }
+					if = {
+						limit = {
+							NOT = { has_variable = dh_subject_manager_selected_tab }
+						}
+						set_variable = { dh_subject_manager_selected_tab = 1 }
+					}
+					if = {
+						limit = {
+							has_variable = dh_subject_manager_selected_subject
+						}
+						subject_manager_populate_actions_array_for_selected_tab = yes
+					}
+					update_subject_manager_window = yes
+					clear_variable = show_economy_window
+				}
+			}
+		}
+
+		triggers = {
+			open_button_click_enabled = {
+				num_subjects > 0
+			}
+			button_icon_click_enabled = {
+				num_subjects > 0
+			}
+			dh_tutorial_button_glow_visible = {
+				has_country_flag = dh_tutorial_flag
+				check_expr = { value = show_dh_tutorial_window_politics_tab equals = 2 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_subject_manager_panel_window = {
+		context_type = player_context
+
+		window_name = "dh_subject_manager_panel_window"
+		parent_window_token = politics_tab
+
+		visible = {
+			is_ai = no
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_subject_manager_window = {
+		context_type = player_context
+
+		window_name = "dh_subject_manager_window"
+		parent_window_name = "dh_subject_manager_panel_window_instance"
+
+		dirty = dh_subject_manager_update_var
+
+		visible = {
+			has_variable = dh_subject_manager_update_var
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = dh_subject_manager_update_var
+				clear_array = dh_subject_manager_actions_array
+				clear_variable = dh_subject_manager_pick_action_target_action_id
+				clear_array = dh_subject_manager_pick_action_target_array
+			}
+			subject_entry_select_button_click = {
+				hidden_effect = {
+					ROOT = {
+						clear_variable = dh_subject_manager_pick_action_target_action_id
+						clear_array = dh_subject_manager_pick_action_target_array
+						if = {
+							limit = {
+								check_variable = { dh_subject_manager_selected_subject = PREV.id }
+							}
+							clear_variable = dh_subject_manager_selected_subject
+							clear_array = dh_subject_manager_actions_array
+						}
+						else = {
+							set_variable = { dh_subject_manager_selected_subject = PREV.id }
+						}
+						subject_manager_populate_actions_array_for_selected_tab = yes
+					}
+				}
+				if = {
+					limit = {
+						OR = {
+							AND = {
+								compare_autonomy_progress_ratio < 0.001
+								can_decrease_subject_autonomy_level = yes
+								if = {
+									limit = {
+										NOT = { compare_autonomy_state > AUTONOMY_Integrated_Puppet }
+									}
+									ROOT = { has_political_power > 300 }
+								}
+								else = {
+									ROOT = { has_political_power > 50 }
+								}
+							}
+							AND = {
+								compare_autonomy_progress_ratio > 0.999
+								can_increase_subject_autonomy_level = yes
+								if = {
+									limit = {
+										OR = {
+											NOT = { compare_autonomy_state < AUTONOMY_Satellite }
+											has_autonomy_state = AUTONOMY_Personal_Union
+										}
+									}
+									ROOT = { has_political_power > 300 }
+								}
+								else = {
+									ROOT = { has_political_power > 50 }
+								}
+							}
+						}
+					}
+					custom_effect_tooltip = DH_SUBJECT_MANAGER_SUBJECT_ENTRY_SELECT_BUTTON_TT_CAN_CHANGE_AUTONOMY_LEVEL
+				}
+			}
+			subject_entry_flag_click = {
+				capital_scope = {
+					ROOT = { goto_state = PREV }
+				}
+				ROOT = {
+					update_subject_manager_window = yes
+				}
+			}
+		}
+
+		triggers = {
+			subject_entry_autonomy_level_icon_glow_visible = {
+				OR = {
+					AND = {
+						compare_autonomy_progress_ratio < 0.001
+						can_decrease_subject_autonomy_level = yes
+						if = {
+							limit = {
+								NOT = { compare_autonomy_state > AUTONOMY_Integrated_Puppet }
+							}
+							ROOT = { has_political_power > 300 }
+						}
+						else = {
+							ROOT = { has_political_power > 50 }
+						}
+					}
+					AND = {
+						compare_autonomy_progress_ratio > 0.999
+						can_increase_subject_autonomy_level = yes
+						if = {
+							limit = {
+								OR = {
+									NOT = { compare_autonomy_state < AUTONOMY_Satellite }
+									has_autonomy_state = AUTONOMY_Personal_Union
+								}
+							}
+							ROOT = { has_political_power > 300 }
+						}
+						else = {
+							ROOT = { has_political_power > 50 }
+						}
+					}
+				}
+			}
+		}
+
+		properties = {
+			subject_entry_flag = {
+				image = "[This.GetFlag]"
+			}
+			subject_entry_select_button = {
+				image = "[This.GetSubjectManagerEntryButton]"
+			}
+			subject_entry_autonomy_level_icon = {
+				image = "[This.GetSubjectManagerAutonomyLevelIcon]"
+			}
+		}
+
+		dynamic_lists = {
+			dh_subject_manager_subjects_gridbox = {
+				array = subjects
+				entry_container = dh_subject_manager_subjects_entry
+				change_scope = yes
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_subject_manager_no_selected_subject_window = {
+		context_type = player_context
+
+		window_name = "dh_subject_manager_no_selected_subject_window"
+		parent_window_name = "dh_subject_manager_main_window"
+
+		dirty = dh_subject_manager_update_var
+
+		visible = {
+			NOT = { has_variable = dh_subject_manager_selected_subject }
+		}
+
+		effects = {
+			country_flag_click = {
+				capital_scope = {
+					ROOT = { goto_state = PREV }
+				}
+				update_subject_manager_window = yes
+			}
+			diplomacy_tab_button_click = {
+				set_variable = { dh_subject_manager_selected_tab = 1 }
+				subject_manager_populate_actions_array_for_selected_tab = yes
+			}
+			construction_tab_button_click = {
+				set_variable = { dh_subject_manager_selected_tab = 2 }
+				subject_manager_populate_actions_array_for_selected_tab = yes
+			}
+			production_tab_button_click = {
+				set_variable = { dh_subject_manager_selected_tab = 3 }
+				subject_manager_populate_actions_array_for_selected_tab = yes
+			}
+			strategy_tab_button_click = {
+				set_variable = { dh_subject_manager_selected_tab = 4 }
+				subject_manager_populate_actions_array_for_selected_tab = yes
+			}
+			# Actions:
+			action_entry_target_entry_flag_click = {
+				set_temp_variable = { action_id = v }
+				if = {
+					limit = {
+						subject_manager_action_uses_target = yes
+					}
+					meta_effect = {
+						text = {
+							set_temp_variable = { action_target = subject_manager_action_[ID]_target }
+						}
+						ID = "[?action_id]"
+					}
+					custom_effect_tooltip = DH_SUBJECT_MANAGER_ACTIVE_ACTION_TARGET_ENTRY_TARGET_TT
+				}
+				hidden_effect = {
+					ROOT = {
+						set_variable = { dh_subject_manager_selected_subject = PREV.id }
+						subject_manager_populate_actions_array_for_selected_tab = yes
+					}
+				}
+				update_subject_manager_window = yes
+			}
+		}
+
+		triggers = {
+			# fills the array read by the active actions gridbox and no_active_actions_info_text_visible
+			subject_manager_get_active_actions_visible = {
+				clear_temp_array = dh_subject_manager_active_actions_array_temp
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 1 }
+					}
+					all_of = {
+						array = global.dh_subject_manager_actions_diplomacy_array
+						value = value_temp
+						index = index_temp
+						set_temp_variable = { action_id = value_temp }
+						if = {
+							limit = {
+								any_subject_country = {
+									subject_manager_action_is_active = yes
+								}
+							}
+							add_to_temp_array = { dh_subject_manager_active_actions_array_temp = action_id }
+						}
+					}
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 2 }
+					}
+					all_of = {
+						array = global.dh_subject_manager_actions_construction_array
+						value = value_temp
+						index = index_temp
+						set_temp_variable = { action_id = value_temp }
+						if = {
+							limit = {
+								any_subject_country = {
+									subject_manager_action_is_active = yes
+								}
+							}
+							add_to_temp_array = { dh_subject_manager_active_actions_array_temp = action_id }
+						}
+					}
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 3 }
+					}
+					all_of = {
+						array = global.dh_subject_manager_actions_production_array
+						value = value_temp
+						index = index_temp
+						set_temp_variable = { action_id = value_temp }
+						if = {
+							limit = {
+								any_subject_country = {
+									subject_manager_action_is_active = yes
+								}
+							}
+							add_to_temp_array = { dh_subject_manager_active_actions_array_temp = action_id }
+						}
+					}
+				}
+				else_if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 4 }
+					}
+					all_of = {
+						array = global.dh_subject_manager_actions_strategy_array
+						value = value_temp
+						index = index_temp
+						set_temp_variable = { action_id = value_temp }
+						if = {
+							limit = {
+								any_subject_country = {
+									subject_manager_action_is_active = yes
+								}
+							}
+							add_to_temp_array = { dh_subject_manager_active_actions_array_temp = action_id }
+						}
+					}
+				}
+			}
+			diplomacy_tab_button_visible = {
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 1 }
+					}
+					set_temp_variable = { diplomacy_tab_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { diplomacy_tab_button_frame = 1 }
+				}
+			}
+			construction_tab_button_visible = {
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 2 }
+					}
+					set_temp_variable = { construction_tab_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { construction_tab_button_frame = 1 }
+				}
+			}
+			production_tab_button_visible = {
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 3 }
+					}
+					set_temp_variable = { production_tab_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { production_tab_button_frame = 1 }
+				}
+			}
+			strategy_tab_button_visible = {
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 4 }
+					}
+					set_temp_variable = { strategy_tab_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { strategy_tab_button_frame = 1 }
+				}
+			}
+			no_active_actions_info_text_visible = {
+				check_expr = { value = dh_subject_manager_active_actions_array_temp^num less_than = 1 }
+			}
+			# Actions:
+			action_entry_bg_visible = {
+				clear_temp_array = dh_subject_manager_active_actions_targets_array_temp
+				set_temp_variable = { action_id = v }
+				all_subject_countries = {
+					if = {
+						limit = {
+							subject_manager_action_is_active = yes
+						}
+						add_to_temp_array = { dh_subject_manager_active_actions_targets_array_temp = THIS.id }
+					}
+				}
+			}
+		}
+
+		properties = {
+			diplomacy_tab_button = {
+				frame = diplomacy_tab_button_frame
+			}
+			construction_tab_button = {
+				frame = construction_tab_button_frame
+			}
+			production_tab_button = {
+				frame = production_tab_button_frame
+			}
+			strategy_tab_button = {
+				frame = strategy_tab_button_frame
+			}
+			country_flag = {
+				image = "[This.GetFlag]"
+			}
+			action_entry_target_entry_flag = {
+				image = "[This.GetFlag]"
+			}
+			action_entry_icon = {
+				image = "[This.GetSubjectManagerActionIcon]"
+			}
+		}
+
+		dynamic_lists = {
+			dh_subject_manager_active_actions_gridbox = {
+				array = dh_subject_manager_active_actions_array_temp
+				entry_container = dh_subject_manager_active_actions_entry
+			}
+			dh_subject_manager_active_actions_targets_gridbox = {
+				array = dh_subject_manager_active_actions_targets_array_temp
+				entry_container = dh_subject_manager_active_actions_targets_entry
+				value = target_value
+				index = target_index
+				change_scope = yes
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_subject_manager_selected_subject_window = {
+		context_type = player_context
+
+		window_name = "dh_subject_manager_selected_subject_window"
+		parent_window_name = "dh_subject_manager_main_window"
+
+		dirty = dh_subject_manager_update_var
+
+		visible = {
+			has_variable = dh_subject_manager_selected_subject
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = dh_subject_manager_selected_subject
+				clear_array = dh_subject_manager_actions_array
+				clear_variable = dh_subject_manager_pick_action_target_action_id
+				clear_array = dh_subject_manager_pick_action_target_array
+				update_subject_manager_window = yes
+			}
+			country_flag_click = {
+				var:dh_subject_manager_selected_subject = {
+					capital_scope = {
+						ROOT = { goto_state = PREV }
+					}
+				}
+				update_subject_manager_window = yes
+			}
+			decrease_autonomy_level_button_click = {
+				if = {
+					limit = {
+						var:dh_subject_manager_selected_subject = {
+							NOT = { compare_autonomy_state > AUTONOMY_Integrated_Puppet }
+						}
+					}
+					add_political_power = -300
+				}
+				else = {
+					add_political_power = -50
+				}
+				set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+				decrease_subject_autonomy_level_effect = yes
+				hidden_effect = {
+					var:dh_subject_manager_selected_subject = {
+						if = {
+							limit = {
+								exists = yes
+							}
+							add_autonomy_score = {
+								value = 375
+								localization = AUTONOMY_COUNTRY_EFFECT
+							}
+						}
+					}
+				}
+				update_subject_manager_window = yes
+			}
+			increase_autonomy_level_button_click = {
+				var:dh_subject_manager_selected_subject = {
+					if = {
+						limit = {
+							OR = {
+								NOT = { compare_autonomy_state < AUTONOMY_Satellite }
+								has_autonomy_state = AUTONOMY_Personal_Union
+							}
+						}
+						add_political_power = -300
+					}
+					else = {
+						add_political_power = -50
+					}
+				}
+				set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+				increase_subject_autonomy_level_effect = yes
+				hidden_effect = {
+					var:dh_subject_manager_selected_subject = {
+						if = {
+							limit = {
+								exists = yes
+							}
+							add_autonomy_score = {
+								value = -375
+								localization = AUTONOMY_COUNTRY_EFFECT
+							}
+						}
+					}
+				}
+				update_subject_manager_window = yes
+			}
+			diplomacy_tab_button_click = {
+				set_variable = { dh_subject_manager_selected_tab = 1 }
+				subject_manager_populate_actions_array_for_selected_tab = yes
+			}
+			construction_tab_button_click = {
+				set_variable = { dh_subject_manager_selected_tab = 2 }
+				subject_manager_populate_actions_array_for_selected_tab = yes
+			}
+			production_tab_button_click = {
+				set_variable = { dh_subject_manager_selected_tab = 3 }
+				subject_manager_populate_actions_array_for_selected_tab = yes
+			}
+			strategy_tab_button_click = {
+				set_variable = { dh_subject_manager_selected_tab = 4 }
+				subject_manager_populate_actions_array_for_selected_tab = yes
+			}
+			# Actions:
+			action_entry_button_click = {
+				set_temp_variable = { action_id = v }
+				set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+				if = {
+					limit = {
+						subject_manager_action_uses_toggle = yes
+						var:subject_country = {
+							subject_manager_action_is_active = yes
+						}
+					}
+					hidden_effect = {
+						subject_manager_disable_action = yes
+					}
+					custom_effect_tooltip = DH_SUBJECT_MANAGER_ACTION_DISABLE_TOGGLE_EFFECT_TT
+					effect_tooltip = {
+						subject_manager_enable_action = yes
+					}
+				}
+				else = {
+					if = {
+						limit = {
+							subject_manager_action_uses_toggle = yes
+						}
+						custom_effect_tooltip = DH_SUBJECT_MANAGER_ACTION_ENABLE_TOGGLE_EFFECT_TT
+					}
+					subject_manager_enable_action = yes
+				}
+				if = {
+					limit = {
+						var:subject_country = {
+							subject_manager_action_is_active = yes
+						}
+					}
+					custom_effect_tooltip = DH_SUBJECT_MANAGER_ACTION_IS_ACTIVE_TT
+				}
+			}
+			action_entry_pick_target_button_click = {
+				set_temp_variable = { action_id = v }
+				set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+				if = {
+					limit = {
+						var:subject_country = {
+							subject_manager_action_has_target_selected = yes
+						}
+					}
+					custom_effect_tooltip = DH_SUBJECT_MANAGER_ACTION_PICK_TARGET_BUTTON_TT_TARGET_PICKED
+				}
+				else = {
+					custom_effect_tooltip = DH_SUBJECT_MANAGER_ACTION_PICK_TARGET_BUTTON_TT_NO_TARGET_PICKED
+				}
+				if = {
+					limit = {
+						var:subject_country = {
+							subject_manager_action_is_not_active = yes
+						}
+					}
+					subject_manager_open_pick_action_target_window_effect = yes
+				}
+			}
+			action_entry_pick_target_button_right_click = {
+				set_temp_variable = { action_id = v }
+				set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+				if = {
+					limit = {
+						var:subject_country = {
+							subject_manager_action_is_active = yes
+						}
+					}
+					custom_effect_tooltip = DH_SUBJECT_MANAGER_ACTION_PICK_TARGET_BUTTON_TT_DELAYED_ACTIVE
+				}
+				else = {
+					custom_effect_tooltip = DH_SUBJECT_MANAGER_ACTION_PICK_TARGET_BUTTON_TT_DELAYED_PICK_TARGET
+					clear_variable = dh_subject_manager_pick_action_target_action_id
+					clear_array = dh_subject_manager_pick_action_target_array
+					var:subject_country = {
+						meta_effect = {
+							text = {
+								clear_variable = subject_manager_action_[ID]_target
+							}
+							ID = "[?action_id]"
+						}
+					}
+					update_subject_manager_window = yes
+				}
+			}
+		}
+
+		triggers = {
+			decrease_autonomy_level_button_glow_visible = {
+				if = {
+					limit = {
+						var:dh_subject_manager_selected_subject = {
+							NOT = { compare_autonomy_state > AUTONOMY_Integrated_Puppet }
+						}
+					}
+					has_political_power > 300
+				}
+				else = {
+					has_political_power > 50
+				}
+				var:dh_subject_manager_selected_subject = {
+					compare_autonomy_progress_ratio < 0.001
+				}
+				var:dh_subject_manager_selected_subject = {
+					can_decrease_subject_autonomy_level = yes
+				}
+			}
+			decrease_autonomy_level_button_click_enabled = {
+				if = {
+					limit = {
+						var:dh_subject_manager_selected_subject = {
+							NOT = { compare_autonomy_state > AUTONOMY_Integrated_Puppet }
+						}
+					}
+					has_political_power > 300
+				}
+				else = {
+					has_political_power > 50
+				}
+				var:dh_subject_manager_selected_subject = {
+					compare_autonomy_progress_ratio < 0.001
+				}
+				var:dh_subject_manager_selected_subject = {
+					can_decrease_subject_autonomy_level = yes
+				}
+			}
+			increase_autonomy_level_button_glow_visible = {
+				var:dh_subject_manager_selected_subject = {
+					if = {
+						limit = {
+							OR = {
+								NOT = { compare_autonomy_state < AUTONOMY_Satellite }
+								has_autonomy_state = AUTONOMY_Personal_Union
+							}
+						}
+						has_political_power > 300
+					}
+					else = {
+						has_political_power > 50
+					}
+				}
+				var:dh_subject_manager_selected_subject = {
+					compare_autonomy_progress_ratio > 0.999
+				}
+				var:dh_subject_manager_selected_subject = {
+					can_increase_subject_autonomy_level = yes
+				}
+			}
+			increase_autonomy_level_button_click_enabled = {
+				var:dh_subject_manager_selected_subject = {
+					if = {
+						limit = {
+							OR = {
+								NOT = { compare_autonomy_state < AUTONOMY_Satellite }
+								has_autonomy_state = AUTONOMY_Personal_Union
+							}
+						}
+						has_political_power > 300
+					}
+					else = {
+						has_political_power > 50
+					}
+				}
+				var:dh_subject_manager_selected_subject = {
+					compare_autonomy_progress_ratio > 0.999
+				}
+				var:dh_subject_manager_selected_subject = {
+					can_increase_subject_autonomy_level = yes
+				}
+			}
+			diplomacy_tab_button_visible = {
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 1 }
+					}
+					set_temp_variable = { diplomacy_tab_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { diplomacy_tab_button_frame = 1 }
+				}
+			}
+			construction_tab_button_visible = {
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 2 }
+					}
+					set_temp_variable = { construction_tab_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { construction_tab_button_frame = 1 }
+				}
+			}
+			production_tab_button_visible = {
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 3 }
+					}
+					set_temp_variable = { production_tab_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { production_tab_button_frame = 1 }
+				}
+			}
+			strategy_tab_button_visible = {
+				if = {
+					limit = {
+						check_expr = { value = dh_subject_manager_selected_tab equals = 4 }
+					}
+					set_temp_variable = { strategy_tab_button_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { strategy_tab_button_frame = 1 }
+				}
+			}
+			autonomy_progressbar_icon_visible = {
+				var:dh_subject_manager_selected_subject = {
+					set_temp_variable = {
+						autonomy_progressbar_icon_frame = {
+							value = autonomy_ratio
+							multiply = 100
+							round = yes
+						}
+					}
+					set_temp_variable = {
+						selected_subject_autonomy_level_progress = {
+							value = autonomy_ratio
+							multiply = 1000
+						}
+					}
+				}
+			}
+			# Actions:
+			action_entry_bg_click_enabled = {
+				set_temp_variable = { action_id = v }
+				set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+				OR = {
+					can_enable_subject_manager_action = yes
+					var:dh_subject_manager_selected_subject = {
+						subject_manager_action_is_active = yes
+					}
+				}
+			}
+			action_entry_active_bg_visible = {
+				set_temp_variable = { action_id = v }
+				var:dh_subject_manager_selected_subject = {
+					subject_manager_action_is_active = yes
+				}
+			}
+			action_entry_active_progress_icon_visible = {
+				set_temp_variable = { action_id = v }
+				var:dh_subject_manager_selected_subject = {
+					subject_manager_action_is_active = yes
+				}
+			}
+			action_entry_button_visible = {
+				set_temp_variable = { action_id = v }
+				set_temp_variable = { action_entry_button_frame = 1 }
+				if = {
+					limit = {
+						subject_manager_action_uses_toggle = yes
+						var:dh_subject_manager_selected_subject = {
+							subject_manager_action_is_active = yes
+						}
+					}
+					set_temp_variable = { action_entry_button_frame = 2 }
+				}
+			}
+			action_entry_button_click_enabled = {
+				set_temp_variable = { action_id = v }
+				set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+				can_enable_subject_manager_action = yes
+			}
+			action_entry_pick_target_button_visible = {
+				set_temp_variable = { action_id = v }
+				subject_manager_action_uses_target = yes
+				if = {
+					limit = {
+						var:dh_subject_manager_selected_subject = {
+							subject_manager_action_has_target_selected = yes
+						}
+					}
+					var:dh_subject_manager_selected_subject = {
+						meta_trigger = {
+							text = {
+								set_temp_variable = { action_target = subject_manager_action_[ID]_target }
+							}
+							ID = "[?action_id]"
+						}
+					}
+				}
+				else = {
+					set_temp_variable = { action_target = dh_subject_manager_selected_subject }
+				}
+			}
+			action_entry_pick_target_button_frame_visible = {
+				set_temp_variable = { action_id = v }
+				subject_manager_action_uses_target = yes
+			}
+		}
+
+		properties = {
+			diplomacy_tab_button = {
+				frame = diplomacy_tab_button_frame
+			}
+			construction_tab_button = {
+				frame = construction_tab_button_frame
+			}
+			production_tab_button = {
+				frame = production_tab_button_frame
+			}
+			strategy_tab_button = {
+				frame = strategy_tab_button_frame
+			}
+			country_flag = {
+				image = "[?dh_subject_manager_selected_subject.GetFlag]"
+			}
+			autonomy_progressbar_icon = {
+				frame = autonomy_progressbar_icon_frame
+			}
+			decreased_autonomy_level_icon = {
+				image = "[This.GetSubjectManagerPreviousAutonomyLevelIcon]"
+			}
+			increased_autonomy_level_icon = {
+				image = "[This.GetSubjectManagerNextAutonomyLevelIcon]"
+			}
+			action_entry_button = {
+				frame = action_entry_button_frame
+			}
+			action_entry_icon = {
+				image = "[This.GetSubjectManagerActionIcon]"
+			}
+			action_entry_pick_target_button = {
+				image = "[?action_target.GetFlag]"
+			}
+		}
+
+		dynamic_lists = {
+			dh_subject_manager_actions_gridbox = {
+				array = dh_subject_manager_actions_array
+				entry_container = "[This.GetSubjectManagerActionEntryContainer]"
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+
+	dh_subject_manager_pick_action_target_window = {
+		context_type = player_context
+
+		window_name = "dh_subject_manager_pick_action_target_window"
+		parent_window_token = politics_tab
+
+		dirty = dh_subject_manager_update_var
+
+		visible = {
+			is_ai = no
+			has_variable = dh_subject_manager_pick_action_target_action_id
+			set_temp_variable = { action_id = dh_subject_manager_pick_action_target_action_id }
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = dh_subject_manager_pick_action_target_action_id
+				clear_array = dh_subject_manager_pick_action_target_array
+				update_subject_manager_window = yes
+			}
+			# Possible Targets:
+			possible_target_entry_button_click = {
+				ROOT = {
+					set_temp_variable = { action_id = dh_subject_manager_pick_action_target_action_id }
+					set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+				}
+				var:subject_country = {
+					meta_effect = {
+						text = {
+							set_variable = { subject_manager_action_[ID]_target = PREV.id }
+						}
+						ID = "[?action_id]"
+					}
+				}
+				ROOT = {
+					clear_variable = dh_subject_manager_pick_action_target_action_id
+					clear_array = dh_subject_manager_pick_action_target_array
+					update_subject_manager_window = yes
+				}
+			}
+		}
+
+		triggers = {
+			no_possible_targets_info_text_visible = {
+				check_expr = { value = dh_subject_manager_pick_action_target_array^num less_than = 1 }
+			}
+			# Possible Targets:
+			possible_target_entry_button_click_enabled = {
+				hidden_trigger = {
+					ROOT = {
+						set_temp_variable = { action_id = dh_subject_manager_pick_action_target_action_id }
+						set_temp_variable = { subject_country = dh_subject_manager_selected_subject }
+					}
+				}
+				if = {
+					limit = {
+						var:subject_country = {
+							subject_manager_action_is_active = yes
+						}
+					}
+					var:subject_country = {
+						subject_manager_action_is_not_active = yes
+					}
+				}
+				else = {
+					subject_manager_action_can_pick_possible_target = yes
+				}
+			}
+		}
+
+		dynamic_lists = {
+			dh_subject_manager_pick_action_target_possible_targets_gridbox = {
+				array = dh_subject_manager_pick_action_target_array
+				entry_container = dh_subject_manager_pick_action_target_possible_targets_entry
+				change_scope = yes
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+}

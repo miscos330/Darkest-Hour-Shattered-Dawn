@@ -1,0 +1,1922 @@
+#https://hoi4.paradoxwikis.com/AI_modding#AI_strategies
+#######################################################
+# Darkest Hour - Ground Production
+#######################################################
+# Documentation
+#######################################################
+# Strategy Entries
+#> Role (role_ratio)
+#  - This refers to division roles (infantry, armour, cavalry, etc.) as defined in the army templates
+#  - The value is treated as a percentage of the army's total divisions for that role
+#  - In practice: if the AI's target is 200 divisions and you set role_ratio infantry = 30, the AI will plan to field about 60 infantry divisions (30% of 200)
+#> Unit (unit_ratio)
+#  - This refers to specific unit types (more granular than roles) - the value is also a percentage of the entire army for that unit type
+#  - In practice: setting unit_ratio cas = 10 would mean 10% of the divisions should include the Close Air Support (CAS) unit type
+#
+# Time Logic
+#> Early = 1933-1935 (3 years)
+#> Mid   = 1936-1939 (4 years)
+#> Late  = 1940-1943 (4 years) - Can be End as well
+#> End   = 1944-
+# or..
+#> 1st half = 1933-1938 (6 years)
+#> 2nd half = 1939-1945 (7 years)
+#######################################################
+# AI Strategies
+#######################################################
+# Generic Exceptions and Flags
+DEFAULT_No_Cavalry = {
+	allowed = {
+		NOT = {
+			tag = SOV
+			tag = ENG
+			tag = JAP
+			tag = ITA
+			tag = POL
+			tag = CHI
+		}
+	}
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = unit_ratio id = cavalry value = -200 }
+	ai_strategy = { type = template_prio id = cavalry value = -200 }
+}
+DEFAULT_Produce_Trucks = {
+	allowed = {
+		has_unique_AI_strategies = yes
+	}
+	enable = {
+		set_temp_variable = {
+			trucks_needed = {
+				value = num_of_supply_nodes@THIS
+				add = 4
+				multiply = 250
+			}
+		}
+		has_equipment = { Motorized_equipment < trucks_needed }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Motorized_equipment value = 25 }
+	ai_strategy = { type = min_wanted_supply_trucks value = 7000 }
+}
+DEFAULT_Enough_Trucks = {
+	allowed = {
+		has_unique_AI_strategies = yes
+	}
+	enable = {
+		set_temp_variable = {
+			trucks_needed = {
+				value = num_of_supply_nodes@THIS
+				add = 4
+				multiply = 250
+			}
+		}
+		has_equipment = { Motorized_equipment > trucks_needed }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Motorized_equipment value = -50 }
+	ai_strategy = { type = min_wanted_supply_trucks value = -7000 }
+}
+DEFAULT_Produce_Trains = {
+	allowed = {
+		has_unique_AI_strategies = yes
+	}
+	enable = {
+		set_temp_variable = {
+			trains_needed = {
+				value = num_of_supply_nodes
+				add = 4
+				multiply = 4
+			}
+		}
+		has_equipment = { train_equipment < trains_needed }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = train_equipment value = 30 }
+	ai_strategy = { type = min_wanted_supply_trains value = 300 }
+}
+DEFAULT_Enough_Trains = {
+	allowed = {
+		has_unique_AI_strategies = yes
+	}
+	enable = {
+		set_temp_variable = {
+			trains_needed = {
+				value = num_of_supply_nodes
+				add = 4
+				multiply = 4
+			}
+		}
+		has_equipment = { train_equipment > trains_needed }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = train_equipment value = -100 }
+	ai_strategy = { type = min_wanted_supply_trains value = -300 }
+}
+DEFAULT_Super_Heavy_Regulation = {
+	enable = {
+		always = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = super_heavy_armor_equipment value = -100 }
+}
+DEFAULT_Prioritize_Medium_Over_Light = {
+	allowed = {
+		always = yes
+	}
+	enable = {
+		check_expr = { value = production_weight_light_armor_equipment greater_than = 0 }
+		check_expr = { value = production_weight_medium_armor_equipment greater_than = 0 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = -20 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+}
+DEFAULT_Prioritize_Medium_Over_Heavy = {
+	allowed = {
+		always = yes
+	}
+	enable = {
+		check_expr = { value = production_weight_heavy_armor_equipment greater_than = 0 }
+		check_expr = { value = production_weight_medium_armor_equipment greater_than = 0 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = -20 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+}
+# Build Army (v5.0.0: replaced 2x meta_trigger with static tiered army targets — 0 CTD risk)
+BUILD_ARMY_Infantry = {
+	allowed = {
+		has_manpower_goals = yes
+	}
+	enable = {
+		is_ai = yes
+		date < 1945.1.1
+		has_equipment = { infantry_equipment > 1000 }
+		OR = {
+			AND = { date < 1938.1.1 num_of_military_factories < 45 has_army_manpower = { size < 450000 } }
+			AND = { date < 1938.1.1 num_of_military_factories > 44 has_army_manpower = { size < 850000 } }
+			AND = { date > 1937.12.31 has_war = no has_army_manpower = { size < 1100000 } }
+			AND = { date > 1937.12.31 has_war = yes has_army_manpower = { size < 2200000 } }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_army
+		id = infantry
+		value = 500
+	}
+	ai_strategy = {
+		type = force_build_armies
+		value = 500
+	}
+}
+BUILD_ARMY_Infantry_Generic_Peace = {
+	allowed = {
+		NOT = {
+			has_manpower_goals = yes
+		}
+		should_train_divisions = yes
+	}
+	enable = {
+		date < 1945.1.1
+		has_war = no
+		manpower_per_military_factory > 5000
+		if = {
+			limit = {
+				has_government = democratic
+			}
+			has_equipment = { infantry_equipment > 20000 }
+		}
+		else = {
+			has_equipment = { infantry_equipment > 5000 }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_army
+		id = infantry
+		value = 50
+	}
+}
+BUILD_ARMY_Infantry_Generic_War = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+		}
+	}
+	enable = {
+		date < 1945.1.1
+		has_war = yes
+		manpower_per_military_factory > 2000
+		has_equipment = { infantry_equipment > 10000 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_army
+		id = infantry
+		value = 50
+	}
+}
+BUILD_ARMY_Armor = {
+	allowed = {
+		has_unique_AI_strategies = yes
+	}
+	enable = {
+		date < 1945.1.1
+		manpower_per_military_factory > 3000
+		has_equipment = { infantry_equipment > 1000 }
+		OR = {
+			has_equipment = { light_armor_equipment > 400 }
+			has_equipment = { medium_armor_equipment > 400 }
+			has_equipment = { heavy_armor_equipment > 400 }
+		}
+		OR = {
+			AND = { num_divisions < 80 has_army_size = { size < 8 type = armor } }
+			AND = { num_divisions > 79 num_divisions < 160 has_army_size = { size < 16 type = armor } }
+			AND = { num_divisions > 159 has_army_size = { size < 28 type = armor } }
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = build_army
+		id = armor
+		value = 300
+	}
+	ai_strategy = {
+		type = force_build_armies
+		value = 200
+	}
+}
+BUILD_ARMY_Post_WW2_Demilitarisation = {
+	enable = {
+		has_global_flag = Victory_In_Europe_Day
+		NOT = { surrender_progress > 0 }
+		if = {
+			limit = {
+				strength_ratio = { tag = JAP ratio < 1.0 }
+				has_war_with = JAP
+				OR = {
+					original_tag = SOV
+					original_tag = USA
+				}
+			}
+			has_global_flag = Victory_Over_Japan_Day
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = {
+		type = force_build_armies
+		value = -10000
+	}
+	ai_strategy = {
+		type = build_army
+		id = armor
+		value = -1000
+	}
+	ai_strategy = {
+		type = build_army
+		id = infantry
+		value = -1000
+	}
+}
+# Equipment Production for Reinforcements
+# Infantry Equipment
+EQUIPMENT_PRODUCTION_Infantry_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_infantry_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Infantry_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_infantry_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 5 }
+}
+EQUIPMENT_PRODUCTION_Infantry_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_infantry_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 6 }
+}
+EQUIPMENT_PRODUCTION_Infantry_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_infantry_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 7 }
+}
+EQUIPMENT_PRODUCTION_Infantry_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_infantry_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 8 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+EQUIPMENT_PRODUCTION_REDUCTION_Infantry_Equipment = {
+	enable = {
+		NOT = { check_expr = { value = num_target_equipment_in_armies_k@infantry_equipment greater_than = 0 } }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = -50 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = -30 }
+}
+# Heavy Weapons
+EQUIPMENT_PRODUCTION_Heavy_Weapons_1 = {
+	enable = { check_expr = { value = production_weight_Heavy_Weapons_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Heavy_Weapons_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Heavy_Weapons_equipment value = 1 }
+}
+EQUIPMENT_PRODUCTION_Heavy_Weapons_2 = {
+	enable = { check_expr = { value = production_weight_Heavy_Weapons_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Heavy_Weapons_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Heavy_Weapons_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Heavy_Weapons_3 = {
+	enable = { check_expr = { value = production_weight_Heavy_Weapons_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Heavy_Weapons_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Heavy_Weapons_equipment value = 3 }
+}
+EQUIPMENT_PRODUCTION_Heavy_Weapons_4 = {
+	enable = { check_expr = { value = production_weight_Heavy_Weapons_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Heavy_Weapons_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Heavy_Weapons_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Heavy_Weapons_5 = {
+	enable = { check_expr = { value = production_weight_Heavy_Weapons_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Heavy_Weapons_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Heavy_Weapons_equipment value = 5 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+# Support Equipment
+EQUIPMENT_PRODUCTION_Support_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_support_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+}
+EQUIPMENT_PRODUCTION_Support_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_support_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Support_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_support_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 3 }
+}
+EQUIPMENT_PRODUCTION_Support_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_support_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Support_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_support_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 5 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+# Field hospitals and signal companies in the premade AI templates
+EQUIPMENT_PRODUCTION_Support_Equipment_Premade_Templates = {
+	enable = { has_country_flag = AI_Using_Premade_Templates }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 2 }
+}
+# Motorized Equipment
+EQUIPMENT_PRODUCTION_Motorized_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_Motorized_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Motorized_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Motorized_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_Motorized_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Motorized_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 3 }
+}
+EQUIPMENT_PRODUCTION_Motorized_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_Motorized_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Motorized_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Motorized_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_Motorized_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Motorized_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 5 }
+}
+EQUIPMENT_PRODUCTION_Motorized_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_Motorized_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = Motorized_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 6 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+# Artillery Equipment
+EQUIPMENT_PRODUCTION_Artillery_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_artillery_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = artillery_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = artillery_equipment value = 1 }
+}
+EQUIPMENT_PRODUCTION_Artillery_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_artillery_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = artillery_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = artillery_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Artillery_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_artillery_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = artillery_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = artillery_equipment value = 3 }
+}
+EQUIPMENT_PRODUCTION_Artillery_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_artillery_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = artillery_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = artillery_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Artillery_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_artillery_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = artillery_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = artillery_equipment value = 5 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+# Anti-Tank Equipment
+EQUIPMENT_PRODUCTION_Anti_Tank_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_anti_tank_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_tank_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_tank_equipment value = 1 }
+}
+EQUIPMENT_PRODUCTION_Anti_Tank_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_anti_tank_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_tank_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_tank_equipment value = 1 }
+}
+EQUIPMENT_PRODUCTION_Anti_Tank_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_anti_tank_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_tank_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_tank_equipment value = 1 }
+}
+EQUIPMENT_PRODUCTION_Anti_Tank_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_anti_tank_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_tank_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_tank_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Anti_Tank_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_anti_tank_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_tank_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_tank_equipment value = 2 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+# Anti-Air Equipment
+EQUIPMENT_PRODUCTION_Anti_Air_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_anti_air_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_air_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_air_equipment value = 1 }
+}
+EQUIPMENT_PRODUCTION_Anti_Air_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_anti_air_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_air_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_air_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Anti_Air_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_anti_air_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_air_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_air_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Anti_Air_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_anti_air_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_air_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_air_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Anti_Air_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_anti_air_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = anti_air_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = anti_air_equipment value = 3 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+#######################################################
+# NOTE: Tank Production & AI Division Templates
+# 
+# The AI currently only produces Medium Tanks. This is because we use fixed
+# division templates for the AI, as the dynamic AI template system proved
+# unreliable.
+# 
+# TODO: Revisit/fix AI template (logic) in the future to restore historical
+# tank production (light/heavy variants) and improve game balance.
+#######################################################
+# Light Armor Equipment
+EQUIPMENT_PRODUCTION_Light_Armor_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_light_armor_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = light_armor_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Light_Armor_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_light_armor_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = light_armor_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Light_Armor_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_light_armor_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = light_armor_equipment value = 6 }
+}
+EQUIPMENT_PRODUCTION_Light_Armor_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_light_armor_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = light_armor_equipment value = 8 }
+}
+EQUIPMENT_PRODUCTION_Light_Armor_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_light_armor_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = light_armor_equipment value = 10 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 20 }
+}
+# Medium Armor Equipment
+EQUIPMENT_PRODUCTION_Medium_Armor_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_medium_armor_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Medium_Armor_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_medium_armor_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Medium_Armor_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_medium_armor_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 6 }
+}
+EQUIPMENT_PRODUCTION_Medium_Armor_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_medium_armor_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 8 }
+}
+EQUIPMENT_PRODUCTION_Medium_Armor_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_medium_armor_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 10 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+# Heavy Armor Equipment
+EQUIPMENT_PRODUCTION_Heavy_Armor_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_heavy_armor_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Heavy_Armor_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_heavy_armor_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Heavy_Armor_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_heavy_armor_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 6 }
+}
+EQUIPMENT_PRODUCTION_Heavy_Armor_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_heavy_armor_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 8 }
+}
+EQUIPMENT_PRODUCTION_Heavy_Armor_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_heavy_armor_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 10 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 20 }
+}
+# Medium Tank Destroyer Equipment
+EQUIPMENT_PRODUCTION_Medium_Tank_Destroyer_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_medium_tank_destroyer_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_destroyer_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_destroyer_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Medium_Tank_Destroyer_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_medium_tank_destroyer_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_destroyer_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_destroyer_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Medium_Tank_Destroyer_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_medium_tank_destroyer_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_destroyer_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_destroyer_equipment value = 6 }
+}
+EQUIPMENT_PRODUCTION_Medium_Tank_Destroyer_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_medium_tank_destroyer_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_destroyer_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_destroyer_equipment value = 8 }
+}
+EQUIPMENT_PRODUCTION_Medium_Tank_Destroyer_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_medium_tank_destroyer_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_destroyer_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_destroyer_equipment value = 10 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+# Medium Tank Artillery Equipment
+EQUIPMENT_PRODUCTION_Medium_Tank_Artillery_Equipment_1 = {
+	enable = { check_expr = { value = production_weight_medium_tank_artillery_equipment equals = 1 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_artillery_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_artillery_equipment value = 2 }
+}
+EQUIPMENT_PRODUCTION_Medium_Tank_Artillery_Equipment_2 = {
+	enable = { check_expr = { value = production_weight_medium_tank_artillery_equipment equals = 2 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_artillery_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_artillery_equipment value = 4 }
+}
+EQUIPMENT_PRODUCTION_Medium_Tank_Artillery_Equipment_3 = {
+	enable = { check_expr = { value = production_weight_medium_tank_artillery_equipment equals = 3 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_artillery_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_artillery_equipment value = 6 }
+}
+EQUIPMENT_PRODUCTION_Medium_Tank_Artillery_Equipment_4 = {
+	enable = { check_expr = { value = production_weight_medium_tank_artillery_equipment equals = 4 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_artillery_equipment value = 20 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_artillery_equipment value = 8 }
+}
+EQUIPMENT_PRODUCTION_Medium_Tank_Artillery_Equipment_5 = {
+	enable = { check_expr = { value = production_weight_medium_tank_artillery_equipment equals = 5 } }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_artillery_equipment value = 25 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_tank_artillery_equipment value = 10 }
+	ai_strategy = { type = added_military_to_civilian_factory_ratio value = 30 }
+}
+#######################################################
+# Germany GER
+#######################################################
+GER_Role_Ratios_Early = {
+	allowed = { original_tag = GER }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 58 }
+	ai_strategy = { type = role_ratio id = garrison value = 4 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = marines value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 10 }
+	ai_strategy = { type = role_ratio id = armor value = 6 }
+}
+GER_Role_Ratios_Mid = {
+	allowed = { original_tag = GER }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 56 }
+	ai_strategy = { type = role_ratio id = garrison value = 4 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = marines value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 5 }
+	ai_strategy = { type = role_ratio id = armor value = 4 }
+}
+GER_Role_Ratios_Late = {
+	allowed = { original_tag = GER }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 56 }
+	ai_strategy = { type = role_ratio id = garrison value = 4 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = marines value = 1 }
+	ai_strategy = { type = role_ratio id = mechanized value = 5 }
+	ai_strategy = { type = role_ratio id = armor value = 3 }
+}
+GER_Role_Ratios_End = {
+	allowed = { original_tag = GER }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 61 }
+	ai_strategy = { type = role_ratio id = garrison value = 2 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = mechanized value = 6 }
+	ai_strategy = { type = role_ratio id = armor value = 3 }
+}
+GER_Equipment_Production_Early = {
+	allowed = { original_tag = GER }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 38 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 10 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 25 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 10 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 13 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 15 }
+	# ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 30 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 4 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+GER_Equipment_Production_Mid = {
+	allowed = { original_tag = GER }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = equipment_production_factor id = infantry value = 38 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 10 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 23 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 10 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 13 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 20 }
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_variant_production_factor id = Motorized_equipment value = 20 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 30 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_artillery_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_destroyer_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 4 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+GER_Equipment_Production_Late = {
+	allowed = { original_tag = GER }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 37 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 10 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 18 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 15 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 14 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 30 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 30 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = Heavy_Weapons_equipment value = 20 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_artillery_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_destroyer_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 8 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 7 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 6 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+GER_Equipment_Production_End = {
+	allowed = { original_tag = GER }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 37 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 10 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 15 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 16 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 16 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 40 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 30 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_artillery_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_tank_destroyer_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 9 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 7 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 5 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+#######################################################
+# Italy ITA
+#######################################################
+ITA_Role_Ratios_Early = {
+	allowed = { original_tag = ITA }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 56 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 2 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = armor value = 13 }
+}
+ITA_Role_Ratios_Mid = {
+	allowed = { original_tag = ITA }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 61 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = armor value = 10 }
+}
+ITA_Role_Ratios_Late = {
+	allowed = { original_tag = ITA }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 55 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = mechanized value = 8 }
+	ai_strategy = { type = role_ratio id = armor value = 10 }
+}
+ITA_Role_Ratios_End = {
+	allowed = { original_tag = ITA }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 61 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = mechanized value = 7 }
+	ai_strategy = { type = role_ratio id = armor value = 10 }
+}
+ITA_Equipment_Production = {
+	allowed = { original_tag = ITA }
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 100 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 30 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 30 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 20 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 10 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 5 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+	# ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 5 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 0 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 5 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 1 }
+}
+#######################################################
+# Japan JAP
+#######################################################
+JAP_Role_Ratios_Early = {
+	allowed = { original_tag = JAP }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 66 }
+	ai_strategy = { type = role_ratio id = garrison value = 2 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 5 }
+	ai_strategy = { type = role_ratio id = armor value = 5 }
+}
+JAP_Role_Ratios_Mid = {
+	allowed = { original_tag = JAP }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 61 }
+	ai_strategy = { type = role_ratio id = garrison value = 2 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 5 }
+	ai_strategy = { type = role_ratio id = armor value = 9 }
+}
+JAP_Role_Ratios_Late = {
+	allowed = { original_tag = JAP }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 57 }
+	ai_strategy = { type = role_ratio id = garrison value = 2 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 5 }
+	ai_strategy = { type = role_ratio id = armor value = 7 }
+}
+JAP_Role_Ratios_End = {
+	allowed = { original_tag = JAP }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 56 }
+	ai_strategy = { type = role_ratio id = garrison value = 2 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = motorized value = 8 }
+	ai_strategy = { type = role_ratio id = armor value = 7 }
+}
+JAP_Equipment_Production_Early = {
+	allowed = { original_tag = JAP }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 59 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 13 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 8 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 8 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 3 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 8 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 10 }
+	# ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 30 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+JAP_Equipment_Production_Mid = {
+	allowed = { original_tag = JAP }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 56 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 13 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 9 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 8 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 10 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 15 }
+	# ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 20 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+JAP_Equipment_Production_Late = {
+	allowed = { original_tag = JAP }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 52 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 12 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 9 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 8 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 12 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 30 }
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 8 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 3 }
+}
+JAP_Equipment_Production_End = {
+	allowed = { original_tag = JAP }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 50 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 12 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 9 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 9 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 14 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 4 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+#######################################################
+# Soviet Union SOV
+#######################################################
+SOV_Role_Ratios_Early = {
+	allowed = { original_tag = SOV }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 74 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = armor value = 6 }
+}
+SOV_Role_Ratios_Mid = {
+	allowed = { original_tag = SOV }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 71 }
+	ai_strategy = { type = role_ratio id = garrison value = 1 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = armor value = 6 }
+}
+SOV_Role_Ratios_Late = {
+	allowed = { original_tag = SOV }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 64 }
+	ai_strategy = { type = role_ratio id = garrison value = 0 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = mechanized value = 7 }
+	ai_strategy = { type = role_ratio id = armor value = 6 }
+}
+SOV_Role_Ratios_End = {
+	allowed = { original_tag = SOV }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 53 }
+	ai_strategy = { type = role_ratio id = garrison value = 1 }
+	ai_strategy = { type = role_ratio id = mechanized value = 12 }
+	ai_strategy = { type = role_ratio id = armor value = 7 }
+}
+SOV_Equipment_Production_Early = {
+	allowed = { original_tag = SOV }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 72 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 8 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 7 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 3 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 5 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 30 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+	# ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 20 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 4 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+SOV_Equipment_Production_Mid = {
+	allowed = { original_tag = SOV }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 69 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 8 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 7 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 3 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 6 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 30 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 25 }
+	# ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 4 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+SOV_Equipment_Production_Late = {
+	allowed = { original_tag = SOV }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 62 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 9 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 6 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 6 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 11 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 20 }
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 25 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 8 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 7 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 5 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+SOV_Equipment_Production_End = {
+	allowed = { original_tag = SOV }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 55 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 9 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 7 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 7 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 3 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 15 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = infantry_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 25 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 9 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 6 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 3 }
+}
+#######################################################
+# United Kingdom ENG
+#######################################################
+ENG_Role_Ratios_Early = {
+	allowed = { original_tag = ENG }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 56 }
+	ai_strategy = { type = role_ratio id = garrison value = 11 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 2 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = mechanized value = 2 }
+	ai_strategy = { type = role_ratio id = armor value = 10 }
+}
+ENG_Role_Ratios_Mid = {
+	allowed = { original_tag = ENG }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 48 }
+	ai_strategy = { type = role_ratio id = garrison value = 8 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 2 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = mechanized value = 2 }
+	ai_strategy = { type = role_ratio id = armor value = 18 }
+}
+ENG_Role_Ratios_Late = {
+	allowed = { original_tag = ENG }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 53 }
+	ai_strategy = { type = role_ratio id = garrison value = 7 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = mechanized value = 8 }
+	ai_strategy = { type = role_ratio id = armor value = 20 }
+}
+ENG_Role_Ratios_End = {
+	allowed = { original_tag = ENG }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 48 }
+	ai_strategy = { type = role_ratio id = garrison value = 7 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = mechanized value = 10 }
+	ai_strategy = { type = role_ratio id = armor value = 21 }
+}
+ENG_Equipment_Production_Early = {
+	allowed = { original_tag = ENG }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 52 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 14 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 11 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 8 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 9 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 5 }
+	
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+ENG_Equipment_Production_Mid = {
+	allowed = { original_tag = ENG }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 48 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 14 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 11 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 8 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 13 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 5 }
+	
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+ENG_Equipment_Production_Late = {
+	allowed = { original_tag = ENG }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 47 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 13 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 10 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 10 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 14 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 25 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 8 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 7 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 5 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+ENG_Equipment_Production_End = {
+	allowed = { original_tag = ENG }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 44 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 13 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 10 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 10 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 3 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 15 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 15 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 25 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 9 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 6 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 3 }
+}
+#######################################################
+# France FRA
+#######################################################
+FRA_Role_Ratios_Early = {
+	allowed = { original_tag = FRA }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 57 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = motorized value = 8 }
+	ai_strategy = { type = role_ratio id = armor value = 12 }
+}
+FRA_Role_Ratios_Mid = {
+	allowed = { original_tag = FRA }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 52 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 3 }
+	ai_strategy = { type = role_ratio id = motorized value = 8 }
+	ai_strategy = { type = role_ratio id = armor value = 18 }
+}
+FRA_Role_Ratios_Late = {
+	allowed = { original_tag = FRA }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 55 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 3 }
+	ai_strategy = { type = role_ratio id = mechanized value = 9 }
+	ai_strategy = { type = role_ratio id = armor value = 18 }
+}
+FRA_Role_Ratios_End = {
+	allowed = { original_tag = FRA }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 56 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 2 }
+	ai_strategy = { type = role_ratio id = mechanized value = 9 }
+	ai_strategy = { type = role_ratio id = armor value = 18 }
+}
+FRA_Equipment_Production = {
+	allowed = { original_tag = FRA }
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 100 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 30 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 30 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 20 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 5 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 5 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 5 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+#######################################################
+# United States of America USA
+#######################################################
+USA_Role_Ratios_Early = {
+	allowed = { original_tag = USA }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 56 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 3 }
+	ai_strategy = { type = role_ratio id = motorized value = 8 }
+	ai_strategy = { type = role_ratio id = armor value = 5 }
+}
+USA_Role_Ratios_Mid = {
+	allowed = { original_tag = USA }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 53 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 2 }
+	ai_strategy = { type = role_ratio id = motorized value = 7 }
+	ai_strategy = { type = role_ratio id = mechanized value = 2 }
+	ai_strategy = { type = role_ratio id = armor value = 7 }
+}
+USA_Role_Ratios_Late = {
+	allowed = { original_tag = USA }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 47 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = mechanized value = 9 }
+	ai_strategy = { type = role_ratio id = armor value = 12 }
+}
+USA_Role_Ratios_End = {
+	allowed = { original_tag = USA }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 41 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = marines value = 3 }
+	ai_strategy = { type = role_ratio id = mechanized value = 9 }
+	ai_strategy = { type = role_ratio id = armor value = 18 }
+}
+USA_Equipment_Production_Early = {
+	allowed = { original_tag = USA }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 53 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 18 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 13 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 4 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 4 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 4 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 5 }
+	
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 2 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 2 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 6 }
+	# ai_strategy = { type = equipment_production_min_factories_archetype id = light_armor_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 2 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+USA_Equipment_Production_Mid = {
+	allowed = { original_tag = USA }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 19 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 12 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 19 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 25 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 6 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 6 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 13 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 30 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 3 }
+	# ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 4 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 3 }
+}
+USA_Equipment_Production_Late = {
+	allowed = { original_tag = USA }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 7 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 7 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 7 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 13 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 6 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 13 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 47 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 30 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 25 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 8 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 5 }
+	# ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 8 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 15 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 4 }
+}
+USA_Equipment_Production_End = {
+	allowed = { original_tag = USA }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 12 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 8 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 8 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 14 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 6 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 14 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 38 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = support_equipment value = 10 }
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 30 }
+	# ai_strategy = { type = equipment_variant_production_factor id = heavy_armor_equipment value = 20 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 10 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 6 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 6 }
+	# ai_strategy = { type = equipment_production_min_factories_archetype id = heavy_armor_equipment value = 15 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = medium_armor_equipment value = 20 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 4 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 4 }
+}
+#######################################################
+# China CHI
+#######################################################
+CHI_Role_Ratios_Early = {
+	allowed = { original_tag = CHI }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 83 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 5 }
+	ai_strategy = { type = role_ratio id = motorized value = 1 }
+}
+CHI_Role_Ratios_Mid = {
+	allowed = { original_tag = CHI }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 87 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 6 }
+	ai_strategy = { type = role_ratio id = motorized value = 2 }
+}
+CHI_Role_Ratios_Late = {
+	allowed = { original_tag = CHI }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 78 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 6 }
+	ai_strategy = { type = role_ratio id = motorized value = 4 }
+	ai_strategy = { type = role_ratio id = armor value = 4 }
+}
+CHI_Role_Ratios_End = {
+	allowed = { original_tag = CHI }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 77 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 5 }
+	ai_strategy = { type = role_ratio id = motorized value = 4 }
+	ai_strategy = { type = role_ratio id = mechanized value = 1 }
+	ai_strategy = { type = role_ratio id = armor value = 6 }
+}
+CHI_Equipment_Production = {
+	allowed = { original_tag = CHI }
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 70 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 10 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 50 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 10 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 5 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 10 }
+	# ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 1 }
+}
+#######################################################
+# Poland POL
+#######################################################
+POL_Role_Ratios_Early = {
+	allowed = { original_tag = POL }
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 74 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 5 }
+	ai_strategy = { type = role_ratio id = motorized value = 3 }
+	ai_strategy = { type = role_ratio id = armor value = 3 }
+}
+POL_Role_Ratios_Mid = {
+	allowed = { original_tag = POL }
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 79 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 6 }
+	ai_strategy = { type = role_ratio id = motorized value = 3 }
+	ai_strategy = { type = role_ratio id = armor value = 4 }
+}
+POL_Role_Ratios_Late = {
+	allowed = { original_tag = POL }
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 74 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 3 }
+	ai_strategy = { type = role_ratio id = motorized value = 5 }
+	ai_strategy = { type = role_ratio id = mechanized value = 3 }
+	ai_strategy = { type = role_ratio id = armor value = 6 }
+}
+POL_Role_Ratios_End = {
+	allowed = { original_tag = POL }
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 71 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 3 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = mechanized value = 3 }
+	ai_strategy = { type = role_ratio id = armor value = 8 }
+}
+POL_Equipment_Production = {
+	allowed = { original_tag = POL }
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 70 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 30 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 60 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 5 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 5 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+	# ai_strategy = { type = equipment_variant_production_factor id = light_armor_equipment value = 5 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 3 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 2 }
+
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 3 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+}
+#######################################################
+# Generic AI Strategies for Minor Countries
+#######################################################
+# Armor Countries
+#######################################################
+GENERIC_ARMOR_INCLUDED_Role_Ratios_Early = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+		}
+		OR = { # Confirmed Tank-Producing Minors
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+			original_tag = ARG
+		}
+	}
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 66 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 2 }
+	ai_strategy = { type = role_ratio id = motorized value = 5 }
+	ai_strategy = { type = role_ratio id = armor value = 14 }
+}
+GENERIC_ARMOR_INCLUDED_Role_Ratios_Mid = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+		}
+		OR = { # Confirmed Tank-Producing Minors
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+			original_tag = ARG
+		}
+	}
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 63 }
+	ai_strategy = { type = role_ratio id = garrison value = 3 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 2 }
+	ai_strategy = { type = role_ratio id = motorized value = 7 }
+	ai_strategy = { type = role_ratio id = armor value = 14 }
+}
+GENERIC_ARMOR_INCLUDED_Role_Ratios_Late = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+		}
+		OR = { # Confirmed Tank-Producing Minors
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+		}
+	}
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 57 }
+	ai_strategy = { type = role_ratio id = garrison value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 8 }
+	ai_strategy = { type = role_ratio id = mechanized value = 2 }
+	ai_strategy = { type = role_ratio id = armor value = 20 }
+}
+GENERIC_ARMOR_INCLUDED_Role_Ratios_End = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+		}
+		OR = { # Confirmed Tank-Producing Minors
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+		}
+	}
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 53 }
+	ai_strategy = { type = role_ratio id = garrison value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 7 }
+	ai_strategy = { type = role_ratio id = mechanized value = 2 }
+	ai_strategy = { type = role_ratio id = armor value = 23 }
+}
+GENERIC_ARMOR_INCLUDED_Equipment_Production = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+		}
+		OR = { # Confirmed Tank-Producing Minors
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+		}
+	}
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 70 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 30 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 70 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_tank value = 2 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 2 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 5 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 10 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 2 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = anti_air value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 2 }
+	ai_strategy = {
+		type = build_army
+		id = armor
+		value = 50
+	}
+}
+#######################################################
+# Infantry Countries
+#######################################################
+GENERIC_Role_Ratios_Early = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+		}
+	}
+	enable = { date < 1936.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 76 }
+	ai_strategy = { type = role_ratio id = garrison value = 4 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = armor value = 4 }
+}
+GENERIC_Role_Ratios_Mid = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+		}
+	}
+	enable = { date > 1936.1.1 date < 1940.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 76 }
+	ai_strategy = { type = role_ratio id = garrison value = 2 }
+	ai_strategy = { type = role_ratio id = mountaineers value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = armor value = 5 }
+}
+GENERIC_Role_Ratios_Late = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+		}
+	}
+	enable = { date > 1940.1.1 date < 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 76 }
+	ai_strategy = { type = role_ratio id = garrison value = 1 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = mechanized value = 1 }
+	ai_strategy = { type = role_ratio id = armor value = 5 }
+}
+GENERIC_Role_Ratios_End = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+		}
+	}
+	enable = { date > 1944.1.1 }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = role_ratio id = infantry value = 75 }
+	ai_strategy = { type = role_ratio id = motorized value = 6 }
+	ai_strategy = { type = role_ratio id = mechanized value = 1 }
+	ai_strategy = { type = role_ratio id = armor value = 7 }
+}
+GENERIC_Equipment_Production = {
+	allowed = {
+		NOT = {
+			has_unique_AI_strategies = yes
+			original_tag = CZE
+			original_tag = HUN
+			original_tag = ROM
+			original_tag = SWE
+			original_tag = CAN
+			original_tag = AST
+			original_tag = SAF
+		}
+	}
+	enable = { always = yes }
+	abort_when_not_enabled = yes
+	ai_strategy = { type = equipment_production_factor id = infantry value = 70 }
+	ai_strategy = { type = equipment_production_factor id = artillery value = 30 }
+	ai_strategy = { type = equipment_production_factor id = motorized value = 65 }
+	ai_strategy = { type = equipment_production_factor id = mechanized value = 5 }
+	ai_strategy = { type = equipment_production_factor id = anti_air value = 3 }
+	ai_strategy = { type = equipment_production_factor id = armor value = 5 }
+
+	ai_strategy = { type = equipment_variant_production_factor id = medium_armor_equipment value = 20 }
+
+	ai_strategy = { type = equipment_production_min_factories_archetype id = infantry_equipment value = 2 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = support_equipment value = 1 }
+	ai_strategy = { type = equipment_production_min_factories_archetype id = Motorized_equipment value = 2 }
+	ai_strategy = { type = equipment_production_min_factories id = artillery value = 1 }
+	ai_strategy = { type = equipment_production_min_factories id = train value = 1 }
+}

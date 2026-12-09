@@ -1,28 +1,38 @@
-# 安装、独立单订阅架构与兼容性（v1.0.0）
+# 安装、零补丁独立架构与兼容性（v5.0.0 Gold）
 
-## 玩家安装步骤（仅需 1 个模组）
+## 玩家安装步骤（单订阅开箱即玩）
 
 1. 在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516) 订阅 **`Darkest Hour: Shattered Dawn`（至暗时刻：破碎黎明）**。
 2. 确认《钢铁雄心 IV》版本为 **`1.20.*`**（Operation Postern）。
-3. 在启动器新建干净的播放集（Playset），**仅启用本模组一个条目**——无需再订阅或挂载任何前置大包或外部汉化包。
-4. 直接在启动器语言栏选择 **简体中文** 或 **English** 即可进入游戏。
+3. 在启动器新建干净播放集（Playset），**仅启用本模组**（可选额外叠加下方官方轻量化伴侣子包），无需挂载旧版底座或外部汉化包。
+4. 在启动器语言栏选择 **简体中文** 或 **English**，直接开启 1933 剧本（或通过自定义规则启动直通跳板 2.0）。
 
-## 为什么采用独立单订阅打包？
+## v5.0.0 零补丁独立架构说明
 
-- 发行包内已完整整合 1933 剧本、地图、完整中文与英文本地化、支持完整汉字显示的中文字体、独立主菜单/暂停菜单视觉资产，以及全部 **95 项 `replace_path`** 隔离规则，避免因多模组排序错误、底座版本不匹配或汉化冲突导致的报错与乱码。
-- 请勿将本独立发行包与其他大型总转化模组、旧版底座或外部地图/界面模组同时勾选。
+- 自 `v5.0.0 Gold` 起，全部文本、脚本、事件、国策、UI、本地化与核心定义已完整自主归口于本仓库 `mod/`，**`base_patches = 0`**，内置全部 **`111` 项 `replace_path`** 隔离规则与 257 份原版空占位声明，杜绝任何版本漂移或排序冲突。
+- 主发行包体积严控于 **`< 1.92 GB`**，**零 `.dll/.exe/.ps1` 可执行脚本**，100% 符合联机校验与 Steam 工坊规范。
+- **DLC 兼容性**：完整适配 *No Step Back*（NSB 坦克设计器）、*By Blood Alone*（BBA 飞机设计器）、*Man the Guns*（MtG 舰船设计器）与 *Götterdämmerung*（设施与特别计划）；未持有 NSB/BBA 的玩家自动无缝运行经典固定装备产线与 102 套经典模式 HTD 编制。
 
-## 开发者从源码校验与构建独立包
+## 官方可选伴侣子包（铁人/联机兼容）
+
+1. **Companion #1 — Official Radio & Voice Pack**：独立音轨与历史电台扩展（纯音频，不改校验码）。
+2. **Companion #2 — Colored Railways & FPS Map**：彩色铁路与轻量化地图性能优化（纯视觉/着色器，铁人与联机安全）。
+
+> 请勿将本模组与其他大型总转化模组、旧版 1933 底座或第三方科技/地图大改同时勾选。
+
+## 开发者本地构建与全门禁命令
 
 ```powershell
-# 离线快速校验（不依赖本机 Steam 目录）
-python -X utf8 tools/test_tools.py
+# 离线单测与公开文档/本地化静态检查
+python -X utf8 -m unittest tools.test_tools
 python -X utf8 tools/ci_public_lint.py
 
-# 全量本地门禁校验与零依赖独立单订阅构建
-python -X utf8 tools/hash_baseline.py --verify
+# 全量静态守卫、1.20 漂移校验与零补丁独立包构建
 python -X utf8 tools/check_mod.py
-python -X utf8 tools/build_standalone_release.py
-```
+python -X utf8 tools/check_121_drift.py
+python -X utf8 tools/build_standalone_release.py --version 5.0.0 --preserve-base
+python -X utf8 tools/build_standalone_release.py --verify-only --version 5.0.0
 
-构建产物输出至 `release_standalone/ShatteredDawn/` 及本地单模组启动文件 `release_standalone/dhge_standalone.mod`，并自动执行全部覆盖层文件的逐一 SHA-256 核对。
+# 可选：外置构建官方伴侣子包（不增加主包字节）
+python -X utf8 tools/build_companion_submods.py
+```

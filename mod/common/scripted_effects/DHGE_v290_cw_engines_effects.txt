@@ -1050,24 +1050,24 @@ DHGE_v290_space_monthly_pulse_effect = {
 				has_country_flag = DHGE_space_enrolled
 				check_variable = { DHGE_space_stage < 9 }
 			}
-			set_temp_variable = { DHGE_t_sp_gain = 9 }
+			set_temp_variable = { DHGE_t_sp_gain = 5 }
 			if = {
 				limit = { check_variable = { DHGE_space_posture = 1 } }
-				set_temp_variable = { DHGE_t_sp_gain = 7 }
+				set_temp_variable = { DHGE_t_sp_gain = 4 }
 			}
 			else_if = {
 				limit = { check_variable = { DHGE_space_posture = 3 } }
-				set_temp_variable = { DHGE_t_sp_gain = 12 }
+				set_temp_variable = { DHGE_t_sp_gain = 7 }
 			}
-			if = { limit = { has_tech = DHGE_Nuclear_Rocket_Telemetry_1954 } add_to_temp_variable = { DHGE_t_sp_gain = 3 } }
-			if = { limit = { has_tech = DHGE_ICBM_1956 } add_to_temp_variable = { DHGE_t_sp_gain = 3 } }
-			if = { limit = { has_tech = DHGE_SATCOM_Relays_1961 } add_to_temp_variable = { DHGE_t_sp_gain = 4 } }
-			if = { limit = { has_tech = DHGE_Spy_Satellite_1961 } add_to_temp_variable = { DHGE_t_sp_gain = 3 } }
+			if = { limit = { has_tech = DHGE_Nuclear_Rocket_Telemetry_1954 } add_to_temp_variable = { DHGE_t_sp_gain = 2 } }
+			if = { limit = { has_tech = DHGE_ICBM_1956 } add_to_temp_variable = { DHGE_t_sp_gain = 2 } }
+			if = { limit = { has_tech = DHGE_SATCOM_Relays_1961 } add_to_temp_variable = { DHGE_t_sp_gain = 2 } }
+			if = { limit = { has_tech = DHGE_Spy_Satellite_1961 } add_to_temp_variable = { DHGE_t_sp_gain = 2 } }
 
 			add_to_variable = { DHGE_space_progress = DHGE_t_sp_gain }
 			clamp_variable = { var = DHGE_space_progress min = 0 max = 100 }
 
-			# AI automatic launch when ready, solvent, and off cooldown
+			# AI automatic launch when ready, solvent, off cooldown, and historical era floor met (prevents 1955 Moon Landing)
 			if = {
 				limit = {
 					is_ai = yes
@@ -1075,13 +1075,20 @@ DHGE_v290_space_monthly_pulse_effect = {
 					NOT = { has_country_flag = DHGE_v290_space_launch_cd }
 					has_political_power > 60
 					check_variable = { money > 300 }
+					OR = {
+						check_variable = { DHGE_space_stage < 2 }
+						AND = { check_variable = { DHGE_space_stage < 4 } DHGE_cw_year_1957 = yes }
+						AND = { check_variable = { DHGE_space_stage < 6 } DHGE_cw_year_1960 = yes }
+						AND = { check_variable = { DHGE_space_stage < 8 } DHGE_cw_year_1964 = yes }
+						AND = { check_variable = { DHGE_space_stage = 8 } DHGE_cw_year_1967 = yes }
+					}
 				}
 				DHGE_v290_space_attempt_launch_effect = yes
 			}
 		}
-		# Auto-enroll eligible AI superpowers once 1950 arrives
+		# Auto-enroll eligible AI superpowers once 1954 arrives
 		if = {
-			limit = { date > 1950.1.1 }
+			limit = { DHGE_cw_year_1954_4 = yes }
 			for_each_scope_loop = {
 				array = global.SD_superpowers
 				if = {
@@ -1504,17 +1511,22 @@ DHGE_v290_recalc_superpowers_effect = {
 	else_if = {
 		limit = {
 			OR = {
+				has_global_flag = DHGE_cw_track_5_locked
 				has_global_flag = DHGE_se_78_fired
+				has_global_flag = DHGE_trackc_sino_soviet
 				AND = {
-					date > 1955.1.1
+					DHGE_cw_year_1960 = yes
 					SOV = { exists = yes OR = { has_government = communist has_government = socialist } }
-					OR = {
-						PRC = { exists = yes num_of_factories > 79 NOT = { is_in_faction_with = SOV } }
-						CHI = { exists = yes num_of_factories > 79 NOT = { is_in_faction_with = SOV } NOT = { is_in_faction_with = USA } }
+					PRC = {
+						exists = yes
+						num_of_factories > 79
+						NOT = { is_in_faction_with = SOV }
+						OR = { has_war_with = SOV has_opinion = { target = SOV value < 0 } }
 					}
 				}
 			}
 		}
+		set_global_flag = DHGE_cw_track_5_locked
 		set_variable = { global.DHGE_cw_track_id = 5 }
 	}
 	else_if = {
@@ -1656,8 +1668,13 @@ DHGE_v290_sample_bloc_roster_effect = {
 			ENG = { save_event_target_as = dhge_roster_anchor }
 		}
 		else = {
-			random_country = {
-				limit = { exists = yes is_faction_leader = yes has_government = democratic }
+			every_country = {
+				limit = {
+					NOT = { has_event_target = dhge_roster_anchor }
+					exists = yes
+					is_faction_leader = yes
+					has_government = democratic
+				}
 				save_event_target_as = dhge_roster_anchor
 			}
 		}
@@ -1686,8 +1703,9 @@ DHGE_v290_sample_bloc_roster_effect = {
 			SOV = { save_event_target_as = dhge_roster_anchor }
 		}
 		else = {
-			random_country = {
+			every_country = {
 				limit = {
+					NOT = { has_event_target = dhge_roster_anchor }
 					exists = yes
 					is_faction_leader = yes
 					OR = { has_government = communist has_government = socialist }

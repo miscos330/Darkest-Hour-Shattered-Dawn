@@ -1155,7 +1155,7 @@ def emit_bespoke_decision(
     if overlord == "GER":
         lines += [
             "\t\t\t\t\tset_country_flag = DHGE_v401_axis_puppet",
-            "\t\t\t\t\tset_politics = { ruling_party = fascist elections_allowed = no }",
+            "\t\t\t\t\tif = { limit = { NOT = { has_government = fascist } } set_politics = { ruling_party = fascist elections_allowed = no } }",
             "\t\t\t\t\tset_popularities = { fascist = 66 authoritarian = 20 democratic = 8 socialist = 3 communist = 3 }",
             "\t\t\t\t\tDHGE_v410_apply_ger_route_autonomy_effect = yes",
         ]

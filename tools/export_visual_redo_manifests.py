@@ -2,7 +2,7 @@
 
 Scans mod/ and release_standalone/ShatteredDawn/ strictly READ-ONLY (never mutates
 mod/, release_standalone/, or _cold_backup/) and initializes the isolated Claude visual
-workspace at D:\\Dev\\DH-Germany-Expanded\\work\\visual_redo_20261204\\ with:
+workspace at work/visual_redo_20261204/ with:
   - rosters/focus_icons_all.tsv        (all unique focus icons in mod/, ranked by refs + CN titles)
   - rosters/idea_icons_all.tsv         (all unique idea/BUFF icons in mod/, ranked by refs + CN titles)
   - rosters/decision_icons_all.tsv     (all unique decision & category icons/banners in mod/)
@@ -28,7 +28,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "mod"
 STANDALONE = ROOT / "release_standalone" / "ShatteredDawn"
-VANILLA = Path(r"D:\SteamLibrary\steamapps\common\Hearts of Iron IV")
+import sys as _sys
+if str(Path(__file__).resolve().parent) not in _sys.path:
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _paths import DEFAULT_GAME_DIR as VANILLA  # noqa: E402
 WORK = ROOT / "work" / "visual_redo_20261204"
 
 SPRITE_BLOCK_RE = re.compile(

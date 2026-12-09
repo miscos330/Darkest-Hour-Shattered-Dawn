@@ -384,6 +384,169 @@ on_actions = {
 						log = "DHGE_ITA_COLONY_RESTORED tag=[THIS.GetTag] overlord=ITA date=[GetDateText]"
 					}
 				}
+
+				# 3i. v5.0.0 Postwar WJW / NCG Orphan Collaborationist Cleanup (once JAP is defeated)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_v500_wjw_ncg_cleaned }
+						OR = {
+							has_global_flag = Victory_Over_Japan_Day
+							NOT = { country_exists = JAP }
+							JAP = { has_capitulated = yes }
+							JAP = { is_subject_of = USA }
+						}
+						OR = {
+							WJW = { exists = yes is_ai = yes check_variable = { num_owned_states > 0 } }
+							NCG = { exists = yes is_ai = yes check_variable = { num_owned_states > 0 } }
+						}
+					}
+					set_global_flag = DHGE_v500_wjw_ncg_cleaned
+					if = {
+						limit = { WJW = { exists = yes is_ai = yes } }
+						if = {
+							limit = { CHI = { exists = yes check_variable = { num_owned_states > 0 } } }
+							CHI = { annex_country = { target = WJW transfer_troops = no } }
+						}
+						else_if = {
+							limit = { PRC = { exists = yes check_variable = { num_owned_states > 0 } } }
+							PRC = { annex_country = { target = WJW transfer_troops = no } }
+						}
+						log = "DHGE_ORPHAN_TAG_CLEANUP tag=WJW target=CHI_OR_PRC date=[GetDateText]"
+					}
+					if = {
+						limit = { NCG = { exists = yes is_ai = yes } }
+						if = {
+							limit = { CHI = { exists = yes check_variable = { num_owned_states > 0 } } }
+							CHI = { annex_country = { target = NCG transfer_troops = no } }
+						}
+						else_if = {
+							limit = { PRC = { exists = yes check_variable = { num_owned_states > 0 } } }
+							PRC = { annex_country = { target = NCG transfer_troops = no } }
+						}
+						log = "DHGE_ORPHAN_TAG_CLEANUP tag=NCG target=CHI_OR_PRC date=[GetDateText]"
+					}
+				}
+
+				# 3j. v5.0.0 P1-6 Post-Surrender Germany 4-Zone Yalta Guarantee (prevents CZE annexing GER or missing WGR/EGR!)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_v300_germany_partitioned }
+						NOT = { has_global_flag = DHGE_act2_jumpstart }
+						date > 1943.6.1
+						OR = {
+							has_global_flag = Victory_In_Europe_Day
+							has_global_flag = DHGE_se_43_fired
+							AND = {
+								date > 1945.5.8
+								OR = {
+									NOT = { country_exists = GER }
+									GER = { NOT = { has_government = fascist } has_war = no }
+								}
+							}
+						}
+						SOV = { exists = yes has_government = communist has_capitulated = no NOT = { has_war_with = GER } }
+						USA = { exists = yes has_government = democratic has_capitulated = no NOT = { has_war_with = GER } }
+						NOT = { country_exists = EGR }
+						NOT = { country_exists = WGR }
+					}
+					DHGE_v300_setup_germany_4zone_effect = yes
+					log = "DHGE_YALTA_GERMANY_4ZONE_GUARANTEE source=v304_postwar date=[GetDateText]"
+				}
+				if = {
+					limit = {
+						has_global_flag = DHGE_v300_germany_partitioned
+						NOT = { has_global_flag = DHGE_v300_wgr_formed }
+						NOT = { has_global_flag = DHGE_act2_jumpstart }
+						date > 1949.5.1
+						OR = { country_exists = UOZ country_exists = BOZ country_exists = FOZ }
+					}
+					DHGE_v300_form_wgr_trizone_effect = yes
+					log = "DHGE_YALTA_WGR_FORMED_GUARANTEE source=v304_postwar date=[GetDateText]"
+				}
+
+				# 3k. v5.0.0 P1-2 Postwar Korea 38th Parallel Fallback (ensures DPR spawns even if JAP fell via vanilla peace conference)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_v300_korea_partitioned }
+						NOT = { country_exists = DPR }
+						date > 1945.8.15
+						OR = {
+							has_global_flag = Victory_Over_Japan_Day
+							NOT = { country_exists = JAP }
+							JAP = { has_capitulated = yes }
+							JAP = { is_subject_of = USA }
+						}
+						SOV = { exists = yes has_government = communist has_capitulated = no }
+						USA = { exists = yes has_capitulated = no }
+						527 = { NOT = { is_owned_by = JAP } }
+					}
+					DHGE_v300_setup_korea_38n_effect = yes
+					log = "DHGE_KOREA_PARTITION_38TH tag=DPR source=v304_fallback date=[GetDateText]"
+				}
+
+				# 3l. v5.0.0 P1-3 Organic Act II Decolonization Pulse (fires 1947-1962 waves in non-Jumpstart organic campaigns too!)
+				if = {
+					limit = {
+						NOT = { has_global_flag = DHGE_decol_mode_off }
+						NOT = { has_global_flag = DHGE_act2_jumpstart }
+						OR = {
+							has_global_flag = Victory_In_Europe_Day
+							has_global_flag = DHGE_se_43_fired
+							has_global_flag = DHGE_act2_active
+							date > 1947.8.1
+						}
+					}
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v300_decol_asia_1947_done }
+							OR = {
+								AND = { NOT = { has_global_flag = DHGE_decol_mode_delayed } date > 1947.8.14 }
+								AND = { has_global_flag = DHGE_decol_mode_delayed date > 1952.8.14 }
+							}
+						}
+						DHGE_v300_decol_wave_asia_1947_effect = yes
+					}
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v300_decol_levant_1948_done }
+							OR = {
+								AND = { NOT = { has_global_flag = DHGE_decol_mode_delayed } date > 1948.5.14 }
+								AND = { has_global_flag = DHGE_decol_mode_delayed date > 1953.5.14 }
+							}
+						}
+						DHGE_v300_decol_wave_levant_1948_effect = yes
+					}
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v300_decol_maghreb_1956_done }
+							OR = {
+								AND = { NOT = { has_global_flag = DHGE_decol_mode_delayed } date > 1956.3.2 }
+								AND = { has_global_flag = DHGE_decol_mode_delayed date > 1961.3.2 }
+							}
+						}
+						DHGE_v300_decol_wave_maghreb_malaya_1956_effect = yes
+					}
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v300_decol_africa_1960_done }
+							OR = {
+								AND = { NOT = { has_global_flag = DHGE_decol_mode_delayed } date > 1960.6.30 }
+								AND = { has_global_flag = DHGE_decol_mode_delayed date > 1965.6.30 }
+							}
+						}
+						DHGE_v300_decol_wave_africa_1960_effect = yes
+					}
+					if = {
+						limit = {
+							NOT = { has_global_flag = DHGE_v300_decol_algeria_1962_done }
+							OR = {
+								AND = { NOT = { has_global_flag = DHGE_decol_mode_delayed } date > 1962.7.5 }
+								AND = { has_global_flag = DHGE_decol_mode_delayed date > 1967.7.5 }
+							}
+						}
+						DHGE_v300_decol_wave_algeria_late_1962_effect = yes
+					}
+				}
 			}
 		}
 	}

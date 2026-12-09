@@ -1,0 +1,289 @@
+### System Effects
+Assign_Continent_Flags = {
+	if = {
+		limit = { any_owned_state = { always = yes } }
+		capital_scope = {
+			if = {
+				limit = { is_on_continent = europe }
+				PREV = { set_country_flag = europe_tag }
+			}
+			else_if = {
+				limit = { is_on_continent = north_america }
+				PREV = { set_country_flag = north_america_tag }
+			}
+			else_if = {
+				limit = { is_on_continent = south_america }
+				PREV = { set_country_flag = south_america_tag }
+			}
+			else_if = {
+				limit = { is_on_continent = australia }
+				PREV = { set_country_flag = oceania_tag }
+			}
+			else_if = {
+				limit = { is_on_continent = africa }
+				PREV = { set_country_flag = africa_tag }
+			}
+			else_if = {
+				limit = { is_on_continent = asia }
+				PREV = { set_country_flag = asia_tag }
+			}
+			else_if = {
+				limit = { is_on_continent = middle_east }
+				PREV = { set_country_flag = middle_east_tag }
+			}
+		}
+	}
+}
+### Peace Conferences
+# This effect triggers in chosen peace situations and auto-transfers states that are already contested by a member of the winning faction. This makes the contested ownership system a "preorder-annexation" system and avoids bordergore or bugs.
+Transfer_Contested_States = {
+	# Triggered when needed, many white peaces don't have all claims being transferred
+	FROM = {
+		every_owned_state = {
+			limit = {
+				any_country = {
+					THIS = { has_contested_owner = PREV }
+					OR = {
+						is_ally_with = ROOT
+						has_war_together_with = ROOT
+					}
+					PREV.owner = { has_war_with = ROOT }
+					set_temp_variable = { contesting_country = THIS }
+				}
+			}
+			transfer_state_to = contesting_country
+		}
+	}
+}
+# This effect removes all contested claims where the contester and owner are not at war.
+Remove_Nonwar_Contested = {
+	# Triggered in on-action "on_peaceconference_ended"
+	every_state = {
+		owner = {
+			every_possible_country = {
+				limit = {
+					has_contested_owner = PREV.PREV
+					NOT = { has_war_with = PREV }
+				}
+				remove_contested_owner = PREV.PREV
+			}
+		}
+	}
+}
+### Economic Effects
+downgrade_economic_law = {
+	if = {
+		limit = {
+			has_idea = law_early_mobilisation
+		}
+		add_ideas = law_civilian_economy
+	}
+	else_if = {
+		limit = {
+			has_idea = law_partial_mobilisation
+		}
+		add_ideas = law_early_mobilisation
+	}
+	else_if = {
+		limit = {
+			has_idea = law_war_economy
+		}
+		add_ideas = law_partial_mobilisation
+	}
+	else_if = {
+		limit = {
+			has_idea = law_total_mobilisation
+		}
+		add_ideas = law_war_economy
+	}
+}
+upgrade_economic_law = {
+	if = {
+		limit = {
+			has_idea = law_civilian_economy
+		}
+		add_ideas = law_early_mobilisation
+	}
+	else_if = {
+		limit = {
+			has_idea = law_early_mobilisation
+		}
+		add_ideas = law_partial_mobilisation
+	}
+	else_if = {
+		limit = {
+			has_idea = law_partial_mobilisation
+		}
+		add_ideas = law_war_economy
+	}
+	else_if = {
+		limit = {
+			has_idea = law_war_economy
+		}
+		add_ideas = law_total_mobilisation
+	}
+}
+move_conscription_law_down_one = {
+	if = {
+		limit = {
+			has_idea = one_year_service
+		}
+		swap_ideas = {
+			remove_idea = one_year_service
+			add_idea = law_volunteer_only
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = two_year_service
+		}
+		swap_ideas = {
+			remove_idea = two_year_service
+			add_idea = one_year_service
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = three_year_service
+		}
+		swap_ideas = {
+			remove_idea = three_year_service
+			add_idea = two_year_service
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = law_service_by_requirement
+		}
+		swap_ideas = {
+			remove_idea = law_service_by_requirement
+			add_idea = three_year_service
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = law_all_adults_serve
+		}
+		swap_ideas = {
+			remove_idea = law_all_adults_serve
+			add_idea = law_service_by_requirement
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = law_scraping_the_barrel
+		}
+		swap_ideas = {
+			remove_idea = law_scraping_the_barrel
+			add_idea = law_all_adults_serve
+		}
+	}
+}
+move_conscription_law_up_one = {
+	if = {
+		limit = {
+			has_idea = law_volunteer_only
+		}
+		swap_ideas = {
+			remove_idea = law_volunteer_only
+			add_idea = one_year_service
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = one_year_service
+		}
+		swap_ideas = {
+			remove_idea = one_year_service
+			add_idea = two_year_service
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = two_year_service
+		}
+		swap_ideas = {
+			remove_idea = two_year_service
+			add_idea = three_year_service
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = three_year_service
+		}
+		swap_ideas = {
+			remove_idea = three_year_service
+			add_idea = law_service_by_requirement
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = law_service_by_requirement
+		}
+		swap_ideas = {
+			remove_idea = law_service_by_requirement
+			add_idea = law_all_adults_serve
+		}
+	}
+	else_if = {
+		limit = {
+			has_idea = law_all_adults_serve
+		}
+		swap_ideas = {
+			remove_idea = law_all_adults_serve
+			add_idea = law_scraping_the_barrel
+		}
+	}
+}
+### Effect for generic decisions
+replace_civ_with_arms_factories = {
+	custom_effect_tooltip = REPLACE_5_CIVS_WITH_FACTORIES_TT
+	hidden_effect = {
+		while_loop_effect = {
+			limit = {
+				check_expr = { value = times_loop less_than = 5 }
+			}
+			random_owned_controlled_state = {
+				limit = {
+					is_fully_controlled_by = ROOT
+					industrial_complex > 0
+				}
+				remove_building = {
+					type = industrial_complex
+					level = 1
+				}
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+			add_to_temp_variable = { times_loop = 1 }
+		}
+	}
+}
+clear_sabotaged_resources_if_necesary = {
+	if = {
+		limit = {
+			not = {
+				has_dynamic_modifier = {
+					modifier = sabotaged_resources
+				}
+			}
+		}
+		clear_variable = sabotaged_oil
+		clear_variable = sabotaged_aluminium
+		clear_variable = sabotaged_rubber
+		clear_variable = sabotaged_tungsten
+		clear_variable = sabotaged_steel
+		clear_variable = sabotaged_chromium
+	}
+}
+apply_ncns_faction_fix = {
+	hidden_effect = {
+		set_faction_military_unlocked = yes
+		add_faction_goal_slot = { category = short_term value = -999 }
+		add_faction_goal_slot = { category = medium_term value = -999 }
+		add_faction_goal_slot = { category = long_term value = -999 }
+	}
+}

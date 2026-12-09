@@ -1,0 +1,80 @@
+# usage:
+## update_custom_alerts = yes
+update_custom_alerts = {
+	# set up array
+	clear_array = dh_custom_alerts_array
+	if = {
+		limit = {
+			NOT = { is_in_array = { dh_disabled_custom_alerts_array = 1 } }
+			set_temp_variable = { amount = 1 }
+			has_amount_of_active_war_room_operations = yes
+			any_of = {
+				array = active_war_room_operations_array
+				value = value_temp
+				index = index_temp
+				set_temp_variable = { operation_id = value_temp }
+				has_not_launched_war_room_operation = yes
+				has_war_room_operation_progress_phase_1 = yes
+				is_war_room_operation_progress_phase_1_active = yes
+				set_temp_variable = { amount = 100 }
+				has_less_amount_of_war_room_operation_progress = yes
+			}
+		}
+		add_to_array = { dh_custom_alerts_array = 1 }
+	}
+	if = {
+		limit = {
+			NOT = { is_in_array = { dh_disabled_custom_alerts_array = 2 } }
+			set_temp_variable = { amount = 1 }
+			has_amount_of_active_war_room_operations = yes
+			any_of = {
+				array = active_war_room_operations_array
+				value = value_temp
+				index = index_temp
+				set_temp_variable = { operation_id = value_temp }
+				has_not_launched_war_room_operation = yes
+				set_temp_variable = { amount = 100 }
+				has_amount_of_war_room_operation_progress = yes
+			}
+		}
+		add_to_array = { dh_custom_alerts_array = 2 }
+	}
+	if = {
+		limit = {
+			NOT = { is_in_array = { dh_disabled_custom_alerts_array = 3 } }
+			has_war = yes
+			OR = {
+				has_idea = army_spending_level_1
+				has_idea = army_spending_level_2
+			}
+		}
+		add_to_array = { dh_custom_alerts_array = 3 }
+	}
+
+	# update the window
+	if = {
+		limit = {
+			check_expr = { value = dh_custom_alerts_window_update_var greater_than = 1000 }
+		}
+		set_variable = { dh_custom_alerts_window_update_var = 0 }
+	}
+	add_to_variable = { dh_custom_alerts_window_update_var = 1 }
+}
+
+# usage:
+## set_temp_variable = { alert_id = 1 }
+## execute_custom_alert_effect = yes
+execute_custom_alert_effect = {
+	if = {
+		limit = {
+			check_expr = { value = alert_id equals = 1 }
+		}
+		set_variable = { show_war_room_window = 1 }
+	}
+	else_if = {
+		limit = {
+			check_expr = { value = alert_id equals = 2 }
+		}
+		set_variable = { show_war_room_window = 1 }
+	}
+}

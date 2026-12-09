@@ -1,0 +1,401 @@
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_has_navy_design = yes
+designer_workshop_has_navy_design = {
+	custom_trigger_tooltip = {
+		tooltip = DESIGNER_WORKSHOP_HAS_NAVY_DESIGN_TT
+		is_in_array = { dh_designer_workshop_navy_designs_array = design_id }
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_has_not_navy_design = yes
+designer_workshop_has_not_navy_design = {
+	custom_trigger_tooltip = {
+		tooltip = DESIGNER_WORKSHOP_HAS_NOT_NAVY_DESIGN_TT
+		NOT = { is_in_array = { dh_designer_workshop_navy_designs_array = design_id } }
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_has_purchased_navy_design = yes
+designer_workshop_has_purchased_navy_design = {
+	custom_trigger_tooltip = {
+		tooltip = DESIGNER_WORKSHOP_HAS_PURCHASED_NAVY_DESIGN_TT
+		is_in_array = { dh_designer_workshop_navy_designs_purchased_array = design_id }
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_has_not_purchased_navy_design = yes
+designer_workshop_has_not_purchased_navy_design = {
+	custom_trigger_tooltip = {
+		tooltip = DESIGNER_WORKSHOP_HAS_NOT_PURCHASED_NAVY_DESIGN_TT
+		NOT = { is_in_array = { dh_designer_workshop_navy_designs_purchased_array = design_id } }
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_calculate_navy_design_cost = yes
+designer_workshop_calculate_navy_design_cost = {
+	# Individual Base Cost:
+	set_temp_variable = { design_cost = 50 }
+
+	# Modifier Application:
+	set_temp_variable = {
+		design_cost_modifiers = {
+			value = 1
+			add = modifier@designer_workshop_blueprint_cost_factor
+			add = modifier@designer_workshop_navy_blueprint_cost_factor
+		}
+	}
+	if = {
+		limit = {
+			designer_workshop_navy_design_is_category_submarine = yes
+		}
+		add_to_temp_variable = { design_cost_modifiers = modifier@designer_workshop_navy_blueprint_category_submarine_cost_factor }
+	}
+	else_if = {
+		limit = {
+			designer_workshop_navy_design_is_category_corvette = yes
+		}
+		add_to_temp_variable = { design_cost_modifiers = modifier@designer_workshop_navy_blueprint_category_corvette_cost_factor }
+	}
+	else_if = {
+		limit = {
+			designer_workshop_navy_design_is_category_destroyer = yes
+		}
+		add_to_temp_variable = { design_cost_modifiers = modifier@designer_workshop_navy_blueprint_category_destroyer_cost_factor }
+	}
+	else_if = {
+		limit = {
+			designer_workshop_navy_design_is_category_cruiser = yes
+		}
+		add_to_temp_variable = { design_cost_modifiers = modifier@designer_workshop_navy_blueprint_category_cruiser_cost_factor }
+	}
+	else_if = {
+		limit = {
+			designer_workshop_navy_design_is_category_battleship = yes
+		}
+		add_to_temp_variable = { design_cost_modifiers = modifier@designer_workshop_navy_blueprint_category_battleship_cost_factor }
+	}
+	else_if = {
+		limit = {
+			designer_workshop_navy_design_is_category_carrier = yes
+		}
+		add_to_temp_variable = { design_cost_modifiers = modifier@designer_workshop_navy_blueprint_category_carrier_cost_factor }
+	}
+	# Make sure no design is too expensive or free
+	set_temp_variable = {
+		design_cost = {
+			value = design_cost
+			multiply = design_cost_modifiers
+			clamp = { min = 1 max = 500 }
+		}
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_can_purchase_navy_design = yes
+designer_workshop_can_purchase_navy_design = {
+	designer_workshop_calculate_navy_design_cost = yes
+	hidden_trigger = {
+		NOT = { has_navy_experience < design_cost }
+	}
+	if = {
+		limit = {
+			check_expr = { value = design_id equals = 1 }
+		}
+		has_tech = BB_1933
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_get_hull_type = yes
+designer_workshop_navy_design_get_hull_type = {
+	if = {
+		limit = {
+			OR = {
+				check_expr = { value = design_id equals = 1 }
+			}
+		}
+		set_temp_variable = { design_hull = token:BB_equipment_1933 }
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_submarine = yes
+designer_workshop_navy_design_is_type_submarine = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:submarine }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_heavy_submarine = yes
+designer_workshop_navy_design_is_type_heavy_submarine = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:heavy_submarine }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_destroyer = yes
+designer_workshop_navy_design_is_type_destroyer = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:destroyer }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_battle_cruiser = yes
+designer_workshop_navy_design_is_type_battle_cruiser = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:battle_cruiser }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_heavy_cruiser = yes
+designer_workshop_navy_design_is_type_heavy_cruiser = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:heavy_cruiser }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_light_cruiser = yes
+designer_workshop_navy_design_is_type_light_cruiser = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:light_cruiser }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_battleship = yes
+designer_workshop_navy_design_is_type_battleship = {
+	if = {
+		limit = {
+			OR = {
+				check_expr = { value = design_id equals = 1 }
+			}
+		}
+		set_temp_variable = { design_type = token:battleship }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_carrier = yes
+designer_workshop_navy_design_is_type_carrier = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:carrier }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_light_carrier = yes
+designer_workshop_navy_design_is_type_light_carrier = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:light_carrier }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_type_escort_carrier = yes
+designer_workshop_navy_design_is_type_escort_carrier = {
+	if = {
+		limit = {
+			OR = {
+				always = no # check for design_id variable
+			}
+		}
+		set_temp_variable = { design_type = token:escort_carrier }
+	}
+	else = {
+		always = no
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_get_category = yes
+designer_workshop_navy_design_get_category = {
+	OR = {
+		designer_workshop_navy_design_is_category_submarine = yes
+		designer_workshop_navy_design_is_category_corvette = yes
+		designer_workshop_navy_design_is_category_destroyer = yes
+		designer_workshop_navy_design_is_category_cruiser = yes
+		designer_workshop_navy_design_is_category_battleship = yes
+		designer_workshop_navy_design_is_category_carrier = yes
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_category_submarine = yes
+designer_workshop_navy_design_is_category_submarine = {
+	OR = {
+		designer_workshop_navy_design_is_type_submarine = yes
+		designer_workshop_navy_design_is_type_heavy_submarine = yes
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_category_corvette = yes
+designer_workshop_navy_design_is_category_corvette = {
+	OR = {
+		always = no # no valid sub unit type yet
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_category_destroyer = yes
+designer_workshop_navy_design_is_category_destroyer = {
+	designer_workshop_navy_design_is_type_destroyer = yes
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_category_cruiser = yes
+designer_workshop_navy_design_is_category_cruiser = {
+	OR = {
+		designer_workshop_navy_design_is_type_battle_cruiser = yes
+		designer_workshop_navy_design_is_type_heavy_cruiser = yes
+		designer_workshop_navy_design_is_type_light_cruiser = yes
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_category_battleship = yes
+designer_workshop_navy_design_is_category_battleship = {
+	designer_workshop_navy_design_is_type_battleship = yes
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_category_carrier = yes
+designer_workshop_navy_design_is_category_carrier = {
+	OR = {
+		designer_workshop_navy_design_is_type_carrier = yes
+		designer_workshop_navy_design_is_type_light_carrier = yes
+		designer_workshop_navy_design_is_type_escort_carrier = yes
+	}
+}
+
+# usage:
+## set_temp_variable = { design_id = 1 }
+## designer_workshop_navy_design_is_in_selected_category = yes
+designer_workshop_navy_design_is_in_selected_category = {
+	OR = {
+		AND = {
+			check_expr = { value = dh_designer_workshop_category equals = 1 }
+			designer_workshop_navy_design_is_category_submarine = yes
+		}
+		AND = {
+			check_expr = { value = dh_designer_workshop_category equals = 2 }
+			designer_workshop_navy_design_is_category_corvette = yes
+		}
+		AND = {
+			check_expr = { value = dh_designer_workshop_category equals = 3 }
+			designer_workshop_navy_design_is_category_destroyer = yes
+		}
+		AND = {
+			check_expr = { value = dh_designer_workshop_category equals = 4 }
+			designer_workshop_navy_design_is_category_cruiser = yes
+		}
+		AND = {
+			check_expr = { value = dh_designer_workshop_category equals = 5 }
+			designer_workshop_navy_design_is_category_battleship = yes
+		}
+		AND = {
+			check_expr = { value = dh_designer_workshop_category equals = 6 }
+			designer_workshop_navy_design_is_category_carrier = yes
+		}
+	}
+}

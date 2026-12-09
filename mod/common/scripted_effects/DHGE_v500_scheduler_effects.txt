@@ -1,0 +1,356 @@
+# Darkest Hour: Shattered Dawn (v5.0.0) — 4-Slot Delayed Event Scheduler Scripted Effects
+# Moves heavy monthly/yearly singleton loops off Day 1 (01:00) onto Day 8, Day 15, and Day 22.
+
+DHGE_v500_slot2_economy_effect = {
+	every_country = {
+		limit = {
+			exists = yes
+			NOT = { has_country_flag = DH_Country_Optimised }
+		}
+		DHGE_v470_tick_lend_lease_effect = yes
+		DHGE_v470_tick_autofiscal_effect = yes
+		DHGE_v470_update_treasury_effect = yes
+		DHGE_v470_tick_autocore_effect = yes
+		# v4.7.0-s3b (v460_live P1-1): Regional Chinese Warlord anti-Japan resilience
+		if = {
+			limit = {
+				has_war_with = JAP
+				date < 1945.9.2
+				NOT = { has_global_flag = DHGE_act2_active }
+				NOT = { has_idea = DHGE_v470_warlord_mountain_grit }
+				OR = {
+					original_tag = SHX
+					original_tag = GXC
+					original_tag = GND
+					original_tag = YUN
+					original_tag = SCP
+					original_tag = XIJ
+					original_tag = YUL
+					original_tag = NWB
+					original_tag = HCP
+					original_tag = GSU
+					original_tag = NEA
+					original_tag = PRC
+					original_tag = NXA
+					original_tag = QIH
+					original_tag = XIK
+				}
+			}
+			add_ideas = DHGE_v470_warlord_mountain_grit
+		}
+	}
+	# v4.7.0-s3b + v4.8.1: CHI Chongqing inland arsenal relocation earlier (sp > 0.22) so coastal losses don't collapse CHI MIL
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v470_chi_inland_reloc_done }
+			country_exists = CHI
+			CHI = {
+				is_ai = yes
+				has_war_with = JAP
+				has_capitulated = no
+				surrender_progress > 0.22
+				num_of_military_factories < 48
+			}
+		}
+		set_global_flag = DHGE_v470_chi_inland_reloc_done
+		CHI = {
+			add_offsite_building = { type = arms_factory level = 12 }
+			log = "DHGE_V470_CHI_INLAND_ARSENAL +12_offsite_mil date=[GetDateText]"
+		}
+	}
+	# Historical 1947 Sterling Convertibility Crisis (ENG, one-shot — Jumpstart 2.0 virtual clock aware)
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v470_sterling_crisis_fired }
+			DHGE_cw_year_1947_6 = yes
+			country_exists = ENG
+			ENG = {
+				has_war = no
+				OR = {
+					check_variable = { DHGE_ll_debt_to_USA > 200 }
+					check_variable = { DHGE_debt_to_gdp > 70 }
+				}
+			}
+		}
+		set_global_flag = DHGE_v470_sterling_crisis_fired
+		ENG = { country_event = { id = DHGE_v470_econ.4 days = 10 } }
+	}
+	# Bretton Woods Gold-Window Strain (USA, late 1950s+, one-shot)
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v470_gold_window_fired }
+			DHGE_cw_year_1958_6 = yes
+			country_exists = USA
+			USA = {
+				has_idea = DHGE_v470_bretton_woods_anchor
+				OR = {
+					check_variable = { DHGE_debt_to_gdp > 55 }
+					has_war = yes
+				}
+			}
+		}
+		set_global_flag = DHGE_v470_gold_window_fired
+		USA = { country_event = { id = DHGE_v470_econ.6 days = 12 } }
+	}
+	# OPEC Formation & 18-Month Global Oil Shock (one-shot, 1960+ or oil tension >= 35)
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v470_opec_shock_fired }
+			OR = {
+				AND = {
+					has_global_flag = DHGE_v300_opec_active
+					DHGE_cw_year_1960 = yes
+				}
+				DHGE_cw_year_1961_9 = yes
+				check_variable = { global.DHGE_oil_tension_idx > 34 }
+			}
+			any_country = {
+				exists = yes
+				is_subject = no
+				OR = {
+					original_tag = PER
+					original_tag = IRQ
+					original_tag = SAU
+					original_tag = VEN
+				}
+			}
+		}
+		set_global_flag = DHGE_v470_opec_shock_fired
+		random_country = {
+			limit = {
+				exists = yes
+				is_subject = no
+				OR = {
+					original_tag = SAU
+					original_tag = IRQ
+					original_tag = PER
+					original_tag = VEN
+				}
+			}
+			country_event = { id = DHGE_v470_econ.7 days = 7 }
+		}
+	}
+}
+
+DHGE_v500_slot2_faction_card_effect = {
+	every_country = {
+		limit = {
+			exists = yes
+			has_country_flag = DHGE_v470_fc_initialized
+			NOT = { has_country_flag = DH_Country_Optimised }
+		}
+		DHGE_v470_fc_monthly_tick_effect = yes
+	}
+}
+
+DHGE_v500_slot4_demob_upkeep_effect = {
+
+	# Safety floor: keep global.DHGE_defcon_level valid in [1, 5] if unset or corrupted
+	if = {
+		limit = { NOT = { has_variable = global.DHGE_defcon_level } }
+		set_variable = { global.DHGE_defcon_level = 5 }
+	}
+
+	every_country = {
+		limit = {
+			exists = yes
+			check_variable = { num_owned_states > 0 }
+			NOT = { has_country_flag = DH_Country_Optimised }
+			NOT = { has_idea = DHGE_colonial_passive_admin }
+		}
+		DHGE_v280_calc_nuclear_upkeep_effect = yes
+		DHGE_v280_update_peacetime_demob_effect = yes
+	}
+}
+
+DHGE_v500_slot4_perf_yearly_effect = {
+
+	# A. Re-evaluate DH_Country_Optimised on released/grown/human micro-tags
+	every_country = {
+		limit = { exists = yes }
+		if = {
+			limit = {
+				has_country_flag = DHGE_v280_auto_optimised
+				OR = {
+					is_ai = no
+					is_major = yes
+					num_of_factories > 5
+					surrender_progress > 0.01
+					AND = {
+						has_war = yes
+						OR = {
+							is_subject = no
+							num_of_factories > 3
+							AND = {
+								has_war_with = JAP
+								OR = {
+									original_tag = BRU
+									original_tag = SWK
+									original_tag = BNB
+								}
+							}
+						}
+					}
+				}
+			}
+			clr_country_flag = DH_Country_Optimised
+			clr_country_flag = DHGE_v280_auto_optimised
+		}
+		else_if = {
+			limit = {
+				is_ai = yes
+				is_major = no
+				NOT = { has_country_flag = DH_Country_Optimised }
+				OR = {
+					AND = {
+						has_war = no
+						num_of_factories < 5
+					}
+					AND = {
+						is_subject = yes
+						num_of_factories < 4
+						NOT = { surrender_progress > 0.01 }
+						NOT = {
+							AND = {
+								has_war_with = JAP
+								OR = {
+									original_tag = BRU
+									original_tag = SWK
+									original_tag = BNB
+								}
+							}
+						}
+					}
+				}
+				OR = {
+					original_tag = ACE
+					original_tag = ADN
+					original_tag = ADO
+					original_tag = AGU
+					original_tag = ALN
+					original_tag = ANT
+					original_tag = ASY
+					original_tag = BAH
+					original_tag = BEN
+					original_tag = BGV
+					original_tag = BHR
+					original_tag = BHU
+					original_tag = BLZ
+					original_tag = BNB
+					original_tag = BRB
+					original_tag = BRD
+					original_tag = BRU
+					original_tag = BWI
+					original_tag = CKI
+					original_tag = COM
+					original_tag = COS
+					original_tag = CVE
+					original_tag = CYP
+					original_tag = DJI
+					original_tag = DMN
+					original_tag = DOM
+					original_tag = DWI
+					original_tag = ELS
+					original_tag = EQG
+					original_tag = FAR
+					original_tag = FIJ
+					original_tag = FWI
+					original_tag = GAB
+					original_tag = GAM
+					original_tag = GLP
+					original_tag = GNA
+					original_tag = GNB
+					original_tag = GRD
+					original_tag = GUA
+					original_tag = HAI
+					original_tag = HON
+					original_tag = ICE
+					original_tag = JBO
+					original_tag = JOR
+					original_tag = KAW
+					original_tag = KBY
+					original_tag = KUW
+					original_tag = LEB
+					original_tag = LES
+					original_tag = LIB
+					original_tag = LIE
+					original_tag = MCO
+					original_tag = MHL
+					original_tag = MLD
+					original_tag = MLT
+					original_tag = MLW
+					original_tag = MNP
+					original_tag = MRI
+					original_tag = MRQ
+					original_tag = NAU
+					original_tag = NEP
+					original_tag = NFL
+					original_tag = NIC
+					original_tag = NIU
+					original_tag = OMA
+					original_tag = PAN
+					original_tag = PAR
+					original_tag = PRT
+					original_tag = QAT
+					original_tag = RWA
+					original_tag = SAH
+					original_tag = SAM
+					original_tag = SEY
+					original_tag = SIE
+					original_tag = SKK
+					original_tag = SKN
+					original_tag = SLI
+					original_tag = SMK
+					original_tag = SMR
+					original_tag = SWK
+					original_tag = SWZ
+					original_tag = TIZ
+					original_tag = TON
+					original_tag = UAE
+					original_tag = YEM
+					original_tag = ZNB
+				}
+			}
+			set_country_flag = DH_Country_Optimised
+			set_country_flag = DHGE_v280_auto_optimised
+		}
+	}
+
+	# B. Post-1946 Peacetime AI Obsolete Equipment Stockpile Cleanup (clamped strictly > 0!)
+	if = {
+		limit = { date > 1946.1.1 }
+		every_country = {
+			limit = {
+				exists = yes
+				is_ai = yes
+				has_war = no
+				has_civil_war = no
+			}
+			if = { limit = { has_equipment = { Small_Arms_equipment_1900 > 1200 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1900 amount = -600 } }
+			if = { limit = { has_equipment = { Small_Arms_equipment_1916 > 2000 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = -1000 } }
+			if = { limit = { has_equipment = { Small_Arms_equipment_1935 > 6000 } } add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = -2500 } }
+			if = { limit = { has_equipment = { Heavy_Weapons_equipment_1905 > 400 } } add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1905 amount = -200 } }
+			if = { limit = { has_equipment = { Heavy_Weapons_equipment_1916 > 800 } } add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1916 amount = -400 } }
+			if = { limit = { has_equipment = { Heavy_Weapons_equipment_1936 > 2400 } } add_equipment_to_stockpile = { type = Heavy_Weapons_equipment_1936 amount = -1000 } }
+			if = { limit = { has_equipment = { Artillery_equipment_1910 > 400 } } add_equipment_to_stockpile = { type = Artillery_equipment_1910 amount = -200 } }
+			if = { limit = { has_equipment = { Artillery_equipment_1916 > 800 } } add_equipment_to_stockpile = { type = Artillery_equipment_1916 amount = -400 } }
+			if = { limit = { has_equipment = { Artillery_equipment_1935 > 2000 } } add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = -800 } }
+			if = { limit = { has_equipment = { Motorized_equipment_1916 > 400 } } add_equipment_to_stockpile = { type = Motorized_equipment_1916 amount = -200 } }
+			if = { limit = { has_equipment = { Motorized_equipment_1932 > 1600 } } add_equipment_to_stockpile = { type = Motorized_equipment_1932 amount = -600 } }
+			if = { limit = { has_equipment = { Light_Tank_equipment_1917 > 120 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1917 amount = -60 } }
+			if = { limit = { has_equipment = { Light_Tank_equipment_1919 > 150 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1919 amount = -75 } }
+			if = { limit = { has_equipment = { Light_Tank_equipment_1926 > 200 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1926 amount = -100 } }
+			if = { limit = { has_equipment = { Light_Tank_equipment_1934 > 400 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1934 amount = -180 } }
+			if = { limit = { has_equipment = { Light_Tank_equipment_1936 > 600 } } add_equipment_to_stockpile = { type = Light_Tank_equipment_1936 amount = -250 } }
+			if = { limit = { has_equipment = { Medium_Tank_equipment_1926 > 150 } } add_equipment_to_stockpile = { type = Medium_Tank_equipment_1926 amount = -75 } }
+			if = { limit = { has_equipment = { Medium_Tank_equipment_1936 > 500 } } add_equipment_to_stockpile = { type = Medium_Tank_equipment_1936 amount = -200 } }
+			if = { limit = { has_equipment = { Heavy_Tank_equipment_1916 > 80 } } add_equipment_to_stockpile = { type = Heavy_Tank_equipment_1916 amount = -40 } }
+			if = { limit = { has_equipment = { Heavy_Tank_equipment_1917 > 100 } } add_equipment_to_stockpile = { type = Heavy_Tank_equipment_1917 amount = -50 } }
+			if = { limit = { has_equipment = { Heavy_Tank_equipment_1936 > 300 } } add_equipment_to_stockpile = { type = Heavy_Tank_equipment_1936 amount = -120 } }
+			if = { limit = { has_equipment = { Armored_Car_equipment_1911 > 120 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1911 amount = -60 } }
+			if = { limit = { has_equipment = { Armored_Car_equipment_1916 > 150 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1916 amount = -75 } }
+			if = { limit = { has_equipment = { Armored_Car_equipment_1926 > 200 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1926 amount = -100 } }
+			if = { limit = { has_equipment = { Armored_Car_equipment_1936 > 400 } } add_equipment_to_stockpile = { type = Armored_Car_equipment_1936 amount = -160 } }
+		}
+	}
+}

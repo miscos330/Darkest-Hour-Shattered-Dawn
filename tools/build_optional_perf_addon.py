@@ -2,7 +2,7 @@
 """Build the optional HOI4 Performance Accelerator companion Workshop stage.
 
 Stages a clean, standalone, SHA-256-verified optional companion package outside
-the main mod repository (default: D:\\Work\\_build\\dhge_optional_perf_addon) from
+the main mod repository (default: <DHGE_WORK_DIR>/_build/dhge_optional_perf_addon) from
 the locally subscribed MIT-licensed HOI4-Perf-Accelerator release archive
 (Steam Workshop ID 3851878014 / https://github.com/nsYW/HOI4-Perf-Accelerator).
 
@@ -17,13 +17,17 @@ import datetime as _dt
 import hashlib
 import json
 import re
+import sys
 import zipfile
 from pathlib import Path
 
-DEFAULT_ZIP = Path(
-    r"D:\SteamLibrary\steamapps\workshop\content\394360\3851878014\HOI4 性能加速插件.zip"
-)
-DEFAULT_STAGE = Path(r"D:\Work\_build\dhge_optional_perf_addon")
+_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+from _paths import DEFAULT_PERF_ADDON_ZIP, DEFAULT_WORK_BUILD_DIR  # noqa: E402
+
+DEFAULT_ZIP = DEFAULT_PERF_ADDON_ZIP
+DEFAULT_STAGE = DEFAULT_WORK_BUILD_DIR / "dhge_optional_perf_addon"
 UPSTREAM_REPO = "https://github.com/nsYW/HOI4-Perf-Accelerator"
 WORKSHOP_ID = "3851878014"
 

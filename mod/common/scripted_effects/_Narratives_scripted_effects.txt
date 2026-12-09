@@ -1,0 +1,165 @@
+# usage:
+## update_topbar_open_narratives_window = yes
+update_topbar_open_narratives_window = {
+	add_to_variable = { show_dh_open_narratives_window = 1 }
+}
+
+# usage:
+## update_narratives_window = yes
+update_narratives_window = {
+	if = {
+		limit = {
+			has_variable = show_dh_narratives_window
+		}
+		add_to_variable = { show_dh_narratives_window = 1 }
+	}
+}
+
+# usage:
+## load_displayed_narratives_for_current_page = yes
+load_displayed_narratives_for_current_page = {
+	if = {
+		limit = {
+			has_variable = show_dh_narratives_window
+		}
+		clear_array = dh_narratives_display_array
+		set_temp_variable = {
+			narrative_index_to_display = {
+				value = dh_narratives_page
+				multiply = 3
+				subtract = 3
+			}
+		}
+		for_loop_effect = {
+			start = 0
+			end = 3
+			break = break_temp
+			if = {
+				limit = {
+					check_expr = { value = dh_narratives_array^num greater_than = narrative_index_to_display }
+				}
+				add_to_array = { dh_narratives_display_array = dh_narratives_array^narrative_index_to_display }
+				add_to_temp_variable = { narrative_index_to_display = 1 }
+			}
+			else = {
+				set_temp_variable = { break_temp = 1 }
+			}
+		}
+		update_narratives_window = yes
+	}
+}
+
+# usage:
+## set_temp_variable = { narrative_id = token:name }
+## set_temp_variable = { narrative_text_id = token:name }
+## select_narrative_text_for_display = yes
+select_narrative_text_for_display = {
+	set_variable = { dh_narratives_selected_text = narrative_text_id }
+	set_variable = { dh_narratives_selected_text_page = 1 }
+	meta_effect = {
+		text = {
+			set_variable = { dh_narratives_selected_text_max_page = constant:narrative_num_of_pages.[NARRATIVE_ID].[NARRATIVE_TEXT_ID].num_of_pages }
+		}
+		NARRATIVE_ID = "[?narrative_id.GetTokenKey]"
+		NARRATIVE_TEXT_ID = "[?narrative_text_id.GetTokenKey]"
+	}
+	mark_narrative_text_as_read = yes
+}
+
+# usage:
+## set_temp_variable = { narrative_text_id = token:name }
+## mark_narrative_text_as_favourite = yes
+mark_narrative_text_as_favourite = {
+	if = {
+		limit = {
+			NOT = { is_narrative_text_marked_as_favourite = yes }
+		}
+		add_to_array = { dh_narratives_favourite_texts = narrative_text_id }
+	}
+	update_narratives_window = yes
+}
+
+# usage:
+## set_temp_variable = { narrative_text_id = token:name }
+## unmark_narrative_text_as_favourite = yes
+unmark_narrative_text_as_favourite = {
+	if = {
+		limit = {
+			is_narrative_text_marked_as_favourite = yes
+		}
+		remove_from_array = { dh_narratives_favourite_texts = narrative_text_id }
+	}
+	update_narratives_window = yes
+}
+
+# usage:
+## set_temp_variable = { narrative_text_id = token:name }
+## mark_narrative_text_as_read = yes
+mark_narrative_text_as_read = {
+	if = {
+		limit = {
+			NOT = { is_narrative_text_marked_as_read = yes }
+		}
+		add_to_array = { dh_narratives_read_texts = narrative_text_id }
+	}
+	update_topbar_open_narratives_window = yes
+	update_narratives_window = yes
+}
+
+# usage:
+## set_temp_variable = { narrative_id = token:name }
+## add_new_narrative = yes
+add_new_narrative = {
+	if = {
+		limit = {
+			NOT = { has_narrative = yes }
+		}
+		custom_effect_tooltip = ADD_NEW_NARRATIVE_TT
+		hidden_effect = {
+			add_to_array = { dh_narratives_array = narrative_id }
+			meta_effect = {
+				text = {
+					clear_array = dh_narrative_[ID]_texts_array
+				}
+				ID = "[?narrative_id.GetTokenKey]"
+			}
+		}
+	}
+	update_topbar_open_narratives_window = yes
+	load_displayed_narratives_for_current_page = yes
+}
+
+# usage:
+## set_temp_variable = { narrative_id = token:name }
+## set_temp_variable = { narrative_text_id = token:name }
+## set_temp_variable = { no_add_narrative_tooltip = 1 } # optional
+## add_new_narrative_text = yes
+add_new_narrative_text = {
+	if = {
+		limit = {
+			NOT = { check_expr = { value = no_add_narrative_tooltip equals = 1 } }
+		}
+		add_new_narrative = yes
+	}
+	else = {
+		hidden_effect = {
+			add_new_narrative = yes
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_narrative_text = yes }
+		}
+		custom_effect_tooltip = ADD_NEW_NARRATIVE_TEXT_TT
+		hidden_effect = {
+			meta_effect = {
+				text = {
+					add_to_array = { dh_narrative_[ID]_texts_array = narrative_text_id }
+				}
+				ID = "[?narrative_id.GetTokenKey]"
+			}
+		}
+	}
+	update_topbar_open_narratives_window = yes
+	update_narratives_window = yes
+}

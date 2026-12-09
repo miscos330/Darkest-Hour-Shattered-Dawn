@@ -1,0 +1,244 @@
+scripted_gui = {
+	dh_open_narratives_window = {
+		context_type = player_context
+
+		window_name = "dh_open_narratives_window"
+
+		dirty = show_dh_open_narratives_window
+
+		visible = {
+			is_ai = no
+		}
+
+		effects = {
+			open_button_click = {
+				if = {
+					limit = {
+						has_variable = show_dh_narratives_window
+					}
+					clear_variable = show_dh_narratives_window
+				}
+				else = {
+					if = {
+						limit = {
+							check_expr = { value = dh_narratives_page equals = 0 }
+						}
+						set_variable = { dh_narratives_page = 1 }
+					}
+					set_variable = { show_dh_narratives_window = 1 }
+					load_displayed_narratives_for_current_page = yes
+				}
+				update_topbar_open_narratives_window = yes
+			}
+		}
+
+		triggers = {
+			unread_texts_alert_icon_visible = {
+				has_any_unread_texts_in_narratives = yes
+			}
+		}
+	}
+
+	dh_narratives_window = {
+		context_type = player_context
+
+		window_name = "dh_narratives_window"
+
+		dirty = show_dh_narratives_window
+
+		visible = {
+			has_variable = show_dh_narratives_window
+		}
+
+		effects = {
+			close_button_click = {
+				clear_variable = show_dh_narratives_window
+			}
+			# Narratives List:
+			narratives_prev_page_button_click = {
+				subtract_from_variable = { dh_narratives_page = 1 }
+				load_displayed_narratives_for_current_page = yes
+			}
+			narratives_next_page_button_click = {
+				add_to_variable = { dh_narratives_page = 1 }
+				load_displayed_narratives_for_current_page = yes
+			}
+			## Narratives List Entry:
+			entry_portrait_click = {
+				meta_effect = {
+					text = {
+						custom_effect_tooltip = [ID]_desc
+					}
+					ID = "[?narrative_id.GetTokenKey]"
+				}
+			}
+			### Narratives List Entry Text Entry:
+			text_entry_button_click = {
+				select_narrative_text_for_display = yes
+			}
+			text_entry_favourite_button_click = {
+				mark_narrative_text_as_favourite = yes
+			}
+			text_entry_favourite_button_selected_click = {
+				mark_narrative_text_as_favourite = yes
+			}
+			text_entry_unfavourite_button_click = {
+				unmark_narrative_text_as_favourite = yes
+			}
+		}
+
+		triggers = {
+			# Narratives List:
+			narratives_prev_page_button_click_enabled = {
+				check_expr = { value = dh_narratives_page greater_than = 1 }
+			}
+			narratives_next_page_button_click_enabled = {
+				set_temp_variable = {
+					narratives_max_page = {
+						value = dh_narratives_array^num
+						divide = 3
+						add = 0.33
+						round = yes
+					}
+				}
+				check_expr = { value = dh_narratives_page less_than = narratives_max_page }
+			}
+			## Narratives List Entry:
+			entry_background_visible = {
+				clear_temp_array = dh_narrative_texts_array_temp
+				meta_trigger = {
+					text = {
+						all_of = {
+							array = dh_narrative_[ID]_texts_array
+							value = value_temp
+							index = index_temp
+							add_to_temp_array = { dh_narrative_texts_array_temp = value_temp }
+						}
+					}
+					ID = "[?narrative_id.GetTokenKey]"
+				}
+			}
+			entry_total_value_visible = {
+				meta_trigger = {
+					text = {
+						set_temp_variable = { entry_total_value = dh_narrative_[ID]_texts_array^num }
+					}
+					ID = "[?narrative_id.GetTokenKey]"
+				}
+			}
+			entry_unread_value_bg_visible = {
+				set_temp_variable = { narrative_text_id_temp = narrative_text_id }
+				set_temp_variable = { entry_unread_value = 0 }
+				meta_trigger = {
+					text = {
+						all_of = {
+							array = dh_narrative_[ID]_texts_array
+							value = value_temp
+							index = index_temp
+							set_temp_variable = { narrative_text_id = value_temp }
+							if = {
+								limit = {
+									NOT = { is_narrative_text_marked_as_read = yes }
+								}
+								add_to_temp_variable = { entry_unread_value = 1 }
+							}
+						}
+					}
+					ID = "[?narrative_id.GetTokenKey]"
+				}
+				set_temp_variable = { narrative_text_id = narrative_text_id_temp }
+				check_expr = { value = entry_unread_value greater_than = 0 }
+			}
+			# entry_unread_value was counted by entry_unread_value_bg_visible
+			entry_unread_value_visible = {
+				check_expr = { value = entry_unread_value greater_than = 0 }
+			}
+			### Narratives List Entry Text Entry:
+			text_entry_button_visible = {
+				NOT = { check_expr = { value = dh_narratives_selected_text equals = narrative_text_id } }
+			}
+			text_entry_selected_icon_visible = {
+				check_expr = { value = dh_narratives_selected_text equals = narrative_text_id }
+			}
+			text_entry_status_icon_visible = {
+				if = {
+					limit = {
+						is_narrative_text_marked_as_read = yes
+					}
+					set_temp_variable = { text_entry_status_icon_frame = 2 }
+				}
+				else = {
+					set_temp_variable = { text_entry_status_icon_frame = 1 }
+				}
+			}
+			text_entry_favourite_button_visible = {
+				NOT = { is_narrative_text_marked_as_favourite = yes }
+				NOT = { check_expr = { value = dh_narratives_selected_text equals = narrative_text_id } }
+			}
+			text_entry_favourite_button_selected_visible = {
+				NOT = { is_narrative_text_marked_as_favourite = yes }
+				check_expr = { value = dh_narratives_selected_text equals = narrative_text_id }
+			}
+			text_entry_unfavourite_button_visible = {
+				is_narrative_text_marked_as_favourite = yes
+			}
+		}
+
+		dynamic_lists = {
+			narratives_gridbox = {
+				array = dh_narratives_display_array
+				entry_container = dh_narratives_entry
+				value = narrative_id
+				index = narrative_index
+			}
+			narrative_texts_gridbox = {
+				array = dh_narrative_texts_array_temp
+				entry_container = dh_narrative_texts_entry
+				value = narrative_text_id
+				index = narrative_text_index
+			}
+		}
+
+		properties = {
+			entry_portrait = {
+				image = "GFX_[?narrative_id.GetTokenKey]"
+			}
+			text_entry_status_icon = {
+				frame = text_entry_status_icon_frame
+			}
+		}
+	}
+
+	dh_narratives_text_pages_window = {
+		context_type = player_context
+
+		window_name = "dh_narratives_text_pages_window"
+		parent_window_name = "dh_narratives_window"
+
+		dirty = show_dh_narratives_window
+
+		visible = {
+			has_variable = dh_narratives_selected_text
+		}
+
+		effects = {
+			text_page_prev_page_button_click = {
+				subtract_from_variable = { dh_narratives_selected_text_page = 1 }
+				update_narratives_window = yes
+			}
+			text_page_next_page_button_click = {
+				add_to_variable = { dh_narratives_selected_text_page = 1 }
+				update_narratives_window = yes
+			}
+		}
+
+		triggers = {
+			text_page_prev_page_button_click_enabled = {
+				check_expr = { value = dh_narratives_selected_text_page greater_than = 1 }
+			}
+			text_page_next_page_button_click_enabled = {
+				check_expr = { value = dh_narratives_selected_text_page less_than = dh_narratives_selected_text_max_page }
+			}
+		}
+	}
+}

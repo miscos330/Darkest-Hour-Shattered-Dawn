@@ -1,0 +1,57 @@
+# usage:
+## set_temp_variable = { narrative_text_id = token:name }
+## is_narrative_text_marked_as_read = yes
+is_narrative_text_marked_as_read = {
+	is_in_array = { dh_narratives_read_texts = narrative_text_id }
+}
+
+# usage:
+## set_temp_variable = { narrative_text_id = token:name }
+## is_narrative_text_marked_as_favourite = yes
+is_narrative_text_marked_as_favourite = {
+	is_in_array = { dh_narratives_favourite_texts = narrative_text_id }
+}
+
+# usage:
+## set_temp_variable = { narrative_id = token:name }
+## has_narrative = yes
+has_narrative = {
+	is_in_array = { dh_narratives_array = narrative_id }
+}
+
+# usage:
+## set_temp_variable = { narrative_id = token:name }
+## set_temp_variable = { narrative_text_id = token:name }
+## has_narrative_text = yes
+has_narrative_text = {
+	has_narrative = yes
+	meta_trigger = {
+		text = {
+			is_in_array = { dh_narrative_[ID]_texts_array = narrative_text_id }
+		}
+		ID = "[?narrative_id.GetTokenKey]"
+	}
+}
+
+# usage:
+## has_any_unread_texts_in_narratives = yes
+has_any_unread_texts_in_narratives = {
+	any_of = {
+		array = dh_narratives_array
+		value = value_temp
+		index = index_temp
+		set_temp_variable = { narrative_id = value_temp }
+		meta_trigger = {
+			text = {
+				any_of = {
+					array = dh_narrative_[ID]_texts_array
+					value = value_temp_temp
+					index = index_temp_temp
+					set_temp_variable = { narrative_text_id = value_temp_temp }
+					NOT = { is_narrative_text_marked_as_read = yes }
+				}
+			}
+			ID = "[?narrative_id.GetTokenKey]"
+		}
+	}
+}
