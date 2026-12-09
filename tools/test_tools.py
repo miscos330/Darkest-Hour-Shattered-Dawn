@@ -10482,6 +10482,54 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(en_keys, cn_keys)
         self.assertEqual(len(en_keys), 32)
 
+    def test_v480_sprint1_v470_live_fixes_and_portraits(self) -> None:
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Verified small (53x65) portrait rewires incl. JAP Ogura & Takahashi; surname mismatch Ye_Peng excluded
+        jap_cab = (mod / "common/characters/DHGE_v320_cabinet_ministers.txt").read_text(encoding="utf-8")
+        self.assertIn("GFX_idea_Ogura_Masatsune", jap_cab)
+        self.assertIn("GFX_idea_Takahashi_Korekiyo", jap_cab)
+        wjw_min = (mod / "common/characters/DHGE_v280_minor_chars.txt").read_text(encoding="utf-8")
+        self.assertNotIn("GFX_idea_Deng_Ye_Peng", wjw_min)
+
+        # 2. SE #1-#40 mismatched audio permuted (#19 Marco Polo -> Second_Sino_Japanese_War, #17 != Pearl Harbor)
+        se_txt = (mod / "common/scripted_effects/DHGE_redux_ui_effects.txt").read_text(encoding="utf-8")
+        self.assertIn('DHGE_se_id = 19 } } scoped_sound_effect = "EVENTSOUND_Second_Sino_Japanese_War"', se_txt)
+        self.assertIn('DHGE_se_id = 29 } } scoped_sound_effect = "EVENTSOUND_Attack_on_Pearl_Harbor"', se_txt)
+        self.assertNotIn('DHGE_se_id = 17 } } scoped_sound_effect = "EVENTSOUND_Attack_on_Pearl_Harbor"', se_txt)
+
+        # 3. N4A protected from premature NRG/WJW ownership annexation in all 3 collaborator scripts
+        for rel in (
+            "events/DHGE_china_collab_events.txt",
+            "events/DHGE_china_detail_events.txt",
+            "common/decisions/DHGE_china_collab_decisions.txt",
+        ):
+            t = (mod / rel).read_text(encoding="utf-8")
+            self.assertIn("is_owned_by = N4A N4A = { has_war_with = JAP }", t, rel)
+            self.assertIn("set_state_controller_to = NRG", t, rel)
+
+        # 4. Partisan AI unlocked & has_resistance = yes guarded
+        v330 = (mod / "common/decisions/DHGE_v330_decisions.txt").read_text(encoding="utf-8")
+        self.assertIn("original_tag = PRC", v330)
+        self.assertIn("has_resistance = yes", v330)
+        self.assertIn("Small_Arms_equipment_1935", v330)
+
+        # 5. Pre-war MIL inflation recalibration (Tier 0 neutral, no AI free CIV spawn, USA/ENG/FRA/ITA brakes)
+        econ = (mod / "common/scripted_effects/DHGE_v470_economy_effects.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v320_econ_bld = 0.0", econ)
+        self.assertIn("money_to_gain = -1200", econ)
+        bal = (mod / "common/ai_strategy/DHGE_v470_live_balance_ai.txt").read_text(encoding="utf-8")
+        for blk in (
+            "DHGE_v470_AI_USA_Peacetime_Mil_Restraint",
+            "DHGE_v480_AI_USA_Peacetime_Mil_HardBrake",
+            "DHGE_v480_AI_ENG_Prewar_Mil_Restraint",
+            "DHGE_v480_AI_ENG_Prewar_Mil_HardBrake",
+            "DHGE_v480_AI_FRA_Prewar_Mil_Restraint",
+            "DHGE_v480_AI_ITA_Prewar_Mil_Restraint",
+        ):
+            self.assertIn(f"{blk} =", bal)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
