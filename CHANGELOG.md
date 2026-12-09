@@ -1,6 +1,6 @@
 # Changelog / 更新日志
 
-## [v4.8.1] - 2026-12-09 (Internal RC — `v480_live` Full Closure, 100% Pure Modular Designers, Theater Rebalance & `Art-Batch E/F`)
+## [v4.8.1] - 2026-12-09 (`v480_live` Full Closure, 100% Pure Modular Designers, Theater Rebalance & `Art-Batch E/F`; released untested)
 
 ### `v480_live` Verification & Startup Log Elimination (`0` Startup Errors/Warnings)
 - **`v480_live` Live Soak Milestone (`1933-01 → 1941-08-04`, `0 CTD`)**: Verified clean passage past both `1940-06-06` and `1940-12-13` checkpoints alongside `GND` 1936 survival, `N4A` underground endurance (`9` strongholds), `NOR` June 1940 capitulation, restored `ETH`, deferred `BUL` white peace (`0 CTD`), and peacetime `ITA` colony isolation.
@@ -14,7 +14,7 @@
 ### `Art-Batch E` & `Art-Batch F` Full Integration (`353` Visual Assets)
 - **`Art-Batch E` (`100` Wikimedia Commons Public Domain / CC0 archival assets, `8,430,343 B` / `8.04 MiB`)**: Installed `80` sepia-toned `580x320` DXT1 Super Event posters (`#41–#120`, preserving existing `#01–#40` PNGs) + repointed `80` `textureFile` paths across `DHGE_v{290,300,380}_superevents.gfx`; installed `20` `488x82` RGBA PNG decision category banners (`DHGE_batch_e_banners.gfx` + `20` `picture =` category links); appended all `171` verified photo provenance rows to `docs/HISTORICAL_PHOTO_CREDITS.txt`.
 - **`Art-Batch F` (`253` sculpted Style-A emblem/icon assets, `2,046,784 B` / `1.95 MiB`)**: Installed `183` `64x64` DXT5 3-state achievement badges covering all `61` `v300` + `v380` keys (`gfx/achievements/`), `35` flagship `100x100` focus icons (+ `_shine` sprites), `20` `160x96` DXT5 Special Project icons, and `15` `64x64` ARGB MIO icons wired across `70` focus/project/MIO definitions (`105` sprites across `4` `.gfx` files, `0` collisions).
-- **Verification**: Offline lint, 1.20 drift check, baseline verification, `check_mod.py`, standalone build (`version=4.8.1`), and unittest suite verified; **pending live `hoi4.exe` verification (`v481_live`)** (`TD-05` 49 sub-ideology icons remain held outside `mod/` pending visual sign-off).
+- **Verification**: Offline lint, 1.20 drift check, baseline verification, `check_mod.py`, standalone build (`version=4.8.1`) and unittest suite passed. **Not tested in-game**; released on the maintainer's instruction. `TD-05` 49 sub-ideology icons remain outside `mod/`.
 
 ## [v4.8.0] - 2026-12-09 (Internal RC — Dual-Mode NSB Tank & BBA Plane Designers, `v470_live` CTD/Balance Closure, AI 2.0, 3 Refineries & 5 Joint Focus Trees)
 

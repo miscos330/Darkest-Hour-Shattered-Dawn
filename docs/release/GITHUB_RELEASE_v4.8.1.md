@@ -1,28 +1,31 @@
-# Darkest Hour: Shattered Dawn v4.8.1 / 至暗时刻：破碎黎明 v4.8.1
+# Darkest Hour: Shattered Dawn v4.8.1
 
-> **Target Game Version**: Hearts of Iron IV `1.20.*` (`Operation Postern`)  
-> **Architecture**: Standalone Single-Subscription Mod (`0` external dependencies, `106` `replace_path` entries, built-in Simplified Chinese & English localisation + CJK fonts)
+Hearts of Iron IV 1.20.* · standalone single subscription · Steam Workshop [3849924516](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-## 中文说明（`v4.8.1` — `v480_live` 全闭环、100% 纯模块化设计器、中国抗战/法兰西/西战平衡校准、Art-Batch E/F 实装）
+## 中文说明
 
-- **`v480_live` 实测验收与 120 项启动日志清零**：`v4.8.0` 实机观察局（`1933-01 → 1941-08-04`）实现全程 **0 CTD**，顺利越过 `1940-06-06` 与 `1940-12-13` 设施历史节点，见证 `GND` 1936 存活、`N4A` 地下游击（9 处据点）、`NOR` 1940-06-15 投降与巴尔干零崩溃。`v4.8.1` 据此进一步彻底清除全部 `36` 处 `any_of = { ... empty }` 设计器 AI 模块占位错误（同步消除 `155` 次 `create_equipment_variant_command` 空转重试）、`3` 处资源精炼厂地图实体错误（`show_on_map = 0`）与 `81` 条 `script_enums.txt` 未注册提示，并在 `tools/check_mod.py` 固化防回归静态守卫。
-- **100% 纯模块化 NSB 坦克 / BBA 飞机 DIY 设计器（DLC 启用时全替代旧固定线）**：通过原版 `can_be_produced` 门控与游戏规则联动，在启用 NSB / BBA DLC 且非经典固定线模式下自动隐藏全部 `153` 型旧固定坦克/战机产线（完整保留开局编制、库存与 MIO 兼容）；扩充自研火炮/坦歼/防空车底盘至 **`37`** 型与战斗轰炸机机体至 **`54`** 型（全部接入科技树与自定义蓝图窗口），并重校全部开局种子模板本地化中文显示名。
-- **中国抗战、军阀上限、`PRC/NAJ` 地下防线与太平洋/欧战 P1–P3 修复**：
-  - **中国战区**：封堵附庸态军阀限师漏算（`SHX`/`GXC`、`YUN`/`XIJ` 等纳入分段限师）、强化 `CHI` 持久抗战（`+28%` 核心防御 / `25%` 投降上限）与重庆内迁（`sp > 0.22`）、将抗联 `NAJ` 1937-09 起义拉入反日阵营并加筑长白山要塞（防止被提前单独议和）、解除 `PRC` 已投降后敌后破袭/百团大战锁死并增设 `PRC` 地下生存守护，将 `SE #112` 约束于皖南线之后触发；同步把 `PRODUCTION_RESOURCE_LACK_PENALTY` 回调至 `-0.05`。
-  - **西线、西班牙与盟意战局**：将 `DHGE_v303_fra_sedan_command_shock` 延后至比利时投降且 `1940.6.1` 后生效，并调柔德法双方闪击/震慑系数；延长西班牙内战共和派第一/二阶段防线至 `1938.2` / `1938.11` 并修复 `EQG` 战中早放判定（新增 `D01` 对 `SPA` 检测）；抑制英国 `1943.4` 前过早强登意大利本土并收紧英军战前军工上限；约束 `SOM` 仅在实际控地且未对英交战时重放、`FRA`/`KOR` 游击破袭仅在沦陷/本土失地时启用，并大幅提升意大利 `DHGE_ITA_annex_albania_1939` AI 权重（`26 -> 150`）。
-- **美术大更新：`Art-Batch E` & `Art-Batch F` 全量实装**：
-  - **Art-Batch E（`100` 份公有领域 / CC0 历史档案，总计 `8,430,343 B` / `8.04 MiB`）**：实装 `#41–#120` 全部 `80` 张 `580×320` DXT1 棕褐色超级事件海报与 `20` 张 `488×82` 决议分类档案横幅（逐张核验 Wikimedia Commons 公共档案来源并完整归档于 `docs/HISTORICAL_PHOTO_CREDITS.txt`；原有 `#01–#40` PNG 海报保留不变）。
-  - **Art-Batch F（`253` 份原生浮雕美术图标，总计 `2,046,784 B` / `1.95 MiB`）**：实装全部 `61` 项成就（`v300` + `v380`、`183` 枚三态 DXT5 徽章）、`35` 枚旗舰国策油画/浮雕图标（含 `_shine` 动画）、`20` 枚特殊项目 DXT5 图标与 `15` 枚 MIO 图标（零历史假照片，零重复贴图）。
-- **校验状态**：`v4.8.1` 为内部发布候选版（RC），已完成全套 `7/7` 离线门禁、单元测试、1.20 漂移校验与独立包重构；**`v4.8.1` 尚未在 `hoi4.exe` 内完成实机终测（待跑 `v481_live` 验收通过后推送与同步工坊）**。旧版存档不兼容，请新开局。
+**v4.8.1 未经实机测试。** 下列修复只通过了离线门禁（check_mod、公开文本检查、1.20 漂移、基线校验、单元测试、独立包校验），按维护者指令直接发布。
 
-## English Release Notes (`v4.8.1` — `v480_live` Closure, Pure Modular Designers, Theater Rebalance & Art-Batch E/F)
+- **设计器**：启用 No Step Back / By Blood Alone 时只保留模块化坦克/飞机设计器，153 条旧式固定型号产线隐藏（无 DLC 时或选"仅经典"规则时保留）；开局型号改为中文名；清除 36 处设计器 AI 配置错误（v4.8.0 中让 AI 反复提交 155 次无效型号）、3 处精炼厂模型错误和 81 条装备枚举警告。
+- **中国战场**：加强国民政府持久防御；附庸军阀不再无限扩军；东北抗联 1937 年起义后并入中方战争并获长白山要塞；中共投降后，敌后游击、1939 山东冀中扩张与百团大战仍可触发；「新四军盐城重建军部」推迟到皖南事变之后。
+- **欧洲**：法国战役放慢（目标 3–5 周）；西班牙内战延长，内战期间不再释放赤道几内亚；盟军 1943 年 4 月前不再登陆西西里；英国战前军工降低；意属索马里重建与阿尔巴尼亚吞并时机修正。
+- **美术**：超级事件海报 #41–#120、20 张决议横幅、183 枚成就徽章、35 个国策、20 个特别计划与 15 个军工组织图标（来源见 docs/HISTORICAL_PHOTO_CREDITS.txt）。
 
-- **`v480_live` Verification & Elimination of All 120 Startup Errors/Warnings**: The `v4.8.0` live soak (`1933-01 -> 1941-08-04`) ran with **0 CTD**, clearing both the `1940-06-06` and `1940-12-13` checkpoints alongside `GND` survival, `N4A` underground endurance, `NOR` June 1940 capitulation, and Balkan stability. `v4.8.1` removes all `36` invalid `any_of = { ... empty }` tokens across `DHGE_v480_{tank,plane}_roles.txt` (eliminating `155` futile `create_equipment_variant_command` loops), sets `show_on_map = 0` on all `3` resource refineries (`0` entity errors), registers all `91` DIY chassis/airframes in `common/script_enums.txt` (`0` startup enum warnings), and locks `any_of empty` out via a permanent `tools/check_mod.py` CI guard.
-- **100% Pure Modular NSB Tank & BBA Plane Designers (DLC Active)**: Uses native `can_be_produced` gating linked to `DHGE_rule_designer_mode` so all `153` legacy fixed-line tank/plane production lines are cleanly hidden whenever NSB/BBA DLC is active (while preserving OOBs, stockpiles, MIO links, and Classic-Only mode); expands modular DIY SPART/TD/SPAA chassis (`31 -> 37`) and Fighter-Bomber airframes (`50 -> 54`) with full tech unlocks, blueprint GUIs, and localized Day-1 seed design names.
-- **China Defense, Warlord Cap, `PRC/NAJ` Underground Guards & Theater P1–P3 Calibration**:
-  - **East Asia**: Closed the subject-warlord division cap leak (`Tier 2E-Primary/Frontier` capping `SHX/GXC/YUN/XIJ/...`), buffed `DHGE_v440_chi_protracted_defense` & accelerated Chongqing inland relocation (`sp > 0.22`), joined `NAJ`'s Sept 1937 uprising into China's faction war with Changbai forts (`6` divisions) to block separate peace annexation, removed `has_capitulated = no` locks on behind-lines `PRC` waves + added an underground `PRC` exile survival guard, gated `SE #112` after Wannan (`> 1941.1.1` / flag), and restored `PRODUCTION_RESOURCE_LACK_PENALTY = -0.05`.
-  - **Europe, SCW & Allies**: Delayed `DHGE_v303_fra_sedan_command_shock` until `BEL` capitulates and `date > 1940.6.1` with softer attack/defense deltas for historical 3–5 week Fall of France pacing; extended SCW Phase 1/2 anchors (`1938.2` / `1938.11`) & added `D01` normal-war checks on `EQG` release; suppressed premature pre-April 1943 Allied Sicily landings and tightened pre-war `ENG` MIL brakes (`> 32` / `> 68`); required active `559` control + peacetime for `SOM` rebuild, required lost core states / capitulation for `FRA`/`KOR` partisan rail sabotage, and boosted historical `DHGE_ITA_annex_albania_1939` weight (`26 -> 150`).
-- **Visual Overhaul: `Art-Batch E` & `Art-Batch F` Fully Integrated**:
-  - **Art-Batch E (`100` Public-Domain / CC0 archival assets, `8,430,343 B` / `8.04 MiB`)**: Adds `80` `580x320` DXT1 Super Event posters (`#41–#120`) and `20` `488x82` RGBA PNG decision category banners backed by `171` provenance-logged Wikimedia Commons photographs in `docs/HISTORICAL_PHOTO_CREDITS.txt` (`#01–#40` posters preserved untouched).
-  - **Art-Batch F (`253` sculpted emblem/icon assets, `2,046,784 B` / `1.95 MiB`)**: Adds `183` `64x64` DXT5 3-state achievement badges covering all `61` `v300` + `v380` keys, `35` flagship `100x100` focus icons (+ `_shine` sprites), `20` `160x96` DXT5 Special Project icons, and `15` `64x64` ARGB MIO icons (`0` synthetic historical portraits).
-- **Verification**: Offline lint, 1.20 drift check, baseline verification, `check_mod.py`, standalone packaging (`version="4.8.1"`), and unittest suite executed; **`v4.8.1` is pending live `hoi4.exe` verification (`v481_live`) before GitHub push / Steam Workshop upload**. Not save-compatible with earlier versions—please start a new campaign.
+**v4.8.0 实机结果**（观察局 1933-01 → 1941-08-04）：全程未闪退，越过 v4.6.0（1940-06-06）与 v4.7.0（1940-12-13）的闪退点；广东撑到 1936 年两广事变，新四军投降后转入流亡游击，挪威 1940-06 投降，埃塞俄比亚正确复国。但判定不通过：中国 1938 年即濒临投降、东北抗联 22 天覆灭、旧版设计器残留、型号名显示代码、法国两周投降、1941 年明显卡顿。v4.8.1 针对这些问题修改，尚未验证。
+
+旧版本存档不兼容，请新开局。
+
+## English
+
+**v4.8.1 has not been tested in-game.** The fixes below have only passed the offline gates (check_mod, public-text lint, 1.20 drift, baseline verification, unit tests, standalone package verification). It was released on the maintainer's instruction.
+
+- **Designers**: with No Step Back / By Blood Alone only the modular tank and plane designers remain; 153 old fixed-model production lines are hidden (kept without the DLC or with the "classic only" rule). Starting designs get real names. Removed 36 AI designer setting errors (which made the AI retry 155 invalid designs in v4.8.0), 3 refinery model errors and 81 equipment-enum warnings.
+- **China**: stronger Nationalist defence; subject warlords no longer grow without limit; the 1937 Northeast uprising joins China's war with Changbai Mountain forts; guerrilla waves, the 1939 Shandong/Hebei expansion and the Hundred Regiments Offensive still fire after the Communists capitulate; the New Fourth Army Yancheng HQ event waits until after the Wannan Incident.
+- **Europe**: slower Fall of France (target 3–5 weeks); longer Spanish Civil War with no Equatorial Guinea release during it; no Allied landing in Sicily before April 1943; lower British pre-war industry; fixed timing of the Italian Somaliland rebuild and the annexation of Albania.
+- **Art**: super event posters #41–#120, 20 decision banners, 183 achievement badges, 35 focus, 20 special project and 15 MIO icons (sources in docs/HISTORICAL_PHOTO_CREDITS.txt).
+
+**v4.8.0 live result** (observe run 1933-01 to 1941-08-04): no crashes, past the crash points of v4.6.0 (1940-06-06) and v4.7.0 (1940-12-13); Guangdong held until the 1936 Liangguang Incident, the New Fourth Army went underground after capitulating, Norway fell in June 1940 and Ethiopia was restored correctly. It still failed: China was close to capitulating in 1938, the Northeast uprising died in 22 days, the old designer was still present, design names showed raw keys, France fell in two weeks and 1941 was very slow. v4.8.1 changes these; not yet verified.
+
+Saves from older versions are not compatible. Start a new campaign.
+
+The standalone package is about 1.9 GB, so it is distributed through the Steam Workshop rather than as a release asset.
