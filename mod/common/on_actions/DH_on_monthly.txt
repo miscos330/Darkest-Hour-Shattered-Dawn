@@ -21,6 +21,101 @@ on_actions = {
 				}
 				add_unemployment_effect = yes
 			}
+			# [Shattered Dawn v5.5.0] Migrated from retired DH_on_daily.txt (ZERO on_daily!)
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_variable = DHGE_last_unemp_val }
+						NOT = { check_variable = { current_unemployment = DHGE_last_unemp_val } }
+						NOT = { check_variable = { unemployment_value_modifier = DHGE_last_unemp_mod } }
+					}
+					NOT = { has_country_flag = DH_Country_Optimised }
+					NOT = { check_expr = { value = current_unemployment equals = 0 } }
+				}
+				update_unemployment_modifier = yes
+				set_variable = { DHGE_last_unemp_val = current_unemployment }
+				set_variable = { DHGE_last_unemp_mod = unemployment_value_modifier }
+			}
+			if = {
+				limit = { is_ai = no }
+				update_money_gui_effect = yes
+				if = { limit = { has_variable = show_war_room_window } update_war_room_window = yes }
+				update_custom_alerts = yes
+				if = { limit = { has_variable = show_dh_designer_workshop_window } update_design_workshop_window = yes }
+				if = { limit = { has_variable = dh_subject_manager_update_var } update_subject_manager_window = yes }
+			}
+			else = {
+				# [Shattered Dawn v5.5.0] Migrated from 4 retired AI-SGUIs (ZERO ai_enabled=yes SGUIs!)
+				if = {
+					limit = { check_expr = { value = dh_focus_event_array^num greater_than = 0 } }
+					for_each_loop = {
+						array = dh_focus_event_array
+						value = v
+						set_temp_variable = { goal_or_achievement_id = v }
+						complete_goal_or_achievement = yes
+					}
+					clear_array = dh_focus_event_array
+				}
+				if = {
+					limit = {
+						has_taken_a_loan = yes
+						set_temp_variable = { amount_of_money_to_check = 200 }
+						has_specific_amount_of_money = yes
+					}
+					add_to_variable = { current_loans_sum = -100 }
+					set_temp_variable = { money_to_gain = -100 }
+					add_money_with_tooltip_effect = yes
+				}
+				if = {
+					limit = {
+						has_war = yes
+						has_access_to_any_reserve_or_militias_trigger = yes
+					}
+					for_each_loop = {
+						array = reserves_and_militias_array
+						value = v
+						set_temp_variable = { reserve_or_militia_id = v }
+						if = {
+							limit = { can_deploy_reserve_or_militia_trigger = yes }
+							deploy_reserve_or_militia_effect = yes
+						}
+					}
+				}
+				if = {
+					limit = { has_pending_war_room_events = yes }
+					for_each_loop = {
+						array = dh_war_room_events_array
+						value = v
+						set_temp_variable = { war_room_event_id = v }
+						execute_war_room_event_option_1 = yes
+						set_temp_variable = { war_room_event_id = v }
+						close_war_room_event = yes
+					}
+				}
+			}
+			if = {
+				limit = {
+					set_temp_variable = { amount = 1 }
+					has_amount_of_active_war_room_operations = yes
+				}
+				unassign_all_unavailable_generals_from_all_war_room_operations = yes
+				for_each_loop = {
+					array = active_war_room_operations_array
+					value = value_temp
+					index = index_temp
+					set_temp_variable = { operation_id = value_temp }
+					if = {
+						limit = { calculate_assigned_generals_daily_war_room_progress_gain = yes }
+						set_temp_variable = {
+							amount = {
+								value = total_daily_progress_temp
+								multiply = 30
+							}
+						}
+						add_war_room_operation_progress = yes
+					}
+				}
+			}
 			######################################################
 			# United Nations Decolonization (v4.5.0 global 25d singleton lock)
 			######################################################

@@ -50,6 +50,7 @@
 | `Purge_SA` | country_flag | DH 历史线清理冲锋队旗标（M2 入口清除） | `events/GER_events.txt:1036` | 已启用（M2） |
 | `Purge_SA_Unlocked` | country_flag | DH 历史线蜂鸟行动条件旗标（M2 入口清除） | `events/GER_events.txt:1133` | 已启用（M2） |
 | `money` | variable | DH 国家资金变量（只读判断阈值） | `history/countries/GER - Germany.txt:13` | 已核实（M0） |
+| `character_token` | variable | DH 原生双肖像角色标识（v5.5.0 静态展开 `DHGE_v550_char_tokens_effects.txt` 替代 `DH_on_startup.txt` `meta_effect` 循环） | `common/on_actions/DH_on_startup.txt` | 已启用（v5.5.0） |
 | `expenses_from_our_nuclear_upkeep` | variable | v2.8.0 核武库每周维护开支（负值，与 Patch 22 `expenses_from_our_navy_air_spending` 符号一致，按月 ×4 扣费并显示于 Patch 28 `MONEY_TOOLTIP`） | `common/scripted_effects/DHGE_v280_demob_upkeep_effects.txt`, `localisation/*/_Money_l_*.yml` | 已启用（v2.8.0） |
 | `money_to_gain` | temp_variable | DH 货币增减接口入参 | DH 货币 scripted_effects | 已核实（M0） |
 | `add_money_with_inflation_included_with_tooltip_effect` | scripted_effect | DH 含通胀扣款/拨款标准接口 | DH 货币 scripted_effects | 已核实（M0） |

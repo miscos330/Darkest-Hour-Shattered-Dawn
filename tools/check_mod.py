@@ -874,6 +874,7 @@ ALLOWED_COLLISION_PATHS = {
     "common/units/equipment/zzz_dhge_v480_tank_diy_eq.txt",
     "common/units/equipment/zzz_dhge_v480_plane_diy_eq.txt",
     "common/units/equipment/zzz_dhge_v490_postwar_eq.txt",
+    "common/units/equipment/zzz_dhge_v600_gen4_eq.txt",
 } | ALLOWED_REPLACE_LOC_PATHS | ALLOWED_STATE_WHITELIST
 
 
@@ -5642,7 +5643,7 @@ def check_focus_density_budget_guard(mod_dir: Path) -> list[str]:
                     errors.append(
                         f"[focus-density-budget-guard] {rel}: root open y_max={max_open_y} exceeds 36"
                     )
-                # Gate 4b: narrative & systemic depth floor (>= 15%) when freeze baseline is present
+                # Gate 4b: narrative & systemic depth floor (>= 15%) when freeze manifest is present (v6.0.0: 0 frozen files, 100% enforced on real mod/)
                 if freeze_fp.is_file() and (narrative_count / total) < 0.15:
                     errors.append(
                         f"[focus-density-budget-guard] {rel}: Gate 4b narrative ratio {narrative_count}/{total} ({narrative_count / total:.1%}) below 15% floor"
@@ -6433,10 +6434,28 @@ def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> l
                     me_total += 1
                     if is_zero_target:
                         errors.append(f"[meta-script-ratchet-guard] {rel}:{lno}: forbidden meta_effect in zero-meta file")
-    if mt_total > 38:
-        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v5.3.0 ratchet ceiling 38")
-    if me_total > 75:
-        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v5.3.0 ratchet ceiling 75")
+    if mt_total > 0:
+        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v6.0.0 zero-meta ceiling 0")
+    if me_total > 0:
+        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v6.0.0 zero-meta ceiling 0")
+
+    # 5b. [zero-on-daily-guard] & [zero-ai-sgui-guard] (v5.5.0 / v6.0.0)
+    oa_dir = mod_dir / "common" / "on_actions"
+    if oa_dir.is_dir():
+        od_re = re.compile(r"\bon_daily\b")
+        for ofp in sorted(oa_dir.rglob("*.txt")):
+            rel = rel_posix(ofp, mod_dir)
+            for lno, ln in enumerate(ofp.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
+                if od_re.search(ln.split("#", 1)[0]):
+                    errors.append(f"[zero-on-daily-guard] {rel}:{lno}: forbidden on_daily hook")
+    if sgui_dir.is_dir():
+        for sfp in sorted(sgui_dir.rglob("*.txt")):
+            rel = rel_posix(sfp, mod_dir)
+            stxt = "\n".join(ln.split("#", 1)[0] for ln in sfp.read_text(encoding="utf-8-sig", errors="replace").splitlines())
+            for m in re.finditer(r"\bai_enabled\s*=\s*\{([^}]*)\}", stxt, re.S):
+                body = " ".join(m.group(1).split())
+                if body != "always = no":
+                    errors.append(f"[zero-ai-sgui-guard] {rel}: forbidden AI-enabled scripted_gui (ai_enabled = {{ {body} }})")
 
     # 6. [hardcoded-path-guard]
     eff_root = project_root if project_root is not None else PROJECT_ROOT

@@ -1613,9 +1613,10 @@ class TestV220IntegrationGates(unittest.TestCase):
         self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
         txt = raw.decode("utf-8")
         nc = re.sub(r"#[^\n]*", "", txt)
-        self.assertIn("NOT = { has_country_flag = DH_Country_Optimised }", nc)
-        self.assertIn("DHGE_last_unemp_val", nc)
-        self.assertNotIn("on_daily_FRA = {", nc)
+        self.assertNotIn("on_daily", nc)
+        m_nc = re.sub(r"#[^\n]*", "", (repo_root / "mod" / "common" / "on_actions" / "DH_on_monthly.txt").read_text(encoding="utf-8"))
+        self.assertIn("NOT = { has_country_flag = DH_Country_Optimised }", m_nc)
+        self.assertIn("DHGE_last_unemp_val", m_nc)
 
     def test_v220_patch17_colonial_events(self) -> None:
         ev = Path(__file__).resolve().parent.parent / "mod/events"
@@ -2050,7 +2051,7 @@ class TestV240IntegrationGates(unittest.TestCase):
         else:
             techs = json.loads((repo / "baseline" / "dh_catalog.json").read_text(encoding="utf-8"))["technologies"]
 
-        self.assertEqual(len(techs), 792)
+        self.assertEqual(len(techs), 804)
         indeg = {tid: 0 for tid in techs}
         children: dict[str, list[str]] = defaultdict(list)
         for tid, info in techs.items():
@@ -2067,7 +2068,7 @@ class TestV240IntegrationGates(unittest.TestCase):
                 indeg[nxt] -= 1
                 if indeg[nxt] == 0:
                     q.append(nxt)
-        self.assertEqual(visited, 792, f"DAG cycle detected: {792 - visited} nodes stuck")
+        self.assertEqual(visited, 804, f"DAG cycle detected: {804 - visited} nodes stuck")
 
         # Verify DHGE_SSN_Nuclear_Submarine_1956 wraps sub_visibility inside submarine = { ... }
         sea_txt = (mod_dir / "common" / "technologies" / "SEA_Screens.txt").read_text(encoding="utf-8")
@@ -3466,7 +3467,7 @@ class TestV270IntegrationGates(unittest.TestCase):
                 for ch in children_of(n):
                     if ch.key and isinstance(ch.value, list):
                         mm_nodes.append((ch.key, first_scalar(children_of(ch), "update_daily")))
-        self.assertEqual(len(mm_nodes), 9)
+        self.assertEqual(len(mm_nodes), 10)
         for mid, ud in mm_nodes:
             self.assertEqual(ud, "no", f"Map mode {mid} must set update_daily = no")
 
@@ -4109,7 +4110,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for ch in children_of(n)
             if ch.key and isinstance(ch.value, list)
         ]
-        self.assertEqual(len(mm_nodes), 9)
+        self.assertEqual(len(mm_nodes), 10)
         self.assertIn("DHGE_coldwar_bloc_nuclear", [k for k, _ in mm_nodes])
         for mid, ud in mm_nodes:
             self.assertEqual(ud, "no", f"Map mode {mid} must set update_daily = no")
@@ -4153,8 +4154,8 @@ class TestV290IntegrationGates(unittest.TestCase):
         self.assertIn("DHGE_v300_se_gallery_prev_effect = yes", redux_gui)
         self.assertIn("DHGE_v300_se_gallery_next_effect = yes", redux_gui)
         se300_fx = re.sub(r"#[^\n]*", "", (mod / "common/scripted_effects/DHGE_v300_superevents_effects.txt").read_text(encoding="utf-8-sig"))
-        self.assertRegex(se300_fx, r"set_variable\s*=\s*\{\s*DHGE_se_gallery_idx\s*=\s*120\s*\}")
-        self.assertRegex(se300_fx, r"check_variable\s*=\s*\{\s*DHGE_se_gallery_idx\s*>\s*120\s*\}")
+        self.assertRegex(se300_fx, r"set_variable\s*=\s*\{\s*DHGE_se_gallery_idx\s*=\s*144\s*\}")
+        self.assertRegex(se300_fx, r"check_variable\s*=\s*\{\s*DHGE_se_gallery_idx\s*>\s*144\s*\}")
 
     def test_v290_loc_bom_parity_and_no_invalid_brackets(self) -> None:
         import re
@@ -4246,7 +4247,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 13919)
+        self.assertEqual(non_ger_focuses, 14007)
 
         # Version parity 2.9.0
         self.assertEqual(bsr.VERSION, "5.1.2")
@@ -4483,7 +4484,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 13919)
+        self.assertEqual(non_ger_total, 14007)
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -4601,8 +4602,8 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             self.assertIn(f"DHGE_se_{idx}_fired", combined_se)
             self.assertIn(f"GFX_DHGE_se_{idx}", ui_loc)
 
-        self.assertRegex(se_fx, r"DHGE_se_gallery_idx\s*=\s*120\b")
-        self.assertRegex(se_fx, r"DHGE_se_gallery_idx\s*>\s*120\b")
+        self.assertRegex(se_fx, r"DHGE_se_gallery_idx\s*=\s*144\b")
+        self.assertRegex(se_fx, r"DHGE_se_gallery_idx\s*>\s*144\b")
         redux_gui = (mod / "common/scripted_guis/DHGE_redux_gui.txt").read_text(encoding="utf-8")
         for tab in ("all", "act1", "hist", "alt", "cw", "ww3"):
             self.assertIn(f"DHGE_dash_se_cat_{tab}_btn_click", redux_gui)
@@ -6967,7 +6968,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         v460_sp_ids = _re.findall(r"^(sp_dhge_v460_[a-z0-9_]+)\s*=\s*\{", v460_sp, _re.M)
         self.assertEqual(len(v460_sp_ids), 13)
         all_sp_ids = _re.findall(r"^(sp_[a-z0-9_]+)\s*=\s*\{", "\n".join(p.read_text(encoding="utf-8") for p in sorted(sp_dir.glob("*.txt"))), _re.M)
-        self.assertEqual(len(all_sp_ids), 50)
+        self.assertEqual(len(all_sp_ids), 56)
         self.assertEqual(len(_re.findall(r"complexity = sp_complexity\.", v460_sp)), 13)
         self.assertIn("Multi_Charge_Large_Caliber_Gun = 1", v460_sp)
 
@@ -8324,8 +8325,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(len(list((mod / "gfx/interface/ideologies").glob("*.dds"))), 49)
         self.assertIn("DHGE_SE_120_GALLERY", (mod / "common/scripted_localisation/DHGE_redux_ui_loc.txt").read_text(encoding="utf-8"))
 
-        # 5. Gate 2 perf quick-wins & zero invalid ai_check_interval tokens
-        self.assertIn("has_variable = show_war_room_window", (mod / "common/on_actions/DH_on_daily.txt").read_text(encoding="utf-8"))
+        # 5. Gate 2 perf quick-wins & zero invalid ai_check_interval tokens (v5.5.0 migrated show_war_room_window to DH_on_monthly.txt)
+        self.assertIn("has_variable = show_war_room_window", (mod / "common/on_actions/DH_on_monthly.txt").read_text(encoding="utf-8"))
         self.assertIn("DHGE_last_infl_val", (mod / "common/scripted_effects/DHGE_v500_scheduler_effects.txt").read_text(encoding="utf-8"))
         self.assertIn("DHGE_v491_perf_cap_SOV_postwar_peace", (mod / "common/ai_strategy/DHGE_v280_perf_div_caps.txt").read_text(encoding="utf-8"))
         self.assertNotIn("ai_check_interval", (mod / "common/decisions/DHGE_v410_majors_puppets.txt").read_text(encoding="utf-8"))
@@ -8419,10 +8420,10 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         wiki_pages = [p.name for p in (repo / "docs/wiki").glob("*.md") if p.name != "_Sidebar.md"]
         self.assertEqual(len(wiki_pages), 10)
 
-        # 6. Gate 4a + Gate 4b + Wave 0 (122 frozen trees) + All 6 v5.0.0 CI guards pass on real mod/
+        # 6. Gate 4a + Gate 4b + v6.0.0 Zero-Freeze Graduation (0 frozen trees) + All v5.0/v6.0 CI guards pass on real mod/
         fz = _json.loads((repo / "baseline/focus_density_freeze.json").read_text(encoding="utf-8"))
-        self.assertEqual(fz["frozen_file_count"], 84)
-        self.assertEqual(len(fz["files"]), 84)
+        self.assertEqual(fz["frozen_file_count"], 0)
+        self.assertEqual(len(fz["files"]), 0)
         self.assertEqual(_cm.check_focus_density_budget_guard(mod), [])
         self.assertEqual(_cm.check_shadow_focus_tree_guard(mod), [])
         self.assertEqual(_cm.check_v500_gold_guards(mod), [])
@@ -8475,9 +8476,9 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         repo = Path(__file__).resolve().parent.parent
         mod = repo / "mod"
 
-        # 1. DG-2 = A hard lock preserved (1970 end date untouched, not expanded to 1976)
+        # 1. v5.5.0 / v6.0.0 unlocked END_DATE=1981.1.1.1 (with DG-2 live-QA rollback to 1976.1.1.1)
         d_act2 = (mod / "common/defines/DHGE_act2_defines.lua").read_text(encoding="utf-8")
-        self.assertIn('END_DATE = "1970.1.1.1"', d_act2)
+        self.assertIn('END_DATE = "1981.1.1.1"', d_act2)
 
         # 2. P1/P2 fixes verified in source
         ita_f = (mod / "common/national_focus/DHGE_ita_focus.txt").read_text(encoding="utf-8")
@@ -8635,8 +8636,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         t2_plans = (mod / "common/ai_strategy_plans/DHGE_v520_tier2_rule_plans.txt").read_text(encoding="utf-8-sig")
         self.assertGreaterEqual(len(_re.findall(r"(?m)^DHGE_v520_[A-Z]{3}_plan_", t2_plans)), 100)
         fz = _json.loads((repo / "baseline/focus_density_freeze.json").read_text(encoding="utf-8"))
-        self.assertEqual(fz["frozen_file_count"], 84)
-        self.assertEqual(len(fz["files"]), 84)
+        self.assertEqual(fz["frozen_file_count"], 0)
+        self.assertEqual(len(fz["files"]), 0)
         self.assertEqual(_cm.check_focus_density_budget_guard(mod), [])
         w2_ev = (mod / "events/DHGE_v520_wave2_events.txt").read_text(encoding="utf-8-sig")
         self.assertEqual(len(_re.findall(r"\bid\s*=\s*DHGE_v520_w2\.\d+", w2_ev)), 54)
@@ -8658,7 +8659,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         # 4. Track 4: D-2c 152 identity-verified small cards & locked live QA gates untouched (END_DATE=1970)
         d2c_gfx = (mod / "interface/DHGE_v520_d2c_generals.gfx").read_text(encoding="utf-8-sig")
         self.assertEqual(len(_re.findall(r'name\s*=\s*"GFX_DHGE_idea_', d2c_gfx)), 152)
-        self.assertIn('END_DATE = "1970.1.1.1"', (mod / "common/defines/DHGE_act2_defines.lua").read_text(encoding="utf-8"))
+        self.assertIn('END_DATE = "1981.1.1.1"', (mod / "common/defines/DHGE_act2_defines.lua").read_text(encoding="utf-8"))
 
     def test_v530_native_1946_butterfly_meta_mp_gates(self) -> None:
         """v5.3.0 native 1946.1.1 bookmark, meta_* <= 113 ratchet, Butterfly #13-#24, MP & plausibility."""
@@ -8723,6 +8724,87 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         plaus = (mod / "common/ai_strategy/DHGE_v530_nonhist_plausibility.txt").read_text(encoding="utf-8-sig")
         self.assertIn("DHGE_v530_west_no_fascist_ger_ally", plaus)
         self.assertIn("DHGE_v530_china_no_imperial_japan_ally", plaus)
+
+    def test_v600_grand_master_complete_gates(self) -> None:
+        """v5.4.0 -> v5.5.0 -> v6.0.0 Full Clean-Room Grand Master gates: 0 meta_*, 0 on_daily, 0 AI-SGUI,
+        0 frozen focuses (<9.8% global), BOL/PAR/RAJ/Raids, Act III 1975-80, Gen-4 techs/SP/subdocs/HTD,
+        Space Stage 12, 20 1980 Endings, Replay Director, Dynamic AI 2.0, SE 144/144, Path Guide 26p,
+        10th Map Mode, 3 Companion Submods (+0 B), and 4-Contract Clean-Room Lock."""
+        import json as _json
+        import re as _re
+        import tempfile
+
+        import build_companion_submods as _bcs
+        import check_mod as _cm
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Zero-Overhead Engine Architecture: 0 meta_*, 0 on_daily, 0 AI-SGUI, 1968+ standing caps, post-colonial sleep
+        self.assertEqual(_cm.check_v500_gold_guards(mod), [])
+        self.assertIn("DHGE_v550_standing_army_cap_1968_majors", (mod / "common/ai_strategy/DHGE_v510_coldwar_navy_air_caps.txt").read_text(encoding="utf-8-sig"))
+        self.assertTrue((mod / "common/on_actions/DHGE_v550_postcolonial_sleep_on_actions.txt").is_file())
+        self.assertNotIn("on_daily", _re.sub(r"#[^\n]*", "", (mod / "common/on_actions/DH_on_daily.txt").read_text(encoding="utf-8")))
+
+        # 2. v5.4.0 Chaco BOL/PAR (44f each), RAJ BoP, Three-Continent Oil Prelude, 4 Regional Raids, 30 Events
+        bol_t = (mod / "common/national_focus/DHGE_bol_focus.txt").read_text(encoding="utf-8-sig")
+        par_t = (mod / "common/national_focus/DHGE_par_focus.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"^\t\tid\s*=\s*DHGE_BOL_", bol_t, _re.M)), 44)
+        self.assertEqual(len(_re.findall(r"^\t\tid\s*=\s*DHGE_PAR_", par_t, _re.M)), 44)
+        self.assertIn("DHGE_bop_RAJ", (mod / "common/bop/DHGE_v540_raj_bop.txt").read_text(encoding="utf-8-sig"))
+        self.assertEqual(len(_re.findall(r"\bid\s*=\s*DHGE_v540_", (mod / "events/DHGE_v540_three_continents_events.txt").read_text(encoding="utf-8-sig"))), 30)
+        self.assertEqual(len(_re.findall(r"^\tdhge_v540_raid_", (mod / "common/raids/DHGE_v540_regional_raids.txt").read_text(encoding="utf-8-sig"), _re.M)), 4)
+
+        # 3. v5.5.0 Act III 1975-1980, END_DATE=1981.1.1.1, Decol 2.0, COIN 2.0, Nuclear Second-Strike
+        self.assertIn('END_DATE = "1981.1.1.1"', (mod / "common/defines/DHGE_act2_defines.lua").read_text(encoding="utf-8"))
+        self.assertEqual(len(_re.findall(r"\bid\s*=\s*DHGE_v550_act3\.\d+", (mod / "events/DHGE_v550_act3_1975_1980_events.txt").read_text(encoding="utf-8-sig"))), 36)
+        v550_cats = (mod / "common/decisions/categories/DHGE_v550_categories.txt").read_text(encoding="utf-8-sig")
+        for c in ("DHGE_v550_coin2_cat", "DHGE_v550_second_strike_cat", "DHGE_v550_decol2_cat"):
+            self.assertIn(c, v550_cats)
+
+        # 4. v6.0.0 Gen 4 Solid Techs (12), SP (+6 -> 56 all enable_equipment_modules), +12 Modern Subdoctrines, HTD 114, Space Stage 12
+        g4_t = (mod / "common/technologies/DHGE_v600_gen4_techs.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"^\tDHGE_[A-Za-z0-9_]+\s*=\s*\{", g4_t, _re.M)), 12)
+        self.assertEqual(_cm.check_ai_equipment_slots(mod), [])
+        sp_total = sum(
+            len(_re.findall(r"^sp_dhge_[a-z0-9_]+\s*=\s*\{", fp.read_text(encoding="utf-8-sig"), _re.M))
+            for fp in (mod / "common/special_projects/projects").glob("DHGE_*.txt")
+        )
+        self.assertGreaterEqual(sp_total, 56)
+        v6_sp = (mod / "common/special_projects/projects/DHGE_v600_projects.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"enable_equipment_modules\s*=\s*\{", v6_sp)), 6)
+        subdoc_cnt = sum(
+            len(_re.findall(r"^dhge_subdoc_[a-z0-9_]+\s*=\s*\{", fp.read_text(encoding="utf-8-sig"), _re.M))
+            for fp in (mod / "common/doctrines/subdoctrines").rglob("DHGE_v600_*.txt")
+        )
+        self.assertEqual(subdoc_cnt, 12)
+        self.assertIn("DHGE_htd_target_id = 114", (mod / "common/scripted_effects/DHGE_v240_htd_effects.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_space_first_12", (mod / "common/scripted_effects/DHGE_v290_cw_engines_effects.txt").read_text(encoding="utf-8-sig"))
+
+        # 5. All 84 Frozen Focus Trees Graduated (0 frozen, Gate 4a + 4b == 0 errors, global stat_only < 9.8%)
+        fz = _json.loads((repo / "baseline/focus_density_freeze.json").read_text(encoding="utf-8"))
+        self.assertEqual(fz["frozen_file_count"], 0)
+        self.assertEqual(_cm.check_focus_density_budget_guard(mod), [])
+
+        # 6. Five-Track 1980 Endings (20), Replay Director, Dynamic AI 2.0, SE #121-#144 (144/144), Path Guide 26p, 10th Map Mode
+        self.assertEqual(len(_re.findall(r"^\tid\s*=\s*DHGE_v600_end\.\d+", (mod / "events/DHGE_v600_endings_events.txt").read_text(encoding="utf-8-sig"), _re.M)), 20)
+        self.assertIn("DHGE_DIRECTOR_COHERENT_CHAOS", (mod / "common/game_rules/DHGE_v600_replay_director_rules.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_v600_dynamic_ai_dm", (mod / "common/dynamic_modifiers/DHGE_v600_dynamic_ai_dm.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_SE_144_TITLE", (mod / "common/scripted_localisation/DHGE_redux_ui_loc.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_guide_tab_26_btn", (mod / "interface/DHGE_guides_ui.gui").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_ideology_sphere_map_mode", (mod / "common/map_modes/DHGE_map_modes.txt").read_text(encoding="utf-8-sig"))
+
+        # 7. All 3 Official Companion Submods (+0 B main pack delta) & 4-Contract Clean-Room Lock
+        with tempfile.TemporaryDirectory() as tmp:
+            m = _bcs.build_all(Path(tmp) / "companions")
+            self.assertEqual(m["main_pack_delta_bytes"], 0)
+            self.assertEqual(len(m["companions"]), 3)
+            self.assertIn("companion_03_coldwar_skins", m["companions"])
+        lock = _json.loads((repo / "baseline/contract_locks.json").read_text(encoding="utf-8"))
+        self.assertEqual(lock["contract_4_zero_overhead_engine"]["meta_trigger"], 0)
+        self.assertEqual(lock["contract_4_zero_overhead_engine"]["meta_effect"], 0)
+        self.assertEqual(lock["contract_4_zero_overhead_engine"]["on_daily"], 0)
+        self.assertEqual(lock["contract_4_zero_overhead_engine"]["frozen_focus_files"], 0)
 
 
 if __name__ == "__main__":

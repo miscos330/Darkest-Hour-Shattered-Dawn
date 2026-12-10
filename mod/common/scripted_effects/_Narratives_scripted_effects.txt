@@ -56,12 +56,16 @@ load_displayed_narratives_for_current_page = {
 select_narrative_text_for_display = {
 	set_variable = { dh_narratives_selected_text = narrative_text_id }
 	set_variable = { dh_narratives_selected_text_page = 1 }
-	meta_effect = {
-		text = {
-			set_variable = { dh_narratives_selected_text_max_page = constant:narrative_num_of_pages.[NARRATIVE_ID].[NARRATIVE_TEXT_ID].num_of_pages }
-		}
-		NARRATIVE_ID = "[?narrative_id.GetTokenKey]"
-		NARRATIVE_TEXT_ID = "[?narrative_text_id.GetTokenKey]"
+	if = {
+		limit = { check_variable = { narrative_id = token:narrative_alois } check_variable = { narrative_text_id = token:narrative_alois_text_the_faithful } }
+		set_variable = { dh_narratives_selected_text_max_page = constant:narrative_num_of_pages.narrative_alois.narrative_alois_text_the_faithful.num_of_pages }
+	}
+	else_if = {
+		limit = { check_variable = { narrative_id = token:narrative_alois } check_variable = { narrative_text_id = token:narrative_alois_text_another_day_at_the_office } }
+		set_variable = { dh_narratives_selected_text_max_page = constant:narrative_num_of_pages.narrative_alois.narrative_alois_text_another_day_at_the_office.num_of_pages }
+	}
+	else = {
+		set_variable = { dh_narratives_selected_text_max_page = 1 }
 	}
 	mark_narrative_text_as_read = yes
 }
@@ -117,11 +121,13 @@ add_new_narrative = {
 		custom_effect_tooltip = ADD_NEW_NARRATIVE_TT
 		hidden_effect = {
 			add_to_array = { dh_narratives_array = narrative_id }
-			meta_effect = {
-				text = {
-					clear_array = dh_narrative_[ID]_texts_array
-				}
-				ID = "[?narrative_id.GetTokenKey]"
+			if = {
+				limit = { check_variable = { narrative_id = token:narrative_alois } }
+				clear_array = dh_narrative_narrative_alois_texts_array
+			}
+			else_if = {
+				limit = { check_variable = { narrative_id = token:narrative_dummy } }
+				clear_array = dh_narrative_narrative_dummy_texts_array
 			}
 		}
 	}
@@ -152,11 +158,13 @@ add_new_narrative_text = {
 		}
 		custom_effect_tooltip = ADD_NEW_NARRATIVE_TEXT_TT
 		hidden_effect = {
-			meta_effect = {
-				text = {
-					add_to_array = { dh_narrative_[ID]_texts_array = narrative_text_id }
-				}
-				ID = "[?narrative_id.GetTokenKey]"
+			if = {
+				limit = { check_variable = { narrative_id = token:narrative_alois } }
+				add_to_array = { dh_narrative_narrative_alois_texts_array = narrative_text_id }
+			}
+			else_if = {
+				limit = { check_variable = { narrative_id = token:narrative_dummy } }
+				add_to_array = { dh_narrative_narrative_dummy_texts_array = narrative_text_id }
 			}
 		}
 	}

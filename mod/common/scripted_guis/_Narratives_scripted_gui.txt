@@ -68,11 +68,13 @@ scripted_gui = {
 			}
 			## Narratives List Entry:
 			entry_portrait_click = {
-				meta_effect = {
-					text = {
-						custom_effect_tooltip = [ID]_desc
-					}
-					ID = "[?narrative_id.GetTokenKey]"
+				if = {
+					limit = { check_variable = { narrative_id = token:narrative_alois } }
+					custom_effect_tooltip = narrative_alois_desc
+				}
+				else_if = {
+					limit = { check_variable = { narrative_id = token:narrative_dummy } }
+					custom_effect_tooltip = narrative_dummy_desc
 				}
 			}
 			### Narratives List Entry Text Entry:
@@ -109,45 +111,67 @@ scripted_gui = {
 			## Narratives List Entry:
 			entry_background_visible = {
 				clear_temp_array = dh_narrative_texts_array_temp
-				meta_trigger = {
-					text = {
-						all_of = {
-							array = dh_narrative_[ID]_texts_array
-							value = value_temp
-							index = index_temp
-							add_to_temp_array = { dh_narrative_texts_array_temp = value_temp }
-						}
+				if = {
+					limit = { check_variable = { narrative_id = token:narrative_alois } }
+					all_of = {
+						array = dh_narrative_narrative_alois_texts_array
+						value = value_temp
+						index = index_temp
+						add_to_temp_array = { dh_narrative_texts_array_temp = value_temp }
 					}
-					ID = "[?narrative_id.GetTokenKey]"
+				}
+				else_if = {
+					limit = { check_variable = { narrative_id = token:narrative_dummy } }
+					all_of = {
+						array = dh_narrative_narrative_dummy_texts_array
+						value = value_temp
+						index = index_temp
+						add_to_temp_array = { dh_narrative_texts_array_temp = value_temp }
+					}
 				}
 			}
 			entry_total_value_visible = {
-				meta_trigger = {
-					text = {
-						set_temp_variable = { entry_total_value = dh_narrative_[ID]_texts_array^num }
-					}
-					ID = "[?narrative_id.GetTokenKey]"
+				if = {
+					limit = { check_variable = { narrative_id = token:narrative_alois } }
+					set_temp_variable = { entry_total_value = dh_narrative_narrative_alois_texts_array^num }
+				}
+				else_if = {
+					limit = { check_variable = { narrative_id = token:narrative_dummy } }
+					set_temp_variable = { entry_total_value = dh_narrative_narrative_dummy_texts_array^num }
 				}
 			}
 			entry_unread_value_bg_visible = {
 				set_temp_variable = { narrative_text_id_temp = narrative_text_id }
 				set_temp_variable = { entry_unread_value = 0 }
-				meta_trigger = {
-					text = {
-						all_of = {
-							array = dh_narrative_[ID]_texts_array
-							value = value_temp
-							index = index_temp
-							set_temp_variable = { narrative_text_id = value_temp }
-							if = {
-								limit = {
-									NOT = { is_narrative_text_marked_as_read = yes }
-								}
-								add_to_temp_variable = { entry_unread_value = 1 }
+				if = {
+					limit = { check_variable = { narrative_id = token:narrative_alois } }
+					all_of = {
+						array = dh_narrative_narrative_alois_texts_array
+						value = value_temp
+						index = index_temp
+						set_temp_variable = { narrative_text_id = value_temp }
+						if = {
+							limit = {
+								NOT = { is_narrative_text_marked_as_read = yes }
 							}
+							add_to_temp_variable = { entry_unread_value = 1 }
 						}
 					}
-					ID = "[?narrative_id.GetTokenKey]"
+				}
+				else_if = {
+					limit = { check_variable = { narrative_id = token:narrative_dummy } }
+					all_of = {
+						array = dh_narrative_narrative_dummy_texts_array
+						value = value_temp
+						index = index_temp
+						set_temp_variable = { narrative_text_id = value_temp }
+						if = {
+							limit = {
+								NOT = { is_narrative_text_marked_as_read = yes }
+							}
+							add_to_temp_variable = { entry_unread_value = 1 }
+						}
+					}
 				}
 				set_temp_variable = { narrative_text_id = narrative_text_id_temp }
 				check_expr = { value = entry_unread_value greater_than = 0 }

@@ -1,0 +1,138 @@
+# Darkest Hour: Shattered Dawn (v6.0.0) — Super Events Wave 4 (#121-#144, 144/144 Hard Ceiling)
+DHGE_play_super_event_sound_v600_effect = {
+	if = {
+		limit = { is_ai = no NOT = { check_variable = { DHGE_se_muted = 1 } } }
+		if = { limit = { check_variable = { DHGE_se_id = 121 } } scoped_sound_effect = "EVENTSOUND_Winter_War_Starts" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 122 } } scoped_sound_effect = "EVENTSOUND_Munich_Agreement" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 123 } } scoped_sound_effect = "EVENTSOUND_Denazification" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 124 } } scoped_sound_effect = "EVENTSOUND_SOV_Famine" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 125 } } scoped_sound_effect = "EVENTSOUND_Golden_Gate_Opening" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 126 } } scoped_sound_effect = "EVENTSOUND_1936_OL_Begins" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 127 } } scoped_sound_effect = "EVENTSOUND_Germany_Falls" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 128 } } scoped_sound_effect = "EVENTSOUND_SOV_CHI_Intervention_Start" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 129 } } scoped_sound_effect = "EVENTSOUND_Winter_War_Continuation" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 130 } } scoped_sound_effect = "EVENTSOUND_UN_dissolution" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 131 } } scoped_sound_effect = "EVENTSOUND_UN_ww3_starts" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 132 } } scoped_sound_effect = "EVENTSOUND_SOV_First_Reactor" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 133 } } scoped_sound_effect = "EVENTSOUND_1936_OL_Begins" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 134 } } scoped_sound_effect = "EVENTSOUND_Victory_On_The_Eastern_Front" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 135 } } scoped_sound_effect = "EVENTSOUND_Remilitarization_of_the_Rhineland" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 136 } } scoped_sound_effect = "EVENTSOUND_Germany_Falls" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 137 } } scoped_sound_effect = "EVENTSOUND_CaptureEvent_SOV_Berlin" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 138 } } scoped_sound_effect = "EVENTSOUND_SOV_First_Reactor" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 139 } } scoped_sound_effect = "EVENTSOUND_Golden_Gate_Opening" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 140 } } scoped_sound_effect = "EVENTSOUND_Munich_Agreement" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 141 } } scoped_sound_effect = "EVENTSOUND_SOV_Yugo_Joins_Allies" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 142 } } scoped_sound_effect = "EVENTSOUND_Amelia_Earhart_Success" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 143 } } scoped_sound_effect = "EVENTSOUND_Hindenburg_Zeppelin_Deployed" }
+		else_if = { limit = { check_variable = { DHGE_se_id = 144 } } scoped_sound_effect = "EVENTSOUND_SOV_Reds_Have_Exploded_Atom" }
+		else = { scoped_sound_effect = "focus_event_sound" }
+	}
+}
+
+DHGE_fire_super_event_v600_dispatch = {
+	if = {
+		limit = { check_variable = { global.DHGE_se_pending > 120 } }
+		log = "DHGE_SE_FIRED id=[?global.DHGE_se_pending]"
+		set_variable = { global.DHGE_last_se_id = global.DHGE_se_pending }
+		if = {
+			limit = {
+				any_country = { is_ai = no }
+				NOT = { has_game_rule = { rule = DHGE_rule_super_events option = DHGE_SE_OFF } }
+				NOT = { has_game_rule = { rule = DHGE_rule_observer_hud option = DHGE_OBS_MINIMAL_TICKER } }
+			}
+			every_country = {
+				limit = { is_ai = no NOT = { check_variable = { DHGE_se_muted = 1 } } }
+				if = {
+					limit = { has_game_rule = { rule = DHGE_rule_mp_mode option = DHGE_MP_COMPETITIVE } }
+					set_variable = { DHGE_se_gallery_idx = global.DHGE_se_pending }
+					add_to_variable = { DHGE_dash_dirty = 1 }
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_se_active = 1 } }
+					if = { limit = { NOT = { check_variable = { DHGE_se_q1 > 0 } } } set_variable = { DHGE_se_q1 = global.DHGE_se_pending } }
+					else_if = { limit = { NOT = { check_variable = { DHGE_se_q2 > 0 } } } set_variable = { DHGE_se_q2 = global.DHGE_se_pending } }
+				}
+				else = {
+					set_variable = { DHGE_se_id = global.DHGE_se_pending }
+					set_variable = { DHGE_se_active = 1 }
+					add_to_variable = { DHGE_se_dirty = 1 }
+					DHGE_play_super_event_sound_v600_effect = yes
+				}
+			}
+		}
+	}
+}
+
+DHGE_fire_super_event_121 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_121_fired } } set_global_flag = DHGE_se_121_fired set_variable = { global.DHGE_se_pending = 121 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_122 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_122_fired } } set_global_flag = DHGE_se_122_fired set_variable = { global.DHGE_se_pending = 122 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_123 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_123_fired } } set_global_flag = DHGE_se_123_fired set_variable = { global.DHGE_se_pending = 123 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_124 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_124_fired } } set_global_flag = DHGE_se_124_fired set_variable = { global.DHGE_se_pending = 124 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_125 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_125_fired } } set_global_flag = DHGE_se_125_fired set_variable = { global.DHGE_se_pending = 125 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_126 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_126_fired } } set_global_flag = DHGE_se_126_fired set_variable = { global.DHGE_se_pending = 126 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_127 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_127_fired } } set_global_flag = DHGE_se_127_fired set_variable = { global.DHGE_se_pending = 127 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_128 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_128_fired } } set_global_flag = DHGE_se_128_fired set_variable = { global.DHGE_se_pending = 128 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_129 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_129_fired } } set_global_flag = DHGE_se_129_fired set_variable = { global.DHGE_se_pending = 129 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_130 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_130_fired } } set_global_flag = DHGE_se_130_fired set_variable = { global.DHGE_se_pending = 130 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_131 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_131_fired } } set_global_flag = DHGE_se_131_fired set_variable = { global.DHGE_se_pending = 131 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_132 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_132_fired } } set_global_flag = DHGE_se_132_fired set_variable = { global.DHGE_se_pending = 132 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_133 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_133_fired } } set_global_flag = DHGE_se_133_fired set_variable = { global.DHGE_se_pending = 133 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_134 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_134_fired } } set_global_flag = DHGE_se_134_fired set_variable = { global.DHGE_se_pending = 134 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_135 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_135_fired } } set_global_flag = DHGE_se_135_fired set_variable = { global.DHGE_se_pending = 135 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_136 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_136_fired } } set_global_flag = DHGE_se_136_fired set_variable = { global.DHGE_se_pending = 136 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_137 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_137_fired } } set_global_flag = DHGE_se_137_fired set_variable = { global.DHGE_se_pending = 137 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_138 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_138_fired } } set_global_flag = DHGE_se_138_fired set_variable = { global.DHGE_se_pending = 138 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_139 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_139_fired } } set_global_flag = DHGE_se_139_fired set_variable = { global.DHGE_se_pending = 139 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_140 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_140_fired } } set_global_flag = DHGE_se_140_fired set_variable = { global.DHGE_se_pending = 140 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_141 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_141_fired } } set_global_flag = DHGE_se_141_fired set_variable = { global.DHGE_se_pending = 141 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_142 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_142_fired } } set_global_flag = DHGE_se_142_fired set_variable = { global.DHGE_se_pending = 142 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_143 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_143_fired } } set_global_flag = DHGE_se_143_fired set_variable = { global.DHGE_se_pending = 143 } DHGE_fire_super_event_v600_dispatch = yes }
+}
+DHGE_fire_super_event_144 = {
+	if = { limit = { NOT = { has_global_flag = DHGE_se_144_fired } } set_global_flag = DHGE_se_144_fired set_variable = { global.DHGE_se_pending = 144 } DHGE_fire_super_event_v600_dispatch = yes }
+}

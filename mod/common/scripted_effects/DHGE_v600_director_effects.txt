@@ -1,0 +1,150 @@
+# Darkest Hour: Shattered Dawn (v6.0.0) — Dynamic Replay Director, Dynamic AI 2.0 & 1980 Ending Dispatch
+DHGE_v600_init_replay_director_effect = {
+	if = {
+		limit = { has_game_rule = { rule = DHGE_rule_replay_director option = DHGE_DIRECTOR_COHERENT_CHAOS } }
+		set_global_flag = DHGE_v600_director_chaos_active
+		# Deterministic regional pivot seeding (runs once in on_startup, never in SGUI -> 0 MP OOS)
+		random_list = {
+			34 = { set_global_flag = DHGE_v600_chaos_pack_red_europe }
+			33 = { set_global_flag = DHGE_v600_chaos_pack_monarchist_entente }
+			33 = { set_global_flag = DHGE_v600_chaos_pack_pacific_storm }
+		}
+		log = "DHGE_V600_DIRECTOR mode=COHERENT_CHAOS initialized"
+	}
+	else_if = {
+		limit = { has_game_rule = { rule = DHGE_rule_replay_director option = DHGE_DIRECTOR_REACTIVE_AI } }
+		set_global_flag = DHGE_v600_director_reactive_active
+		log = "DHGE_V600_DIRECTOR mode=REACTIVE_AI initialized"
+	}
+}
+
+DHGE_v600_reactive_director_pulse_effect = {
+	if = {
+		limit = {
+			has_global_flag = DHGE_v600_director_reactive_active
+			NOT = { has_global_flag = DHGE_v600_reactive_cd }
+		}
+		set_global_flag = { flag = DHGE_v600_reactive_cd value = 1 days = 180 }
+		random_country = {
+			limit = { is_ai = no exists = yes }
+			save_event_target_as = dhge_v600_human_anchor
+		}
+		if = {
+			limit = { event_target:dhge_v600_human_anchor = { num_of_factories > 99 } }
+			every_country = {
+				limit = {
+					is_ai = yes
+					is_major = yes
+					NOT = { is_in_faction_with = event_target:dhge_v600_human_anchor }
+					NOT = { is_subject_of = event_target:dhge_v600_human_anchor }
+					NOT = { tag = event_target:dhge_v600_human_anchor }
+				}
+				add_ai_strategy = { type = antagonize id = event_target:dhge_v600_human_anchor value = 25 }
+				add_ai_strategy = { type = contain id = event_target:dhge_v600_human_anchor value = 20 }
+			}
+		}
+	}
+}
+
+DHGE_v600_dynamic_ai_pulse_effect = {
+	if = {
+		limit = {
+			has_game_rule = { rule = DHGE_rule_ai_difficulty option = DHGE_AI_DIFF_DYNAMIC }
+			NOT = { has_global_flag = DHGE_v600_dai_90d_cd }
+		}
+		set_global_flag = { flag = DHGE_v600_dai_90d_cd value = 1 days = 85 }
+		# Determine human snowball tier (1..4) without any combat cheats
+		set_temp_variable = { DHGE_t_human_ic = 0 }
+		every_country = {
+			limit = { is_ai = no }
+			if = { limit = { check_variable = { num_of_factories > DHGE_t_human_ic } } set_temp_variable = { DHGE_t_human_ic = num_of_factories } }
+		}
+		set_temp_variable = { DHGE_t_ic_b = 0.05 }
+		set_temp_variable = { DHGE_t_bl_b = 0.05 }
+		set_temp_variable = { DHGE_t_rs_b = 0.03 }
+		set_temp_variable = { DHGE_t_pp_b = 0.05 }
+		if = {
+			limit = { check_variable = { DHGE_t_human_ic > 299 } }
+			set_temp_variable = { DHGE_t_ic_b = 0.22 }
+			set_temp_variable = { DHGE_t_bl_b = 0.20 }
+			set_temp_variable = { DHGE_t_rs_b = 0.12 }
+			set_temp_variable = { DHGE_t_pp_b = 0.18 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_t_human_ic > 179 } }
+			set_temp_variable = { DHGE_t_ic_b = 0.15 }
+			set_temp_variable = { DHGE_t_bl_b = 0.14 }
+			set_temp_variable = { DHGE_t_rs_b = 0.08 }
+			set_temp_variable = { DHGE_t_pp_b = 0.12 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_t_human_ic > 99 } }
+			set_temp_variable = { DHGE_t_ic_b = 0.10 }
+			set_temp_variable = { DHGE_t_bl_b = 0.09 }
+			set_temp_variable = { DHGE_t_rs_b = 0.05 }
+			set_temp_variable = { DHGE_t_pp_b = 0.08 }
+		}
+		every_country = {
+			limit = {
+				is_ai = yes
+				is_major = yes
+				NOT = { has_country_flag = DH_Country_Optimised }
+			}
+			set_variable = { DHGE_v600_dai_ic = DHGE_t_ic_b }
+			set_variable = { DHGE_v600_dai_build = DHGE_t_bl_b }
+			set_variable = { DHGE_v600_dai_res = DHGE_t_rs_b }
+			set_variable = { DHGE_v600_dai_pp = DHGE_t_pp_b }
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_v600_dynamic_ai_dm } } }
+				add_dynamic_modifier = { modifier = DHGE_v600_dynamic_ai_dm }
+			}
+		}
+	}
+}
+
+DHGE_v600_dispatch_1980_ending_effect = {
+	if = {
+		limit = {
+			DHGE_cw_year_1980 = yes
+			NOT = { has_global_flag = DHGE_v600_1980_ending_fired }
+		}
+		set_global_flag = DHGE_v600_1980_ending_fired
+		every_country = {
+			limit = { is_ai = no }
+			if = {
+				limit = { check_variable = { global.DHGE_cw_track_id = 2 } }
+				if = { limit = { num_of_factories > 249 } country_event = { id = DHGE_v600_end.5 days = 3 } }
+				else_if = { limit = { check_variable = { global.DHGE_defcon_level > 3 } } country_event = { id = DHGE_v600_end.6 days = 3 } }
+				else_if = { limit = { has_war = yes } country_event = { id = DHGE_v600_end.7 days = 3 } }
+				else = { country_event = { id = DHGE_v600_end.8 days = 3 } }
+			}
+			else_if = {
+				limit = { check_variable = { global.DHGE_cw_track_id = 3 } }
+				if = { limit = { num_of_factories > 249 } country_event = { id = DHGE_v600_end.9 days = 3 } }
+				else_if = { limit = { check_variable = { global.DHGE_defcon_level > 3 } } country_event = { id = DHGE_v600_end.10 days = 3 } }
+				else_if = { limit = { has_war = yes } country_event = { id = DHGE_v600_end.11 days = 3 } }
+				else = { country_event = { id = DHGE_v600_end.12 days = 3 } }
+			}
+			else_if = {
+				limit = { check_variable = { global.DHGE_cw_track_id = 4 } }
+				if = { limit = { num_of_factories > 249 } country_event = { id = DHGE_v600_end.13 days = 3 } }
+				else_if = { limit = { check_variable = { global.DHGE_defcon_level > 3 } } country_event = { id = DHGE_v600_end.14 days = 3 } }
+				else_if = { limit = { has_war = yes } country_event = { id = DHGE_v600_end.15 days = 3 } }
+				else = { country_event = { id = DHGE_v600_end.16 days = 3 } }
+			}
+			else_if = {
+				limit = { check_variable = { global.DHGE_cw_track_id = 5 } }
+				if = { limit = { check_variable = { DHGE_space_stage > 11 } } country_event = { id = DHGE_v600_end.19 days = 3 } }
+				else_if = { limit = { num_of_factories > 249 } country_event = { id = DHGE_v600_end.17 days = 3 } }
+				else_if = { limit = { check_variable = { global.DHGE_defcon_level > 3 } } country_event = { id = DHGE_v600_end.18 days = 3 } }
+				else = { country_event = { id = DHGE_v600_end.20 days = 3 } }
+			}
+			else = {
+				if = { limit = { num_of_factories > 249 } country_event = { id = DHGE_v600_end.1 days = 3 } }
+				else_if = { limit = { check_variable = { global.DHGE_defcon_level > 3 } } country_event = { id = DHGE_v600_end.2 days = 3 } }
+				else_if = { limit = { check_variable = { global.DHGE_defcon_level < 2 } } country_event = { id = DHGE_v600_end.4 days = 3 } }
+				else = { country_event = { id = DHGE_v600_end.3 days = 3 } }
+			}
+		}
+	}
+}

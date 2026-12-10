@@ -4,6 +4,7 @@ Stages Ironman/MP-safe companion submods strictly outside the main repository un
 DEFAULT_WORK_BUILD_DIR / "dhge_companions" (+0 B main pack footprint, zero .dll/.exe/.ps1):
   - Companion #1: Official Radio & Voice Pack (pure audio/music station scaffold)
   - Companion #2: Colored Railways & FPS Map (pure graphics-only render defines & map visuals)
+  - Companion #3: Cold War Skins & Era Visuals (pure cosmetic GFX/UI palette pack, checksum-safe)
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from pathlib import Path
 
 from _paths import DEFAULT_WORK_BUILD_DIR, PROJECT_ROOT
 
-VERSION = "5.2.0"
+VERSION = "6.0.0"
 FORBIDDEN_EXTS = frozenset({".dll", ".exe", ".ps1", ".bat", ".cmd", ".sh"})
 
 
@@ -211,6 +212,86 @@ l_simp_chinese:
     return pkg
 
 
+def build_companion_3_coldwar_skins(out_root: Path) -> Path:
+    """Companion #3: Cold War Skins & Era Visuals (pure cosmetic GFX/localisation, checksum-safe)."""
+    pkg = out_root / "companion_03_coldwar_skins"
+    if pkg.exists():
+        shutil.rmtree(pkg)
+    pkg.mkdir(parents=True, exist_ok=True)
+
+    _write_text(
+        pkg / "descriptor.mod",
+        f"""
+version="{VERSION}"
+tags={{
+	"Graphics"
+	"Alternative History"
+}}
+name="Darkest Hour: Shattered Dawn — Cold War Skins & Era Visuals"
+dependencies={{
+	"Darkest Hour: Shattered Dawn"
+}}
+supported_version="1.20.*"
+""",
+    )
+
+    _write_text(
+        pkg / "interface/dhge_companion_coldwar_skins.gfx",
+        """
+# Official Cold War Skins & Three-Act UI Visual Companion (100% Checksum & Ironman Safe)
+# Reuses verified vanilla/Shattered Dawn cosmetic sprites with zero gameplay or checksum impact.
+spriteTypes = {
+	spriteType = {
+		name = "GFX_dhge_companion_cw_badge_act1"
+		texturefile = "gfx/interface/topbar/musicplayer/base_music_album_art.dds"
+		noOfFrames = 2
+	}
+	spriteType = {
+		name = "GFX_dhge_companion_cw_badge_act2"
+		texturefile = "gfx/interface/topbar/musicplayer/base_music_album_art.dds"
+		noOfFrames = 2
+	}
+	spriteType = {
+		name = "GFX_dhge_companion_cw_badge_act3"
+		texturefile = "gfx/interface/topbar/musicplayer/base_music_album_art.dds"
+		noOfFrames = 2
+	}
+}
+""",
+    )
+
+    _write_text(
+        pkg / "localisation/english/dhge_companion_skins_l_english.yml",
+        """
+l_english:
+ DHGE_COMPANION_SKINS_NAME:0 "Shattered Dawn — Cold War Skins & Era Visuals"
+ DHGE_COMPANION_SKINS_DESC:0 "Cosmetic Cold War era badges, NATO/Warsaw camouflage skin hooks, and Three-Act visual accents (Ironman & MP checksum safe)."
+""",
+        bom=True,
+    )
+    _write_text(
+        pkg / "localisation/simp_chinese/dhge_companion_skins_l_simp_chinese.yml",
+        """
+l_simp_chinese:
+ DHGE_COMPANION_SKINS_NAME:0 "破碎黎明 — 冷战涂装与三幕视觉增强包"
+ DHGE_COMPANION_SKINS_DESC:0 "纯外观冷战涂装挂钩、三幕时代主题徽章与视觉增强组件（100% 铁人与联机校验和安全）。"
+""",
+        bom=True,
+    )
+
+    _write_text(
+        pkg / "README.md",
+        f"""
+# Darkest Hour: Shattered Dawn — Cold War Skins & Era Visuals (v{VERSION})
+
+- **Checksum / MP / Ironman**: 100% checksum-safe (pure cosmetic `interface/*.gfx` and `localisation/`; zero gameplay edits, zero native binaries).
+- **Main Pack Footprint Delta**: `+0 B` (staged strictly outside the main repository under `dhge_companions/`).
+- **Load Order**: Enable alongside `Darkest Hour: Shattered Dawn` in HOI4 `1.20.*`.
+""",
+    )
+    return pkg
+
+
 def build_all(out_root: Path) -> dict:
     # Ensure out_root stays outside the main repo mod/ tree
     resolved_out = out_root.resolve()
@@ -219,7 +300,11 @@ def build_all(out_root: Path) -> dict:
         raise ValueError(f"Companion output must stay strictly outside mod/: {resolved_out}")
 
     out_root.mkdir(parents=True, exist_ok=True)
-    pkgs = [build_companion_1_radio(out_root), build_companion_2_fps_map(out_root)]
+    pkgs = [
+        build_companion_1_radio(out_root),
+        build_companion_2_fps_map(out_root),
+        build_companion_3_coldwar_skins(out_root),
+    ]
     manifest = {
         "version": VERSION,
         "output_root": str(resolved_out),

@@ -33,9 +33,10 @@ def sha256_file(path: Path) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Check HOI4 1.20->1.21 compatibility drift for Shattered Dawn.")
+    ap = argparse.ArgumentParser(description="Check HOI4 1.20->1.21 compatibility drift & v6.0.0 4-Contract Clean-Room Locks.")
     ap.add_argument("--json", action="store_true", help="Emit JSON summary.")
     ap.add_argument("--target-version", default="1.20.*", help="Expected supported_version string.")
+    ap.add_argument("--write-lock", action="store_true", help="Write/refresh baseline/contract_locks.json after verifying clean state.")
     args = ap.parse_args()
 
     issues: list[str] = []
@@ -151,6 +152,95 @@ def main() -> int:
     else:
         issues.append("missing baseline/dh_hashes.json")
 
+    # 6. v6.0.0 Contract 4: Clean-Room Engine Architecture Lock (0 meta_*, 0 on_daily, 0 AI-SGUI, 0 frozen focuses, <=436 TAGs)
+    mt_cnt = 0
+    me_cnt = 0
+    for scan_sub in ("common", "events"):
+        sdir = MOD / scan_sub
+        if not sdir.is_dir():
+            continue
+        for fp in sdir.rglob("*.txt"):
+            for ln in fp.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+                code = ln.split("#", 1)[0]
+                if "meta_trigger" in code:
+                    mt_cnt += len(re.findall(r"\bmeta_trigger\s*=", code))
+                if "meta_effect" in code:
+                    me_cnt += len(re.findall(r"\bmeta_effect\s*=", code))
+    if mt_cnt > 0 or me_cnt > 0:
+        issues.append(f"Contract 4 clean-room violation: active meta_trigger={mt_cnt}, meta_effect={me_cnt} (must be 0/0)")
+
+    on_daily_cnt = 0
+    oa_dir = MOD / "common/on_actions"
+    if oa_dir.is_dir():
+        for fp in oa_dir.glob("*.txt"):
+            for ln in fp.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+                if re.search(r"\bon_daily(?:_[A-Z]{3})?\s*=", ln.split("#", 1)[0]):
+                    on_daily_cnt += 1
+    if on_daily_cnt > 0:
+        issues.append(f"Contract 4 clean-room violation: active on_daily blocks={on_daily_cnt} (must be 0)")
+
+    fz_fp = ROOT / "baseline/focus_density_freeze.json"
+    frozen_focus_files = -1
+    if fz_fp.is_file():
+        fz_data = json.loads(fz_fp.read_text(encoding="utf-8"))
+        frozen_focus_files = int(fz_data.get("frozen_file_count", len(fz_data.get("files", {}))))
+        if frozen_focus_files > 0:
+            issues.append(f"Contract 4 clean-room violation: frozen_focus_files={frozen_focus_files} (must be 0)")
+
+    tag_cnt = 0
+    tag_dir = MOD / "common/country_tags"
+    if tag_dir.is_dir():
+        seen_tags: set[str] = set()
+        for fp in tag_dir.glob("*.txt"):
+            if fp.name == "zz_dynamic_countries.txt":
+                continue
+            for ln in fp.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+                m_t = re.match(r"^\s*([A-Z0-9]{3})\s*=", ln.split("#", 1)[0])
+                if m_t:
+                    seen_tags.add(m_t.group(1))
+        tag_cnt = len(seen_tags)
+        if tag_cnt > 439:
+            issues.append(f"Contract 4 static TAG cap violated: {tag_cnt} > 439")
+
+    b1946_fp = ROOT / "baseline/bookmark_1946_states.json"
+    b1946_cnt = int(json.loads(b1946_fp.read_text(encoding="utf-8")).get("count", 0)) if b1946_fp.is_file() else 0
+
+    lock_fp = ROOT / "baseline/contract_locks.json"
+    lock_payload = {
+        "schema_version": "v6.0.0-cleanroom-4contracts",
+        "supported_version": cur_sup,
+        "contract_1_ger_overrides": {
+            "ger_contract_ids": f"{contract_ok}/{contract_total}",
+            "override_receipts_sha256": sha256_file(rec_fp) if rec_fp.is_file() else "",
+        },
+        "contract_2_defines": {
+            "define_files": len(define_files),
+            "define_keys": define_keys,
+        },
+        "contract_3_cleanroom_base": {
+            "base_patches": patch_functions,
+            "assets_base_lock_files": assets_lock_count,
+            "bookmark_1946_states": b1946_cnt,
+            "vanilla_zero_stubs": zero_stubs_count,
+            "tracked_base_hashes": tracked_base,
+        },
+        "contract_4_zero_overhead_engine": {
+            "meta_trigger": mt_cnt,
+            "meta_effect": me_cnt,
+            "on_daily": on_daily_cnt,
+            "frozen_focus_files": frozen_focus_files,
+            "static_tags": tag_cnt,
+        },
+    }
+    if args.write_lock and not issues:
+        lock_fp.write_text(json.dumps(lock_payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    elif lock_fp.is_file():
+        stored = json.loads(lock_fp.read_text(encoding="utf-8"))
+        if stored.get("contract_1_ger_overrides", {}).get("override_receipts_sha256") != lock_payload["contract_1_ger_overrides"]["override_receipts_sha256"]:
+            issues.append("contract_locks.json drift: override_receipts.json hash changed (run --write-lock after intentional update)")
+    else:
+        notes.append("baseline/contract_locks.json not yet written (run --write-lock)")
+
     payload = {
         "status": "PASS" if not issues else "DRIFT",
         "supported_version": cur_sup,
@@ -160,9 +250,16 @@ def main() -> int:
         "define_keys": define_keys,
         "patch_functions": patch_functions,
         "assets_base_lock_files": assets_lock_count,
+        "bookmark_1946_states": b1946_cnt,
         "vanilla_zero_stubs": zero_stubs_count,
         "tracked_base_hashes": tracked_base,
+        "meta_trigger": mt_cnt,
+        "meta_effect": me_cnt,
+        "on_daily": on_daily_cnt,
+        "frozen_focus_files": frozen_focus_files,
+        "static_tags": tag_cnt,
         "zero_patch_independent": patch_functions == 0 and assets_lock_count > 0 and zero_stubs_count > 0,
+        "clean_room_v6": mt_cnt == 0 and me_cnt == 0 and on_daily_cnt == 0 and frozen_focus_files == 0 and tag_cnt <= 439,
         "issues": issues,
         "notes": notes,
     }
@@ -170,10 +267,10 @@ def main() -> int:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         print(
-            f"[121-DRIFT] {payload['status']} supported={cur_sup} target={args.target_version} "
+            f"[121-DRIFT-v2] {payload['status']} supported={cur_sup} target={args.target_version} "
             f"ger_contracts={contract_ok}/{contract_total} defines={len(define_files)}/{define_keys} "
-            f"base_patches={patch_functions} assets_lock={assets_lock_count} zero_stubs={zero_stubs_count} "
-            f"base_hashes={tracked_base} issues={len(issues)}"
+            f"base_patches={patch_functions} assets_lock={assets_lock_count} b1946={b1946_cnt} "
+            f"meta={mt_cnt}/{me_cnt} on_daily={on_daily_cnt} frozen_nf={frozen_focus_files} tags={tag_cnt} issues={len(issues)}"
         )
         for iss in issues:
             print(f"  - {iss}")
