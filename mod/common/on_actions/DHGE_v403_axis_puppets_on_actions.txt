@@ -227,194 +227,197 @@ on_actions = {
 
 	on_monthly = {
 		effect = {
-			# 0. Universal liberated Axis-puppet tag/ideology scrubber
 			if = {
-				limit = {
-					OR = {
-						has_country_flag = DHGE_v401_axis_puppet
-						has_cosmetic_tag = DHGE_V410_ITA_ETH
-					}
-					OR = {
-						is_subject = no
-						overlord = {
-							NOT = {
-								original_tag = GER
-								original_tag = ITA
-								original_tag = JAP
-								original_tag = SPA
-								has_government = fascist
-								is_in_faction_with = GER
-								is_in_faction_with = ITA
-								is_in_faction_with = JAP
+				limit = { NOT = { has_global_flag = DHGE_act2_1933_events_suppressed } }
+				# 0. Universal liberated Axis-puppet tag/ideology scrubber
+				if = {
+					limit = {
+						OR = {
+							has_country_flag = DHGE_v401_axis_puppet
+							has_cosmetic_tag = DHGE_V410_ITA_ETH
+						}
+						OR = {
+							is_subject = no
+							overlord = {
+								NOT = {
+									original_tag = GER
+									original_tag = ITA
+									original_tag = JAP
+									original_tag = SPA
+									has_government = fascist
+									is_in_faction_with = GER
+									is_in_faction_with = ITA
+									is_in_faction_with = JAP
+								}
 							}
 						}
 					}
+					drop_cosmetic_tag = yes
+					clr_country_flag = DHGE_v401_axis_puppet
+					clr_country_flag = DHGE_managed_puppet
+					if = {
+						limit = { original_tag = ETH }
+						set_politics = { ruling_party = authoritarian elections_allowed = no }
+						set_popularities = { authoritarian = 75 democratic = 12 fascist = 5 socialist = 4 communist = 4 }
+						if = { limit = { has_character = ETH_Haile_Selassie } promote_character = ETH_Haile_Selassie }
+					}
+					log = "DHGE_LIBERATED_TAG_CLEANED tag=[THIS.GetTag] date=[GetDateText]"
 				}
-				drop_cosmetic_tag = yes
-				clr_country_flag = DHGE_v401_axis_puppet
-				clr_country_flag = DHGE_managed_puppet
+				# 0b. v4.4.1 One-shot post-AOI Ethiopia liberation & cosmetic/government verification
 				if = {
-					limit = { original_tag = ETH }
-					set_politics = { ruling_party = authoritarian elections_allowed = no }
-					set_popularities = { authoritarian = 75 democratic = 12 fascist = 5 socialist = 4 communist = 4 }
+					limit = {
+						original_tag = ETH
+						date > 1938.1.1
+						NOT = { has_country_flag = DHGE_v441_eth_lib_verified }
+						OR = {
+							NOT = { country_exists = AOI }
+							AOI = { has_capitulated = yes }
+						}
+						OR = {
+							is_subject = no
+							overlord = {
+								NOT = {
+									original_tag = ITA
+									original_tag = GER
+									original_tag = AOI
+									has_government = fascist
+								}
+							}
+						}
+					}
+					set_country_flag = DHGE_v441_eth_lib_verified
+					drop_cosmetic_tag = yes
+					clr_country_flag = DHGE_v401_axis_puppet
+					clr_country_flag = DHGE_managed_puppet
+					if = {
+						limit = { has_government = fascist }
+						set_politics = { ruling_party = authoritarian elections_allowed = no }
+						set_popularities = { authoritarian = 75 democratic = 12 fascist = 5 socialist = 4 communist = 4 }
+					}
 					if = { limit = { has_character = ETH_Haile_Selassie } promote_character = ETH_Haile_Selassie }
+					log = "DHGE_LIBERATED_TAG_CLEANED tag=ETH date=[GetDateText]"
 				}
-				log = "DHGE_LIBERATED_TAG_CLEANED tag=[THIS.GetTag] date=[GetDateText]"
-			}
-			# 0b. v4.4.1 One-shot post-AOI Ethiopia liberation & cosmetic/government verification
-			if = {
-				limit = {
-					original_tag = ETH
-					date > 1938.1.1
-					NOT = { has_country_flag = DHGE_v441_eth_lib_verified }
-					OR = {
-						NOT = { country_exists = AOI }
-						AOI = { has_capitulated = yes }
-					}
-					OR = {
+				# 1. Tag legacy collab/RK puppets & refresh handover-ready flag for all 8 Axis conquerors
+				if = {
+					limit = {
 						is_subject = no
-						overlord = {
-							NOT = {
-								original_tag = ITA
-								original_tag = GER
-								original_tag = AOI
-								has_government = fascist
+						has_civil_war = no
+						OR = {
+							original_tag = GER original_tag = ITA original_tag = JAP original_tag = SPA
+							original_tag = HUN original_tag = ROM original_tag = BUL original_tag = FIN
+						}
+					}
+					DHGE_v403_tag_legacy_axis_puppets_effect = yes
+				}
+
+				# 1b. [v4.2.0 P1-5] Tag ONLY newly released/post-1933 subjects & refresh DHGE_v420_global_ho_ready safely
+				if = {
+					limit = {
+						is_subject = no
+						has_civil_war = no
+						num_subjects > 0
+					}
+					clr_country_flag = DHGE_v420_global_ho_ready
+					every_subject_country = {
+						limit = {
+							NOT = { has_country_flag = DHGE_v420_starting_subject }
+							NOT = { has_country_flag = DHGE_managed_puppet }
+						}
+						set_country_flag = DHGE_managed_puppet
+					}
+					every_subject_country = {
+						limit = {
+							has_country_flag = DHGE_managed_puppet
+							NOT = { has_country_flag = DHGE_v420_starting_subject }
+						}
+						if = {
+							limit = {
+								any_state = {
+									OR = { is_core_of = PREV is_claimed_by = PREV }
+									OR = { is_controlled_by = ROOT is_owned_by = ROOT }
+									NOT = { is_core_of = ROOT is_claimed_by = ROOT has_state_flag = DHGE_start_owner_@ROOT }
+								}
 							}
+							ROOT = { set_country_flag = DHGE_v420_global_ho_ready }
 						}
 					}
 				}
-				set_country_flag = DHGE_v441_eth_lib_verified
-				drop_cosmetic_tag = yes
-				clr_country_flag = DHGE_v401_axis_puppet
-				clr_country_flag = DHGE_managed_puppet
-				if = {
-					limit = { has_government = fascist }
-					set_politics = { ruling_party = authoritarian elections_allowed = no }
-					set_popularities = { authoritarian = 75 democratic = 12 fascist = 5 socialist = 4 communist = 4 }
-				}
-				if = { limit = { has_character = ETH_Haile_Selassie } promote_character = ETH_Haile_Selassie }
-				log = "DHGE_LIBERATED_TAG_CLEANED tag=ETH date=[GetDateText]"
-			}
-			# 1. Tag legacy collab/RK puppets & refresh handover-ready flag for all 8 Axis conquerors
-			if = {
-				limit = {
-					is_subject = no
-					has_civil_war = no
-					OR = {
-						original_tag = GER original_tag = ITA original_tag = JAP original_tag = SPA
-						original_tag = HUN original_tag = ROM original_tag = BUL original_tag = FIN
-					}
-				}
-				DHGE_v403_tag_legacy_axis_puppets_effect = yes
-			}
 
-			# 1b. [v4.2.0 P1-5] Tag ONLY newly released/post-1933 subjects & refresh DHGE_v420_global_ho_ready safely
-			if = {
-				limit = {
-					is_subject = no
-					has_civil_war = no
-					num_subjects > 0
-				}
-				clr_country_flag = DHGE_v420_global_ho_ready
-				every_subject_country = {
-					limit = {
-						NOT = { has_country_flag = DHGE_v420_starting_subject }
-						NOT = { has_country_flag = DHGE_managed_puppet }
-					}
-					set_country_flag = DHGE_managed_puppet
-				}
-				every_subject_country = {
-					limit = {
-						has_country_flag = DHGE_managed_puppet
-						NOT = { has_country_flag = DHGE_v420_starting_subject }
-					}
+				# 2. Japan monthly puppet safeguard, China partition, SEA/India 60-day fallback & safe quarterly diag
+				if = {
+					limit = { tag = JAP exists = yes is_subject = no }
+					DHGE_v403_chi_anticollab_guard_effect = yes
 					if = {
 						limit = {
-							any_state = {
-								OR = { is_core_of = PREV is_claimed_by = PREV }
-								OR = { is_controlled_by = ROOT is_owned_by = ROOT }
-								NOT = { is_core_of = ROOT is_claimed_by = ROOT has_state_flag = DHGE_start_owner_@ROOT }
-							}
+							is_ai = yes
+							NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+							OR = { has_government = fascist has_government = authoritarian }
 						}
-						ROOT = { set_country_flag = DHGE_v420_global_ho_ready }
+						# Run China partition whenever CHI is defeated/gone (never on the exact peace day!)
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v450_jap_china_sweep_cd }
+								OR = {
+									NOT = { country_exists = CHI }
+									CHI = { has_capitulated = yes }
+									AND = {
+										NOT = { has_war_with = CHI }
+										date > 1939.1.1
+									}
+								}
+								any_owned_state = {
+									NOT = { is_core_of = JAP }
+									NOT = { state = 524 state = 745 state = 1526 state = 326 state = 1036 state = 729 state = 728 state = 1250 state = 1599 state = 869 state = 1334 }
+									OR = { is_core_of = CHI is_core_of = GND is_core_of = GXC is_core_of = SCP is_core_of = YUN is_core_of = GSU is_core_of = XIJ is_core_of = SHX is_core_of = SHD }
+								}
+							}
+							DHGE_v403_jap_china_partition_sweep_effect = yes
+						}
+						# 60-day fallback for JMA/JBO/INS/AHD/JNG & ongoing state handovers
+						DHGE_v403_jap_sea_india_fallback_effect = yes
+					}
+					# Quarterly JAP puppet diagnostic telemetry (safe numeric counts, zero invalid Overlord text lookups!)
+					if = {
+						limit = { NOT = { has_global_flag = DHGE_v403_pup_diag_cd } }
+						set_global_flag = { flag = DHGE_v403_pup_diag_cd value = 1 days = 88 }
+						set_temp_variable = { DHGE_jap_nc_own = 0 }
+						every_owned_state = {
+							limit = { NOT = { is_core_of = JAP } NOT = { state = 524 state = 745 state = 1526 } }
+							add_to_temp_variable = { DHGE_jap_nc_own = 1 }
+						}
+						set_temp_variable = { DHGE_jap_pup_cnt = 0 }
+						every_subject_country = {
+							limit = { has_country_flag = DHGE_managed_puppet }
+							add_to_temp_variable = { DHGE_jap_pup_cnt = 1 }
+						}
+						set_temp_variable = { DHGE_v420_ai_zero_hint = 0 }
+						if = {
+							limit = { NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = GRANULAR_BALKANIZE } } }
+							set_temp_variable = { DHGE_v420_ai_zero_hint = 1 }
+						}
+						log = "DHGE_AXIS_PUPPET_DIAG tag=JAP date=[GetDateText] pp=[?JAP.political_power|0] noncore_own=[?DHGE_jap_nc_own|0] subjects=[?DHGE_jap_pup_cnt|0] macro_only=[?DHGE_v420_ai_zero_hint|0]"
 					}
 				}
-			}
 
-			# 2. Japan monthly puppet safeguard, China partition, SEA/India 60-day fallback & safe quarterly diag
-			if = {
-				limit = { tag = JAP exists = yes is_subject = no }
-				DHGE_v403_chi_anticollab_guard_effect = yes
+				# 3. Germany 60-day historical RK fallback (GGP/RNR/RND/RBF/CRO)
 				if = {
 					limit = {
-						is_ai = yes
+						tag = GER exists = yes is_ai = yes is_subject = no
 						NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
 						OR = { has_government = fascist has_government = authoritarian }
 					}
-					# Run China partition whenever CHI is defeated/gone (never on the exact peace day!)
-					if = {
-						limit = {
-							NOT = { has_global_flag = DHGE_v450_jap_china_sweep_cd }
-							OR = {
-								NOT = { country_exists = CHI }
-								CHI = { has_capitulated = yes }
-								AND = {
-									NOT = { has_war_with = CHI }
-									date > 1939.1.1
-								}
-							}
-							any_owned_state = {
-								NOT = { is_core_of = JAP }
-								NOT = { state = 524 state = 745 state = 1526 state = 326 state = 1036 state = 729 state = 728 state = 1250 state = 1599 state = 869 state = 1334 }
-								OR = { is_core_of = CHI is_core_of = GND is_core_of = GXC is_core_of = SCP is_core_of = YUN is_core_of = GSU is_core_of = XIJ is_core_of = SHX is_core_of = SHD }
-							}
-						}
-						DHGE_v403_jap_china_partition_sweep_effect = yes
-					}
-					# 60-day fallback for JMA/JBO/INS/AHD/JNG & ongoing state handovers
-					DHGE_v403_jap_sea_india_fallback_effect = yes
+					DHGE_v403_ger_rk_fallback_effect = yes
 				}
-				# Quarterly JAP puppet diagnostic telemetry (safe numeric counts, zero invalid Overlord text lookups!)
+
+				# 4. Italy 60-day historical Greek Governatorato fallback (IGR)
 				if = {
-					limit = { NOT = { has_global_flag = DHGE_v403_pup_diag_cd } }
-					set_global_flag = { flag = DHGE_v403_pup_diag_cd value = 1 days = 88 }
-					set_temp_variable = { DHGE_jap_nc_own = 0 }
-					every_owned_state = {
-						limit = { NOT = { is_core_of = JAP } NOT = { state = 524 state = 745 state = 1526 } }
-						add_to_temp_variable = { DHGE_jap_nc_own = 1 }
+					limit = {
+						tag = ITA exists = yes is_ai = yes is_subject = no
+						NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
+						OR = { has_government = fascist has_government = authoritarian }
 					}
-					set_temp_variable = { DHGE_jap_pup_cnt = 0 }
-					every_subject_country = {
-						limit = { has_country_flag = DHGE_managed_puppet }
-						add_to_temp_variable = { DHGE_jap_pup_cnt = 1 }
-					}
-					set_temp_variable = { DHGE_v420_ai_zero_hint = 0 }
-					if = {
-						limit = { NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = GRANULAR_BALKANIZE } } }
-						set_temp_variable = { DHGE_v420_ai_zero_hint = 1 }
-					}
-					log = "DHGE_AXIS_PUPPET_DIAG tag=JAP date=[GetDateText] pp=[?JAP.political_power|0] noncore_own=[?DHGE_jap_nc_own|0] subjects=[?DHGE_jap_pup_cnt|0] macro_only=[?DHGE_v420_ai_zero_hint|0]"
+					DHGE_v450_ita_igr_fallback_effect = yes
 				}
-			}
-
-			# 3. Germany 60-day historical RK fallback (GGP/RNR/RND/RBF/CRO)
-			if = {
-				limit = {
-					tag = GER exists = yes is_ai = yes is_subject = no
-					NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
-					OR = { has_government = fascist has_government = authoritarian }
-				}
-				DHGE_v403_ger_rk_fallback_effect = yes
-			}
-
-			# 4. Italy 60-day historical Greek Governatorato fallback (IGR)
-			if = {
-				limit = {
-					tag = ITA exists = yes is_ai = yes is_subject = no
-					NOT = { has_game_rule = { rule = DHGE_rule_axis_puppet_ai option = PLAYER_ONLY } }
-					OR = { has_government = fascist has_government = authoritarian }
-				}
-				DHGE_v450_ita_igr_fallback_effect = yes
 			}
 		}
 	}

@@ -3,11 +3,20 @@ DHGE_v600_init_replay_director_effect = {
 	if = {
 		limit = { has_game_rule = { rule = DHGE_rule_replay_director option = DHGE_DIRECTOR_COHERENT_CHAOS } }
 		set_global_flag = DHGE_v600_director_chaos_active
-		# Deterministic regional pivot seeding (runs once in on_startup, never in SGUI -> 0 MP OOS)
+		# Deterministic regional pivot seeding wired to live Butterfly Scenario AI plans (0 MP OOS)
 		random_list = {
-			34 = { set_global_flag = DHGE_v600_chaos_pack_red_europe }
-			33 = { set_global_flag = DHGE_v600_chaos_pack_monarchist_entente }
-			33 = { set_global_flag = DHGE_v600_chaos_pack_pacific_storm }
+			34 = {
+				set_global_flag = DHGE_v600_chaos_pack_red_europe
+				set_global_flag = DHGE_butterfly_red_europe
+			}
+			33 = {
+				set_global_flag = DHGE_v600_chaos_pack_monarchist_entente
+				set_global_flag = DHGE_butterfly_crowned_world
+			}
+			33 = {
+				set_global_flag = DHGE_v600_chaos_pack_pacific_storm
+				set_global_flag = DHGE_butterfly_pacific_mirage
+			}
 		}
 		log = "DHGE_V600_DIRECTOR mode=COHERENT_CHAOS initialized"
 	}
@@ -25,22 +34,28 @@ DHGE_v600_reactive_director_pulse_effect = {
 			NOT = { has_global_flag = DHGE_v600_reactive_cd }
 		}
 		set_global_flag = { flag = DHGE_v600_reactive_cd value = 1 days = 180 }
-		random_country = {
-			limit = { is_ai = no exists = yes }
-			save_event_target_as = dhge_v600_human_anchor
-		}
 		if = {
-			limit = { event_target:dhge_v600_human_anchor = { num_of_factories > 99 } }
-			every_country = {
+			limit = { any_country = { is_ai = no exists = yes } }
+			random_country = {
+				limit = { is_ai = no exists = yes }
+				save_event_target_as = dhge_v600_human_anchor
+			}
+			if = {
 				limit = {
-					is_ai = yes
-					is_major = yes
-					NOT = { is_in_faction_with = event_target:dhge_v600_human_anchor }
-					NOT = { is_subject_of = event_target:dhge_v600_human_anchor }
-					NOT = { tag = event_target:dhge_v600_human_anchor }
+					has_event_target = dhge_v600_human_anchor
+					event_target:dhge_v600_human_anchor = { num_of_factories > 99 }
 				}
-				add_ai_strategy = { type = antagonize id = event_target:dhge_v600_human_anchor value = 25 }
-				add_ai_strategy = { type = contain id = event_target:dhge_v600_human_anchor value = 20 }
+				every_country = {
+					limit = {
+						is_ai = yes
+						is_major = yes
+						NOT = { is_in_faction_with = event_target:dhge_v600_human_anchor }
+						NOT = { is_subject_of = event_target:dhge_v600_human_anchor }
+						NOT = { tag = event_target:dhge_v600_human_anchor }
+					}
+					add_ai_strategy = { type = antagonize id = event_target:dhge_v600_human_anchor value = 25 }
+					add_ai_strategy = { type = contain id = event_target:dhge_v600_human_anchor value = 20 }
+				}
 			}
 		}
 	}

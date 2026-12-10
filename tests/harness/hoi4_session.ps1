@@ -4,7 +4,8 @@ param(
     [string]$Session,                 # session name, e.g. 20261130_m0_dh ; folder tests\runs\<Session>
     [double]$MinFreeGB = 20,          # minimum free commit memory before launching
     [switch]$NoDebug,                 # start: launch without -debug_mode (clean screenshots)
-    [switch]$NoPerfAccel,             # start: opt-out of default-ON HOI4-Perf-Accelerator v1.1.2 staging
+    [switch]$EnablePerfAccel,         # start: explicit opt-in to HOI4-Perf-Accelerator v1.1.2 (OFF by default)
+    [switch]$NoPerfAccel,             # start: legacy compatibility alias (PerfAccel is OFF by default)
     [ValidateSet('observer', 'bench', 'player')][string]$PerfPreset = 'observer',
     [switch]$DryRun,                  # start: do every check and write the plan, change nothing, launch nothing
     [string]$SandboxRoot              # self-test only: fake user folder, runs and backup under this folder; launches a dummy exe
@@ -77,13 +78,13 @@ switch ($Mode) {
     if (Test-Path $Out) { throw "session folder exists: $Out" }
 
     $PerfAddonInstaller = 'D:\Work\_build\dhge_optional_perf_addon\install_uninstall_perf.ps1'
-    $usePerfAccel = (-not $NoPerfAccel) -and (Test-Path -LiteralPath $PerfAddonInstaller) -and (Test-Path -LiteralPath (Join-Path $Game 'hoi4.exe'))
-    if (-not $NoPerfAccel -and -not (Test-Path -LiteralPath $PerfAddonInstaller)) {
-        $plan += "perf    SKIP (not staged at $PerfAddonInstaller; run python tools/build_optional_perf_addon.py)"
-    }
+    $usePerfAccel = $EnablePerfAccel -and (-not $NoPerfAccel) -and (Test-Path -LiteralPath $PerfAddonInstaller) -and (Test-Path -LiteralPath (Join-Path $Game 'hoi4.exe'))
 
     # descriptors the profile needs
     $plan = @(); $create = @{}
+    if ($EnablePerfAccel -and (-not $NoPerfAccel) -and -not (Test-Path -LiteralPath $PerfAddonInstaller)) {
+        $plan += "perf    SKIP (not staged at $PerfAddonInstaller; run python tools/build_optional_perf_addon.py)"
+    }
     foreach ($m in $mods) {
         $f = Join-Path $User ($m -replace '/', '\')
         if (Test-Path $f) { $plan += "use     $m"; continue }
@@ -105,7 +106,7 @@ switch ($Mode) {
         $create[$f] = $text; $plan += "create  $m (from workshop $id)"
     }
     if ($usePerfAccel) { $plan += "perf    install HOI4-Perf-Accelerator ($PerfPreset preset) -> $Game" }
-    elseif (-not $NoPerfAccel) { $plan += "perf    skipped (installer or hoi4.exe absent in target GameDir)" }
+    elseif ($EnablePerfAccel -and (-not $NoPerfAccel)) { $plan += "perf    skipped (installer or hoi4.exe absent in target GameDir)" }
     $dlc = Get-Content "$User\dlc_load.json" -Raw -Encoding utf8 | ConvertFrom-Json
     $newDlc = [ordered]@{ enabled_mods = $mods; disabled_dlcs = @($dlc.disabled_dlcs) } | ConvertTo-Json -Depth 3
     $plan += "dlc_load.json -> $($mods -join ', ')"

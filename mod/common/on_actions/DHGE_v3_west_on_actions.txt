@@ -129,137 +129,149 @@ on_actions = {
 
 	on_monthly_JAP = {
 		effect = {
-			# Natural inter-service cohesion drift if army/navy gap is wide
-			set_temp_variable = { DHGE_v3_jap_gap = DHGE_v3_jap_army_share }
-			subtract_from_temp_variable = { DHGE_v3_jap_gap = DHGE_v3_jap_navy_share }
 			if = {
-				limit = { OR = { check_variable = { DHGE_v3_jap_gap > 20 } check_variable = { DHGE_v3_jap_gap < -20 } } }
-				subtract_from_variable = { DHGE_v3_jap_cabinet_cohesion = 3 }
-			}
-			else = {
-				subtract_from_variable = { DHGE_v3_jap_cabinet_cohesion = 1 }
-			}
-			clamp_variable = { var = DHGE_v3_jap_cabinet_cohesion min = 0 max = 100 }
-			clamp_variable = { var = DHGE_v3_jap_army_share min = 0 max = 100 }
-			clamp_variable = { var = DHGE_v3_jap_navy_share min = 0 max = 100 }
-			clamp_variable = { var = DHGE_v3_jap_zaibatsu_trust min = 0 max = 100 }
-			if = {
-				limit = {
-					check_variable = { DHGE_v3_jap_cabinet_cohesion < 25 }
-					NOT = { has_country_flag = DHGE_v3_jap_collapse_cd }
+				limit = { NOT = { has_global_flag = DHGE_act2_1933_events_suppressed } }
+				# Natural inter-service cohesion drift if army/navy gap is wide
+				set_temp_variable = { DHGE_v3_jap_gap = DHGE_v3_jap_army_share }
+				subtract_from_temp_variable = { DHGE_v3_jap_gap = DHGE_v3_jap_navy_share }
+				if = {
+					limit = { OR = { check_variable = { DHGE_v3_jap_gap > 20 } check_variable = { DHGE_v3_jap_gap < -20 } } }
+					subtract_from_variable = { DHGE_v3_jap_cabinet_cohesion = 3 }
 				}
-				set_country_flag = { flag = DHGE_v3_jap_collapse_cd days = 300 value = 1 }
-				country_event = { id = DHGE_v3_west.9 days = 2 }
-			}
-			# Clamp dynamic modifier safety bounds
-			clamp_variable = { var = DHGE_dyn_JAP_ic min = -0.25 max = 0.35 }
-			clamp_variable = { var = DHGE_dyn_JAP_dock min = -0.25 max = 0.40 }
-			clamp_variable = { var = DHGE_dyn_JAP_cg min = -0.15 max = 0.25 }
-			clamp_variable = { var = DHGE_dyn_JAP_fuel min = -0.35 max = 0.35 }
-			# Open postwar allow_branch automatically once 1943+ or victorious
-			if = {
-				limit = {
-					NOT = { has_country_flag = DHGE_v3_jap_postwar_open }
-					date > 1943.1.1
+				else = {
+					subtract_from_variable = { DHGE_v3_jap_cabinet_cohesion = 1 }
 				}
-				set_country_flag = DHGE_v3_jap_postwar_open
-				mark_focus_tree_layout_dirty = yes
+				clamp_variable = { var = DHGE_v3_jap_cabinet_cohesion min = 0 max = 100 }
+				clamp_variable = { var = DHGE_v3_jap_army_share min = 0 max = 100 }
+				clamp_variable = { var = DHGE_v3_jap_navy_share min = 0 max = 100 }
+				clamp_variable = { var = DHGE_v3_jap_zaibatsu_trust min = 0 max = 100 }
+				if = {
+					limit = {
+						check_variable = { DHGE_v3_jap_cabinet_cohesion < 25 }
+						NOT = { has_country_flag = DHGE_v3_jap_collapse_cd }
+					}
+					set_country_flag = { flag = DHGE_v3_jap_collapse_cd days = 300 value = 1 }
+					country_event = { id = DHGE_v3_west.9 days = 2 }
+				}
+				# Clamp dynamic modifier safety bounds
+				clamp_variable = { var = DHGE_dyn_JAP_ic min = -0.25 max = 0.35 }
+				clamp_variable = { var = DHGE_dyn_JAP_dock min = -0.25 max = 0.40 }
+				clamp_variable = { var = DHGE_dyn_JAP_cg min = -0.15 max = 0.25 }
+				clamp_variable = { var = DHGE_dyn_JAP_fuel min = -0.35 max = 0.35 }
+				# Open postwar allow_branch automatically once 1943+ or victorious
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v3_jap_postwar_open }
+						date > 1943.1.1
+					}
+					set_country_flag = DHGE_v3_jap_postwar_open
+					mark_focus_tree_layout_dirty = yes
+				}
 			}
 		}
 	}
 
 	on_monthly_USA = {
 		effect = {
-			# Natural congressional erosion unless actively courted
-			subtract_from_variable = { DHGE_v3_usa_house_support = 1 }
-			clamp_variable = { var = DHGE_v3_usa_senate_votes min = 20 max = 85 }
-			clamp_variable = { var = DHGE_v3_usa_house_support min = 15 max = 95 }
-			clamp_variable = { var = DHGE_v3_usa_public_trust min = 10 max = 100 }
-			# 4-year election cycle refresh (1936, 1940, 1944)
 			if = {
-				limit = { date > 1936.11.1 NOT = { has_country_flag = DHGE_v3_usa_elec_36 } }
-				set_country_flag = DHGE_v3_usa_elec_36
-				country_event = { id = DHGE_v3_west.107 days = 3 }
-			}
-			if = {
-				limit = { date > 1940.11.1 NOT = { has_country_flag = DHGE_v3_usa_elec_40 } }
-				set_country_flag = DHGE_v3_usa_elec_40
-				country_event = { id = DHGE_v3_west.107 days = 3 }
-			}
-			if = {
-				limit = { date > 1944.11.1 NOT = { has_country_flag = DHGE_v3_usa_elec_44 } }
-				set_country_flag = DHGE_v3_usa_elec_44
-				country_event = { id = DHGE_v3_west.107 days = 3 }
-			}
-			clamp_variable = { var = DHGE_dyn_USA_ic min = -0.25 max = 0.40 }
-			clamp_variable = { var = DHGE_dyn_USA_arms min = -0.25 max = 0.40 }
-			clamp_variable = { var = DHGE_dyn_USA_cg min = -0.15 max = 0.25 }
-			if = {
-				limit = {
-					NOT = { has_country_flag = DHGE_v3_usa_postwar_open }
-					date > 1943.6.1
+				limit = { NOT = { has_global_flag = DHGE_act2_1933_events_suppressed } }
+				# Natural congressional erosion unless actively courted
+				subtract_from_variable = { DHGE_v3_usa_house_support = 1 }
+				clamp_variable = { var = DHGE_v3_usa_senate_votes min = 20 max = 85 }
+				clamp_variable = { var = DHGE_v3_usa_house_support min = 15 max = 95 }
+				clamp_variable = { var = DHGE_v3_usa_public_trust min = 10 max = 100 }
+				# 4-year election cycle refresh (1936, 1940, 1944)
+				if = {
+					limit = { date > 1936.11.1 NOT = { has_country_flag = DHGE_v3_usa_elec_36 } }
+					set_country_flag = DHGE_v3_usa_elec_36
+					country_event = { id = DHGE_v3_west.107 days = 3 }
 				}
-				set_country_flag = DHGE_v3_usa_postwar_open
-				mark_focus_tree_layout_dirty = yes
+				if = {
+					limit = { date > 1940.11.1 NOT = { has_country_flag = DHGE_v3_usa_elec_40 } }
+					set_country_flag = DHGE_v3_usa_elec_40
+					country_event = { id = DHGE_v3_west.107 days = 3 }
+				}
+				if = {
+					limit = { date > 1944.11.1 NOT = { has_country_flag = DHGE_v3_usa_elec_44 } }
+					set_country_flag = DHGE_v3_usa_elec_44
+					country_event = { id = DHGE_v3_west.107 days = 3 }
+				}
+				clamp_variable = { var = DHGE_dyn_USA_ic min = -0.25 max = 0.40 }
+				clamp_variable = { var = DHGE_dyn_USA_arms min = -0.25 max = 0.40 }
+				clamp_variable = { var = DHGE_dyn_USA_cg min = -0.15 max = 0.25 }
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v3_usa_postwar_open }
+						date > 1943.6.1
+					}
+					set_country_flag = DHGE_v3_usa_postwar_open
+					mark_focus_tree_layout_dirty = yes
+				}
 			}
 		}
 	}
 
 	on_monthly_ENG = {
 		effect = {
-			# Monthly mild Dominion autonomy drift + compute 5-Dominion average readiness
 			if = {
-				limit = { has_war = yes }
-				subtract_from_variable = { DHGE_v3_eng_loy_raj = 1 }
-				subtract_from_variable = { DHGE_v3_eng_loy_saf = 1 }
-			}
-			clamp_variable = { var = DHGE_v3_eng_loy_can min = 0 max = 100 }
-			clamp_variable = { var = DHGE_v3_eng_loy_ast min = 0 max = 100 }
-			clamp_variable = { var = DHGE_v3_eng_loy_raj min = 0 max = 100 }
-			clamp_variable = { var = DHGE_v3_eng_loy_saf min = 0 max = 100 }
-			clamp_variable = { var = DHGE_v3_eng_loy_nzl min = 0 max = 100 }
-			set_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_can }
-			add_to_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_ast }
-			add_to_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_raj }
-			add_to_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_saf }
-			add_to_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_nzl }
-			divide_variable = { DHGE_v3_eng_fed_readiness = 5 }
-			clamp_variable = { var = DHGE_dyn_ENG_ic min = -0.25 max = 0.35 }
-			clamp_variable = { var = DHGE_dyn_ENG_dock min = -0.25 max = 0.40 }
-			if = {
-				limit = {
-					NOT = { has_country_flag = DHGE_v3_eng_postwar_open }
-					date > 1943.6.1
+				limit = { NOT = { has_global_flag = DHGE_act2_1933_events_suppressed } }
+				# Monthly mild Dominion autonomy drift + compute 5-Dominion average readiness
+				if = {
+					limit = { has_war = yes }
+					subtract_from_variable = { DHGE_v3_eng_loy_raj = 1 }
+					subtract_from_variable = { DHGE_v3_eng_loy_saf = 1 }
 				}
-				set_country_flag = DHGE_v3_eng_postwar_open
-				mark_focus_tree_layout_dirty = yes
+				clamp_variable = { var = DHGE_v3_eng_loy_can min = 0 max = 100 }
+				clamp_variable = { var = DHGE_v3_eng_loy_ast min = 0 max = 100 }
+				clamp_variable = { var = DHGE_v3_eng_loy_raj min = 0 max = 100 }
+				clamp_variable = { var = DHGE_v3_eng_loy_saf min = 0 max = 100 }
+				clamp_variable = { var = DHGE_v3_eng_loy_nzl min = 0 max = 100 }
+				set_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_can }
+				add_to_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_ast }
+				add_to_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_raj }
+				add_to_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_saf }
+				add_to_variable = { DHGE_v3_eng_fed_readiness = DHGE_v3_eng_loy_nzl }
+				divide_variable = { DHGE_v3_eng_fed_readiness = 5 }
+				clamp_variable = { var = DHGE_dyn_ENG_ic min = -0.25 max = 0.35 }
+				clamp_variable = { var = DHGE_dyn_ENG_dock min = -0.25 max = 0.40 }
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v3_eng_postwar_open }
+						date > 1943.6.1
+					}
+					set_country_flag = DHGE_v3_eng_postwar_open
+					mark_focus_tree_layout_dirty = yes
+				}
 			}
 		}
 	}
 
 	on_monthly_FRA = {
 		effect = {
-			# Detect Fall of Paris (DH state 1027) while at war -> trigger Exile vs Vichy dilemma!
 			if = {
-				limit = {
-					has_war = yes
-					NOT = { controls_state = 1027 }
-					NOT = { has_country_flag = DHGE_v3_fra_paris_fell_fired }
+				limit = { NOT = { has_global_flag = DHGE_act2_1933_events_suppressed } }
+				# Detect Fall of Paris (DH state 1027) while at war -> trigger Exile vs Vichy dilemma!
+				if = {
+					limit = {
+						has_war = yes
+						NOT = { controls_state = 1027 }
+						NOT = { has_country_flag = DHGE_v3_fra_paris_fell_fired }
+					}
+					set_country_flag = DHGE_v3_fra_paris_fell_fired
+					country_event = { id = DHGE_v3_west.309 days = 2 }
 				}
-				set_country_flag = DHGE_v3_fra_paris_fell_fired
-				country_event = { id = DHGE_v3_west.309 days = 2 }
-			}
-			clamp_variable = { var = DHGE_dyn_FRA_stab min = -0.25 max = 0.30 }
-			clamp_variable = { var = DHGE_dyn_FRA_ic min = -0.25 max = 0.35 }
-			clamp_variable = { var = DHGE_dyn_FRA_cg min = -0.15 max = 0.25 }
-			clamp_variable = { var = DHGE_dyn_FRA_org min = -0.20 max = 0.30 }
-			if = {
-				limit = {
-					NOT = { has_country_flag = DHGE_v3_fra_postwar_open }
-					date > 1943.6.1
+				clamp_variable = { var = DHGE_dyn_FRA_stab min = -0.25 max = 0.30 }
+				clamp_variable = { var = DHGE_dyn_FRA_ic min = -0.25 max = 0.35 }
+				clamp_variable = { var = DHGE_dyn_FRA_cg min = -0.15 max = 0.25 }
+				clamp_variable = { var = DHGE_dyn_FRA_org min = -0.20 max = 0.30 }
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v3_fra_postwar_open }
+						date > 1943.6.1
+					}
+					set_country_flag = DHGE_v3_fra_postwar_open
+					mark_focus_tree_layout_dirty = yes
 				}
-				set_country_flag = DHGE_v3_fra_postwar_open
-				mark_focus_tree_layout_dirty = yes
 			}
 		}
 	}

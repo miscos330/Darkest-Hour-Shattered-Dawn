@@ -3839,11 +3839,11 @@ class TestV280IntegrationGates(unittest.TestCase):
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
         self.assertIn(
-            "792 Techs",
+            "804 Techs",
             (repo / "mod/localisation/english/DHGE_cosmetic_l_english.yml").read_bytes()[3:].decode("utf-8"),
         )
         self.assertIn(
-            "792 科技",
+            "804 科技",
             (repo / "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml").read_bytes()[3:].decode("utf-8"),
         )
 
@@ -4752,14 +4752,14 @@ class TestV301LiveFixGates(unittest.TestCase):
         self.assertIn("has_navy_size", ach_nc)
         self.assertIn("has_deployed_air_force_size", ach_nc)
 
-        # 18 unique dynamic tokens in DHGE_v222_tokens.txt
+        # >= 18 unique dynamic tokens in DHGE_v222_tokens.txt (20 with v6.0.0 SOV_Bronislav_Kaminski & UN_Ears_to_the_Ground)
         tok_lines = [
             ln.strip()
             for ln in (mod / "common/synchronized_dynamic_tokens/DHGE_v222_tokens.txt").read_text(encoding="utf-8-sig").splitlines()
             if ln.strip() and not ln.strip().startswith("#")
         ]
-        self.assertEqual(len(tok_lines), 18)
-        self.assertEqual(len(set(tok_lines)), 18)
+        self.assertGreaterEqual(len(tok_lines), 20)
+        self.assertEqual(len(set(tok_lines)), len(tok_lines))
         for req in (
             "hydro_power",
             "energy_infrastructure",
@@ -4767,6 +4767,8 @@ class TestV301LiveFixGates(unittest.TestCase):
             "nuclear_reactor_heavy_water",
             "tac_bomber_equipment",
             "strat_bomber_equipment",
+            "SOV_Bronislav_Kaminski",
+            "UN_Ears_to_the_Ground",
         ):
             self.assertIn(req, tok_lines)
 
@@ -6074,7 +6076,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
 
         # 3. Axis puppet scrubber overlord exemption & ETH verification
         ax_oa = (mod / "common/on_actions/DHGE_v403_axis_puppets_on_actions.txt").read_text(encoding="utf-8")
-        self.assertGreaterEqual(ax_oa.count("original_tag = GER\n\t\t\t\t\t\t\t\toriginal_tag = ITA\n\t\t\t\t\t\t\t\toriginal_tag = JAP"), 3)
+        self.assertGreaterEqual(len(_re.findall(r"original_tag = GER\s+original_tag = ITA\s+original_tag = JAP", ax_oa)), 3)
         self.assertIn("DHGE_LIBERATED_TAG_CLEANED tag=ETH", ax_oa)
 
         # 4. Scaled recruitment / economic / domestic / labor laws (+ Patch 27 intact)
@@ -6220,7 +6222,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         v320_oa = (mod / "common/on_actions/DHGE_v320_on_actions.txt").read_text(encoding="utf-8")
         self.assertIn("DHGE_v320_treasury_policy_dm", v320_oa)
         cw_dec = (mod / "common/decisions/DHGE_v340_coldwar_decisions.txt").read_text(encoding="utf-8")
-        self.assertIn("DHGE_space_stage < 9", cw_dec)
+        self.assertIn("DHGE_space_stage < 12", cw_dec)
         self.assertIn("DHGE_v300_econ_spheres_cat", cw_dec)
         cw_ev = (mod / "events/DHGE_v340_coldwar_events.txt").read_text(encoding="utf-8")
         self.assertNotIn("GFX_report_AUS_Anschluss_Vote", cw_ev)
@@ -6291,7 +6293,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         for tok in ("DHGE_alm_tab_5_btn", "DHGE_alm_cas_panel", "DHGE_alm_bench_btn", "DHGE_alm_cas_grid", "DHGE_alm_cas_entry"):
             self.assertIn(tok, alm_gui)
         self.assertIn("DHGE_alm_tab_5_btn_click", alm_sgui)
-        self.assertIn("DHGE_alm_cas_panel_visible", alm_sgui)
+        self.assertIn('parent_window_name = "DHGE_almanac_window"', alm_sgui)
+        self.assertIn('window_name = "DHGE_alm_cas_panel"', alm_sgui)
         self.assertIn("DHGE_v260_almanac_sample_cas", alm_eff)
         self.assertIn("casualties_k", alm_eff)
         self.assertIn("clear_array = DHGE_alm_cas_tags", alm_eff)
@@ -8805,6 +8808,85 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(lock["contract_4_zero_overhead_engine"]["meta_effect"], 0)
         self.assertEqual(lock["contract_4_zero_overhead_engine"]["on_daily"], 0)
         self.assertEqual(lock["contract_4_zero_overhead_engine"]["frozen_focus_files"], 0)
+
+    def test_v600_live_qa_and_static_audit_fixes(self):
+        """Regression gate for all v6.0.0 live-QA (evidence_v600) and static-audit P0-P3 fixes."""
+        import re as _re
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # P0: 1946 colonial guard (no KOR annexing DPR / TWG stealing Taiwan), ghost events/crises guarded, 1946 OOBs + Truman
+        col_oa = (mod / "common/on_actions/DHGE_v220_colonial_on_actions.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("NOT = { has_start_date > 1945.12.31 }", col_oa)
+        for rel in (
+            "events/DHGE_jap_landing_fallback_events.txt",
+            "common/decisions/DHGE_v3_west_decisions.txt",
+            "common/scripted_effects/DHGE_crisis_engine.txt",
+            "common/on_actions/DHGE_v270_conf_on_actions.txt",
+            "common/on_actions/DHGE_v250_mtth_dispatch_on_actions.txt",
+        ):
+            self.assertIn("DHGE_act2_1933_events_suppressed", (mod / rel).read_text(encoding="utf-8-sig"), rel)
+        for oob in ("DHGE_1946_JAP.txt", "DHGE_1946_JAP_navy.txt", "DHGE_1946_POL.txt", "DHGE_1946_USA.txt"):
+            self.assertTrue((mod / "history/units" / oob).is_file(), oob)
+        self.assertIn('set_oob = "DHGE_1946_JAP"', (mod / "history/countries/JAP - Japan.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn('set_naval_oob = "DHGE_1946_JAP_navy"', (mod / "history/countries/JAP - Japan.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn('set_oob = "DHGE_1946_POL"', (mod / "history/countries/POL - Poland.txt").read_text(encoding="utf-8-sig"))
+        usa_h = (mod / "history/countries/USA - USA.txt").read_text(encoding="utf-8-sig")
+        self.assertIn('set_oob = "DHGE_1946_USA"', usa_h)
+        self.assertIn("USA_democratic_party_DP_long", usa_h)
+        usa_c = (mod / "common/characters/USA.txt").read_text(encoding="utf-8-sig")
+        truman_blk = usa_c.split("USA_Harry_S_Truman = {", 1)[1].split("USA_Alben_W_Barkley = {", 1)[0]
+        self.assertIn("country_leader = {", truman_blk)
+
+        # P1: War Room typo fixed, 12 Gen-4 techs linked via leads_to_tech, 9 Gen-4 script_enums, startup scopes wrapped
+        wr_ops = (mod / "common/scripted_effects/_War_Room_Operations_scripted_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertNotIn("all_roads_lead_to_berlina", wr_ops)
+        self.assertIn("war_room_operation_decision_cancel_effect_operation_groza_decision_all_roads_lead_to_berlin", wr_ops)
+        all_techs = "\n".join(p.read_text(encoding="utf-8-sig", errors="ignore") for p in (mod / "common/technologies").glob("*.txt"))
+        for g4_id in (
+            "DHGE_Thermal_FLIR_FCS_1976", "DHGE_Gen4_MBT_1978", "DHGE_Gen4_Multirole_Fighter_1978",
+            "DHGE_Armored_CAS_A10_Su25_1976", "DHGE_Attack_Heli_Gen3_1976", "DHGE_Heavy_MLRS_M270_Smerch_1978",
+            "DHGE_Modular_Infantry_1976", "DHGE_Gen4_SSN_SSBN_1978", "DHGE_Aegis_VLS_Cruiser_1978",
+            "DHGE_AWACS_E3_Mainstay_1976", "DHGE_GPS_Navstar_Glonass_1978", "DHGE_SLCM_Cruise_Missiles_1976",
+        ):
+            self.assertIn(f"leads_to_tech = {g4_id}", all_techs, f"Missing parent leads_to_tech for {g4_id}")
+        se_txt = (mod / "common/script_enums.txt").read_text(encoding="utf-8-sig")
+        for eq_id in (
+            "dhge_mbt_equipment_1978", "dhge_mt_diy_1978", "dhge_fighter_equipment_1978", "dhge_ftr_diy_1978",
+            "dhge_small_arms_equipment_1976", "dhge_attack_heli_equipment_1976", "dhge_heavy_mlrs_equipment_1978",
+            "dhge_ssn_equipment_1978", "dhge_ffg_equipment_1978",
+        ):
+            self.assertIn(eq_id, se_txt)
+        self.assertIn("random_country", (mod / "common/on_actions/DHGE_v600_director_on_actions.txt").read_text(encoding="utf-8-sig"))
+
+        # P1/P2 UI: Path Guide 26p fits 554px + active body/status wired; SE 144 + Cold War 121..144; Trade TBR wrapper; AutoHub Ext & Almanac child windows
+        ggui = (mod / "interface/DHGE_guides_ui.gui").read_text(encoding="utf-8-sig")
+        self.assertIn("height = 554", ggui)
+        v250_loc = (mod / "common/scripted_localisation/DHGE_v250_ui_loc.txt").read_text(encoding="utf-8-sig")
+        for n in (23, 24, 25, 26):
+            self.assertIn(f"DHGE_GUIDE_BODY_{n}", v250_loc)
+            self.assertIn(f"DHGE_PSS_TAB_{n}", v250_loc)
+        se_eff = (mod / "common/scripted_effects/DHGE_v300_superevents_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("check_variable = { DHGE_se_gallery_idx = 144 }", se_eff)
+        self.assertIn("DHGE_V220_TBR_TOGGLE_BTN_WRAP", (mod / "interface/DHGE_topbar_resources.gui").read_text(encoding="utf-8-sig"))
+        self.assertIn('parent_window_name = "DHGE_autohub_ext_window"', (mod / "common/scripted_guis/DHGE_v470_autohub_ext_gui.txt").read_text(encoding="utf-8-sig"))
+        self.assertNotIn("DHGE_ahext_tab7_body_visible", (mod / "common/scripted_guis/DHGE_v470_autohub_ext_gui.txt").read_text(encoding="utf-8-sig"))
+        self.assertNotIn("DHGE_alm_ind_panel_visible", (mod / "common/scripted_guis/DHGE_almanac_gui.txt").read_text(encoding="utf-8-sig"))
+
+        # Static audit P2/P3 fixes: BOL/PAR concrete Motorized_equipment_1932, post-colonial sleep 1964+ war guard, Director Butterfly+has_event_target, AUA, SOV RV tiers, Schleicher guard, harness opt-in
+        self.assertIn("Motorized_equipment_1932", (mod / "common/national_focus/DHGE_bol_focus.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("Motorized_equipment_1932", (mod / "common/national_focus/DHGE_par_focus.txt").read_text(encoding="utf-8-sig"))
+        pc_oa = (mod / "common/on_actions/DHGE_v550_postcolonial_sleep_on_actions.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("DHGE_cw_year_1964 = yes", pc_oa)
+        self.assertIn("has_war = no", pc_oa)
+        self.assertIn("DHGE_v280_auto_optimised", pc_oa)
+        dir_eff = (mod / "common/scripted_effects/DHGE_v600_director_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("DHGE_butterfly_red_europe", dir_eff)
+        self.assertIn("has_event_target = dhge_v600_human_anchor", dir_eff)
+        self.assertIn("AUA_Mohammed_Yayyo", (mod / "common/scripted_effects/DHGE_v550_char_tokens_effects.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("start_equipment_factor = 1.0", (mod / "common/decisions/SOV_decisions.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_ger_schleicher_1933_survived", (mod / "events/GER_events.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("[switch]$EnablePerfAccel", (repo / "tests/harness/hoi4_session.ps1").read_text(encoding="utf-8-sig"))
 
 
 if __name__ == "__main__":

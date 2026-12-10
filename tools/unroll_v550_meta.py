@@ -434,9 +434,10 @@ def transform_special_singletons() -> None:
             gfx_p.add(m.group(1))
     tag_chars: dict[str, list[str]] = {}
     for fp in sorted((MOD / "history/countries").glob("*.txt")):
-        tag = fp.name.split(" - ")[0].strip()
-        if not re.fullmatch(r"[A-Z0-9]{3}", tag):
+        m_tag = re.match(r"^([A-Z0-9]{3})\s*-", fp.name)
+        if not m_tag:
             continue
+        tag = m_tag.group(1)
         t = fp.read_text(encoding="utf-8-sig", errors="ignore")
         chars = sorted(set(re.findall(r"recruit_character\s*=\s*([A-Za-z0-9_]+)", t)) & gfx_p)
         if chars:
