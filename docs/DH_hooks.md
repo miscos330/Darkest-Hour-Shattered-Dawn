@@ -104,6 +104,27 @@
 | `loans_amount` | temp_variable | DH 自动借贷脚本 `take_loan_effect` 笔数入参（v5.1.0 Slot 2 月度经济调度复用） | `common/scripted_effects/_money_scripted_effects.txt:268` | 已启用（v5.1.0） |
 | `show_automatic_loan_popup` | variable | DH 自动借贷弹窗显示旗标变量（v5.1.0 Slot 2 月度经济调度写入） | `common/scripted_guis/_Money_scripted_gui.txt:1051` | 已启用（v5.1.0） |
 | `automatic_loan_amount` | variable | DH 自动借贷弹窗借贷笔数显示变量（v5.1.0 Slot 2 月度经济调度写入） | `common/scripted_guis/_Money_scripted_gui.txt:1061`, `localisation/english/_Money_l_english.yml:125` | 已启用（v5.1.0） |
+| `hoover_commission_funds` | variable | DH 联合国胡佛委员会资金池变量（v5.2.0 自退役 `DH_on_weekly.txt` 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `hoover_last_income` | variable | DH 联合国胡佛委员会上期收入变量（v5.2.0 自退役 `DH_on_weekly.txt` 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `un_hoover_dirty_d` | variable | DH 联合国胡佛委员会界面脏标记（v5.2.0 自退役 `DH_on_weekly.txt` 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `United_Nations_Hoover_Commission` | global_flag | DH 联合国胡佛委员会激活全局旗标（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `United_Nations_Hoover_Commission_Over` | global_flag | DH 联合国胡佛委员会结束全局旗标（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `United_Nations_Hoover_Commission_Failed` | global_flag | DH 联合国胡佛委员会失败全局旗标（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `War_Exhaustion_Times_Up` | country_flag | DH 三战战争疲惫时限到期旗标（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `War_Exhaustion_The_Ticking_Clock` | country_flag | DH 三战战争疲惫倒计时旗标（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `World_War_3_War_Effort_Collapsed` | country_flag | DH 三战战时动员崩盘旗标（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `war_exhaustion_current_tier` | variable | DH 三战战争疲惫当前阶段变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `un_war_exhaustion_progress` | variable | DH 联合国阵营三战疲惫进度变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `su_war_exhaustion_progress` | variable | DH 苏联阵营三战疲惫进度变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `war_exhaustion_modifier_half` | variable | DH 三战疲惫半档修正变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `war_exhaustion_modifier_one_quarter` | variable | DH 三战疲惫四分之一档修正变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `war_exhaustion_modifier_three_quarters` | variable | DH 三战疲惫四分之三档修正变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `war_exhaustion_last_casualties_k` | variable | DH 三战疲惫上期伤亡计数变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `war_exhaustion_casualties_counted_k` | variable | DH 三战疲惫累计伤亡计数变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `war_exhaustion_passive` | variable | DH 三战疲惫被动增量变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `the_clock_ticks_on_value` | variable | DH 三战疲惫时钟计数值变量（v5.2.0 迁入 Slot 2 月度调度） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `SOV_Stalin_Paranoia` | variable | DH 苏联大清洗偏执度变量（v5.2.0 自退役 `on_weekly_SOV` 迁入 Slot 2 月度调度，×4.33 缩放） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
+| `GER_Influence` | variable | DH 德国多瑙河影响力变量（v5.2.0 自退役 `on_weekly_GER` 迁入 Slot 2 月度调度，×4.33 缩放） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
 
 ## 已登记的 `dh_base_patch_specs.py` v2.3.0 幂等底层补丁
 

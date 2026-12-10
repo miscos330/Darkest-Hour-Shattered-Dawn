@@ -1437,6 +1437,7 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             "DHGE_batch_d2_cabinet.gfx",
             "DHGE_v500_d2b_cabinet.gfx",
             "DHGE_v500_c4b_cabinet.gfx",
+            "DHGE_v520_d2c_generals.gfx",
         ):
             cab_gfx = PROJECT_ROOT / "mod" / "interface" / gfx_name
             if cab_gfx.is_file():
@@ -6372,12 +6373,17 @@ def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> l
     me_total = 0
     scrubbed_zero = {
         "common/on_actions/dh_on_monthly.txt",
+        "common/on_actions/dh_on_weekly.txt",
         "common/scripted_guis/_war_room_event_scripted_gui.txt",
         "common/scripted_effects/_dh_production_ground.txt",
         "common/scripted_effects/dhge_annexation_effects.txt",
         "common/scripted_effects/sov_scripted_effects.txt",
         "common/scripted_localisation/sov_scripted_localisation.txt",
         "common/scripted_effects/_war_room_operations_scripted_effects.txt",
+        "common/scripted_effects/_factions_scripted_effects.txt",
+        "common/scripted_triggers/_factions_scripted_triggers.txt",
+        "common/scripted_localisation/_factions_scripted_localisation.txt",
+        "common/scripted_triggers/_subject_manager_scripted_triggers.txt",
     }
     mt_re = re.compile(r"\bmeta_trigger\b")
     me_re = re.compile(r"\bmeta_effect\b")
@@ -6402,10 +6408,10 @@ def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> l
                     me_total += 1
                     if is_zero_target:
                         errors.append(f"[meta-script-ratchet-guard] {rel}:{lno}: forbidden meta_effect in zero-meta file")
-    if mt_total > 89:
-        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v5.1.0 ratchet ceiling 89")
-    if me_total > 126:
-        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v5.1.0 ratchet ceiling 126")
+    if mt_total > 70:
+        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v5.2.0 ratchet ceiling 70")
+    if me_total > 109:
+        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v5.2.0 ratchet ceiling 109")
 
     # 6. [hardcoded-path-guard]
     eff_root = project_root if project_root is not None else PROJECT_ROOT

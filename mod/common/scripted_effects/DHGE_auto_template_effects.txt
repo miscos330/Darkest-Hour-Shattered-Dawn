@@ -817,6 +817,69 @@ DHGE_at_convert_legacy_infantry_effect = {
 	}
 }
 
+# 6. Cold War Combined-Arms Mechanized (v5.2.0: ATGM + Attack Helicopter support companies, 1961/1962+)
+DHGE_at_sync_coldwar_support_effect = {
+	if = {
+		limit = {
+			DHGE_at_unlocked_trigger = yes
+			NOT = { check_variable = { DHGE_at_cw_mech_done = 1 } }
+			has_tech = DHGE_Guided_ATGM_Systems_1961
+			has_tech = DHGE_Attack_Heli_Support_1962
+			OR = { has_tech = DHGE_IFV_1955 has_tech = APC_1950 }
+			OR = { has_tech = DHGE_MBT_Gen1_1950 has_tech = Main_Battle_Tank_1952 }
+			DHGE_at_can_afford_20_xp_trigger = yes
+		}
+		if = {
+			limit = {
+				has_equipment = { dhge_attack_heli_equipment > 24 }
+				has_equipment = { anti_tank_equipment > 48 }
+				check_variable = { num_equipment@APC_equipment > 300 }
+				check_variable = { num_equipment@medium_armor_equipment > 200 }
+			}
+			if = { limit = { NOT = { check_variable = { DHGE_auto_free_mode = 1 } } } army_experience = -20 }
+			if = {
+				limit = { NOT = { has_template = "DHGE Cold War Mechanized" } }
+				division_template = {
+					name = "DHGE Cold War Mechanized"
+					is_locked = no
+					regiments = {
+						medium_armor = { x = 0 y = 0 }
+						medium_armor = { x = 0 y = 1 }
+						medium_armor = { x = 0 y = 2 }
+						medium_armor = { x = 0 y = 3 }
+						medium_armor = { x = 1 y = 0 }
+						medium_armor = { x = 1 y = 1 }
+						medium_armor = { x = 1 y = 2 }
+						medium_armor = { x = 1 y = 3 }
+						mechanized = { x = 2 y = 0 }
+						mechanized = { x = 2 y = 1 }
+						mechanized = { x = 2 y = 2 }
+						mechanized = { x = 2 y = 3 }
+						mechanized = { x = 3 y = 0 }
+						mechanized = { x = 3 y = 1 }
+						mechanized = { x = 3 y = 2 }
+						mechanized = { x = 3 y = 3 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						logistics_company = { x = 0 y = 1 }
+						maintenance_company = { x = 0 y = 2 }
+						signal_company = { x = 0 y = 3 }
+						dhge_atgm_company = { x = 0 y = 4 }
+						dhge_attack_heli_company = { x = 1 y = 0 }
+					}
+				}
+			}
+			set_variable = { DHGE_at_cw_mech_done = 1 }
+			set_variable = { DHGE_auto_last_event_id = 63 }
+		}
+		else_if = {
+			limit = { NOT = { has_equipment = { dhge_attack_heli_equipment > 24 } } }
+			set_variable = { DHGE_sig_tpl_want_eq_cat = 13 }
+		}
+	}
+}
+
 # Phase 3 Evolution Patrol (respects Profile 5 emergency lock on high-cost upgrades)
 DHGE_at_monthly_evolve_effect = {
 	if = {
@@ -830,6 +893,7 @@ DHGE_at_monthly_evolve_effect = {
 			DHGE_at_sync_mountaineer_effect = yes
 			DHGE_at_sync_marine_effect = yes
 			DHGE_at_sync_paratrooper_effect = yes
+			DHGE_at_sync_coldwar_support_effect = yes
 		}
 		DHGE_at_sync_coast_effect = yes
 		DHGE_at_sync_garrison_effect = yes

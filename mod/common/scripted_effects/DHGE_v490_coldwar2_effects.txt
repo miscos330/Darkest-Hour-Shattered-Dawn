@@ -380,6 +380,7 @@ DHGE_v490_unsc_ai_cast_votes_effect = {
 					OR = {
 						check_variable = { global.DHGE_unsc_active_res_id = 2 }
 						check_variable = { global.DHGE_unsc_active_res_id = 3 }
+						check_variable = { global.DHGE_unsc_active_res_id = 7 }
 					}
 					OR = {
 						has_war_with = event_target:dhge_unsc_sponsor_et
@@ -404,6 +405,24 @@ DHGE_v490_unsc_ai_cast_votes_effect = {
 	}
 }
 
+DHGE_v520_unsc_cycle_next_effect = {
+	DHGE_v490_init_coldwar2_effect = yes
+	if = {
+		limit = {
+			OR = {
+				NOT = { has_variable = global.DHGE_unsc_next_tpl }
+				check_variable = { global.DHGE_unsc_next_tpl < 1 }
+				check_variable = { global.DHGE_unsc_next_tpl > 7 }
+			}
+		}
+		set_variable = { global.DHGE_unsc_next_tpl = 1 }
+	}
+	else = {
+		add_to_variable = { global.DHGE_unsc_next_tpl = 1 }
+	}
+	DHGE_v290_mark_all_guis_dirty_effect = yes
+}
+
 DHGE_v490_unsc_propose_effect = {
 	DHGE_v490_init_coldwar2_effect = yes
 	if = {
@@ -417,7 +436,7 @@ DHGE_v490_unsc_propose_effect = {
 				OR = {
 					NOT = { has_variable = global.DHGE_unsc_next_tpl }
 					check_variable = { global.DHGE_unsc_next_tpl < 1 }
-					check_variable = { global.DHGE_unsc_next_tpl > 6 }
+					check_variable = { global.DHGE_unsc_next_tpl > 8 }
 				}
 			}
 			set_variable = { global.DHGE_unsc_next_tpl = 1 }
@@ -425,7 +444,7 @@ DHGE_v490_unsc_propose_effect = {
 		set_variable = { global.DHGE_unsc_active_res_id = global.DHGE_unsc_next_tpl }
 		add_to_variable = { global.DHGE_unsc_next_tpl = 1 }
 		if = {
-			limit = { check_variable = { global.DHGE_unsc_next_tpl > 6 } }
+			limit = { check_variable = { global.DHGE_unsc_next_tpl > 8 } }
 			set_variable = { global.DHGE_unsc_next_tpl = 1 }
 		}
 		set_variable = { global.DHGE_unsc_sponsor = THIS }
@@ -584,11 +603,33 @@ DHGE_v490_unsc_resolve_effect = {
 				}
 				else_if = {
 					limit = { check_variable = { DHGE_t_rid = 4 } }
-					# 4: Decolonization Plebiscite
+					# 4: Decolonization Plebiscite Charter (v5.2.0: real resistance/compliance impact on colonial holdings)
 					add_to_variable = { DHGE_cw_intl_prestige = 10 }
 					clamp_variable = { var = DHGE_cw_intl_prestige min = 0 max = 100 }
 					subtract_from_variable = { global.DHGE_act2_crisis_heat = 6 }
 					clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+					save_event_target_as = dhge_unsc_decol_sponsor
+					set_temp_variable = { DHGE_t_decol_hits = 0 }
+					every_country = {
+						limit = {
+							check_variable = { DHGE_t_decol_hits < 3 }
+							exists = yes
+							is_major = yes
+							NOT = { tag = event_target:dhge_unsc_decol_sponsor }
+							NOT = { is_in_faction_with = event_target:dhge_unsc_decol_sponsor }
+						}
+						every_owned_state = {
+							limit = {
+								check_variable = { DHGE_t_decol_hits < 3 }
+								NOT = { is_core_of = PREV }
+								OR = { is_on_continent = africa is_on_continent = asia }
+								has_resistance = yes
+							}
+							add_to_temp_variable = { DHGE_t_decol_hits = 1 }
+							add_resistance = 15
+							add_compliance = -5
+						}
+					}
 				}
 				else_if = {
 					limit = { check_variable = { DHGE_t_rid = 5 } }
@@ -600,11 +641,51 @@ DHGE_v490_unsc_resolve_effect = {
 						DHGE_v290_deescalate_defcon_effect = yes
 					}
 				}
-				else = {
+				else_if = {
+					limit = { check_variable = { DHGE_t_rid = 6 } }
 					# 6: Nuclear Test Moratorium
 					every_country = {
 						limit = { is_in_array = { array = global.SD_superpowers value = THIS } }
 						add_timed_idea = { idea = DHGE_v490_unsc_test_moratorium days = 365 }
+					}
+				}
+				else_if = {
+					limit = { check_variable = { DHGE_t_rid = 7 } }
+					# 7 (v5.2.0): COCOM Strategic Arms & Tech Embargo (deterministic, zero RNG)
+					add_political_power = 25
+					save_event_target_as = dhge_unsc_cocom_sponsor
+					set_temp_variable = { DHGE_t_cocom_done = 0 }
+					every_country = {
+						limit = {
+							check_variable = { DHGE_t_cocom_done = 0 }
+							exists = yes
+							is_major = yes
+							NOT = { tag = event_target:dhge_unsc_cocom_sponsor }
+							NOT = { is_in_faction_with = event_target:dhge_unsc_cocom_sponsor }
+							OR = {
+								has_war_with = event_target:dhge_unsc_cocom_sponsor
+								has_opinion = { target = event_target:dhge_unsc_cocom_sponsor value < -20 }
+							}
+							NOT = { has_idea = DHGE_v520_unsc_cocom_embargo }
+						}
+						set_temp_variable = { DHGE_t_cocom_done = 1 }
+						add_timed_idea = { idea = DHGE_v520_unsc_cocom_embargo days = 365 }
+						event_target:dhge_unsc_cocom_sponsor = { send_embargo = PREV }
+					}
+				}
+				else = {
+					# 8 (v5.2.0): International Energy & Financial Stability Accord
+					every_country = {
+						limit = {
+							is_in_array = { array = global.SD_superpowers value = THIS }
+							NOT = { has_country_flag = DHGE_unsc_boycotting }
+						}
+						add_timed_idea = { idea = DHGE_v520_unsc_energy_accord days = 365 }
+					}
+					if = {
+						limit = { has_variable = global.DHGE_oil_tension_idx }
+						subtract_from_variable = { global.DHGE_oil_tension_idx = 10 }
+						clamp_variable = { var = global.DHGE_oil_tension_idx min = 0 max = 100 }
 					}
 				}
 			}
@@ -653,6 +734,26 @@ DHGE_v490_cw2_monthly_pulse_effect = {
 		DHGE_v290_escalate_defcon_effect = yes
 		subtract_from_variable = { global.DHGE_act2_crisis_heat = 15 }
 		clamp_variable = { var = global.DHGE_act2_crisis_heat min = 0 max = 100 }
+	}
+
+	# 0c (v5.2.0): Deterministic 1950 Historical UNSC Seat Dispute AI Boycott (SOV, one-shot, zero RNG)
+	if = {
+		limit = {
+			has_global_flag = DHGE_act2_active
+			NOT = { has_global_flag = DHGE_v520_sov_1950_boycott_done }
+			DHGE_cw_year_1950 = yes
+			country_exists = SOV
+			country_exists = PRC
+			SOV = {
+				is_ai = yes
+				has_government = communist
+				check_variable = { DHGE_sp_rank > 0 }
+				check_variable = { DHGE_sp_rank < 6 }
+				NOT = { has_country_flag = DHGE_unsc_boycotting }
+			}
+		}
+		set_global_flag = DHGE_v520_sov_1950_boycott_done
+		SOV = { DHGE_v490_unsc_boycott_effect = yes }
 	}
 
 	# 1. Tick active UNSC resolution (2-phase monthly clock prevents 1-day race on day 29)

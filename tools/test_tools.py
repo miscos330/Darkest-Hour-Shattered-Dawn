@@ -8418,8 +8418,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
 
         # 6. Gate 4a + Gate 4b + Wave 0 (122 frozen trees) + All 6 v5.0.0 CI guards pass on real mod/
         fz = _json.loads((repo / "baseline/focus_density_freeze.json").read_text(encoding="utf-8"))
-        self.assertEqual(fz["frozen_file_count"], 108)
-        self.assertEqual(len(fz["files"]), 108)
+        self.assertEqual(fz["frozen_file_count"], 84)
+        self.assertEqual(len(fz["files"]), 84)
         self.assertEqual(_cm.check_focus_density_budget_guard(mod), [])
         self.assertEqual(_cm.check_shadow_focus_tree_guard(mod), [])
         self.assertEqual(_cm.check_v500_gold_guards(mod), [])
@@ -8603,6 +8603,59 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         no_aw = (mod / "common/ai_strategy/DHGE_v301_no_autowar.txt").read_text(encoding="utf-8")
         self.assertIn("DHGE_v511_South_America_Stay_Out_Of_Axis", no_aw)
         self.assertIn("DHGE_v511_JAP_SOV_Neutrality_Pact_Guard", no_aw)
+
+    def test_v520_shattered_nations_and_factions_gates(self) -> None:
+        """v5.2.0 Shattered Nations & Factions 2.0 + v5.1.2 P0 tech CTD hotfix invariants."""
+        import json as _json
+        import re as _re
+
+        import check_mod as _cm
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 0. P0 module tech CTD hotfix: technology_unit_statlist_item_module must be active (not commented out)
+        tt_gui = _re.sub(r"#[^\n]*", "", (mod / "interface/countrytechtreeview.gui").read_text(encoding="utf-8-sig"))
+        self.assertIn('name = "technology_unit_statlist_item_module"', tt_gui)
+        self.assertIn('name = "DHGE_cw_unsc_cycle_btn"', (mod / "interface/DHGE_act2_coldwar_gui.gui").read_text(encoding="utf-8-sig"))
+
+        # 1. Track 1: DH_on_weekly retired (0 weekly hooks), meta_* ratchet tightened, MP hygiene active
+        wk = _re.sub(r"#[^\n]*", "", (mod / "common/on_actions/DH_on_weekly.txt").read_text(encoding="utf-8-sig"))
+        self.assertNotIn("on_weekly", wk)
+        self.assertEqual(_cm.check_v500_gold_guards(mod), [])
+        self.assertIn("DHGE_rule_mp_mode", (mod / "common/game_rules/DHGE_v230_game_rules.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_mp_host_tag", (mod / "common/scripted_guis/DHGE_state_transfer_gui.txt").read_text(encoding="utf-8-sig"))
+
+        # 2. Track 2: 27 Tier-2 *_PATH rules + 102 AI strategy plans + Wave 2 24 graduated trees (108 -> 84)
+        t2_rules = (mod / "common/game_rules/DHGE_v520_tier2_paths_game_rules.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"(?m)^DHGE_[A-Z]{3}_PATH\s*=", t2_rules)), 27)
+        t2_plans = (mod / "common/ai_strategy_plans/DHGE_v520_tier2_rule_plans.txt").read_text(encoding="utf-8-sig")
+        self.assertGreaterEqual(len(_re.findall(r"(?m)^DHGE_v520_[A-Z]{3}_plan_", t2_plans)), 100)
+        fz = _json.loads((repo / "baseline/focus_density_freeze.json").read_text(encoding="utf-8"))
+        self.assertEqual(fz["frozen_file_count"], 84)
+        self.assertEqual(len(fz["files"]), 84)
+        self.assertEqual(_cm.check_focus_density_budget_guard(mod), [])
+        w2_ev = (mod / "events/DHGE_v520_wave2_events.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"\bid\s*=\s*DHGE_v520_w2\.\d+", w2_ev)), 54)
+
+        # 3. Track 3: Factions 2.0 (+24 collections, +56 goals, +4 upgrades -> 16), UNSC 2.0 (8 res), Auto-Hub 2.0
+        col_txt = (mod / "common/collections/DHGE_v520_collections.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"(?m)^dhge_v520_col_[a-z0-9_]+\s*=", col_txt)), 24)
+        cw_goals = (mod / "common/factions/goals/DHGE_v520_coldwar_faction_goals.txt").read_text(encoding="utf-8-sig")
+        rg_goals = (mod / "common/factions/goals/DHGE_v520_regional_faction_goals.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"(?m)^faction_goal_dhge_v520_", cw_goals)), 32)
+        self.assertEqual(len(_re.findall(r"(?m)^faction_goal_dhge_v520_", rg_goals)), 24)
+        up_txt = (mod / "common/factions/rules/DHGE_faction_upgrades_rules.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"(?m)^dhge_upgrade_[a-z0-9_]+\s*=", up_txt)), 16)
+        self.assertIn("DHGE_v520_unsc_cocom_embargo", (mod / "common/scripted_effects/DHGE_v490_coldwar2_effects.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("dhge_mt_diy_1967", (mod / "common/scripted_effects/DHGE_auto_production_effects.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE Cold War Mechanized", (mod / "common/scripted_effects/DHGE_auto_template_effects.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_auto_target_war_year = 1968", (mod / "common/scripted_guis/DHGE_auto_hub_gui.txt").read_text(encoding="utf-8-sig"))
+
+        # 4. Track 4: D-2c 152 identity-verified small cards & locked live QA gates untouched (END_DATE=1970)
+        d2c_gfx = (mod / "interface/DHGE_v520_d2c_generals.gfx").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r'name\s*=\s*"GFX_DHGE_idea_', d2c_gfx)), 152)
+        self.assertIn('END_DATE = "1970.1.1.1"', (mod / "common/defines/DHGE_act2_defines.lua").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
