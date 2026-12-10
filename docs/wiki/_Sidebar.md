@@ -1,4 +1,4 @@
-### Wiki 导航 / Navigation (v5.0.0 Gold)
+### Wiki 导航 / Navigation (v5.1.1)
 
 - **[首页 / Home](Home)**
 - **[安装、零补丁独立架构与兼容性 / Installation & Compatibility](Installation-and-Compatibility)**

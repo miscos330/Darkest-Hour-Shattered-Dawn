@@ -1,8 +1,8 @@
-# 双轨装备 DIY 设计器与 102 套历史编制指南（v5.0.0 Gold）
+# 双轨装备 DIY 设计器与 102 套历史编制指南（v5.1.1）
 
 ## 一、双轨设计器架构 (`DHGE_rule_designer_mode`)
 
-`v5.0.0 Gold` 覆盖 **1917–1968** 全跨度陆海空模块化装备体系，并通过开局规则 `DHGE_rule_designer_mode` 提供无缝双轨切换：
+`v5.1.1` 覆盖 **1917–1968** 全跨度陆海空模块化装备体系，并通过开局规则 `DHGE_rule_designer_mode` 提供无缝双轨切换：
 
 - **默认「自动 DLC 双轨模式」**：
   - 持有 *No Step Back*（NSB）或 *By Blood Alone*（BBA）时，原生 `can_be_produced` 自动隐藏 153 型旧固定坦克/战机产线（完整保留开局部队、既有库存与 MIO 挂接），开放纯模块化自研产线。
