@@ -55,9 +55,8 @@ DHGE_v290_init_all_engines_effect = {
 	# Engine 1: 17 Global Proxy Flashpoints Array Initialization
 	DHGE_v290_init_flashpoints_effect = yes
 
-	# Ensure SGUI dirty vars are initialized = 1 for all human players on startup
-	set_variable = { global.DHGE_act2_gui_dirty = 1 }
-	set_variable = { global.DHGE_proxy_dirty = 1 }
+	# Ensure country-scoped SGUI dirty vars are initialized = 1 for all human players on startup
+	# (NEVER set global.DHGE_act2_gui_dirty / global.DHGE_proxy_dirty: HOI4 EvaluateVariable checks global scope first and shadows country dirty!)
 	every_country = {
 		if = {
 			limit = { NOT = { has_variable = DHGE_space_stage } }
@@ -89,6 +88,10 @@ DHGE_v290_init_all_engines_effect = {
 		}
 		if = {
 			limit = { is_ai = no }
+			if = {
+				limit = { NOT = { has_variable = DHGE_act2_ledger_open } }
+				set_variable = { DHGE_act2_ledger_open = 0 }
+			}
 			set_variable = { DHGE_act2_gui_dirty = 1 }
 			set_variable = { DHGE_proxy_dirty = 1 }
 			set_variable = { DHGE_proxy_open = 0 }
@@ -1791,8 +1794,6 @@ DHGE_v290_clear_cw_ledger_arrays_effect = {
 
 # Dirty-flag bump helper (called only on discrete player clicks or monthly singleton pulse)
 DHGE_v290_mark_all_guis_dirty_effect = {
-	add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
-	add_to_variable = { global.DHGE_proxy_dirty = 1 }
 	every_country = {
 		limit = { is_ai = no }
 		add_to_variable = { DHGE_act2_gui_dirty = 1 }

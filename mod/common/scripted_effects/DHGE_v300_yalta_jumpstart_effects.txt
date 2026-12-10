@@ -518,6 +518,18 @@ DHGE_v300_setup_korea_38n_effect = {
 	if = {
 		limit = { NOT = { has_global_flag = DHGE_v300_korea_partitioned } }
 		set_global_flag = DHGE_v300_korea_partitioned
+		if = {
+			limit = { KOR = { is_subject = yes } }
+			KOR = { overlord = { end_puppet = KOR } }
+		}
+		if = {
+			limit = { DPR = { is_subject = yes } }
+			DPR = { overlord = { end_puppet = DPR } }
+		}
+		every_state = {
+			limit = { OR = { state = 525 state = 527 state = 982 state = 986 } }
+			owner = { remove_resource_rights = PREV }
+		}
 		every_state = {
 			limit = { OR = { state = 527 state = 816 state = 979 state = 982 state = 983 } }
 			add_core_of = DPR
@@ -534,6 +546,8 @@ DHGE_v300_setup_korea_38n_effect = {
 			transfer_state_to = KOR
 		}
 		DPR = {
+			drop_cosmetic_tag = yes
+			clr_country_flag = DHGE_colonial_origin_flag
 			set_capital = { state = 527 }
 			set_politics = { ruling_party = communist elections_allowed = no }
 			set_popularities = { communist = 76 socialist = 12 authoritarian = 8 democratic = 3 fascist = 1 }
@@ -544,9 +558,13 @@ DHGE_v300_setup_korea_38n_effect = {
 			DHGE_act2_grant_1945_tech_pack_effect = yes
 		}
 		KOR = {
+			drop_cosmetic_tag = yes
+			clr_country_flag = DHGE_colonial_origin_flag
 			set_capital = { state = 525 }
 			set_politics = { ruling_party = authoritarian elections_allowed = yes }
 			set_popularities = { authoritarian = 46 democratic = 34 socialist = 12 communist = 6 fascist = 2 }
+			set_party_name = { ideology = authoritarian name = KOR_authoritarian_party long_name = KOR_authoritarian_party_long }
+			promote_character = KOR_Kim_Ku
 			add_ideas = DHGE_v300_parallel_38_standoff
 			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4500 producer = USA }
 			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 220 producer = USA }
@@ -620,6 +638,8 @@ DHGE_v300_setup_indochina_17n_effect = {
 			else_if = { limit = { country_exists = CHI } 728 = { transfer_state_to = CHI } }
 		}
 		VIN = {
+			drop_cosmetic_tag = yes
+			clr_country_flag = DHGE_colonial_origin_flag
 			set_capital = { state = 671 }
 			set_politics = { ruling_party = communist elections_allowed = no }
 			set_popularities = { communist = 72 socialist = 16 authoritarian = 6 democratic = 4 fascist = 2 }
@@ -653,20 +673,27 @@ DHGE_v300_setup_indochina_17n_effect = {
 # 6. JAPAN & CHINA POSTWAR SETTLEMENT (1946 -> 1949)
 # =============================================================================
 DHGE_v300_setup_japan_postwar_effect = {
-	# Sakhalin (537) & Kurils (555) + Port Arthur/Dalian (745) -> SOV
+	# Terminate remaining Japanese colonial protectorates cleanly
+	if = { limit = { KOR = { is_subject_of = JAP } } JAP = { end_puppet = KOR } }
+	if = { limit = { TWG = { is_subject_of = JAP } } JAP = { end_puppet = TWG } }
+	if = { limit = { KWT = { is_subject_of = JAP } } JAP = { end_puppet = KWT } }
+	if = { limit = { NYO = { is_subject_of = JAP } } JAP = { end_puppet = NYO } }
+	if = { limit = { MAN = { is_subject_of = JAP } } JAP = { end_puppet = MAN } }
+	# Sakhalin (537) & Kurils (555) + Port Arthur/Dalian (745, KWT) -> SOV
 	537 = { add_core_of = SOV transfer_state_to = SOV }
 	555 = { add_core_of = SOV transfer_state_to = SOV }
 	745 = { transfer_state_to = SOV }
-	# Taiwan (524) -> CHI
-	524 = { add_core_of = CHI transfer_state_to = CHI }
-	# Okinawa (526), Iwo Jima (645), Minami-Tori-shima (648) & Pacific Mandates -> USA Trust Admin
+	# Taiwan (524) & Penghu/Eastern Taiwan (1526, full TWG) -> CHI
+	524 = { owner = { remove_resource_rights = PREV } add_core_of = CHI transfer_state_to = CHI }
+	1526 = { add_core_of = CHI transfer_state_to = CHI }
+	# Okinawa (526), Iwo Jima (645), Minami-Tori-shima (648) & South Seas Mandate (NYO) -> USA Trust Admin
 	every_state = {
 		limit = {
 			OR = {
 				state = 526 state = 633 state = 645 state = 646
-				state = 647 state = 648 state = 684 state = 1313
+				state = 647 state = 648 state = 684 state = 1312 state = 1313
 			}
-			is_owned_by = JAP
+			OR = { is_owned_by = JAP is_owned_by = NYO }
 		}
 		transfer_state_to = USA
 	}
@@ -1013,7 +1040,12 @@ DHGE_v300_jumpstart_yalta_1946_effect = {
 		DHGE_v300_reload_yalta_track_a_trees_effect = yes
 		DHGE_v300_reload_tier2a_epilogue_trees_effect = yes
 		DHGE_v290_recalc_superpowers_effect = yes
-		add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
+		every_country = {
+			limit = { is_ai = no }
+			add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			add_to_variable = { DHGE_proxy_dirty = 1 }
+			add_to_variable = { DHGE_sw_dirty = 1 }
+		}
 	}
 }
 
@@ -1076,7 +1108,12 @@ DHGE_v300_jumpstart_multipolar_alt_effect = {
 			DHGE_v300_apply_research_offset_effect = yes
 		}
 		DHGE_v290_recalc_superpowers_effect = yes
-		add_to_variable = { global.DHGE_act2_gui_dirty = 1 }
+		every_country = {
+			limit = { is_ai = no }
+			add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			add_to_variable = { DHGE_proxy_dirty = 1 }
+			add_to_variable = { DHGE_sw_dirty = 1 }
+		}
 	}
 }
 
