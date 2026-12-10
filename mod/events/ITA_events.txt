@@ -4913,6 +4913,8 @@ country_event = { # Mozione Grandi
 	fire_only_once = yes
 	trigger = {
 		original_tag = ITA
+		NOT = { has_country_flag = DHGE_ITA_act3_armistice_signed }
+		NOT = { has_global_flag = DHGE_ITA_cassibile_handled }
 		has_government = fascist
 		has_country_leader = {
 			character = ITA_Benito_Mussolini
@@ -5081,11 +5083,12 @@ news_event = { # Cassibile Armistice
 	picture = GFX_news_ITA_Armistice_of_Cassibile
 	is_triggered_only = yes
 	major = yes
-	# [v4.3.1 Patch 82c] cancel delayed Cassibile armistice if ITA recovered mainland pre-1943.5
+	# [v4.3.1 Patch 82c] [v5.1.1 P1-A] cancel duplicate/premature Cassibile armistice if focus already handled or mainland/Sicily intact
 	trigger = {
+		NOT = { has_global_flag = DHGE_ITA_cassibile_handled }
+		ITA = { NOT = { has_country_flag = DHGE_ITA_act3_armistice_signed } }
 		OR = {
 			is_historical_focus_on = no
-			date > 1943.5.1
 			NOT = { 2 = { is_controlled_by = ITA } }
 			NOT = { 115 = { is_controlled_by = ITA } }
 			ITA = { surrender_progress > 0.15 }
@@ -5168,10 +5171,12 @@ news_event = { # Cassibile Armistice
 				if = {
 					limit = {
 						is_in_faction = no
+						NOT = { has_war_with = ENG }
 						ENG = {
 							exists = yes
 							is_faction_leader = yes
 							has_war_with = GER
+							NOT = { has_war_with = ITA }
 						}
 					}
 					ENG = {
@@ -5210,7 +5215,10 @@ news_event = { # Cassibile Armistice
 				original_tag = ENG
 				original_tag = ITA
 				is_ally_with = ENG
-				is_ally_with = ITA
+				AND = {
+					original_tag = GER
+					is_in_faction_with = ITA
+				}
 			}
 		}
 	}
@@ -5280,6 +5288,10 @@ country_event = { # Civil War
 				}
 			}
 			GER = {
+				if = {
+					limit = { is_faction_leader = yes NOT = { has_war_with = RSI } }
+					add_to_faction = RSI
+				}
 				set_autonomy = {
 					target = RSI
 					autonomous_state = AUTONOMY_Satellite

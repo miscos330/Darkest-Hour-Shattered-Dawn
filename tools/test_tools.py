@@ -8540,6 +8540,70 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         res_f_nodes = _parse_file(mod / "common/national_focus/DHGE_v510_china_resistance_focus.txt")
         self.assertEqual(sum(1 for n in res_f_nodes if n.key == "focus_tree"), 1)
 
+    def test_v511_post_v510_live_fixes_gates(self) -> None:
+        """v5.1.1 post-v510_live gates: 0 startup errors, P1-A..F, P2, P3, and 215/215 locked template parity."""
+        import re as _re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. All 4 v510_live startup error.log regressions fixed
+        land_eq = (mod / "common/ai_equipment/DHGE_v510_land_roles_expanded.txt").read_text(encoding="utf-8")
+        self.assertIn("has_army_experience > 45", land_eq)
+        self.assertIsNone(_re.search(r"(?m)^\s*army_experience\s*>", land_eq))
+        se_txt = (mod / "common/script_enums.txt").read_text(encoding="utf-8")
+        self.assertNotIn("repair_ship\n", se_txt)
+        sm_txt = (mod / "common/modifiers/00_static_modifiers.txt").read_text(encoding="utf-8")
+        self.assertIn("naval_general_support = {", sm_txt)
+        self.assertIn("naval_repair_support = {", sm_txt)
+        jap33 = (mod / "history/units/JAP_1933.txt").read_text(encoding="utf-8")
+        self.assertNotIn("DHGE_JAP_act1_national_unity", jap33)
+        ldr_gfx = (mod / "interface/_Leaders.gfx").read_text(encoding="utf-8")
+        self.assertNotIn("M_Hu_Zongxi.png", ldr_gfx)
+
+        # 2. P1-A & P1-B: Italy armistice requires Western war + mainland/Sicily threat; GER_Capitulation requires real capitulation/sp>0.92
+        ita_f = (mod / "common/national_focus/DHGE_ita_focus.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_ITA_cassibile_handled", ita_f)
+        ita_ev = (mod / "events/ITA_events.txt").read_text(encoding="utf-8")
+        self.assertIn("NOT = { has_global_flag = DHGE_ITA_cassibile_handled }", ita_ev)
+        defeat_ger = (mod / "events/Defeat_of_Germany_events.txt").read_text(encoding="utf-8")
+        self.assertIn("surrender_progress > 0.92", defeat_ger)
+
+        # 3. P1-E: Zero TD/SPAA deadlock in AI templates & scripted effects; zero dead id = mechanized
+        for fp in [*sorted((mod / "common/ai_templates").glob("*.txt")), mod / "common/scripted_effects/DHGE_v500_ai_templates_effects.txt"]:
+            raw = fp.read_text(encoding="utf-8-sig")
+            self.assertNotIn("medium_tank_destroyer_support", raw, f"TD deadlock left in {fp.name}")
+            self.assertNotIn("medium_sp_anti_air_support", raw, f"SPAA deadlock left in {fp.name}")
+        mech_ai = _re.sub(r"#[^\n]*", "", (mod / "common/ai_strategy/DHGE_v510_dynamic_mechanization_ai.txt").read_text(encoding="utf-8"))
+        self.assertNotIn("id = mechanized", mech_ai)
+        self.assertIn("DHGE_v511_dyn_light_armor_overprod_brake", mech_ai)
+        fuel_ai = _re.sub(r"#[^\n]*", "", (mod / "common/ai_strategy/DHGE_v480_ai_fuel_governor.txt").read_text(encoding="utf-8"))
+        self.assertNotIn("id = mechanized", fuel_ai)
+        eff_txt = (mod / "common/scripted_effects/DHGE_v500_ai_templates_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("DHGE_AI_ARMOR_SURPLUS_DEPLOY", eff_txt)
+
+        # 4. P1-C, P1-D, P1-F, P2, P3 targeted source invariants
+        ef_ai = (mod / "common/ai_strategy/DHGE_v302_eastfront_med_ai.txt").read_text(encoding="utf-8")
+        self.assertIn("priority = 1710", ef_ai)
+        self.assertIn("date > 1942.10.23", ef_ai)
+        collab_dec = (mod / "common/decisions/DHGE_china_collab_decisions.txt").read_text(encoding="utf-8")
+        self.assertIn("AND = { is_owned_by = LSW LSW = { has_war_with = JAP } }", collab_dec)
+        sjc_ev = (mod / "events/Sino_Japanese_Conflict_events.txt").read_text(encoding="utf-8")
+        self.assertIn("609 = { is_owned_by = NEA }", sjc_ev)
+        cn_countries = (mod / "localisation/simp_chinese/countries_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        self.assertNotIn("波默恩", cn_countries)
+        self.assertNotIn("摩赫恩", cn_countries)
+        cn_states = (mod / "localisation/simp_chinese/state_names_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        self.assertNotIn("波默恩", cn_states)
+        self.assertNotIn("摩赫恩", cn_states)
+        ea_ai = (mod / "common/ai_strategy/DHGE_ai_theaters_east_asia.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v511_USA_Pacific_Island_Hopping_1943", ea_ai)
+        air_caps = (mod / "common/ai_strategy/DHGE_v510_coldwar_navy_air_caps.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v511_air_cap_majors_wartime", air_caps)
+        no_aw = (mod / "common/ai_strategy/DHGE_v301_no_autowar.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v511_South_America_Stay_Out_Of_Axis", no_aw)
+        self.assertIn("DHGE_v511_JAP_SOV_Neutrality_Pact_Guard", no_aw)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

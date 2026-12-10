@@ -138,3 +138,74 @@ DHGE_v510_air_cap_secondary_minors_peace = {
 	ai_strategy = { type = unit_ratio id = strategic_bomber value = -400 }
 	ai_strategy = { type = unit_ratio id = naval_bomber value = -300 }
 }
+
+#######################################
+# 3. v5.1.1 P2: Wartime Global Air Wing Realism Ceilings (Prevents 234k-wing 1944 sim slowdown)
+# Keeps historical major wartime airpower intact (USA 14.5k, ENG/JAP/SOV 9.5k, ITA/FRA/CHI/PRC 4.5k,
+# secondary/minors 1.2k) while throttling runaway late-war plane spam. Honors DHGE_UNIT_LIMIT_NONE.
+#######################################
+DHGE_v511_air_cap_majors_wartime = {
+	allowed = {
+		OR = {
+			original_tag = USA
+			original_tag = ENG
+			original_tag = JAP
+			original_tag = SOV
+			original_tag = ITA
+			original_tag = FRA
+			original_tag = CHI
+			original_tag = PRC
+		}
+	}
+	enable = {
+		is_ai = yes
+		has_war = yes
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		OR = {
+			AND = { original_tag = USA has_deployed_air_force_size = { size > 14500 } }
+			AND = {
+				OR = { original_tag = ENG original_tag = JAP original_tag = SOV }
+				has_deployed_air_force_size = { size > 9500 }
+			}
+			AND = {
+				OR = { original_tag = ITA original_tag = FRA original_tag = CHI original_tag = PRC }
+				has_deployed_air_force_size = { size > 4500 }
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = air_factory_balance value = -200 }
+	ai_strategy = { type = equipment_variant_production_factor id = fighter_equipment value = -85 }
+	ai_strategy = { type = equipment_variant_production_factor id = Attacker_equipment value = -95 }
+	ai_strategy = { type = equipment_variant_production_factor id = tac_bomber_equipment value = -95 }
+	ai_strategy = { type = equipment_variant_production_factor id = strat_bomber_equipment value = -95 }
+	ai_strategy = { type = equipment_variant_production_factor id = nav_bomber_equipment value = -90 }
+	ai_strategy = { type = equipment_variant_production_factor id = heavy_fighter_equipment value = -90 }
+}
+
+DHGE_v511_air_cap_minors_wartime = {
+	enable = {
+		is_ai = yes
+		has_war = yes
+		NOT = {
+			original_tag = USA
+			original_tag = SOV
+			original_tag = GER
+			original_tag = ENG
+			original_tag = JAP
+			original_tag = ITA
+			original_tag = FRA
+			original_tag = CHI
+			original_tag = PRC
+		}
+		NOT = { has_game_rule = { rule = DHGE_rule_unit_limit option = DHGE_UNIT_LIMIT_NONE } }
+		has_deployed_air_force_size = { size > 1200 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = air_factory_balance value = -220 }
+	ai_strategy = { type = unit_ratio id = fighter value = -220 }
+	ai_strategy = { type = unit_ratio id = cas value = -240 }
+	ai_strategy = { type = unit_ratio id = tactical_bomber value = -260 }
+	ai_strategy = { type = unit_ratio id = strategic_bomber value = -350 }
+	ai_strategy = { type = unit_ratio id = naval_bomber value = -260 }
+}

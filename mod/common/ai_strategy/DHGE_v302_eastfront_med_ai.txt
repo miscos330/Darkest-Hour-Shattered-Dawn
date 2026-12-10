@@ -78,6 +78,12 @@ DHGE_v401_GER_1941_Autumn_Rasputitsa_Brake = {
 			surrender_progress > 0.12
 			strength_ratio = { tag = SOV ratio < 0.68 }
 			AND = {
+				is_historical_focus_on = yes
+				date > 1941.10.25
+				date < 1942.5.1
+				SOV = { surrender_progress > 0.28 }
+			}
+			AND = {
 				has_war_with = USA
 				16 = { controller = { has_war_with = GER } }
 				strength_ratio = { tag = SOV ratio < 0.90 }
@@ -96,7 +102,8 @@ DHGE_v401_GER_1941_Autumn_Rasputitsa_Brake = {
 	}
 	ai_strategy = { type = front_unit_request state = 217 value = -350 }
 	ai_strategy = { type = front_unit_request strategic_region = 271 value = -320 }
-	ai_strategy = { type = front_unit_request state = 219 value = -120 }
+	ai_strategy = { type = front_unit_request state = 219 value = -220 }
+	ai_strategy = { type = front_unit_request state = 195 value = -220 }
 	ai_strategy = { type = consider_weak id = SOV value = -35 }
 }
 
@@ -113,18 +120,26 @@ DHGE_v401_SOV_Moscow_1941_Hold = {
 		}
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = front_unit_request state = 219 value = 340 } # Moscow
-	ai_strategy = { type = front_unit_request strategic_region = 133 value = 240 } # Muscovy
-	ai_strategy = { type = front_unit_request state = 195 value = 320 } # Leningrad fortress hold
-	ai_strategy = { type = front_unit_request strategic_region = 132 value = 180 } # Northwest Russia
-	ai_strategy = { type = front_unit_request state = 234 value = 160 } # Kuban / Krasnodar
-	ai_strategy = { type = front_unit_request state = 1352 value = 150 } # Maikop
-	ai_strategy = { type = front_unit_request strategic_region = 135 value = 150 } # Ciscaucasia
-	ai_strategy = { type = front_unit_request state = 217 value = 320 } # Stalingrad
-	ai_strategy = { type = front_unit_request strategic_region = 271 value = 220 } # Lower Volga
-	ai_strategy = { type = front_unit_request state = 218 value = 210 } # Rostov
-	ai_strategy = { type = front_unit_request strategic_region = 280 value = 170 } # Donbass
-	ai_strategy = { type = front_unit_request state = 221 value = 160 } # Kharkov
+	ai_strategy = { type = front_unit_request state = 219 value = 420 } # Moscow
+	ai_strategy = { type = front_unit_request strategic_region = 133 value = 280 } # Muscovy
+	ai_strategy = { type = front_unit_request state = 195 value = 380 } # Leningrad fortress hold
+	ai_strategy = { type = front_unit_request strategic_region = 132 value = 220 } # Northwest Russia
+	ai_strategy = { type = front_unit_request state = 234 value = 200 } # Kuban / Krasnodar
+	ai_strategy = { type = front_unit_request state = 1352 value = 180 } # Maikop
+	ai_strategy = { type = front_unit_request strategic_region = 135 value = 180 } # Ciscaucasia
+	ai_strategy = { type = front_unit_request state = 217 value = 380 } # Stalingrad
+	ai_strategy = { type = front_unit_request strategic_region = 271 value = 260 } # Lower Volga
+	ai_strategy = { type = front_unit_request state = 218 value = 240 } # Rostov
+	ai_strategy = { type = front_unit_request strategic_region = 280 value = 200 } # Donbass
+	ai_strategy = { type = front_unit_request state = 221 value = 180 } # Kharkov
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 219 217 }
+		ratio = 0.08
+		area = central_russia
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
+	}
 }
 
 # v4.0.1: 1942-43 Winter Operation Uranus Counteroffensive (activates when GER is overextended past Don/Moscow)
@@ -229,15 +244,23 @@ DHGE_v302_GER_Case_Blue_South_Spearhead = {
 	ai_strategy = { type = force_concentration_front_factor area = caucasus value = 50 }
 }
 
-# v4.4.0: Historical 1941 winter restraint on Caucasus & Lower Volga before Spring 1942 Case Blue
+# v5.1.1 P1-C: Historical 1941 Southern Restraint for GER + HUN + ROM (priority 1710 > Typhoon 1660)
+# Prevents Sep-Oct 1941 HUN/GER collapse of Stalingrad/Maikop/Kuban/Caucasus before Spring 1942 Case Blue!
 DHGE_v440_GER_1941_Southern_Winter_Restraint = {
-	allowed = { original_tag = GER }
+	allowed = {
+		OR = {
+			original_tag = GER
+			original_tag = HUN
+			original_tag = ROM
+		}
+	}
 	enable = {
 		is_ai = yes
 		is_historical_focus_on = yes
 		has_war_with = SOV
-		date < 1942.4.15
+		date < 1942.5.1
 		OR = {
+			202 = { is_controlled_by_ROOT_or_ally = yes }
 			221 = { is_controlled_by_ROOT_or_ally = yes }
 			227 = { is_controlled_by_ROOT_or_ally = yes }
 		}
@@ -246,16 +269,30 @@ DHGE_v440_GER_1941_Southern_Winter_Restraint = {
 
 	ai_strategy = {
 		type = front_control
-		priority = 1650
+		priority = 1710
 		area = caucasus
 		ordertype = front
+		execution_type = careful
 		execute_order = no
 		manual_attack = no
 	}
-	ai_strategy = { type = front_unit_request state = 217 value = -120 }
-	ai_strategy = { type = front_unit_request state = 234 value = -140 }
-	ai_strategy = { type = front_unit_request state = 1352 value = -140 }
-	ai_strategy = { type = front_unit_request state = 237 value = -160 }
+	ai_strategy = {
+		type = front_control
+		priority = 1710
+		area = south_russia
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
+	ai_strategy = { type = area_priority id = caucasus value = -260 }
+	ai_strategy = { type = front_unit_request state = 217 value = -380 } # Stalingrad
+	ai_strategy = { type = front_unit_request state = 218 value = -220 } # Rostov
+	ai_strategy = { type = front_unit_request state = 234 value = -340 } # Kuban
+	ai_strategy = { type = front_unit_request state = 1352 value = -340 } # Maikop
+	ai_strategy = { type = front_unit_request state = 237 value = -340 } # Kalmykia
+	ai_strategy = { type = front_unit_request strategic_region = 271 value = -320 } # Lower Volga
+	ai_strategy = { type = front_unit_request strategic_region = 135 value = -320 } # Ciscaucasia
 }
 
 DHGE_v303_Axis_Allies_Case_Blue_South = {
@@ -268,6 +305,7 @@ DHGE_v303_Axis_Allies_Case_Blue_South = {
 	enable = {
 		has_war_with = SOV
 		is_in_faction_with = GER
+		OR = { is_historical_focus_on = no date > 1942.5.1 }
 		surrender_progress < 0.20
 		SOV = { has_capitulated = no }
 	}
@@ -281,15 +319,15 @@ DHGE_v303_Axis_Allies_Case_Blue_South = {
 		execute_order = yes
 		manual_attack = yes
 	}
-	ai_strategy = { type = area_priority id = south_russia value = 140 }
+	ai_strategy = { type = area_priority id = south_russia value = 120 }
 	ai_strategy = { type = area_priority id = north_russia value = -250 }
 	ai_strategy = { type = area_priority id = central_russia value = -150 }
-	ai_strategy = { type = front_unit_request state = 221 value = 90 } # Kharkov
-	ai_strategy = { type = front_unit_request state = 260 value = 85 } # Voronezh
-	ai_strategy = { type = front_unit_request state = 218 value = 100 } # Rostov
-	ai_strategy = { type = front_unit_request state = 217 value = 110 } # Stalingrad
-	ai_strategy = { type = front_unit_request state = 234 value = 85 } # Kuban
-	ai_strategy = { type = consider_weak id = SOV value = 25 }
+	ai_strategy = { type = front_unit_request state = 221 value = 80 } # Kharkov
+	ai_strategy = { type = front_unit_request state = 260 value = 75 } # Voronezh
+	ai_strategy = { type = front_unit_request state = 218 value = 85 } # Rostov
+	ai_strategy = { type = front_unit_request state = 217 value = 85 } # Stalingrad
+	ai_strategy = { type = front_unit_request state = 234 value = 65 } # Kuban
+	ai_strategy = { type = consider_weak id = SOV value = 15 }
 }
 
 #######################################
@@ -564,7 +602,7 @@ DHGE_v302_SCW_AI_Cautious_Phase1 = {
 		country_trigger = { original_tag = SPA }
 		ordertype = front
 		execution_type = careful
-		execute_order = yes
+		execute_order = no
 		manual_attack = no
 	}
 }
@@ -870,17 +908,19 @@ DHGE_v303_GER_Afrika_Korps_Support = {
 		surrender_progress < 0.08
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = area_priority id = north_africa value = 25 }
+	ai_strategy = { type = area_priority id = north_africa value = 45 }
 	ai_strategy = { type = area_priority id = middle_east value = -250 }
 	ai_strategy = { type = conquer id = PAL value = -500 }
 	ai_strategy = { type = conquer id = JOR value = -500 }
 	ai_strategy = { type = conquer id = SYR value = -500 }
 	ai_strategy = { type = conquer id = LEB value = -500 }
 	ai_strategy = { type = conquer id = IRQ value = -500 }
-	ai_strategy = { type = front_unit_request state = 452 value = 35 }
-	ai_strategy = { type = front_unit_request state = 451 value = 30 }
+	ai_strategy = { type = front_unit_request state = 448 value = 55 } # Tripoli defense anchor
+	ai_strategy = { type = front_unit_request state = 450 value = 50 } # Benghazi / Cyrenaica
+	ai_strategy = { type = front_unit_request state = 452 value = 45 }
+	ai_strategy = { type = front_unit_request state = 451 value = 40 }
 	ai_strategy = { type = front_unit_request state = 447 value = 30 }
-	ai_strategy = { type = front_armor_score id = EGY value = 200 }
+	ai_strategy = { type = front_armor_score id = EGY value = 240 }
 }
 
 # v5.1.0 P1-1 & P2-3: Axis Middle East Stop Line & Capitulated LBA Offensive Freeze
@@ -939,10 +979,10 @@ DHGE_v304_Allies_Torch_Defense = {
 		OR = { has_war_with = GER has_war_with = ITA has_war_with = LBA }
 		NOT = { has_global_flag = DHGE_act2_active }
 		OR = {
+			date > 1942.10.23
 			459 = { is_controlled_by_ROOT_or_ally = yes }
 			461 = { is_controlled_by_ROOT_or_ally = yes }
-			446 = { is_controlled_by_ROOT_or_ally = yes }
-			date > 1942.11.1
+			NOT = { 446 = { is_controlled_by_ROOT_or_ally = yes } }
 		}
 	}
 	abort_when_not_enabled = yes

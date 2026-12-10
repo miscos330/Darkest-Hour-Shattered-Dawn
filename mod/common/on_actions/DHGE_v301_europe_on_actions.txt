@@ -977,20 +977,21 @@ on_actions = {
 
 							if = {
 								limit = {
-									date < 1944.1.1
+									date < 1944.9.1
 									has_war_with = GER
 									has_capitulated = no
 									NOT = { has_country_flag = DHGE_v430_sov_reserves_cd }
 									OR = {
-										surrender_progress > 0.42
-										AND = { date > 1942.6.1 num_divisions < 280 }
+										surrender_progress > 0.26
+										AND = { date > 1941.10.1 num_divisions < 285 }
 									}
 								}
 								set_country_flag = { flag = DHGE_v430_sov_reserves_cd days = 180 value = 1 }
-								add_manpower = 250000
-								add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 25000 producer = SOV }
-								add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 1200 producer = SOV }
-								add_equipment_to_stockpile = { type = Support_equipment_1 amount = 1500 producer = SOV }
+								add_manpower = 280000
+								add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 30000 producer = SOV }
+								add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 1400 producer = SOV }
+								add_equipment_to_stockpile = { type = Support_equipment_1 amount = 2500 producer = SOV }
+								add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 800 producer = SOV }
 								if = {
 									limit = { NOT = { has_template = "Strelkovaya Diviziya Reserve" } }
 									division_template = {
@@ -1445,20 +1446,37 @@ on_actions = {
 					}
 				}
 
-				# v5.1.0 P2-6: Soviet 1942-1945 Wartime Reserve Draft Floor (prevents 1943 East Front freeze at 280k MP!)
+				# v5.1.1 P1-C: Soviet 1941-1945 Wartime Reserve Draft & Ural Support/Truck Floor (prevents 1943-44 SOV exhaustion & 0 support/mot stockpile)
 				SOV = {
 					if = {
 						limit = {
 							exists = yes
 							is_ai = yes
 							has_war_with = GER
-							date > 1942.3.1
+							date > 1941.9.1
 							date < 1945.9.1
-							has_manpower < 350000
-							check_variable = { global.DHGE_v510_sov_mp_batches < 40 }
+							has_manpower < 650000
+							check_variable = { global.DHGE_v510_sov_mp_batches < 50 }
 						}
-						add_manpower = 120000
+						add_manpower = 220000
 						add_to_variable = { global.DHGE_v510_sov_mp_batches = 1 }
+					}
+					if = {
+						limit = {
+							exists = yes
+							is_ai = yes
+							has_war_with = GER
+							date > 1941.10.1
+							date < 1945.9.1
+							NOT = { has_country_flag = DHGE_v511_sov_ural_eq_cd }
+							OR = {
+								has_equipment = { support_equipment < 1500 }
+								has_equipment = { Motorized_equipment < 800 }
+							}
+						}
+						set_country_flag = { flag = DHGE_v511_sov_ural_eq_cd value = 1 days = 90 }
+						add_equipment_to_stockpile = { type = Support_equipment_1 amount = 1200 producer = SOV }
+						add_equipment_to_stockpile = { type = Motorized_equipment_1938 amount = 600 producer = SOV }
 					}
 				}
 

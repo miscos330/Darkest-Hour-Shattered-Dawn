@@ -451,11 +451,16 @@ DHGE_v301_GXC_Mountain_Hold_AI = {
 	}
 }
 
-# Prevents ahistorical 1939 IJA Kunming/Chongqing deep blitz under historical focus
+# v5.1.1 P1-D: Prevent ahistorical 1939-43 IJA Sichuan/Yunnan/Shanxi/Shaanxi deep collapse once coastal/central China falls (CHI sp > 0.42)
 DHGE_v301_JAP_Pre1942_Sichuan_Yunnan_Brake = {
 	allowed = { original_tag = JAP }
 	enable = {
-		always = no
+		is_ai = yes
+		is_historical_focus_on = yes
+		has_war_with = CHI
+		date < 1944.4.1
+		CHI = { has_capitulated = no surrender_progress > 0.42 }
+		NOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_JAPAN_STRONG } }
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = { type = front_unit_request state = 605 value = -280 }            # Chongqing
@@ -532,18 +537,21 @@ DHGE_v302_JAP_Anti_Overextension_Yanan_Yulin = {
 	allowed = { original_tag = JAP }
 	enable = {
 		has_war_with = CHI
-		date < 1942.1.1
-		CHI = { has_capitulated = no surrender_progress < 0.55 }
+		date < 1945.1.1
+		CHI = { has_capitulated = no surrender_progress > 0.32 }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
 	}
 	abort_when_not_enabled = yes
 	ai_strategy = { type = conquer id = YUL value = -500 }
-	ai_strategy = { type = conquer id = PRC value = -150 }
+	ai_strategy = { type = conquer id = PRC value = -280 }
+	ai_strategy = { type = conquer id = SHX value = -220 }
 	ai_strategy = { type = ignore id = YUL value = 400 }
 	ai_strategy = { type = front_unit_request tag = YUL value = -220 }
 	ai_strategy = { type = front_unit_request state = 833 value = -250 } # Yulin
-	ai_strategy = { type = front_unit_request state = 622 value = -200 } # Shaanbei / Yan'an
-	ai_strategy = { type = front_unit_request tag = PRC value = -100 }
+	ai_strategy = { type = front_unit_request state = 622 value = -260 } # Shaanbei / Yan'an
+	ai_strategy = { type = front_unit_request state = 615 value = -160 } # Southwest Shanxi
+	ai_strategy = { type = front_unit_request tag = PRC value = -160 }
+	ai_strategy = { type = front_unit_request tag = SHX value = -110 }
 	ai_strategy = {
 		type = front_control
 		tag = YUL
@@ -581,49 +589,71 @@ DHGE_v510_JAP_China_Campaigns_1939_1944 = {
 		date < 1945.4.1
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_pacific_peace }
 		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
-		CHI = { has_capitulated = no surrender_progress < 0.62 }
+		CHI = { has_capitulated = no surrender_progress < 0.48 }
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = area_priority id = east_china value = 160 }
-	ai_strategy = { type = area_priority id = south_china value = 140 }
-	ai_strategy = { type = front_unit_request strategic_region = 336 value = 120 } # Hunan / Changsha
-	ai_strategy = { type = front_unit_request strategic_region = 321 value = 100 } # Jiangxi / Nanchang
-	ai_strategy = { type = front_unit_request strategic_region = 164 value = 90 }  # Zhejiang
-	ai_strategy = { type = front_unit_request state = 607 value = 110 }            # Henan (Ichi-Go north)
-	ai_strategy = { type = front_unit_request state = 594 value = 95 }             # Guangxi (Ichi-Go south)
-	ai_strategy = { type = force_defend_ally_borders id = PHC value = 160 }
-	ai_strategy = { type = force_defend_ally_borders id = BRC value = 180 }
-	ai_strategy = { type = force_defend_ally_borders id = JMA value = 160 }
-	ai_strategy = { type = force_defend_ally_borders id = JBO value = 140 }
-	ai_strategy = { type = force_defend_ally_borders id = INS value = 180 }
+	ai_strategy = { type = area_priority id = east_china value = 100 }
+	ai_strategy = { type = area_priority id = south_china value = 85 }
+	ai_strategy = { type = front_unit_request strategic_region = 336 value = 75 } # Hunan / Changsha
+	ai_strategy = { type = front_unit_request strategic_region = 321 value = 65 } # Jiangxi / Nanchang
+	ai_strategy = { type = front_unit_request strategic_region = 164 value = 60 } # Zhejiang
+	ai_strategy = { type = front_unit_request state = 607 value = 70 }            # Henan (Ichi-Go north)
+	ai_strategy = { type = front_unit_request state = 594 value = 60 }            # Guangxi (Ichi-Go south)
+	ai_strategy = { type = force_defend_ally_borders id = PHC value = 180 }
+	ai_strategy = { type = force_defend_ally_borders id = BRC value = 260 }
+	ai_strategy = { type = force_defend_ally_borders id = JMA value = 180 }
+	ai_strategy = { type = force_defend_ally_borders id = JBO value = 160 }
+	ai_strategy = { type = force_defend_ally_borders id = INS value = 200 }
 	ai_strategy = { type = force_defend_ally_borders id = KWT value = 180 }
 	ai_strategy = {
 		type = front_control
 		tag = CHI
-		priority = 1180
+		priority = 1120
 		ordertype = front
-		execution_type = balanced
+		execution_type = careful
 		execute_order = yes
 		manual_attack = no
 	}
 }
 
-# v5.1.0 P2-7: CHI Interior Sichuan/Chongqing Fortress Guardrail (keeps China resilient on CHI side instead of neutering JAP AI)
+# v5.1.1 P1-D: CHI + Chinese Warlords Interior Bastion & Attrition Discipline (holds sp in 0.35-0.55 band)
 DHGE_v510_CHI_Sichuan_Chongqing_Bastion = {
-	allowed = { original_tag = CHI }
+	allowed = {
+		OR = {
+			original_tag = CHI
+			original_tag = SHX
+			original_tag = GXC
+			original_tag = YUN
+			original_tag = PRC
+		}
+	}
 	enable = {
 		is_ai = yes
 		has_war_with = JAP
-		surrender_progress > 0.35
+		OR = {
+			surrender_progress > 0.25
+			CHI = { surrender_progress > 0.35 }
+		}
 	}
 	abort_when_not_enabled = yes
-	ai_strategy = { type = front_unit_request state = 605 value = 260 } # Chongqing
-	ai_strategy = { type = front_unit_request state = 863 value = 220 } # Chengdu
-	ai_strategy = { type = front_unit_request state = 325 value = 180 } # Kunming
+	ai_strategy = { type = front_unit_request state = 605 value = 280 } # Chongqing
+	ai_strategy = { type = front_unit_request state = 863 value = 240 } # Chengdu
+	ai_strategy = { type = front_unit_request state = 325 value = 220 } # Kunming
+	ai_strategy = { type = front_unit_request state = 615 value = 180 } # Shanxi
+	ai_strategy = { type = front_unit_request state = 622 value = 200 } # Yan'an
+	ai_strategy = {
+		type = front_control
+		tag = JAP
+		priority = 1280
+		ordertype = front
+		execution_type = careful
+		execute_order = no
+		manual_attack = no
+	}
 	ai_strategy = {
 		type = put_unit_buffers
 		states = { 605 863 325 }
-		ratio = 0.28
+		ratio = 0.25
 		area = south_china
 		subtract_invasions_from_need = no
 		subtract_fronts_from_need = no
@@ -1125,5 +1155,33 @@ DHGE_v303_CHI_Swift_Fujian_Suppression = {
 		execution_type = rush
 		execute_order = yes
 		manual_attack = yes
+	}
+}
+
+# v5.1.1 P2: Dedicated IJA Burma (BRC) Garrison Anchor (1942-1944, prevents Sep 1942 premature BRC collapse)
+DHGE_v511_JAP_BRC_Burma_Anchor = {
+	allowed = {
+		OR = {
+			original_tag = JAP
+			original_tag = SIA
+		}
+	}
+	enable = {
+		is_ai = yes
+		has_war_with = ENG
+		BRC = { exists = yes is_ally_with = ROOT has_capitulated = no }
+		date < 1944.10.1
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_defend_ally_borders id = BRC value = 240 }
+	ai_strategy = { type = front_unit_request state = 288 value = 120 } # Rangoon / Pegu
+	ai_strategy = { type = front_unit_request state = 640 value = 120 } # Mandalay
+	ai_strategy = {
+		type = put_unit_buffers
+		states = { 288 640 }
+		ratio = 0.06
+		area = asia
+		subtract_invasions_from_need = yes
+		subtract_fronts_from_need = yes
 	}
 }

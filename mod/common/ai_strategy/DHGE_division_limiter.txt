@@ -44,10 +44,7 @@ DHGE_division_limiter = {
 	}
 	abort_when_not_enabled = yes
 
-	ai_strategy = { type = force_build_armies value = -10000 }
 	ai_strategy = { type = build_army id = infantry value = -2000 }
-	ai_strategy = { type = build_army id = armor value = -2000 }
-	ai_strategy = { type = build_army id = motorized value = -2000 }
 	ai_strategy = { type = build_army id = mobile value = -2000 }
 	ai_strategy = { type = build_army id = cavalry value = -2000 }
 	ai_strategy = { type = build_army id = garrison value = -2000 }
@@ -61,6 +58,59 @@ DHGE_division_limiter = {
 	ai_strategy = { type = build_army id = mega_heavy_breakthrough_role value = -2000 }
 	ai_strategy = { type = build_army id = hq_role value = -2000 }
 	ai_strategy = { type = build_army id = colonial_infantry value = -2000 }
+}
+
+# v5.1.1 P1-E: Allow majors holding >1,500 idle medium tanks + >800 trucks up to 1.15x cap to train armor/motorized
+DHGE_division_limiter_armor_freeze = {
+	enable = {
+		NOT = {
+			has_game_rule = {
+				rule = DHGE_rule_unit_limit
+				option = DHGE_UNIT_LIMIT_NONE
+			}
+		}
+		check_variable = { DHGE_unit_limit > 0 }
+		check_variable = {
+			var = num_divisions
+			value = DHGE_unit_limit
+			compare = greater_than_or_equals
+		}
+		OR = {
+			NOT = { surrender_progress > 0.05 }
+			AND = {
+				NOT = {
+					original_tag = GER
+					original_tag = SOV
+					original_tag = ENG
+					original_tag = FRA
+					original_tag = ITA
+					original_tag = USA
+					original_tag = JAP
+					original_tag = CHI
+				}
+				NOT = { surrender_progress > 0.35 }
+			}
+		}
+		OR = {
+			NOT = {
+				original_tag = GER
+				original_tag = SOV
+				original_tag = ENG
+				original_tag = FRA
+				original_tag = ITA
+				original_tag = USA
+				original_tag = JAP
+			}
+			check_variable = { DHGE_unit_limit_ratio > 1.15 }
+			NOT = { has_equipment = { medium_armor_equipment > 1500 } }
+			NOT = { has_equipment = { Motorized_equipment > 800 } }
+		}
+	}
+	abort_when_not_enabled = yes
+
+	ai_strategy = { type = force_build_armies value = -10000 }
+	ai_strategy = { type = build_army id = armor value = -2000 }
+	ai_strategy = { type = build_army id = motorized value = -2000 }
 }
 
 #######################################
