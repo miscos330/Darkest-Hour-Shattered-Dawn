@@ -6,7 +6,7 @@ Runs without requiring local Steam Workshop installations:
 3. Verifies mod/descriptor.mod and mod/thumbnail.png (600x600, < 1 MB).
 4. Verifies zero forbidden brand/meta/third-party words across public docs & .github/.
 5. [no-native-binary-guard] Verifies zero .dll/.exe/.ps1/.bat/.cmd/.sh inside mod/ or release_standalone/.
-6. [doc-metric-drift-guard] Verifies README, README_EN, Wiki Home & Steam Workshop BBCode stay synced to v5.0.0 & 436 TAGs.
+6. [doc-metric-drift-guard] Verifies README, README_EN, Wiki Home & Steam Workshop BBCode stay synced to v5.1.1 & 436 TAGs.
 """
 
 from __future__ import annotations
@@ -173,7 +173,7 @@ def check_no_native_binaries(errors: list[str]) -> int:
 
 
 def check_doc_metric_drift(errors: list[str]) -> None:
-    """[doc-metric-drift-guard] Verify flagship docs reference current version v5.0.0 and 436 TAGs."""
+    """[doc-metric-drift-guard] Verify flagship docs reference current version v5.1.1 and 436 TAGs."""
     for rel in (
         "README.md",
         "README_EN.md",
@@ -186,8 +186,8 @@ def check_doc_metric_drift(errors: list[str]) -> None:
             errors.append(f"[doc-metric-drift-guard] missing {rel}")
             continue
         txt = fp.read_text(encoding="utf-8", errors="ignore")
-        if "v5.0.0" not in txt:
-            errors.append(f"[doc-metric-drift-guard] {rel}: missing current version marker 'v5.0.0'")
+        if "v5.1.1" not in txt:
+            errors.append(f"[doc-metric-drift-guard] {rel}: missing current version marker 'v5.1.1'")
         if "436" not in txt:
             errors.append(f"[doc-metric-drift-guard] {rel}: missing current static TAG count '436'")
 
