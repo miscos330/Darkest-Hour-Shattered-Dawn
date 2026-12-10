@@ -88,6 +88,7 @@
 | `ECON_SPHERE_LEADER` | variable | v2.2.0 经济势力圈宗主 TAG 国家变量（共享于经济势力圈地图模式与双边关税圈外交动作） | `common/map_modes/DHGE_map_modes.txt`, `common/scripted_diplomatic_actions/DHGE_v220_diplo_actions.txt` | 已启用（v2.2.0） |
 | `HAS_ECON_SPHERE` | country_flag | v2.2.0 经济势力圈核心圈主国家旗标（共享于经济势力圈地图模式与双边关税圈外交动作） | `common/on_actions/DHGE_v220_qol_on_actions.txt`, `common/scripted_diplomatic_actions/DHGE_v220_diplo_actions.txt` | 已启用（v2.2.0） |
 | `War_Exhaustion_Modifier` | dynamic_modifier | DH 三战战争疲惫动态修正（v2.3.0 `DH_on_weekly.txt` 在和平或进入第四幕/1946–1962 后平滑清理残留疲惫及配套变量/旗标） | `common/dynamic_modifiers/DH_UN_dynamic_modifiers.txt:53`, `common/scripted_effects/_UN_scripted_effects.txt:1122` | 已启用（v2.3.0） |
+| `Pailingmiao_Split` | global_flag | DH 绥境蒙政会分立全局旗标（v5.2.0 1936.1–2 百灵庙兵变与绥远抗战前置，解锁 `MEN_Suiyan_campaign` 决议链路） | `common/decisions/MEN_decisions.txt:94,100` | 已启用（v5.2.0） |
 | `current_loans_sum` | variable | DH 国家未偿债务总额（v2.3.0 Patch 23 战后还债决议 `DHGE_postwar_debt_retirement_dec` 读取并扣减本金） | `common/scripted_effects/_money_scripted_effects.txt:280`, `common/decisions/_Money_decisions_decisions.txt` | 已启用（v2.3.0） |
 | `current_inflation` | variable | DH 通胀率变量（v2.3.0 Patch 23 通过 `add_inflation_with_tooltip_effect` 在战后财政退出决议中平滑压降通胀） | `common/scripted_effects/_money_scripted_effects.txt:80`, `common/on_actions/DH_on_weekly.txt:59` | 已启用（v2.3.0） |
 | `add_money_with_tooltip_effect` | scripted_effect | DH 资金增减标准接口（不含通胀倍率，v2.3.0 战后财政退出决议与美国 90 天战争债券复用） | `common/scripted_effects/_money_scripted_effects.txt:23` | 已启用（v2.3.0） |

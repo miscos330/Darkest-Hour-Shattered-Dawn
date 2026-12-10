@@ -37,16 +37,16 @@ EXPECTED_ARCHIVE_MEMBERS: dict[str, tuple[int, str]] = {
         "8a450eee6cc76a43848689f18a22abfdfccc53d0bd2f5aa7cfe6e2122e1784f0",
     ),
     "plugins/hoi4_perf_accel.dll": (
-        2825728,
-        "7bb0b750d3e253c370e5f01291be1d510c1f9a3b0f1701ea179a3cb19247a3df",
+        3023872,
+        "19642534c9133d0d65a3f029a6f95aaadf8c22f8d5c7e733357d13792a1afe0c",
     ),
     "plugins/hoi4_perf_accel.ini": (
-        9801,
-        "d753d13898846c22a807a731c4f9cbfcbcba8625bb735b61b53c3958ab904fdb",
+        10097,
+        "f38e78875202fde1209a165c3d1288b86237e4e2fed39b0413ea430e77870065",
     ),
     "安装方法.txt": (
-        2230,
-        "20c3d32b95504214d6f05641bddc5882339600f99f9f9c7cf3499e9020b6a161",
+        2263,
+        "6d7fca1342c1df819d727fc786b7fd99bfc58b3a51190a4ad93164c7b391e730",
     ),
 }
 
@@ -73,7 +73,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
-DESCRIPTOR_MOD = """version="1.0.0"
+DESCRIPTOR_MOD = """version="1.1.2"
 name="Darkest Hour: Shattered Dawn - Optional Perf Accelerator"
 tags={
 \t"Utilities"
@@ -119,6 +119,8 @@ param(
     [string]$GameDir,
 
     [switch]$BenchIni,
+
+    [switch]$ObserverIni,
 
     [switch]$DryRun,
 
@@ -277,7 +279,7 @@ $DestPluginIni = Join-Path $PluginsDir "hoi4_perf_accel.ini"
 
 $PayVersion = Join-Path $PayloadDir "version.dll"
 $PayPluginDll = Join-Path $PayloadDir "plugins\hoi4_perf_accel.dll"
-$IniRel = if ($BenchIni) { "plugins/hoi4_perf_accel_bench.ini" } else { "plugins/hoi4_perf_accel.ini" }
+$IniRel = if ($ObserverIni) { "plugins/hoi4_perf_accel_observer.ini" } elseif ($BenchIni) { "plugins/hoi4_perf_accel_bench.ini" } else { "plugins/hoi4_perf_accel.ini" }
 $PayPluginIni = Join-Path $PayloadDir ($IniRel.Replace("/", "\"))
 
 $HashVersion = ($manifest.files | Where-Object { $_.relative_path -eq "version.dll" }).sha256.ToLowerInvariant()
@@ -516,6 +518,14 @@ def build_stage(zip_path: Path, stage_dir: Path) -> dict:
         raise ValueError("log_bench = 1 still present in player default ini")
     ini_player = new_ini_text.encode("utf-8")
 
+    # Observer/QA Turbo preset: keep log_bench = 1 for ms/day telemetry, cap Speed-5 foreground
+    # rendering to 20 FPS (50ms) and background to 500ms, and use fast deflate level 3 for saves.
+    obs_text = ini_text
+    obs_text, _ = re.subn(r"(?m)^fg_speed5_render_ms\s*=\s*\d+\b", "fg_speed5_render_ms = 50", obs_text, count=1)
+    obs_text, _ = re.subn(r"(?m)^bg_render_interval_ms\s*=\s*\d+\b", "bg_render_interval_ms = 500", obs_text, count=1)
+    obs_text, _ = re.subn(r"(?m)^deflate_level_cap\s*=\s*\d+\b", "deflate_level_cap = 3", obs_text, count=1)
+    ini_observer = obs_text.encode("utf-8")
+
     payload_dir = stage_dir / "payload"
     plugins_dir = payload_dir / "plugins"
     plugins_dir.mkdir(parents=True, exist_ok=True)
@@ -525,6 +535,7 @@ def build_stage(zip_path: Path, stage_dir: Path) -> dict:
         ("plugins/hoi4_perf_accel.dll", extracted["plugins/hoi4_perf_accel.dll"]),
         ("plugins/hoi4_perf_accel.ini", ini_player),
         ("plugins/hoi4_perf_accel_bench.ini", ini_bench),
+        ("plugins/hoi4_perf_accel_observer.ini", ini_observer),
     ]
 
     manifest_files = []

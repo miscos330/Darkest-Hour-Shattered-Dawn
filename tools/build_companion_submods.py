@@ -16,7 +16,7 @@ from pathlib import Path
 
 from _paths import DEFAULT_WORK_BUILD_DIR, PROJECT_ROOT
 
-VERSION = "5.0.0"
+VERSION = "5.2.0"
 FORBIDDEN_EXTS = frozenset({".dll", ".exe", ".ps1", ".bat", ".cmd", ".sh"})
 
 
@@ -139,23 +139,45 @@ supported_version="1.20.*"
     )
 
     # Pure graphics/camera/map rendering defines (NDefines_Graphics only — zero gameplay checksum mutation)
+    # Every key verified verbatim against HOI4 1.20/1.21 common/defines/00_graphics.lua.
+    # Inspired by MapGraph::FrustumCullRange (21.1s) & SortRenderKeys16 (11.5s) Speed-5 render hotspots.
     _write_text(
         pkg / "common/defines/zz_dhge_companion_fps_graphics.lua",
-        """
--- Darkest Hour: Shattered Dawn v5.0.0 — Companion #2 Graphics-Only FPS & Map Clarity Defines
+        f"""
+-- Darkest Hour: Shattered Dawn v{VERSION} — Companion #2 Graphics-Only FPS & Map Clarity Defines
 -- Strictly touches NDefines_Graphics rendering parameters (zero gameplay / checksum impact).
-NDefines_Graphics.NGraphics.MAX_MESHES_LOADED_PER_FRAME = 6
-NDefines_Graphics.NGraphics.TREE_FADE_NEAR = 180.0
-NDefines_Graphics.NGraphics.TREE_FADE_FAR = 260.0
-NDefines_Graphics.NGraphics.GRADIENT_BORDERS_REFRESH_FREQ = 0.25
-NDefines_Graphics.NGraphics.MAP_ICONS_GROUP_CAM_DISTANCE = 110.0
-NDefines_Graphics.NGraphics.MAP_ICONS_STATE_GROUP_CAM_DISTANCE = 200.0
-NDefines_Graphics.NGraphics.MAP_ICONS_STRATEGIC_GROUP_CAM_DISTANCE = 360.0
-NDefines_Graphics.NGraphics.UNITS_DISTANCE_CUTOFF = 115
-NDefines_Graphics.NGraphics.SHIPS_DISTANCE_CUTOFF = 210
-NDefines_Graphics.NGraphics.AIRBASE_ICON_DISTANCE_CUTOFF = 850
-NDefines_Graphics.NGraphics.NAVALBASE_ICON_DISTANCE_CUTOFF = 850
-NDefines_Graphics.NGraphics.RAILWAY_GUN_RANGE_INDICATOR_DEFAULT_COLOR = { 0.85, 0.22, 0.16, 0.45 }
+-- 1. Mesh, Map-Object, Shadow, Refraction & Weather Culling (cuts FrustumCullRange & SortRenderKeys16)
+NDefines_Graphics.NGraphics.MAX_MESHES_LOADED_PER_FRAME = 4
+NDefines_Graphics.NGraphics.DRAW_MAP_OBJECTS_CUTOFF = 450.0
+NDefines_Graphics.NGraphics.DRAW_SHADOWS_CUTOFF = 180
+NDefines_Graphics.NGraphics.DRAW_REFRACTIONS_CUTOFF = 120
+NDefines_Graphics.NGraphics.DRAW_FOW_CUTOFF = 320
+NDefines_Graphics.NGraphics.WEATHER_DISTANCE_CUTOFF = 500
+NDefines_Graphics.NGraphics.WEATHER_DISTANCE_FADE_LENGTH = 150
+NDefines_Graphics.NGraphics.WEATHER_PLAYBACK_RATE = 0.08
+NDefines_Graphics.NGraphics.TREE_FADE_NEAR = 120.0
+NDefines_Graphics.NGraphics.TREE_FADE_FAR = 180.0
+NDefines_Graphics.NGraphics.CITY_SPRAWL_SHRINK_DISTANCE = 140.0
+NDefines_Graphics.NGraphics.PROVINCE_NAME_DRAW_DISTANCE = 320.0
+NDefines_Graphics.NGraphics.BLOOM_WIDTH = 0.8
+NDefines_Graphics.NGraphics.BLOOM_SCALE = 0.45
+
+-- 2. Border Rebuild & Unit/Icon Strategic Zoom Culling (cuts Speed-5 / Observer render churn)
+NDefines_Graphics.NGraphics.GRADIENT_BORDERS_REFRESH_FREQ = 0.15
+NDefines_Graphics.NGraphics.GRADIENT_BORDERS_FIELD_COUNTRY_REFRESH = 20
+NDefines_Graphics.NGraphics.MAP_ICONS_GROUP_CAM_DISTANCE = 95.0
+NDefines_Graphics.NGraphics.MAP_ICONS_STATE_GROUP_CAM_DISTANCE = 175.0
+NDefines_Graphics.NGraphics.MAP_ICONS_STRATEGIC_GROUP_CAM_DISTANCE = 320.0
+NDefines_Graphics.NGraphics.UNITS_DISTANCE_CUTOFF = 90
+NDefines_Graphics.NGraphics.SHIPS_DISTANCE_CUTOFF = 160
+NDefines_Graphics.NGraphics.AIRBASE_ICON_DISTANCE_CUTOFF = 750
+NDefines_Graphics.NGraphics.NAVALBASE_ICON_DISTANCE_CUTOFF = 750
+
+-- 3. High-Contrast Railway & Supply Border Readability
+NDefines_Graphics.NGraphics.RAILWAY_GUN_RANGE_INDICATOR_DEFAULT_COLOR = {{ 0.90, 0.24, 0.16, 0.55 }}
+NDefines_Graphics.NGraphics.RAILWAY_GUN_RANGE_STRIPES_COLOR = {{ 1.0, 0.55, 0.05, 0.30 }}
+NDefines_Graphics.NGraphics.SUPPLY_COUNTRY_BORDER_PLAYER_COLOR = {{ 0.12, 0.80, 0.22, 1.0 }}
+NDefines_Graphics.NGraphics.SUPPLY_COUNTRY_BORDER_FRIEND_COLOR = {{ 0.10, 0.55, 0.98, 1.0 }}
 """,
     )
 

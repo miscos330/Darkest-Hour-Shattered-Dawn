@@ -4,6 +4,8 @@ param(
     [string]$Session,                 # session name, e.g. 20261130_m0_dh ; folder tests\runs\<Session>
     [double]$MinFreeGB = 20,          # minimum free commit memory before launching
     [switch]$NoDebug,                 # start: launch without -debug_mode (clean screenshots)
+    [switch]$NoPerfAccel,             # start: opt-out of default-ON HOI4-Perf-Accelerator v1.1.2 staging
+    [ValidateSet('observer', 'bench', 'player')][string]$PerfPreset = 'observer',
     [switch]$DryRun,                  # start: do every check and write the plan, change nothing, launch nothing
     [string]$SandboxRoot              # self-test only: fake user folder, runs and backup under this folder; launches a dummy exe
 )
@@ -74,19 +76,36 @@ switch ($Mode) {
     $Out = Join-Path $Runs $Session
     if (Test-Path $Out) { throw "session folder exists: $Out" }
 
+    $PerfAddonInstaller = 'D:\Work\_build\dhge_optional_perf_addon\install_uninstall_perf.ps1'
+    $usePerfAccel = (-not $NoPerfAccel) -and (Test-Path -LiteralPath $PerfAddonInstaller) -and (Test-Path -LiteralPath (Join-Path $Game 'hoi4.exe'))
+    if (-not $NoPerfAccel -and -not (Test-Path -LiteralPath $PerfAddonInstaller)) {
+        $plan += "perf    SKIP (not staged at $PerfAddonInstaller; run python tools/build_optional_perf_addon.py)"
+    }
+
     # descriptors the profile needs
     $plan = @(); $create = @{}
     foreach ($m in $mods) {
         $f = Join-Path $User ($m -replace '/', '\')
         if (Test-Path $f) { $plan += "use     $m"; continue }
+        $localDir = $null
+        if ($P.PSObject.Properties['local_mods']) { $localDir = $P.local_mods.$m }
+        if ($localDir) {
+            $src = "$localDir/descriptor.mod"
+            if (-not (Test-Path $src)) { throw "local companion descriptor not found: $src (run python tools/build_companion_submods.py)" }
+            $text = (Get-Content $src -Raw -Encoding utf8).TrimEnd() + "`npath=`"$localDir`"`n"
+            $create[$f] = $text; $plan += "create  $m (from local $localDir)"
+            continue
+        }
         $id = $P.workshop_mods.$m
-        if (-not $id) { throw "descriptor missing and not a workshop mod: $f (local dev/probe mods must exist first)" }
+        if (-not $id) { throw "descriptor missing and not a workshop/local mod: $f (local dev/probe mods must exist first)" }
         $src = "$($P.workshop)/$id/descriptor.mod"
         if (-not (Test-Path $src)) { throw "workshop descriptor not found: $src" }
         $text = (Get-Content $src -Raw -Encoding utf8).TrimEnd() + "`npath=`"$($P.workshop)/$id`"`n"
         if ($text -notmatch 'remote_file_id') { $text += "remote_file_id=`"$id`"`n" }
         $create[$f] = $text; $plan += "create  $m (from workshop $id)"
     }
+    if ($usePerfAccel) { $plan += "perf    install HOI4-Perf-Accelerator ($PerfPreset preset) -> $Game" }
+    elseif (-not $NoPerfAccel) { $plan += "perf    skipped (installer or hoi4.exe absent in target GameDir)" }
     $dlc = Get-Content "$User\dlc_load.json" -Raw -Encoding utf8 | ConvertFrom-Json
     $newDlc = [ordered]@{ enabled_mods = $mods; disabled_dlcs = @($dlc.disabled_dlcs) } | ConvertTo-Json -Depth 3
     $plan += "dlc_load.json -> $($mods -join ', ')"
@@ -112,6 +131,16 @@ switch ($Mode) {
     $created = @()
     foreach ($f in $create.Keys) { WriteText $f $create[$f]; $created += "$(Sha $f)  $f" }
     $created | Set-Content "$Out\created_mod_files.txt" -Encoding utf8
+    if ($usePerfAccel) {
+        $perfArgs = @{ Action = 'install'; NonInteractive = $true; GameDir = $Game }
+        if ($PerfPreset -eq 'observer') { $perfArgs['ObserverIni'] = $true }
+        elseif ($PerfPreset -eq 'bench') { $perfArgs['BenchIni'] = $true }
+        if ($SandboxRoot) { $perfArgs['SkipProcessCheck'] = $true }
+        & $PerfAddonInstaller @perfArgs | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw "Perf accelerator install failed (exit $LASTEXITCODE)" }
+        [ordered]@{ installer = $PerfAddonInstaller; preset = $PerfPreset; game_dir = $Game } |
+            ConvertTo-Json | ForEach-Object { WriteText "$Out\perf_accel_staged.json" $_ }
+    }
     WriteText "$User\dlc_load.json" $newDlc
     WriteText $Active $Session
     [ordered]@{ session = $Session; profile = $Profile; mods = $mods; started = (Get-Date).ToString('s'); free_commit_gb = $free } |
@@ -175,6 +204,23 @@ switch ($Mode) {
             if ((Test-Path $f) -and (Sha $f) -eq $h) { Remove-Item -LiteralPath $f; $report += "removed descriptor $f" }
             elseif (Test-Path $f) { $report += "KEPT descriptor $f (changed since the session created it)" }
         }
+    }
+    # perf accelerator: archive telemetry logs and uninstall cleanly if staged by this session
+    if (Test-Path "$Out\perf_accel_staged.json") {
+        $perfInfo = Get-Content "$Out\perf_accel_staged.json" -Raw -Encoding utf8 | ConvertFrom-Json
+        $perfLogDir = Join-Path $perfInfo.game_dir 'plugins'
+        foreach ($pf in @('hoi4_perf_accel.log', 'hoi4_perf_accel_summary.txt', 'hoi4_perf_accel_days.csv')) {
+            $sp = Join-Path $perfLogDir $pf
+            if (Test-Path -LiteralPath $sp) {
+                Copy-Item -LiteralPath $sp -Destination "$Out\logs_final\$pf" -Force
+                Remove-Item -LiteralPath $sp -Force -ErrorAction SilentlyContinue
+            }
+        }
+        $unArgs = @{ Action = 'uninstall'; NonInteractive = $true; GameDir = $perfInfo.game_dir }
+        if ($SandboxRoot) { $unArgs['SkipProcessCheck'] = $true }
+        & $perfInfo.installer @unArgs | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw "Perf accelerator uninstall failed (exit $LASTEXITCODE)" }
+        $report += "uninstalled HOI4-Perf-Accelerator ($($perfInfo.preset)) and archived perf logs"
     }
     if (-not $report) { $report = @('no saves or descriptors changed; 5 config files restored and hash-verified') }
     $report | Set-Content "$Out\restore_report.txt" -Encoding utf8
