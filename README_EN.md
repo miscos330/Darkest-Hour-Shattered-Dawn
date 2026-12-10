@@ -16,7 +16,7 @@ Current version: **v5.1.2**
 | Technologies | **792**, running all the way to 1968 |
 | Super events | **120**, with sound, viewable again in the gallery |
 | Strategic paths | **19** countries with a path you pick in the game rules, plus **12** "butterfly effect" world presets |
-| Templates and designers | **102** historical division templates; tank and plane designers up to 1967 |
+| Blueprints and designers | **102** historical equipment blueprints; tank and plane designers up to 1967 |
 | Path Guide | **22** pages — open it from the welcome window, or later from the "Shattered Dawn" overview on the top bar |
 
 ## Two acts
