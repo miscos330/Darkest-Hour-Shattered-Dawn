@@ -17,6 +17,8 @@ scripted_gui = {
 				set_variable = { show_dh_message_log_window = 1 }
 			}
 		}
+
+		ai_enabled = { always = no }
 	}
 
 	dh_message_log_window_panel = {
@@ -30,6 +32,8 @@ scripted_gui = {
 		}
 
 		dirty = show_dh_message_log_window
+
+		ai_enabled = { always = no }
 	}
 
 	dh_message_log_window = {
@@ -116,13 +120,8 @@ scripted_gui = {
 
 			# Message Log Entry
 			entry_button_click = {
-				set_temp_variable = { message_value = v }
-				meta_effect = {
-					text = {
-						set_temp_variable = { message_log_id = dh_message_log_entry_details_array_[ID]^0 }
-					}
-					ID = "[?message_value]"
-				}
+				set_temp_variable = { message_log_idx = i }
+				set_temp_variable = { message_log_id = dh_message_log_type_array^i }
 				message_log_entry_click_effect = yes
 			}
 			entry_button_right_click = {
@@ -142,12 +141,7 @@ scripted_gui = {
 						array = dh_message_log_array
 						value = value_temp
 						index = index_temp
-						meta_trigger = {
-							text = {
-								set_temp_variable = { message_log_id = dh_message_log_entry_details_array_[ID]^0 }
-							}
-							ID = "[?value_temp]"
-						}
+						set_temp_variable = { message_log_id = dh_message_log_type_array^index_temp }
 						has_disabled_message_log_for_type = yes
 					}
 				}
@@ -211,24 +205,12 @@ scripted_gui = {
 
 			# Message Log Entry
 			entry_flag_left_visible = {
-				set_temp_variable = { message_value = v }
-				meta_trigger = {
-					text = {
-						check_expr = { value = dh_message_log_entry_details_array_[ID]^num greater_than = 3 }
-						set_temp_variable = { left_flag_target = dh_message_log_entry_details_array_[ID]^3 }
-					}
-					ID = "[?message_value]"
-				}
+				check_expr = { value = dh_message_log_tcnt_array^i greater_than = 1 }
+				set_temp_variable = { left_flag_target = dh_message_log_t1_array^i }
 			}
 			entry_flag_right_visible = {
-				set_temp_variable = { message_value = v }
-				meta_trigger = {
-					text = {
-						check_expr = { value = dh_message_log_entry_details_array_[ID]^num greater_than = 4 }
-						set_temp_variable = { right_flag_target = dh_message_log_entry_details_array_[ID]^4 }
-					}
-					ID = "[?message_value]"
-				}
+				check_expr = { value = dh_message_log_tcnt_array^i greater_than = 2 }
+				set_temp_variable = { right_flag_target = dh_message_log_t2_array^i }
 			}
 		}
 
@@ -265,5 +247,7 @@ scripted_gui = {
 				entry_container = "[This.GetMessageLogEntryContainer]"
 			}
 		}
+
+		ai_enabled = { always = no }
 	}
 }

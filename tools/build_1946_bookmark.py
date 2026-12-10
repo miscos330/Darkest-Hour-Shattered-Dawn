@@ -1,0 +1,1244 @@
+"""Deterministic generator for the native 1946.1.1 "Yalta Cold War" bookmark.
+
+Zero-regression architecture:
+  1. Preserves every 1933.1.1 state and country baseline untouched.
+  2. Appends idempotent dated `1946.1.1 = { ... }` blocks inside `history = { ... }`
+     for the exact verified Yalta/Potsdam/Korea/Indochina/Japan/China partition states,
+     writing `baseline/bookmark_1946_states.json` and pruning promoted states from
+     `baseline/assets_base_lock.json` so `mod/` and `assets_base_lock.json` stay disjoint.
+  3. Wraps 1933-only wars/events/obsolete-puppets in `if = { limit = { has_start_date < 1936.01.02 } ... }`
+     and appends idempotent `1946.1.1 = { ... }` blocks to 32 core 1946 countries.
+  4. Generates 10 verified 1946 frontline OOBs (`mod/history/units/DHGE_1946_<TAG>.txt`)
+     using real victory-point/land provinces extracted from owned 1946 state files.
+  5. Renders the 260x72 RGBA uncompressed DDS banner `mod/gfx/interface/DHGE_select_date_1946.dds`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import struct
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+MOD_DIR = ROOT / "mod"
+BASE_STATES_DIR = ROOT / "release_standalone" / "ShatteredDawn" / "history" / "states"
+MOD_STATES_DIR = MOD_DIR / "history" / "states"
+MOD_COUNTRIES_DIR = MOD_DIR / "history" / "countries"
+MOD_UNITS_DIR = MOD_DIR / "history" / "units"
+MANIFEST_PATH = ROOT / "baseline" / "bookmark_1946_states.json"
+ASSETS_LOCK_PATH = ROOT / "baseline" / "assets_base_lock.json"
+DDS_OUT_PATH = MOD_DIR / "gfx" / "interface" / "DHGE_select_date_1946.dds"
+
+STATE_MARK_START = "# [DHGE_1946_BOOKMARK_START]"
+STATE_MARK_END = "# [DHGE_1946_BOOKMARK_END]"
+C1933_MARK_START = "# [DHGE_1933_ONLY_START]"
+C1933_MARK_END = "# [DHGE_1933_ONLY_END]"
+
+# Verified 1946.1.1 state partition (exact parity with DHGE_v300_yalta_jumpstart_effects.txt)
+UOZ_STATES = [50, 52, 53, 54, 55, 961, 1471, 1523, 1586]
+BOZ_STATES = [51, 56, 57, 58, 59, 809, 1044, 1182, 1183, 1505, 1579]
+FOZ_STATES = [42, 807, 808, 962, 1160, 1498]
+EGR_STATES = [60, 61, 62, 64, 65, 812, 1057, 1225, 1385]
+POL_ODER_NEISSE_STATES = [63, 66, 67, 68, 85, 768, 1120, 1436]
+SOV_EUROPE_STATES = [
+    5,  # Konigsberg / Kaliningrad
+    89, 91, 93, 94, 95, 96, 805, 885, 1170, 1171, 1499,  # Poland Kresy
+    73, 1106,  # Carpathian Ruthenia
+    146, 147, 722, 1129, 1130,  # Finland 1944/1947
+    78, 80, 835, 836,  # Bessarabia / N. Bukovina
+    537, 555,  # Sakhalin / Kurils
+]
+SOV_NOCORE_STATES = [745]  # Port Arthur / Dalian base
+BUL_STATES = [77]
+YUG_STATES = [163, 813, 814, 815, 1419]
+GRE_STATES = [164]
+ALB_STATES = [980]
+TRS_STATES = [811]
+DPR_STATES = [527, 816, 979, 982, 983]
+KOR_STATES = [525, 817, 984, 985, 986, 987, 988, 1356, 1357]
+VNS_STATES = [286, 873, 993, 994]
+LAO_STATES = [670, 870, 871, 1001, 1003]
+CAM_STATES = [741, 872, 998, 1000]
+CHI_TAIWAN_STATES = [524, 1526]
+CHI_KTW_STATES = [728]
+USA_TRUST_STATES = [526, 633, 645, 646, 647, 648, 684, 1312, 1313]
+PRC_EXTRA_STATES = [622, 609, 610]
+BALTIC_1933_OWNERS = {"EST", "LAT", "LIT"}
+CHINA_WARLORD_OWNERS = {
+    "NEA", "SHX", "GND", "GUZ", "YUN", "SCP", "XIK", "NXA", "SHD",
+    "TNG", "GXC", "GSU", "NWB", "YUL", "HNN", "QIH", "XIJ",
+}
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def strip_marker_block(text: str, start_mark: str, end_mark: str) -> str:
+    pattern = re.compile(
+        r"\r?\n?[ \t]*" + re.escape(start_mark) + r".*?" + re.escape(end_mark) + r"[ \t]*\r?\n?",
+        re.S,
+    )
+    return pattern.sub("\n", text)
+
+
+def find_history_close_index(text: str) -> int:
+    """Return index of the closing '}' of the top-level `history = { ... }` block in a state file."""
+    m = re.search(r"\bhistory\s*=\s*\{", text)
+    if not m:
+        raise ValueError("No `history = {` block found in state file")
+    i = m.end()
+    depth = 1
+    n = len(text)
+    in_comment = False
+    in_quote = False
+    while i < n:
+        ch = text[i]
+        if in_comment:
+            if ch == "\n":
+                in_comment = False
+        elif in_quote:
+            if ch == '"':
+                in_quote = False
+        else:
+            if ch == "#":
+                in_comment = True
+            elif ch == '"':
+                in_quote = True
+            elif ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return i
+        i += 1
+    raise ValueError("Unclosed `history = {` block in state file")
+
+
+def parse_state_meta(text: str) -> tuple[int, str, list[int], list[int]]:
+    clean = re.sub(r"#[^\n]*", "", text)
+    m_id = re.search(r"\bid\s*=\s*(\d+)", clean)
+    if not m_id:
+        raise ValueError("State file missing id")
+    sid = int(m_id.group(1))
+    # First owner = inside history (1933 baseline, ignoring any 1946 block)
+    pre_1946 = strip_marker_block(text, STATE_MARK_START, STATE_MARK_END)
+    pre_clean = re.sub(r"#[^\n]*", "", pre_1946)
+    m_own = re.search(r"\bowner\s*=\s*([A-Z0-9]{3})", pre_clean)
+    owner = m_own.group(1) if m_own else ""
+    m_prv = re.search(r"\bprovinces\s*=\s*\{([^}]*)\}", pre_clean, re.S)
+    provs = [int(x) for x in re.findall(r"\d+", m_prv.group(1))] if m_prv else []
+    vps = [int(x) for x in re.findall(r"victory_points\s*=\s*\{\s*(\d+)\s+\d+", pre_clean)]
+    return sid, owner, provs, vps
+
+
+def build_state_overrides() -> tuple[dict[int, dict], dict[str, list[int]]]:
+    """Build all 1946.1.1 state files, update manifest & assets_base_lock.json.
+
+    Returns (state_changes_by_id, owner_1946_to_provinces).
+    """
+    # Index all states (prefer mod/history/states for already-owned NW states)
+    all_state_files: dict[int, Path] = {}
+    base_state_files: dict[int, Path] = {}
+    for fp in sorted(BASE_STATES_DIR.glob("*.txt")):
+        txt = fp.read_text(encoding="utf-8-sig", errors="ignore")
+        sid, _, _, _ = parse_state_meta(txt)
+        all_state_files[sid] = fp
+        base_state_files[sid] = fp
+
+    # Preserve existing non-1946 mod/history/states (the 5 NW states) as source if already tracked
+    prev_manifest_rels: set[str] = set()
+    if MANIFEST_PATH.is_file():
+        prev_data = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        prev_manifest_rels = set(prev_data.get("states", {}).keys())
+
+    # 5 permanent NW states always take mod/ as authoritative 1933 baseline
+    nw_permanent = {
+        "history/states/283-lanzhou.txt",
+        "history/states/744-guanzhong.txt",
+        "history/states/756-qinling.txt",
+        "history/states/828-qingyang.txt",
+        "history/states/920-gannan.txt",
+    }
+
+    state_meta: dict[int, tuple[str, list[int], list[int], Path]] = {}
+    for sid, bfp in all_state_files.items():
+        mfp = MOD_STATES_DIR / bfp.name
+        rel_l = f"history/states/{bfp.name}".lower()
+        src = mfp if (rel_l in nw_permanent and mfp.is_file()) else bfp
+        txt = src.read_text(encoding="utf-8-sig", errors="ignore")
+        _, owner33, provs, vps = parse_state_meta(txt)
+        state_meta[sid] = (owner33, provs, vps, src)
+
+    # Construct exact 1946.1.1 transition rules per state ID
+    # Each entry: {owner, add_cores, remove_cores, remove_claims}
+    rules: dict[int, dict] = {}
+
+    def set_rule(
+        sid: int,
+        owner: str,
+        add_cores: list[str] | None = None,
+        remove_cores: list[str] | None = None,
+        remove_claims: list[str] | None = None,
+    ) -> None:
+        rules[sid] = {
+            "owner": owner,
+            "add_cores": list(add_cores or []),
+            "remove_cores": list(remove_cores or []),
+            "remove_claims": list(remove_claims or []),
+        }
+
+    # 1. Germany 4-zone + Oder-Neisse + Saar (45 states)
+    for sid in UOZ_STATES:
+        set_rule(sid, "UOZ", ["UOZ", "WGR"])
+    for sid in BOZ_STATES:
+        set_rule(sid, "BOZ", ["BOZ", "WGR"])
+    for sid in FOZ_STATES:
+        set_rule(sid, "FOZ", ["FOZ", "WGR"])
+    for sid in EGR_STATES:
+        set_rule(sid, "EGR", ["EGR"])
+    for sid in POL_ODER_NEISSE_STATES:
+        set_rule(sid, "POL", ["POL"])
+    set_rule(806, "SAR", ["SAR", "WGR"])
+
+    # 2. Europe Yalta / Paris Peace + Baltics
+    for sid in SOV_EUROPE_STATES:
+        set_rule(sid, "SOV", ["SOV"])
+    for sid in SOV_NOCORE_STATES:
+        set_rule(sid, "SOV", [])
+    for sid, (owner33, _, _, _) in state_meta.items():
+        if owner33 in BALTIC_1933_OWNERS:
+            set_rule(sid, "SOV", ["SOV"])
+    for sid in BUL_STATES:
+        set_rule(sid, "BUL", ["BUL"])
+    for sid in YUG_STATES:
+        set_rule(sid, "YUG", ["YUG"])
+    for sid in GRE_STATES:
+        set_rule(sid, "GRE", ["GRE"])
+    for sid in ALB_STATES:
+        set_rule(sid, "ALB", ["ALB"])
+    for sid in TRS_STATES:
+        set_rule(sid, "TRS", ["TRS"])
+
+    # 3. Korea 38th Parallel (14 states)
+    for sid in DPR_STATES:
+        set_rule(sid, "DPR", ["DPR"])
+    for sid in KOR_STATES:
+        set_rule(sid, "KOR", ["KOR"])
+
+    # 4. Indochina 17th Parallel (14 changed states; VIN keeps 671,995,996,997)
+    for sid in VNS_STATES:
+        set_rule(sid, "VNS", ["VNS"])
+    for sid in LAO_STATES:
+        set_rule(sid, "LAO", ["LAO"])
+    for sid in CAM_STATES:
+        set_rule(sid, "CAM", ["CAM"])
+    for sid in CHI_KTW_STATES:
+        set_rule(sid, "CHI", ["CHI"])
+
+    # 5. Japan Postwar (Taiwan -> CHI, Pacific Trust -> USA)
+    for sid in CHI_TAIWAN_STATES:
+        set_rule(sid, "CHI", ["CHI"], remove_cores=["JAP", "TWG"], remove_claims=["JAP"])
+    for sid in USA_TRUST_STATES:
+        set_rule(sid, "USA", [])
+
+    # 6. China 1946 Consolidation (Warlords -> CHI first, then MAN + 622/609/610 -> PRC)
+    for sid, (owner33, _, _, _) in state_meta.items():
+        if owner33 in CHINA_WARLORD_OWNERS:
+            set_rule(sid, "CHI", ["CHI"])
+    for sid, (owner33, _, _, _) in state_meta.items():
+        if owner33 == "MAN":
+            set_rule(sid, "PRC", ["PRC"])
+    for sid in PRC_EXTRA_STATES:
+        set_rule(sid, "PRC", ["PRC"])
+
+    # Write updated state files into mod/history/states/
+    MOD_STATES_DIR.mkdir(parents=True, exist_ok=True)
+    manifest_states: dict[str, dict] = {}
+    new_rels: set[str] = set()
+
+    for sid in sorted(rules):
+        if sid not in state_meta:
+            raise KeyError(f"Unknown state id {sid} in 1946 partition")
+        owner33, provs, vps, src_fp = state_meta[sid]
+        spec = rules[sid]
+        raw = src_fp.read_text(encoding="utf-8-sig")
+        raw = strip_marker_block(raw, STATE_MARK_START, STATE_MARK_END)
+
+        lines = [f"\t\t{STATE_MARK_START}", "\t\t1946.1.1 = {"]
+        lines.append(f"\t\t\towner = {spec['owner']}")
+        for c in spec["add_cores"]:
+            lines.append(f"\t\t\tadd_core_of = {c}")
+        for c in spec["remove_cores"]:
+            lines.append(f"\t\t\tremove_core_of = {c}")
+        for c in spec["remove_claims"]:
+            lines.append(f"\t\t\tremove_claim_by = {c}")
+        lines.append("\t\t}")
+        lines.append(f"\t\t{STATE_MARK_END}")
+        block = "\n" + "\n".join(lines) + "\n\t"
+
+        close_idx = find_history_close_index(raw)
+        updated = raw[:close_idx].rstrip(" \t") + block + raw[close_idx:]
+        out_fp = MOD_STATES_DIR / src_fp.name
+        out_fp.write_text(updated, encoding="utf-8", newline="\n")
+
+        rel = f"history/states/{src_fp.name}"
+        new_rels.add(rel)
+        base_fp = base_state_files[sid]
+        manifest_states[rel] = {
+            "id": sid,
+            "owner_1933": owner33,
+            "owner_1946": spec["owner"],
+            "base_sha256": sha256_bytes(base_fp.read_bytes()),
+        }
+
+    # Remove any stale previously generated 1946-only state files not in new_rels and not in nw_permanent
+    for old_rel in prev_manifest_rels - new_rels:
+        if old_rel.lower() not in nw_permanent:
+            old_fp = MOD_DIR / old_rel
+            if old_fp.is_file():
+                old_fp.unlink()
+
+    # Write manifest
+    manifest_payload = {
+        "schema_version": 1,
+        "bookmark": "DHGE_1946",
+        "date": "1946.1.1",
+        "count": len(manifest_states),
+        "states": dict(sorted(manifest_states.items())),
+    }
+    MANIFEST_PATH.write_text(
+        json.dumps(manifest_payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    # Sync baseline/assets_base_lock.json so promoted states are removed from Tier-B lock
+    if ASSETS_LOCK_PATH.is_file():
+        alock = json.loads(ASSETS_LOCK_PATH.read_text(encoding="utf-8"))
+        files_map = alock.get("files", {})
+        removed = 0
+        for rel in manifest_states:
+            if rel in files_map:
+                del files_map[rel]
+                removed += 1
+        alock["count"] = len(files_map)
+        alock["files"] = files_map
+        ASSETS_LOCK_PATH.write_text(
+            json.dumps(alock, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        print(f"  assets_base_lock.json synced: removed={removed}, remaining={alock['count']}")
+
+    # Compute final 1946 ownership -> list of (sid, preferred_prov) for OOB generation
+    owner46_provs: dict[str, list[tuple[int, int]]] = {}
+    for sid, (owner33, provs, vps, _) in sorted(state_meta.items()):
+        own46 = rules[sid]["owner"] if sid in rules else owner33
+        if provs:
+            pref = vps[0] if (vps and vps[0] in provs) else provs[0]
+            owner46_provs.setdefault(own46, []).append((sid, pref))
+
+    print(f"  1946 state overrides written: {len(manifest_states)} states")
+    return rules, owner46_provs
+
+
+def wrap_exact_snippet(text: str, snippet: str) -> str:
+    """Wrap an exact 1933-only snippet in `has_start_date < 1936.01.02` idempotently."""
+    wrapped_marker = f"{C1933_MARK_START}\nif = {{\n\tlimit = {{ has_start_date < 1936.01.02 }}\n"
+    if snippet not in text:
+        return text
+    # Check if already inside C1933_MARK_START..END
+    idx = text.find(snippet)
+    before = text[max(0, idx - 120):idx]
+    if C1933_MARK_START in before:
+        return text
+    indented = "\n".join("\t" + l if l.strip() else l for l in snippet.splitlines())
+    replacement = f"{wrapped_marker}{indented}\n}}\n{C1933_MARK_END}"
+    return text.replace(snippet, replacement, 1)
+
+
+TECH_PACK_1945 = """\tset_technology = {
+\t\tSmall_Arms_1939 = 1
+\t\tSmall_Arms_1942 = 1
+\t\tInfantry_Kit_1935 = 1
+\t\tInfantry_Kit_1942 = 1
+\t\tHeavy_Weapons_1936 = 1
+\t\tHeavy_Weapons_1942 = 1
+\t\tArtillery_1935 = 1
+\t\tArtillery_1942 = 1
+\t\tSupport_Company = 1
+\t\tRecon_1936 = 1
+\t\tIndustrial_Management = 1
+\t\tMass_Production = 1
+\t\tTrain_1939 = 1
+\t\tExperimental_Rocket_Engine = 1
+\t\tRocket_Engine = 1
+\t}"""
+
+TECH_PACK_1945_NUCLEAR = """\tset_technology = {
+\t\tSmall_Arms_1939 = 1
+\t\tSmall_Arms_1942 = 1
+\t\tInfantry_Kit_1935 = 1
+\t\tInfantry_Kit_1942 = 1
+\t\tHeavy_Weapons_1936 = 1
+\t\tHeavy_Weapons_1942 = 1
+\t\tArtillery_1935 = 1
+\t\tArtillery_1942 = 1
+\t\tSupport_Company = 1
+\t\tRecon_1936 = 1
+\t\tIndustrial_Management = 1
+\t\tMass_Production = 1
+\t\tTrain_1939 = 1
+\t\tExperimental_Rocket_Engine = 1
+\t\tRocket_Engine = 1
+\t\tAtomic_Research_Tech = 1
+\t\tNuclear_Research_Tech = 1
+\t\tControlled_Nuclear_Chain_Reaction = 1
+\t\tNuclear_Reactor_Tech = 1
+\t}"""
+
+TECH_PACK_1945_USA_BOMB = """\tset_technology = {
+\t\tSmall_Arms_1939 = 1
+\t\tSmall_Arms_1942 = 1
+\t\tInfantry_Kit_1935 = 1
+\t\tInfantry_Kit_1942 = 1
+\t\tHeavy_Weapons_1936 = 1
+\t\tHeavy_Weapons_1942 = 1
+\t\tArtillery_1935 = 1
+\t\tArtillery_1942 = 1
+\t\tSupport_Company = 1
+\t\tRecon_1936 = 1
+\t\tIndustrial_Management = 1
+\t\tMass_Production = 1
+\t\tTrain_1939 = 1
+\t\tExperimental_Rocket_Engine = 1
+\t\tRocket_Engine = 1
+\t\tAtomic_Research_Tech = 1
+\t\tNuclear_Research_Tech = 1
+\t\tControlled_Nuclear_Chain_Reaction = 1
+\t\tNuclear_Reactor_Tech = 1
+\t\tNuclear_Bomb_Tech = 1
+\t}"""
+
+
+def update_country_histories() -> None:
+    """Guard 1933-only wars/events/obsolete puppets & append 1946.1.1 blocks to 32 countries."""
+    # 1. Guard 1933-only wars, scheduled events, and obsolete 1933 puppets
+    guards_1933: dict[str, list[str]] = {
+        "BOL - Bolivia.txt": [
+            "declare_war_on = {\n\ttarget = PAR\n\ttype = annex_everything\n}",
+        ],
+        "PRU - Peru.txt": [
+            "declare_war_on = { # 1932-1933 Leticia War\n\ttarget = COL\n\ttype = take_claimed_state\n\tgenerator = { 1430 }\n}",
+        ],
+        "USA - USA.txt": [
+            "news_event = { id = USA_Flavor.1 days = 4 } # January 5, 1933\ncountry_event = { id = USA_FDR_Assassination.1 days = 45 } # February 15, 1933\nnews_event = { id = USA_Elections_1932.1 days = 62 } # March 4, 1933\nnews_event = { id = USA_Flavor.0 days = 184 } # July 4, 1933",
+        ],
+        "SOV - Soviet union.txt": [
+            "add_timed_idea = {\n\tidea = SOV_The_Great_Soviet_Famine\n\tdays = 400\n}",
+            "country_event = { id = SOV_Socialist_Competition.6 days = 365 }\ncountry_event = { id = SOV_Second_Year_Plan.10 days = 31 }",
+        ],
+        "ENG - Britain.txt": [
+            "add_timed_idea = { idea = ENG_World_War_One_Reparations days = 1460 }\nnews_event = { id = ENG_Abdication_Crisis.1 days = 1114 } # 1936.1.19",
+        ],
+        "GER - Germany.txt": [
+            "country_event = { id = GER_Reichskanzler_Hitler.1 days = 4 }\nnews_event = { id = GER_Flavor.1 days = 303 } # 2nd November 1933\nnews_event = { id = GER_Olympics.1 days = 1154 }",
+        ],
+        "JAP - Japan.txt": [
+            "country_event = { id = JAP_Aizawa_Incident.6 days = 372 }",
+            "set_autonomy = {\n\ttarget = MAN\n\tautonomous_state = AUTONOMY_Imperial_Protectorate\n}",
+        ],
+        "FRA - France.txt": [
+            "set_autonomy = {\n\ttarget = VIN\n\tautonomous_state = AUTONOMY_Colony\n\tfreedom_level = 0.35\n}",
+        ],
+        "POL - Poland.txt": [
+            "diplomatic_relation = {\n\tcountry = DNZ\n\trelation = docking_rights\n\tactive = yes\n}\nnews_event = {\n\tid = POL_Death_of_Pilsudski.1\n\tdays = 862\n}",
+        ],
+    }
+
+    for fname, snippets in guards_1933.items():
+        fp = MOD_COUNTRIES_DIR / fname
+        txt = fp.read_text(encoding="utf-8-sig")
+        norm = txt.replace("\r\n", "\n")
+        for sn in snippets:
+            if sn in norm:
+                norm = wrap_exact_snippet(norm, sn)
+            elif C1933_MARK_START not in norm:
+                raise RuntimeError(f"Expected 1933 guard snippet not found in {fname}: {sn[:60]!r}")
+        fp.write_text(norm, encoding="utf-8", newline="\n")
+
+    # CHI - China.txt: wrap warlord set_autonomy + CHI_Civil_War.1 cleanly
+    chi_fp = MOD_COUNTRIES_DIR / "CHI - China.txt"
+    chi_txt = chi_fp.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    if C1933_MARK_START not in chi_txt:
+        m_start = re.search(r"^set_autonomy\s*=\s*\{\n\ttarget = NEA", chi_txt, re.M)
+        m_end = re.search(r"^country_event\s*=\s*\{\s*id\s*=\s*CHI_Civil_War\.1\s+hours\s*=\s*6\s*\}", chi_txt, re.M)
+        if not m_start or not m_end:
+            raise RuntimeError("Could not locate CHI warlord autonomy/civil war range")
+        seg = chi_txt[m_start.start():m_end.end()]
+        chi_txt = wrap_exact_snippet(chi_txt, seg)
+        chi_fp.write_text(chi_txt, encoding="utf-8", newline="\n")
+
+    # 2. Dated 1946.1.1 blocks for 32 core countries
+    blocks_1946: dict[str, str] = {
+        "USA - USA.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945_USA_BOMB}
+	set_research_slots = 5
+	set_stability = 0.72
+	set_war_support = 0.42
+	remove_ideas = {{
+		USA_The_Great_Depression
+		USA_the_Noble_Experiment
+		USA_The_Lochner_Era
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		last_election = "1944.11.7"
+		election_frequency = 48
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 74
+		socialist = 12
+		authoritarian = 8
+		communist = 4
+		fascist = 2
+	}}
+	promote_character = USA_Harry_S_Truman
+	puppet = UOZ
+	give_guarantee = JAP
+	give_guarantee = KOR
+	give_guarantee = VNS
+}}""",
+        "SOV - Soviet union.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945_NUCLEAR}
+	set_research_slots = 5
+	set_stability = 0.70
+	set_war_support = 0.55
+	remove_ideas = {{
+		SOV_Aftermath_of_the_Ryutin_Affair
+		SOV_Final_Phase_of_the_Decossackization
+		SOV_Deficient_Economy
+		SOV_General_Recruitment_Blocked
+	}}
+	set_politics = {{
+		ruling_party = communist
+		elections_allowed = no
+	}}
+	set_popularities = {{
+		communist = 84
+		socialist = 8
+		authoritarian = 5
+		democratic = 2
+		fascist = 1
+	}}
+	puppet = EGR
+	give_guarantee = DPR
+}}""",
+        "ENG - Britain.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945_NUCLEAR}
+	set_research_slots = 5
+	set_stability = 0.68
+	set_war_support = 0.35
+	remove_ideas = {{
+		ENG_World_War_One_Reparations
+		ENG_Anglo_Irish_Trade_War_1
+	}}
+	set_politics = {{
+		ruling_party = socialist
+		last_election = "1945.7.5"
+		election_frequency = 60
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		socialist = 48
+		democratic = 40
+		authoritarian = 6
+		communist = 4
+		fascist = 2
+	}}
+	puppet = BOZ
+}}""",
+        "FRA - France.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945_NUCLEAR}
+	set_research_slots = 4
+	set_stability = 0.56
+	set_war_support = 0.36
+	remove_ideas = {{
+		FRA_The_Third_Republic
+		FRA_Scars_of_the_Great_War
+		FRA_La_Der_des_Ders
+		FRA_On_ne_Passe_Pas_Idea
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		last_election = "1945.10.21"
+		election_frequency = 60
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 40
+		socialist = 26
+		communist = 24
+		authoritarian = 8
+		fascist = 2
+	}}
+	puppet = FOZ
+	puppet = SAR
+}}""",
+        "CHI - China.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_CHI"
+	set_capital = {{ state = 613 }}
+	set_research_slots = 4
+	set_stability = 0.48
+	set_war_support = 0.54
+	set_politics = {{
+		ruling_party = authoritarian
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		authoritarian = 56
+		democratic = 24
+		socialist = 10
+		communist = 8
+		fascist = 2
+	}}
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 12000 producer = USA }}
+	add_equipment_to_stockpile = {{ type = Artillery_equipment_1942 amount = 550 producer = USA }}
+}}""",
+        "PRC - ComChina.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_PRC"
+	set_capital = {{ state = 622 }}
+	set_cosmetic_tag = PRC_CPC
+	set_research_slots = 4
+	set_stability = 0.66
+	set_war_support = 0.72
+	remove_ideas = {{
+		PRC_The_Quarantined_State
+		PRC_Alone_Against_the_Old_World
+	}}
+	set_politics = {{
+		ruling_party = communist
+		elections_allowed = no
+	}}
+	set_popularities = {{
+		communist = 80
+		socialist = 12
+		democratic = 5
+		authoritarian = 2
+		fascist = 1
+	}}
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 12000 producer = SOV }}
+	add_equipment_to_stockpile = {{ type = Artillery_equipment_1942 amount = 600 producer = SOV }}
+}}""",
+        "JAP - Japan.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_research_slots = 4
+	set_stability = 0.52
+	set_war_support = 0.15
+	remove_ideas = {{
+		JAP_The_Fading_Ballot_Box
+		JAP_The_Military_Ascendant
+		JAP_Rivalries_Of_War_Neutral
+		JAP_Divided_Command_System
+	}}
+	add_ideas = {{
+		DHGE_v300_jap_scap_mandate
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		last_election = "1945.12.1"
+		election_frequency = 48
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 58
+		socialist = 24
+		authoritarian = 10
+		communist = 6
+		fascist = 2
+	}}
+}}""",
+        "ITA - Italy.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_research_slots = 4
+	set_stability = 0.54
+	set_war_support = 0.25
+	remove_ideas = {{
+		ITA_Birthplace_of_Fascism
+		ITA_The_Corporatist_Experiment
+		ITA_High_Command_Incompetence
+		ITA_Carta_del_Lavoro
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		last_election = "1945.12.10"
+		election_frequency = 60
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 46
+		communist = 24
+		socialist = 20
+		authoritarian = 6
+		fascist = 4
+	}}
+	promote_character = ITA_Alcide_De_Gasperi
+}}""",
+        "POL - Poland.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_research_slots = 4
+	set_stability = 0.52
+	set_war_support = 0.45
+	remove_ideas = {{
+		POL_May_Coup
+	}}
+	set_politics = {{
+		ruling_party = communist
+		elections_allowed = no
+	}}
+	set_popularities = {{
+		communist = 58
+		socialist = 18
+		democratic = 14
+		authoritarian = 8
+		fascist = 2
+	}}
+	promote_character = POL_Boleslaw_Bierut
+}}""",
+        "AUS - Austria.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_capital = {{ state = 1651 }}
+	set_stability = 0.58
+	set_war_support = 0.15
+	add_ideas = {{
+		DHGE_v300_aus_four_power_occupation
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		last_election = "1945.11.25"
+		election_frequency = 48
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 48
+		socialist = 40
+		communist = 6
+		authoritarian = 4
+		fascist = 2
+	}}
+}}""",
+        "UOZ - US Occupation Zone.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_UOZ"
+	set_capital = {{ state = 52 }}
+	set_research_slots = 4
+	set_stability = 0.58
+	set_war_support = 0.28
+	add_ideas = {{
+		DHGE_v300_allied_occupation_zone
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 58
+		socialist = 22
+		authoritarian = 12
+		communist = 5
+		fascist = 3
+	}}
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 2500 producer = USA }}
+	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 200 producer = USA }}
+	add_equipment_to_stockpile = {{ type = Train_equipment_1 amount = 15 producer = USA }}
+}}""",
+        "BOZ - British Occupation Zone.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_BOZ"
+	set_capital = {{ state = 1183 }}
+	set_research_slots = 4
+	set_stability = 0.56
+	set_war_support = 0.26
+	add_ideas = {{
+		DHGE_v300_allied_occupation_zone
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 52
+		socialist = 28
+		authoritarian = 12
+		communist = 5
+		fascist = 3
+	}}
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 2500 producer = ENG }}
+	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 200 producer = ENG }}
+}}""",
+        "FOZ - French Occupation Zone.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_FOZ"
+	set_capital = {{ state = 807 }}
+	set_research_slots = 3
+	set_stability = 0.55
+	set_war_support = 0.25
+	add_ideas = {{
+		DHGE_v300_allied_occupation_zone
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 54
+		socialist = 20
+		authoritarian = 16
+		communist = 7
+		fascist = 3
+	}}
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 1800 producer = FRA }}
+}}""",
+        "EGR - East Germany.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_EGR"
+	set_capital = {{ state = 1057 }}
+	set_research_slots = 4
+	set_stability = 0.58
+	set_war_support = 0.38
+	add_ideas = {{
+		DHGE_v300_berlin_quadripartite_status
+	}}
+	set_politics = {{
+		ruling_party = communist
+		elections_allowed = no
+	}}
+	set_popularities = {{
+		communist = 64
+		socialist = 18
+		democratic = 10
+		authoritarian = 6
+		fascist = 2
+	}}
+	promote_character = DHGE_v300_EGR_Walter_Ulbricht
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 4000 producer = SOV }}
+	add_equipment_to_stockpile = {{ type = Artillery_equipment_1942 amount = 250 producer = SOV }}
+	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 300 producer = SOV }}
+	add_equipment_to_stockpile = {{ type = Train_equipment_1 amount = 20 producer = SOV }}
+}}""",
+        "SAR - Saarland.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_capital = {{ state = 806 }}
+	set_politics = {{
+		ruling_party = democratic
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 60
+		socialist = 22
+		authoritarian = 12
+		communist = 4
+		fascist = 2
+	}}
+}}""",
+        "TRS - Trieste.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_capital = {{ state = 811 }}
+	add_ideas = {{
+		DHGE_v300_trieste_free_territory
+	}}
+	set_politics = {{
+		ruling_party = democratic
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		democratic = 50
+		socialist = 22
+		communist = 16
+		authoritarian = 10
+		fascist = 2
+	}}
+}}""",
+        "KOR - Korea.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_KOR"
+	set_capital = {{ state = 525 }}
+	set_research_slots = 3
+	set_stability = 0.52
+	set_war_support = 0.56
+	add_ideas = {{
+		DHGE_v300_parallel_38_standoff
+	}}
+	set_politics = {{
+		ruling_party = authoritarian
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		authoritarian = 46
+		democratic = 34
+		socialist = 12
+		communist = 6
+		fascist = 2
+	}}
+	promote_character = KOR_Kim_Ku
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 4500 producer = USA }}
+	add_equipment_to_stockpile = {{ type = Artillery_equipment_1942 amount = 220 producer = USA }}
+	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 250 producer = USA }}
+}}""",
+        "DPR - North Korea.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_DPR"
+	set_capital = {{ state = 527 }}
+	set_research_slots = 3
+	set_stability = 0.60
+	set_war_support = 0.64
+	add_ideas = {{
+		DHGE_v300_parallel_38_standoff
+	}}
+	set_politics = {{
+		ruling_party = communist
+		elections_allowed = no
+	}}
+	set_popularities = {{
+		communist = 76
+		socialist = 12
+		authoritarian = 8
+		democratic = 3
+		fascist = 1
+	}}
+	promote_character = DHGE_v300_DPR_Kim_Il_sung
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 4500 producer = SOV }}
+	add_equipment_to_stockpile = {{ type = Artillery_equipment_1942 amount = 240 producer = SOV }}
+	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 250 producer = SOV }}
+}}""",
+        "VIN - Vietnam.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_VIN"
+	set_capital = {{ state = 671 }}
+	set_research_slots = 3
+	set_stability = 0.60
+	set_war_support = 0.68
+	add_ideas = {{
+		DHGE_v300_parallel_17_divide
+	}}
+	set_politics = {{
+		ruling_party = communist
+		elections_allowed = no
+	}}
+	set_popularities = {{
+		communist = 72
+		socialist = 16
+		authoritarian = 6
+		democratic = 4
+		fascist = 2
+	}}
+	promote_character = VIN_Ho_Chi_Minh
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 3200 producer = SOV }}
+	add_equipment_to_stockpile = {{ type = Artillery_equipment_1942 amount = 160 producer = SOV }}
+}}""",
+        "VNS - South Vietnam.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_oob = "DHGE_1946_VNS"
+	set_capital = {{ state = 286 }}
+	set_research_slots = 3
+	set_stability = 0.50
+	set_war_support = 0.50
+	add_ideas = {{
+		DHGE_v300_parallel_17_divide
+	}}
+	set_politics = {{
+		ruling_party = authoritarian
+		elections_allowed = yes
+	}}
+	set_popularities = {{
+		authoritarian = 48
+		democratic = 28
+		socialist = 10
+		communist = 12
+		fascist = 2
+	}}
+	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 3200 producer = USA }}
+	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 200 producer = USA }}
+}}""",
+        "LAO - Laos.txt": """1946.1.1 = {
+	set_capital = { state = 670 }
+	set_politics = {
+		ruling_party = authoritarian
+		elections_allowed = yes
+	}
+	set_popularities = {
+		authoritarian = 45
+		democratic = 25
+		communist = 18
+		socialist = 10
+		fascist = 2
+	}
+}""",
+        "CAM - Cambodia.txt": """1946.1.1 = {
+	set_capital = { state = 741 }
+	set_politics = {
+		ruling_party = authoritarian
+		elections_allowed = yes
+	}
+	set_popularities = {
+		authoritarian = 52
+		democratic = 22
+		socialist = 14
+		communist = 10
+		fascist = 2
+	}
+}""",
+        "HUN - Hungary.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_politics = {{ ruling_party = communist elections_allowed = no }}
+	set_popularities = {{ communist = 52 socialist = 18 democratic = 20 authoritarian = 8 fascist = 2 }}
+}}""",
+        "ROM - Romania.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_politics = {{ ruling_party = communist elections_allowed = no }}
+	set_popularities = {{ communist = 54 socialist = 18 democratic = 16 authoritarian = 10 fascist = 2 }}
+}}""",
+        "BUL - Bulgaria.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_politics = {{ ruling_party = communist elections_allowed = no }}
+	set_popularities = {{ communist = 60 socialist = 16 democratic = 14 authoritarian = 8 fascist = 2 }}
+}}""",
+        "ALB - Albania.txt": """1946.1.1 = {
+	set_politics = { ruling_party = communist elections_allowed = no }
+	set_popularities = { communist = 70 socialist = 12 authoritarian = 10 democratic = 6 fascist = 2 }
+}""",
+        "YUG - Yugoslavia.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_politics = {{ ruling_party = communist elections_allowed = no }}
+	set_popularities = {{ communist = 66 socialist = 16 democratic = 10 authoritarian = 6 fascist = 2 }}
+	promote_character = YUG_Josip_Broz_Tito
+}}""",
+        "CZE - Czechia.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_politics = {{ ruling_party = socialist elections_allowed = yes }}
+	set_popularities = {{ communist = 38 socialist = 24 democratic = 30 authoritarian = 6 fascist = 2 }}
+}}""",
+        "GRE - Greece.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_politics = {{ ruling_party = democratic elections_allowed = yes }}
+	set_popularities = {{ democratic = 44 authoritarian = 24 communist = 18 socialist = 12 fascist = 2 }}
+}}""",
+        "FIN - Finland.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_politics = {{ ruling_party = democratic elections_allowed = yes }}
+	set_popularities = {{ democratic = 46 socialist = 28 communist = 16 authoritarian = 8 fascist = 2 }}
+}}""",
+        "RAJ - India.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_research_slots = 4
+	set_stability = 0.50
+	set_war_support = 0.38
+}}""",
+        "EGY - Egypt.txt": f"""1946.1.1 = {{
+{TECH_PACK_1945}
+	set_research_slots = 3
+	set_stability = 0.54
+	set_war_support = 0.42
+}}""",
+    }
+
+    for fname, body in blocks_1946.items():
+        fp = MOD_COUNTRIES_DIR / fname
+        txt = fp.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+        txt = strip_marker_block(txt, STATE_MARK_START, STATE_MARK_END).rstrip()
+        txt += f"\n\n{STATE_MARK_START}\n{body}\n{STATE_MARK_END}\n"
+        fp.write_text(txt, encoding="utf-8", newline="\n")
+
+    print(f"  1946 country histories updated: {len(blocks_1946)} countries + 10 1933-only guards")
+
+
+def generate_1946_oobs(owner46_provs: dict[str, list[tuple[int, int]]]) -> None:
+    """Generate 10 verified 1946 frontline OOBs using real owned-state provinces."""
+    # (tag, template_name, unit_prefix, count, preferred_state_ids, exp, equip)
+    oob_specs = [
+        ("UOZ", "OMGUS Constabulary Division", "US Zone Constabulary", 4, [52, 55, 50, 54], 0.35, 0.85),
+        ("BOZ", "BAOR Rhine Garrison Division", "Rhine Garrison", 4, [1183, 51, 809, 59], 0.35, 0.85),
+        ("FOZ", "French Zone Garrison Division", "Rhine Occupation", 3, [807, 42, 808], 0.30, 0.80),
+        ("EGR", "Volkspolizei Garrison Division", "Eastern Zone Garrison", 6, [1057, 64, 65, 60, 61, 812], 0.35, 0.85),
+        ("KOR", "ROK Constabulary Division", "ROK Infantry Division", 6, [525, 817, 987, 986, 985, 988], 0.30, 0.80),
+        ("DPR", "KPA Rifle Division", "KPA Rifle Division", 6, [527, 983, 982, 816, 979, 527], 0.40, 0.85),
+        ("VIN", "Viet Minh Main Force Division", "Viet Minh Division", 5, [671, 997, 996, 995, 671], 0.45, 0.80),
+        ("VNS", "Vietnamese National Army Division", "South Vietnam Division", 4, [286, 873, 994, 993], 0.25, 0.80),
+        ("PRC", "PLA Field Army Division", "PLA Field Division", 16, [622, 609, 610, 328, 714, 715, 716, 717], 0.55, 0.85),
+        ("CHI", "NRA Regular Infantry Division", "NRA Infantry Division", 20, [613, 608, 614, 605, 592, 602, 597, 615, 524, 598], 0.35, 0.82),
+    ]
+
+    MOD_UNITS_DIR.mkdir(parents=True, exist_ok=True)
+    for tag, tpl_name, unit_prefix, count, pref_sids, exp, equip in oob_specs:
+        owned = dict(owner46_provs.get(tag, []))
+        if not owned:
+            raise RuntimeError(f"Tag {tag} owns 0 states in 1946!")
+        fallback_provs = [p for _, p in owner46_provs[tag]]
+        chosen_provs: list[int] = []
+        for sid in pref_sids:
+            if sid in owned:
+                chosen_provs.append(owned[sid])
+        if not chosen_provs:
+            chosen_provs = fallback_provs[:max(1, count)]
+
+        lines = [
+            f"# Darkest Hour: Shattered Dawn (v5.3.0) — Native 1946.1.1 OOB for {tag}",
+            "division_template = {",
+            f'\tname = "{tpl_name}"',
+            "\tregiments = {",
+            "\t\tinfantry = { x = 0 y = 0 }",
+            "\t\tinfantry = { x = 0 y = 1 }",
+            "\t\tinfantry = { x = 0 y = 2 }",
+            "\t\tinfantry = { x = 1 y = 0 }",
+            "\t\tinfantry = { x = 1 y = 1 }",
+            "\t\tinfantry = { x = 1 y = 2 }",
+            "\t\tartillery_battalion = { x = 2 y = 0 }",
+            "\t}",
+            "\tsupport = {",
+            "\t\tengineer = { x = 0 y = 0 }",
+            "\t}",
+            "}",
+            "",
+            "units = {",
+        ]
+        for idx in range(count):
+            prov = chosen_provs[idx % len(chosen_provs)]
+            lines.extend([
+                "\tdivision = {",
+                f'\t\tname = "{idx + 1}. {unit_prefix}"',
+                f"\t\tlocation = {prov}",
+                f'\t\tdivision_template = "{tpl_name}"',
+                f"\t\tstart_experience_factor = {exp}",
+                f"\t\tstart_equipment_factor = {equip}",
+                "\t}",
+            ])
+        lines.append("}")
+        out_fp = MOD_UNITS_DIR / f"DHGE_1946_{tag}.txt"
+        out_fp.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+    print(f"  1946 frontline OOBs generated: {len(oob_specs)} files")
+
+
+def write_uncompressed_bgra_dds(img: Image.Image, out_path: Path) -> None:
+    """Write a 32-bit uncompressed BGRA8888 DDS matching DHGE_select_date_1933.dds."""
+    rgba = img.convert("RGBA")
+    w, h = rgba.size
+    pitch = w * 4
+    # Exact 128-byte uncompressed BGRA8888 DDS header
+    dw_flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x8
+    ddpf_flags = 0x41
+    header_parts = [
+        b"DDS ",
+        struct.pack("<7I", 124, dw_flags, h, w, pitch, 0, 0),
+        b"\x00" * 44,  # dwReserved1[11]
+        struct.pack("<2I4s5I", 32, ddpf_flags, b"\x00\x00\x00\x00", 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000),
+        struct.pack("<5I", 0x1000, 0, 0, 0, 0),
+    ]
+    hdr = b"".join(header_parts)
+    assert len(hdr) == 128
+    r, g, b, a = rgba.split()
+    bgra = Image.merge("RGBA", (b, g, r, a)).tobytes()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(hdr + bgra)
+
+
+def render_1946_bookmark_dds() -> None:
+    """Render a crisp 260x72 Cold War Yalta 1946 bookmark card matching DHGE_select_date_1933.dds."""
+    w, h = 260, 72
+    img = Image.new("RGBA", (w, h), (18, 22, 30, 255))
+    draw = ImageDraw.Draw(img)
+
+    # Split Cold War horizon gradient: Atlantic steel-blue (left) -> Iron Curtain crimson-slate (right)
+    for x in range(w):
+        t = x / (w - 1)
+        # Sharp subtle divide around x=130 (Iron Curtain)
+        for y in range(h):
+            vy = y / (h - 1)
+            if t < 0.5:
+                u = t * 2.0
+                r = int(16 + 18 * u + 8 * (1 - vy))
+                g = int(28 + 16 * u + 10 * (1 - vy))
+                b = int(52 + 12 * u + 16 * (1 - vy))
+            else:
+                u = (t - 0.5) * 2.0
+                r = int(42 + 46 * u + 14 * (1 - vy))
+                g = int(20 + 10 * (1 - u) + 6 * (1 - vy))
+                b = int(26 + 8 * (1 - u) + 6 * (1 - vy))
+            # Subtle vignette
+            edge = min(x / 18.0, (w - 1 - x) / 18.0, y / 10.0, (h - 1 - y) / 10.0, 1.0)
+            factor = 0.65 + 0.35 * edge
+            img.putpixel((x, y), (int(r * factor), int(g * factor), int(b * factor), 255))
+
+    # Subtle meridian / map grid lines
+    for gx in range(26, w, 26):
+        draw.line([(gx, 6), (gx, h - 6)], fill=(180, 190, 210, 28), width=1)
+    for gy in (24, 48):
+        draw.line([(6, gy), (w - 6, gy)], fill=(180, 190, 210, 24), width=1)
+
+    # Center Iron Curtain gold divider glow
+    draw.line([(130, 8), (130, h - 8)], fill=(214, 178, 96, 110), width=1)
+
+    # Double brass/steel frame matching DHGE_select_date_1933.dds edge tone
+    draw.rectangle([(0, 0), (w - 1, h - 1)], outline=(18, 20, 26, 255), width=2)
+    draw.rectangle([(2, 2), (w - 3, h - 3)], outline=(176, 148, 88, 210), width=1)
+    draw.rectangle([(4, 4), (w - 5, h - 5)], outline=(44, 50, 62, 180), width=1)
+
+    # Typography: "1946" + "YALTA COLD WAR"
+    font_big = None
+    font_sub = None
+    for cand in ("georgiab.ttf", "timesbd.ttf", "arialbd.ttf", "segoeuib.ttf"):
+        try:
+            font_big = ImageFont.truetype(cand, 30)
+            font_sub = ImageFont.truetype(cand, 12)
+            break
+        except OSError:
+            continue
+    if font_big is None:
+        font_big = ImageFont.load_default()
+        font_sub = ImageFont.load_default()
+
+    title = "1946"
+    subtitle = "YALTA COLD WAR"
+    tb = draw.textbbox((0, 0), title, font=font_big)
+    tw = tb[2] - tb[0]
+    tx = (w - tw) // 2
+    ty = 9
+    draw.text((tx + 2, ty + 2), title, font=font_big, fill=(8, 10, 14, 220))
+    draw.text((tx, ty), title, font=font_big, fill=(244, 228, 184, 255))
+
+    sb = draw.textbbox((0, 0), subtitle, font=font_sub)
+    sw = sb[2] - sb[0]
+    sx = (w - sw) // 2
+    sy = 46
+    draw.text((sx + 1, sy + 1), subtitle, font=font_sub, fill=(8, 10, 14, 220))
+    draw.text((sx, sy), subtitle, font=font_sub, fill=(214, 188, 132, 255))
+
+    # Flanking minimalist 5-point/compass diamond emblems
+    for cx in (32, w - 32):
+        cy = 36
+        draw.polygon([(cx, cy - 8), (cx + 6, cy), (cx, cy + 8), (cx - 6, cy)], outline=(214, 182, 108, 190), fill=(26, 32, 44, 180))
+        draw.rectangle([(cx - 1, cy - 1), (cx + 1, cy + 1)], fill=(244, 228, 184, 230))
+
+    write_uncompressed_bgra_dds(img, DDS_OUT_PATH)
+    print(f"  Rendered {DDS_OUT_PATH.relative_to(ROOT)} ({w}x{h}, {DDS_OUT_PATH.stat().st_size} B)")
+
+
+def main() -> None:
+    print("[build_1946_bookmark] Building native 1946.1.1 Yalta Cold War bookmark...")
+    _, owner46_provs = build_state_overrides()
+    update_country_histories()
+    generate_1946_oobs(owner46_provs)
+    render_1946_bookmark_dds()
+    print("[build_1946_bookmark] Done.")
+
+
+if __name__ == "__main__":
+    main()

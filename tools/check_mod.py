@@ -48,6 +48,21 @@ CONTROLLED_NW_STATE_WHITELIST = {
     "history/states/744-guanzhong.txt",
     "history/states/756-qinling.txt",
 }
+
+
+def _load_bookmark_1946_state_whitelist() -> set[str]:
+    fp = PROJECT_ROOT / "baseline" / "bookmark_1946_states.json"
+    if not fp.is_file():
+        return set()
+    try:
+        data = json.loads(fp.read_text(encoding="utf-8"))
+        return {str(k).lower() for k in data.get("states", {}).keys()}
+    except Exception:
+        return set()
+
+
+BOOKMARK_1946_STATE_WHITELIST = _load_bookmark_1946_state_whitelist()
+ALLOWED_STATE_WHITELIST = CONTROLLED_NW_STATE_WHITELIST | BOOKMARK_1946_STATE_WHITELIST
 V11_QUALITY_TREES = {
     "DHGE_gsu_focus.txt",
     "DHGE_man_focus.txt",
@@ -859,7 +874,7 @@ ALLOWED_COLLISION_PATHS = {
     "common/units/equipment/zzz_dhge_v480_tank_diy_eq.txt",
     "common/units/equipment/zzz_dhge_v480_plane_diy_eq.txt",
     "common/units/equipment/zzz_dhge_v490_postwar_eq.txt",
-} | ALLOWED_REPLACE_LOC_PATHS | CONTROLLED_NW_STATE_WHITELIST
+} | ALLOWED_REPLACE_LOC_PATHS | ALLOWED_STATE_WHITELIST
 
 
 def _load_v500_promoted_base_files() -> set[str]:
@@ -1542,10 +1557,10 @@ def check_mod(
     for fp in mod_files:
         rel = rel_posix(fp, mod_dir)
         rel_l = rel.lower()
-        if rel_l.startswith("history/states/") and fp.suffix.lower() == ".txt" and rel_l not in CONTROLLED_NW_STATE_WHITELIST:
+        if rel_l.startswith("history/states/") and fp.suffix.lower() == ".txt" and rel_l not in ALLOWED_STATE_WHITELIST:
             errors.append(
-                f"[state-whitelist] {rel} is outside the controlled 5-state Northwest whitelist "
-                f"({sorted(p.split('/')[-1] for p in CONTROLLED_NW_STATE_WHITELIST)})"
+                f"[state-whitelist] {rel} is outside the controlled Northwest + 1946 bookmark state manifest "
+                f"(nw={len(CONTROLLED_NW_STATE_WHITELIST)}, b1946={len(BOOKMARK_1946_STATE_WHITELIST)})"
             )
         if rel_l in dh_paths and rel_l not in ALLOWED_COLLISION_PATHS:
             errors.append(f"[collision] {rel} collides with Darkest Hour file")
@@ -6384,6 +6399,16 @@ def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> l
         "common/scripted_triggers/_factions_scripted_triggers.txt",
         "common/scripted_localisation/_factions_scripted_localisation.txt",
         "common/scripted_triggers/_subject_manager_scripted_triggers.txt",
+        "common/scripted_triggers/_parliament_scripted_triggers.txt",
+        "common/scripted_localisation/_parliament_scripted_localisation.txt",
+        "common/scripted_effects/_parliament_scripted_effects.txt",
+        "common/scripted_effects/_message_log_scripted_effects.txt",
+        "common/scripted_guis/_message_log_scripted_gui.txt",
+        "common/scripted_localisation/_message_log_scripted_localisation.txt",
+        "common/scripted_guis/_subject_manager_scripted_gui.txt",
+        "common/scripted_localisation/_subject_manager_scripted_localisation.txt",
+        "common/scripted_guis/_decision_category_scripted_gui.txt",
+        "common/scripted_effects/_how_to_play_window_scripted_effects.txt",
     }
     mt_re = re.compile(r"\bmeta_trigger\b")
     me_re = re.compile(r"\bmeta_effect\b")
@@ -6408,10 +6433,10 @@ def check_v500_gold_guards(mod_dir: Path, project_root: Path | None = None) -> l
                     me_total += 1
                     if is_zero_target:
                         errors.append(f"[meta-script-ratchet-guard] {rel}:{lno}: forbidden meta_effect in zero-meta file")
-    if mt_total > 70:
-        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v5.2.0 ratchet ceiling 70")
-    if me_total > 109:
-        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v5.2.0 ratchet ceiling 109")
+    if mt_total > 38:
+        errors.append(f"[meta-script-ratchet-guard] global meta_trigger count {mt_total} exceeded v5.3.0 ratchet ceiling 38")
+    if me_total > 75:
+        errors.append(f"[meta-script-ratchet-guard] global meta_effect count {me_total} exceeded v5.3.0 ratchet ceiling 75")
 
     # 6. [hardcoded-path-guard]
     eff_root = project_root if project_root is not None else PROJECT_ROOT

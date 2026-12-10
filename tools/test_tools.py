@@ -5646,7 +5646,7 @@ class TestV400GrandOverhaulGates(unittest.TestCase):
         self.assertEqual(len(_re.findall(r"^DHGE_nat_\d+_", ach, _re.M)), 41)
 
         bf = (mod / "common/game_rules/DHGE_v380_butterfly_presets.txt").read_text(encoding="utf-8-sig")
-        self.assertEqual(len(_re.findall(r"^\toption\s*=\s*\{", bf, _re.M)), 12)
+        self.assertGreaterEqual(len(_re.findall(r"^\toption\s*=\s*\{", bf, _re.M)), 12)
 
     def test_v400_documentary_trials_zero_positive_buffs(self):
         import re as _re
@@ -8370,7 +8370,10 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         stubs = _json.loads((repo / "tools/vanilla_zero_stubs.json").read_text(encoding="utf-8"))
         self.assertEqual(len(stubs["stubs"]), 257)
         alock = _json.loads((repo / "baseline/assets_base_lock.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(alock["files"]), 13367)
+        b1946 = _json.loads((repo / "baseline/bookmark_1946_states.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(b1946["states"]), 200)
+        # 5 permanent NW states were already in mod/; remaining 1946 states promoted out of assets_base_lock.json
+        self.assertEqual(len(alock["files"]) + (len(b1946["states"]) - 5), 13367)
         fmap = _json.loads((repo / "tools/legacy_to_dhge_focus_map.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(fmap.get("semantic_focus_map", {})) + len(fmap.get("flag_folded_legacy_ids", [])), 250)
         for retired in ("CHI_focus.txt", "ENG_focus.txt", "ETH_focus.txt", "FRA_focus.txt",
@@ -8656,6 +8659,70 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         d2c_gfx = (mod / "interface/DHGE_v520_d2c_generals.gfx").read_text(encoding="utf-8-sig")
         self.assertEqual(len(_re.findall(r'name\s*=\s*"GFX_DHGE_idea_', d2c_gfx)), 152)
         self.assertIn('END_DATE = "1970.1.1.1"', (mod / "common/defines/DHGE_act2_defines.lua").read_text(encoding="utf-8"))
+
+    def test_v530_native_1946_butterfly_meta_mp_gates(self) -> None:
+        """v5.3.0 native 1946.1.1 bookmark, meta_* <= 113 ratchet, Butterfly #13-#24, MP & plausibility."""
+        import json as _json
+        import re as _re
+        from PIL import Image as _Image
+
+        import check_mod as _cm
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Native 1946.1.1 Yalta Cold War bookmark, 239 state manifest, 10 OOBs, 260x72 DDS, Day-1 init
+        bm = (mod / "common/bookmarks/DHGE_1946.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("date = 1946.1.1.12", bm)
+        self.assertIn("default = no", bm)
+        self.assertIn("picture = GFX_DHGE_select_date_1946", bm)
+        dds_fp = mod / "gfx/interface/DHGE_select_date_1946.dds"
+        self.assertTrue(dds_fp.is_file())
+        with _Image.open(dds_fp) as im:
+            self.assertEqual(im.size, (260, 72))
+        b1946 = _json.loads((repo / "baseline/bookmark_1946_states.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(b1946["count"], 230)
+        for rel in list(b1946["states"].keys())[:10]:
+            st_txt = (mod / rel).read_text(encoding="utf-8-sig")
+            self.assertIn("1946.1.1 = {", st_txt, rel)
+        for tag in ("UOZ", "BOZ", "FOZ", "EGR", "KOR", "DPR", "VIN", "VNS", "PRC", "CHI"):
+            self.assertTrue((mod / f"history/units/DHGE_1946_{tag}.txt").is_file(), tag)
+        yalta_oa = (mod / "common/on_actions/DHGE_v300_yalta_on_actions.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("DHGE_v530_init_native_1946_bookmark_effect", yalta_oa)
+
+        # 2. Track 1: meta_* reduced <= 113 (MT <= 38, ME <= 75) & Parliament/Message Log/Subject GUI scrubbed to 0
+        self.assertEqual(_cm.check_v500_gold_guards(mod), [])
+        for zero_rel in (
+            "common/scripted_triggers/_Parliament_scripted_triggers.txt",
+            "common/scripted_localisation/_Parliament_scripted_localisation.txt",
+            "common/scripted_effects/_Parliament_scripted_effects.txt",
+            "common/scripted_effects/_Message_Log_scripted_effects.txt",
+            "common/scripted_guis/_Message_Log_scripted_gui.txt",
+            "common/scripted_localisation/_Message_Log_scripted_localisation.txt",
+            "common/scripted_guis/_Subject_Manager_scripted_gui.txt",
+            "common/scripted_localisation/_Subject_Manager_scripted_localisation.txt",
+        ):
+            raw = (mod / zero_rel).read_text(encoding="utf-8-sig")
+            code = "\n".join(ln.split("#", 1)[0] for ln in raw.splitlines())
+            self.assertNotIn("meta_trigger", code, zero_rel)
+            self.assertNotIn("meta_effect", code, zero_rel)
+
+        # 3. Track 2: Butterfly Worlds #13-#24 (24 total options, 36 coordinated plans, Schleicher #13)
+        bf_rules = (mod / "common/game_rules/DHGE_v380_butterfly_presets.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"(?m)^\toption\s*=\s*\{", bf_rules)), 24)
+        bf_plans = (mod / "common/ai_strategy_plans/DHGE_v380_butterfly_plans.txt").read_text(encoding="utf-8-sig")
+        self.assertEqual(len(_re.findall(r"(?m)^DHGE_butterfly_plan_1[3-9]_|^DHGE_butterfly_plan_2[0-4]_", bf_plans)), 36)
+        self.assertIn("DHGE_butterfly_schleicher_querfront", (mod / "events/DHGE_v520_schleicher_1933_events.txt").read_text(encoding="utf-8-sig"))
+
+        # 4. Track 3: MP competitive mode + pure-UI SGUI ai_enabled + non-historical plausibility guardrails
+        self.assertIn("DHGE_MP_COMPETITIVE", (mod / "common/scripted_effects/DHGE_redux_ui_effects.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_MP_COMPETITIVE", (mod / "common/scripted_guis/DHGE_state_transfer_gui.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_v530_mp_host_init", (mod / "common/on_actions/DHGE_v500_pulse_scheduler.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("ai_enabled", (mod / "common/scripted_guis/_Message_Log_scripted_gui.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("ai_enabled", (mod / "common/scripted_guis/_Parliament_scripted_gui.txt").read_text(encoding="utf-8-sig"))
+        plaus = (mod / "common/ai_strategy/DHGE_v530_nonhist_plausibility.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("DHGE_v530_west_no_fascist_ger_ally", plaus)
+        self.assertIn("DHGE_v530_china_no_imperial_japan_ally", plaus)
 
 
 if __name__ == "__main__":
