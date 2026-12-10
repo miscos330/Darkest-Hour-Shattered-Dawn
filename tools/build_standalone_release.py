@@ -45,7 +45,7 @@ OUT_MOD = OUT_ROOT / "ShatteredDawn"
 OUT_DOTMOD = OUT_ROOT / "dhge_standalone.mod"
 BUILD_MANIFEST = OUT_ROOT / ".dhge_build_manifest.json"
 
-VERSION = "5.1.1"
+VERSION = "5.1.2"
 MOD_NAME = "Darkest Hour: Shattered Dawn"
 SUPPORTED_VERSION = "1.20.*"
 
