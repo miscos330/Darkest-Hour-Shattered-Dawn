@@ -751,6 +751,7 @@ DHGE_v300_setup_china_1946_effect = {
 	}
 	PRC = {
 		if = { limit = { owns_state = 622 } set_capital = { state = 622 } }
+		set_cosmetic_tag = PRC_CPC
 		set_politics = { ruling_party = communist elections_allowed = no }
 		set_popularities = { communist = 80 socialist = 12 democratic = 5 authoritarian = 2 fascist = 1 }
 		add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 12000 producer = SOV }
@@ -810,6 +811,7 @@ DHGE_v300_consolidate_prc_1949_effect = {
 		PRC = {
 			if = { limit = { owns_state = 608 } set_capital = { state = 608 } }
 			if = { limit = { has_war_with = CHI } white_peace = CHI }
+			set_cosmetic_tag = DHGE_PRC_PEOPLES_REP
 			set_politics = { ruling_party = communist elections_allowed = no }
 			add_stability = 0.08
 			add_political_power = 100
@@ -980,12 +982,18 @@ DHGE_v300_jumpstart_yalta_1946_effect = {
 		DHGE_v300_init_econ_sphere_vars_effect = yes
 		DHGE_v290_sync_game_rules_effect = yes
 
-		# Clear any active 1933 wars cleanly before carving 1946 borders
+		# Clear any active 1933 wars cleanly before carving 1946 borders (re-check live war status to avoid redundant white_peace calls)
 		every_country = {
 			limit = { exists = yes has_war = yes }
-			every_enemy_country = {
-				limit = { exists = yes }
-				white_peace = PREV
+			if = {
+				limit = { has_war = yes }
+				every_enemy_country = {
+					limit = { exists = yes has_war_with = PREV }
+					if = {
+						limit = { has_war_with = PREV }
+						white_peace = PREV
+					}
+				}
 			}
 		}
 

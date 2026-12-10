@@ -161,6 +161,9 @@ is built upon the 1933 grand-strategy foundation created by the following commun
 
 3. **Darkest Hour: Shattered Dawn Expansion Layer (`DHGE_*`, v{version})**
    - Adds `{stats['focus_trees']:,}` national and regional focus trees (`{stats['focuses']:,}` custom focuses), `{stats['custom_tags']:,}` static expansion TAGs (including 1933 lobby-selectable Lanzhou/Gansu `GSU` and Northwest Army `NWB`), `{stats['events']:,}` narrative & chained events, `{stats['decisions']:,}` decisions, `{stats['bops']:,}` Balance of Power systems, `{stats['dynamic_modifiers']:,}` Dynamic Modifiers (including the event-driven Global DMZ Breach, Concession & Restoration Engine with 0 `on_daily` hooks), `{stats['scripted_guis']:,}` interactive Scripted GUIs, `{stats['idea_icons']:,}` painterly WW2 national spirit icons, `{stats['loc_en']:,}` / `{stats['loc_cn']:,}` aligned EN/CN localization keys, a 5-way player automation suite, bespoke 1930s Art Deco frontend/scenario UI, and full HOI4 `{SUPPORTED_VERSION}` compatibility.
+
+4. **Design & Thematic Inspiration (Original Re-Implementation Only)**
+   - **The New Order: Last Days of Europe**: Cold War thematic inspiration for postwar proxy theaters, superpower scoring, and alternate-history postwar scenarios (**design and thematic inspiration only — zero files, scripts, localization, or art assets copied**; all mechanics and assets in `DHGE_*` are authored from scratch).
 """
 
 
