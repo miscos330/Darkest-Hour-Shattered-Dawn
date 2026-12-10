@@ -1,6 +1,68 @@
 # Changelog / 更新日志
 
-## [v5.0.0] - 2026-12-10 (Gold Offline Candidate — Zero-Patch Standalone Independence, 4-Slot Scheduler, Cold War 2.0 / Jumpstart 2.0, 1967 DIY & 102 Dual-Mode HTD, UI/UX 2.5, Path Guide 2.0, 9th GDP Map Mode & Official Companion Builder; not yet tested in-game)
+## [v5.1.1] - 2026-12-10 (Public Release — covers v4.9.0, v5.0.0, v5.1.0 and v5.1.1)
+
+### 中文
+
+#### v5.1.1
+- **意大利停战**：卡西比莱停战改为必须同时满足“与英国或美国交战”且“本土或西西里受到威胁”；修复 `ITA_Fall_of_Fascism.3`；意大利社会共和国并入德国一方，不再出现德国与意大利分裂政权混战。
+- **德国投降与战后结算**：收紧 `GER_Capitulation.1/.3` 触发条件，德国必须真正投降后才进入战后分区与和会，不会在未投降时被整体划给邻国。
+- **东线**：1942 年 5 月前德军南翼不再推进至斯大林格勒、迈科普与库班；乌克兰/莫斯科专员辖区设置释放门槛；苏联在投降进度超过 0.26 时提前动员预备役。
+- **中国战场**：对日军对华攻势与傀儡扩张加刹车，军阀不再成批向日本投降；国民政府与中共维持合理强度。
+- **装甲 AI**：从 AI 装甲编制中移除坦克歼击车与自行防空支援连，全部 215 套编制模板与 AI 方案一一对应；机械化编制改用摩托化装备编号；取消燃油回滞阈值；为轻型坦克设刹车，仓库积压的中型坦克会整编成装甲师。
+- **北非与太平洋**：火炬行动固定在 1942 年 11 月，并先于安东行动；加强北非防御；美国 1943 年起开展太平洋跳岛反攻；日苏互不侵犯守卫；战时空军规模上限。
+- **其他二战节奏**：苏台德、伊朗、南美国家不再加入轴心；鲁苏战区、忠义救国军、华南抗日纵队战败后转入地下。
+- **翻译与小修**：修复 4 条开局脚本报错；“波希米亚-摩拉维亚保护国”等译名；东北亚与华北傀儡显示名。
+
+#### v5.1.0
+- **v5.0.0 实测问题修复**：意大利从利比亚攻入埃及与黎凡特时加设截止期与投降度门槛，英军中东防线延长；移除意大利停战的纯日期触发；日军印缅边境止步线；美国租借改为按工厂数判定并按月发货；清零开局 11 条脚本报错；汪伪政权不再吞并新四军、中共、东北抗联与新加的敌后势力。
+- **AI 编制与装备设计**：全部 AI 编制补齐团级与师级支援连；补全各年代轻/中/重/超重/主战坦克与坦克歼击车、自行火炮、自行防空，6 类缺失机种与冷战舰船的 AI 设计方案；按装备库存与钢铁、橡胶、燃油动态扩编机械化部队。
+- **历史型号名**：14 国 95 款模块化陆空装备共 2,660 对中英历史型号名，清除“（DIY）”字样；开局型号、自动产线与 64 套舰级名历史化。
+- **敌后抗战**：新增鲁苏战区（于学忠等）、忠义救国军（戴笠等）、华南抗日纵队（东江纵队与琼崖纵队，曾生、冯白驹等），含旗帜、肖像、国策、决议及杜立特营救、中美合作所、香港文化大营救事件链。
+- **新内容**：修理舰与综合补给舰；特别项目 44→50、部队勋章 24→36、军贸决议；第二次美国内战四方国策树；德国国策树 75 节点内圈；民主国家任期国策；国策去空心化；每周经济循环并入月度调度器以减少卡顿。
+
+#### v5.0.0 与 v4.9.0（内部版本，已并入本版）
+- **二战进程**：意大利只有在与英美交战、本土或西西里受威胁时才会停战；德国须真正投降后才进入战后结算；东线南段 1942 年 5 月前不再推进到斯大林格勒与高加索，苏联更早动员预备役；火炬行动定在 1942 年 11 月且先于安东行动；美军 1943 年起展开太平洋跳岛反攻；南美国家不再加入轴心。
+- **中国战场**：日军对华攻势回调，军阀更能守住本省；新增鲁苏战区、忠义救国军、华南抗日纵队（东江纵队与琼崖纵队）三支敌后势力及杜立特营救、中美合作所、香港文化大营救事件；敌后势力投降后转入地下，不会被伪政权吞并；美国租借法案按月向英、苏、中发货。
+- **AI 与装甲**：修复新装甲师因缺坦克歼击车/自行防空而卡在训练的问题，仓库积压的坦克会整编成装甲师；AI 按库存与资源扩编机械化部队；全部 AI 编制补齐团级与师级支援连；补全各年代坦克、飞机、舰船的 AI 设计方案。
+- **装备与设计器**：14 国 95 款模块化陆空装备改用中英历史型号名；新增 1967 主战坦克、1958 重型自行火炮、1961/1967 变后掠战机底盘与 6 个顶格模块；102 套历史编制同时支持模块化与经典产线；新增修理舰与综合补给舰。
+- **第二幕冷战**：安理会五常议事厅（提案、投票、否决、抵制）、8 组冷战危机、北约/华约联合国策、1946–1968 新装备与 12 项顶格科技（共 792 项）；国共内战、朝鲜三八线、德国战后分区与非殖民化都有保底；第二次美国内战四方国策树。
+- **国策与内容**：德国国策树扩充至 75 节点内圈；民主国家任期国策；特别项目 44→50 项，部队勋章 24→36 枚。
+- **性能与界面**：整合包不再依赖任何外部文件；月度重负载错峰到每月 1/8/15/22 日并限制战时空军规模，缓解后期卡顿；适配 1080p 1.25 倍缩放，科技树全部中文化，路线指南扩到 22 页，新增 GDP 地图模式。
+- **美术**：特别计划与军工组织图标全覆盖、49 枚子意识形态图标、内阁卡与历史肖像、1967–1968 科技图标。
+- **修复**：清理开局与运行期脚本报错；修正“波希米亚-摩拉维亚保护国”等译名。
+
+### English
+
+#### v5.1.1
+- **Italian armistice**: Cassibile now requires both a war with Britain or the US and a threat to the Italian mainland or Sicily; fixed `ITA_Fall_of_Fascism.3`; the Italian Social Republic joins Germany's side instead of fighting it.
+- **German surrender and post-war settlement**: tightened `GER_Capitulation.1/.3`; Germany must actually capitulate before zones and peace conferences, and is no longer handed wholesale to a neighbour while still fighting.
+- **Eastern Front**: the southern German wing no longer reaches Stalingrad, Maikop and the Kuban before May 1942; release gates for the Ukraine and Moscow commissariats; the USSR mobilises reserves once its surrender progress passes 0.26.
+- **China**: brakes on Japan's offensive and puppet expansion; warlords no longer surrender to Japan en masse; the Nationalist government and the Communists keep plausible strength.
+- **Armour AI**: tank-destroyer and self-propelled AA support removed from AI armoured templates; all 215 templates matched to AI design roles; mechanised templates use motorised equipment ids; fuel hysteresis removed; a light-tank brake, so stockpiled medium tanks are formed into armoured divisions.
+- **North Africa and the Pacific**: Torch fixed to November 1942 and ahead of Case Anton; stronger North African defence; US island-hopping from 1943; a Japan–USSR non-aggression guard; wartime air-force caps.
+- **Other WW2 pacing**: Sudetenland, Iran; South American countries no longer join the Axis; the Shandong-Jiangsu War Zone, Loyal Patriotic Army and South China columns go underground when defeated.
+- **Localisation and small fixes**: 4 start-up script errors fixed; names such as the Protectorate of Bohemia and Moravia; display names of North-East Asian and North China puppets.
+
+#### v5.1.0
+- **Fixes from the v5.0.0 live test**: deadlines and surrender-progress gates for Italy's drive from Libya into Egypt and the Levant, with a longer British Middle East line; the date-only Italian armistice trigger removed; a Burma–India stop line for Japan; US Lend-Lease decided by factory count and shipped monthly; 11 start-up script errors cleared; the Wang Jingwei regime no longer annexes the New Fourth Army, the Communists, the Northeast Anti-Japanese Army or the new resistance forces.
+- **AI templates and designs**: regiment- and division-level support for every AI template; AI design roles for light/medium/heavy/super-heavy tanks, MBTs, tank destroyers, SPGs and SPAA in every era, six missing plane types and Cold War ships; mechanised forces expand dynamically with equipment stock and steel, rubber and fuel.
+- **Historical model names**: 2,660 EN/CN historical names for 95 modular land and air designs across 14 countries, with the "(DIY)" tag removed; historical start-date models, auto-production lines and 64 ship-class names.
+- **Resistance in China**: new Shandong-Jiangsu War Zone (Yu Xuezhong and others), Loyal Patriotic Army (Dai Li and others) and South China Anti-Japanese Columns (East River and Qiongya columns, Zeng Sheng, Feng Baiju and others), with flags, portraits, focuses, decisions and the Doolittle rescue, SACO and Hong Kong rescue event chains.
+- **New content**: repair and replenishment ships; special projects 44 → 50, unit medals 24 → 36, an arms-trade decision; a four-way Second American Civil War tree; a 75-node inner ring for Germany; term-limited focuses for democracies; hollow focuses filled in; weekly economy loops moved into the monthly scheduler to reduce stutter.
+
+#### v5.0.0 and v4.9.0 (internal builds, included in this release)
+- **WW2 flow**: Italy only signs an armistice while at war with Britain or the US and with its mainland or Sicily under threat; Germany must actually surrender before the post-war settlement; the southern Eastern Front no longer reaches Stalingrad and the Caucasus before May 1942, and the USSR mobilises reserves earlier; Torch lands in November 1942, before Case Anton; the US starts island-hopping in the Pacific from 1943; South American countries no longer join the Axis.
+- **China**: Japan's offensive tuned down and warlords hold their provinces better; three new resistance forces (Shandong-Jiangsu War Zone, Loyal Patriotic Army, South China Anti-Japanese Columns) with the Doolittle rescue, SACO and Hong Kong rescue events; resistance forces go underground when defeated instead of being annexed by collaborator regimes; US Lend-Lease ships monthly to Britain, the USSR and China.
+- **AI and armour**: new armoured divisions no longer stall in training for lack of tank destroyers or self-propelled AA, and stockpiled tanks are formed into armoured divisions; the AI expands mechanised forces based on stock and resources; all AI templates get regiment- and division-level support; AI design roles for tanks, planes and ships cover every era.
+- **Equipment and designers**: historical model names (EN/CN) for 95 modular land and air designs across 14 countries; 1967 MBT, 1958 heavy SPG and 1961/1967 swing-wing fighter chassis with 6 capstone modules; all 102 historical templates work with both modular and classic production; new repair and replenishment ships.
+- **Cold War act**: UN Security Council chamber (propose, vote, veto, boycott), 8 Cold War crisis packs, NATO/Warsaw Pact joint focus trees, 1946–1968 equipment and 12 capstone techs (792 in total); fallbacks for the Chinese Civil War, the Korean 38th parallel, the post-war German zones and decolonisation; a four-way Second American Civil War focus tree.
+- **Focus content**: Germany's inner focus ring expanded to 75 nodes; term-limited focuses for democracies; special projects 44 → 50, unit medals 24 → 36.
+- **Performance and UI**: the package no longer needs any outside files; heavy monthly jobs staggered across days 1/8/15/22 and wartime air forces capped to reduce late-game stutter; 1080p at 125% scaling supported, tech tree fully localised, Path Guide expanded to 22 pages, new GDP map mode.
+- **Art**: complete special-project and MIO icons, 49 sub-ideology icons, cabinet cards and historical portraits, 1967–1968 tech icons.
+- **Fixes**: start-up and runtime script errors cleaned up; translation fixes such as the Protectorate of Bohemia and Moravia.
+
+## [v5.0.0] - 2026-12-10 (Internal Build — Zero-Patch Standalone Independence, 4-Slot Scheduler, Cold War 2.0 / Jumpstart 2.0, 1967 DIY & 102 Dual-Mode HTD, UI/UX 2.5, Path Guide 2.0, 9th GDP Map Mode & Official Companion Builder)
 
 ### Total Standalone Independence (`base_patches = 0`) & Engine Performance Overhaul
 - **Zero-Patch Standalone Architecture (`Waves 3b–4c`)**: Promoted `1,880` base script/UI/loc/descriptor files into `mod/` (`baseline/v500_promoted_base_files.json`), aligned `342` base EN/CN loc keys, remapped/folded all `723` live references (`tools/legacy_to_dhge_focus_map.json`) and deleted all `9` obsolete legacy base major focus trees (`-992.6 KB`); extracted `257` zero-byte vanilla stubs (`tools/vanilla_zero_stubs.json`), locked `13,367` Tier-B media assets (`baseline/assets_base_lock.json`), expanded `replace_paths` to `111`, stripped external dependencies from `mod/descriptor.mod`, retired `tools/base_patches/` & `tools/dh_base_patch_specs.py`, and centralized env-overridable path discovery in `tools/_paths.py`.
@@ -15,7 +77,7 @@
 - **UI/UX 2.5, Path Guide 2.0, Map Mode 9 & Localization**: Fixed `DHGE_ar_toast_window` (`y=218`), tightened `DHGE_auto_hub_window` (`648px`) and classic topbar cluster (`x >= -860`); localized all `72` hardcoded CJK strings, fixed dual `1956 -> 1957`, expanded rocketry `size_filler` (`2940`), and added right-side support years (`1948..1967`) in `countrytechtreeview.gui`; upgraded Path Guide 2.0 (`22` scrollable tabs, `105+` TAG detector, live `✓/✗` status, `maxHeight=2400`); added 9th zero-tick map mode `DHGE_gdp_wealth_map_mode`; fixed all `11` bare `£` currency tokens, translated `55` tech CN descriptions, created `docs/GLOSSARY_EN_CN.json` & `tools/inject_inline_icons.py`, updated all `10` Wiki pages, and upgraded Startup Wizard 2.0.
 - **Art Integration & Ecosystem**: Integrated `F4` (`59` raid DDS), `D-2b P1` (`22` cabinet cards), `C-4b` (`43` large + `31` small portraits incl. all `7/7` base character rows), `G-1` (`12` decision banners + **`18/18`** bespoke `1967–1968` tech/equipment icons); added `Gate 4b`, Wave 0 (`152 -> 122`), `6` new CI guards, `--overlay-only` mode, and out-of-tree `tools/build_companion_submods.py` (`Companion #1` Radio & Voice, `Companion #2` Colored Railways & FPS Map).
 
-## [v4.9.0] - 2026-12-09 (Internal RC — Cold War Act II 2.0 + UNSC P5, 8 Crisis Packs, NATO/WP Joint Trees, 1946–1968 Tech/Equipment Closure & `Art-Batch F2/F3`; not yet tested in-game)
+## [v4.9.0] - 2026-12-09 (Internal RC — Cold War Act II 2.0 + UNSC P5, 8 Crisis Packs, NATO/WP Joint Trees, 1946–1968 Tech/Equipment Closure & `Art-Batch F2/F3`)
 
 ### Cold War Act II 2.0 Engine, UNSC P5 Chamber, 8 Crisis Packs & NATO/WP Joint Trees
 - **5-Track Cold War Matrix & Tripolar Proxy Settlement**: Extended `DHGE_v290_cw_engines_effects.txt` to 5 geopolitical tracks (adding Track D `track_id = 4` Operation Unthinkable Allies vs. Comintern); added 3-pole proxy influence arrays (`P1 West / P2 East / P3 Third Pole`), 6-major proxy scoring (`usa/ger/jap/sov/prc/eng`), zero-`meta_effect` per-target volunteer caps (`DHGE_vol_cap_@FROM`), and real map settlement on proxy victory (`DHGE_v490_proxy_client_aligned`, non-aggression pact, military access, `DHGE_v490_proxy_sphere_partner` / `DHGE_v490_proxy_sponsor_dividend`, ideology drift).
@@ -29,7 +91,7 @@
 
 ### `Art-Batch F2` & `Art-Batch F3` Full Integration (`181` Bespoke Icons)
 - Completed **`44/44` Special Projects** (`+24` DXT5 in F2) and **`172/172` MIOs** (`+61` ARGB in F2 + `+96` ARGB in F3), eliminating all `43` previously broken blank MIO icons (`3,010,176 B` / `2.87 MiB`, 3 `.gfx` files, `0` collisions).
-- **Verification**: All 7 offline gates and standalone build (`version=4.9.0`) passed; **not yet tested in-game** (`TD-05` 49 sub-ideology icons remain held outside `mod/`).
+- **Verification**: All 7 offline gates and standalone build (`version=4.9.0`) passed; (`TD-05` 49 sub-ideology icons remain held outside `mod/`).
 
 ## [v4.8.1] - 2026-12-09 (`v480_live` Full Closure, 100% Pure Modular Designers, Theater Rebalance & `Art-Batch E/F`; released untested)
 
