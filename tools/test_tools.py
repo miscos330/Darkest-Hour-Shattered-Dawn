@@ -8868,7 +8868,9 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertIn(f"DHGE_PSS_TAB_{n}", v250_loc)
         se_eff = (mod / "common/scripted_effects/DHGE_v300_superevents_effects.txt").read_text(encoding="utf-8-sig")
         self.assertIn("check_variable = { DHGE_se_gallery_idx = 144 }", se_eff)
-        self.assertIn("DHGE_V220_TBR_TOGGLE_BTN_WRAP", (mod / "interface/DHGE_topbar_resources.gui").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_tbr_toggle_hide_btn", (mod / "interface/DHGE_topbar_resources.gui").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_tbr_toggle_show_btn", (mod / "interface/DHGE_topbar_resources.gui").read_text(encoding="utf-8-sig"))
+        self.assertNotIn("DHGE_V220_TBR_TOGGLE_BTN_WRAP", (mod / "interface/DHGE_topbar_resources.gui").read_text(encoding="utf-8-sig"))
         self.assertIn('parent_window_name = "DHGE_autohub_ext_window"', (mod / "common/scripted_guis/DHGE_v470_autohub_ext_gui.txt").read_text(encoding="utf-8-sig"))
         self.assertNotIn("DHGE_ahext_tab7_body_visible", (mod / "common/scripted_guis/DHGE_v470_autohub_ext_gui.txt").read_text(encoding="utf-8-sig"))
         self.assertNotIn("DHGE_alm_ind_panel_visible", (mod / "common/scripted_guis/DHGE_almanac_gui.txt").read_text(encoding="utf-8-sig"))
@@ -8887,6 +8889,153 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("start_equipment_factor = 1.0", (mod / "common/decisions/SOV_decisions.txt").read_text(encoding="utf-8-sig"))
         self.assertIn("DHGE_ger_schleicher_1933_survived", (mod / "events/GER_events.txt").read_text(encoding="utf-8-sig"))
         self.assertIn("[switch]$EnablePerfAccel", (repo / "tests/harness/hoi4_session.ps1").read_text(encoding="utf-8-sig"))
+
+    def test_v600_retest_round2_p0_p1_p2_fixes(self):
+        """Regression gate for all v6.0.0 retest round-2 (evidence_v600_retest) P0/P1/P2 fixes."""
+        import re as _re
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # P0-1: 1946 USA/CHI/POL naval OOBs, air wings, and complete 1933-1945 land/air/naval technologies
+        usa_h = (mod / "history/countries/USA - USA.txt").read_text(encoding="utf-8-sig")
+        usa_1946 = usa_h.split("1946.1.1 = {", 1)[1]
+        self.assertIn('set_naval_oob = "DHGE_1946_USA_navy"', usa_1946)
+        usa_nav = (mod / "history/units/DHGE_1946_USA_navy.txt").read_text(encoding="utf-8-sig")
+        self.assertGreaterEqual(len(_re.findall(r"\bship\s*=", usa_nav)), 150)
+        usa_oob = (mod / "history/units/DHGE_1946_USA.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("air_wings = {", usa_oob)
+        for req_tech in (
+            "Fighter_1936", "Fighter_1940", "Fighter_1943", "Fighter_1945",
+            "Naval_Bomber_1936", "Naval_Bomber_1940", "Naval_Bomber_1943", "Naval_Bomber_1945",
+            "Tactical_Bomber_1936", "Tactical_Bomber_1945", "Strategic_Bomber_1936", "Strategic_Bomber_1945",
+            "Anti_Aircraft_Gun_1945", "Light_Tank_1943", "CV_1945", "DD_1945",
+        ):
+            self.assertIn(f"{req_tech} = 1", usa_1946, f"Missing {req_tech} in USA 1946 block")
+        self.assertIn('set_naval_oob = "DHGE_1946_CHI_navy"', (mod / "history/countries/CHI - China.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn('set_naval_oob = "DHGE_1946_POL_navy"', (mod / "history/countries/POL - Poland.txt").read_text(encoding="utf-8-sig"))
+
+        # P0-2: Canonical DHGE_act1_live trigger + Day-1 Tuva 1946 Soviet annexation + Tangier/Tuva decision guards
+        gate_t = (mod / "common/scripted_triggers/DHGE_act1_gate_triggers.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("DHGE_act1_live = {", gate_t)
+        self.assertIn("has_global_flag = DHGE_act2_1933_events_suppressed", gate_t)
+        self.assertIn("has_start_date > 1945.12.31", gate_t)
+        yalta_chk = (mod / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("annex_country = { target = TAN transfer_troops = no }", yalta_chk)
+        self.assertIn("United_Nations_Add_Member_UNSC = yes", yalta_chk)
+        self.assertIn("DHGE_act1_live = yes", (mod / "common/decisions/DHGE_spa_v13_decisions.txt").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_act1_live = yes", (mod / "common/decisions/DHGE_v330_decisions.txt").read_text(encoding="utf-8-sig"))
+
+        # P1-1: Trade Panel dual static buttons (zero [This.*] scope expressions)
+        tbr_gui = (mod / "interface/DHGE_topbar_resources.gui").read_text(encoding="utf-8-sig")
+        tbr_sgui = (mod / "common/scripted_guis/DHGE_topbar_resources_gui.txt").read_text(encoding="utf-8-sig")
+        self.assertIn('buttonText = "DHGE_V220_TBR_TOGGLE_HIDE"', tbr_gui)
+        self.assertIn('buttonText = "DHGE_V220_TBR_TOGGLE_SHOW"', tbr_gui)
+        self.assertIn("DHGE_tbr_toggle_hide_btn_visible", tbr_sgui)
+        self.assertIn("DHGE_tbr_toggle_show_btn_visible", tbr_sgui)
+
+        # P2-1: UNSC P5 Yalta seats (USA, SOV, ENG, FRA, CHI — NOT ITA)
+        yalta = (mod / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("clear_array = global.un_unsc_council", yalta)
+        cw_eng = (mod / "common/scripted_effects/DHGE_v290_cw_engines_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("array = global.un_unsc_council", cw_eng)
+
+        # P2-2: Almanac Era Timeline 1..144 (zero stale 80)
+        alm_eff = (mod / "common/scripted_effects/DHGE_v260_almanac_effects.txt").read_text(encoding="utf-8-sig")
+        alm_loc = (mod / "common/scripted_localisation/DHGE_v260_almanac_loc.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("DHGE_se_144_fired", alm_eff)
+        self.assertIn("DHGE_SE_144_TITLE", alm_loc)
+        alm_zh = (mod / "localisation/simp_chinese/DHGE_v260_ui_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        self.assertNotIn("全部80", alm_zh)
+        self.assertNotIn("/ §Y80§!", alm_zh)
+        self.assertIn("显示：全部144", alm_zh)
+        self.assertIn("/ §Y144§!", alm_zh)
+
+        # P2-3: Space Race 12-stage (zero stale /9 or 9阶)
+        for lp in (
+            mod / "localisation/simp_chinese/DHGE_v290_cw_l_simp_chinese.yml",
+            mod / "localisation/english/DHGE_v290_cw_l_english.yml",
+        ):
+            lt = lp.read_text(encoding="utf-8-sig")
+            self.assertNotIn("/9§!", lt, lp.name)
+            self.assertNotIn("9阶太空竞赛", lt, lp.name)
+            self.assertNotIn("9-Milestone Space Race", lt, lp.name)
+
+        # P2-4: Dashboard 1946 SPA/POL/MAN Cold War branches placed before 1933 path flags
+        rloc = (mod / "common/scripted_localisation/DHGE_redux_ui_loc.txt").read_text(encoding="utf-8-sig")
+        for tag in ("SPA", "POL", "MAN"):
+            blk = rloc.split(f"name = DHGE_GetMajorPath_{tag}", 1)[1].split("\n}", 1)[0]
+            self.assertIn(f"DHGE_MP_{tag}_CW", blk)
+            self.assertLess(blk.find(f"DHGE_MP_{tag}_CW"), blk.find(f"DHGE_MP_{tag}_BASE"))
+
+        # P2-6: Agency upgrade popup Z-order (paper_background after title_diplo_background_window)
+        pw = (mod / "interface/popupwindow.gui").read_text(encoding="utf-8-sig")
+        rf = pw.split('name = "research_finished_popup_window"', 1)[1].split('name = "message_popup_window"', 1)[0]
+        self.assertGreater(rf.find('name = "paper_background"'), rf.find('name = "title_diplo_background_window"'))
+
+        # P2-7: Gen-4 1976/1978 year labels & generic tech Chinese fallback localization
+        ttg = (mod / "interface/countrytechtreeview.gui").read_text(encoding="utf-8-sig")
+        for yr_lbl in ("infantry_year_v600_1976", "armour_year_v600_1978", "airlight_year_v600_1978", "airheavy_year_v600_1976", "naval_s_year_v600_1978"):
+            self.assertIn(yr_lbl, ttg)
+        fb_zh = (mod / "localisation/simp_chinese/DHGE_tech_generic_fallback_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        for tk in ("Fighter_1936", "Naval_Bomber_1936", "Tactical_Bomber_1936", "Light_Tank_1950", "Main_Battle_Tank_1952"):
+            self.assertIn(f" {tk}:0 ", fb_zh)
+
+    def test_act1_date_on_actions_and_mtth_events_guarded(self):
+        """Permanent gate: every Act I (1930-1945) date-triggered on_action hook & MTTH event must have a 1946 guard."""
+        import re as _re
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        UNIVERSAL_OR_ACT2_OA_ALLOWLIST = {
+            "DH_AI_Templates_on_actions.txt",
+            "DH_on_monthly.txt",
+            "DH_on_startup.txt",
+            "DHGE_v300_superevents_on_actions.txt",
+            "DHGE_v380_superevents_on_actions.txt",
+            "DHGE_v400_archives_on_actions.txt",
+            "DHGE_v510_warfare3_on_actions.txt",
+            "DHGE_war_balance_on_actions.txt",
+        }
+        unguarded_oa = []
+        for p in sorted((mod / "common/on_actions").glob("*.txt")):
+            if p.name in UNIVERSAL_OR_ACT2_OA_ALLOWLIST:
+                continue
+            txt = _re.sub(r"#[^\n]*", "", p.read_text(encoding="utf-8-sig", errors="replace"))
+            if not _re.search(r"\bdate\s*>\s*(193\d|194[0-5])\.\d+\.\d+", txt):
+                continue
+            if "DHGE_act1_live" not in txt and "DHGE_act2_1933_events_suppressed" not in txt:
+                unguarded_oa.append(p.name)
+        self.assertEqual(unguarded_oa, [], f"Act I on_actions missing 1946 guard: {unguarded_oa}")
+
+        # Verify zero unguarded non-is_triggered_only 1933-1945 MTTH events across mod/events/*.txt
+        unguarded_ev = []
+        for ep in sorted((mod / "events").glob("*.txt")):
+            raw = ep.read_text(encoding="utf-8-sig", errors="replace")
+            for m in _re.finditer(r"(?m)^[ \t]*(?:country_event|news_event)\s*=\s*\{", raw):
+                start = m.start()
+                bpos = raw.find("{", start)
+                depth = 0; end = None; i = bpos; n = len(raw)
+                while i < n:
+                    ch = raw[i]
+                    if ch == "#":
+                        nl = raw.find("\n", i)
+                        i = n if nl == -1 else nl + 1
+                        continue
+                    if ch == "{": depth += 1
+                    elif ch == "}":
+                        depth -= 1
+                        if depth == 0: end = i + 1; break
+                    i += 1
+                if end is None:
+                    continue
+                blk = raw[start:end]
+                if (not _re.search(r"(?m)^[ \t]*is_triggered_only\s*=\s*yes\b", blk)
+                    and _re.search(r"\bdate\s*>\s*(193\d|194[0-5])\.\d+\.\d+", blk)
+                    and "DHGE_act1_live" not in blk
+                    and "DHGE_act2_1933_events_suppressed" not in blk):
+                    idm = _re.search(r"\bid\s*=\s*([A-Za-z0-9_\.]+)", blk)
+                    unguarded_ev.append(f"{ep.name}:{idm.group(1) if idm else '?'}")
+        self.assertEqual(unguarded_ev, [], f"Unguarded Act I MTTH events: {unguarded_ev[:15]}")
 
 
 if __name__ == "__main__":

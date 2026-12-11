@@ -1803,12 +1803,50 @@ DHGE_v290_sample_bloc_roster_effect = {
 		}
 	}
 	else = {
-		# Mode 1 (default): UNSC / Security Council Top 5 Superpowers
-		for_each_scope_loop = {
-			array = global.SD_superpowers
+		# Mode 1 (default): UNSC P5 Permanent Members (Yalta 1946+: USA/SOV/ENG/FRA/CHI or PRC; alt tracks fallback to SD_superpowers)
+		if = {
+			limit = {
+				OR = {
+					check_variable = { global.DHGE_cw_track_id = 1 }
+					has_global_flag = DHGE_act2_yalta_active
+					check_variable = { global.un_unsc_council^num > 0 }
+				}
+			}
 			if = {
-				limit = { exists = yes }
-				event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } }
+				limit = { check_variable = { global.un_unsc_council^num > 0 } }
+				for_each_scope_loop = {
+					array = global.un_unsc_council
+					if = {
+						limit = { exists = yes }
+						event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } }
+					}
+				}
+			}
+			else = {
+				if = { limit = { USA = { exists = yes } } USA = { event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } } } }
+				if = { limit = { SOV = { exists = yes } } SOV = { event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } } } }
+				if = { limit = { ENG = { exists = yes } } ENG = { event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } } } }
+				if = { limit = { FRA = { exists = yes } } FRA = { event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } } } }
+				if = {
+					limit = {
+						CHI = { exists = yes }
+						NOT = { has_global_flag = DHGE_unsc_prc_seated }
+					}
+					CHI = { event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } } }
+				}
+				else_if = {
+					limit = { PRC = { exists = yes } }
+					PRC = { event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } } }
+				}
+			}
+		}
+		else = {
+			for_each_scope_loop = {
+				array = global.SD_superpowers
+				if = {
+					limit = { exists = yes }
+					event_target:dhge_roster_viewer = { add_to_array = { DHGE_cw_roster_tags = PREV } }
+				}
 			}
 		}
 	}

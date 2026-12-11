@@ -14,264 +14,267 @@ on_actions = {
 	#######################################
 	on_declare_war = {
 		effect = {
-			log = "DHGE_DECLARE_WAR initiator=[ROOT.GetTag] target=[FROM.GetTag] date=[GetDateText]"
-			# v4.5.0: Clear pre-war neutral deferral flag when directly attacked
 			if = {
-				limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
-				FROM = {
-					clr_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = yes }
-				}
-			}
-
-			# v3.0.3: Historical Barbarossa -> schedule FIN independent separate Continuation War (+7d, ~1941-06-25)
-			if = {
-				limit = {
-					is_historical_focus_on = yes
-					date > 1941.5.1
-					date < 1944.6.1
-					NOT = { has_global_flag = DHGE_v303_fin_continuation_war_fired }
-					ROOT = { original_tag = GER has_government = fascist }
-					FROM = { original_tag = SOV }
-					FIN = {
-						exists = yes
-						is_ai = yes
-						is_subject = no
-						NOT = { has_government = communist }
-						NOT = { has_war_with = SOV }
-						NOT = { has_war_with = GER }
-					}
-				}
-				FIN = { country_event = { id = DHGE_v303_vichy_col.10 days = 7 } }
-			}
-
-			# v3.0.3: Historical Pearl Harbor -> schedule Tripartite Pact GER/ITA -> USA (+3d, 1941-12-11)
-			if = {
-				limit = {
-					is_historical_focus_on = yes
-					date > 1941.11.1
-					date < 1945.1.1
-					NOT = { has_global_flag = DHGE_v303_tripartite_war_usa_fired }
-					ROOT = { original_tag = JAP }
-					FROM = { original_tag = USA }
-					GER = {
-						exists = yes
-						is_ai = yes
-						has_government = fascist
-						has_capitulated = no
-						NOT = { has_war_with = JAP }
-						NOT = { has_war_with = USA }
-					}
-				}
-				GER = { country_event = { id = DHGE_v303_vichy_col.11 days = 3 } }
-			}
-
-			# v3.0.3 P2: Keep 1941 Ecuadorian-Peruvian War strictly bilateral (block ENG/Allies invite)
-			if = {
-				limit = {
-					date < 1942.6.1
-					OR = {
-						AND = { ROOT = { original_tag = ECU } FROM = { original_tag = PRU } }
-						AND = { ROOT = { original_tag = PRU } FROM = { original_tag = ECU } }
-					}
-				}
+				limit = { DHGE_act1_live = yes }
+				log = "DHGE_DECLARE_WAR initiator=[ROOT.GetTag] target=[FROM.GetTag] date=[GetDateText]"
+				# v4.5.0: Clear pre-war neutral deferral flag when directly attacked
 				if = {
-					limit = { ECU = { exists = yes is_in_faction = no is_ai = yes } }
-					ECU = {
-						set_country_flag = DHGE_ecu_pru_local_war
-						set_rule = { can_join_factions = no }
+					limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
+					FROM = {
+						clr_country_flag = DHGE_v431_neutral_deferred
+						set_rule = { can_join_factions = yes }
 					}
 				}
-				if = {
-					limit = { PRU = { exists = yes is_in_faction = no is_ai = yes } }
-					PRU = {
-						set_country_flag = DHGE_ecu_pru_local_war
-						set_rule = { can_join_factions = no }
-					}
-				}
+
+				# v3.0.3: Historical Barbarossa -> schedule FIN independent separate Continuation War (+7d, ~1941-06-25)
 				if = {
 					limit = {
-						ECU = { is_ai = yes }
-						PRU = { is_ai = yes }
-						NOT = { has_global_flag = DHGE_v430_zarumilla_started }
-					}
-					set_global_flag = { flag = DHGE_v430_zarumilla_war_active days = 45 value = 1 }
-					set_global_flag = DHGE_v430_zarumilla_started
-				}
-			}
-
-			# v4.3.1 (P2-9): Release pre-war neutral faction lock once actually at war
-			if = {
-				limit = { ROOT = { has_country_flag = DHGE_v431_neutral_deferred } }
-				ROOT = {
-					clr_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = yes }
-				}
-			}
-			if = {
-				limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
-				FROM = {
-					clr_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = yes }
-				}
-			}
-
-			# Emergency safety net: block unplanned historical AI SOV <-> Western Allies WW3 before 1946.1.1
-			# (outside explicit Act-II start / sandbox war / scripted WW3; preserves 1939.09 Poland,
-			#  1939.11 Winter War, 1941 joint neutral PER invasion, and 1945.08 August Storm vs JAP/MAN).
-			if = {
-				limit = {
-					is_historical_focus_on = yes
-					date > 1939.10.15
-					date < 1946.1.1
-					NOT = { has_global_flag = DHGE_act2_active }
-					NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
-					NOT = { has_global_flag = World_War_3_Started }
-					ROOT = { is_ai = yes }
-					FROM = { is_ai = yes }
-					ENG = { OR = { exists = no is_ai = yes } }
-					USA = { OR = { exists = no is_ai = yes } }
-					SOV = { OR = { exists = no is_ai = yes } }
-				}
-				# Case A: AI SOV (or Soviet subject) declaring on ENG/USA or any Allied member/subject
-				if = {
-					limit = {
-						ROOT = {
-							OR = {
-								tag = SOV
-								is_subject_of = SOV
-							}
+						is_historical_focus_on = yes
+						date > 1941.5.1
+						date < 1944.6.1
+						NOT = { has_global_flag = DHGE_v303_fin_continuation_war_fired }
+						ROOT = { original_tag = GER has_government = fascist }
+						FROM = { original_tag = SOV }
+						FIN = {
+							exists = yes
+							is_ai = yes
+							is_subject = no
+							NOT = { has_government = communist }
+							NOT = { has_war_with = SOV }
+							NOT = { has_war_with = GER }
 						}
-						FROM = {
-							NOT = { original_tag = JAP }
-							NOT = { original_tag = MAN }
-							NOT = { has_war_with = ENG }
+					}
+					FIN = { country_event = { id = DHGE_v303_vichy_col.10 days = 7 } }
+				}
+
+				# v3.0.3: Historical Pearl Harbor -> schedule Tripartite Pact GER/ITA -> USA (+3d, 1941-12-11)
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1941.11.1
+						date < 1945.1.1
+						NOT = { has_global_flag = DHGE_v303_tripartite_war_usa_fired }
+						ROOT = { original_tag = JAP }
+						FROM = { original_tag = USA }
+						GER = {
+							exists = yes
+							is_ai = yes
+							has_government = fascist
+							has_capitulated = no
+							NOT = { has_war_with = JAP }
 							NOT = { has_war_with = USA }
-							OR = {
-								tag = ENG
-								tag = USA
-								is_in_faction_with = ENG
-								is_in_faction_with = USA
-								is_subject_of = ENG
-								is_subject_of = USA
-								AND = {
-									original_tag = FRA
-									has_cosmetic_tag = FFL
+						}
+					}
+					GER = { country_event = { id = DHGE_v303_vichy_col.11 days = 3 } }
+				}
+
+				# v3.0.3 P2: Keep 1941 Ecuadorian-Peruvian War strictly bilateral (block ENG/Allies invite)
+				if = {
+					limit = {
+						date < 1942.6.1
+						OR = {
+							AND = { ROOT = { original_tag = ECU } FROM = { original_tag = PRU } }
+							AND = { ROOT = { original_tag = PRU } FROM = { original_tag = ECU } }
+						}
+					}
+					if = {
+						limit = { ECU = { exists = yes is_in_faction = no is_ai = yes } }
+						ECU = {
+							set_country_flag = DHGE_ecu_pru_local_war
+							set_rule = { can_join_factions = no }
+						}
+					}
+					if = {
+						limit = { PRU = { exists = yes is_in_faction = no is_ai = yes } }
+						PRU = {
+							set_country_flag = DHGE_ecu_pru_local_war
+							set_rule = { can_join_factions = no }
+						}
+					}
+					if = {
+						limit = {
+							ECU = { is_ai = yes }
+							PRU = { is_ai = yes }
+							NOT = { has_global_flag = DHGE_v430_zarumilla_started }
+						}
+						set_global_flag = { flag = DHGE_v430_zarumilla_war_active days = 45 value = 1 }
+						set_global_flag = DHGE_v430_zarumilla_started
+					}
+				}
+
+				# v4.3.1 (P2-9): Release pre-war neutral faction lock once actually at war
+				if = {
+					limit = { ROOT = { has_country_flag = DHGE_v431_neutral_deferred } }
+					ROOT = {
+						clr_country_flag = DHGE_v431_neutral_deferred
+						set_rule = { can_join_factions = yes }
+					}
+				}
+				if = {
+					limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
+					FROM = {
+						clr_country_flag = DHGE_v431_neutral_deferred
+						set_rule = { can_join_factions = yes }
+					}
+				}
+
+				# Emergency safety net: block unplanned historical AI SOV <-> Western Allies WW3 before 1946.1.1
+				# (outside explicit Act-II start / sandbox war / scripted WW3; preserves 1939.09 Poland,
+				#  1939.11 Winter War, 1941 joint neutral PER invasion, and 1945.08 August Storm vs JAP/MAN).
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date > 1939.10.15
+						date < 1946.1.1
+						NOT = { has_global_flag = DHGE_act2_active }
+						NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+						NOT = { has_global_flag = World_War_3_Started }
+						ROOT = { is_ai = yes }
+						FROM = { is_ai = yes }
+						ENG = { OR = { exists = no is_ai = yes } }
+						USA = { OR = { exists = no is_ai = yes } }
+						SOV = { OR = { exists = no is_ai = yes } }
+					}
+					# Case A: AI SOV (or Soviet subject) declaring on ENG/USA or any Allied member/subject
+					if = {
+						limit = {
+							ROOT = {
+								OR = {
+									tag = SOV
+									is_subject_of = SOV
 								}
-								AND = {
-									original_tag = PER
-									OR = {
-										is_in_faction_with = ENG
-										is_in_faction_with = USA
-										is_subject_of = ENG
-										is_subject_of = USA
-										has_global_flag = Successful_Invasion_of_Persia
-										date > 1942.1.1
+							}
+							FROM = {
+								NOT = { original_tag = JAP }
+								NOT = { original_tag = MAN }
+								NOT = { has_war_with = ENG }
+								NOT = { has_war_with = USA }
+								OR = {
+									tag = ENG
+									tag = USA
+									is_in_faction_with = ENG
+									is_in_faction_with = USA
+									is_subject_of = ENG
+									is_subject_of = USA
+									AND = {
+										original_tag = FRA
+										has_cosmetic_tag = FFL
+									}
+									AND = {
+										original_tag = PER
+										OR = {
+											is_in_faction_with = ENG
+											is_in_faction_with = USA
+											is_subject_of = ENG
+											is_subject_of = USA
+											has_global_flag = Successful_Invasion_of_Persia
+											date > 1942.1.1
+										}
 									}
 								}
 							}
 						}
-					}
-					log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[ROOT.GetTag] target=[FROM.GetTag] ger_states=[?GER.num_owned_states|0] date=[GetDateText]"
-					ROOT = {
-						white_peace = FROM
-						set_truce = { target = FROM days = 180 }
-					}
-					if = {
-						limit = { SOV = { exists = yes has_war_with = FROM } }
-						SOV = {
+						log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[ROOT.GetTag] target=[FROM.GetTag] ger_states=[?GER.num_owned_states|0] date=[GetDateText]"
+						ROOT = {
 							white_peace = FROM
 							set_truce = { target = FROM days = 180 }
 						}
-					}
-					if = {
-						limit = { SOV = { exists = yes } ENG = { exists = yes is_ai = yes } }
-						SOV = {
-							if = {
-								limit = { has_war_with = ENG }
-								white_peace = ENG
-							}
-							set_truce = { target = ENG days = 180 }
-							if = {
-								limit = { date > 1941.6.15 NOT = { has_non_aggression_pact_with = ENG } }
-								diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
+						if = {
+							limit = { SOV = { exists = yes has_war_with = FROM } }
+							SOV = {
+								white_peace = FROM
+								set_truce = { target = FROM days = 180 }
 							}
 						}
-					}
-					if = {
-						limit = { SOV = { exists = yes } USA = { exists = yes is_ai = yes } }
-						SOV = {
-							if = {
-								limit = { has_war_with = USA }
-								white_peace = USA
-							}
-							set_truce = { target = USA days = 180 }
-							if = {
-								limit = { date > 1941.6.15 NOT = { has_non_aggression_pact_with = USA } }
-								diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
-							}
-						}
-					}
-					SOV = {
-						every_subject_country = {
-							limit = {
-								is_ai = yes
-								OR = {
-									has_war_with = FROM
-									has_war_with = ENG
-									has_war_with = USA
+						if = {
+							limit = { SOV = { exists = yes } ENG = { exists = yes is_ai = yes } }
+							SOV = {
+								if = {
+									limit = { has_war_with = ENG }
+									white_peace = ENG
+								}
+								set_truce = { target = ENG days = 180 }
+								if = {
+									limit = { date > 1941.6.15 NOT = { has_non_aggression_pact_with = ENG } }
+									diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
 								}
 							}
-							if = { limit = { has_war_with = FROM } white_peace = FROM }
-							if = { limit = { has_war_with = ENG } white_peace = ENG }
-							if = { limit = { has_war_with = USA } white_peace = USA }
 						}
-					}
-				}
-				# Case B: Reciprocal — AI ENG/USA (or Allied member/subject) declaring on AI SOV (or SOV subject)
-				else_if = {
-					limit = {
-						ROOT = {
-							OR = {
-								tag = ENG
-								tag = USA
-								is_in_faction_with = ENG
-								is_in_faction_with = USA
-								is_subject_of = ENG
-								is_subject_of = USA
+						if = {
+							limit = { SOV = { exists = yes } USA = { exists = yes is_ai = yes } }
+							SOV = {
+								if = {
+									limit = { has_war_with = USA }
+									white_peace = USA
+								}
+								set_truce = { target = USA days = 180 }
+								if = {
+									limit = { date > 1941.6.15 NOT = { has_non_aggression_pact_with = USA } }
+									diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
+								}
 							}
 						}
-						FROM = {
-							OR = {
-								tag = SOV
-								is_subject_of = SOV
-							}
-						}
-					}
-					log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[ROOT.GetTag] target=[FROM.GetTag] ger_states=[?GER.num_owned_states|0] date=[GetDateText]"
-					ROOT = {
-						white_peace = FROM
-						set_truce = { target = FROM days = 180 }
-					}
-					if = {
-						limit = { SOV = { exists = yes has_war_with = ROOT } }
 						SOV = {
-							white_peace = ROOT
-							set_truce = { target = ROOT days = 180 }
+							every_subject_country = {
+								limit = {
+									is_ai = yes
+									OR = {
+										has_war_with = FROM
+										has_war_with = ENG
+										has_war_with = USA
+									}
+								}
+								if = { limit = { has_war_with = FROM } white_peace = FROM }
+								if = { limit = { has_war_with = ENG } white_peace = ENG }
+								if = { limit = { has_war_with = USA } white_peace = USA }
+							}
 						}
 					}
-					if = {
-						limit = { SOV = { exists = yes } ENG = { exists = yes is_ai = yes has_war_with = SOV } }
-						ENG = {
-							white_peace = SOV
-							set_truce = { target = SOV days = 180 }
+					# Case B: Reciprocal — AI ENG/USA (or Allied member/subject) declaring on AI SOV (or SOV subject)
+					else_if = {
+						limit = {
+							ROOT = {
+								OR = {
+									tag = ENG
+									tag = USA
+									is_in_faction_with = ENG
+									is_in_faction_with = USA
+									is_subject_of = ENG
+									is_subject_of = USA
+								}
+							}
+							FROM = {
+								OR = {
+									tag = SOV
+									is_subject_of = SOV
+								}
+							}
 						}
-					}
-					if = {
-						limit = { SOV = { exists = yes } USA = { exists = yes is_ai = yes has_war_with = SOV } }
-						USA = {
-							white_peace = SOV
-							set_truce = { target = SOV days = 180 }
+						log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[ROOT.GetTag] target=[FROM.GetTag] ger_states=[?GER.num_owned_states|0] date=[GetDateText]"
+						ROOT = {
+							white_peace = FROM
+							set_truce = { target = FROM days = 180 }
+						}
+						if = {
+							limit = { SOV = { exists = yes has_war_with = ROOT } }
+							SOV = {
+								white_peace = ROOT
+								set_truce = { target = ROOT days = 180 }
+							}
+						}
+						if = {
+							limit = { SOV = { exists = yes } ENG = { exists = yes is_ai = yes has_war_with = SOV } }
+							ENG = {
+								white_peace = SOV
+								set_truce = { target = SOV days = 180 }
+							}
+						}
+						if = {
+							limit = { SOV = { exists = yes } USA = { exists = yes is_ai = yes has_war_with = SOV } }
+							USA = {
+								white_peace = SOV
+								set_truce = { target = SOV days = 180 }
+							}
 						}
 					}
 				}
@@ -285,78 +288,81 @@ on_actions = {
 	on_peaceconference_ended = {
 		effect = {
 			if = {
-				limit = {
-					is_historical_focus_on = yes
-					date > 1941.6.15
-					date < 1946.1.1
-					NOT = { has_global_flag = DHGE_act2_active }
-					NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
-					NOT = { has_global_flag = World_War_3_Started }
-					SOV = { exists = yes is_ai = yes }
-				}
-				SOV = {
-					if = {
-						limit = { ENG = { exists = yes is_ai = yes } NOT = { has_war_with = ENG } }
-						set_truce = { target = ENG days = 365 }
-						if = {
-							limit = { NOT = { has_non_aggression_pact_with = ENG } }
-							diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
-						}
-					}
-					if = {
-						limit = { USA = { exists = yes is_ai = yes } NOT = { has_war_with = USA } }
-						set_truce = { target = USA days = 365 }
-						if = {
-							limit = { NOT = { has_non_aggression_pact_with = USA } }
-							diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
-						}
-					}
-					if = {
-						limit = {
-							GER = {
-								exists = yes
-								is_ai = yes
-								OR = {
-									is_in_faction_with = ENG
-									is_in_faction_with = USA
-									NOT = { has_government = fascist }
-								}
-							}
-							NOT = { has_war_with = GER }
-						}
-						set_truce = { target = GER days = 365 }
-						if = {
-							limit = { NOT = { has_non_aggression_pact_with = GER } }
-							diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
-						}
-					}
-					if = {
-						limit = {
-							PRS = { exists = yes is_ai = yes }
-							NOT = { has_war_with = PRS }
-						}
-						set_truce = { target = PRS days = 365 }
-						if = {
-							limit = { NOT = { has_non_aggression_pact_with = PRS } }
-							diplomatic_relation = { country = PRS relation = non_aggression_pact active = yes }
-						}
-					}
-				}
+				limit = { DHGE_act1_live = yes }
 				if = {
 					limit = {
-						NOT = { has_global_flag = DHGE_v303_sov_truce_log_cd }
-						OR = {
-							ROOT = { OR = { tag = SOV tag = GER tag = ENG tag = USA tag = JAP tag = ITA } }
-							FROM = { OR = { tag = SOV tag = GER tag = ENG tag = USA tag = JAP tag = ITA } }
+						is_historical_focus_on = yes
+						date > 1941.6.15
+						date < 1946.1.1
+						NOT = { has_global_flag = DHGE_act2_active }
+						NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+						NOT = { has_global_flag = World_War_3_Started }
+						SOV = { exists = yes is_ai = yes }
+					}
+					SOV = {
+						if = {
+							limit = { ENG = { exists = yes is_ai = yes } NOT = { has_war_with = ENG } }
+							set_truce = { target = ENG days = 365 }
+							if = {
+								limit = { NOT = { has_non_aggression_pact_with = ENG } }
+								diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
+							}
+						}
+						if = {
+							limit = { USA = { exists = yes is_ai = yes } NOT = { has_war_with = USA } }
+							set_truce = { target = USA days = 365 }
+							if = {
+								limit = { NOT = { has_non_aggression_pact_with = USA } }
+								diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
+							}
+						}
+						if = {
+							limit = {
+								GER = {
+									exists = yes
+									is_ai = yes
+									OR = {
+										is_in_faction_with = ENG
+										is_in_faction_with = USA
+										NOT = { has_government = fascist }
+									}
+								}
+								NOT = { has_war_with = GER }
+							}
+							set_truce = { target = GER days = 365 }
+							if = {
+								limit = { NOT = { has_non_aggression_pact_with = GER } }
+								diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
+							}
+						}
+						if = {
+							limit = {
+								PRS = { exists = yes is_ai = yes }
+								NOT = { has_war_with = PRS }
+							}
+							set_truce = { target = PRS days = 365 }
+							if = {
+								limit = { NOT = { has_non_aggression_pact_with = PRS } }
+								diplomatic_relation = { country = PRS relation = non_aggression_pact active = yes }
+							}
 						}
 					}
-					set_global_flag = { flag = DHGE_v303_sov_truce_log_cd value = 1 days = 5 }
 					if = {
-						limit = { OR = { ROOT = { tag = SOV } FROM = { tag = SOV } } }
-						log = "DHGE_SOV_POSTPEACE_TRUCE peace_root=[ROOT.GetTag] peace_from=[FROM.GetTag] date=[GetDateText]"
-					}
-					else = {
-						log = "DHGE_POSTPEACE_TRUCE peace_root=[ROOT.GetTag] peace_from=[FROM.GetTag] date=[GetDateText]"
+						limit = {
+							NOT = { has_global_flag = DHGE_v303_sov_truce_log_cd }
+							OR = {
+								ROOT = { OR = { tag = SOV tag = GER tag = ENG tag = USA tag = JAP tag = ITA } }
+								FROM = { OR = { tag = SOV tag = GER tag = ENG tag = USA tag = JAP tag = ITA } }
+							}
+						}
+						set_global_flag = { flag = DHGE_v303_sov_truce_log_cd value = 1 days = 5 }
+						if = {
+							limit = { OR = { ROOT = { tag = SOV } FROM = { tag = SOV } } }
+							log = "DHGE_SOV_POSTPEACE_TRUCE peace_root=[ROOT.GetTag] peace_from=[FROM.GetTag] date=[GetDateText]"
+						}
+						else = {
+							log = "DHGE_POSTPEACE_TRUCE peace_root=[ROOT.GetTag] peace_from=[FROM.GetTag] date=[GetDateText]"
+						}
 					}
 				}
 			}
@@ -369,136 +375,139 @@ on_actions = {
 	#######################################
 	on_offer_join_faction = {
 		effect = {
-			# Prevent historical AI BUL from entering GER faction prematurely (e.g. via DHGE_bul.17)
 			if = {
-				limit = {
-					is_historical_focus_on = yes
-					date < 1941.2.28
-					ROOT = { original_tag = GER }
-					FROM = {
-						original_tag = BUL
-						is_ai = yes
-						is_subject = no
+				limit = { DHGE_act1_live = yes }
+				# Prevent historical AI BUL from entering GER faction prematurely (e.g. via DHGE_bul.17)
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date < 1941.2.28
+						ROOT = { original_tag = GER }
+						FROM = {
+							original_tag = BUL
+							is_ai = yes
+							is_subject = no
+						}
 					}
+					BUL = {
+						if = {
+							limit = { is_in_faction_with = GER }
+							leave_faction = yes
+						}
+						set_country_flag = DHGE_tripartite_pact_member
+						set_rule = { can_join_factions = no }
+						if = {
+							limit = { NOT = { has_non_aggression_pact_with = GER } }
+							diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
+						}
+						if = {
+							limit = { date > 1941.2.28 }
+							give_military_access = GER
+							GER = { give_military_access = BUL }
+							set_country_flag = DHGE_bul_tripartite_transit
+						}
+					}
+					log = "DHGE_NONBELLIG action=defer_faction actor=BUL target=GER date=[GetDateText]"
 				}
-				BUL = {
-					if = {
-						limit = { is_in_faction_with = GER }
-						leave_faction = yes
+				# Prevent historical AI HUN from entering GER faction before Dec 1941
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date < 1940.11.15
+						ROOT = { original_tag = GER }
+						FROM = {
+							original_tag = HUN
+							is_ai = yes
+							is_subject = no
+						}
 					}
-					set_country_flag = DHGE_tripartite_pact_member
-					set_rule = { can_join_factions = no }
-					if = {
-						limit = { NOT = { has_non_aggression_pact_with = GER } }
-						diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
-					}
-					if = {
-						limit = { date > 1941.2.28 }
+					HUN = {
+						if = {
+							limit = { is_in_faction_with = GER }
+							leave_faction = yes
+						}
+						set_country_flag = DHGE_tripartite_pact_member
+						set_rule = { can_join_factions = no }
 						give_military_access = GER
-						GER = { give_military_access = BUL }
-						set_country_flag = DHGE_bul_tripartite_transit
-					}
-				}
-				log = "DHGE_NONBELLIG action=defer_faction actor=BUL target=GER date=[GetDateText]"
-			}
-			# Prevent historical AI HUN from entering GER faction before Dec 1941
-			if = {
-				limit = {
-					is_historical_focus_on = yes
-					date < 1940.11.15
-					ROOT = { original_tag = GER }
-					FROM = {
-						original_tag = HUN
-						is_ai = yes
-						is_subject = no
-					}
-				}
-				HUN = {
-					if = {
-						limit = { is_in_faction_with = GER }
-						leave_faction = yes
-					}
-					set_country_flag = DHGE_tripartite_pact_member
-					set_rule = { can_join_factions = no }
-					give_military_access = GER
-					if = {
-						limit = { NOT = { has_non_aggression_pact_with = GER } }
-						diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
-					}
-				}
-				GER = { give_military_access = HUN }
-				log = "DHGE_NONBELLIG action=defer_faction actor=HUN target=GER date=[GetDateText]"
-			}
-			# v4.3.1 (P2-9): Keep historical Western/Nordic/Greek neutrals out of Allies until actually attacked
-			if = {
-				limit = {
-					is_historical_focus_on = yes
-					date < 1941.6.1
-					ROOT = { OR = { original_tag = ENG is_in_faction_with = ENG } }
-					FROM = {
-						is_ai = yes
-						is_subject = no
-						has_war = no
-						OR = {
-							original_tag = DEN
-							original_tag = NOR
-							original_tag = HOL
-							original_tag = BEL
-							original_tag = LUX
-							original_tag = GRE
+						if = {
+							limit = { NOT = { has_non_aggression_pact_with = GER } }
+							diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
 						}
 					}
+					GER = { give_military_access = HUN }
+					log = "DHGE_NONBELLIG action=defer_faction actor=HUN target=GER date=[GetDateText]"
 				}
-				FROM = {
-					if = {
-						limit = { is_in_faction_with = ROOT }
-						leave_faction = yes
-					}
-					set_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = no }
-				}
-				log = "DHGE_NONBELLIG action=defer_allies_neutral actor=[FROM.GetTag] target=[ROOT.GetTag] date=[GetDateText]"
-			}
-			# P2: Keep ECU and PRU out of global factions during 1941 bilateral border war
-			if = {
-				limit = {
-					date < 1942.6.1
-					FROM = {
-						is_ai = yes
-						is_subject = no
-						OR = {
-							AND = {
-								original_tag = ECU
-								OR = { has_country_flag = DHGE_ecu_pru_local_war has_war_with = PRU }
-							}
-							AND = {
-								original_tag = PRU
-								OR = { has_country_flag = DHGE_ecu_pru_local_war has_war_with = ECU }
+				# v4.3.1 (P2-9): Keep historical Western/Nordic/Greek neutrals out of Allies until actually attacked
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						date < 1941.6.1
+						ROOT = { OR = { original_tag = ENG is_in_faction_with = ENG } }
+						FROM = {
+							is_ai = yes
+							is_subject = no
+							has_war = no
+							OR = {
+								original_tag = DEN
+								original_tag = NOR
+								original_tag = HOL
+								original_tag = BEL
+								original_tag = LUX
+								original_tag = GRE
 							}
 						}
 					}
-				}
-				FROM = {
-					if = { limit = { is_in_faction = yes } leave_faction = yes }
-					set_rule = { can_join_factions = no }
-				}
-				log = "DHGE_ECU_PRU_FACTION_BLOCKED member=[FROM.GetTag] leader=[ROOT.GetTag] date=[GetDateText]"
-			}
-			# Keep neutral Vichy colonies outside global factions until their historical rally or Case Anton
-			if = {
-				limit = {
-					has_global_flag = VIC_Vichy_Established
-					NOT = { has_global_flag = DHGE_case_anton_triggered }
 					FROM = {
-						is_ai = yes
-						has_country_flag = DHGE_vichy_neutral_colony
-						NOT = { has_country_flag = DHGE_col_rallied_free_france }
-						NOT = { is_subject_of = JAP }
+						if = {
+							limit = { is_in_faction_with = ROOT }
+							leave_faction = yes
+						}
+						set_country_flag = DHGE_v431_neutral_deferred
+						set_rule = { can_join_factions = no }
 					}
+					log = "DHGE_NONBELLIG action=defer_allies_neutral actor=[FROM.GetTag] target=[ROOT.GetTag] date=[GetDateText]"
 				}
-				FROM = {
-					if = { limit = { is_in_faction = yes } leave_faction = yes }
-					set_rule = { can_join_factions = no }
+				# P2: Keep ECU and PRU out of global factions during 1941 bilateral border war
+				if = {
+					limit = {
+						date < 1942.6.1
+						FROM = {
+							is_ai = yes
+							is_subject = no
+							OR = {
+								AND = {
+									original_tag = ECU
+									OR = { has_country_flag = DHGE_ecu_pru_local_war has_war_with = PRU }
+								}
+								AND = {
+									original_tag = PRU
+									OR = { has_country_flag = DHGE_ecu_pru_local_war has_war_with = ECU }
+								}
+							}
+						}
+					}
+					FROM = {
+						if = { limit = { is_in_faction = yes } leave_faction = yes }
+						set_rule = { can_join_factions = no }
+					}
+					log = "DHGE_ECU_PRU_FACTION_BLOCKED member=[FROM.GetTag] leader=[ROOT.GetTag] date=[GetDateText]"
+				}
+				# Keep neutral Vichy colonies outside global factions until their historical rally or Case Anton
+				if = {
+					limit = {
+						has_global_flag = VIC_Vichy_Established
+						NOT = { has_global_flag = DHGE_case_anton_triggered }
+						FROM = {
+							is_ai = yes
+							has_country_flag = DHGE_vichy_neutral_colony
+							NOT = { has_country_flag = DHGE_col_rallied_free_france }
+							NOT = { is_subject_of = JAP }
+						}
+					}
+					FROM = {
+						if = { limit = { is_in_faction = yes } leave_faction = yes }
+						set_rule = { can_join_factions = no }
+					}
 				}
 			}
 		}
@@ -585,749 +594,752 @@ on_actions = {
 	on_monthly = {
 		effect = {
 			if = {
-				limit = {
-					NOT = { has_global_flag = DHGE_v302_autowar_month_lock }
-					check_variable = { num_owned_states > 0 }
-					OR = {
-						original_tag = USA
-						AND = {
-							original_tag = SOV
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-						AND = {
-							original_tag = GER
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-						AND = {
-							original_tag = ENG
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-						AND = {
-							original_tag = JAP
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-						AND = {
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							JAP = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-					}
-				}
-				set_global_flag = { flag = DHGE_v302_autowar_month_lock value = 1 days = 25 }
-
-				# A. Maintain wartime Grand Alliance NAP (1941.7 - 1946.1) so communist AI SOV cannot justify on ENG/USA/postwar GER/PRS
+				limit = { DHGE_act1_live = yes }
 				if = {
 					limit = {
-						is_historical_focus_on = yes
-						date > 1941.7.1
-						date < 1946.1.1
-						NOT = { has_global_flag = DHGE_act2_active }
-						NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
-						NOT = { has_global_flag = World_War_3_Started }
-						SOV = { exists = yes is_ai = yes }
+						NOT = { has_global_flag = DHGE_v302_autowar_month_lock }
+						check_variable = { num_owned_states > 0 }
+						OR = {
+							original_tag = USA
+							AND = {
+								original_tag = SOV
+								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							}
+							AND = {
+								original_tag = GER
+								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							}
+							AND = {
+								original_tag = ENG
+								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							}
+							AND = {
+								original_tag = JAP
+								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							}
+							AND = {
+								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								JAP = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							}
+						}
 					}
-					SOV = {
-						if = {
-							limit = {
-								ENG = { exists = yes is_ai = yes }
-								NOT = { has_war_with = ENG }
-								NOT = { has_non_aggression_pact_with = ENG }
-							}
-							diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
+					set_global_flag = { flag = DHGE_v302_autowar_month_lock value = 1 days = 25 }
+
+					# A. Maintain wartime Grand Alliance NAP (1941.7 - 1946.1) so communist AI SOV cannot justify on ENG/USA/postwar GER/PRS
+					if = {
+						limit = {
+							is_historical_focus_on = yes
+							date > 1941.7.1
+							date < 1946.1.1
+							NOT = { has_global_flag = DHGE_act2_active }
+							NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+							NOT = { has_global_flag = World_War_3_Started }
+							SOV = { exists = yes is_ai = yes }
 						}
-						if = {
-							limit = {
-								USA = { exists = yes is_ai = yes }
-								NOT = { has_war_with = USA }
-								NOT = { has_non_aggression_pact_with = USA }
+						SOV = {
+							if = {
+								limit = {
+									ENG = { exists = yes is_ai = yes }
+									NOT = { has_war_with = ENG }
+									NOT = { has_non_aggression_pact_with = ENG }
+								}
+								diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
 							}
-							diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
+							if = {
+								limit = {
+									USA = { exists = yes is_ai = yes }
+									NOT = { has_war_with = USA }
+									NOT = { has_non_aggression_pact_with = USA }
+								}
+								diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
+							}
+							if = {
+								limit = {
+									date > 1944.1.1
+									GER = {
+										exists = yes
+										is_ai = yes
+										OR = {
+											is_in_faction_with = ENG
+											is_in_faction_with = USA
+											NOT = { has_government = fascist }
+										}
+									}
+									NOT = { has_war_with = GER }
+									NOT = { has_non_aggression_pact_with = GER }
+								}
+								diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
+							}
+							if = {
+								limit = {
+									PRS = { exists = yes is_ai = yes }
+									NOT = { has_war_with = PRS }
+									NOT = { has_non_aggression_pact_with = PRS }
+								}
+								diplomatic_relation = { country = PRS relation = non_aggression_pact active = yes }
+							}
 						}
+					}
+
+					# B. P2-2 (v4.2.0): Tripartite Pact & Balkan Axis Faction Entry (HUN / ROM / SLO / BUL / CRO)
+					if = {
+						limit = {
+							is_historical_focus_on = yes
+							GER = { exists = yes is_faction_leader = yes has_government = fascist has_capitulated = no }
+							OR = {
+								NOT = { country_exists = FRA }
+								FRA = { has_capitulated = yes }
+								16 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
+								AND = {
+									date > 1941.3.1
+									GER = { has_war_with = ENG has_capitulated = no }
+								}
+							}
+						}
+						# HUN: Condition-driven Axis faction entry once France falls & date > 1940.10.20 (historical 1940-11-20)
 						if = {
 							limit = {
-								date > 1944.1.1
-								GER = {
+								date > 1940.10.20
+								HUN = {
 									exists = yes
 									is_ai = yes
-									OR = {
-										is_in_faction_with = ENG
-										is_in_faction_with = USA
-										NOT = { has_government = fascist }
-									}
+									is_subject = no
+									NOT = { is_in_faction_with = GER }
+									NOT = { has_war_with = GER }
+									NOT = { is_in_faction_with = ENG }
+									NOT = { is_in_faction_with = SOV }
+									OR = { has_country_flag = DHGE_tripartite_pact_member date > 1940.11.18 }
 								}
-								NOT = { has_war_with = GER }
-								NOT = { has_non_aggression_pact_with = GER }
 							}
-							diplomatic_relation = { country = GER relation = non_aggression_pact active = yes }
-						}
-						if = {
-							limit = {
-								PRS = { exists = yes is_ai = yes }
-								NOT = { has_war_with = PRS }
-								NOT = { has_non_aggression_pact_with = PRS }
-							}
-							diplomatic_relation = { country = PRS relation = non_aggression_pact active = yes }
-						}
-					}
-				}
-
-				# B. P2-2 (v4.2.0): Tripartite Pact & Balkan Axis Faction Entry (HUN / ROM / SLO / BUL / CRO)
-				if = {
-					limit = {
-						is_historical_focus_on = yes
-						GER = { exists = yes is_faction_leader = yes has_government = fascist has_capitulated = no }
-						OR = {
-							NOT = { country_exists = FRA }
-							FRA = { has_capitulated = yes }
-							16 = { controller = { OR = { tag = GER is_in_faction_with = GER is_subject_of = GER } } }
-							AND = {
-								date > 1941.3.1
-								GER = { has_war_with = ENG has_capitulated = no }
-							}
-						}
-					}
-					# HUN: Condition-driven Axis faction entry once France falls & date > 1940.10.20 (historical 1940-11-20)
-					if = {
-						limit = {
-							date > 1940.10.20
 							HUN = {
-								exists = yes
-								is_ai = yes
-								is_subject = no
-								NOT = { is_in_faction_with = GER }
-								NOT = { has_war_with = GER }
-								NOT = { is_in_faction_with = ENG }
-								NOT = { is_in_faction_with = SOV }
-								OR = { has_country_flag = DHGE_tripartite_pact_member date > 1940.11.18 }
+								set_country_flag = DHGE_tripartite_pact_member
+								set_country_flag = DHGE_hun_axis_full_joined
+								set_rule = { can_join_factions = yes }
 							}
+							GER = { add_to_faction = HUN }
+							log = "DHGE_TRIPARTITE_ENTRY tag=HUN target=AXIS mode=balkan_axis_join date=[GetDateText]"
 						}
-						HUN = {
-							set_country_flag = DHGE_tripartite_pact_member
-							set_country_flag = DHGE_hun_axis_full_joined
-							set_rule = { can_join_factions = yes }
-						}
-						GER = { add_to_faction = HUN }
-						log = "DHGE_TRIPARTITE_ENTRY tag=HUN target=AXIS mode=balkan_axis_join date=[GetDateText]"
-					}
-					# ROM: Condition-driven Axis faction entry (historical 1940-11-23)
-					if = {
-						limit = {
-							date > 1940.10.20
-							ROM = {
-								exists = yes
-								is_ai = yes
-								is_subject = no
-								NOT = { is_in_faction_with = GER }
-								NOT = { has_war_with = GER }
-								NOT = { is_in_faction_with = ENG }
-								NOT = { is_in_faction_with = SOV }
-								NOT = { has_government = communist }
-								OR = { has_country_flag = DHGE_tripartite_pact_member date > 1940.11.21 }
-							}
-						}
-						ROM = {
-							set_country_flag = DHGE_tripartite_pact_member
-							set_rule = { can_join_factions = yes }
-						}
-						GER = { add_to_faction = ROM }
-						log = "DHGE_TRIPARTITE_ENTRY tag=ROM target=AXIS mode=balkan_axis_join date=[GetDateText]"
-					}
-					# SLO: Condition-driven Axis faction entry (historical 1940-11-24)
-					if = {
-						limit = {
-							date > 1940.10.20
-							SLO = {
-								exists = yes
-								is_ai = yes
-								NOT = { is_in_faction_with = GER }
-								NOT = { has_war_with = GER }
-								NOT = { is_in_faction_with = ENG }
-								NOT = { is_in_faction_with = SOV }
-								OR = { has_country_flag = DHGE_tripartite_pact_member date > 1940.11.22 }
-							}
-						}
-						SLO = {
-							set_country_flag = DHGE_tripartite_pact_member
-							set_rule = { can_join_factions = yes }
-						}
-						GER = { add_to_faction = SLO }
-						log = "DHGE_TRIPARTITE_ENTRY tag=SLO target=AXIS mode=balkan_axis_join date=[GetDateText]"
-					}
-					# BUL: Historical March 1941 Axis entry (per user ruling: BUL joins Axis faction upon Tripartite Pact)
-					if = {
-						limit = {
-							date > 1941.2.28
-							date < 1944.8.15
-							BUL = {
-								exists = yes
-								is_ai = yes
-								is_subject = no
-								NOT = { is_in_faction_with = GER }
-								NOT = { has_war_with = GER }
-								NOT = { is_in_faction_with = ENG }
-								NOT = { is_in_faction_with = SOV }
-								OR = { has_country_flag = DHGE_tripartite_pact_member date > 1941.3.1 }
-							}
-						}
-						BUL = {
-							set_country_flag = DHGE_tripartite_pact_member
-							set_country_flag = DHGE_bul_tripartite_transit
-							set_country_flag = DHGE_bul_west_war_joined
-							set_rule = { can_join_factions = yes }
-						}
-						GER = { add_to_faction = BUL }
-						log = "DHGE_TRIPARTITE_ENTRY tag=BUL target=AXIS mode=balkan_axis_join date=[GetDateText]"
-					}
-					# CRO: Join Axis immediately upon creation when fascist/authoritarian & unaligned
-					if = {
-						limit = {
-							CRO = {
-								exists = yes
-								is_ai = yes
-								OR = { has_government = fascist has_government = authoritarian }
-								NOT = { is_in_faction_with = GER }
-								NOT = { has_war_with = GER }
-								NOT = { is_in_faction_with = ENG }
-								NOT = { is_in_faction_with = SOV }
-								OR = { is_subject = no is_subject_of = GER is_subject_of = ITA }
-							}
-						}
-						CRO = {
-							set_country_flag = DHGE_tripartite_pact_member
-							set_rule = { can_join_factions = yes }
-						}
-						GER = { add_to_faction = CRO }
-						log = "DHGE_TRIPARTITE_ENTRY tag=CRO target=AXIS mode=balkan_axis_join date=[GetDateText]"
-					}
-					# FIN: Monthly fallback for separate Continuation War vs SOV only (after 1941-06-22)
-					if = {
-						limit = {
-							date > 1941.6.22
-							date < 1944.6.1
-							NOT = { has_global_flag = DHGE_v303_fin_continuation_war_fired }
-							GER = { has_war_with = SOV }
-							SOV = { exists = yes has_capitulated = no }
-							FIN = {
-								exists = yes
-								is_ai = yes
-								is_subject = no
-								NOT = { has_government = communist }
-								NOT = { has_war_with = SOV }
-								NOT = { has_war_with = GER }
-								NOT = { is_in_faction_with = SOV }
-								NOT = { is_in_faction_with = ENG }
-								NOT = { is_in_faction_with = USA }
-							}
-						}
-						FIN = { country_event = { id = DHGE_v303_vichy_col.10 days = 1 } }
-					}
-					# Tripartite Pact: Monthly fallback for GER & ITA -> USA (1941-12-11, restores Europe-Pacific linkage)
-					if = {
-						limit = {
-							date > 1941.12.10
-							date < 1945.1.1
-							NOT = { has_global_flag = DHGE_v303_tripartite_war_usa_fired }
-							JAP = { exists = yes has_capitulated = no has_war_with = USA }
-							GER = {
-								is_ai = yes
-								NOT = { has_war_with = JAP }
-								NOT = { has_war_with = USA }
-							}
-							USA = { exists = yes has_capitulated = no NOT = { is_in_faction_with = GER } }
-						}
-						GER = { country_event = { id = DHGE_v303_vichy_col.11 days = 1 } }
-					}
-					else_if = {
-						limit = {
-							date > 1941.12.7
-							NOT = { has_global_flag = DHGE_v303_tripartite_war_usa_fired }
-							JAP = { exists = yes has_war_with = USA }
-							GER = { exists = yes has_war_with = USA }
-						}
-						set_global_flag = DHGE_v303_tripartite_war_usa_fired
-						log = "DHGE_TRIPARTITE_WAR_USA mode=already_at_war ger_vs_usa=1 date=[GetDateText]"
-					}
-				}
-
-				# C. v3.0.3: 1940–1942 Vichy vs Free France Colonial Struggle & Neutrality Keeper
-				if = {
-					limit = { has_global_flag = VIC_Vichy_Established }
-					# Guarantee initial col.10 allegiance dispatch if missed
-					if = {
-						limit = {
-							NOT = { has_global_flag = DHGE_v220_french_empire_split_done }
-							any_country = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
-						}
-						set_global_flag = DHGE_v220_french_empire_split_done
-						random_country = {
-							limit = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
-							country_event = { id = DHGE_col.10 days = 1 }
-						}
-					}
-					# v4.3.0 (P2-5): Historical Armee d'Afrique North Africa Garrison (ALG/MOR/TUN/AOF) + Vichy Metro Cap
-					if = {
-						limit = {
-							date < 1942.11.1
-							NOT = { has_global_flag = DHGE_case_anton_triggered }
-							NOT = { has_global_flag = DHGE_v430_armee_dafrique_deployed }
-							OR = {
-								ALG = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
-								MOR = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
-								TUN = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
-								459 = { controller = { original_tag = FRA has_cosmetic_tag = VIC } }
-							}
-						}
-						set_global_flag = DHGE_v430_armee_dafrique_deployed
-						459 = {
-							if = {
-								limit = { controller = { OR = { tag = ALG AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
-								controller = {
-									add_manpower = 30000
-									add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3200 producer = FRA }
-									add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 180 producer = FRA }
-									if = {
-										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
-										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
-									}
-									PREV = { create_unit = { division = "name = \"Division d'Alger\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 1145 count = 2 } }
-								}
-							}
-						}
-						460 = {
-							if = {
-								limit = { controller = { OR = { tag = ALG AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
-								controller = {
-									if = {
-										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
-										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
-									}
-									PREV = { create_unit = { division = "name = \"Division de Constantine\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 13878 count = 2 } }
-								}
-							}
-						}
-						461 = {
-							if = {
-								limit = { controller = { OR = { tag = MOR AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
-								controller = {
-									add_manpower = 24000
-									add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2400 producer = FRA }
-									add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 135 producer = FRA }
-									if = {
-										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
-										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
-									}
-									PREV = { create_unit = { division = "name = \"Division de Casablanca\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 7069 count = 2 } }
-								}
-							}
-						}
-						462 = {
-							if = {
-								limit = { controller = { OR = { tag = MOR AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
-								controller = {
-									if = {
-										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
-										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
-									}
-									PREV = { create_unit = { division = "name = \"Division de Marrakech\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 13668 count = 1 } }
-								}
-							}
-						}
-						458 = {
-							if = {
-								limit = { controller = { OR = { tag = TUN AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
-								controller = {
-									add_manpower = 16000
-									add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1600 producer = FRA }
-									add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 producer = FRA }
-									if = {
-										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
-										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
-									}
-									PREV = { create_unit = { division = "name = \"Division de Tunisie\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 7180 count = 2 } }
-								}
-							}
-						}
-						272 = {
-							if = {
-								limit = { controller = { OR = { tag = AOF AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
-								controller = {
-									add_manpower = 16000
-									add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1600 producer = FRA }
-									if = {
-										limit = { NOT = { has_template = "Division Armee d'Afrique" } }
-										division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
-									}
-									PREV = { create_unit = { division = "name = \"Tirailleurs du Senegal\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 4948 count = 2 } }
-								}
-							}
-						}
-						log = "DHGE_VICHY_ARMEE_DAFRIQUE_DEPLOYED date=[GetDateText] alg_ctrl=[459.Controller.GetTag] alg=[?ALG.num_divisions|0] mor=[?MOR.num_divisions|0] tun=[?TUN.num_divisions|0] aof=[?AOF.num_divisions|0]"
-					}
-					every_country = {
-						limit = { original_tag = FRA has_cosmetic_tag = VIC exists = yes }
+						# ROM: Condition-driven Axis faction entry (historical 1940-11-23)
 						if = {
 							limit = {
-								is_ai = yes
-								NOT = { has_global_flag = DHGE_case_anton_triggered }
-								NOT = { is_in_faction_with = GER }
-								NOT = { is_in_faction_with = ENG }
-							}
-							if = {
-								limit = { NOT = { has_idea = DHGE_v430_vichy_armistice_army_cap } }
-								add_ideas = DHGE_v430_vichy_armistice_army_cap
-							}
-							if = {
-								limit = { has_manpower > 60000 }
-								add_manpower = -40000
-							}
-							every_owned_state = {
-								limit = {
-									is_on_continent = europe
-									is_capital = no
-									PREV = {
-										num_divisions > 8
-										divisions_in_state = { state = PREV size > 0 }
-									}
-								}
-								PREV = {
-									delete_unit = { state = PREV disband = yes }
+								date > 1940.10.20
+								ROM = {
+									exists = yes
+									is_ai = yes
+									is_subject = no
+									NOT = { is_in_faction_with = GER }
+									NOT = { has_war_with = GER }
+									NOT = { is_in_faction_with = ENG }
+									NOT = { is_in_faction_with = SOV }
+									NOT = { has_government = communist }
+									OR = { has_country_flag = DHGE_tripartite_pact_member date > 1940.11.21 }
 								}
 							}
+							ROM = {
+								set_country_flag = DHGE_tripartite_pact_member
+								set_rule = { can_join_factions = yes }
+							}
+							GER = { add_to_faction = ROM }
+							log = "DHGE_TRIPARTITE_ENTRY tag=ROM target=AXIS mode=balkan_axis_join date=[GetDateText]"
+						}
+						# SLO: Condition-driven Axis faction entry (historical 1940-11-24)
+						if = {
+							limit = {
+								date > 1940.10.20
+								SLO = {
+									exists = yes
+									is_ai = yes
+									NOT = { is_in_faction_with = GER }
+									NOT = { has_war_with = GER }
+									NOT = { is_in_faction_with = ENG }
+									NOT = { is_in_faction_with = SOV }
+									OR = { has_country_flag = DHGE_tripartite_pact_member date > 1940.11.22 }
+								}
+							}
+							SLO = {
+								set_country_flag = DHGE_tripartite_pact_member
+								set_rule = { can_join_factions = yes }
+							}
+							GER = { add_to_faction = SLO }
+							log = "DHGE_TRIPARTITE_ENTRY tag=SLO target=AXIS mode=balkan_axis_join date=[GetDateText]"
+						}
+						# BUL: Historical March 1941 Axis entry (per user ruling: BUL joins Axis faction upon Tripartite Pact)
+						if = {
+							limit = {
+								date > 1941.2.28
+								date < 1944.8.15
+								BUL = {
+									exists = yes
+									is_ai = yes
+									is_subject = no
+									NOT = { is_in_faction_with = GER }
+									NOT = { has_war_with = GER }
+									NOT = { is_in_faction_with = ENG }
+									NOT = { is_in_faction_with = SOV }
+									OR = { has_country_flag = DHGE_tripartite_pact_member date > 1941.3.1 }
+								}
+							}
+							BUL = {
+								set_country_flag = DHGE_tripartite_pact_member
+								set_country_flag = DHGE_bul_tripartite_transit
+								set_country_flag = DHGE_bul_west_war_joined
+								set_rule = { can_join_factions = yes }
+							}
+							GER = { add_to_faction = BUL }
+							log = "DHGE_TRIPARTITE_ENTRY tag=BUL target=AXIS mode=balkan_axis_join date=[GetDateText]"
+						}
+						# CRO: Join Axis immediately upon creation when fascist/authoritarian & unaligned
+						if = {
+							limit = {
+								CRO = {
+									exists = yes
+									is_ai = yes
+									OR = { has_government = fascist has_government = authoritarian }
+									NOT = { is_in_faction_with = GER }
+									NOT = { has_war_with = GER }
+									NOT = { is_in_faction_with = ENG }
+									NOT = { is_in_faction_with = SOV }
+									OR = { is_subject = no is_subject_of = GER is_subject_of = ITA }
+								}
+							}
+							CRO = {
+								set_country_flag = DHGE_tripartite_pact_member
+								set_rule = { can_join_factions = yes }
+							}
+							GER = { add_to_faction = CRO }
+							log = "DHGE_TRIPARTITE_ENTRY tag=CRO target=AXIS mode=balkan_axis_join date=[GetDateText]"
+						}
+						# FIN: Monthly fallback for separate Continuation War vs SOV only (after 1941-06-22)
+						if = {
+							limit = {
+								date > 1941.6.22
+								date < 1944.6.1
+								NOT = { has_global_flag = DHGE_v303_fin_continuation_war_fired }
+								GER = { has_war_with = SOV }
+								SOV = { exists = yes has_capitulated = no }
+								FIN = {
+									exists = yes
+									is_ai = yes
+									is_subject = no
+									NOT = { has_government = communist }
+									NOT = { has_war_with = SOV }
+									NOT = { has_war_with = GER }
+									NOT = { is_in_faction_with = SOV }
+									NOT = { is_in_faction_with = ENG }
+									NOT = { is_in_faction_with = USA }
+								}
+							}
+							FIN = { country_event = { id = DHGE_v303_vichy_col.10 days = 1 } }
+						}
+						# Tripartite Pact: Monthly fallback for GER & ITA -> USA (1941-12-11, restores Europe-Pacific linkage)
+						if = {
+							limit = {
+								date > 1941.12.10
+								date < 1945.1.1
+								NOT = { has_global_flag = DHGE_v303_tripartite_war_usa_fired }
+								JAP = { exists = yes has_capitulated = no has_war_with = USA }
+								GER = {
+									is_ai = yes
+									NOT = { has_war_with = JAP }
+									NOT = { has_war_with = USA }
+								}
+								USA = { exists = yes has_capitulated = no NOT = { is_in_faction_with = GER } }
+							}
+							GER = { country_event = { id = DHGE_v303_vichy_col.11 days = 1 } }
 						}
 						else_if = {
-							limit = { has_idea = DHGE_v430_vichy_armistice_army_cap }
-							remove_ideas = DHGE_v430_vichy_armistice_army_cap
+							limit = {
+								date > 1941.12.7
+								NOT = { has_global_flag = DHGE_v303_tripartite_war_usa_fired }
+								JAP = { exists = yes has_war_with = USA }
+								GER = { exists = yes has_war_with = USA }
+							}
+							set_global_flag = DHGE_v303_tripartite_war_usa_fired
+							log = "DHGE_TRIPARTITE_WAR_USA mode=already_at_war ger_vs_usa=1 date=[GetDateText]"
+						}
+					}
+
+					# C. v3.0.3: 1940–1942 Vichy vs Free France Colonial Struggle & Neutrality Keeper
+					if = {
+						limit = { has_global_flag = VIC_Vichy_Established }
+						# Guarantee initial col.10 allegiance dispatch if missed
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v220_french_empire_split_done }
+								any_country = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
+							}
+							set_global_flag = DHGE_v220_french_empire_split_done
+							random_country = {
+								limit = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
+								country_event = { id = DHGE_col.10 days = 1 }
+							}
+						}
+						# v4.3.0 (P2-5): Historical Armee d'Afrique North Africa Garrison (ALG/MOR/TUN/AOF) + Vichy Metro Cap
+						if = {
+							limit = {
+								date < 1942.11.1
+								NOT = { has_global_flag = DHGE_case_anton_triggered }
+								NOT = { has_global_flag = DHGE_v430_armee_dafrique_deployed }
+								OR = {
+									ALG = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
+									MOR = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
+									TUN = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
+									459 = { controller = { original_tag = FRA has_cosmetic_tag = VIC } }
+								}
+							}
+							set_global_flag = DHGE_v430_armee_dafrique_deployed
+							459 = {
+								if = {
+									limit = { controller = { OR = { tag = ALG AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
+									controller = {
+										add_manpower = 30000
+										add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3200 producer = FRA }
+										add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 180 producer = FRA }
+										if = {
+											limit = { NOT = { has_template = "Division Armee d'Afrique" } }
+											division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
+										}
+										PREV = { create_unit = { division = "name = \"Division d'Alger\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 1145 count = 2 } }
+									}
+								}
+							}
+							460 = {
+								if = {
+									limit = { controller = { OR = { tag = ALG AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
+									controller = {
+										if = {
+											limit = { NOT = { has_template = "Division Armee d'Afrique" } }
+											division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
+										}
+										PREV = { create_unit = { division = "name = \"Division de Constantine\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 13878 count = 2 } }
+									}
+								}
+							}
+							461 = {
+								if = {
+									limit = { controller = { OR = { tag = MOR AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
+									controller = {
+										add_manpower = 24000
+										add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2400 producer = FRA }
+										add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 135 producer = FRA }
+										if = {
+											limit = { NOT = { has_template = "Division Armee d'Afrique" } }
+											division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
+										}
+										PREV = { create_unit = { division = "name = \"Division de Casablanca\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 7069 count = 2 } }
+									}
+								}
+							}
+							462 = {
+								if = {
+									limit = { controller = { OR = { tag = MOR AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
+									controller = {
+										if = {
+											limit = { NOT = { has_template = "Division Armee d'Afrique" } }
+											division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
+										}
+										PREV = { create_unit = { division = "name = \"Division de Marrakech\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 13668 count = 1 } }
+									}
+								}
+							}
+							458 = {
+								if = {
+									limit = { controller = { OR = { tag = TUN AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
+									controller = {
+										add_manpower = 16000
+										add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1600 producer = FRA }
+										add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 90 producer = FRA }
+										if = {
+											limit = { NOT = { has_template = "Division Armee d'Afrique" } }
+											division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
+										}
+										PREV = { create_unit = { division = "name = \"Division de Tunisie\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 7180 count = 2 } }
+									}
+								}
+							}
+							272 = {
+								if = {
+									limit = { controller = { OR = { tag = AOF AND = { original_tag = FRA has_cosmetic_tag = VIC } } } NOT = { controller = { has_country_flag = DHGE_col_rallied_free_france } } }
+									controller = {
+										add_manpower = 16000
+										add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 1600 producer = FRA }
+										if = {
+											limit = { NOT = { has_template = "Division Armee d'Afrique" } }
+											division_template = { name = "Division Armee d'Afrique" regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } } }
+										}
+										PREV = { create_unit = { division = "name = \"Tirailleurs du Senegal\" division_template = \"Division Armee d'Afrique\" start_experience_factor = 0.20 start_equipment_factor = 0.65" owner = PREV prioritize_location = 4948 count = 2 } }
+									}
+								}
+							}
+							log = "DHGE_VICHY_ARMEE_DAFRIQUE_DEPLOYED date=[GetDateText] alg_ctrl=[459.Controller.GetTag] alg=[?ALG.num_divisions|0] mor=[?MOR.num_divisions|0] tun=[?TUN.num_divisions|0] aof=[?AOF.num_divisions|0]"
+						}
+						every_country = {
+							limit = { original_tag = FRA has_cosmetic_tag = VIC exists = yes }
+							if = {
+								limit = {
+									is_ai = yes
+									NOT = { has_global_flag = DHGE_case_anton_triggered }
+									NOT = { is_in_faction_with = GER }
+									NOT = { is_in_faction_with = ENG }
+								}
+								if = {
+									limit = { NOT = { has_idea = DHGE_v430_vichy_armistice_army_cap } }
+									add_ideas = DHGE_v430_vichy_armistice_army_cap
+								}
+								if = {
+									limit = { has_manpower > 60000 }
+									add_manpower = -40000
+								}
+								every_owned_state = {
+									limit = {
+										is_on_continent = europe
+										is_capital = no
+										PREV = {
+											num_divisions > 8
+											divisions_in_state = { state = PREV size > 0 }
+										}
+									}
+									PREV = {
+										delete_unit = { state = PREV disband = yes }
+									}
+								}
+							}
+							else_if = {
+								limit = { has_idea = DHGE_v430_vichy_armistice_army_cap }
+								remove_ideas = DHGE_v430_vichy_armistice_army_cap
+							}
+							if = {
+								limit = { NOT = { has_global_flag = DHGE_v431_vichy_army_tel_cd } }
+								set_global_flag = { flag = DHGE_v431_vichy_army_tel_cd days = 90 value = 1 }
+								log = "DHGE_TELEMETRY_VICHY_ARMY date=[GetDateText] vic_divs=[?FRA.num_divisions|0] alg_divs=[?ALG.num_divisions|0] mor_divs=[?MOR.num_divisions|0] tun_divs=[?TUN.num_divisions|0]"
+							}
 						}
 						if = {
-							limit = { NOT = { has_global_flag = DHGE_v431_vichy_army_tel_cd } }
-							set_global_flag = { flag = DHGE_v431_vichy_army_tel_cd days = 90 value = 1 }
-							log = "DHGE_TELEMETRY_VICHY_ARMY date=[GetDateText] vic_divs=[?FRA.num_divisions|0] alg_divs=[?ALG.num_divisions|0] mor_divs=[?MOR.num_divisions|0] tun_divs=[?TUN.num_divisions|0]"
+							limit = { NOT = { has_global_flag = DHGE_v430_vichy_telem_cd } }
+							set_global_flag = { flag = DHGE_v430_vichy_telem_cd days = 360 value = 1 }
+							log = "DHGE_TELEMETRY_VICHY_NA date=[GetDateText] alg=[?ALG.num_divisions|0] mor=[?MOR.num_divisions|0] tun=[?TUN.num_divisions|0] aof=[?AOF.num_divisions|0]"
+						}
+						# Neutrality keeper: keep non-rallied Vichy colonies out of Allies & at peace with Axis until historical rally or Case Anton
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_case_anton_triggered }
+								date < 1943.6.1
+							}
+							every_country = {
+								limit = {
+									exists = yes
+									is_ai = yes
+									has_country_flag = DHGE_vichy_neutral_colony
+									NOT = { has_country_flag = DHGE_col_rallied_free_france }
+									NOT = { has_country_flag = DHGE_v303_tun_axis_bridgehead }
+									NOT = { is_subject_of = JAP }
+									OR = {
+										is_in_faction_with = ENG
+										has_war_with = GER
+										has_war_with = ITA
+									}
+								}
+								if = {
+									limit = { is_in_faction_with = ENG }
+									leave_faction = yes
+								}
+								every_enemy_country = {
+									limit = {
+										OR = {
+											tag = GER
+											tag = ITA
+											is_in_faction_with = GER
+											is_in_faction_with = ITA
+											is_subject_of = GER
+											is_subject_of = ITA
+										}
+									}
+									white_peace = PREV
+								}
+								set_rule = {
+									can_join_factions = no
+									can_create_factions = no
+									can_not_declare_war = yes
+									can_decline_call_to_war = yes
+								}
+							}
+						}
+						# 1940-08: Chad, Cameroon & AEF rally to Free France (DHGE_FFL_AEF_RALLIED)
+						if = {
+							limit = {
+								date > 1940.8.1
+								NOT = { has_global_flag = DHGE_v303_aef_rallied }
+								NOT = { has_global_flag = DHGE_v303_aef_stayed_vichy }
+								AEF = {
+									exists = yes
+									NOT = { has_country_flag = DHGE_col_rallied_free_france }
+									NOT = { is_subject_of = GER }
+									NOT = { is_subject_of = ITA }
+									NOT = { is_subject_of = JAP }
+								}
+							}
+							AEF = { country_event = { id = DHGE_v303_vichy_col.1 days = 2 } }
+						}
+						# 1940-09: Battle of Dakar (Operation Menace -> DHGE_VICHY_DAKAR)
+						if = {
+							limit = {
+								date > 1940.9.15
+								has_global_flag = DHGE_v303_aef_rallied
+								NOT = { has_global_flag = DHGE_v303_dakar_done }
+								AOF = {
+									exists = yes
+									NOT = { has_country_flag = DHGE_col_rallied_free_france }
+								}
+							}
+							if = {
+								limit = { any_country = { original_tag = FRA has_cosmetic_tag = FFL exists = yes } }
+								random_country = {
+									limit = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
+									country_event = { id = DHGE_v303_vichy_col.2 days = 5 }
+								}
+							}
+							else_if = {
+								limit = { ENG = { exists = yes } }
+								ENG = { country_event = { id = DHGE_v303_vichy_col.2 days = 5 } }
+							}
+						}
+						# 1940-11: Battle of Gabon (Libreville -> DHGE_FFL_GABON)
+						if = {
+							limit = {
+								date > 1940.11.1
+								has_global_flag = DHGE_v303_aef_rallied
+								NOT = { has_global_flag = DHGE_v303_gabon_done }
+							}
+							if = {
+								limit = { any_country = { original_tag = FRA has_cosmetic_tag = FFL exists = yes } }
+								random_country = {
+									limit = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
+									country_event = { id = DHGE_v303_vichy_col.3 days = 4 }
+								}
+							}
+							else_if = {
+								limit = { ENG = { exists = yes } }
+								ENG = { country_event = { id = DHGE_v303_vichy_col.3 days = 4 } }
+							}
+						}
+						# 1941-06: Syria-Lebanon Campaign (Operation Exporter -> DHGE_FFL_LEVANT)
+						if = {
+							limit = {
+								date > 1941.6.7
+								NOT = { has_global_flag = DHGE_v303_levant_done }
+								ENG = { exists = yes has_capitulated = no has_war_with = GER }
+								OR = {
+									SYR = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
+									LEB = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
+								}
+							}
+							ENG = { country_event = { id = DHGE_v303_vichy_col.4 days = 3 } }
+						}
+						# 1942-05: Battle of Madagascar (Operation Ironclad -> DHGE_ALLIES_MADAGASCAR)
+						if = {
+							limit = {
+								date > 1942.5.4
+								NOT = { has_global_flag = DHGE_v303_madagascar_done }
+								ENG = { exists = yes has_capitulated = no has_war_with = GER }
+								MAD = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
+							}
+							ENG = { country_event = { id = DHGE_v303_vichy_col.5 days = 3 } }
+						}
+						# 1942-11: Operation Torch (on_monthly 1942-11-01 + 7d = 1942-11-08 exact hist date, BEFORE Case Anton!)
+						if = {
+							limit = {
+								NOT = { has_global_flag = DHGE_v303_torch_done }
+								OR = {
+									date > 1942.10.31
+									459 = { controller = { OR = { tag = ENG tag = USA tag = CAN } has_war_with = GER } }
+									461 = { controller = { OR = { tag = ENG tag = USA tag = CAN } has_war_with = GER } }
+									842 = { controller = { OR = { tag = ENG tag = USA tag = CAN } has_war_with = GER } }
+								}
+								OR = {
+									ENG = { exists = yes has_capitulated = no has_war_with = GER }
+									USA = { exists = yes has_capitulated = no has_war_with = GER }
+								}
+							}
+							if = {
+								limit = { ENG = { exists = yes has_capitulated = no has_war_with = GER } }
+								ENG = { country_event = { id = DHGE_v303_vichy_col.6 days = 7 } }
+							}
+							else = {
+								USA = { country_event = { id = DHGE_v303_vichy_col.6 days = 7 } }
+							}
+						}
+						# 1942-11: Case Anton southern France expansion for MBF (mutex with DHGE_v301_eu.5)
+						if = {
+							limit = {
+								has_global_flag = DHGE_case_anton_triggered
+								NOT = { has_global_flag = DHGE_v303_mbf_anton_done }
+								NOT = { has_global_flag = DHGE_case_anton_mbf_handed_off }
+								MBF = { exists = yes is_subject_of = GER }
+							}
+							GER = { country_event = { id = DHGE_v303_vichy_col.7 days = 1 } }
+						}
+					}
+
+					# D. v3.0.3: MBF commander rotation (Feb 1942) & RBF Military Admin -> RK upgrade (Jul 1944)
+					if = {
+						limit = {
+							date > 1942.2.15
+							NOT = { has_global_flag = DHGE_v303_mbf_stulpnagel_rotated }
+							MBF = {
+								exists = yes
+								is_subject_of = GER
+								has_character = DHGE_MBF_Carl_Heinrich_von_Stulpnagel
+							}
+						}
+						set_global_flag = DHGE_v303_mbf_stulpnagel_rotated
+						MBF = {
+							promote_character = DHGE_MBF_Carl_Heinrich_von_Stulpnagel
+							log = "DHGE_MBF_COMMANDER_ROTATED leader=Carl_Heinrich_von_Stulpnagel date=[GetDateText]"
 						}
 					}
 					if = {
-						limit = { NOT = { has_global_flag = DHGE_v430_vichy_telem_cd } }
-						set_global_flag = { flag = DHGE_v430_vichy_telem_cd days = 360 value = 1 }
-						log = "DHGE_TELEMETRY_VICHY_NA date=[GetDateText] alg=[?ALG.num_divisions|0] mor=[?MOR.num_divisions|0] tun=[?TUN.num_divisions|0] aof=[?AOF.num_divisions|0]"
+						limit = {
+							date > 1944.7.17
+							NOT = { has_global_flag = DHGE_v303_rbf_upgraded }
+							RBF = {
+								exists = yes
+								is_subject_of = GER
+								has_cosmetic_tag = DHGE_RBF_MIL_ADMIN
+							}
+						}
+						set_global_flag = DHGE_v303_rbf_upgraded
+						RBF = {
+							drop_cosmetic_tag = yes
+							clr_country_flag = DHGE_rbf_mil_admin
+							log = "DHGE_RK_UPGRADED tag=RBF date=[GetDateText]"
+						}
 					}
-					# Neutrality keeper: keep non-rallied Vichy colonies out of Allies & at peace with Axis until historical rally or Case Anton
+
+					# E. v3.0.4 -> v4.3.1: Forced puppet white_peace (PBM) removed; ECU-PRU Zarumilla bilateral 45d cap + neutral lock release + GER-DEI scrubber.
 					if = {
 						limit = {
-							NOT = { has_global_flag = DHGE_case_anton_triggered }
-							date < 1943.6.1
+							OR = {
+								has_global_flag = DHGE_v430_zarumilla_started
+								ECU = { has_country_flag = DHGE_ecu_pru_local_war }
+								PRU = { has_country_flag = DHGE_ecu_pru_local_war }
+							}
+							ECU = { exists = yes is_ai = yes has_war_with = PRU }
+							PRU = { exists = yes is_ai = yes }
 						}
 						every_country = {
 							limit = {
-								exists = yes
 								is_ai = yes
-								has_country_flag = DHGE_vichy_neutral_colony
-								NOT = { has_country_flag = DHGE_col_rallied_free_france }
-								NOT = { has_country_flag = DHGE_v303_tun_axis_bridgehead }
-								NOT = { is_subject_of = JAP }
-								OR = {
-									is_in_faction_with = ENG
-									has_war_with = GER
-									has_war_with = ITA
-								}
+								NOT = { tag = ECU }
+								NOT = { tag = PRU }
+								NOT = { tag = GER }
+								NOT = { tag = SOV }
+								NOT = { tag = ENG }
+								NOT = { tag = USA }
+								NOT = { tag = JAP }
+								OR = { has_war_with = ECU has_war_with = PRU }
 							}
-							if = {
-								limit = { is_in_faction_with = ENG }
-								leave_faction = yes
-							}
-							every_enemy_country = {
-								limit = {
-									OR = {
-										tag = GER
-										tag = ITA
-										is_in_faction_with = GER
-										is_in_faction_with = ITA
-										is_subject_of = GER
-										is_subject_of = ITA
-									}
-								}
-								white_peace = PREV
-							}
-							set_rule = {
-								can_join_factions = no
-								can_create_factions = no
-								can_not_declare_war = yes
-								can_decline_call_to_war = yes
-							}
+							if = { limit = { has_war_with = ECU } ECU = { white_peace = PREV } }
+							if = { limit = { has_war_with = PRU } PRU = { white_peace = PREV } }
+						}
+						if = {
+							limit = { NOT = { has_global_flag = DHGE_v430_zarumilla_war_active } }
+							PRU = { white_peace = ECU }
+							ECU = { white_peace = PRU }
+							clr_global_flag = DHGE_v430_zarumilla_started
+							log = "DHGE_ZARUMILLA_PEACE date=[GetDateText]"
 						}
 					}
-					# 1940-08: Chad, Cameroon & AEF rally to Free France (DHGE_FFL_AEF_RALLIED)
 					if = {
 						limit = {
-							date > 1940.8.1
-							NOT = { has_global_flag = DHGE_v303_aef_rallied }
-							NOT = { has_global_flag = DHGE_v303_aef_stayed_vichy }
-							AEF = {
-								exists = yes
-								NOT = { has_country_flag = DHGE_col_rallied_free_france }
-								NOT = { is_subject_of = GER }
-								NOT = { is_subject_of = ITA }
-								NOT = { is_subject_of = JAP }
+							OR = {
+								ECU = { has_country_flag = DHGE_ecu_pru_local_war }
+								PRU = { has_country_flag = DHGE_ecu_pru_local_war }
 							}
-						}
-						AEF = { country_event = { id = DHGE_v303_vichy_col.1 days = 2 } }
-					}
-					# 1940-09: Battle of Dakar (Operation Menace -> DHGE_VICHY_DAKAR)
-					if = {
-						limit = {
-							date > 1940.9.15
-							has_global_flag = DHGE_v303_aef_rallied
-							NOT = { has_global_flag = DHGE_v303_dakar_done }
-							AOF = {
-								exists = yes
-								NOT = { has_country_flag = DHGE_col_rallied_free_france }
+							OR = {
+								date > 1942.6.1
+								NOT = { ECU = { has_war_with = PRU } }
 							}
 						}
 						if = {
-							limit = { any_country = { original_tag = FRA has_cosmetic_tag = FFL exists = yes } }
-							random_country = {
-								limit = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
-								country_event = { id = DHGE_v303_vichy_col.2 days = 5 }
-							}
-						}
-						else_if = {
-							limit = { ENG = { exists = yes } }
-							ENG = { country_event = { id = DHGE_v303_vichy_col.2 days = 5 } }
-						}
-					}
-					# 1940-11: Battle of Gabon (Libreville -> DHGE_FFL_GABON)
-					if = {
-						limit = {
-							date > 1940.11.1
-							has_global_flag = DHGE_v303_aef_rallied
-							NOT = { has_global_flag = DHGE_v303_gabon_done }
-						}
-						if = {
-							limit = { any_country = { original_tag = FRA has_cosmetic_tag = FFL exists = yes } }
-							random_country = {
-								limit = { original_tag = FRA has_cosmetic_tag = FFL exists = yes }
-								country_event = { id = DHGE_v303_vichy_col.3 days = 4 }
-							}
-						}
-						else_if = {
-							limit = { ENG = { exists = yes } }
-							ENG = { country_event = { id = DHGE_v303_vichy_col.3 days = 4 } }
-						}
-					}
-					# 1941-06: Syria-Lebanon Campaign (Operation Exporter -> DHGE_FFL_LEVANT)
-					if = {
-						limit = {
-							date > 1941.6.7
-							NOT = { has_global_flag = DHGE_v303_levant_done }
-							ENG = { exists = yes has_capitulated = no has_war_with = GER }
-							OR = {
-								SYR = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
-								LEB = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
-							}
-						}
-						ENG = { country_event = { id = DHGE_v303_vichy_col.4 days = 3 } }
-					}
-					# 1942-05: Battle of Madagascar (Operation Ironclad -> DHGE_ALLIES_MADAGASCAR)
-					if = {
-						limit = {
-							date > 1942.5.4
-							NOT = { has_global_flag = DHGE_v303_madagascar_done }
-							ENG = { exists = yes has_capitulated = no has_war_with = GER }
-							MAD = { exists = yes NOT = { has_country_flag = DHGE_col_rallied_free_france } }
-						}
-						ENG = { country_event = { id = DHGE_v303_vichy_col.5 days = 3 } }
-					}
-					# 1942-11: Operation Torch (on_monthly 1942-11-01 + 7d = 1942-11-08 exact hist date, BEFORE Case Anton!)
-					if = {
-						limit = {
-							NOT = { has_global_flag = DHGE_v303_torch_done }
-							OR = {
-								date > 1942.10.31
-								459 = { controller = { OR = { tag = ENG tag = USA tag = CAN } has_war_with = GER } }
-								461 = { controller = { OR = { tag = ENG tag = USA tag = CAN } has_war_with = GER } }
-								842 = { controller = { OR = { tag = ENG tag = USA tag = CAN } has_war_with = GER } }
-							}
-							OR = {
-								ENG = { exists = yes has_capitulated = no has_war_with = GER }
-								USA = { exists = yes has_capitulated = no has_war_with = GER }
+							limit = { ECU = { has_country_flag = DHGE_ecu_pru_local_war } }
+							ECU = {
+								clr_country_flag = DHGE_ecu_pru_local_war
+								set_rule = { can_join_factions = yes }
 							}
 						}
 						if = {
-							limit = { ENG = { exists = yes has_capitulated = no has_war_with = GER } }
-							ENG = { country_event = { id = DHGE_v303_vichy_col.6 days = 7 } }
-						}
-						else = {
-							USA = { country_event = { id = DHGE_v303_vichy_col.6 days = 7 } }
+							limit = { PRU = { has_country_flag = DHGE_ecu_pru_local_war } }
+							PRU = {
+								clr_country_flag = DHGE_ecu_pru_local_war
+								set_rule = { can_join_factions = yes }
+							}
 						}
 					}
-					# 1942-11: Case Anton southern France expansion for MBF (mutex with DHGE_v301_eu.5)
-					if = {
-						limit = {
-							has_global_flag = DHGE_case_anton_triggered
-							NOT = { has_global_flag = DHGE_v303_mbf_anton_done }
-							NOT = { has_global_flag = DHGE_case_anton_mbf_handed_off }
-							MBF = { exists = yes is_subject_of = GER }
-						}
-						GER = { country_event = { id = DHGE_v303_vichy_col.7 days = 1 } }
-					}
-				}
 
-				# D. v3.0.3: MBF commander rotation (Feb 1942) & RBF Military Admin -> RK upgrade (Jul 1944)
-				if = {
-					limit = {
-						date > 1942.2.15
-						NOT = { has_global_flag = DHGE_v303_mbf_stulpnagel_rotated }
-						MBF = {
-							exists = yes
-							is_subject_of = GER
-							has_character = DHGE_MBF_Carl_Heinrich_von_Stulpnagel
-						}
-					}
-					set_global_flag = DHGE_v303_mbf_stulpnagel_rotated
-					MBF = {
-						promote_character = DHGE_MBF_Carl_Heinrich_von_Stulpnagel
-						log = "DHGE_MBF_COMMANDER_ROTATED leader=Carl_Heinrich_von_Stulpnagel date=[GetDateText]"
-					}
-				}
-				if = {
-					limit = {
-						date > 1944.7.17
-						NOT = { has_global_flag = DHGE_v303_rbf_upgraded }
-						RBF = {
-							exists = yes
-							is_subject_of = GER
-							has_cosmetic_tag = DHGE_RBF_MIL_ADMIN
-						}
-					}
-					set_global_flag = DHGE_v303_rbf_upgraded
-					RBF = {
-						drop_cosmetic_tag = yes
-						clr_country_flag = DHGE_rbf_mil_admin
-						log = "DHGE_RK_UPGRADED tag=RBF date=[GetDateText]"
-					}
-				}
-
-				# E. v3.0.4 -> v4.3.1: Forced puppet white_peace (PBM) removed; ECU-PRU Zarumilla bilateral 45d cap + neutral lock release + GER-DEI scrubber.
-				if = {
-					limit = {
-						OR = {
-							has_global_flag = DHGE_v430_zarumilla_started
-							ECU = { has_country_flag = DHGE_ecu_pru_local_war }
-							PRU = { has_country_flag = DHGE_ecu_pru_local_war }
-						}
-						ECU = { exists = yes is_ai = yes has_war_with = PRU }
-						PRU = { exists = yes is_ai = yes }
-					}
+					# F. v4.3.1: Fallback release of pre-war neutral faction deferral + Historical GER/European-Axis East Indies control scrubber
 					every_country = {
 						limit = {
-							is_ai = yes
-							NOT = { tag = ECU }
-							NOT = { tag = PRU }
-							NOT = { tag = GER }
-							NOT = { tag = SOV }
-							NOT = { tag = ENG }
-							NOT = { tag = USA }
-							NOT = { tag = JAP }
-							OR = { has_war_with = ECU has_war_with = PRU }
-						}
-						if = { limit = { has_war_with = ECU } ECU = { white_peace = PREV } }
-						if = { limit = { has_war_with = PRU } PRU = { white_peace = PREV } }
-					}
-					if = {
-						limit = { NOT = { has_global_flag = DHGE_v430_zarumilla_war_active } }
-						PRU = { white_peace = ECU }
-						ECU = { white_peace = PRU }
-						clr_global_flag = DHGE_v430_zarumilla_started
-						log = "DHGE_ZARUMILLA_PEACE date=[GetDateText]"
-					}
-				}
-				if = {
-					limit = {
-						OR = {
-							ECU = { has_country_flag = DHGE_ecu_pru_local_war }
-							PRU = { has_country_flag = DHGE_ecu_pru_local_war }
-						}
-						OR = {
-							date > 1942.6.1
-							NOT = { ECU = { has_war_with = PRU } }
-						}
-					}
-					if = {
-						limit = { ECU = { has_country_flag = DHGE_ecu_pru_local_war } }
-						ECU = {
-							clr_country_flag = DHGE_ecu_pru_local_war
-							set_rule = { can_join_factions = yes }
-						}
-					}
-					if = {
-						limit = { PRU = { has_country_flag = DHGE_ecu_pru_local_war } }
-						PRU = {
-							clr_country_flag = DHGE_ecu_pru_local_war
-							set_rule = { can_join_factions = yes }
-						}
-					}
-				}
-
-				# F. v4.3.1: Fallback release of pre-war neutral faction deferral + Historical GER/European-Axis East Indies control scrubber
-				every_country = {
-					limit = {
-						has_country_flag = DHGE_v431_neutral_deferred
-						OR = {
-							has_war = yes
-							date > 1941.6.1
-						}
-					}
-					clr_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = yes }
-				}
-				if = {
-					limit = {
-						is_historical_focus_on = yes
-						NOT = { has_global_flag = DHGE_act2_active }
-						GER = { exists = yes is_ai = yes }
-					}
-					set_temp_variable = { DHGE_v431_dei_cleared = 0 }
-					every_state = {
-						limit = {
-							OR = { is_core_of = DEI is_core_of = INS state = 335 state = 672 }
-							controller = {
-								is_ai = yes
-								OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER }
-								NOT = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
+							has_country_flag = DHGE_v431_neutral_deferred
+							OR = {
+								has_war = yes
+								date > 1941.6.1
 							}
 						}
-						set_temp_variable = { DHGE_v431_dei_cleared = 1 }
-						if = {
+						clr_country_flag = DHGE_v431_neutral_deferred
+						set_rule = { can_join_factions = yes }
+					}
+					if = {
+						limit = {
+							is_historical_focus_on = yes
+							NOT = { has_global_flag = DHGE_act2_active }
+							GER = { exists = yes is_ai = yes }
+						}
+						set_temp_variable = { DHGE_v431_dei_cleared = 0 }
+						every_state = {
 							limit = {
-								JAP = { exists = yes has_capitulated = no OR = { has_war_with = HOL has_war_with = DEI has_war_with = ENG } }
-								OR = {
-									335 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
-									672 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
-									334 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
-									336 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
-									673 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+								OR = { is_core_of = DEI is_core_of = INS state = 335 state = 672 }
+								controller = {
+									is_ai = yes
+									OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER }
+									NOT = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
 								}
 							}
-							set_state_controller_to = JAP
+							set_temp_variable = { DHGE_v431_dei_cleared = 1 }
+							if = {
+								limit = {
+									JAP = { exists = yes has_capitulated = no OR = { has_war_with = HOL has_war_with = DEI has_war_with = ENG } }
+									OR = {
+										335 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+										672 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+										334 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+										336 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+										673 = { controller = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+									}
+								}
+								set_state_controller_to = JAP
+							}
+							else_if = {
+								limit = { DEI = { exists = yes has_capitulated = no } }
+								set_state_controller_to = DEI
+							}
+							else_if = {
+								limit = { HOL = { exists = yes } }
+								set_state_controller_to = HOL
+							}
 						}
-						else_if = {
-							limit = { DEI = { exists = yes has_capitulated = no } }
-							set_state_controller_to = DEI
+						if = {
+							limit = { check_variable = { DHGE_v431_dei_cleared > 0 } }
+							log = "DHGE_GER_DEI_CONTROL_CLEARED date=[GetDateText]"
 						}
-						else_if = {
-							limit = { HOL = { exists = yes } }
-							set_state_controller_to = HOL
-						}
-					}
-					if = {
-						limit = { check_variable = { DHGE_v431_dei_cleared > 0 } }
-						log = "DHGE_GER_DEI_CONTROL_CLEARED date=[GetDateText]"
 					}
 				}
 			}

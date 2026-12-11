@@ -240,129 +240,132 @@ on_actions = {
 
 	on_monthly_CHI = {
 		effect = {
-			# 1. Act I -> Act II safety transition when war with Japan starts
 			if = {
-				limit = {
-					has_war_with = JAP
-					has_focus_tree = DHGE_CHI_act1_nanjing
-					NOT = { has_country_flag = DHGE_CHI_act2_loaded }
-				}
-				set_country_flag = DHGE_CHI_fought_japan
-				country_event = { id = DHGE_chi.25 days = 1 }
-			}
-
-			# 2. Act II -> Act III transition when Pacific War breaks out or protracted war reaches 1942
-			if = {
-				limit = {
-					has_war_with = JAP
-					has_country_flag = DHGE_CHI_act2_loaded
-					NOT = { has_country_flag = DHGE_CHI_act3_loaded }
-					OR = {
-						USA = { has_war_with = JAP }
-						ENG = { has_war_with = JAP }
-						date > 1942.5.1
+				limit = { DHGE_act1_live = yes }
+				# 1. Act I -> Act II safety transition when war with Japan starts
+				if = {
+					limit = {
+						has_war_with = JAP
+						has_focus_tree = DHGE_CHI_act1_nanjing
+						NOT = { has_country_flag = DHGE_CHI_act2_loaded }
 					}
+					set_country_flag = DHGE_CHI_fought_japan
+					country_event = { id = DHGE_chi.25 days = 1 }
 				}
-				country_event = { id = DHGE_chi.26 days = 2 }
-			}
 
-			# 3. Act III/II -> Act IV transition upon victory over Japan
-			if = {
-				limit = {
-					has_country_flag = DHGE_CHI_fought_japan
-					NOT = { has_war_with = JAP }
-					NOT = { has_country_flag = DHGE_CHI_act4_loaded }
-					OR = {
+				# 2. Act II -> Act III transition when Pacific War breaks out or protracted war reaches 1942
+				if = {
+					limit = {
+						has_war_with = JAP
 						has_country_flag = DHGE_CHI_act2_loaded
+						NOT = { has_country_flag = DHGE_CHI_act3_loaded }
+						OR = {
+							USA = { has_war_with = JAP }
+							ENG = { has_war_with = JAP }
+							date > 1942.5.1
+						}
+					}
+					country_event = { id = DHGE_chi.26 days = 2 }
+				}
+
+				# 3. Act III/II -> Act IV transition upon victory over Japan
+				if = {
+					limit = {
+						has_country_flag = DHGE_CHI_fought_japan
+						NOT = { has_war_with = JAP }
+						NOT = { has_country_flag = DHGE_CHI_act4_loaded }
+						OR = {
+							has_country_flag = DHGE_CHI_act2_loaded
+							has_country_flag = DHGE_CHI_act3_loaded
+						}
+						OR = {
+							613 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } }
+							JAP = { has_capitulated = yes }
+							JAP = { is_subject = yes }
+							date > 1945.8.15
+						}
+					}
+					country_event = { id = DHGE_chi.27 days = 3 }
+				}
+
+				# 4. 1934.7 US Silver Purchase Act Panic (pre-Fabi monetary shock)
+				if = {
+					limit = {
+						date > 1934.6.15
+						date < 1936.1.1
+						NOT = { has_country_flag = DHGE_CHI_silver_act_fired }
+						NOT = { has_country_flag = DHGE_CHI_fabi_reformed }
+					}
+					set_country_flag = DHGE_CHI_silver_act_fired
+					country_event = { id = DHGE_chi_exp.18 days = 4 }
+				}
+
+				# 5. 1935.11 Wang Jingwei Assassination Watershed at 6th Plenum
+				if = {
+					limit = {
+						date > 1935.10.25
+						date < 1937.1.1
+						NOT = { has_country_flag = DHGE_CHI_wang_attempt_fired }
+					}
+					set_country_flag = DHGE_CHI_wang_attempt_fired
+					country_event = { id = DHGE_chi_exp.35 days = 5 }
+				}
+
+				# 6. 1936.10 Yang Yongtai Assassination in Hankou (Political Science vs CC shock)
+				if = {
+					limit = {
+						date > 1936.10.15
+						date < 1938.1.1
+						NOT = { has_country_flag = DHGE_CHI_yang_attempt_fired }
+					}
+					set_country_flag = DHGE_CHI_yang_attempt_fired
+					country_event = { id = DHGE_chi_exp.36 days = 4 }
+				}
+
+				# 7. 1938.12 Wang Jingwei Flight to Hanoi Crisis during war with Japan
+				if = {
+					limit = {
+						has_war_with = JAP
+						date > 1938.11.20
+						NOT = { has_country_flag = DHGE_CHI_wang_hanoi_fired }
+						NOT = { has_country_flag = DHGE_CHI_wang_active }
+					}
+					set_country_flag = DHGE_CHI_wang_hanoi_fired
+					country_event = { id = DHGE_chi_exp.62 days = 6 }
+				}
+
+				# 8. 1944 Operation Ichigo Warning during Act III
+				if = {
+					limit = {
+						has_war_with = JAP
 						has_country_flag = DHGE_CHI_act3_loaded
+						NOT = { has_country_flag = DHGE_CHI_ichigo_alarm_fired }
+						OR = {
+							JAP = { has_idea = DHGE_JAP_ichi_go_surge }
+							date > 1944.4.15
+						}
 					}
-					OR = {
-						613 = { CONTROLLER = { OR = { tag = CHI is_subject_of = CHI is_in_faction_with = CHI } } }
-						JAP = { has_capitulated = yes }
-						JAP = { is_subject = yes }
-						date > 1945.8.15
+					set_country_flag = DHGE_CHI_ichigo_alarm_fired
+					country_event = { id = DHGE_chi_exp.85 days = 3 }
+				}
+
+				# 9. Fabi & Gold Yuan Inflation Threshold Crises (55 / 78)
+				if = {
+					limit = {
+						check_variable = { DHGE_chi_fabi_inflation > 54 }
+						NOT = { has_country_flag = DHGE_CHI_infl_warn_55 }
 					}
+					set_country_flag = DHGE_CHI_infl_warn_55
+					country_event = { id = DHGE_chi.21 days = 2 }
 				}
-				country_event = { id = DHGE_chi.27 days = 3 }
-			}
-
-			# 4. 1934.7 US Silver Purchase Act Panic (pre-Fabi monetary shock)
-			if = {
-				limit = {
-					date > 1934.6.15
-					date < 1936.1.1
-					NOT = { has_country_flag = DHGE_CHI_silver_act_fired }
-					NOT = { has_country_flag = DHGE_CHI_fabi_reformed }
-				}
-				set_country_flag = DHGE_CHI_silver_act_fired
-				country_event = { id = DHGE_chi_exp.18 days = 4 }
-			}
-
-			# 5. 1935.11 Wang Jingwei Assassination Watershed at 6th Plenum
-			if = {
-				limit = {
-					date > 1935.10.25
-					date < 1937.1.1
-					NOT = { has_country_flag = DHGE_CHI_wang_attempt_fired }
-				}
-				set_country_flag = DHGE_CHI_wang_attempt_fired
-				country_event = { id = DHGE_chi_exp.35 days = 5 }
-			}
-
-			# 6. 1936.10 Yang Yongtai Assassination in Hankou (Political Science vs CC shock)
-			if = {
-				limit = {
-					date > 1936.10.15
-					date < 1938.1.1
-					NOT = { has_country_flag = DHGE_CHI_yang_attempt_fired }
-				}
-				set_country_flag = DHGE_CHI_yang_attempt_fired
-				country_event = { id = DHGE_chi_exp.36 days = 4 }
-			}
-
-			# 7. 1938.12 Wang Jingwei Flight to Hanoi Crisis during war with Japan
-			if = {
-				limit = {
-					has_war_with = JAP
-					date > 1938.11.20
-					NOT = { has_country_flag = DHGE_CHI_wang_hanoi_fired }
-					NOT = { has_country_flag = DHGE_CHI_wang_active }
-				}
-				set_country_flag = DHGE_CHI_wang_hanoi_fired
-				country_event = { id = DHGE_chi_exp.62 days = 6 }
-			}
-
-			# 8. 1944 Operation Ichigo Warning during Act III
-			if = {
-				limit = {
-					has_war_with = JAP
-					has_country_flag = DHGE_CHI_act3_loaded
-					NOT = { has_country_flag = DHGE_CHI_ichigo_alarm_fired }
-					OR = {
-						JAP = { has_idea = DHGE_JAP_ichi_go_surge }
-						date > 1944.4.15
+				if = {
+					limit = {
+						check_variable = { DHGE_chi_fabi_inflation > 77 }
+						NOT = { has_country_flag = DHGE_CHI_infl_warn_78 }
 					}
+					set_country_flag = DHGE_CHI_infl_warn_78
+					country_event = { id = DHGE_chi.22 days = 2 }
 				}
-				set_country_flag = DHGE_CHI_ichigo_alarm_fired
-				country_event = { id = DHGE_chi_exp.85 days = 3 }
-			}
-
-			# 9. Fabi & Gold Yuan Inflation Threshold Crises (55 / 78)
-			if = {
-				limit = {
-					check_variable = { DHGE_chi_fabi_inflation > 54 }
-					NOT = { has_country_flag = DHGE_CHI_infl_warn_55 }
-				}
-				set_country_flag = DHGE_CHI_infl_warn_55
-				country_event = { id = DHGE_chi.21 days = 2 }
-			}
-			if = {
-				limit = {
-					check_variable = { DHGE_chi_fabi_inflation > 77 }
-					NOT = { has_country_flag = DHGE_CHI_infl_warn_78 }
-				}
-				set_country_flag = DHGE_CHI_infl_warn_78
-				country_event = { id = DHGE_chi.22 days = 2 }
 			}
 		}
 	}
