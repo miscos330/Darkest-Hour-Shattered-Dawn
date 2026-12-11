@@ -348,55 +348,55 @@ on_actions = {
 
 	on_monthly_SOV = {
 		effect = {
+			# Prevent repeatable BoP / decision snowballing on USSR (universal across Act I & Act II)
+			clamp_variable = { var = DHGE_dyn_SOV_build min = -0.20 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_SOV_ic min = -0.20 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_SOV_eff min = -0.20 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_SOV_cap min = -0.20 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_SOV_arm_org min = -0.25 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_SOV_arm_atk min = -0.20 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_SOV_arm_def min = -0.20 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_SOV_arm_rec min = -0.20 max = 0.10 }
+
+			# Phase out orphaned 1933 DH Soviet economy debuffs on historical Five-Year Plan schedule
+			# (runs in both Act I and 1946/Act II so neither native 1946 nor Yalta jumpstart stays stuck with 1933 debuffs)
+			if = {
+				limit = { date > 1934.6.1 }
+				if = { limit = { has_idea = SOV_Aftermath_of_the_Ryutin_Affair } remove_ideas = SOV_Aftermath_of_the_Ryutin_Affair }
+				if = { limit = { has_idea = SOV_Final_Phase_of_the_Decossackization } remove_ideas = SOV_Final_Phase_of_the_Decossackization }
+			}
+			if = {
+				limit = { date > 1935.1.1 has_idea = SOV_General_Recruitment_Blocked }
+				remove_ideas = SOV_General_Recruitment_Blocked
+			}
+			if = {
+				limit = { date > 1936.1.1 has_idea = SOV_Soviet_Collectivization }
+				remove_ideas = SOV_Soviet_Collectivization
+			}
+			if = {
+				limit = { date > 1936.6.1 has_idea = SOV_High_Agricultural_Employment }
+				remove_ideas = SOV_High_Agricultural_Employment
+			}
+			if = {
+				limit = { date > 1937.6.1 has_idea = SOV_Deficient_Economy }
+				remove_ideas = SOV_Deficient_Economy
+			}
+
+			# v2.4.1: Unlock orphaned industrializing_economy -> planned_economy transition for AI SOV
+			# (Base _Economic_Policy.txt:226 locks planned_economy behind removed focus SOV_Pragmatic_Approach_to_Target_Figures,
+			#  trapping SOV in -15% IC / -30% research / 20% CG / -10% resources / +25% min_export permanently!)
+			if = {
+				limit = {
+					is_ai = yes
+					date > 1936.1.1
+					has_idea = industrializing_economy
+					NOT = { has_country_flag = DHGE_SOV_white_active }
+				}
+				swap_ideas = { remove_idea = industrializing_economy add_idea = planned_economy }
+			}
+
 			if = {
 				limit = { DHGE_act1_live = yes }
-				# Prevent repeatable BoP / decision snowballing on USSR
-				clamp_variable = { var = DHGE_dyn_SOV_build min = -0.20 max = 0.14 }
-				clamp_variable = { var = DHGE_dyn_SOV_ic min = -0.20 max = 0.14 }
-				clamp_variable = { var = DHGE_dyn_SOV_eff min = -0.20 max = 0.14 }
-				clamp_variable = { var = DHGE_dyn_SOV_cap min = -0.20 max = 0.12 }
-				clamp_variable = { var = DHGE_dyn_SOV_arm_org min = -0.25 max = 0.12 }
-				clamp_variable = { var = DHGE_dyn_SOV_arm_atk min = -0.20 max = 0.12 }
-				clamp_variable = { var = DHGE_dyn_SOV_arm_def min = -0.20 max = 0.12 }
-				clamp_variable = { var = DHGE_dyn_SOV_arm_rec min = -0.20 max = 0.10 }
-
-				# Phase out orphaned 1933 DH Soviet economy debuffs on historical Five-Year Plan schedule
-				# (DHGE_SOV_red_tree replaces DH SOV_focus.txt which previously removed these 5 starting ideas)
-				if = {
-					limit = { date > 1934.6.1 }
-					if = { limit = { has_idea = SOV_Aftermath_of_the_Ryutin_Affair } remove_ideas = SOV_Aftermath_of_the_Ryutin_Affair }
-					if = { limit = { has_idea = SOV_Final_Phase_of_the_Decossackization } remove_ideas = SOV_Final_Phase_of_the_Decossackization }
-				}
-				if = {
-					limit = { date > 1935.1.1 has_idea = SOV_General_Recruitment_Blocked }
-					remove_ideas = SOV_General_Recruitment_Blocked
-				}
-				if = {
-					limit = { date > 1936.1.1 has_idea = SOV_Soviet_Collectivization }
-					remove_ideas = SOV_Soviet_Collectivization
-				}
-				if = {
-					limit = { date > 1936.6.1 has_idea = SOV_High_Agricultural_Employment }
-					remove_ideas = SOV_High_Agricultural_Employment
-				}
-				if = {
-					limit = { date > 1937.6.1 has_idea = SOV_Deficient_Economy }
-					remove_ideas = SOV_Deficient_Economy
-				}
-
-				# v2.4.1: Unlock orphaned industrializing_economy -> planned_economy transition for AI SOV
-				# (Base _Economic_Policy.txt:226 locks planned_economy behind removed focus SOV_Pragmatic_Approach_to_Target_Figures,
-				#  trapping SOV in -15% IC / -30% research / 20% CG / -10% resources / +25% min_export permanently!)
-				if = {
-					limit = {
-						is_ai = yes
-						date > 1936.1.1
-						has_idea = industrializing_economy
-						NOT = { has_country_flag = DHGE_SOV_white_active }
-					}
-					swap_ideas = { remove_idea = industrializing_economy add_idea = planned_economy }
-				}
-
 				# v2.4.1: AI SOV historical mobilization, trade & conscription progression (zero player impact)
 				if = {
 					limit = {
