@@ -8275,10 +8275,10 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             cn_k = set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", cn_b.decode("utf-8-sig"), _re.M))
             self.assertEqual(en_k, cn_k, stem)
 
-        # 5. Steam Workshop BBCode size (< 5.5 KB) & zero backticks
+        # 5. Steam Workshop BBCode size (< 7.5 KB, under Steam 8 KB cap) & zero backticks
         for bb in ("docs/workshop/STEAM_WORKSHOP_CN.bbcode", "docs/workshop/STEAM_WORKSHOP_EN.bbcode"):
             raw = (repo / bb).read_bytes()
-            self.assertLess(len(raw), 5500, bb)
+            self.assertLess(len(raw), 7500, bb)
             self.assertNotIn(b"`", raw, bb)
 
     def test_v491_pre_soak_hotfix_td05_and_wave3b0(self) -> None:
@@ -9096,23 +9096,67 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertIn(idea, sov_h)
         wb = (mod / "common/on_actions/DHGE_war_balance_on_actions.txt").read_text(encoding="utf-8-sig")
         sov_mo = wb.split("on_monthly_SOV = {", 1)[1].split("on_monthly_", 1)[0]
-        self.assertLess(sov_mo.find("clamp_variable = { var = DHGE_dyn_SOV_build"), sov_mo.find("DHGE_act1_live = yes"))
-        self.assertLess(sov_mo.find("swap_ideas = { remove_idea = industrializing_economy add_idea = planned_economy }"), sov_mo.find("DHGE_act1_live = yes"))
+        p_act1 = sov_mo.find("DHGE_act1_live = yes")
+        p_clamp = sov_mo.find("clamp_variable = { var = DHGE_dyn_SOV_build")
+        p_swap = sov_mo.find("swap_ideas = { remove_idea = industrializing_economy add_idea = planned_economy }")
+        self.assertNotEqual(p_act1, -1)
+        self.assertNotEqual(p_clamp, -1)
+        self.assertNotEqual(p_swap, -1)
+        self.assertLess(p_clamp, p_act1)
+        self.assertLess(p_swap, p_act1)
 
-        # P2-2: Act I SE #22 guarded against 1946 / Act II duplicate with SE #66
+        # P2-2 + R4-P2 + R4-P3: All 5 Act I SE #22 trigger sites guarded by NOT act2_active & use has_global_flag for DHGE_prc_act4_started
         se250 = (mod / "common/on_actions/DHGE_v250_superevents_on_actions.txt").read_text(encoding="utf-8-sig")
-        self.assertGreaterEqual(se250.count("NOT = { has_global_flag = DHGE_act2_active }"), 2)
+        self.assertGreaterEqual(se250.count("NOT = { has_global_flag = DHGE_act2_active }"), 5)
+        self.assertNotIn("has_country_flag = DHGE_prc_act4_started", se250)
+        self.assertGreaterEqual(se250.count("has_global_flag = DHGE_prc_act4_started"), 3)
 
-        # P2-3: Universal telemetry & neutral deferral release live outside DHGE_act1_live
+        # P2-3 + R4-P3: Universal telemetry & neutral deferral release live outside DHGE_act1_live; on_join_faction eject gated
         autowar = (mod / "common/on_actions/DHGE_v302_autowar_sov_on_actions.txt").read_text(encoding="utf-8-sig")
         dw_blk = autowar.split("on_declare_war = {", 1)[1].split("on_monthly = {", 1)[0]
-        self.assertLess(dw_blk.find('log = "DHGE_DECLARE_WAR'), dw_blk.find("DHGE_act1_live = yes"))
-        self.assertLess(dw_blk.find("clr_country_flag = DHGE_v431_neutral_deferred"), dw_blk.find("DHGE_act1_live = yes"))
+        p_dw_act1 = dw_blk.find("DHGE_act1_live = yes")
+        p_dw_log = dw_blk.find('log = "DHGE_DECLARE_WAR')
+        p_dw_clr = dw_blk.find("clr_country_flag = DHGE_v431_neutral_deferred")
+        self.assertNotEqual(p_dw_act1, -1)
+        self.assertNotEqual(p_dw_log, -1)
+        self.assertNotEqual(p_dw_clr, -1)
+        self.assertLess(p_dw_log, p_dw_act1)
+        self.assertLess(p_dw_clr, p_dw_act1)
+        jf_blk = autowar.split("on_join_faction = {", 1)[1].split("on_monthly = {", 1)[0]
+        eject_blk = jf_blk.split("Eject DEN/NOR/HOL/BEL/LUX/GRE", 1)[1]
+        self.assertIn("DHGE_act1_live = yes", eject_blk)
+
         se290 = (mod / "common/on_actions/DHGE_v290_superevents_on_actions.txt").read_text(encoding="utf-8-sig")
         nk_blk = se290.split("on_nuke_drop = {", 1)[1].split("\n\t}", 1)[0]
-        self.assertLess(nk_blk.find('log = "DHGE_NUKE_DROP'), nk_blk.find("DHGE_act1_live = yes"))
+        p_nk_act1 = nk_blk.find("DHGE_act1_live = yes")
+        p_nk_log = nk_blk.find('log = "DHGE_NUKE_DROP')
+        self.assertNotEqual(p_nk_act1, -1)
+        self.assertNotEqual(p_nk_log, -1)
+        self.assertLess(p_nk_log, p_nk_act1)
+
         eu = (mod / "common/on_actions/DHGE_v301_europe_on_actions.txt").read_text(encoding="utf-8-sig")
-        self.assertLess(eu.find("DHGE_v440_gre_pindus_winter_defense"), eu.find("DHGE_TELEMETRY_NAVAL"))
+        eu_mo = eu.split("on_monthly = {", 1)[1]
+        # Extract the exact brace-balanced `if = { limit = { DHGE_act1_live = yes } ... }` block in on_monthly
+        idx_guard = eu_mo.find("limit = { DHGE_act1_live = yes }")
+        self.assertNotEqual(idx_guard, -1)
+        if_start = eu_mo.rfind("if = {", 0, idx_guard)
+        self.assertNotEqual(if_start, -1)
+        d = 0; end_pos = None
+        for i in range(eu_mo.find("{", if_start), len(eu_mo)):
+            ch = eu_mo[i]
+            if ch == "{": d += 1
+            elif ch == "}":
+                d -= 1
+                if d == 0:
+                    end_pos = i + 1
+                    break
+        self.assertIsNotNone(end_pos)
+        eu_act1_blk = eu_mo[if_start:end_pos]
+        self.assertIn("DHGE_v440_gre_pindus_winter_defense", eu_act1_blk)
+        self.assertNotIn("DHGE_TELEMETRY_NAVAL", eu_act1_blk)
+        self.assertNotIn("DHGE_TELEMETRY_TECH", eu_act1_blk)
+        self.assertIn("DHGE_TELEMETRY_NAVAL", eu_mo[end_pos:])
+        self.assertIn("DHGE_TELEMETRY_TECH", eu_mo[end_pos:])
 
         # P2-4: Italian colony lock guarded by Act I; unlock allows Act II
         col = (mod / "common/on_actions/DHGE_v220_colonial_on_actions.txt").read_text(encoding="utf-8-sig")
@@ -9136,7 +9180,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn('name = "technology_sharing_offset"', ctv)
         self.assertIn('name = "technology_sharing_faction_offset"', ctv)
 
-        # P3-1..4: JAP 1936 focus gate, Space Race M10-M12 UI, Railway Gun ZH, SOV 1936/1940 SSR decisions
+        # P3-1..4 + R4-P3: JAP 1936 focus gate, Space Race M10-M12 UI/header/EN 12-milestone, Railway Gun + Flying Bomb ZH, SOV SSR, UNSC AI P5, colonial score cap
         jap_f = (mod / "common/national_focus/DHGE_jap_focus.txt").read_text(encoding="utf-8-sig")
         jblk = jap_f.split("id = DHGE_JAP_exit_london_naval_treaty_1936", 1)[1].split("\n\t}", 1)[0]
         self.assertIn("DHGE_act1_live = yes", jblk)
@@ -9150,11 +9194,26 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             lt = lp.read_text(encoding="utf-8-sig")
             self.assertIn("[DHGE_GetSpaceM10Status]", lt, lp.name)
             self.assertIn("[DHGE_GetSpaceM12Status]", lt, lp.name)
+            self.assertNotIn("9-milestone", lt.lower(), lp.name)
+        g4_zh = (mod / "localisation/simp_chinese/DHGE_v600_gen4_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        g4_en = (mod / "localisation/english/DHGE_v600_gen4_l_english.yml").read_text(encoding="utf-8-sig")
+        self.assertNotIn("阶段10：", g4_zh)
+        self.assertNotIn("Stage 10:", g4_en)
+        self.assertIn('DHGE_V290_SM_10:0 "10. 常驻轨道空间站"', g4_zh)
+        self.assertIn('DHGE_V290_SM_10:0 "10. Orbital Space Station"', g4_en)
         res_zh = (mod / "localisation/simp_chinese/replace/_Research_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
         self.assertIn('Railway_Gun_equipment_1: "列车炮"', res_zh)
+        self.assertIn('Guided_Missile_equipment_1: "飞航式巡航炸弹"', res_zh)
+        self.assertIn('Guided_Missile_equipment_1_short: "飞航式巡航炸弹"', res_zh)
         v330d = (mod / "common/decisions/DHGE_v330_decisions.txt").read_text(encoding="utf-8-sig")
         self.assertIn("visible = { DHGE_act1_live = yes original_tag = SOV has_government = communist }", v330d)
         self.assertIn("visible = { DHGE_act1_live = yes original_tag = SOV has_government = communist date > 1940.3.1 }", v330d)
+        ai_vote_blk = cw2.split("DHGE_v490_unsc_ai_cast_votes_effect = {", 1)[1].split("\n}", 1)[0]
+        self.assertIn("array = global.un_unsc_council", ai_vote_blk)
+        self.assertIn("array = global.SD_superpowers", ai_vote_blk)
+        cw_eng = (mod / "common/scripted_effects/DHGE_v290_cw_engines_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("clamp_temp_variable = { var = DHGE_t_dip min = 0 max = 90 }", cw_eng)
+        self.assertIn("clamp_temp_variable = { var = DHGE_t_sub min = 0 max = 60 }", cw_eng)
 
 
 if __name__ == "__main__":

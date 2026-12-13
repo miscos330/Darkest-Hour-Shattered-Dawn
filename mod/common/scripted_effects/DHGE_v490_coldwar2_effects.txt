@@ -349,59 +349,72 @@ DHGE_v490_sample_maritime_and_triad_effect = {
 # =============================================================================
 # UNSC SECURITY COUNCIL P5 VOTING, VETO & 180-DAY BOYCOTT ENGINE (Single-Slot Mutex)
 # =============================================================================
+DHGE_v490_unsc_ai_vote_one_effect = {
+	if = {
+		limit = {
+			exists = yes
+			is_ai = yes
+			check_variable = { global.DHGE_unsc_active_res_id > 0 }
+			NOT = { has_country_flag = DHGE_v490_unsc_voted }
+			NOT = { has_country_flag = DHGE_unsc_boycotting }
+		}
+		set_country_flag = DHGE_v490_unsc_voted
+		if = {
+			limit = {
+				OR = {
+					tag = event_target:dhge_unsc_sponsor_et
+					is_in_faction_with = event_target:dhge_unsc_sponsor_et
+					has_opinion = { target = event_target:dhge_unsc_sponsor_et value > 24 }
+				}
+			}
+			add_to_variable = { global.DHGE_unsc_votes_yes = 1 }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					is_in_array = { global.un_unsc_council = THIS.id }
+					AND = {
+						check_variable = { DHGE_sp_rank > 0 }
+						check_variable = { DHGE_sp_rank < 6 }
+					}
+				}
+				has_political_power > 59
+				OR = {
+					check_variable = { global.DHGE_unsc_active_res_id = 2 }
+					check_variable = { global.DHGE_unsc_active_res_id = 3 }
+					check_variable = { global.DHGE_unsc_active_res_id = 7 }
+				}
+				OR = {
+					has_war_with = event_target:dhge_unsc_sponsor_et
+					has_opinion = { target = event_target:dhge_unsc_sponsor_et value < -55 }
+				}
+			}
+			DHGE_v490_unsc_veto_effect = yes
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_war_with = event_target:dhge_unsc_sponsor_et
+					has_opinion = { target = event_target:dhge_unsc_sponsor_et value < -39 }
+				}
+			}
+			add_to_variable = { global.DHGE_unsc_votes_no = 1 }
+		}
+		else = {
+			add_to_variable = { global.DHGE_unsc_votes_abstain = 1 }
+		}
+	}
+}
+
 DHGE_v490_unsc_ai_cast_votes_effect = {
 	var:global.DHGE_unsc_sponsor = { save_event_target_as = dhge_unsc_sponsor_et }
 	for_each_scope_loop = {
+		array = global.un_unsc_council
+		DHGE_v490_unsc_ai_vote_one_effect = yes
+	}
+	for_each_scope_loop = {
 		array = global.SD_superpowers
-		if = {
-			limit = {
-				exists = yes
-				is_ai = yes
-				check_variable = { global.DHGE_unsc_active_res_id > 0 }
-				NOT = { has_country_flag = DHGE_v490_unsc_voted }
-				NOT = { has_country_flag = DHGE_unsc_boycotting }
-			}
-			set_country_flag = DHGE_v490_unsc_voted
-			if = {
-				limit = {
-					OR = {
-						tag = event_target:dhge_unsc_sponsor_et
-						is_in_faction_with = event_target:dhge_unsc_sponsor_et
-						has_opinion = { target = event_target:dhge_unsc_sponsor_et value > 24 }
-					}
-				}
-				add_to_variable = { global.DHGE_unsc_votes_yes = 1 }
-			}
-			else_if = {
-				limit = {
-					check_variable = { DHGE_sp_rank > 0 }
-					check_variable = { DHGE_sp_rank < 6 }
-					has_political_power > 59
-					OR = {
-						check_variable = { global.DHGE_unsc_active_res_id = 2 }
-						check_variable = { global.DHGE_unsc_active_res_id = 3 }
-						check_variable = { global.DHGE_unsc_active_res_id = 7 }
-					}
-					OR = {
-						has_war_with = event_target:dhge_unsc_sponsor_et
-						has_opinion = { target = event_target:dhge_unsc_sponsor_et value < -55 }
-					}
-				}
-				DHGE_v490_unsc_veto_effect = yes
-			}
-			else_if = {
-				limit = {
-					OR = {
-						has_war_with = event_target:dhge_unsc_sponsor_et
-						has_opinion = { target = event_target:dhge_unsc_sponsor_et value < -39 }
-					}
-				}
-				add_to_variable = { global.DHGE_unsc_votes_no = 1 }
-			}
-			else = {
-				add_to_variable = { global.DHGE_unsc_votes_abstain = 1 }
-			}
-		}
+		DHGE_v490_unsc_ai_vote_one_effect = yes
 	}
 }
 
