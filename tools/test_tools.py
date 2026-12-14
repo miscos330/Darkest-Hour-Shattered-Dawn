@@ -9215,6 +9215,74 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("clamp_temp_variable = { var = DHGE_t_dip min = 0 max = 90 }", cw_eng)
         self.assertIn("clamp_temp_variable = { var = DHGE_t_sub min = 0 max = 60 }", cw_eng)
 
+    def test_tech_tree_anti_ctd_invariants(self):
+        """Permanent anti-CTD gate for HOI4 1.20 CTechnologyInfoWindow::Populate, tech equipment/module refs, and small_item layouts."""
+        import re as _re
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        gui = _re.sub(r"#[^\n]*", "", (mod / "interface/countrytechtreeview.gui").read_text(encoding="utf-8-sig"))
+        gfx = _re.sub(r"#[^\n]*", "", (mod / "interface/countrytechtreeview.gfx").read_text(encoding="utf-8-sig"))
+
+        def get_win(name: str) -> str:
+            for m in _re.finditer(r"containerWindowType\s*=\s*\{", gui):
+                bs = m.end() - 1; d = 0; j = bs
+                while j < len(gui):
+                    if gui[j] == "{": d += 1
+                    elif gui[j] == "}":
+                        d -= 1
+                        if d == 0: break
+                    j += 1
+                blk = gui[m.start():j+1]
+                nm = _re.search(r"^\s*name\s*=\s*\"([^\"]+)\"", blk[blk.find("{")+1:], _re.M)
+                if nm and nm.group(1) == name:
+                    return blk
+            return ""
+
+        # 1. All 7 statlist_item_* windows must exist and carry HOI4 1.20 required child widgets
+        req_common = ("leader_bonuses_header", "leader_bonuses_grid", "support_category_multipliers_header", "support_category_multipliers_grid")
+        for wn in (
+            "technology_unit_statlist_item_equipment",
+            "technology_unit_statlist_item_module",
+            "technology_unlocks_statlist_item_building",
+            "technology_unlocks_statlist_item_tactic",
+            "technology_unlocks_statlist_item_subunit",
+            "technology_unit_statlist_item_upgrade",
+            "technology_unit_statlist_item_modifier",
+        ):
+            blk = get_win(wn)
+            self.assertTrue(blk, f"Missing {wn} in countrytechtreeview.gui")
+            for ch in req_common:
+                self.assertIn(f'name = "{ch}"', blk, f"{wn} missing {ch}")
+        self.assertIn('name = "terrain_modifiers_grid"', get_win("technology_unit_statlist_item_equipment"))
+        self.assertTrue(get_win("special_project_specialization"))
+
+        # 2. Every folder referenced by technologies must define BOTH techtree_<f>_item and techtree_<f>_small_item
+        folders = set()
+        for p in (mod / "common/technologies").glob("*.txt"):
+            t = _re.sub(r"#[^\n]*", "", p.read_text(encoding="utf-8-sig", errors="replace"))
+            for fm in _re.finditer(r"\bfolder\s*=\s*\{[^}]*\bname\s*=\s*([A-Za-z0-9_.\-]+)", t):
+                folders.add(fm.group(1))
+        for f in sorted(folders):
+            self.assertTrue(get_win(f"techtree_{f}_item"), f"Missing techtree_{f}_item")
+            self.assertTrue(get_win(f"techtree_{f}_small_item"), f"Missing techtree_{f}_small_item")
+        for f in ("armour_folder", "air_light_techs_folder", "air_heavy_techs_folder"):
+            for st in ("unavailable", "available", "researched", "branch", "currently_researching"):
+                self.assertIn(f'GFX_technology_{f}_small_{st}_item_bg', gfx)
+
+        # 3. Zero broken enable_equipments (dhge_sht_diy_1941 / dhge_strat_diy_1933) and zero invalid DIY allowed_module_categories
+        la = (mod / "common/technologies/LAND_Armor.txt").read_text(encoding="utf-8-sig")
+        ah = (mod / "common/technologies/AIR_Heavy_Aircraft.txt").read_text(encoding="utf-8-sig")
+        self.assertNotIn("dhge_sht_diy_1941", la)
+        self.assertNotIn("dhge_strat_diy_1933", ah)
+        tdiy = (mod / "common/units/equipment/zzz_DHGE_v480_tank_diy_eq.txt").read_text(encoding="utf-8-sig")
+        pdiy = (mod / "common/units/equipment/zzz_DHGE_v480_plane_diy_eq.txt").read_text(encoding="utf-8-sig")
+        self.assertNotIn("tank_aa_main_armament", tdiy)
+        self.assertNotIn("recon_camera", pdiy)
+        self.assertNotIn("plane_special_module_radio_navigation", pdiy)
+        ns = (mod / "common/ideas/navy_spirits.txt").read_text(encoding="utf-8-sig")
+        self.assertNotIn("ship_modules_tech", ns)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
