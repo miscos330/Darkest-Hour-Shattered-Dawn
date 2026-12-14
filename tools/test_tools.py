@@ -9391,15 +9391,55 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
                     bad_defaults.append(f"{info['file']}:{name}.{sn}={mv}")
         self.assertEqual(bad_defaults, [], f"Invalid default_modules referencing missing/empty slots: {bad_defaults}")
 
+        # 5. Strict line-level GUI integrity guard for countrytechtreeview.gui (prevents spliced gridboxtype regressions)
+        for lineno, line in enumerate(gui.splitlines(), 1):
+            stripped = line.strip()
+            if "gridboxtype" in stripped.lower():
+                self.assertTrue(
+                    stripped.lower().startswith("gridboxtype"),
+                    f"countrytechtreeview.gui:{lineno} gridboxtype must start on its own line: {stripped!r}",
+                )
+            self.assertLessEqual(
+                len(_re.findall(r"=\s*\{", stripped)),
+                1,
+                f"countrytechtreeview.gui:{lineno} contains multiple '= {{' blocks on one line: {stripped!r}",
+            )
+        for f in sorted(folders):
+            for suffix in ("_item", "_small_item"):
+                wn = f"techtree_{f}{suffix}"
+                blk = get_win(wn)
+                self.assertLessEqual(
+                    blk.count('name = "special_project_specialization_list"'),
+                    1,
+                    f"{wn} has duplicate special_project_specialization_list",
+                )
+        self.assertIn('name = "can_assign_design_team_icon"', get_win("techtree_air_heavy_techs_folder_small_item"))
+
     def test_v610_quality_perf_mio_crises(self):
         """Regression gate for v6.1.0 Track 1-3 deliverables: quality fixes, perf fusion, companions, 16 Cold War MIOs, 4 Crisis Chains."""
         import re as _re
         repo = Path(__file__).resolve().parent.parent
         mod = repo / "mod"
 
-        # Track 1: Zero invalid context_type = diplomatic_action in scripted_guis
+        # Track 1 (P1-1 fix): Keep context_type = diplomatic_action so send_scripted_gui windows never stick to top-left HUD
         diplo_sgui = (mod / "common/scripted_guis/_Diplomatic_action_scripted_gui.txt").read_text(encoding="utf-8-sig")
-        self.assertNotIn("context_type = diplomatic_action", diplo_sgui)
+        self.assertEqual(diplo_sgui.count("context_type = diplomatic_action"), 2)
+
+        # Track 1 (P3-1 & P3-3 fixes): Ship module & heavy submarine texticon sprites
+        fix_gfx = (mod / "interface/DHGE_v610_ui_and_icon_fixes.gfx").read_text(encoding="utf-8-sig")
+        for sp in ("GFX_SMI_ship_secondaries_3", "GFX_SMI_dp_ship_secondaries", "GFX_SMI_ship_armor_cruiser_4", '"unit_heavy_submarine_icon_small"'):
+            self.assertIn(sp, fix_gfx)
+
+        # Track 1 (State-view UI overlap fixes): state_building_entries 1-row, scorched_earth & buttons clear of energy/slots
+        sv_gui = (mod / "interface/countrystateview.gui").read_text(encoding="utf-8-sig")
+        self.assertIn("max_slots_horizontal = 10", sv_gui)
+        self.assertIn("position = { x = 550 y = 208 }", sv_gui)
+        self.assertIn("position = { x = 325 y = 216 }", sv_gui)
+        self.assertIn("position = { x = 30 y = 252 }", sv_gui)
+        stt_gui = (mod / "interface/DHGE_state_transfer.gui").read_text(encoding="utf-8-sig")
+        gaz_gui = (mod / "interface/DHGE_v510_capital_gazetteer.gui").read_text(encoding="utf-8-sig")
+        self.assertIn("position = { x = 382 y = 76 }", stt_gui)
+        self.assertIn("position = { x = 276 y = 76 }", gaz_gui)
 
         # Track 1: Route Guide nav scroll height & wheel/bg fix
         guide_gui = (mod / "interface/DHGE_guides_ui.gui").read_text(encoding="utf-8-sig")
@@ -9410,7 +9450,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         tech_gui = (mod / "interface/countrytechtreeview.gui").read_text(encoding="utf-8-sig")
         self.assertIn('name = "Basic_Naval_Mines_tree"', tech_gui)
         self.assertNotIn('name = "basic_naval_mines_tree"', tech_gui)
-        self.assertGreaterEqual(tech_gui.count('name = "special_project_specialization_list"'), 27)
+        self.assertEqual(tech_gui.count('name = "special_project_specialization_list"'), 26)
 
         # Track 1: 947 Darkhad Valley MON fallback on both 1946 paths & SE #22/#66 mutual exclusion
         yalta = (mod / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").read_text(encoding="utf-8-sig")
@@ -9459,6 +9499,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         cw_id = (mod / "common/ideas/DHGE_v610_cw_crises_ideas.txt").read_text(encoding="utf-8")
         cw_oa = (mod / "common/on_actions/DHGE_v610_cw_crises_on_actions.txt").read_text(encoding="utf-8")
         self.assertEqual(len(_re.findall(r"(?m)^\tid\s*=\s*DHGE_v610_cw\.\d+", cw_ev)), 11)
+        self.assertNotIn("GFX_report_event_soviet_tanks", cw_ev)
+        self.assertIn("GFX_report_SOV_The_Kremlin", cw_ev)
         self.assertEqual(len(_re.findall(r"(?m)^\tDHGE_v610_dec_[a-z0-9_]+\s*=\s*\{", cw_dec)), 8)
         self.assertEqual(len(_re.findall(r"(?m)^\t\tDHGE_v610_[a-z0-9_]+\s*=\s*\{", cw_id)), 12)
         self.assertNotIn("on_daily", cw_oa)
