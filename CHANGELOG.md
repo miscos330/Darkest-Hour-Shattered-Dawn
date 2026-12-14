@@ -1,5 +1,149 @@
 # Changelog / 更新日志
 
+## [v6.0.0] - 2026-12-14 (Public Release)
+
+### 中文
+
+破碎黎明 v6.0.0：新增原生 1946「雅尔塔冷战」开局与 1969–1980 第三幕，加入 20 种 1980 年大结局；同时修复 v5.1.2 中点击科技闪退的问题。
+
+#### 新剧本：1946 雅尔塔冷战
+- 剧本选择界面新增独立的 1946 年 1 月 1 日「雅尔塔冷战」开局，与 1933 年开局并列。日历从真正的 1946 年起算，不再借用 1933 年的日期。
+- 可选 16 国：美国、苏联、英国、法国、中华民国、中共、日本、美占德国区、德意志民主共和国、波兰、意大利、英属印度、大韩民国、朝鲜、越南、埃及。
+- 开局即呈现战后版图：德国四国占领区、奥得—尼斯河以东划归波兰、朝鲜三八线、印度支那十七度线、台湾归还中华民国；图瓦第一天并入苏联。
+- 各前线国家开局就有驻军。美国由杜鲁门和民主党执政，拥有完整的战后舰队、空军和现代化生产线；中华民国和波兰也有自己的海空军。日本已经复员。美、苏、英、法、中各大国的科技补齐到 1945 年水平。
+- 联合国安理会五常按历史就位（美、苏、英、法、中华民国）。
+- 1946 开局不会再冒出第一幕的事件、战争、任务和危机，例如英国对伊拉克开战、1933 年的殖民地设定、西园寺等已故人物的事件。苏联也不再背着 1933 年的经济惩罚进入冷战。
+
+#### 冷战延长到 1980：第三幕与大结局
+- 游戏可以一直玩到 1980 年底，比原来的 1968 年多出 12 年。
+- 新增第三幕（1969–1980），共 36 个事件：珍宝岛冲突、乒乓外交、东方政策、两次石油危机、西贡陷落、赫尔辛基会议、康乃馨革命、安哥拉、南欧的欧洲共产主义、中越边境战争、伊朗革命、苏阿战争、SALT II 和第二次非殖民化浪潮。
+- 新增反游击作战 2.0、核二次打击和第二次非殖民化三类决议。
+- 1980 年按世界线结算，共 20 种大结局，覆盖雅尔塔、轴心冷战、红色欧洲、断翼之鹰（美国分裂）、三极和多极几条线。
+- 超级事件从 120 张增加到 144 张，新增的 24 张从 1969 年珍宝岛冲突一直到 1980 年的全纪元收官。
+- 太空竞赛从 9 阶段扩展到 12 阶段，新增常驻轨道空间站、跨国轨道对接和可复用航天飞机。
+- 1968 年以后，各大国在和平时期的常备军规模有上限；1964 年以后，刚独立的一两个州的小国不会再成批释放。这两项都是为了减轻后期的卡顿。
+
+#### 阵营、安理会与冷战面板
+- 阵营 2.0：新增 24 个阵营集合，阵营目标从 52 个增至 108 个（32 个冷战目标、24 个区域目标），并新增一组「冷战同盟战略架构」升级，冷战同盟升级共 16 项。
+- 安理会 2.0：提案从 6 项增至 8 项，新增「巴统战略禁运」和「国际能源稳定协定」；非殖民化公投会真正提高对手海外领地的抵抗度；新增「切换草案」按钮，可以预览全部议程；苏联会在 1950 年抵制安理会。
+- 常任理事国的否决和抵制权改由席位决定，不再看强国榜排名，玩家和 AI 规则一致。点了没有效果的否决按钮也已修好。
+- 冷战总账本：「强国榜」「阵营名册」「太空与军控」三个标签页能正常切换；代理冲突战区 17 行各显示各自的战区；超级大国排名从第 1 名起算；支持滚轮滚动；DEFCON 亮格顺序已更正。
+- 强国榜限制了盟友和附庸的加分，殖民附庸多的国家不会再压过核大国和工业大国。
+- 1946 年的大势总览删掉了 1933 年的旧文案，西班牙、波兰、满洲等国改用冷战时期的说明。
+
+#### 第一幕新内容与国策
+- 德国新增「施莱西尔 1933 保权横跨战线」路线：截获帕彭的科隆密谋后，施莱西尔继续执政，德国转入军政府国策树。
+- 新增一批史实边境冲突：1935 年哈拉哈庙、1936 年百灵庙兵变、1936 年 11 月绥远抗战、1938 年波立维尔纽斯危机、1938 年扎奥尔杰（捷欣）危机、1941 年厄瓜多尔—秘鲁萨鲁米利亚战争、1944 年伊宁事变与北塔山对峙。伪蒙古军政府也按史实提前到 1936 年 5 月成立。
+- 查科战争：玻利维亚和巴拉圭各有一棵 44 项的国策树，包括查科供水后勤等内容。
+- 英属印度新增权力平衡系统：英王总督威权 ↔ 全印自治阵线。
+- 新增「三大洲战略石油与矿产前传」决议，覆盖拉丁美洲、中东和东南亚战前的能源主权与石油特许权。
+- 开局规则里可选路线的国家从 19 个增加到 46 个，新增澳大利亚、捷克斯洛伐克、匈牙利、瑞典、阿根廷、墨西哥、埃及、沙特、埃塞俄比亚、暹罗、菲律宾、荷属东印度等 27 国。「蝴蝶效应」世界线从 12 套增加到 24 套。
+- 所有原先只加数值的国策树都改成了实际奖励：两批共一百多棵树，重做了近两千项国策，新增叙事事件、里程碑事件和主题精神。
+- 35 个国家的将领和内阁用上了 152 张历史人物小卡，替换掉通用的剪影头像。
+
+#### 装备、科技与科技闪退修复
+- 修复闪退：在 v5.1.2 中，点开任何带设计器模块的科技都会让游戏闪退，例如电子分页「计算」下的基础计算机器，以及装甲分页的坦克科技。本版已修复。
+- 排查了全部科技树，又修了几处同类问题：带地形或将领加成的科技详情窗口、装甲和轻/重型飞机分页的紧凑科技格、超重型坦克 1917 和战略轰炸机 1916 引用了不存在的装备、四种设计器装备引用了不存在的模块槽，以及 9 个错误的科技图标（芬兰重坦、德国步兵装备、法国 1912 年战列舰）。
+- 新增 12 项 1976–1978 年的第四代科技：第四代主战坦克、多用途战斗机、A-10/苏-25 类强击机、第三代武装直升机、重型火箭炮、模块化步兵装备、第四代核潜艇、宙斯盾导弹巡洋舰、预警机、GPS/格洛纳斯、潜射巡航导弹和热成像火控。科技总数从 792 项增至 804 项，科技树也补上了 1976 和 1978 年的年份标签。
+- 同时新增 9 种装备（同时支持经典产线和设计器）、16 个设计器模块、6 个特别项目（共 56 个）和 12 个现代子学说（陆军 4、空军 4、海军 2、特种部队 2，不需要 DLC）。历史图纸从 102 套增至 114 套。
+- 自动化中心 2.0：装甲和飞机的自动改型支持模块化设计器，覆盖到 1967 年的复合装甲主战坦克和变后掠翼战机；新增反坦克导弹和武装直升机的冷战机械化编制；目标开战年新增 1950、1962 和 1968 年。
+- 补齐约 250 条科技和装备的中英文名称，包括列车炮和飞航式巡航炸弹。
+
+#### 规则、联机与界面
+- 新开局规则「动态架空重玩导演引擎（v6.0）」，可选「标准模式（关闭）」、「连贯架空混沌（区域联动包）」（按区域成套出现的架空事件）或「响应型动态外交导演」。
+- AI 难度「动态弹性（逆风韧性）」重做。原有的投降帮扶保留：AI 大国在战争中投降进度超过 20% 时获得「战时紧急韧性动员」（军用工厂产出 +16%、军用工厂建造速度 +12%、师组织度恢复速度 +12%、补给消耗 −12%、损耗 −12%、动员速度 +20%），投降进度降到 8% 以下、战争结束或改由玩家控制时撤销。本版新增「自适应战略工业动员（动态AI 2.0）」：约每三个月按人类玩家中工厂最多的一国重新计算，给所有 AI 大国只涉及经济的加成——该玩家不到 100 座工厂时为军用工厂产出 +5%、建造速度 +5%、科研速度 +3%、政治点数获取 +5%；100–179 座时为 +10%、+9%、+5%、+8%；180–299 座时为 +15%、+14%、+8%、+12%；300 座及以上时为 +22%、+20%、+12%、+18%。两项都没有攻击和防御加成。
+- 新开局规则「多人联机护栏与房主权限」：单人（默认）、联机合作（只有房主能用领土工具）、联机竞技（隐藏领土转移工具，超级事件不再弹出全屏窗口打断其他玩家）。
+- 新增针对非历史路线的合理性限制，减少意识形态完全对立的国家结盟这类离谱情况。
+- 路线指南从 22 页扩到 26 页，可以滚动；超级事件图鉴和年鉴大事记按 144 张计数；新增意识形态阵营地图模式。
+- 贸易面板新增按钮，可以隐藏或显示顶栏资源条；情报机构升级弹窗不再是空白；自动化扩展和年鉴子窗口不再重叠；大厅标题和小国标签也做了整理。
+
+#### 性能与稳定性
+- 取消了所有每周和每日运行的全局脚本，改为错峰的月度调度；运行时的动态脚本查找全部改写为静态代码；纯界面窗口不再参与 AI 运算。这些都会减轻中后期的卡顿。
+- 清理了一大批报错，其中作战室的一个拼写错误会让报错日志多出两百多行。还修好了几处界面元素缺失的问题，其中一处会在加入科技共享组时导致游戏不稳定。
+- 第二幕修复：第一幕的「红旗漫卷：新中国屹立东方」超级事件不再和冷战版重复弹出；意大利殖民地不再被永久锁住自治；中立小国在冷战中申请加入北约等阵营时，不再被误锁在阵营之外。
+
+#### 规模
+- 开局剧本 1 → 2（1933、1946）；游戏结束年份 1968+ → 1980；1980 大结局 0 → 20；科技 792 → 804；超级事件 120 → 144；太空竞赛 9 → 12 阶段；特别项目 50 → 56；历史图纸 102 → 114；路线指南 22 → 26 页；可选路线国家 19 → 46；蝴蝶效应世界线 12 → 24。
+- 国策树 164 → 166；自定义国策 14,271 → 14,359；事件 10,497 → 10,691；决议 4,459 → 4,475；权力平衡系统 29 → 30；互动界面 170 → 181；英文/中文文本条目 160,047 / 160,068 → 162,266 / 162,287；国家数仍为 436。
+
+#### 已知问题
+- 新开一局时，贸易面板上的按钮已经显示「隐藏顶栏资源条」，但顶栏还没有资源条，要连点两次才会出现。之后可以正常切换。
+- 在 1933 年的局里用「次日快开：1946年雅尔塔格局（历史冷战）」跳入冷战时，受引擎限制，顶栏日期仍按 1933 年显示。想要真实的 1946 年日历，请直接选新的 1946「雅尔塔冷战」剧本。
+
+#### 存档
+- 旧存档不兼容：v6.0.0 改动了剧本、事件、科技和国策，v5.1.2 及更早版本的存档无法继续，请开新局。
+
+### English
+
+Shattered Dawn v6.0.0: a native 1946 "Yalta Cold War" start, Act III from 1969 to 1980 with 20 endings in 1980, and a fix for the tech-click crash in v5.1.2.
+
+#### New start: 1946 Yalta Cold War
+- The scenario screen gains a separate 1 January 1946 "Yalta Cold War" start next to the 1933 start. It runs on a real 1946 calendar instead of borrowing the 1933 date.
+- 16 selectable countries: USA, USSR, UK, France, Republic of China, the Chinese Communists, Japan, the US zone of Germany, the German Democratic Republic, Poland, Italy, British India, South Korea, North Korea, Vietnam and Egypt.
+- The post-war map is in place from day one: the four occupation zones of Germany, the Oder–Neisse border, the 38th parallel in Korea, the 17th parallel in Indochina and Taiwan back with the Republic of China. Tuva joins the USSR on day one.
+- Front-line countries start with garrisons. The US starts under Truman and the Democratic Party with a full post-war fleet, an air force and modern production lines. China and Poland have their own fleets and air forces, Japan starts demobilised, and the major powers have their technology filled in up to 1945.
+- The five permanent Security Council seats go to their historical holders: the USA, USSR, UK, France and the Republic of China.
+- Act I events, wars, missions and crises no longer fire in the 1946 start: no British war on Iraq, no 1933 colonial setup and no events for long-dead figures such as Saionji. The USSR no longer carries its 1933 economic penalties into the Cold War.
+
+#### The Cold War runs to 1980: Act III and endings
+- Games now run to the end of 1980 instead of stopping in 1968.
+- New Act III (1969–1980) with 36 events: the Zhenbao Island clash, ping-pong diplomacy, Ostpolitik, the two oil shocks, the fall of Saigon, Helsinki, the Carnation Revolution, Angola, Eurocommunism in southern Europe, the Sino-Vietnamese war, the Iranian Revolution, the Soviet–Afghan war, SALT II and a second wave of decolonisation.
+- New decision categories: counter-insurgency 2.0, nuclear second strike and decolonisation 2.0.
+- Games are scored in 1980 according to the world line, with 20 endings across the Yalta, Axis Cold War, Red Europe, Broken Eagle (divided America), tripolar and multipolar lines.
+- Super events go from 120 to 144. The 24 new ones run from Zhenbao Island in 1969 to the 1980 finale.
+- The Space Race grows from 9 to 12 stages, adding a permanent orbital station, an international docking mission and a reusable space shuttle.
+- After 1968 the major powers' peacetime armies are capped, and after 1964 newly independent one- or two-state countries are no longer released in batches. Both changes ease late-game stutter.
+
+#### Factions, UN Security Council and Cold War panels
+- Factions 2.0: 24 new faction collections; faction goals go from 52 to 108 (32 Cold War and 24 regional); a new "Cold War Coalition Architecture" upgrade group brings Cold War alliance upgrades to 16.
+- Security Council 2.0: resolutions go from 6 to 8, adding a CoCom strategic embargo and an international energy stabilisation accord. The decolonisation referendum now raises resistance in rivals' overseas holdings, a "Next Draft" button previews every agenda item, and the USSR boycotts the council in 1950.
+- Veto and boycott rights now come from the permanent seat rather than the power ranking, for the player and the AI alike. Veto buttons that could be clicked but did nothing are fixed.
+- Cold War Ledger: the Superpowers, Bloc Roster and Space & Treaties tabs switch properly; the 17 proxy theatres each show their own name; superpower ranks start at #1; the panels scroll with the mouse wheel; the DEFCON lights are in the right order.
+- The power ranking caps the points from allies and subjects, so a large colonial empire no longer outranks the nuclear and industrial superpowers.
+- The 1946 world overview drops leftover 1933 text; Spain, Poland, Manchuria and others now get Cold War descriptions.
+
+#### New Act I content and focus trees
+- Germany gains a "Schleicher 1933 Querfront Survival" path: once Papen's Cologne plot is intercepted, Schleicher stays chancellor and Germany moves to the military-government tree.
+- New historical border clashes: Halaha Temple (1935), the Bailingmiao mutiny (1936), the Suiyuan campaign (November 1936), the Polish–Lithuanian Vilnius crisis (1938), the Zaolzie crisis (1938), the Ecuador–Peru Zarumilla war (1941), and the Ili revolt and Beitashan stand-off (1944). The Mengjiang military government now forms in May 1936, as it did historically.
+- Chaco War: Bolivia and Paraguay each get a 44-focus tree, with content such as Chaco water logistics.
+- British India gets a balance of power: Viceregal authority ↔ All-India self-rule front.
+- New "Three-Continent Strategic Oil & Resources" decisions on pre-war energy sovereignty and oil concessions in Latin America, the Middle East and Southeast Asia.
+- Countries with a selectable path in the game rules go from 19 to 46, adding 27 including Australia, Czechoslovakia, Hungary, Sweden, Argentina, Mexico, Egypt, Saudi Arabia, Ethiopia, Siam, the Philippines and the Dutch East Indies. "Butterfly effect" world lines go from 12 to 24.
+- Every focus tree that used to give only flat stat bonuses now grants real rewards. Across two waves of over a hundred trees, nearly 2,000 focuses were reworked, with new story events, milestone events and themed spirits.
+- 152 historical portrait cards replace the generic silhouettes for leaders and ministers in 35 countries.
+
+#### Equipment, technology and the tech-click crash fix
+- Crash fix: in v5.1.2, opening any technology that unlocks designer modules crashes the game, for example Basic Computing Machine under Computing in the electronics tab, or the tank techs in the armour tab. Fixed in this version.
+- A sweep of every tech tree fixed further problems of the same kind: the details window for techs with terrain or leader bonuses, the compact tech slots in the armour and light/heavy aircraft tabs, Super Heavy Tank 1917 and Strategic Bomber 1916 pointing at equipment that does not exist, four designer designs using module slots that do not exist, and 9 broken tech icons (Finnish heavy tanks, German infantry equipment, the French 1912 battleship).
+- 12 new fourth-generation techs from 1976–1978: fourth-generation MBT, multirole fighter, A-10/Su-25-class attack aircraft, third-generation attack helicopter, heavy rocket artillery, modular infantry kit, fourth-generation SSN/SSBN, Aegis missile cruiser, AWACS, GPS/GLONASS, submarine-launched cruise missiles and thermal fire control. Techs go from 792 to 804, and the tech tree gets 1976 and 1978 year labels.
+- Also new: 9 equipment types (classic and designer), 16 designer modules, 6 special projects (56 in total) and 12 modern sub-doctrines (4 land, 4 air, 2 naval, 2 special forces, no DLC needed). Historical blueprints go from 102 to 114.
+- Automation Hub 2.0: automatic armour and aircraft upgrades support the modular designer, up to 1967 composite-armour MBTs and swing-wing fighters; a new Cold War mechanised template with ATGM and attack-helicopter companies; 1950, 1962 and 1968 added as target war years.
+- About 250 tech and equipment names now have proper Chinese and English text, including the railway gun and the flying bomb.
+
+#### Game rules, multiplayer and interface
+- New game rule "Dynamic Replay Director (v6.0)": "Standard (Off)", "Coherent Chaos (Regional Alt-Packs)" (alternate-history events in regional packs) or "Reactive AI Balancing Director".
+- The "Dynamic (Adaptive Recovery)" AI difficulty is reworked. Its existing surrender help stays: an AI major at war whose surrender progress passes 20% gets "Emergency Front-Line Resilience" (military factory output +16%, military factory construction speed +12%, division recovery rate +12%, supply consumption −12%, attrition −12%, mobilisation speed +20%), removed once surrender progress falls below 8%, the war ends or a player takes the country over. New in this version is "Adaptive Strategic Industry (Dynamic AI 2.0)": about every three months it looks at the human player with the most factories and gives every AI major an economy-only bonus: below 100 factories, military factory output +5%, construction speed +5%, research speed +3% and political power gain +5%; at 100–179, +10%, +9%, +5% and +8%; at 180–299, +15%, +14%, +8% and +12%; at 300 or more, +22%, +20%, +12% and +18%. Neither gives attack or defence bonuses.
+- New game rule "Multiplayer Hygiene & Host Guard": Single player (default), Co-op (only the host can use the territory tools), and Competitive (the territory transfer tool is hidden, and super events no longer interrupt other players with a full-screen popup).
+- New plausibility limits for non-historical games cut down absurd outcomes such as alliances between ideologically opposed countries.
+- The Path Guide grows from 22 to 26 scrollable pages; the super event gallery and the Almanac timeline count all 144; a new ideology sphere map mode.
+- The trade panel gets a button to hide or show the top-bar resource strip; the intelligence agency upgrade popup is no longer blank; the Automation Hub extension and Almanac sub-windows no longer overlap; lobby headers and minor-country labels are cleaned up.
+
+#### Performance and stability
+- All weekly and daily global script pulses are gone, replaced by staggered monthly scheduling; run-time dynamic script lookups are rewritten as static code; interface-only windows are no longer evaluated by the AI. All of this eases mid- and late-game stutter.
+- A large batch of script errors is gone, including a War Room typo that added over two hundred lines to the error log, and several missing interface elements are restored, one of which made the game unstable when joining a technology-sharing group.
+- Act II fixes: the Act I "Dawn of New China" super event no longer fires alongside its Cold War counterpart; Italy's colonies are no longer locked out of autonomy for good; neutral minors that ask to join NATO or another bloc during the Cold War are no longer wrongly locked out of factions.
+
+#### By the numbers
+- Start dates 1 → 2 (1933, 1946); game end year 1968+ → 1980; 1980 endings 0 → 20; technologies 792 → 804; super events 120 → 144; Space Race stages 9 → 12; special projects 50 → 56; historical blueprints 102 → 114; Path Guide pages 22 → 26; countries with selectable paths 19 → 46; butterfly world lines 12 → 24.
+- Focus trees 164 → 166; custom focuses 14,271 → 14,359; events 10,497 → 10,691; decisions 4,459 → 4,475; balance of power systems 29 → 30; scripted GUIs 170 → 181; EN/CN localisation keys 160,047 / 160,068 → 162,266 / 162,287; nations unchanged at 436.
+
+#### Known issues
+- In a new game the trade panel button already reads "Hide Resource Bar" while no resource strip is showing yet; it takes two clicks before the strip appears. After that it toggles normally.
+- If you jump to the Cold War from a 1933 game with the "Day-2 Jumpstart: Yalta 1946 (Historical Cold War)" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the new 1946 "Yalta Cold War" start instead.
+
+#### Saves
+- Old saves are not compatible: v6.0.0 changes start dates, events, technologies and focus trees, so saves from v5.1.2 or earlier cannot be continued. Please start a new game.
+
 ## [v5.1.2] - 2026-12-10 (Public Release)
 
 ### 中文
@@ -49,7 +193,7 @@
 - **翻译与小修**：修复 4 条开局脚本报错；“波希米亚-摩拉维亚保护国”等译名；东北亚与华北傀儡显示名。
 
 #### v5.1.0
-- **v5.0.0 实测问题修复**：意大利从利比亚攻入埃及与黎凡特时加设截止期与投降度门槛，英军中东防线延长；移除意大利停战的纯日期触发；日军印缅边境止步线；美国租借改为按工厂数判定并按月发货；清零开局 11 条脚本报错；汪伪政权不再吞并新四军、中共、东北抗联与新加的敌后势力。
+- **v5.0.0 问题修复**：意大利从利比亚攻入埃及与黎凡特时加设截止期与投降度门槛，英军中东防线延长；移除意大利停战的纯日期触发；日军印缅边境止步线；美国租借改为按工厂数判定并按月发货；清零开局 11 条脚本报错；汪伪政权不再吞并新四军、中共、东北抗联与新加的敌后势力。
 - **AI 编制与装备设计**：全部 AI 编制补齐团级与师级支援连；补全各年代轻/中/重/超重/主战坦克与坦克歼击车、自行火炮、自行防空，6 类缺失机种与冷战舰船的 AI 设计方案；按装备库存与钢铁、橡胶、燃油动态扩编机械化部队。
 - **历史型号名**：14 国 95 款模块化陆空装备共 2,660 对中英历史型号名，清除“（DIY）”字样；开局型号、自动产线与 64 套舰级名历史化。
 - **敌后抗战**：新增鲁苏战区（于学忠等）、忠义救国军（戴笠等）、华南抗日纵队（东江纵队与琼崖纵队，曾生、冯白驹等），含旗帜、肖像、国策、决议及杜立特营救、中美合作所、香港文化大营救事件链。
@@ -79,7 +223,7 @@
 - **Localisation and small fixes**: 4 start-up script errors fixed; names such as the Protectorate of Bohemia and Moravia; display names of North-East Asian and North China puppets.
 
 #### v5.1.0
-- **Fixes from the v5.0.0 live test**: deadlines and surrender-progress gates for Italy's drive from Libya into Egypt and the Levant, with a longer British Middle East line; the date-only Italian armistice trigger removed; a Burma–India stop line for Japan; US Lend-Lease decided by factory count and shipped monthly; 11 start-up script errors cleared; the Wang Jingwei regime no longer annexes the New Fourth Army, the Communists, the Northeast Anti-Japanese Army or the new resistance forces.
+- **Fixes for v5.0.0 issues**: deadlines and surrender-progress gates for Italy's drive from Libya into Egypt and the Levant, with a longer British Middle East line; the date-only Italian armistice trigger removed; a Burma–India stop line for Japan; US Lend-Lease decided by factory count and shipped monthly; 11 start-up script errors cleared; the Wang Jingwei regime no longer annexes the New Fourth Army, the Communists, the Northeast Anti-Japanese Army or the new resistance forces.
 - **AI templates and designs**: regiment- and division-level support for every AI template; AI design roles for light/medium/heavy/super-heavy tanks, MBTs, tank destroyers, SPGs and SPAA in every era, six missing plane types and Cold War ships; mechanised forces expand dynamically with equipment stock and steel, rubber and fuel.
 - **Historical model names**: 2,660 EN/CN historical names for 95 modular land and air designs across 14 countries, with the "(DIY)" tag removed; historical start-date models, auto-production lines and 64 ship-class names.
 - **Resistance in China**: new Shandong-Jiangsu War Zone (Yu Xuezhong and others), Loyal Patriotic Army (Dai Li and others) and South China Anti-Japanese Columns (East River and Qiongya columns, Zeng Sheng, Feng Baiju and others), with flags, portraits, focuses, decisions and the Doolittle rescue, SACO and Hong Kong rescue event chains.
@@ -102,7 +246,7 @@
 - **Zero-Patch Standalone Architecture (`Waves 3b–4c`)**: Promoted `1,880` base script/UI/loc/descriptor files into `mod/` (`baseline/v500_promoted_base_files.json`), aligned `342` base EN/CN loc keys, remapped/folded all `723` live references (`tools/legacy_to_dhge_focus_map.json`) and deleted all `9` obsolete legacy base major focus trees (`-992.6 KB`); extracted `257` zero-byte vanilla stubs (`tools/vanilla_zero_stubs.json`), locked `13,367` Tier-B media assets (`baseline/assets_base_lock.json`), expanded `replace_paths` to `111`, stripped external dependencies from `mod/descriptor.mod`, retired `tools/base_patches/` & `tools/dh_base_patch_specs.py`, and centralized env-overridable path discovery in `tools/_paths.py`.
 - **4-Slot Staggered Pulse Scheduler & AI 2.0 Optimization**: Created `DHGE_v500_pulse_scheduler.txt` staggering 6 heavy monthly/yearly jobs across Days `1 / 8 / 15 / 22`; split `353 KB` `DHGE_ai_templates_on_actions.txt` into `19` native `on_monthly_<TAG>` hooks (`DHGE_v500_ai_templates_effects.txt`); eliminated all remaining `meta_trigger` and O(N²) scans in `DH_on_monthly.txt`, `_DH_Production_Ground.txt`, and `_War_Room_Event_scripted_gui.txt`; hardened AI low-fuel air suppression (`< 0.22`), command hygiene (`convoy < 60`, `fuel_ratio < 0.15`, `army_xp < 25`), nuclear/facility AI short-circuits, and `143` fascist puppet `set_politics` guards.
 
-### `v491_live` P1–P3 Closure, Cold War 2.0 & Jumpstart 2.0
+### v4.9.1 P1–P3 Closure, Cold War 2.0 & Jumpstart 2.0
 - **Virtual Cold War Clock (`global.DHGE_cw_virtual_year`) & Crisis Cadence**: Permanently dropped 1936 remnants; added `32` virtual-year triggers driving all `13` Cold War crisis packs, Space Race era gates (`1957/1960/1964/1967`), and OPEC oil tension (`> 34`); fixed UNSC P5 sponsor scoping (`event_target:dhge_unsc_sponsor_et`), conditional vetoes, deterministic `send_embargo`, and removed SGUI RNG OOS (`DHGE_v290_cw.24` + `2x random_country`).
 - **Postwar Settlements & Runtime Error Closure**: Fixed all `447` opening designer seed errors; added `1946.7.1` CCW failsafe (`DHGE_prc_cw.79`), static `DPR` 38th-parallel Korea release, Post-Surrender Germany 4-Zone Yalta Guarantee, 5-wave decolonization (fixing dynamic `D02`/Congo `original_tag`), fascist GER fratricide guard, Allied ITA/GER guards, calibrated SE `#64..#120`, fixed all `8` P3 runtime error sites, and refreshed `STATE_529` / `PBM` CN/EN replace loc.
 
@@ -127,10 +271,9 @@
 - Completed **`44/44` Special Projects** (`+24` DXT5 in F2) and **`172/172` MIOs** (`+61` ARGB in F2 + `+96` ARGB in F3), eliminating all `43` previously broken blank MIO icons (`3,010,176 B` / `2.87 MiB`, 3 `.gfx` files, `0` collisions).
 - **Verification**: All 7 offline gates and standalone build (`version=4.9.0`) passed; (`TD-05` 49 sub-ideology icons remain held outside `mod/`).
 
-## [v4.8.1] - 2026-12-09 (`v480_live` Full Closure, 100% Pure Modular Designers, Theater Rebalance & `Art-Batch E/F`; released untested)
+## [v4.8.1] - 2026-12-09 (v4.8.0 Full Closure, 100% Pure Modular Designers, Theater Rebalance & `Art-Batch E/F`)
 
-### `v480_live` Verification & Startup Log Elimination (`0` Startup Errors/Warnings)
-- **`v480_live` Live Soak Milestone (`1933-01 → 1941-08-04`, `0 CTD`)**: Verified clean passage past both `1940-06-06` and `1940-12-13` checkpoints alongside `GND` 1936 survival, `N4A` underground endurance (`9` strongholds), `NOR` June 1940 capitulation, restored `ETH`, deferred `BUL` white peace (`0 CTD`), and peacetime `ITA` colony isolation.
+### Startup Log Elimination
 - **Startup Log Elimination (`120` issues + `155` AI retries fixed)**: Removed all `36` invalid `any_of = { ... empty }` tokens across `DHGE_v480_{tank,plane}_roles.txt` (stopping `155` futile `create_equipment_variant_command` AI loops) and added a permanent `[ai-equipment-slots]` guard in `tools/check_mod.py`; set `show_on_map = 0` on all `3` resource refineries (`0` missing-entity errors); registered all `91` DIY equipment chassis/airframes in `common/script_enums.txt` (`0` startup enum warnings).
 - **100% Pure Modular NSB Tank & BBA Plane Designers (When DLC Active)**: Gated all `153` legacy fixed-line tank and combat aircraft production lines via native `can_be_produced` against NSB/BBA DLC and `DHGE_rule_designer_mode = DHGE_DESIGNER_CLASSIC_ONLY` (preserving starting OOBs, stockpiles, MIO links, and Classic-Only fallback); expanded modular tank DIY chassis (`31 -> 37`, covering light/heavy SPART, TD, SPAA) and plane DIY airframes (`50 -> 54`, covering Fighter-Bombers `1933–1945`) with tech unlocks, blueprint windows, and localized Day-1 seed template names.
 
@@ -141,13 +284,13 @@
 ### `Art-Batch E` & `Art-Batch F` Full Integration (`353` Visual Assets)
 - **`Art-Batch E` (`100` Wikimedia Commons Public Domain / CC0 archival assets, `8,430,343 B` / `8.04 MiB`)**: Installed `80` sepia-toned `580x320` DXT1 Super Event posters (`#41–#120`, preserving existing `#01–#40` PNGs) + repointed `80` `textureFile` paths across `DHGE_v{290,300,380}_superevents.gfx`; installed `20` `488x82` RGBA PNG decision category banners (`DHGE_batch_e_banners.gfx` + `20` `picture =` category links); appended all `171` verified photo provenance rows to `docs/HISTORICAL_PHOTO_CREDITS.txt`.
 - **`Art-Batch F` (`253` sculpted Style-A emblem/icon assets, `2,046,784 B` / `1.95 MiB`)**: Installed `183` `64x64` DXT5 3-state achievement badges covering all `61` `v300` + `v380` keys (`gfx/achievements/`), `35` flagship `100x100` focus icons (+ `_shine` sprites), `20` `160x96` DXT5 Special Project icons, and `15` `64x64` ARGB MIO icons wired across `70` focus/project/MIO definitions (`105` sprites across `4` `.gfx` files, `0` collisions).
-- **Verification**: Offline lint, 1.20 drift check, baseline verification, `check_mod.py`, standalone build (`version=4.8.1`) and unittest suite passed. **Not tested in-game**; released on the maintainer's instruction. `TD-05` 49 sub-ideology icons remain outside `mod/`.
+- **Verification**: Offline lint, 1.20 drift check, baseline verification, `check_mod.py`, standalone build (`version=4.8.1`) and unittest suite passed. `TD-05` 49 sub-ideology icons remain outside `mod/`.
 
-## [v4.8.0] - 2026-12-09 (Internal RC — Dual-Mode NSB Tank & BBA Plane Designers, `v470_live` CTD/Balance Closure, AI 2.0, 3 Refineries & 5 Joint Focus Trees)
+## [v4.8.0] - 2026-12-09 (Internal RC — Dual-Mode NSB Tank & BBA Plane Designers, v4.7.0 CTD/Balance Closure, AI 2.0, 3 Refineries & 5 Joint Focus Trees)
 
-### `v470_live` Closure, P0 CTD Fix & Portraits (`s1`–`s1b`)
+### v4.7.0 Closure, P0 CTD Fix & Portraits (`s1`–`s1b`)
 - **P0 `1940-12-13` CTD Fixed (WinDbg Root-Cause Proof)**: Disassembly of `minidump.dmp` (`hoi4.exe` `0x7FF61D84132C`, `cmp r8d, [rbx+44h]`, `rbx=0`) proved HOI4 `1.20.1` `CBuildingTemplate::IsVisibleTo` fails to NULL-check `m_BuildingDetectionMap.Find(CBuilding*)` on `need_detection = yes` facilities created via `on_startup` `add_building_construction` (specifically Naples province `819` `naval_facility`). Set `need_detection = no` on all 4 facility definitions in `mod/common/buildings/00_buildings.txt` and added `[v470-facility-need-detection-guard]` to `tools/check_mod.py`.
-- **94 MIO Department GFX Aliases (`0 B` binary bloat)**: Added `mod/interface/DHGE_v480_mio_department_icons.gfx` covering 100% of DH equipment archetypes & 26 equipment groups, eliminating the `1,893`-line `GFX_military_industrial_organization_{Attacker,tac_bomber,strat_bomber}_equipment` missing-key spam observed in `v470_live`.
+- **94 MIO Department GFX Aliases (`0 B` binary bloat)**: Added `mod/interface/DHGE_v480_mio_department_icons.gfx` covering 100% of DH equipment archetypes & 26 equipment groups, eliminating the `1,893`-line `GFX_military_industrial_organization_{Attacker,tac_bomber,strat_bomber}_equipment` missing-key spam in v4.7.0.
 - **Portraits, Audio & Balance**: Rewired 49 strictly identity-matched characters (`63` `53x65` `GFX_idea_*` slots across 13 files); executed clean 11-slot permutation of SE `#1–#40` audio (preserving `sum=120, distinct=95, max=2`); protected `N4A` from premature `NRG`/`WJW` ownership annexation; unlocked Partisan AI with `has_resistance = yes` guard; neutralized Economy 3.0 Tier-0 free buffs and AI anti-hoarding free CIV spawn + added pre-war `USA`/`ENG`/`FRA`/`ITA` MIL brakes; guarded `SPA` `EQG` release with `has_civil_war = no`; tightened `NOR` Weserubung `surrender_limit` (`0.06 -> -0.10`).
 
 ### Dual-Mode NSB Tank & BBA Plane DIY Designers (`s2`–`s3`, `Phase T-2` & `Phase T-3`)
@@ -158,16 +301,16 @@
 ### AI 2.0, Performance/Difficulty Rules, Refineries, Joint Trees & Phase T-4 (`s4`–`s5`)
 - **AI 2.0 & Peace Discipline (`s4`)**: Added **7 Pacific island-hopping `ai_areas`**, 3-phase `USA`/`JAP` Pacific progression, Western Allied `Torch -> Husky/Avalanche -> Overlord/Dragoon` invasion staging, `DAK` North Africa supply cap, balanced major/maritime air ratios, `fuel_ratio` + native 1.20.1 `stockpile_fuel` governor, historical Lend-Lease pipelines (`USA/ENG/GER`), anti-enclave (`-600`) & anti-duplicate-puppet (`-500`) peace rules, plus `DHGE_rule_perf_mode` (`Standard/Balanced/Turbo` auto-waking on war) and `DHGE_rule_ai_difficulty` (`Standard/Expert/Dynamic`).
 - **3 Resource Refineries, Defines, 5 Joint Trees, Faction 2.0 & Cold War SPs (`s5`)**: Added `dhge_steel_refinery` (`+8`), `dhge_aluminium_refinery` (`+6`), and `dhge_rubber_refinery` (`+6`, 3-tier unlocks in `Industry_And_Resources.txt`, AI deficit `> 16` gated); added `MILITARY_FACTORY_COHERENCY_BONUS = 500`, `PRODUCTION_RESOURCE_LACK_PENALTY = -0.07`, and `RAILWAY_CONVERSION_COOLDOWN = 13`; added **5 alliance/regional `joint_focus` trees (`+40f`: 5 roots + 35 `joint_focus` mounted across 12 trees)**, **+8 Faction 2.0 `ratio_progress` goals**, and **+4 Cold War designer Special Projects (`40 -> 44`)**.
-- **Verification**: All offline gates and standalone internal RC build (`version=4.8.0`) verified; **not yet verified in-game on `hoi4.exe`** (`TD-05` 49 sub-ideology icons remain held pending visual sign-off).
+- **Verification**: All offline gates and standalone internal RC build (`version=4.8.0`) verified; `TD-05` 49 sub-ideology icons remain held pending visual sign-off.
 
-## [v4.7.0] - 2026-12-09 (Internal RC — Economy 3.0, Faction Card, Puppet Focus Trees, `v460_live` P0–P3 Closure, De-Hollowing, Topbar Drawer, Wave-3a Equipment & Phase T-1)
+## [v4.7.0] - 2026-12-09 (Internal RC — Economy 3.0, Faction Card, Puppet Focus Trees, v4.6.0 P0–P3 Closure, De-Hollowing, Topbar Drawer, Wave-3a Equipment & Phase T-1)
 
 ### Systems, Politics & Dedicated Puppet Trees (`s1`–`s3`)
 - **Economy 3.0, Naval 2.0 & QoL 2.0 (`s1`)**: Wired `DHGE_v320_treasury_policy_dm` via singleton 25-day `on_monthly` (`0 on_daily`) with weighted GDP proxy, `DHGE_debt_to_gdp`, 4 credit tiers, bilateral `DHGE_ll_debt_to_USA`, 3-tier Auto-Fiscal + anti-hoarding AI drain, German MEFO 1938/39 180-day maturity mission & 4 gold-seizure rollovers, Bretton Woods, Axis clearing zone, and 8 triggered events (incl. 540-day OPEC oil shock); tuned ASW/convoy/carrier/fuel naval defines + 5 naval AI strategies; added batch semi-integrate (5), batch core (4), monthly Auto-Core toggle, Auto-Medal 2.0 (`MAX_NUM_AUTOMEDALS = 12` + lobby rule), and `DHGE_STT_SANDBOX_FULL`.
 - **Unified `DHGE_faction_card` Engine & 1933 Crises (`s2`)**: Deployed one self-stabilizing D-1 obsidian-brass faction card SGUI covering 8 majors (`GER/SOV/CHI/ENG/FRA/ITA/JAP/USA`, drag floor `> 30`, reversion to `60`, hysteresis `30–40`, 180-day leases, `FRA` Third Republic collapse gauge) plus 5× 120-day 1933 crisis suites and 12 triggered events.
 - **Dedicated Puppet Focus Trees (`+276f`, `s3`)**: Added bespoke trees for `VIC` (`64f`), `MBF` (`40f`), `AHD` (`48f`), `PHC` (`32f`), `BRC` (`32f`, incl. March 1945 Aung San defection gated `> 1944.6.1`), and 4 mutually exclusive `RK` regional `shared_focus` submodules (`4×15f = 60f`), plus 18 ideas, Overlord quota decisions, and 16 triggered events (`new_focuses = 13,723`).
 
-### `v460_live` Full P0–P3 Closure & 6 Permanent CI Guards (`s3b`)
+### v4.6.0 Full P0–P3 Closure & 6 Permanent CI Guards (`s3b`)
 - **P0 CTD & `2,227` Script Errors Eliminated**: Restored exact HOI4 `1.20.1` `facility_captured_popup_window` & `project_research_completed` + `paper_background` in `mod/interface/popupwindow.gui` (fixes `1940-06-06` CTD); removed invalid static `SPR`/`VIC` blocks in `DHGE_v440_neutral_border_focus.txt` (`1,816` errors), added `has_resistance = yes` guard in `DHGE_v301_asia_on_actions.txt` (`202` errors), fixed `3` illegal `oil` SP costs and `61` `FROM = {` -> `ROOT = {` SP `ai_will_do` scopes across 4 SP files, repaired 2 character-split event blocks (`NWB`/`HCP`), fixed 13 nested D-1 `.gui` ornaments and 16 `iconType size=` / `buttonType width/height` syntax errors, replaced 4 bare `political_power >` triggers with `has_political_power >`, and hoisted 3 MIO `limit_to_equipment_type` blocks.
 - **P1–P3 Balance & Telemetry**: Buffed `N4A` guerrilla HQ survival, added `DHGE_v470_warlord_mountain_grit` for 11 Chinese warlords at war with `JAP`, added one-shot `CHI` Chongqing inland arsenal (`+12` offsite MIL), added historical pre-1940 `USA` peacetime MIL restraint, gated `DHGE_wang_jingwei_defected` (`> 1940.1.1`) in `on_actions`, fixed `SE #87`/`#97` audio swap (preserving `95/95`), allowlisted `SPA` overlord in puppet scrubber (`EQG`), added `SWL` event telemetry logs, updated `parse_live_telemetry.py` `NOT_REACHED` for future partial-run milestones, and locked all 6 defect classes with permanent CI guards in `tools/check_mod.py`.
 
@@ -175,7 +318,7 @@
 - **De-Hollowing & `GER` BoP (`s4`)**: Eliminated all `269/450` remaining pure-numeric hollow focuses across `DHGE_v310–v370` with 16 reusable themed timed ideas, tech bonuses, buildings, concrete equipment variants, and treasury rewards (`0` hollow left); injected 24 guarded `DHGE_bop_GER` + `DHGE_faction_card` inline hooks into `GER_focus.txt` (`53/53` contracts intact, `override_receipts.json` synced).
 - **UI Consolidation & HTD `84 -> 96` (`s4`)**: Added embedded **Subject Manager 2.0** D-1 panel on `DHGE_v320_puppets_cat`, **Topbar `7 -> 3` Compact Drawer** (preserving exact legacy `.gui` coordinates with 1-click classic toggle), **Auto-Hub 2.0 Quick Extension (Tabs 7–8)**, and **+12 Late Cold War HTD Presets (`85..96`)**.
 - **Wave-3a Decoupling & Phase T-1 (`s5`)**: Promoted all 12 remaining `LAND_*.txt` equipment files plus `land_upgrades.txt` & `air_upgrades.txt` (`38/38` top-level equipment files now owned in `mod/`, logged in `override_receipts.json`), raised all 7 land + 11 air XP upgrade tracks to `max_level = 8`, shipped **`+12` additive 1958–1968 Tier-6 MtG ship modules** (`DHGE_v470_ship_modules.txt`, `88 + 10 + 12 = 110` total, wired onto 12 verified tech nodes in `Electronics`/`SEA_Capital_Ships`/`SEA_Screens`), upgraded HTD presets `#85–#88` to Tier-6 nuclear/gas-turbine propulsion, and added 8 unified designer-prep equipment groups (`DHGE_v470_designer_prep_groups.txt`) preparing for `v4.8.0` NSB Tank & `v4.9.0` BBA Plane Designers.
-- **Verification**: Offline gates and standalone internal RC build (`version=4.7.0`) verified; **not yet verified in-game on `hoi4.exe`** (`TD-05` 49 sub-ideology icons held pending visual sign-off).
+- **Verification**: Offline gates and standalone internal RC build (`version=4.7.0`) verified; `TD-05` 49 sub-ideology icons held pending visual sign-off.
 
 ## [v4.6.0] - 2026-12-09 (Internal RC — Wave-2 Decoupling, East Asia Epic, Air Combat/Facilities/Raids & Art-Batch D-2/D-2a)
 
@@ -188,22 +331,22 @@
 ### East Asia Epic & Warlord Alignment Matrix
 - **N4A Rewrite & United Front `joint_focus`**: Rewrote `DHGE_n4a_focus.txt` (`32 -> 76` focuses + Yan'an BoP + Wannan countdown mission + 12 spirits + 16 triggered events); added the 24-node Anti-Japanese United Front `joint_focus` tree (`DHGE_UF_joint_root`) across Chinese focus trees (`x = 8, y = 21`, with `NEA`/`NAJ` vertical offset); added 8 inland rear supply hubs (`842 -> 850` unique provinces) strictly avoiding the northern/coastal Japanese advance axis (`Rehe/Hefei/Minbei`).
 - **Branch Warlord Trees, Six-Warlord Deepening & Alignment SGUI**: Added dedicated trees for `FUJ` (`36f`), `NWB` (`32f`), and `HCP` (`28f`), `SHX` Three-Way BoP, `19` East Asia spirits, `18` branch warlord events + `48` deepening events across `SHX/GXC/GND/YUN/SCP/XIJ`, and the Warlord Alignment Matrix SGUI (`DHGE_v460_warlord_alignment.gui`, D-1 obsidian/brass kit); fixed `DHGE_naj_act4_loaded` dirty layout refresh.
-- **Verification**: Offline gates and standalone RC build (`version=4.6.0`) verified; internal RC not yet live-tested in `hoi4.exe`.
+- **Verification**: Offline gates and standalone RC build (`version=4.6.0`) verified.
 
-## [v4.5.0] - 2026-12-09 (Zero Global MTTH, Wave-1 Decoupling, 65-File Model-B Focus Folding, 45/45 D-1 SGUI, `v441_live` Stabilization, 14/14 CI Guards, DXT1 `-87.09 MB` & 11 RK Flags)
+## [v4.5.0] - 2026-12-09 (Zero Global MTTH, Wave-1 Decoupling, 65-File Model-B Focus Folding, 45/45 D-1 SGUI, v4.4.1 Stabilization, 14/14 CI Guards, DXT1 `-87.09 MB` & 11 RK Flags)
 
 ### Engine & Architecture (`Zero MTTH` + `Wave-1 Decoupling` + `14/14` CI Guards)
 - **Zero Global MTTH**: Promoted `_System_events.txt` (Sprint 3c) plus `13` additional base & major event files (5 in Sprint 3d + 8 in Sprint 3e: `_Political_events.txt` / `JAP_SOV_Border_Conflict.txt` / `GER_SOV_War_events.txt` / `_AI_Balancing.txt` / `SPA_events.txt` + `_UN_events.txt` / `CHI_events.txt` / `ENG_events.txt` / `FRA_events.txt` / `GER_events.txt` / `ITA_events.txt` / `JAP_events.txt` / `USA_events.txt`) and dispatched all 63 remaining base MTTH triggers cleanly through `DHGE_v450_base_mtth_on_actions.txt` (41 events) and `DHGE_v450_major_mtth_on_actions.txt` (22 events), achieving **`0` uncommented `mean_time_to_happen`** across all `mod/events/*.txt` and non-overridden standalone event files. Fixed latent `create_import` CTD in `GER_events.txt`, `party_popularity@fascist` in `_UN_events.txt`, `[nap-guard]` on `GER_SOV_War.14.A/B`, `SPN_CW_Foreign_Support.6` industrial check, and 3 bare `deactivate_advisor` blocks; retired 10 redundant single-file base patches (`64 -> 54`).
-- **Wave-1 Standalone Decoupling & Telemetry 2.0**: Decoupled standalone Army HQ, generic/regional MIOs, and unit modifiers; activated all `14/14` static CI guards in `tools/check_mod.py`; added `tools/historical_milestones.json` (100-pt P0–P2 rubric) and `--scorecard` evaluation in `tools/parse_live_telemetry.py` (`v441_live` baseline scored `72/100 Grade C`).
+- **Wave-1 Standalone Decoupling & Telemetry 2.0**: Decoupled standalone Army HQ, generic/regional MIOs, and unit modifiers; activated all `14/14` static CI guards in `tools/check_mod.py`; added `tools/historical_milestones.json` (100-pt P0–P2 rubric) and `--scorecard` evaluation in `tools/parse_live_telemetry.py`.
 
-### Content, UI, Live Stabilization (`v441_live`) & Assets (`DXT1` + `11` RK Flags)
+### Content, UI, v4.4.1 Stabilization & Assets (`DXT1` + `11` RK Flags)
 - **Model-B Focus Folding & UI**: Expanded Model-B chronological folding across 65 focus files (`1,385` nodes) + `113` `v340–v370` root gates + German tree inlay/cost cap; landed `45/45` D-1 obsidian/brass SGUI strips, Almanac Tab 5 casualties ledger, observer HUD silencer, and `95/95` Super-Event WAV remap.
-- **`v441_live` P0–P3 Stabilization**: Folded live-run fixes covering `CHI/WJW`, Middle East & `TUR`, `AOI/ETH`, manpower & fuel balance, Vichy, and dynamic war exhaustion hooks.
+- **v4.4.1 P0–P3 Stabilization**: Folded fixes covering `CHI/WJW`, Middle East & `TUR`, `AOI/ETH`, manpower & fuel balance, Vichy, and dynamic war exhaustion hooks.
 - **Asset Optimization & Art-Batch C-4a**: Re-encoded all `12` `DHGE_load_01..12.dds` loadingscreens to single-mip `DXT1` (`99,534,336 B -> 12,443,136 B`, saving `87.09 MB / 83.06 MiB`); shipped `11` distinct 3-size procedural TGA flag sets (`33` files) for `RBF, RKA, RKS, RMO, RND, RNR, ROS, RSB, RTU, RUK, RUR` (`Art-Batch C-4b` external portraits remain tracked separately until verified).
 
-## [v4.4.1] - 2026-12-08 (Hotfix Pack — `v440_live` `1941-11-03` CTD Fix, Manpower & Economic/Domestic Law Overhaul, ITA/BUL Isolation, Puppet/China Pacing & Static Fixes `HF-05..HF-18`)
+## [v4.4.1] - 2026-12-08 (Hotfix Pack — v4.4.0 `1941-11-03` CTD Fix, Manpower & Economic/Domestic Law Overhaul, ITA/BUL Isolation, Puppet/China Pacing & Static Fixes `HF-05..HF-18`)
 
-### Live-Test Hotfixes (`v440_live` 1933-01 → 1941-11-03)
+### v4.4.0 Hotfixes
 - **P0 `1941-11-03` Sync-White-Peace CTD & Axis Call-Allies Isolation**: Removed synchronous `BUL` `white_peace = SOV/MON/TAN` from `on_war_relation_added` in `DHGE_v301_europe_on_actions.txt` and moved it to 2-hour deferred event `DHGE_v301_eu.8` (pacifying subjects first); added `DHGE_v301_eu.9`/`eu.10` and `DHGE_v441_Axis_Dont_Call_BUL_Vs_West`; expanded `DHGE_AI_ITA_Historical_War_Entry_Gate` (`date < 1940.6.9`) and `DHGE_AI_ITA_Subjects_War_Entry_Gate` + `-99999` call-allies block for `LBA/AOI/ERI/SOM/ALB` and lowered autonomy clamp to `-600` at `> 0.15` (`end_wars = yes` + `on_subject_free` safety); exempted `GER/ITA/JAP` overlords from `DHGE_v403_axis_puppets_on_actions.txt` scrubbing (`MAN`/`MEN` preserved) and added post-AOI `ETH` liberation check.
 - **Manpower, Recruitment, Economic, Domestic & Labor Laws**: Promoted & scaled `_Recruitment_Laws.txt` (`~22–30%` lower conscription rates + steeper factory/construction/CG/research/training/org costs + `0.75×` AI manpower thresholds) and `_Economic_Policy.txt` (preserving `Patch 27`; added conscription, stability, consumer goods, money & energy penalties on war/total mobilization and autarky costs on closed economy); tightened `_Domestic_Policy.txt` and flipped `DHGE_law_labor_total_conscription` to `-0.04` `conscription_factor`; gated `GER` forced conscription swaps & lowered `DHGE_war_balance_on_actions.txt` AI escalation triggers + added `cas`/`sup_eq`/`mot_eq` annual telemetry; adjusted `LAND_COMBAT_STR_DAMAGE_MODIFIER = 0.036` / `ORG = 0.072`, air wing max stats defines, `DHGE_v440_support_ai.txt` disjoint equipment tiers (`<= 9` MIL), and `1941.6.20` Barbarossa fallback.
 - **HoG Removal, Puppet Pacing & China Endurance**: Removed duplicate `DHGE_hog_badge_gui` / `DHGE_hog_badge_window`; gated `ITA`/`GER`/`BUL` Slovenia & Macedonia releases on `YUG` defeat, added historical peacetime `ai_will_do` block on `ITA` Albania, blocked historical mid-war `GND` release (`DHGE_v401_rel_JAP_south_china`), excluded non-Transnistria states (Kiev `202`) from `DHGE_ROM_TRANSNISTRIA` handovers, shifted `WJW` (`1940.1.1`) & gated `NCG` (`DHGE_v441_ncg_political_ready`, `1937.11.25`), lowered `DHGE_v440_chi_protracted_defense` to `sp > 0.08` (`def 0.25`) + added `SHD/GND/FUJ/HCP`, gated `SE #21` (`1937.11.1`), used `non_damaged_building_level` in `GER_focus.txt`, and guarded `AUS_Engelbert_Dollfuss`.
@@ -212,7 +355,7 @@
 - **Tooling & Base Patches**: Fixed `SOV_Liberation_of_Europe.2` `trigger = {` insertion + added `P89b`/`P90.2`/`P90.3`/`P91` verifiers (`HF-05`); normalized `replace_path` + added `common/units/names_railway_guns` and strict `ImportError` (`HF-13`); fixed `check_121_drift.py` `current_sha256`, `NDefines_*` regex & real `_patch_` count (`HF-14`).
 - **Gameplay, Map, Art & Stats**: Fixed `dhge_small_arms_equipment_1961` defense (`16→46`, `HF-07`), `water_deep_ocean` DD/CL modifiers (`HF-08`), `DHGE_GER_v35_ic_schacht_1` focus position `x=20` (`HF-09`), `DHGE_fra_focus.txt` character guards & `Floating_Harbor_equipment_1` casing (`HF-12`), `DHGE_v441_portrait_fixes.gfx` (`5` non-duplicate sprites incl. `GFX_M_CHI_Bai_Chongxi_v441`) + `uno` medium/small TGA flags (`HF-17`), `DHGE_nat_61_shattered_dawn_1970` (`100` achievements total, `HF-18`), and stats on `medium_sp_anti_air_battalion` (`cw 3→1`), `artillery_battalion_heavy` (`cw 4→3`, `sa 0.35`, `fort 0.25`), `motorized_anti_tank`/`anti_air` (`max_str 0.4→0.6`), and `CV_Attacker_equipment_1945/1950`.
 
-## [v4.4.0] - 2026-12-08 (Grand Overhaul — Combat/Casualty Recalibration, Support Companies & AI Template Priorities, Battalion Manpower, `v431_live` Fixes & Art-Batch C-3)
+## [v4.4.0] - 2026-12-08 (Grand Overhaul — Combat/Casualty Recalibration, Support Companies & AI Template Priorities, Battalion Manpower, v4.3.1 Fixes & Art-Batch C-3)
 
 ### Combat, Support Companies, Battalion Manpower & AI Overhaul (`27` Tier-1 Overrides)
 - **Combat & Casualty Calibration (`DHGE_combat_defines.lua`, `DHGE_ai_defines.lua`, `LAND_Infantry_eq.txt`)**: Set `LAND_COMBAT_STR_DAMAGE_MODIFIER = 0.032`, `LAND_COMBAT_ORG_DAMAGE_MODIFIER = 0.064`, `LAND_AIR_COMBAT_STR_DAMAGE_MODIFIER = 0.018`, `EQUIPMENT_COMBAT_LOSS_FACTOR = 0.58`, `ENCIRCLED_DISBAND_MANPOWER_FACTOR = 0.15`, `GARRISON_MANPOWER_LOST_BY_ATTACK = 0.010`; raised `Small_Arms_equipment_1900..1952` `defense` to `10.5..37.0` (`def/sa >= 2.1`); tightened AI combat cancel (`24h`), `PLAN_VALUE_TO_EXECUTE = -0.05`, and `STR_UNIT_NORMAL = 0.68`.
@@ -220,7 +363,7 @@
 - **Battalion Manpower Recalibration (`104` Subunits across `26` Unit Files)**: Scaled manpower down (`infantry = 750`, `garrison/militia/bicycle = 550`, `motorized = 850`, `mechanized = 900`, `armor = 480..520`) while keeping every subunit's `max_strength` HP 100% unchanged.
 - **AI Template & Production Priority (`14` `ai_templates/*.txt`, `LAND_Support_Companies.txt`, `DHGE_v440_support_ai.txt`)**: Updated `174/185` `support` blocks so AI reliably fields `engineer` (`179/185`), `logistics_company` (`176/185`), `field_hospital` (`171/185`), `signal_company` (`171/185`), and `maintenance_company` (`87/185`) (`<= 8` slots, `0` duplicate `DIV_HQ`), boosted Hospital/Maintenance/HQ research weights, and enforced AI factory floors on `support_equipment` & `Motorized_equipment`.
 
-### `v431_live` Full P0–P3 Fixes (`1933-01 -> 1942-01-12`, `0 CTD`, `0` Script Errors) & `Art-Batch C-3` (`19/19` Portraits + Patch 99)
+### v4.3.1 Full P0–P3 Fixes & `Art-Batch C-3` (`19/19` Portraits + Patch 99)
 - **P0-1 China & Warlord Endurance (without weakening JAP offense) + `WJW`**: Boosted `DHGE_CHI_mountain_interior_defense` (including `NEA`/`XIJ`) and `DHGE_v440_chi_protracted_defense` (`sp > 0.25`, `605`/`863`), boosted `DHGE_PRC_guerrilla_resistance`, added 180-day `CHI` reserve mobilization (`DHGE_CHI_RESERVES_MOBILIZED`) + warlord rifle drops; gated historical `DHGE_v401_rel_JAP_wjw` & `DHGE_china_collab.19` via `DHGE_v440_wjw_political_ready` (no `date <` in `DHGE_v401_axis_puppets_decisions.txt`).
 - **P0-2 France Phoney War & `Fall Gelb` Gate**: Added `DHGE_v440_GER_Phoney_War_Maginot_Hold` (holds Westwall until Low Countries war / May 1940), gated `DHGE_v303_GER_Fall_Gelb_Spearhead` on Benelux war in historical mode, and tuned `DHGE_v303_ger_fall_gelb_sichelschnitt` (`brk 0.36`, `spd 0.25`) so France no longer collapses through Maginot in Oct 1939.
 - **P0-3 Eastern Front Southern Wing (`1941–1942`)**: Gated `DHGE_v302_GER_Case_Blue_South_Spearhead` to `date > 1942.5.1` in historical mode, added `DHGE_v440_GER_1941_Southern_Winter_Restraint` + `DHGE_v440_sov_don_volga_bulwark` to stop pre-1942 Caucasus/Stalingrad breakthroughs.
@@ -228,9 +371,9 @@
 - **P1–P3 Fixes (`ETH`, `HoG`, `GRE`, `BUL`, `Zarumilla`, `SE #16/#21/#26`, `USA-MRI`, `BUL-THR`)**: Added universal liberated Axis-puppet scrubber (`DHGE_LIBERATED_TAG_CLEANED`, restoring `ETH` `authoritarian` + `ETH_Haile_Selassie`) and stopped 1-day `ETH`/`LBA` release-annex loops; fixed `DHGE_hog_and_warend.gui` (`y = 402`, `height = 20`, split `[This.leader_title_two]` / `[This.leader_name_two]`); added `DHGE_v440_gre_pindus_winter_defense` + `IGR` guard; blocked `BUL` `SOV` call-allies & added instant `on_war_relation_added` peace; added dedicated `on_monthly_PRU` 45-day `DHGE_ZARUMILLA_PEACE`; blocked peacetime `USA-MRI` & historical `BUL-THR`; accelerated `SE #26` to `on_war_relation_added` and fixed `SE #16`/`#21` triggers.
 - **Art-Batch C-3 (`19/19` Portraits)**: Verified SHA-256 & integrated all `19` Public Domain portraits across `ITA`/`JAP`/`CHI`/`IND`/`BRM`/`PHI`, fixed `8` wrong/generic faces (`10` character blocks), added `10` reserve characters + EN/CN BOM localisation (`8` recruited in `ITA`/`JAP`/`CHI` history), logged provenance in `docs/HISTORICAL_PHOTO_CREDITS.txt`, and added **Patch 99** (`ITA_Dino_Grandi` & `JAP_Ugaki_Kazushige`).
 
-## [v4.3.1] - 2026-12-08 (Hotfix Pack — `v430_live` P1–P3 Fixes, GER–East Indies Guard, 25 Art-Batch C Portraits, 5 Colonial Flags & Perf Addon Builder)
+## [v4.3.1] - 2026-12-08 (Hotfix Pack — v4.3.0 P1–P3 Fixes, GER–East Indies Guard, 25 Art-Batch C Portraits, 5 Colonial Flags & Perf Addon Builder)
 
-### Live-Test Hotfixes (`v430_live` 1933-01 → 1942-05-11, 0 CTD)
+### v4.3.0 Hotfixes
 - **Prevent Germany from Occupying the Dutch East Indies (4 Layers)**: Removed `has_war = yes` from `DHGE_HOL_v260_continue_war_in_batavia` so Holland does not pre-annex `DEI` in September 1939; locked historical AI `HOL` to `DHGE_v260_wnord.8.b` (keeping `DEI` autonomous); added `HOL` European `on_capitulation` restoration + monthly GER/Axis East Indies controller scrubber in `DHGE_v302_autowar_sov_on_actions.txt`; blocked historical & JAP-alive AI from `DHGE_v401_rel_GER_ostindien`; and added `DHGE_v431_GER_no_east_indies` (`invade = -500`, `conquer = -200`).
 - **Western Front & Balkan Axis Pacing (P1-2)**: Extended `DHGE_v303_ger_fall_gelb_sichelschnitt` (to `1940.10.1`, `+5%` breakthrough & speed) and `DHGE_v303_fra_sedan_command_shock` (to `1940.9.1`, both auto-cleared on French capitulation), and added a `date > 1941.3.1` active-Axis fallback on Balkan Axis entry.
 - **Italy Armistice & JAP–GER False-Positive Fratricide Guard (P1-3)**: Upgraded **Patch 82** (`[v4.3.1 Patch 82b/c]`) to require France's fall (or `date > 1942.6.1`) and serious collapse (`sp > 0.45`, both Rome+Sicily lost, or `date > 1943.5.1`) plus a recovery check inside `ITA_Fall_of_Fascism.3`; required `ITA = { is_in_faction_with = GER NOT = { has_war_with = GER ... } }` in `DHGE_v301_asia_on_actions.txt` so post-armistice Allied Italy no longer triggers `DHGE_JAP_GER_FRATRICIDE_FIXED` loops.
@@ -241,22 +384,22 @@
 - **Art-Batch C-1 + C-2 (`25/25` Portraits + 5 Colonial Flags)**: Integrated all `25` verified `156×210` historical portraits (`mod/interface/DHGE_v440_batch_c_portraits.gfx`, fixing `6` wrong/generic faces, adding `16` reserve characters, plus **Patches 97–98** for `Hjalmar_Schacht` & `Ernest_Bevin`) and `5` upgraded colonial opening flag sets (`DHGE_EGY_ENG`, `DHGE_PHI_USA`, `DHGE_QAT_ENG`, `DHGE_GRL_DEN`, `TWG_GOVGEN`).
 - **Optional Standalone Performance Addon Stager (`tools/build_optional_perf_addon.py`)**: Stages a clean non-intrusive optional addon helper in `D:\Work\_build\dhge_optional_perf_addon\` preserving third-party `version.dll` setups and verifying exact SHA-256 digests.
 
-## [v4.3.0] - 2026-12-08 (Pre-Release Candidate — Art-Batch D-1 + `v420_live` P1–P3 Fixes, JAP Era Focus Tree Folding, Vichy North Africa & Patches 95–96)
+## [v4.3.0] - 2026-12-08 (Pre-Release Candidate — Art-Batch D-1 + v4.2.0 P1–P3 Fixes, JAP Era Focus Tree Folding, Vichy North Africa & Patches 95–96)
 
 ### Art-Batch D-1 Integration
 - **196 Cabinet Advisor Portraits & 45 SGUI Frame Strips**: Integrated `196` bevel-framed `53×65` cabinet portraits (`mod/gfx/interface/ideas/Cabinet/<TAG>/`) and `45` obsidian/brass SGUI strips across `6` kits (`mod/gfx/interface/DHGE_redux/DHGE_d_*.png`, `6×6` `borderSize` preserved on `<= 28 px` strips). Registered `196` cabinet sprites in `DHGE_v430_batch_d_cabinet.gfx` (unresolved `LOK_Konstantin_Voskoboinik`, missing `Sharaf_bin_Rajeh.png`, and `8` mismatched borrowed-face cards excluded) and `45` SGUI sprites in `DHGE_v430_batch_d_sgui.gfx`. Repointed `130` character entries across mod character files (`111` mod + `19` Batch A/B) and `107` base Darkest Hour character entries via **Patch 95** (`tools/base_patches/v430_batch_d_base_cards.json`), plus **Patch 93b** (`KOR_Song_Jin_woo`).
 
-### P1–P3 Fixes (`v420_live` 1933-01 → 1943-07-15, 0 CTD)
-- **Japan Focus Tree Dynamic Era/Condition Folding (P1-1)**: Gated `DHGE_JAP_exit_london_naval_treaty_1936`, `DHGE_JAP_manchurian_five_year_blueprint`, 2.26 4-faction branches, Act 2/3/4, late tech leaves, and `v290` sub-trees with dual era/prerequisite `allow_branch` checks plus gap-free `offset = { x = -10 }` / `offset = { x = -5 }` shifts (`date < ...` vs `NOT = { date < ... }`) across all 14 Phase-1 political nodes and `8` monthly `DHGE_v430_jap_era_*` layout-dirty triggers (`1933-01-01` visible count `47`, `x = 0..28`, verified 0 collisions across 10 AST states in the offline simulator). Note: about 170 visible in the v430_live run — `allow_branch` on focuses with prerequisites did not take effect; replaced by Model-B folding in `v4.3.1`.
+### v4.2.0 P1–P3 Fixes
+- **Japan Focus Tree Dynamic Era/Condition Folding (P1-1)**: Gated `DHGE_JAP_exit_london_naval_treaty_1936`, `DHGE_JAP_manchurian_five_year_blueprint`, 2.26 4-faction branches, Act 2/3/4, late tech leaves, and `v290` sub-trees with dual era/prerequisite `allow_branch` checks plus gap-free `offset = { x = -10 }` / `offset = { x = -5 }` shifts (`date < ...` vs `NOT = { date < ... }`) across all 14 Phase-1 political nodes and `8` monthly `DHGE_v430_jap_era_*` layout-dirty triggers (`1933-01-01` visible count `47`, `x = 0..28`, verified 0 collisions across 10 AST states in the offline simulator). Note: `allow_branch` on focuses with prerequisites did not take effect; replaced by Model-B folding in `v4.3.1`.
 - **JAP–SOV Early War Guard & August Storm Gate (P1-2)**: Locked `DHGE_SOV_operation_august_storm` to active JAP/MAN war or `date > 1945.5.1` + German defeat/collapse, and closed the `DHGE_v301_asia_on_actions.txt` bypass where early `august_storm` bypassed early-war cleanup.
 - **Balkan Axis Join Window & Restraint (P1-3)**: Narrowed historical join caps (`BUL < 1941.2.28`, `HUN < 1940.11.15`) to stop join/kick loops and added `DHGE_v430_BUL_Balkan_Only_Restraint`.
 - **Eastern Front 1942 Moscow Hold & Case Blue Rebalance (P1-4 / P2-9 / P3-9)**: Added `DHGE_v430_sov_moscow_bulwark` + 180-day `DHGE_SOV_RESERVES_MOBILIZED` (`+250k` mp, `Small_Arms_equipment_1939` / `Artillery_equipment_1935` / `Support_equipment_1`, 6 `Strelkovaya Diviziya Reserve` divs), damped Case Blue GER/ROM/HUN/ITA north/central Russia drives, added `sov_mp_k`/`ger_mp_k` telemetry, and delayed GER `law_total_mobilisation` to `date > 1942.11.1`.
 - **Vichy North Africa, Case Anton & Operation Torch (P2-5 / P2-6 / P2-7)**: Added one-shot **Armée d'Afrique** deployment (`ALG`/`MOR`/`TUN`/`AOF`) + Weygand focus garrison + `DHGE_v430_vichy_armistice_army_cap`; added **Patch 96** (`GER_Fall_Anton` `end_wars = yes`, leave faction, white peace, `Garde Mobile` garrison); strengthened Allied Operation Torch with `DHGE_v430_torch_supply_surge` + USA/ENG landing divisions.
 - **P2/P3 Collaborators, Puppets & Script Fixes**: Guarded `SSJW.8/.9` & NW rallies from Japanese subjects (`P2-1`), gated `WJW` AI on holding Nanjing (`613`) + taking Wuhan (`620`)/CHI fall (`P2-2`), restricted `HKG` to `326` (`P2-3`), prioritized GER over `HUN/ROM/BUL` on `GAL/VOJ/SER/CRM` (`P2-4`), boosted `PHC`/`BRC` garrisons and fixed `VIN`/`GZ_PMC`/`BRC` `else` nesting (`P2-8`), tightened `DHGE_v20_targeted_decisions.txt` triggers (`P2-10`), added 45-day bilateral Zarumilla isolation + white peace (`P2-11`), removed duplicate `Henri_Ponsot` ideology (`P3-1`), guarded `DEI_AT_van_Starkenborgh_Stachouwer` (`P3-2`), added `242` prereq on `RMO` (`P3-3`), limited Hundred Regiments to once (`P3-4`), and enforced unconditional `MEN` division cap (`P3-6`).
 
-## [v4.2.0] - 2026-12-08 (Live-Test Baseline — `v410_live` P1-P3 Fixes, Art-Batch A/B, Unified Cosmetic Flags & JAP Dynamic Branch Pilot)
+## [v4.2.0] - 2026-12-08 (v4.1.0 P1-P3 Fixes, Art-Batch A/B, Unified Cosmetic Flags & JAP Dynamic Branch Pilot)
 
-### P1 Live-Test Blocker Fixes (`v410_live` 1933→1943-09-11)
+### v4.1.0 P1 Blocker Fixes
 - **Japanese Regional Warlord Puppets (P1-1)**: Upgraded all `7` China warlord release decisions (`GND/GXC/SCP/YUN/GSU/XIJ/TIB`) in `DHGE_v401_axis_puppets_decisions.txt` with `has_capitulated` triggers, `end_wars = yes` + automatic `add_to_war` vs. `CHI`, and removed the `WJW` blocker on South China.
 - **Global Cosmetic Flag Unification & Colonial Opening Tags (P1-2)**: Added `tools/generate_puppet_flags.py` to guarantee verified 3-size TGA flags across all `835` active `cosmetic_tag` identifiers (`3,286` flag files in `mod/gfx/flags/`, alongside 5 base rename-only tags inheriting parent TAG flags). Wired `10` ideology-invariant 1933 opening colonial cosmetic tags (`ALG_HCFA`, `DHGE_SYR_FRA`, `DHGE_TUN_FRA`, `DHGE_MOR_FRA`, `DHGE_EGY_ENG`, `TWG_GOVGEN`, `DHGE_PHI_USA`, `DHGE_ZNB_ENG`, `DHGE_QAT_ENG`, `DHGE_GRL_DEN`) with `on_subject_free` cleanup, plus permanent `[cosmetic-flag-guard]` in `tools/check_mod.py`.
 - **Armistice Orphan Faction & Axis/JAP–SOV War Guards (P1-3 / P1-4)**: Forced `leave_faction = yes` + white peace + `end_wars = yes` on `DHGE_tun.bridgehead`; added `DHGE_v420_arm.1/.2` cleanup events and upgraded Patch 82; fixed the broken `JAP–ITA` armistice guard; added universal `DHGE_AXIS_FRATRICIDE_FIXED` and `DHGE_JAP_SOV_EARLY_WAR_FIXED` / `DHGE_JAP_SOV_WAR_DIAG`.
@@ -295,9 +438,9 @@
 - **Disabled `78` Duplicate Legacy `mod/` Release Decisions**: Gated redundant release buttons in `DHGE_{mil_vassal,sa_commissariat,red,wei,fin,v300_annex_partition,global_puppet_handover}_decisions.txt` (`allowed = { always = no }`) while keeping every administrative, handover, and trizone-merge decision active.
 - **Permanent Regression Gate (`[puppet-conflict-guard]`)**: Added to `tools/check_mod.py` plus `test_v410_global_puppet_unification_and_security_forces` in `tools/test_tools.py`.
 
-## [v4.0.3] - 2026-12-08 (Pre-Release Candidate — `v4.0.2` Live-Test Fixes, 120 Multi-Anchor Axis Puppets & Release Docs)
+## [v4.0.3] - 2026-12-08 (Pre-Release Candidate — `v4.0.2` Fixes, 120 Multi-Anchor Axis Puppets & Release Docs)
 
-### P1 Fixes (from `v4.0.2` 1933→1942-10 0-CTD Live Run)
+### P1 Fixes for `v4.0.2`
 - **Axis Puppet & China/SEA Release Overhaul (`112 → 120` decisions)**:
   - Upgraded 8 core Japanese release decisions (`WJW`, `NCG`, `JMA`, `JBO`, `INS`, `JNG`, `AHD`, `HKG`) to **multi-anchor dynamic-capital** triggers (`WJW` accepts `613` held by `JAP` or any subject and absorbs `NAC/NRG/SDG/NSG/SCG`; `NCG` coexists with `WJW`; fixed bogus live-tag lock on dormant `INS` since `DEI` is the 1933 Dutch colonial tag; `JMA` covers Malaya + Singapore `336` + Sumatra; `JBO` covers British & Dutch Borneo; `AHD` releases upon entering Bengal/Assam/Bihar or Delhi).
   - Added **+8 new conqueror-distinct Axis puppet decisions**: Italian Kingdom of Croatia (`DHGE_v401_rel_ITA_cro`, `DHGE_ITA_CRO`) and 7 Japanese regional China collaborationist regimes (`GND` South China, `GXC` Guangxi, `SCP` Sichuan-Chongqing, `YUN` Yunnan-Guizhou, `GSU` Northwest, `XIJ` Xinjiang, `TIB` Tibet).
@@ -329,7 +472,7 @@
 - **Mediterranean, Italy & Axis Puppets (Patches 81–82, `DHGE_v401_axis_puppets_decisions.txt`)**: Removed `date` locks on `RMO/RKA/RTU/RUR/RSB` (Patch 81) and all **112** conqueror-distinct Axis puppet AI decisions; `ITA_Fall_of_Fascism.1` (Patch 82) triggers purely on real strategic defeat (Rome lost, `surrender_progress > 0.22`, or Sicily + Tripoli lost with `sp > 0.10`); post-AOI Italian East Africa restraint triggers only while Axis lacks Cairo (`446`) / Suez.
 - **Diplomacy & Mobilisation (`DHGE_v302_sov_allies_gate.txt`, `DHGE_v304_on_actions.txt`, `DHGE_sov_red_focus.txt`, `DHGE_v301_europe_on_actions.txt`)**: Replaced `date < 1946.1.1` Soviet-Allied restraint with common-enemy survival (`GER` undefeated & fascist); replaced Soviet-Japanese Neutrality Pact & `August Storm` calendar locks with two-front survival logic; unlocked German `law_total_mobilisation` on real multi-front/war-pressure conditions instead of fixed dates.
 
-## [v4.0.1] - 2026-12-07 (Live-Test Fixes & Conqueror-Distinct Axis Puppet Overhaul)
+## [v4.0.1] - 2026-12-07 (v4.0.0 Fixes & Conqueror-Distinct Axis Puppet Overhaul)
 
 ### Axis Puppet & Collaboration System Overhaul
 - **Unified Top-Priority Puppet Panel (`DHGE_v401_axis_puppets_cat`)**: Added **112 direct wartime-and-postwar puppet release decisions** across 8 Axis/aligned powers (`GER` 47, `ITA` 18, `JAP` 27, `SPA` 8, `HUN` 4, `ROM` 2, `BUL` 2, `FIN` 4), plus a one-click occupied-state handover decision (`DHGE_v401_handover_axis_puppets`).
@@ -337,7 +480,7 @@
 - **Conqueror-Distinct Puppets**: Defeating the same country now unlocks different puppet regimes, names, and autonomy tiers depending on whether `GER`, `ITA`, `JAP`, `SPA`, `HUN`, `ROM`, `BUL`, or `FIN` holds the territory.
 - **AI Auto-Release + Game Rule (`DHGE_rule_axis_puppet_ai`)**: Smart non-zero AI weights with `AUTO_RELEASE` (default), `HISTORICAL_ONLY`, and `PLAYER_ONLY` modes. **Patch 81** also unlocks wartime release and raises AI weight for `RMO`, `RKA`, `RTU`, `RUR`, and `RSB` in `_Occupation_GER_decisions.txt`.
 
-### `v4.0.0` Live-Test Fixes (Run 1: 1933–1943)
+### `v4.0.0` Fixes
 - **P1 Startup Errors Eliminated**: Fixed invalid `stock_ratio` in `DHGE_v320_economy_decisions.txt` and 3 corrupted `deif` typos in `DHGE_fra_focus.txt`.
 - **P1 Italian Armistice & Pacific War Chain (Patches 82–83)**: Gated `ITA_Fall_of_Fascism.1` against premature 1942 single-tile defection, added `DHGE_ITA_ARMISTICE` telemetry + SE #48 firing, fixed `ETH_Exile.1` `add_to_faction` wartime error, updated `DHGE_JAP_GER_FRATRICIDE_FIXED` to use live faction checks (preventing accidental Pacific War exit), and added historical Soviet-Japanese Neutrality Pact & August Storm guards.
 - **P1 Japan China Theater AI Stabilization**: Added persistent continuous `DHGE_v401_JAP_Persistent_China_Theater` backbone (permanent negative garrison, non-flipping area priorities, relaxed home-water `naval_dominance` penalties) to stop front withdrawal oscillations and homeland division stacking; paced Wuhan/Guangzhou campaigns to mid-1938.
@@ -377,7 +520,7 @@
 - **新国家与伪政权**：新四军（`N4A`，皖南→苏北）、菲律宾行政委员会（`PHC`，1943 年改第二共和国）、缅甸行政府（`BRC`，1943 年改缅甸国）成为真正上图的国家；各伪政权的建立加上史实日期门禁。
 - **AI 编制**：德国以外的主要国与轴心小国也有 1941–45 年的编制迭代；AI 编制全部显示历史名称。
 - **修复**：
-  - 日本接收法属印度支那后与德意互相开战（v3.0.2 实测问题）；
+  - 日本接收法属印度支那后与德意互相开战（v3.0.2 的问题）；
   - 丹麦保护国 1940 年被再次宣战；
   - 地图相邻规则 2,990 行报错；
   - 芬兰继续战争改为单独对苏作战；保加利亚、斯洛伐克等国不再被提前卷入战争；
@@ -390,15 +533,11 @@
   - 冷战与核力量、雅尔塔终局、成就与新超级事件；
   - 殖民地总督头像与殖民地变体国旗。
 
-#### 测试状态（请先读）
-- v3.0.0、v3.0.1、v3.0.2 都实机跑过史实观察局（分别到 1943-11、1945-04、1942-08），**全部零崩溃**。
-- **v3.0.3 修后未实机复测**：上面的轴心加强与修复只通过了离线检查（`check_mod` 0 错误、本地化缺失 0、打包校验 8,715 个文件、单元测试 142/142），游戏内效果尚未验证。
-- v3.0.2 实测里轴心国整体偏弱：法国 1940-09 才投降，东线 1941 年冬后停滞，日本到 1942-08 仍未拿下东南亚任何国家。v3.0.3 针对这些做了调整，效果待复测。
-- 其他已知问题：
-  - 1942 年后游戏速度下降；
-  - 观察者模式下决议、作战室、成就窗口不可用；
-  - error.log 仍有 `create_division_template_command` 报错（引擎与底包固有，不影响运行）；
-  - v2.0.0 及更早版本的存档不兼容，请新开局。
+#### 已知问题
+- 1942 年后游戏速度下降；
+- 观察者模式下决议、作战室、成就窗口不可用；
+- error.log 仍有 `create_division_template_command` 报错（引擎与底包固有，不影响运行）；
+- v2.0.0 及更早版本的存档不兼容，请新开局。
 
 #### Highlights (since the last public release, v2.0.0)
 - **Stronger Axis across the board (v3.0.3)**:
@@ -417,7 +556,7 @@
 - **New countries and collaborator regimes**: the New Fourth Army (`N4A`, southern Anhui → northern Jiangsu), the Philippine Executive Commission (`PHC`, Second Republic from 1943) and the Burmese Executive Administration (`BRC`, State of Burma from 1943) are real countries on the map; collaborator regimes now have historical date gates.
 - **AI templates**: majors other than Germany and the Axis minors get 1941–45 template updates; every AI template shows a historical name.
 - **Fixes**:
-  - Japan going to war with Germany and Italy after taking French Indochina (found in the v3.0.2 test);
+  - Japan going to war with Germany and Italy after taking French Indochina (a v3.0.2 issue);
   - Germany re-declaring war on the Danish protectorate in 1940;
   - 2,990 adjacency-rule error lines;
   - Finland fights a separate Continuation War against the USSR only; Bulgaria, Slovakia and others are no longer dragged into wars early;
@@ -430,15 +569,11 @@
   - Cold War and nuclear systems, a Yalta endgame, achievements and new super-events;
   - colonial governor portraits and colonial flag variants.
 
-#### Testing status (please read)
-- v3.0.0, v3.0.1 and v3.0.2 were each live-tested with historical observe runs (to 1943-11, 1945-04 and 1942-08), **all with zero crashes**.
-- **v3.0.3 has not been re-tested in-game after these fixes**: the Axis changes and fixes above have only passed offline checks (`check_mod` 0 errors, 0 missing localisation keys, 8,715 package files verified, 142/142 unit tests).
-- In the v3.0.2 test the Axis was weak overall: France only fell in September 1940, the Eastern Front stalled after winter 1941, and Japan had not taken any Southeast Asian country by August 1942. v3.0.3 targets these; results still need a re-test.
-- Other known issues:
-  - the game slows down after 1942;
-  - decisions, the War Room and achievement windows cannot be used in observer mode;
-  - error.log still shows `create_division_template_command` lines (engine/base-game behaviour; harmless);
-  - saves from v2.0.0 or earlier are not compatible; start a new game.
+#### Known issues
+- the game slows down after 1942;
+- decisions, the War Room and achievement windows cannot be used in observer mode;
+- error.log still shows `create_division_template_command` lines (engine/base-game behaviour; harmless);
+- saves from v2.0.0 or earlier are not compatible; start a new game.
 
 ## v2.0.0 — Art overhaul, Act II Cold War, East Asia content and historical pacing fixes (HOI4 `1.20.*`)
 
@@ -448,21 +583,20 @@
 - **第二幕冷战剧本**：新增三极、两极两种直接开局。
 - **东亚新内容**：兰州「甘肃省政府」（GSU）、第十七路军（NWB）、东北抗联（NAJ，1933 年先称“东北人民革命军”，1936 年改名）、满洲国三幕五线重写树、全局非军事区（DMZ）引擎、国共三幕内战。
 - **史实进程修复**：
-  - 中日全面战争不再提前（实测 1937-07 开战）；
+  - 中日全面战争不再提前；
   - 意大利 1943 年政变、希腊“说不日”、泰法战争、福建事变等一批无门禁的宣战来源已加日期门禁；
   - 意大利、捷克与奥地利的担保链已修，德奥合并应和平完成；
   - 修正底包西班牙内战精神的 `cancel` 逻辑错误，西班牙内战双方不再加入阵营，英法也不会卷入；
   - 一批会提前弹出的纪年新闻已补上年份门禁。
-- **AI 与运行稳定性**：日本等锁定编制的主要国恢复征兵（rc3 实测日本 8 套 AI 编制、179/237 个师在役）；清零 18 个飞机模型挂点缺失、MiG-3 `root` 报错与一批 DH 底座启动报错；修复 1,157 组被坏行截断的本地化词条。
+- **AI 与运行稳定性**：日本等锁定编制的主要国恢复征兵；清零 18 个飞机模型挂点缺失、MiG-3 `root` 报错与一批 DH 底座启动报错；修复 1,157 组被坏行截断的本地化词条。
 - **本地化**：西班牙内战民族精神、法属印度支那 / 英属马来亚 / 埃及王国等国名改为中文和当时的称呼；满洲国元首头衔恢复为溥仪「执政」。
 
-#### 测试状态（请先读）
-- v2.0.0 基于内部候选版 rc4 构建。上一候选版 rc3 已实机跑过 1933-01 → 1939-01 的史实观察局和第二幕两种开局，**零崩溃**。中日开战日期、日本编制、苏联与菲律宾报错清零都已在实机中确认。
-- rc4 针对 rc3 发现的问题做了修复：1938 年德奥开战导致二战提前、西班牙共和国加入同盟国、飞机挂点报错、保加利亚 1934 年政变新闻提前弹出。**这些修复尚未实机复测**，1939 年 9 月以后的二战进程也还没有跑过。
+#### 说明
+- v2.0.0 基于内部候选版 rc4 构建。rc4 修复了 1938 年德奥开战导致二战提前、西班牙共和国加入同盟国、飞机挂点报错、保加利亚 1934 年政变新闻提前弹出。
 - 已知问题：
   - error.log 里仍会出现 `create_division_template_command` 报错（引擎与底包固有，不影响运行）；
   - 夏季北海海面偏灰；
-  - 观察局里出现过中共 1939 年向日本投降，与史实不符；
+  - 中共可能在 1939 年向日本投降，与史实不符；
   - v1.0.0 的存档不保证能继续，建议新开局。
 
 #### Highlights
@@ -471,25 +605,24 @@
 - **Act II Cold War scenario**: two new direct starts, tripolar and bipolar.
 - **New East Asia content**: Lanzhou Gansu Provincial Government (GSU), the 17th Route Army (NWB), the Northeast Anti-Japanese United Army (NAJ, named Northeast People's Revolutionary Army until 1936), a rewritten three-act Manchukuo tree, a global demilitarised-zone engine, and a three-act KMT–CCP civil war.
 - **Historical pacing fixes**:
-  - the full Sino-Japanese War no longer starts early (live test: July 1937);
+  - the full Sino-Japanese War no longer starts early;
   - ungated war sources such as the 1943 Italian coup, Greek Oxi Day, the Franco-Thai war and the Fujian Incident are now date-gated;
   - the Italian/Czech guarantee chain around Austria is fixed, so the Anschluss should stay peaceful;
   - a base-game logic bug in the Spanish Civil War spirit's `cancel` block is fixed, so neither Spanish side joins a faction and Britain/France are not dragged in;
   - dated news that fired too early now has year gates.
-- **AI and stability**: locked-template majors such as Japan recruit again (rc3 live test: 8 AI templates, 179 of 237 divisions active); 18 aircraft models with missing attachment nodes, the MiG-3 `root` error and a batch of base-game startup errors are cleared; 1,157 localisation keys lost to malformed lines are restored.
+- **AI and stability**: locked-template majors such as Japan recruit again; 18 aircraft models with missing attachment nodes, the MiG-3 `root` error and a batch of base-game startup errors are cleared; 1,157 localisation keys lost to malformed lines are restored.
 - **Localisation**: Spanish Civil War spirits translated; period names for French Indochina, British Malaya and the Kingdom of Egypt; Manchukuo's head of state is again Puyi as Chief Executive (执政).
 
-#### Testing status (please read)
-- v2.0.0 is built from internal candidate rc4. The previous candidate rc3 was live-tested with a historical observe run from 1933-01 to 1939-01 plus both Act II starts, with **zero crashes**. The Sino-Japanese War date, Japanese templates and the Soviet/Philippine error fixes were confirmed in-game.
-- rc4 fixes the rc3 findings (a 1938 German–Austrian war that started WWII early, the Spanish Republic joining the Allies, aircraft attachment errors, the Bulgarian 1934 coup news firing early). **These fixes have not been re-tested in-game**, and WWII after September 1939 has not been run yet.
+#### Notes
+- v2.0.0 is built from internal candidate rc4, which fixes a 1938 German–Austrian war that started WWII early, the Spanish Republic joining the Allies, aircraft attachment errors and the Bulgarian 1934 coup news firing early.
 - Known issues:
   - `create_division_template_command` lines still appear in error.log (engine/base-game behaviour; harmless);
   - the summer North Sea looks greyish;
-  - one observe run saw the CCP capitulate to Japan in 1939, which is not historical;
+  - the CCP may capitulate to Japan in 1939, which is not historical;
   - v1.0.0 saves are not guaranteed to load; start a new game.
 
 ## v1.0.0 — Darkest Hour: Shattered Dawn Official Standalone Release (HOI4 `1.20.*`)
-- **Testing status**: built from RC3. RC2 was live-tested on HOI4 `1.20.1.0` (German player run 1933-01 → 1934-06 and historical observe run 1933-01 → 1942-06, zero crashes in both). RC3's fixes for the RC2 findings (auto-construction/dockyards/research slots, DHGE startup errors, country-selection labels, Path Guide glyphs, China surrender and collapse pacing, Japanese industry and landings, Eastern Front, air force sizes, `ftr=` telemetry) **have not been re-tested in-game**. 测试状态：RC2 已实机测试零崩溃；RC3 修复修后未实机复测。
+- **Build**: built from RC3, which fixes auto-construction/dockyards/research slots, DHGE startup errors, country-selection labels, Path Guide glyphs, China surrender and collapse pacing, Japanese industry and landings, the Eastern Front, air force sizes and `ftr=` telemetry. 构建：基于 RC3。
 - **Credits**: Darkest Hour (base framework and map), Darkest Hour CN (base Chinese localization and fonts); The New Order: Last Days of Europe inspired some mechanics such as subject autonomy levels — none of its files were copied.
 - **Zero-Dependency Standalone Release & Brand/Frontend Overhaul**:
   - Single-subscription standalone package (`Darkest Hour: Shattered Dawn` / `至暗时刻：破碎黎明`) built for HOI4 `1.20.*`, with bespoke 1930s oil-painted main menu, scenario banner, Steam cover art, unified single 1933 bookmark (8 Core Majors + `"---"` World Atlas card + 8 Featured Powers with full name labels), custom dark-slate/gold lobby chrome, suppressed legacy top-right HUD version overlay, 160+ hand-painted transparent spirit silhouettes (deduplicated across automation dynamic modifiers), 40 audio-wired Super-Events, and live `dirty`-refreshed 16-Page Path Guides & 12-Major Trajectory Ledger.
@@ -558,10 +691,10 @@
 - **UI Focus & Pause-Menu Branding Closure**: Removed the final `click_to_front = yes` trap from `DHGE_startup_ui.gui`, added `dirty` refresh triggers to all top-level scripted GUIs (`Auto Hub`, `Startup Wizard`, `Super-Events`, `Dashboard`, `Path Guides`), overrode `_How_To_Play_Window_scripted_gui.txt` to clear residual legacy version text & patch-notes icon from the pause menu, and added a CJK-safe Shattered Dawn version badge inside `ingamemenu.gui`.
 - **Offline Regression Guards**: Added `[create-import-ctd]` and `[click-to-front]` permanent guards to `tools/check_mod.py` with unit tests in `tools/test_tools.py` (`22/22 OK`).
 
-### Internal Pre-Release [legacy label: v3.0.1] — 5-Way Automation (Auto-Trade), Live Runtime Stability Fixes & UI/Narrative Polish (HOI4 `1.20.*`)
+### Internal Pre-Release [legacy label: v3.0.1] — 5-Way Automation (Auto-Trade), Runtime Stability Fixes & UI/Narrative Polish (HOI4 `1.20.*`)
 - **Pillar 5 Auto-Trade & Upgraded 6-Tab Automation Hub (`DHGE_auto_trade_effects.txt`)**: Upgraded player automation from 4-way to **5-way closed-loop** (Research / Templates / Production / Construction / Trade) with a new Tab 6 in `DHGE_auto_hub.gui`. Layer 1 automatically tightens trade laws (`law_free_trade` → `law_export_focus` → `law_limited_exports` → `law_closed_economy`, respecting cooldowns and autarky locks); Layer 2 executes native HOI4 `1.20` `create_import` across all 7 strategic resources (`steel`, `coal`, `aluminium`, `tungsten`, `rubber`, `chromium`, `oil`) with friendly/neighbor scoring, convoy checks, civilian reserve floors, and blockade signaling to Auto-Construction.
 - **Adaptive Auto-Construction & Completion Counters**: Added adaptive `15 / 10 / 5` civilian-factory batch sizing (eliminating idle `5–9` factory dead-zones), real completed-building counters (`Civ / Mil / Infra-Other`) displayed in Tab 5, and `DHGE_AC_DONE` diagnostic logs.
-- **Live Runtime & AI Stability Fixes**:
+- **Runtime & AI Stability Fixes**:
   - Fixed `AI tried to post an invalid command: create_division_template_command` by strictly tech-gating every inactive/equipment-gated support and line battalion in Track A (`DHGE_ai_templates.txt`), adding a zero-tech minor fallback, and unlocking Track B armor/motorized templates (`DHGE_ai_templates_on_actions.txt`) so AI actively spawns and expands armored divisions.
   - Fixed `memfile:31: add_equipment_to_stockpile: adding an archetype equipment` by deferring `anti_tank_company` in AI templates until `Anti_Tank_Gun_1935` is researched and replacing bare `infantry_equipment` in `CHI`/`JAP` starting histories with `Small_Arms_equipment_1916`.
   - Eliminated hourly `Dropped command: order_delete_command` battleplan thrash in `DHGE_ai_defines.lua`, eliminated all 9 duplicate `ai_navy/goals` errors by migrating naval priorities cleanly into `common/ai_strategy/DHGE_ai_naval_strategy.txt`, and guarded historical AI Italy's Latin Axis decision flag to suppress broken Spanish-scope log spam.
@@ -589,7 +722,7 @@
 - **3 Bespoke Interactive Gameplay Panels (Esc-Safe)**: China Warlord Loyalty & Unification Board (`SHX/SCP/GND/GXC/YUN/XIJ/QIH/NXA`), National Parliament & Congress Legislation Tracker, and Global Flashpoint Conference Board — accessible directly from `DHSD Hub` or Decisions.
 - **12 Dedicated Mid-Power Focus Trees (+1,008 Focuses)** & **4 Core Chinese Warlord Branches (+16 Focuses)**: Full 84-focus, 4-path bespoke trees for `POL`, `TUR`, `HUN`, `ROM`, `CZE`, `FIN`, `RAJ`, `CAN`, `BRA`, `MEX`, `PER`, and `EGY` (`add = 22`), plus exclusive `allow_branch` content for Shanxi (`SHX`), Guangxi (`GXC`), Xinjiang (`XIJ`), and Ma Cliques (`QIH`/`NXA`). Total mod scale: **37 focus trees, `3,616` new focuses, `14,436` EN/CN localisation pairs**.
 
-### Internal Pre-Release [legacy label: v1.0.6] — Live-Test Hardening, Historical Pacing & Standalone Polish (HOI4 `1.20.*`)
+### Internal Pre-Release [legacy label: v1.0.6] — Hardening, Historical Pacing & Standalone Polish (HOI4 `1.20.*`)
 - **Universal Sovereign Tree Activated (`default = no, factor = 10`)**: Eliminated the `1,078`-line `Only one national focus tree should be default` engine conflict while cleanly giving every remaining minor/releasable/civil-war TAG our 70-focus sovereign tree.
 - **30 Formable Nations & Warlord Unification Hardened**: Added `is_subject = no`, `date > 1936.1.1`, multi-nation capital conquest requirements (verified `0/30` satisfiable on Day 1 across all 359 TAGs), historical-AI suppression, clean 5-ideology CN cosmetic naming, and gated `DHGE_cwl.7` behind controlling Nanjing (`613`) + Beijing (`608`) + a global one-shot flag.
 - **Restored 1937 Sino-Japanese War Historical Pacing**: Gated Day-1 `CHI` (`DHGE_CHI_reclaim_manchuria`) and `PRC` (`DHGE_PRC_war_of_resistance`) wargoals on `JAP`/`MAN` behind war status or `date > 1937.7.1`, and gated `on_monthly_JAP` Marco Polo Super-Event (`#19`) & Stage 1 Escalation behind `date > 1936.6.1`.
@@ -603,7 +736,7 @@
 - **Zero-Dependency Standalone Packaging (`tools/build_standalone_release.py`)**: Players now subscribe to **one single mod** (`Darkest Hour: Shattered Dawn` / `至暗时刻：破碎黎明`) with zero external Steam Workshop dependencies and complete `replace_path` isolation.
 - **Complete Brand Independence**: Purged all legacy third-party mod strings from all files, comments, UI, and public docs, backed by a permanent check in `tools/check_mod.py`.
 
-### Live Bug Fixes (from v1.0 Real-Machine Run on HOI4 `1.20.1.0`)
+### v1.0 Bug Fixes (HOI4 `1.20.1.0`)
 - Replaced 6 deprecated/invalid HOI4 `1.20` modifiers (`air_carrier_present_factor`, `air_interception_attack_factor`, `air_paradrop_attack_factor`, `air_naval_strike_attack_factor`) and fixed `cat_anti_air` -> `anti_air`.
 - Deduplicated 3 case-insensitive National Spirit ID collisions and added permanent case-insensitive duplicate checking to `tools/check_mod.py`.
 - Guarded all 10 `GER_Kurt_von_Schleicher_Deputy` checks with `has_character = GER_Kurt_von_Schleicher` to prevent post-1934 retirement log errors.

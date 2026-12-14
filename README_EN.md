@@ -1,10 +1,10 @@
 # Darkest Hour: Shattered Dawn
 
-> A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 to 1968. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
+> A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1946 "Yalta Cold War" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v5.1.2 Release Notes](./docs/release/GITHUB_RELEASE_v5.1.2.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.0.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.0.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v5.1.2**
+Current version: **v6.0.0**
 
 ---
 
@@ -12,46 +12,52 @@ Current version: **v5.1.2**
 
 | | |
 | :--- | :--- |
+| Start dates | **2**: 1933, and the 1 January 1946 "Yalta Cold War" |
 | Countries | **436**, every one with a focus tree |
-| Technologies | **792**, running all the way to 1968 |
-| Super events | **120**, with sound, viewable again in the gallery |
-| Strategic paths | **19** countries with a path you pick in the game rules, plus **12** "butterfly effect" world presets |
-| Blueprints and designers | **102** historical equipment blueprints; tank and plane designers up to 1967 |
-| Path Guide | **22** pages — open it from the welcome window, or later from the "Shattered Dawn" overview on the top bar |
+| Technologies | **804**, running all the way to 1978 |
+| Super events | **144**, with sound, viewable again in the gallery |
+| Strategic paths | **46** countries with a path you pick in the game rules, plus **24** "butterfly effect" world presets |
+| Blueprints and designers | **114** historical equipment blueprints; tank and plane designers up to 1967, plus fourth-generation equipment from 1976–1978 |
+| Endings | games run to the end of 1980 and are scored by world line, with **20** endings |
+| Path Guide | **26** pages — open it from the welcome window, or later from the "Shattered Dawn" overview on the top bar |
 
-## Two acts
+## Three acts
 
-- **Act I, 1933–1945**: rewritten focus trees for the great powers. Germany can follow history or take the Brown Revolution, a Wehrmacht junta, a Hohenzollern restoration, a Weimar revival or Red Germany. A global puppet and release system covers every country and hands over garrisons, equipment and manpower on release; formable nations and historical unification decisions.
-- **Act II, 1945–1968+**: let it grow out of your war, or start on day 2 in one of four postwar worlds — Yalta 1946, tripolar, transatlantic bipolar or a multipolar alternate history. The German zones, the Chinese Civil War, the Korean 38th parallel and decolonisation all have fallbacks; the five permanent members propose, vote and veto in the Security Council; Berlin, Korea, Suez, Cuba and other Cold War crises; nuclear deterrence and World War III rules are yours to choose.
+- **Act I, 1933–1945**: rewritten focus trees for the great powers. Germany can follow history or take the Brown Revolution, a Wehrmacht junta, a Hohenzollern restoration, a Weimar revival, Red Germany or Schleicher holding power in 1933. A global puppet and release system covers every country and hands over garrisons, equipment and manpower on release; formable nations and historical unification decisions, plus a run of historical border clashes from Halaha Temple to the Ili revolt.
+- **Act II, 1945–1968**: let it grow out of your war, or start on day 2 in one of four postwar worlds — Yalta 1946, tripolar, transatlantic bipolar or a multipolar alternate history. Or pick the 1946 "Yalta Cold War" on the scenario screen, with 16 selectable countries. The German zones, the Chinese Civil War, the Korean 38th parallel and decolonisation all have fallbacks; the five permanent members propose, vote and veto in the Security Council; Berlin, Korea, Suez, Cuba and other Cold War crises; nuclear deterrence and World War III rules are yours to choose.
+- **Act III, 1969–1980**: 36 events, from the Zhenbao Island clash, ping-pong diplomacy, the two oil shocks and the fall of Saigon to the Iranian Revolution, the Soviet–Afghan war and SALT II; in 1980 the game is scored by world line, with 20 endings.
 
 ## The war in China
 
-A long war of resistance: the New Fourth Army, the Northeast Anti-Japanese United Army, Nationalist guerrilla zones, the Shandong–Jiangsu war zone, the Loyal and Patriotic Army and the South China anti-Japanese columns all take part; warlords hold their own provinces better; events such as the Doolittle rescue, SACO and the Hong Kong cultural rescue. Three Sino-Japanese War balance settings in the game rules.
+A long war of resistance: the New Fourth Army, the Northeast Anti-Japanese United Army, Nationalist guerrilla zones, the Shandong–Jiangsu war zone, the Loyal and Patriotic Army and the South China anti-Japanese columns all take part; warlords hold their own provinces better; events such as the Doolittle rescue, SACO and the Hong Kong cultural rescue, and border clashes such as the Bailingmiao mutiny and the Suiyuan campaign. Three Sino-Japanese War balance settings in the game rules.
 
 ## Equipment and production
 
-The tank and plane designers reach 1967 main battle tanks and swing-wing jets, with 95 pieces of equipment from 14 countries under their historical names. Without NSB/BBA the mod switches to classic fixed equipment lines automatically. The production panel offers historical blueprints, and all 102 historical blueprints work in both modes.
+The tank and plane designers reach 1967 main battle tanks and swing-wing jets, with 95 pieces of equipment from 14 countries under their historical names. Without NSB/BBA the mod switches to classic fixed equipment lines automatically. 1976–1978 adds 12 fourth-generation techs, 9 new equipment types (in both modes) and 16 designer modules. The production panel offers historical blueprints, and all 114 historical blueprints work in both modes.
 
 ## Systems that save you clicks
 
 - **Automation hub**: hand research, templates, production, construction and trade to automation — for human players only.
 - **World overview**: the path progress of twelve great powers on one page.
+- **Cold War panels**: the Power Ranking, the Bloc Roster, a 12-stage Space Race and a Security Council with 8 resolutions.
 - **Economy and cabinet**: finances and debt, Lend-Lease, historical advisors.
 
 ## Game rules
 
-In Custom Game Settings, pick a **Master Campaign Preset** first — Historical Chronicle, Chaotic Alt-History, Ultra-Fast Late Game, Hardcore Command, Axis Victory Cold War or Yalta Bipolar Cold War — or set each rule yourself. You can also tune AI strategic difficulty, late-game performance, how Act II starts, nuclear deterrence and decolonisation. See [Game Rules and FAQ](./docs/wiki/Custom-Game-Rules-and-FAQ.md) in the wiki.
+In Custom Game Settings, pick a **Master Campaign Preset** first — Historical Chronicle, Chaotic Alt-History, Ultra-Fast Late Game, Hardcore Command, Axis Victory Cold War or Yalta Bipolar Cold War — or set each rule yourself. You can also tune AI strategic difficulty, late-game performance, how Act II starts, nuclear deterrence and decolonisation, plus the "Dynamic Replay Director (v6.0)" and the multiplayer guard rails and host rights ("Multiplayer Hygiene & Host Guard"). See [Game Rules and FAQ](./docs/wiki/Custom-Game-Rules-and-FAQ.md) in the wiki.
 
 ## First game?
 
 - For the full Second World War: play Germany, the Soviet Union or the United States with the Historical Chronicle preset.
 - For the war in China: play the Republic of China.
-- For the Cold War only: set the Act II mode to "Day-2 Jumpstart: Yalta 1946".
+- For the Cold War only: pick the 1946 "Yalta Cold War" start on the scenario screen.
 
 ## Notes
 
-- **Saves from older versions are not compatible — please start a new game.**
+- **Old saves are not compatible: v6.0.0 changes start dates, events, technologies and focus trees, so saves from v5.1.2 or earlier cannot be continued. Please start a new game.**
 - The late game slows down as the number of divisions grows; the performance mode in the game rules helps. Some windows cannot be used in observer mode.
+- In a new game the trade panel button already reads "Hide Resource Bar" while no resource strip is showing yet; it takes two clicks before the strip appears. After that it toggles normally.
+- If you jump to the Cold War from a 1933 game with the "Day-2 Jumpstart: Yalta 1946 (Historical Cold War)" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the new 1946 "Yalta Cold War" start instead.
 - This is a complete standalone total conversion; do not load it with other large map or total-conversion mods or the old base mod.
 
 ---
@@ -59,6 +65,18 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v6.0.0
+
+A native 1946 "Yalta Cold War" start, Act III from 1969 to 1980 with 20 endings in 1980, and a fix for the tech-click crash in v5.1.2.
+
+- **New start: 1946 Yalta Cold War**: a 1 January 1946 start on the scenario screen, on a real 1946 calendar, with 16 selectable countries (USA, USSR, UK, France, Republic of China, the Chinese Communists, Japan, the US zone of Germany, the GDR, Poland, Italy, British India, South Korea, North Korea, Vietnam and Egypt). The four German zones, the Oder–Neisse border, the 38th and 17th parallels and Taiwan's return are in place from day one, and Tuva joins the USSR on day one; front-line countries start with garrisons, the US starts under Truman with a full post-war fleet and air force, Japan is demobilised and the major powers have their tech filled in to 1945; the five Security Council seats go to their historical holders. Act I events, wars and crises no longer fire in the 1946 start, and the USSR no longer carries its 1933 economic penalties.
+- **Act III and endings**: games run to the end of 1980; Act III has 36 events covering Zhenbao Island, ping-pong diplomacy, Ostpolitik, the two oil shocks, the fall of Saigon, Helsinki, the Carnation Revolution, Angola, Eurocommunism, the Sino-Vietnamese war, the Iranian Revolution, the Soviet–Afghan war, SALT II and a second wave of decolonisation; new counter-insurgency 2.0, nuclear second strike and decolonisation 2.0 decisions; 20 endings scored by world line in 1980. Super events 120 → 144, Space Race 9 → 12 stages. After 1968 the major powers' peacetime armies are capped and after 1964 tiny new countries are no longer released in batches, easing late-game stutter.
+- **Factions, UN Security Council and Cold War panels**: 24 new faction collections, faction goals 52 → 108, 16 Cold War alliance upgrades; Security Council resolutions 6 → 8 (CoCom strategic embargo, international energy stabilisation accord), the decolonisation referendum now raises resistance in rivals' overseas holdings, a "Next Draft" button, and the USSR boycotts the council in 1950; veto and boycott rights come from the permanent seat, and dead veto buttons are fixed. The Cold War Ledger tabs, the 17 proxy theatres, rank numbering, mouse-wheel scrolling and the DEFCON lights are fixed; the power ranking caps points from allies and subjects.
+- **New Act I content and focus trees**: Germany's "Schleicher 1933 Querfront Survival" path; historical border clashes including Halaha Temple, the Bailingmiao mutiny, the Suiyuan campaign, the Vilnius and Zaolzie crises, the Zarumilla war and the Ili revolt with the Beitashan stand-off, and Mengjiang now forms in May 1936; 44-focus Chaco War trees for Bolivia and Paraguay; a British India balance of power; "Three-Continent Strategic Oil & Resources" decisions. Selectable-path countries 19 → 46, butterfly world lines 12 → 24; over a hundred stat-only focus trees now give real rewards (nearly 2,000 focuses reworked); 152 historical portrait cards in 35 countries.
+- **Equipment and technology**: fixed the crash in v5.1.2 when opening any tech that unlocks designer modules (such as Basic Computing Machine or the tank techs), and a sweep of every tech tree fixed further problems of the same kind plus 9 broken tech icons. 12 fourth-generation techs from 1976–1978 (804 in total), 9 equipment types, 16 designer modules, 6 special projects (56 in total) and 12 modern sub-doctrines; historical blueprints 102 → 114; Automation Hub 2.0 upgrades designs in the modular designer; about 250 tech and equipment names filled in.
+- **Game rules, multiplayer and interface**: new "Dynamic Replay Director (v6.0)" and "Multiplayer Hygiene & Host Guard" rules; the "Dynamic (Adaptive Recovery)" AI difficulty is reworked: it keeps the emergency help for AI majors past 20% surrender progress and adds an economy bonus for every AI major (military factory output +5–22%, construction speed +5–20%, research speed +3–12%, political power gain +5–18%), scaled to the largest human player's factory count, updated about every three months, with no attack or defence bonuses; plausibility limits for non-historical games; the Path Guide grows from 22 to 26 scrollable pages; a new ideology sphere map mode; a trade panel button to hide the top-bar resource strip, plus fixes for the blank intelligence agency upgrade popup and overlapping Automation Hub and Almanac windows.
+- **Performance and stability**: all weekly and daily global scripts replaced by staggered monthly scheduling; dynamic script lookups rewritten as static code; interface-only windows no longer evaluated by the AI; a large batch of script errors removed (including a War Room typo that added over two hundred log lines) and the instability when joining a technology-sharing group fixed; the Act I "Dawn of New China" no longer doubles up with its Cold War counterpart, Italy's colonies are no longer locked out of autonomy for good, and neutral minors are no longer wrongly kept out of blocs.
 
 ### v5.1.2
 
@@ -96,7 +114,7 @@ Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
 
 1. Subscribe to **`Darkest Hour: Shattered Dawn`** on [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516).
 2. Open the Hearts of Iron IV Launcher (**`1.20.*`**) and enable **only this mod** in a clean playset—do not load the old base mod or other translation patches alongside it.
-3. Choose English or Simplified Chinese in the launcher and start a 1933 campaign.
+3. Choose English or Simplified Chinese in the launcher and start a 1933 or 1946 campaign.
 
 > **Maintainer Note**: The repository's `mod/` directory keeps a clean diffable source overlay; running `python -X utf8 tools/build_standalone_release.py` assembles the zero-dependency standalone release package under `release_standalone/ShatteredDawn/` with per-file SHA-256 verification.
 
