@@ -54,8 +54,12 @@ dependencies={{
 	"Darkest Hour: Shattered Dawn"
 }}
 supported_version="1.20.*"
+picture="thumbnail.png"
 """,
     )
+    thumb_src = PROJECT_ROOT / "mod" / "thumbnail.png"
+    if thumb_src.is_file():
+        shutil.copy2(thumb_src, pkg / "thumbnail.png")
 
     _write_text(
         pkg / "music/dhge_companion_radio_station.txt",
@@ -136,8 +140,12 @@ dependencies={{
 	"Darkest Hour: Shattered Dawn"
 }}
 supported_version="1.20.*"
+picture="thumbnail.png"
 """,
     )
+    thumb_src = PROJECT_ROOT / "mod" / "thumbnail.png"
+    if thumb_src.is_file():
+        shutil.copy2(thumb_src, pkg / "thumbnail.png")
 
     # Pure graphics/camera/map rendering defines (NDefines_Graphics only — zero gameplay checksum mutation)
     # Every key verified verbatim against HOI4 1.20/1.21 common/defines/00_graphics.lua.
@@ -232,8 +240,12 @@ dependencies={{
 	"Darkest Hour: Shattered Dawn"
 }}
 supported_version="1.20.*"
+picture="thumbnail.png"
 """,
     )
+    thumb_src = PROJECT_ROOT / "mod" / "thumbnail.png"
+    if thumb_src.is_file():
+        shutil.copy2(thumb_src, pkg / "thumbnail.png")
 
     _write_text(
         pkg / "interface/dhge_companion_coldwar_skins.gfx",

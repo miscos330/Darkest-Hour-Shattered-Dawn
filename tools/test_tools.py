@@ -8861,7 +8861,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
 
         # P1/P2 UI: Path Guide 26p fits 554px + active body/status wired; SE 144 + Cold War 121..144; Trade TBR wrapper; AutoHub Ext & Almanac child windows
         ggui = (mod / "interface/DHGE_guides_ui.gui").read_text(encoding="utf-8-sig")
-        self.assertIn("height = 554", ggui)
+        self.assertIn("height = 496", ggui)
         v250_loc = (mod / "common/scripted_localisation/DHGE_v250_ui_loc.txt").read_text(encoding="utf-8-sig")
         for n in (23, 24, 25, 26):
             self.assertIn(f"DHGE_GUIDE_BODY_{n}", v250_loc)
@@ -9282,6 +9282,190 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertNotIn("plane_special_module_radio_navigation", pdiy)
         ns = (mod / "common/ideas/navy_spirits.txt").read_text(encoding="utf-8-sig")
         self.assertNotIn("ship_modules_tech", ns)
+
+        # 4. Full-equipment default_modules slot integrity check (all ~502 equipment definitions)
+        def _extract_block(src: str, start_brace: int) -> str:
+            d = 0
+            j = start_brace
+            while j < len(src):
+                c = src[j]
+                if c == "{":
+                    d += 1
+                elif c == "}":
+                    d -= 1
+                    if d == 0:
+                        return src[start_brace + 1 : j]
+                j += 1
+            return ""
+
+        eq_meta: dict[str, dict] = {}
+        for p in sorted((mod / "common/units/equipment").glob("*.txt")):
+            t = _re.sub(r"#[^\n]*", "", p.read_text(encoding="utf-8-sig", errors="replace"))
+            em = _re.search(r"\bequipments\s*=\s*\{", t)
+            if not em:
+                continue
+            body = _extract_block(t, em.end() - 1)
+            idx = 0
+            while idx < len(body):
+                m = _re.search(r"([A-Za-z0-9_]+)\s*=\s*\{", body[idx:])
+                if not m:
+                    break
+                name = m.group(1)
+                bstart = idx + m.end() - 1
+                eb = _extract_block(body, bstart)
+                idx = bstart + len(eb) + 2
+                pm = _re.search(r"\bparent\s*=\s*([A-Za-z0-9_]+)", eb)
+                am = _re.search(r"\barchetype\s*=\s*([A-Za-z0-9_]+)", eb)
+                slots: dict[str, str] = {}
+                inherit_slots = False
+                sm = _re.search(r"\bmodule_slots\s*=\s*\{", eb)
+                if sm:
+                    sb = _extract_block(eb, sm.end() - 1)
+                    if "inherit" in sb.split():
+                        inherit_slots = True
+                    sidx = 0
+                    while sidx < len(sb):
+                        sm2 = _re.search(r"([A-Za-z0-9_]+)\s*=\s*(\{|[A-Za-z0-9_]+)", sb[sidx:])
+                        if not sm2:
+                            break
+                        sn = sm2.group(1)
+                        val = sm2.group(2)
+                        if val == "{":
+                            inner = _extract_block(sb, sidx + sm2.end() - 1)
+                            slots[sn] = "defined"
+                            sidx = sidx + sm2.end() - 1 + len(inner) + 2
+                        elif val in ("inherit", "empty"):
+                            slots[sn] = val
+                            sidx = sidx + sm2.end()
+                        else:
+                            # Alias copy syntax (e.g., mid_2_custom_slot = mid_1_custom_slot)
+                            slots[sn] = "defined"
+                            sidx = sidx + sm2.end()
+                elif _re.search(r"\bmodule_slots\s*=\s*inherit\b", eb):
+                    inherit_slots = True
+                defaults: dict[str, str] = {}
+                dm = _re.search(r"\bdefault_modules\s*=\s*\{", eb)
+                if dm:
+                    db = _extract_block(eb, dm.end() - 1)
+                    for dm2 in _re.finditer(r"([A-Za-z0-9_]+)\s*=\s*([A-Za-z0-9_]+)", db):
+                        defaults[dm2.group(1)] = dm2.group(2)
+                eq_meta[name] = {
+                    "file": p.name,
+                    "parent": pm.group(1) if pm else (am.group(1) if am else None),
+                    "inherit_slots": inherit_slots,
+                    "slots": slots,
+                    "defaults": defaults,
+                }
+
+        def _effective_slots(name: str, seen: set[str] | None = None) -> set[str]:
+            if seen is None:
+                seen = set()
+            if name in seen or name not in eq_meta:
+                return set()
+            seen.add(name)
+            info = eq_meta[name]
+            eff: set[str] = set()
+            if info["inherit_slots"] and info["parent"]:
+                eff |= _effective_slots(info["parent"], seen)
+            elif not info["slots"] and info["parent"]:
+                eff |= _effective_slots(info["parent"], seen)
+            for sn, st in info["slots"].items():
+                if st == "empty":
+                    eff.discard(sn)
+                elif st == "defined":
+                    eff.add(sn)
+                elif st == "inherit" and info["parent"]:
+                    if sn in _effective_slots(info["parent"], set(seen)):
+                        eff.add(sn)
+            return eff
+
+        bad_defaults = []
+        for name, info in eq_meta.items():
+            if not info["defaults"]:
+                continue
+            eff = _effective_slots(name)
+            for sn, mv in info["defaults"].items():
+                if mv == "empty":
+                    continue
+                if sn not in eff:
+                    bad_defaults.append(f"{info['file']}:{name}.{sn}={mv}")
+        self.assertEqual(bad_defaults, [], f"Invalid default_modules referencing missing/empty slots: {bad_defaults}")
+
+    def test_v610_quality_perf_mio_crises(self):
+        """Regression gate for v6.1.0 Track 1-3 deliverables: quality fixes, perf fusion, companions, 16 Cold War MIOs, 4 Crisis Chains."""
+        import re as _re
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # Track 1: Zero invalid context_type = diplomatic_action in scripted_guis
+        diplo_sgui = (mod / "common/scripted_guis/_Diplomatic_action_scripted_gui.txt").read_text(encoding="utf-8-sig")
+        self.assertNotIn("context_type = diplomatic_action", diplo_sgui)
+
+        # Track 1: Route Guide nav scroll height & wheel/bg fix
+        guide_gui = (mod / "interface/DHGE_guides_ui.gui").read_text(encoding="utf-8-sig")
+        self.assertIn("height = 496", guide_gui)
+        self.assertIn("scroll_wheel_factor = 42", guide_gui)
+
+        # Track 1: Techtree Basic_Naval_Mines_tree case & special_project_specialization_list
+        tech_gui = (mod / "interface/countrytechtreeview.gui").read_text(encoding="utf-8-sig")
+        self.assertIn('name = "Basic_Naval_Mines_tree"', tech_gui)
+        self.assertNotIn('name = "basic_naval_mines_tree"', tech_gui)
+        self.assertGreaterEqual(tech_gui.count('name = "special_project_specialization_list"'), 27)
+
+        # Track 1: 947 Darkhad Valley MON fallback on both 1946 paths & SE #22/#66 mutual exclusion
+        yalta = (mod / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").read_text(encoding="utf-8-sig")
+        self.assertGreaterEqual(yalta.count("MON = { transfer_state = 947 }"), 2)
+        se300 = (mod / "common/on_actions/DHGE_v300_superevents_on_actions.txt").read_text(encoding="utf-8-sig")
+        se250 = (mod / "common/on_actions/DHGE_v250_superevents_on_actions.txt").read_text(encoding="utf-8-sig")
+        self.assertIn("has_global_flag = DHGE_se_66_fired", se300)
+        self.assertIn("has_global_flag = DHGE_se_fired_22", se250)
+
+        # Track 1: Butterfly scenario 24-world text & ZH localisation fixes
+        zh_v380 = (mod / "localisation/simp_chinese/DHGE_v380_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        self.assertIn("24", zh_v380)
+        zh_gen = (mod / "localisation/simp_chinese/replace/GENERIC_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        self.assertNotIn("Communist organisers instilled", zh_gen)
+
+        # Track 2: Fused single-pass every_country inside on_monthly of DHGE_v480_perf_difficulty_on_actions.txt & Companion thumbnails/BBCode
+        perf_oa = _re.sub(r"#[^\n]*", "", (mod / "common/on_actions/DHGE_v480_perf_difficulty_on_actions.txt").read_text(encoding="utf-8-sig"))
+        om_pos = perf_oa.find("on_monthly")
+        self.assertGreater(om_pos, 0)
+        self.assertEqual(len(_re.findall(r"\bevery_country\s*=\s*\{", perf_oa[om_pos:])), 1)
+        comp_py = (repo / "tools/build_companion_submods.py").read_text(encoding="utf-8")
+        self.assertGreaterEqual(comp_py.count('picture="thumbnail.png"'), 3)
+        for fn in (
+            "COMPANION_01_RADIO_CN.bbcode", "COMPANION_01_RADIO_EN.bbcode",
+            "COMPANION_02_FPS_CN.bbcode", "COMPANION_02_FPS_EN.bbcode",
+            "COMPANION_03_SKINS_CN.bbcode", "COMPANION_03_SKINS_EN.bbcode",
+        ):
+            fp = repo / "docs/workshop/companions" / fn
+            self.assertTrue(fp.is_file(), f"Missing companion BBCode: {fn}")
+            txt = fp.read_text(encoding="utf-8")
+            self.assertNotIn("`", txt, f"Backtick found in {fn}")
+            self.assertLess(len(txt.encode("utf-8")), 7500)
+
+        # Track 3 #1: 16 Cold War / Gen-4 MIOs (self-contained, exact EN/ZH loc parity)
+        mio_txt = _re.sub(r"#[^\n]*", "", (mod / "common/military_industrial_organization/organizations/DHGE_v610_coldwar_mios.txt").read_text(encoding="utf-8"))
+        self.assertEqual(len(_re.findall(r"(?m)^DHGE_v610_[a-z0-9_]+_mio\s*=\s*\{", mio_txt)), 16)
+        self.assertNotIn("include = generic_", mio_txt)
+        mio_en = set(_re.findall(r"(?m)^\s+([A-Za-z0-9_.-]+):", (mod / "localisation/english/DHGE_v610_coldwar_mios_l_english.yml").read_text(encoding="utf-8-sig")))
+        mio_zh = set(_re.findall(r"(?m)^\s+([A-Za-z0-9_.-]+):", (mod / "localisation/simp_chinese/DHGE_v610_coldwar_mios_l_simp_chinese.yml").read_text(encoding="utf-8-sig")))
+        self.assertEqual(mio_en, mio_zh)
+        self.assertGreaterEqual(len(mio_en), 128)
+
+        # Track 3 #2: 4 Multi-Stage Cold War Flashpoint Crisis Chains (11 events, 8 decisions, 12 ideas, 0 on_daily)
+        cw_ev = (mod / "events/DHGE_v610_cw_crises_events.txt").read_text(encoding="utf-8")
+        cw_dec = (mod / "common/decisions/DHGE_v610_cw_crises_decisions.txt").read_text(encoding="utf-8")
+        cw_id = (mod / "common/ideas/DHGE_v610_cw_crises_ideas.txt").read_text(encoding="utf-8")
+        cw_oa = (mod / "common/on_actions/DHGE_v610_cw_crises_on_actions.txt").read_text(encoding="utf-8")
+        self.assertEqual(len(_re.findall(r"(?m)^\tid\s*=\s*DHGE_v610_cw\.\d+", cw_ev)), 11)
+        self.assertEqual(len(_re.findall(r"(?m)^\tDHGE_v610_dec_[a-z0-9_]+\s*=\s*\{", cw_dec)), 8)
+        self.assertEqual(len(_re.findall(r"(?m)^\t\tDHGE_v610_[a-z0-9_]+\s*=\s*\{", cw_id)), 12)
+        self.assertNotIn("on_daily", cw_oa)
+        cw_en = set(_re.findall(r"(?m)^\s+([A-Za-z0-9_.-]+):", (mod / "localisation/english/DHGE_v610_cw_crises_l_english.yml").read_text(encoding="utf-8-sig")))
+        cw_zh = set(_re.findall(r"(?m)^\s+([A-Za-z0-9_.-]+):", (mod / "localisation/simp_chinese/DHGE_v610_cw_crises_l_simp_chinese.yml").read_text(encoding="utf-8-sig")))
+        self.assertEqual(cw_en, cw_zh)
+        self.assertGreaterEqual(len(cw_en), 80)
 
 
 if __name__ == "__main__":

@@ -54,48 +54,49 @@ on_actions = {
 			if = {
 				limit = { NOT = { has_global_flag = DHGE_v480_perf_diff_cd } }
 				set_global_flag = { flag = DHGE_v480_perf_diff_cd value = 1 days = 85 }
+				# v6.1.0 Perf: fused 6 separate every_country loops into 1 single pass (6x lower iteration overhead)
 				every_country = {
-					limit = {
-						has_idea = DHGE_v480_perf_neutral_sleep
-						OR = { is_ai = no has_war = yes is_major = yes num_of_factories > 14 }
-					}
-					remove_ideas = DHGE_v480_perf_neutral_sleep
-					clr_country_flag = DH_Country_Optimised
-				}
-				if = {
-					limit = { has_game_rule = { rule = DHGE_rule_ai_difficulty option = DHGE_AI_DIFF_EXPERT } }
-					every_country = {
-						limit = { is_ai = no has_idea = DHGE_v480_ai_diff_expert }
-						remove_ideas = DHGE_v480_ai_diff_expert
-					}
-					every_country = {
-						limit = { exists = yes is_ai = yes is_major = yes NOT = { has_idea = DHGE_v480_ai_diff_expert } }
-						add_ideas = DHGE_v480_ai_diff_expert
-					}
-				}
-				if = {
-					limit = { has_game_rule = { rule = DHGE_rule_ai_difficulty option = DHGE_AI_DIFF_DYNAMIC } }
-					every_country = {
+					if = {
 						limit = {
-							exists = yes is_ai = yes is_major = yes has_war = yes
-							surrender_progress > 0.20
-							NOT = { has_idea = DHGE_v480_ai_diff_dynamic }
+							has_idea = DHGE_v480_perf_neutral_sleep
+							OR = { is_ai = no has_war = yes is_major = yes num_of_factories > 14 }
 						}
-						add_ideas = DHGE_v480_ai_diff_dynamic
+						remove_ideas = DHGE_v480_perf_neutral_sleep
+						clr_country_flag = DH_Country_Optimised
 					}
-					every_country = {
-						limit = {
-							has_idea = DHGE_v480_ai_diff_dynamic
-							OR = { is_ai = no has_war = no surrender_progress < 0.08 }
+					if = {
+						limit = { has_game_rule = { rule = DHGE_rule_ai_difficulty option = DHGE_AI_DIFF_EXPERT } }
+						if = {
+							limit = { is_ai = no has_idea = DHGE_v480_ai_diff_expert }
+							remove_ideas = DHGE_v480_ai_diff_expert
 						}
-						remove_ideas = DHGE_v480_ai_diff_dynamic
+						else_if = {
+							limit = { exists = yes is_ai = yes is_major = yes NOT = { has_idea = DHGE_v480_ai_diff_expert } }
+							add_ideas = DHGE_v480_ai_diff_expert
+						}
 					}
-				}
-				# v5.1.0 Post-1946 postcolonial micro-tag auto-dormancy sweep (excludes Cold War hotspots)
-				if = {
-					limit = { date > 1946.1.1 }
-					every_country = {
+					else_if = {
+						limit = { has_game_rule = { rule = DHGE_rule_ai_difficulty option = DHGE_AI_DIFF_DYNAMIC } }
+						if = {
+							limit = {
+								exists = yes is_ai = yes is_major = yes has_war = yes
+								surrender_progress > 0.20
+								NOT = { has_idea = DHGE_v480_ai_diff_dynamic }
+							}
+							add_ideas = DHGE_v480_ai_diff_dynamic
+						}
+						else_if = {
+							limit = {
+								has_idea = DHGE_v480_ai_diff_dynamic
+								OR = { is_ai = no has_war = no surrender_progress < 0.08 }
+							}
+							remove_ideas = DHGE_v480_ai_diff_dynamic
+						}
+					}
+					# v5.1.0 Post-1946 postcolonial micro-tag auto-dormancy sweep (excludes Cold War hotspots)
+					if = {
 						limit = {
+							date > 1946.1.1
 							exists = yes
 							is_ai = yes
 							is_major = no
