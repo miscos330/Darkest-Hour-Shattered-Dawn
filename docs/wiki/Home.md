@@ -1,4 +1,4 @@
-# 至暗时刻：破碎黎明 — 文档维基（v6.0.0）
+# 至暗时刻：破碎黎明 — 文档维基（v6.1.0）
 
 **至暗时刻：破碎黎明 (Darkest Hour: Shattered Dawn)** 是《钢铁雄心 IV》1.20.* 的独立总转化模组：从 1933 年一直打到 1980 年，第一幕是第二次世界大战，第二幕是雅尔塔之后的冷战，第三幕（1969–1980）走到 1980 年的大结局。也可以在剧本选择界面直接选 1946 年 1 月 1 日的「雅尔塔冷战」开局。只需订阅这一个模组，内置简体中文与英文，没有 NSB/BBA 也能玩。
 
@@ -21,7 +21,7 @@
 - 想打完整的二战：选德国、苏联或美国，主战役预设用「历史编年史」。
 - 想体验抗战：选中华民国。
 - 只想玩冷战：在剧本选择界面选 1946「雅尔塔冷战」开局，16 个国家可选。
-- **旧存档不兼容：v6.0.0 改动了剧本、事件、科技和国策，v5.1.2 及更早版本的存档无法继续，请开新局。**
+- **旧存档不兼容：v6.1.0 改动了剧本、事件、科技和国策，v5.1.2 及更早版本的存档无法继续，请开新局。**
 
 ## 版本更新
 
@@ -31,4 +31,4 @@
 
 ## English summary
 
-**Darkest Hour: Shattered Dawn** is a standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980: Act I is the Second World War, Act II the Cold War after Yalta, and Act III (1969–1980) leads to the endings of 1980. You can also pick the 1 January 1946 "Yalta Cold War" start on the scenario screen. One subscription, English and Simplified Chinese built in, playable without NSB/BBA. Version v6.0.0 has 2 start dates (1933 and 1946), 436 countries, 804 technologies, 144 voiced super events and 114 historical blueprints; 46 countries have a selectable strategic path, there are 24 "butterfly effect" world presets, and games are scored in 1980 with 20 endings. The 26-page Path Guide opens from the welcome window or the "Shattered Dawn" overview on the top bar. Old saves are not compatible: saves from v5.1.2 or earlier cannot be continued, so please start a new game. The wiki pages above are mainly in Chinese; see the [English README](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/README_EN.md) for the full overview and version history.
+**Darkest Hour: Shattered Dawn** is a standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980: Act I is the Second World War, Act II the Cold War after Yalta, and Act III (1969–1980) leads to the endings of 1980. You can also pick the 1 January 1946 "Yalta Cold War" start on the scenario screen. One subscription, English and Simplified Chinese built in, playable without NSB/BBA. Version v6.1.0 has 2 start dates (1933 and 1946), 436 countries, 804 technologies, 144 voiced super events and 114 historical blueprints; 46 countries have a selectable strategic path, there are 24 "butterfly effect" world presets, and games are scored in 1980 with 20 endings. The 26-page Path Guide opens from the welcome window or the "Shattered Dawn" overview on the top bar. Old saves are not compatible: saves from v5.1.2 or earlier cannot be continued, so please start a new game. The wiki pages above are mainly in Chinese; see the [English README](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/README_EN.md) for the full overview and version history.

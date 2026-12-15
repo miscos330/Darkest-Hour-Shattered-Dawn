@@ -1,5 +1,40 @@
 # Changelog / 更新日志
 
+## [v6.1.0] - 2026-12-15 (Public Release)
+
+### 中文
+
+破碎黎明 v6.1.0：聚焦 1946 雅尔塔冷战剧本历史一致性修复、跨剧本切换稳定性、16 家冷战军工组织与 4 条冷战危机链补完，以及界面与性能收口。
+
+#### 1946 剧本历史一致性与跨剧本稳定性
+- **1946 东德开局历史名称与旗帜**：1946 年 1 月 1 日开局的东德改为史实的「苏联占领区」（配专属占领区旗帜），1949 年成立事件或对应国策完成后才正式更名为「德意志民主共和国」。
+- **1946 美国副总统空缺修复**：原生 1946 与次日跳转 1946 开局中，美国不再错误延续 1933 年副总统查尔斯·柯蒂斯，恢复为杜鲁门第一任期史实副总统空缺（1933 开局仍保留胡佛与柯蒂斯）。
+- **全地图 1946 战前旧链隔离与跨剧本切换防丢树**：全面隔离 1946 剧本中的 1933/二战旧国策、旧决议、旧危机倒计时与旧开局事件（修复 1946 出现 1933 银行挤兑、工业罢工、日本退出国联、暹罗保皇叛乱、菲律宾《泰丁斯—麦克杜菲法案》奖励串线及 1939 世界博览会参与决议等问题，保留 1936 奥运纪念等有意回顾项）；同时修复同进程从 1946 退回主菜单再新开 1933 时小国专属国策树丢失的问题，并消除 1933 启动兜底作用域报错。
+- **德国分裂节奏与文案校准**：历史模式下美/英/法占领区 AI 将等到 1949 年再合并成立西德（玩家手操仍可自由架空提前建国），同步校准「德意志分裂：东西对峙」超级事件引言，去除硬编码年份冲突。
+
+#### 冷战内容、军工组织与界面修复
+- **16 家冷战与第四代装备军工组织（MIO）**：为美、苏、英、法、中、西德等冷战主要国家新增 16 家 1950–1980 年代冷战军工组织，涵盖喷气截击机、核潜艇、主战坦克与机械化装甲产线；同步补齐生产界面与装备选择列表中的 MIO 升级提示图标以及铁道炮/舰船改装折叠行的绑定按钮。
+- **4 条冷战高张力危机链**：新增古巴导弹危机前奏、珍宝岛边境冲突（配专属历史风格事件配图）、柏林墙与捷克斯洛伐克危机链，联动全球热度与 DEFCON 戒备等级。
+- **界面与本地化修复**：修复打开政治面板时后方经济与附属国子窗口叠层透出未解析变量的问题；修复莫斯科等首都州界面按钮与建筑槽重叠、中英文建造速度明细显示、1945 级重巡第三模块图标，以及 1946 美国早期机型名称与多处简中未译词条。
+- **版本号与读档日志收口**：主菜单、选国界面与暂停菜单统一显示 `v6.1.0`；1946 开局不再误生成 1933 区域动态内阁，大幅减少 1946 读档日志报错。
+
+### English
+
+Darkest Hour: Shattered Dawn v6.1.0 focuses on 1946 Yalta Cold War historical consistency, cross-bookmark switching stability, 16 new Cold War Military Industrial Organizations, 4 Cold War crisis chains, and UI/localization polish.
+
+#### 1946 Consistency & Cross-Bookmark Stability
+- **1946 Soviet Occupation Zone**: East Germany now opens on 1 January 1946 as the historical Soviet Occupation Zone with dedicated occupation flags, transitioning to the German Democratic Republic upon the 1949 founding event or focus.
+- **1946 USA Vice President Vacancy**: Native 1946 and Day-2 Yalta 1946 starts now reflect President Truman's historical 1945–1949 VP vacancy instead of carrying over 1933 VP Charles Curtis (1933 keeps Hoover and Curtis).
+- **Global 1946 Pre-War Isolation & Cross-Bookmark Tree Stability**: Isolated 1933/WWII focus trees, crisis timers, pre-war decisions, and startup hooks from 1946 starts (fixing 1946 leaks such as 1933 bank runs, strikes, Japan's League exit, Siam's royalist revolt, the 1934 Philippines Tydings-McDuffie rewards, and 1939 World's Fair participation, while preserving commemorative/retrospective entries). Fixed same-process 1946 -> Main Menu -> 1933 focus-tree loss for minor nations and resolved the 1933 startup scope warning.
+- **German Partition Pacing**: Historical AI for the Western Occupation Zones now waits until 1949 to form West Germany while players may still unify early; removed the hardcoded year from the Partition of Germany super event quote.
+
+#### Cold War Content, MIOs & UI Fixes
+- **16 Cold War MIOs & Production UI Parity**: Added 16 Cold War/4th-gen Military Industrial Organizations for major Cold War powers and restored missing MIO upgrade indicators plus railway gun and collapsed ship-refit MIO assignment buttons in the production view.
+- **4 Cold War Crisis Chains**: Expanded Cold War flashpoints including the 1969 Zhenbao Island clash (with dedicated event art), wired into global tension and DEFCON escalation.
+- **UI & Localization Polish**: Fixed economy and subject-manager sub-panels overlapping behind the politics tab with unresolved text, Moscow state-view layout overlap, EN/CN construction speed details, the 1945 heavy cruiser module icon, early US aircraft naming, and remaining untranslated Simplified Chinese entries.
+
+---
+
 ## [v6.0.0] - 2026-12-14 (Public Release)
 
 ### 中文

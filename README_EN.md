@@ -2,9 +2,9 @@
 
 > A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1946 "Yalta Cold War" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.0.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.0.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.1.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.1.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.0.0**
+Current version: **v6.1.0**
 
 ---
 
@@ -54,7 +54,7 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 
 ## Notes
 
-- **Old saves are not compatible: v6.0.0 changes start dates, events, technologies and focus trees, so saves from v5.1.2 or earlier cannot be continued. Please start a new game.**
+- **Old saves are not compatible: v6.1.0 changes start dates, events, technologies and focus trees, so saves from v5.1.2 or earlier cannot be continued. Please start a new game.**
 - The late game slows down as the number of divisions grows; the performance mode in the game rules helps. Some windows cannot be used in observer mode.
 - In a new game the trade panel button already reads "Hide Resource Bar" while no resource strip is showing yet; it takes two clicks before the strip appears. After that it toggles normally.
 - If you jump to the Cold War from a 1933 game with the "Day-2 Jumpstart: Yalta 1946 (Historical Cold War)" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the new 1946 "Yalta Cold War" start instead.
@@ -66,7 +66,7 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
 
-### v6.0.0
+### v6.1.0
 
 A native 1946 "Yalta Cold War" start, Act III from 1969 to 1980 with 20 endings in 1980, and a fix for the tech-click crash in v5.1.2.
 

@@ -3,229 +3,242 @@
 on_actions = {
 	on_startup = {
 		effect = {
-			CHI = {
-				set_country_flag = DHGE_CHI_route_locked
-				set_country_flag = DHGE_CHI_sd_active
-			}
-			# 0. POL (v1.3 3-Act Sanation overhaul — loads DHGE_POL_act1_sanation cleanly)
-			POL = {
-				if = {
-					limit = { NOT = { has_country_flag = DHGE_POL_route_locked } }
-					set_country_flag = DHGE_POL_route_locked
-					set_country_flag = DHGE_POL_sd_active
+			if = {
+				limit = {
+					has_start_date < 1945.12.31
+					NOT = { has_global_flag = DHGE_act2_active }
+					NOT = { has_global_flag = DHGE_act2_yalta_active }
+					NOT = { has_global_flag = DHGE_act2_1933_events_suppressed }
+				}
+				CHI = {
+					set_country_flag = DHGE_CHI_route_locked
+					set_country_flag = DHGE_CHI_sd_active
+				}
+				# 0. POL (v1.3 3-Act Sanation overhaul — loads DHGE_POL_act1_sanation cleanly)
+				POL = {
 					if = {
-						limit = { NOT = { has_focus_tree = DHGE_POL_act1_sanation } }
-						load_focus_tree = { tree = DHGE_POL_act1_sanation keep_completed = no }
-						mark_focus_tree_layout_dirty = yes
+						limit = { NOT = { has_country_flag = DHGE_POL_route_locked } }
+						set_country_flag = DHGE_POL_route_locked
+						set_country_flag = DHGE_POL_sd_active
+						if = {
+							limit = { NOT = { has_focus_tree = DHGE_POL_act1_sanation } }
+							load_focus_tree = { tree = DHGE_POL_act1_sanation keep_completed = no }
+							mark_focus_tree_layout_dirty = yes
+						}
 					}
 				}
-			}
-			# 1. SOV (v1.2 unified Red/White startup — Day-1 forced popup DHGE_v3_split.1 retired)
-			SOV = {
-				if = {
-					limit = { NOT = { has_country_flag = DHGE_SOV_route_locked } }
+				# 1. SOV (v1.2 unified Red/White startup — Day-1 forced popup DHGE_v3_split.1 retired)
+				SOV = {
 					if = {
-						limit = {
-							OR = {
-								has_game_rule = { rule = DHGE_SOV_PATH option = TSAR_KIRILL }
-								has_game_rule = { rule = DHGE_SOV_PATH option = KERENSKY_REPUBLIC }
-								has_game_rule = { rule = DHGE_SOV_PATH option = RODZAEVSKY }
+						limit = { NOT = { has_country_flag = DHGE_SOV_route_locked } }
+						if = {
+							limit = {
+								OR = {
+									has_game_rule = { rule = DHGE_SOV_PATH option = TSAR_KIRILL }
+									has_game_rule = { rule = DHGE_SOV_PATH option = KERENSKY_REPUBLIC }
+									has_game_rule = { rule = DHGE_SOV_PATH option = RODZAEVSKY }
+								}
+							}
+							set_country_flag = DHGE_SOV_route_locked
+							set_country_flag = DHGE_SOV_white_active
+							load_focus_tree = { tree = DHGE_SOV_white_tree keep_completed = no }
+						}
+						else = {
+							set_country_flag = DHGE_SOV_route_locked
+							set_country_flag = DHGE_SOV_red_active
+							load_focus_tree = { tree = DHGE_SOV_red_tree keep_completed = no }
+						}
+					}
+				}
+				# 2. USA (v1.3 unified 3-Act cabinet overhaul — Day-1 popup retired)
+				USA = {
+					if = {
+						limit = { NOT = { has_country_flag = DHGE_USA_route_locked } }
+						set_country_flag = DHGE_USA_route_locked
+						set_country_flag = DHGE_USA_sd_active
+						if = {
+							limit = { NOT = { has_focus_tree = DHGE_USA_act1_new_deal } }
+							load_focus_tree = { tree = DHGE_USA_act1_new_deal keep_completed = no }
+							mark_focus_tree_layout_dirty = yes
+						}
+					}
+				}
+				# 3. ENG (v1.2 unified 3-Act cabinet overhaul — Day-1 forced popup DHGE_v3_split.3 retired)
+				ENG = {
+					if = {
+						limit = { NOT = { has_country_flag = DHGE_ENG_route_locked } }
+						set_country_flag = DHGE_ENG_route_locked
+						set_country_flag = DHGE_ENG_sd_active
+						if = {
+							limit = { NOT = { has_focus_tree = DHGE_ENG_act1_national_gov } }
+							load_focus_tree = { tree = DHGE_ENG_act1_national_gov keep_completed = no }
+						}
+					}
+				}
+				# 4. FRA (v1.2 unified 3-Act cabinet overhaul + Edouard Herriot live cabinet spawn — Day-1 popup DHGE_v3_split.4 retired)
+				FRA = {
+					if = {
+						limit = { NOT = { has_country_flag = DHGE_FRA_route_locked } }
+						set_country_flag = DHGE_FRA_route_locked
+						set_country_flag = DHGE_FRA_sd_active
+						if = {
+							limit = { NOT = { has_focus_tree = DHGE_FRA_act1_valse } }
+							load_focus_tree = { tree = DHGE_FRA_act1_valse keep_completed = no }
+						}
+						generate_character = {
+							token_base = DHGE_FRA_cab_herriot
+							name = DHGE_FRA_Edouard_Herriot
+							portraits = {
+								civilian = { large = "GFX_P_FRA_Albert_Sarraut_0" small = "GFX_idea_Edouard_Herriot" }
+								army = { large = "GFX_P_FRA_Albert_Sarraut_0" small = "GFX_idea_Edouard_Herriot" }
+							}
+							advisor = {
+								slot = Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_FRA_herriot_cabinet }
+								available = { has_country_flag = DHGE_FRA_herriot_cabinet }
+								traits = { POSITION_President_Chamber_Deputies M_Political_Natural }
 							}
 						}
-						set_country_flag = DHGE_SOV_route_locked
-						set_country_flag = DHGE_SOV_white_active
-						load_focus_tree = { tree = DHGE_SOV_white_tree keep_completed = no }
-					}
-					else = {
-						set_country_flag = DHGE_SOV_route_locked
-						set_country_flag = DHGE_SOV_red_active
-						load_focus_tree = { tree = DHGE_SOV_red_tree keep_completed = no }
 					}
 				}
-			}
-			# 2. USA (v1.3 unified 3-Act cabinet overhaul — Day-1 popup retired)
-			USA = {
-				if = {
-					limit = { NOT = { has_country_flag = DHGE_USA_route_locked } }
-					set_country_flag = DHGE_USA_route_locked
-					set_country_flag = DHGE_USA_sd_active
+				# GER uses native unified v1.2 Reich/Weimar startup with zero Day-1 alt-tree popup
+				# 5. ITA (v1.3 unified 3-Act Diarchia overhaul + Bottai & Nitti live cabinet spawns — Day-1 popup retired)
+				ITA = {
 					if = {
-						limit = { NOT = { has_focus_tree = DHGE_USA_act1_new_deal } }
-						load_focus_tree = { tree = DHGE_USA_act1_new_deal keep_completed = no }
-						mark_focus_tree_layout_dirty = yes
-					}
-				}
-			}
-			# 3. ENG (v1.2 unified 3-Act cabinet overhaul — Day-1 forced popup DHGE_v3_split.3 retired)
-			ENG = {
-				if = {
-					limit = { NOT = { has_country_flag = DHGE_ENG_route_locked } }
-					set_country_flag = DHGE_ENG_route_locked
-					set_country_flag = DHGE_ENG_sd_active
-					if = {
-						limit = { NOT = { has_focus_tree = DHGE_ENG_act1_national_gov } }
-						load_focus_tree = { tree = DHGE_ENG_act1_national_gov keep_completed = no }
-					}
-				}
-			}
-			# 4. FRA (v1.2 unified 3-Act cabinet overhaul + Edouard Herriot live cabinet spawn — Day-1 popup DHGE_v3_split.4 retired)
-			FRA = {
-				if = {
-					limit = { NOT = { has_country_flag = DHGE_FRA_route_locked } }
-					set_country_flag = DHGE_FRA_route_locked
-					set_country_flag = DHGE_FRA_sd_active
-					if = {
-						limit = { NOT = { has_focus_tree = DHGE_FRA_act1_valse } }
-						load_focus_tree = { tree = DHGE_FRA_act1_valse keep_completed = no }
-					}
-					generate_character = {
-						token_base = DHGE_FRA_cab_herriot
-						name = DHGE_FRA_Edouard_Herriot
-						portraits = {
-							civilian = { large = "GFX_P_FRA_Albert_Sarraut_0" small = "GFX_idea_Edouard_Herriot" }
-							army = { large = "GFX_P_FRA_Albert_Sarraut_0" small = "GFX_idea_Edouard_Herriot" }
+						limit = { NOT = { has_country_flag = DHGE_ITA_route_locked } }
+						set_country_flag = DHGE_ITA_route_locked
+						set_country_flag = DHGE_ITA_sd_active
+						if = {
+							limit = { NOT = { has_focus_tree = DHGE_ITA_act1_diarchia } }
+							load_focus_tree = { tree = DHGE_ITA_act1_diarchia keep_completed = no }
+							mark_focus_tree_layout_dirty = yes
 						}
-						advisor = {
-							slot = Minister
-							idea_token = adv
-							visible = { has_country_flag = DHGE_FRA_herriot_cabinet }
-							available = { has_country_flag = DHGE_FRA_herriot_cabinet }
-							traits = { POSITION_President_Chamber_Deputies M_Political_Natural }
+						generate_character = {
+							token_base = DHGE_ITA_cab_bottai
+							name = DHGE_ITA_Giuseppe_Bottai
+							portraits = {
+								civilian = { large = "GFX_P_ITA_Galeazzo_Ciano_0" small = "GFX_idea_Giuseppe_Bottai" }
+								army = { large = "GFX_P_ITA_Galeazzo_Ciano_0" small = "GFX_idea_Giuseppe_Bottai" }
+							}
+							advisor = {
+								slot = Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_ITA_bottai_cabinet }
+								available = { has_country_flag = DHGE_ITA_bottai_cabinet }
+								traits = { AM_Administrative_Genius M_Political_Natural }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_ITA_cab_nitti
+							name = DHGE_ITA_Francesco_Saverio_Nitti
+							portraits = {
+								civilian = { large = "GFX_P_ITA_Ivanoe_Bonomi_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_ITA_Ivanoe_Bonomi_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_ITA_nitti_cabinet }
+								available = { has_country_flag = DHGE_ITA_nitti_cabinet }
+								traits = { AM_Balanced_Budget_Economy }
+							}
 						}
 					}
 				}
-			}
-			# GER uses native unified v1.2 Reich/Weimar startup with zero Day-1 alt-tree popup
-			# 5. ITA (v1.3 unified 3-Act Diarchia overhaul + Bottai & Nitti live cabinet spawns — Day-1 popup retired)
-			ITA = {
-				if = {
-					limit = { NOT = { has_country_flag = DHGE_ITA_route_locked } }
-					set_country_flag = DHGE_ITA_route_locked
-					set_country_flag = DHGE_ITA_sd_active
+				# 6. JAP (v1.3 unified 3-Act cabinet overhaul — Day-1 popup retired)
+				JAP = {
 					if = {
-						limit = { NOT = { has_focus_tree = DHGE_ITA_act1_diarchia } }
-						load_focus_tree = { tree = DHGE_ITA_act1_diarchia keep_completed = no }
-						mark_focus_tree_layout_dirty = yes
-					}
-					generate_character = {
-						token_base = DHGE_ITA_cab_bottai
-						name = DHGE_ITA_Giuseppe_Bottai
-						portraits = {
-							civilian = { large = "GFX_P_ITA_Galeazzo_Ciano_0" small = "GFX_idea_Giuseppe_Bottai" }
-							army = { large = "GFX_P_ITA_Galeazzo_Ciano_0" small = "GFX_idea_Giuseppe_Bottai" }
-						}
-						advisor = {
-							slot = Minister
-							idea_token = adv
-							visible = { has_country_flag = DHGE_ITA_bottai_cabinet }
-							available = { has_country_flag = DHGE_ITA_bottai_cabinet }
-							traits = { AM_Administrative_Genius M_Political_Natural }
-						}
-					}
-					generate_character = {
-						token_base = DHGE_ITA_cab_nitti
-						name = DHGE_ITA_Francesco_Saverio_Nitti
-						portraits = {
-							civilian = { large = "GFX_P_ITA_Ivanoe_Bonomi_0" small = "GFX_idea_Generic_Minister" }
-							army = { large = "GFX_P_ITA_Ivanoe_Bonomi_0" small = "GFX_idea_Generic_Minister" }
-						}
-						advisor = {
-							slot = Armaments_Minister
-							idea_token = adv
-							visible = { has_country_flag = DHGE_ITA_nitti_cabinet }
-							available = { has_country_flag = DHGE_ITA_nitti_cabinet }
-							traits = { AM_Balanced_Budget_Economy }
+						limit = { NOT = { has_country_flag = DHGE_JAP_route_locked } }
+						set_country_flag = DHGE_JAP_route_locked
+						set_country_flag = DHGE_JAP_sd_active
+						if = {
+							limit = { NOT = { has_focus_tree = DHGE_JAP_act1_national_unity } }
+							load_focus_tree = { tree = DHGE_JAP_act1_national_unity keep_completed = no }
+							mark_focus_tree_layout_dirty = yes
 						}
 					}
 				}
-			}
-			# 6. JAP (v1.3 unified 3-Act cabinet overhaul — Day-1 popup retired)
-			JAP = {
-				if = {
-					limit = { NOT = { has_country_flag = DHGE_JAP_route_locked } }
-					set_country_flag = DHGE_JAP_route_locked
-					set_country_flag = DHGE_JAP_sd_active
+				# 7. SPA (v1.3 unified 3-Act Cortes/Civil War/Postwar overhaul + Gil-Robles, Prieto, Companys, Durruti live cabinet spawns)
+				SPA = {
 					if = {
-						limit = { NOT = { has_focus_tree = DHGE_JAP_act1_national_unity } }
-						load_focus_tree = { tree = DHGE_JAP_act1_national_unity keep_completed = no }
-						mark_focus_tree_layout_dirty = yes
+						limit = { NOT = { has_country_flag = DHGE_SPA_route_locked } }
+						set_country_flag = DHGE_SPA_route_locked
+						set_country_flag = DHGE_SPA_sd_active
+						if = {
+							limit = {
+								NOT = { has_cosmetic_tag = SPN }
+								NOT = { has_focus_tree = DHGE_SPA_act1_cortes }
+							}
+							load_focus_tree = { tree = DHGE_SPA_act1_cortes keep_completed = no }
+							mark_focus_tree_layout_dirty = yes
+						}
+						generate_character = {
+							token_base = DHGE_SPA_cab_gil_robles
+							name = DHGE_SPA_Jose_Maria_Gil_Robles
+							portraits = {
+								civilian = { large = "GFX_P_SPA_Alejandro_Lerroux_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SPA_Alejandro_Lerroux_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_SPA_gil_robles_cabinet }
+								available = { has_country_flag = DHGE_SPA_gil_robles_cabinet }
+								traits = { AM_Balanced_Budget_Economy }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_SPA_cab_prieto
+							name = DHGE_SPA_Indalecio_Prieto
+							portraits = {
+								civilian = { large = "GFX_M_SPA_Indalecio_Prieto_0" small = "GFX_idea_Indalecio_Prieto" }
+								army = { large = "GFX_M_SPA_Indalecio_Prieto_0" small = "GFX_idea_Indalecio_Prieto" }
+							}
+							advisor = {
+								slot = Armaments_Minister
+								idea_token = adv
+								visible = { has_country_flag = DHGE_SPA_prieto_cabinet }
+								available = { has_country_flag = DHGE_SPA_prieto_cabinet }
+								traits = { AM_Administrative_Genius }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_SPA_cab_companys
+							name = DHGE_SPA_Lluis_Companys
+							portraits = {
+								civilian = { large = "GFX_P_SPA_Manuel_Portela_Valladares_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SPA_Manuel_Portela_Valladares_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Minister_of_Security
+								idea_token = adv
+								visible = { has_country_flag = DHGE_SPA_companys_cabinet }
+								available = { has_country_flag = DHGE_SPA_companys_cabinet }
+								traits = { MoS_Man_Of_The_People }
+							}
+						}
+						generate_character = {
+							token_base = DHGE_SPA_cab_durruti
+							name = DHGE_SPA_Buenaventura_Durruti
+							portraits = {
+								civilian = { large = "GFX_P_SPA_Ramiro_Ramos_0" small = "GFX_idea_Generic_Minister" }
+								army = { large = "GFX_P_SPA_Ramiro_Ramos_0" small = "GFX_idea_Generic_Minister" }
+							}
+							advisor = {
+								slot = Chief_of_Army
+								idea_token = adv
+								visible = { has_country_flag = DHGE_SPA_durruti_cabinet }
+								available = { has_country_flag = DHGE_SPA_durruti_cabinet }
+								traits = { CoArmy_Decisive_Battle_Doctrine }
+							}
+						}
 					}
 				}
-			}
-			# 7. SPA (v1.3 unified 3-Act Cortes/Civil War/Postwar overhaul + Gil-Robles, Prieto, Companys, Durruti live cabinet spawns)
-			SPA = {
-				if = {
-					limit = { NOT = { has_country_flag = DHGE_SPA_route_locked } }
-					set_country_flag = DHGE_SPA_route_locked
-					set_country_flag = DHGE_SPA_sd_active
-					if = {
-						limit = {
-							NOT = { has_cosmetic_tag = SPN }
-							NOT = { has_focus_tree = DHGE_SPA_act1_cortes }
-						}
-						load_focus_tree = { tree = DHGE_SPA_act1_cortes keep_completed = no }
-						mark_focus_tree_layout_dirty = yes
-					}
-					generate_character = {
-						token_base = DHGE_SPA_cab_gil_robles
-						name = DHGE_SPA_Jose_Maria_Gil_Robles
-						portraits = {
-							civilian = { large = "GFX_P_SPA_Alejandro_Lerroux_0" small = "GFX_idea_Generic_Minister" }
-							army = { large = "GFX_P_SPA_Alejandro_Lerroux_0" small = "GFX_idea_Generic_Minister" }
-						}
-						advisor = {
-							slot = Armaments_Minister
-							idea_token = adv
-							visible = { has_country_flag = DHGE_SPA_gil_robles_cabinet }
-							available = { has_country_flag = DHGE_SPA_gil_robles_cabinet }
-							traits = { AM_Balanced_Budget_Economy }
-						}
-					}
-					generate_character = {
-						token_base = DHGE_SPA_cab_prieto
-						name = DHGE_SPA_Indalecio_Prieto
-						portraits = {
-							civilian = { large = "GFX_M_SPA_Indalecio_Prieto_0" small = "GFX_idea_Indalecio_Prieto" }
-							army = { large = "GFX_M_SPA_Indalecio_Prieto_0" small = "GFX_idea_Indalecio_Prieto" }
-						}
-						advisor = {
-							slot = Armaments_Minister
-							idea_token = adv
-							visible = { has_country_flag = DHGE_SPA_prieto_cabinet }
-							available = { has_country_flag = DHGE_SPA_prieto_cabinet }
-							traits = { AM_Administrative_Genius }
-						}
-					}
-					generate_character = {
-						token_base = DHGE_SPA_cab_companys
-						name = DHGE_SPA_Lluis_Companys
-						portraits = {
-							civilian = { large = "GFX_P_SPA_Manuel_Portela_Valladares_0" small = "GFX_idea_Generic_Minister" }
-							army = { large = "GFX_P_SPA_Manuel_Portela_Valladares_0" small = "GFX_idea_Generic_Minister" }
-						}
-						advisor = {
-							slot = Minister_of_Security
-							idea_token = adv
-							visible = { has_country_flag = DHGE_SPA_companys_cabinet }
-							available = { has_country_flag = DHGE_SPA_companys_cabinet }
-							traits = { MoS_Man_Of_The_People }
-						}
-					}
-					generate_character = {
-						token_base = DHGE_SPA_cab_durruti
-						name = DHGE_SPA_Buenaventura_Durruti
-						portraits = {
-							civilian = { large = "GFX_P_SPA_Ramiro_Ramos_0" small = "GFX_idea_Generic_Minister" }
-							army = { large = "GFX_P_SPA_Ramiro_Ramos_0" small = "GFX_idea_Generic_Minister" }
-						}
-						advisor = {
-							slot = Chief_of_Army
-							idea_token = adv
-							visible = { has_country_flag = DHGE_SPA_durruti_cabinet }
-							available = { has_country_flag = DHGE_SPA_durruti_cabinet }
-							traits = { CoArmy_Decisive_Battle_Doctrine }
-						}
-					}
+				# v6.1.0 Cross-bookmark deterministic restore for 46 Tier-2A/minor 1933 trees (SPA handled above -> 47 total)
+				random_country = {
+					limit = { exists = yes }
+					DHGE_v610_ensure_1933_minor_trees_effect = yes
 				}
 			}
 			every_country = {
