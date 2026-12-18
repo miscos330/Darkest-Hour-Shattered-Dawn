@@ -1585,8 +1585,8 @@ def main() -> int:
     add_loc("DHGE_RULE_PUPPET_AI_GRANULAR", "Auto-Release (Granular & Colonial Splits)", "自动释放（启用全细分与殖民地拆分）")
     add_loc(
         "DHGE_RULE_PUPPET_AI_GRANULAR_DESC",
-        "AI releases both macro occupation regimes AND secondary ethnic, East Front tier-2, and colonial puppets. Note: increases late-game tag count.",
-        "AI 除释放大型专员辖区与主流傀儡外，还会进一步拆分东线二级民族区、欧洲次级邦国与历史/假想殖民地（会略微增加后期国家数量）。",
+        "AI also releases East Front ethnic regions, minor European states and colonial puppets. More countries late in the game, so it runs a little slower.",
+        "AI还会拆出东线民族区、欧洲小邦和殖民地傀儡。后期国家更多，运行稍慢。",
     )
     add_loc("DHGE_v410_ger_expanded_cat", "Reich Granular & Colonial Puppets", "帝国细分辖区与海外殖民地")
     add_loc(
