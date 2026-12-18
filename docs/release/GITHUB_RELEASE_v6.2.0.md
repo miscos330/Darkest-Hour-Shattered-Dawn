@@ -1,6 +1,6 @@
 # Darkest Hour: Shattered Dawn v6.2.0
 
-面向 Hearts of Iron IV `1.20.*` 的独立单订阅总转化模组。本版新增第三个开局剧本——1950 年「破碎秩序：三极黑太阳」，为 34 个国家补齐 1946 年战后历史，为 6 个冷战支点国家打造专属国策树，并把冷战军工组织扩充到 32 家。v6.1.0 及更早的改动见 [CHANGELOG.md](../../CHANGELOG.md)。
+面向 Hearts of Iron IV `1.20.*` 的独立单订阅总转化模组。本版新增第三个开局剧本——1950 年「破碎秩序：三极黑太阳」，为 34 个国家补齐 1946 年战后历史，为 6 个冷战支点国家打造专属国策树，并把冷战军工组织扩充到 32 家；根据创意工坊评论，顶栏入口合并为一个「破碎黎明」按钮打开的战略中枢，决议栏精简一半以上，10 条路线改为四段式转换。v6.1.0 及更早的改动见 [CHANGELOG.md](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/CHANGELOG.md)。
 
 ## 更新内容
 
@@ -55,7 +55,7 @@
 
 ## What's new in v6.2.0
 
-A third start — the 1950 "Shattered Order" scenario — plus 1946 postwar histories for 34 countries, dedicated focus trees for 6 Cold War pivot countries, and 32 Cold War MIOs. Earlier changes are in [CHANGELOG.md](../../CHANGELOG.md).
+A third start — the 1950 "Shattered Order" scenario — plus 1946 postwar histories for 34 countries, dedicated focus trees for 6 Cold War pivot countries, and 32 Cold War MIOs. Based on Workshop feedback, the top-bar entries become one "Dashboard" button that opens a strategy hub, the decision panel is less than half as long, and 10 paths now change in four stages. Earlier changes are in [CHANGELOG.md](https://github.com/miscos330/Darkest-Hour-Shattered-Dawn/blob/main/CHANGELOG.md).
 
 - **New start: 1950 "Shattered Order"**:
   - the scenario screen gains a 1 January 1950 start next to 1933 and 1946, taking the number of starts from 2 to 3;
