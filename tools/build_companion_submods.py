@@ -17,7 +17,7 @@ from pathlib import Path
 
 from _paths import DEFAULT_WORK_BUILD_DIR, PROJECT_ROOT
 
-VERSION = "6.2.0"
+VERSION = "6.2.1"
 FORBIDDEN_EXTS = frozenset({".dll", ".exe", ".ps1", ".bat", ".cmd", ".sh"})
 
 
