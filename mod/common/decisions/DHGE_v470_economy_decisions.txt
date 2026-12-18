@@ -2,34 +2,6 @@
 # Strictly uses > and < operators, DH money API, zero bare equipment archetypes.
 
 DHGE_v320_treasury_cat = {
-	# Auto-Fiscal 3-tier mode cycle (Player-only: 0=OFF -> 1=Steady Debt Paydown -> 2=Aggressive Surplus Infra)
-	DHGE_v470_autofiscal_cycle_dec = {
-		icon = generic_decision
-		cost = 0
-		days_re_enable = 1
-		visible = {
-			is_ai = no
-			NOT = { has_country_flag = DH_Country_Optimised }
-		}
-		complete_effect = {
-			if = {
-				limit = { check_variable = { DHGE_autofiscal_mode = 0 } }
-				set_variable = { DHGE_autofiscal_mode = 1 }
-				custom_effect_tooltip = DHGE_v470_autofiscal_set_1_tt
-			}
-			else_if = {
-				limit = { check_variable = { DHGE_autofiscal_mode = 1 } }
-				set_variable = { DHGE_autofiscal_mode = 2 }
-				custom_effect_tooltip = DHGE_v470_autofiscal_set_2_tt
-			}
-			else = {
-				set_variable = { DHGE_autofiscal_mode = 0 }
-				custom_effect_tooltip = DHGE_v470_autofiscal_set_0_tt
-			}
-		}
-		ai_will_do = { factor = 0 }
-	}
-
 	# German MEFO 1938/39 Maturity Countdown Mission
 	DHGE_v470_mefo_maturity_mission = {
 		icon = generic_industry
@@ -88,6 +60,12 @@ DHGE_v320_treasury_cat = {
 				check_variable = { DHGE_ger_mefo_debt > 10 }
 				has_active_mission = DHGE_v470_mefo_maturity_mission
 			}
+			# Only once the gold is within reach: held by us or a subject, or its owner is at war with us
+			OR = {
+				controls_state = 4
+				any_subject_country = { controls_state = 4 }
+				4 = { owner = { has_war_with = ROOT } }
+			}
 		}
 		available = {
 			OR = {
@@ -121,6 +99,12 @@ DHGE_v320_treasury_cat = {
 				check_variable = { DHGE_mefo_debt > 0 }
 				check_variable = { DHGE_ger_mefo_debt > 10 }
 				has_active_mission = DHGE_v470_mefo_maturity_mission
+			}
+			# Only once the gold is within reach: held by us or a subject, or its owner is at war with us
+			OR = {
+				controls_state = 9
+				any_subject_country = { controls_state = 9 }
+				9 = { owner = { has_war_with = ROOT } }
 			}
 		}
 		available = {
@@ -156,6 +140,12 @@ DHGE_v320_treasury_cat = {
 				check_variable = { DHGE_ger_mefo_debt > 10 }
 				has_active_mission = DHGE_v470_mefo_maturity_mission
 			}
+			# Only once the gold is within reach: held by us or a subject, or its owner is at war with us
+			OR = {
+				controls_state = 10
+				any_subject_country = { controls_state = 10 }
+				10 = { owner = { has_war_with = ROOT } }
+			}
 		}
 		available = {
 			OR = {
@@ -190,6 +180,12 @@ DHGE_v320_treasury_cat = {
 				check_variable = { DHGE_ger_mefo_debt > 10 }
 				has_active_mission = DHGE_v470_mefo_maturity_mission
 			}
+			# Only once the gold is within reach: held by us or a subject, or its owner is at war with us
+			OR = {
+				controls_state = 16
+				any_subject_country = { controls_state = 16 }
+				16 = { owner = { has_war_with = ROOT } }
+			}
 		}
 		available = {
 			OR = {
@@ -219,19 +215,17 @@ DHGE_v320_treasury_cat = {
 		days_re_enable = 300
 		cost = 35
 		visible = {
+			is_ai = yes
 			has_war = yes
 			is_major = yes
 		}
 		available = {
 			has_war_support > 0.45
 			check_variable = { DHGE_debt_to_gdp < 175 }
+			NOT = { has_country_flag = DHGE_v680_fin_war_bond_tranche_cd }
 		}
 		complete_effect = {
-			set_temp_variable = { money_to_gain = 750 }
-			add_money_with_tooltip_effect = yes
-			add_to_variable = { current_loans_sum = 500 }
-			add_stability = -0.02
-			DHGE_v470_update_treasury_effect = yes
+			DHGE_v680_fin_war_bond_tranche_effect = yes
 		}
 		ai_will_do = {
 			factor = 3
@@ -246,6 +240,7 @@ DHGE_v320_treasury_cat = {
 		days_re_enable = 180
 		cost = 15
 		visible = {
+			is_ai = yes
 			NOT = { original_tag = USA }
 			country_exists = USA
 			check_variable = { DHGE_ll_debt_to_USA > 99 }
@@ -253,18 +248,10 @@ DHGE_v320_treasury_cat = {
 		available = {
 			NOT = { has_war_with = USA }
 			check_variable = { money > 800 }
+			NOT = { has_country_flag = DHGE_v680_fin_settle_ll_cd }
 		}
 		complete_effect = {
-			set_temp_variable = { money_to_gain = -350 }
-			add_money_with_tooltip_effect = yes
-			subtract_from_variable = { DHGE_ll_debt_to_USA = 350 }
-			clamp_variable = { var = DHGE_ll_debt_to_USA min = 0 max = 4500 }
-			USA = {
-				set_temp_variable = { money_to_gain = 350 }
-				add_money_with_tooltip_effect = yes
-			}
-			add_political_power = 20
-			DHGE_v470_update_treasury_effect = yes
+			DHGE_v680_fin_settle_ll_effect = yes
 		}
 		ai_will_do = {
 			factor = 4
@@ -300,6 +287,7 @@ DHGE_v320_treasury_cat = {
 		fire_only_once = yes
 		cost = 25
 		visible = {
+			is_ai = yes
 			has_global_flag = DHGE_v470_bretton_woods_active
 			NOT = { has_global_flag = DHGE_v470_gold_window_closed }
 			NOT = { has_idea = DHGE_v470_bretton_woods_anchor }
@@ -311,14 +299,10 @@ DHGE_v320_treasury_cat = {
 		available = {
 			country_exists = USA
 			has_war = no
+			NOT = { has_country_flag = DHGE_v680_fin_bretton_woods_done }
 		}
 		complete_effect = {
-			if = {
-				limit = { check_variable = { money > 500 } }
-				set_temp_variable = { money_to_gain = -200 }
-				add_money_with_tooltip_effect = yes
-			}
-			add_ideas = DHGE_v470_bretton_woods_anchor
+			DHGE_v680_fin_bretton_woods_effect = yes
 		}
 		ai_will_do = {
 			factor = 35
@@ -332,6 +316,7 @@ DHGE_v320_treasury_cat = {
 		fire_only_once = yes
 		cost = 40
 		visible = {
+			is_ai = yes
 			OR = { original_tag = GER original_tag = JAP }
 			OR = { has_government = fascist has_government = authoritarian }
 			NOT = { has_idea = DHGE_v470_clearing_mark_bloc }
@@ -342,9 +327,10 @@ DHGE_v320_treasury_cat = {
 				num_subjects > 0
 				any_owned_state = { NOT = { is_core_of = ROOT } }
 			}
+			NOT = { has_country_flag = DHGE_v680_fin_axis_clearing_done }
 		}
 		complete_effect = {
-			country_event = { id = DHGE_v470_econ.8 days = 1 }
+			DHGE_v680_fin_axis_clearing_effect = yes
 		}
 		ai_will_do = { factor = 55 }
 	}

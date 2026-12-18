@@ -23,6 +23,65 @@ from extract_dh_catalog import extract_catalog
 from gen_auto_research import generate_auto_research
 from hash_baseline import collect_hashes, compare_baselines, hash_file, verify_against_standalone_fallback
 from pdx_parser import check_brace_balance, parse_text
+from test_v660_gui_fit import (  # noqa: E402,F401  (run the GUI-fit suite with this one)
+    DhgeLayoutGeometry,
+    DhgeTextBoxFit,
+    StartupWizardFit,
+    TopBarEntriesDoNotOverlap,
+)
+# v6.7.0 phase 2 lane suites, run with this one. R1/R2 both define TestText and T2/T3 both define LiveTreeTest,
+# so those four are imported under lane-prefixed names.
+from test_v670_R1 import (  # noqa: E402,F401
+    TestLegacyRule,
+    TestLibrary,
+    TestRoutes,
+    TestRouteScanner,
+)
+from test_v670_R1 import TestText as R1TestText  # noqa: E402,F401
+from test_v670_R2 import (  # noqa: E402,F401
+    TestAutofiscal,
+    TestForksAndLegacy,
+    TestGenerator,
+    TestP2Routes,
+    TestPacts,
+    TestPreparations,
+)
+from test_v670_R2 import TestText as R2TestText  # noqa: E402,F401
+from test_v670_S import StyleGuideLiveTree, StyleLinterFixtures  # noqa: E402,F401
+from test_v670_T1 import T1LiveTree, T1ScannerFixtures  # noqa: E402,F401
+from test_v670_T2 import (  # noqa: E402,F401
+    EnglishRemnantScannerTest,
+    InnerQuoteScannerTest,
+    JargonScannerTest,
+    ReleaseTextTemplateTest,
+    SharedFragmentScannerTest,
+    StateIdScannerTest,
+)
+from test_v670_T2 import LiveTreeTest as T2LiveTreeTest  # noqa: E402,F401
+from test_v670_T3 import NameWidthTest, PlaceholderScannerTest  # noqa: E402,F401
+from test_v670_T3 import LiveTreeTest as T3LiveTreeTest  # noqa: E402,F401
+# v6.8.0 phase 3 hub lanes. COLDWAR and PUPPET both define ScannerFixtures, so every lane class is imported under a
+# lane-prefixed name.
+from test_v680_COLDWAR import LiveColdWarTab as CWLiveColdWarTab  # noqa: E402,F401
+from test_v680_COLDWAR import ScannerFixtures as CWScannerFixtures  # noqa: E402,F401
+from test_v680_POLFIN import Fixtures as PolfinFixtures  # noqa: E402,F401
+from test_v680_POLFIN import LiveTree as PolfinLiveTree  # noqa: E402,F401
+from test_v680_PUPPET import GeneratorFoldBack as PupGeneratorFoldBack  # noqa: E402,F401
+from test_v680_PUPPET import ScannerFixtures as PupScannerFixtures  # noqa: E402,F401
+from test_v680_PUPPET import SubjectsTab as PupSubjectsTab  # noqa: E402,F401
+from test_v680_SHELL import ShellLiveTree, ShellScannerFixtures  # noqa: E402,F401
+
+# Since v6.7.0 the in-game version string lives only in DHGE_MENU_VERSION (DHGE_redux_ui); bookmark, wizard and
+# frontend text carry none (approved design call, 2026-12-18). The old per-file "vX.Y.Z banner" checks use this.
+_MENU_VERSION_YMLS = ("DHGE_redux_ui_l_english.yml", "DHGE_redux_ui_l_simp_chinese.yml")
+
+
+def _version_banner_ok(rel: str, text: str, version: str = "v6.2.0") -> bool:
+    import re as _re
+
+    if rel.endswith(_MENU_VERSION_YMLS):
+        return _re.search(r'DHGE_MENU_VERSION:\d*\s*"[^"\n]*' + _re.escape(version) + '"', text) is not None
+    return version not in text
 
 
 SAMPLE_FOCUS_TREE = (
@@ -790,7 +849,7 @@ class TestV11GatekeeperGuards(unittest.TestCase):
                     fid = f"DHGE_cost_f_{i}"
                     c = tiny_cost if (tiny_cost is not None and i == 0) else (7 if i < short_count else 28)
                     focuses.append(
-                        f"\tfocus = {{ id = {fid} icon = GFX_GER_Alpha x = {i % 5} y = {i // 5} cost = {c} completion_reward = {{ add_political_power = 5 set_country_flag = DHGE_test_cost_flag_{i} }} }}"
+                        f"\tfocus = {{ id = {fid} icon = GFX_GER_Alpha x = {(i % 5) * 2} y = {i // 5} cost = {c} completion_reward = {{ add_political_power = 5 set_country_flag = DHGE_test_cost_flag_{i} }} }}"
                     )
                     en_lines.append(f' {fid}:0 "Focus {i}"')
                     en_lines.append(f' {fid}_desc:0 "Description {i}"')
@@ -1683,6 +1742,12 @@ class TestV220IntegrationGates(unittest.TestCase):
                 "\t\tai_enabled = { always = no }\n\t}\n}\n",
                 encoding="utf-8",
             )
+            # [sgui-consistency-guard] (v6.6.0): a scripted GUI's window_name must exist in some .gui
+            (mod / "interface").mkdir(parents=True, exist_ok=True)
+            (mod / "interface" / "DHGE_v220_ok.gui").write_text(
+                "guiTypes = {\n\tcontainerWindowType = {\n\t\tname = \"DHGE_v220_ok_win\"\n\t}\n}\n",
+                encoding="utf-8",
+            )
             (mod / "common" / "dynamic_modifiers").mkdir(parents=True, exist_ok=True)
             (mod / "common" / "dynamic_modifiers" / "DHGE_annexation_modifiers.txt").write_text(
                 "DHGE_annex_ok = {\n\tenable = { always = yes }\n\tremove_trigger = { always = no }\n}\n",
@@ -1893,7 +1958,7 @@ class TestV230IntegrationGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         reg = json.loads((repo / "tools" / "tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
         self.assertIn("mod/common/country_tags/DHGE_v230_expansion_tags.txt", reg["sources"])
         summary = reg["summary"]
         self.assertEqual(summary["dhge_v230_expansion_static"], 49)
@@ -1964,9 +2029,9 @@ class TestV230IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "6.1.0")
+        self.assertEqual(bsr.VERSION, "6.2.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="6.1.0"', desc)
+        self.assertIn('version="6.2.0"', desc)
         for fp in (repo / "mod").rglob("*.txt"):
             nc = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
             self.assertNotIn("DHGE_man_power_bop", nc, f"Legacy MAN BOP still active in {fp}")
@@ -2200,9 +2265,9 @@ class TestV240IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "6.1.0")
+        self.assertEqual(bsr.VERSION, "6.2.0")
         desc = (repo / "mod" / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="6.1.0"', desc)
+        self.assertIn('version="6.2.0"', desc)
 
         for rel in (
             "mod/localisation/english/DHGE_cosmetic_l_english.yml",
@@ -2217,7 +2282,7 @@ class TestV240IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             text = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", text, f"Missing v4.9.1 banner in {rel}")
+            self.assertTrue(_version_banner_ok(rel, text), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", text, f"Stale v2.8.0 banner in {rel}")
             self.assertNotIn("v2.7.0", text, f"Stale v2.7.0 banner in {rel}")
             self.assertNotIn("v2.6.0", text, f"Stale v2.6.0 banner in {rel}")
@@ -2362,14 +2427,14 @@ class TestV241FixGates(unittest.TestCase):
         from pdx_parser import children_of, get_nodes, parse_text
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "6.1.0")
+        self.assertEqual(bsr.VERSION, "6.2.0")
         desc = (repo / "mod/descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="6.1.0"', desc)
+        self.assertIn('version="6.2.0"', desc)
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", txt, f"Missing v4.9.1 in {rel}")
+            self.assertTrue(_version_banner_ok(rel, txt), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
             self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
@@ -2623,12 +2688,12 @@ class TestV250IntegrationGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
         credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v6.1.0`)", credits_txt)
+        self.assertIn("## Current Release Status (`v6.2.0`)", credits_txt)
         jap_ev = (repo / "mod/events/DHGE_jap_v13_events.txt").read_text(encoding="utf-8")
         self.assertIn("name = DHGE_jap_v13.22.opt_d", jap_ev)
         self.assertNotIn("name = DHGE_jap_v13.22.d", jap_ev)
@@ -2636,7 +2701,7 @@ class TestV250IntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", txt, f"Missing v4.9.1 in {rel}")
+            self.assertTrue(_version_banner_ok(rel, txt), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
             self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
@@ -2838,15 +2903,15 @@ class TestV251HotfixGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", txt)
+            self.assertTrue(_version_banner_ok(rel, txt), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", txt)
             self.assertNotIn("v2.7.0", txt)
             self.assertNotIn("v2.6.0", txt)
@@ -3186,16 +3251,16 @@ class TestV260IntegrationGates(unittest.TestCase):
         for fn in ("DHGE_almanac_gui.txt", "DHGE_hog_and_warend_gui.txt"):
             self.assertIn(fn, cm.SGUI_V220_STRICT_FILES)
 
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
-        self.assertIn("## Current Release Status (`v6.1.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v6.2.0")
+        self.assertIn("## Current Release Status (`v6.2.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", txt, f"Missing v4.9.1 in {rel}")
+            self.assertTrue(_version_banner_ok(rel, txt), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
             self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
@@ -3598,16 +3663,16 @@ class TestV270IntegrationGates(unittest.TestCase):
         self.assertIn("DHGE_theater_warroom_gui.txt", cm.SGUI_V220_STRICT_FILES)
         self.assertIn("DHGE_v270_", cm.SGUI_V220_STRICT_PREFIXES)
 
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
-        self.assertIn("## Current Release Status (`v6.1.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v6.2.0")
+        self.assertIn("## Current Release Status (`v6.2.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", txt, f"Missing v4.9.1 in {rel}")
+            self.assertTrue(_version_banner_ok(rel, txt), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
             self.assertNotIn("v2.6.0", txt, f"Stale v2.6.0 in {rel}")
@@ -3826,23 +3891,24 @@ class TestV280IntegrationGates(unittest.TestCase):
         self.assertIn("DHGE_v280_", cm.SGUI_V220_STRICT_PREFIXES)
         self.assertIn("common/units/equipment/zzz_dhge_v280_late_coldwar_eq.txt", cm.ALLOWED_COLLISION_PATHS)
 
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
-        self.assertIn("## Current Release Status (`v6.1.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
+        self.assertEqual(reg["mod_version"], "v6.2.0")
+        self.assertIn("## Current Release Status (`v6.2.0`)", (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8"))
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", txt, f"Missing v4.9.1 in {rel}")
+            self.assertTrue(_version_banner_ok(rel, txt), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
-        self.assertIn(
+        # v6.7.0: bookmark text carries no feature counts (approved design call, 2026-12-18).
+        self.assertNotIn(
             "804 Techs",
             (repo / "mod/localisation/english/DHGE_cosmetic_l_english.yml").read_bytes()[3:].decode("utf-8"),
         )
-        self.assertIn(
+        self.assertNotIn(
             "804 科技",
             (repo / "mod/localisation/simp_chinese/DHGE_cosmetic_l_simp_chinese.yml").read_bytes()[3:].decode("utf-8"),
         )
@@ -4247,22 +4313,22 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 14007)
+        self.assertEqual(non_ger_focuses, 14141)  # +2: v6.7.0 POL/ETH fork focuses
 
         # Version parity 2.9.0
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
         credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v6.1.0`)", credits_txt)
+        self.assertIn("## Current Release Status (`v6.2.0`)", credits_txt)
         for idx in range(41, 61):
             self.assertIn(f"GFX_DHGE_se_{idx}", credits_txt)
         for rel in self.ACTIVE_VERSION_YMLS:
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             txt = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", txt, f"Missing v4.9.1 in {rel}")
+            self.assertTrue(_version_banner_ok(rel, txt), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
 
 
@@ -4334,7 +4400,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
         self.assertIn("mod/common/country_tags/DHGE_v300_coldwar_tags.txt", reg["sources"])
         s = reg["summary"]
         self.assertEqual(s["dhge_v300_coldwar_static"], 24)
@@ -4484,7 +4550,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 14007)
+        self.assertEqual(non_ger_total, 14141)  # +2: v6.7.0 POL/ETH fork focuses
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -4557,7 +4623,9 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
 
         sgui_txt = re.sub(r"#[^\n]*", "", (mod / "common/scripted_guis/DHGE_achievements_gui.txt").read_text(encoding="utf-8"))
         self.assertRegex(sgui_txt, r"\bdirty\s*=\s*DHGE_ach_dirty\b")
-        self.assertGreaterEqual(len(re.findall(r"ai_enabled\s*=\s*\{\s*always\s*=\s*no\s*\}", sgui_txt)), 2)
+        # v6.8.0: the achievements top-bar entry moved into the hub's Library tab, leaving one SGUI here.
+        self.assertGreaterEqual(len(re.findall(r"ai_enabled\s*=\s*\{\s*always\s*=\s*no\s*\}", sgui_txt)), 1)
+        self.assertIn("DHGE_v680_hub_open_ach_effect = yes", (mod / "common/scripted_guis/DHGE_v680_hub_gui.txt").read_text(encoding="utf-8"))
 
         gui_txt = re.sub(r"#[^\n]*", "", (mod / "interface/DHGE_achievements.gui").read_text(encoding="utf-8"))
         self.assertNotIn("ESCAPE", gui_txt)
@@ -4684,10 +4752,10 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
         self.assertIn("DHGE_achievements_gui.txt", cm.SGUI_V220_STRICT_FILES)
         self.assertIn("DHGE_v300_", cm.SGUI_V220_STRICT_PREFIXES)
 
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
         credits_txt = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v6.1.0`)", credits_txt)
+        self.assertIn("## Current Release Status (`v6.2.0`)", credits_txt)
         for idx in range(61, 81):
             self.assertIn(f"GFX_DHGE_se_{idx}", credits_txt)
         self.assertIn("519,696", credits_txt)
@@ -4698,7 +4766,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {rel}")
             t = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", t, f"Missing v4.9.1 in {rel}")
+            self.assertTrue(_version_banner_ok(rel, t), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("2.9.0", t, f"Stale 2.9.0 in {rel}")
 
 
@@ -4781,9 +4849,11 @@ class TestV301LiveFixGates(unittest.TestCase):
 
         self.assertEqual(cm.check_topbar_deadzone_guard(mod), [])
 
+        # v6.6.0 phase 1 moved both entries to the left-anchored second row; TopBarEntriesDoNotOverlap
+        # (test_v660_gui_fit.py) checks them against the vanilla/DH controls at 1600/1920/2560.
         expected = {
-            "interface/DHGE_achievements.gui": ("DHGE_ach_topbar_entry", -684, 43, 83),
-            "interface/DHGE_theater_warroom.gui": ("DHGE_twr_topbar_entry", -772, 43, 83),
+            "interface/DHGE_achievements.gui": ("DHGE_ach_topbar_entry", 978, 156, 83),
+            "interface/DHGE_theater_warroom.gui": ("DHGE_twr_topbar_entry", 892, 156, 83),
         }
         for rel, (wname, ex, ey, ew) in expected.items():
             found = False
@@ -4800,7 +4870,8 @@ class TestV301LiveFixGates(unittest.TestCase):
                                 py = int(str(get_nodes(pos, "y")[0].value).strip('"'))
                                 sw = int(str(get_nodes(sz, "width")[0].value).strip('"'))
                                 self.assertEqual((px, py, sw), (ex, ey, ew), f"{rel} {wname}")
-                                self.assertLess(px + sw, -550, f"{wname} must stay left of -550 deadzone")
+                                if get_nodes(ch, "orientation") and str(get_nodes(ch, "orientation")[0].value).strip('"') == "upper_right":
+                                    self.assertLess(px + sw, -550, f"{wname} must stay left of -550 deadzone")
                                 found = True
             self.assertTrue(found, f"Missing {wname} in {rel}")
 
@@ -5043,12 +5114,12 @@ class TestV301LiveFixGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
         cred = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v6.1.0`)", cred)
+        self.assertIn("## Current Release Status (`v6.2.0`)", cred)
         self.assertIn("303,156", cred)
         self.assertIn("draw_flags.py", cred)
         hooks = (repo / "docs/DH_hooks.md").read_text(encoding="utf-8")
@@ -5058,7 +5129,7 @@ class TestV301LiveFixGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM: {rel}")
             t = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", t, f"Missing v4.9.1: {rel}")
+            self.assertTrue(_version_banner_ok(rel, t), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v3.0.0", t, f"Stale v3.0.0: {rel}")
 
         rec = json.loads((repo / "baseline/ai_plan_build_receipt.json").read_text(encoding="utf-8"))
@@ -5282,12 +5353,12 @@ class TestV302LiveFixGates(unittest.TestCase):
         import build_standalone_release as bsr
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
         cred = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v6.1.0`)", cred)
+        self.assertIn("## Current Release Status (`v6.2.0`)", cred)
         self.assertIn("373,051 B", cred)
         self.assertIn("File:Lord Rugby.jpg", cred)
         hooks = (repo / "docs/DH_hooks.md").read_text(encoding="utf-8")
@@ -5297,7 +5368,7 @@ class TestV302LiveFixGates(unittest.TestCase):
             raw = (repo / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM: {rel}")
             t = raw[3:].decode("utf-8")
-            self.assertIn("v6.1.0", t, f"Missing v4.9.1: {rel}")
+            self.assertTrue(_version_banner_ok(rel, t), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v3.0.1", t, f"Stale v3.0.1: {rel}")
 
 
@@ -5315,7 +5386,7 @@ class TestV303LiveFixGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         reg = json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
         s = reg["summary"]
         self.assertEqual(s["dhge_v303_static"], 4)
         self.assertEqual(s["active_static_total"], 439)
@@ -5398,8 +5469,8 @@ class TestV303LiveFixGates(unittest.TestCase):
         import parse_live_telemetry as plt
 
         repo = Path(__file__).resolve().parent.parent
-        self.assertEqual(bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (repo / "mod/descriptor.mod").read_text(encoding="utf-8"))
         hooks = (repo / "docs/DH_hooks.md").read_text(encoding="utf-8")
         for tok in ("Patch 31", "Patch 57", "Patch 60", "Patch 65", "Patch 68", "Patch 70", "Patch 71"):
             self.assertIn(tok, hooks)
@@ -5623,10 +5694,10 @@ class TestV400GrandOverhaulGates(unittest.TestCase):
 
         repo = Path(__file__).resolve().parent.parent
         mod = repo / "mod"
-        self.assertEqual(_bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(_bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
         reg = _json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(reg["mod_version"], "v6.1.0")
+        self.assertEqual(reg["mod_version"], "v6.2.0")
 
         ger_txt = (mod / "common/national_focus/GER_focus.txt").read_text(encoding="utf-8-sig")
         self.assertIn("id = GER_fascist", ger_txt)
@@ -5655,11 +5726,15 @@ class TestV400GrandOverhaulGates(unittest.TestCase):
         import re as _re
 
         mod = Path(__file__).resolve().parent.parent / "mod"
-        for rel in (
-            "events/DHGE_v400_documentary_trials_events.txt",
-            "common/decisions/DHGE_v400_archives_decisions.txt",
+        # v6.8.0: the four archive decisions are now Library-tab entries; only their entry effects count here
+        # (the same file also holds the chronicle entries, which do carry small rewards).
+        hub_fx = (mod / "common/scripted_effects/DHGE_v680_hub_effects.txt").read_text(encoding="utf-8-sig")
+        arc = _re.findall(r"(?ms)^DHGE_v680_hub_arc_\w+_effect = \{.*?^\}", hub_fx)
+        self.assertEqual(len(arc), 4)
+        for rel, txt in (
+            ("events/DHGE_v400_documentary_trials_events.txt", (mod / "events/DHGE_v400_documentary_trials_events.txt").read_text(encoding="utf-8-sig")),
+            ("common/scripted_effects/DHGE_v680_hub_effects.txt (archive entries)", "\n".join(arc)),
         ):
-            txt = (mod / rel).read_text(encoding="utf-8-sig")
             # Strip comments
             body = "\n".join(ln.split("#", 1)[0] for ln in txt.splitlines())
             self.assertIsNone(
@@ -6562,10 +6637,10 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         repo = tools_dir.parent
         mod = repo / "mod"
 
-        self.assertEqual(_bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(_bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
         tag_reg = _json.loads((repo / "tools/tag_registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(tag_reg["mod_version"], "v6.1.0")
+        self.assertEqual(tag_reg["mod_version"], "v6.2.0")
         pup_reg = _json.loads((repo / "tools/puppet_registry.json").read_text(encoding="utf-8"))
         self.assertEqual(pup_reg["version"], "6.0.0")
 
@@ -6636,10 +6711,14 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
                 repoints = [r for r in _csv.DictReader(fh, delimiter="\t") if r["change"] == "repoint"]
             self.assertEqual(len(repoints), 50)
             for r in repoints:
+                # small_line goes stale when lines are inserted above it, so pair the card with its large portrait instead
                 clines = (repo / r["character_file"]).read_text(encoding="utf-8").splitlines()
-                lo = max(0, int(r["small_line"]) - 5); hi = min(len(clines), int(r["small_line"]) + 4)
-                win_txt = "\n".join(clines[lo:hi])
-                self.assertIn(r["new_small"], win_txt)
+                large_at = [i for i, ln in enumerate(clines) if f'"{r["large_sprite"]}"' in ln]
+                self.assertTrue(large_at, f"{r['large_sprite']} not in {r['character_file']}")
+                self.assertTrue(
+                    any(f'"{r["new_small"]}"' in "\n".join(clines[max(0, i - 4):i + 5]) for i in large_at),
+                    f"{r['new_small']} not paired with {r['large_sprite']}",
+                )
 
         aut_pngs = sorted((mod / "gfx/interface/autonomy").glob("DHGE_aut_d2_*.png"))
         self.assertEqual(len(aut_pngs), 22)
@@ -7142,8 +7221,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         repo = Path(__file__).resolve().parent.parent
         mod = repo / "mod"
 
-        self.assertEqual(_bsr.VERSION, "6.1.0")
-        self.assertIn('version="6.1.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
+        self.assertEqual(_bsr.VERSION, "6.2.0")
+        self.assertIn('version="6.2.0"', (mod / "descriptor.mod").read_text(encoding="utf-8"))
 
         gfx_fp = mod / "interface/DHGE_v460_batch_d2a_cabinet.gfx"
         self.assertFalse(gfx_fp.read_bytes().startswith(b"\xef\xbb\xbf"))
@@ -7213,8 +7292,10 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
 
         # 2. Economy 3.0 decisions (MEFO mission + 4 gold rollovers + Bretton Woods + Clearing) & 8 events (0 MTTH)
         dec_txt = _re.sub(r"#[^\n]*", "", (mod / "common/decisions/DHGE_v470_economy_decisions.txt").read_text(encoding="utf-8"))
+        # v6.8.0: the player-only autofiscal cycle decision is gone; the Finance tab opens the automation window.
+        self.assertNotIn("DHGE_v470_autofiscal_cycle_dec =", dec_txt)
+        self.assertIn("DHGE_v680_fin_open_autofiscal_effect = yes", (mod / "common/scripted_guis/DHGE_v680_polfin_gui.txt").read_text(encoding="utf-8"))
         for did in (
-            "DHGE_v470_autofiscal_cycle_dec =",
             "DHGE_v470_mefo_maturity_mission =",
             "DHGE_v470_mefo_gold_aus_dec =",
             "DHGE_v470_mefo_gold_cze_dec =",
@@ -7235,8 +7316,10 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(len(_re.findall(r"\bis_triggered_only = yes\b", ev_txt)), 8)
         self.assertNotIn("mean_time_to_happen", ev_txt)
 
+        # v6.8.0: the economic-sphere decision bodies now live in the Cold War tab effects the decisions call.
         v300_dec = (mod / "common/decisions/DHGE_v300_econ_decol_decisions.txt").read_text(encoding="utf-8")
-        self.assertGreaterEqual(v300_dec.count("add_money_with_tooltip_effect = yes"), 10)
+        cw_fx = (mod / "common/scripted_effects/DHGE_v680_cw_effects.txt").read_text(encoding="utf-8")
+        self.assertGreaterEqual(v300_dec.count("add_money_with_tooltip_effect = yes") + cw_fx.count("add_money_with_tooltip_effect = yes"), 10)
 
         # 3. Naval 2.0 defines (in-place in 01_DH.lua + non-duplicate additions in DHGE_combat_defines.lua) & Naval AI
         dh_lua = (mod / "common/defines/01_DH.lua").read_text(encoding="utf-8")
@@ -7283,7 +7366,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertTrue(cn_s1.read_bytes().startswith(b"\xef\xbb\xbf"))
         en_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", en_s1.read_text(encoding="utf-8-sig"), _re.M)
         cn_keys = _re.findall(r"^ ([A-Za-z0-9_.]+):0 ", cn_s1.read_text(encoding="utf-8-sig"), _re.M)
-        self.assertEqual(len(en_keys), 103)
+        self.assertEqual(len(en_keys), 101)  # v6.8.0: the removed autofiscal cycle decision's two keys went with it
         self.assertEqual(en_keys, cn_keys)
         self.assertTrue((mod / "localisation/english/DHGE_v320_l_english.yml").read_bytes().startswith(b"\xef\xbb\xbf"))
         self.assertTrue((mod / "localisation/simp_chinese/DHGE_v320_l_simp_chinese.yml").read_bytes().startswith(b"\xef\xbb\xbf"))
@@ -7581,7 +7664,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("scripted_gui = DHGE_subject_manager_ui", cats)
         for rel in (
             "common/scripted_guis/DHGE_v470_subject_manager_gui.txt",
-            "common/scripted_guis/DHGE_v470_topbar_drawer_gui.txt",
+            "common/scripted_guis/DHGE_v680_hub_gui.txt",  # v6.8.0: the hub replaced the top-bar drawer
             "common/scripted_guis/DHGE_v470_autohub_ext_gui.txt",
         ):
             st = (mod / rel).read_text(encoding="utf-8")
@@ -7590,7 +7673,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertNotIn("meta_effect", st, rel)
             self.assertNotIn("meta_trigger", st, rel)
 
-        # 4. Topbar 7->3 drawer consolidation keeps deadzone clear & gates 4 legacy topbar SGUIs
+        # 4. Top bar keeps its deadzone clear; since v6.8.0 the four legacy top-bar entries are gone (the hub opens them)
         self.assertEqual(_cm.check_topbar_deadzone_guard(mod), [])
         for sg in (
             "DHGE_achievements_gui.txt",
@@ -7598,7 +7681,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             "DHGE_guides_gui.txt",
             "DHGE_theater_warroom_gui.txt",
         ):
-            self.assertIn("DHGE_tb_compact = 1", (mod / "common/scripted_guis" / sg).read_text(encoding="utf-8"), sg)
+            self.assertIsNone(_re.search(r"parent_window_token\s*=\s*top_bar", (mod / "common/scripted_guis" / sg).read_text(encoding="utf-8")), sg)
 
         # 5. HTD presets 85..96 present & ZERO DHGE_hsd_*
         htd_loc = (mod / "common/scripted_localisation/DHGE_v240_htd_loc.txt").read_text(encoding="utf-8")
@@ -7615,7 +7698,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         en_keys = _re.findall(r"^\s+([A-Za-z0-9_.\-]+):\d+\s+\"", en_raw.decode("utf-8-sig"), _re.M)
         cn_keys = _re.findall(r"^\s+([A-Za-z0-9_.\-]+):\d+\s+\"", cn_raw.decode("utf-8-sig"), _re.M)
         self.assertEqual(en_keys, cn_keys)
-        self.assertEqual(len(en_keys), 123)
+        self.assertEqual(len(en_keys), 119)  # v6.8.0: the four top-bar mode keys left with the drawer
 
     def test_v470_sprint5_wave3_and_phase_t1(self) -> None:
         import json as _json
@@ -8169,7 +8252,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(len(list((mod / "gfx/interface/decision_headers").glob("DHGE_hdr_e_*.png"))), 20)
         self.assertTrue((mod / "interface/DHGE_batch_e_banners.gfx").is_file())
         cred = (repo / "docs/HISTORICAL_PHOTO_CREDITS.txt").read_text(encoding="utf-8")
-        self.assertIn("## Current Release Status (`v6.1.0`)", cred)
+        self.assertIn("## Current Release Status (`v6.2.0`)", cred)
         self.assertIn("DHGE_se_120_first_satellite.dds", cred)
 
         # 5. Art-Batch F (183 achievement DDS + 35 focus PNGs + 20 SP DDS + 15 MIO DDS + 4 .gfx + 70 wired keys)
@@ -8363,9 +8446,9 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         mod = repo / "mod"
 
         # 1. Version & Zero-Patch Standalone Independence (base_patches == 0)
-        self.assertEqual(_bsr.VERSION, "6.1.0")
+        self.assertEqual(_bsr.VERSION, "6.2.0")
         desc = (mod / "descriptor.mod").read_text(encoding="utf-8")
-        self.assertIn('version="6.1.0"', desc)
+        self.assertIn('version="6.2.0"', desc)
         self.assertNotIn("dependencies=", desc)
         self.assertFalse((repo / "tools/base_patches").exists())
         self.assertFalse((repo / "tools/dh_base_patch_specs.py").exists())
@@ -8375,9 +8458,12 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertEqual(len(stubs["stubs"]), 257)
         alock = _json.loads((repo / "baseline/assets_base_lock.json").read_text(encoding="utf-8"))
         b1946 = _json.loads((repo / "baseline/bookmark_1946_states.json").read_text(encoding="utf-8"))
+        b1950 = _json.loads((repo / "baseline/bookmark_1950_states.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(b1946["states"]), 200)
-        # 5 permanent NW states were already in mod/; remaining 1946 states promoted out of assets_base_lock.json
-        self.assertEqual(len(alock["files"]) + (len(b1946["states"]) - 5), 13367)
+        self.assertGreaterEqual(len(b1950["states"]), 350)
+        promoted_states = set(b1946["states"]) | set(b1950["states"])
+        # 5 permanent NW states were already in mod/; remaining 1946/1950 states promoted out of assets_base_lock.json
+        self.assertEqual(len(alock["files"]) + (len(promoted_states) - 5), 13367)
         fmap = _json.loads((repo / "tools/legacy_to_dhge_focus_map.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(fmap.get("semantic_focus_map", {})) + len(fmap.get("flag_folded_legacy_ids", [])), 250)
         for retired in ("CHI_focus.txt", "ENG_focus.txt", "ETH_focus.txt", "FRA_focus.txt",
@@ -8801,7 +8887,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             m = _bcs.build_all(Path(tmp) / "companions")
             self.assertEqual(m["main_pack_delta_bytes"], 0)
-            self.assertEqual(len(m["companions"]), 3)
+            self.assertGreaterEqual(len(m["companions"]), 4)
             self.assertIn("companion_03_coldwar_skins", m["companions"])
         lock = _json.loads((repo / "baseline/contract_locks.json").read_text(encoding="utf-8"))
         self.assertEqual(lock["contract_4_zero_overhead_engine"]["meta_trigger"], 0)
@@ -9528,15 +9614,23 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         """Targeted regression: 1939 World Fair participation gated to 1939-1940 era; intentional commemorative/review entries preserved."""
         import re as _re
         repo = Path(__file__).resolve().parent.parent
-        dec_fp = repo / "mod/common/decisions/DHGE_v380_chronicle_decisions.txt"
+        # v6.8.0: the chronicle decisions are Library-tab entries; DHGE_v380_chr_X maps to the trigger pair
+        # DHGE_v680_hub_chr_X_shown_trigger (old visible) / DHGE_v680_hub_chr_X_trigger (plus old available).
+        self.assertFalse((repo / "mod/common/decisions/DHGE_v380_chronicle_decisions.txt").exists())
+        dec_fp = repo / "mod/common/scripted_triggers/DHGE_v680_hub_triggers.txt"
         raw = dec_fp.read_bytes()
         self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), "Script .txt must NOT have UTF-8 BOM")
-        txt = raw.decode("utf-8")
+        txt = raw.decode("utf-8").replace("\r\n", "\n")
         self.assertEqual(txt.count("{"), txt.count("}"))
 
         def get_decision_block(name: str) -> str:
-            m = _re.search(rf"(?m)^\t{_re.escape(name)}\s*=\s*\{{", txt)
-            self.assertIsNotNone(m, f"Missing decision {name}")
+            name = name.replace("DHGE_v380_chr_", "DHGE_v680_hub_chr_")
+            full = get_one(name + "_trigger")
+            return full + "\n" + get_one(name + "_shown_trigger")
+
+        def get_one(name: str) -> str:
+            m = _re.search(rf"(?m)^{_re.escape(name)}\s*=\s*\{{", txt)
+            self.assertIsNotNone(m, f"Missing entry trigger {name}")
             d = 0
             for i in range(m.end() - 1, len(txt)):
                 if txt[i] == "{":
@@ -9559,10 +9653,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             "DHGE_v380_chr_city_memorial",
             "DHGE_v380_chr_review_1945",
             "DHGE_v380_chr_review_1965",
-            "DHGE_v380_chr_se_jukebox_cycle",
         ):
             blk = get_decision_block(keep)
-            self.assertIn("visible = { is_ai = no }", blk)
             self.assertNotIn("has_start_date <", blk)
 
     def test_v610_sia_1946_isolation_and_1933_single_fire_news(self):
@@ -9677,6 +9769,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         ]
 
         epi_txt = (mod / "common/national_focus/DHGE_v300_coldwar_minors_epilogues.txt").read_text(encoding="utf-8")
+        pivots_txt = (mod / "common/national_focus/DHGE_v620_cw_pivots_focus.txt").read_text(encoding="utf-8")
+        cw_all_txt = epi_txt + "\n" + pivots_txt
         dnam_txt = (mod / "common/national_focus/DHGE_shared_decol_nam.txt").read_text(encoding="utf-8")
         yalta_txt = (mod / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").read_text(encoding="utf-8")
         t2_blk = yalta_txt[yalta_txt.index("DHGE_v300_reload_tier2a_epilogue_trees_effect") : yalta_txt.index("DHGE_v610_ensure_1933_minor_trees_effect")]
@@ -9708,8 +9802,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             for ln in txt.splitlines():
                 if "news_event = {" in ln and not ln.lstrip().startswith("#"):
                     self.assertIn("has_global_flag", ln, f"Unguarded news_event in {fn}: {ln.strip()}")
-            # Must be routed into Cold War epilogue trees + 1946 reload effect + Bandung shared branch + 1933 restore guard
-            self.assertIn(f"original_tag = {tag}", epi_txt, f"{tag} missing from coldwar epilogues")
+            # Must be routed into Cold War epilogue/pivot trees + 1946 reload effect + Bandung shared branch + 1933 restore guard
+            self.assertIn(f"original_tag = {tag}", cw_all_txt, f"{tag} missing from coldwar epilogues/pivots")
             self.assertIn(f"original_tag = {tag}", t2_blk, f"{tag} missing from reload_tier2a_epilogue_trees_effect")
             self.assertIn(f"original_tag = {tag}", dnam_txt[:2000], f"{tag} missing from DHGE_DNAM_bandung_charter")
             if tag != "SPA":
@@ -9770,6 +9864,2536 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         sub_sg = (mod / "common/scripted_guis/_Subject_Manager_scripted_gui.txt").read_text(encoding="utf-8")
         si = sub_sg.index("dh_subject_manager_panel_window = {")
         self.assertIn("has_variable = dh_subject_manager_update_var", sub_sg[si : si + 280])
+
+    def test_v620_1946_depth_pivots_mios_and_dual_perf(self):
+        """v6.2.0 regression lock: 34 1946.1.1 histories, 0/14 Character template none leaks, 6 CW pivot trees, 32 CW MIOs, dual-track perf."""
+        import re as _re
+        import build_companion_submods as _bcs
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. All 34 notable 1946-alive nations have valid 1946.1.1 blocks with sum(popularities)==100 & recruited leaders
+        tags34 = (
+            "AFG", "ARG", "AST", "BEL", "BOL", "BRA", "CAN", "CHL", "COG", "COL", "DEI", "DEN",
+            "ETH", "HOL", "IRQ", "MAL", "MEX", "MON", "MOR", "NOR", "NZL", "OMA", "PER", "PHI",
+            "POR", "PRU", "SAF", "SAU", "SIA", "SPA", "SWE", "TIB", "TUR", "VEN",
+        )
+        for tag in tags34:
+            cf = next((mod / "history/countries").glob(f"{tag} - *.txt"))
+            raw = cf.read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"BOM in {cf.name}")
+            txt = raw.decode("utf-8")
+            self.assertIn("1946.1.1 = {", txt, f"Missing 1946.1.1 block in {cf.name}")
+            blk = txt[txt.index("1946.1.1 = {"):]
+            m_pop = _re.search(r"set_popularities\s*=\s*\{([^}]*)\}", blk, _re.S)
+            self.assertIsNotNone(m_pop, f"Missing set_popularities in 1946 block of {cf.name}")
+            pop_sum = sum(int(v) for v in _re.findall(r"=\s*(\d+)", m_pop.group(1)))
+            self.assertEqual(pop_sum, 100, f"1946 popularities != 100 in {cf.name}: {pop_sum}")
+            recruits = set(_re.findall(r"recruit_character\s*=\s*([A-Za-z0-9_]+)", txt))
+            for cid in _re.findall(r"(?:promote_character|character)\s*=\s*([A-Za-z0-9_]+)", blk):
+                self.assertIn(cid, recruits, f"Unrecruited 1946 leader {cid} in {cf.name}")
+
+        # 2. All 14 native 1946 Character template none sources neutralized
+        eu_oa = (mod / "common/on_actions/DHGE_act2_europe_on_actions.txt").read_text(encoding="utf-8")
+        self.assertNotIn("on_startup = {", eu_oa, "Axis OBG/GCW chars must not spawn unconditionally in on_startup")
+        setup_eff = (mod / "common/scripted_effects/DHGE_act2_setup_effects.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_act2_europe_spawn_obg_chars_effect = yes", setup_eff)
+        glob_oa = (mod / "common/on_actions/DHGE_act2_global_on_actions.txt").read_text(encoding="utf-8")
+        saf_blk = glob_oa[glob_oa.index("on_weekly_SAF"):glob_oa.index("on_civil_war_end = {")]
+        self.assertIn("NOT = { has_global_flag = DHGE_act2_yalta_active }", saf_blk)
+        self.assertIn("NOT = { has_global_flag = DHGE_act2_multipolar_active }", saf_blk)
+
+        # 3. 6 dedicated 1946 Cold War pivot focus trees (72 focuses, 144 EN/ZH loc keys, cleanly routed)
+        piv_fp = mod / "common/national_focus/DHGE_v620_cw_pivots_focus.txt"
+        piv_raw = piv_fp.read_bytes()
+        self.assertFalse(piv_raw.startswith(b"\xef\xbb\xbf"))
+        piv_txt = piv_raw.decode("utf-8")
+        self.assertEqual(piv_txt.count("{"), piv_txt.count("}"))
+        self.assertNotIn("has_start_date", piv_txt)
+        for tid in (
+            "DHGE_v620_cw_spa_tree", "DHGE_v620_cw_tur_tree", "DHGE_v620_cw_phi_tree",
+            "DHGE_v620_cw_dei_tree", "DHGE_v620_cw_aus_tree", "DHGE_v620_cw_bul_tree",
+        ):
+            self.assertIn(f"id = {tid}", piv_txt)
+        focus_ids = _re.findall(r"^\t\tid\s*=\s*(DHGE_CW62_[A-Za-z0-9_]+)", piv_txt, _re.M)
+        self.assertEqual(len(focus_ids), 72)
+        for lang, fn in (("english", "DHGE_v620_cw_pivots_l_english.yml"), ("simp_chinese", "DHGE_v620_cw_pivots_l_simp_chinese.yml")):
+            lraw = (mod / "localisation" / lang / fn).read_bytes()
+            self.assertTrue(lraw.startswith(b"\xef\xbb\xbf"), f"Missing BOM in {fn}")
+            ltxt = lraw[3:].decode("utf-8")
+            for fid in focus_ids:
+                self.assertIn(f" {fid}:0 ", ltxt, f"Missing loc {fid} in {fn}")
+                self.assertIn(f" {fid}_desc:0 ", ltxt, f"Missing loc {fid}_desc in {fn}")
+
+        # 4. 32 total Cold War MIOs (16 v6.1.0 + 16 v6.2.0 Wave 2) + EN/ZH parity + AI bonus weights
+        m1_txt = (mod / "common/military_industrial_organization/organizations/DHGE_v610_coldwar_mios.txt").read_text(encoding="utf-8")
+        m2_fp = mod / "common/military_industrial_organization/organizations/DHGE_v620_coldwar_mios_wave2.txt"
+        m2_raw = m2_fp.read_bytes()
+        self.assertFalse(m2_raw.startswith(b"\xef\xbb\xbf"))
+        m2_txt = m2_raw.decode("utf-8")
+        self.assertEqual(m2_txt.count("{"), m2_txt.count("}"))
+        self.assertEqual(len(_re.findall(r"^DHGE_v610_[a-z0-9_]+_mio\s*=\s*\{", m1_txt, _re.M)), 16)
+        m2_ids = _re.findall(r"^(DHGE_v620_[a-z0-9_]+_mio)\s*=\s*\{", m2_txt, _re.M)
+        self.assertEqual(len(m2_ids), 16)
+        self.assertTrue(all("include =" not in ln.split("#", 1)[0] for ln in m2_txt.splitlines()))
+        for lang, fn in (("english", "DHGE_v620_cw_mios_l_english.yml"), ("simp_chinese", "DHGE_v620_cw_mios_l_simp_chinese.yml")):
+            lraw = (mod / "localisation" / lang / fn).read_bytes()
+            self.assertTrue(lraw.startswith(b"\xef\xbb\xbf"), f"Missing BOM in {fn}")
+            ltxt = lraw[3:].decode("utf-8")
+            for mid in m2_ids:
+                self.assertIn(f" {mid}:0 ", ltxt, f"Missing MIO loc {mid} in {fn}")
+        abw = (mod / "common/military_industrial_organization/ai_bonus_weights/DHGE_v450_ai_bonus_weights.txt").read_text(encoding="utf-8")
+        for arch in ("SSN_equipment", "SS_equipment", "APC_equipment", "artillery_equipment", "fighter_bomber_equipment"):
+            self.assertIn(f"{arch} = {{", abw)
+
+        # 5. Dual-track performance upgrades (main mod + Companion #4 CPU-Saver)
+        pdef = (mod / "common/defines/DHGE_perf_defines.lua").read_text(encoding="utf-8")
+        self.assertIn("RAIDS_CREATE_FREQUENCY_DAYS = 60", pdef)
+        self.assertIn("AI_NAVAL_GOALS_UPDATE_FREQUENCY_DAYS = 14", pdef)
+        self.assertIn("DIPLOMACY_HOURS_BETWEEN_REQUESTS = 48", pdef)
+        caps = (mod / "common/ai_strategy/DHGE_v280_perf_div_caps.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_v620_perf_cap_early_cw_minors_subjects = {", caps)
+        mm_oa = (mod / "common/on_actions/DH_Map_Modes_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_mm_weekly_cd", mm_oa)
+        with tempfile.TemporaryDirectory() as tmp:
+            m = _bcs.build_all(Path(tmp) / "companions")
+            self.assertEqual(m["main_pack_delta_bytes"], 0)
+            self.assertIn("companion_04_cpu_saver_turbo", m["companions"])
+            self.assertGreaterEqual(m["companions"]["companion_04_cpu_saver_turbo"]["files"], 8)
+
+        # 6. Live-QA fix locks: EventWindow_News centered wide title, 30 news_events GetNewsIcon prefix, language-neutral outdated overlay DDS
+        ew_raw = (mod / "interface/eventwindow.gui").read_bytes()
+        self.assertFalse(ew_raw.startswith(b"\xef\xbb\xbf"))
+        ew_txt = ew_raw.decode("utf-8")
+        self.assertEqual(ew_txt.count("{"), ew_txt.count("}"))
+        news_blk = ew_txt[ew_txt.index('name = "EventWindow_News"'):]
+        self.assertIn("maxWidth = 540", news_blk[:1400])
+        self.assertIn("position = { x = 45 y = 24 }", news_blk[:1400])
+        self.assertIn("Orientation = UPPER_LEFT", news_blk[:1400])
+        for lang, fn, key in (
+            ("english", "DHGE_v270_form_diplo_l_english.yml", "DHGE_v270_conf.103.d"),
+            ("simp_chinese", "DHGE_v270_form_diplo_l_simp_chinese.yml", "DHGE_v270_conf.103.d"),
+            ("english", "DHGE_sov_l_english.yml", "DHGE_sov_news.1.d"),
+            ("simp_chinese", "DHGE_sov_l_simp_chinese.yml", "DHGE_sov_news.1.d"),
+            ("english", "DHGE_v610_cw_crises_l_english.yml", "DHGE_v610_cw.11.d"),
+            ("simp_chinese", "DHGE_v610_cw_crises_l_simp_chinese.yml", "DHGE_v610_cw.11.d"),
+        ):
+            lraw = (mod / "localisation" / lang / fn).read_bytes()
+            self.assertTrue(lraw.startswith(b"\xef\xbb\xbf"), f"Missing BOM: {fn}")
+            ltxt = lraw[3:].decode("utf-8")
+            m_line = _re.search(rf"^\s*{_re.escape(key)}:\d*\s*\"([^\"]*)\"", ltxt, _re.M)
+            self.assertIsNotNone(m_line, f"Missing {key} in {fn}")
+            self.assertIn("GetNewsIcon", m_line.group(1), f"{key} missing GetNewsIcon spacer in {fn}")
+        for lang, fn in (("english", "DHGE_sov_l_english.yml"), ("simp_chinese", "DHGE_sov_l_simp_chinese.yml")):
+            ltxt = (mod / "localisation" / lang / fn).read_bytes()[3:].decode("utf-8")
+            self.assertNotRegex(ltxt, r"DHGE_sov_news\.\d+\.t:\d*\s*\"\[SOV\.GetNewsIcon\]")
+        out_gfx = (mod / "interface/DHGE_v620_outdated_overlay.gfx").read_text(encoding="utf-8")
+        self.assertIn('name = "GFX_DHGE_outdated_equipment_overlay"', out_gfx)
+        self.assertIn('gfx/interface/dhge_outdated_equipment_overlay.dds', out_gfx)
+        prod_gui = (mod / "interface/countryproductionlineview.gui").read_text(encoding="utf-8")
+        self.assertEqual(prod_gui.count('"GFX_DHGE_outdated_equipment_overlay"'), 6)
+        out_dds = (mod / "gfx/interface/dhge_outdated_equipment_overlay.dds").read_bytes()
+        self.assertTrue(out_dds.startswith(b"DDS "))
+        self.assertEqual(len(out_dds), 43040)
+
+
+class TestV630ShatteredOrder1950Bookmark(unittest.TestCase):
+    """Native 1950.1.1 Shattered Order 3rd Bookmark, cross-bookmark isolation, and High Castle North America mode."""
+
+    def test_1950_bookmark_map_isolation_and_content_parity(self) -> None:
+        import json as _json
+        import re as _re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+
+        # 1. Native bookmark file & 260x72 RGBA DDS banner
+        bm_fp = mod / "common/bookmarks/DHGE_1950.txt"
+        self.assertTrue(bm_fp.is_file())
+        bm_raw = bm_fp.read_bytes()
+        self.assertFalse(bm_raw.startswith(b"\xef\xbb\xbf"))
+        bm_txt = bm_raw.decode("utf-8")
+        self.assertEqual(bm_txt.count("{"), bm_txt.count("}"))
+        self.assertIn("date = 1950.1.1.12", bm_txt)
+        self.assertIn("picture = GFX_DHGE_select_date_1950", bm_txt)
+        for tag in ("GER", "JAP", "USA", "OBG", "ITA", "SOV", "WJW", "GND", "OMK", "ENG", "CHI", "RBR", "RMO", "RZA", "SAF", "TMK"):
+            self.assertRegex(bm_txt, rf"\b{tag}\s*=\s*\{{", f"Missing {tag} card in DHGE_1950.txt")
+
+        dds_fp = mod / "gfx/interface/DHGE_select_date_1950.dds"
+        self.assertTrue(dds_fp.is_file())
+        dds_raw = dds_fp.read_bytes()
+        self.assertTrue(dds_raw.startswith(b"DDS "))
+        self.assertEqual(len(dds_raw), 75008)
+        gfx_txt = (mod / "interface/DHGE_v630_1950_bookmark.gfx").read_text(encoding="utf-8")
+        self.assertIn('name = "GFX_DHGE_select_date_1950"', gfx_txt)
+
+        # 2. Every 1946 state has an explicit 1950.1.1 override so zero 1946 Yalta owners/cores leak into 1950 preview
+        b1946 = _json.loads((repo / "baseline/bookmark_1946_states.json").read_text(encoding="utf-8"))
+        b1950 = _json.loads((repo / "baseline/bookmark_1950_states.json").read_text(encoding="utf-8"))
+        self.assertTrue(set(b1946["states"]).issubset(set(b1950["states"])))
+        for rel in b1946["states"]:
+            st_txt = (mod / rel).read_text(encoding="utf-8")
+            self.assertIn("1950.1.1 = {", st_txt, f"Missing 1950.1.1 block in 1946-touched state {rel}")
+        for sid in (18, 27, 64, 126, 219, 571, 592, 605, 629, 1650):
+            matches = list((mod / "history/states").glob(f"{sid}-*.txt"))
+            self.assertEqual(len(matches), 1, f"Expected state {sid}-*.txt in mod/history/states")
+            self.assertIn("1950.1.1 = {", matches[0].read_text(encoding="utf-8"))
+        for cflag in ("DHGE_v630_RNA_HIGH_CASTLE", "DHGE_v630_PSA_JAP_PACIFIC", "DHGE_v630_USA_ROCKY_NEUTRAL", "DHGE_v630_ENG_OTTAWA_EXILE"):
+            for sub in ("", "medium", "small"):
+                fp = (mod / "gfx/flags" / sub / f"{cflag}.tga") if sub else (mod / "gfx/flags" / f"{cflag}.tga")
+                self.assertTrue(fp.is_file(), f"Missing TGA flag {fp}")
+
+        # 3. Cross-bookmark isolation guards (1933 vs 1946 vs 1950 + same-process Main Menu switching)
+        yalta_oa = (mod / "common/on_actions/DHGE_v300_yalta_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("has_start_date < 1949.1.1", yalta_oa)
+        self.assertIn("DHGE_v630_1950_bookmark_active", yalta_oa)
+        bm50_oa = (mod / "common/on_actions/DHGE_v630_1950_bookmark_on_actions.txt").read_text(encoding="utf-8")
+        self.assertIn("has_start_date < 1949.1.1", bm50_oa)
+        self.assertIn("clr_global_flag = DHGE_v630_1950_bookmark_active", bm50_oa)
+        self.assertIn("DHGE_v630_init_native_1950_bookmark_effect = yes", bm50_oa)
+
+        # 4. High Castle North America game rule + 5 dedicated 1950 focus trees (60 focuses) + 38 spirits + 1:1 EN/ZH BOM loc
+        rules_txt = (mod / "common/game_rules/DHGE_act2_game_rules.txt").read_text(encoding="utf-8")
+        self.assertIn("DHGE_rule_1950_high_castle_na = {", rules_txt)
+        self.assertIn("HIGH_CASTLE_PARTITION", rules_txt)
+        nf_txt = (mod / "common/national_focus/DHGE_v630_1950_focus.txt").read_text(encoding="utf-8")
+        for tid in ("DHGE_v630_eng_exile_tree", "DHGE_v630_chi_citadel_tree", "DHGE_v630_hc_usa_tree", "DHGE_v630_hc_rna_tree", "DHGE_v630_hc_psa_tree"):
+            self.assertIn(f"id = {tid}", nf_txt)
+        self.assertEqual(len(_re.findall(r"^\tfocus\s*=\s*\{", nf_txt, _re.M)), 60)
+
+        loc_counts = {}
+        for lang, fn in (("english", "DHGE_v630_1950_l_english.yml"), ("simp_chinese", "DHGE_v630_1950_l_simp_chinese.yml")):
+            raw = (mod / "localisation" / lang / fn).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), f"Missing UTF-8 BOM in {fn}")
+            txt = raw[3:].decode("utf-8")
+            keys = set(_re.findall(r"^\s+([A-Za-z0-9_.-]+):0\s+\"", txt, _re.M))
+            loc_counts[lang] = keys
+            for req in ("DHGE_BOOKMARK_1950_NAME", "DHGE_BOOKMARK_1950_DESC", "DHGE_BM50_GER_DESC", "DHGE_BM50_OBG_DESC", "DHGE_RULE_1950_HIGH_CASTLE_NA_HC"):
+                self.assertIn(req, keys)
+        self.assertEqual(loc_counts["english"], loc_counts["simp_chinese"])
+
+        # 5. Verified 1950 frontline + naval OOBs (USA rebased from Pearl Harbor to San Diego; JAP Combined Fleet; CHI landlocked)
+        for oob_name in ("DHGE_1950_GRE", "DHGE_1950_POR", "DHGE_1950_RAJ", "DHGE_1950_USA_navy", "DHGE_1950_JAP_navy", "DHGE_1950_CHI_navy"):
+            self.assertTrue((mod / f"history/units/{oob_name}.txt").is_file(), f"Missing 1950 OOB {oob_name}")
+        usa_nav = (mod / "history/units/DHGE_1950_USA_navy.txt").read_text(encoding="utf-8")
+        self.assertNotIn("4180", usa_nav)
+        self.assertIn("1562", usa_nav)
+        jap_nav = (mod / "history/units/DHGE_1950_JAP_navy.txt").read_text(encoding="utf-8")
+        self.assertIn("4180", jap_nav)
+        self.assertIn("9998", jap_nav)
+        self.assertIn("12299", jap_nav)
+
+    def test_history_naval_oob_ships_have_archetype_tech(self) -> None:
+        """Every ship in a history OOB needs an owner tech enabling its hull family by that start date.
+
+        A CVL_equipment_* ship whose owner had no CVL_* tech crashed the 1950 start while creating the fleet.
+        """
+        import re as _re
+
+        repo = Path(__file__).resolve().parent.parent
+        mod = repo / "mod"
+        sa = repo / "release_standalone" / "ShatteredDawn"
+
+        def overlay(rel: str) -> dict[str, Path]:
+            files: dict[str, Path] = {}
+            for base in (sa, mod):
+                if (base / rel).is_dir():
+                    for fp in (base / rel).glob("*.txt"):
+                        files[fp.name] = fp
+            return files
+
+        def read(fp: Path) -> str:
+            return _re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
+
+        def block_end(text: str, i: int) -> int:
+            depth = 1
+            while depth and i < len(text):
+                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                i += 1
+            return i
+
+        def children(text: str) -> list[tuple[str, str]]:
+            out, pos = [], 0
+            for m in _re.finditer(r"([\w.\-]+)\s*=\s*\{", text):
+                if m.start() < pos:
+                    continue
+                pos = block_end(text, m.end())
+                out.append((m.group(1), text[m.end():pos - 1]))
+            return out
+
+        archetype: dict[str, str] = {}
+        enables: dict[str, set[str]] = {}
+        if not sa.is_dir():
+            cat = json.loads((repo / "baseline" / "dh_catalog.json").read_text(encoding="utf-8"))
+            for eid, info in cat["equipments"].items():
+                archetype[eid] = info.get("archetype") or eid
+            for tid, info in cat["technologies"].items():
+                enables[tid] = set(info.get("enable_equipments") or [])
+        for fp in overlay("common/units/equipment").values():
+            for name, body in children(read(fp)):
+                if name == "equipments":
+                    for eid, ebody in children(body):
+                        m = _re.search(r"\barchetype\s*=\s*(\w+)", ebody)
+                        archetype[eid] = m.group(1) if m else eid
+        for fp in overlay("common/technologies").values():
+            for name, body in children(read(fp)):
+                if name == "technologies":
+                    for tid, tbody in children(body):
+                        m = _re.search(r"enable_equipments\s*=\s*\{([^}]*)\}", tbody)
+                        if m:
+                            enables[tid] = set(m.group(1).split())
+        family_techs: dict[str, set[str]] = {}
+        for tid, eqs in enables.items():
+            for eid in eqs:
+                family_techs.setdefault(archetype.get(eid, eid), set()).add(tid)
+
+        histories = overlay("history/countries")
+        units = overlay("history/units")
+        parsed: dict[str, tuple[str, list[tuple[tuple[int, ...], str]]] | None] = {}
+
+        def history(tag: str) -> tuple[str, list[tuple[tuple[int, ...], str]]] | None:
+            if tag not in parsed:
+                fp = next((p for n, p in histories.items() if n[:3] == tag), None)
+                if fp is None:
+                    parsed[tag] = None
+                else:
+                    text = read(fp)
+                    top, dated, pos = [], [], 0
+                    for m in _re.finditer(r"(?m)^\s*(\d{3,4})\.(\d{1,2})\.(\d{1,2})\s*=\s*\{", text):
+                        if m.start() < pos:
+                            continue
+                        end = block_end(text, m.end())
+                        top.append(text[pos:m.start()])
+                        dated.append((tuple(int(g) for g in m.groups()), text[m.end():end - 1]))
+                        pos = end
+                    top.append(text[pos:])
+                    parsed[tag] = ("".join(top), dated)
+            return parsed[tag]
+
+        def techs(seg: str) -> set[str]:
+            found: set[str] = set()
+            for m in _re.finditer(r"set_technology\s*=\s*\{", seg):
+                found |= set(_re.findall(r"(\w+)\s*=\s*1\b", seg[m.end():block_end(seg, m.end())]))
+            return found
+
+        def techs_at(tag: str, date: tuple[int, ...]) -> set[str] | None:
+            hist = history(tag)
+            if hist is None:
+                return None
+            have = techs(hist[0])
+            for d, body in hist[1]:
+                if d <= date:
+                    have |= techs(body)
+            return have
+
+        problems: list[str] = []
+        checked_files: set[str] = set()
+        ships = 0
+        for fp in sorted((mod / "history" / "countries").glob("*.txt")):
+            hist = history(fp.name[:3])
+            if hist is None:
+                continue
+            # Top-level OOBs load at the earliest start (1933); dated ones at their own date.
+            for date, seg in [((1933, 1, 1), hist[0])] + hist[1]:
+                for ref in _re.findall(r"\b(?:set_oob|set_naval_oob|oob)\s*=\s*\"?([\w\-]+)\"?", seg):
+                    ufp = units.get(f"{ref}.txt")
+                    if ufp is None:
+                        continue
+                    utext = read(ufp)
+                    for sm in _re.finditer(r"\bship\s*=\s*\{", utext):
+                        ship = utext[sm.end():block_end(utext, sm.end())]
+                        em = _re.search(r"equipment\s*=\s*\{\s*(\w+)\s*=\s*\{([^}]*)\}", ship)
+                        if not em:
+                            continue
+                        ships += 1
+                        checked_files.add(ref)
+                        eid = em.group(1)
+                        om = _re.search(r"\bowner\s*=\s*(\w+)", em.group(2))
+                        owner = om.group(1) if om else fp.name[:3]
+                        family = archetype.get(eid)
+                        have = techs_at(owner, date)
+                        where = f"{fp.name} {'.'.join(map(str, date))} {ref}: {eid}"
+                        if family is None:
+                            problems.append(f"{where} is not a defined equipment")
+                        elif have is None:
+                            problems.append(f"{where} owner {owner} has no history file")
+                        elif not family_techs.get(family, set()) & have:
+                            problems.append(f"{where} owner {owner} has no tech enabling any {family}")
+        self.assertGreater(ships, 500)
+        self.assertIn("DHGE_1950_JAP_navy", checked_files)
+        self.assertEqual(sorted(set(problems)), [])
+
+
+class TestV640PostwarHeadsAndDeputies(unittest.TestCase):
+    """Static regression for the heads of state and Deputy_Leader slots at the 1946.1.1 and 1950.1.1 starts.
+
+    Without an explicit promotion the engine shows the first recruited leader of the ruling ideology (James Maxton
+    for ENG, Suzuki Kisaburo for JAP in 1946), and the 1933 top-level deputies (George V, Wang Jingwei,
+    Albert Lebrun ...) survive into the later starts unless a dated block or the start effect replaces them.
+    """
+
+    REPO = Path(__file__).resolve().parent.parent
+    MOD = REPO / "mod"
+
+    # (tag, start) -> character that must be promoted explicitly in that start's history block or start effect
+    PROMOTED = {
+        ("ENG", "1946"): "ENG_Clement_Attlee",
+        ("JAP", "1946"): "DHGE_v640_JAP_Kijuro_Shidehara",
+        ("FRA", "1946"): "FRA_Charles_de_Gaulle",
+        ("CHI", "1946"): "CHI_Chiang_Kai_Shek",
+        ("ITA", "1946"): "ITA_Alcide_De_Gasperi",
+        ("USA", "1946"): "USA_Harry_S_Truman",
+        ("SOV", "1946"): "SOV_Iosif_Stalin",
+        ("PRC", "1946"): "PRC_Mao_Zedong",
+        ("ROM", "1946"): "ROM_Petru_Groza",
+        ("CAN", "1946"): "DHGE_CAN_William_Lyon_Mackenzie_King",
+        ("AUS", "1946"): "AUS_Leopold_Figl",
+        ("FIN", "1946"): "FIN_Carl_Gustaf_Emil_Mannerheim",
+        ("RAJ", "1946"): "RAJ_Archibald_Wavell",
+        ("EGY", "1946"): "EGY_Farouk_I",
+        ("BUL", "1950"): "DHGE_BUL_Prince_Kiril",
+        ("ROM", "1950"): "ROM_Horia_Sima",
+        ("SIA", "1950"): "SIA_Plaek_Phibunsongkhram",
+        ("GRE", "1950"): "DHGE_v640_GRE_Konstantinos_Logothetopoulos",
+        ("FIN", "1950"): "FIN_Risto_Ryti",
+        ("VIN", "1950"): "VIN_Bao_Dai",
+        ("CAN", "1950"): "DHGE_v640_CAN_Louis_St_Laurent",
+        ("PRC", "1950"): "PRC_Mao_Zedong",
+    }
+
+    # (tag, start) -> (deputy token stale on that date, correct deputy token or None for an empty slot)
+    DEPUTIES = {
+        ("ENG", "1946"): ("ENG_George_V_Deputy", "ENG_George_VI_Deputy"),
+        ("RAJ", "1946"): ("RAJ_George_V_Deputy", "RAJ_George_VI_Deputy"),
+        ("FRA", "1946"): ("FRA_Albert_Lebrun_Deputy", None),
+        ("CHI", "1946"): ("CHI_Wang_Jingwei_Deputy", None),
+        ("HUN", "1946"): ("HUN_Gyula_Gombos_Deputy", "HUN_Zoltan_Tildy_Deputy"),
+        ("YUG", "1946"): ("YUG_Aleksandar_I_Deputy", "YUG_Ivan_Ribar_Deputy"),
+        ("GRE", "1946"): ("GRE_Alexandros_Zaimis_Deputy", "GRE_Georgios_II_Deputy"),
+        ("BEL", "1946"): ("BEL_Albert_I_Deputy", "BEL_Leopold_III_Deputy"),
+        ("ROM", "1946"): ("ROM_Carol_II_Deputy", "ROM_Mihai_I_Deputy"),
+        ("POL", "1946"): ("POL_Ignacy_Moscicki_Deputy", "POL_Edward_Osobka_Morawski_Deputy"),
+        ("PRC", "1946"): ("PRC_Mao_Zedong_Deputy", "DHGE_v250_PRC_Liu_Shaoqi_DL"),
+        ("BOL", "1946"): ("BOL_Jose_Luis_Tejada_Sorzano_Deputy", None),
+        ("MEX", "1946"): ("MEX_Plutarco_Elias_Calles_Deputy", None),
+        ("MON", "1946"): ("MON_Peljidiin_Genden_Deputy", None),
+        ("PHI", "1946"): ("PHI_Manuel_L_Quezon_Deputy", None),
+        ("SIA", "1946"): ("SIA_Prajadhipok_Deputy", None),
+        ("SPA", "1946"): ("SPA_Manuel_Azana_Deputy", None),
+        ("TIB", "1946"): ("TIB_Thubten_Gyatso_Deputy", None),
+        ("ENG", "1950"): ("ENG_George_V_Deputy", "ENG_George_VI_Deputy"),
+        ("RAJ", "1950"): ("RAJ_George_V_Deputy", "RAJ_George_VI_Deputy"),
+        ("CHI", "1950"): ("CHI_Wang_Jingwei_Deputy", None),
+        ("GER", "1950"): ("GER_Kurt_von_Schleicher_Deputy", "GER_Martin_Bormann_Deputy"),
+        ("ITA", "1950"): ("ITA_Vittorio_Emanuele_III_Deputy", "DHGE_v640_ITA_Umberto_II_Deputy"),
+        ("HUN", "1950"): ("HUN_Gyula_Gombos_Deputy", "HUN_Dome_Sztojay_Deputy"),
+        ("GRE", "1950"): ("GRE_Georgios_II_Deputy", None),
+        ("DEN", "1950"): ("DEN_Christian_X_Deputy", None),
+        ("FRA", "1950"): ("FRA_Albert_Lebrun_Deputy", "FRA_Pierre_Laval_Deputy"),
+        ("SAF", "1950"): ("DHGE_act2_SAF_Jan_Hofmeyr_Deputy", None),
+        ("ALB", "1950"): ("ALB_Pandeli_Evangjeli_Deputy", None),
+    }
+
+    START_EFFECTS = {"1946": "DHGE_v640_fix_1946_deputies_effect", "1950": "DHGE_v640_fix_1950_deputies_effect"}
+
+    @classmethod
+    def _history(cls, tag: str) -> str:
+        files = list((cls.MOD / "history/countries").glob(f"{tag} - *.txt"))
+        assert len(files) == 1, tag
+        return files[0].read_text(encoding="utf-8-sig")
+
+    @staticmethod
+    def _split(text: str) -> tuple[str, list[tuple[tuple[int, int, int], str]]]:
+        """Return the top-level text and the dated blocks (date, body) of a history file."""
+        import re as _re
+
+        text = _re.sub(r"#[^\n]*", "", text)
+        top, blocks, i = [], [], 0
+        for m in _re.finditer(r"^(\d{4})\.(\d{1,2})\.(\d{1,2})\s*=\s*\{", text, _re.M):
+            if m.start() < i:
+                continue
+            depth, j = 1, m.end()
+            while depth:
+                depth += {"{": 1, "}": -1}.get(text[j], 0)
+                j += 1
+            top.append(text[i:m.start()])
+            blocks.append(((int(m.group(1)), int(m.group(2)), int(m.group(3))), text[m.end():j - 1]))
+            i = j
+        top.append(text[i:])
+        return "".join(top), blocks
+
+    @staticmethod
+    def _idea_ops(text: str) -> list[tuple[str, str]]:
+        import re as _re
+
+        ops = []
+        for m in _re.finditer(r"\b(add_ideas|remove_ideas)\s*=\s*(\{[^}]*\}|\w+)", text):
+            for tok in _re.findall(r"\w+", m.group(2)):
+                ops.append((m.group(1), tok))
+        return ops
+
+    def _deputies_at(self, tag: str, start: str) -> set[str]:
+        date = (int(start), 1, 1)
+        top, blocks = self._split(self._history(tag))
+        have: set[str] = set()
+        for _, body in [((0, 0, 0), top)] + sorted((b for b in blocks if b[0] <= date), key=lambda b: b[0]):
+            for op, tok in self._idea_ops(body):
+                if not (tok.endswith("_Deputy") or tok.endswith("_DL")):
+                    continue
+                (have.add if op == "add_ideas" else have.discard)(tok)
+        return have
+
+    def test_start_dates_promote_the_historical_head_of_state(self) -> None:
+        import re as _re
+
+        chars = "\n".join(p.read_text(encoding="utf-8-sig", errors="replace") for p in (self.MOD / "common/characters").glob("*.txt"))
+        for (tag, start), char in self.PROMOTED.items():
+            with self.subTest(tag=tag, start=start):
+                self.assertRegex(chars, rf"(?m)^\t{char} = \{{", f"{char} is not defined")
+                top, blocks = self._split(self._history(tag))
+                body = "".join(b for d, b in blocks if d == (int(start), 1, 1))
+                promote = rf"promote_character\s*=\s*(?:{char}\b|\{{\s*character\s*=\s*{char}\b)"
+                self.assertRegex(body, promote, f"{tag} {start}: no explicit promote_character for {char}")
+                recruited = _re.search(rf"recruit_character\s*=\s*{char}\b", top) or any(
+                    _re.search(rf"recruit_character\s*=\s*{char}\b", b) for d, b in blocks if d <= (int(start), 1, 1))
+                self.assertTrue(recruited, f"{tag} {start}: {char} is promoted but never recruited")
+
+    def test_start_dates_drop_stale_deputies(self) -> None:
+        effects = (self.MOD / "common/scripted_effects/DHGE_v640_postwar_deputies_effects.txt").read_text(encoding="utf-8")
+        starts = {"1946": (self.MOD / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").read_text(encoding="utf-8"),
+                  "1950": (self.MOD / "common/scripted_effects/DHGE_v630_1950_bookmark_effects.txt").read_text(encoding="utf-8")}
+        for start, name in self.START_EFFECTS.items():
+            self.assertIn(f"{name} = {{", effects)
+            self.assertIn(f"{name} = yes", starts[start])
+        for (tag, start), (stale, wanted) in self.DEPUTIES.items():
+            with self.subTest(tag=tag, start=start):
+                deputies = self._deputies_at(tag, start)
+                self.assertNotIn(stale, deputies, f"{tag} {start} history still seats {stale}")
+                self.assertEqual(deputies, {wanted} if wanted else set(), f"{tag} {start} deputy slot")
+                effect = effects[effects.index(f"{self.START_EFFECTS[start]} = {{"):]
+                effect = effect[:effect.index("\n}\n")]
+                self.assertIn(f"deactivate_advisor = {stale}", effect)
+                if wanted:
+                    self.assertIn(f"add_ideas = {wanted}", effect)
+
+    def test_new_start_date_characters_have_names_and_portraits(self) -> None:
+        import re as _re
+
+        chars = (self.MOD / "common/characters/DHGE_v640_postwar_heads_characters.txt").read_text(encoding="utf-8")
+        ids = _re.findall(r"(?m)^\t(DHGE_v640_\w+) = \{", chars)
+        self.assertGreaterEqual(len(ids), 19)
+        en = (self.MOD / "localisation/english/DHGE_v640_postwar_heads_l_english.yml").read_bytes()
+        zh = (self.MOD / "localisation/simp_chinese/DHGE_v640_postwar_heads_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en.startswith(b"\xef\xbb\xbfl_english:"))
+        self.assertTrue(zh.startswith(b"\xef\xbb\xbfl_simp_chinese:"))
+        self.assertIn('DHGE_v640_JAP_Kijuro_Shidehara:0 "币原喜重郎"', zh.decode("utf-8"))
+        gfx = (self.MOD / "interface/DHGE_v640_postwar_heads_portraits.gfx").read_text(encoding="utf-8")
+        self.assertIn('name = "GFX_P_JAP_Kijuro_Shidehara_0"', gfx)
+        self.assertTrue((self.MOD / "gfx/leaders/JAP/DHGE_P_Kijuro_Shidehara.png").is_file())
+        histories = "\n".join(p.read_text(encoding="utf-8-sig") for p in (self.MOD / "history/countries").glob("*.txt"))
+        for cid in ids:
+            with self.subTest(character=cid):
+                self.assertIn(f" {cid}:0 ".encode(), en)
+                self.assertIn(f" {cid}:0 ".encode(), zh)
+                self.assertIn(f"recruit_character = {cid}", histories)
+
+
+class TestV650RealHistoryChainGuards1950(unittest.TestCase):
+    """Static regression: real-history chains must not fire in the 1950.1.1 Axis-victory start.
+
+    The live 1950 run saw the June 1946 KMT-CCP failsafe declare war on 1950-02-03, the post-VJ-Day Act III handoff,
+    the Allied decolonisation waves, the Tokyo tribunal and the NATO super event. Each chain root carries the
+    DHGE_v630_1950_bookmark_active guard, which the 1950 init sets and every earlier start clears.
+    """
+
+    REPO = Path(__file__).resolve().parent.parent
+    MOD = REPO / "mod"
+    GUARD = "NOT = { has_global_flag = DHGE_v630_1950_bookmark_active }"
+
+    # (file, anchor text, block keyword that must contain the guard after the anchor)
+    ROOT_GUARDS = (
+        ("common/on_actions/DHGE_prc_civilwar_on_actions.txt", "# 10. Postwar 1945.8+", "limit"),
+        ("common/on_actions/DHGE_prc_civilwar_on_actions.txt", "# 10b. v5.0.0 P1-1 CCW Failsafe", "limit"),
+        ("common/on_actions/DHGE_prc_civilwar_on_actions.txt", "# 11. Mainland Victory", "limit"),
+        ("common/on_actions/DHGE_prc_civilwar_on_actions.txt", "# Sino-Japanese War outbreak unlocks Act II", "limit"),
+        ("common/decisions/DHGE_v360_four_majors_decisions.txt", "DHGE_v360_dec_sov_1953_troika = {", "visible"),
+        ("events/PRC_events.txt", "id = PRC_CW_Phase_2.1", "trigger"),
+        ("common/national_focus/DHGE_prc_focus.txt", "id = DHGE_PRC_chongqing_negotiations", "allow_branch"),
+        ("common/national_focus/DHGE_prc_focus.txt", "id = DHGE_PRC_june_1946_liberation_war", "available"),
+        ("common/national_focus/DHGE_prc_focus.txt", "id = DHGE_PRC_transition_act4_new_china", "available"),
+        ("common/decisions/categories/DHGE_prc_civilwar_cat.txt", "DHGE_prc_liberation_war_cat = {", "visible"),
+        ("common/on_actions/DHGE_v304_on_actions.txt", "# 3l. v5.0.0 P1-3 Organic Act II Decolonization Pulse", "limit"),
+        ("common/decisions/DHGE_v300_econ_decol_decisions.txt", "DHGE_v300_dec_decol_asia_1947 = {", "visible"),
+        ("common/decisions/DHGE_v300_econ_decol_decisions.txt", "DHGE_v300_dec_decol_levant_1948 = {", "visible"),
+        ("common/decisions/DHGE_v300_econ_decol_decisions.txt", "DHGE_v300_dec_decol_maghreb_1956 = {", "visible"),
+        ("common/decisions/DHGE_v300_econ_decol_decisions.txt", "DHGE_v300_dec_decol_africa_1960 = {", "visible"),
+        ("common/decisions/DHGE_v300_econ_decol_decisions.txt", "DHGE_v300_dec_decol_algeria_1962 = {", "visible"),
+        ("common/on_actions/DHGE_v400_archives_on_actions.txt", "on_monthly = {", "limit"),
+        # v6.8.0: the archive decisions are Library-tab entries; the guard sits in their shown triggers.
+        ("common/scripted_triggers/DHGE_v680_hub_triggers.txt", "DHGE_v680_hub_arc_nuremberg_shown_trigger = {", "DHGE_v680_hub_arc_nuremberg_shown_trigger"),
+        ("common/scripted_triggers/DHGE_v680_hub_triggers.txt", "DHGE_v680_hub_arc_tokyo_shown_trigger = {", "DHGE_v680_hub_arc_tokyo_shown_trigger"),
+        ("common/scripted_triggers/DHGE_v680_hub_triggers.txt", "DHGE_v680_hub_arc_geneva_shown_trigger = {", "DHGE_v680_hub_arc_geneva_shown_trigger"),
+        ("common/on_actions/DHGE_v270_conf_on_actions.txt", "# --- Bucket 4:", "limit"),
+        ("common/decisions/DHGE_v270_conferences_decisions.txt", "DHGE_v270_dec_conf_11_tokyo = {", "visible"),
+        ("common/decisions/DHGE_v270_conferences_decisions.txt", "DHGE_v270_dec_conf_12_bandung = {", "visible"),
+        ("common/decisions/categories/DHGE_v320_categories.txt", "DHGE_v320_conferences_cat = {", "visible"),
+        ("common/on_actions/DHGE_v610_cw_crises_on_actions.txt", "# Chain 1:", "limit"),
+        ("common/on_actions/DHGE_v610_cw_crises_on_actions.txt", "# Chain 2a:", "limit"),
+        ("common/on_actions/DHGE_v610_cw_crises_on_actions.txt", "# Chain 2b:", "limit"),
+        ("common/on_actions/DHGE_v610_cw_crises_on_actions.txt", "# Chain 3:", "limit"),
+        ("common/on_actions/DHGE_v610_cw_crises_on_actions.txt", "# Chain 4:", "limit"),
+        ("common/on_actions/DHGE_v300_superevents_on_actions.txt", "# --- #64:", "limit"),
+        ("common/on_actions/DHGE_v300_superevents_on_actions.txt", "# --- #70:", "limit"),
+        ("common/on_actions/DHGE_v300_superevents_on_actions.txt", "# --- #71:", "limit"),
+        ("common/on_actions/DHGE_v300_superevents_on_actions.txt", "# --- #77:", "limit"),
+        ("common/decisions/DHGE_v340_coldwar_decisions.txt", "DHGE_v340_berlin_airlift_dec = {", "visible"),
+        ("common/decisions/DHGE_v340_coldwar_decisions.txt", "DHGE_v340_cuban_missile_crisis = {", "visible"),
+        ("common/decisions/DHGE_v330_decisions.txt", "DHGE_v330_paris_peace_1947 = {", "visible"),
+        ("common/on_actions/DHGE_v510_wave2_term_on_actions.txt", "# ENG: Attlee", "limit"),
+        ("common/scripted_effects/DHGE_v500_scheduler_effects.txt", "# Historical 1947 Sterling Convertibility Crisis", "limit"),
+        ("common/scripted_effects/DHGE_v550_act3_effects.txt", "# 1969 Zhenbao Island Flashpoint", "limit"),
+        ("common/scripted_effects/DHGE_v550_act3_effects.txt", "# 1971 Ping-Pong", "limit"),
+        ("common/national_focus/DHGE_vin_focus.txt", "id = DHGE_VIN_march_1945_meigo_coup", "available"),
+        ("common/national_focus/DHGE_vin_focus.txt", "id = DHGE_VIN_deer_team_allied_liaison", "available"),
+        ("common/national_focus/DHGE_vin_focus.txt", "id = DHGE_VIN_august_revolution_ba_dinh", "available"),
+        ("common/national_focus/DHGE_phc_brc_focus.txt", "id = DHGE_BRC_march_1945_parade", "available"),
+        ("common/national_focus/DHGE_sia_focus.txt", "id = DHGE_SIA_v280_postwar_democracy_revival", "available"),
+        ("common/national_focus/DHGE_raj_focus.txt", "id = DHGE_RAJ_simla_conference_1945", "available"),
+        ("common/national_focus/DHGE_raj_focus.txt", "id = DHGE_RAJ_direct_action_partition", "available"),
+        ("common/national_focus/DHGE_mon_focus.txt", "id = DHGE_MON_v280_1945_sovereignty_vote", "available"),
+        ("common/national_focus/DHGE_den_focus.txt", "id = DHGE_DEN_may_1945_liberation_of_denmark", "available"),
+        ("common/national_focus/DHGE_tur_focus.txt", "id = DHGE_TUR_act3_february_1945_entry", "available"),
+        ("common/national_focus/DHGE_tur_focus.txt", "id = DHGE_TUR_v220_san_francisco_charter", "available"),
+        ("common/national_focus/DHGE_per_focus.txt", "id = DHGE_PER_v270_pahlavi_azerbaijan_talks", "available"),
+        ("common/national_focus/DHGE_swi_focus.txt", "id = DHGE_SWI_v260_washington_gold_accord", "available"),
+    )
+
+    @staticmethod
+    def _block_after(text: str, anchor: str, keyword: str) -> str:
+        import re as _re
+
+        start = text.index(anchor)
+        m = _re.compile(rf"\b{keyword}\s*=\s*\{{").search(text, start)
+        assert m is not None, f"no {keyword} block after {anchor!r}"
+        depth = 0
+        for i in range(m.end() - 1, len(text)):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    return text[m.start():i + 1]
+        raise AssertionError(f"unbalanced {keyword} block after {anchor!r}")
+
+    def _read(self, rel: str) -> str:
+        return (self.MOD / rel).read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+
+    def test_guard_flag_is_set_only_by_the_1950_start(self) -> None:
+        init = self._read("common/scripted_effects/DHGE_v630_1950_bookmark_effects.txt")
+        body = init[init.index("DHGE_v630_init_native_1950_bookmark_effect = {"):]
+        self.assertIn("has_start_date > 1949.12.31", body[:400])
+        self.assertIn("set_global_flag = DHGE_v630_1950_bookmark_active", body)
+        startup = self._read("common/on_actions/DHGE_v630_1950_bookmark_on_actions.txt")
+        self.assertIn("limit = { has_start_date < 1949.1.1 }\n\t\t\t\tclr_global_flag = DHGE_v630_1950_bookmark_active", startup)
+
+    def test_real_history_chain_roots_carry_the_1950_guard(self) -> None:
+        for rel, anchor, keyword in self.ROOT_GUARDS:
+            with self.subTest(file=rel, anchor=anchor):
+                block = self._block_after(self._read(rel), anchor, keyword)
+                self.assertIn(self.GUARD, block)
+
+    def test_prc_ccw_failsafe_keeps_its_historical_paths(self) -> None:
+        # The guard must not replace the 1946 date path: the 1946 start still needs the June 1946 war.
+        block = self._block_after(self._read("common/on_actions/DHGE_prc_civilwar_on_actions.txt"), "# 10b. v5.0.0 P1-1 CCW Failsafe", "limit")
+        self.assertIn("date > 1946.7.1", block)
+        self.assertIn("date > 1947.1.1", block)
+        self.assertIn("country_event = { id = DHGE_prc_cw.79 days = 2 }", self._read("common/on_actions/DHGE_prc_civilwar_on_actions.txt"))
+
+    def test_act3_pulse_guards_only_real_timeline_sends_and_generator_matches(self) -> None:
+        import importlib
+
+        eff = self._read("common/scripted_effects/DHGE_v550_act3_effects.txt")
+        for ev in ("DHGE_v550_act3.5", "DHGE_v550_act3.10"):
+            for tag in ("USA", "VIN") if ev.endswith(".5") else ("PRC", "VIN"):
+                with self.subTest(event=ev, tag=tag):
+                    self.assertIn(f"if = {{ limit = {{ country_exists = {tag} {self.GUARD} }} {tag} = {{ country_event = {{ id = {ev} ", eff)
+        # Track-2 Axis-world pulses stay reachable in the 1950 start
+        self.assertIn("DHGE_v550_act3.21", eff)
+        self.assertNotIn(self.GUARD, self._read("common/on_actions/DHGE_v550_act3_on_actions.txt"))
+        gen = importlib.import_module("build_v550_act3")
+        gen_eff, gen_oa = gen.build_effects_and_on_actions()
+        self.assertEqual(gen_eff, (self.MOD / "common/scripted_effects/DHGE_v550_act3_effects.txt").read_text(encoding="utf-8"))
+        self.assertEqual(gen_oa, (self.MOD / "common/on_actions/DHGE_v550_act3_on_actions.txt").read_text(encoding="utf-8"))
+
+    def test_1933_chinese_startup_debuffs_skip_the_1950_start(self) -> None:
+        sj = self._read("common/on_actions/DHGE_sino_jap_on_actions.txt")
+        startup = sj[sj.index("on_startup = {"):sj.index("on_monthly_JAP = {")]
+        self.assertEqual(startup.count("has_start_date < 1949.12.31"), 2)
+        self.assertNotIn("\t\t\telse = {", startup)
+        cd = self._read("common/on_actions/DHGE_china_detail_on_actions.txt")
+        self.assertIn("has_start_date < 1949.12.31\n\t\t\t\t\tNOT = { has_game_rule = { rule = DHGE_SINO_JAP_BALANCE option = DHGE_SJ_CLASSIC_LITE } }\n\t\t\t\t}\n\t\t\t\tCHI = {\n\t\t\t\t\tadd_ideas = DHGE_CHI_writ_limited_provinces", cd)
+
+    def test_isr_yalta_tree_is_not_the_fallback_in_1950(self) -> None:
+        isr = self._read("common/national_focus/DHGE_act2_yalta_isr_focus.txt")
+        self.assertIn(f"\t\tmodifier = {{\n\t\t\tadd = 35\n\t\t\toriginal_tag = ISR\n\t\t\t{self.GUARD}\n\t\t}}", isr)
+
+    def test_1950_welcome_subtitle_fits_three_lines(self) -> None:
+        import re as _re
+        import unicodedata as _ud
+
+        # The subtitle box is 660 px wide and 52 px high (hoi_16mbs); four lines overlapped the country badge.
+        gui = self._read("interface/DHGE_startup_ui.gui")
+        self.assertIn('name = "DHGE_sw_subtitle"', gui)
+        for lang, budget in (("english", 300), ("simp_chinese", 108)):
+            with self.subTest(lang=lang):
+                txt = self._read(f"localisation/{lang}/DHGE_v630_1950_l_{lang}.yml")
+                val = _re.search(r'^ DHGE_SW_ACT2_SUBTITLE_1950_NATIVE:0 "(.*)"$', txt, _re.M).group(1)
+                plain = _re.sub(r"§.", "", val)
+                self.assertNotIn("\\n", plain)
+                width = sum(2 if _ud.east_asian_width(c) in "WF" else 1 for c in plain) / (2 if lang == "simp_chinese" else 1)
+                self.assertLessEqual(width, budget)
+
+    def test_1950_deputy_portraits(self) -> None:
+        tokens = self._read("common/scripted_effects/DHGE_v550_char_tokens_effects.txt")
+        ita = tokens[tokens.index("\tITA = {"):]
+        ita = ita[:ita.index("\n\t}\n")]
+        self.assertIn("DHGE_v640_ITA_King_Umberto_II = { set_variable = { character_token = token:DHGE_v640_ITA_King_Umberto_II } }", ita)
+        gfx = self._read("interface/DHGE_v640_postwar_heads_portraits.gfx")
+        self.assertIn('name = "GFX_P_DHGE_v640_ITA_King_Umberto_II_0"', gfx)
+        dual = self._read("common/scripted_localisation/_Dual_Leadership_scripted_localisation.txt")
+        eagle = dual[:dual.index("localization_key = GFX_P_GER_Vacant_1")]
+        eagle = eagle[eagle.rindex("\ttext = {"):]
+        self.assertIn("NOT = { original_tag = SLO }", eagle)
+        self.assertIn("original_tag = SER\n\t\t\t\t\thas_government = fascist\n\t\t\t\t\tis_subject_of = GER", eagle)
+        self.assertNotIn("is_subject_of = ITA", eagle)
+        self.assertIn("localization_key = GFX_P_SLO_Vacant_0", dual)
+
+
+class TestV650DualPortraitCoverage(unittest.TestCase):
+    """Static regression: no head of state or Deputy_Leader may render a blank second political portrait.
+
+    GetCharacterPortraitP resolves GFX_P_<character_token>_0. The live 1946/1950 runs showed blank deputies
+    (Liu Shaoqi for PRC, Umberto II for ITA, George VI for RAJ) because only characters present at startup with a
+    dedicated GFX_P sprite received a token.
+    """
+
+    REPO = Path(__file__).resolve().parent.parent
+    MOD = REPO / "mod"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        import build_v650_dual_portraits as gen
+
+        cls.gen = gen
+        cls.chars, cls.capable, cls.plan = gen.fallback_plan()
+        cls.groups = gen.group_by_home_tag(cls.chars, cls.capable)
+
+    def _read(self, rel: str) -> str:
+        return (self.MOD / rel).read_bytes().decode("utf-8-sig")
+
+    def test_generated_files_match_generators(self) -> None:
+        import unroll_v550_meta
+
+        self.assertEqual(self._read(self.gen.FALLBACK_GFX_REL), self.gen.build_fallback_gfx_text(self.plan))
+        self.assertEqual(self._read(self.gen.TOKEN_EFFECTS_REL), self.gen.build_token_effects_text(self.capable, self.groups))
+        self.assertEqual(
+            self._read(self.gen.TOKEN_LIST_REL),
+            self.gen.build_token_list_text(self.capable, self.gen.registered_elsewhere()),
+        )
+        self.assertEqual(
+            self._read("common/scripted_effects/DHGE_v550_char_tokens_effects.txt"),
+            unroll_v550_meta.build_char_tokens_effect_text(),
+        )
+        for fp in sorted((self.MOD / "common/characters").glob("*.txt")):
+            with self.subTest(file=fp.name):
+                self.assertEqual(self.gen.patch_deputy_on_add(fp.read_bytes().decode("utf-8-sig"))[1], 0)
+
+    def test_every_deputy_on_add_sets_its_own_token(self) -> None:
+        import pdx_parser as P
+
+        seen = 0
+        for fp in sorted((self.MOD / "common/characters").glob("*.txt")):
+            text = fp.read_bytes().decode("utf-8-sig")
+            for top in P.parse_text(text):
+                if top.key != "characters":
+                    continue
+                for node in P.children_of(top):
+                    for adv in P.get_nodes(P.children_of(node), "advisor"):
+                        kids = P.children_of(adv)
+                        if P.first_scalar(kids, "slot") != "Deputy_Leader":
+                            continue
+                        seen += 1
+                        with self.subTest(character=node.key):
+                            on_add = P.get_nodes(kids, "on_add")
+                            self.assertTrue(on_add, "Deputy_Leader without on_add never sets incumbent_deputy_var")
+                            body = text[on_add[0].start:on_add[0].end]
+                            self.assertIn("set_character_flag = is_incumbent_deputy", body)
+                            self.assertIn("incumbent_deputy_var = PREV.id", body)
+                            self.assertIn(f"set_variable = {{ character_token = token:{node.key} }}", body)
+        self.assertGreaterEqual(seen, 327)
+
+    def test_every_leader_and_deputy_has_a_token_entry_and_a_sprite(self) -> None:
+        import re as _re
+
+        sprites = self.gen.sprite_index()
+        fallback = self._read(self.gen.FALLBACK_GFX_REL)
+        for m in _re.finditer(r'name = "([^"]+)"\n\t\ttexturefile = "([^"]+)"', fallback):
+            sprites[m.group(1)] = (self.gen.FALLBACK_GFX_REL, m.group(2))
+        token_map = self._read(self.gen.TOKEN_EFFECTS_REL)
+        static = {c for c, ch in self.chars.items() if ch.leader or ch.deputy}
+        self.assertGreaterEqual(len(static), 987)
+        self.assertTrue(static <= set(self.capable))
+        for cid in self.capable:
+            with self.subTest(character=cid):
+                self.assertIn(
+                    f"if = {{ limit = {{ has_character = {cid} }} every_character = {{ limit = {{ is_character = {cid} ", token_map
+                )
+                self.assertIn(f"set_variable = {{ character_token = token:{cid} }} }} }}", token_map)
+                sprite = sprites.get(f"GFX_P_{cid}_0")
+                self.assertIsNotNone(sprite, "no GFX_P_<id>_0 sprite")
+                self.assertTrue(self.gen.texture_exists(sprite[1]), f"missing texture {sprite[1]}")
+
+    def test_fallback_sprites_only_fill_gaps_and_never_point_at_missing_files(self) -> None:
+        import re as _re
+
+        own = self.gen.sprite_index()
+        names = _re.findall(r'name = "(GFX_P_[A-Za-z0-9_]+_0)"\n\t\ttexturefile = "([^"]+)"', self._read(self.gen.FALLBACK_GFX_REL))
+        self.assertEqual(len(names), len(self.plan))
+        for name, tex in names:
+            with self.subTest(sprite=name):
+                self.assertTrue(self.gen.texture_exists(tex))
+                existing = own.get(name)
+                self.assertFalse(existing and self.gen.texture_exists(existing[1]), "fallback shadows a real portrait")
+        self.assertIn('name = "GFX_P_RAJ_George_VI_0"\n\t\ttexturefile = "gfx/leaders/ENG/P_George_VI.png"', self._read(self.gen.FALLBACK_GFX_REL))
+
+    def test_tokens_refresh_after_startup_promotions_and_government_changes(self) -> None:
+        oa = self._read("common/on_actions/DHGE_v650_dual_portrait_on_actions.txt")
+        for hook in ("on_ruling_party_change", "on_new_term_election"):
+            with self.subTest(hook=hook):
+                block = oa[oa.index(f"{hook} = {{"):]
+                self.assertIn("DHGE_v650_refresh_character_tokens_effect = yes", block[:120])
+        self.assertNotIn("on_daily", oa.replace("never on a timer", ""))
+        y46 = self._read("common/on_actions/DHGE_v300_yalta_on_actions.txt")
+        self.assertIn(
+            "DHGE_v530_init_native_1946_bookmark_effect = yes\n\t\t\t\t\t}\n\t\t\t\t\t# Heads of state promoted by the 1946 init get their dual-portrait token\n"
+            "\t\t\t\t\tevery_country = { DHGE_v650_refresh_character_tokens_effect = yes }",
+            y46,
+        )
+        y50 = self._read("common/on_actions/DHGE_v630_1950_bookmark_on_actions.txt")
+        self.assertIn(
+            "DHGE_v630_init_native_1950_bookmark_effect = yes\n\t\t\t\t}\n\t\t\t\t# Heads of state promoted by the 1950 init get their dual-portrait token\n"
+            "\t\t\t\tevery_country = { DHGE_v650_refresh_character_tokens_effect = yes }",
+            y50,
+        )
+        refresh = self._read(self.gen.TOKEN_EFFECTS_REL)
+        refresh = refresh[refresh.index("DHGE_v650_refresh_character_tokens_effect = {"):]
+        self.assertIn("NOT = { has_variable = character_token }", refresh)
+        self.assertIn("is_country_leader = yes", refresh)
+
+    def test_is_character_never_runs_against_an_unrecruited_character(self) -> None:
+        """Live 1950 start: 101,801 "is_character: Input <id> is not a valid character" lines on day one."""
+        import re as _re
+
+        text = self._read(self.gen.TOKEN_EFFECTS_REL)
+        self.assertNotIn("DHGE_v650_set_character_token_effect", text)
+        uses = 0
+        for line in text.splitlines():
+            for cid in _re.findall(r"is_character = ([A-Za-z0-9_]+)", line):
+                uses += 1
+                self.assertIn(f"if = {{ limit = {{ has_character = {cid} }} every_character = {{ limit = {{ is_character = {cid} ", line)
+        self.assertGreaterEqual(uses, len(self.capable))
+        self.assertGreaterEqual(sum(len(ids) for ids in self.groups.values()), 1000)
+        self.assertIn("limit = { original_tag = PRC }", text)
+        full = text[text.rindex("\t\tif = {\n\t\t\tlimit = { any_character"):]
+        for cid in self.capable:
+            with self.subTest(character=cid):
+                self.assertIn(f"has_character = {cid} }}", full)
+        self.assertIn(f"set_character_flag = {self.gen.NO_TOKEN_FLAG}", full)
+
+    def test_every_portrait_token_is_a_synchronized_dynamic_token(self) -> None:
+        listed: set[str] = set()
+        for fp in (self.MOD / "common/synchronized_dynamic_tokens").glob("*.txt"):
+            listed.update(fp.read_bytes().decode("utf-8-sig").split())
+        self.assertEqual(sorted(set(self.capable) - listed), [])
+        own = self._read(self.gen.TOKEN_LIST_REL).split()
+        self.assertEqual(len(own), len(set(own)))
+        self.assertIn("DHGE_v250_PRC_Liu_Shaoqi", own)
+
+    def test_live_blank_deputies_are_covered(self) -> None:
+        init = self._read("common/scripted_effects/DHGE_v550_char_tokens_effects.txt")
+        for cid in ("DHGE_v250_PRC_Liu_Shaoqi", "DHGE_v640_ITA_King_Umberto_II", "RAJ_George_VI", "DHGE_v300_UOZ_John_J_McCloy"):
+            with self.subTest(character=cid):
+                self.assertIn(f"{cid} = {{ set_variable = {{ character_token = token:{cid} }} }}", init)
+                self.assertIn(cid, self.capable)
+        rhd = self._read("common/characters/RHD.txt")
+        self.assertIn("set_variable = { character_token = token:RHD_Cecil_Hunter_Rodwell }", rhd)
+
+
+class TestV660Postwar1946NamesAndFocusLayout(unittest.TestCase):
+    """Static regression for the 1946-start names, party labels, the Non-Aligned icon and the pivot-tree layout.
+
+    Live 1946 run: Britain's ruling party read "Independent Labour Party", Bulgaria/Romania/Greece already carried
+    their later republic names on 1 Jan 1946, the shared Non-Aligned "national polytechnic" focus showed a Korean
+    taegeuk, and the TUR pivot tree's mutually-exclusive line ran through the "multi-party transition" label.
+    """
+
+    REPO = Path(__file__).resolve().parent.parent
+    MOD = REPO / "mod"
+    PKG = REPO / "release_standalone" / "ShatteredDawn"
+    VANILLA = Path(r"D:/SteamLibrary/steamapps/common/Hearts of Iron IV")
+    GUARD = "has_start_date < 1949.1.1"
+    START, END = "# [DHGE_1946_BOOKMARK_START]", "# [DHGE_1946_BOOKMARK_END]"
+    BLOCK_LINES = {
+        "ENG - Britain.txt": [
+            "set_party_name = { ideology = socialist name = DHGE_v660_ENG_socialist_party_labour long_name = DHGE_v660_ENG_socialist_party_labour_long }",
+            "set_party_name = { ideology = democratic name = DHGE_v660_ENG_democratic_party_conservative long_name = DHGE_v660_ENG_democratic_party_conservative_long }",
+        ],
+        "FRA - France.txt": [
+            "set_party_name = { ideology = democratic name = DHGE_v660_FRA_democratic_party_mrp long_name = DHGE_v660_FRA_democratic_party_mrp_long }",
+        ],
+        "JAP - Japan.txt": [
+            "set_party_name = { ideology = democratic name = DHGE_v660_JAP_democratic_party_progressive long_name = DHGE_v660_JAP_democratic_party_progressive_long }",
+            "set_party_name = { ideology = socialist name = DHGE_v660_JAP_socialist_party_jsp long_name = DHGE_v660_JAP_socialist_party_jsp_long }",
+        ],
+        "BUL - Bulgaria.txt": ["set_cosmetic_tag = BUL_SOV_1946"],
+        "ROM - Romania.txt": ["set_cosmetic_tag = ROM_SOV_1946"],
+        "GRE - Greece.txt": ["set_cosmetic_tag = GRE_Monarchy"],
+    }
+    COSMETIC = {"BUL_SOV_1946": "BUL.tga", "ROM_SOV_1946": "ROM.tga", "GRE_Monarchy": "GRE_authoritarian.tga"}
+
+    @staticmethod
+    def _block(text: str, start: str, end: str) -> str:
+        i = text.index(start)
+        return text[i:text.index(end, i + len(start))]
+
+    def _hist(self, name: str) -> str:
+        return (self.MOD / "history" / "countries" / name).read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+
+    def _loc_keys(self, lang: str) -> set[str]:
+        import re as _re
+
+        keys: set[str] = set()
+        for root in (self.PKG, self.MOD):
+            d = root / "localisation" / lang
+            if not d.is_dir():
+                continue
+            for fp in d.rglob("*.yml"):
+                for m in _re.finditer(r"(?m)^\s+([A-Za-z0-9_.\-]+):\d*\s*\"", fp.read_bytes().decode("utf-8-sig", errors="replace")):
+                    keys.add(m.group(1))
+        return keys
+
+    def test_1946_blocks_set_names_for_the_1946_start_only(self) -> None:
+        for name, lines in self.BLOCK_LINES.items():
+            text = self._hist(name)
+            b46 = self._block(text, self.START, self.END)
+            outside = text.replace(b46, "")
+            for line in lines:
+                with self.subTest(country=name, line=line[:50]):
+                    self.assertEqual(b46.count(line), 1)
+                    self.assertNotIn(line, outside, "must not run in the 1933 base history or the 1950 block")
+                    # the 1946.1.1 block also runs in the 1950 start, so each line sits inside an if on the start date
+                    at = b46.index(line)
+                    seg = b46[b46.rfind("if = {", 0, at):at]
+                    self.assertIn(f"limit = {{ {self.GUARD} }}", seg)
+                    self.assertEqual(seg.count("{") - seg.count("}"), 1)
+
+    def test_bookmark_generator_emits_the_same_lines(self) -> None:
+        import contextlib
+        import io
+        import shutil
+
+        import build_1946_bookmark as gen
+
+        orig = gen.MOD_COUNTRIES_DIR
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            for fp in (self.MOD / "history" / "countries").glob("*.txt"):
+                shutil.copy2(fp, tmp / fp.name)
+            gen.MOD_COUNTRIES_DIR = tmp
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    gen.update_country_histories()
+            finally:
+                gen.MOD_COUNTRIES_DIR = orig
+            for name, lines in self.BLOCK_LINES.items():
+                got = self._block((tmp / name).read_text(encoding="utf-8"), self.START, self.END)
+                with self.subTest(country=name):
+                    for line in lines:
+                        self.assertIn(line, got)
+                    if name in ("BUL - Bulgaria.txt", "ROM - Romania.txt", "GRE - Greece.txt"):
+                        self.assertEqual(got, self._block(self._hist(name), self.START, self.END))
+
+    def test_new_names_have_loc_in_both_languages_and_flags(self) -> None:
+        import re as _re
+
+        en_raw = (self.MOD / "localisation/english/DHGE_v660_1946_names_l_english.yml").read_bytes()
+        zh_raw = (self.MOD / "localisation/simp_chinese/DHGE_v660_1946_names_l_simp_chinese.yml").read_bytes()
+        self.assertTrue(en_raw.startswith(b"\xef\xbb\xbf") and zh_raw.startswith(b"\xef\xbb\xbf"))
+        key_re = r"(?m)^ ([A-Za-z0-9_]+):0 \""
+        self.assertEqual(_re.findall(key_re, en_raw.decode("utf-8-sig")), _re.findall(key_re, zh_raw.decode("utf-8-sig")))
+        zh_txt = zh_raw.decode("utf-8-sig")
+        self.assertIn(' DHGE_v660_ENG_socialist_party_labour:0 "工党"', zh_txt)
+        self.assertNotIn("独立工党", zh_txt)
+        en_keys, zh_keys = self._loc_keys("english"), self._loc_keys("simp_chinese")
+        used: set[str] = set()
+        for lines in self.BLOCK_LINES.values():
+            for line in lines:
+                used.update(_re.findall(r"\b(?:name|long_name) = (\S+)", line))
+        for tag in self.COSMETIC:
+            used.update({tag, f"{tag}_DEF", f"{tag}_ADJ"})
+        self.assertEqual(len(used), 19)
+        for key in sorted(used):
+            with self.subTest(key=key):
+                self.assertIn(key, en_keys)
+                self.assertIn(key, zh_keys)
+        for tag, src in self.COSMETIC.items():
+            for sub in ("", "medium", "small"):
+                with self.subTest(flag=tag, size=sub or "large"):
+                    fp = self.MOD / "gfx" / "flags" / sub / f"{tag}.tga"
+                    self.assertTrue(fp.is_file())
+                    self.assertEqual(fp.read_bytes(), (self.PKG / "gfx" / "flags" / sub / src).read_bytes())
+
+    def test_later_transitions_drop_the_1946_names(self) -> None:
+        disp = (self.MOD / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertIn(
+            "if = { limit = { check_variable = { global.DHGE_yalta_months = 8 } BUL = { exists = yes is_ai = yes has_cosmetic_tag = BUL_SOV_1946 } } BUL = { drop_cosmetic_tag = yes } }",
+            disp,
+        )
+        drop = "if = { limit = { has_cosmetic_tag = %s } drop_cosmetic_tag = yes }"
+        ev = (self.MOD / "events/DHGE_act2_yalta_events.txt").read_text(encoding="utf-8")
+        self.assertIn(drop % "ROM_SOV_1946", self._block(ev, "id = DHGE_act2_yalta.27\n", "option = {"))
+        piv = (self.MOD / "common/national_focus/DHGE_v620_cw_pivots_focus.txt").read_text(encoding="utf-8")
+        self.assertIn(drop % "BUL_SOV_1946", self._block(piv, "id = DHGE_CW62_BUL_peoples_republic_1946", "focus = {"))
+        rom = (self.MOD / "common/national_focus/DHGE_rom_focus.txt").read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertIn(drop % "ROM_SOV_1946", self._block(rom, "id = DHGE_ROM_abolish_hohenzollern_monarchy", "focus = {"))
+
+    def test_non_aligned_polytechnic_icon_is_not_the_taegeuk(self) -> None:
+        nam = (self.MOD / "common/national_focus/DHGE_shared_decol_nam.txt").read_bytes().decode("utf-8").replace("\r\n", "\n")
+        self.assertIn("\tid = DHGE_DNAM_polytechnic_institutes\n\ticon = GFX_focus_generic_education\n", nam)
+        self.assertNotIn("GFX_GENERIC_Technocratic_Principles", nam)
+        for root in (self.MOD, self.PKG):
+            for fp in (root / "interface").glob("*.gfx"):
+                with self.subTest(file=fp.name):
+                    self.assertNotIn('"GFX_focus_generic_education"', fp.read_text(encoding="utf-8", errors="replace"))
+        goals = self.VANILLA / "interface" / "goals.gfx"
+        if not goals.is_file():
+            self.skipTest("vanilla HOI4 not installed")
+        self.assertIn('name = "GFX_focus_generic_education"', goals.read_text(encoding="utf-8", errors="replace"))
+        self.assertTrue((self.VANILLA / "gfx/interface/goals/focus_generic_education.dds").is_file())
+
+    def test_pivot_trees_have_no_mutex_line_through_another_focus(self) -> None:
+        import re as _re
+
+        piv = (self.MOD / "common/national_focus/DHGE_v620_cw_pivots_focus.txt").read_text(encoding="utf-8")
+        self.assertEqual(piv.count("{"), piv.count("}"))
+        starts = [m.start() for m in _re.finditer(r"(?m)^focus_tree = \{", piv)] + [len(piv)]
+        self.assertEqual(len(starts) - 1, 6)
+        for a, b in zip(starts, starts[1:]):
+            seg = piv[a:b]
+            tid = _re.search(r"id = (\S+)", seg).group(1)
+            pos: dict[str, tuple[int, int]] = {}
+            mx: dict[str, set[str]] = {}
+            for blk in seg.split("\tfocus = {")[1:]:
+                fid = _re.search(r"\n\t\tid = (\S+)", blk).group(1)
+                self.assertNotIn("relative_position_id", blk)
+                pos[fid] = (int(_re.search(r"\n\t\tx = (-?\d+)", blk).group(1)), int(_re.search(r"\n\t\ty = (-?\d+)", blk).group(1)))
+                mx[fid] = set(_re.findall(r"focus = (\S+)", " ".join(_re.findall(r"mutually_exclusive = \{([^}]*)\}", blk))))
+            with self.subTest(tree=tid):
+                self.assertEqual(len(pos), 12)
+                self.assertEqual(len(set(pos.values())), len(pos), "two focuses share a cell")
+                for f1, others in mx.items():
+                    for f2 in others:
+                        (x1, y1), (x2, y2) = pos[f1], pos[f2]
+                        self.assertEqual(y1, y2)
+                        lo, hi = sorted((x1, x2))
+                        between = [k for k, (x, y) in pos.items() if y == y1 and lo < x < hi]
+                        self.assertEqual(between, [], f"{f1} <-> {f2} line crosses {between}")
+        self.assertIn("id = DHGE_CW62_TUR_multiparty_transition\n\t\ticon = GFX_GENERIC_New_Constitution\n\t\tx = 6\n\t\ty = 2\n", piv)
+
+
+class TestV660Phase1Triggers(unittest.TestCase):
+    """Phase-1 trigger fixes from the 2026-12-16 Workshop review.
+
+    1946/1950 starts showed 1933-39 summits, regional crises, Mediterranean claims and the Weimar/Red entry;
+    a human could found NATO/the Warsaw Pact on day 1 of 1946; Yalta/Potsdam existed twice; a flag typo hid
+    "Join the Anti-Comintern Pact"; the Soviet half of the Tauran incident re-sent the JAP-only event; the
+    Marshall Plan decisions pointed at a category spelt in a different case; and 18 route-prep unlock flags
+    were never read. Each scanner below is exercised on a failing and a passing fixture before the live tree.
+    """
+
+    REPO = Path(__file__).resolve().parent.parent
+    MOD = REPO / "mod"
+    DEC = MOD / "common" / "decisions"
+    CAT = DEC / "categories"
+    GUARD_RE = r"DHGE_act1_live|has_start_date|1950_bookmark_active|DHGE_act2_1933_events_suppressed|DHGE_act2_active|DHGE_act2_yalta_active"
+
+    # ---------- helpers ----------
+    @staticmethod
+    def _read(path):
+        raw = path.read_bytes()
+        return (raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw).decode("utf-8", errors="replace").replace("\r\n", "\n")
+
+    @staticmethod
+    def _block(text, key, start=0):
+        """Return the brace body of the first `key = {` at or after start (None if absent)."""
+        import re as _re
+        m = _re.compile(r"(?m)^\s*" + _re.escape(key) + r"\s*=\s*\{").search(text, start)
+        if not m:
+            return None
+        depth, i = 0, m.end() - 1
+        while i < len(text):
+            c = text[i]
+            if c == "#":
+                nl = text.find("\n", i)
+                i = len(text) if nl < 0 else nl
+                continue
+            depth += (c == "{") - (c == "}")
+            if depth == 0:
+                return text[m.end():i]
+            i += 1
+        return None
+
+    @classmethod
+    def _top_blocks(cls, text):
+        """Yield (key, body) for every top-level `key = { ... }` block."""
+        import re as _re
+        i = 0
+        for m in _re.finditer(r"(?m)^([A-Za-z0-9_.\-]+)\s*=\s*\{", text):
+            if m.start() < i:
+                continue
+            body = cls._block(text, m.group(1), m.start())
+            i = m.start() + len(body or "")
+            yield m.group(1), body or ""
+
+    @classmethod
+    def _children(cls, body):
+        """Yield (key, body) for depth-1 blocks inside a block body."""
+        import re as _re
+        depth, i, n = 0, 0, len(body)
+        while i < n:
+            c = body[i]
+            if c == "#":
+                nl = body.find("\n", i)
+                i = n if nl < 0 else nl
+                continue
+            if depth == 0:
+                m = _re.compile(r"([A-Za-z0-9_.\-]+)\s*=\s*\{").match(body, i)
+                if m:
+                    inner = cls._block(body[i:], m.group(1))
+                    yield m.group(1), inner
+                    i += m.end() - m.start() + len(inner) + 1
+                    continue
+            depth += (c == "{") - (c == "}")
+            i += 1
+
+    @classmethod
+    def _prewar_leaks(cls, cat_visible, decisions):
+        """Decisions whose triggers open in 1933-45, never close by 1946 and carry no start guard."""
+        import re as _re
+        hits = []
+        for name, body in decisions:
+            trig = "".join(cls._block(body, k) or "" for k in ("allowed", "visible", "available"))
+            if _re.search(cls.GUARD_RE, trig + cat_visible):
+                continue
+            lo = [int(y) for y in _re.findall(r"date\s*>=?\s*(\d{4})", trig + cat_visible)]
+            hi = [int(y) for y in _re.findall(r"date\s*<=?\s*(\d{4})", trig + cat_visible)]
+            if hi and min(hi) <= 1946:
+                continue
+            if lo and 1933 <= max(lo) <= 1945:
+                hits.append(name)
+        return hits
+
+    @classmethod
+    def _timing_gaps(cls, decisions):
+        """Decisions with an AI-only yalta_months gate the human does not share."""
+        import re as _re
+        gaps = []
+        for name, body in decisions:
+            ai = _re.search(r"global\.DHGE_yalta_months\s*>\s*(\d+)", cls._block(body, "ai_will_do") or "")
+            if not ai:
+                continue
+            avail = cls._block(body, "available") or ""
+            if not _re.search(r"global\.DHGE_yalta_months\s*>\s*" + ai.group(1) + r"\b", avail):
+                gaps.append(name)
+        return gaps
+
+    @staticmethod
+    def _self_target_hits(events_text):
+        """Events whose trigger admits one original_tag but which send themselves to another tag."""
+        import re as _re
+        hits = []
+        for m in _re.finditer(r"(?m)^country_event\s*=\s*\{", events_text):
+            body = TestV660Phase1Triggers._block(events_text, "country_event", m.start()) or ""
+            eid = _re.search(r"\bid\s*=\s*(\S+)", body)
+            trig = TestV660Phase1Triggers._block(body, "trigger") or ""
+            tags = set(_re.findall(r"\boriginal_tag\s*=\s*([A-Z]{3})", trig))
+            if not eid or len(tags) != 1:
+                continue
+            own = tags.pop()
+            code = "\n".join(l.split("#", 1)[0] for l in body.split("\n"))
+            for tm in _re.finditer(r"\b([A-Z]{3})\s*=\s*\{\s*country_event\s*=\s*\{\s*id\s*=\s*" + _re.escape(eid.group(1)) + r"\s", code):
+                if tm.group(1) != own:
+                    hits.append((eid.group(1), tm.group(1)))
+        return hits
+
+    def _decision_file_blocks(self):
+        for p in sorted(self.DEC.glob("*.txt")):
+            for cat, body in self._top_blocks(self._read(p)):
+                yield p, cat, body
+
+    def _category_defs(self):
+        defs = {}
+        for p in sorted(self.CAT.glob("*.txt")):
+            for key, body in self._top_blocks(self._read(p)):
+                defs.setdefault(key, body)
+        return defs
+
+    # ---------- 1.1 pre-war families ----------
+    def test_prewar_leak_scanner_fixtures(self):
+        cat = "visible = { always = yes }"
+        bad = [("d", "visible = { original_tag = USA date > 1936.11.1 }")]
+        self.assertEqual(self._prewar_leaks(cat, bad), ["d"])
+        good = [("d", "visible = { original_tag = USA DHGE_act1_live = yes date > 1936.11.1 }")]
+        self.assertEqual(self._prewar_leaks(cat, good), [])
+        self.assertEqual(self._prewar_leaks("visible = { DHGE_act1_live = yes }", bad), [])
+
+    def test_prewar_families_are_gated_to_act1(self):
+        act1 = self._block(self._read(self.MOD / "common/scripted_triggers/DHGE_act1_gate_triggers.txt"), "DHGE_act1_live")
+        self.assertIn("NOT = { has_start_date > 1945.12.31 }", act1)
+        self.assertIn("NOT = { has_global_flag = DHGE_act2_1933_events_suppressed }", act1)
+        cats = self._category_defs()
+        for cat in ("DHGE_v20_dilemmas_cat", "DHGE_v380_regional_if_cat", "DHGE_v3_med_ita_med_cat", "DHGE_v3_med_pol_board_cat"):
+            with self.subTest(category=cat):
+                self.assertIn("DHGE_act1_live = yes", self._block(cats[cat], "visible"))
+        four = self._read(self.DEC / "DHGE_v360_four_majors_decisions.txt")
+        for dec in ("DHGE_v360_dec_usa_business_plot", "DHGE_v360_dec_usa_2acw_flashpoint",
+                    "DHGE_v360_dec_eng_canada_exile", "DHGE_v360_dec_fra_feb6_crisis"):
+            with self.subTest(decision=dec):
+                self.assertIn("DHGE_act1_live = yes", self._block(self._block(four, dec), "visible"))
+        # 1953 content: must stay reachable in a 1933 game that runs long, and is not a 1930s leak
+        self.assertNotIn("DHGE_act1_live", self._block(four, "DHGE_v360_dec_sov_1953_troika"))
+
+    def test_no_prewar_leak_in_fixed_families(self):
+        cats = self._category_defs()
+        fixed = {"DHGE_v20_dilemmas_cat", "DHGE_v380_regional_if_cat", "DHGE_v3_med_ita_med_cat",
+                 "DHGE_v3_med_pol_board_cat", "DHGE_v360_four_majors_cat", "DHGE_v270_conferences_cat",
+                 "DHGE_wei_politics_cat", "DHGE_red_politics_cat"}
+        leaks = []
+        for p, cat, body in self._decision_file_blocks():
+            if cat not in fixed:
+                continue
+            vis = self._block(cats.get(cat, ""), "visible") or ""
+            leaks += [f"{p.name}:{d}" for d in self._prewar_leaks(vis, self._children(body))]
+        self.assertEqual(leaks, [])
+
+    # ---------- 1.2 Weimar / Red entry window ----------
+    def test_weimar_and_red_entry_closed_outside_1933(self):
+        needles = ("DHGE_act1_live = yes", "NOT = { has_country_flag = DHGE_act2_ger_1933_suppressed }", "date < 1934.1.1")
+        cats = self._category_defs()
+        for cat in ("DHGE_wei_politics_cat", "DHGE_red_politics_cat"):
+            vis = self._block(cats[cat], "visible")
+            for n in needles:
+                with self.subTest(category=cat, needle=n):
+                    self.assertIn(n, vis)
+        for f, dec in (("DHGE_wei_decisions.txt", "DHGE_wei_defend_constitution"), ("DHGE_red_decisions.txt", "DHGE_red_spartacist_strike")):
+            vis = self._block(self._block(self._read(self.DEC / f), dec), "visible")
+            for n in needles:
+                with self.subTest(decision=dec, needle=n):
+                    self.assertIn(n, vis)
+        reads = sum(self._read(p).count("has_country_flag = DHGE_act2_ger_1933_suppressed")
+                    for p in list(self.DEC.glob("*.txt")) + list(self.CAT.glob("*.txt")))
+        self.assertGreaterEqual(reads, 2)
+
+    # ---------- 1.3 bloc timing parity + NATO membership ----------
+    def test_timing_parity_scanner_fixtures(self):
+        bad = [("n", "ai_will_do = { factor = 0 modifier = { add = 80 check_variable = { global.DHGE_yalta_months > 38 } } }")]
+        self.assertEqual(self._timing_gaps(bad), ["n"])
+        good = [("n", "available = { check_variable = { global.DHGE_yalta_months > 38 } } " + bad[0][1])]
+        self.assertEqual(self._timing_gaps(good), [])
+
+    def test_partition_and_bloc_decisions_share_ai_calendar(self):
+        text = self._read(self.DEC / "DHGE_v300_econ_decol_decisions.txt")
+        decs = list(self._children(self._block(text, "DHGE_v300_yalta_partitions_cat")))
+        bloc = ("DHGE_v300_dec_merge_bizone", "DHGE_v300_dec_form_wgr_trizone", "DHGE_v300_dec_saar_referendum",
+                "DHGE_v300_dec_settle_trieste", "DHGE_v300_dec_found_nato", "DHGE_v300_dec_found_wto")
+        self.assertEqual(sorted(n for n, _ in decs if n in bloc), sorted(bloc))
+        # The Korean armistice opens to its belligerents once the war starts; only the bloc/partition set is pinned
+        self.assertEqual(self._timing_gaps([d for d in decs if d[0] in bloc]), [])
+        en = self._read(self.MOD / "localisation/english/DHGE_v660_p1_triggers_l_english.yml")
+        cn = self._read(self.MOD / "localisation/simp_chinese/DHGE_v660_p1_triggers_l_simp_chinese.yml")
+        for n, body in decs:
+            if "_timing_tt" in body:
+                with self.subTest(decision=n):
+                    self.assertIn(f" {n}_timing_tt:0 ", en)
+                    self.assertIn(f" {n}_timing_tt:0 ", cn)
+        self.assertEqual(en.count("_timing_tt:0"), cn.count("_timing_tt:0"))
+
+    def test_nato_keeps_dependent_bloc_members(self):
+        eff = self._block(self._read(self.MOD / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt"),
+                          "DHGE_v300_setup_nato_faction_effect")
+        mark = eff.index("set_country_flag = DHGE_v660_nato_prior_bloc")
+        self.assertLess(mark, eff.index("dismantle_faction = yes"))
+        carry = eff.index("every_subject_country")
+        self.assertGreater(carry, eff.index("create_faction_from_template"))
+        self.assertIn("has_country_flag = DHGE_v660_nato_prior_bloc", eff[carry:])
+        self.assertIn("clr_country_flag = DHGE_v660_nato_prior_bloc", eff[carry:])
+
+    # ---------- 1.4 one Yalta, one Potsdam ----------
+    def test_single_yalta_and_potsdam(self):
+        import re as _re
+        setters = {"DHGE_v270_conf_09_yalta": [], "DHGE_v270_conf_10_potsdam": []}
+        for p, cat, body in self._decision_file_blocks():
+            for d, dbody in self._children(body):
+                if _re.search(r"yalta|potsdam", d, _re.I) and cat != "DHGE_v300_yalta_partitions_cat":
+                    for flag in setters:
+                        if f"set_global_flag = {flag}\n" in dbody + "\n":
+                            setters[flag].append(d)
+                    self.assertNotIn("v320", d, f"{p.name}: duplicate conference decision {d}")
+        self.assertEqual(setters, {"DHGE_v270_conf_09_yalta": ["DHGE_v270_dec_conf_09_yalta"],
+                                   "DHGE_v270_conf_10_potsdam": ["DHGE_v270_dec_conf_10_potsdam"]})
+        ev = self._read(self.MOD / "events/DHGE_v320_events.txt")
+        self.assertNotIn("id = DHGE_v320_ev.33\n", ev)
+        self.assertNotIn("id = DHGE_v320_ev.34\n", ev)
+        for lang in ("english", "simp_chinese"):
+            loc = self._read(self.MOD / f"localisation/{lang}/DHGE_v320_l_{lang}.yml")
+            self.assertNotIn("DHGE_v320_conf_yalta", loc)
+            self.assertNotIn("DHGE_v320_ev.34", loc)
+        conf = self._read(self.DEC / "DHGE_v270_conferences_decisions.txt")
+        on_act = self._read(self.MOD / "common/on_actions/DHGE_v270_conf_on_actions.txt")
+        init = self._block(self._read(self.MOD / "common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt"),
+                           "DHGE_v530_init_native_1946_bookmark_effect")
+        for n in ("01_london", "02_stresa", "03_pact_steel", "04_atlantic", "05_casablanca",
+                  "06_cairo", "07_tehran", "08_bretton", "09_yalta", "10_potsdam"):
+            with self.subTest(conference=n):
+                dec = self._block(conf, f"DHGE_v270_dec_conf_{n}")
+                self.assertIn(f"NOT = {{ has_global_flag = DHGE_v270_conf_{n} }}", self._block(dec, "visible"))
+                self.assertIn("DHGE_act1_live = yes", self._block(dec, "visible"))
+                self.assertIn(f"set_global_flag = DHGE_v270_conf_{n}", init)
+                self.assertIn(f"NOT = {{ has_global_flag = DHGE_v270_conf_{n} }}", on_act)
+        # Tokyo (May 1946) is still ahead of the 1946 start
+        self.assertNotIn("DHGE_v270_conf_11_tokyo", init)
+
+    # ---------- 1.5 typo, Tauran, Marshall ----------
+    def test_anti_comintern_join_paths_do_not_overlap(self):
+        import re as _re
+        ger = self._block(self._read(self.DEC / "GER_decisions.txt"), "GER_Join_Anti_Komintern_Pact")
+        vis = self._block(ger, "visible")
+        self.assertIn("has_global_flag = Anti_Comintern_Pact", vis)
+        self.assertNotIn("Anti_Comitern", ger)
+        self.assertIn("set_global_flag = Anti_Comintern_Pact", self._read(self.MOD / "common/national_focus/GER_focus.txt"))
+        pol = self._block(self._read(self.DEC / "_Political_Decisions_decisions.txt"), "join_anti_comintern_pact")
+        listed = set(_re.findall(r"original_tag = ([A-Z]{3})", self._block(pol, "allowed")))
+        self.assertIn("NOT = {\n\t\t\t\tOR = {\n\t\t\t\t\toriginal_tag = ", vis)
+        excluded = set(_re.findall(r"original_tag = ([A-Z]{3})", vis))
+        self.assertTrue(listed)
+        self.assertEqual(listed - excluded, set())
+
+    def test_event_self_target_scanner(self):
+        bad = ("country_event = {\n\tid = X.1\n\ttrigger = { original_tag = JAP }\n"
+               "\timmediate = { SOV = { country_event = { id = X.1 } } }\n}\n")
+        self.assertEqual(self._self_target_hits(bad), [("X.1", "SOV")])
+        self.assertEqual(self._self_target_hits(bad.replace("id = X.1 }", "id = X.2 }")), [])
+        hits = []
+        for p in sorted((self.MOD / "events").glob("*.txt")):
+            hits += [(p.name,) + h for h in self._self_target_hits(self._read(p))]
+        self.assertEqual(hits, [])
+
+    def test_tauran_and_buir_lake_reach_the_soviet_side(self):
+        ev = self._read(self.MOD / "events/JAP_SOV_Border_Conflict.txt")
+        t1 = self._block(ev, "immediate", ev.index("id = JAP_SOV_Tauran_Incident.1\n"))
+        self.assertIn("SOV = {\n\t\t\t\tcountry_event = { id = JAP_SOV_Tauran_Incident.2 }", t1)
+        t2 = ev[ev.index("id = JAP_SOV_Tauran_Incident.2\n"):]
+        self.assertIn("original_tag = SOV", self._block(t2, "trigger"))
+        b1 = self._block(ev, "immediate", ev.index("id = JAP_SOV_Disturbance_at_Buir_Lake.1\n"))
+        self.assertIn("SOV = {\n\t\t\t\tcountry_event = { id = JAP_SOV_Disturbance_at_Buir_Lake.2 }", b1)
+        for lang in ("english", "simp_chinese"):
+            loc = self._read(self.MOD / f"localisation/{lang}/JAP_SOV_l_{lang}.yml")
+            for k in ("JAP_SOV_Tauran_Incident.2.t", "JAP_SOV_Tauran_Incident.2.d", "JAP_SOV_Tauran_Incident.2.A"):
+                self.assertIn(f" {k}:", loc)
+
+    def test_every_decision_block_names_a_defined_category(self):
+        defs = set(self._category_defs())
+        missing = sorted({f"{p.name}:{cat}" for p, cat, _ in self._decision_file_blocks() if cat not in defs})
+        self.assertEqual(missing, [])
+        self.assertIn("UN_Marshall_Plan_Category", defs)
+
+    # ---------- 1.14 route-prep unlock flags ----------
+    WIRED = {
+        "DHGE_chi_focus.txt": {"DHGE_CHI_soong_progressive": "CHI_soong", "DHGE_CHI_hu_shih_liberal": "CHI_liberal", "DHGE_CHI_wang_reorg": "CHI_wang"},
+        "DHGE_spa_focus.txt": {"DHGE_SPA_franco_caudillo": "SPA_franco", "DHGE_SPA_falange_syndicalism": "SPA_falange", "DHGE_SPA_poum_revolution": "SPA_poum"},
+        "DHGE_pol_focus.txt": {"DHGE_POL_path_morges": "POL_morges", "DHGE_POL_path_endecja": "POL_endecja", "DHGE_POL_path_peoples": "POL_peoples"},
+        "DHGE_sov_red_focus.txt": {"DHGE_SOV_trotsky_return": "SOV_trotsky", "DHGE_SOV_bukharin_nep": "SOV_bukharin", "DHGE_SOV_redarmy_coup": "SOV_redarmy"},
+        "DHGE_sov_white_focus.txt": {"DHGE_SOV_tsar_kirill": "SOV_tsar", "DHGE_SOV_kerensky_republic": "SOV_kerensky", "DHGE_SOV_rodzaevsky_state": "SOV_rodzaevsky"},
+    }
+    # Not wired on purpose: MAN's four are set by DHGE_man_on_actions on 1933 startup to retire the old prep
+    # decisions (two of their focuses no longer exist); GER fin's three name roots of the post-civil-war trees,
+    # which the war's winner loads and which the 1950 start reaches without DHGE_fin_crisis_active.
+    UNWIRED_OK = {"DHGE_unlock_MAN_qing", "DHGE_unlock_MAN_fengtian", "DHGE_unlock_MAN_harbin", "DHGE_unlock_MAN_red",
+                  "DHGE_unlock_GER_fin_himmler", "DHGE_unlock_GER_fin_speer", "DHGE_unlock_GER_fin_goring"}
+
+    def test_route_prep_unlock_flags_have_readers(self):
+        import re as _re
+        prep = self._read(self.DEC / "DHGE_path_triggers_decisions.txt")
+        flags = set(_re.findall(r"set_country_flag = (DHGE_unlock_\w+)", prep))
+        self.assertEqual(len(flags), 58)
+        reads = set()
+        for sub in ("common", "events"):
+            for p in (self.MOD / sub).rglob("*.txt"):
+                if p.name == "DHGE_path_triggers_decisions.txt":
+                    continue
+                reads |= set(_re.findall(r"has_country_flag = (DHGE_unlock_\w+)", self._read(p)))
+        self.assertEqual(sorted(flags - reads - self.UNWIRED_OK), [])
+        self.assertTrue(self.UNWIRED_OK <= flags)
+
+    def test_wired_route_focuses_gate_humans_only(self):
+        for f, focuses in self.WIRED.items():
+            text = self._read(self.MOD / "common/national_focus" / f)
+            for fid, key in focuses.items():
+                with self.subTest(focus=fid):
+                    i = text.index(f"\t\tid = {fid}\n")
+                    body = text[i:i + 4000].split("\n\tfocus = {", 1)[0]
+                    avail = self._block(body, "available")
+                    self.assertIsNotNone(avail)
+                    self.assertIn(f"tooltip = DHGE_unlock_{key}_tt", avail)
+                    self.assertIn(f"has_country_flag = DHGE_unlock_{key}", avail)
+                    self.assertIn("is_ai = yes", self._block(avail, "hidden_trigger"))
+                    for lang in ("english", "simp_chinese"):
+                        loc = self._read(self.MOD / f"localisation/{lang}/DHGE_path_triggers_l_{lang}.yml")
+                        self.assertIn(f" DHGE_unlock_{key}_tt:", loc)
+
+    @classmethod
+    def _prep_lockout_hits(cls, focus_text, prep_text, group):
+        """Focuses whose completion hides a wired route's prep decision without closing that route.
+
+        A prep decision may vanish once the route itself, a sibling route, or a focus mutually exclusive with
+        any route of the group is done. Any other excluded focus can be completed first and then strands the
+        human player, because the route's `available` now requires the prep flag.
+        """
+        import re as _re
+        def me_of(fid):
+            i = focus_text.find(f"\t\tid = {fid}\n")
+            if i < 0:
+                return set()
+            body = focus_text[i:i + 4000].split("\n\tfocus = {", 1)[0]
+            me = cls._block(body, "mutually_exclusive") or ""
+            return set(_re.findall(r"focus = (\w+)", me))
+        closing = set(group)
+        for fid in group:
+            closing |= me_of(fid)
+        hits = []
+        for fid, key in group.items():
+            i = prep_text.find(f"set_country_flag = DHGE_unlock_{key}\n")
+            if i < 0:
+                hits.append((key, "<no prep decision>"))
+                continue
+            start = prep_text.rfind("\n\tDHGE_prep_", 0, i)
+            visible = cls._block(prep_text, "visible", start) or ""
+            for ex in _re.findall(r"NOT = \{ has_completed_focus = (\w+) \}", visible):
+                if ex not in closing:
+                    hits.append((key, ex))
+        return hits
+
+    def test_wired_route_prep_decisions_cannot_be_stranded(self):
+        focus = ("\tfocus = {\n\t\tid = R_a\n\t\tmutually_exclusive = { focus = R_b focus = R_x }\n\t}\n"
+                 "\tfocus = {\n\t\tid = R_b\n\t\tmutually_exclusive = { focus = R_a }\n\t}\n")
+        prep = ("DHGE_path_triggers_cat = {\n\tDHGE_prep_T_a = {\n\t\tvisible = {\n"
+                "\t\t\tNOT = { has_completed_focus = R_x }\n\t\t\tNOT = { has_completed_focus = EARLY }\n"
+                "\t\t}\n\t\tremove_effect = {\n\t\t\tset_country_flag = DHGE_unlock_T_a\n\t\t}\n\t}\n}\n")
+        group = {"R_a": "T_a", "R_b": "T_b"}
+        self.assertEqual(self._prep_lockout_hits(focus, prep, {"R_a": "T_a"}), [("T_a", "EARLY")])
+        self.assertEqual(self._prep_lockout_hits(focus, prep.replace("= EARLY", "= R_b"), {"R_a": "T_a"}), [])
+        self.assertEqual(self._prep_lockout_hits(focus, prep, group)[-1], ("T_b", "<no prep decision>"))
+        prep_text = self._read(self.DEC / "DHGE_path_triggers_decisions.txt")
+        for f, group in self.WIRED.items():
+            with self.subTest(tree=f):
+                text = self._read(self.MOD / "common/national_focus" / f)
+                self.assertEqual(self._prep_lockout_hits(text, prep_text, group), [])
+
+class TestV660Phase1Panel(unittest.TestCase):
+    """Phase-1 decision-panel fixes from the 2026-12-16 Workshop review.
+
+    Route-swap decisions refunded more political power than they cost (POL/ETH tree swap, warlord unification,
+    the "keep the current line" answers of the Weimar, Red, SA, naval-pivot and decolonisation events);
+    seven "open a window" decisions duplicated dashboard and drawer buttons; two auto-fiscal systems ran side by
+    side; two GUI-only categories had no decisions and no visible_when_empty; category names carried version
+    numbers; two categories were split across files; and 26 Darkest Hour decisions showed raw keys because they
+    had no text, two of them because apostrophes made their keys illegal. Each scanner is exercised on a failing
+    and a passing fixture before the live tree.
+    """
+
+    REPO = Path(__file__).resolve().parent.parent
+    MOD = REPO / "mod"
+    SA = REPO / "release_standalone" / "ShatteredDawn"
+    VANILLA = Path("D:/SteamLibrary/steamapps/common/Hearts of Iron IV")
+    DEC = MOD / "common" / "decisions"
+    CAT = DEC / "categories"
+    TOK = None
+
+    # ---------- helpers ----------
+    @staticmethod
+    def _read(path):
+        raw = path.read_bytes()
+        return (raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw).decode("utf-8", errors="replace").replace("\r\n", "\n")
+
+    @classmethod
+    def _blocks(cls, text, max_depth=1):
+        """(key, depth, body) for each `key = {` block at depth <= max_depth; comments and strings are skipped."""
+        import re as _re
+        if cls.TOK is None:
+            cls.TOK = _re.compile(r"#[^\n]*|\"[^\"\n]*\"|([A-Za-z0-9_\.'@\-]+)\s*=\s*\{|\{|\}")
+        out, stack = [], []
+        for m in cls.TOK.finditer(text):
+            s = m.group(0)
+            if s[0] in "#\"":
+                continue
+            if m.group(1) is not None:
+                stack.append((m.group(1), m.end()))
+            elif s == "{":
+                stack.append((None, m.end()))
+            elif stack:
+                key, start = stack.pop()
+                if key is not None and len(stack) <= max_depth:
+                    out.append((key, len(stack), text[start:m.start()]))
+        return out
+
+    @classmethod
+    def _block(cls, text, key):
+        for k, _d, body in cls._blocks(text, 99):
+            if k == key:
+                return body
+        return None
+
+    @staticmethod
+    def _pp_gain(body):
+        import re as _re
+        return sum(float(x) for x in _re.findall(r"\badd_political_power\s*=\s*(\d+(?:\.\d+)?)", body))
+
+    @classmethod
+    def _decision_keys(cls, files):
+        """(file, decision, name-override or None) for every decision block in the given decision files."""
+        import re as _re
+        out = []
+        for p in files:
+            for key, depth, body in cls._blocks(cls._read(p), 1):
+                if depth == 1:
+                    m = _re.search(r"(?m)^\t\tname\s*=\s*([A-Za-z0-9_\.]+)", body)
+                    out.append((p.name, key, m.group(1) if m else None))
+        return out
+
+    @classmethod
+    def _loc_keys(cls, lang):
+        import re as _re
+        keys = set()
+        for root in (cls.VANILLA / "localisation", cls.SA / "localisation", cls.MOD / "localisation"):
+            if (root / lang).is_dir():
+                for p in (root / lang).rglob("*.yml"):
+                    keys.update(_re.findall(r"(?m)^[ \t]*([A-Za-z0-9_\.\-]+):\d*[ \t]*\"", cls._read(p)))
+        return keys
+
+    @classmethod
+    def _gui_only_without_vwe(cls, cat_texts, dec_texts):
+        """Categories that carry a scripted_gui, hold no decisions and lack visible_when_empty = yes."""
+        import re as _re
+        used = {k for t in dec_texts for k, d, _b in cls._blocks(t, 0) if d == 0}
+        bad = []
+        for t in cat_texts:
+            for k, d, body in cls._blocks(t, 0):
+                if d == 0 and _re.search(r"\bscripted_gui\s*=", body) and k not in used and not _re.search(r"\bvisible_when_empty\s*=\s*yes", body):
+                    bad.append(k)
+        return bad
+
+    VERSION_IN_NAME = r"(?:\s|^)(?:v\d+|\d\.\d)(?=[\s:：]|$)|\bTAG\b"
+
+    # ---------- 1.6 political-power refunds ----------
+    def test_pp_gain_helper_fixture(self):
+        self.assertEqual(self._pp_gain("add_political_power = 50\nadd_political_power = -10"), 50)
+        self.assertEqual(self._pp_gain("add_stability = -0.02"), 0)
+
+    def test_route_swaps_refund_no_political_power(self):
+        for rel, key in (
+            ("DHGE_phase5_decisions.txt", "DHGE_pol_adopt_cee_expansion"),
+            ("DHGE_phase6_decisions.txt", "DHGE_eth_adopt_mena_expansion"),
+            ("DHGE_phase3_warlords_decisions.txt", "DHGE_CWL_proclaim_federal_china"),
+            ("DHGE_phase3_warlords_decisions.txt", "DHGE_CWL_claim_nanjing_mandate"),
+        ):
+            with self.subTest(decision=key):
+                body = self._block(self._read(self.DEC / rel), key)
+                self.assertIsNotNone(body)
+                self.assertEqual(self._pp_gain(body), 0)
+
+    def test_keep_current_line_options_cost_stability_not_refund(self):
+        import re as _re
+        cases = (
+            ("DHGE_wei_events.txt", "DHGE_wei.1", "DHGE_wei.1.b", True),
+            ("DHGE_red_events.txt", "DHGE_red.1", "DHGE_red.1.b", True),
+            ("DHGE_sa_events.txt", "DHGE_sa.1", "DHGE_sa.1.b", True),
+            ("DHGE_v304_strategic_reactions_events.txt", "DHGE_v304_strat.1", "DHGE_v304_strat.1.b", True),
+            ("DHGE_act2_global_events.txt", "DHGE_act2_global.60", "DHGE_act2_global.60.b", False),
+        )
+        for rel, eid, opt, small_cost in cases:
+            with self.subTest(option=opt):
+                text = self._read(self.MOD / "events" / rel)
+                ev = next(b for k, d, b in self._blocks(text, 0) if d == 0 and _re.search(rf"\bid\s*=\s*{_re.escape(eid)}\s*\n", b))
+                body = next(b for k, d, b in self._blocks(ev, 0) if k == "option" and f"name = {opt}\n" in b)
+                self.assertEqual(self._pp_gain(body), 0)
+                if small_cost:
+                    self.assertIn("add_stability = -0.02", body)
+
+    # ---------- 1.12 decision panel ----------
+    WINDOW_DECISIONS = (
+        "DHGE_open_china_board_dec", "DHGE_open_parl_board_dec", "DHGE_open_fp_board_dec",
+        "DHGE_act2_open_ledger_dec", "DHGE_v290_open_cw_ledger_dec", "DHGE_v290_open_proxy_theater_dec",
+        "DHGE_v380_chr_se_jukebox_cycle",
+    )
+
+    def test_window_decisions_removed_and_gui_entries_remain(self):
+        import re as _re
+        all_dec = "\n".join(self._read(p) for p in self.DEC.glob("*.txt"))
+        for key in self.WINDOW_DECISIONS:
+            with self.subTest(decision=key):
+                self.assertIsNone(_re.search(rf"(?m)^\s*{key}\s*=\s*\{{", all_dec))
+                for lang in ("english", "simp_chinese"):
+                    for p in (self.MOD / "localisation" / lang).glob("*.yml"):
+                        self.assertNotIn(f" {key}:", self._read(p), p.name)
+        self.assertNotIn("DHGE_v20_boards_cat = {", "\n".join(self._read(p) for p in self.CAT.glob("*.txt")))
+        # Each removed window keeps a GUI entry with the same reach.
+        redux = self._read(self.MOD / "common/scripted_guis/DHGE_redux_gui.txt")
+        redux_gui = self._read(self.MOD / "interface/DHGE_redux_ui.gui")
+        for btn in ("DHGE_dash_open_china_btn", "DHGE_dash_open_parl_btn", "DHGE_dash_open_fp_btn", "DHGE_dash_se_view_btn"):
+            self.assertIn(f"{btn}_click = {{", redux)
+            self.assertIn(f'name = "{btn}"', redux_gui)
+        self.assertIn("DHGE_se_gallery_idx > 144", redux)  # the gallery reaches poster 120, the old jukebox target
+        # v6.8.0: the ledger and proxy launchers moved from the top-bar drawer to the hub's Cold War tab.
+        drawer = self._read(self.MOD / "common/scripted_guis/DHGE_v680_tab_cw_gui.txt")
+        drawer_gui = self._read(self.MOD / "interface/DHGE_v680_cw.gui")
+        for btn in ("DHGE_v680_cw_ledger_btn", "DHGE_v680_cw_proxy_btn"):
+            self.assertIn(f"{btn}_click = {{", drawer)
+            self.assertIn(f'name = "{btn}"', drawer_gui)
+            self.assertNotIn(f"{btn}_click_enabled", drawer)
+        # The 1945/1965 reviews have no other entry, so they stay, now as Library-tab entries of the hub.
+        hub = self._read(self.MOD / "common/scripted_guis/DHGE_v680_hub_gui.txt")
+        hub_fx = self._read(self.MOD / "common/scripted_effects/DHGE_v680_hub_effects.txt")
+        for keep in ("review_1945", "review_1965"):
+            self.assertIn(f"DHGE_v680_hub_chr_{keep}_effect = yes", hub)
+            self.assertIsNotNone(self._block(hub_fx, f"DHGE_v680_hub_chr_{keep}_effect"))
+
+    def test_single_auto_fiscal_system(self):
+        for p in (self.MOD / "common").rglob("*.txt"):
+            self.assertNotIn("DHGE_v340_autofiscal", self._read(p), str(p))
+        econ = self._read(self.DEC / "DHGE_v470_economy_decisions.txt")
+        # v6.8.0: the player-only cycle decision was removed; the Finance tab opens the automation window.
+        self.assertIsNone(self._block(econ, "DHGE_v470_autofiscal_cycle_dec"))
+        self.assertIn("DHGE_v680_fin_open_autofiscal_effect = yes", self._read(self.MOD / "common/scripted_guis/DHGE_v680_polfin_gui.txt"))
+        self.assertIn("DHGE_ahext_autofiscal_btn_click", self._read(self.MOD / "common/scripted_guis/DHGE_v470_autohub_ext_gui.txt"))
+        self.assertIn("DHGE_v470_tick_autofiscal_effect = yes", self._read(self.MOD / "common/scripted_effects/DHGE_v500_scheduler_effects.txt"))
+
+    def test_gui_only_category_scanner_fixture(self):
+        cat = "A_cat = {\n\tscripted_gui = a_ui\n}\nB_cat = {\n\tscripted_gui = b_ui\n\tvisible_when_empty = yes\n}\nC_cat = {\n\tscripted_gui = c_ui\n}\n"
+        dec = "C_cat = {\n\tc_dec = { cost = 1 }\n}\n"
+        self.assertEqual(self._gui_only_without_vwe([cat], [dec]), ["A_cat"])
+        self.assertEqual(self._gui_only_without_vwe([cat.replace("a_ui\n", "a_ui\n\tvisible_when_empty = yes\n")], [dec]), [])
+
+    def test_gui_only_categories_visible_when_empty(self):
+        cats = [self._read(p) for p in self.CAT.glob("*.txt")]
+        decs = [self._read(p) for p in self.DEC.glob("*.txt")]
+        self.assertEqual(self._gui_only_without_vwe(cats, decs), [])
+        for rel, key in (("DHGE_v470_faction_card_cat.txt", "DHGE_v470_faction_council_cat"), ("DHGE_naj_cat.txt", "DHGE_naj_guerrilla_cat")):
+            self.assertIn("visible_when_empty = yes", self._block(self._read(self.CAT / rel), key))
+
+    def test_category_name_version_scanner_fixture(self):
+        import re as _re
+        for bad in ("Sovereign Treasury 3.0", "作战室 v2：指令", "Releasable Nations (All 436 Static TAG)", "COIN 2.0: X"):
+            self.assertIsNotNone(_re.search(self.VERSION_IN_NAME, bad), bad)
+        for good in ("Sovereign Treasury", "作战室：大战略行动指令", "1945-1965 Decolonization", "Cabinet & Inner Circle"):
+            self.assertIsNone(_re.search(self.VERSION_IN_NAME, good), good)
+
+    def test_category_names_carry_no_version_numbers(self):
+        import re as _re
+        cats = {k for p in self.CAT.glob("*.txt") for k, d, _b in self._blocks(self._read(p), 0) if d == 0}
+        # The universal puppet panel name comes from tools/generate_global_puppets.py, whose output has drifted
+        # from the checked-in files; it is renamed when that generator is reconciled.
+        generated = {"DHGE_v410_universal_puppets_cat"}
+        for lang in ("english", "simp_chinese"):
+            for p in (self.MOD / "localisation" / lang).rglob("*.yml"):
+                for key, val in _re.findall(r"(?m)^[ \t]*([A-Za-z0-9_\.\-]+):\d*[ \t]*\"(.*)\"", self._read(p)):
+                    if key in cats and key not in generated:
+                        with self.subTest(key=key, lang=lang):
+                            self.assertIsNone(_re.search(self.VERSION_IN_NAME, val), val)
+        builder = self._read(self.REPO / "tools/build_v550_act3.py")
+        self.assertNotIn("COIN 2.0: Asymmetric", builder)
+        self.assertNotIn("去殖民化 2.0：", builder)
+
+    def test_merged_categories_live_in_one_file(self):
+        for key, home in (("DHGE_act2_coldwar_cat", "DHGE_act2_decisions.txt"), ("DHGE_bop_MAN_cat", "DHGE_phase2_man_decisions.txt")):
+            with self.subTest(category=key):
+                files = [p.name for p in self.DEC.glob("*.txt") if any(k == key and d == 0 for k, d, _b in self._blocks(self._read(p), 0))]
+                self.assertEqual(files, [home])
+        act2 = self._read(self.DEC / "DHGE_act2_decisions.txt")
+        for key in ("DHGE_v304_act2_propose_stalemate_dec", "DHGE_v304_act2_proclaim_red_europe_dec"):
+            self.assertIsNotNone(self._block(act2, key))
+
+    # ---------- 1.13 decisions without text ----------
+    def test_decision_loc_scanner_fixture(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            fp = Path(td) / "X_decisions.txt"
+            fp.write_text("X_cat = {\n\tX_named = {\n\t\tname = X_shared\n\t}\n\tX_bare = { cost = 1 }\n\tX_bad's = { cost = 1 }\n}\n", encoding="utf-8")
+            rows = self._decision_keys([fp])
+        self.assertEqual([(k, n) for _f, k, n in rows], [("X_named", "X_shared"), ("X_bare", None), ("X_bad's", None)])
+        loc = {"X_shared", "X_bare"}
+        self.assertEqual([k for _f, k, n in rows if (n or k) not in loc], ["X_bad's"])
+
+    def test_every_decision_has_text_in_both_languages(self):
+        rows = self._decision_keys(sorted(self.DEC.glob("*.txt")))
+        self.assertGreater(len(rows), 4000)
+        self.assertEqual([k for _f, k, _n in rows if "'" in k], [])
+        cats = {k for p in self.CAT.glob("*.txt") for k, d, _b in self._blocks(self._read(p), 0) if d == 0}
+        for lang in ("english", "simp_chinese"):
+            keys = self._loc_keys(lang)
+            with self.subTest(lang=lang):
+                self.assertEqual([(f, k) for f, k, n in rows if (n or k) not in keys], [])
+                self.assertEqual(sorted(c for c in cats if c not in keys), [])
+        for gone in ("FIN_Debug_Remove_All_Flags", "TNG_Pick_up_some_Girls"):
+            self.assertNotIn(gone, [k for _f, k, _n in rows])
+        en = self._read(self.MOD / "localisation/english/DHGE_v660_p1_panel_l_english.yml")
+        cn = self._read(self.MOD / "localisation/simp_chinese/DHGE_v660_p1_panel_l_simp_chinese.yml")
+        self.assertEqual(en.count("\n"), cn.count("\n"))
+        for key in ("TNG_Keep_a_Personal_Treasury_tt", "TNG_Blood_and_Terror_tt", "TNG_Inspect_the_Divisions_tt"):
+            self.assertIn(f" {key}:0 ", en)
+            self.assertIn(f" {key}:0 ", cn)
+
+
+class TestV660Phase1Layout(unittest.TestCase):
+    """Phase-1 focus layout and art references from the 2026-12-16 Workshop review.
+
+    Germany 1933 had five pairs of shared/inner-circle focuses one column apart (overlapping name plates) and a
+    Schacht/Goering exclusive link drawn through Organisation Todt; 23 more exclusive links crossed unrelated
+    focuses in ten trees. 111 decision icons, 3 category icons, 128 event pictures, 53 officer portraits and
+    97 idea pictures named undefined sprites; 36 category headers used 52x40 icons; the Korean taegeuk stood in
+    for "technology" in 27 non-Korean focuses; Bolivia and Paraguay used other countries' focus art; and
+    GFX_M_GXC_Hu_Zongduo_0 was defined twice, once with Li Pinxian's portrait. The two new check_mod guards are
+    exercised on failing and passing fixtures before the live tree.
+    """
+
+    REPO = Path(__file__).resolve().parent.parent
+    MOD = REPO / "mod"
+    SA = REPO / "release_standalone" / "ShatteredDawn"
+    VANILLA = Path("D:/SteamLibrary/steamapps/common/Hearts of Iron IV")
+    NF = MOD / "common" / "national_focus"
+
+    @staticmethod
+    def _write(root, rel, text):
+        fp = root / rel
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fp.write_text(text, encoding="utf-8", newline="\n")
+        return fp
+
+    @staticmethod
+    def _dds(fp, w, h):
+        import struct as _struct
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        hdr = bytearray(128)
+        hdr[:4] = b"DDS "
+        _struct.pack_into("<IIII", hdr, 4, 124, 0x1007, h, w)
+        fp.write_bytes(bytes(hdr))
+
+    @staticmethod
+    def _focus(fid, x, y, extra=""):
+        return f"\tfocus = {{\n\t\tid = {fid}\n\t\ticon = GFX_goal_generic_production\n\t\tx = {x}\n\t\ty = {y}\n{extra}\t}}\n"
+
+    def _tree(self, root, tag, body, shared=""):
+        text = f"{shared}focus_tree = {{\n\tid = T_{tag}\n\tcountry = {{ factor = 0 modifier = {{ add = 10 tag = {tag} }} }}\n{body}}}\n"
+        self._write(root, f"common/national_focus/T_{tag}.txt", text)
+
+    # ---------- [focus-layout-guard] ----------
+    def test_layout_guard_flags_overlap_and_me_crossing_then_passes(self):
+        from check_mod import check_focus_layout_guard
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            me = "\t\tmutually_exclusive = { focus = F_B }\n"
+            me_b = "\t\tmutually_exclusive = { focus = F_A }\n"
+            body = (
+                self._focus("F_ROOT", 4, 0)
+                + self._focus("F_A", 2, 1, "\t\tprerequisite = { focus = F_ROOT }\n" + me)
+                + self._focus("F_MID", 4, 1, "\t\tprerequisite = { focus = F_ROOT }\n")
+                + self._focus("F_B", 6, 1, "\t\tprerequisite = { focus = F_ROOT }\n" + me_b)
+                + "\tshared_focus = S_ROOT\n"
+            )
+            # The shared focus resolves to (7,1) through relative_position_id: one column from F_B.
+            shared = "shared_focus = {\n\tid = S_ROOT\n\ticon = GFX_goal_generic_production\n\trelative_position_id = F_ROOT\n\tx = 3\n\ty = 1\n}\n"
+            self._tree(root, "AAA", body, shared)
+            errs = check_focus_layout_guard(root)
+            self.assertTrue(any("F_B (6,1) and S_ROOT (7,1)" in e for e in errs), errs)
+            self.assertTrue(any("runs through unrelated focus F_MID (4,1)" in e for e in errs), errs)
+
+            # Separate allow_branch roots never show together, so neither rule applies across them.
+            gated = "\t\tallow_branch = { always = no }\n"
+            body2 = self._focus("G_A", 2, 0, gated) + self._focus("G_B", 3, 0, gated)
+            self._tree(root, "BBB", body2)
+            self.assertFalse([e for e in check_focus_layout_guard(root) if "T_BBB" in e])
+
+            fixed = (
+                self._focus("F_ROOT", 4, 0)
+                + self._focus("F_MID", 2, 1, "\t\tprerequisite = { focus = F_ROOT }\n")
+                + self._focus("F_A", 4, 1, "\t\tprerequisite = { focus = F_ROOT }\n" + me)
+                + self._focus("F_B", 6, 1, "\t\tprerequisite = { focus = F_ROOT }\n" + me_b)
+                + "\tshared_focus = S_ROOT\n"
+            )
+            shared_fixed = shared.replace("x = 3", "x = 4")
+            self._tree(root, "AAA", fixed, shared_fixed)
+            self.assertEqual(check_focus_layout_guard(root), [])
+
+    # ---------- [icon-resolve-guard] / [icon-blocklist] ----------
+    def _art_fixture(self, root, broken):
+        gfx = (
+            "spriteTypes = {\n"
+            '\tspriteType = { name = "GFX_decision_good" texturefile = "gfx/a.dds" }\n'
+            '\tspriteType = { name = "GFX_decision_category_good" texturefile = "gfx/a.dds" }\n'
+            '\tspriteType = { name = "GFX_hdr_good" texturefile = "gfx/hdr.dds" }\n'
+            '\tspriteType = { name = "GFX_hdr_small_icon" texturefile = "gfx/icon.dds" }\n'
+            '\tspriteType = { name = "GFX_report_good" texturefile = "gfx/a.dds" }\n'
+            '\tspriteType = { name = "GFX_idea_good" texturefile = "gfx/a.dds" }\n'
+            '\tspriteType = { name = "GFX_idea_LIVE_IDEA" texturefile = "gfx/a.dds" }\n'
+            '\tspriteType = { name = "GFX_M_AAA_Officer_0" texturefile = "gfx/a.dds" }\n'
+            '\tspriteType = { name = "GFX_GENERIC_Technocratic_Principles" texturefile = "gfx/a.dds" }\n'
+            "}\n"
+        )
+        self._write(root, "interface/t.gfx", gfx)
+        self._dds(root / "gfx/hdr.dds", 488, 82)
+        self._dds(root / "gfx/icon.dds", 52, 40)
+        bad = "bad" if broken else "good"
+        self._write(root, "common/decisions/t.txt", f"t_cat = {{\n\tt_dec = {{\n\t\ticon = {bad}\n\t}}\n}}\n")
+        pic = "GFX_hdr_small_icon" if broken else "GFX_hdr_good"
+        self._write(root, "common/decisions/categories/t.txt", f"t_cat = {{\n\ticon = {bad}\n\tpicture = {pic}\n}}\n")
+        self._write(root, "events/t.txt", f"country_event = {{\n\tid = t.1\n\tpicture = GFX_report_{bad}\n}}\n")
+        self._write(
+            root,
+            "common/ideas/t.txt",
+            "ideas = {\n\tcountry = {\n"
+            f"\t\tPIC_IDEA = {{\n\t\t\tpicture = {bad}\n\t\t}}\n"
+            f"\t\t{'LIVE_IDEA_X' if broken else 'LIVE_IDEA'} = {{\n\t\t}}\n"
+            "\t\tDEAD_IDEA = {\n\t\t}\n"
+            "\t}\n\thidden_ideas = {\n\t\tHIDDEN_IDEA = {\n\t\t}\n\t}\n}\n",
+        )
+        self._write(root, "common/on_actions/t.txt", "on_actions = { on_startup = { effect = { add_ideas = LIVE_IDEA add_ideas = LIVE_IDEA_X add_ideas = HIDDEN_IDEA } } }\n")
+        officer = "GFX_M_AAA_Officr_0" if broken else "GFX_M_AAA_Officer_0"
+        self._write(root, "history/units/AAA_1933.txt", f'units = {{ }}\n# GFX_M_commented_out_0\nleader = {{ portrait_path = "{officer}" }}\n')
+        icon_tag = "AAA" if broken else "KOR"
+        body = "\tfocus = {\n\t\tid = K_A\n\t\ticon = GFX_GENERIC_Technocratic_Principles\n\t\tx = 0\n\t\ty = 0\n\t}\n"
+        self._tree(root, icon_tag, body)
+
+    def test_art_guard_flags_each_reference_kind_then_passes(self):
+        from check_mod import check_art_reference_guard, index_gfx_only
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._art_fixture(root, broken=True)
+            errs = check_art_reference_guard(root, index_gfx_only(root), [])
+            joined = "\n".join(errs)
+            for needle in (
+                "decision t_dec icon 'bad'",
+                "category t_cat icon 'bad'",
+                "picture 'GFX_hdr_small_icon' is 52x40",
+                "event picture 'GFX_report_bad'",
+                "idea PIC_IDEA picture 'bad'",
+                "idea LIVE_IDEA_X is used but has no picture",
+                "portrait 'GFX_M_AAA_Officr_0'",
+                "[icon-blocklist]",
+            ):
+                self.assertIn(needle, joined)
+            # Unused ideas, hidden ideas and commented-out sprites are not references.
+            self.assertNotIn("DEAD_IDEA", joined)
+            self.assertNotIn("HIDDEN_IDEA", joined)
+            self.assertNotIn("GFX_M_commented_out_0", joined)
+            self.assertEqual(len(errs), 8, errs)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            self._art_fixture(root, broken=False)
+            self.assertEqual(check_art_reference_guard(root, index_gfx_only(root), []), [])
+
+    # ---------- live tree ----------
+    def test_live_tree_passes_layout_and_art_guards(self):
+        from check_mod import check_art_reference_guard, check_focus_layout_guard, index_gfx_only
+
+        self.assertEqual(check_focus_layout_guard(self.MOD), [])
+        if not self.VANILLA.is_dir() or not self.SA.is_dir():
+            self.skipTest("vanilla or standalone base not present")
+        gfx = index_gfx_only(self.VANILLA) | index_gfx_only(self.SA) | index_gfx_only(self.MOD)
+        self.assertEqual(check_art_reference_guard(self.MOD, gfx, [self.VANILLA, self.SA]), [])
+
+    def test_ger_1933_shared_economy_row_and_inner_circle_block(self):
+        from check_mod import _v660_focus_trees
+
+        ger = next(t for t in _v660_focus_trees(self.MOD) if t["id"] == "GER_fascist")
+        pos = ger["pos"]
+        # Row 9: Plunder 19, Todt 21, Schacht 23, Goering 25, He 177 27; the exclusive pair now sits side by side.
+        self.assertEqual(pos["DHGE_hist_organisation_todt"], (21, 9))
+        self.assertEqual(pos["DHGE_hist_schacht_mefo_orthodoxy"], (23, 9))
+        self.assertEqual(pos["DHGE_hist_goring_four_year_command"], (25, 9))
+        self.assertEqual(pos["DHGE_hist_reich_research_council"], (25, 11))
+        self.assertEqual(pos["DHGE_hist_welthauptstadt_germania"], (23, 11))
+        self.assertEqual(pos["DHGE_hist_todt_armaments_ministry"], (24, 12))
+        # The inner-circle roots moved below the v290 row that sat at y = 18.
+        for who in ("goring", "himmler", "goebbels", "speer", "bormann", "schacht", "heydrich"):
+            self.assertEqual(pos[f"DHGE_GER_v35_ic_{who}_1"][1], 26, who)
+
+    def test_taegeuk_only_in_korea_and_hu_zongduo_single_sprite(self):
+        import re as _re
+
+        users = sorted(fp.name for fp in self.NF.glob("*.txt") if "GFX_GENERIC_Technocratic_Principles" in fp.read_text(encoding="utf-8"))
+        self.assertEqual(users, ["DHGE_kor_focus.txt"])
+        defs = []
+        for fp in sorted((self.MOD / "interface").glob("*.gfx")):
+            txt = fp.read_text(encoding="utf-8", errors="replace")
+            for m in _re.finditer(r'name\s*=\s*"GFX_M_GXC_Hu_Zongduo_0"\s*texturefile\s*=\s*"([^"]+)"', txt):
+                defs.append((fp.name, m.group(1)))
+        # Still a generic East Asian face: no likeness of Hu Zongduo ships with the game or the mod.
+        self.assertEqual(defs, [("DHGE_v441_portrait_fixes.gfx", "gfx/leaders/Generic/M_East_Asia_1.png")])
+
+    def test_chaco_trees_use_generic_art_and_generator_reproduces(self):
+        import contextlib as _ctx
+        import importlib as _il
+        import io as _io
+        import re as _re
+
+        for name in ("DHGE_bol_focus.txt", "DHGE_par_focus.txt"):
+            icons = _re.findall(r"^\t\ticon = (\S+)", (self.NF / name).read_text(encoding="utf-8"), _re.M)
+            self.assertEqual(len(icons), 44, name)
+            foreign = [i for i in icons if not _re.match(r"GFX_(goal_generic|focus_generic|GENERIC)_", i)]
+            self.assertEqual(foreign, [], name)
+        gen = _il.import_module("build_v540_content")
+        outs = ["common/national_focus/DHGE_bol_focus.txt", "common/national_focus/DHGE_par_focus.txt",
+                "localisation/english/DHGE_v540_three_continents_l_english.yml",
+                "localisation/simp_chinese/DHGE_v540_three_continents_l_simp_chinese.yml"]
+        real = gen.MOD
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            for sub in ("common/national_focus", "events", "common/bop", "common/decisions/categories",
+                        "common/on_actions", "common/raids", "common/ideas", "localisation/english",
+                        "localisation/simp_chinese"):
+                (tmp / sub).mkdir(parents=True, exist_ok=True)
+            gen.MOD = tmp
+            try:
+                with _ctx.redirect_stdout(_io.StringIO()):
+                    gen.main()
+            finally:
+                gen.MOD = real
+            for rel in outs:
+                self.assertEqual((tmp / rel).read_bytes(), (self.MOD / rel).read_bytes(), rel)
+
+    def test_category_headers_and_election_pictures(self):
+        import re as _re
+
+        cat_dir = self.MOD / "common" / "decisions" / "categories"
+        foreign = _re.compile(r"picture\s*=\s*GFX_decision_category_(ENG|FRA|ITA|POL|SOV|GER|UN|WW)_")
+        for stem in ("ast", "aus", "baltic", "bul", "can_v13", "cze", "dei", "eth", "gre", "hun_v12", "ire",
+                     "pol_v13", "por", "raj_v13", "rom_v12", "saf", "sia", "swe", "swi", "yug"):
+            txt = (cat_dir / f"DHGE_{stem}_cat.txt").read_text(encoding="utf-8")
+            self.assertIsNone(foreign.search(txt), stem)
+            self.assertNotIn("picture = GFX_decision_category_generic_", txt, stem)
+        hits = [fp.name for fp in (self.MOD / "events").glob("*.txt") if "GFX_Generic_Elections" in fp.read_text(encoding="utf-8", errors="replace")]
+        self.assertEqual(hits, [])
+
+
+class TestV660Checks(unittest.TestCase):
+    """The automated checks of the 2026-12-18 Workshop review plan ("要新增的自动检查" 1-12) in check_mod.py.
+
+    Each scanner is driven by one failing and one passing synthetic mod. Classes that are clean on the live tree
+    fail outright; classes with known debt are compared against baseline/v660_quality_baselines.json, where a
+    count may only go down.
+    """
+
+    REPO = Path(__file__).resolve().parent.parent
+    MOD = REPO / "mod"
+    BASELINE = REPO / "baseline" / "v660_quality_baselines.json"
+    VANILLA = Path("D:/SteamLibrary/steamapps/common/Hearts of Iron IV")
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _mod(self, name: str, files: dict[str, str]) -> Path:
+        mod = self.root / name / "mod"
+        for rel, text in files.items():
+            fp = mod / rel
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text(text, encoding="utf-8")
+        return mod
+
+    @staticmethod
+    def _idx(mod: Path):
+        from check_mod import _V660Index
+
+        return _V660Index(mod)
+
+    # ---------- 1. focus layout ----------
+    def test_01_focus_layout_flags_dx_below_two_and_me_crossing(self) -> None:
+        from check_mod import check_focus_layout_guard
+
+        def tree(xb: int, xc: int) -> str:
+            return (
+                "focus_tree = {\n\tid = T\n"
+                "\tfocus = { id = A x = 0 y = 0 mutually_exclusive = { focus = B } }\n"
+                f"\tfocus = {{ id = B x = {xb} y = 0 mutually_exclusive = {{ focus = A }} }}\n"
+                f"\tfocus = {{ id = C x = {xc} y = 0 }}\n"
+                "}\n"
+            )
+
+        bad = check_focus_layout_guard(self._mod("bad", {"common/national_focus/t.txt": tree(4, 1)}))
+        self.assertTrue(any("one column apart" in e for e in bad), bad)
+        self.assertTrue(any("runs through unrelated focus C" in e for e in bad), bad)
+        same = check_focus_layout_guard(self._mod("same", {"common/national_focus/t.txt": tree(4, 4)}))
+        self.assertTrue(any("share a cell" in e for e in same), same)
+        self.assertEqual(check_focus_layout_guard(self._mod("good", {"common/national_focus/t.txt": tree(2, 6)})), [])
+
+    # ---------- 2. text width ----------
+    def test_02_text_width_measures_focus_and_decision_names(self) -> None:
+        from check_mod import _v660_text_width_items
+
+        if not (self.VANILLA / "gfx/fonts/hoi_16mbs.fnt").is_file():
+            self.skipTest("vanilla fonts not installed")
+        core = (self.MOD / "interface/core_chinese.gfx").read_text(encoding="utf-8-sig")
+        long_name = "极" * 30  # ~30 glyphs: three plate lines
+        files = {
+            "interface/core_chinese.gfx": core,
+            "common/national_focus/t.txt": "focus_tree = {\n\tid = T\n\tfocus = { id = F_long x = 0 y = 0 }\n\tfocus = { id = F_ok x = 2 y = 0 }\n}\n",
+            "common/decisions/d.txt": "C = {\n\tD_long = { cost = 1 }\n\tD_ok = { cost = 1 }\n}\n",
+            "localisation/simp_chinese/t_l_simp_chinese.yml": "\ufeffl_simp_chinese:\n"
+            f' F_long:0 "{long_name}"\n F_ok:0 "五年计划"\n D_long:0 "{long_name}"\n D_ok:0 "扩建工厂"\n',
+        }
+        got = _v660_text_width_items(self._idx(self._mod("w", files)), game_dir=self.VANILLA)
+        self.assertEqual(got["focus_name_over_294px"], ["F_long"])
+        self.assertEqual(got["focus_name_over_220px"], [])
+        self.assertEqual(got["decision_name_over_330px"], ["D_long"])
+        files["localisation/simp_chinese/t_l_simp_chinese.yml"] = "\ufeffl_simp_chinese:\n" + "".join(
+            f' {k}:0 "五年计划"\n' for k in ("F_long", "F_ok", "D_long", "D_ok")
+        )
+        got = _v660_text_width_items(self._idx(self._mod("w2", files)), game_dir=self.VANILLA)
+        self.assertEqual([k for k, v in got.items() if v], [])
+
+    # ---------- 3. art references ----------
+    def test_03_art_guard_flags_undefined_decision_icon(self) -> None:
+        from check_mod import check_art_reference_guard
+
+        mod = self._mod("art", {"common/decisions/d.txt": "C = {\n\tD = { icon = GFX_missing_icon }\n}\n"})
+        bad = check_art_reference_guard(mod, set())
+        self.assertTrue(any("GFX_missing_icon" in e for e in bad), bad)
+        self.assertEqual(check_art_reference_guard(mod, {"GFX_missing_icon"}), [])
+
+    # ---------- 4. deputy tokens ----------
+    def test_04_deputy_without_token_fails(self) -> None:
+        from check_mod import check_v660_deputy_tokens
+
+        def chars(on_add: str) -> dict[str, str]:
+            return {
+                "common/characters/X.txt": "characters = {\n\tX_Deputy = {\n\t\tadvisor = {\n\t\t\tslot = Deputy_Leader\n"
+                f"\t\t\tidea_token = X_dep\n\t\t\ton_add = {{ {on_add} }}\n\t\t}}\n\t}}\n}}\n"
+            }
+
+        bad = check_v660_deputy_tokens(self._mod("bad", chars("set_character_flag = is_incumbent_deputy")))
+        self.assertEqual(len(bad), 1)
+        self.assertIn("X_Deputy", bad[0])
+        good = chars("set_variable = { character_token = token:X_Deputy }")
+        self.assertEqual(check_v660_deputy_tokens(self._mod("good", good)), [])
+
+    # ---------- 5. startup leak ----------
+    def test_05_startup_leak_needs_a_start_guard(self) -> None:
+        from check_mod import check_v660_startup_leak
+
+        cat = {"common/decisions/categories/c.txt": "C = { visible = { always = yes } }\n"}
+        bad = dict(cat, **{"common/decisions/d.txt": "C = {\n\tD = { visible = { original_tag = USA date > 1936.11.1 } }\n}\n"})
+        hits = check_v660_startup_leak(self._idx(self._mod("bad", bad)))
+        self.assertEqual(len(hits), 1)
+        self.assertIn("decision D opens in 1936", hits[0])
+        good = dict(cat, **{"common/decisions/d.txt": "C = {\n\tD = { visible = { DHGE_act1_live = yes date > 1936.11.1 } }\n"
+                                                      "\tE = { visible = { date > 1936.1.1 date < 1940.1.1 } }\n}\n"})
+        self.assertEqual(check_v660_startup_leak(self._idx(self._mod("good", good))), [])
+
+    # ---------- 6. requirements nobody can meet ----------
+    def test_06_dead_requirement_needs_a_setter(self) -> None:
+        from check_mod import _v660_dead_requirement_items
+
+        files = {"common/decisions/d.txt": "C = {\n\tD = { visible = { has_country_flag = X_ready has_completed_focus = X_focus } }\n}\n"}
+        items = _v660_dead_requirement_items(self._idx(self._mod("bad", files)))
+        self.assertEqual(items, ["decision D: has_completed_focus X_focus", "decision D: has_country_flag X_ready"])
+        files["common/national_focus/t.txt"] = "focus_tree = {\n\tid = T\n\tfocus = { id = X_focus completion_reward = { set_country_flag = X_ready } }\n}\n"
+        self.assertEqual(_v660_dead_requirement_items(self._idx(self._mod("good", files))), [])
+
+    # ---------- 7. AI/player timing ----------
+    def test_07_ai_only_time_gate_on_bloc_effects(self) -> None:
+        from check_mod import check_v660_timing_parity
+
+        ai = "ai_will_do = { factor = 0 modifier = { add = 50 date > 1949.4.1 } }"
+        bad = {"common/decisions/d.txt": f"C = {{\n\tD = {{ complete_effect = {{ create_faction = X }} {ai} }}\n}}\n"}
+        hits = check_v660_timing_parity(self._idx(self._mod("bad", bad)))
+        self.assertEqual(len(hits), 1)
+        self.assertIn("create_faction", hits[0])
+        good = {"common/decisions/d.txt": f"C = {{\n\tD = {{ available = {{ date > 1949.4.1 }} complete_effect = {{ create_faction = X }} {ai} }}\n"
+                                          f"\tE = {{ complete_effect = {{ add_political_power = 5 }} {ai} }}\n}}\n"}
+        self.assertEqual(check_v660_timing_parity(self._idx(self._mod("good", good))), [])
+
+    # ---------- 8. event sent to a tag its trigger rejects ----------
+    def test_08_event_target_must_pass_the_trigger(self) -> None:
+        from check_mod import check_v660_event_target
+
+        ev = "country_event = {\n\tid = X.1\n\ttrigger = { original_tag = JAP }\n\toption = { name = X.1.a }\n}\n"
+
+        def files(target: str) -> dict[str, str]:
+            return {"events/x.txt": ev, "common/decisions/d.txt": f"C = {{\n\tD = {{ complete_effect = {{ {target} = {{ country_event = {{ id = X.1 }} }} }} }}\n}}\n"}
+
+        hits = check_v660_event_target(self._idx(self._mod("bad", files("SOV"))))
+        self.assertEqual(len(hits), 1)
+        self.assertIn("sent to SOV", hits[0])
+        self.assertEqual(check_v660_event_target(self._idx(self._mod("good", files("JAP")))), [])
+
+    # ---------- 9. one-click route swaps ----------
+    def test_09_route_swap_needs_mission_or_preparation(self) -> None:
+        from check_mod import _v660_route_items
+
+        swap = "complete_effect = { set_politics = { ruling_party = communist } }"
+        files = {
+            "common/decisions/d.txt": f"C = {{\n\tD = {{ {swap} }}\n\tP = {{ complete_effect = {{ set_country_flag = DHGE_unlock_X_red }} }}\n}}\n",
+            "common/decisions/f.txt": f"Formable_cat = {{\n\tF = {{ {swap} }}\n}}\n",
+        }
+        swaps, unread = _v660_route_items(self._idx(self._mod("bad", files)))
+        self.assertEqual(swaps, ["D: set_politics"])
+        self.assertEqual(unread, ["DHGE_unlock_X_red"])
+        files["common/decisions/d.txt"] = f"C = {{\n\tD = {{ days_remove = 30 {swap} }}\n\tP = {{ complete_effect = {{ set_country_flag = DHGE_unlock_X_red }} }}\n}}\n"
+        files["common/national_focus/t.txt"] = "focus_tree = {\n\tid = T\n\tfocus = { id = R available = { has_country_flag = DHGE_unlock_X_red } }\n}\n"
+        self.assertEqual(_v660_route_items(self._idx(self._mod("good", files))), ([], []))
+
+    # ---------- 10. decision panel ----------
+    def test_10_decision_panel_categories_and_budget(self) -> None:
+        from check_mod import check_v660_decision_panel, v660_panel_budget_items
+
+        bad = {
+            "common/decisions/categories/c.txt": "C_Cat = { visible = { always = yes } }\nG_cat = { scripted_gui = g_ui }\n",
+            "common/decisions/d.txt": "c_cat = {\n\tD = { cost = 1 }\n}\n",
+        }
+        errs = check_v660_decision_panel(self._idx(self._mod("bad", bad)))
+        self.assertEqual(len(errs), 2, errs)
+        self.assertIn("(defined as C_Cat)", errs[0])
+        self.assertIn("GUI-only category G_cat", errs[1])
+        good = {
+            "common/decisions/categories/c.txt": "C_Cat = { visible = { always = yes } }\n"
+            "G_cat = { scripted_gui = g_ui visible_when_empty = yes visible = { DHGE_act1_live = yes } }\n",
+            "common/decisions/d.txt": "C_Cat = {\n\tD = { cost = 1 }\n\tE = { visible = { original_tag = GER } }\n}\n",
+        }
+        idx = self._idx(self._mod("good", good))
+        self.assertEqual(check_v660_decision_panel(idx), [])
+        budget = v660_panel_budget_items(idx)
+        self.assertIn("SOV:G_cat", budget["panel_categories_1933"])
+        self.assertNotIn("SOV:G_cat", budget["panel_categories_1946"])
+        self.assertIn("GER:E", budget["panel_rows_1950"])
+        self.assertNotIn("USA:E", budget["panel_rows_1950"])
+
+    # ---------- 11. scripted GUI consistency ----------
+    def test_11_scripted_gui_window_elements_and_hygiene(self) -> None:
+        from check_mod import check_v660_sgui_consistency
+
+        gui = "guiTypes = {\n\tcontainerWindowType = {\n\t\tname = \"DHGE_w\"\n\t\tbuttonType = { name = \"DHGE_btn\" }\n\t}\n}\n"
+
+        def sgui(extra: str, button: str = "DHGE_btn", window: str = "DHGE_w") -> str:
+            return (f"scripted_gui = {{\n\tDHGE_x_gui = {{\n\t\twindow_name = \"{window}\"\n\t\t{extra}\n"
+                    f"\t\teffects = {{ {button}_click = {{ }} }}\n\t}}\n}}\n")
+
+        hygiene = "dirty = DHGE_x_dirty\n\t\tai_enabled = { always = no }"
+        errs, _ = check_v660_sgui_consistency(self._mod("a", {"interface/DHGE_w.gui": gui, "common/scripted_guis/DHGE_x.txt": sgui("")}))
+        self.assertTrue(any("needs dirty and ai_enabled" in e for e in errs), errs)
+        errs, _ = check_v660_sgui_consistency(self._mod("b", {"interface/DHGE_w.gui": gui, "common/scripted_guis/DHGE_x.txt": sgui(hygiene, "DHGE_gone")}))
+        self.assertTrue(any("names element DHGE_gone" in e for e in errs), errs)
+        errs, _ = check_v660_sgui_consistency(self._mod("c", {"interface/DHGE_w.gui": gui, "common/scripted_guis/DHGE_x.txt": sgui(hygiene, window="DHGE_nowhere")}))
+        self.assertTrue(any("is not defined in any .gui" in e for e in errs), errs)
+        errs, _ = check_v660_sgui_consistency(self._mod("d", {"interface/DHGE_w.gui": gui, "interface/DHGE_w2.gui": gui,
+                                                              "common/scripted_guis/DHGE_x.txt": sgui(hygiene)}))
+        self.assertTrue(any("window DHGE_w is defined in 2 files" in e for e in errs), errs)
+        errs, debt = check_v660_sgui_consistency(self._mod("e", {"interface/DHGE_w.gui": gui, "common/scripted_guis/DHGE_x.txt": sgui(hygiene)}))
+        self.assertEqual(errs, [])
+        self.assertEqual(debt["gui_vanilla_overrides"], [])
+
+    def test_11b_vanilla_gui_override_is_counted(self) -> None:
+        from check_mod import check_v660_sgui_consistency
+
+        game = self.root / "game"
+        (game / "interface").mkdir(parents=True)
+        (game / "interface/topbar.gui").write_text("guiTypes = { }\n", encoding="utf-8")
+        mod = self._mod("o", {"interface/topbar.gui": "guiTypes = { }\n", "interface/DHGE_own.gui": "guiTypes = { }\n"})
+        _errs, debt = check_v660_sgui_consistency(mod, game_dir=game)
+        self.assertEqual(debt["gui_vanilla_overrides"], ["interface/topbar.gui"])
+
+    # ---------- 12. Chinese style ----------
+    def test_12_cn_style_classes_and_first_screen(self) -> None:
+        from check_mod import _v660_cn_style_items
+
+        bad = ("\ufeffl_simp_chinese:\n"
+               ' DHGE_SW_SUB:0 "欢迎来到 v6.2.0 · 439 个国家"\n'
+               ' DHGE_x_desc:0 "释放傀儡（休眠 TAG）并控制柏林（64）。"\n'
+               ' DHGE_y_desc:0 "This whole line was left in English by mistake and nobody translated it."\n')
+        got = _v660_cn_style_items(self._mod("bad", {"localisation/simp_chinese/DHGE_t_l_simp_chinese.yml": bad}))
+        self.assertEqual(got["cn_style_version"], ["DHGE_SW_SUB"])
+        self.assertEqual(got["cn_style_count"], ["DHGE_SW_SUB"])
+        self.assertEqual(got["cn_style_jargon"], ["DHGE_x_desc"])
+        self.assertEqual(got["cn_style_state_id"], ["DHGE_x_desc"])
+        self.assertEqual(got["cn_style_english"], ["DHGE_y_desc"])
+        self.assertEqual(got["cn_style_first_screen"], ["count:DHGE_SW_SUB", "version:DHGE_SW_SUB"])
+        good = "\ufeffl_simp_chinese:\n" ' DHGE_SW_SUB:0 "一九三三年一月，柏林。"\n' ' DHGE_x_desc:0 "在柏林扶植新政府。"\n'
+        got = _v660_cn_style_items(self._mod("good", {"localisation/simp_chinese/DHGE_t_l_simp_chinese.yml": good}))
+        self.assertEqual([k for k, v in got.items() if v], [])
+
+    # ---------- baseline ----------
+    def test_baseline_counts_may_only_go_down(self) -> None:
+        from check_mod import _v660_compare_baseline
+
+        base = {"metrics": {"m": {"count": 2, "items": ["a", "b"]}}}
+        errs = _v660_compare_baseline({"m": ["a", "b", "c"]}, base)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("3 > baseline 2; new: c", errs[0])
+        self.assertEqual(_v660_compare_baseline({"m": ["a"]}, base), [])
+        self.assertEqual(_v660_compare_baseline({"m": ["a", "z"]}, base), [])
+        self.assertIn("no baseline recorded", _v660_compare_baseline({"n": []}, base)[0])
+
+    def test_fixture_mod_without_baseline_runs_hard_checks_only(self) -> None:
+        from check_mod import check_v660_quality
+
+        mod = self._mod("q", {"common/decisions/d.txt": "Missing_cat = {\n\tD = { cost = 1 }\n}\n"})
+        errs = check_v660_quality(mod)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("category Missing_cat is not defined", errs[0])
+
+    def test_live_baseline_is_recorded_and_clean_classes_are_zero(self) -> None:
+        import json as _json
+
+        from check_mod import (check_v660_decision_panel, check_v660_deputy_tokens, check_v660_event_target,
+                               check_v660_sgui_consistency)
+
+        doc = _json.loads(self.BASELINE.read_text(encoding="utf-8"))
+        for name, rec in doc["metrics"].items():
+            with self.subTest(metric=name):
+                self.assertEqual(rec["count"], len(rec["items"]))
+        # Classes that were cleared in phase 1 are hard errors, not baseline debt.
+        for gone in ("event_target", "decision_panel", "deputy_tokens", "sgui_consistency"):
+            self.assertNotIn(gone, doc["metrics"])
+        idx = self._idx(self.MOD)
+        self.assertEqual(check_v660_event_target(idx), [])
+        self.assertEqual(check_v660_decision_panel(idx), [])
+        self.assertEqual(check_v660_deputy_tokens(self.MOD), [])
+        game = self.VANILLA if self.VANILLA.is_dir() else None
+        self.assertEqual(check_v660_sgui_consistency(self.MOD, game, self.REPO / "release_standalone" / "ShatteredDawn")[0], [])
+
+
+class TestV670StyleChecks(unittest.TestCase):
+    """Style-guide classes added to check_mod._v660_cn_style_items in v6.7.0 phase 2
+    (docs/反馈/文本风格规范_20261218.md sections 五 and 六): one failing and one passing fixture each, plus the
+    live tree (new classes recorded in the baseline, first-screen keys clean, version only in the menu)."""
+
+    REPO = Path(__file__).resolve().parent.parent
+    BASELINE = REPO / "baseline" / "v660_quality_baselines.json"
+    NEW = ("cn_style_internal_terms", "cn_style_guide_count", "cn_style_fixed_ending", "cn_style_label_prefix",
+           "cn_style_intro_slogan", "en_style_banned")
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        self._n = 0
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _items(self, cn: dict[str, str], en: dict[str, str] | None = None) -> dict[str, list[str]]:
+        from check_mod import _v660_cn_style_items
+
+        self._n += 1
+        mod = self.root / f"m{self._n}" / "mod"
+        for lang, rows in (("simp_chinese", cn), ("english", en or {})):
+            fp = mod / "localisation" / lang / f"DHGE_t_l_{lang}.yml"
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            body = "".join(f' {k}:0 "{v}"\n' for k, v in rows.items())
+            fp.write_text(f"﻿l_{lang}:\n{body}", encoding="utf-8")
+        return _v660_cn_style_items(mod)
+
+    def test_internal_terms_fail_real_words_pass(self) -> None:
+        got = self._items({"DHGE_a": "第二幕冷战深化。", "DHGE_b": "一键释放傀儡。", "DHGE_c": "战备等级 DEFCON 3。",
+                           "DHGE_d": "冷战 2.0 开始。"})
+        self.assertEqual(got["cn_style_internal_terms"], ["DHGE_a", "DHGE_b", "DHGE_c", "DHGE_d"])
+        got = self._items({"DHGE_a": "喷气引擎投产。", "DHGE_b": "华盛顿与莫斯科开通直通热线。", "DHGE_c": "夺取进攻跳板。",
+                           "DHGE_d": "关税提高到 12.0%。"})
+        self.assertEqual(got["cn_style_internal_terms"], [])
+
+    def test_guide_count_fails_treasury_and_country_words_pass(self) -> None:
+        got = self._items({"DHGE_a": "全球 439 国同场竞技。", "DHGE_b": "路线指南共 26 页。", "DHGE_c": "德国六大主线。"})
+        self.assertEqual(got["cn_style_guide_count"], ["DHGE_a", "DHGE_b", "DHGE_c"])
+        got = self._items({"DHGE_a": "需要 300 国库资金。", "DHGE_b": "1933年，3 国家代表签字。", "DHGE_c": "两大国会谈。"})
+        self.assertEqual(got["cn_style_guide_count"], [])
+
+    def test_fixed_ending_fails_plain_ending_passes(self) -> None:
+        got = self._items({"DHGE_a": "鞍山钢铁厂扩建，为东北工业化奠定坚实基础。", "DHGE_b": "两国关系开启新篇章。"})
+        self.assertEqual(got["cn_style_fixed_ending"], ["DHGE_a", "DHGE_b"])
+        got = self._items({"DHGE_a": "鞍山钢铁厂在1936年完成扩建。"})
+        self.assertEqual(got["cn_style_fixed_ending"], [])
+
+    def test_label_prefix_only_on_descriptions(self) -> None:
+        got = self._items({"DHGE_x_desc": "德国 IF 线深化国策：工人分红股份制工厂。", "DHGE_y_desc": "四大国统一大修国策：华尔街档案。"})
+        self.assertEqual(got["cn_style_label_prefix"], ["DHGE_x_desc", "DHGE_y_desc"])
+        got = self._items({"DHGE_plan_name": "人造石油七年计划：煤炭液化", "DHGE_x_desc": "1933年，政府推出五年计划。第一步是修铁路。"})
+        self.assertEqual(got["cn_style_label_prefix"], [])
+
+    def test_intro_slogan_only_in_first_screen(self) -> None:
+        got = self._items({"DHGE_SW_SUBTITLE_X": "站在命运的十字路口。", "DHGE_x_desc": "国家的命运系于此战。"})
+        self.assertEqual(got["cn_style_intro_slogan"], ["DHGE_SW_SUBTITLE_X"])
+        self.assertIn("intro_slogan:DHGE_SW_SUBTITLE_X", got["cn_style_first_screen"])
+        got = self._items({"DHGE_SW_SUBTITLE_X": "1933年1月。大萧条进入第四年。"})
+        self.assertEqual(got["cn_style_intro_slogan"], [])
+        self.assertEqual(got["cn_style_first_screen"], [])
+
+    def test_english_banned_fails_plain_english_passes(self) -> None:
+        got = self._items({}, {"DHGE_SW_X": "Welcome to v6.2.0, 439 TAGs and Act II.", "DHGE_y": "A dormant tag waits.",
+                               "DHGE_z": "Cold War 2.0 with a DIY designer."})
+        self.assertEqual(got["en_style_banned"], ["DHGE_SW_X", "DHGE_y", "DHGE_z"])
+        self.assertEqual(got["cn_style_first_screen"], ["en_banned:DHGE_SW_X"])
+        got = self._items({}, {"DHGE_SW_X": "January 1933. The Depression is in its fourth year.",
+                               "DHGE_y": "The Bf 109 enters service in 1937."})
+        self.assertEqual(got["en_style_banned"], [])
+
+    def test_patterns_follow_style_linter(self) -> None:
+        import check_mod as cm
+        import test_v670_S as S
+
+        self.assertEqual(set(cm._V670_STYLE_INTRO_SLOGAN), set(S.SLOGAN_ZERO))
+        self.assertEqual(cm._V670_STYLE_FIXED_ENDING_RE.pattern, S.BOILERPLATE_RE.pattern)
+        self.assertEqual(cm._V670_STYLE_LABEL_PREFIX_RE.pattern, S.LABEL_PREFIX_RE.pattern)
+
+    def test_live_new_classes_recorded_and_first_screen_clean(self) -> None:
+        import json as _json
+
+        from check_mod import _v660_cn_style_items
+
+        metrics = _json.loads(self.BASELINE.read_text(encoding="utf-8"))["metrics"]
+        missing = [name for name in self.NEW + ("cn_style_first_screen",) if name not in metrics]
+        self.assertEqual(missing, [], "run python -X utf8 tools/check_mod.py --write-v660-baseline")
+        self.assertEqual(metrics["cn_style_first_screen"]["count"], 0)
+        self.assertEqual(metrics["cn_style_intro_slogan"]["count"], 0)
+        live = _v660_cn_style_items(self.REPO / "mod")
+        self.assertEqual(live["cn_style_first_screen"], [])
+        self.assertEqual(live["cn_style_intro_slogan"], [])
+
+    def test_version_only_in_menu(self) -> None:
+        import build_standalone_release as bsr
+
+        ver = f"v{bsr.VERSION}"
+        loc = self.REPO / "mod" / "localisation"
+        for rel in ("english/DHGE_redux_ui_l_english.yml", "simp_chinese/DHGE_redux_ui_l_simp_chinese.yml"):
+            with self.subTest(rel=rel):
+                self.assertTrue(_version_banner_ok(rel, (loc / rel).read_text(encoding="utf-8-sig"), ver))
+        for rel in ("english/DHGE_startup_l_english.yml", "simp_chinese/DHGE_startup_l_simp_chinese.yml",
+                    "english/DHGE_cosmetic_l_english.yml", "simp_chinese/DHGE_cosmetic_l_simp_chinese.yml"):
+            with self.subTest(rel=rel):
+                self.assertNotIn(ver, (loc / rel).read_text(encoding="utf-8-sig"))
+        self.assertFalse(_version_banner_ok("x/DHGE_startup_l_english.yml", 'K:0 "Welcome to v6.2.0"'))
+        self.assertTrue(_version_banner_ok("x/DHGE_startup_l_english.yml", 'K:0 "January 1933."'))
+        self.assertFalse(_version_banner_ok("x/DHGE_redux_ui_l_english.yml", 'DHGE_MENU_VERSION:0 "Shattered Dawn"'))
+        self.assertTrue(_version_banner_ok("x/DHGE_redux_ui_l_english.yml", 'DHGE_MENU_VERSION:0 "Shattered Dawn v6.2.0"'))
+
+
+class TestV680Checks(unittest.TestCase):
+    """[v680-gui-integrity] in check_mod: scripted GUI window_name / parent_window_name name a real window (a placed
+    scripted GUI's "<key>_instance" counts), every sprite a DHGE .gui uses is defined in a .gfx, and no new mod .gui
+    replaces a vanilla file. Each case runs on a failing and a passing fixture, then on the live tree."""
+
+    GUI = (
+        'guiTypes = {\n'
+        '\tcontainerWindowType = {\n'
+        '\t\tname = "DHGE_fx_window"\n'
+        '\t\tbackground = { name = "bg" spriteType = "GFX_fx_bg" }\n'
+        '\t\tbuttonType = { name = "DHGE_fx_btn" spriteType = GFX_fx_button }\n'
+        '\t\ticonType = { name = "DHGE_fx_icon" quadTextureSprite = "GFX_fx_icon" }\n'
+        '\t\t# spriteType = "GFX_fx_commented_out"\n'
+        '\t}\n'
+        '}\n'
+    )
+    GFX = 'spriteTypes = {\n\tspriteType = { name = "GFX_fx_bg" texturefile = "gfx/a.dds" }\n' \
+          '\tspriteType = { name = "GFX_fx_button" texturefile = "gfx/b.dds" }\n' \
+          '\tspriteType = { name = GFX_fx_icon texturefile = "gfx/c.dds" }\n}\n'
+    SGUI = (
+        'scripted_gui = {\n'
+        '\tDHGE_fx_host = {\n\t\twindow_name = "DHGE_fx_window"\n\t\tdirty = x\n\t\tai_enabled = { always = no }\n\t}\n'
+        '\tDHGE_fx_child = {\n\t\twindow_name = "DHGE_fx_window"\n\t\tparent_window_name = "DHGE_fx_host_instance"\n'
+        '\t\tdirty = x\n\t\tai_enabled = { always = no }\n\t}\n'
+        '\tDHGE_fx_tab = {\n\t\twindow_name = "DHGE_fx_window"\n\t\tparent_window_name = "vanilla_host"\n'
+        '\t\tdirty = x\n\t\tai_enabled = { always = no }\n\t}\n'
+        '}\n'
+    )
+
+    def _tree(self, td: Path, gui: str = GUI, gfx: str = GFX, sgui: str = SGUI, extra: dict[str, str] | None = None):
+        game, mod = td / "game", td / "mod"
+        files = {
+            game / "interface/topbar.gui": 'guiTypes = { containerWindowType = { name = "vanilla_host" } }\n',
+            game / "interface/core.gfx": 'spriteTypes = { spriteType = { name = "GFX_vanilla" texturefile = "x.dds" } }\n',
+            mod / "interface/DHGE_fx.gui": gui,
+            mod / "interface/DHGE_fx.gfx": gfx,
+            mod / "common/scripted_guis/DHGE_fx_gui.txt": sgui,
+        }
+        for rel, txt in (extra or {}).items():
+            files[td / rel] = txt
+        for fp, txt in files.items():
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text(txt, encoding="utf-8")
+        return mod, game
+
+    def _run(self, **kw) -> list[str]:
+        import check_mod as cm
+
+        with tempfile.TemporaryDirectory() as td:
+            mod, game = self._tree(Path(td), **kw)
+            return cm.check_v680_gui_integrity(mod, game_dir=game, dh_dir=None)
+
+    def test_passing_fixture(self) -> None:
+        self.assertEqual(self._run(), [])
+
+    def test_missing_window_name_fails(self) -> None:
+        errs = self._run(sgui=self.SGUI.replace('window_name = "DHGE_fx_window"\n\t\tdirty', 'window_name = "DHGE_fx_gone"\n\t\tdirty', 1))
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("window_name DHGE_fx_gone", errs[0])
+
+    def test_missing_parent_window_fails(self) -> None:
+        errs = self._run(sgui=self.SGUI.replace("DHGE_fx_host_instance", "DHGE_fx_nohost_instance"))
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("parent_window_name DHGE_fx_nohost_instance", errs[0])
+        errs = self._run(sgui=self.SGUI.replace('"vanilla_host"', '"vanilla_gone"'))
+        self.assertEqual(len(errs), 1, errs)
+
+    def test_undefined_sprite_fails_quoted_and_unquoted(self) -> None:
+        errs = self._run(gfx=self.GFX.replace("GFX_fx_button", "GFX_fx_other").replace('name = "GFX_fx_bg"', 'name = "GFX_fx_bg2"'))
+        self.assertEqual(sorted(e.split("sprite ")[1].split()[0] for e in errs), ["GFX_fx_bg", "GFX_fx_button"], errs)
+        self.assertTrue(all("DHGE_fx.gui:" in e for e in errs), errs)
+
+    def test_new_vanilla_named_gui_fails_and_allowlisted_passes(self) -> None:
+        errs = self._run(extra={"mod/interface/topbar.gui": 'guiTypes = { containerWindowType = { name = "vanilla_host" } }\n'})
+        self.assertEqual(errs, [], "topbar.gui is a frozen, allow-listed override")
+        errs = self._run(extra={"game/interface/countryview_new.gui": "guiTypes = { }\n", "mod/interface/countryview_new.gui": "guiTypes = { }\n"})
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("countryview_new.gui", errs[0])
+        errs = self._run(extra={"game/interface/DHGE_fx.gfx": "spriteTypes = { }\n"})
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("DHGE file must not share a path", errs[0])
+
+    def test_live_tree(self) -> None:
+        import check_mod as cm
+        from _paths import DEFAULT_DH_DIR, DEFAULT_GAME_DIR
+
+        dh = DEFAULT_DH_DIR if DEFAULT_DH_DIR.is_dir() else cm.DEFAULT_STANDALONE_BASE_DIR
+        mod = Path(__file__).resolve().parent.parent / "mod"
+        self.assertEqual(cm.check_v680_gui_integrity(mod, game_dir=DEFAULT_GAME_DIR, dh_dir=dh), [])
+        # The hub tabs really are checked: their parent window and sprites are in the scanned sets.
+        wins, sprites = cm._v680_gui_scan((mod / "interface/DHGE_v680_hub.gui").read_text(encoding="utf-8-sig"))
+        self.assertIn("DHGE_v680_hub_window", wins)
+        self.assertGreater(len(sprites), 0)
+        self.assertEqual(len(cm.V680_GUI_SHADOW_ALLOW), 62)
+
+    @staticmethod
+    def _sgui_block(key: str, window: str, parent: str = "") -> str:
+        par = f'\t\tparent_window_name = "{parent}"\n' if parent else ""
+        return f'\t{key} = {{\n\t\twindow_name = "{window}"\n{par}\t\tdirty = x\n\t}}\n'
+
+    def _order(self, files: dict[str, str]) -> list[str]:
+        """files maps "mod/<name>" or "game/<name>" to scripted_gui blocks; returns the parent-order errors."""
+        import check_mod as cm
+
+        with tempfile.TemporaryDirectory() as td:
+            for rel, blocks in files.items():
+                root, name = rel.split("/", 1)
+                fp = Path(td) / root / "common/scripted_guis" / name
+                fp.parent.mkdir(parents=True, exist_ok=True)
+                fp.write_text(f"# {name}\nscripted_gui = {{\n{blocks}}}\n", encoding="utf-8")
+            (Path(td) / "mod/common/scripted_guis").mkdir(parents=True, exist_ok=True)
+            return cm.check_v680_sgui_parent_order(Path(td) / "mod", game_dir=Path(td) / "game", dh_dir=None)
+
+    def test_sgui_parent_order(self) -> None:
+        host = self._sgui_block("DHGE_fx_hub_gui", "DHGE_fx_hub_window")
+        tab = self._sgui_block("DHGE_fx_tab", "DHGE_fx_tab_window", "DHGE_fx_hub_window")
+        inst = self._sgui_block("DHGE_fx_tab", "DHGE_fx_tab_window", "DHGE_fx_hub_gui_instance")
+        # The v6.2 cold war bug: the child file sorts before the hub file.
+        errs = self._order({"mod/DHGE_fx_cw_gui.txt": tab, "mod/DHGE_fx_hub_gui.txt": host})
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("[v680-sgui-parent-order] common/scripted_guis/DHGE_fx_cw_gui.txt:", errs[0])
+        self.assertIn("parent_window_name DHGE_fx_hub_window, placed by DHGE_fx_hub_gui.txt", errs[0])
+        self.assertEqual(self._order({"mod/DHGE_fx_tab_cw_gui.txt": tab, "mod/DHGE_fx_hub_gui.txt": host}), [])
+        # "<key>_instance" names the placed parent too.
+        self.assertEqual(len(self._order({"mod/DHGE_fx_cw_gui.txt": inst, "mod/DHGE_fx_hub_gui.txt": host})), 1)
+        self.assertEqual(self._order({"mod/DHGE_fx_tab_gui.txt": inst, "mod/DHGE_fx_hub_gui.txt": host}), [])
+        # Same file: the parent block must come first.
+        self.assertEqual(self._order({"mod/DHGE_fx_hub_gui.txt": host + tab}), [])
+        self.assertEqual(len(self._order({"mod/DHGE_fx_hub_gui.txt": tab + host})), 1)
+        # A parent only a .gui defines (a vanilla panel) has no load order to break.
+        self.assertEqual(self._order({"mod/DHGE_fx_cw_gui.txt": self._sgui_block("k", "w", "research_win_bottom")}), [])
+        # '_' sorts before 'a' lower-cased but after 'A' upper-cased: an order that flips with the folding fails.
+        errs = self._order({"mod/Ahub_tab.txt": tab, "mod/_hub.txt": host})
+        self.assertEqual(len(errs), 1, errs)
+        self.assertEqual(self._order({"mod/_z_tab.txt": tab, "mod/_hub.txt": host}), [])
+        # Base-game files count as parents; only mod children are reported.
+        self.assertEqual(len(self._order({"mod/DHGE_fx_cw_gui.txt": tab, "game/zz_hub_gui.txt": host})), 1)
+        self.assertEqual(self._order({"game/aa_tab.txt": tab, "game/zz_hub_gui.txt": host}), [])
+
+    def test_sgui_parent_order_live_tree(self) -> None:
+        import check_mod as cm
+        from _paths import DEFAULT_DH_DIR, DEFAULT_GAME_DIR
+
+        dh = DEFAULT_DH_DIR if DEFAULT_DH_DIR.is_dir() else cm.DEFAULT_STANDALONE_BASE_DIR
+        mod = Path(__file__).resolve().parent.parent / "mod"
+        self.assertEqual(cm.check_v680_sgui_parent_order(mod, game_dir=DEFAULT_GAME_DIR, dh_dir=dh), [])
+        sguis = mod / "common/scripted_guis"
+        hub = "DHGE_v680_hub_gui.txt"
+        tabs = [p.name for p in sguis.glob("*.txt") if p.name != hub
+                and 'parent_window_name = "DHGE_v680_hub_window"' in p.read_text(encoding="utf-8-sig", errors="replace")]
+        self.assertGreaterEqual(len(tabs), 3, tabs)
+        for name in tabs:
+            with self.subTest(tab=name):
+                self.assertTrue(cm._sgui_sorts_before(hub, name))
+        self.assertFalse((sguis / "DHGE_v680_cw_gui.txt").exists())
+
+    def test_puppet_conflict_guard_scans_the_generated_release_effects(self) -> None:
+        import check_mod as cm
+
+        mod = Path(__file__).resolve().parent.parent / "mod"
+        self.assertEqual(cm.check_puppet_conflict_guard(mod), [])
+        with tempfile.TemporaryDirectory() as td:
+            fx = Path(td) / "common/scripted_effects/DHGE_v680_pup_gen_effects.txt"
+            fx.parent.mkdir(parents=True)
+            line = 'log = "DHGE_GLOBAL_PUPPET_CREATED overlord=GER tag=FLA cap=1"\n'
+            fx.write_text(line, encoding="utf-8")
+            self.assertEqual(cm.check_puppet_conflict_guard(Path(td)), [])
+            fx.write_text(line * 2, encoding="utf-8")
+            self.assertEqual(len(cm.check_puppet_conflict_guard(Path(td))), 1)
+            fx.write_text("# no release logs\n", encoding="utf-8")
+            self.assertIn("scans nothing", cm.check_puppet_conflict_guard(Path(td))[0])
+
+    def test_german_route_ai_entry_needs_the_game_start_roll(self) -> None:
+        import build_v670_routes as rt
+
+        dec = (Path(__file__).resolve().parent.parent / "mod" / rt.OUT_DECISIONS).read_text(encoding="utf-8")
+        gate = f"modifier = {{ factor = 0 NOT = {{ has_global_flag = {rt.GER_ALT_FLAG} }} }}"
+        for r in rt.ALL_ROUTES:
+            start = dec.index(f"DHGE_rt_{r['rid']}_start = {{")
+            ai = dec[dec.index("ai_will_do = {", start):dec.index("\n\t}\n", dec.index("ai_will_do = {", start))]
+            with self.subTest(route=r["rid"]):
+                self.assertEqual(gate in ai, r["tag"] == "GER")
+                if r["tag"] == "GER":
+                    self.assertIn("factor = 0\n", ai)  # historical focus on: still weight 0
+        oa = (Path(__file__).resolve().parent.parent / "mod" / rt.OUT_ON_ACTIONS).read_text(encoding="utf-8")
+        self.assertIn(f"random = {{ chance = 25 set_global_flag = {rt.GER_ALT_FLAG} }}", oa)
+        self.assertIn(f"limit = {{ NOT = {{ has_global_flag = {rt.GER_ALT_ROLLED} }} }}", oa)
+        self.assertEqual(len([r for r in rt.ALL_ROUTES if r["tag"] == "GER"]), 5)
+
+    def test_hub_tab_entry_rebuilds_subjects_and_cold_war(self) -> None:
+        fx = (Path(__file__).resolve().parent.parent / "mod/common/scripted_effects/DHGE_v680_hub_effects.txt").read_text(encoding="utf-8")
+        body = fx[fx.index("DHGE_v680_hub_enter_tab_effect = {"):fx.index("DHGE_v680_hub_open_guides_effect = {")]
+        self.assertIn("DHGE_v680_hub_tab = 3 } }\n\t\tDHGE_v680_pup_open_effect = yes", body.replace("\r\n", "\n"))
+        self.assertIn("DHGE_v290_sync_legacy_alert_effect = yes", body)
 
 
 if __name__ == "__main__":

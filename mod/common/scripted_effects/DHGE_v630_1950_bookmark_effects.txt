@@ -1,0 +1,593 @@
+# Darkest Hour: Shattered Dawn (v6.3.0) — Native 1950.1.1 "Shattered Order" Bookmark Initializer
+# Tripolar Axis-Victory Cold War & Partitioned North America Synthesis
+# STRICT GUARDRAILS:
+# - ZERO on_daily hooks
+# - ZERO meta_trigger / meta_effect
+# - ZERO >= / <= operators
+# - ZERO generate_character calls (all 1950 leaders are static recruited templates -> 0 save-reload warnings)
+
+DHGE_v630_init_1950_warlord_node_effect = {
+	if = {
+		limit = { exists = yes }
+		set_country_flag = DHGE_act2_rus_warlord
+		set_variable = { DHGE_act2_rus_stage = 1 }
+		if = { limit = { NOT = { has_idea = DHGE_act2_rus_evac_industry } } add_ideas = DHGE_act2_rus_evac_industry }
+		if = { limit = { NOT = { has_idea = DHGE_act2_rus_warlord_cap_regional } } add_ideas = DHGE_act2_rus_warlord_cap_regional }
+		if = { limit = { NOT = { has_idea = DHGE_act2_proxy_truce_guard } } add_ideas = DHGE_act2_proxy_truce_guard }
+		if = {
+			limit = { country_exists = GER }
+			set_truce = { target = GER days = 1825 }
+		}
+		if = {
+			limit = { country_exists = RMO }
+			set_truce = { target = RMO days = 1825 }
+		}
+	}
+}
+
+DHGE_v630_apply_high_castle_partition_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v630_high_castle_na_active } }
+		set_global_flag = DHGE_v630_high_castle_na_active
+
+		# 1. Greater Nazi Reich America (RNA - East Coast, South & Industrial Midwest, Capital 358 New York)
+		every_state = {
+			limit = {
+				is_owned_by = USA
+				OR = {
+					state = 261 state = 357 state = 358 state = 359 state = 360
+					state = 361 state = 362 state = 363 state = 364 state = 365
+					state = 366 state = 367 state = 368 state = 369 state = 370
+					state = 371 state = 372 state = 373 state = 374 state = 375
+					state = 391 state = 392 state = 393 state = 394 state = 395
+					state = 396 state = 686 state = 777 state = 778 state = 779
+					state = 780 state = 781 state = 782 state = 783 state = 784
+					state = 921 state = 1111 state = 1152 state = 1485 state = 1680
+					state = 1733
+				}
+			}
+			transfer_state_to = RNA
+			add_core_of = RNA
+		}
+
+		# 2. Japanese Pacific States of America (PSA - West Coast & Alaska, Capital 1052 San Francisco)
+		every_state = {
+			limit = {
+				is_owned_by = USA
+				OR = {
+					state = 378 state = 385 state = 386 state = 463 state = 1052
+					state = 1056 state = 1332 state = 1333 state = 1512 state = 1513
+					state = 1543 state = 1555 state = 1636 state = 1637 state = 1681
+					state = 1684 state = 1685 state = 1686 state = 1687 state = 1688
+					state = 1689
+				}
+			}
+			transfer_state_to = PSA
+			add_core_of = PSA
+		}
+
+		# 3. Configure RNA (Reichsmarschall John Smith, New York)
+		if = {
+			limit = { country_exists = RNA }
+			if = {
+				limit = { country_exists = GER GER = { is_subject = no } }
+				GER = { set_autonomy = { target = RNA autonomy_state = AUTONOMY_Reichskommissariat } }
+			}
+			RNA = {
+				set_capital = { state = 358 }
+				set_cosmetic_tag = DHGE_v630_RNA_HIGH_CASTLE
+				DHGE_act2_grant_1945_tech_pack_effect = yes
+				set_politics = { ruling_party = fascist elections_allowed = no }
+				set_popularities = { fascist = 64 authoritarian = 18 democratic = 14 socialist = 2 communist = 2 }
+				if = {
+					limit = { has_character = DHGE_v630_RNA_John_Smith }
+					promote_character = DHGE_v630_RNA_John_Smith
+				}
+				add_ideas = {
+					DHGE_v630_hc_rna_jahr_null
+					DHGE_v630_hc_lowenzahn_silos
+					DHGE_act2_proxy_truce_guard
+				}
+				division_template = {
+					name = "Amerikanische Reichs-Division"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 0 y = 2 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						infantry = { x = 1 y = 2 }
+						artillery_battalion = { x = 2 y = 0 }
+					}
+					support = {
+						engineer = { x = 0 y = 0 }
+						military_police = { x = 0 y = 1 }
+					}
+				}
+				358 = {
+					create_unit = {
+						division = "name = \"1. New Yorker Wach-Division\" division_template = \"Amerikanische Reichs-Division\" start_equipment_factor = 0.95 start_experience_factor = 0.40"
+						owner = RNA
+						count = 14
+					}
+				}
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 14000 producer = GER }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 600 producer = GER }
+				add_equipment_to_stockpile = { type = Support_equipment_1 amount = 500 producer = GER }
+				load_focus_tree = { tree = DHGE_v630_hc_rna_tree keep_completed = no }
+			}
+		}
+
+		# 4. Configure PSA (Trade Commissioner Nobusuke Tagomi, San Francisco)
+		if = {
+			limit = { country_exists = PSA }
+			if = {
+				limit = { country_exists = JAP JAP = { is_subject = no } }
+				JAP = { puppet = PSA }
+			}
+			PSA = {
+				set_capital = { state = 1052 }
+				set_cosmetic_tag = DHGE_v630_PSA_JAP_PACIFIC
+				DHGE_act2_grant_1945_tech_pack_effect = yes
+				set_politics = { ruling_party = authoritarian elections_allowed = no }
+				set_popularities = { authoritarian = 56 fascist = 22 democratic = 16 socialist = 4 communist = 2 }
+				if = {
+					limit = { has_character = DHGE_v630_PSA_Nobusuke_Tagomi }
+					promote_character = DHGE_v630_PSA_Nobusuke_Tagomi
+				}
+				add_ideas = {
+					DHGE_v630_hc_psa_pacific_commission
+					DHGE_v630_hc_kempeitai_garrison
+					DHGE_act2_proxy_truce_guard
+				}
+				division_template = {
+					name = "Pacific Security Brigade"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 0 y = 2 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						infantry = { x = 1 y = 2 }
+					}
+					support = {
+						recon = { x = 0 y = 0 }
+						military_police = { x = 0 y = 1 }
+					}
+				}
+				1052 = {
+					create_unit = {
+						division = "name = \"1st San Francisco Garrison\" division_template = \"Pacific Security Brigade\" start_equipment_factor = 0.92 start_experience_factor = 0.35"
+						owner = PSA
+						count = 10
+					}
+				}
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 10000 producer = JAP }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 420 producer = JAP }
+				add_equipment_to_stockpile = { type = Support_equipment_1 amount = 380 producer = JAP }
+				load_focus_tree = { tree = DHGE_v630_hc_psa_tree keep_completed = no }
+			}
+		}
+
+		# 5. Reconfigure USA as Rocky Mountain Neutral Zone & Underground Resistance (Capital 382 Denver)
+		if = {
+			limit = { country_exists = USA }
+			USA = {
+				if = { limit = { 382 = { is_owned_by = USA } } set_capital = { state = 382 } }
+				set_cosmetic_tag = DHGE_v630_USA_ROCKY_NEUTRAL
+				set_variable = { DHGE_v630_grasshopper_reels = 15 }
+				set_variable = { DHGE_v630_coastal_cells = 20 }
+				add_ideas = {
+					DHGE_v630_hc_rocky_neutral_zone
+					DHGE_v630_hc_grasshopper_films
+					DHGE_act2_proxy_truce_guard
+				}
+				if = { limit = { country_exists = RNA } set_truce = { target = RNA days = 1825 } RNA = { set_truce = { target = USA days = 1825 } } }
+				if = { limit = { country_exists = PSA } set_truce = { target = PSA days = 1825 } PSA = { set_truce = { target = USA days = 1825 } } }
+				load_focus_tree = { tree = DHGE_v630_hc_usa_tree keep_completed = no }
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = DHGE_v630_hc.3 days = 1 }
+				}
+			}
+		}
+		log = "DHGE_1950_HIGH_CASTLE_PARTITION active=yes date=[GetDateText]"
+	}
+}
+
+DHGE_v630_init_native_1950_bookmark_effect = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			NOT = { has_global_flag = DHGE_v630_native_1950_init_done }
+		}
+		set_global_flag = DHGE_v630_native_1950_init_done
+		set_global_flag = DHGE_v630_1950_bookmark_active
+		set_global_flag = DHGE_act2_active
+		set_global_flag = DHGE_act2_tripolar
+		set_global_flag = DHGE_act2_1933_events_suppressed
+		set_global_flag = DHGE_act2_obg_formed
+		set_global_flag = DHGE_act2_russia_shattered
+		set_global_flag = DHGE_act2_african_rks_formed
+		set_global_flag = DHGE_act2_reykjavik_signed
+		set_global_flag = DHGE_act2_honolulu_signed
+		set_global_flag = DHGE_act2_rus_v20_init_done
+		set_global_flag = DHGE_act2_med_rift_scheduled
+
+		set_variable = { global.DHGE_defcon_level = 4 }
+		set_variable = { global.DHGE_act2_alert_level = 4 }
+		set_variable = { global.DHGE_act2_months = 0 }
+		set_variable = { global.DHGE_act2_active_proxies = 0 }
+		set_variable = { global.DHGE_act2_crisis_heat = 20 }
+		set_variable = { global.DHGE_cw_track_id = 2 }
+		set_variable = { global.DHGE_cw_virtual_year = 1950 }
+		clr_global_flag = DHGE_defcon_1_mad_authorized
+		DHGE_v300_init_econ_sphere_vars_effect = yes
+		DHGE_v290_sync_game_rules_effect = yes
+
+		# 1. Clear 1933 USA Vice-President Charles Curtis advisor carryover cleanly
+		if = {
+			limit = { country_exists = USA }
+			USA = {
+				if = {
+					limit = { has_idea = USA_Charles_Curtis_Deputy }
+					deactivate_advisor = USA_Charles_Curtis_Deputy
+				}
+				if = {
+					limit = { has_character = USA_Charles_Curtis }
+					USA_Charles_Curtis = { clr_character_flag = is_incumbent_deputy }
+					retire_character = USA_Charles_Curtis
+				}
+				if = {
+					limit = { NOT = { has_idea_with_trait = POSITION_Vice_President } }
+					clear_variable = incumbent_deputy_var
+				}
+			}
+		}
+
+		# 1b. Replace the other stale deputies (George V, Wang Jingwei, Kurt von Schleicher and others) with the 1950 office holders
+		DHGE_v640_fix_1950_deputies_effect = yes
+
+		# 2. Greater Germanic Reich (GER) & Einheitspakt / Continental Pact
+		if = {
+			limit = { country_exists = GER }
+			GER = {
+				set_country_flag = DHGE_act2_ger_1933_suppressed
+				set_country_flag = DHGE_act2_ger_2a_loaded
+				drop_cosmetic_tag = yes
+				set_variable = { DHGE_ger_slave_overhang = 54 }
+				set_variable = { DHGE_ger_mefo_debt = 52 }
+				set_variable = { DHGE_ger_gcw_bormann_str = 25 }
+				set_variable = { DHGE_ger_gcw_speer_str = 25 }
+				set_variable = { DHGE_ger_gcw_goring_str = 25 }
+				set_variable = { DHGE_ger_gcw_heydrich_str = 25 }
+				set_variable = { DHGE_act2_post_crash_months = 0 }
+				if = { limit = { NOT = { has_idea = DHGE_act2_bloc_continental_pact } } add_ideas = DHGE_act2_bloc_continental_pact }
+				if = { limit = { NOT = { has_idea = DHGE_act2_eur_victory_boom } } add_ideas = DHGE_act2_eur_victory_boom }
+				if = { limit = { NOT = { has_idea = DHGE_act2_proxy_truce_guard } } add_ideas = DHGE_act2_proxy_truce_guard }
+				add_nuclear_bombs = 8
+				if = {
+					limit = { has_character = GER_Martin_Bormann NOT = { has_idea = GER_Martin_Bormann_Deputy } }
+					activate_advisor = GER_Martin_Bormann_Deputy
+				}
+				if = {
+					limit = { is_in_faction = no }
+					create_faction_from_template = { template = faction_template_act2_continental_pact name = DHGE_ACT2_FACTION_CONTINENTAL_PACT }
+				}
+				else_if = {
+					limit = { is_faction_leader = yes }
+					set_faction_name = DHGE_ACT2_FACTION_CONTINENTAL_PACT
+				}
+				every_country = {
+					limit = {
+						exists = yes
+						OR = {
+							tag = RBR tag = RND tag = RNR tag = GGP tag = PBM
+							tag = ROS tag = RUK tag = RMO tag = RKA tag = DEN
+							tag = FRA tag = SLO tag = HUN tag = ROM tag = BUL
+							tag = FIN tag = SER tag = RZA tag = ROF tag = RSW
+						}
+						NOT = { has_war_with = GER }
+					}
+					if = {
+						limit = { GER = { is_faction_leader = yes } NOT = { is_in_faction_with = GER } }
+						GER = { add_to_faction = PREV }
+					}
+				}
+				load_focus_tree = { tree = DHGE_GER_act2a_hegemony keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+
+		# 3. Ordensstaat Burgund (OBG — Black Sun Shadow State, autonomous outside Einheitspakt)
+		if = {
+			limit = { country_exists = OBG }
+			OBG = {
+				set_country_flag = DHGE_act2_obg_chars_spawned
+				set_variable = { DHGE_obg_secrecy = 82 }
+				set_variable = { DHGE_obg_destabilize_ops = 20 }
+				set_variable = { DHGE_obg_camp_strain = 32 }
+				set_variable = { DHGE_obg_quarter_tick = 0 }
+				if = { limit = { NOT = { has_idea = DHGE_act2_obg_secrecy_veil } } add_ideas = DHGE_act2_obg_secrecy_veil }
+				if = { limit = { NOT = { has_idea = DHGE_act2_proxy_truce_guard } } add_ideas = DHGE_act2_proxy_truce_guard }
+				if = { limit = { is_in_faction = yes } leave_faction = yes }
+				add_nuclear_bombs = 1
+				if = { limit = { country_exists = GER } set_truce = { target = GER days = 1825 } GER = { set_truce = { target = OBG days = 1825 } } }
+				load_focus_tree = { tree = DHGE_OBG_western_security_order keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+
+		# 4. European & African Reichskommissariate + Axis Collaborators
+		every_country = {
+			limit = {
+				exists = yes
+				OR = {
+					tag = RBR tag = RND tag = RNR tag = GGP tag = PBM
+					tag = ROS tag = RUK tag = RMO tag = RKA
+				}
+			}
+			load_focus_tree = { tree = DHGE_commissariat_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				OR = { tag = RZA tag = ROF tag = RSW }
+			}
+			if = { limit = { NOT = { has_idea = DHGE_act2_proxy_truce_guard } } add_ideas = DHGE_act2_proxy_truce_guard }
+			load_focus_tree = { tree = DHGE_act2_africa_rks_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+		}
+		every_country = {
+			limit = {
+				exists = yes
+				OR = { tag = FRA tag = SLO tag = CRO tag = SER }
+			}
+			set_country_flag = DHGE_act2_collab_loaded
+			set_country_flag = DHGE_act2_collab_tree_loaded
+			load_focus_tree = { tree = DHGE_axis_collab_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+		}
+
+		# 5. Independent Mediterranean Imperium (ITA — Triumvirate Split / Rome Pact)
+		if = {
+			limit = { country_exists = ITA }
+			ITA = {
+				set_country_flag = DHGE_act2_med_tree_loaded
+				set_country_flag = DHGE_act2_med_rift_begun
+				if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+				if = {
+					limit = { is_in_faction = no }
+					create_faction_from_template = { template = faction_template_act2_med_entente name = DHGE_ACT2_FACTION_MED_ENTENTE }
+				}
+				add_nuclear_bombs = 1
+				every_country = {
+					limit = {
+						exists = yes
+						OR = { tag = ALB tag = GRE tag = CRO tag = EGY }
+						NOT = { has_war_with = ITA }
+					}
+					if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+					if = { limit = { ITA = { is_faction_leader = yes } NOT = { is_in_faction_with = ITA } } ITA = { add_to_faction = PREV } }
+				}
+				load_focus_tree = { tree = DHGE_act2_med_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+
+		# 6. Greater East Asia Co-Prosperity Sphere (JAP, WJW, GND, MAN, MEN, PHC, BRC, VIN, DEI, SIA, AHD)
+		if = {
+			limit = { country_exists = JAP }
+			JAP = {
+				set_country_flag = DHGE_act2_jap_tree_loaded
+				set_country_flag = DHGE_act2_jap_sphere_loaded
+				set_country_flag = DHGE_act2_jap_bubble_crisis_active
+				if = { limit = { has_idea = DHGE_v300_jap_scap_mandate } remove_ideas = DHGE_v300_jap_scap_mandate }
+				if = { limit = { NOT = { has_idea = DHGE_act2_bloc_coprosperity } } add_ideas = DHGE_act2_bloc_coprosperity }
+				if = { limit = { NOT = { has_idea = DHGE_act2_jap_bubble_crisis } } add_ideas = DHGE_act2_jap_bubble_crisis }
+				if = { limit = { NOT = { has_idea = DHGE_act2_proxy_truce_guard } } add_ideas = DHGE_act2_proxy_truce_guard }
+				add_nuclear_bombs = 5
+				if = {
+					limit = { is_in_faction = no }
+					create_faction_from_template = { template = faction_template_act2_coprosperity name = DHGE_ACT2_FACTION_COPROSPERITY }
+				}
+				every_country = {
+					limit = {
+						exists = yes
+						OR = {
+							tag = MAN tag = MEN tag = WJW tag = GND tag = PHC
+							tag = BRC tag = VIN tag = DEI tag = SIA tag = AHD
+						}
+						NOT = { has_war_with = JAP }
+					}
+					if = { limit = { JAP = { is_faction_leader = yes } NOT = { is_in_faction_with = JAP } } JAP = { add_to_faction = PREV } }
+				}
+				load_focus_tree = { tree = DHGE_act2_jap_sphere keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+		if = {
+			limit = { country_exists = WJW }
+			WJW = {
+				set_country_flag = DHGE_act2_wjw_tree_loaded
+				set_variable = { DHGE_wjw_war_readiness = 18 }
+				set_variable = { DHGE_wjw_tokyo_suspicion = 20 }
+				if = { limit = { NOT = { has_idea = DHGE_act2_wjw_unequal_treaty } } add_ideas = DHGE_act2_wjw_unequal_treaty }
+				if = { limit = { NOT = { has_idea = DHGE_act2_wjw_army_restrictions } } add_ideas = DHGE_act2_wjw_army_restrictions }
+				load_focus_tree = { tree = DHGE_act2_wjw_liberation keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+		if = {
+			limit = { country_exists = GND }
+			GND = {
+				set_country_flag = DHGE_act2_gnd_tree_loaded
+				set_cosmetic_tag = DHGE_GND_CORPORATE
+				set_variable = { DHGE_gnd_prosperity = 58 }
+				set_variable = { DHGE_gnd_unrest = 24 }
+				set_variable = { DHGE_gnd_quarter_tick = 0 }
+				if = { limit = { NOT = { has_idea = DHGE_act2_gnd_corporate_charter } } add_ideas = DHGE_act2_gnd_corporate_charter }
+				if = { limit = { NOT = { has_idea = DHGE_act2_gnd_prosperity_stable } } add_ideas = DHGE_act2_gnd_prosperity_stable }
+				load_focus_tree = { tree = DHGE_act2_gnd_corporate keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+		if = {
+			limit = { country_exists = AHD }
+			AHD = {
+				load_focus_tree = { tree = DHGE_ahd_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+
+		# 7. Free China Resistance Interior (CHI Chongqing Citadel & PRC Northwest Guerrilla Zone)
+		if = {
+			limit = { country_exists = CHI }
+			CHI = {
+				load_focus_tree = { tree = DHGE_v630_chi_citadel_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				if = { limit = { country_exists = JAP } set_truce = { target = JAP days = 1460 } JAP = { set_truce = { target = CHI days = 1460 } } }
+				if = { limit = { country_exists = WJW } set_truce = { target = WJW days = 1460 } WJW = { set_truce = { target = CHI days = 1460 } } }
+				if = { limit = { country_exists = PRC } set_truce = { target = PRC days = 1825 } PRC = { set_truce = { target = CHI days = 1825 } } }
+			}
+		}
+
+		# 8. Shattered Russia (14 Warlords) & 5 Central Asian Republics
+		every_country = {
+			limit = { exists = yes OR = { tag = SOV tag = VYK tag = VGC tag = URM } }
+			DHGE_v630_init_1950_warlord_node_effect = yes
+			set_country_flag = DHGE_act2_rus_reg_west
+			load_focus_tree = { tree = DHGE_act2_rus_west_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+		}
+		if = {
+			limit = { country_exists = SOV }
+			SOV = {
+				set_cosmetic_tag = DHGE_act2_SOV_WRF
+				set_country_flag = DHGE_act2_sov_surrender5_guarded
+				set_country_flag = DHGE_act2_SOV_Zhukov_unlocked
+				set_country_flag = DHGE_act2_SOV_Tukhachevsky_unlocked
+				set_country_flag = DHGE_act2_SOV_Voroshilov_unlocked
+				if = { limit = { NOT = { has_idea = DHGE_act2_rus_wrf_red_banner } } add_ideas = DHGE_act2_rus_wrf_red_banner }
+			}
+		}
+		every_country = {
+			limit = { exists = yes OR = { tag = SVD tag = TYU tag = OMK } }
+			DHGE_v630_init_1950_warlord_node_effect = yes
+			set_country_flag = DHGE_act2_rus_reg_wsib
+			load_focus_tree = { tree = DHGE_act2_rus_wsib_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+		}
+		if = {
+			limit = { country_exists = OMK }
+			OMK = {
+				set_country_flag = DHGE_act2_OMK_Karbyshev_unlocked
+				set_country_flag = DHGE_act2_OMK_Yazov_unlocked
+				if = { limit = { NOT = { has_idea = DHGE_v630_omk_great_trial_vow } } add_ideas = DHGE_v630_omk_great_trial_vow }
+			}
+		}
+		every_country = {
+			limit = { exists = yes OR = { tag = NVS tag = TMK tag = KRS } }
+			DHGE_v630_init_1950_warlord_node_effect = yes
+			set_country_flag = DHGE_act2_rus_reg_csib
+			load_focus_tree = { tree = DHGE_act2_rus_csib_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+		}
+		every_country = {
+			limit = { exists = yes OR = { tag = IRK tag = FES tag = AMR tag = MGD } }
+			DHGE_v630_init_1950_warlord_node_effect = yes
+			set_country_flag = DHGE_act2_rus_reg_fareast
+			load_focus_tree = { tree = DHGE_act2_rus_fareast_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+		}
+		every_country = {
+			limit = { exists = yes OR = { tag = KAZ tag = UZB tag = TMS tag = KYR tag = TAJ } }
+			load_focus_tree = { tree = DHGE_act2_central_asia_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+		}
+
+		# 9. Free World & TOFA (USA, CAN, ENG-Ottawa Exile, AST, NZL, SAF, ICE)
+		if = {
+			limit = { country_exists = USA }
+			USA = {
+				set_country_flag = DHGE_act2_tofa_tree_loaded
+				if = { limit = { NOT = { has_idea = DHGE_act2_bloc_tofa } } add_ideas = DHGE_act2_bloc_tofa }
+				if = { limit = { NOT = { has_idea = DHGE_act2_proxy_truce_guard } } add_ideas = DHGE_act2_proxy_truce_guard }
+				add_nuclear_bombs = 12
+				if = {
+					limit = { is_in_faction = no }
+					create_faction_from_template = { template = faction_template_act2_tofa name = DHGE_ACT2_FACTION_TOFA }
+				}
+				else_if = {
+					limit = { is_faction_leader = yes }
+					set_faction_name = DHGE_ACT2_FACTION_TOFA
+				}
+				every_country = {
+					limit = {
+						exists = yes
+						OR = { tag = CAN tag = ENG tag = AST tag = NZL tag = SAF tag = ICE }
+						NOT = { has_war_with = USA }
+					}
+					if = { limit = { is_in_faction = yes NOT = { is_in_faction_with = USA } } leave_faction = yes }
+					if = { limit = { USA = { is_faction_leader = yes } NOT = { is_in_faction_with = USA } } USA = { add_to_faction = PREV } }
+				}
+				load_focus_tree = { tree = DHGE_act2_tofa_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+		if = {
+			limit = { country_exists = ENG }
+			ENG = {
+				set_cosmetic_tag = DHGE_v630_ENG_OTTAWA_EXILE
+				load_focus_tree = { tree = DHGE_v630_eng_exile_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+		if = {
+			limit = { country_exists = SAF }
+			SAF = {
+				set_country_flag = DHGE_act2_saf_tree_loaded
+				load_focus_tree = { tree = DHGE_act2_saf_proxy_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
+
+		# 10. Superpower Deterrence Truces & Optional High Castle North America Partition Rule
+		if = {
+			limit = { country_exists = GER country_exists = USA }
+			GER = { set_truce = { target = USA days = 1825 } }
+			USA = { set_truce = { target = GER days = 1825 } }
+		}
+		if = {
+			limit = { country_exists = JAP country_exists = USA }
+			JAP = { set_truce = { target = USA days = 1825 } }
+			USA = { set_truce = { target = JAP days = 1825 } }
+		}
+		if = {
+			limit = { country_exists = GER country_exists = JAP }
+			GER = { set_truce = { target = JAP days = 1825 } }
+			JAP = { set_truce = { target = GER days = 1825 } }
+		}
+		if = {
+			limit = {
+				has_game_rule = {
+					rule = DHGE_rule_1950_high_castle_na
+					option = HIGH_CASTLE_PARTITION
+				}
+			}
+			DHGE_v630_apply_high_castle_partition_effect = yes
+		}
+
+		DHGE_act2_set_alert_level_effect = yes
+		DHGE_v290_recalc_superpowers_effect = yes
+		DHGE_act2_recalc_scoreboard_effect = yes
+		every_country = {
+			limit = { is_ai = no }
+			add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			add_to_variable = { DHGE_proxy_dirty = 1 }
+			add_to_variable = { DHGE_sw_dirty = 1 }
+		}
+		log = "DHGE_NATIVE_1950_INIT active=yes date=[GetDateText]"
+	}
+}

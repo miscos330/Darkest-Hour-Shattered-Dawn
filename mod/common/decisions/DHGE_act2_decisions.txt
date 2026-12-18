@@ -1,52 +1,12 @@
 # Darkest Hour: Shattered Dawn - Act II ("Shattered Order") Cold War Engine Decisions
-# Cold War Ledger Toggle, Nuclear Hotline De-escalation, Proxy Intervention Dispatch, RK Repair.
+# Nuclear Hotline De-escalation, Proxy Intervention Dispatch, RK Repair. The ledger opens from the topbar drawer.
 
 DHGE_act2_coldwar_cat = {
-	DHGE_act2_open_ledger_dec = {
-		icon = GFX_decision_generic_political_discourse
-		allowed = { always = yes }
-		visible = { is_ai = no }
-		available = { always = yes }
-		cost = 0
-		fire_only_once = no
-		ai_will_do = { factor = 0 }
-		complete_effect = {
-			custom_effect_tooltip = DHGE_v290_open_cw_ledger_effect_tt
-			hidden_effect = {
-				DHGE_v290_sync_legacy_alert_effect = yes
-				DHGE_act2_recalc_scoreboard_effect = yes
-				DHGE_v290_recalc_superpowers_effect = yes
-				DHGE_v290_px_recount_summary_effect = yes
-				DHGE_v490_sample_maritime_and_triad_effect = yes
-				if = {
-					limit = { check_variable = { DHGE_act2_ledger_open = 1 } }
-					set_variable = { DHGE_act2_ledger_open = 0 }
-					DHGE_v290_clear_cw_ledger_arrays_effect = yes
-				}
-				else = {
-					set_variable = { DHGE_proxy_open = 0 }
-					DHGE_v290_px_clear_arrays_effect = yes
-					set_variable = { DHGE_act2_ledger_open = 1 }
-					if = {
-						limit = {
-							OR = {
-								NOT = { has_variable = DHGE_act2_cw_tab }
-								check_variable = { DHGE_act2_cw_tab < 1 }
-							}
-						}
-						set_variable = { DHGE_act2_cw_tab = 1 }
-					}
-				}
-				add_to_variable = { DHGE_act2_gui_dirty = 1 }
-				add_to_variable = { DHGE_proxy_dirty = 1 }
-			}
-		}
-	}
-
 	DHGE_act2_hotline_deescalate_dec = {
 		icon = GFX_decision_generic_political_discourse
 		allowed = { always = yes }
 		visible = {
+			is_ai = yes
 			has_global_flag = DHGE_act2_active
 			OR = {
 				tag = GER
@@ -69,11 +29,7 @@ DHGE_act2_coldwar_cat = {
 			}
 		}
 		complete_effect = {
-			set_country_flag = { flag = DHGE_act2_cd_hotline days = 90 value = 1 }
-			DHGE_act2_deescalate_alert_effect = yes
-			add_timed_idea = { idea = DHGE_act2_detente_accord days = 120 }
-			add_stability = 0.02
-			add_to_variable = { DHGE_act2_gui_dirty = 1 }
+			DHGE_v680_cw_hotline_effect = yes
 		}
 	}
 
@@ -81,6 +37,7 @@ DHGE_act2_coldwar_cat = {
 		icon = GFX_decision_generic_army_support
 		allowed = { always = yes }
 		visible = {
+			is_ai = yes
 			has_global_flag = DHGE_act2_active
 			OR = {
 				tag = GER
@@ -103,13 +60,7 @@ DHGE_act2_coldwar_cat = {
 			}
 		}
 		complete_effect = {
-			add_command_power = -20
-			set_country_flag = { flag = DHGE_act2_cd_proxy_vol days = 120 value = 1 }
-			add_timed_idea = { idea = DHGE_act2_proxy_volunteer_corps days = 180 }
-			if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 20 } }
-			else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 20 } }
-			else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 20 } }
-			DHGE_act2_recalc_scoreboard_effect = yes
+			DHGE_v680_cw_volunteers_effect = yes
 		}
 	}
 
@@ -117,6 +68,7 @@ DHGE_act2_coldwar_cat = {
 		icon = GFX_decision_infiltrate_state
 		allowed = { always = yes }
 		visible = {
+			is_ai = yes
 			has_global_flag = DHGE_act2_active
 			check_variable = { global.DHGE_act2_active_proxies > 0 }
 			OR = {
@@ -132,22 +84,7 @@ DHGE_act2_coldwar_cat = {
 		days_re_enable = 90
 		ai_will_do = { factor = 8 }
 		complete_effect = {
-			set_country_flag = { flag = DHGE_act2_cd_proxy_cov days = 90 value = 1 }
-			if = {
-				limit = { tag = USA has_global_flag = DHGE_act2_proxy_saf_active }
-				ROF = { add_timed_idea = { idea = DHGE_act2_proxy_sabotage_debuff days = 90 } }
-				add_to_variable = { global.DHGE_cw_usa_proxy_pts = 15 }
-			}
-			else_if = {
-				limit = { tag = GER has_global_flag = DHGE_act2_proxy_saf_active }
-				SAF = { add_timed_idea = { idea = DHGE_act2_proxy_sabotage_debuff days = 90 } }
-				add_to_variable = { global.DHGE_cw_ger_proxy_pts = 15 }
-			}
-			else_if = {
-				limit = { tag = JAP }
-				add_to_variable = { global.DHGE_cw_jap_proxy_pts = 15 }
-			}
-			DHGE_act2_recalc_scoreboard_effect = yes
+			DHGE_v680_cw_sabotage_effect = yes
 		}
 	}
 
@@ -155,6 +92,7 @@ DHGE_act2_coldwar_cat = {
 		icon = GFX_decision_generic_military
 		allowed = { always = yes }
 		visible = {
+			is_ai = yes
 			has_global_flag = DHGE_act2_active
 			check_variable = { global.DHGE_act2_active_proxies > 0 }
 			OR = {
@@ -171,22 +109,7 @@ DHGE_act2_coldwar_cat = {
 		days_re_enable = 120
 		ai_will_do = { factor = 8 }
 		complete_effect = {
-			add_command_power = -25
-			set_country_flag = { flag = DHGE_act2_cd_proxy_air days = 120 value = 1 }
-			if = {
-				limit = { tag = USA has_global_flag = DHGE_act2_proxy_saf_active }
-				SAF = { add_timed_idea = { idea = DHGE_act2_proxy_air_support days = 120 } }
-				add_to_variable = { global.DHGE_cw_usa_proxy_pts = 15 }
-			}
-			else_if = {
-				limit = { tag = GER has_global_flag = DHGE_act2_proxy_saf_active }
-				ROF = { add_timed_idea = { idea = DHGE_act2_proxy_air_support days = 120 } }
-				add_to_variable = { global.DHGE_cw_ger_proxy_pts = 15 }
-			}
-			else = {
-				add_timed_idea = { idea = DHGE_act2_proxy_air_support days = 120 }
-			}
-			DHGE_act2_recalc_scoreboard_effect = yes
+			DHGE_v680_cw_air_effect = yes
 		}
 	}
 
@@ -243,6 +166,57 @@ DHGE_act2_coldwar_cat = {
 		ai_will_do = { factor = 100 }
 		complete_effect = {
 			DHGE_act2_repair_rk_garrisons_effect = yes
+		}
+	}
+
+	# Moved from DHGE_v304_strategic_decisions.txt so the category lives in one file.
+	DHGE_v304_act2_propose_stalemate_dec = {
+		icon = generic_political_discourse
+		visible = {
+			is_ai = no
+			NOT = { has_global_flag = DHGE_act2_active }
+			NOT = { has_global_flag = GER_Victory_in_the_East }
+			NOT = { has_global_flag = Fall_of_the_UK }
+			date > 1945.12.31
+			OR = { original_tag = GER original_tag = SOV original_tag = ENG original_tag = USA }
+		}
+		available = {
+			has_political_power > 49
+			GER = { exists = yes has_capitulated = no has_war_with = SOV has_war_with = ENG }
+			SOV = { exists = yes has_capitulated = no }
+			ENG = { exists = yes has_capitulated = no }
+		}
+		cost = 50
+		fire_only_once = yes
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			country_event = { id = DHGE_act2.8 }
+		}
+	}
+
+	DHGE_v304_act2_proclaim_red_europe_dec = {
+		icon = generic_political_discourse
+		allowed = { original_tag = SOV }
+		visible = {
+			is_ai = no
+			NOT = { has_global_flag = DHGE_act2_active }
+			OR = { has_government = communist has_government = socialist }
+			date > 1943.6.1
+		}
+		available = {
+			OR = {
+				NOT = { country_exists = GER }
+				GER = { has_capitulated = yes }
+				GER = { is_subject_of = SOV }
+			}
+			1057 = { controller = { OR = { tag = SOV is_in_faction_with = SOV is_subject_of = SOV } } }
+			10 = { controller = { OR = { tag = SOV is_in_faction_with = SOV is_subject_of = SOV } } }
+		}
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = { base = 0 }
+		complete_effect = {
+			country_event = { id = DHGE_act2.9 }
 		}
 	}
 }

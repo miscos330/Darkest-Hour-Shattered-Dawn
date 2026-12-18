@@ -841,6 +841,14 @@ DHGE_v300_setup_nato_faction_effect = {
 			USA = { exists = yes check_variable = { num_owned_states > 0 } }
 		}
 		set_global_flag = DHGE_v300_nato_founded
+		# Remember who sat in the Western wartime blocs before they are dissolved
+		every_country = {
+			limit = {
+				is_in_faction = yes
+				OR = { is_in_faction_with = ENG is_in_faction_with = FRA is_in_faction_with = USA }
+			}
+			set_country_flag = DHGE_v660_nato_prior_bloc
+		}
 		every_country = {
 			limit = {
 				is_faction_leader = yes
@@ -867,6 +875,26 @@ DHGE_v300_setup_nato_faction_effect = {
 			}
 			if = { limit = { is_in_faction = yes } leave_faction = yes }
 			USA = { add_to_faction = PREV }
+		}
+		# Former bloc members that are dependencies of a founder (French zone of Germany, Saar,
+		# Morocco, Tunisia and the like) follow their overlord into the alliance instead of
+		# being left factionless by the dismantle above.
+		every_country = {
+			limit = { OR = { tag = USA is_in_faction_with = USA } }
+			every_subject_country = {
+				limit = {
+					has_country_flag = DHGE_v660_nato_prior_bloc
+					exists = yes
+					check_variable = { num_owned_states > 0 }
+					is_in_faction = no
+					NOT = { has_government = communist }
+				}
+				USA = { add_to_faction = PREV }
+			}
+		}
+		every_country = {
+			limit = { has_country_flag = DHGE_v660_nato_prior_bloc }
+			clr_country_flag = DHGE_v660_nato_prior_bloc
 		}
 	}
 }
@@ -925,12 +953,43 @@ DHGE_v300_reload_yalta_track_a_trees_effect = {
 }
 
 DHGE_v300_reload_tier2a_epilogue_trees_effect = {
+	# [v6.2.0] 6 Dedicated 1946 Cold War Pivot Focus Trees (SPA, TUR, PHI, DEI, AUS, BUL)
+	every_country = {
+		limit = { exists = yes original_tag = SPA }
+		load_focus_tree = { tree = DHGE_v620_cw_spa_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes original_tag = TUR }
+		load_focus_tree = { tree = DHGE_v620_cw_tur_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes original_tag = PHI }
+		load_focus_tree = { tree = DHGE_v620_cw_phi_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes original_tag = DEI }
+		load_focus_tree = { tree = DHGE_v620_cw_dei_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes original_tag = AUS }
+		load_focus_tree = { tree = DHGE_v620_cw_aus_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
+	every_country = {
+		limit = { exists = yes original_tag = BUL }
+		load_focus_tree = { tree = DHGE_v620_cw_bul_tree keep_completed = yes }
+		mark_focus_tree_layout_dirty = yes
+	}
 	every_country = {
 		limit = {
 			exists = yes
 			OR = {
 				original_tag = CAN original_tag = AST original_tag = MEX
-				original_tag = NZL original_tag = SAF original_tag = IRE original_tag = POR original_tag = SPA
+				original_tag = NZL original_tag = SAF original_tag = IRE original_tag = POR
 				original_tag = HOL original_tag = BEL original_tag = DEN original_tag = NOR original_tag = SWI
 			}
 		}
@@ -953,7 +1012,7 @@ DHGE_v300_reload_tier2a_epilogue_trees_effect = {
 			exists = yes
 			OR = {
 				original_tag = HUN original_tag = ROM original_tag = CZE
-				original_tag = BUL original_tag = ALB original_tag = AUS
+				original_tag = ALB
 			}
 		}
 		load_focus_tree = { tree = DHGE_v300_cw_epilogue_eastern_bloc_tree keep_completed = yes }
@@ -963,7 +1022,7 @@ DHGE_v300_reload_tier2a_epilogue_trees_effect = {
 		limit = {
 			exists = yes
 			OR = {
-				original_tag = FIN original_tag = YUG original_tag = GRE original_tag = TUR
+				original_tag = FIN original_tag = YUG original_tag = GRE
 			}
 		}
 		load_focus_tree = { tree = DHGE_v300_cw_epilogue_balkans_nordic_tree keep_completed = yes }
@@ -974,7 +1033,7 @@ DHGE_v300_reload_tier2a_epilogue_trees_effect = {
 			exists = yes
 			OR = {
 				original_tag = PER original_tag = INS original_tag = VIN original_tag = SIA
-				original_tag = PHI original_tag = DEI original_tag = MAL original_tag = BRM
+				original_tag = MAL original_tag = BRM
 				original_tag = MON original_tag = TIB original_tag = AFG original_tag = IRQ original_tag = SAU original_tag = ETH
 			}
 		}
@@ -1032,6 +1091,10 @@ DHGE_v610_ensure_1933_minor_trees_effect = {
 	if = { limit = { country_exists = VEN VEN = { NOT = { has_focus_tree = DHGE_ven_tree } } } VEN = { load_focus_tree = { tree = DHGE_ven_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
 	if = { limit = { country_exists = BRM BRM = { NOT = { has_focus_tree = DHGE_brm_tree } } } BRM = { load_focus_tree = { tree = DHGE_brm_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
 	if = { limit = { country_exists = SAF SAF = { NOT = { has_focus_tree = DHGE_saf_tree } } } SAF = { load_focus_tree = { tree = DHGE_saf_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = GER GER = { NOT = { has_focus_tree = GER_fascist } } } GER = { load_focus_tree = { tree = GER_fascist keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = CHI CHI = { NOT = { has_focus_tree = DHGE_CHI_act1_nanjing } } } CHI = { load_focus_tree = { tree = DHGE_CHI_act1_nanjing keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = PRC PRC = { NOT = { has_focus_tree = DHGE_PRC_act1_soviet_longmarch } } } PRC = { load_focus_tree = { tree = DHGE_PRC_act1_soviet_longmarch keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
+	if = { limit = { country_exists = GND GND = { NOT = { has_focus_tree = DHGE_gnd_act1_tree } } } GND = { load_focus_tree = { tree = DHGE_gnd_act1_tree keep_completed = yes } mark_focus_tree_layout_dirty = yes } }
 }
 
 # =============================================================================
@@ -1214,10 +1277,26 @@ DHGE_v530_init_native_1946_bookmark_effect = {
 	if = {
 		limit = {
 			has_start_date > 1945.12.31
+			has_start_date < 1949.1.1
 			NOT = { has_global_flag = DHGE_v530_native_1946_init_done }
 		}
 		set_global_flag = DHGE_v530_native_1946_init_done
 		set_global_flag = DHGE_v300_yalta_jumpstart_done
+		# Wartime conferences already held by 1946.1.1: mark them done so neither the
+		# decisions nor the monthly dispatcher can convene them again
+		set_global_flag = DHGE_v270_conf_01_london
+		set_global_flag = DHGE_v270_conf_02_stresa
+		set_global_flag = DHGE_v270_conf_03_pact_steel
+		set_global_flag = DHGE_v270_conf_04_atlantic
+		set_global_flag = DHGE_v270_conf_05_casablanca
+		set_global_flag = DHGE_v270_conf_06_cairo
+		set_global_flag = DHGE_v270_conf_07_tehran
+		set_global_flag = DHGE_v270_conf_08_bretton
+		set_global_flag = DHGE_v270_conf_09_yalta
+		set_global_flag = DHGE_v270_conf_10_potsdam
+		set_global_flag = DHGE_v320_conf_munich_done
+		set_global_flag = DHGE_v320_conf_vienna_done
+		set_global_flag = DHGE_v320_conf_mr_done
 		set_global_flag = DHGE_v300_germany_partitioned
 		set_global_flag = DHGE_v300_korea_partitioned
 		set_global_flag = DHGE_v300_indochina_partitioned
@@ -1308,6 +1387,9 @@ DHGE_v530_init_native_1946_bookmark_effect = {
 				}
 			}
 		}
+
+		# Replace the other stale 1933 deputies (George V, Wang Jingwei, Albert Lebrun and others) with the 1946 office holders
+		DHGE_v640_fix_1946_deputies_effect = yes
 
 		# Seat historical Yalta UNSC P5 (USA, SOV, ENG, FRA, CHI) via native UN scripted effect
 		clear_array = global.un_unsc_council
@@ -2041,6 +2123,7 @@ DHGE_v300_yalta_monthly_dispatch_effect = {
 	# Organic Yalta transition check (if ORGANIC rule and WWII defeated fascist GER past Sept 1945)
 	if = {
 		limit = {
+			has_start_date < 1949.1.1
 			NOT = { has_global_flag = DHGE_act2_active }
 			has_game_rule = { rule = DHGE_ACT2_SCENARIO option = ORGANIC }
 			date > 1945.9.1
@@ -2075,6 +2158,8 @@ DHGE_v300_yalta_monthly_dispatch_effect = {
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 6 } } USA = { country_event = { id = DHGE_act2_yalta.9 days = 3 } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 7 } } PHI = { country_event = { id = DHGE_act2_yalta.10 days = 3 } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 8 } } TUR = { country_event = { id = DHGE_act2_yalta.11 days = 3 } } }
+		# Sept 1946: the Bulgarian referendum abolishes the monarchy. An AI Bulgaria loses the 1946 Tsardom name here; a player does it with the focus DHGE_CW62_BUL_peoples_republic_1946
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 8 } BUL = { exists = yes is_ai = yes has_cosmetic_tag = BUL_SOV_1946 } } BUL = { drop_cosmetic_tag = yes } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 9 } } FRA = { country_event = { id = DHGE_act2_yalta.12 days = 3 } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 10 } } UOZ = { country_event = { id = DHGE_act2_yalta.13 days = 3 } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 11 } } JAP = { country_event = { id = DHGE_act2_yalta.14 days = 3 } } }
@@ -2122,7 +2207,9 @@ DHGE_v300_yalta_monthly_dispatch_effect = {
 
 		# --- 1949 (months 37..48): Events .38 .. .46 ---
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 37 } } SOV = { country_event = { id = DHGE_act2_yalta.38 days = 3 } } }
-		if = { limit = { check_variable = { global.DHGE_yalta_months = 39 } } USA = { country_event = { id = DHGE_act2_yalta.39 days = 3 } } }
+		# Under DHGE_RT_MODE = DEFAULT the pacts are founded by the negotiation missions (DHGE_rt_nato_start /
+		# DHGE_rt_wto_start); these two milestone events found them in one click, so they only fire under LEGACY.
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 39 } DHGE_rt_legacy = yes } USA = { country_event = { id = DHGE_act2_yalta.39 days = 3 } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 40 } } USA = { country_event = { id = DHGE_act2_yalta.40 days = 3 } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 41 } } WGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.41 days = 3 } } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 43 } } SOV = { country_event = { id = DHGE_act2_yalta.42 days = 3 } } }
@@ -2177,7 +2264,7 @@ DHGE_v300_yalta_monthly_dispatch_effect = {
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 111 } } INS = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.73 days = 3 } } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 112 } } WGR = { if = { limit = { exists = yes } country_event = { id = DHGE_act2_yalta.74 days = 3 } } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 113 } } AUS = { country_event = { id = DHGE_act2_yalta.75 days = 3 } } }
-		if = { limit = { check_variable = { global.DHGE_yalta_months = 114 } } SOV = { country_event = { id = DHGE_act2_yalta.76 days = 3 } } }
+		if = { limit = { check_variable = { global.DHGE_yalta_months = 114 } DHGE_rt_legacy = yes } SOV = { country_event = { id = DHGE_act2_yalta.76 days = 3 } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 117 } } ARG = { country_event = { id = DHGE_act2_yalta.77 days = 3 } } }
 		if = { limit = { check_variable = { global.DHGE_yalta_months = 122 } } SOV = { country_event = { id = DHGE_act2_yalta.78 days = 3 } } }
 		if = {

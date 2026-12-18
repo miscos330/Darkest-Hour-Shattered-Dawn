@@ -5,25 +5,17 @@ DHGE_v320_cabinet_cat = {
 		icon = generic_political_discourse
 		days_re_enable = 365
 		cost = 75
-		visible = { check_variable = { DHGE_v320_cab_tier < 3 } }
+		visible = { is_ai = yes check_variable = { DHGE_v320_cab_tier < 3 } }
 		available = {
 			OR = {
 				AND = { check_variable = { DHGE_v320_cab_tier < 1 } date > 1934.6.1 }
 				AND = { check_variable = { DHGE_v320_cab_tier < 2 } date > 1938.1.1 }
 				AND = { check_variable = { DHGE_v320_cab_tier < 3 } date > 1942.1.1 }
 			}
+			NOT = { has_country_flag = DHGE_v680_pol_cab_promote_cd }
 		}
 		complete_effect = {
-			add_to_variable = { DHGE_v320_cab_tier = 1 }
-			add_to_variable = { DHGE_v320_cab_pp = 0.03 }
-			add_to_variable = { DHGE_v320_cab_ic = 0.025 }
-			add_to_variable = { DHGE_v320_cab_cp = 0.04 }
-			add_to_variable = { DHGE_v320_cab_res = 0.015 }
-			if = {
-				limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_inner_circle_mod } } }
-				add_dynamic_modifier = { modifier = DHGE_inner_circle_mod }
-			}
-			else = { force_update_dynamic_modifier = yes }
+			DHGE_v680_pol_cab_promote_effect = yes
 			log = "DHGE_CABINET_PROMOTED tag=[THIS.GetTag] tier=[?DHGE_v320_cab_tier]"
 		}
 		ai_will_do = {
@@ -36,9 +28,10 @@ DHGE_v320_cabinet_cat = {
 		icon = generic_decision
 		days_re_enable = 270
 		cost = 50
-		visible = { is_major = yes }
+		visible = { is_ai = yes is_major = yes }
+		available = { NOT = { has_country_flag = DHGE_v680_pol_cab_charter_cd } }
 		complete_effect = {
-			country_event = { id = DHGE_v320_ev.10 days = 1 }
+			DHGE_v680_pol_cab_charter_effect = yes
 		}
 		ai_will_do = {
 			factor = 2
@@ -64,7 +57,7 @@ DHGE_v320_puppets_cat = {
 		ai_will_do = { factor = 15 }
 	}
 	DHGE_v320_alb_ger_1943 = {
-		icon = generic_military_actions
+		icon = generic_military
 		fire_only_once = yes
 		cost = 20
 		visible = {
@@ -84,7 +77,7 @@ DHGE_v320_puppets_cat = {
 		ai_will_do = { factor = 12 }
 	}
 	DHGE_v320_mnt_protectorate = {
-		icon = generic_formable_nations
+		icon = generic_police_action
 		fire_only_once = yes
 		cost = 20
 		visible = {
@@ -101,7 +94,7 @@ DHGE_v320_puppets_cat = {
 		ai_will_do = { factor = 4 }
 	}
 	DHGE_v320_gre_tripartite_zones = {
-		icon = generic_military_actions
+		icon = generic_military
 		fire_only_once = yes
 		cost = 25
 		visible = {
@@ -120,7 +113,7 @@ DHGE_v320_puppets_cat = {
 		ai_will_do = { factor = 12 }
 	}
 	DHGE_v320_ros_four_districts = {
-		icon = generic_formable_nations
+		icon = generic_police_action
 		fire_only_once = yes
 		cost = 25
 		visible = {
@@ -329,7 +322,7 @@ DHGE_v320_raids_cat = {
 		ai_will_do = { factor = 8 }
 	}
 	DHGE_v320_raid_anthropoid = {
-		icon = generic_military_actions
+		icon = generic_assassination
 		fire_only_once = yes
 		cost = 25
 		visible = { original_tag = ENG has_war_with = GER date > 1942.4.1 9 = { CONTROLLER = { OR = { tag = GER is_subject_of = GER } } } }
@@ -363,22 +356,8 @@ DHGE_v320_conferences_cat = {
 		complete_effect = { set_global_flag = DHGE_v320_conf_mr_done country_event = { id = DHGE_v320_ev.32 days = 1 } }
 		ai_will_do = { factor = 0 }
 	}
-	DHGE_v320_conf_yalta = {
-		icon = generic_political_discourse
-		fire_only_once = yes
-		cost = 25
-		visible = { OR = { original_tag = USA original_tag = ENG original_tag = SOV } date > 1945.1.1 NOT = { has_global_flag = DHGE_v320_conf_yalta_done } }
-		complete_effect = { set_global_flag = DHGE_v320_conf_yalta_done country_event = { id = DHGE_v320_ev.33 days = 1 } }
-		ai_will_do = { factor = 0 }
-	}
-	DHGE_v320_conf_potsdam = {
-		icon = generic_political_discourse
-		fire_only_once = yes
-		cost = 25
-		visible = { OR = { original_tag = USA original_tag = ENG original_tag = SOV } date > 1945.6.1 GER = { OR = { exists = no has_capitulated = yes NOT = { has_government = fascist } } } NOT = { has_global_flag = DHGE_v320_conf_potsdam_done } }
-		complete_effect = { set_global_flag = DHGE_v320_conf_potsdam_done country_event = { id = DHGE_v320_ev.34 days = 1 } }
-		ai_will_do = { factor = 0 }
-	}
+	# Yalta and Potsdam are convened only through DHGE_v270_conferences_cat (decision or on_action),
+	# which share one done flag each, so neither summit can be held twice.
 	DHGE_v320_conf_san_francisco = {
 		icon = generic_political_discourse
 		fire_only_once = yes

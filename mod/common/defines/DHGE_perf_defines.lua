@@ -29,13 +29,17 @@ NDefines.NAI.AI_UPDATE_ROLES_FREQUENCY_HOURS = 108                       -- VAN:
 NDefines.NAI.HOURS_BETWEEN_ENCIRCLEMENT_DISCOVERY = 168                  -- VAN: 72   (00_defines.lua L2710)
 NDefines.NAI.DAYS_BETWEEN_AIR_PRIORITIES_UPDATE = 4                      -- VAN: 4    (00_defines.lua L2925; kept at 4 for clean strategic_air_enable)
 NDefines.NAI.AIFC_UNIT_NUDGE_FREQUENCY_DAYS = 28                         -- VAN: 15   (00_defines.lua L3522; v2.2.2: restored 21 -> 28 for speed & order hygiene)
+NDefines.NAI.AIFC_REFRESH_NEED_PER_DAY = 0.5                             -- VAN: 1.0  (00_defines.lua L3520; v6.2.0: halves AIFC freshness churn)
 NDefines.NAI.UPDATE_SUPPLY_MOTORIZATION_FREQUENCY_HOURS = 168            -- VAN: 52   (00_defines.lua L3411; v2.2.2: weekly supply-hub motorization checks)
-NDefines.NAI.RAIDS_CREATE_FREQUENCY_DAYS = 21                            -- VAN: 7    (00_defines.lua L3569; v2.2.2: -67% raid evaluation load across 142 tags)
+NDefines.NAI.AI_NAVAL_GOALS_UPDATE_FREQUENCY_DAYS = 14                   -- VAN: 7    (00_defines.lua L3412; v6.2.0: halves global naval AI goal regeneration)
+NDefines.NAI.RAIDS_CREATE_FREQUENCY_DAYS = 60                            -- VAN: 45   (00_defines.lua L3569; v6.2.0: fixed 1.20 regression 21 -> 60)
 NDefines.NAITheatre.AI_THEATRE_SEARCH_SUPPLY_NODE_MAX_DEPTH = 2          -- VAN: 5    (00_defines.lua L4460)
 
 -- =========================================================
--- 3. Naval Convoy Spotting Cooldown Throttles
+-- 3. Diplomacy, Reinforcement & Naval Convoy Spotting Cooldown Throttles
 -- =========================================================
+NDefines.NDiplomacy.DIPLOMACY_HOURS_BETWEEN_REQUESTS = 48                -- VAN: 24   (00_defines.lua L132; v6.2.0: halves AI diplo-request polling)
+NDefines.NMilitary.REINFORCEMENT_REQUEST_DAYS_FREQUENCY = 10             -- VAN: 7    (00_defines.lua L981; v6.2.0: trims reinforcement request churn)
 NDefines.NNavy.CONVOY_SPOTTING_COOLDOWN = 0.5                            -- VAN: 0.3  (00_defines.lua L1726)
 NDefines.NNavy.CONVOY_SPOTTING_COOLDOWN_MIN = 48                         -- VAN: 36   (00_defines.lua L1727)
 NDefines.NNavy.CONVOY_SPOTTING_COOLDOWN_MAX = 336                        -- VAN: 168  (00_defines.lua L1728)

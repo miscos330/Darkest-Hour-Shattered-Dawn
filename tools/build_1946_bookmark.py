@@ -169,7 +169,7 @@ def build_state_overrides() -> tuple[dict[int, dict], dict[str, list[int]]]:
     for sid, bfp in all_state_files.items():
         mfp = MOD_STATES_DIR / bfp.name
         rel_l = f"history/states/{bfp.name}".lower()
-        src = mfp if (rel_l in nw_permanent and mfp.is_file()) else bfp
+        src = mfp if mfp.is_file() else bfp
         txt = src.read_text(encoding="utf-8-sig", errors="ignore")
         _, owner33, provs, vps = parse_state_meta(txt)
         state_meta[sid] = (owner33, provs, vps, src)
@@ -539,6 +539,7 @@ def update_country_histories() -> None:
 	}}
 	puppet = EGR
 	give_guarantee = DPR
+	promote_character = SOV_Iosif_Stalin
 }}""",
         "ENG - Britain.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945_NUCLEAR}
@@ -563,6 +564,26 @@ def update_country_histories() -> None:
 		fascist = 2
 	}}
 	puppet = BOZ
+	# Labour governs from Jul 1945 and the Conservatives lead the opposition; there is no National Government after 1945.
+	# 1946 start only: this dated block also runs in the 1950 start.
+	if = {{
+		limit = {{ has_start_date < 1949.1.1 }}
+		set_party_name = {{ ideology = socialist name = DHGE_v660_ENG_socialist_party_labour long_name = DHGE_v660_ENG_socialist_party_labour_long }}
+		set_party_name = {{ ideology = democratic name = DHGE_v660_ENG_democratic_party_conservative long_name = DHGE_v660_ENG_democratic_party_conservative_long }}
+	}}
+	# Clement Attlee (PM from 26 Jul 1945) heads the Labour government; George VI is King
+	add_country_leader_role = {{
+		character = ENG_Clement_Attlee
+		promote_leader = yes
+		country_leader = {{
+			ideology = socialism
+			traits = {{ POSITION_Prime_Minister SUBIDEOLOGY_Socialism }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = ENG_Clement_Attlee ideology = socialism }}
+	remove_ideas = ENG_George_V_Deputy
+	add_ideas = ENG_George_VI_Deputy
 }}""",
         "FRA - France.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945_NUCLEAR}
@@ -590,6 +611,23 @@ def update_country_histories() -> None:
 	}}
 	puppet = FOZ
 	puppet = SAR
+	# The 1945-46 tripartite coalition: the democratic slot is the MRP, not the pre-war Republican-Socialists. 1946 start only.
+	if = {{
+		limit = {{ has_start_date < 1949.1.1 }}
+		set_party_name = {{ ideology = democratic name = DHGE_v660_FRA_democratic_party_mrp long_name = DHGE_v660_FRA_democratic_party_mrp_long }}
+	}}
+	# Charles de Gaulle chairs the Provisional Government (to 20 Jan 1946); no separate head of state
+	add_country_leader_role = {{
+		character = FRA_Charles_de_Gaulle
+		promote_leader = yes
+		country_leader = {{
+			ideology = gaullism
+			traits = {{ POSITION_Chairman }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = FRA_Charles_de_Gaulle ideology = gaullism }}
+	remove_ideas = FRA_Albert_Lebrun_Deputy
 }}""",
         "CHI - China.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -611,6 +649,9 @@ def update_country_histories() -> None:
 	}}
 	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 12000 producer = USA }}
 	add_equipment_to_stockpile = {{ type = Artillery_equipment_1942 amount = 550 producer = USA }}
+	# Chiang Kai-shek; no ROC vice president until 1948, so the deputy slot stays empty
+	promote_character = CHI_Chiang_Kai_Shek
+	remove_ideas = CHI_Wang_Jingwei_Deputy
 }}""",
         "PRC - ComChina.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -637,6 +678,19 @@ def update_country_histories() -> None:
 	}}
 	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 12000 producer = SOV }}
 	add_equipment_to_stockpile = {{ type = Artillery_equipment_1942 amount = 600 producer = SOV }}
+	# Mao Zedong leads the CPC; Liu Shaoqi is his deputy
+	add_country_leader_role = {{
+		character = PRC_Mao_Zedong
+		promote_leader = yes
+		country_leader = {{
+			ideology = maoism
+			traits = {{ POSITION_Chairman SUBIDEOLOGY_Maoism }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = PRC_Mao_Zedong ideology = maoism }}
+	remove_ideas = PRC_Mao_Zedong_Deputy
+	add_ideas = DHGE_v250_PRC_Liu_Shaoqi_DL
 }}""",
         "JAP - Japan.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -665,6 +719,15 @@ def update_country_histories() -> None:
 		communist = 6
 		fascist = 2
 	}}
+	# Minseito and Shakai Taishuto were dissolved in 1940; their Nov 1945 successors are the Progressive and Socialist parties. 1946 start only.
+	if = {{
+		limit = {{ has_start_date < 1949.1.1 }}
+		set_party_name = {{ ideology = democratic name = DHGE_v660_JAP_democratic_party_progressive long_name = DHGE_v660_JAP_democratic_party_progressive_long }}
+		set_party_name = {{ ideology = socialist name = DHGE_v660_JAP_socialist_party_jsp long_name = DHGE_v660_JAP_socialist_party_jsp_long }}
+	}}
+	# Kijuro Shidehara, Prime Minister 9 Oct 1945 - 22 May 1946
+	recruit_character = DHGE_v640_JAP_Kijuro_Shidehara
+	promote_character = DHGE_v640_JAP_Kijuro_Shidehara
 }}""",
         "ITA - Italy.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -712,6 +775,9 @@ def update_country_histories() -> None:
 		fascist = 2
 	}}
 	promote_character = POL_Boleslaw_Bierut
+	# Edward Osobka-Morawski, Prime Minister of the Provisional Government of National Unity
+	remove_ideas = POL_Ignacy_Moscicki_Deputy
+	add_ideas = POL_Edward_Osobka_Morawski_Deputy
 }}""",
         "AUS - Austria.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -734,6 +800,19 @@ def update_country_histories() -> None:
 		authoritarian = 4
 		fascist = 2
 	}}
+	# Chancellor Leopold Figl (from 20 Dec 1945); President Karl Renner
+	add_country_leader_role = {{
+		character = AUS_Leopold_Figl
+		promote_leader = yes
+		country_leader = {{
+			ideology = christian_democracy
+			traits = {{ POSITION_Chancellor }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = AUS_Leopold_Figl ideology = christian_democracy }}
+	remove_ideas = AUS_Wilhelm_Miklas_Deputy
+	add_ideas = AUS_Karl_Renner_Deputy
 }}""",
         "UOZ - US Occupation Zone.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -759,6 +838,9 @@ def update_country_histories() -> None:
 	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 2500 producer = USA }}
 	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 200 producer = USA }}
 	add_equipment_to_stockpile = {{ type = Train_equipment_1 amount = 15 producer = USA }}
+	# Gen. Joseph T. McNarney, Military Governor 26 Nov 1945 - 5 Jan 1947
+	recruit_character = DHGE_v640_UOZ_Joseph_McNarney
+	promote_character = DHGE_v640_UOZ_Joseph_McNarney
 }}""",
         "BOZ - British Occupation Zone.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -783,6 +865,17 @@ def update_country_histories() -> None:
 	}}
 	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 2500 producer = ENG }}
 	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 200 producer = ENG }}
+	# Field Marshal Bernard Montgomery, Military Governor to 30 Apr 1946
+	add_country_leader_role = {{
+		character = DHGE_v300_BOZ_Bernard_Montgomery
+		promote_leader = yes
+		country_leader = {{
+			ideology = social_conservatism
+			traits = {{ POSITION_Military_Governor SUBIDEOLOGY_Social_Conservatism }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = DHGE_v300_BOZ_Bernard_Montgomery ideology = social_conservatism }}
 }}""",
         "FOZ - French Occupation Zone.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -806,6 +899,17 @@ def update_country_histories() -> None:
 		fascist = 3
 	}}
 	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 1800 producer = FRA }}
+	# Gen. Marie-Pierre Koenig, French Commander-in-Chief in Germany 1945-1949
+	add_country_leader_role = {{
+		character = DHGE_v300_FOZ_Marie_Pierre_Koenig
+		promote_leader = yes
+		country_leader = {{
+			ideology = gaullism
+			traits = {{ POSITION_Military_Governor }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = DHGE_v300_FOZ_Marie_Pierre_Koenig ideology = gaullism }}
 }}""",
         "EGR - East Germany.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -848,6 +952,9 @@ def update_country_histories() -> None:
 		communist = 4
 		fascist = 2
 	}}
+	# Gilbert Grandval, French Military Governor of the Saar
+	recruit_character = DHGE_v640_SAR_Gilbert_Grandval
+	promote_character = DHGE_v640_SAR_Gilbert_Grandval
 }}""",
         "TRS - Trieste.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -866,6 +973,9 @@ def update_country_histories() -> None:
 		authoritarian = 10
 		fascist = 2
 	}}
+	# Allied Military Government, Zone A (Senior Civil Affairs Officer Alfred C. Bowman)
+	recruit_character = DHGE_v640_TRS_Alfred_Bowman
+	promote_character = DHGE_v640_TRS_Alfred_Bowman
 }}""",
         "KOR - Korea.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
@@ -967,6 +1077,9 @@ def update_country_histories() -> None:
 	}}
 	add_equipment_to_stockpile = {{ type = Small_Arms_equipment_1942 amount = 3200 producer = USA }}
 	add_equipment_to_stockpile = {{ type = Support_equipment_1 amount = 200 producer = USA }}
+	# Jean Cedile, French Commissioner of the Republic for Cochinchina
+	recruit_character = DHGE_v640_VNS_Jean_Cedile
+	promote_character = DHGE_v640_VNS_Jean_Cedile
 }}""",
         "LAO - Laos.txt": """1946.1.1 = {
 	set_capital = { state = 670 }
@@ -1000,53 +1113,140 @@ def update_country_histories() -> None:
 {TECH_PACK_1945}
 	set_politics = {{ ruling_party = communist elections_allowed = no }}
 	set_popularities = {{ communist = 52 socialist = 18 democratic = 20 authoritarian = 8 fascist = 2 }}
+	# Zoltan Tildy, Smallholder Prime Minister from 15 Nov 1945
+	remove_ideas = HUN_Gyula_Gombos_Deputy
+	add_ideas = HUN_Zoltan_Tildy_Deputy
 }}""",
         "ROM - Romania.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
 	set_politics = {{ ruling_party = communist elections_allowed = no }}
 	set_popularities = {{ communist = 54 socialist = 18 democratic = 16 authoritarian = 10 fascist = 2 }}
+	# Still the Kingdom of Romania under Michael I until 30 Dec 1947. 1946 start only.
+	if = {{ limit = {{ has_start_date < 1949.1.1 }} set_cosmetic_tag = ROM_SOV_1946 }}
+	# Petru Groza, Prime Minister from 6 Mar 1945; King Michael I (allowed through the authoritarian-minister flag only while he is seated)
+	promote_character = ROM_Petru_Groza
+	remove_ideas = ROM_Carol_II_Deputy
+	set_country_flag = Allows_Authoritarian_Ministers
+	add_ideas = ROM_Mihai_I_Deputy
+	clr_country_flag = Allows_Authoritarian_Ministers
 }}""",
         "BUL - Bulgaria.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
 	set_politics = {{ ruling_party = communist elections_allowed = no }}
 	set_popularities = {{ communist = 60 socialist = 16 democratic = 14 authoritarian = 8 fascist = 2 }}
+	# Still the Tsardom of Bulgaria (regency for Simeon II) until the Sept 1946 referendum. 1946 start only.
+	if = {{ limit = {{ has_start_date < 1949.1.1 }} set_cosmetic_tag = BUL_SOV_1946 }}
+	# Kimon Georgiev, Fatherland Front Prime Minister
+	remove_ideas = BUL_Nikola_Mushanov_Deputy
+	add_ideas = BUL_Kimon_Georgiev_Deputy
 }}""",
         "ALB - Albania.txt": """1946.1.1 = {
 	set_politics = { ruling_party = communist elections_allowed = no }
 	set_popularities = { communist = 70 socialist = 12 authoritarian = 10 democratic = 6 fascist = 2 }
+	# No second figure of the 1946 government has a character yet; the Zog-era deputy is removed
+	remove_ideas = ALB_Pandeli_Evangjeli_Deputy
 }""",
         "YUG - Yugoslavia.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
 	set_politics = {{ ruling_party = communist elections_allowed = no }}
 	set_popularities = {{ communist = 66 socialist = 16 democratic = 10 authoritarian = 6 fascist = 2 }}
 	promote_character = YUG_Josip_Broz_Tito
+	# Ivan Ribar, President of the Presidium
+	remove_ideas = YUG_Aleksandar_I_Deputy
+	add_ideas = YUG_Ivan_Ribar_Deputy
 }}""",
         "CZE - Czechia.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
 	set_politics = {{ ruling_party = socialist elections_allowed = yes }}
 	set_popularities = {{ communist = 38 socialist = 24 democratic = 30 authoritarian = 6 fascist = 2 }}
+	# President Edvard Benes; Prime Minister Zdenek Fierlinger
+	add_country_leader_role = {{
+		character = CZE_Edvard_Benes
+		promote_leader = yes
+		country_leader = {{
+			ideology = socialism
+			traits = {{ POSITION_President SUBIDEOLOGY_Socialism }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = CZE_Edvard_Benes ideology = socialism }}
+	remove_ideas = CZE_Jan_Malypetr_Deputy
+	add_ideas = CZE_Zdenek_Fierlinger_Deputy
 }}""",
         "GRE - Greece.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
 	set_politics = {{ ruling_party = democratic elections_allowed = yes }}
 	set_popularities = {{ democratic = 44 authoritarian = 24 communist = 18 socialist = 12 fascist = 2 }}
+	# Kingdom of Greece: the King is in exile under the Damaskinos regency until the Sept 1946 plebiscite. 1946 start only.
+	if = {{ limit = {{ has_start_date < 1949.1.1 }} set_cosmetic_tag = GRE_Monarchy }}
+	# Themistoklis Sofoulis, Prime Minister 22 Nov 1945 - 4 Apr 1946; King George II (in exile, regency of Archbishop Damaskinos)
+	recruit_character = DHGE_GRE_Themistoklis_Sofoulis
+	add_country_leader_role = {{
+		character = DHGE_GRE_Themistoklis_Sofoulis
+		promote_leader = yes
+		country_leader = {{
+			ideology = social_liberalism
+			traits = {{ POSITION_Prime_Minister SUBIDEOLOGY_Social_Liberalism }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = DHGE_GRE_Themistoklis_Sofoulis ideology = social_liberalism }}
+	remove_ideas = GRE_Alexandros_Zaimis_Deputy
+	add_ideas = GRE_Georgios_II_Deputy
 }}""",
         "FIN - Finland.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
 	set_politics = {{ ruling_party = democratic elections_allowed = yes }}
 	set_popularities = {{ democratic = 46 socialist = 28 communist = 16 authoritarian = 8 fascist = 2 }}
+	# President C. G. E. Mannerheim (to 4 Mar 1946); Prime Minister J. K. Paasikivi
+	add_country_leader_role = {{
+		character = FIN_Carl_Gustaf_Emil_Mannerheim
+		promote_leader = yes
+		country_leader = {{
+			ideology = national_conservatism
+			traits = {{ POSITION_President SUBIDEOLOGY_National_Conservatism }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = FIN_Carl_Gustaf_Emil_Mannerheim ideology = national_conservatism }}
+	remove_ideas = FIN_Toivo_Mikael_Kivimaki_Deputy
+	add_ideas = FIN_Juho_Kusti_Paasikivi_Deputy
 }}""",
         "RAJ - India.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
 	set_research_slots = 4
 	set_stability = 0.50
 	set_war_support = 0.38
+	# Viceroy Lord Wavell; King-Emperor George VI
+	add_country_leader_role = {{
+		character = RAJ_Archibald_Wavell
+		promote_leader = yes
+		country_leader = {{
+			ideology = colonial_administration
+			traits = {{ POSITION_Viceroy SUBIDEOLOGY_Colonial_Administration }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = RAJ_Archibald_Wavell ideology = colonial_administration }}
+	remove_ideas = RAJ_George_V_Deputy
+	add_ideas = RAJ_George_VI_Deputy
 }}""",
         "EGY - Egypt.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
 	set_research_slots = 3
 	set_stability = 0.54
 	set_war_support = 0.42
+	# King Farouk I (Fuad I died in 1936)
+	add_country_leader_role = {{
+		character = EGY_Farouk_I
+		promote_leader = yes
+		country_leader = {{
+			ideology = monarchism
+			traits = {{ POSITION_King SUBIDEOLOGY_Monarchism }}
+			expire = "1985.1.1.1"
+		}}
+	}}
+	promote_character = {{ character = EGY_Farouk_I ideology = monarchism }}
 }}""",
     }
 

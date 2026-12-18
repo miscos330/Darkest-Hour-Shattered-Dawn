@@ -14,32 +14,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "mod"
 
-# Verified icons from mod/common/national_focus/DHGE_bra_focus.txt & DHGE_raj_focus.txt
+# Neutral generic art only: Bolivia and Paraguay have no national focus art of their own,
+# and other countries' portraits and flags read wrong in a Chaco War tree.
 ICONS = {
-    "pol": "GFX_ENG_Strengthen_The_National_Government",
-    "const": "GFX_FRA_Constitution",
-    "export": "GFX_SPA_1933_Promote_Exportation",
-    "mil": "GFX_POL_The_Colonels_Government",
-    "ban": "GFX_BUL_Ban_Political_Parties_and_Unions",
-    "coup": "GFX_BUL_Fatherland_Front_Coup",
-    "rule": "GFX_TUR_Instate_Direct_Rule",
-    "elec": "GFX_ENG_General_Elections",
-    "demo": "GFX_ENG_Defenders_of_Democracy",
-    "def": "GFX_USA_A_Defence_against_Aggression",
-    "rev": "GFX_FRA_Revolution",
-    "agr": "GFX_SPA_1933_The_Agrarian_Reform",
-    "ind": "GFX_CHI_Commission_for_Industry_and_Mining",
-    "heavy": "GFX_ENG_Heavy_Industry_Expansion",
-    "mine": "GFX_ENG_Mines_Mills_and_Plantations",
-    "oil": "GFX_FRA_Create_the_Bureau_de_Petrole",
-    "truck": "GFX_ITA_Fiats_Trusty_Trucks",
-    "elec_grid": "GFX_USA_Electrify_the_Countryside",
-    "rail": "GFX_POL_Open_the_Warsaw_Cross_City_Line",
-    "welf": "GFX_BUL_Reform_Welfare_and_Education",
-    "mount": "GFX_ITA_Alpini_Expansion",
-    "air": "GFX_ENG_Empire_Air_Training_Scheme",
-    "dip": "GFX_ITA_Expand_our_Sphere_of_Influence",
-    "coop": "GFX_CHI_Sino_German_Cooperation",
+    "pol": "GFX_goal_generic_national_unity",
+    "const": "GFX_GENERIC_New_Constitution",
+    "export": "GFX_goal_generic_trade",
+    "mil": "GFX_focus_generic_military_dictatorship",
+    "ban": "GFX_focus_generic_national_security",
+    "coup": "GFX_focus_generic_conspiracy",
+    "rule": "GFX_focus_generic_improve_the_administration",
+    "elec": "GFX_focus_generic_election",
+    "demo": "GFX_focus_generic_vote",
+    "def": "GFX_goal_generic_defence",
+    "rev": "GFX_focus_generic_workers",
+    "agr": "GFX_focus_generic_land_redistribution",
+    "ind": "GFX_goal_generic_production",
+    "heavy": "GFX_focus_generic_steel_mill",
+    "mine": "GFX_focus_generic_mining_industry",
+    "oil": "GFX_goal_generic_oil_refinery",
+    "truck": "GFX_focus_generic_truck",
+    "elec_grid": "GFX_focus_generic_electrification",
+    "rail": "GFX_focus_generic_railroad",
+    "welf": "GFX_focus_generic_welfare",
+    "mount": "GFX_focus_generic_mountain_troops",
+    "air": "GFX_focus_generic_pilot_training",
+    "dip": "GFX_focus_generic_south_america",
+    "coop": "GFX_focus_generic_military_mission",
 }
 
 
@@ -79,6 +80,15 @@ def make_focus_tree(
         lines.append("\t\tcost = 21" if y == 0 else "\t\tcost = 35")
         if fid == "DHGE_PAR_1940_constitution":
             lines.append("\t\tavailable = { date > 1939.6.1 }")
+        if not prereqs:
+            # Chaco-era roots stay closed in the 1946 / 1950 starts and after an Act II jump.
+            lines.extend([
+                "\t\tavailable = {",
+                "\t\t\thas_start_date < 1945.12.31",
+                "\t\t\tNOT = { has_global_flag = DHGE_act2_active }",
+                "\t\t\tNOT = { has_global_flag = DHGE_act2_yalta_active }",
+                "\t\t}",
+            ])
         for pr in prereqs:
             if isinstance(pr, list):
                 body = " ".join(f"focus = {p}" for p in pr)
@@ -941,6 +951,9 @@ on_actions = {
     return bop_txt, cat_txt, dec_txt, oa_txt
 
 
+RAID_IDS = ("dhge_v540_raid_chaco_flank", "dhge_v540_raid_abadan_pipeline", "dhge_v540_raid_jungle_depot", "dhge_v540_raid_andean_rail")
+
+
 def build_raids(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
     specs = [
         ("dhge_v540_raid_chaco_flank", "fuel_silo", "GFX_DHGE_bf_raid_target_desert_fuel_dump",
@@ -1132,6 +1145,10 @@ def main() -> None:
     (MOD / "common/on_actions/DHGE_v540_on_actions.txt").write_text(oa_txt, encoding="utf-8", newline="\n")
     (MOD / "common/raids/DHGE_v540_regional_raids.txt").write_text(build_raids(loc_en, loc_cn), encoding="utf-8", newline="\n")
     (MOD / "common/ideas/DHGE_v540_ideas.txt").write_text(build_ideas(loc_en, loc_cn), encoding="utf-8", newline="\n")
+    # The raid browser reads raid_type_<id>; reuse the raid titles for it.
+    for rid in RAID_IDS:
+        loc_en[f"raid_type_{rid}"] = loc_en[rid]
+        loc_cn[f"raid_type_{rid}"] = loc_cn[rid]
 
     write_yml(MOD / "localisation/english/DHGE_v540_three_continents_l_english.yml", "l_english", loc_en)
     write_yml(MOD / "localisation/simp_chinese/DHGE_v540_three_continents_l_simp_chinese.yml", "l_simp_chinese", loc_cn)

@@ -1,10 +1,10 @@
 # Darkest Hour: Shattered Dawn
 
-> A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1946 "Yalta Cold War" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
+> A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.1.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.1.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.2.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.2.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.1.0**
+Current version: **v6.2.0**
 
 ---
 
@@ -12,20 +12,21 @@ Current version: **v6.1.0**
 
 | | |
 | :--- | :--- |
-| Start dates | **2**: 1933, and the 1 January 1946 "Yalta Cold War" |
+| Start dates | **3**: 1933, the 1 January 1946 "Yalta Cold War", and the 1 January 1950 "Shattered Order" |
 | Countries | **436**, every one with a focus tree |
 | Technologies | **804**, running all the way to 1978 |
 | Super events | **144**, with sound, viewable again in the gallery |
 | Strategic paths | **46** countries with a path you pick in the game rules, plus **24** "butterfly effect" world presets |
 | Blueprints and designers | **114** historical equipment blueprints; tank and plane designers up to 1967, plus fourth-generation equipment from 1976–1978 |
 | Endings | games run to the end of 1980 and are scored by world line, with **20** endings |
-| Path Guide | **26** pages — open it from the welcome window, or later from the "Shattered Dawn" overview on the top bar |
+| Path Guide | **26** pages — open it from the welcome window, or later from the Library tab of the top-bar "Dashboard" button |
 
 ## Three acts
 
 - **Act I, 1933–1945**: rewritten focus trees for the great powers. Germany can follow history or take the Brown Revolution, a Wehrmacht junta, a Hohenzollern restoration, a Weimar revival, Red Germany or Schleicher holding power in 1933. A global puppet and release system covers every country and hands over garrisons, equipment and manpower on release; formable nations and historical unification decisions, plus a run of historical border clashes from Halaha Temple to the Ili revolt.
 - **Act II, 1945–1968**: let it grow out of your war, or start on day 2 in one of four postwar worlds — Yalta 1946, tripolar, transatlantic bipolar or a multipolar alternate history. Or pick the 1946 "Yalta Cold War" on the scenario screen, with 16 selectable countries. The German zones, the Chinese Civil War, the Korean 38th parallel and decolonisation all have fallbacks; the five permanent members propose, vote and veto in the Security Council; Berlin, Korea, Suez, Cuba and other Cold War crises; nuclear deterrence and World War III rules are yours to choose.
 - **Act III, 1969–1980**: 36 events, from the Zhenbao Island clash, ping-pong diplomacy, the two oil shocks and the fall of Saigon to the Iranian Revolution, the Soviet–Afghan war and SALT II; in 1980 the game is scored by world line, with 20 endings.
+- **The alternate 1950 start "Shattered Order"**: five years after an Axis victory, the Greater Germanic Reich, Imperial Japan and the US-led Trans-Oceanic Free Alliance face off in a three-way nuclear Cold War; 16 selectable countries, 5 dedicated focus trees, and a game rule that can split North America three ways.
 
 ## The war in China
 
@@ -51,10 +52,11 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 - For the full Second World War: play Germany, the Soviet Union or the United States with the Historical Chronicle preset.
 - For the war in China: play the Republic of China.
 - For the Cold War only: pick the 1946 "Yalta Cold War" start on the scenario screen.
+- For an alternate Cold War after an Axis victory: pick the 1950 "Shattered Order" start.
 
 ## Notes
 
-- **Old saves are not compatible: v6.1.0 changes start dates, events, technologies and focus trees, so saves from v5.1.2 or earlier cannot be continued. Please start a new game.**
+- **Old saves are not compatible: v6.2.0 changes start dates, focus trees, country histories and start-up events, so saves from v6.1.0 or earlier cannot be continued. Please start a new game.**
 - The late game slows down as the number of divisions grows; the performance mode in the game rules helps. Some windows cannot be used in observer mode.
 - In a new game the trade panel button already reads "Hide Resource Bar" while no resource strip is showing yet; it takes two clicks before the strip appears. After that it toggles normally.
 - If you jump to the Cold War from a 1933 game with the "Day-2 Jumpstart: Yalta 1946 (Historical Cold War)" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the new 1946 "Yalta Cold War" start instead.
@@ -66,7 +68,26 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
 
+### v6.2.0
+
+A third start — the 1950 "Shattered Order" scenario — plus 1946 postwar histories for 34 countries, dedicated focus trees for 6 Cold War pivot countries, and 32 Cold War MIOs.
+
+- **New start: 1950 "Shattered Order"**: an alternate 1 January 1950 start on the scenario screen. Five years after an Axis victory, the Greater Germanic Reich, Imperial Japan and the US-led Trans-Oceanic Free Alliance face off in a three-way Cold War; 16 selectable countries (Germany, Japan, the United States, the Order-State of Burgundy, Italy, the Northern Red Army Front, the Nanjing government and the Guangdong corporate state, plus Omsk, the British government-in-exile in Ottawa, Chongqing, Reichskommissariat Britannien, Reichskommissariat Moskowien, Reichskommissariat Zentralafrika, South Africa and Tomsk); 5 dedicated 1950 focus trees with 60 focuses; a new "1950 North America Geopolitics" rule can split North America into an eastern Reichskommissariat, the Rocky Mountain Neutral Zone and the West Coast Pacific States.
+- **1946 global histories and Cold War pivot trees**: 34 countries — among them Spain, Turkey, the Philippines, the Dutch East Indies, Canada, Australia, Brazil, Iran and Tibet — get 1 January 1946 governments, parties, technology baselines and heads of state; Spain, Turkey, the Philippines, the Dutch East Indies, Austria and Bulgaria each get a 12-focus Cold War pivot tree (72 in total), active only in the Yalta Cold War setting.
+- **Strategy hub and a shorter decision panel (from Workshop feedback)**: the top-bar entries become one "Dashboard" button that opens the strategy hub, whose six tabs hold the law, finance, subject and Cold War actions; the start-of-game decision panel is less than half as long; ten paths, including five German and one Soviet, now change in four stages, with a game rule to bring back the old entries; "give up" options no longer refund political power; the start wizard, country cards and decision texts are rewritten; error.log on the 1950 start day drops from about 100,000 lines to 89.
+- **Cold War MIOs**: 16 new ones (Kawasaki, Fiat/Aeritalia, Fincantieri, HAL, Mazagon Dock, IAI, IMI, Helwan, Saab, Bofors, Avro Canada, CAC, Embraer/Engesa, CASA, MKEK/Gölcük, PZL-Mielec) for 32 in total.
+- **Save/reload, performance and fixes**: dynamic characters used only by the Axis-victory line are created when needed and the Axis South African proxy tree no longer appears in Cold War starts, cutting down errors when reloading 1946 saves; the AI raid planning interval is set to 60 days and several routine AI checks run less often; peacetime standing-army soft caps for AI minors and subjects in 1946–1964; a cooldown on weekly map-mode refreshes; fixes for the Act III counter-insurgency decisions, the production line's outdated-equipment marker and the news event window title position.
+
 ### v6.1.0
+
+Historical consistency and cross-scenario stability fixes for the 1946 "Yalta Cold War" start, plus 16 Cold War MIOs and 4 Cold War crisis chains.
+
+- **1946 historical consistency**: East Germany opens as the Soviet Occupation Zone and only becomes the German Democratic Republic with the 1949 founding event or focus; the US vice presidency is vacant as it was in Truman's first term; 1933 chains such as bank runs, strikes and Japan leaving the League no longer fire in 1946; in historical mode the AI Western zones wait until 1949 to form West Germany.
+- **Cross-scenario stability**: going from a 1946 game back to the main menu and starting 1933 in the same session no longer loses minor countries' focus trees.
+- **Cold War content**: 16 Cold War and fourth-generation MIOs; 4 crisis chains — the run-up to the Cuban Missile Crisis, Zhenbao Island, the Berlin Wall and Czechoslovakia — tied to world tension and DEFCON.
+- **Interface and localisation**: fixes for overlapping political panel sub-windows, capital-state button overlap, the construction speed breakdown, the 1945 heavy cruiser module icon and a number of untranslated strings.
+
+### v6.0.0
 
 A native 1946 "Yalta Cold War" start, Act III from 1969 to 1980 with 20 endings in 1980, and a fix for the tech-click crash in v5.1.2.
 

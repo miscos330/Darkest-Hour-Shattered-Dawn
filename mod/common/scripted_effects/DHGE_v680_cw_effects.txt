@@ -1,0 +1,384 @@
+# Cold war tab of the strategy hub: effects shared by the cold-war decisions (AI) and the tab buttons (player).
+# Each block is the decision's former complete_effect, moved verbatim; a cooldown or once-only flag is added
+# where the decision used days_re_enable or fire_only_once, so the button and the decision share it.
+
+# DHGE_v290_defcon_deescalate_dec
+DHGE_v680_cw_defcon_down_effect = {
+	custom_effect_tooltip = DHGE_v290_defcon_deesc_tt
+	if = {
+		limit = { has_global_flag = DHGE_v290_treaty_hotline_signed }
+		add_political_power = -20
+	}
+	else = {
+		add_political_power = -35
+	}
+	set_country_flag = { flag = DHGE_act2_cd_hotline days = 90 value = 1 }
+	DHGE_v290_deescalate_defcon_effect = yes
+	add_stability = 0.01
+}
+
+# DHGE_v290_defcon_escalate_dec
+DHGE_v680_cw_defcon_up_effect = {
+	custom_effect_tooltip = DHGE_v290_defcon_esc_tt
+	add_command_power = -25
+	add_political_power = -25
+	set_country_flag = { flag = DHGE_v290_cd_defcon_esc days = 90 value = 1 }
+	DHGE_v290_escalate_defcon_effect = yes
+}
+
+# DHGE_v290_treaty_hotline_dec
+DHGE_v680_cw_t_hotline_effect = {
+	set_global_flag = DHGE_v290_treaty_hotline_signed
+	add_to_variable = { global.DHGE_v290_treaties_count = 1 }
+	add_named_threat = { threat = -2 name = DHGE_v290_treaty_detente_threat }
+	every_country = {
+		limit = {
+			exists = yes
+			check_variable = { num_owned_states > 0 }
+			OR = {
+				is_major = yes
+				is_in_array = { array = global.SD_superpowers value = THIS }
+			}
+			NOT = { has_idea = DHGE_v290_idea_treaty_abrogator }
+		}
+		add_ideas = DHGE_v290_idea_hotline_accord
+	}
+	news_event = { id = DHGE_v290_cw.40 days = 1 }
+	DHGE_v290_mark_all_guis_dirty_effect = yes
+	set_country_flag = DHGE_v680_cw_done_t_hotline
+}
+
+# DHGE_v290_treaty_ptbt_dec
+DHGE_v680_cw_t_ptbt_effect = {
+	set_global_flag = DHGE_v290_treaty_ptbt_signed
+	add_to_variable = { global.DHGE_v290_treaties_count = 1 }
+	add_named_threat = { threat = -5 name = DHGE_v290_treaty_detente_threat }
+	add_stability = 0.03
+	every_country = {
+		limit = {
+			exists = yes
+			check_variable = { num_owned_states > 0 }
+			OR = {
+				is_major = yes
+				num_of_nukes > 0
+				is_in_array = { array = global.SD_superpowers value = THIS }
+			}
+			NOT = { has_idea = DHGE_v290_idea_treaty_abrogator }
+		}
+		add_ideas = DHGE_v290_idea_ptbt_signatory
+	}
+	news_event = { id = DHGE_v290_cw.41 days = 1 }
+	DHGE_v290_mark_all_guis_dirty_effect = yes
+	set_country_flag = DHGE_v680_cw_done_t_ptbt
+}
+
+# DHGE_v290_treaty_salt1_dec
+DHGE_v680_cw_t_salt1_effect = {
+	set_global_flag = DHGE_v290_treaty_salt1_signed
+	add_to_variable = { global.DHGE_v290_treaties_count = 1 }
+	add_named_threat = { threat = -6 name = DHGE_v290_treaty_detente_threat }
+	add_political_power = 50
+	add_stability = 0.04
+	every_country = {
+		limit = {
+			exists = yes
+			check_variable = { num_owned_states > 0 }
+			has_idea = DHGE_v290_idea_ptbt_signatory
+			NOT = { has_idea = DHGE_v290_idea_treaty_abrogator }
+		}
+		add_ideas = DHGE_v290_idea_salt1_cap
+	}
+	news_event = { id = DHGE_v290_cw.42 days = 1 }
+	DHGE_v290_recalc_superpowers_effect = yes
+	DHGE_v290_mark_all_guis_dirty_effect = yes
+	set_country_flag = DHGE_v680_cw_done_t_salt1
+}
+
+# DHGE_v290_treaty_npt_dec
+DHGE_v680_cw_t_npt_effect = {
+	set_global_flag = DHGE_v510_treaty_npt_signed
+	add_to_variable = { global.DHGE_v290_treaties_count = 1 }
+	add_named_threat = { threat = -5 name = DHGE_v290_treaty_detente_threat }
+	add_to_variable = { DHGE_cw_intl_prestige = 8 }
+	clamp_variable = { var = DHGE_cw_intl_prestige min = 0 max = 100 }
+	DHGE_v510_sync_cw_opinion_dm_effect = yes
+	every_country = {
+		limit = {
+			exists = yes
+			check_variable = { num_owned_states > 0 }
+			NOT = { has_idea = DHGE_v290_idea_treaty_abrogator }
+			NOT = { has_country_flag = DH_Country_Optimised }
+		}
+		if = {
+			limit = { OR = { num_of_nukes > 0 has_tech = Nuclear_Bomb_Tech } }
+			add_ideas = DHGE_v510_idea_npt_nuclear_state
+		}
+		else_if = {
+			limit = {
+				NOT = { original_tag = ISR original_tag = RAJ original_tag = PAK original_tag = SAF }
+			}
+			add_ideas = DHGE_v510_idea_npt_non_nuclear
+		}
+	}
+	log = "DHGE_CW2_CRISIS type=npt_signed actor=[THIS.GetTag] date=[GetDateText]"
+	DHGE_v290_mark_all_guis_dirty_effect = yes
+	set_country_flag = DHGE_v680_cw_done_t_npt
+}
+
+# DHGE_v290_abrogate_treaties_dec
+DHGE_v680_cw_abrogate_effect = {
+	remove_ideas = {
+		DHGE_v510_idea_npt_nuclear_state
+		DHGE_v510_idea_npt_non_nuclear
+		DHGE_v290_idea_ptbt_signatory
+		DHGE_v290_idea_salt1_cap
+	}
+	add_timed_idea = { idea = DHGE_v290_idea_treaty_abrogator days = 365 }
+	add_named_threat = { threat = 5 name = DHGE_v290_treaty_abrogate_threat }
+	DHGE_v290_recalc_superpowers_effect = yes
+	DHGE_v290_mark_all_guis_dirty_effect = yes
+	set_country_flag = { flag = DHGE_v680_cw_cd_abrogate days = 365 value = 1 }
+}
+
+# DHGE_act2_hotline_deescalate_dec
+DHGE_v680_cw_hotline_effect = {
+	set_country_flag = { flag = DHGE_act2_cd_hotline days = 90 value = 1 }
+	DHGE_act2_deescalate_alert_effect = yes
+	add_timed_idea = { idea = DHGE_act2_detente_accord days = 120 }
+	add_stability = 0.02
+	add_to_variable = { DHGE_act2_gui_dirty = 1 }
+}
+
+# DHGE_act2_proxy_dispatch_volunteers_dec
+DHGE_v680_cw_volunteers_effect = {
+	add_command_power = -20
+	set_country_flag = { flag = DHGE_act2_cd_proxy_vol days = 120 value = 1 }
+	add_timed_idea = { idea = DHGE_act2_proxy_volunteer_corps days = 180 }
+	if = { limit = { tag = GER } add_to_variable = { global.DHGE_cw_ger_proxy_pts = 20 } }
+	else_if = { limit = { tag = USA } add_to_variable = { global.DHGE_cw_usa_proxy_pts = 20 } }
+	else_if = { limit = { tag = JAP } add_to_variable = { global.DHGE_cw_jap_proxy_pts = 20 } }
+	DHGE_act2_recalc_scoreboard_effect = yes
+}
+
+# DHGE_act2_proxy_covert_sabotage_dec
+DHGE_v680_cw_sabotage_effect = {
+	set_country_flag = { flag = DHGE_act2_cd_proxy_cov days = 90 value = 1 }
+	if = {
+		limit = { tag = USA has_global_flag = DHGE_act2_proxy_saf_active }
+		ROF = { add_timed_idea = { idea = DHGE_act2_proxy_sabotage_debuff days = 90 } }
+		add_to_variable = { global.DHGE_cw_usa_proxy_pts = 15 }
+	}
+	else_if = {
+		limit = { tag = GER has_global_flag = DHGE_act2_proxy_saf_active }
+		SAF = { add_timed_idea = { idea = DHGE_act2_proxy_sabotage_debuff days = 90 } }
+		add_to_variable = { global.DHGE_cw_ger_proxy_pts = 15 }
+	}
+	else_if = {
+		limit = { tag = JAP }
+		add_to_variable = { global.DHGE_cw_jap_proxy_pts = 15 }
+	}
+	DHGE_act2_recalc_scoreboard_effect = yes
+}
+
+# DHGE_act2_proxy_air_support_dec
+DHGE_v680_cw_air_effect = {
+	add_command_power = -25
+	set_country_flag = { flag = DHGE_act2_cd_proxy_air days = 120 value = 1 }
+	if = {
+		limit = { tag = USA has_global_flag = DHGE_act2_proxy_saf_active }
+		SAF = { add_timed_idea = { idea = DHGE_act2_proxy_air_support days = 120 } }
+		add_to_variable = { global.DHGE_cw_usa_proxy_pts = 15 }
+	}
+	else_if = {
+		limit = { tag = GER has_global_flag = DHGE_act2_proxy_saf_active }
+		ROF = { add_timed_idea = { idea = DHGE_act2_proxy_air_support days = 120 } }
+		add_to_variable = { global.DHGE_cw_ger_proxy_pts = 15 }
+	}
+	else = {
+		add_timed_idea = { idea = DHGE_act2_proxy_air_support days = 120 }
+	}
+	DHGE_act2_recalc_scoreboard_effect = yes
+}
+
+# DHGE_v290_recall_volunteers_dec
+DHGE_v680_cw_recall_effect = {
+	custom_effect_tooltip = DHGE_v290_recall_volunteers_tt
+	if = {
+		limit = { is_ai = yes }
+		DHGE_v290_recall_own_peacetime_volunteers_effect = yes
+	}
+	else = {
+		DHGE_v290_recall_all_own_volunteers_effect = yes
+	}
+	add_to_variable = { DHGE_act2_gui_dirty = 1 }
+	add_to_variable = { DHGE_proxy_dirty = 1 }
+	set_country_flag = { flag = DHGE_v680_cw_cd_recall days = 30 value = 1 }
+}
+
+# DHGE_v290_decol_federation_charter_dec
+DHGE_v680_cw_charter_effect = {
+	add_ideas = DHGE_v290_idea_decol_federated_charter
+	add_stability = 0.03
+	set_country_flag = DHGE_v680_cw_done_charter
+}
+
+# DHGE_v340_proxy_hotspot_fund
+DHGE_v680_cw_hotspot_fund_effect = {
+	set_temp_variable = { money_to_gain = -300 }
+	add_money_with_tooltip_effect = yes
+	country_event = { id = DHGE_v340_cw.5 days = 1 }
+	set_country_flag = { flag = DHGE_v680_cw_cd_hotspot_fund days = 270 value = 1 }
+}
+
+# DHGE_v300_launch_marshall_plan
+DHGE_v680_cw_launch_marshall_effect = {
+	set_global_flag = DHGE_v300_marshall_active
+	if = { limit = { check_variable = { money > 1200 } } set_temp_variable = { money_to_gain = -600 } add_money_with_tooltip_effect = yes }
+	if = { limit = { check_variable = { money > 4000 } } set_temp_variable = { money_to_gain = -600 } add_money_with_tooltip_effect = yes }
+	DHGE_v300_join_econ_sphere_marshall_effect = yes
+	add_political_power = 60
+	set_country_flag = DHGE_v680_cw_done_launch_marshall
+}
+
+# DHGE_v300_join_marshall_plan
+DHGE_v680_cw_join_marshall_effect = {
+	DHGE_v300_join_econ_sphere_marshall_effect = yes
+	random_owned_controlled_state = {
+		limit = { is_core_of = ROOT }
+		add_extra_state_shared_building_slots = 1
+		add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+	}
+}
+
+# DHGE_v300_launch_comecon
+DHGE_v680_cw_launch_comecon_effect = {
+	set_global_flag = DHGE_v300_comecon_active
+	if = { limit = { check_variable = { money > 1000 } } set_temp_variable = { money_to_gain = -450 } add_money_with_tooltip_effect = yes }
+	DHGE_v300_join_econ_sphere_comecon_effect = yes
+	add_political_power = 60
+	set_country_flag = DHGE_v680_cw_done_launch_comecon
+}
+
+# DHGE_v300_join_comecon
+DHGE_v680_cw_join_comecon_effect = {
+	DHGE_v300_join_econ_sphere_comecon_effect = yes
+	add_equipment_to_stockpile = { type = Train_equipment_1 amount = 10 }
+}
+
+# DHGE_v300_launch_ecsc_eec
+DHGE_v680_cw_launch_eec_effect = {
+	set_global_flag = DHGE_v300_eec_active
+	if = { limit = { check_variable = { money > 1000 } } set_temp_variable = { money_to_gain = -400 } add_money_with_tooltip_effect = yes }
+	DHGE_v300_join_econ_sphere_ecsc_eec_effect = yes
+	add_stability = 0.04
+	set_country_flag = DHGE_v680_cw_done_launch_eec
+}
+
+# DHGE_v300_join_ecsc_eec
+DHGE_v680_cw_join_eec_effect = {
+	DHGE_v300_join_econ_sphere_ecsc_eec_effect = yes
+}
+
+# DHGE_v300_launch_bandung_nam
+DHGE_v680_cw_launch_nam_effect = {
+	set_global_flag = DHGE_v300_nam_active
+	if = { limit = { check_variable = { money > 700 } } set_temp_variable = { money_to_gain = -250 } add_money_with_tooltip_effect = yes }
+	DHGE_v300_join_econ_sphere_bandung_nam_effect = yes
+	add_political_power = 65
+	set_country_flag = DHGE_v680_cw_done_launch_nam
+}
+
+# DHGE_v300_join_bandung_nam
+DHGE_v680_cw_join_nam_effect = {
+	DHGE_v300_join_econ_sphere_bandung_nam_effect = yes
+}
+
+# DHGE_v300_launch_opec
+DHGE_v680_cw_launch_opec_effect = {
+	set_global_flag = DHGE_v300_opec_active
+	if = { limit = { check_variable = { money > 700 } } set_temp_variable = { money_to_gain = -250 } add_money_with_tooltip_effect = yes }
+	DHGE_v300_join_econ_sphere_opec_effect = yes
+	add_fuel = 5000
+	set_country_flag = DHGE_v680_cw_done_launch_opec
+}
+
+# DHGE_v300_join_opec
+DHGE_v680_cw_join_opec_effect = {
+	DHGE_v300_join_econ_sphere_opec_effect = yes
+	add_fuel = 3000
+}
+
+# DHGE_v300_launch_aspac_bloc
+DHGE_v680_cw_launch_aspac_effect = {
+	set_global_flag = DHGE_v300_aspac_active
+	if = { limit = { check_variable = { money > 1200 } } set_temp_variable = { money_to_gain = -550 } add_money_with_tooltip_effect = yes }
+	if = { limit = { check_variable = { money > 4000 } } set_temp_variable = { money_to_gain = -450 } add_money_with_tooltip_effect = yes }
+	DHGE_v300_join_econ_sphere_aspac_effect = yes
+	add_political_power = 50
+	set_country_flag = DHGE_v680_cw_done_launch_aspac
+}
+
+# DHGE_v300_join_aspac_bloc
+DHGE_v680_cw_join_aspac_effect = {
+	DHGE_v300_join_econ_sphere_aspac_effect = yes
+}
+
+# DHGE_v300_join_sterling_area
+DHGE_v680_cw_join_sterling_effect = {
+	DHGE_v300_join_econ_sphere_sterling_effect = yes
+}
+
+# DHGE_v300_join_franc_zone
+DHGE_v680_cw_join_franc_effect = {
+	DHGE_v300_join_econ_sphere_franc_effect = yes
+}
+
+# DHGE_v300_deepen_econ_sphere
+DHGE_v680_cw_deepen_effect = {
+	if = { limit = { check_variable = { money > 900 } } set_temp_variable = { money_to_gain = -350 } add_money_with_tooltip_effect = yes }
+	if = { limit = { check_variable = { money > 3500 } } set_temp_variable = { money_to_gain = -350 } add_money_with_tooltip_effect = yes }
+	add_political_power = 25
+	add_stability = 0.02
+	random_owned_controlled_state = {
+		limit = { is_core_of = ROOT }
+		add_extra_state_shared_building_slots = 1
+	}
+	set_country_flag = { flag = DHGE_v680_cw_cd_deepen days = 365 value = 1 }
+}
+
+# DHGE_v340_tech_bridge_1946_dec
+DHGE_v680_cw_tech_bridge_effect = {
+	add_timed_idea = { idea = DHGE_v340_tech_bridge_1946 days = 540 }
+	add_tech_bonus = { name = DHGE_v340_tech_bridge_1946_dec bonus = 0.45 uses = 1 category = electronics }
+	add_tech_bonus = { name = DHGE_v340_tech_bridge_1946_dec bonus = 0.45 uses = 1 category = industry }
+	set_country_flag = DHGE_v680_cw_done_tech_bridge
+}
+
+# DHGE_v340_space_race_milestone
+DHGE_v680_cw_space_milestone_effect = {
+	set_temp_variable = { money_to_gain = -550 }
+	add_money_with_inflation_included_with_tooltip_effect = yes
+	add_to_variable = { DHGE_space_stage = 1 }
+	clamp_variable = { var = DHGE_space_stage min = 0 max = 12 }
+	add_timed_idea = { idea = DHGE_v340_space_race_momentum days = 300 }
+	add_political_power = 65
+	log = "DHGE_SPACE_RACE tag=[THIS.GetTag] stage=[?DHGE_space_stage]"
+	set_country_flag = { flag = DHGE_v680_cw_cd_space_milestone days = 365 value = 1 }
+}
+
+# DHGE_v340_civilian_nuclear_power
+DHGE_v680_cw_civ_nuclear_effect = {
+	set_temp_variable = { money_to_gain = -500 }
+	add_money_with_inflation_included_with_tooltip_effect = yes
+	add_ideas = DHGE_v340_civilian_nuclear_grid
+	random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 2 }
+	log = "DHGE_CW_ECON kind=civilian_nuclear tag=[THIS.GetTag]"
+	set_country_flag = DHGE_v680_cw_done_civ_nuclear
+}
+
+# Strategic nuclear exchange (replaces the player-only decision DHGE_v290_launch_dynamic_mad_dec)
+DHGE_v680_cw_mad_effect = {
+	add_command_power = -50
+	custom_effect_tooltip = DHGE_v290_launch_dynamic_mad_tt
+	DHGE_v290_launch_dynamic_mad_effect = yes
+}

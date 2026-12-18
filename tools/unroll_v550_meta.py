@@ -243,6 +243,42 @@ def transform_generic_meta_file(
     return replaced
 
 
+CHAR_TOKENS_FP = MOD / "common/scripted_effects/DHGE_v550_char_tokens_effects.txt"
+
+
+def build_char_tokens_effect_text() -> str:
+    """Startup character_token init: every character recruited in history/countries that has a GFX_P_<id>_0 sprite
+    in mod/interface. DHGE_v650_dual_portrait_fallback.gfx (tools/build_v650_dual_portraits.py) gives every head of
+    state and deputy such a sprite, so run that tool first."""
+    gfx_p = set()
+    for fp in (MOD / "interface").rglob("*.gfx"):
+        t = fp.read_text(encoding="utf-8-sig", errors="ignore")
+        for m in re.finditer(r'name\s*=\s*"GFX_P_([A-Za-z0-9_]+)_0"', t):
+            gfx_p.add(m.group(1))
+    tag_chars: dict[str, list[str]] = {}
+    for fp in sorted((MOD / "history/countries").glob("*.txt")):
+        m_tag = re.match(r"^([A-Z0-9]{3})\s*-", fp.name)
+        if not m_tag:
+            continue
+        tag = m_tag.group(1)
+        t = fp.read_text(encoding="utf-8-sig", errors="ignore")
+        chars = sorted(set(re.findall(r"recruit_character\s*=\s*([A-Za-z0-9_]+)", t)) & gfx_p)
+        if chars:
+            tag_chars[tag] = chars
+
+    ct_lines = [
+        "# Darkest Hour: Shattered Dawn (v5.5.0) — Direct O(N) Dual-Portrait Character Token Init (0 meta_effect)",
+        "DHGE_v550_init_dual_portrait_tokens_effect = {",
+    ]
+    for tag, chars in sorted(tag_chars.items()):
+        ct_lines.append(f"\t{tag} = {{")
+        for ch in chars:
+            ct_lines.append(f"\t\tif = {{ limit = {{ has_character = {ch} }} {ch} = {{ set_variable = {{ character_token = token:{ch} }} }} }}")
+        ct_lines.append("\t}")
+    ct_lines.append("}")
+    return "\n".join(ct_lines) + "\n"
+
+
 def transform_special_singletons() -> None:
     # 1. _Subject_Manager_scripted_effects.txt (6 add_ai_strategy meta_effect -> native PREV scope)
     sm_fp = MOD / "common/scripted_effects/_Subject_Manager_scripted_effects.txt"
@@ -427,34 +463,7 @@ def transform_special_singletons() -> None:
         print("  GER_SS_scripted_effects.txt: 1 replaced")
 
     # 7. DH_on_startup.txt L220-235 -> fast O(N) direct per-country character_token init in DHGE_v550_char_tokens_effects.txt
-    gfx_p = set()
-    for fp in (MOD / "interface").rglob("*.gfx"):
-        t = fp.read_text(encoding="utf-8-sig", errors="ignore")
-        for m in re.finditer(r'name\s*=\s*"GFX_P_([A-Za-z0-9_]+)_0"', t):
-            gfx_p.add(m.group(1))
-    tag_chars: dict[str, list[str]] = {}
-    for fp in sorted((MOD / "history/countries").glob("*.txt")):
-        m_tag = re.match(r"^([A-Z0-9]{3})\s*-", fp.name)
-        if not m_tag:
-            continue
-        tag = m_tag.group(1)
-        t = fp.read_text(encoding="utf-8-sig", errors="ignore")
-        chars = sorted(set(re.findall(r"recruit_character\s*=\s*([A-Za-z0-9_]+)", t)) & gfx_p)
-        if chars:
-            tag_chars[tag] = chars
-
-    ct_lines = [
-        "# Darkest Hour: Shattered Dawn (v5.5.0) — Direct O(N) Dual-Portrait Character Token Init (0 meta_effect)",
-        "DHGE_v550_init_dual_portrait_tokens_effect = {",
-    ]
-    for tag, chars in sorted(tag_chars.items()):
-        ct_lines.append(f"\t{tag} = {{")
-        for ch in chars:
-            ct_lines.append(f"\t\tif = {{ limit = {{ has_character = {ch} }} {ch} = {{ set_variable = {{ character_token = token:{ch} }} }} }}")
-        ct_lines.append("\t}")
-    ct_lines.append("}")
-    ct_fp = MOD / "common/scripted_effects/DHGE_v550_char_tokens_effects.txt"
-    ct_fp.write_text("\n".join(ct_lines) + "\n", encoding="utf-8", newline="\n")
+    CHAR_TOKENS_FP.write_text(build_char_tokens_effect_text(), encoding="utf-8", newline="\n")
 
     st_fp = MOD / "common/on_actions/DH_on_startup.txt"
     st_txt = st_fp.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
@@ -543,4 +552,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if "--char-tokens-only" in sys.argv[1:]:
+        # Regenerate only DHGE_v550_char_tokens_effects.txt; the other unrolls are one-shot and already applied
+        CHAR_TOKENS_FP.write_text(build_char_tokens_effect_text(), encoding="utf-8", newline="\n")
+    else:
+        main()

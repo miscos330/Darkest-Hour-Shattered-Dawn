@@ -468,7 +468,7 @@ DHGE_v550_coin2_cat = {
 		complete_effect = {
 			country_event = { id = DHGE_v550_act3.33 days = 2 }
 			every_controlled_state = {
-				limit = { NOT = { is_core_of = ROOT } }
+				limit = { NOT = { is_core_of = ROOT } has_active_resistance = yes }
 				add_compliance = 8
 				add_resistance = -6
 			}
@@ -486,7 +486,7 @@ DHGE_v550_coin2_cat = {
 			hidden_effect = { add_command_power = -25 }
 			country_event = { id = DHGE_v550_act3.34 days = 2 }
 			every_controlled_state = {
-				limit = { NOT = { is_core_of = ROOT } }
+				limit = { NOT = { is_core_of = ROOT } has_active_resistance = yes }
 				add_resistance = -14
 			}
 		}
@@ -575,7 +575,7 @@ DHGE_v550_decol2_cat = {
 			add_timed_idea = { idea = DHGE_v550_decol_partnership days = 720 }
 			add_stability = 0.06
 			every_owned_state = {
-				limit = { NOT = { is_core_of = ROOT } }
+				limit = { NOT = { is_core_of = ROOT } has_active_resistance = yes }
 				add_compliance = 15
 			}
 		}
@@ -600,7 +600,7 @@ DHGE_v550_decol2_cat = {
 }
 """
     loc_en.update({
-        "DHGE_v550_coin2_cat": "COIN 2.0: Asymmetric Counter-Insurgency",
+        "DHGE_v550_coin2_cat": "Asymmetric Counter-Insurgency",
         "DHGE_v550_cost_cp_25": "25 Command Power",
         "DHGE_v550_cost_cp_25_blocked": "25 Command Power",
         "DHGE_v550_coin2_cat_desc": "Coordinate civic reconstruction, air-mobile sweeps, and border interdiction across occupied or contested non-core territories.",
@@ -620,7 +620,7 @@ DHGE_v550_decol2_cat = {
         "DHGE_v550_abm_phased_array_dec_desc": "Construct over-the-horizon radar rings and high-altitude interceptor batteries around the national heartland.",
         "DHGE_v550_salt2_verification_dec": "SALT II Satellite Verification Summit",
         "DHGE_v550_salt2_verification_dec_desc": "Exchange strategic telemetry caps to lower DEFCON tension and ease military-budget strain.",
-        "DHGE_v550_decol2_cat": "Decolonization 2.0: Post-Imperial Transition",
+        "DHGE_v550_decol2_cat": "Decolonization: Post-Imperial Transition",
         "DHGE_v550_decol2_cat_desc": "Guide overseas territories into either an FPS-safe federated partnership or full sovereign independence.",
         "DHGE_v550_decol_federated_charter_dec": "Proclaim Federated Commonwealth Charter",
         "DHGE_v550_decol_federated_charter_dec_desc": "Grant autonomous federation status across overseas provinces while preserving unified economic and defense ties.",
@@ -628,7 +628,7 @@ DHGE_v550_decol2_cat = {
         "DHGE_v550_decol_full_sovereignty_dec_desc": "Conclude orderly decolonization treaties securing long-term diplomatic and resource cooperation.",
     })
     loc_cn.update({
-        "DHGE_v550_coin2_cat": "反叛乱 2.0：非对称治安与清乡",
+        "DHGE_v550_coin2_cat": "反叛乱：非对称治安与清乡",
         "DHGE_v550_cost_cp_25": "25 指挥点数",
         "DHGE_v550_cost_cp_25_blocked": "25 指挥点数",
         "DHGE_v550_coin2_cat_desc": "在占领区与非核心争议领土统筹推进民生清乡、武装直升机立体清剿与跨境游击补给线切断。",
@@ -648,7 +648,7 @@ DHGE_v550_decol2_cat = {
         "DHGE_v550_abm_phased_array_dec_desc": "围绕首都与核心工业带兴建超视距相控阵雷达与高空反导拦截阵地。",
         "DHGE_v550_salt2_verification_dec": "召开 SALT II 卫星核查峰会",
         "DHGE_v550_salt2_verification_dec_desc": "推动多边战略弹头上限与侦察卫星互信核查，降低 DEFCON 警戒等级并缓解军费压力。",
-        "DHGE_v550_decol2_cat": "去殖民化 2.0：后帝国平稳转型",
+        "DHGE_v550_decol2_cat": "去殖民化：后帝国平稳转型",
         "DHGE_v550_decol2_cat_desc": "依据开局去殖民化模式，引导海外领地平稳过渡至联邦伙伴体系或完全主权独立。",
         "DHGE_v550_decol_federated_charter_dec": "颁布后帝国联邦共同体宪章",
         "DHGE_v550_decol_federated_charter_dec_desc": "授予海外行省高度自治联邦地位，兼顾稳定、顺从度与跨洋能源贸易合作（帧率友好）。",
@@ -674,6 +674,7 @@ DHGE_v550_monthly_act3_pulse_effect = {
 		limit = {
 			DHGE_cw_year_1969 = yes
 			NOT = { has_global_flag = DHGE_v550_e1_fired }
+			NOT = { has_global_flag = DHGE_v630_1950_bookmark_active }
 			country_exists = SOV
 			country_exists = PRC
 		}
@@ -686,6 +687,7 @@ DHGE_v550_monthly_act3_pulse_effect = {
 		limit = {
 			DHGE_cw_year_1971 = yes
 			NOT = { has_global_flag = DHGE_v550_e2_fired }
+			NOT = { has_global_flag = DHGE_v630_1950_bookmark_active }
 			country_exists = USA
 			OR = { country_exists = PRC country_exists = CHI }
 		}
@@ -724,8 +726,9 @@ DHGE_v550_monthly_act3_pulse_effect = {
 			NOT = { has_global_flag = DHGE_v550_e5_fired }
 		}
 		set_global_flag = DHGE_v550_e5_fired
-		if = { limit = { country_exists = USA } USA = { country_event = { id = DHGE_v550_act3.5 days = 4 } } }
-		if = { limit = { country_exists = VIN } VIN = { country_event = { id = DHGE_v550_act3.5 days = 4 } } }
+		# Fall of Saigon needs the real US Vietnam war; the 1950 Axis-victory world has none
+		if = { limit = { country_exists = USA NOT = { has_global_flag = DHGE_v630_1950_bookmark_active } } USA = { country_event = { id = DHGE_v550_act3.5 days = 4 } } }
+		if = { limit = { country_exists = VIN NOT = { has_global_flag = DHGE_v630_1950_bookmark_active } } VIN = { country_event = { id = DHGE_v550_act3.5 days = 4 } } }
 		if = { limit = { country_exists = POR } POR = { country_event = { id = DHGE_v550_act3.7 days = 10 } } }
 		every_country = {
 			limit = { OR = { is_ai = no tag = USA tag = SOV tag = GER tag = WGR tag = ENG tag = FRA } }
@@ -765,8 +768,8 @@ DHGE_v550_monthly_act3_pulse_effect = {
 			NOT = { has_global_flag = DHGE_v550_e10_fired }
 		}
 		set_global_flag = DHGE_v550_e10_fired
-		if = { limit = { country_exists = PRC } PRC = { country_event = { id = DHGE_v550_act3.10 days = 6 } } }
-		if = { limit = { country_exists = VIN } VIN = { country_event = { id = DHGE_v550_act3.10 days = 6 } } }
+		if = { limit = { country_exists = PRC NOT = { has_global_flag = DHGE_v630_1950_bookmark_active } } PRC = { country_event = { id = DHGE_v550_act3.10 days = 6 } } }
+		if = { limit = { country_exists = VIN NOT = { has_global_flag = DHGE_v630_1950_bookmark_active } } VIN = { country_event = { id = DHGE_v550_act3.10 days = 6 } } }
 		# Track 2/3/4/5 aligned pulses based on active Cold War track
 		if = {
 			limit = { check_variable = { global.DHGE_cw_track_id = 2 } }

@@ -1,0 +1,436 @@
+# Cold war tab of the strategy hub (tab 4). Child of DHGE_v680_hub_window; shares the hub's dirty variable.
+# Each action button checks DHGE_v680_cw_<id>_can_trigger (decision visible + available + cooldown + cost),
+# re-checks it in the click, charges the decision's political power cost and runs the same scripted effect the
+# AI-only decision runs. Every click bumps DHGE_v680_hub_dirty. No meta_effect, no update_daily.
+# This file must sort after DHGE_v680_hub_gui.txt: scripted GUIs load in file-name order, and a child whose parent
+# window is defined in a later file gets "Parent window ... is not found" and never shows ([v680-sgui-parent-order]).
+
+scripted_gui = {
+	DHGE_v680_cw_tab_window = {
+		context_type = player_context
+		window_name = "DHGE_v680_cw_tab_window"
+		parent_window_name = "DHGE_v680_hub_window"
+		dirty = DHGE_v680_hub_dirty
+
+		visible = {
+			is_ai = no
+			check_variable = { DHGE_v680_hub_open = 1 }
+			check_variable = { DHGE_v680_hub_tab = 4 }
+		}
+
+		dynamic_lists = {
+			DHGE_v680_cw_sp_grid = {
+				array = global.SD_superpowers
+				index = DHGE_v680_cw_sp_i
+				value = v
+				change_scope = yes
+				entry_container = DHGE_v680_cw_sp_entry
+			}
+		}
+
+		properties = {
+			DHGE_v680_cw_sp_flag = {
+				image = "[THIS.GetFlag]"
+			}
+		}
+
+		triggers = {
+			DHGE_v680_cw_empty_note_visible = {
+				NOT = { has_global_flag = DHGE_act2_active }
+				date < 1945.1.1
+			}
+			DHGE_v680_cw_cost_note_visible = {
+				OR = {
+					has_global_flag = DHGE_act2_active
+					date > 1944.12.31
+				}
+			}
+			DHGE_v680_cw_defcon_down_btn_visible = { DHGE_v680_cw_defcon_down_vis_trigger = yes }
+			DHGE_v680_cw_defcon_down_btn_click_enabled = { DHGE_v680_cw_defcon_down_can_trigger = yes }
+			DHGE_v680_cw_defcon_up_btn_visible = { DHGE_v680_cw_defcon_up_vis_trigger = yes }
+			DHGE_v680_cw_defcon_up_btn_click_enabled = { DHGE_v680_cw_defcon_up_can_trigger = yes }
+			DHGE_v680_cw_t_hotline_btn_visible = { DHGE_v680_cw_t_hotline_vis_trigger = yes }
+			DHGE_v680_cw_t_hotline_btn_click_enabled = { DHGE_v680_cw_t_hotline_can_trigger = yes }
+			DHGE_v680_cw_t_ptbt_btn_visible = { DHGE_v680_cw_t_ptbt_vis_trigger = yes }
+			DHGE_v680_cw_t_ptbt_btn_click_enabled = { DHGE_v680_cw_t_ptbt_can_trigger = yes }
+			DHGE_v680_cw_t_salt1_btn_visible = { DHGE_v680_cw_t_salt1_vis_trigger = yes }
+			DHGE_v680_cw_t_salt1_btn_click_enabled = { DHGE_v680_cw_t_salt1_can_trigger = yes }
+			DHGE_v680_cw_t_npt_btn_visible = { DHGE_v680_cw_t_npt_vis_trigger = yes }
+			DHGE_v680_cw_t_npt_btn_click_enabled = { DHGE_v680_cw_t_npt_can_trigger = yes }
+			DHGE_v680_cw_abrogate_btn_visible = { DHGE_v680_cw_abrogate_vis_trigger = yes }
+			DHGE_v680_cw_abrogate_btn_click_enabled = { DHGE_v680_cw_abrogate_can_trigger = yes }
+			DHGE_v680_cw_hotline_btn_visible = { DHGE_v680_cw_hotline_vis_trigger = yes }
+			DHGE_v680_cw_hotline_btn_click_enabled = { DHGE_v680_cw_hotline_can_trigger = yes }
+			DHGE_v680_cw_volunteers_btn_visible = { DHGE_v680_cw_volunteers_vis_trigger = yes }
+			DHGE_v680_cw_volunteers_btn_click_enabled = { DHGE_v680_cw_volunteers_can_trigger = yes }
+			DHGE_v680_cw_sabotage_btn_visible = { DHGE_v680_cw_sabotage_vis_trigger = yes }
+			DHGE_v680_cw_sabotage_btn_click_enabled = { DHGE_v680_cw_sabotage_can_trigger = yes }
+			DHGE_v680_cw_air_btn_visible = { DHGE_v680_cw_air_vis_trigger = yes }
+			DHGE_v680_cw_air_btn_click_enabled = { DHGE_v680_cw_air_can_trigger = yes }
+			DHGE_v680_cw_recall_btn_visible = { DHGE_v680_cw_recall_vis_trigger = yes }
+			DHGE_v680_cw_recall_btn_click_enabled = { DHGE_v680_cw_recall_can_trigger = yes }
+			DHGE_v680_cw_charter_btn_visible = { DHGE_v680_cw_charter_vis_trigger = yes }
+			DHGE_v680_cw_charter_btn_click_enabled = { DHGE_v680_cw_charter_can_trigger = yes }
+			DHGE_v680_cw_hotspot_fund_btn_visible = { DHGE_v680_cw_hotspot_fund_vis_trigger = yes }
+			DHGE_v680_cw_hotspot_fund_btn_click_enabled = { DHGE_v680_cw_hotspot_fund_can_trigger = yes }
+			DHGE_v680_cw_launch_marshall_btn_visible = { DHGE_v680_cw_launch_marshall_vis_trigger = yes }
+			DHGE_v680_cw_launch_marshall_btn_click_enabled = { DHGE_v680_cw_launch_marshall_can_trigger = yes }
+			DHGE_v680_cw_join_marshall_btn_visible = { DHGE_v680_cw_join_marshall_vis_trigger = yes }
+			DHGE_v680_cw_join_marshall_btn_click_enabled = { DHGE_v680_cw_join_marshall_can_trigger = yes }
+			DHGE_v680_cw_launch_comecon_btn_visible = { DHGE_v680_cw_launch_comecon_vis_trigger = yes }
+			DHGE_v680_cw_launch_comecon_btn_click_enabled = { DHGE_v680_cw_launch_comecon_can_trigger = yes }
+			DHGE_v680_cw_join_comecon_btn_visible = { DHGE_v680_cw_join_comecon_vis_trigger = yes }
+			DHGE_v680_cw_join_comecon_btn_click_enabled = { DHGE_v680_cw_join_comecon_can_trigger = yes }
+			DHGE_v680_cw_launch_eec_btn_visible = { DHGE_v680_cw_launch_eec_vis_trigger = yes }
+			DHGE_v680_cw_launch_eec_btn_click_enabled = { DHGE_v680_cw_launch_eec_can_trigger = yes }
+			DHGE_v680_cw_join_eec_btn_visible = { DHGE_v680_cw_join_eec_vis_trigger = yes }
+			DHGE_v680_cw_join_eec_btn_click_enabled = { DHGE_v680_cw_join_eec_can_trigger = yes }
+			DHGE_v680_cw_launch_nam_btn_visible = { DHGE_v680_cw_launch_nam_vis_trigger = yes }
+			DHGE_v680_cw_launch_nam_btn_click_enabled = { DHGE_v680_cw_launch_nam_can_trigger = yes }
+			DHGE_v680_cw_join_nam_btn_visible = { DHGE_v680_cw_join_nam_vis_trigger = yes }
+			DHGE_v680_cw_join_nam_btn_click_enabled = { DHGE_v680_cw_join_nam_can_trigger = yes }
+			DHGE_v680_cw_launch_opec_btn_visible = { DHGE_v680_cw_launch_opec_vis_trigger = yes }
+			DHGE_v680_cw_launch_opec_btn_click_enabled = { DHGE_v680_cw_launch_opec_can_trigger = yes }
+			DHGE_v680_cw_join_opec_btn_visible = { DHGE_v680_cw_join_opec_vis_trigger = yes }
+			DHGE_v680_cw_join_opec_btn_click_enabled = { DHGE_v680_cw_join_opec_can_trigger = yes }
+			DHGE_v680_cw_launch_aspac_btn_visible = { DHGE_v680_cw_launch_aspac_vis_trigger = yes }
+			DHGE_v680_cw_launch_aspac_btn_click_enabled = { DHGE_v680_cw_launch_aspac_can_trigger = yes }
+			DHGE_v680_cw_join_aspac_btn_visible = { DHGE_v680_cw_join_aspac_vis_trigger = yes }
+			DHGE_v680_cw_join_aspac_btn_click_enabled = { DHGE_v680_cw_join_aspac_can_trigger = yes }
+			DHGE_v680_cw_join_sterling_btn_visible = { DHGE_v680_cw_join_sterling_vis_trigger = yes }
+			DHGE_v680_cw_join_sterling_btn_click_enabled = { DHGE_v680_cw_join_sterling_can_trigger = yes }
+			DHGE_v680_cw_join_franc_btn_visible = { DHGE_v680_cw_join_franc_vis_trigger = yes }
+			DHGE_v680_cw_join_franc_btn_click_enabled = { DHGE_v680_cw_join_franc_can_trigger = yes }
+			DHGE_v680_cw_deepen_btn_visible = { DHGE_v680_cw_deepen_vis_trigger = yes }
+			DHGE_v680_cw_deepen_btn_click_enabled = { DHGE_v680_cw_deepen_can_trigger = yes }
+			DHGE_v680_cw_tech_bridge_btn_visible = { DHGE_v680_cw_tech_bridge_vis_trigger = yes }
+			DHGE_v680_cw_tech_bridge_btn_click_enabled = { DHGE_v680_cw_tech_bridge_can_trigger = yes }
+			DHGE_v680_cw_space_milestone_btn_visible = { DHGE_v680_cw_space_milestone_vis_trigger = yes }
+			DHGE_v680_cw_space_milestone_btn_click_enabled = { DHGE_v680_cw_space_milestone_can_trigger = yes }
+			DHGE_v680_cw_civ_nuclear_btn_visible = { DHGE_v680_cw_civ_nuclear_vis_trigger = yes }
+			DHGE_v680_cw_civ_nuclear_btn_click_enabled = { DHGE_v680_cw_civ_nuclear_can_trigger = yes }
+			DHGE_v680_cw_mad_btn_visible = { DHGE_v680_cw_mad_vis_trigger = yes }
+			DHGE_v680_cw_mad_btn_click_enabled = { DHGE_v680_cw_mad_can_trigger = yes }
+		}
+
+		effects = {
+			DHGE_v680_cw_ledger_btn_click = {
+				set_variable = { DHGE_v680_hub_open = 0 }
+				DHGE_v290_sync_legacy_alert_effect = yes
+				DHGE_act2_recalc_scoreboard_effect = yes
+				DHGE_v290_recalc_superpowers_effect = yes
+				DHGE_v290_px_recount_summary_effect = yes
+				DHGE_v490_sample_maritime_and_triad_effect = yes
+				set_variable = { DHGE_proxy_open = 0 }
+				DHGE_v290_px_clear_arrays_effect = yes
+				set_variable = { DHGE_act2_ledger_open = 1 }
+				if = {
+					limit = {
+						OR = {
+							NOT = { has_variable = DHGE_act2_cw_tab }
+							check_variable = { DHGE_act2_cw_tab < 1 }
+						}
+					}
+					set_variable = { DHGE_act2_cw_tab = 1 }
+				}
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_space_btn_click = {
+				set_variable = { DHGE_v680_hub_open = 0 }
+				DHGE_v290_sync_legacy_alert_effect = yes
+				set_variable = { DHGE_proxy_open = 0 }
+				DHGE_v290_px_clear_arrays_effect = yes
+				DHGE_v290_clear_cw_ledger_arrays_effect = yes
+				set_variable = { DHGE_act2_cw_tab = 3 }
+				set_variable = { DHGE_act2_ledger_open = 1 }
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_proxy_btn_click = {
+				set_variable = { DHGE_v680_hub_open = 0 }
+				set_variable = { DHGE_act2_ledger_open = 0 }
+				DHGE_v290_clear_cw_ledger_arrays_effect = yes
+				if = { limit = { NOT = { has_variable = DHGE_px_filter } } set_variable = { DHGE_px_filter = 0 } }
+				if = { limit = { NOT = { has_variable = DHGE_px_sel_idx } } set_variable = { DHGE_px_sel_idx = 0 } }
+				if = { limit = { NOT = { has_variable = DHGE_px_sel_id } } set_variable = { DHGE_px_sel_id = 1 } }
+				set_variable = { DHGE_proxy_open = 1 }
+				DHGE_v290_px_rebuild_list_effect = yes
+				add_to_variable = { DHGE_proxy_dirty = 1 }
+				add_to_variable = { DHGE_act2_gui_dirty = 1 }
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_refresh_btn_click = {
+				DHGE_v290_sync_legacy_alert_effect = yes
+				DHGE_act2_recalc_scoreboard_effect = yes
+				DHGE_v290_recalc_superpowers_effect = yes
+				DHGE_v290_px_recount_summary_effect = yes
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_defcon_down_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_defcon_down_can_trigger = yes }
+					DHGE_v680_cw_defcon_down_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_defcon_up_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_defcon_up_can_trigger = yes }
+					DHGE_v680_cw_defcon_up_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_t_hotline_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_t_hotline_can_trigger = yes }
+					add_political_power = -60
+					DHGE_v680_cw_t_hotline_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_t_ptbt_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_t_ptbt_can_trigger = yes }
+					add_political_power = -75
+					DHGE_v680_cw_t_ptbt_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_t_salt1_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_t_salt1_can_trigger = yes }
+					add_political_power = -90
+					DHGE_v680_cw_t_salt1_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_t_npt_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_t_npt_can_trigger = yes }
+					add_political_power = -90
+					DHGE_v680_cw_t_npt_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_abrogate_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_abrogate_can_trigger = yes }
+					add_political_power = -40
+					DHGE_v680_cw_abrogate_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_hotline_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_hotline_can_trigger = yes }
+					add_political_power = -35
+					DHGE_v680_cw_hotline_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_volunteers_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_volunteers_can_trigger = yes }
+					add_political_power = -30
+					DHGE_v680_cw_volunteers_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_sabotage_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_sabotage_can_trigger = yes }
+					add_political_power = -40
+					DHGE_v680_cw_sabotage_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_air_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_air_can_trigger = yes }
+					add_political_power = -25
+					DHGE_v680_cw_air_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_recall_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_recall_can_trigger = yes }
+					DHGE_v680_cw_recall_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_charter_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_charter_can_trigger = yes }
+					add_political_power = -50
+					DHGE_v680_cw_charter_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_hotspot_fund_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_hotspot_fund_can_trigger = yes }
+					add_political_power = -25
+					DHGE_v680_cw_hotspot_fund_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_launch_marshall_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_launch_marshall_can_trigger = yes }
+					add_political_power = -40
+					DHGE_v680_cw_launch_marshall_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_join_marshall_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_join_marshall_can_trigger = yes }
+					add_political_power = -25
+					DHGE_v680_cw_join_marshall_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_launch_comecon_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_launch_comecon_can_trigger = yes }
+					add_political_power = -40
+					DHGE_v680_cw_launch_comecon_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_join_comecon_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_join_comecon_can_trigger = yes }
+					add_political_power = -25
+					DHGE_v680_cw_join_comecon_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_launch_eec_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_launch_eec_can_trigger = yes }
+					add_political_power = -50
+					DHGE_v680_cw_launch_eec_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_join_eec_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_join_eec_can_trigger = yes }
+					add_political_power = -30
+					DHGE_v680_cw_join_eec_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_launch_nam_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_launch_nam_can_trigger = yes }
+					add_political_power = -35
+					DHGE_v680_cw_launch_nam_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_join_nam_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_join_nam_can_trigger = yes }
+					add_political_power = -20
+					DHGE_v680_cw_join_nam_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_launch_opec_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_launch_opec_can_trigger = yes }
+					add_political_power = -40
+					DHGE_v680_cw_launch_opec_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_join_opec_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_join_opec_can_trigger = yes }
+					add_political_power = -25
+					DHGE_v680_cw_join_opec_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_launch_aspac_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_launch_aspac_can_trigger = yes }
+					add_political_power = -40
+					DHGE_v680_cw_launch_aspac_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_join_aspac_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_join_aspac_can_trigger = yes }
+					add_political_power = -25
+					DHGE_v680_cw_join_aspac_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_join_sterling_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_join_sterling_can_trigger = yes }
+					add_political_power = -20
+					DHGE_v680_cw_join_sterling_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_join_franc_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_join_franc_can_trigger = yes }
+					add_political_power = -20
+					DHGE_v680_cw_join_franc_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_deepen_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_deepen_can_trigger = yes }
+					add_political_power = -50
+					DHGE_v680_cw_deepen_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_tech_bridge_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_tech_bridge_can_trigger = yes }
+					add_political_power = -25
+					DHGE_v680_cw_tech_bridge_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_space_milestone_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_space_milestone_can_trigger = yes }
+					add_political_power = -40
+					DHGE_v680_cw_space_milestone_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_civ_nuclear_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_civ_nuclear_can_trigger = yes }
+					add_political_power = -50
+					DHGE_v680_cw_civ_nuclear_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+			DHGE_v680_cw_mad_btn_click = {
+				if = {
+					limit = { DHGE_v680_cw_mad_can_trigger = yes }
+					DHGE_v680_cw_mad_effect = yes
+				}
+				add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			}
+		}
+
+		ai_enabled = { always = no }
+	}
+}

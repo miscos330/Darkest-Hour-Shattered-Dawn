@@ -50,8 +50,8 @@ CONTROLLED_NW_STATE_WHITELIST = {
 }
 
 
-def _load_bookmark_1946_state_whitelist() -> set[str]:
-    fp = PROJECT_ROOT / "baseline" / "bookmark_1946_states.json"
+def _load_bookmark_state_whitelist(filename: str) -> set[str]:
+    fp = PROJECT_ROOT / "baseline" / filename
     if not fp.is_file():
         return set()
     try:
@@ -61,8 +61,13 @@ def _load_bookmark_1946_state_whitelist() -> set[str]:
         return set()
 
 
-BOOKMARK_1946_STATE_WHITELIST = _load_bookmark_1946_state_whitelist()
-ALLOWED_STATE_WHITELIST = CONTROLLED_NW_STATE_WHITELIST | BOOKMARK_1946_STATE_WHITELIST
+BOOKMARK_1946_STATE_WHITELIST = _load_bookmark_state_whitelist("bookmark_1946_states.json")
+BOOKMARK_1950_STATE_WHITELIST = _load_bookmark_state_whitelist("bookmark_1950_states.json")
+ALLOWED_STATE_WHITELIST = (
+    CONTROLLED_NW_STATE_WHITELIST
+    | BOOKMARK_1946_STATE_WHITELIST
+    | BOOKMARK_1950_STATE_WHITELIST
+)
 V11_QUALITY_TREES = {
     "DHGE_gsu_focus.txt",
     "DHGE_man_focus.txt",
@@ -1439,6 +1444,8 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
             "geo_sov_ssr_communist", "azr_sov_ssr_communist", "mol_sov_ssr_communist",
             "kyr_sov_ssr_communist", "taj_sov_ssr_communist", "arm_sov_ssr_communist",
             "tms_sov_ssr_communist", "est_sov_ssr_communist", "krl_sov_ssr_communist",
+            # v6.2.0: 1946 cosmetic flags (not in the DH baseline)
+            "bul_sov_1946", "rom_sov_1946", "gre_monarchy",
         ):
             return True
         if any(stem.startswith(f"{t}_") for t in overlay_tags_lower):
@@ -1561,7 +1568,7 @@ def check_mod(
         if rel_l.startswith("history/states/") and fp.suffix.lower() == ".txt" and rel_l not in ALLOWED_STATE_WHITELIST:
             errors.append(
                 f"[state-whitelist] {rel} is outside the controlled Northwest + 1946 bookmark state manifest "
-                f"(nw={len(CONTROLLED_NW_STATE_WHITELIST)}, b1946={len(BOOKMARK_1946_STATE_WHITELIST)})"
+                f"(nw={len(CONTROLLED_NW_STATE_WHITELIST)}, b1946={len(BOOKMARK_1946_STATE_WHITELIST)}, b1950={len(BOOKMARK_1950_STATE_WHITELIST)})"
             )
         if rel_l in dh_paths and rel_l not in ALLOWED_COLLISION_PATHS:
             errors.append(f"[collision] {rel} collides with Darkest Hour file")
@@ -4228,7 +4235,9 @@ def check_mod(
     errors.extend(check_shadow_focus_tree_guard(mod_dir))
 
     # 8g-16. [v4.5.0 Sprint 3D] Remaining §9.6 CI guards (14/14 suite)
-    errors.extend(check_focus_coord_collision_guard(mod_dir))
+    errors.extend(check_focus_layout_guard(mod_dir))
+    errors.extend(check_art_reference_guard(mod_dir, combined_gfx, [game_dir, dh_dir]))
+    errors.extend(check_v660_quality(mod_dir, game_dir=game_dir, dh_dir=dh_dir))
     errors.extend(check_focus_density_budget_guard(mod_dir))
     errors.extend(check_ai_equipment_slots(mod_dir))
     errors.extend(check_defines_duplicates(mod_dir))
@@ -4236,6 +4245,8 @@ def check_mod(
     errors.extend(check_mtth_and_on_actions_perf(mod_dir))
     errors.extend(check_encoding_and_dds_headers(mod_dir))
     errors.extend(check_sgui_hygiene_guard(mod_dir))
+    errors.extend(check_v680_gui_integrity(mod_dir, game_dir=game_dir, dh_dir=dh_dir))
+    errors.extend(check_v680_sgui_parent_order(mod_dir, game_dir=game_dir, dh_dir=dh_dir))
     errors.extend(check_cjk_font_glyph_guard(mod_dir, dh_dir=dh_dir))
     errors.extend(check_replace_path_and_patch_verifier_guard(mod_dir))
     errors.extend(check_v460_live_regression_guards(mod_dir, game_dir=game_dir))
@@ -5002,6 +5013,8 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
         mod_dir / "common" / "decisions" / "DHGE_v410_ger_expanded_puppets.txt",
         mod_dir / "common" / "decisions" / "DHGE_v410_majors_puppets.txt",
         mod_dir / "common" / "decisions" / "DHGE_v410_regionals_puppets.txt",
+        # Since the subjects tab the release bodies (and their log lines) live in generated scripted effects.
+        mod_dir / "common" / "scripted_effects" / "DHGE_v680_pup_gen_effects.txt",
     ]
     seen_pairs: dict[tuple[str, str], str] = {}
     for fp in bespoke_files:
@@ -5017,6 +5030,8 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
                 errors.append(f"[puppet-conflict-guard] {rel}: duplicate bespoke pair {pair[0]}->{pair[1]} (already in {seen_pairs[pair]})")
             else:
                 seen_pairs[pair] = rel
+    if any(fp.is_file() for fp in bespoke_files) and not seen_pairs:
+        errors.append("[puppet-conflict-guard] no DHGE_AXIS/GLOBAL_PUPPET_CREATED release log found; the guard scans nothing")
 
     univ_fp = mod_dir / "common" / "decisions" / "DHGE_v410_universal_puppets.txt"
     if univ_fp.is_file():
@@ -5350,111 +5365,1340 @@ _NPOT_MIP_ALLOWED_DDS = frozenset({"map/terrain/fow_rgb_waterspec_a.dds"})
 _V450_PLUS_FOCUS_PREFIXES = ("dhge_v450_", "dhge_v460_", "dhge_v470_", "dhge_v480_", "dhge_v490_", "dhge_v500_")
 
 
-def check_focus_coord_collision_guard(mod_dir: Path) -> list[str]:
-    """[focus-coord-collision-guard] Reject two focuses sharing resolved (x,y) in the same reachable allow_branch scope."""
+# ---------------------------------------------------------------------------
+# v6.6.0 phase 1: focus layout + art reference guards
+# ---------------------------------------------------------------------------
+
+# Sprites that carry a national symbol: usable only in trees whose country tags include one listed here.
+V660_ICON_BLOCKLIST: dict[str, frozenset[str]] = {
+    "GFX_GENERIC_Technocratic_Principles": frozenset({"KOR"}),  # taegeuk emblem
+}
+# Decision category header sizes that fit the panel header (DH 488x82, vanilla 465x99, small 114x101).
+V660_CATEGORY_PICTURE_SIZES = frozenset({(488, 82), (465, 99), (114, 101)})
+_V660_SKIP_IDEA_CATEGORIES = frozenset({"hidden_ideas"})
+
+
+def _v660_parse_focus(node: Node) -> dict:
+    f: dict = {"id": None, "x": 0, "y": 0, "rp": None, "prereq": [], "me": [], "icons": [], "ab": False, "line": node.line}
+    for c in children_of(node):
+        k = c.key
+        if k == "id":
+            f["id"] = strip_quotes(str(c.value or ""))
+        elif k in ("x", "y"):
+            try:
+                f[k] = int(float(str(c.value)))
+            except (TypeError, ValueError):
+                pass
+        elif k == "relative_position_id":
+            f["rp"] = strip_quotes(str(c.value or ""))
+        elif k == "prerequisite":
+            f["prereq"].append([strip_quotes(str(p.value)) for p in children_of(c) if p.key == "focus" and p.value is not None])
+        elif k == "mutually_exclusive":
+            f["me"] += [strip_quotes(str(p.value)) for p in children_of(c) if p.key == "focus" and p.value is not None]
+        elif k == "icon":
+            if isinstance(c.value, str):
+                f["icons"].append((strip_quotes(c.value), c.line))
+            else:
+                f["icons"] += [(strip_quotes(str(v.value)), v.line) for v in children_of(c) if v.key == "value" and isinstance(v.value, str)]
+        elif k == "allow_branch":
+            f["ab"] = True
+    return f
+
+
+def _v660_focus_trees(mod_dir: Path) -> list[dict]:
+    """Every focus_tree with its own focuses plus the shared_focus closure it mounts, positions resolved."""
     nf_dir = mod_dir / "common" / "national_focus"
+    shared: dict[str, dict] = {}
+    raw_trees: list[dict] = []
     if not nf_dir.is_dir():
         return []
-    errors: list[str] = []
     for fp in sorted(nf_dir.glob("*.txt")):
         rel = rel_posix(fp, mod_dir)
         for top in parse_file(fp):
-            if top.key != "focus_tree":
+            if top.key == "shared_focus" and isinstance(top.value, list):
+                f = _v660_parse_focus(top)
+                if f["id"]:
+                    f["file"] = rel
+                    shared[f["id"]] = f
+            elif top.key == "focus_tree" and isinstance(top.value, list):
+                t: dict = {"id": "unknown", "file": rel, "focuses": {}, "shared_roots": [], "tags": set()}
+                for c in children_of(top):
+                    if c.key == "id":
+                        t["id"] = strip_quotes(str(c.value or "")) or "unknown"
+                    elif c.key == "focus":
+                        f = _v660_parse_focus(c)
+                        if f["id"]:
+                            f["file"] = rel
+                            t["focuses"][f["id"]] = f
+                    elif c.key == "shared_focus":
+                        t["shared_roots"].append(strip_quotes(str(c.value or "")))
+                    elif c.key == "country":
+                        for cc in walk_nodes(children_of(c)):
+                            if cc.key in ("tag", "original_tag") and isinstance(cc.value, str):
+                                t["tags"].add(strip_quotes(cc.value))
+                raw_trees.append(t)
+    shared_children: dict[str, set[str]] = {}
+    for sid, f in shared.items():
+        for grp in f["prereq"]:
+            for pr in grp:
+                shared_children.setdefault(pr, set()).add(sid)
+    trees: list[dict] = []
+    for t in raw_trees:
+        fs = dict(t["focuses"])
+        stack = list(t["shared_roots"])
+        while stack:
+            s = stack.pop()
+            if s in fs or s not in shared:
                 continue
-            tid = "unknown"
-            fmap: dict[str, tuple[int, int, str | None, bool, list[str]]] = {}
-            for ch in children_of(top):
-                if ch.key == "id":
-                    tid = strip_quotes(str(ch.value or "")) or "unknown"
-                elif ch.key == "focus":
-                    fid: str | None = None
-                    x = 0
-                    y = 0
-                    rp: str | None = None
-                    ab = False
-                    prereqs: list[str] = []
-                    for fc in children_of(ch):
-                        fk = fc.key
-                        if fk == "id":
-                            fid = strip_quotes(str(fc.value or ""))
-                        elif fk == "x":
-                            try:
-                                x = int(float(str(fc.value)))
-                            except (TypeError, ValueError):
-                                pass
-                        elif fk == "y":
-                            try:
-                                y = int(float(str(fc.value)))
-                            except (TypeError, ValueError):
-                                pass
-                        elif fk == "relative_position_id":
-                            rp = strip_quotes(str(fc.value or ""))
-                        elif fk == "allow_branch":
-                            ab = True
-                        elif fk == "prerequisite":
-                            for pc in children_of(fc):
-                                if pc.key == "focus" and pc.value is not None:
-                                    prereqs.append(strip_quotes(str(pc.value)))
-                    if fid:
-                        fmap[fid] = (x, y, rp, ab, prereqs)
-            pos_cache: dict[str, tuple[int, int] | None] = {}
-            ab_cache: dict[str, frozenset[str]] = {}
+            fs[s] = shared[s]
+            stack += sorted(shared_children.get(s, ()))
+        pos: dict[str, tuple[int, int]] = {}
 
-            def _get_pos(fid: str, seen: set[str] | None = None) -> tuple[int, int] | None:
-                if fid in pos_cache:
-                    return pos_cache[fid]
-                if fid not in fmap:
-                    return None
-                if seen is None:
-                    seen = set()
-                if fid in seen:
-                    return None
-                seen.add(fid)
-                fx, fy, frp, _, _ = fmap[fid]
-                if frp and frp in fmap:
-                    pp = _get_pos(frp, seen)
-                    if pp is None:
-                        return None
-                    res: tuple[int, int] | None = (pp[0] + fx, pp[1] + fy)
-                else:
-                    res = (fx, fy)
-                pos_cache[fid] = res
-                return res
+        def _pos(fid: str, seen: tuple[str, ...] = ()) -> tuple[int, int] | None:
+            if fid in pos:
+                return pos[fid]
+            f = fs.get(fid) or shared.get(fid)
+            if f is None or fid in seen:
+                return None
+            if f["rp"]:
+                pp = _pos(f["rp"], seen + (fid,))
+                res = (pp[0] + f["x"], pp[1] + f["y"]) if pp else (f["x"], f["y"])
+            else:
+                res = (f["x"], f["y"])
+            pos[fid] = res
+            return res
 
-            def _get_ab_roots(fid: str, seen: set[str] | None = None) -> frozenset[str]:
-                if fid in ab_cache:
-                    return ab_cache[fid]
-                if fid not in fmap:
-                    return frozenset()
-                if seen is None:
-                    seen = set()
-                if fid in seen:
-                    return frozenset()
-                seen.add(fid)
-                _, _, _, has_ab, prs = fmap[fid]
-                roots = {fid} if has_ab else set()
-                for pr in prs:
-                    roots |= set(_get_ab_roots(pr, seen))
-                fres = frozenset(roots)
-                ab_cache[fid] = fres
-                return fres
+        scope: dict[str, frozenset[str]] = {}
 
-            by_xy: dict[tuple[int, int], list[tuple[str, frozenset[str]]]] = {}
-            for fid in fmap:
-                pos = _get_pos(fid)
-                if pos is not None:
-                    by_xy.setdefault(pos, []).append((fid, _get_ab_roots(fid)))
-            for xy, items in sorted(by_xy.items()):
-                if len(items) < 2:
+        def _scope(fid: str, seen: tuple[str, ...] = ()) -> frozenset[str]:
+            # allow_branch only gates from a root focus (observed at v4.3.0), so a focus's visibility scope is
+            # the set of allow_branch roots above it.
+            if fid in scope:
+                return scope[fid]
+            f = fs.get(fid)
+            if f is None or fid in seen:
+                return frozenset()
+            roots = {fid} if (f["ab"] and not f["prereq"]) else set()
+            for grp in f["prereq"]:
+                for pr in grp:
+                    roots |= _scope(pr, seen + (fid,))
+            scope[fid] = frozenset(roots)
+            return scope[fid]
+
+        for fid in fs:
+            _pos(fid)
+            _scope(fid)
+        trees.append({**t, "fs": fs, "pos": {k: v for k, v in pos.items() if k in fs}, "scope": scope})
+    return trees
+
+
+def _v660_co_visible(tree: dict, a: str, b: str) -> bool:
+    sa, sb = tree["scope"].get(a, frozenset()), tree["scope"].get(b, frozenset())
+    return (not sa) or (not sb) or sa <= sb or sb <= sa
+
+
+def check_focus_layout_guard(mod_dir: Path) -> list[str]:
+    """[focus-layout-guard] Name plates (147 px on a 96 px grid) of co-visible focuses must not overlap (same row,
+    |dx| < 2), and a mutually exclusive link must not run through an unrelated co-visible focus. Shared focuses
+    count in every tree that mounts them. Replaces the v4.5.0 exact-coordinate collision guard, which saw neither
+    shared focuses nor dx = 1."""
+    errors: list[str] = []
+    for t in _v660_focus_trees(mod_dir):
+        fs, pos = t["fs"], t["pos"]
+        rows: dict[int, list[tuple[int, str]]] = {}
+        for fid, (x, y) in pos.items():
+            rows.setdefault(y, []).append((x, fid))
+        for y, row in sorted(rows.items()):
+            row.sort()
+            for (x1, a), (x2, b) in zip(row, row[1:]):
+                if x2 - x1 < 2 and _v660_co_visible(t, a, b):
+                    gap = "share a cell" if x2 == x1 else "are one column apart"
+                    errors.append(
+                        f"[focus-layout-guard] {fs[a]['file']}:{fs[a]['line']} ({t['id']}): {a} ({x1},{y}) and {b} ({x2},{y}) "
+                        f"{gap}; their name plates overlap"
+                    )
+        me: dict[str, set[str]] = {}
+        for fid, f in fs.items():
+            for o in f["me"]:
+                me.setdefault(fid, set()).add(o)
+                me.setdefault(o, set()).add(fid)
+        done: set[tuple[str, str]] = set()
+        for a in sorted(me):
+            for b in sorted(me[a]):
+                if a not in pos or b not in pos or (b, a) in done:
                     continue
-                by_ab: dict[frozenset[str], list[str]] = {}
-                for fid, abr in items:
-                    by_ab.setdefault(abr, []).append(fid)
-                for fids in by_ab.values():
-                    if len(fids) > 1:
+                done.add((a, b))
+                (xa, ya), (xb, yb) = pos[a], pos[b]
+                if ya != yb or not _v660_co_visible(t, a, b):
+                    continue
+                lo, hi = sorted((xa, xb))
+                for x, c in sorted(rows.get(ya, [])):
+                    if (
+                        lo < x < hi
+                        and c not in me[a]
+                        and c not in me.get(b, set())
+                        and _v660_co_visible(t, c, a)
+                        and _v660_co_visible(t, c, b)
+                    ):
                         errors.append(
-                            f"[focus-coord-collision-guard] {rel} ({tid}): focuses {fids} collide at resolved coord {xy}"
+                            f"[focus-layout-guard] {fs[a]['file']}:{fs[a]['line']} ({t['id']}): mutually exclusive link "
+                            f"{a} ({xa},{ya}) <-> {b} ({xb},{yb}) runs through unrelated focus {c} ({x},{ya})"
                         )
+    return errors
+
+
+def _v660_image_size(fp: Path) -> tuple[int, int] | None:
+    try:
+        with fp.open("rb") as fh:
+            hdr = fh.read(32)
+    except OSError:
+        return None
+    if hdr[:4] == b"DDS " and len(hdr) >= 20:
+        ht, wt = struct.unpack_from("<II", hdr, 12)
+        return wt, ht
+    if hdr[:8] == b"\x89PNG\r\n\x1a\n" and len(hdr) >= 24:
+        return struct.unpack_from(">II", hdr, 16)
+    if fp.suffix.lower() == ".tga" and len(hdr) >= 16:
+        return struct.unpack_from("<HH", hdr, 12)
+    return None
+
+
+_V660_SPRITE_BLOCK_RE = re.compile(r"(?:spriteType|frameAnimatedSpriteType|corneredTileSpriteType)\s*=\s*\{([^{}]*)\}", re.I)
+
+
+def _v660_sprite_textures(roots: list[Path]) -> dict[str, str]:
+    """Lower-cased sprite name -> texturefile; later roots override earlier ones (vanilla < base < mod)."""
+    tex: dict[str, str] = {}
+    for root in roots:
+        iface = root / "interface"
+        if not iface.is_dir():
+            continue
+        for fp in sorted(iface.rglob("*.gfx")):
+            raw = fp.read_text(encoding="utf-8", errors="replace")
+            for m in _V660_SPRITE_BLOCK_RE.finditer(raw):
+                body = m.group(1)
+                nm = re.search(r'\bname\s*=\s*"([^"]+)"', body)
+                tf = re.search(r'\btexturefile\s*=\s*"([^"]+)"', body, re.I)
+                if nm and tf:
+                    tex[nm.group(1).lower()] = tf.group(1).replace("\\", "/")
+    return tex
+
+
+def _v660_used_tokens(mod_dir: Path) -> set[str]:
+    """Identifiers referenced outside common/ideas, to tell live ideas from dead definitions."""
+    tokens: set[str] = set()
+    for sub in ("common", "events", "history", "interface"):
+        base = mod_dir / sub
+        if not base.is_dir():
+            continue
+        for fp in base.rglob("*"):
+            if fp.suffix.lower() not in (".txt", ".gui") or not fp.is_file():
+                continue
+            if rel_posix(fp, mod_dir).lower().startswith("common/ideas/"):
+                continue
+            tokens.update(re.findall(r"[A-Za-z0-9_]+", fp.read_text(encoding="utf-8", errors="replace")))
+    return tokens
+
+
+def check_art_reference_guard(mod_dir: Path, gfx_names: set[str], texture_roots: list[Path] | None = None) -> list[str]:
+    """[icon-resolve-guard] Every decision/category icon, category picture, event picture, idea picture and OOB
+    officer portrait in mod/ must name a defined sprite, and category pictures must be header-sized.
+    [icon-blocklist] National-symbol sprites stay in their own country's focus trees."""
+    errors: list[str] = []
+    known = {g.lower() for g in gfx_names}
+    roots = [p for p in (texture_roots or []) if p is not None] + [mod_dir]
+
+    def _ok(*cands: str) -> bool:
+        return any(c.lower() in known for c in cands)
+
+    dec_dir = mod_dir / "common" / "decisions"
+    if dec_dir.is_dir():
+        for fp in sorted(dec_dir.glob("*.txt")):
+            rel = rel_posix(fp, mod_dir)
+            for cat in parse_file(fp):
+                for dec in children_of(cat):
+                    for c in children_of(dec):
+                        if c.key != "icon":
+                            continue
+                        vals = [c] if isinstance(c.value, str) else [k for k in children_of(c) if k.key == "key" and isinstance(k.value, str)]
+                        for v in vals:
+                            ic = strip_quotes(str(v.value))
+                            if not _ok(ic, "GFX_" + ic, "GFX_decision_" + ic):
+                                errors.append(f"[icon-resolve-guard] {rel}:{v.line}: decision {dec.key} icon '{ic}' is not a defined sprite")
+    cat_dir = dec_dir / "categories"
+    if cat_dir.is_dir():
+        tex = _v660_sprite_textures(roots)
+        size_cache: dict[str, tuple[int, int] | None] = {}
+        for fp in sorted(cat_dir.glob("*.txt")):
+            rel = rel_posix(fp, mod_dir)
+            for cat in parse_file(fp):
+                for c in children_of(cat):
+                    if c.key == "icon" and isinstance(c.value, str):
+                        ic = strip_quotes(c.value)
+                        if not _ok(ic, "GFX_decision_category_" + ic, "GFX_decision_" + ic, "GFX_" + ic):
+                            errors.append(f"[icon-resolve-guard] {rel}:{c.line}: category {cat.key} icon '{ic}' is not a defined sprite")
+                    elif c.key == "picture" and isinstance(c.value, str):
+                        pic = strip_quotes(c.value)
+                        if not _ok(pic):
+                            errors.append(f"[icon-resolve-guard] {rel}:{c.line}: category {cat.key} picture '{pic}' is not a defined sprite")
+                            continue
+                        tf = tex.get(pic.lower())
+                        if not tf:
+                            continue
+                        if tf not in size_cache:
+                            size_cache[tf] = next((_v660_image_size(r / tf) for r in reversed(roots) if (r / tf).is_file()), None)
+                        sz = size_cache[tf]
+                        if sz is not None and tuple(sz) not in V660_CATEGORY_PICTURE_SIZES:
+                            errors.append(
+                                f"[icon-resolve-guard] {rel}:{c.line}: category {cat.key} picture '{pic}' is {sz[0]}x{sz[1]}; "
+                                "a decision header needs 488x82 (or 465x99 / 114x101)"
+                            )
+    ev_dir = mod_dir / "events"
+    if ev_dir.is_dir():
+        for fp in sorted(ev_dir.glob("*.txt")):
+            rel = rel_posix(fp, mod_dir)
+            for ev in parse_file(fp):
+                if not isinstance(ev.value, list):
+                    continue
+                for c in children_of(ev):
+                    if c.key != "picture":
+                        continue
+                    vals = [c] if isinstance(c.value, str) else [k for k in children_of(c) if k.key == "picture" and isinstance(k.value, str)]
+                    for v in vals:
+                        pic = strip_quotes(str(v.value))
+                        if not _ok(pic):
+                            errors.append(f"[icon-resolve-guard] {rel}:{v.line}: event picture '{pic}' is not a defined sprite")
+    idea_dir = mod_dir / "common" / "ideas"
+    if idea_dir.is_dir():
+        used = _v660_used_tokens(mod_dir)
+        for fp in sorted(idea_dir.glob("*.txt")):
+            rel = rel_posix(fp, mod_dir)
+            for top in parse_file(fp):
+                if top.key != "ideas":
+                    continue
+                for cat in children_of(top):
+                    if not isinstance(cat.value, list):
+                        continue
+                    for idea in children_of(cat):
+                        if not isinstance(idea.value, list) or idea.key in ("designer", "law", "use_list_view"):
+                            continue
+                        pics = [c for c in children_of(idea) if c.key == "picture" and isinstance(c.value, str)]
+                        if pics:
+                            pic = strip_quotes(str(pics[0].value))
+                            if not _ok(pic, "GFX_idea_" + pic):
+                                errors.append(f"[icon-resolve-guard] {rel}:{pics[0].line}: idea {idea.key} picture '{pic}' is not a defined sprite")
+                        elif cat.key not in _V660_SKIP_IDEA_CATEGORIES and idea.key in used and not _ok(f"GFX_idea_{idea.key}"):
+                            errors.append(f"[icon-resolve-guard] {rel}:{idea.line}: idea {idea.key} is used but has no picture and no GFX_idea_{idea.key}")
+    units_dir = mod_dir / "history" / "units"
+    if units_dir.is_dir():
+        for fp in sorted(units_dir.glob("*.txt")):
+            rel = rel_posix(fp, mod_dir)
+            for ln_no, ln in enumerate(fp.read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
+                for m in re.finditer(r"\bGFX_[A-Za-z0-9_\-\.]+", ln.split("#", 1)[0]):
+                    if not _ok(m.group(0)):
+                        errors.append(f"[icon-resolve-guard] {rel}:{ln_no}: portrait '{m.group(0)}' is not a defined sprite")
+    for t in _v660_focus_trees(mod_dir):
+        for fid, f in t["fs"].items():
+            for ic, line in f["icons"]:
+                allowed = V660_ICON_BLOCKLIST.get(ic)
+                if allowed is not None and not (t["tags"] & allowed):
+                    errors.append(f"[icon-blocklist] {f['file']}:{line} ({t['id']}): {fid} uses {ic}, a national symbol of {'/'.join(sorted(allowed))}")
+    return errors
+
+
+
+# ---------------------------------------------------------------------------
+# v6.6.0 quality checks (Workshop review plan, "要新增的自动检查" 2, 4-12)
+#
+# Classes that are clean now fail on the first hit. Classes that still carry known debt are counted against
+# baseline/v660_quality_baselines.json: a count may only go down (python -X utf8 tools/check_mod.py
+# --write-v660-baseline records lower counts once debt is paid off).
+# ---------------------------------------------------------------------------
+V660_BASELINE_REL = "baseline/v660_quality_baselines.json"
+_V660_START_GUARD_RE = re.compile(
+    r"DHGE_act1_live|has_start_date|1950_bookmark_active|DHGE_act2_1933_events_suppressed|DHGE_act2_active"
+    r"|DHGE_act2_yalta_active|native_1946|native_1950"
+)
+_V660_TAG_RE = re.compile(r"^[A-Z][A-Z0-9]{2}$")
+_V660_EVENT_KEYS = ("country_event", "news_event", "state_event", "unit_leader_event", "operative_leader_event")
+_V660_TRIGGER_BLOCKS = ("allowed", "visible", "available", "activation")
+_V660_EFFECT_BLOCKS = ("complete_effect", "remove_effect", "timeout_effect")
+_V660_TIME_GATE_RE = re.compile(r"\bdate\s*>=?\s*\d{4}|_months\s*>|\bnum_days\b|\bdays_since\b")
+# Effects that change who is in which bloc, who governs, or who exists.
+_V660_BLOC_GOV_ANNEX_KEYS = frozenset(
+    {
+        "create_faction", "add_to_faction", "dismantle_faction", "remove_from_faction", "leave_faction",
+        "set_politics", "annex_country", "puppet", "set_autonomy", "change_tag_from", "set_cosmetic_tag",
+    }
+)
+# One-click route swaps: the country's own regime, name or focus tree.
+_V660_ROUTE_KEYS = frozenset({"set_politics", "set_cosmetic_tag", "change_tag_from", "change_tag", "load_focus_tree"})
+_V660_SCOPE_KEYS = frozenset({"FROM", "PREV", "owner", "controller", "overlord", "FROM.FROM"})
+_V660_FORMABLE_CAT_RE = re.compile(r"formable|form_nation|unification", re.I)
+# Bookmark starts and the countries whose panel the budget samples (the majors a first-time player picks).
+_V660_PANEL_STARTS = {
+    "1933": ("1933.1.30", ("GER", "SOV", "CHI", "JAP", "ENG", "USA", "FRA", "ITA")),
+    "1946": ("1946.1.1", ("USA", "SOV", "ENG")),
+    "1950": ("1950.1.1", ("USA", "SOV", "ENG", "GER", "JAP")),
+}
+_V660_DEPUTY_SPECIAL_LOC = "common/scripted_localisation/_Dual_Leadership_scripted_localisation.txt"
+_V660_SGUI_SUFFIXES = (
+    "_click_enabled", "_click_right_enabled", "_right_click_enabled", "_click_right", "_click_shift",
+    "_click_control", "_click_alt", "_click", "_visible", "_enabled", "_right_click", "_hover",
+)
+# Text plates measured with the real glyph advances (hoi_16mbs, the font both plates use).
+V660_FOCUS_NAME_PLATE_PX = 147  # nationalfocusview.gui focus name box; two lines = 294 px
+V660_FOCUS_NAME_SOFT_PX = 220
+V660_DECISION_NAME_PX = 330  # countrydecisionview.gui decision_item name_text, one line
+# Chinese style classes (plan item 12).
+_V660_STYLE_VERSION_RE = re.compile(r"(?<![A-Za-z0-9])[vV]\d+(?:\.\d+)+|(?<![A-Za-z0-9])v\d{2,3}(?![A-Za-z0-9])")
+_V660_STYLE_COUNT_RE = re.compile(
+    r"\d+\s*(?:/\s*\d+\s*)?(?:个国家|项科技|款|套|幅|种|张|历史图纸|地图模式|超级事件|超事件|成就|可建国|个政权|条国策|个国策|条决议|个决议|个事件|个精神)"
+    r"|[一二三四五六七八九十两]+大(?:核心|主线|路线|系统|机制|模块|板块|支柱)"
+)
+_V660_STYLE_JARGON_RE = re.compile(
+    r"\b(?:TAG|GUI|HUD|CTD|OOB|hotfix|sprint|telemetry|Act ?I{1,3})\b"
+    r"|遥测|演算开销|休眠|首府地块|全量|纯玩家可见|硬上限|软上限|槽位|双轨|页签|勾选|跳线|已就绪|大修|精修"
+)
+_V660_STYLE_PROMO = ("宏大", "波澜壮阔", "史诗级", "全方位", "极致", "硬核", "全新", "震撼", "终极", "重磅", "赋能", "闭环", "引领", "打造")
+_V660_STYLE_STATE_ID_RE = re.compile(r"[（(]\s*(?:州|State|state)?\s*#?\s*\d{1,4}\s*[)）]")
+_V660_STYLE_PLACEHOLDER_RE = re.compile(r"\bTODO\b|\bFIXME\b|占位(?:符|文本|国策|图)|待补|待填|PLACEHOLDER|lorem ipsum|\bXXX\b", re.I)
+_V660_FIRST_SCREEN_PREFIXES = (
+    "DHGE_SW_", "DHGE_DASH_WIZARD", "DHGE_BOOKMARK_", "DHGE_BM_", "DHGE_BM46", "DHGE_BM50", "DHGE_OTHER_EXPANDED",
+    "DHGE_GUIDE", "DHGE_ROUTE_", "DHGE_INTRO_BADGE", "DHGE_PSS_",
+)
+_V660_BOILERPLATE_MIN_CJK = 20
+_V660_BOILERPLATE_MIN_KEYS = 5
+# Style-guide classes the Phase 1 classes above miss (docs/反馈/文本风格规范_20261218.md section 六; the per-key
+# linter is tools/test_v670_S.py). Tree-wide, so narrower than that linter: words with real in-game meanings
+# (引擎 for jet engines, 直通 for hotlines and railways, 跳板 for ramps, 激活, 搭载, 开销) stay with the linter.
+_V670_STYLE_INTERNAL_RE = re.compile(
+    r"第[二三四]幕|挂载|兜底|保底|性能开销|演算开销|零\s*AI|帧率|节流|按需采样|引擎机制|一键|DIY|IF\s*线|架空线"
+    r"|DEFCON|TOFA|超事件\s*#|自动对齐|绝不重复|(?<![\d.A-Za-z])[23]\.0(?![\d.])"
+)
+_V670_STYLE_GUIDE_COUNT_RE = re.compile(
+    r"\d+[ \t]*(?:国(?![民际会家内旗策库债币力])|页|科技|条子分支|条路线|处代理)"
+    r"|[一二三四五六七八九十]+大[一-鿿]{0,2}(?:主线|路线|核心|体系)"
+)
+_V670_STYLE_FIXED_ENDING_RE = re.compile(r"项下的长远执行根基|屏息凝神|掀起深远回响|奠定坚实基础|新篇章")
+# Internal label in front of a description ("四大国统一大修国策：…"); names such as "五年计划：钢铁" are fine.
+_V670_STYLE_LABEL_PREFIX_RE = re.compile(r"^[^：。]{2,20}(?:国策|分支|路线|计划)：")
+# Section 六 C words that intro text may not use at all (the first thirteen also count as promo everywhere).
+_V670_STYLE_INTRO_SLOGAN = (
+    "宏大", "波澜壮阔", "史诗级", "全方位", "极致", "硬核", "全新", "震撼", "终极", "重磅", "赋能", "引领", "打造",
+    "蓄势待发", "风声鹤唳", "千疮百孔", "十字路口", "命运", "浪潮", "洪流", "熔炉", "格局", "博弈",
+)
+# Section 五 item 8 for the English that follows the Chinese.
+_V670_STYLE_EN_RE = re.compile(
+    r"\bv\d+\.\d|\bAct I{1,3}\b|\bTAGs?\b|(?<![\d.])[23]\.0(?![\d.])|\bDIY\b|\bdormant\b|\bfallback\b"
+    r"|frame ?rate|zero[- ]overhead",
+    re.I,
+)
+
+
+class _V660Index:
+    """Parse-once view of mod/ for the v6.6.0 checks (decisions, categories, events, scripted effects)."""
+
+    def __init__(self, mod_dir: Path):
+        self.mod_dir = mod_dir
+        self._texts: dict[Path, str] = {}
+        self._trees: dict[Path, list[Node]] = {}
+        self._cache: dict[str, object] = {}
+
+    def text(self, fp: Path) -> str:
+        t = self._texts.get(fp)
+        if t is None:
+            raw = fp.read_bytes()
+            t = (raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw).decode("utf-8", errors="replace")
+            self._texts[fp] = t
+        return t
+
+    def parse(self, fp: Path) -> list[Node]:
+        """Parse once per run: decisions, events, focuses and scripted effects are read by several checks."""
+        hit = self._trees.get(fp)
+        if hit is None:
+            try:
+                hit = parse_text(self.text(fp))
+            except Exception:
+                hit = []
+            self._trees[fp] = hit
+        return hit
+
+    def slice(self, fp: Path, node: Node) -> str:
+        return self.text(fp)[node.start:node.end]
+
+    def _files(self, sub: str) -> list[Path]:
+        d = self.mod_dir / sub
+        return sorted(d.glob("*.txt")) if d.is_dir() else []
+
+    @property
+    def categories(self) -> dict[str, tuple[Path, Node]]:
+        if "cats" not in self._cache:
+            cats: dict[str, tuple[Path, Node]] = {}
+            for fp in self._files("common/decisions/categories"):
+                for n in self.parse(fp):
+                    if n.key and isinstance(n.value, list):
+                        cats.setdefault(n.key, (fp, n))
+            self._cache["cats"] = cats
+        return self._cache["cats"]  # type: ignore[return-value]
+
+    @property
+    def decision_blocks(self) -> list[tuple[Path, Node]]:
+        """Top-level category blocks of every decision file."""
+        if "decblk" not in self._cache:
+            out: list[tuple[Path, Node]] = []
+            for fp in self._files("common/decisions"):
+                out += [(fp, n) for n in self.parse(fp) if n.key and isinstance(n.value, list)]
+            self._cache["decblk"] = out
+        return self._cache["decblk"]  # type: ignore[return-value]
+
+    @property
+    def decisions(self) -> list[tuple[Path, str, Node]]:
+        if "decs" not in self._cache:
+            self._cache["decs"] = [
+                (fp, cat.key, d) for fp, cat in self.decision_blocks for d in children_of(cat) if d.key and isinstance(d.value, list)
+            ]
+        return self._cache["decs"]  # type: ignore[return-value]
+
+    @property
+    def events(self) -> dict[str, tuple[Path, Node]]:
+        if "evs" not in self._cache:
+            evs: dict[str, tuple[Path, Node]] = {}
+            for fp in self._files("events"):
+                for n in self.parse(fp):
+                    if n.key in _V660_EVENT_KEYS and isinstance(n.value, list):
+                        eid = first_scalar(children_of(n), "id")
+                        if eid:
+                            evs.setdefault(eid, (fp, n))
+            self._cache["evs"] = evs
+        return self._cache["evs"]  # type: ignore[return-value]
+
+    @property
+    def scripted_effects(self) -> dict[str, Node]:
+        if "se" not in self._cache:
+            se: dict[str, Node] = {}
+            for fp in self._files("common/scripted_effects"):
+                for n in self.parse(fp):
+                    if n.key and isinstance(n.value, list):
+                        se[n.key] = n
+            self._cache["se"] = se
+        return self._cache["se"]  # type: ignore[return-value]
+
+    def effect_files(self) -> list[Path]:
+        """Every file whose blocks run effects that can send events."""
+        out: list[Path] = []
+        for sub in ("common/decisions", "events", "common/national_focus", "common/scripted_effects", "common/on_actions",
+                    "common/scripted_guis", "common/characters", "common/ideas"):
+            out += self._files(sub)
+        return out
+
+
+def _v660_block(node: Node, key: str) -> list[Node]:
+    return [c for c in children_of(node) if c.key == key and isinstance(c.value, list)]
+
+
+def _v660_years(nodes: list[Node]) -> tuple[list[int], list[int]]:
+    lo: list[int] = []
+    hi: list[int] = []
+    for n in walk_nodes(nodes):
+        if n.key == "date" and isinstance(n.value, str) and re.match(r"\d{4}", n.value):
+            (lo if n.op in (">", ">=") else hi).append(int(n.value[:4]))
+    return lo, hi
+
+
+def check_v660_startup_leak(idx: _V660Index) -> list[str]:
+    """[startup-leak-guard] A decision or category whose date floor is 1933-45 and never closes by 1946 must carry
+    a start guard (DHGE_act1_live, has_start_date, a bookmark flag), or the 1946/1950 panels show 1930s content."""
+    hits: list[str] = []
+    cat_info: dict[str, tuple[bool, list[int], list[int]]] = {}
+    for key, (fp, cat) in idx.categories.items():
+        blocks = [b for k in ("allowed", "visible") for b in _v660_block(cat, k)]
+        guard = any(_V660_START_GUARD_RE.search(idx.slice(fp, b)) for b in blocks)
+        lo, hi = _v660_years(blocks)
+        cat_info[key] = (guard, lo, hi)
+    with_decisions: set[str] = set()
+    for fp, cat_key, d in idx.decisions:
+        with_decisions.add(cat_key)
+        cguard, clo, chi = cat_info.get(cat_key, (False, [], []))
+        blocks = [b for k in _V660_TRIGGER_BLOCKS for b in _v660_block(d, k)]
+        if cguard or any(_V660_START_GUARD_RE.search(idx.slice(fp, b)) for b in blocks):
+            continue
+        lo, hi = _v660_years(blocks)
+        lo, hi = lo + clo, hi + chi
+        if hi and min(hi) <= 1946:
+            continue
+        if lo and 1933 <= max(lo) <= 1945:
+            hits.append(f"{rel_posix(fp, idx.mod_dir)}:{d.line}: decision {d.key} opens in {max(lo)} with no start guard")
+    for key, (guard, lo, hi) in cat_info.items():
+        if key in with_decisions or guard or (hi and min(hi) <= 1946):
+            continue
+        if lo and 1933 <= max(lo) <= 1945:
+            fp, cat = idx.categories[key]
+            hits.append(f"{rel_posix(fp, idx.mod_dir)}:{cat.line}: category {key} opens in {max(lo)} with no start guard")
+    return [f"[startup-leak-guard] {h}" for h in hits]
+
+
+def _v660_event_trigger_tags(ev: Node) -> set[str]:
+    """Tags an event's trigger admits through a top-level tag/original_tag (or an OR of them)."""
+    tags: set[str] = set()
+    for trig in _v660_block(ev, "trigger"):
+        for c in children_of(trig):
+            if c.key in ("original_tag", "tag") and isinstance(c.value, str) and _V660_TAG_RE.match(c.value):
+                tags.add(c.value)
+            elif c.key == "OR" and isinstance(c.value, list):
+                sub = [x for x in c.value if x.key]
+                if sub and all(x.key in ("original_tag", "tag") and isinstance(x.value, str) for x in sub):
+                    tags |= {str(x.value) for x in sub}
+    return tags
+
+
+def _v660_sent_event_id(node: Node) -> str | None:
+    if node.key not in _V660_EVENT_KEYS:
+        return None
+    if isinstance(node.value, str):
+        return strip_quotes(node.value)
+    return first_scalar(children_of(node), "id")
+
+
+def check_v660_event_target(idx: _V660Index) -> list[str]:
+    """[event-target-guard] `TAG = { country_event = X }` must target a tag X's trigger admits."""
+    admitted = {eid: _v660_event_trigger_tags(n) for eid, (_fp, n) in idx.events.items()}
+    hits: list[str] = []
+    for fp in idx.effect_files():
+        for n in walk_nodes(idx.parse(fp)):
+            if not (n.key and _V660_TAG_RE.match(n.key) and isinstance(n.value, list)):
+                continue
+            for c in n.value:
+                eid = _v660_sent_event_id(c)
+                tags = admitted.get(eid or "")
+                if tags and n.key not in tags:
+                    hits.append(
+                        f"[event-target-guard] {rel_posix(fp, idx.mod_dir)}:{c.line}: event {eid} is sent to {n.key} "
+                        f"but its trigger only admits {'/'.join(sorted(tags))}"
+                    )
+    return hits
+
+
+def _v660_effect_keys(nodes: list[Node], se: dict[str, Node], depth: int = 0, seen: frozenset[str] = frozenset()) -> set[str]:
+    out: set[str] = set()
+    for n in nodes:
+        if n.key == "limit":
+            continue
+        if n.key:
+            out.add(n.key)
+        if n.key in se and depth < 4 and n.key not in seen:
+            out |= _v660_effect_keys(children_of(se[n.key]), se, depth + 1, seen | {n.key})
+        elif isinstance(n.value, list):
+            out |= _v660_effect_keys(n.value, se, depth, seen)
+    return out
+
+
+def check_v660_timing_parity(idx: _V660Index) -> list[str]:
+    """[ai-player-timing-guard] A decision whose AI waits for a date/month gate must make the human wait too
+    when it moves blocs, governments or borders."""
+    se = idx.scripted_effects
+    hits: list[str] = []
+    for fp, _cat, d in idx.decisions:
+        ai = _v660_block(d, "ai_will_do")
+        if not ai or not _V660_TIME_GATE_RE.search(idx.slice(fp, ai[0])):
+            continue
+        trig = "".join(idx.slice(fp, b) for k in _V660_TRIGGER_BLOCKS for b in _v660_block(d, k))
+        if _V660_TIME_GATE_RE.search(trig):
+            continue
+        keys = _v660_effect_keys([b for k in _V660_EFFECT_BLOCKS for b in _v660_block(d, k)], se)
+        touched = sorted(keys & _V660_BLOC_GOV_ANNEX_KEYS)
+        if touched:
+            hits.append(
+                f"[ai-player-timing-guard] {rel_posix(fp, idx.mod_dir)}:{d.line}: {d.key} gates the AI on time but not the "
+                f"player, and runs {', '.join(touched)}"
+            )
+    return hits
+
+
+def check_v660_decision_panel(idx: _V660Index) -> list[str]:
+    """[decision-panel-guard] Every decision block names a defined category (exact case), and a category that
+    only hosts a scripted GUI sets visible_when_empty = yes (an empty category is otherwise hidden)."""
+    errors: list[str] = []
+    cats = idx.categories
+    lower = {k.lower(): k for k in cats}
+    used: set[str] = set()
+    for fp, cat in idx.decision_blocks:
+        used.add(cat.key)
+        if cat.key not in cats:
+            hint = f" (defined as {lower[cat.key.lower()]})" if cat.key.lower() in lower else ""
+            errors.append(f"[decision-panel-guard] {rel_posix(fp, idx.mod_dir)}:{cat.line}: category {cat.key} is not defined{hint}")
+    for key, (fp, cat) in sorted(cats.items()):
+        if key in used:
+            continue
+        kids = {c.key: c for c in children_of(cat)}
+        if "scripted_gui" in kids and strip_quotes(str(getattr(kids.get("visible_when_empty"), "value", "") or "")) != "yes":
+            errors.append(
+                f"[decision-panel-guard] {rel_posix(fp, idx.mod_dir)}:{cat.line}: GUI-only category {key} has no decisions "
+                "and no visible_when_empty = yes"
+            )
+    return errors
+
+
+# ---- 3-valued trigger evaluation for the panel budget (1 sure, 0 never, 0.5 unknown) ----
+def _v660_date_num(s: str) -> int:
+    p = [int(x) for x in re.findall(r"\d+", s)[:3]] + [1, 1]
+    return p[0] * 10000 + p[1] * 100 + p[2]
+
+
+def _v660_eval(nodes: list[Node], env: dict) -> float:
+    res = 1.0
+    for n in nodes:
+        res = min(res, _v660_eval_one(n, env))
+        if res == 0.0:
+            break
+    return res
+
+
+def _v660_eval_one(n: Node, env: dict) -> float:
+    k, v = n.key, n.value
+    if k in ("tooltip", "text"):
+        return 1.0
+    if isinstance(v, list):
+        if k in ("AND", "custom_trigger_tooltip", "hidden_trigger"):
+            return _v660_eval(v, env)
+        if k == "OR":
+            subs = [x for x in v if x.key not in ("tooltip", "text")]
+            return max((_v660_eval_one(x, env) for x in subs), default=1.0)
+        if k == "NOT":
+            subs = [x for x in v if x.key not in ("tooltip", "text")]
+            return 1.0 - max((_v660_eval_one(x, env) for x in subs), default=0.0)
+        if k == "NOR":
+            return 1.0 - max((_v660_eval_one(x, env) for x in v), default=0.0)
+        return 0.5
+    sv = strip_quotes(str(v or ""))
+    if k == "always":
+        return 1.0 if sv == "yes" else 0.0
+    if k in ("original_tag", "tag") and _V660_TAG_RE.match(sv):
+        return 1.0 if sv == env["tag"] else 0.0
+    if k == "is_ai":
+        return 0.0 if sv == "yes" else 1.0
+    if k in ("date", "has_start_date") and re.match(r"\d{3,4}\.", sv):
+        a, b = env["date"], _v660_date_num(sv)
+        if n.op == ">":
+            ok = a > b
+        elif n.op == ">=":
+            ok = a >= b
+        elif n.op == "<":
+            ok = a < b
+        elif n.op == "<=":
+            ok = a <= b
+        else:
+            ok = a == b
+        return 1.0 if ok else 0.0
+    if k == "DHGE_act1_live":
+        live = env["act1"] if sv == "yes" else not env["act1"]
+        return 1.0 if live else 0.0
+    if k == "has_global_flag" and sv in env["gflags"]:
+        return 1.0
+    return 0.5
+
+
+def v660_panel_budget_items(idx: _V660Index) -> dict[str, list[str]]:
+    """Categories and decision rows that are surely on screen on day one of each start, per sampled major."""
+    by_cat: dict[str, list[Node]] = {}
+    for _fp, cat_key, d in idx.decisions:
+        by_cat.setdefault(cat_key, []).append(d)
+    out: dict[str, list[str]] = {}
+    for start, (date_s, tags) in _V660_PANEL_STARTS.items():
+        env_base = {
+            "date": _v660_date_num(date_s),
+            "act1": start == "1933",
+            "gflags": {"DHGE_v630_1950_bookmark_active"} if start == "1950" else set(),
+        }
+        cats_shown: list[str] = []
+        rows: list[str] = []
+        for tag in tags:
+            env = dict(env_base, tag=tag)
+            for key, (_fp, cat) in sorted(idx.categories.items()):
+                cv = min([_v660_eval(b.value, env) for k in ("allowed", "visible") for b in _v660_block(cat, k)], default=1.0)
+                if cv < 1.0:
+                    continue
+                sure: list[str] = []
+                for d in by_cat.get(key, []):
+                    kids = {c.key for c in children_of(d)}
+                    if "days_mission_timeout" in kids and first_scalar(children_of(d), "selectable_mission") != "yes":
+                        continue
+                    dv = min([_v660_eval(b.value, env) for k in ("allowed", "visible") for b in _v660_block(d, k)], default=1.0)
+                    if dv == 1.0:
+                        sure.append(d.key)
+                vwe = first_scalar(children_of(cat), "visible_when_empty") == "yes"
+                if sure or vwe:
+                    cats_shown.append(f"{tag}:{key}")
+                    rows += [f"{tag}:{x}" for x in sure]
+        out[f"panel_categories_{start}"] = sorted(cats_shown)
+        out[f"panel_rows_{start}"] = sorted(rows)
+    return out
+
+
+def check_v660_deputy_tokens(mod_dir: Path) -> list[str]:
+    """[deputy-token-guard] Every Deputy_Leader character carries a character_token (token table or its own on_add),
+    or the second political portrait renders blank."""
+    tokens: set[str] = set()
+    for sub in ("common/scripted_effects", "common/characters"):
+        d = mod_dir / sub
+        if d.is_dir():
+            for fp in d.glob("*.txt"):
+                tokens.update(re.findall(r"\btoken:([A-Za-z0-9_\-\.]+)", fp.read_text(encoding="utf-8-sig", errors="replace")))
+    special: set[str] = set()
+    sl = mod_dir / _V660_DEPUTY_SPECIAL_LOC
+    if sl.is_file():
+        special = set(re.findall(r"has_idea\s*=\s*([A-Za-z0-9_]+)", sl.read_text(encoding="utf-8-sig", errors="replace")))
+    errors: list[str] = []
+    cdir = mod_dir / "common" / "characters"
+    if not cdir.is_dir():
+        return errors
+    for fp in sorted(cdir.glob("*.txt")):
+        for top in parse_file(fp):
+            if top.key != "characters":
+                continue
+            for ch in children_of(top):
+                for adv in get_nodes(children_of(ch), "advisor"):
+                    kids = children_of(adv)
+                    if first_scalar(kids, "slot") != "Deputy_Leader" or ch.key in tokens:
+                        continue
+                    if first_scalar(kids, "idea_token") in special:
+                        continue
+                    errors.append(
+                        f"[deputy-token-guard] {rel_posix(fp, mod_dir)}:{ch.line}: Deputy_Leader {ch.key} has no character_token "
+                        "(add it to tools/build_v650_dual_portraits.py output or its on_add)"
+                    )
+    return errors
+
+
+def check_v660_sgui_consistency(
+    mod_dir: Path, game_dir: Path | None = None, dh_dir: Path | None = None
+) -> tuple[list[str], dict[str, list[str]]]:
+    """[sgui-consistency-guard] Scripted GUIs point at a window that exists, click/visibility keys name elements of
+    that window, every DHGE scripted GUI has dirty + ai_enabled = { always = no }, and a .gui window name is defined
+    once. Returns (errors, debt items): the debt is mod .gui files that shadow a vanilla file of the same path and
+    click/visibility keys of inherited (non-DHGE) scripted GUIs that name no element."""
+    layered: dict[str, Path] = {}
+    for root in [r for r in (game_dir, dh_dir) if r is not None] + [mod_dir]:
+        iface = root / "interface"
+        if iface.is_dir():
+            for fp in iface.rglob("*.gui"):
+                layered[fp.relative_to(root).as_posix().lower()] = fp
+    windows: dict[str, set[str]] = {}
+    top_defs: dict[str, list[str]] = {}
+    for rel, fp in sorted(layered.items()):
+        try:
+            nodes = parse_file(fp)
+        except Exception:
+            continue
+        for top in nodes:
+            if not (top.key and top.key.lower() == "guitypes"):
+                continue
+            for c in children_of(top):
+                if not isinstance(c.value, list):
+                    continue
+                nm = first_scalar(c.value, "name")
+                if not nm:
+                    continue
+                top_defs.setdefault(nm, []).append(rel)
+                for w in [c] + [x for x in walk_nodes(c.value) if (x.key or "").lower() == "containerwindowtype" and isinstance(x.value, list)]:
+                    wn = first_scalar(children_of(w), "name")
+                    if wn:
+                        windows.setdefault(wn, set()).update(
+                            strip_quotes(x.value) for x in walk_nodes(children_of(w)) if x.key == "name" and isinstance(x.value, str)
+                        )
+    errors: list[str] = []
+    unbound: list[str] = []
+    for nm, rels in sorted(top_defs.items()):
+        dhge = [r for r in rels if Path(r).name.lower().startswith("dhge")]
+        if len(rels) > 1 and dhge:
+            errors.append(f"[sgui-consistency-guard] window {nm} is defined in {len(rels)} files: {', '.join(sorted(rels))}")
+    sdir = mod_dir / "common" / "scripted_guis"
+    for fp in sorted(sdir.glob("*.txt")) if sdir.is_dir() else []:
+        rel = rel_posix(fp, mod_dir)
+        for top in parse_file(fp):
+            if top.key != "scripted_gui":
+                continue
+            for g in children_of(top):
+                if not isinstance(g.value, list):
+                    continue
+                kids = {c.key: c for c in g.value}
+                if g.key.startswith("DHGE"):
+                    ai = children_of(kids["ai_enabled"]) if "ai_enabled" in kids else []
+                    if "dirty" not in kids or not (len(ai) == 1 and ai[0].key == "always" and strip_quotes(str(ai[0].value)) == "no"):
+                        errors.append(f"[sgui-consistency-guard] {rel}:{g.line}: {g.key} needs dirty and ai_enabled = {{ always = no }}")
+                wn = first_scalar(g.value, "window_name")
+                if not wn:
+                    continue
+                if wn not in windows:
+                    errors.append(f"[sgui-consistency-guard] {rel}:{g.line}: {g.key} window_name {wn} is not defined in any .gui")
+                    continue
+                # Rows of a dynamic list live in their entry_container window, not in window_name.
+                elems = set(windows[wn])
+                for dl in children_of(kids["dynamic_lists"]) if "dynamic_lists" in kids else []:
+                    elems |= windows.get(first_scalar(children_of(dl), "entry_container") or "", set())
+                for blk in ("effects", "triggers"):
+                    for e in children_of(kids[blk]) if blk in kids else []:
+                        if not e.key:
+                            continue
+                        base = next((e.key[: -len(s)] for s in _V660_SGUI_SUFFIXES if e.key.endswith(s)), None)
+                        if base is None or base == wn or base in elems:
+                            continue
+                        msg = f"{rel}:{e.line}: {g.key} key {e.key} names element {base}, which window {wn} does not contain"
+                        if g.key.startswith("DHGE"):
+                            errors.append(f"[sgui-consistency-guard] {msg}")
+                        else:
+                            unbound.append(f"{g.key}.{e.key}")
+    shadows: list[str] = []
+    if game_dir is not None and (game_dir / "interface").is_dir() and (mod_dir / "interface").is_dir():
+        van = {fp.relative_to(game_dir).as_posix().lower() for fp in (game_dir / "interface").rglob("*.gui")}
+        shadows = sorted(rel_posix(fp, mod_dir) for fp in (mod_dir / "interface").rglob("*.gui") if rel_posix(fp, mod_dir).lower() in van)
+    return errors, {"gui_vanilla_overrides": shadows, "sgui_unbound_keys_inherited": sorted(set(unbound))}
+
+
+def _v660_dead_requirement_items(idx: _V660Index) -> list[str]:
+    """Positive checks of flags nobody sets and focuses/ideas/decisions nobody defines (plan item 6)."""
+    mod = idx.mod_dir
+    set_flags: dict[str, set[str]] = {k: set() for k in ("country", "global", "state", "character", "unit_leader")}
+    prefixes: dict[str, set[str]] = {k: set() for k in set_flags}
+    set_re = re.compile(r"\bset_(country|global|state|character|unit_leader)_flag\s*=\s*(?:\{[^{}]*?\bflag\s*=\s*)?\"?([A-Za-z0-9_@\[\]\.:\-]+)")
+    focuses: set[str] = set()
+    ideas: set[str] = set()
+    for sub in ("common", "events", "history"):
+        d = mod / sub
+        if not d.is_dir():
+            continue
+        for fp in d.rglob("*.txt"):
+            t = idx.text(fp) if sub != "history" else fp.read_text(encoding="utf-8-sig", errors="replace")
+            for kind, val in set_re.findall(t):
+                if "@" in val or "[" in val:
+                    prefixes[kind].add(re.split(r"[@\[]", val)[0])
+                set_flags[kind].add(val)
+    nf = mod / "common" / "national_focus"
+    for fp in sorted(nf.glob("*.txt")) if nf.is_dir() else []:
+        for n in walk_nodes(idx.parse(fp)):
+            if n.key in ("focus", "shared_focus") and isinstance(n.value, list):
+                focuses.add(first_scalar(n.value, "id") or "")
+    idir = mod / "common" / "ideas"
+    for fp in sorted(idir.glob("*.txt")) if idir.is_dir() else []:
+        for top in idx.parse(fp):
+            if top.key == "ideas":
+                for grp in children_of(top):
+                    ideas.update(i.key for i in children_of(grp) if i.key and isinstance(i.value, list))
+    cdir = mod / "common" / "characters"
+    for fp in sorted(cdir.glob("*.txt")) if cdir.is_dir() else []:
+        ideas.update(re.findall(r"\bidea_token\s*=\s*([A-Za-z0-9_]+)", idx.text(fp)))
+    decisions = {d.key for _fp, _c, d in idx.decisions}
+    flag_kind = {"has_country_flag": "country", "has_global_flag": "global", "has_state_flag": "state",
+                 "has_character_flag": "character", "has_unit_leader_flag": "unit_leader"}
+
+    def known(kind: str, v: str) -> bool:
+        return v in set_flags[kind] or "@" in v or "[" in v or any(v.startswith(p) for p in prefixes[kind] if p)
+
+    def atoms(nodes: list[Node], out: list[Node], weak: bool = False) -> None:
+        for n in nodes:
+            k = n.key
+            if isinstance(n.value, list):
+                if k in ("NOT", "OR", "if", "else_if", "else", "count_triggers") or (k or "").startswith(("any_", "all_")):
+                    continue  # only conjunctive, unconditional requirements can make a block never true
+                atoms(n.value, out, weak)
+            elif not weak:
+                out.append(n)
+
+    blocks: list[tuple[str, str, Node]] = []
+    for fp, _c, d in idx.decisions:
+        for c in children_of(d):
+            if c.key in _V660_TRIGGER_BLOCKS + ("target_trigger",) and isinstance(c.value, list):
+                blocks.append(("decision", d.key, c))
+    for key, (_fp, cat) in idx.categories.items():
+        for c in children_of(cat):
+            if c.key in ("visible", "allowed", "available") and isinstance(c.value, list):
+                blocks.append(("category", key, c))
+    for eid, (_fp, ev) in idx.events.items():
+        for c in children_of(ev):
+            if c.key == "trigger" and isinstance(c.value, list):
+                blocks.append(("event", eid, c))
+    for fp in sorted(nf.glob("*.txt")) if nf.is_dir() else []:
+        for n in walk_nodes(idx.parse(fp)):
+            if n.key in ("focus", "shared_focus") and isinstance(n.value, list):
+                fid = first_scalar(n.value, "id") or "?"
+                for c in n.value:
+                    if c.key == "available" and isinstance(c.value, list):
+                        blocks.append(("focus", fid, c))
+    items: set[str] = set()
+    for kind, name, blk in blocks:
+        out: list[Node] = []
+        atoms(children_of(blk), out)
+        for a in out:
+            v = strip_quotes(str(a.value or ""))
+            why = None
+            if a.key in flag_kind and not known(flag_kind[a.key], v):
+                why = f"{a.key} {v}"
+            elif a.key == "has_completed_focus" and v not in focuses:
+                why = f"has_completed_focus {v}"
+            elif a.key == "has_idea" and v not in ideas:
+                why = f"has_idea {v}"
+            elif a.key in ("has_decision", "has_active_mission") and v not in decisions:
+                why = f"{a.key} {v}"
+            if why:
+                items.add(f"{kind} {name}: {why}")
+    return sorted(items)
+
+
+def _v660_route_items(idx: _V660Index) -> tuple[list[str], list[str]]:
+    """(one-click route swaps without mission or preparation, route-prep unlock flags nobody reads)."""
+    se = idx.scripted_effects
+
+    def self_keys(nodes: list[Node], depth: int = 0, seen: frozenset[str] = frozenset()) -> set[str]:
+        out: set[str] = set()
+        for n in nodes:
+            k = n.key or ""
+            if k == "limit":
+                continue
+            if k in _V660_ROUTE_KEYS:
+                out.add(k)
+            elif k in se and depth < 4 and k not in seen:
+                out |= self_keys(children_of(se[k]), depth + 1, seen | {k})
+            elif isinstance(n.value, list) and not (
+                _V660_TAG_RE.match(k) or k in _V660_SCOPE_KEYS or k.startswith(("every_", "random_", "var:", "event_target:"))
+            ):
+                out |= self_keys(n.value, depth, seen)
+        return out
+
+    def event_keys(eid: str) -> set[str]:
+        hit = idx.events.get(eid)
+        if not hit:
+            return set()
+        _fp, ev = hit
+        imm = self_keys([b for b in _v660_block(ev, "immediate")])
+        opts = [self_keys(children_of(o)) for o in _v660_block(ev, "option")]
+        forced = set.intersection(*opts) if opts else set()
+        return imm | forced
+
+    swaps: list[str] = []
+    for fp, cat_key, d in idx.decisions:
+        kids = {c.key for c in children_of(d)}
+        if "days_mission_timeout" in kids or "days_remove" in kids or _V660_FORMABLE_CAT_RE.search(cat_key):
+            continue
+        eff = [b for k in _V660_EFFECT_BLOCKS for b in _v660_block(d, k)]
+        keys = self_keys(eff)
+        for n in walk_nodes(eff):
+            eid = _v660_sent_event_id(n)
+            if eid and not any(c.key in ("days", "hours") for c in children_of(n)):
+                keys |= event_keys(eid)
+        if keys:
+            swaps.append(f"{d.key}: {', '.join(sorted(keys))}")
+    flags: dict[str, str] = {}
+    readers: set[str] = set()
+    for fp in idx._files("common/decisions"):
+        for f in re.findall(r"\bset_country_flag\s*=\s*(DHGE_unlock_[A-Za-z0-9_]+)", idx.text(fp)):
+            flags.setdefault(f, fp.name)
+    for sub in ("common", "events"):
+        d = idx.mod_dir / sub
+        for fp in d.rglob("*.txt") if d.is_dir() else []:
+            for f in re.findall(r"\bhas_country_flag\s*=\s*(DHGE_unlock_[A-Za-z0-9_]+)", idx.text(fp)):
+                if flags.get(f) != fp.name:
+                    readers.add(f)
+    unread = sorted(f for f in flags if f not in readers)
+    return sorted(swaps), unread
+
+
+def _v660_loc_values(roots: list[Path], lang: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for root in roots:
+        d = root / "localisation" / lang
+        if not d.is_dir():
+            continue
+        for fp in sorted(d.rglob("*.yml"), key=lambda p: ("replace" in p.parts, str(p))):
+            for line in fp.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+                m = LOC_KEY_VAL_RE.match(line)
+                if m:
+                    out[m.group(1)] = m.group(2)
+    return out
+
+
+class _V660Font:
+    """Glyph advances of one bitmap font as l_simp_chinese renders it (core_chinese.gfx override chain)."""
+
+    def __init__(self, roots: list[Path], font: str):
+        self.roots = roots
+        files = [font]
+        gfx = self._find("interface/core_chinese.gfx")
+        if gfx is not None:
+            for n in walk_nodes(parse_file(gfx)):
+                if n.key == "bitmapfont_override" and isinstance(n.value, list) and first_scalar(n.value, "name") == font:
+                    ff = [x for x in n.value if x.key == "fontfiles" and isinstance(x.value, list)]
+                    if ff:
+                        files = [Path(strip_quotes(x.key or "")).name for x in ff[0].value if x.key] or files
+        self.adv: list[dict[int, int]] = []
+        lh = 0
+        for f in files:
+            p = self._find(f"gfx/fonts/{f}.fnt")
+            if p is None:
+                continue
+            a: dict[int, int] = {}
+            for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.startswith("common"):
+                    m = re.search(r"lineHeight=(\d+)", line)
+                    lh = max(lh, int(m.group(1)) if m else 0)
+                elif line.startswith("char "):
+                    m = re.search(r"\bid=(\d+).*?xadvance=(-?\d+)", line)
+                    if m:
+                        a[int(m.group(1))] = int(m.group(2))
+            self.adv.append(a)
+        self.cjk = next((a[0x4E2D] for a in self.adv if 0x4E2D in a), 14)
+        # Line pitch: the CJK glyph needs cjk+4 px even when the Latin font declares less (18 px for hoi_16mbs).
+        self.pitch = max(lh, self.cjk + 4)
+
+    def _find(self, rel: str) -> Path | None:
+        for r in self.roots:
+            if (r / rel).is_file():
+                return r / rel
+        return None
+
+    def char(self, ch: str) -> int:
+        o = ord(ch)
+        for a in self.adv:
+            if o in a:
+                return a[o]
+        return self.cjk if o >= 0x2E80 else self.cjk // 2
+
+    def width(self, text: str) -> int:
+        return sum(self.char(ch) for ch in text)
+
+    def lines(self, text: str, max_w: float) -> int:
+        """Greedy wrap: CJK breaks anywhere, Latin words at spaces."""
+        n = 0
+        for para in text.split("\\n"):
+            n += 1
+            w = 0
+            for word in re.findall(r"[A-Za-z0-9'\-\.,]+ ?|.", para):
+                ww = self.width(word)
+                if w and w + ww > max_w:
+                    n += 1
+                    w = 0
+                if ww > max_w:
+                    n += int(ww // max_w)
+                    ww = ww % max_w
+                w += ww
+        return n
+
+
+def _v660_plain(text: str, loc: dict[str, str], depth: int = 0) -> str:
+    s = text.replace('\\"', '"')
+    if depth < 3:
+        s = re.sub(r"\$([A-Za-z0-9_.\-]+)(?:\|[^$]*)?\$", lambda m: _v660_plain(loc.get(m.group(1), ""), loc, depth + 1), s)
+    s = re.sub(r"§.", "", s)
+    s = re.sub(r"£[A-Za-z0-9_\-|]+£?", "■■", s)
+    return re.sub(r"\[[^\]]*\]", "XXXX", s)
+
+
+def _v660_text_width_items(idx: _V660Index, game_dir: Path | None = None, dh_dir: Path | None = None) -> dict[str, list[str]]:
+    """Chinese focus and decision names wider than their plates (plan item 2)."""
+    font = _V660Font([r for r in (idx.mod_dir, dh_dir, game_dir) if r is not None], "hoi_16mbs")
+    loc = _v660_loc_values([r for r in (dh_dir, idx.mod_dir) if r is not None], "simp_chinese")
+    over_hard: list[str] = []
+    over_soft: list[str] = []
+    nf = idx.mod_dir / "common" / "national_focus"
+    seen: set[str] = set()
+    for fp in sorted(nf.glob("*.txt")) if nf.is_dir() else []:
+        for n in walk_nodes(idx.parse(fp)):
+            if n.key not in ("focus", "shared_focus") or not isinstance(n.value, list):
+                continue
+            fid = first_scalar(n.value, "id")
+            key = first_scalar(n.value, "text") or fid
+            if not fid or fid in seen or key not in loc:
+                continue
+            seen.add(fid)
+            w = max(font.width(p) for p in _v660_plain(loc[key], loc).split("\\n"))
+            if w > 2 * V660_FOCUS_NAME_PLATE_PX:
+                over_hard.append(fid)
+            elif w > V660_FOCUS_NAME_SOFT_PX:
+                over_soft.append(fid)
+    dec_over: list[str] = []
+    for _fp, _cat, d in idx.decisions:
+        key = first_scalar(children_of(d), "name") or d.key
+        if key in loc and font.width(_v660_plain(loc[key], loc)) > V660_DECISION_NAME_PX:
+            dec_over.append(d.key)
+    return {
+        "gui_text_overflow": _v660_gui_text_overflow_items(idx.mod_dir, game_dir, dh_dir, loc),
+        "focus_name_over_294px": sorted(over_hard),
+        "focus_name_over_220px": sorted(over_soft),
+        "decision_name_over_330px": sorted(set(dec_over)),
+    }
+
+
+def _v660_gui_text_overflow_items(mod_dir: Path, game_dir: Path | None, dh_dir: Path | None, loc: dict[str, str]) -> list[str]:
+    """DHGE .gui text boxes with a static loc key whose Chinese text needs more lines than maxHeight holds."""
+    fonts: dict[str, _V660Font] = {}
+    roots = [r for r in (mod_dir, dh_dir, game_dir) if r is not None]
+    out: list[str] = []
+    for fp in sorted((mod_dir / "interface").glob("DHGE_*.gui")) if (mod_dir / "interface").is_dir() else []:
+        for n in walk_nodes(parse_file(fp)):
+            if (n.key or "").lower() not in ("instanttextboxtype", "textboxtype") or not isinstance(n.value, list):
+                continue
+            kv = {c.key: strip_quotes(str(c.value)) for c in n.value if c.key and isinstance(c.value, str)}
+            key, font = kv.get("text", ""), kv.get("font", "")
+            try:
+                max_w, max_h = float(kv.get("maxWidth", "")), float(kv.get("maxHeight", ""))
+            except ValueError:
+                continue
+            if key not in loc or not font or max_w <= 0:
+                continue
+            f = fonts.get(font)
+            if f is None:
+                f = fonts[font] = _V660Font(roots, font)
+            need = f.lines(_v660_plain(loc[key], loc), max_w)
+            if need > max(1, int(max_h // f.pitch)):
+                out.append(f"{fp.name}:{kv.get('name', '?')}: {key} needs {need} lines")
+    return sorted(out)
+
+
+def _v660_style_rows(mod_dir: Path, lang: str) -> list[tuple[str, str]]:
+    """(key, text as the player reads it) for every DHGE loc key of one language."""
+    d = mod_dir / "localisation" / lang
+    rows: list[tuple[str, str]] = []
+    for fp in sorted(d.rglob("*.yml")) if d.is_dir() else []:
+        if "dhge" not in fp.name.lower():
+            continue
+        for line in fp.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+            m = LOC_KEY_VAL_RE.match(line)
+            if m:
+                t = re.sub(r"§.|£[A-Za-z0-9_\-|]+£?|\$[^$]*\$", "", m.group(2).replace("\\n", "\n"))
+                rows.append((m.group(1), re.sub(r"\[[^\]]*\]", "", t)))
+    return rows
+
+
+def _v660_cn_style_items(mod_dir: Path) -> dict[str, list[str]]:
+    """Chinese style debt in DHGE text (plan item 12, plus the v6.7.0 style-guide classes and the English twin),
+    per class, with first-screen keys counted apart."""
+    cjk = re.compile(r"[一-鿿]")
+    classes: dict[str, list[str]] = {
+        c: [] for c in ("version", "count", "jargon", "promo", "state_id", "placeholder", "english", "boilerplate",
+                        "internal_terms", "guide_count", "fixed_ending", "label_prefix", "intro_slogan")
+    }
+    first: list[str] = []
+    groups: dict[str, list[str]] = {}
+    for key, t in _v660_style_rows(mod_dir, "simp_chinese"):
+        is_first = key.startswith(_V660_FIRST_SCREEN_PREFIXES)
+        nc = len(cjk.findall(t))
+        hits = []
+        if _V660_STYLE_VERSION_RE.search(t):
+            hits.append("version")
+        if _V660_STYLE_COUNT_RE.search(t):
+            hits.append("count")
+        if _V660_STYLE_JARGON_RE.search(t):
+            hits.append("jargon")
+        if any(w in t for w in _V660_STYLE_PROMO):
+            hits.append("promo")
+        if _V660_STYLE_STATE_ID_RE.search(t):
+            hits.append("state_id")
+        if _V660_STYLE_PLACEHOLDER_RE.search(t):
+            hits.append("placeholder")
+        if nc < 2 and len(re.findall(r"[A-Za-z]", t)) > 40:
+            hits.append("english")
+        if _V670_STYLE_INTERNAL_RE.search(t):
+            hits.append("internal_terms")
+        if _V670_STYLE_GUIDE_COUNT_RE.search(t):
+            hits.append("guide_count")
+        if _V670_STYLE_FIXED_ENDING_RE.search(t):
+            hits.append("fixed_ending")
+        if key.endswith("_desc") and _V670_STYLE_LABEL_PREFIX_RE.search(t.strip()):
+            hits.append("label_prefix")
+        if is_first and any(w in t for w in _V670_STYLE_INTRO_SLOGAN):
+            hits.append("intro_slogan")
+        if nc >= _V660_BOILERPLATE_MIN_CJK:
+            groups.setdefault(t.strip(), []).append(key)
+        for h in hits:
+            classes[h].append(key)
+            if is_first:
+                first.append(f"{h}:{key}")
+    for keys in groups.values():
+        if len(keys) >= _V660_BOILERPLATE_MIN_KEYS:
+            classes["boilerplate"] += keys
+            first += [f"boilerplate:{k}" for k in keys if k.startswith(_V660_FIRST_SCREEN_PREFIXES)]
+    en_banned: list[str] = []
+    for key, t in _v660_style_rows(mod_dir, "english"):
+        if _V670_STYLE_EN_RE.search(t):
+            en_banned.append(key)
+            if key.startswith(_V660_FIRST_SCREEN_PREFIXES):
+                first.append(f"en_banned:{key}")
+    out = {f"cn_style_{c}": sorted(set(v)) for c, v in classes.items()}
+    out["en_style_banned"] = sorted(set(en_banned))
+    out["cn_style_first_screen"] = sorted(set(first))
+    return out
+
+
+def _v660_stable(msg: str) -> str:
+    """Drop the line number so a baseline item survives unrelated edits above it."""
+    return re.sub(r"^(\[[^\]]+\] [^:]+):\d+:", r"\1:", msg)
+
+
+def v660_debt_items(mod_dir: Path, game_dir: Path | None = None, dh_dir: Path | None = None, idx: _V660Index | None = None) -> dict[str, list[str]]:
+    """Every baseline-counted v6.6.0 class, as sorted item lists (count = len)."""
+    idx = idx or _V660Index(mod_dir)
+    game_dir = game_dir if game_dir is not None and game_dir.is_dir() else None
+    dh_dir = dh_dir if dh_dir is not None and dh_dir.is_dir() else None
+    out: dict[str, list[str]] = {}
+    out["startup_leak"] = sorted(_v660_stable(m) for m in check_v660_startup_leak(idx))
+    out["ai_player_timing"] = sorted(_v660_stable(m) for m in check_v660_timing_parity(idx))
+    out["dead_requirements"] = _v660_dead_requirement_items(idx)
+    swaps, unread = _v660_route_items(idx)
+    out["route_swap_without_mission"] = swaps
+    out["route_unlock_flag_unread"] = unread
+    out.update(v660_panel_budget_items(idx))
+    out.update(_v660_text_width_items(idx, game_dir, dh_dir))
+    out.update(_v660_cn_style_items(mod_dir))
+    if "sgui" not in idx._cache:
+        idx._cache["sgui"] = check_v660_sgui_consistency(mod_dir, game_dir, dh_dir)
+    out.update(idx._cache["sgui"][1])  # type: ignore[index]
+    return out
+
+
+def _v660_compare_baseline(items: dict[str, list[str]], baseline: dict) -> list[str]:
+    errors: list[str] = []
+    base = baseline.get("metrics", {})
+    for name, cur in sorted(items.items()):
+        rec = base.get(name)
+        if rec is None:
+            errors.append(f"[v660-baseline] {name}: no baseline recorded in {V660_BASELINE_REL} (run --write-v660-baseline)")
+            continue
+        if len(cur) > int(rec.get("count", 0)):
+            new = [x for x in cur if x not in set(rec.get("items", []))]
+            errors.append(
+                f"[v660-baseline] {name}: {len(cur)} > baseline {rec.get('count', 0)}; new: {'; '.join(new[:8])}"
+                + (f" (+{len(new) - 8} more)" if len(new) > 8 else "")
+            )
+    return errors
+
+
+def write_v660_baseline(path: Path, items: dict[str, list[str]]) -> None:
+    doc = {
+        "_doc": "v6.6.0 quality debt counted by tools/check_mod.py; a count may only go down. "
+        "Regenerate with: python -X utf8 tools/check_mod.py --write-v660-baseline",
+        "metrics": {k: {"count": len(v), "items": v} for k, v in sorted(items.items())},
+    }
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def check_v660_quality(mod_dir: Path, game_dir: Path | None = None, dh_dir: Path | None = None, baseline_path: Path | None = None) -> list[str]:
+    """Hard v6.6.0 guards (event targets, decision panel, deputy tokens, scripted GUI consistency) plus the
+    baseline comparison for the classes that still carry debt (startup leak, AI/player timing, dead requirements,
+    route swaps, panel budget, text width, Chinese style, vanilla .gui overrides)."""
+    idx = _V660Index(mod_dir)
+    game_dir = game_dir if game_dir is not None and game_dir.is_dir() else None
+    dh_dir = dh_dir if dh_dir is not None and dh_dir.is_dir() else None
+    errors: list[str] = []
+    errors += check_v660_event_target(idx)
+    errors += check_v660_decision_panel(idx)
+    errors += check_v660_deputy_tokens(mod_dir)
+    idx._cache["sgui"] = check_v660_sgui_consistency(mod_dir, game_dir, dh_dir)
+    errors += idx._cache["sgui"][0]  # type: ignore[index]
+    if baseline_path is None:
+        baseline_path = mod_dir.parent / V660_BASELINE_REL
+    if baseline_path.is_file():
+        errors += _v660_compare_baseline(v660_debt_items(mod_dir, game_dir, dh_dir, idx), json.loads(baseline_path.read_text(encoding="utf-8")))
+    elif mod_dir.resolve() == (PROJECT_ROOT / "mod").resolve():
+        errors.append(f"[v660-baseline] {V660_BASELINE_REL} is missing (run --write-v660-baseline)")
     return errors
 
 
@@ -6020,6 +7264,226 @@ def check_sgui_hygiene_guard(mod_dir: Path) -> list[str]:
     return errors
 
 
+# Mod .gui files that replace a vanilla file of the same path. Frozen at v6.8.0: the list may only shrink. A new
+# vanilla-named .gui is how v4.6.0 crashed (an old copy lacked a window the engine needed), so new GUI goes into
+# new DHGE_*.gui files.
+V680_GUI_SHADOW_ALLOW = frozenset(
+    {
+        "interface/achievements.gui",
+        "interface/airselectionview.gui",
+        "interface/airwingdetails.gui",
+        "interface/airwingreorganization.gui",
+        "interface/alerts.gui",
+        "interface/career_profile/awards_view.gui",
+        "interface/career_profile/career_profile_view.gui",
+        "interface/career_profile/playthrough_overview_window.gui",
+        "interface/combatlogview.gui",
+        "interface/command_character_view.gui",
+        "interface/core.gui",
+        "interface/countryconstructionsview.gui",
+        "interface/countrydecisionview.gui",
+        "interface/countrydeploymentview.gui",
+        "interface/countrydiplomacyview.gui",
+        "interface/countrydoctrinetreeview.gui",
+        "interface/countryintelledger.gui",
+        "interface/countryintelligenceagencyview.gui",
+        "interface/countrylogisticsview.gui",
+        "interface/countryoccupationview.gui",
+        "interface/countryofficercorpview.gui",
+        "interface/countrypoliticsview.gui",
+        "interface/countryproductionlineview.gui",
+        "interface/countrystateview.gui",
+        "interface/countrytechnologyview.gui",
+        "interface/countrytechtreeview.gui",
+        "interface/countrytradeview.gui",
+        "interface/divisiondesignerview.gui",
+        "interface/doctrines/doctrines_view.gui",
+        "interface/equipmentoverview.gui",
+        "interface/equipmentupgradedesignerwindow.gui",
+        "interface/eventwindow.gui",
+        "interface/factions/countryfactionview.gui",
+        "interface/factions/faction_customization.gui",
+        "interface/factions/faction_ping_window.gui",
+        "interface/factions/faction_popup.gui",
+        "interface/factions/faction_research.gui",
+        "interface/factions/new_faction_window.gui",
+        "interface/factions/topbarfactionbutton.gui",
+        "interface/frontendgamesetupview.gui",
+        "interface/frontendmainview.gui",
+        "interface/garrisonlogview.gui",
+        "interface/ingamemenu.gui",
+        "interface/landcombat.gui",
+        "interface/load_screen.gui",
+        "interface/mapicons.gui",
+        "interface/music_station_base.gui",
+        "interface/music_station_classic.gui",
+        "interface/musicplayer.gui",
+        "interface/nationalfocusview.gui",
+        "interface/navalcombatresultswindow.gui",
+        "interface/notifications/legacy_message_popup_window.gui",
+        "interface/notifications/notification.gui",
+        "interface/nudge.gui",
+        "interface/popupwindow.gui",
+        "interface/railway_gun.gui",
+        "interface/settings.gui",
+        "interface/special_projects/facility_roster.gui",
+        "interface/strategicairview.gui",
+        "interface/theatreselector.gui",
+        "interface/topbar.gui",
+        "interface/unitview.gui",
+    }
+)
+
+_V680_GUI_TOK = re.compile(r'#[^\n]*|"[^"\n]*"|([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\{|"[^"\n]*"|[^\s{}"#]+)|\{|\}')
+_V680_SGUI_WIN_RE = re.compile(r'\b(parent_window_name|window_name)\s*=\s*"?([A-Za-z0-9_\.\-]+)"?')
+_V680_GFX_NAME_RE = re.compile(r'\bname\s*=\s*"?([A-Za-z0-9_\.\-]+)"?', re.I)
+
+
+def _v680_gui_scan(text: str) -> tuple[set[str], list[tuple[int, str]]]:
+    """Window names (containerWindowType/windowType) and sprite references (spriteType/quadTextureSprite values,
+    with line numbers) of one .gui text. Comments and free-standing strings are skipped."""
+    wins: set[str] = set()
+    sprites: list[tuple[int, str]] = []
+    stack: list[str] = []
+    for m in _V680_GUI_TOK.finditer(text):
+        s = m.group(0)
+        if s[0] in "#\"":
+            continue
+        key = m.group(1)
+        if key is not None:
+            val = m.group(2)
+            if val == "{":
+                stack.append(key.lower())
+                continue
+            kl, v = key.lower(), strip_quotes(val)
+            if kl == "name" and stack and stack[-1] in ("containerwindowtype", "windowtype"):
+                wins.add(v)
+            elif kl in ("spritetype", "quadtexturesprite") and v and "[" not in v:
+                sprites.append((text.count("\n", 0, m.start()) + 1, v))
+        elif s == "{":
+            stack.append("")
+        elif stack:
+            stack.pop()
+    return wins, sprites
+
+
+def check_v680_gui_integrity(mod_dir: Path, game_dir: Path | None = None, dh_dir: Path | None = None) -> list[str]:
+    """[v680-gui-integrity] Every scripted GUI window_name and parent_window_name names a window defined in some
+    .gui (vanilla, DH or mod, mod files replacing same-path base files); every sprite a DHGE .gui uses is defined in
+    some .gfx; no new mod .gui replaces a vanilla .gui (only V680_GUI_SHADOW_ALLOW), and no DHGE-named interface
+    file shares a path with a vanilla interface file."""
+    game_dir = game_dir if game_dir is not None and game_dir.is_dir() else None
+    dh_dir = dh_dir if dh_dir is not None and dh_dir.is_dir() else None
+    errors: list[str] = []
+    layered: dict[str, Path] = {}
+    gfx_files: list[Path] = []
+    for root in [r for r in (game_dir, dh_dir) if r is not None] + [mod_dir]:
+        iface = root / "interface"
+        if not iface.is_dir():
+            continue
+        # A standalone base under dh_dir also carries an older copy of the DHGE overlay; only mod/ counts for those.
+        own = root == mod_dir
+        for fp in iface.rglob("*.gui"):
+            if own or not fp.name.lower().startswith("dhge"):
+                layered[fp.relative_to(root).as_posix().lower()] = fp
+        gfx_files.extend(fp for fp in iface.rglob("*.gfx") if own or not fp.name.lower().startswith("dhge"))
+    windows: set[str] = set()
+    mod_gui_sprites: dict[str, list[tuple[int, str]]] = {}
+    for rel, fp in sorted(layered.items()):
+        wins, sprites = _v680_gui_scan(fp.read_text(encoding="utf-8-sig", errors="replace"))
+        windows |= wins
+        if fp.name.lower().startswith("dhge") and fp.is_relative_to(mod_dir):
+            mod_gui_sprites[rel_posix(fp, mod_dir)] = sprites
+    sprite_defs: set[str] = set()
+    for fp in gfx_files:
+        sprite_defs.update(_V680_GFX_NAME_RE.findall(re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace"))))
+    sdir = mod_dir / "common" / "scripted_guis"
+    sgui_texts = {fp: re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace")) for fp in sorted(sdir.glob("*.txt"))} if sdir.is_dir() else {}
+    # The engine names the window of a placed scripted GUI "<scripted gui key>_instance"; other GUIs may nest in it.
+    for txt in sgui_texts.values():
+        for top in parse_text(txt):
+            if top.key == "scripted_gui":
+                windows.update(f"{g.key}_instance" for g in children_of(top) if g.key and isinstance(g.value, list))
+    for fp, txt in sgui_texts.items():
+        for m in _V680_SGUI_WIN_RE.finditer(txt):
+            if m.group(2) not in windows:
+                ln = txt.count("\n", 0, m.start()) + 1
+                errors.append(f"[v680-gui-integrity] {rel_posix(fp, mod_dir)}:{ln}: {m.group(1)} {m.group(2)} is not defined in any .gui")
+    for rel, sprites in sorted(mod_gui_sprites.items()):
+        for ln, sp in sprites:
+            if sp not in sprite_defs:
+                errors.append(f"[v680-gui-integrity] {rel}:{ln}: sprite {sp} is not defined in any .gfx")
+    if game_dir is not None and (mod_dir / "interface").is_dir():
+        van = {fp.relative_to(game_dir).as_posix().lower() for fp in (game_dir / "interface").rglob("*") if fp.is_file()}
+        for fp in sorted((mod_dir / "interface").rglob("*")):
+            rel = rel_posix(fp, mod_dir)
+            rl = rel.lower()
+            if not fp.is_file() or rl not in van:
+                continue
+            if fp.name.lower().startswith("dhge"):
+                errors.append(f"[v680-gui-integrity] {rel}: a DHGE file must not share a path with a vanilla interface file")
+            elif fp.suffix.lower() == ".gui" and rl not in V680_GUI_SHADOW_ALLOW:
+                errors.append(f"[v680-gui-integrity] {rel}: new mod .gui replaces the vanilla file; put new windows in a new DHGE_*.gui")
+    return errors
+
+
+def _sgui_sorts_before(a: str, b: str) -> bool:
+    """File a loads strictly before file b. The engine sorts case-insensitively; '_' sits between the upper- and
+    lower-case letters, so the order must hold under both foldings to be safe either way."""
+    return a.lower() < b.lower() and a.upper() < b.upper()
+
+
+def check_v680_sgui_parent_order(mod_dir: Path, game_dir: Path | None = None, dh_dir: Path | None = None) -> list[str]:
+    """[v680-sgui-parent-order] Scripted GUIs load in file-name order, and a child whose parent_window_name is placed
+    by a scripted GUI that has not loaded yet logs "Parent window for <child> is not found" and never shows (the v6.2
+    cold war tab). For every mod scripted GUI with parent_window_name naming a window placed by another scripted GUI
+    (its window_name or "<key>_instance"), the parent's file must sort strictly before the child's file, or, in the same
+    file, the parent block must come first. Parents that only a .gui defines (vanilla panels) are not ordered."""
+    game_dir = game_dir if game_dir is not None and game_dir.is_dir() else None
+    dh_dir = dh_dir if dh_dir is not None and dh_dir.is_dir() else None
+    layered: dict[str, Path] = {}
+    for root in [r for r in (game_dir, dh_dir) if r is not None] + [mod_dir]:
+        sdir = root / "common" / "scripted_guis"
+        if not sdir.is_dir():
+            continue
+        own = root == mod_dir
+        for fp in sdir.glob("*.txt"):
+            if own or not fp.name.lower().startswith("dhge"):
+                layered[fp.name.lower()] = fp
+    placed: dict[str, list[tuple[str, int]]] = {}
+    children: list[tuple[Path, int, int, str, str]] = []
+    for fp in layered.values():
+        txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="replace"))
+        idx = 0
+        for top in parse_text(txt):
+            if top.key != "scripted_gui" or not isinstance(top.value, list):
+                continue
+            for g in children_of(top):
+                if not g.key or not isinstance(g.value, list):
+                    continue
+                idx += 1
+                kids = children_of(g)
+                win = strip_quotes(first_scalar(kids, "window_name") or "")
+                for name in {win, f"{g.key}_instance"} - {""}:
+                    placed.setdefault(name, []).append((fp.name, idx))
+                parent = strip_quotes(first_scalar(kids, "parent_window_name") or "")
+                if parent and fp.is_relative_to(mod_dir):
+                    children.append((fp, idx, g.line, g.key, parent))
+    errors: list[str] = []
+    for fp, idx, line, key, parent in sorted(children, key=lambda c: (c[0].name.lower(), c[1])):
+        defs = placed.get(parent)
+        if not defs:
+            continue
+        if any(pf.lower() == fp.name.lower() and pi < idx or _sgui_sorts_before(pf, fp.name) for pf, pi in defs):
+            continue
+        where = ", ".join(sorted({pf for pf, _ in defs}))
+        errors.append(
+            f"[v680-sgui-parent-order] {rel_posix(fp, mod_dir)}:{line}: {key} has parent_window_name {parent}, placed by "
+            f"{where}, which does not load before it; rename the file so it sorts after the parent's file"
+        )
+    return errors
+
+
 def check_cjk_font_glyph_guard(mod_dir: Path, dh_dir: Path | None = None) -> list[str]:
     """[cjk-font-glyph-guard] Ensure simp_chinese/*.yml CJK ideographs exist in fzyh_16.fnt (minus frozen 30-char legacy allowlist)."""
     fnt_fp: Path | None = None
@@ -6486,7 +7950,24 @@ def main() -> int:
     parser.add_argument("--ai-receipt", type=Path, default=PROJECT_ROOT / "baseline" / "ai_plan_build_receipt.json")
     parser.add_argument("--json", action="store_true", dest="as_json")
     parser.add_argument("--overlay-only", action="store_true", help="Skip v5.0 promoted base files for fast iteration")
+    parser.add_argument(
+        "--write-v660-baseline",
+        action="store_true",
+        help=f"Record the current v6.6.0 debt counts in {V660_BASELINE_REL} and exit (counts may only go down)",
+    )
     args = parser.parse_args()
+
+    if args.write_v660_baseline:
+        dh = args.dh_dir if args.dh_dir.is_dir() else DEFAULT_STANDALONE_BASE_DIR
+        items = v660_debt_items(args.mod_dir, args.game_dir, dh)
+        out = args.mod_dir.parent / V660_BASELINE_REL
+        old = json.loads(out.read_text(encoding="utf-8")).get("metrics", {}) if out.is_file() else {}
+        for name, cur in sorted(items.items()):
+            prev = old.get(name, {}).get("count")
+            print(f"[V660] {name}: {prev} -> {len(cur)}")
+        write_v660_baseline(out, items)
+        print(f"[V660] wrote {out}")
+        return 0
 
     result = check_mod(
         mod_dir=args.mod_dir,

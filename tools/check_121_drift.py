@@ -204,6 +204,8 @@ def main() -> int:
 
     b1946_fp = ROOT / "baseline/bookmark_1946_states.json"
     b1946_cnt = int(json.loads(b1946_fp.read_text(encoding="utf-8")).get("count", 0)) if b1946_fp.is_file() else 0
+    b1950_fp = ROOT / "baseline/bookmark_1950_states.json"
+    b1950_cnt = int(json.loads(b1950_fp.read_text(encoding="utf-8")).get("count", 0)) if b1950_fp.is_file() else 0
 
     lock_fp = ROOT / "baseline/contract_locks.json"
     lock_payload = {
@@ -221,6 +223,7 @@ def main() -> int:
             "base_patches": patch_functions,
             "assets_base_lock_files": assets_lock_count,
             "bookmark_1946_states": b1946_cnt,
+            "bookmark_1950_states": b1950_cnt,
             "vanilla_zero_stubs": zero_stubs_count,
             "tracked_base_hashes": tracked_base,
         },

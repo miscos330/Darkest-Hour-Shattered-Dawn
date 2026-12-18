@@ -372,23 +372,23 @@ on_actions = {
 }
 """
     loc_en.update({
-        "DHGE_RULE_REPLAY_DIRECTOR": "Dynamic Replay Director (v6.0)",
+        "DHGE_RULE_REPLAY_DIRECTOR": "Dynamic Replay Director",
         "DHGE_DIRECTOR_OFF_TEXT": "Standard (Off)",
         "DHGE_DIRECTOR_OFF_DESC": "Follow standard Historical / Butterfly preset choices with no dynamic director intervention.",
         "DHGE_DIRECTOR_CHAOS_TEXT": "Coherent Chaos (Regional Alt-Packs)",
-        "DHGE_DIRECTOR_CHAOS_DESC": "Deterministically seeds a coherent global alternate-history scenario pack at campaign startup (zero MP OOS).",
+        "DHGE_DIRECTOR_CHAOS_DESC": "At the start, picks one consistent set of alternate-history scenarios, the same for every player in multiplayer.",
         "DHGE_DIRECTOR_REACTIVE_TEXT": "Reactive AI Balancing Director",
-        "DHGE_DIRECTOR_REACTIVE_DESC": "Rival major powers organically form diplomatic counter-coalitions if a human player snowballs past 100+ factories.",
+        "DHGE_DIRECTOR_REACTIVE_DESC": "Once a player passes 100 factories, rival powers band together to contain them.",
         "DHGE_v600_dynamic_ai_dm": "Adaptive Strategic Industry (Dynamic AI 2.0)",
     })
     loc_cn.update({
-        "DHGE_RULE_REPLAY_DIRECTOR": "动态架空重玩导演引擎（v6.0）",
+        "DHGE_RULE_REPLAY_DIRECTOR": "动态重玩导演",
         "DHGE_DIRECTOR_OFF_TEXT": "标准模式（关闭）",
         "DHGE_DIRECTOR_OFF_DESC": "遵循标准史实或蝴蝶世界预设，不启用动态重玩导演干预。",
         "DHGE_DIRECTOR_CHAOS_TEXT": "连贯架空混沌（区域联动包）",
-        "DHGE_DIRECTOR_CHAOS_DESC": "开局确定性随机抽取一组跨大区连贯架空剧本包（零联机不同步）。",
+        "DHGE_DIRECTOR_CHAOS_DESC": "开局时随机选定一组连贯的架空剧本，联机时各方相同。",
         "DHGE_DIRECTOR_REACTIVE_TEXT": "响应型动态外交导演",
-        "DHGE_DIRECTOR_REACTIVE_DESC": "当人类玩家工厂规模突破100座滚雪球时，敌对大国将自发加强外交遏制与战略戒备（零战斗作弊）。",
+        "DHGE_DIRECTOR_REACTIVE_DESC": "玩家工厂超过100座后，敌对大国会联手遏制。",
         "DHGE_v600_dynamic_ai_dm": "自适应战略工业动员（动态AI 2.0）",
     })
     return rules, dm, eff, oa
@@ -587,26 +587,26 @@ def build_super_events_121_144(loc_en: dict[str, str], loc_cn: dict[str, str]) -
 
 def patch_path_guide_3_0(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
     tabs = [
-        (23, "Act III: 1968-1980", "第三幕：1968—1980",
-         "Act III Cold War Finale & Space Stage 12",
-         "Navigate the 1969-1980 climax across all five Cold War tracks: Zhenbao Island, Ping-Pong Diplomacy, Ostpolitik, 1973/1979 Oil Shocks, Helsinki Accords, Carnation Revolution, COIN 2.0, Nuclear Second-Strike & ABM Shields, and Space Race Stages 10-12 (Orbital Station, Apollo-Soyuz, Space Shuttle).",
-         "第三幕冷战终章与太空竞赛12阶段",
-         "纵览1969—1980年五轨冷战终章：珍宝岛冲突、乒乓外交、东方政策、两次石油冲击、赫尔辛基协定、康乃馨革命、COIN 2.0反叛乱、核潜艇二次反击与反导盾牌，以及太空竞赛10—12阶段（空间站、阿波罗—联盟号、航天飞机）。"),
-        (24, "Chaco & Three Continents", "查科与三大洲",
-         "Chaco War (BOL/PAR), British India BoP & Oil Prelude",
-         "Play dedicated 44-focus Act I trees for Bolivia and Paraguay covering the Chaco War, YPFB oil nationalization, and February 1936 Revolution; steer British India's Crown vs. Swaraj Balance of Power; unlock Three-Continent Oil Prelude decisions and 4 regional raids.",
-         "查科双国树、英属印度权力平衡与三大洲",
-         "体验玻利维亚与巴拉圭各44节点查科专属国策树（含YPFB国有化与二月革命），驾驭英属印度总督权威与自治阵线权力平衡，解锁拉美/中东/南亚石油前传决议与4项区域渗透突袭。"),
-        (25, "Gen 4 Tech, SP & HTD", "四代科技/SP/HTD",
-         "Gen 4 Solid Techs (1976-78), 56 SPs, 114 HTDs & 12 Modern Subdoctrines",
-         "Unlock 12 solid 1976-1978 Gen 4 technologies (M1/Leopard 2/T-80, F-15/F-16/MiG-29/Su-27, A-10/Su-25, AH-64, M270 MLRS, Aegis VLS, Ohio/Typhoon SSBN, AWACS, GPS, SLCM), 6 capstone Special Projects (56 total, 100% module-wired), 12 modern subdoctrines, and 114 dual-mode HTD presets.",
-         "四代实心科技、56项特殊计划、114项HTD与现代子学说",
-         "全面解锁12项1976—1978四代实心科技（四代主战/四代机/A-10/重型武直/远程火箭炮/宙斯盾垂发/静音核潜艇/预警机/GPS/巡航导弹）、56项模块接线特殊计划、12项现代子学说与114项双模历史蓝图预设。"),
-        (26, "1946, Director & Endings", "1946/导演/1980结局",
-         "1946 Yalta Bookmark, Replay Director, Dynamic AI 2.0 & 1980 Endings",
-         "Jump straight into the native 1946.1.1 Cold War bookmark; customize replayability with 24 Butterfly Worlds, Coherent Chaos / Reactive AI Replay Director, zero-combat-cheat Dynamic AI 2.0, Competitive MP Mode, and reach 20 Five-Track 1980 Grand Endings plus 144 Super Events.",
-         "1946剧本、重玩导演、动态AI与1980大结局",
-         "支持原生1946.1.1雅尔塔冷战剧本直开、24组蝴蝶世界、动态架空重玩导演（连贯混沌/响应AI）、零战斗作弊动态AI 2.0、多人竞技模式，以及全五轨20种1980大结局与144张超级事件收藏馆。"),
+        (23, "1968-1980", "1968—1980",
+         "1968 to 1980",
+         "§Y[How to enter]§!\\nThe late Cold War crises begin in 1969,\\nincluding Zhenbao Island, the oil shocks and Helsinki.\\n\\n§Y[First steps]§!\\nPush the space race: space stations, Apollo-Soyuz and the shuttle.\\nBuild a second-strike force and missile defenses.\\n\\n§R[Key risk]§!\\nToo much crisis heat can push the Cold War into nuclear war.",
+         "1968年至1980年",
+         "§Y【怎么进入】§!\\n冷战后期的危机链从1969年开始，\\n包括珍宝岛冲突、石油危机和赫尔辛基会议。\\n\\n§Y【前三步】§!\\n推进太空竞赛：空间站、阿波罗—联盟号和航天飞机。\\n部署第二次打击力量和反导系统。\\n\\n§R【关键风险】§!\\n危机热度过高会把冷战推向核战争。"),
+        (24, "Chaco and India", "查科与英属印度",
+         "The Chaco War and British India",
+         "§Y[How to enter]§!\\nBolivia and Paraguay have Chaco War focus trees,\\nincluding oil nationalization and the February Revolution of 1936.\\n\\n§Y[First steps]§!\\nBritish India balances the Viceroy's authority against the home rule movement.\\nLatin America, the Middle East and South Asia have oil decisions.\\n\\n§R[Key risk]§!\\nThe longer the Chaco War lasts, the tighter both treasuries get.",
+         "查科战争与英属印度",
+         "§Y【怎么进入】§!\\n玻利维亚和巴拉圭有查科战争的国策树，\\n包括石油国有化和1936年二月革命。\\n\\n§Y【前三步】§!\\n英属印度在总督权威与自治运动之间平衡。\\n拉美、中东和南亚有石油相关的决议。\\n\\n§R【关键风险】§!\\n查科战争拖得越久，两国财政越吃紧。"),
+        (25, "1970s Technology", "1970年代科技",
+         "1970s Technology and Special Projects",
+         "§Y[How to enter]§!\\nFourth-generation technology opens from 1976 to 1978,\\nincluding tanks, fighters, airborne radar and cruise missiles.\\n\\n§Y[First steps]§!\\nComplete the matching special projects.\\nChoose a branch of modern doctrine.\\n\\n§G[Tip]§!\\nHistorical designs need the matching technology.",
+         "1970年代科技与特殊计划",
+         "§Y【怎么进入】§!\\n1976年至1978年开放第四代装备科技，\\n包括主战坦克、战斗机、预警机和巡航导弹。\\n\\n§Y【前三步】§!\\n完成对应的特殊计划。\\n选择现代作战学说的分支。\\n\\n§G【提示】§!\\n历史图纸需要对应科技才能使用。"),
+        (26, "1946 and 1980", "1946与1980结局",
+         "The 1946 Start and the 1980 Endings",
+         "§Y[How to enter]§!\\nStart directly on January 1, 1946,\\nor set up an alternate world in the game rules.\\n\\n§Y[First steps]§!\\nChoose a replay director mode in the game rules.\\nPlay through the Cold War toward a 1980 ending.\\n\\n§G[Tip]§!\\nSuper-events can be replayed in the Dashboard overview.",
+         "1946年开局与1980年结局",
+         "§Y【怎么进入】§!\\n可以直接从1946年1月1日开局，\\n也可以在游戏规则里设定架空的世界。\\n\\n§Y【前三步】§!\\n在游戏规则里选择重玩导演模式。\\n推进冷战，争取1980年的结局。\\n\\n§G【提示】§!\\n超级事件可在「破碎黎明」总览里回放。"),
     ]
     for tid, tab_en, tab_cn, hdr_en, body_en, hdr_cn, body_cn in tabs:
         loc_en[f"DHGE_GUIDE_TAB_{tid}"] = tab_en
@@ -805,15 +805,15 @@ def patch_10th_map_mode(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
         gfx_fp.write_text(gfx_t[:rpos] + add_gfx + gfx_t[rpos:], encoding="utf-8")
 
     loc_en.update({
-        "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE": "Ideological Spheres (v6.0)",
+        "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE": "Ideological Spheres",
         "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE_NAME": "Ideological Spheres",
-        "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE_DESCRIPTION": "Displays global ideological alignment (Democratic Blue, Communist Red, Socialist Amber, Fascist Iron-Grey, Authoritarian Indigo, Non-Aligned Olive) with zero daily tick cost.",
+        "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE_DESCRIPTION": "Colors each country by ideology: democratic blue, communist red, socialist amber, fascist iron-grey, authoritarian indigo, non-aligned olive.",
         "DHGE_ideology_sphere_map_mode_tooltip": "[FROM.GetNameWithFlag] — [FROM.GetRulingPartyLong]",
     })
     loc_cn.update({
-        "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE": "意识形态阵营图（v6.0）",
+        "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE": "意识形态阵营图",
         "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE_NAME": "意识形态阵营",
-        "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE_DESCRIPTION": "清晰展示全球意识形态分布（民主蓝、共产红、社民琥珀、法西斯铁灰、威权靛紫、不结盟橄榄绿），零每日帧率开销。",
+        "MAPMODE_DHGE_IDEOLOGY_SPHERE_MAP_MODE_DESCRIPTION": "按意识形态给各国上色：民主蓝、共产红、社会主义琥珀、法西斯铁灰、威权靛紫、不结盟橄榄绿。",
         "DHGE_ideology_sphere_map_mode_tooltip": "[FROM.GetNameWithFlag] — [FROM.GetRulingPartyLong]",
     })
 
