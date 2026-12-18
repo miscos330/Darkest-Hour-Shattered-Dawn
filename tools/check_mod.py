@@ -6344,6 +6344,131 @@ def _v660_dead_requirement_items(idx: _V660Index) -> list[str]:
     return sorted(items)
 
 
+_PP_NONEXEC_KEYS = frozenset({"limit", "trigger", "effect_tooltip", "custom_effect_tooltip", "ai_will_do", "modifier", "allowed"})
+# Blocks that keep the current scope (a loop body is counted once: the lower bound).
+_PP_SAME_SCOPE_KEYS = frozenset({"hidden_effect", "THIS", "while_loop_effect", "for_loop_effect", "for_each_loop", "for_each_scope_loop"})
+_PP_EVENT_KEYS = frozenset({"country_event", "news_event"})
+_PP_MAX_DEPTH = 48
+
+
+def _pp_number(raw: str | None, consts: dict[str, str]) -> float | None:
+    """A literal, an @constant of the same file, or the fallback of 'var?N'."""
+    v = strip_quotes(raw or "")
+    if v.startswith("@"):
+        v = consts.get(v[1:], "")
+    elif "?" in v:
+        v = v.rsplit("?", 1)[1]
+    try:
+        return float(v)
+    except ValueError:
+        return None
+
+
+def _pp_file_consts(idx: _V660Index, fp: Path) -> dict[str, str]:
+    cache = idx._cache.setdefault("pp_consts", {})  # type: ignore[assignment]
+    if fp not in cache:
+        cache[fp] = dict(re.findall(r"(?m)^\s*@(\w+)\s*=\s*(-?[\d.]+)", idx.text(fp)))  # type: ignore[index]
+    return cache[fp]  # type: ignore[index]
+
+
+def _pp_self_flow(idx: _V660Index, nodes: list[Node], seen: frozenset[str], own: bool = True) -> tuple[float, bool]:
+    """(most PP an effect block can hand to the taker, whether it charges the taker PP on the way).
+
+    Follows scripted effects and the events it fires (immediate + best option); if/else chains,
+    random and random_list take their best branch. Other scope-changing blocks (TAG = {...}, every_*,
+    random_owned_* ...) pay someone else, so inside them only ROOT = {...} counts again."""
+    if len(seen) > _PP_MAX_DEPTH:
+        return 0.0, False
+    total, charged = 0.0, False
+    chain: list[float] | None = None
+    has_else = False
+
+    def close() -> float:
+        if chain is None:
+            return 0.0
+        return max(chain + ([] if has_else else [0.0]))
+
+    def sub(block: list[Node], inner: frozenset[str] = seen, mine: bool = own) -> float:
+        nonlocal charged
+        g, ch = _pp_self_flow(idx, block, inner, mine)
+        charged = charged or ch
+        return g
+
+    for c in nodes:
+        k = c.key
+        if k in ("else_if", "else") and chain is not None:
+            chain.append(sub(children_of(c)))
+            has_else = has_else or k == "else"
+            continue
+        total += close()
+        chain, has_else = None, False
+        if k is None or k in _PP_NONEXEC_KEYS:
+            continue
+        if k == "if":
+            chain = [sub(children_of(c))]
+        elif k == "add_political_power" and not isinstance(c.value, list):
+            v = _pp_number(c.value, {})
+            if own and v is not None:
+                total += v
+                charged = charged or v < 0
+        elif k == "ROOT" and isinstance(c.value, list):
+            total += sub(children_of(c), mine=True)
+        elif k in _PP_SAME_SCOPE_KEYS and isinstance(c.value, list):
+            total += sub(children_of(c))
+        elif k == "random" and isinstance(c.value, list):
+            total += max(sub(children_of(c)), 0.0)
+        elif k == "random_list" and isinstance(c.value, list):
+            arms = [sub(children_of(a)) for a in children_of(c) if isinstance(a.value, list)]
+            total += max(arms, default=0.0)
+        elif k in _PP_EVENT_KEYS:
+            if not own:
+                continue
+            eid = strip_quotes(c.value) if not isinstance(c.value, list) else first_scalar(children_of(c), "id")
+            hit = idx.events.get(eid or "")
+            if hit and eid not in seen:
+                ev = children_of(hit[1])
+                inner = seen | {eid}
+                total += sum(sub(children_of(x), inner) for x in ev if x.key == "immediate")
+                total += max((sub(children_of(x), inner) for x in ev if x.key == "option"), default=0.0)
+        elif not isinstance(c.value, list) and strip_quotes(c.value) == "yes" and k in idx.scripted_effects:
+            if k not in seen:
+                total += sub(children_of(idx.scripted_effects[k]), seen | {k})
+        elif isinstance(c.value, list):
+            total += sub(children_of(c), mine=False)
+    return total + close(), charged
+
+
+def _v660_pp_refund_items(idx: _V660Index) -> list[str]:
+    """Decisions and hub buttons that charge political power and give the taker back more than they charge.
+
+    A decision is listed when complete_effect + remove_effect net more PP than its cost (or, with no
+    cost, when those effects charge PP themselves and still net a gain); a scripted GUI click is listed
+    when it charges PP somewhere along its effects and still nets a gain. Free grants are not refunds."""
+    items: set[str] = set()
+    for fp, _cat, d in idx.decisions:
+        kids = children_of(d)
+        cost = _pp_number(first_scalar(kids, "cost") or "0", _pp_file_consts(idx, fp))
+        if cost is None:
+            continue
+        gain, charged = 0.0, False
+        for key in ("complete_effect", "remove_effect"):
+            for blk in _v660_block(d, key):
+                g, ch = _pp_self_flow(idx, children_of(blk), frozenset())
+                gain, charged = gain + g, charged or ch
+        if gain > cost and (cost > 0 or charged):
+            items.add(f"decision {d.key}")
+    for fp in idx._files("common/scripted_guis"):
+        for n in walk_nodes(idx.parse(fp)):
+            if n.key != "effects" or not isinstance(n.value, list):
+                continue
+            for b in children_of(n):
+                if isinstance(b.value, list):
+                    gain, charged = _pp_self_flow(idx, children_of(b), frozenset())
+                    if charged and gain > 0:
+                        items.add(f"button {b.key}")
+    return sorted(items)
+
+
 def _v660_route_items(idx: _V660Index) -> tuple[list[str], list[str]]:
     """(one-click route swaps without mission or preparation, route-prep unlock flags nobody reads)."""
     se = idx.scripted_effects
@@ -6645,6 +6770,7 @@ def v660_debt_items(mod_dir: Path, game_dir: Path | None = None, dh_dir: Path | 
     swaps, unread = _v660_route_items(idx)
     out["route_swap_without_mission"] = swaps
     out["route_unlock_flag_unread"] = unread
+    out["pp_refund_exceeds_cost"] = _v660_pp_refund_items(idx)
     out.update(v660_panel_budget_items(idx))
     out.update(_v660_text_width_items(idx, game_dir, dh_dir))
     out.update(_v660_cn_style_items(mod_dir))

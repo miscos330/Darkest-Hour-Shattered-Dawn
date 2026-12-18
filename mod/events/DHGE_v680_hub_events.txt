@@ -1,0 +1,29 @@
+# Dashboard hub refresh pulse. The hub windows share dirty = DHGE_v680_hub_dirty, which only changes on a click,
+# so button states (political power, cooldowns, running contracts) went stale while the player just watched.
+# While the hub is open this hidden event bumps the counter once per game day, then lets the chain lapse on close.
+# Only a human player's open hub starts it; the flag keeps a single chain per country.
+
+add_namespace = DHGE_v680_hub
+
+country_event = {
+	id = DHGE_v680_hub.1
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				is_ai = no
+				check_variable = { DHGE_v680_hub_open = 1 }
+			}
+			if = {
+				limit = { check_variable = { DHGE_v680_hub_tab = 2 } }
+				DHGE_v470_update_treasury_effect = yes
+			}
+			add_to_variable = { DHGE_v680_hub_dirty = 1 }
+			country_event = { id = DHGE_v680_hub.1 days = 1 }
+		}
+		else = {
+			clr_country_flag = DHGE_v680_hub_pulse
+		}
+	}
+}

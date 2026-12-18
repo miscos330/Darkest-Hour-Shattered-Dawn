@@ -34,6 +34,7 @@ SGUI_REL = "common/scripted_guis/DHGE_v680_hub_gui.txt"
 GUI_REL = "interface/DHGE_v680_hub.gui"
 EFF_REL = "common/scripted_effects/DHGE_v680_hub_effects.txt"
 TRG_REL = "common/scripted_triggers/DHGE_v680_hub_triggers.txt"
+EVT_REL = "events/DHGE_v680_hub_events.txt"
 LOC_CN_REL = "localisation/simp_chinese/DHGE_v680_hub_l_simp_chinese.yml"
 LOC_EN_REL = "localisation/english/DHGE_v680_hub_l_english.yml"
 # Files this lane created or edited under interface/ (spec 7.2); none may carry a vanilla file name.
@@ -844,8 +845,49 @@ class ShellLiveTree(unittest.TestCase):
                    if "DHGE_v680_hub_enter_tab_effect = yes" in p.read_text(encoding="utf-8-sig", errors="replace")]
         self.assertEqual(sorted(callers), ["DHGE_v680_hub_effects.txt", "DHGE_v680_hub_gui.txt"])
 
+    def test_daily_pulse_refreshes_only_while_open(self):
+        # Buttons share one dirty counter that only clicks bumped, so states went stale while the hub stayed open.
+        events = read(EVT_REL)
+        ev_raw = block(events, "country_event") or ""
+        ev = norm(ev_raw)
+        self.assertIn("id = DHGE_v680_hub.1", ev)
+        self.assertIn("hidden = yes", ev)
+        self.assertIn("is_triggered_only = yes", ev)
+        self.assertNotIn("mean_time_to_happen", ev)
+        imm_raw = inner(ev_raw, "immediate")
+        live = norm(inner(imm_raw, "if"))
+        self.assertIn("check_variable = { DHGE_v680_hub_open = 1 }", live)
+        self.assertIn("is_ai = no", live)
+        self.assertIn(f"add_to_variable = {{ {HUB_DIRTY} = 1 }}", live)
+        self.assertIn("country_event = { id = DHGE_v680_hub.1 days = 1 }", live)
+        self.assertIn("clr_country_flag = DHGE_v680_hub_pulse", norm(inner(imm_raw, "else")))
+        # Opening starts at most one chain per country.
+        toggle = norm(block(self.eff, "DHGE_v680_hub_toggle_effect") or "")
+        self.assertIn("NOT = { has_country_flag = DHGE_v680_hub_pulse }", toggle)
+        self.assertIn("set_country_flag = DHGE_v680_hub_pulse", toggle)
+        self.assertEqual(toggle.count("country_event = { id = DHGE_v680_hub.1 days = 1 }"), 1)
+        # Nothing else schedules the pulse, and no on_action drives it.
+        schedulers = [p.relative_to(MOD).as_posix() for p in MOD.rglob("*.txt")
+                      if "DHGE_v680_hub.1" in p.read_text(encoding="utf-8-sig", errors="replace")]
+        self.assertEqual(sorted(schedulers), [EFF_REL, EVT_REL])
+
+    def test_only_the_hub_close_button_takes_escape(self):
+        # Esc shortcuts on always-visible windows once swallowed the pause menu; the hub window exists only while open.
+        code = re.sub(r"#[^\n]*", "", self.gui)
+        self.assertEqual(code.count('shortcut = "ESCAPE"'), 1)
+        buttons = [_braced(code, m.end() - 1) or "" for m in re.finditer(r"\bbuttonType\s*=\s*\{", code)]
+        close = norm(next((b for b in buttons if 'name = "DHGE_v680_hub_close_btn"' in b), ""))
+        self.assertIn('name = "DHGE_v680_hub_close_btn"', close)
+        self.assertIn('shortcut = "ESCAPE"', close)
+        self.assertIn("set_variable = { DHGE_v680_hub_open = 0 }",
+                      norm(block(self.sgui, "DHGE_v680_hub_close_btn_click") or ""))
+        others = [p.name for p in (MOD / "interface").glob("DHGE*.gui")
+                  if p.name != Path(GUI_REL).name
+                  and 'shortcut = "ESCAPE"' in re.sub(r"#[^\n]*", "", p.read_text(encoding="utf-8-sig", errors="replace"))]
+        self.assertEqual(others, [])
+
     def test_script_files_keep_house_format(self):
-        for rel in (SGUI_REL, GUI_REL, EFF_REL, TRG_REL):
+        for rel in (SGUI_REL, GUI_REL, EFF_REL, TRG_REL, EVT_REL):
             raw = (MOD / rel).read_bytes()
             self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), rel)
             self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"), rel)

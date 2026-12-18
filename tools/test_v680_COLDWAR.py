@@ -59,23 +59,23 @@ MOVED: dict[str, tuple[str, str, int, str, str, str, str]] = {
     "DHGE_v290_recall_volunteers_dec": ("recall", "DHGE_v290_cw_decisions.txt", 0, "cd30", "535adb0067daf143", "fe88daab62280dcf", "2995937b879d0cf8"),
     "DHGE_v290_decol_federation_charter_dec": ("charter", "DHGE_v290_cw_decisions.txt", 50, "done", "f785030371e118dd", "681bfa2403a69f4f", "d1929afb07ea79f3"),
     "DHGE_v340_proxy_hotspot_fund": ("hotspot_fund", "DHGE_v340_coldwar_decisions.txt", 25, "cd270", "b218da07085603ec", "7f30896196a25e83", "75f3cca66e841972"),
-    "DHGE_v300_launch_marshall_plan": ("launch_marshall", "DHGE_v300_econ_decol_decisions.txt", 40, "done", "a2a4ba448f9aad7e", "5593ee2a0b92f105", "8a145704f660c006"),
+    "DHGE_v300_launch_marshall_plan": ("launch_marshall", "DHGE_v300_econ_decol_decisions.txt", 40, "done", "a2a4ba448f9aad7e", "5593ee2a0b92f105", "6a6c4f7cafbb961d"),
     "DHGE_v300_join_marshall_plan": ("join_marshall", "DHGE_v300_econ_decol_decisions.txt", 25, "", "712c53a52663e1af", "f54be79288f3d4f8", "8aeb1cc264d4f473"),
-    "DHGE_v300_launch_comecon": ("launch_comecon", "DHGE_v300_econ_decol_decisions.txt", 40, "done", "2b4dbbd39e1653f8", "5593ee2a0b92f105", "7f6a8411d41a8bfb"),
+    "DHGE_v300_launch_comecon": ("launch_comecon", "DHGE_v300_econ_decol_decisions.txt", 40, "done", "2b4dbbd39e1653f8", "5593ee2a0b92f105", "de5d26b91841d22a"),
     "DHGE_v300_join_comecon": ("join_comecon", "DHGE_v300_econ_decol_decisions.txt", 25, "", "a3b3a19c40495995", "a1a73d4a07bb8612", "1002f74821a34363"),
     "DHGE_v300_launch_ecsc_eec": ("launch_eec", "DHGE_v300_econ_decol_decisions.txt", 50, "done", "84d2ede28faaf05f", "a0ea2128d12b8302", "44f50a634e381c00"),
     "DHGE_v300_join_ecsc_eec": ("join_eec", "DHGE_v300_econ_decol_decisions.txt", 30, "", "39f5581b58a52984", "a74e08eeb0b7528a", "10488b801cd37b3a"),
-    "DHGE_v300_launch_bandung_nam": ("launch_nam", "DHGE_v300_econ_decol_decisions.txt", 35, "done", "08e5d7ccad0321f1", "a0ea2128d12b8302", "a3733451c0dc41c3"),
+    "DHGE_v300_launch_bandung_nam": ("launch_nam", "DHGE_v300_econ_decol_decisions.txt", 35, "done", "08e5d7ccad0321f1", "a0ea2128d12b8302", "4b3683d273af9626"),
     "DHGE_v300_join_bandung_nam": ("join_nam", "DHGE_v300_econ_decol_decisions.txt", 20, "", "d67653c7ec2e759b", "f5e5431ee47831dc", "d33f31e0b04e5e7c"),
     "DHGE_v300_launch_opec": ("launch_opec", "DHGE_v300_econ_decol_decisions.txt", 40, "done", "f4e9212bbefbe167", "e8daac9f2909ae17", "afcfc70775cc92a1"),
     "DHGE_v300_join_opec": ("join_opec", "DHGE_v300_econ_decol_decisions.txt", 25, "", "09d4a77ae5ae9bde", "d1820495230b7570", "65517c62d615aacc"),
-    "DHGE_v300_launch_aspac_bloc": ("launch_aspac", "DHGE_v300_econ_decol_decisions.txt", 40, "done", "a3700fdae83d3d01", "c2baa57bc794fa51", "cc6f96428a468671"),
+    "DHGE_v300_launch_aspac_bloc": ("launch_aspac", "DHGE_v300_econ_decol_decisions.txt", 40, "done", "a3700fdae83d3d01", "c2baa57bc794fa51", "09e75f544276621c"),
     "DHGE_v300_join_aspac_bloc": ("join_aspac", "DHGE_v300_econ_decol_decisions.txt", 25, "", "30c1fd58ee6c9d56", "a050f6e27baeec8c", "706692dc805d9939"),
     "DHGE_v300_join_sterling_area": ("join_sterling", "DHGE_v300_econ_decol_decisions.txt", 20, "", "21c7d7b695c40001", "57449745f59d370e", "409da22d93afd723"),
     "DHGE_v300_join_franc_zone": ("join_franc", "DHGE_v300_econ_decol_decisions.txt", 20, "", "00c8cdc3c9487a1b", "57449745f59d370e", "0b4beec1ed47fc18"),
     "DHGE_v300_deepen_econ_sphere": ("deepen", "DHGE_v300_econ_decol_decisions.txt", 50, "cd365", "1c5fbd8f857a1d30", "32bea2b5959450d2", "ae5957962ffffeb7"),
     "DHGE_v340_tech_bridge_1946_dec": ("tech_bridge", "DHGE_v340_coldwar_decisions.txt", 25, "done", "5dfca10bf8056162", "cbd0a604f39547f5", "67d56b127e47e849"),
-    "DHGE_v340_space_race_milestone": ("space_milestone", "DHGE_v340_coldwar_decisions.txt", 40, "cd365", "187fb536055aaf02", "be3028a967ccd45b", "00f4707182f87012"),
+    "DHGE_v340_space_race_milestone": ("space_milestone", "DHGE_v340_coldwar_decisions.txt", 40, "cd365", "187fb536055aaf02", "be3028a967ccd45b", "f00e040b831099ca"),
     "DHGE_v340_civilian_nuclear_power": ("civ_nuclear", "DHGE_v340_coldwar_decisions.txt", 50, "done", "fb3aa4e6ac4e2bae", "2845c92d56f27bff", "b59a91d4c41e7b29"),
 }
 # Space race decisions: AI-only, no cold-war-tab button; the ledger's space page has the player buttons.
@@ -775,6 +775,34 @@ class LiveColdWarTab(unittest.TestCase):
         allowed = set(base["metrics"]["gui_vanilla_overrides"]["items"])
         shadows = {p.relative_to(MOD).as_posix() for p in (MOD / "interface").rglob("*.gui") if p.relative_to(MOD).as_posix().lower() in vanilla}
         self.assertEqual(sorted(shadows - allowed), [])
+
+    # (g) no paid decision or hub button on these tabs hands back more political power than it charges
+    def test_g_no_pp_refund_above_cost(self):
+        fixed = {
+            "decision DHGE_v300_launch_marshall_plan", "decision DHGE_v300_launch_comecon",
+            "decision DHGE_v300_launch_bandung_nam", "decision DHGE_v300_launch_aspac_bloc",
+            "decision DHGE_v340_space_race_milestone", "decision DHGE_v340_proxy_hotspot_fund",
+            "decision DHGE_v320_allied_treasury_lend_lease", "decision DHGE_v470_settle_lend_lease_dec",
+            "decision DHGE_v360_dec_usa_business_plot",
+        }
+        items = set(check_mod._v660_pp_refund_items(check_mod._V660Index(MOD)))
+        self.assertEqual(sorted(items & fixed), [])
+        hub = sorted(i for i in items if i.startswith("button DHGE_v680_"))
+        self.assertEqual(hub, [])
+        base = json.loads((PROJECT_ROOT / "baseline/v660_quality_baselines.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(set(base["metrics"]["pp_refund_exceeds_cost"]["items"]) & fixed), [])
+        # The Yalta partitions pay a named beneficiary, which can also be the country that takes the decision.
+        # The decision path sets a flag around the shared effect; focus and event callers keep the full grant.
+        flag = "DHGE_v300_partition_by_decision"
+        decs = read("common/decisions/DHGE_v300_econ_decol_decisions.txt")
+        for eff in ("DHGE_v300_merge_bizone_effect", "DHGE_v300_return_saar_to_wgr_effect", "DHGE_v300_settle_trieste_effect"):
+            self.assertIn(f"set_country_flag = {flag} {eff} = yes clr_country_flag = {flag}", " ".join(decs.split()), eff)
+        yalta = " ".join(read("common/scripted_effects/DHGE_v300_yalta_jumpstart_effects.txt").split())
+        gated = dict(re.findall(rf"limit = {{ has_country_flag = {flag} }} (\w+) = {{ add_political_power = (\d+) }}", yalta))
+        for tag, cost in (("UOZ", 25), ("WGR", 30), ("ITA", 25)):
+            self.assertIn(tag, gated, f"{tag} grant is not gated on the decision path")
+            self.assertLess(int(gated[tag]), cost, f"{tag} gets {gated[tag]} PP from a {cost} PP partition decision")
+        self.assertIn("FRA = { add_political_power = 25 }", yalta)  # FRA is paid 25 against a 30 PP Saar decision
 
 
 if __name__ == "__main__":
