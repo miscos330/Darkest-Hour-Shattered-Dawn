@@ -3819,10 +3819,31 @@ def check_mod(
     if _PilImage is not None and _np is not None:
         _fnt_luma_cache: dict[str, float | None] = {}
 
+        def _find_ci(base: Path, rel: str) -> Path | None:
+            # The game resolves font paths case-insensitively; so must this check, or it silently finds
+            # nothing on a case-sensitive file system (Linux CI) and the gate never fires.
+            cur = base
+            for part in rel.split("/"):
+                if not part:
+                    continue
+                exact = cur / part
+                if exact.exists():
+                    cur = exact
+                    continue
+                if not cur.is_dir():
+                    return None
+                low = part.lower()
+                hit = next((c for c in cur.iterdir() if c.name.lower() == low), None)
+                if hit is None:
+                    return None
+                cur = hit
+            return cur if cur.is_file() else None
+
         def _measure_font_luma(stem: str) -> float | None:
-            st_l = stem.replace("\\", "/").lower()
-            if st_l.endswith(".fnt"):
-                st_l = st_l[:-4]
+            st = stem.replace("\\", "/")
+            if st.lower().endswith(".fnt"):
+                st = st[:-4]
+            st_l = st.lower()
             if st_l in _fnt_luma_cache:
                 return _fnt_luma_cache[st_l]
             bases = [mod_dir, dh_dir]
@@ -3831,16 +3852,16 @@ def check_mod(
             for b in bases:
                 if not b.is_dir():
                     continue
-                fnt_fp = b / (st_l + ".fnt")
-                if not fnt_fp.is_file():
+                fnt_fp = _find_ci(b, st + ".fnt")
+                if fnt_fp is None:
                     continue
                 m_pg = re.search(r'file="([^"]+)"', fnt_fp.read_text(encoding="utf-8", errors="ignore"))
                 if not m_pg:
                     continue
                 dds_name = m_pg.group(1)
                 for db in bases:
-                    dds_fp = db / "gfx" / "fonts" / dds_name
-                    if dds_fp.is_file():
+                    dds_fp = _find_ci(db, "gfx/fonts/" + dds_name) if db.is_dir() else None
+                    if dds_fp is not None:
                         try:
                             arr = _np.asarray(_PilImage.open(dds_fp).convert("RGBA"))
                             mask = arr[:, :, 3] > 64
