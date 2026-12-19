@@ -2,9 +2,9 @@
 
 > A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.2.1 Release Notes](./docs/release/GITHUB_RELEASE_v6.2.1.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.3.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.3.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.2.1**
+Current version: **v6.3.0**
 
 ---
 
@@ -56,8 +56,8 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 
 ## Notes
 
-- **Old saves are not compatible: v6.2.1 changes decisions, events and the interface, so saves from v6.2.0 or earlier are not guaranteed to continue. Please start a new game.**
-- The late game slows down as the number of divisions grows; the performance mode in the game rules helps. Some windows cannot be used in observer mode.
+- **Old saves are not compatible: v6.3.0 changes events, balance of power bars and the interface, so saves from v6.2.1 or earlier are not supported. Please start a new game. Loading such a save shows a "Save from an older version" notice.**
+- The game slows down noticeably from 1939: at top speed a day takes about 1.4 seconds, and about 2 seconds by 1941–1942, depending on your PC, and we are working on it. The late game also slows down as the number of divisions grows; the performance mode in the game rules helps. Some windows cannot be used in observer mode.
 - In a new game the trade panel button already reads "Hide Resource Bar" while no resource strip is showing yet; it takes two clicks before the strip appears. After that it toggles normally.
 - If you jump to the Cold War from a 1933 game with the "Day-2 Jumpstart: Yalta 1946 (Historical Cold War)" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the new 1946 "Yalta Cold War" start instead.
 - This is a complete standalone total conversion; do not load it with other large map or total-conversion mods or the old base mod.
@@ -67,6 +67,16 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v6.3.0
+
+35 new events: Olympic Games and World's Fairs, balance of power for Egypt and Mexico, and the historical consequences of Act III.
+
+- **Olympic Games and World's Fairs**: the 8 Olympic and World's Fair entries in the Library tab now open choice events to host, take part, build a pavilion or boycott, instead of handing out political power; new events for Tokyo giving up the 1940 Games, Mexico City 1968, the Munich massacre in 1972, the African walk-out from Montreal in 1976 and the Moscow boycott in 1980.
+- **Balance of power**: Egypt's "Palace and Wafd" and Mexico's "Cardenistas and Callistas" (1933 and 1946 starts); in 1952–53 "The Free Officers Move" can force King Farouk to abdicate and bring Naguib to power.
+- **Act III consequences** (historical Cold War track): Beijing takes the Security Council seat, Portuguese Africa becomes independent, Saigon falls (the United States can send a last airlift), the Sino-Vietnamese war ends in a white peace after 30 days, Iran becomes the Islamic Republic and brings the 1979 oil shock, and Afghanistan becomes a Soviet puppet caught in a long war that the United States can feed by arming the mujahideen.
+- **Interface**: the politics and diplomacy views show the leader's sub-ideology badge; old saves show a notice; 255 events get pictures that match their text.
+- **Fixes**: the World War III United Nations checks work again; errors fixed in Vietnam's Legion focus, Spain's July 1936 focuses and Mola, the rail war decision and the UN exile sabotage events; "The End of Danish Self-Rule" no longer fires too early.
 
 ### v6.2.1
 

@@ -9713,7 +9713,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("has_start_date < 1941.1.1", wf39)
         self.assertNotIn("DHGE_act2_1933_events_suppressed", wf39)
 
-        # v6.3.0: the 1936 Games became a choice event (tools/test_v630_games.py) shown only in games started
+        # Games lane: the 1936 Games became a choice event (tools/test_v630_games.py) shown only in games started
         # before the opening and only until the end of 1936, like the 1939 fair above.
         oly36 = get_decision_block("DHGE_v380_chr_olympics_1936")
         self.assertIn("date > 1936.8.1", oly36)
