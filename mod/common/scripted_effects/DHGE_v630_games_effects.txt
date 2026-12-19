@@ -1,0 +1,197 @@
+# Darkest Hour: Shattered Dawn (v6.3.0) — Olympic Games and World's Fairs: shared option effects and monthly pulse
+# No effect here grants political power: the hub buttons that fire these events are free, so any PP gain would be a refund.
+
+# Cold War only: the country's international standing rises after a showcase.
+DHGE_v630_games_prestige_effect = {
+	if = {
+		limit = { date > 1946.1.1 }
+		custom_effect_tooltip = DHGE_v630_games_prestige_tt
+		hidden_effect = {
+			add_to_variable = { DHGE_cw_intl_prestige = 2 }
+			clamp_variable = { var = DHGE_cw_intl_prestige min = 0 max = 100 }
+		}
+	}
+}
+
+# A political boycott: the rival bloc leader resents it, and in the Cold War the own bloc's proxy pool gains.
+# A boycott by a country in neither camp (Egypt over Suez, Yugoslavia, a China that has broken with Moscow) touches
+# no bloc: it only rallies the home front.
+DHGE_v630_games_boycott_effect = {
+	add_war_support = 0.02
+	if = {
+		# In the Eastern camp means Moscow itself or allied to it, not merely communist
+		limit = {
+			DHGE_v630_games_eastern_bloc_trigger = yes
+			OR = {
+				original_tag = SOV
+				AND = {
+					country_exists = SOV
+					OR = {
+						is_in_faction_with = SOV
+						is_subject_of = SOV
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { original_tag = USA }
+			}
+			USA = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_boycott } }
+		}
+		if = {
+			limit = { date > 1946.1.1 }
+			custom_effect_tooltip = DHGE_v630_games_proxy_east_tt
+			hidden_effect = { add_to_variable = { global.DHGE_cw_sov_proxy_pts = 5 } }
+		}
+	}
+	else_if = {
+		# In the Western camp means led by or allied to Washington or London, not merely democratic
+		limit = {
+			DHGE_v630_games_western_bloc_trigger = yes
+			OR = {
+				original_tag = USA
+				original_tag = ENG
+				AND = {
+					country_exists = USA
+					OR = {
+						is_in_faction_with = USA
+						is_subject_of = USA
+					}
+				}
+				AND = {
+					country_exists = ENG
+					OR = {
+						is_in_faction_with = ENG
+						is_subject_of = ENG
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				country_exists = SOV
+				NOT = { original_tag = SOV }
+			}
+			SOV = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_boycott } }
+		}
+		if = {
+			limit = { date > 1946.1.1 }
+			custom_effect_tooltip = DHGE_v630_games_proxy_west_tt
+			hidden_effect = { add_to_variable = { global.DHGE_cw_usa_proxy_pts = 5 } }
+		}
+	}
+}
+
+# Called from on_monthly under a 25-day global mutex; every branch is a one-shot behind its own global flag.
+DHGE_v630_games_monthly_pulse_effect = {
+	# 1940 Tokyo: the war in China forces Japan to give the Games back (historically July 1938).
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v630_games_tokyo_1940_done }
+			date > 1938.7.14
+			date < 1940.10.1
+			country_exists = JAP
+			country_exists = CHI
+			JAP = { has_war_with = CHI }
+		}
+		set_global_flag = DHGE_v630_games_tokyo_1940_done
+		JAP = { country_event = { id = DHGE_v630_games.10 days = 1 } }
+	}
+	# 1968 Mexico City
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v630_games_mexico_1968_done }
+			date > 1968.9.30
+			date < 1969.1.1
+			country_exists = MEX
+		}
+		set_global_flag = DHGE_v630_games_mexico_1968_done
+		MEX = { country_event = { id = DHGE_v630_games.11 days = 1 } }
+		# The raised-fists news is about American sprinters and civil rights: only in a United States still whole
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { country_exists = CSA }
+				NOT = { country_exists = TEX }
+				NOT = { country_exists = PSA }
+				NOT = { country_exists = NEN }
+			}
+			MEX = { news_event = { id = DHGE_v630_games.12 days = 5 } }
+		}
+	}
+	# 1972 Munich: needs a democratic Germany to host and Israel to send a team.
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v630_games_munich_1972_done }
+			date > 1972.9.4
+			date < 1973.1.1
+			country_exists = ISR
+			OR = {
+				country_exists = WGR
+				AND = {
+					country_exists = GER
+					GER = { has_government = democratic }
+				}
+			}
+		}
+		set_global_flag = DHGE_v630_games_munich_1972_done
+		if = {
+			limit = { country_exists = WGR }
+			WGR = { country_event = { id = DHGE_v630_games.13 days = 1 } }
+		}
+		else = {
+			GER = { country_event = { id = DHGE_v630_games.13 days = 1 } }
+		}
+		ISR = {
+			country_event = { id = DHGE_v630_games.14 days = 1 }
+			news_event = { id = DHGE_v630_games.15 days = 2 }
+		}
+	}
+	# 1976 Montreal: the African walk-out
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v630_games_montreal_1976_done }
+			date > 1976.7.16
+			date < 1977.1.1
+			country_exists = CAN
+			country_exists = NZL
+			country_exists = SAF
+		}
+		set_global_flag = DHGE_v630_games_montreal_1976_done
+		CAN = { news_event = { id = DHGE_v630_games.16 days = 1 } }
+	}
+	# 1980 Moscow: the boycott question, only once the Soviet Union has chosen to intervene in Afghanistan
+	# (cw.9 or the Act III fallback act3.12); storm333_1979_started is set before that choice is made.
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v630_games_moscow_boycott_done }
+			has_global_flag = DHGE_v610_kabul_intervened
+			date > 1980.1.19
+			date < 1980.7.19
+			country_exists = SOV
+			country_exists = USA
+		}
+		set_global_flag = DHGE_v630_games_moscow_boycott_done
+		USA = { country_event = { id = DHGE_v630_games.17 days = 1 } }
+		every_country = {
+			limit = {
+				is_ai = no
+				NOT = { original_tag = USA }
+			}
+			country_event = { id = DHGE_v630_games.17 days = 1 }
+		}
+	}
+	# 1980 Moscow: the opening
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_v630_games_moscow_1980_done }
+			date > 1980.7.18
+			date < 1981.1.1
+			country_exists = SOV
+		}
+		set_global_flag = DHGE_v630_games_moscow_1980_done
+		SOV = { news_event = { id = DHGE_v630_games.18 days = 1 } }
+	}
+}

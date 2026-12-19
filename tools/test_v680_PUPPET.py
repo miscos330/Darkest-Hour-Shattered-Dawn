@@ -23,6 +23,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import check_mod  # noqa: E402
+from _paths import CHECK_WORKTREE_EOL, skip_unless_assets  # noqa: E402
 import generate_global_puppets as gen  # noqa: E402
 import test_v660_gui_fit as gf  # noqa: E402
 import test_v670_S as style  # noqa: E402
@@ -363,6 +364,7 @@ class ScannerFixtures(unittest.TestCase):
 class GeneratorFoldBack(unittest.TestCase):
     """Spec section 6: the generator reproduces every shipped output byte for byte."""
 
+    @skip_unless_assets(standalone=True)
     def test_generator_reproduces_the_shipped_files(self):
         with tempfile.TemporaryDirectory() as td:
             res = run_generator_sandbox(Path(td))
@@ -437,6 +439,7 @@ class SubjectsTab(unittest.TestCase):
             self.assertNotIn(f"{c}_visible", self.sgui)
 
     # (b)
+    @skip_unless_assets(game=True, standalone=True)
     def test_sprites_defined(self):
         defined = check_mod.index_gfx_only(MOD) | check_mod.index_gfx_only(gf.BASE) | check_mod.index_gfx_only(gf.VANILLA)
         self.assertEqual(undefined_sprites(self.gui, defined), [])
@@ -457,12 +460,15 @@ class SubjectsTab(unittest.TestCase):
         for rel in LOC.values():
             raw = (MOD / rel).read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), rel)
-            self.assertNotIn(b"\r\n", raw, rel)
+            if CHECK_WORKTREE_EOL:
+                self.assertNotIn(b"\r\n", raw, rel)
         for rel in (GUI, SGUI, EFF, GEN_EFF, GEN_TRG):
             raw = (MOD / rel).read_bytes()
             self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), rel)
-            self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"), f"{rel} must be CRLF throughout")
+            if CHECK_WORKTREE_EOL:
+                self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"), f"{rel} must be CRLF throughout")
 
+    @skip_unless_assets(game=True, standalone=True)
     def test_text_fits(self):
         long_names = ({r"GetNameDef": "黑龙江—滨海民族复国政府"}, {r"GetNameDef": "Reichskommissariat Moskowien"})
         bad = []
@@ -482,6 +488,7 @@ class SubjectsTab(unittest.TestCase):
                         with self.subTest(button=name, lang=lang):
                             self.assertEqual(len(gf.layout(cand, "hoi_16mbs", lang, w - 8)), 1, cand)
 
+    @skip_unless_assets(game=True, standalone=True)
     def test_layout_inside_the_tab(self):
         rects = []
         for name, d in gf.gui_index(GUI).items():

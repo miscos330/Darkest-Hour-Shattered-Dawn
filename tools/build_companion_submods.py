@@ -16,8 +16,8 @@ import shutil
 from pathlib import Path
 
 from _paths import DEFAULT_WORK_BUILD_DIR, PROJECT_ROOT
+from dhge_version import VERSION
 
-VERSION = "6.2.1"
 FORBIDDEN_EXTS = frozenset({".dll", ".exe", ".ps1", ".bat", ".cmd", ".sh"})
 
 

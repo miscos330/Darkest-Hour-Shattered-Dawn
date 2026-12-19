@@ -22,6 +22,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from _paths import resolve_hoi4_game_dir  # noqa: E402
+from _paths import skip_unless_assets  # noqa: E402
 from pdx_parser import children_of, parse_file, strip_quotes  # noqa: E402
 
 REPO = SCRIPT_DIR.parent
@@ -38,11 +39,30 @@ SPECIAL_W = {FLAG_CH: 24, ICON_CH: 24}
 
 
 # ---------------------------------------------------------------- fonts
+@functools.lru_cache(None)
+def _listing(d: Path) -> dict[str, str]:
+    try:
+        return {c.name.casefold(): c.name for c in d.iterdir()}
+    except OSError:
+        return {}
+
+
 def _find(rel: str) -> Path | None:
+    # The engine resolves paths case-insensitively (mod/interface/_Topbar.gui is "interface/_topbar.gui" to it);
+    # match that on a case-sensitive file system (Linux CI), root by root so MOD still overrides BASE and VANILLA.
     for root in ROOTS:
         p = root / rel
         if p.is_file():
             return p
+        p = root
+        for part in Path(rel).parts:
+            name = _listing(p).get(part.casefold())
+            if name is None:
+                break
+            p = p / name
+        else:
+            if p.is_file():
+                return p
     return None
 
 
@@ -525,7 +545,7 @@ def topbar_obstacles(W: int, H: int) -> list[tuple[str, tuple[float, float, floa
     tb = top_windows("interface/topbar.gui")["topbar"]
     subtree_rects(tb, W, H, 0, 0, "topbar", rects)
     anchor = next(r for r in rects if r[0].endswith("/dh_topbar_extension_window_anchor"))
-    dh = top_windows("interface/_topbar.gui")
+    dh = top_windows("interface/_Topbar.gui")
     panel = dh["dh_topbar_extension_panel_window"]
     px, py, pw, ph, _ = _rect(panel, W, H)
     ox, oy = anchor[2] + px, anchor[3] + py
@@ -609,15 +629,21 @@ class StartupWizardFit(unittest.TestCase):
         p = MOD / "gfx/interface/DHGE_redux/DHGE_startup_panel_bg.png"
         self.assertEqual(_image_size(p), (720, 580), "re-measure the well rows if the panel art changes")
 
+    # Measuring needs the .fnt files: hoi_* from the game install, the Arial CJK fallbacks from release_standalone.
+    @skip_unless_assets(game=True, standalone=True)
     def test_every_subtitle_fits_its_box(self) -> None:
         self.assertEqual(fit_report(self.REL, "DHGE_sw_subtitle"), [])
-        _, _, _, h, d = box(self.REL, "DHGE_sw_subtitle")
+        _, _, _, h, _d = box(self.REL, "DHGE_sw_subtitle")
         self.assertGreaterEqual(h, 3 * line_height("hoi_16mbs"), "room for three lines")
+
+    def test_subtitle_clips_and_covers_every_start(self) -> None:
+        _, _, _, _h, d = box(self.REL, "DHGE_sw_subtitle")
         self.assertEqual(d.get("fixedsize"), "yes", "a longer string must clip, not push into the badge row")
         keys = set(defined_texts()["DHGE_GetStartupSubtitle"])
         self.assertIn("DHGE_SW_ACT2_SUBTITLE_1950_NATIVE", keys)
         self.assertIn("DHGE_SW_ACT2_SUBTITLE_YALTA_NATIVE", keys)
 
+    @skip_unless_assets(game=True, standalone=True)
     def test_one_line_rows_fit(self) -> None:
         for name in ("DHGE_sw_title", "DHGE_sw_nation_badge", "DHGE_sw_brief_header", "DHGE_sw_opts_header"):
             with self.subTest(name=name):
@@ -639,6 +665,7 @@ class StartupWizardFit(unittest.TestCase):
         self.assertGreaterEqual(opts[1], self.LOW_WELL[0])
 
 
+@skip_unless_assets(game=True, standalone=True)
 class DhgeTextBoxFit(unittest.TestCase):
     """The boxes the 2026-12-18 audit found too small for their longest string (plan 1.11)."""
 
@@ -691,6 +718,7 @@ class DhgeLayoutGeometry(unittest.TestCase):
             with self.subTest(child=n):
                 self.assertTrue(x >= 0 and y >= 0 and x + w <= pw and y + h <= ph, f"{n} {(x, y, w, h)} outside {parent} {pw}x{ph}")
 
+    @skip_unless_assets(game=True, standalone=True)  # sizes DHGE_htd_apply_btn from its sprite
     def test_htd_preset_row(self) -> None:
         rel = "interface/DHGE_htd_presets.gui"
         names = ["DHGE_htd_entry_name", "DHGE_htd_entry_meta", "DHGE_htd_entry_status", "DHGE_htd_apply_btn"]
@@ -713,6 +741,7 @@ class DhgeLayoutGeometry(unittest.TestCase):
         self._inside(rel, "DHGE_wl_slot_left", ["DHGE_wl_col_left"])
         self._inside(rel, "DHGE_wl_slot_right", ["DHGE_wl_col_right"])
 
+    @skip_unless_assets(game=True, standalone=True)  # sizes DHGE_act2_cw_refresh_btn from its sprite
     def test_coldwar_header_row(self) -> None:
         rel = "interface/DHGE_act2_coldwar_gui.gui"
         names = ["DHGE_act2_cw_title", "DHGE_act2_cw_defcon_ornament", "DHGE_act2_cw_track_badge", "DHGE_act2_cw_refresh_btn"]
@@ -757,10 +786,16 @@ class TopBarEntriesDoNotOverlap(unittest.TestCase):
         paths = [p for p, _ in topbar_obstacles(1920, 1080)]
         self.assertIn("dh_topbar_extension_panel_window", paths)
         self.assertTrue(any(p.endswith("/nukes") for p in paths), "vanilla nukes counter missing")
-        self.assertTrue(any(p.endswith("/armyoverview_buttons_bg") for p in paths), "vanilla right-hand block missing")
         self.assertIn("alerts.gui/alert_icon_row", paths, "engine alert icons missing")
         x, y, w, h = alert_row(1920)
         self.assertEqual((x, y, h), (800, 50, 38), "re-measure the alert row if alerts.gui moves it")
+
+    # GFX_armyoverview_buttons_bg is defined in the game's interface/topbar.gfx; without the game it has no size
+    # and drops out of the scene, so only this part needs the install.
+    @skip_unless_assets(game=True)
+    def test_vanilla_sprite_obstacles_are_sized(self) -> None:
+        paths = [p for p, _ in topbar_obstacles(1920, 1080)]
+        self.assertTrue(any(p.endswith("/armyoverview_buttons_bg") for p in paths), "vanilla right-hand block missing")
 
     def test_entries_clear_vanilla_and_dh_controls(self) -> None:
         for W, H in TOPBAR_WIDTHS:

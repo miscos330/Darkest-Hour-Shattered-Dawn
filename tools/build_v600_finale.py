@@ -8,12 +8,13 @@
 6. 10th Map Mode: DHGE_ideology_sphere_map_mode (update_daily = no, zero daily tick cost)."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "mod"
-
-VERIFIED_PIC = "GFX_report_AUS_Anschluss_Vote"
+sys.path.insert(0, str(ROOT / "tools"))
+from dhge_v630_event_pictures import superevent_sounds, theme_pictures  # noqa: E402
 
 
 def build_endings_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
@@ -122,7 +123,7 @@ def build_endings_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
         (20, 144, "1980 Finale [Shattered Dawn]: Chronicle Complete (1933-1980)",
          "Forty-seven turbulent years — from Weimar's twilight through World War and Cold War to 1980 — stand inscribed in history.",
          "1980终局【破碎黎明】：全纪元编年落幕（1933—1980）",
-         "从1933年魏玛黄昏、全面大战到冷战三幕直至1980年，长达四十七载波澜壮阔的架空史诗已铭刻于史册。",
+         "从1933年魏玛黄昏、全面大战到冷战，直至1980年，长达四十七载波澜壮阔的架空史诗已铭刻于史册。",
          "Close the chronicle & continue sandbox play", "合上四十七年编年史并继续自由推演"),
     ]
     lines = [
@@ -130,6 +131,7 @@ def build_endings_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
         "add_namespace = DHGE_v600_end",
         "",
     ]
+    pictures = theme_pictures("endings_1980", [f"DHGE_v600_end.{e[0]}" for e in endings])
     for num, se_id, en_t, en_d, cn_t, cn_d, opt_en, opt_cn in endings:
         eid = f"DHGE_v600_end.{num}"
         loc_en[f"{eid}.t"] = en_t
@@ -143,7 +145,7 @@ def build_endings_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
             f"\tid = {eid}",
             f"\ttitle = {eid}.t",
             f"\tdesc = {eid}.d",
-            f"\tpicture = {VERIFIED_PIC}",
+            f"\tpicture = {pictures[eid]}",
             "\tis_triggered_only = yes",
             "\toption = {",
             f"\t\tname = {eid}.a",
@@ -201,11 +203,20 @@ DHGE_v600_init_replay_director_effect = {
 	if = {
 		limit = { has_game_rule = { rule = DHGE_rule_replay_director option = DHGE_DIRECTOR_COHERENT_CHAOS } }
 		set_global_flag = DHGE_v600_director_chaos_active
-		# Deterministic regional pivot seeding (runs once in on_startup, never in SGUI -> 0 MP OOS)
+		# Deterministic regional pivot seeding wired to live Butterfly Scenario AI plans (0 MP OOS)
 		random_list = {
-			34 = { set_global_flag = DHGE_v600_chaos_pack_red_europe }
-			33 = { set_global_flag = DHGE_v600_chaos_pack_monarchist_entente }
-			33 = { set_global_flag = DHGE_v600_chaos_pack_pacific_storm }
+			34 = {
+				set_global_flag = DHGE_v600_chaos_pack_red_europe
+				set_global_flag = DHGE_butterfly_red_europe
+			}
+			33 = {
+				set_global_flag = DHGE_v600_chaos_pack_monarchist_entente
+				set_global_flag = DHGE_butterfly_crowned_world
+			}
+			33 = {
+				set_global_flag = DHGE_v600_chaos_pack_pacific_storm
+				set_global_flag = DHGE_butterfly_pacific_mirage
+			}
 		}
 		log = "DHGE_V600_DIRECTOR mode=COHERENT_CHAOS initialized"
 	}
@@ -223,22 +234,28 @@ DHGE_v600_reactive_director_pulse_effect = {
 			NOT = { has_global_flag = DHGE_v600_reactive_cd }
 		}
 		set_global_flag = { flag = DHGE_v600_reactive_cd value = 1 days = 180 }
-		random_country = {
-			limit = { is_ai = no exists = yes }
-			save_event_target_as = dhge_v600_human_anchor
-		}
 		if = {
-			limit = { event_target:dhge_v600_human_anchor = { num_of_factories > 99 } }
-			every_country = {
+			limit = { any_country = { is_ai = no exists = yes } }
+			random_country = {
+				limit = { is_ai = no exists = yes }
+				save_event_target_as = dhge_v600_human_anchor
+			}
+			if = {
 				limit = {
-					is_ai = yes
-					is_major = yes
-					NOT = { is_in_faction_with = event_target:dhge_v600_human_anchor }
-					NOT = { is_subject_of = event_target:dhge_v600_human_anchor }
-					NOT = { tag = event_target:dhge_v600_human_anchor }
+					has_event_target = dhge_v600_human_anchor
+					event_target:dhge_v600_human_anchor = { num_of_factories > 99 }
 				}
-				add_ai_strategy = { type = antagonize id = event_target:dhge_v600_human_anchor value = 25 }
-				add_ai_strategy = { type = contain id = event_target:dhge_v600_human_anchor value = 20 }
+				every_country = {
+					limit = {
+						is_ai = yes
+						is_major = yes
+						NOT = { is_in_faction_with = event_target:dhge_v600_human_anchor }
+						NOT = { is_subject_of = event_target:dhge_v600_human_anchor }
+						NOT = { tag = event_target:dhge_v600_human_anchor }
+					}
+					add_ai_strategy = { type = antagonize id = event_target:dhge_v600_human_anchor value = 25 }
+					add_ai_strategy = { type = contain id = event_target:dhge_v600_human_anchor value = 20 }
+				}
 			}
 		}
 	}
@@ -354,7 +371,10 @@ on_actions = {
 			if = {
 				limit = { NOT = { has_global_flag = DHGE_v600_startup_init_done } }
 				set_global_flag = DHGE_v600_startup_init_done
-				DHGE_v600_init_replay_director_effect = yes
+				random_country = {
+					limit = { exists = yes }
+					DHGE_v600_init_replay_director_effect = yes
+				}
 			}
 		}
 	}
@@ -398,77 +418,76 @@ def build_super_events_121_144(loc_en: dict[str, str], loc_cn: dict[str, str]) -
     # 24 new Super Events (#121..#144, hard ceiling 144/144 per DG-6)
     se_specs = [
         (121, "DHGE_se_111_sino_soviet_clash.dds" if False else "DHGE_se_120_first_satellite.dds",
-         "EVENTSOUND_Winter_War_Starts",
          "Zhenbao Island Clash (1969)", "The frozen river reveals a rift wider than any ideology.", "The northern frontier hardens",
          "珍宝岛风云（1969）", "冰封的乌苏里江映出了比意识形态更深的裂痕。", "北方边疆戒备森严"),
-        (122, "DHGE_se_117_abadan_oil.dds", "EVENTSOUND_Munich_Agreement",
+        (122, "DHGE_se_117_abadan_oil.dds",
          "Ping-Pong Diplomacy (1971)", "A small white ball turns the great globe of geopolitics.", "A new strategic triangle dawns",
          "乒乓外交破冰（1971）", "小球转动大球，太平洋两岸开启历史性战略大三角。", "冷战格局剧烈重塑"),
-        (123, "DHGE_se_116_prague_defies_munich.dds", "EVENTSOUND_Denazification",
+        (123, "DHGE_se_116_prague_defies_munich.dds",
          "Ostpolitik & European Thaw", "Change through rapprochement opens windows across the Iron Curtain.", "Bridges over divided Europe",
          "东方政策与欧陆解冻", "以接近求变革，在铁幕两侧打开理性的对话之窗。", "分裂的欧洲迎来暖流"),
-        (124, "DHGE_se_117_abadan_oil.dds", "EVENTSOUND_SOV_Famine",
+        (124, "DHGE_se_117_abadan_oil.dds",
          "The 1973 Global Oil Shock", "When the crude taps close, every industrial empire trembles.", "Ration fuel and pivot to nuclear power",
          "1973年全球石油冲击", "当波斯湾油阀骤然关闭，整个工业世界随之震颤。", "能源自主成为生死命脉"),
-        (125, "DHGE_se_115_habsburg_revival.dds", "EVENTSOUND_Golden_Gate_Opening",
+        (125, "DHGE_se_115_habsburg_revival.dds",
          "Carnation Revolution (1974)", "Red carnations bloom in rifle barrels as Europe's oldest empire ends.", "A peaceful dawn over Lisbon",
          "里斯本康乃馨革命（1974）", "红康乃馨绽放在步枪枪口，欧陆最古老的殖民帝国落幕。", "和平钟声回荡伊比利亚"),
-        (126, "DHGE_se_116_prague_defies_munich.dds", "EVENTSOUND_1936_OL_Begins",
+        (126, "DHGE_se_116_prague_defies_munich.dds",
          "Helsinki Final Act (1975)", "Thirty-five nations pledge borders, dialogue, and human dignity.", "Detente reaches its zenith",
          "赫尔辛基最后文件（1975）", "三十五国共签欧安协定，缓和外交攀上冷战最高峰。", "铁幕之上点亮理性微光"),
-        (127, "DHGE_se_119_nautilus.dds", "EVENTSOUND_Germany_Falls",
+        (127, "DHGE_se_119_nautilus.dds",
          "Fall of Saigon (1975)", "Three decades of Indochinese fire conclude in a single April morning.", "Asia redraws its security lines",
          "西贡陷落（1975）", "绵延三十载的中南半岛战火在一个四月清晨画下句点。", "亚太战略版图彻底改写"),
-        (128, "DHGE_se_117_abadan_oil.dds", "EVENTSOUND_SOV_CHI_Intervention_Start",
+        (128, "DHGE_se_117_abadan_oil.dds",
          "Angolan Proxy Storm (1976)", "Superpower airlifts and expeditionary columns collide across southern Africa.", "The Cold War burns in the savannah",
          "安哥拉代理风暴（1976）", "跨洋战略空运与远征纵队在南部非洲草原激烈碰撞。", "冷战烈火燃遍非洲大陆"),
-        (129, "DHGE_se_118_hydrogen_age.dds", "EVENTSOUND_Winter_War_Continuation",
+        (129, "DHGE_se_118_hydrogen_age.dds",
          "Sino-Vietnamese Border War (1979)", "Artillery thunder echoes across the karst peaks of northern Indochina.", "Mountain fronts test modern arms",
          "中越边境风云（1979）", "炮火雷鸣回荡在喀斯特群峰之间，现代步炮协同迎来实战大考。", "群山见证冷战东亚暗流"),
-        (130, "DHGE_se_117_abadan_oil.dds", "EVENTSOUND_UN_dissolution",
+        (130, "DHGE_se_117_abadan_oil.dds",
          "Iranian Revolution (1979)", "The Peacock Throne falls as a seismic wave sweeps the Persian Gulf.", "The Second Oil Shock erupts",
          "1979年伊朗革命", "孔雀王朝轰然倒塌，波斯湾掀起震动全球的第二次能源海啸。", "中东棋局彻底洗牌"),
-        (131, "DHGE_se_118_hydrogen_age.dds", "EVENTSOUND_UN_ww3_starts",
+        (131, "DHGE_se_118_hydrogen_age.dds",
          "War in Afghanistan (1979)", "Armored columns cross the Amu Darya, burying 1970s detente in mountain snow.", "The Second Cold War begins",
          "阿富汗风暴与缓和终结（1979）", "装甲铁流跨过阿姆河，将七十年代缓和格局埋葬于兴都库什风雪。", "新冷战全面拉开帷幕"),
-        (132, "DHGE_se_120_first_satellite.dds", "EVENTSOUND_SOV_First_Reactor",
+        (132, "DHGE_se_120_first_satellite.dds",
          "SALT II & Orbital Detente", "Even under gathering clouds, strategic hotlines keep the nuclear lock secure.", "Deterrence holds the fragile peace",
          "SALT II 与轨道平衡", "即便乌云再聚，战略限武条约与太空合作仍牢牢守住核和平底线。", "理性仍未熄灭"),
         # #133..#144: Five-Track 1980 Grand Endings & Gen-4 Capstones
-        (133, "DHGE_se_116_prague_defies_munich.dds", "EVENTSOUND_1936_OL_Begins",
+        (133, "DHGE_se_116_prague_defies_munich.dds",
          "1980: The Great Detente", "Through wisdom and restraint, the bipolar world endures without nuclear fire.", "Peace through equilibrium",
          "1980：伟大的缓和时代", "凭借克制与智慧，两极世界跨越重重危机迎来了无核大战的新十年。", "以均势铸就和平"),
-        (134, "DHGE_se_120_first_satellite.dds", "EVENTSOUND_Victory_On_The_Eastern_Front",
+        (134, "DHGE_se_120_first_satellite.dds",
          "1980: Superpower Hegemony", "One flag casts its shadow over every sea lane, orbital track, and trading floor.", "The century belongs to the victor",
          "1980：超级大国单极霸权", "一面旗帜的光辉笼罩着每一条大洋航线、轨道走廊与世界金融中枢。", "这个世纪属于胜利者"),
-        (135, "DHGE_se_115_habsburg_revival.dds", "EVENTSOUND_Remilitarization_of_the_Rhineland",
+        (135, "DHGE_se_115_habsburg_revival.dds",
          "1980: Continental Iron Order", "Four decades after the war, Europe's steel bloc stands transformed yet unbroken.", "Iron endures into a new decade",
          "1980：欧陆钢铁新秩序", "大战落幕三十五载，欧陆钢铁集团历经技术官僚换代依然巍然屹立。", "钢铁意志步入八十年代"),
-        (136, "DHGE_se_118_hydrogen_age.dds", "EVENTSOUND_Germany_Falls",
+        (136, "DHGE_se_118_hydrogen_age.dds",
          "1980: Twilight of Iron", "No empire outruns history forever; fissures widen beneath the continental monolith.", "The long shadow lengthens",
          "1980：钢铁帝国的黄昏", "没有哪个帝国能永远跑赢历史，庞大的大陆巨厦已听见冰层断裂之声。", "长夜将至，暗潮涌动"),
-        (137, "DHGE_se_119_nautilus.dds", "EVENTSOUND_CaptureEvent_SOV_Berlin",
+        (137, "DHGE_se_119_nautilus.dds",
          "1980: Horizon of Red Europe", "From the Tagus to the Pacific, red banners greet a transformed industrial continent.", "Forward into the next decade",
          "1980：红色欧洲地平线", "从塔霍河到太平洋，赤色旗帜迎接着焕然一新的现代化工业欧陆。", "向下一个十年奋进"),
-        (138, "DHGE_se_120_first_satellite.dds", "EVENTSOUND_SOV_First_Reactor",
+        (138, "DHGE_se_120_first_satellite.dds",
          "1980: Cybernetic Coexistence", "Mainframe computers and oceanic treaties anchor a high-tech socialist modernity.", "Calculation replaces confrontation",
          "1980：控制论与高科技共存", "大型计算网络与跨洋安全条约共同托举起一个理性繁荣的现代赤色世界。", "以算力与理性指引未来"),
-        (139, "DHGE_se_115_habsburg_revival.dds", "EVENTSOUND_Golden_Gate_Opening",
+        (139, "DHGE_se_115_habsburg_revival.dds",
          "1980: The Reborn Republic", "From the ashes of a second civil war, the American eagle soars once more.", "A second founding vindicated",
          "1980：浴火重生的合众国", "从第二次内战的废墟中涅槃归来，美洲之鹰再度振翅高飞。", "第二次立国终成正果"),
-        (140, "DHGE_se_116_prague_defies_munich.dds", "EVENTSOUND_Munich_Agreement",
+        (140, "DHGE_se_116_prague_defies_munich.dds",
          "1980: Confederation of the Americas", "Former rivals trade railcars instead of shells across a reconciled continent.", "Peace across the Western Hemisphere",
          "1980：美洲大陆邦联和解", "昔日宿敌化干戈为玉帛，跨洲铁路与贸易走廊联结起和平的西半球。", "美洲迎来持久和平"),
-        (141, "DHGE_se_119_nautilus.dds", "EVENTSOUND_SOV_Yugo_Joins_Allies",
+        (141, "DHGE_se_119_nautilus.dds",
          "1980: Tripolar World Equilibrium", "Three great powers hold the globe in delicate, watchful balance.", "Three poles, one fragile planet",
          "1980：三极冷战大均势", "三大超级大国在三洋六洲之间达成微妙而警觉的战略平衡。", "三足鼎立，维系苍穹"),
-        (142, "DHGE_se_117_abadan_oil.dds", "EVENTSOUND_Amelia_Earhart_Success",
+        (142, "DHGE_se_117_abadan_oil.dds",
          "1980: Global South Renaissance", "Post-colonial nations step out from empire's shadow as masters of their destiny.", "A truly global century begins",
          "1980：全球南方复兴盛世", "摆脱数百年殖民枷锁的亚非拉列国真正成为自己命运的主人。", "多极世界百花齐放"),
-        (143, "DHGE_se_120_first_satellite.dds", "EVENTSOUND_Hindenburg_Zeppelin_Deployed",
+        (143, "DHGE_se_120_first_satellite.dds",
          "Dawn of the Space Shuttle Era", "Winged orbiters glide home from low Earth orbit, turning space into a highway.", "Humanity reaches for the stars",
          "航天飞机纪元降临", "可重复使用的有翼航天飞机从近地轨道优雅返航，太空不再遥不可及。", "人类迈向星辰大海"),
-        (144, "DHGE_se_118_hydrogen_age.dds", "EVENTSOUND_SOV_Reds_Have_Exploded_Atom",
+        (144, "DHGE_se_118_hydrogen_age.dds",
          "Shattered Dawn: 1933-1980 Complete", "Forty-seven years of crisis, courage, and alternate history stand eternal.", "The chronicle is yours",
          "破碎黎明：全纪元编年史完结（1933—1980）", "四十七载风云激荡、铁血博弈与命运分叉，尽数化为不朽史诗。", "历史由你亲手书写"),
     ]
@@ -487,9 +506,10 @@ def build_super_events_121_144(loc_en: dict[str, str], loc_cn: dict[str, str]) -
         "\tif = {",
         "\t\tlimit = { is_ai = no NOT = { check_variable = { DHGE_se_muted = 1 } } }",
     ]
-    for idx, (sid, _, snd, *_) in enumerate(se_specs):
+    sounds = superevent_sounds([sid for sid, *_ in se_specs])
+    for idx, (sid, *_) in enumerate(se_specs):
         kw = "if" if idx == 0 else "else_if"
-        eff_lines.append(f'\t\t{kw} = {{ limit = {{ check_variable = {{ DHGE_se_id = {sid} }} }} scoped_sound_effect = "{snd}" }}')
+        eff_lines.append(f'\t\t{kw} = {{ limit = {{ check_variable = {{ DHGE_se_id = {sid} }} }} scoped_sound_effect = "{sounds[sid]}" }}')
     eff_lines.extend([
         '\t\telse = { scoped_sound_effect = "focus_event_sound" }',
         "\t}",
@@ -530,15 +550,15 @@ def build_super_events_121_144(loc_en: dict[str, str], loc_cn: dict[str, str]) -
         "}",
         "",
     ])
-    for sid, _, _, en_t, en_q, en_b, cn_t, cn_q, cn_b in se_specs:
+    for sid, _, en_t, en_q, en_b, cn_t, cn_q, cn_b in se_specs:
         loc_en[f"DHGE_SE_{sid}_TITLE"] = en_t
         loc_en[f"DHGE_SE_{sid}_QUOTE"] = en_q
         loc_en[f"DHGE_SE_{sid}_BTN"] = en_b
-        loc_en[f"DHGE_SE_{sid}_GALLERY"] = f"#{sid} — {en_t}"
+        loc_en[f"DHGE_SE_{sid}_GALLERY"] = f"#{sid} / 144 — {en_t}"
         loc_cn[f"DHGE_SE_{sid}_TITLE"] = cn_t
         loc_cn[f"DHGE_SE_{sid}_QUOTE"] = cn_q
         loc_cn[f"DHGE_SE_{sid}_BTN"] = cn_b
-        loc_cn[f"DHGE_SE_{sid}_GALLERY"] = f"#{sid} — {cn_t}"
+        loc_cn[f"DHGE_SE_{sid}_GALLERY"] = f"#{sid} / 144 — {cn_t}"
         eff_lines.extend([
             f"DHGE_fire_super_event_{sid} = {{",
             f"\tif = {{ limit = {{ NOT = {{ has_global_flag = DHGE_se_{sid}_fired }} }} set_global_flag = DHGE_se_{sid}_fired set_variable = {{ global.DHGE_se_pending = {sid} }} DHGE_fire_super_event_v600_dispatch = yes }}",
@@ -818,6 +838,22 @@ def patch_10th_map_mode(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
     })
 
 
+def add_path_guide_summaries(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
+    """One-line summaries of guide pages 23-26 for the start-screen page picker (DHGE_PSS_TAB_*)."""
+    loc_en.update({
+        "DHGE_PSS_TAB_23": "§C[1968-1980]§! Late Cold War crises and the space race.",
+        "DHGE_PSS_TAB_24": "§Y[Chaco and India]§! Bolivia, Paraguay and British India.",
+        "DHGE_PSS_TAB_25": "§G[1970s Technology]§! Fourth-generation equipment and special projects.",
+        "DHGE_PSS_TAB_26": "§C[1946 and 1980]§! The 1946 start, the replay director and the 1980 endings.",
+    })
+    loc_cn.update({
+        "DHGE_PSS_TAB_23": "§C【1968—1980】§! 冷战后期危机与太空竞赛。",
+        "DHGE_PSS_TAB_24": "§Y【查科与英属印度】§! 玻利维亚、巴拉圭与英属印度。",
+        "DHGE_PSS_TAB_25": "§G【1970年代科技】§! 第四代装备与特殊计划。",
+        "DHGE_PSS_TAB_26": "§C【1946与1980】§! 1946年开局、重玩导演与1980年结局。",
+    })
+
+
 def write_yml(path: Path, lang: str, mapping: dict[str, str]) -> None:
     lines = [f"{lang}:"]
     for k, v in mapping.items():
@@ -843,11 +879,31 @@ def main() -> None:
 
     patch_path_guide_3_0(loc_en, loc_cn)
     patch_10th_map_mode(loc_en, loc_cn)
+    add_path_guide_summaries(loc_en, loc_cn)
 
     write_yml(MOD / "localisation/english/DHGE_v600_finale_l_english.yml", "l_english", loc_en)
     write_yml(MOD / "localisation/simp_chinese/DHGE_v600_finale_l_simp_chinese.yml", "l_simp_chinese", loc_cn)
     print(f"[build_v600_finale] Wrote 20 1980 Endings, Replay Director, Dynamic AI 2.0, SE #121-#144 (144/144), Path Guide 3.0 (26p), 10th Map Mode, {len(loc_en)} EN/CN loc keys")
 
 
-if __name__ == "__main__":
+def _cli(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Generate the v6.0.0 finale (endings, director, super events).")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="regenerate in memory and compare with the files on disk; writes nothing, exits 1 on any difference",
+    )
+    args = ap.parse_args(argv)
+    if args.check:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dhge_v630_gencheck import run_check
+
+        return run_check("build_v600_finale", main, ROOT)
     main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

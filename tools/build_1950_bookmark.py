@@ -20,6 +20,7 @@ import hashlib
 import json
 import re
 import struct
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -103,6 +104,42 @@ def strip_marker_block(text: str, start_mark: str, end_mark: str) -> str:
         re.S,
     )
     return pattern.sub("\n", text)
+
+
+TRAILING_BLANK_LINES_RE = re.compile(r"(?:\n[ \t]*)+\Z")
+
+
+def pre1950_sha256(text: str) -> str:
+    """Hash of a state file as this generator found it: the 1950 block removed, blank lines and trailing
+    whitespace dropped.
+
+    bookmark_1950_states.json records it as base_sha256. It must not hash
+    release_standalone/.../history/states: the standalone build copies mod/ over that folder, so after one
+    build the "base" there is this generator's own previous output and the hash would change on every run.
+    The pristine DH Workshop copy is not used either, because a 1950 state is built on the 1946 block
+    and other mod/ edits, and --check must run without the Workshop install. This hash changes exactly
+    when the text the 1950 block is added to changes, and is the same on every rerun.
+    """
+    body = strip_marker_block(text, MARK50_START, MARK50_END)
+    canon = "\n".join(ln.rstrip() for ln in body.splitlines() if ln.strip())
+    return sha256_bytes(canon.encode("utf-8"))
+
+
+def with_1950_block(raw: str, body: list[str]) -> str:
+    """Replace any 1950 block in a state file with ``1950.1.1 = { <body> }`` at the end of ``history``.
+
+    The result is a fixed point: feeding it back in with the same body returns the same text.
+    strip_marker_block leaves the newlines around a removed block, so the whitespace-only lines before
+    the insertion point are dropped and exactly one blank line is put back; the last content line keeps
+    its own bytes.
+    """
+    raw = strip_marker_block(raw, MARK50_START, MARK50_END)
+    lines = [f"\t\t{MARK50_START}", "\t\t1950.1.1 = {"]
+    lines += [f"\t\t\t{ln}" for ln in body]
+    lines += ["\t\t}", f"\t\t{MARK50_END}"]
+    block = "\n" + "\n".join(lines) + "\n\t"
+    close_idx = find_history_close_index(raw)
+    return TRAILING_BLANK_LINES_RE.sub("", raw[:close_idx]) + "\n" + block + raw[close_idx:]
 
 
 def find_history_close_index(text: str) -> int:
@@ -410,32 +447,22 @@ def build_state_overrides() -> dict[str, list[tuple[int, int]]]:
             continue
 
         raw = src_fp.read_text(encoding="utf-8-sig")
-        raw = strip_marker_block(raw, MARK50_START, MARK50_END)
-
-        lines = [f"\t\t{MARK50_START}", "\t\t1950.1.1 = {"]
-        lines.append(f"\t\t\towner = {own50}")
-        for c in add_cores50:
-            lines.append(f"\t\t\tadd_core_of = {c}")
-        for rc in stale_46_cores:
-            lines.append(f"\t\t\tremove_core_of = {rc}")
-        lines.append("\t\t}")
-        lines.append(f"\t\t{MARK50_END}")
-        block = "\n" + "\n".join(lines) + "\n\t"
-
-        close_idx = find_history_close_index(raw)
-        updated = raw[:close_idx].rstrip(" \t") + block + raw[close_idx:]
+        base_hash = pre1950_sha256(raw)
+        body = [f"owner = {own50}"]
+        body += [f"add_core_of = {c}" for c in add_cores50]
+        body += [f"remove_core_of = {rc}" for rc in stale_46_cores]
+        updated = with_1950_block(raw, body)
         out_fp = MOD_STATES_DIR / src_fp.name
         out_fp.write_text(updated, encoding="utf-8", newline="\n")
 
         rel = f"history/states/{src_fp.name}"
         new_rels.add(rel)
-        base_fp = base_state_files[sid]
         manifest_states[rel] = {
             "id": sid,
             "owner_1933": owner33,
             "owner_before_1950": owner_before_50,
             "owner_1950": own50,
-            "base_sha256": sha256_bytes(base_fp.read_bytes()),
+            "base_sha256": base_hash,
         }
 
     # Clean up any stale 1950-only state files that are NOT in 1946 manifest and NOT in NW permanent
@@ -1987,5 +2014,25 @@ def main() -> None:
     print("[build_1950_bookmark] Done.")
 
 
-if __name__ == "__main__":
+def _cli(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Build the 1950.1.1 'Shattered Order' bookmark files.")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="regenerate in memory and compare with the files on disk; writes nothing, exits 1 on any difference",
+    )
+    args = ap.parse_args(argv)
+    if args.check:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dhge_v630_gencheck import run_check
+
+        return run_check("build_1950_bookmark", main, ROOT,
+                         required=((BASE_STATES_DIR, "reads the standalone state histories; build release_standalone/ShatteredDawn first"),))
     main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

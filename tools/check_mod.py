@@ -4237,6 +4237,7 @@ def check_mod(
     # 8g-16. [v4.5.0 Sprint 3D] Remaining §9.6 CI guards (14/14 suite)
     errors.extend(check_focus_layout_guard(mod_dir))
     errors.extend(check_art_reference_guard(mod_dir, combined_gfx, [game_dir, dh_dir]))
+    errors.extend(check_v630_event_picture_sprites(mod_dir, game_dir, dh_dir))
     errors.extend(check_v660_quality(mod_dir, game_dir=game_dir, dh_dir=dh_dir))
     errors.extend(check_focus_density_budget_guard(mod_dir))
     errors.extend(check_ai_equipment_slots(mod_dir))
@@ -6469,6 +6470,97 @@ def _v660_pp_refund_items(idx: _V660Index) -> list[str]:
     return sorted(items)
 
 
+# ---------------------------------------------------------------------------
+# v6.3.0 placeholder pictures (tools/data/event_picture_map.json)
+#
+# GFX_report_AUS_Anschluss_Vote is the 1938 plebiscite photo. It is correct in events/DHGE_aus_events.txt and was a
+# stand-in everywhere else; event_picture_placeholder counts the stand-ins left, against the v6.6.0 baseline, so the
+# count may only go down. Every event picture must also resolve to a registered sprite with its texture on disk.
+# ---------------------------------------------------------------------------
+V630_PLACEHOLDER_PICTURE = "GFX_report_AUS_Anschluss_Vote"
+V630_PLACEHOLDER_HOME = "events/DHGE_aus_events.txt"
+
+
+def _v630_placeholder_picture_items(mod_dir: Path) -> list[str]:
+    """One item per script use of the placeholder outside its home file: '<file>: <event id or block key>'."""
+    items: list[str] = []
+    for sub, pattern in (("events", "*.txt"), ("common", "*.txt"), ("interface", "*.gui")):
+        base = mod_dir / sub
+        if not base.is_dir():
+            continue
+        for fp in sorted(base.rglob(pattern)):
+            rel = rel_posix(fp, mod_dir)
+            if rel == V630_PLACEHOLDER_HOME:
+                continue
+            raw = fp.read_text(encoding="utf-8-sig", errors="replace")
+            if V630_PLACEHOLDER_PICTURE not in raw:
+                continue
+            seen: Counter[str] = Counter()
+            for top in parse_text(raw):
+                label = first_scalar(children_of(top), "id") or top.key or "?"
+                for n in walk_nodes([top]):
+                    if isinstance(n.value, str) and strip_quotes(n.value) == V630_PLACEHOLDER_PICTURE:
+                        seen[label] += 1
+                        items.append(f"{rel}: {label}" + (f" ({seen[label]})" if seen[label] > 1 else ""))
+    return sorted(items)
+
+
+def _v630_registered_sprites(roots: list[Path]) -> dict[str, str]:
+    """Lower-cased sprite name -> texturefile over interface/**/*.gfx. A later root's file replaces an earlier
+    root's file with the same relative path (how a mod file shadows vanilla), so sprites only the replaced file
+    defined are not registered."""
+    files: dict[str, Path] = {}
+    for root in roots:
+        iface = root / "interface"
+        if iface.is_dir():
+            for fp in sorted(iface.rglob("*.gfx")):
+                files[rel_posix(fp, root).lower()] = fp
+    sprites: dict[str, str] = {}
+    for fp in files.values():
+        for m in _V660_SPRITE_BLOCK_RE.finditer(fp.read_text(encoding="utf-8", errors="replace")):
+            nm = re.search(r'\bname\s*=\s*"([^"]+)"', m.group(1))
+            tf = re.search(r'\btexturefile\s*=\s*"([^"]+)"', m.group(1), re.I)
+            if nm:
+                sprites[nm.group(1).lower()] = tf.group(1).replace("\\", "/") if tf else ""
+    return sprites
+
+
+def check_v630_event_picture_sprites(mod_dir: Path, game_dir: Path | None, dh_dir: Path | None) -> list[str]:
+    """[event-picture-sprite] Every event's picture (plain or the picture = { trigger picture } form) in
+    events/**/*.txt must name a sprite registered by vanilla, the base package or mod/interface, and that
+    sprite's texture must exist. Needs the game install and the base package; without them it checks nothing."""
+    if game_dir is None or dh_dir is None or not game_dir.is_dir() or not dh_dir.is_dir():
+        return []
+    roots = [game_dir, dh_dir, mod_dir]
+    sprites = _v630_registered_sprites(roots)
+    tex_ok: dict[str, bool] = {}
+    errors: list[str] = []
+    ev_dir = mod_dir / "events"
+    if not ev_dir.is_dir():
+        return errors
+    for fp in sorted(ev_dir.rglob("*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        for ev in parse_file(fp):
+            if not isinstance(ev.value, list):
+                continue
+            eid = first_scalar(children_of(ev), "id") or ev.key
+            for c in children_of(ev):
+                if c.key != "picture":
+                    continue
+                vals = [c] if isinstance(c.value, str) else [k for k in children_of(c) if k.key == "picture" and isinstance(k.value, str)]
+                for v in vals:
+                    pic = strip_quotes(str(v.value))
+                    tf = sprites.get(pic.lower())
+                    if tf is None:
+                        errors.append(f"[event-picture-sprite] {rel}:{v.line}: {eid} picture '{pic}' is not a registered sprite")
+                        continue
+                    if tf and tf not in tex_ok:
+                        tex_ok[tf] = any((r / tf).is_file() for r in roots)
+                    if tf and not tex_ok[tf]:
+                        errors.append(f"[event-picture-sprite] {rel}:{v.line}: {eid} picture '{pic}' texture {tf} is missing")
+    return errors
+
+
 def _v660_route_items(idx: _V660Index) -> tuple[list[str], list[str]]:
     """(one-click route swaps without mission or preparation, route-prep unlock flags nobody reads)."""
     se = idx.scripted_effects
@@ -6771,6 +6863,7 @@ def v660_debt_items(mod_dir: Path, game_dir: Path | None = None, dh_dir: Path | 
     out["route_swap_without_mission"] = swaps
     out["route_unlock_flag_unread"] = unread
     out["pp_refund_exceeds_cost"] = _v660_pp_refund_items(idx)
+    out["event_picture_placeholder"] = _v630_placeholder_picture_items(mod_dir)
     out.update(v660_panel_budget_items(idx))
     out.update(_v660_text_width_items(idx, game_dir, dh_dir))
     out.update(_v660_cn_style_items(mod_dir))

@@ -1338,7 +1338,7 @@ ROUTES_P2: list[dict] = [
         "retry": True, "ai_entry": 0, "path_rule": None,
         "ai_entry_lines": ["ai_will_do = { factor = 0 }"],
         "cat_icon": "GFX_decision_category_generic_political_actions", "cat_picture": None,
-        "entry_icon": "generic_political_discourse", "crisis_pic": "GFX_report_AUS_Anschluss_Vote",
+        "entry_icon": "generic_political_discourse", "crisis_pic": "GFX_report_USA_Capitol",
         "begin_extra": [],
         "peaceful_extra": ["add_stability = 0.04"],
         "transition": ["set_global_flag = DHGE_v360_2acw_resolved"],

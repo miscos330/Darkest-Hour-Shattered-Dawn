@@ -13,7 +13,7 @@
 - [ ] `STEAM_WORKSHOP_CN.bbcode` / `STEAM_WORKSHOP_EN.bbcode` 按 CRLF 换行计各不超过 5,900 字节，且不含 Markdown 反引号
 
 ## 2. 实机验收清单（HOI4 `1.20.*`）
-- [ ] 同步 `Documents\Paradox Interactive\Hearts of Iron IV\mod\dhge_standalone.mod` 至 `version="<版本>"`
+- [ ] 将重新构建的 `release_standalone/dhge_standalone.mod`（名称为 `Darkest Hour: Shattered Dawn (local build)`）复制到 `Documents\Paradox Interactive\Hearts of Iron IV\mod\`，覆盖旧文件；不要手改旧文件的 `version=`：旧文件与创意工坊条目同名，游戏只会加载其中一个
 - [ ] 冷启动：确认 `0` 启动脚本/AI 模块/实体/枚举错；主菜单显示 `v<版本>`；全部特别项目与 MIO 图标正常显示（零空白图标）
 - [ ] 科技树检查：最新年份的科技行与年份标记正常滚动、不裁切，新增装备和子学说显示正常
 - [ ] 观察局验证（1933 开局与 1946 开局 / 冷战各幕）：核对本版新增系统、事件与界面

@@ -21,6 +21,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import check_mod  # noqa: E402,F401  (same import set as the other lane tests; keeps the gate importable)
 from _paths import DEFAULT_DH_DIR, DEFAULT_GAME_DIR  # noqa: E402
+from _paths import CHECK_WORKTREE_EOL, skip_unless_assets  # noqa: E402
 from pdx_parser import children_of, first_scalar, parse_text, strip_quotes, walk_nodes  # noqa: E402
 
 try:
@@ -430,15 +431,28 @@ ARC_IDS = {
 }
 
 
+# v6.3.0: the Olympics / World's Fair entries no longer hand out free PP or money; each fires a choice event
+# (tools/test_v630_games.py covers the events themselves).
+V630_GAMES_EVENTS = {
+    "DHGE_v380_chr_olympics_1936": "DHGE_v630_games.1", "DHGE_v380_chr_worldfair_1939": "DHGE_v630_games.2",
+    "DHGE_v380_chr_olympics_1948": "DHGE_v630_games.3", "DHGE_v380_chr_olympics_1952": "DHGE_v630_games.4",
+    "DHGE_v380_chr_olympics_1956": "DHGE_v630_games.5", "DHGE_v380_chr_worldfair_1958": "DHGE_v630_games.6",
+    "DHGE_v380_chr_olympics_1960": "DHGE_v630_games.7", "DHGE_v380_chr_olympics_1964": "DHGE_v630_games.8",
+}
+
+
 def hub_base(name: str, kind: str) -> str:
     x = name.split("_", 3)[3] if kind == "chr" else ARC_IDS.get(name, name)
     return f"DHGE_v680_hub_{kind}_{x}"
 
 
-def removal_problems(original: str, kind: str, live_decisions: str, triggers: str, effects: str) -> list[str]:
+def removal_problems(original: str, kind: str, live_decisions: str, triggers: str, effects: str,
+                     redesigned: dict[str, str] | None = None) -> list[str]:
     """(d) a decision moved to the Library tab was player-only (visible is_ai = no, ai_will_do factor 0), so deleting
     it changes nothing for the AI; it is gone from the decision files; its visible/available live on in the hub
-    triggers, its complete_effect in the hub effect, and fire_only_once in a _done country flag."""
+    triggers, its complete_effect in the hub effect, and fire_only_once in a _done country flag.
+    Entries in `redesigned` (decision -> event id) replaced their free reward with a choice event on purpose; for
+    those the hub effect must fire that event instead of carrying the old complete_effect."""
     out = []
     for name, body in decision_blocks(original).items():
         base = hub_base(name, kind)
@@ -462,9 +476,13 @@ def removal_problems(original: str, kind: str, live_decisions: str, triggers: st
         if f"{base}_shown_trigger = yes" not in full:
             out.append(f"{name}: {base}_trigger does not include the shown trigger")
         eff = norm(block(effects, f"{base}_effect") or "")
-        for s in statements(inner(body, "complete_effect")):
-            if s not in eff:
-                out.append(f"{name}: effect '{s}' missing from {base}_effect")
+        if name in (redesigned or {}):
+            if f"country_event = {{ id = {redesigned[name]} }}" not in eff:
+                out.append(f"{name}: {base}_effect does not fire its v6.3.0 choice event {redesigned[name]}")
+        else:
+            for s in statements(inner(body, "complete_effect")):
+                if s not in eff:
+                    out.append(f"{name}: effect '{s}' missing from {base}_effect")
         if "fire_only_once = yes" in norm(body):
             if f"set_country_flag = {base}_done" not in eff or f"NOT = {{ has_country_flag = {base}_done }}" not in shown:
                 out.append(f"{name}: fire_only_once not carried by {base}_done")
@@ -748,6 +766,7 @@ class ShellLiveTree(unittest.TestCase):
         for lane in ("DHGE_v680_pol_", "DHGE_v680_fin_", "DHGE_v680_pup_", "DHGE_v680_cw_"):
             self.assertNotIn(lane, self.sgui + self.eff.replace(wired, "") + self.trg, lane)
 
+    @skip_unless_assets(game=True)
     def test_b_sprites_defined(self):
         defined = defined_sprites([Path(DEFAULT_GAME_DIR), Path(DEFAULT_DH_DIR), MOD])
         self.assertIn("GFX_closebutton", defined, "vanilla .gfx not found; set STEAM_LIBRARY_DIR")
@@ -801,7 +820,7 @@ class ShellLiveTree(unittest.TestCase):
         self.assertEqual(len(decision_blocks(ORIGINAL_DECISIONS["arc"])), 4)
         for kind, original in ORIGINAL_DECISIONS.items():
             with self.subTest(kind=kind):
-                self.assertEqual(removal_problems(original, kind, self.decisions, self.trg, self.eff), [])
+                self.assertEqual(removal_problems(original, kind, self.decisions, self.trg, self.eff, V630_GAMES_EVENTS), [])
         cats = "\n".join(p.read_text(encoding="utf-8-sig") for p in (MOD / "common/decisions/categories").glob("*.txt"))
         for cat in ("DHGE_v380_chronicle_cat", "DHGE_v400_archives_cat"):
             self.assertNotRegex(cats, rf"(?m)^{cat}\s*=", cat)
@@ -812,10 +831,13 @@ class ShellLiveTree(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertEqual(button_problems(original, kind, self.sgui, self.gui), [])
 
+    @skip_unless_assets(game=True)
     def test_f_no_vanilla_named_interface_file(self):
         names = vanilla_interface_names()
         self.assertIn("topbar.gui", names, "vanilla interface folder not found; set STEAM_LIBRARY_DIR")
         self.assertEqual(vanilla_named(list(LANE_INTERFACE_FILES), names), [])
+
+    def test_f_lane_files_are_dhge_named(self):
         self.assertTrue(all(f.startswith("DHGE_") for f in LANE_INTERFACE_FILES))
         self.assertTrue(Path(GUI_REL).name.startswith("DHGE_v680_"))
         self.assertNotIn("click_to_front", re.sub(r"#[^\n]*", "", self.gui))
@@ -890,7 +912,8 @@ class ShellLiveTree(unittest.TestCase):
         for rel in (SGUI_REL, GUI_REL, EFF_REL, TRG_REL, EVT_REL):
             raw = (MOD / rel).read_bytes()
             self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), rel)
-            self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"), rel)
+            if CHECK_WORKTREE_EOL:  # a CI checkout has the line endings git gave it, not the edited ones
+                self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"), rel)
             self.assertNotRegex(raw.decode("utf-8"), r"[<>]=", rel)
         self.assertIsNone(re.search(r"[一-鿿]", read(GUI_REL)))
 

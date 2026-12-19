@@ -4,12 +4,61 @@ and Five-Track Late Cold War Alignment (36 events, 3 decision categories, 18 ide
 zero-daily singleton on_actions, and UTF-8 BOM bilingual EN/CN localisation)."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "mod"
+sys.path.insert(0, str(ROOT / "tools"))
+from dhge_v630_event_pictures import theme_pictures  # noqa: E402
 
-VERIFIED_PIC = "GFX_report_AUS_Anschluss_Vote"
+# v6.3.0 Act III consequences: hooks into the generated events. The effects they call, the follow-up events
+# (namespace DHGE_v630_act3c) and their loc live in the hand-written DHGE_v630_act3_consequences_* files.
+# Keys per event number: "immediate" (runs for every receiver; the effects are idempotent),
+# "a"/"b" (appended to that option), "ai_a" (extra ai_chance modifiers on option a), "extra_options".
+# Option a of event 12 is the Soviet intervention when the SOV takes it, exactly like DHGE_v610_cw.9 option a: it sets
+# the one flag later events read (the 1980 Moscow boycott keys on DHGE_v610_kabul_intervened) and runs the puppet
+# effect, which shows its own tooltip only for the outcome that will really happen. The USA gets the same option name
+# for its own response and must not set the flag.
+AFGHAN_HOOK = (
+    "if = {\n"
+    "\tlimit = { tag = SOV }\n"
+    "\tset_global_flag = DHGE_v610_kabul_intervened\n"
+    "\tDHGE_v630_act3c_afghan_intervention_effect = yes\n"
+    "}"
+)
+HOOKS: dict[int, dict] = {
+    2: {"immediate": "hidden_effect = { DHGE_v630_act3c_unsc_seat_effect = yes }"},
+    5: {
+        "immediate": "hidden_effect = { DHGE_v630_act3c_saigon_start_effect = yes }",
+        "extra_options": [
+            "option = {\n"
+            "\tname = DHGE_v630_act3c.saigon_aid\n"
+            "\ttrigger = {\n"
+            "\t\ttag = USA\n"
+            "\t\thas_global_flag = DHGE_v630_act3c_saigon_pending\n"
+            "\t\tNOT = { has_global_flag = DHGE_v630_act3c_saigon_aid }\n"
+            "\t\tNOT = { has_global_flag = DHGE_v630_act3c_saigon_fallen }\n"
+            "\t\tcountry_exists = VNS\n"
+            "\t}\n"
+            "\tai_chance = { factor = 10 }\n"
+            "\tDHGE_v630_act3c_saigon_aid_effect = yes\n"
+            "}"
+        ],
+    },
+    7: {
+        "a": "DHGE_v630_act3c_carnation_democracy_effect = yes\nDHGE_v630_act3c_lusophone_release_effect = yes",
+        "b": "DHGE_v630_act3c_lusophone_release_effect = yes",
+    },
+    10: {
+        # Option a's rewards live in these effects (DHGE_v630_act3_consequences_effects.txt), not in the option itself:
+        # the war's lessons where the 1979 war is really fought, a smaller deployment reward everywhere else
+        "a": "DHGE_v630_act3c_sino_viet_war_effect = yes\nDHGE_v630_act3c_sino_viet_vin_lessons_effect = yes",
+        "ai_a": "modifier = { factor = 10 tag = PRC DHGE_v630_act3c_historical_track = yes }",
+    },
+    11: {"immediate": "hidden_effect = { DHGE_v630_act3c_iran_revolution_effect = yes }"},
+    12: {"a": AFGHAN_HOOK},
+}
 
 
 def build_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
@@ -92,7 +141,7 @@ def build_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
          "1978—1979年中越边境自卫冲突",
          "中南半岛长期积蓄的地缘矛盾全面激化，中越边境喀斯特山区爆发高烈度步炮协同山地攻防作战。",
          "Commit modernized artillery & mountain corps", "投入合成化炮兵与山地作战集团",
-         "army_experience = 35\nadd_timed_idea = { idea = DHGE_v550_mountain_combat_lessons days = 365 }",
+         "",
          "Seek swift limited objectives & border truce", "坚持有限威慑目标并迅速撤军停火",
          "add_political_power = 65\nadd_stability = 0.04"),
         (11, "The 1979 Iranian Revolution & Second Oil Shock",
@@ -315,7 +364,16 @@ def build_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
         "add_namespace = DHGE_v550_act3",
         "",
     ]
+    pictures = theme_pictures("act3_1969_1980", [f"DHGE_v550_act3.{s[0]}" for s in specs])
+    unknown_hooks = sorted(set(HOOKS) - {s[0] for s in specs})
+    if unknown_hooks:
+        raise KeyError(f"HOOKS name events the generator does not write: {unknown_hooks}")
+
+    def indented(block: str, depth: int) -> list[str]:
+        return ["\t" * depth + ln for ln in block.splitlines()]
+
     for num, en_t, en_d, cn_t, cn_d, oa_en, oa_cn, eff_a, ob_en, ob_cn, eff_b in specs:
+        hook = HOOKS.get(num, {})
         eid = f"DHGE_v550_act3.{num}"
         loc_en[f"{eid}.t"] = en_t
         loc_en[f"{eid}.d"] = en_d
@@ -330,23 +388,32 @@ def build_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
             f"\tid = {eid}",
             f"\ttitle = {eid}.t",
             f"\tdesc = {eid}.d",
-            f"\tpicture = {VERIFIED_PIC}",
+            f"\tpicture = {pictures[eid]}",
             "\tis_triggered_only = yes",
-            "\toption = {",
-            f"\t\tname = {eid}.a",
-            "\t\tai_chance = { factor = 65 }",
         ])
-        for el in eff_a.splitlines():
-            lines.append("\t\t" + el)
+        if "immediate" in hook:
+            lines.append("\timmediate = {")
+            lines.extend(indented(hook["immediate"], 2))
+            lines.append("\t}")
+        lines.extend(["\toption = {", f"\t\tname = {eid}.a"])
+        if "ai_a" in hook:
+            lines.extend(["\t\tai_chance = {", "\t\t\tfactor = 65", *indented(hook["ai_a"], 3), "\t\t}"])
+        else:
+            lines.append("\t\tai_chance = { factor = 65 }")
+        lines.extend(indented(eff_a, 2))
+        lines.extend(indented(hook.get("a", ""), 2))
         lines.extend([
             "\t}",
             "\toption = {",
             f"\t\tname = {eid}.b",
             "\t\tai_chance = { factor = 35 }",
         ])
-        for el in eff_b.splitlines():
-            lines.append("\t\t" + el)
-        lines.extend(["\t}", "}", ""])
+        lines.extend(indented(eff_b, 2))
+        lines.extend(indented(hook.get("b", ""), 2))
+        lines.append("\t}")
+        for opt in hook.get("extra_options", []):
+            lines.extend(indented(opt, 1))
+        lines.extend(["}", ""])
     return "\n".join(lines)
 
 
@@ -621,7 +688,7 @@ DHGE_v550_decol2_cat = {
         "DHGE_v550_salt2_verification_dec": "SALT II Satellite Verification Summit",
         "DHGE_v550_salt2_verification_dec_desc": "Exchange strategic telemetry caps to lower DEFCON tension and ease military-budget strain.",
         "DHGE_v550_decol2_cat": "Decolonization: Post-Imperial Transition",
-        "DHGE_v550_decol2_cat_desc": "Guide overseas territories into either an FPS-safe federated partnership or full sovereign independence.",
+        "DHGE_v550_decol2_cat_desc": "Guide overseas territories into either a federated partnership or full sovereign independence.",
         "DHGE_v550_decol_federated_charter_dec": "Proclaim Federated Commonwealth Charter",
         "DHGE_v550_decol_federated_charter_dec_desc": "Grant autonomous federation status across overseas provinces while preserving unified economic and defense ties.",
         "DHGE_v550_decol_full_sovereignty_dec": "Negotiate Sovereign Independence Accords",
@@ -651,7 +718,7 @@ DHGE_v550_decol2_cat = {
         "DHGE_v550_decol2_cat": "去殖民化：后帝国平稳转型",
         "DHGE_v550_decol2_cat_desc": "依据开局去殖民化模式，引导海外领地平稳过渡至联邦伙伴体系或完全主权独立。",
         "DHGE_v550_decol_federated_charter_dec": "颁布后帝国联邦共同体宪章",
-        "DHGE_v550_decol_federated_charter_dec_desc": "授予海外行省高度自治联邦地位，兼顾稳定、顺从度与跨洋能源贸易合作（帧率友好）。",
+        "DHGE_v550_decol_federated_charter_dec_desc": "授予海外行省高度自治的联邦地位，兼顾稳定、顺从度与跨洋能源贸易合作。",
         "DHGE_v550_decol_full_sovereignty_dec": "签署全面主权独立移交协定",
         "DHGE_v550_decol_full_sovereignty_dec_desc": "以和平谈判方式完成海外殖民地主权移交，换取长期外交友好与战略矿产合作。",
     })
@@ -669,16 +736,21 @@ DHGE_v550_compute_second_strike_effect = {
 }
 
 DHGE_v550_monthly_act3_pulse_effect = {
-	# 1969 Zhenbao Island Flashpoint
+	# 1969 Zhenbao Island Flashpoint (fallback: the real-date DHGE_v610_cw.5 chain tells this story when it runs)
 	if = {
 		limit = {
 			DHGE_cw_year_1969 = yes
 			NOT = { has_global_flag = DHGE_v550_e1_fired }
 			NOT = { has_global_flag = DHGE_v630_1950_bookmark_active }
+			NOT = { has_global_flag = DHGE_v610_zhenbao_1969_started }
+			# real-date games wait until the v6.1.0 chain (from 1969.2.15) has had its chance
+			OR = { has_global_flag = DHGE_act2_jumpstart date > 1969.4.1 }
 			country_exists = SOV
 			country_exists = PRC
 		}
 		set_global_flag = DHGE_v550_e1_fired
+		# claim the beat so the v6.1.0 chain does not repeat it when the real date reaches 1969
+		set_global_flag = DHGE_v610_zhenbao_1969_started
 		PRC = { country_event = { id = DHGE_v550_act3.1 days = 5 } }
 		SOV = { country_event = { id = DHGE_v550_act3.1 days = 5 } }
 	}
@@ -808,8 +880,6 @@ DHGE_v550_monthly_act3_pulse_effect = {
 			limit = { OR = { is_ai = no tag = PER tag = USA tag = SOV tag = ENG } }
 			country_event = { id = DHGE_v550_act3.11 days = 4 }
 		}
-		if = { limit = { country_exists = SOV } SOV = { country_event = { id = DHGE_v550_act3.12 days = 11 } } }
-		if = { limit = { country_exists = USA } USA = { country_event = { id = DHGE_v550_act3.12 days = 11 } } }
 		every_country = {
 			limit = { OR = { is_ai = no tag = USA tag = SOV } }
 			country_event = { id = DHGE_v550_act3.13 days = 17 }
@@ -840,6 +910,28 @@ DHGE_v550_monthly_act3_pulse_effect = {
 				country_event = { id = DHGE_v550_act3.32 days = 20 }
 			}
 		}
+	}
+	# 1979 Intervention in Afghanistan (fallback: the real-date DHGE_v610_cw.9 Storm-333 chain tells this story when it runs)
+	if = {
+		limit = {
+			DHGE_cw_year_1979 = yes
+			NOT = { has_global_flag = DHGE_v550_e12_fired }
+			NOT = { has_global_flag = DHGE_v610_storm333_1979_started }
+			# real-date games wait until the v6.1.0 chain (from 1979.11.15) has had its chance; it never runs in the 1950 start
+			OR = {
+				has_global_flag = DHGE_act2_jumpstart
+				has_global_flag = DHGE_v630_1950_bookmark_active
+				date > 1980.1.1
+			}
+		}
+		set_global_flag = DHGE_v550_e12_fired
+		# claim the beat so the v6.1.0 chain does not repeat it when the real date reaches 1979
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_v630_1950_bookmark_active } }
+			set_global_flag = DHGE_v610_storm333_1979_started
+		}
+		if = { limit = { country_exists = SOV } SOV = { country_event = { id = DHGE_v550_act3.12 days = 11 } } }
+		if = { limit = { country_exists = USA } USA = { country_event = { id = DHGE_v550_act3.12 days = 11 } } }
 	}
 }
 """
@@ -890,5 +982,24 @@ def main() -> None:
     print(f"[build_v550_act3] Wrote 36 Act III events, 18 ideas, 3 decision categories, singleton on_actions, {len(loc_en)} EN/CN loc keys")
 
 
-if __name__ == "__main__":
+def _cli(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Generate the v5.5.0 Act III (1975-1980) content.")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="regenerate in memory and compare with the files on disk; writes nothing, exits 1 on any difference",
+    )
+    args = ap.parse_args(argv)
+    if args.check:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dhge_v630_gencheck import run_check
+
+        return run_check("build_v550_act3", main, ROOT)
     main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

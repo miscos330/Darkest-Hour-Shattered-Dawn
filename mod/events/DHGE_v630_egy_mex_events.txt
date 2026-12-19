@@ -1,0 +1,227 @@
+# Darkest Hour: Shattered Dawn (v6.3.0) — Egypt and Mexico Balance of Power Events
+# Dispatched by mod/common/on_actions/DHGE_v630_bop_init_on_actions.txt (on_monthly_EGY / on_monthly_MEX).
+# No option changes Egypt's alignment: nothing here moves Egypt toward the Axis or out of the British line.
+# .1, .2 and .5 are the domestic aftermath of a focus whose own event already narrates the act itself
+# (treaty signing, the night at Abdeen, the expropriation decree); they only fire once that focus is complete.
+add_namespace = DHGE_v630_egy_mex
+
+# After the 1936 treaty (focus DHGE_EGY_1936_anglo_egyptian_treaty): who takes the credit
+country_event = {
+	id = DHGE_v630_egy_mex.1
+	title = DHGE_v630_egy_mex.1.t
+	desc = DHGE_v630_egy_mex.1.d
+	picture = GFX_report_GENERIC_Negotiations_2
+	is_triggered_only = yes
+	trigger = {
+		has_power_balance = { id = DHGE_bop_EGY }
+		has_completed_focus = DHGE_EGY_1936_anglo_egyptian_treaty
+	}
+	option = {
+		name = DHGE_v630_egy_mex.1.a
+		ai_chance = { factor = 60 }
+		add_power_balance_value = { id = DHGE_bop_EGY value = 0.10 }
+		add_political_power = 25
+	}
+	option = {
+		name = DHGE_v630_egy_mex.1.b
+		ai_chance = { factor = 40 }
+		add_power_balance_value = { id = DHGE_bop_EGY value = -0.10 }
+		add_stability = 0.02
+	}
+}
+
+# After Abdeen (focus DHGE_EGY_1942_abdeen_palace_incident): the quarrel over the night of the tanks
+country_event = {
+	id = DHGE_v630_egy_mex.2
+	title = DHGE_v630_egy_mex.2.t
+	desc = DHGE_v630_egy_mex.2.d
+	picture = GFX_report_event_ENG_middle_eastern_conflict
+	is_triggered_only = yes
+	trigger = {
+		has_power_balance = { id = DHGE_bop_EGY }
+		has_completed_focus = DHGE_EGY_1942_abdeen_palace_incident
+	}
+	option = {
+		name = DHGE_v630_egy_mex.2.a
+		ai_chance = { factor = 75 }
+		add_power_balance_value = { id = DHGE_bop_EGY value = 0.12 }
+		add_political_power = 30
+		add_stability = -0.03
+	}
+	option = {
+		name = DHGE_v630_egy_mex.2.b
+		ai_chance = { factor = 25 }
+		add_power_balance_value = { id = DHGE_bop_EGY value = -0.06 }
+		add_political_power = 50
+		add_stability = -0.05
+	}
+}
+
+# 1949 — backlash after the defeat in Palestine
+country_event = {
+	id = DHGE_v630_egy_mex.3
+	title = DHGE_v630_egy_mex.3.t
+	desc = DHGE_v630_egy_mex.3.d
+	picture = GFX_report_event_generic_riot
+	is_triggered_only = yes
+	trigger = {
+		has_power_balance = { id = DHGE_bop_EGY }
+	}
+	option = {
+		name = DHGE_v630_egy_mex.3.a
+		ai_chance = { factor = 60 }
+		add_power_balance_value = { id = DHGE_bop_EGY value = 0.15 }
+		add_war_support = 0.03
+		add_stability = -0.04
+	}
+	option = {
+		name = DHGE_v630_egy_mex.3.b
+		ai_chance = { factor = 40 }
+		add_power_balance_value = { id = DHGE_bop_EGY value = -0.10 }
+		add_stability = 0.03
+		add_political_power = -20
+	}
+}
+
+# 1952 — the Free Officers revolution (only dispatched from the Free Officers range after 1952.1.1).
+# The first communique was read in Naguib's name and he headed the new government until 1954, so he takes
+# power here as a military ruler; the RCC replaces the dynasty as the governing authoritarian body.
+# create_country_leader (not the DHGE_EGY_Muhammad_Naguib advisor) because that character's portrait is Nasser's;
+# the advisor role is removed so the same man does not sit in the cabinet twice.
+country_event = {
+	id = DHGE_v630_egy_mex.4
+	title = DHGE_v630_egy_mex.4.t
+	desc = DHGE_v630_egy_mex.4.d
+	picture = GFX_report_DHGE_v630_egy_naguib_1952
+	is_triggered_only = yes
+	trigger = {
+		has_power_balance = { id = DHGE_bop_EGY }
+		NOT = { has_country_flag = DHGE_v630_egy_revolution_done }
+	}
+	option = {
+		name = DHGE_v630_egy_mex.4.a
+		ai_chance = { factor = 60 }
+		set_country_flag = DHGE_v630_egy_revolution_done
+		remove_power_balance = { id = DHGE_bop_EGY }
+		if = {
+			limit = { has_character = EGY_Farouk_I }
+			retire_character = EGY_Farouk_I
+		}
+		if = {
+			limit = { has_character = DHGE_EGY_Muhammad_Naguib }
+			remove_advisor_role = { character = DHGE_EGY_Muhammad_Naguib slot = Chief_of_Army }
+		}
+		set_party_name = {
+			ideology = authoritarian
+			name = DHGE_v630_EGY_rcc_party
+			long_name = DHGE_v630_EGY_rcc_party_long
+		}
+		set_politics = { ruling_party = authoritarian elections_allowed = no }
+		create_country_leader = {
+			name = DHGE_v630_EGY_Muhammad_Naguib
+			picture = GFX_P_EGY_Mohamed_Naguib_0
+			expire = "1965.1.1"
+			ideology = military_dictatorship
+			traits = {
+				POSITION_Prime_Minister
+				SUBIDEOLOGY_Military_Dictatorship
+			}
+		}
+		add_popularity = { ideology = authoritarian popularity = 0.25 }
+		add_political_power = 50
+		add_stability = 0.05
+	}
+	option = {
+		name = DHGE_v630_egy_mex.4.b
+		ai_chance = { factor = 40 }
+		set_country_flag = DHGE_v630_egy_revolution_done
+		remove_power_balance = { id = DHGE_bop_EGY }
+		if = {
+			limit = { has_character = EGY_Farouk_I }
+			retire_character = EGY_Farouk_I
+		}
+		if = {
+			limit = { has_character = DHGE_EGY_Muhammad_Naguib }
+			remove_advisor_role = { character = DHGE_EGY_Muhammad_Naguib slot = Chief_of_Army }
+		}
+		set_party_name = {
+			ideology = authoritarian
+			name = DHGE_v630_EGY_rcc_party
+			long_name = DHGE_v630_EGY_rcc_party_long
+		}
+		set_politics = { ruling_party = authoritarian elections_allowed = no }
+		create_country_leader = {
+			name = DHGE_v630_EGY_Muhammad_Naguib
+			picture = GFX_P_EGY_Mohamed_Naguib_0
+			expire = "1965.1.1"
+			ideology = military_dictatorship
+			traits = {
+				POSITION_Prime_Minister
+				SUBIDEOLOGY_Military_Dictatorship
+			}
+		}
+		add_popularity = { ideology = authoritarian popularity = 0.20 }
+		add_political_power = 50
+		add_war_support = 0.06
+	}
+}
+
+# After the expropriation (focus DHGE_MEX_march_18_oil_expropriation): who pays for it
+country_event = {
+	id = DHGE_v630_egy_mex.5
+	title = DHGE_v630_egy_mex.5.t
+	desc = DHGE_v630_egy_mex.5.d
+	picture = GFX_report_SOV_Major_New_Jobs_at_Oilfields
+	is_triggered_only = yes
+	trigger = {
+		has_power_balance = { id = DHGE_bop_MEX }
+		has_completed_focus = DHGE_MEX_march_18_oil_expropriation
+	}
+	option = {
+		name = DHGE_v630_egy_mex.5.a
+		ai_chance = { factor = 70 }
+		add_power_balance_value = { id = DHGE_bop_MEX value = -0.12 }
+		add_political_power = 30
+		add_stability = 0.04
+	}
+	option = {
+		name = DHGE_v630_egy_mex.5.b
+		ai_chance = { factor = 30 }
+		add_power_balance_value = { id = DHGE_bop_MEX value = 0.08 }
+		add_political_power = 50
+		add_stability = -0.02
+	}
+}
+
+# 1940 — the presidential election (only while Cardenas himself is the ruling president)
+country_event = {
+	id = DHGE_v630_egy_mex.6
+	title = DHGE_v630_egy_mex.6.t
+	desc = DHGE_v630_egy_mex.6.d
+	picture = GFX_report_event_election_vote
+	is_triggered_only = yes
+	trigger = {
+		has_power_balance = { id = DHGE_bop_MEX }
+		has_country_leader = { character = MEX_Lazaro_Cardenas ruling_only = yes }
+	}
+	option = {
+		name = DHGE_v630_egy_mex.6.a
+		ai_chance = { factor = 70 }
+		add_power_balance_value = { id = DHGE_bop_MEX value = 0.08 }
+		add_stability = 0.05
+	}
+	option = {
+		name = DHGE_v630_egy_mex.6.b
+		ai_chance = { factor = 20 }
+		add_power_balance_value = { id = DHGE_bop_MEX value = 0.18 }
+		add_political_power = 40
+		add_stability = -0.03
+	}
+	option = {
+		name = DHGE_v630_egy_mex.6.c
+		ai_chance = { factor = 10 }
+		add_power_balance_value = { id = DHGE_bop_MEX value = -0.10 }
+		add_political_power = 25
+		add_stability = -0.04
+	}
+}

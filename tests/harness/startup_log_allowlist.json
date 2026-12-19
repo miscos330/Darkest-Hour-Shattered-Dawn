@@ -1,0 +1,58 @@
+{
+  "_comment": "Startup error.log allowlist for hoi4_log.py check. Each regex must fully match the message after the [hh:mm:ss][date][file.cpp:N]: prefix. max_count is the most lines one entry may absorb; min_count (default 0) is the fewest it must match. Two kinds of min_count prove the log is complete: the DH font warnings (min 1 each: the DH fonts were loaded at all; the exact counts can change with a DH update, so only max_count pins them) and the two DHGE context_type errors (min 2: they are the last [no_game_date] lines of a clean DHGE launch, so a log cut anywhere before them is an ERROR). load_complete is a [no_game_date] game.log line the engine writes only after all startup script loading; check reads the game.log next to the error.log (or --game-log) and gives ERROR without it. Counts are the clean v6.2.1 startup log (87 lines, the same in the 1950, 1946 and 1933 starts: tests/runs/20261218_v621items/logs_1950, logs_1946, logs_final). phase defaults to startup ([no_game_date] lines); a phase runtime entry would allow a line logged after a game date. owner is DH base, other mod or DHGE known.",
+  "baseline": "v6.2.1 clean start, 2026-12-18, 87 lines",
+  "load_complete": {
+    "file": "game.log",
+    "regex": "Resetting game",
+    "reason": "The first [no_game_date] 'Resetting game' line in game.log comes after all startup script parsing (2 to 17 s after the last startup error.log line). It is line 3 of all 21 game.log files under tests/runs (2026-12-15 to 2026-12-18 runs), including the vanilla-map launch, so it marks the end of loading, not DHGE."
+  },
+  "entries": [
+    {
+      "id": "dh_font_lineheight",
+      "regex": "lineHeight \\(\\d+\\) in 'gfx/fonts/[^']+\\.fnt' does not match previous fontfiles in font '[^']+'",
+      "min_count": 1,
+      "max_count": 38,
+      "reason": "Darkest Hour base font files: lineHeight differs from the vanilla font of the same name. Cosmetic, logged once per launch.",
+      "owner": "DH base"
+    },
+    {
+      "id": "dh_font_base",
+      "regex": "base \\(\\d+\\) in 'gfx/fonts/[^']+\\.fnt' does not match previous fontfiles in font '[^']+'",
+      "min_count": 1,
+      "max_count": 46,
+      "reason": "Darkest Hour base font files: base line differs from the vanilla font of the same name. Cosmetic, logged once per launch.",
+      "owner": "DH base"
+    },
+    {
+      "id": "other_mod_supported_version",
+      "regex": "Invalid supported_version in\\s+file: mod/ugc_\\d+\\.mod line: \\d+",
+      "max_count": 10,
+      "reason": "Descriptors of other subscribed Workshop mods in the user's mod folder (one, ugc_2243912940, in the reference runs; the number changes with the user's subscriptions). Not loaded by the test profile, not ours.",
+      "owner": "other mod"
+    },
+    {
+      "id": "dhge_diplomatic_action_context_type",
+      "regex": "Error: \"Unexpected token: context_type, near line: (\\d+)\" in file: \"common/scripted_guis/_Diplomatic_action_scripted_gui\\.txt\" near line: \\1",
+      "min_count": 2,
+      "max_count": 2,
+      "reason": "Known: the engine rejects context_type = diplomatic_action (lines 3 and 307 in v6.2.1). Removing it made the window stick top-left in v6.1.0, so it stays until a tested fix exists. min_count 2: these two lines are written in every DHGE launch (20 of the 21 error.log files under tests/runs; the 21st is a vanilla-map launch) and are the last [no_game_date] lines of every clean one (lines 86-87 or 87-88), so a clean log cut before them, or between them, gives ERROR. When the bug is fixed, set min_count and max_count to 0.",
+      "owner": "DHGE known"
+    },
+    {
+      "id": "engine_ai_invalid_command",
+      "regex": "AI tried to post an invalid command: [a-z_]+",
+      "max_count": 50000,
+      "phase": "runtime",
+      "reason": "HOI4 engine AI noise: the AI queued an order the engine then rejected (mostly order_set_invasion_source_command). No script is named. A clean 1933 observe run with no console use logged 1,632 of these to 1942-08 (tests/runs/20261219_v630perf).",
+      "owner": "engine"
+    },
+    {
+      "id": "engine_dropped_command",
+      "regex": "Dropped command: [a-z_]+, tick: \\d+",
+      "max_count": 50000,
+      "phase": "runtime",
+      "reason": "HOI4 engine noise: a queued command became stale before its tick (AI orders, party changes, special projects). No script is named. The same run logged 843 of these.",
+      "owner": "engine"
+    }
+  ]
+}

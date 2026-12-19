@@ -1,0 +1,80 @@
+# Darkest Hour: Shattered Dawn — Act III consequences (1975-1979): guards for the event wars and the Afghan puppet
+# A declaration of war calls in the target's faction, its guarantors and its overlord, and a country that already
+# fights beside others brings those co-belligerents into the new war as well. An Act III event may start a war only
+# when none of that can happen, so no third power is drawn in; otherwise the chain ends without a war
+# (DHGE_v630_act3_consequences_effects.txt). Subjects of either side are allowed: they join their overlord, as Laos
+# and Cambodia stood with Hanoi, and the annexation decisions often leave Vietnam or China with such a puppet.
+
+# VIN scope: Hanoi can take a South Vietnam that refuses to surrender by force, and nobody else joins.
+DHGE_v630_act3c_saigon_war_contained = {
+	tag = VIN
+	country_exists = VNS
+	is_in_faction = no
+	is_subject = no
+	NOT = { any_country = { NOT = { tag = VIN } has_war_together_with = VIN } }
+	VNS = {
+		is_in_faction = no
+		is_subject = no
+		NOT = { any_country = { has_guaranteed = VNS } }
+		NOT = { any_country = { NOT = { tag = VNS } has_war_together_with = VNS } }
+	}
+}
+
+# VIN scope: a South Vietnam held by a player that cannot be attacked without drawing other countries into the war.
+# The final offensive halts instead.
+DHGE_v630_act3c_saigon_offensive_blocked = {
+	country_exists = VNS
+	VNS = { is_ai = no }
+	NOT = { has_war_with = VNS }
+	NOT = { DHGE_v630_act3c_saigon_war_contained = yes }
+}
+
+# PRC scope: the 1979 border war stays a Sino-Vietnamese war. It fails only when a third country would be drawn in:
+# a faction partner of either side, a guarantor of Vietnam other than China (the Soviet Union first of all), an
+# overlord, or a country already fighting beside either side. A faction with no other
+# member drags nobody in, and on the historical track China leaves the Soviet faction at the split
+# (DHGE_v630_act3c_sino_soviet_break_effect).
+DHGE_v630_act3c_sino_viet_war_contained = {
+	tag = PRC
+	country_exists = VIN
+	is_subject = no
+	NOT = { any_other_country = { is_in_faction_with = PRC } }
+	NOT = { any_country = { NOT = { tag = PRC } has_war_together_with = PRC } }
+	VIN = {
+		is_subject = no
+		NOT = { any_other_country = { is_in_faction_with = VIN } }
+		NOT = { any_country = { NOT = { tag = PRC } has_guaranteed = VIN } }
+		NOT = { any_country = { NOT = { tag = VIN } has_war_together_with = VIN } }
+	}
+}
+
+# Any scope: the scripted 1979 war can still be started by option a of DHGE_v550_act3.10. It needs the historical
+# track, a Vietnam holding the border state Dong Bac (997), neither side a subject, no war or faction between them
+# yet, and no earlier attempt. Whether it stays contained is checked separately (DHGE_v630_act3c_sino_viet_war_contained).
+DHGE_v630_act3c_sino_viet_war_in_play = {
+	NOT = { has_global_flag = DHGE_v630_act3c_sino_viet_started }
+	DHGE_v630_act3c_historical_track = yes
+	country_exists = PRC
+	country_exists = VIN
+	PRC = {
+		is_subject = no
+		NOT = { has_war_with = VIN }
+		NOT = { is_in_faction_with = VIN }
+	}
+	VIN = { is_subject = no }
+	997 = { is_owned_by = VIN }
+}
+
+# SOV scope: Storm-333 can install a Soviet puppet in Kabul. A player's Afghanistan, an Afghanistan already at war
+# with the Soviet Union, or another country's subject is not taken over by an event.
+DHGE_v630_act3c_afghan_takeover_possible = {
+	country_exists = AFG
+	AFG = {
+		is_ai = yes
+		NOT = { has_war_with = SOV }
+		OR = {
+			is_subject = no
+			is_subject_of = SOV
+		}
+	}
+}

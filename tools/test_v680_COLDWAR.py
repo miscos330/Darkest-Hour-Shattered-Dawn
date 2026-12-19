@@ -22,6 +22,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import check_mod  # noqa: E402
 from _paths import DEFAULT_DH_DIR, DEFAULT_GAME_DIR  # noqa: E402
+from _paths import CHECK_WORKTREE_EOL, skip_unless_assets  # noqa: E402
 from pdx_parser import children_of, first_scalar, parse_text, walk_nodes  # noqa: E402
 
 try:
@@ -627,6 +628,7 @@ class LiveColdWarTab(unittest.TestCase):
         for name in set(re.findall(r"\[(DHGE_Get[A-Za-z0-9_]+)\]", " ".join(cn.values()) + " ".join(en.values()))):
             self.assertRegex(sloc, rf"name = {name}\b")
 
+    @skip_unless_assets(game=True)
     def test_c_button_labels_fit(self):
         font = check_mod._V660Font([r for r in (MOD, DEFAULT_DH_DIR, DEFAULT_GAME_DIR) if r.is_dir()], "hoi_16mbs")
         for lang in LOC_REL:
@@ -726,14 +728,17 @@ class LiveColdWarTab(unittest.TestCase):
             raw = (DEC / f).read_bytes()
             with self.subTest(file=f):
                 self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
-                self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
+                if CHECK_WORKTREE_EOL:
+                    self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
         cat = (DEC / "categories" / "DHGE_v290_cw_categories.txt").read_bytes()
-        self.assertNotIn(b"\r\n", cat)
+        if CHECK_WORKTREE_EOL:
+            self.assertNotIn(b"\r\n", cat)
         for rel in (GUI_REL, SGUI_REL, EFF_REL, TRG_REL):
             raw = (MOD / rel).read_bytes()
             with self.subTest(file=rel):
                 self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
-                self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
+                if CHECK_WORKTREE_EOL:
+                    self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
 
     # (e) a button for every moved human-facing decision
     def test_e_button_for_every_moved_decision(self):

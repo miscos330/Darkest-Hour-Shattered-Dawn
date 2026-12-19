@@ -14,8 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "mod"
 sys.path.insert(0, str(ROOT / "tools"))
 import check_mod as cm  # noqa: E402
-
-VERIFIED_PIC = "GFX_report_AUS_Anschluss_Vote"
+from dhge_v630_event_pictures import theme_pictures  # noqa: E402
 
 NARR_KEYS = frozenset({
     "country_event", "news_event", "add_ideas", "add_timed_idea", "swap_ideas",
@@ -185,6 +184,7 @@ def build_ideas_and_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> tu
          "Establish national technical academies", "筹建国立科学院与工科研究机构", "add_timed_idea = { idea = DHGE_v600_grad_research_surge days = 240 }\nadd_stability = 0.02"),
     ]
     elines = ["# Darkest Hour: Shattered Dawn (v6.0.0) — Regional & Era Focus Graduation Milestone Events (24 Events)", "add_namespace = DHGE_v600_grad", ""]
+    pictures = theme_pictures("focus_graduation", [f"DHGE_v600_grad.{spec[0]}" for spec in ev_specs])
     for num, en_t, en_d, cn_t, cn_d, oa_en, oa_cn, eff_a, ob_en, ob_cn, eff_b in ev_specs:
         eid = f"DHGE_v600_grad.{num}"
         loc_en[f"{eid}.t"] = en_t
@@ -200,7 +200,7 @@ def build_ideas_and_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> tu
             f"\tid = {eid}",
             f"\ttitle = {eid}.t",
             f"\tdesc = {eid}.d",
-            f"\tpicture = {VERIFIED_PIC}",
+            f"\tpicture = {pictures[eid]}",
             "\tis_triggered_only = yes",
             "\toption = {",
             f"\t\tname = {eid}.a",
@@ -459,5 +459,24 @@ def main() -> None:
         sys.exit(1)
 
 
-if __name__ == "__main__":
+def _cli(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Graduate frozen focus files and write the v6.0.0 graduation content.")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="regenerate in memory and compare with the files on disk; writes nothing, exits 1 on any difference",
+    )
+    args = ap.parse_args(argv)
+    if args.check:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dhge_v630_gencheck import run_check
+
+        return run_check("graduate_v600_all_focuses", main, ROOT)
     main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

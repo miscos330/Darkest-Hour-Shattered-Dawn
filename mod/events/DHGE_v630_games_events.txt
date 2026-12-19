@@ -1,0 +1,1065 @@
+# Darkest Hour: Shattered Dawn (v6.3.0) — Olympic Games and World's Fairs, 1936-1980 (choice events)
+add_namespace = DHGE_v630_games
+
+# .1-.8 are fired by the Library-tab chronicle buttons (player only). Options never grant political power:
+# the buttons are free, so a PP gain would count as a refund in check_mod's pp_refund_exceeds_cost.
+
+# 1936 Berlin (GER's own DH chain covers the 1933 start; the hub skips it there)
+country_event = {
+	id = DHGE_v630_games.1
+	title = DHGE_v630_games.1.t
+	desc = DHGE_v630_games.1.d
+	picture = GFX_report_DHGE_v630_games_berlin_1936
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_host_showcase
+		trigger = {
+			original_tag = GER
+			set_temp_variable = { amount_of_money_to_check = 200 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -200 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_host_modest
+		trigger = {
+			original_tag = GER
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_showcase
+		trigger = {
+			NOT = { original_tag = GER }
+			set_temp_variable = { amount_of_money_to_check = 100 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 25 }
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = GER }
+			GER = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_team
+		trigger = {
+			NOT = { original_tag = GER }
+		}
+		ai_chance = { factor = 65 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_boycott
+		trigger = {
+			NOT = { original_tag = GER }
+		}
+		ai_chance = { factor = 10 }
+		add_war_support = 0.02
+		if = {
+			limit = { country_exists = GER }
+			GER = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_boycott } }
+		}
+	}
+}
+
+# 1939 New York World's Fair
+country_event = {
+	id = DHGE_v630_games.2
+	title = DHGE_v630_games.2.t
+	desc = DHGE_v630_games.2.d
+	picture = GFX_report_DHGE_v630_games_new_york_1939
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_fair_host
+		trigger = {
+			original_tag = USA
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -250 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_fair_host_modest
+		trigger = {
+			original_tag = USA
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_fair_pavilion
+		trigger = {
+			NOT = { original_tag = USA }
+			set_temp_variable = { amount_of_money_to_check = 150 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 30 }
+		set_temp_variable = { money_to_gain = -150 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = USA }
+			USA = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_fair_trade
+		trigger = {
+			NOT = { original_tag = USA }
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = 100 }
+		add_money_with_tooltip_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_fair_stay_away
+		trigger = {
+			NOT = { original_tag = USA }
+		}
+		ai_chance = { factor = 10 }
+		add_war_support = 0.02
+		if = {
+			limit = { country_exists = USA }
+			USA = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_boycott } }
+		}
+	}
+}
+
+# 1948 London
+country_event = {
+	id = DHGE_v630_games.3
+	title = DHGE_v630_games.3.t
+	# The guest list in .d (Germany and Japan not invited, the Soviet Union away) holds only after the Axis defeat,
+	# and is not shown to those three: the hub button lets any of them send a team
+	desc = {
+		text = DHGE_v630_games.3.d
+		trigger = {
+			NOT = { original_tag = SOV }
+			NOT = { original_tag = GER }
+			NOT = { original_tag = JAP }
+			NOT = { AND = { country_exists = GER GER = { has_government = fascist } } }
+			NOT = { AND = { country_exists = JAP JAP = { has_government = fascist } } }
+			country_exists = SOV
+			SOV = { has_government = communist }
+			# The historical post-war world: the 1946 start opens after the Axis surrender; in a 1933 game both
+			# surrender events have fired (Defeat_of_Germany_events.txt sets VE Day, JAP_Surrender.1 sets VJ Day)
+			OR = {
+				has_global_flag = DHGE_v530_native_1946_init_done
+				AND = {
+					has_global_flag = Victory_In_Europe_Day
+					has_global_flag = Victory_Over_Japan_Day
+				}
+			}
+		}
+	}
+	desc = {
+		text = DHGE_v630_games.3.d_alt
+		trigger = {
+			NOT = {
+				AND = {
+					NOT = { original_tag = SOV }
+					NOT = { original_tag = GER }
+					NOT = { original_tag = JAP }
+					NOT = { AND = { country_exists = GER GER = { has_government = fascist } } }
+					NOT = { AND = { country_exists = JAP JAP = { has_government = fascist } } }
+					country_exists = SOV
+					SOV = { has_government = communist }
+					OR = {
+						has_global_flag = DHGE_v530_native_1946_init_done
+						AND = {
+							has_global_flag = Victory_In_Europe_Day
+							has_global_flag = Victory_Over_Japan_Day
+						}
+					}
+				}
+			}
+		}
+	}
+	picture = GFX_report_DHGE_v630_games_stadium
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_host_showcase
+		trigger = {
+			original_tag = ENG
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -250 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_host_modest
+		trigger = {
+			original_tag = ENG
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_showcase
+		trigger = {
+			NOT = { original_tag = ENG }
+			set_temp_variable = { amount_of_money_to_check = 120 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 25 }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = ENG }
+			ENG = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_team
+		trigger = {
+			NOT = { original_tag = ENG }
+		}
+		ai_chance = { factor = 65 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_boycott
+		trigger = {
+			NOT = { original_tag = ENG }
+			country_exists = ENG
+			OR = {
+				AND = {
+					DHGE_v630_games_eastern_bloc_trigger = yes
+					ENG = { NOT = { DHGE_v630_games_eastern_bloc_trigger = yes } }
+				}
+				AND = {
+					NOT = { DHGE_v630_games_eastern_bloc_trigger = yes }
+					ENG = { DHGE_v630_games_eastern_bloc_trigger = yes }
+				}
+			}
+		}
+		ai_chance = { factor = 10 }
+		DHGE_v630_games_boycott_effect = yes
+	}
+}
+
+# 1952 Helsinki
+country_event = {
+	id = DHGE_v630_games.4
+	title = DHGE_v630_games.4.t
+	# .d needs a communist Soviet Union, a communist People's Republic and a separate Republic of China
+	desc = {
+		text = DHGE_v630_games.4.d
+		trigger = {
+			country_exists = SOV
+			SOV = { has_government = communist }
+			country_exists = PRC
+			PRC = { has_government = communist }
+			country_exists = CHI
+			CHI = { NOT = { has_government = communist } }
+		}
+	}
+	desc = {
+		text = DHGE_v630_games.4.d_alt
+		trigger = {
+			NOT = {
+				AND = {
+					country_exists = SOV
+					SOV = { has_government = communist }
+					country_exists = PRC
+					PRC = { has_government = communist }
+					country_exists = CHI
+					CHI = { NOT = { has_government = communist } }
+				}
+			}
+		}
+	}
+	picture = GFX_report_DHGE_v630_games_stadium
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_host_showcase
+		trigger = {
+			original_tag = FIN
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -250 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_host_modest
+		trigger = {
+			original_tag = FIN
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_showcase
+		trigger = {
+			NOT = { original_tag = FIN }
+			set_temp_variable = { amount_of_money_to_check = 120 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 25 }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = FIN }
+			FIN = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_team
+		trigger = {
+			NOT = { original_tag = FIN }
+		}
+		ai_chance = { factor = 65 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_boycott
+		trigger = {
+			NOT = { original_tag = FIN }
+			country_exists = FIN
+			OR = {
+				AND = {
+					DHGE_v630_games_eastern_bloc_trigger = yes
+					FIN = { NOT = { DHGE_v630_games_eastern_bloc_trigger = yes } }
+				}
+				AND = {
+					NOT = { DHGE_v630_games_eastern_bloc_trigger = yes }
+					FIN = { DHGE_v630_games_eastern_bloc_trigger = yes }
+				}
+			}
+		}
+		ai_chance = { factor = 10 }
+		DHGE_v630_games_boycott_effect = yes
+	}
+}
+
+# 1956 Melbourne: boycott open after Suez or Hungary
+country_event = {
+	id = DHGE_v630_games.5
+	title = DHGE_v630_games.5.t
+	# Suez and Hungary are the two halves of DHGE_v630_games_1956_crisis_trigger; each text names only the boycotts that happened
+	desc = {
+		text = DHGE_v630_games.5.d
+		trigger = {
+			OR = {
+				has_global_flag = DHGE_act2_nc4_suez_started
+				has_global_flag = DHGE_v300_suez_crisis_done
+				AND = {
+					country_exists = ENG
+					ENG = { has_completed_focus = DHGE_YALTA_ENG_suez_crisis_1956 }
+				}
+			}
+			AND = {
+				country_exists = SOV
+				SOV = { has_completed_focus = DHGE_YALTA_SOV_hungary_crisis_1956 }
+			}
+		}
+	}
+	desc = {
+		text = DHGE_v630_games.5.d_suez
+		trigger = {
+			OR = {
+				has_global_flag = DHGE_act2_nc4_suez_started
+				has_global_flag = DHGE_v300_suez_crisis_done
+				AND = {
+					country_exists = ENG
+					ENG = { has_completed_focus = DHGE_YALTA_ENG_suez_crisis_1956 }
+				}
+			}
+			NOT = {
+				AND = {
+					country_exists = SOV
+					SOV = { has_completed_focus = DHGE_YALTA_SOV_hungary_crisis_1956 }
+				}
+			}
+		}
+	}
+	desc = {
+		text = DHGE_v630_games.5.d_hungary
+		trigger = {
+			AND = {
+				country_exists = SOV
+				SOV = { has_completed_focus = DHGE_YALTA_SOV_hungary_crisis_1956 }
+			}
+			NOT = {
+				OR = {
+					has_global_flag = DHGE_act2_nc4_suez_started
+					has_global_flag = DHGE_v300_suez_crisis_done
+					AND = {
+						country_exists = ENG
+						ENG = { has_completed_focus = DHGE_YALTA_ENG_suez_crisis_1956 }
+					}
+				}
+			}
+		}
+	}
+	desc = {
+		text = DHGE_v630_games.5.d_calm
+		trigger = { NOT = { DHGE_v630_games_1956_crisis_trigger = yes } }
+	}
+	picture = GFX_report_DHGE_v630_games_stadium
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_host_showcase
+		trigger = {
+			original_tag = AST
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -250 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_host_modest
+		trigger = {
+			original_tag = AST
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_showcase
+		trigger = {
+			NOT = { original_tag = AST }
+			set_temp_variable = { amount_of_money_to_check = 120 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 25 }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = AST }
+			AST = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_team
+		trigger = {
+			NOT = { original_tag = AST }
+		}
+		ai_chance = { factor = 65 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_boycott
+		trigger = {
+			NOT = { original_tag = AST }
+			OR = {
+				DHGE_v630_games_1956_crisis_trigger = yes
+				AND = {
+					country_exists = AST
+					OR = {
+						AND = {
+							DHGE_v630_games_eastern_bloc_trigger = yes
+							AST = { NOT = { DHGE_v630_games_eastern_bloc_trigger = yes } }
+						}
+						AND = {
+							NOT = { DHGE_v630_games_eastern_bloc_trigger = yes }
+							AST = { DHGE_v630_games_eastern_bloc_trigger = yes }
+						}
+					}
+				}
+			}
+		}
+		ai_chance = { factor = 10 }
+		DHGE_v630_games_boycott_effect = yes
+	}
+}
+
+# Expo 58 Brussels
+country_event = {
+	id = DHGE_v630_games.6
+	title = DHGE_v630_games.6.t
+	desc = DHGE_v630_games.6.d
+	picture = GFX_report_DHGE_v630_games_expo
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_fair_host
+		trigger = {
+			original_tag = BEL
+			set_temp_variable = { amount_of_money_to_check = 300 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -300 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_fair_host_modest
+		trigger = {
+			original_tag = BEL
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_fair_pavilion
+		trigger = {
+			NOT = { original_tag = BEL }
+			set_temp_variable = { amount_of_money_to_check = 200 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 30 }
+		set_temp_variable = { money_to_gain = -200 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = BEL }
+			BEL = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_fair_trade
+		trigger = {
+			NOT = { original_tag = BEL }
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = 150 }
+		add_money_with_tooltip_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_fair_stay_away
+		trigger = {
+			NOT = { original_tag = BEL }
+			country_exists = BEL
+			OR = {
+				AND = {
+					DHGE_v630_games_eastern_bloc_trigger = yes
+					BEL = { NOT = { DHGE_v630_games_eastern_bloc_trigger = yes } }
+				}
+				AND = {
+					NOT = { DHGE_v630_games_eastern_bloc_trigger = yes }
+					BEL = { DHGE_v630_games_eastern_bloc_trigger = yes }
+				}
+			}
+		}
+		ai_chance = { factor = 10 }
+		DHGE_v630_games_boycott_effect = yes
+	}
+}
+
+# 1960 Rome
+country_event = {
+	id = DHGE_v630_games.7
+	title = DHGE_v630_games.7.t
+	desc = DHGE_v630_games.7.d
+	picture = GFX_report_DHGE_v630_games_stadium
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_host_showcase
+		trigger = {
+			original_tag = ITA
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -250 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_host_modest
+		trigger = {
+			original_tag = ITA
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_showcase
+		trigger = {
+			NOT = { original_tag = ITA }
+			set_temp_variable = { amount_of_money_to_check = 120 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 25 }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = ITA }
+			ITA = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_team
+		trigger = {
+			NOT = { original_tag = ITA }
+		}
+		ai_chance = { factor = 65 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_boycott
+		trigger = {
+			NOT = { original_tag = ITA }
+			country_exists = ITA
+			OR = {
+				AND = {
+					DHGE_v630_games_eastern_bloc_trigger = yes
+					ITA = { NOT = { DHGE_v630_games_eastern_bloc_trigger = yes } }
+				}
+				AND = {
+					NOT = { DHGE_v630_games_eastern_bloc_trigger = yes }
+					ITA = { DHGE_v630_games_eastern_bloc_trigger = yes }
+				}
+			}
+		}
+		ai_chance = { factor = 10 }
+		DHGE_v630_games_boycott_effect = yes
+	}
+}
+
+# 1964 Tokyo
+country_event = {
+	id = DHGE_v630_games.8
+	title = DHGE_v630_games.8.t
+	desc = DHGE_v630_games.8.d
+	picture = GFX_report_DHGE_v630_games_stadium
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_host_showcase
+		trigger = {
+			original_tag = JAP
+			set_temp_variable = { amount_of_money_to_check = 250 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -250 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_host_modest
+		trigger = {
+			original_tag = JAP
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_showcase
+		trigger = {
+			NOT = { original_tag = JAP }
+			set_temp_variable = { amount_of_money_to_check = 120 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 25 }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = JAP }
+			JAP = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_team
+		trigger = {
+			NOT = { original_tag = JAP }
+		}
+		ai_chance = { factor = 65 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_boycott
+		trigger = {
+			NOT = { original_tag = JAP }
+			country_exists = JAP
+			OR = {
+				AND = {
+					DHGE_v630_games_eastern_bloc_trigger = yes
+					JAP = { NOT = { DHGE_v630_games_eastern_bloc_trigger = yes } }
+				}
+				AND = {
+					NOT = { DHGE_v630_games_eastern_bloc_trigger = yes }
+					JAP = { DHGE_v630_games_eastern_bloc_trigger = yes }
+				}
+			}
+		}
+		ai_chance = { factor = 10 }
+		DHGE_v630_games_boycott_effect = yes
+	}
+}
+
+# 1940 Tokyo Games given back (JAP, only while at war with China)
+country_event = {
+	id = DHGE_v630_games.10
+	title = DHGE_v630_games.10.t
+	desc = DHGE_v630_games.10.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games.10.a
+		ai_chance = { factor = 80 }
+		add_war_support = 0.02
+		add_stability = -0.01
+	}
+
+	option = {
+		name = DHGE_v630_games.10.b
+		trigger = {
+			set_temp_variable = { amount_of_money_to_check = 150 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 20 }
+		set_temp_variable = { money_to_gain = -150 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.01
+		add_war_support = -0.01
+	}
+}
+
+# 1968 Mexico City (MEX)
+country_event = {
+	id = DHGE_v630_games.11
+	title = DHGE_v630_games.11.t
+	desc = DHGE_v630_games.11.d
+	picture = GFX_report_event_gathering_protest
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_host_showcase
+		trigger = {
+			set_temp_variable = { amount_of_money_to_check = 200 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 50 }
+		set_temp_variable = { money_to_gain = -200 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games.11.b
+		ai_chance = { factor = 20 }
+		add_war_support = 0.02
+		add_stability = -0.02
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_host_modest
+		ai_chance = { factor = 30 }
+		add_stability = 0.01
+	}
+}
+
+# 1968 Mexico City news
+news_event = {
+	id = DHGE_v630_games.12
+	title = DHGE_v630_games.12.t
+	desc = DHGE_v630_games.12.d
+	picture = GFX_news_event_gathering_protest
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games.12.a
+		ai_chance = { factor = 1 }
+	}
+}
+
+# 1972 Munich: the host (WGR, or a democratic GER)
+country_event = {
+	id = DHGE_v630_games.13
+	title = DHGE_v630_games.13.t
+	desc = DHGE_v630_games.13.d
+	picture = GFX_report_event_journalists_speech
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games.13.a
+		ai_chance = { factor = 60 }
+		add_stability = -0.02
+		add_war_support = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games.13.b
+		trigger = {
+			set_temp_variable = { amount_of_money_to_check = 150 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 40 }
+		set_temp_variable = { money_to_gain = -150 }
+		add_money_with_tooltip_effect = yes
+		add_war_support = 0.03
+		add_stability = -0.01
+	}
+}
+
+# 1972 Munich: Israel
+country_event = {
+	id = DHGE_v630_games.14
+	title = DHGE_v630_games.14.t
+	desc = DHGE_v630_games.14.d
+	picture = GFX_report_event_generic_funeral
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games.14.a
+		ai_chance = { factor = 70 }
+		add_war_support = 0.05
+		add_stability = -0.02
+	}
+
+	option = {
+		name = DHGE_v630_games.14.b
+		ai_chance = { factor = 30 }
+		add_stability = 0.02
+		add_war_support = 0.01
+	}
+}
+
+# 1972 Munich news
+news_event = {
+	id = DHGE_v630_games.15
+	title = DHGE_v630_games.15.t
+	desc = DHGE_v630_games.15.d
+	picture = GFX_news_event_generic_funeral
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games.15.a
+		ai_chance = { factor = 1 }
+	}
+}
+
+# 1976 Montreal: the African boycott
+news_event = {
+	id = DHGE_v630_games.16
+	title = DHGE_v630_games.16.t
+	desc = {
+		text = DHGE_v630_games.16.d
+		trigger = {
+			country_exists = CHI
+			CHI = { NOT = { has_government = communist } }
+			country_exists = PRC
+			PRC = { has_government = communist }
+		}
+	}
+	desc = {
+		text = DHGE_v630_games.16.d_noroc
+		trigger = {
+			NOT = {
+				AND = {
+					country_exists = CHI
+					CHI = { NOT = { has_government = communist } }
+					country_exists = PRC
+					PRC = { has_government = communist }
+				}
+			}
+		}
+	}
+	picture = GFX_news_event_journalists_speech
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games.16.a
+		ai_chance = { factor = 1 }
+	}
+}
+
+# 1980 Moscow: USA and every human player; sent only after the Soviet Union chose to intervene in Afghanistan
+country_event = {
+	id = DHGE_v630_games.17
+	title = DHGE_v630_games.17.t
+	# "Soviet troops have entered Afghanistan" only when the takeover in Kabul really happened; the intervention
+	# choice alone (a player's Afghanistan, another track, the 1950 start) gets the plainer text
+	desc = {
+		text = DHGE_v630_games.17.d
+		trigger = { has_global_flag = DHGE_v630_act3c_afghan_soviet_puppet }
+	}
+	desc = {
+		text = DHGE_v630_games.17.d_intervened
+		trigger = { NOT = { has_global_flag = DHGE_v630_act3c_afghan_soviet_puppet } }
+	}
+	# Washington calls the boycott: the Capitol, not a 1920s party congress
+	picture = GFX_report_USA_Capitol
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games_opt_host_showcase
+		trigger = {
+			original_tag = SOV
+			set_temp_variable = { amount_of_money_to_check = 300 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 60 }
+		set_temp_variable = { money_to_gain = -300 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.04
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_host_modest
+		trigger = {
+			original_tag = SOV
+		}
+		ai_chance = { factor = 40 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_showcase
+		trigger = {
+			NOT = { original_tag = SOV }
+			set_temp_variable = { amount_of_money_to_check = 120 }
+			has_specific_amount_of_money = yes
+		}
+		ai_chance = { factor = 15 }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		add_stability = 0.03
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { add_opinion_modifier = { target = ROOT modifier = DHGE_v630_games_goodwill } }
+		}
+		DHGE_v630_games_prestige_effect = yes
+	}
+
+	option = {
+		name = DHGE_v630_games_opt_team
+		trigger = {
+			NOT = { original_tag = SOV }
+		}
+		ai_chance = { factor = 30 }
+		add_stability = 0.01
+	}
+
+	option = {
+		name = DHGE_v630_games.17.boycott
+		trigger = {
+			NOT = { original_tag = SOV }
+			has_global_flag = DHGE_v610_kabul_intervened
+			NOT = { DHGE_v630_games_eastern_bloc_trigger = yes }
+		}
+		ai_chance = {
+			factor = 20
+			modifier = {
+				factor = 5
+				original_tag = USA
+			}
+		}
+		# The opening news (.18) reports a US-led boycott only if Washington really joined it
+		if = {
+			limit = { original_tag = USA }
+			set_global_flag = DHGE_v630_games_moscow_boycott_joined
+		}
+		DHGE_v630_games_boycott_effect = yes
+	}
+}
+
+# 1980 Moscow opening news
+news_event = {
+	id = DHGE_v630_games.18
+	title = DHGE_v630_games.18.t
+	desc = {
+		text = DHGE_v630_games.18.d
+		trigger = { has_global_flag = DHGE_v630_games_moscow_boycott_joined }
+	}
+	desc = {
+		text = DHGE_v630_games.18.d_calm
+		trigger = {
+			NOT = { has_global_flag = DHGE_v630_games_moscow_boycott_joined }
+			SOV = { has_government = communist }
+		}
+	}
+	desc = {
+		text = DHGE_v630_games.18.d_open
+		trigger = {
+			NOT = { has_global_flag = DHGE_v630_games_moscow_boycott_joined }
+			SOV = { NOT = { has_government = communist } }
+		}
+	}
+	picture = GFX_news_DHGE_v630_games_stadium
+	major = yes
+	is_triggered_only = yes
+
+	option = {
+		name = DHGE_v630_games.18.a
+		ai_chance = { factor = 1 }
+	}
+}

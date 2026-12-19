@@ -18,6 +18,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import test_v660_gui_fit as fit  # noqa: E402
+from _paths import skip_unless_assets, skip_unless_worktree_eol  # noqa: E402
 import test_v670_S as style  # noqa: E402
 
 GUI = "interface/DHGE_v680_polfin.gui"
@@ -487,6 +488,7 @@ class LiveTree(unittest.TestCase):
             self.assertNotIn(b"\r\n", raw, rel)
             self.assertTrue(read(rel).startswith(f"l_{lang}:"), rel)
 
+    @skip_unless_assets(game=True, standalone=True)
     def test_labels_fit_their_boxes(self):
         bad = []
         lh = fit.line_height("hoi_16mbs")
@@ -580,6 +582,7 @@ class LiveTree(unittest.TestCase):
         self.assertNotRegex(self.sgui + self.eff + self.trig, r"\b(add_to_array|for_each_loop|while_loop_effect)\b")
 
     # (f) interface files
+    @skip_unless_assets(game=True)
     def test_no_vanilla_named_interface_file(self):
         vanilla = vanilla_interface_names()
         self.assertTrue(vanilla, "vanilla interface folder not found")

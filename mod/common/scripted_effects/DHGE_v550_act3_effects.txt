@@ -8,16 +8,21 @@ DHGE_v550_compute_second_strike_effect = {
 }
 
 DHGE_v550_monthly_act3_pulse_effect = {
-	# 1969 Zhenbao Island Flashpoint
+	# 1969 Zhenbao Island Flashpoint (fallback: the real-date DHGE_v610_cw.5 chain tells this story when it runs)
 	if = {
 		limit = {
 			DHGE_cw_year_1969 = yes
 			NOT = { has_global_flag = DHGE_v550_e1_fired }
 			NOT = { has_global_flag = DHGE_v630_1950_bookmark_active }
+			NOT = { has_global_flag = DHGE_v610_zhenbao_1969_started }
+			# real-date games wait until the v6.1.0 chain (from 1969.2.15) has had its chance
+			OR = { has_global_flag = DHGE_act2_jumpstart date > 1969.4.1 }
 			country_exists = SOV
 			country_exists = PRC
 		}
 		set_global_flag = DHGE_v550_e1_fired
+		# claim the beat so the v6.1.0 chain does not repeat it when the real date reaches 1969
+		set_global_flag = DHGE_v610_zhenbao_1969_started
 		PRC = { country_event = { id = DHGE_v550_act3.1 days = 5 } }
 		SOV = { country_event = { id = DHGE_v550_act3.1 days = 5 } }
 	}
@@ -147,8 +152,6 @@ DHGE_v550_monthly_act3_pulse_effect = {
 			limit = { OR = { is_ai = no tag = PER tag = USA tag = SOV tag = ENG } }
 			country_event = { id = DHGE_v550_act3.11 days = 4 }
 		}
-		if = { limit = { country_exists = SOV } SOV = { country_event = { id = DHGE_v550_act3.12 days = 11 } } }
-		if = { limit = { country_exists = USA } USA = { country_event = { id = DHGE_v550_act3.12 days = 11 } } }
 		every_country = {
 			limit = { OR = { is_ai = no tag = USA tag = SOV } }
 			country_event = { id = DHGE_v550_act3.13 days = 17 }
@@ -179,5 +182,27 @@ DHGE_v550_monthly_act3_pulse_effect = {
 				country_event = { id = DHGE_v550_act3.32 days = 20 }
 			}
 		}
+	}
+	# 1979 Intervention in Afghanistan (fallback: the real-date DHGE_v610_cw.9 Storm-333 chain tells this story when it runs)
+	if = {
+		limit = {
+			DHGE_cw_year_1979 = yes
+			NOT = { has_global_flag = DHGE_v550_e12_fired }
+			NOT = { has_global_flag = DHGE_v610_storm333_1979_started }
+			# real-date games wait until the v6.1.0 chain (from 1979.11.15) has had its chance; it never runs in the 1950 start
+			OR = {
+				has_global_flag = DHGE_act2_jumpstart
+				has_global_flag = DHGE_v630_1950_bookmark_active
+				date > 1980.1.1
+			}
+		}
+		set_global_flag = DHGE_v550_e12_fired
+		# claim the beat so the v6.1.0 chain does not repeat it when the real date reaches 1979
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_v630_1950_bookmark_active } }
+			set_global_flag = DHGE_v610_storm333_1979_started
+		}
+		if = { limit = { country_exists = SOV } SOV = { country_event = { id = DHGE_v550_act3.12 days = 11 } } }
+		if = { limit = { country_exists = USA } USA = { country_event = { id = DHGE_v550_act3.12 days = 11 } } }
 	}
 }

@@ -1268,7 +1268,11 @@ focus_tree = {
 			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_cosmetic_tag = SPN } }
 		}
 		completion_reward = {
-			activate_advisor = SPA_Emilio_Mola_Deputy
+			if = {
+				# Mola died on 3 June 1937 (SPN_Civil_War_Politics.1 retires him); do not lean on has_character for a retired general.
+				limit = { has_character = SPA_Emilio_Mola date < 1937.6.3 }
+				if = { limit = { SPA_Emilio_Mola = { NOT = { is_country_leader = yes } } } activate_advisor = SPA_Emilio_Mola_Deputy }
+			}
 			add_war_support = 0.08
 			add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 1200 producer = SPA }
 			country_event = { id = DHGE_spa_v13.34 days = 1 }
@@ -1337,9 +1341,20 @@ focus_tree = {
 		y = 8
 		cost = 21
 		prerequisite = { focus = DHGE_SPA_largo_caballero_vanguard focus = DHGE_SPA_ban_falange_arrest_jose_antonio focus = DHGE_SPA_calvo_sotelo_castillo_spark }
-		available = { OR = { has_global_flag = Spanish_Civil_War date > 1936.7.1 } }
+		available = {
+			OR = { has_global_flag = Spanish_Civil_War date > 1936.7.1 }
+			# The insurgent side does not arm the unions it rose against. The Nationalist country made by
+			# SPA_Civil_War_Outbreak.1 carries cosmetic tag SPN from creation, before any side flag is set,
+			# so it can never start this focus and have it paused half-way.
+			custom_trigger_tooltip = {
+				tooltip = DHGE_v630_spa_not_nationalist_side_tt
+				NOT = { has_country_flag = DHGE_SPA_act2_nat_active }
+				NOT = { has_cosmetic_tag = SPN }
+			}
+		}
 		ai_will_do = {
 			factor = 100
+			modifier = { factor = 0 has_cosmetic_tag = SPN }
 		}
 		completion_reward = {
 			remove_ideas = DHGE_SPA_cortes_deadlock
@@ -1362,10 +1377,25 @@ focus_tree = {
 		y = 8
 		cost = 21
 		prerequisite = { focus = DHGE_SPA_mola_director_conspiracy focus = DHGE_SPA_calvo_sotelo_castillo_spark focus = DHGE_SPA_casares_quiroga_paralysis }
-		available = { OR = { has_global_flag = Spanish_Civil_War date > 1936.7.1 } }
+		available = {
+			OR = { has_global_flag = Spanish_Civil_War date > 1936.7.1 }
+			# The Republican government that stayed loyal in July 1936 cannot stage the rising against itself.
+			# Once SPA_Civil_War_Outbreak.1 has split the country, a holder without cosmetic tag SPN is the Republic.
+			custom_trigger_tooltip = {
+				tooltip = DHGE_v630_spa_not_republican_side_tt
+				NOT = { has_country_flag = DHGE_SPA_act2_rep_active }
+				OR = {
+					has_cosmetic_tag = SPN
+					NOT = { has_global_flag = Spanish_Civil_War }
+				}
+			}
+		}
 		ai_will_do = {
 			factor = 45
-			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_cosmetic_tag = SPN } }
+			# Under AI only the insurgent country stages the rising. A pre-split SPA that started it would be
+			# left as the Republic by the split and paused mid-focus, or finish first and leave the war with no
+			# Republican country. A human SPA keeps the pre-split choice.
+			modifier = { factor = 0 NOT = { has_cosmetic_tag = SPN } }
 		}
 		completion_reward = {
 			remove_ideas = DHGE_SPA_cortes_deadlock
@@ -1403,7 +1433,11 @@ focus_tree = {
 			add_political_power = 50
 			add_war_support = 0.06
 			set_country_flag = DHGE_SPA_act2_nat_active
-			activate_advisor = SPA_Emilio_Mola_Deputy
+			if = {
+				# Mola died on 3 June 1937 (SPN_Civil_War_Politics.1 retires him); do not lean on has_character for a retired general.
+				limit = { has_character = SPA_Emilio_Mola date < 1937.6.3 }
+				if = { limit = { SPA_Emilio_Mola = { NOT = { is_country_leader = yes } } } activate_advisor = SPA_Emilio_Mola_Deputy }
+			}
 			country_event = { id = DHGE_spa_v13.46 days = 1 }
 			add_power_balance_value = { id = DHGE_bop_SPA value = +0.10 }
 		}

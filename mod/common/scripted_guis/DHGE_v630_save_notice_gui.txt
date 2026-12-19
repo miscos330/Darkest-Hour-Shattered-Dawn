@@ -1,0 +1,57 @@
+# Darkest Hour: Shattered Dawn v6.3.0 - Old-save notice
+# Player-only banner shown once on a save that predates the save-generation marker
+# (global.DHGE_save_generation, set in DHGE_v630_save_marker_on_actions.txt on_startup).
+# dirty = global.DHGE_v630_save_notice_dirty: bumped by on_startup (after it sets the marker) and by both buttons.
+# The start-day grace (date past the bookmark's first day) keeps a new game from showing the banner if the GUI is
+# first evaluated before on_startup has run; the on_startup bump then re-checks it with the marker set.
+
+scripted_gui = {
+	DHGE_v630_save_notice_window = {
+		context_type = player_context
+		window_name = "DHGE_v630_save_notice_window"
+		parent_window_token = top_bar
+		dirty = global.DHGE_v630_save_notice_dirty
+
+		visible = {
+			is_ai = no
+			NOT = { has_global_flag = DHGE_v630_save_notice_dismissed }
+			NOT = {
+				check_variable = {
+					var = global.DHGE_save_generation
+					value = 1
+					compare = greater_than_or_equals
+				}
+			}
+			OR = {
+				AND = {
+					has_start_date < 1945.1.1
+					date > 1933.1.2
+				}
+				AND = {
+					has_start_date > 1945.1.1
+					has_start_date < 1949.1.1
+					date > 1946.1.2
+				}
+				AND = {
+					has_start_date > 1949.1.1
+					date > 1950.1.2
+				}
+			}
+		}
+
+		effects = {
+			DHGE_v630_sn_close_btn_click = {
+				set_global_flag = DHGE_v630_save_notice_dismissed
+				add_to_variable = { global.DHGE_v630_save_notice_dirty = 1 }
+			}
+			DHGE_v630_sn_ok_btn_click = {
+				set_global_flag = DHGE_v630_save_notice_dismissed
+				add_to_variable = { global.DHGE_v630_save_notice_dirty = 1 }
+			}
+		}
+
+		ai_enabled = {
+			always = no
+		}
+	}
+}

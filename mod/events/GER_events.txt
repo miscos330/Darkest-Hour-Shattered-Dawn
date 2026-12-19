@@ -13496,8 +13496,20 @@ country_event = {
 		OR = {
 			date > 1943.8.28
 			GER = { surrender_progress > 0.2 }
-			NOT = {
-				DEN = { is_neighbor_of = GER }
+			# is_neighbor_of counts controlled territory, so it is already false while German troops
+			# hold Denmark. The cut-off case needs Germany's enemies in or next to Danish territory.
+			# Home soil only (Sjaelland, Jylland, Fyn, Bornholm, Nordslesvig): when Weseruebung comes
+			# before any war with Britain, .2 leaves the Faroes (337) Danish, and a British landing
+			# there (as in April 1940) must not end the protectorate.
+			DEN = {
+				NOT = { is_neighbor_of = GER }
+				any_owned_state = {
+					OR = { state = 37 state = 99 state = 1082 state = 1083 state = 804 }
+					OR = {
+						controller = { has_war_with = GER }
+						any_neighbor_state = { controller = { has_war_with = GER } }
+					}
+				}
 			}
 		}
 	}
@@ -13588,26 +13600,34 @@ country_event = {
 			hidden_effect = {
 				remove_ideas = DEN_Samarbejdspolitikken
 				add_ideas = cooperation
+				# As a German protectorate Denmark was dragged into Germany's wars; end_puppet does not
+				# take it out of them. Denmark was never at war with the Allies, and add_to_faction fails
+				# while it is at war with any faction member.
+				every_country = {
+					limit = { has_war_with = DEN }
+					white_peace = DEN
+				}
 				if = {
 					limit = {
 						ENG = {
 							has_war_with = GER
+							is_in_faction = yes
 						}
-						DEN = { is_subject = no is_in_faction = no NOT = { has_war_with = ENG } }
-						ENG = { faction_leader = { NOT = { has_war_with = DEN } } }
+						is_subject = no
+						is_in_faction = no
+						NOT = { has_war_with = ENG }
+						NOT = { any_enemy_country = { is_in_faction_with = ENG } }
 					}
 					ENG = {
 						faction_leader = {
-							if = {
-								limit = { NOT = { has_war_with = DEN } }
-								add_to_faction = DEN
-							}
+							add_to_faction = DEN
 						}
 					}
 					add_to_war = {
 						targeted_alliance = ENG
 						enemy = GER
 					}
+					log = "DHGE_DEN_SAFARI_BREAK side=ENG_faction date=[GetDateText]"
 				}
 				else_if = {
 					limit = {
@@ -13615,6 +13635,10 @@ country_event = {
 							is_faction_leader = yes
 							has_war_with = GER
 						}
+						is_subject = no
+						is_in_faction = no
+						NOT = { has_war_with = USA }
+						NOT = { any_enemy_country = { is_in_faction_with = USA } }
 					}
 					USA = {
 						add_to_faction = DEN
@@ -13623,6 +13647,7 @@ country_event = {
 						targeted_alliance = USA
 						enemy = GER
 					}
+					log = "DHGE_DEN_SAFARI_BREAK side=USA_faction date=[GetDateText]"
 				}
 				else = {
 					GER = {
@@ -13631,6 +13656,7 @@ country_event = {
 							type = annex_everything
 						}
 					}
+					log = "DHGE_DEN_SAFARI_BREAK side=none date=[GetDateText]"
 				}
 			}
 		}

@@ -6,7 +6,10 @@ Runs without requiring local Steam Workshop installations:
 3. Verifies mod/descriptor.mod and mod/thumbnail.png (600x600, < 1 MB).
 4. Verifies zero forbidden brand/meta/third-party words across public docs & .github/.
 5. [no-native-binary-guard] Verifies zero .dll/.exe/.ps1/.bat/.cmd/.sh inside mod/ or release_standalone/.
-6. [doc-metric-drift-guard] Verifies README, README_EN, Wiki Home & Steam Workshop BBCode stay synced to v6.2.1 & 436 TAGs.
+6. [doc-metric-drift-guard] Verifies README, README_EN, Wiki Home & Steam Workshop BBCode stay synced to the current
+   release (tools/dhge_version.py) and the public country count (real static TAGs in tools/puppet_registry.json).
+7. [fill-placeholder] Verifies no public doc (the set in 4. plus docs/HISTORICAL_PHOTO_CREDITS.txt) still carries
+   the "FILL in ..." credits note that tools/bump_version.py writes when --credits-note is not given.
 """
 
 from __future__ import annotations
@@ -23,6 +26,8 @@ MOD = ROOT / "mod"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from bump_version import CREDITS_REL, default_credits_note
+from dhge_version import VERSION, version_tag
 from pdx_parser import check_brace_balance
 
 LINE_KEY_RE = re.compile(r'^\s*([A-Za-z0-9_.\-]+)\s*:\d*\s*"((?:[^"\\]|\\.)*)"')
@@ -37,6 +42,17 @@ FORBIDDEN_PUBLIC_RE = re.compile(
 LOC_AT_RE = re.compile(r"@(?![A-Z0-9]{3}\b)")
 BARE_POUND_RE = re.compile(r"£[0-9]")
 FORBIDDEN_NATIVE_EXTS = frozenset({".dll", ".exe", ".ps1", ".bat", ".cmd", ".sh"})
+PUPPET_REGISTRY = SCRIPT_DIR / "puppet_registry.json"
+_PROBE_VERSION = "0.0.0"
+
+
+def _fill_placeholder_re() -> re.Pattern[str]:
+    """The exact sentence bump_version.default_credits_note() writes, with any MAJOR.MINOR.PATCH in place."""
+    head, tail = default_credits_note(_PROBE_VERSION).split(_PROBE_VERSION, 1)
+    return re.compile(re.escape(head) + r"\d+\.\d+\.\d+" + re.escape(tail))
+
+
+FILL_PLACEHOLDER_RE = _fill_placeholder_re()
 
 
 def _load_promoted_base_files() -> set[str]:
@@ -135,7 +151,7 @@ def check_descriptor_and_thumb(errors: list[str]) -> None:
             pass
 
 
-def check_public_docs(errors: list[str]) -> int:
+def public_doc_files() -> list[Path]:
     docs: list[Path] = [
         ROOT / "README.md",
         ROOT / "README_EN.md",
@@ -145,8 +161,12 @@ def check_public_docs(errors: list[str]) -> int:
         p = ROOT / sub
         if p.is_dir():
             docs.extend(sorted(f for f in p.rglob("*") if f.is_file()))
+    return docs
+
+
+def check_public_docs(errors: list[str]) -> int:
     checked = 0
-    for fp in docs:
+    for fp in public_doc_files():
         if not fp.is_file():
             continue
         checked += 1
@@ -154,6 +174,23 @@ def check_public_docs(errors: list[str]) -> int:
         txt = fp.read_text(encoding="utf-8", errors="ignore")
         for m in FORBIDDEN_PUBLIC_RE.finditer(txt):
             errors.append(f"[public-doc] {rel}: forbidden word '{m.group(0)}'")
+    return checked
+
+
+def check_fill_placeholders(errors: list[str], files: list[Path] | None = None) -> int:
+    """[fill-placeholder] A bump_version credits note left as "FILL in ..." must never ship."""
+    if files is None:
+        files = public_doc_files() + [ROOT / CREDITS_REL]
+    checked = 0
+    for fp in files:
+        if not fp.is_file():
+            continue
+        checked += 1
+        txt = fp.read_text(encoding="utf-8", errors="ignore")
+        for lno, line in enumerate(txt.splitlines(), 1):
+            if FILL_PLACEHOLDER_RE.search(line):
+                rel = fp.relative_to(ROOT).as_posix() if fp.is_relative_to(ROOT) else str(fp)
+                errors.append(f"[fill-placeholder] {rel}:{lno}: bump_version placeholder not filled in: {line.strip()[:120]}")
     return checked
 
 
@@ -172,8 +209,31 @@ def check_no_native_binaries(errors: list[str]) -> int:
     return checked
 
 
+def public_country_count(errors: list[str], registry: Path = PUPPET_REGISTRY) -> int | None:
+    """Country count quoted by the public docs ("436 countries").
+
+    It is the number of real static TAGs that tools/generate_global_puppets.py writes into
+    puppet_registry.json: every TAG in common/country_tags minus the D01-D50 dynamic slots and
+    the event-only China guerrilla HQs (EVENT_ONLY_TAGS = DJZ/LPA/LSW). tag_registry.json counts
+    those three as active statics, which is why its active_static_total is 3 higher.
+    """
+    if not registry.is_file():
+        errors.append(f"[doc-metric-drift-guard] missing {registry.name}; cannot derive the public country count")
+        return None
+    reg = json.loads(registry.read_text(encoding="utf-8"))
+    n = len(reg.get("tags", {}))
+    stated = reg.get("stats", {}).get("real_static_tags")
+    if stated != n:
+        errors.append(f"[doc-metric-drift-guard] {registry.name}: stats.real_static_tags={stated} but tags has {n} entries")
+    return n
+
+
 def check_doc_metric_drift(errors: list[str]) -> None:
-    """[doc-metric-drift-guard] Verify flagship docs reference current version v6.2.1 and 436 TAGs."""
+    """[doc-metric-drift-guard] Verify flagship docs reference the current version and the public country count."""
+    marker = version_tag(VERSION)
+    marker_re = re.compile(r"(?<![\w.])" + re.escape(marker) + r"(?![\w])(?!\.\d)")
+    n_countries = public_country_count(errors)
+    count_re = re.compile(rf"(?<![\d.,]){n_countries}(?![\d])") if n_countries is not None else None
     for rel in (
         "README.md",
         "README_EN.md",
@@ -186,10 +246,10 @@ def check_doc_metric_drift(errors: list[str]) -> None:
             errors.append(f"[doc-metric-drift-guard] missing {rel}")
             continue
         txt = fp.read_text(encoding="utf-8", errors="ignore")
-        if "v6.2.1" not in txt:
-            errors.append(f"[doc-metric-drift-guard] {rel}: missing current version marker 'v6.2.1'")
-        if "436" not in txt:
-            errors.append(f"[doc-metric-drift-guard] {rel}: missing current static TAG count '436'")
+        if not marker_re.search(txt):
+            errors.append(f"[doc-metric-drift-guard] {rel}: missing current version marker '{marker}'")
+        if count_re is not None and not count_re.search(txt):
+            errors.append(f"[doc-metric-drift-guard] {rel}: missing current country count '{n_countries}'")
 
 
 def main() -> int:
@@ -198,11 +258,12 @@ def main() -> int:
     en_n, cn_n = check_localisation(errors)
     check_descriptor_and_thumb(errors)
     docs_n = check_public_docs(errors)
+    fill_n = check_fill_placeholders(errors)
     bin_n = check_no_native_binaries(errors)
     check_doc_metric_drift(errors)
     print(
         f"[CI-LINT] braces={braces}, loc_en={en_n}, loc_cn={cn_n}, "
-        f"public_docs={docs_n}, payload_files_checked={bin_n}, errors={len(errors)}"
+        f"public_docs={docs_n}, fill_checked={fill_n}, payload_files_checked={bin_n}, errors={len(errors)}"
     )
     for e in errors[:40]:
         print("  ERROR:", e)

@@ -18,14 +18,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Pillow for thumbnail check
-        run: python -m pip install --upgrade pip pillow
+      - name: Install Pillow (thumbnail check) and numpy (font-luma-parity gate)
+        run: python -m pip install --upgrade pip pillow numpy
 
       - name: Verify inline HOI4 texticons (zero bare currency £)
         run: python -X utf8 tools/inject_inline_icons.py --verify
 
       - name: Run tool unit tests
         run: python -X utf8 -m unittest tools.test_tools
+
+      - name: Run v6.3.0 lane tests
+        run: python -X utf8 -m unittest discover -s tools -p "test_v630_*.py"
+
+      - name: Run v6.8.0 hub review tests (RV1)
+        run: python -X utf8 -m unittest discover -s tools -p "test_v680_RV1.py"
 
       - name: Run public repo, binary & mod overlay lint
         run: python -X utf8 tools/ci_public_lint.py

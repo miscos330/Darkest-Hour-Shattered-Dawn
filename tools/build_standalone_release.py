@@ -23,6 +23,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -32,6 +33,8 @@ _TOOLS_DIR = Path(__file__).resolve().parent
 if str(_TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_DIR))
 from _paths import DEFAULT_DH_CN_DIR, DEFAULT_DH_DIR  # noqa: E402
+import ci_public_lint  # noqa: E402
+from dhge_version import VERSION, version_site_mismatches  # noqa: E402
 
 ROOT = _TOOLS_DIR.parent
 DH_BASE = DEFAULT_DH_DIR
@@ -45,14 +48,133 @@ OUT_MOD = OUT_ROOT / "ShatteredDawn"
 OUT_DOTMOD = OUT_ROOT / "dhge_standalone.mod"
 BUILD_MANIFEST = OUT_ROOT / ".dhge_build_manifest.json"
 
-VERSION = "6.2.1"
 MOD_NAME = "Darkest Hour: Shattered Dawn"
+# HOI4 keys mods by name=, so a local stub named like the Workshop item makes the launcher drop one of them
+# and the game can start without the mod. The package's own descriptor.mod keeps MOD_NAME.
+LOCAL_STUB_NAME = f"{MOD_NAME} (local build)"
 SUPPORTED_VERSION = "1.20.*"
 
 SKIP_REL = {"descriptor.mod"}
 STRAY_ROOT_AUDIT_FILES = frozenset({"loc_breaks.tsv", "loc_missing.tsv"})
 EXTRA_REPLACE_PATHS = ["common/scripted_guis", "common/units/names_railway_guns"]
 COLD_BACKUP_BASE = ROOT / "_cold_backup" / "ShatteredDawn_v202_raw"
+GIT_SCOPE = ("mod", "tools")
+
+
+def git_state(root: Path = ROOT, scope: tuple[str, ...] = GIT_SCOPE) -> dict:
+    """HEAD commit plus the uncommitted entries under ``scope`` (``git status --porcelain -- mod tools``).
+
+    Never raises: without git or outside a repository ``commit``/``dirty`` stay None and
+    ``error`` says why, so a dev build still runs and its receipt shows the state as unknown.
+    """
+    state: dict = {"commit": None, "dirty": None, "dirty_entries": [], "scope": list(scope), "error": None}
+
+    def _git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+        )
+
+    try:
+        head = _git("rev-parse", "--verify", "HEAD")
+        if head.returncode != 0:
+            state["error"] = head.stderr.strip()[:300] or f"git rev-parse exited {head.returncode}"
+            return state
+        status = _git("status", "--porcelain", "--", *scope)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        state["error"] = f"{type(exc).__name__}: {exc}"
+        return state
+    state["commit"] = head.stdout.strip()
+    if status.returncode != 0:
+        state["error"] = status.stderr.strip()[:300] or f"git status exited {status.returncode}"
+        return state
+    entries = [ln for ln in status.stdout.splitlines() if ln.strip()]
+    state["dirty"] = bool(entries)
+    state["dirty_entries"] = entries
+    return state
+
+
+def release_preflight(root: Path = ROOT) -> tuple[bool, str, dict]:
+    """--release gate: only a readable, clean mod/ + tools/ tree may be packaged."""
+    st = git_state(root)
+    if st["commit"] is None or st["dirty"] is None:
+        return False, f"cannot read git state ({st['error']}); a release build needs a committed, clean tree", st
+    if st["dirty"]:
+        shown = "\n  ".join(st["dirty_entries"][:40])
+        more = len(st["dirty_entries"]) - 40
+        tail = f"\n  ... and {more} more" if more > 0 else ""
+        return False, f"{len(st['dirty_entries'])} uncommitted entries under mod/ tools/:\n  {shown}{tail}", st
+    return True, f"clean mod/ tools/ at {st['commit']}", st
+
+
+def release_version_problems(version: str, root: Path = ROOT) -> list[str]:
+    """--release gate: the package must carry the central version, and every version site must agree with it."""
+    problems: list[str] = []
+    if version != VERSION:
+        problems.append(f"--version {version!r} is not the central version {VERSION!r} (tools/dhge_version.py)")
+    problems.extend(version_site_mismatches(root, VERSION))
+    problems.extend(fill_placeholder_problems(root))
+    return problems
+
+
+def fill_placeholder_problems(root: Path = ROOT) -> list[str]:
+    """--release gate: a bump_version "FILL in ..." credits note left in a public text must not ship."""
+    files = None
+    if root.resolve() != ci_public_lint.ROOT.resolve():
+        # Same set ci_public_lint.public_doc_files() + CREDITS_REL scans, rooted at the repo under test.
+        files = [root / rel for rel in ("README.md", "README_EN.md", "CHANGELOG.md", ci_public_lint.CREDITS_REL)]
+        for sub in ("docs/wiki", "docs/workshop", "docs/release", ".github"):
+            if (root / sub).is_dir():
+                files.extend(sorted(f for f in (root / sub).rglob("*") if f.is_file()))
+    errors: list[str] = []
+    ci_public_lint.check_fill_placeholders(errors, files)
+    return errors
+
+
+def descriptor_name(text: str) -> str | None:
+    m = re.search(r'^\s*name\s*=\s*"([^"]*)"', text, re.M)
+    return m.group(1) if m else None
+
+
+def manifest_dirty_warning(manifest_fp: Path) -> str | None:
+    """Warning line for --verify-only when the package on disk was built from uncommitted mod/ or tools/ files."""
+    if not manifest_fp.is_file():
+        return None
+    try:
+        man = json.loads(manifest_fp.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return f"[STANDALONE VERIFY] WARN: cannot read {manifest_fp.name} ({exc}); git state of this package unknown"
+    if not isinstance(man, dict) or man.get("git_dirty") is not True:
+        return None
+    return (
+        f"[STANDALONE VERIFY] WARN: this package was built from a dirty tree "
+        f"(git_dirty=true, {man.get('git_dirty_count')} uncommitted entries under mod/ tools/ at "
+        f"{man.get('git_commit')}); it is a dev build, not a release build"
+    )
+
+
+def git_manifest_fields(st: dict) -> dict:
+    return {
+        "git_commit": st.get("commit"),
+        "git_dirty": st.get("dirty"),
+        "git_dirty_count": len(st.get("dirty_entries") or []),
+        "git_dirty_scope": st.get("scope"),
+        "git_error": st.get("error"),
+    }
+
+
+def git_receipt_line(st: dict) -> str:
+    if st.get("commit") is None:
+        return f"- **源码提交**：无法读取（{st.get('error')}）"
+    if st.get("dirty") is None:
+        return f"- **源码提交**：`{st['commit']}`（`mod/`、`tools/` 改动状态无法读取：{st.get('error')}）"
+    if st["dirty"]:
+        return f"- **源码提交**：`{st['commit']}`（`mod/`、`tools/` 有 `{len(st['dirty_entries'])}` 处未提交改动，开发构建）"
+    return f"- **源码提交**：`{st['commit']}`（`mod/`、`tools/` 无未提交改动）"
 
 
 def receipt_path_for(version: str, root: Path = ROOT) -> Path:
@@ -205,10 +327,11 @@ def render_standalone_descriptor(
     replace_paths: list[str],
     version: str = VERSION,
     local_path: str | None = None,
+    name: str = MOD_NAME,
 ) -> str:
     lines = [
         f'version="{version}"',
-        f'name="{MOD_NAME}"',
+        f'name="{name}"',
         "tags={",
         '\t"Alternative History"',
         '\t"Events"',
@@ -293,9 +416,16 @@ def build_standalone(
     dh_cn: Path = DH_CN,
     receipt_path: Path | None = None,
     source_base: Path | None = None,
+    git_info: dict | None = None,
 ) -> int:
     t0 = time.time()
     assert mod_dir.is_dir(), f"Missing mod directory: {mod_dir}"
+    if git_info is None:
+        git_info = git_state(mod_dir.resolve().parent)
+    print(
+        f"[STANDALONE GIT] commit={git_info['commit'] or 'unknown'}, "
+        f"dirty={git_info['dirty']} ({len(git_info['dirty_entries'])} entries under mod/ tools/)"
+    )
 
     if source_base is not None:
         assert source_base.is_dir(), f"Missing --source-base directory: {source_base}"
@@ -386,7 +516,16 @@ def build_standalone(
                     skipped += 1
 
         manifest_fp.write_text(
-            json.dumps({"schema_version": 1, "version": version, "overlay_files": sorted(mod_manifest.keys())}, indent=2) + "\n",
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "version": version,
+                    **git_manifest_fields(git_info),
+                    "overlay_files": sorted(mod_manifest.keys()),
+                },
+                indent=2,
+            )
+            + "\n",
             encoding="utf-8",
             newline="\n",
         )
@@ -463,6 +602,7 @@ def build_standalone(
         replace_paths,
         version=version,
         local_path=out_mod.as_posix(),
+        name=LOCAL_STUB_NAME,
     )
     out_dotmod.write_text(dotmod_text, encoding="utf-8", newline="\n")
 
@@ -485,6 +625,7 @@ def build_standalone(
         dh_base=dh_base,
         receipt_path=receipt_path,
         preserve_base=preserve_base,
+        git_info=git_info,
     )
 
 
@@ -522,6 +663,7 @@ def verify_standalone(
     receipt_path: Path | None = None,
     preserve_base: bool = False,
     write_receipt: bool = True,
+    git_info: dict | None = None,
 ) -> int:
     errors: list[str] = []
     desc_fp = out_mod / "descriptor.mod"
@@ -558,6 +700,15 @@ def verify_standalone(
 
     if not out_dotmod.is_file():
         errors.append(f"Missing standalone launcher stub: {out_dotmod}")
+    else:
+        stub_name = descriptor_name(out_dotmod.read_text(encoding="utf-8-sig"))
+        if stub_name is None:
+            errors.append(f"Standalone launcher stub has no name=: {out_dotmod}")
+        elif stub_name.strip().casefold() == MOD_NAME.casefold():
+            errors.append(
+                f'Standalone launcher stub {out_dotmod.name} is named "{stub_name}", the same as the Workshop item; '
+                f'HOI4 keys mods by name and would drop one of them (expected name="{LOCAL_STUB_NAME}")'
+            )
 
     # Verify EVERY file from mod/ matches SHA-256 byte-for-byte in out_mod (parallel ThreadPoolExecutor)
     mod_items = [
@@ -641,13 +792,16 @@ def verify_standalone(
     lc = layer_counts or {"DH_BASE": 0, "DH_CN": 0, "MOD": mod_checked}
     mode_desc = "保留既有底层增量同步（`--preserve-base`）" if preserve_base else "三层完整合并"
     target_receipt = receipt_path or receipt_path_for(version)
+    if git_info is None:
+        git_info = git_state(mod_dir.resolve().parent)
 
     receipt = f"""# Darkest Hour: Shattered Dawn v{version} 独立单订阅打包回执
 
 - **打包时间**：{time.strftime("%Y-%m-%d %H:%M:%S")}
 - **打包模式**：{mode_desc}
+{git_receipt_line(git_info)}
 - **输出目录**：`{out_mod}`
-- **本地单模组启动描述文件**：`{out_dotmod}`
+- **本地单模组启动描述文件**：`{out_dotmod}`（启动器显示名 `{LOCAL_STUB_NAME}`，与创意工坊版 `{MOD_NAME}` 区分）
 - **版本与适配**：`version="{version}"` / `supported_version="{SUPPORTED_VERSION}"`
 - **依赖项 (`dependencies`)**：**无（0 依赖，玩家仅需订阅这一个模组即可独立运行）**
 - **继承的 `replace_path` 数量**：`{len(replace_paths)}` 项（与原版完全隔离）
@@ -674,7 +828,7 @@ def verify_standalone(
     return 0
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Build and verify standalone single-subscription Shattered Dawn package.")
     ap.add_argument("--verify-only", action="store_true", help="Verify existing standalone release without recopying")
     ap.add_argument("--preserve-base", action="store_true", help="Preserve existing non-DHGE base files in release_standalone/ShatteredDawn and sync mod/ overlay")
@@ -682,15 +836,41 @@ def main() -> int:
     ap.add_argument("--source-base", type=Path, default=None, help="Read-only base snapshot to seed --out-mod if empty")
     ap.add_argument("--out-mod", type=Path, default=OUT_MOD, help=f"Target standalone mod folder (default: {OUT_MOD})")
     ap.add_argument("--out-dotmod", type=Path, default=OUT_DOTMOD, help=f"Target .mod launcher stub (default: {OUT_DOTMOD})")
-    args = ap.parse_args()
+    ap.add_argument(
+        "--release",
+        action="store_true",
+        help="Release build: refuse to build unless --version is the central version, every version site agrees "
+        "with it, and 'git status --porcelain -- mod tools' is empty",
+    )
+    args = ap.parse_args(argv)
+    if args.release and args.verify_only:
+        ap.error("--release gates a build; it cannot be combined with --verify-only")
+    git_info = None
+    if args.release:
+        problems = release_version_problems(args.version, ROOT)
+        if problems:
+            shown = "\n  ".join(problems)
+            print(f"[STANDALONE RELEASE] REFUSED: version check failed:\n  {shown}", file=sys.stderr)
+            return 2
+        ok, msg, git_info = release_preflight(ROOT)
+        if not ok:
+            print(f"[STANDALONE RELEASE] REFUSED: {msg}", file=sys.stderr)
+            return 2
+        print(f"[STANDALONE RELEASE] {msg}")
     if args.verify_only:
-        return verify_standalone(version=args.version, out_mod=args.out_mod, out_dotmod=args.out_dotmod, write_receipt=False)
+        rc = verify_standalone(version=args.version, out_mod=args.out_mod, out_dotmod=args.out_dotmod, write_receipt=False)
+        # Printed after the verdict so it is the last line a reader sees.
+        warning = manifest_dirty_warning(args.out_mod.parent / BUILD_MANIFEST.name)
+        if warning:
+            print(warning)
+        return rc
     return build_standalone(
         preserve_base=args.preserve_base,
         version=args.version,
         out_mod=args.out_mod,
         out_dotmod=args.out_dotmod,
         source_base=args.source_base,
+        git_info=git_info,
     )
 
 

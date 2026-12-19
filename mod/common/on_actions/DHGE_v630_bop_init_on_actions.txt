@@ -1,0 +1,161 @@
+# Darkest Hour: Shattered Dawn (v6.3.0) — EGY / MEX Balance of Power: startup init + monthly event dispatch
+# ZERO on_daily. Tag-bound on_monthly_EGY / on_monthly_MEX only run for that one country.
+# 1933 start: both BoPs at their initial_value. 1946 start: shifted to the postwar balance.
+# 1950 start: not initialised (has_start_date guard; the DHGE_v630_1950_bookmark_active global flag is
+# also checked, but it is set by another on_startup effect whose order relative to this one is not fixed).
+# Every dispatch below requires has_power_balance, so an uninitialised start fires nothing.
+# The 1936-1942 events also require DHGE_act1_live (no 1946 start, no suppressed Act I events).
+
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_start_date > 1949.12.31 }
+					NOT = { has_global_flag = DHGE_v630_1950_bookmark_active }
+				}
+				if = {
+					limit = { country_exists = EGY }
+					EGY = {
+						if = {
+							limit = { NOT = { has_power_balance = { id = DHGE_bop_EGY } } }
+							set_power_balance = {
+								id = DHGE_bop_EGY
+								left_side = DHGE_bop_EGY_left
+								right_side = DHGE_bop_EGY_right
+								set_default = yes
+							}
+							# 1946: the Palace cabinets of Nokrashy and Sidqi face a nationalist street (-0.30 -> +0.25)
+							if = {
+								limit = { has_start_date > 1945.12.31 }
+								add_power_balance_value = { id = DHGE_bop_EGY value = 0.55 }
+							}
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = MEX }
+					MEX = {
+						if = {
+							limit = { NOT = { has_power_balance = { id = DHGE_bop_MEX } } }
+							set_power_balance = {
+								id = DHGE_bop_MEX
+								left_side = DHGE_bop_MEX_left
+								right_side = DHGE_bop_MEX_right
+								set_default = yes
+							}
+							# 1946: Calles is long gone, Cardenas has retired; Aleman's civilian right holds the centre (+0.30 -> +0.20)
+							if = {
+								limit = { has_start_date > 1945.12.31 }
+								add_power_balance_value = { id = DHGE_bop_MEX value = -0.10 }
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	on_monthly_EGY = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = EGY
+					has_power_balance = { id = DHGE_bop_EGY }
+					has_capitulated = no
+				}
+				# Aftermath of the 1936 treaty: only once the treaty focus (which narrates the signing) is complete
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v630_egy_ev1_sent }
+						DHGE_act1_live = yes
+						has_completed_focus = DHGE_EGY_1936_anglo_egyptian_treaty
+					}
+					set_country_flag = DHGE_v630_egy_ev1_sent
+					country_event = { id = DHGE_v630_egy_mex.1 days = 2 }
+				}
+				# Aftermath of Abdeen: only once the Abdeen focus (which narrates the night of the tanks) is complete,
+				# and not while Egypt is at war with Britain
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v630_egy_ev2_sent }
+						DHGE_act1_live = yes
+						has_completed_focus = DHGE_EGY_1942_abdeen_palace_incident
+						country_exists = ENG
+						NOT = { has_war_with = ENG }
+					}
+					set_country_flag = DHGE_v630_egy_ev2_sent
+					country_event = { id = DHGE_v630_egy_mex.2 days = 2 }
+				}
+				# 1948-49: backlash after the Palestine war (Rhodes armistice talks opened 13 January 1949) - only if Israel exists
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v630_egy_ev3_sent }
+						date > 1949.1.12
+						date < 1950.6.1
+						country_exists = ISR
+					}
+					set_country_flag = DHGE_v630_egy_ev3_sent
+					country_event = { id = DHGE_v630_egy_mex.3 days = 3 }
+				}
+				# 1952: the Free Officers move - only from the Free Officers range, and not if a revolutionary
+				# government already rules. The text names Fuad II (born 16 January 1952) as the new king, and
+				# the monarchy ended on 18 June 1953, so the window is bounded on both sides.
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v630_egy_revolution_done }
+						NOT = { has_country_flag = DHGE_v630_egy_ev4_sent }
+						date > 1952.1.16
+						date < 1953.6.18
+						power_balance_value = { id = DHGE_bop_EGY value > 0.79 }
+						NOT = { has_government = socialist }
+						NOT = { has_government = communist }
+					}
+					set_country_flag = DHGE_v630_egy_ev4_sent
+					country_event = { id = DHGE_v630_egy_mex.4 days = 1 }
+				}
+			}
+		}
+	}
+
+	on_monthly_MEX = {
+		effect = {
+			if = {
+				limit = {
+					original_tag = MEX
+					has_power_balance = { id = DHGE_bop_MEX }
+					has_capitulated = no
+					# both events belong to the Cardenas line; skip them once an alternative regime path has taken over
+					NOT = { has_completed_focus = DHGE_MEX_almazan_prun_victory }
+					NOT = { has_completed_focus = DHGE_MEX_cedillo_synarchist_march }
+					NOT = { has_completed_focus = DHGE_MEX_mugica_red_congress }
+				}
+				# Aftermath of the oil expropriation: only once the expropriation focus (which narrates the decree) is complete
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v630_mex_ev5_sent }
+						DHGE_act1_live = yes
+						has_completed_focus = DHGE_MEX_march_18_oil_expropriation
+					}
+					set_country_flag = DHGE_v630_mex_ev5_sent
+					country_event = { id = DHGE_v630_egy_mex.5 days = 2 }
+				}
+				# 1940: the presidential election (7 July 1940) - only after polling day (the text narrates the vote as past),
+				# only while Cardenas is the ruling president, and not if
+				# the Avila Camacho focus (whose event already narrates his inauguration) came first
+				if = {
+					limit = {
+						NOT = { has_country_flag = DHGE_v630_mex_ev6_sent }
+						DHGE_act1_live = yes
+						date > 1940.7.7
+						date < 1941.1.1
+						has_country_leader = { character = MEX_Lazaro_Cardenas ruling_only = yes }
+						NOT = { has_completed_focus = DHGE_MEX_1940_avila_camacho_pivot }
+					}
+					set_country_flag = DHGE_v630_mex_ev6_sent
+					country_event = { id = DHGE_v630_egy_mex.6 days = 2 }
+				}
+			}
+		}
+	}
+}

@@ -224,8 +224,8 @@ class RV1LiveTree(unittest.TestCase):
         self.assertIn(HUB_ENTRY, topbar_windows_in(mod_sgui_texts()))
 
     def test_hub_entry_clears_the_top_bar_at_four_sizes(self) -> None:
-        if fit._find("interface/topbar.gui") is None:
-            self.skipTest("vanilla interface/topbar.gui not found")
+        # The DH extension panel is the obstacle the hub entry sits next to: without it the scene is incomplete.
+        self.assertIn("dh_topbar_extension_panel_window", fit.top_windows("interface/_Topbar.gui"))
         for W, H in SCREENS:
             rects = mod_topbar_rects(W, H)
             entry = rects.pop(HUB_ENTRY)

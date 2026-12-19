@@ -2017,5 +2017,32 @@ def main() -> int:
     return 0
 
 
+def _cli(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Generate the global puppet/release system from the standalone map and mod/.")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="regenerate in memory and compare with the files on disk; writes nothing, exits 1 on any difference",
+    )
+    args = ap.parse_args(argv)
+    if args.check:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dhge_v630_gencheck import run_check
+
+        return run_check(
+            "generate_global_puppets",
+            main,
+            REPO,
+            required=(
+                (SA / "map" / "definition.csv", "reads the standalone map; build release_standalone/ShatteredDawn first"),
+                (SA / "common" / "country_tags", "reads the standalone country tags"),
+                (SA / "history" / "states", "reads the standalone state histories"),
+            ),
+        )
+    return main()
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_cli())
