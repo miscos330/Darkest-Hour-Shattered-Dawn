@@ -17,6 +17,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from bookmark_industry import strip_1938_block
 from build_standalone_release import build_standalone, collect_live_mod_stats
 from dhge_version import VERSION as DHGE_VERSION
 from check_mod import check_mod
@@ -4331,7 +4332,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 14141)  # +2: v6.7.0 POL/ETH fork focuses
+        self.assertEqual(non_ger_focuses, 14159)  # +2: v6.7.0 POL/ETH fork focuses; +18: interim tree of the 1938 start
 
         # Version parity 2.9.0
         self.assertEqual(bsr.release_version_problems(DHGE_VERSION, repo), [])
@@ -4568,7 +4569,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 14141)  # +2: v6.7.0 POL/ETH fork focuses
+        self.assertEqual(non_ger_total, 14159)  # +2: v6.7.0 POL/ETH fork focuses; +18: interim tree of the 1938 start
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -10383,7 +10384,8 @@ class TestV640PostwarHeadsAndDeputies(unittest.TestCase):
     def _history(cls, tag: str) -> str:
         files = list((cls.MOD / "history/countries").glob(f"{tag} - *.txt"))
         assert len(files) == 1, tag
-        return files[0].read_text(encoding="utf-8-sig")
+        # Guarded by the start date, so the later starts pass over the 1938 block.
+        return strip_1938_block(files[0].read_text(encoding="utf-8-sig"))
 
     @staticmethod
     def _split(text: str) -> tuple[str, list[tuple[tuple[int, int, int], str]]]:
@@ -10862,7 +10864,8 @@ class TestV660Postwar1946NamesAndFocusLayout(unittest.TestCase):
         return text[i:text.index(end, i + len(start))]
 
     def _hist(self, name: str) -> str:
-        return (self.MOD / "history" / "countries" / name).read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+        text = (self.MOD / "history" / "countries" / name).read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
+        return strip_1938_block(text)
 
     def _loc_keys(self, lang: str) -> set[str]:
         import re as _re

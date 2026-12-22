@@ -33,6 +33,7 @@ on_actions = {
 						limit = { NOT = { has_country_flag = DHGE_SOV_route_locked } }
 						if = {
 							limit = {
+								NOT = { DHGE_start_1938 = yes }
 								OR = {
 									has_game_rule = { rule = DHGE_SOV_PATH option = TSAR_KIRILL }
 									has_game_rule = { rule = DHGE_SOV_PATH option = KERENSKY_REPUBLIC }
@@ -239,6 +240,42 @@ on_actions = {
 				random_country = {
 					limit = { exists = yes }
 					DHGE_v610_ensure_1933_minor_trees_effect = yes
+				}
+			}
+			# After every tree above: loading one with keep_completed = no wipes the focuses done before 1938.
+			if = {
+				limit = {
+					has_start_date > 1938.9.1
+					has_start_date < 1939.1.1
+				}
+				# Countries whose own tree would replay 1933-37 get an undated one until their 1938 tree exists.
+				every_country = {
+					limit = {
+						NOT = {
+							OR = {
+								original_tag = GER original_tag = CZE original_tag = POL original_tag = ENG
+								original_tag = FRA original_tag = ITA original_tag = SOV original_tag = USA
+							}
+						}
+					}
+					load_focus_tree = { tree = DHGE_s38_interim_tree keep_completed = no }
+					mark_focus_tree_layout_dirty = yes
+				}
+				# The currency reform of 1935; only the first focus of the old tree sets it.
+				CHI = { set_country_flag = DHGE_CHI_fabi_reformed }
+				GER = { DHGE_s38_startup_focuses_effect = yes }
+				# DHGE_v3_med_on_actions.txt has just set the 1933 values: here those plus the rewards of the focuses marked above.
+				POL = {
+					set_variable = { DHGE_dyn_POL_deter_def = 0.05 }
+					set_variable = { DHGE_dyn_POL_deter_ws = 0.03 }
+					set_variable = { DHGE_dyn_POL_deter_plan = 0.03 }
+					set_variable = { DHGE_dyn_POL_cop_build = 0.05 }
+					set_variable = { DHGE_dyn_POL_cop_ic = 0.05 }
+					set_variable = { DHGE_dyn_POL_cop_eff = 0.02 }
+					set_variable = { DHGE_dyn_POL_cop_res = 0.04 }
+					set_variable = { DHGE_dyn_POL_cop_sci = 0.03 }
+					set_variable = { DHGE_dyn_POL_cop_cg = 0.01 }
+					force_update_dynamic_modifier = yes
 				}
 			}
 			every_country = {

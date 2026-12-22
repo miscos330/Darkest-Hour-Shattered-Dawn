@@ -6,6 +6,7 @@ import copy
 import io
 import operator
 import sys
+import tempfile
 import unittest
 from functools import cache
 from pathlib import Path
@@ -130,6 +131,19 @@ class TestGenerator(unittest.TestCase):
                 found = self.problems(asking)
                 self.assertEqual(len(found), 1, found)
                 self.assertIn(text, found[0])
+
+    def test_missions_without_the_guard_are_reported(self):
+        rel, guard = "common/decisions/x.txt", "NOT = { DHGE_start_1938 = yes }"
+        entry = flags()["IRQ", self.FLAG]._replace(blocks=[(rel, "old_mission"), (rel, "old_decision")])
+        for activation, wanted in ((guard, 0), (f"{guard} has_war = no", 0), ("has_war = no", 1), ("", 1), ("DHGE_start_1938 = yes", 1),
+                                   ("NOT = { DHGE_start_1938 = yes has_war = no }", 1), (f"OR = {{ {guard} has_war = no }}", 1)):
+            with self.subTest(activation), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / rel
+                path.parent.mkdir(parents=True)
+                path.write_text(f"cat = {{ old_mission = {{ activation = {{ {activation} }} }} old_decision = {{ visible = {{ }} }} "
+                                "new_mission = { activation = { has_war = no } } }", encoding="utf-8")
+                self.assertEqual(len(gen.open_missions([entry], Path(tmp))), wanted)
+        self.assertEqual(gen.open_missions(list(flags().values())), [])
 
     def test_malformed_data_is_refused(self):
         good = next(f for f in data()["flags"] if f["flag"] == self.FLAG)

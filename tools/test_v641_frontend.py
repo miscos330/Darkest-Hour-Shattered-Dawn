@@ -4,15 +4,21 @@ import re
 import unittest
 
 from PIL import Image
-from tools.test_v660_gui_fit import MOD, box, elem, fit_report, load_loc, skip_unless_assets
+from tools.test_v660_gui_fit import BASE, MOD, box, elem, fit_report, load_loc, skip_unless_assets
 
 GUI = "interface/frontendgamesetupview.gui"
+
+
+def effective_files(folder):
+    files = {p.name.lower(): p for root in (BASE, MOD) for p in (root / folder).glob("*.txt")}
+    return files.values()
 
 
 class BookmarkRows(unittest.TestCase):
     def test_two_bound_rows_per_scenario(self):
         for file, expected in {
             "1933": "GER SOV CHI JAP USA ENG FRA ITA --- PRC SPA POL MAN CAN RAJ TUR BRA",
+            "DHGE_1938": "GER CZE POL ENG FRA SOV ITA HUN --- USA JAP CHI ROM YUG LIT DNZ",
             "DHGE_1946": "USA SOV ENG FRA CHI PRC JAP UOZ --- EGR POL ITA RAJ KOR DPR VIN EGY",
             "DHGE_1950": "GER JAP USA OBG ITA SOV WJW GND --- OMK ENG CHI RBR RMO RZA SAF TMK",
         }.items():
@@ -20,7 +26,31 @@ class BookmarkRows(unittest.TestCase):
             self.assertNotRegex(text, r"\bminor\s*=\s*yes")
             self.assertIn("sort_unplayed_first = no", text)
             self.assertEqual(re.findall(r'(?m)^\s*"?([A-Z]{3}|---)"?\s*=\s*\{', text), expected.split())
-            self.assertEqual(len(re.findall(r"(?m)^\s*history\s*=", text)), 17)
+            self.assertEqual(len(re.findall(r"(?m)^\s*history\s*=", text)), len(expected.split()))
+
+    def test_scenarios_are_listed_by_date_in_any_order_the_game_may_use(self):
+        files = sorted((MOD / "common/bookmarks").glob("*.txt"), key=lambda p: p.name.lower())
+        dates = [tuple(map(int, re.search(r"(?m)^\s*date\s*=\s*([\d.]+)", p.read_text(encoding="utf-8-sig"))[1].split(".")))
+                 for p in files]
+        self.assertEqual(dates, sorted(dates))
+        self.assertIn((1938, 9, 28, 8), dates)
+
+    @skip_unless_assets(standalone=True)
+    def test_1938_ideas_focuses_and_texts_exist(self):
+        text = (MOD / "common/bookmarks/DHGE_1938.txt").read_text(encoding="utf-8-sig")
+        for kind, folder, pattern in (("ideas", "ideas", r"(?m)^\s*(\w+)\s*=\s*\{"),
+                                      ("focuses", "national_focus", r"(?m)^\s*id\s*=\s*(\w+)")):
+            known = set()
+            for path in effective_files(f"common/{folder}"):
+                known.update(re.findall(pattern, path.read_text(encoding="utf-8-sig")))
+            shown = " ".join(re.findall(rf"\b{kind}\s*=\s*\{{([^}}]*)\}}", text)).split()
+            self.assertTrue(shown)
+            self.assertEqual([x for x in shown if x not in known], [])
+        for lang in ("simp_chinese", "english"):
+            loc = load_loc(lang)
+            for key in re.findall(r"history = (\w+)", text):
+                self.assertTrue(loc[key].strip(), key)
+                self.assertEqual(fit_report(GUI, "history", text=key), [], key)
 
     def test_cells_fit_grid_and_do_not_cover_dossier(self):
         x, y, width, height, _ = box(GUI, "countries")

@@ -1082,7 +1082,7 @@ def wrong_start_triggers(package: Package) -> list[str]:
 
 
 def calls_without_country(package: Package) -> list[str]:
-    """Start triggers in the outermost on_startup scope: the game reports Invalid Scope and spoils the limits after them."""
+    """Start triggers and scripted effects in the outermost on_startup scope: the game reports Invalid Scope and skips them."""
     guards, bad = package.start_triggers, []
 
     def walk(nodes, where, seen):
@@ -1090,6 +1090,7 @@ def calls_without_country(package: Package) -> list[str]:
             if n.key in guards or START_TRIGGER.fullmatch(n.key or ""):
                 bad.append(f"{where}: {n.key} is called before a country is set")
             if n.key in package.defs.effects and n.key not in seen:
+                bad.append(f"{where}: {n.key} is called before a country is set")
                 for body in package.defs.effects[n.key]:
                     walk(body, f"{where} > {n.key}", seen | {n.key})
             if not is_block(n):
@@ -1109,20 +1110,34 @@ def calls_without_country(package: Package) -> list[str]:
 
 
 def open_history_blocks(package: Package) -> list[str]:
-    """A 1938 history block also runs in the 1946 and 1950 starts, so all of it must be guarded."""
+    """A 1938 history block also runs in the 1946 and 1950 starts, so all of it must be guarded.
+
+    The one exception is a state owner, which no guard can hold: the next dated block must give the state back.
+    """
     bad = []
+
+    def owners(nodes):
+        return [n.value for n in nodes if key_of(n) == "owner"]
+
+    def given_back(nodes):
+        """The owner lines of 1938, when 1939.1.1 holds nothing but the owner the state had before."""
+        after = [n.value for n in nodes if is_block(n) and as_date(n.key) == WINDOW_1938[1]]
+        first = owners(nodes)
+        return len(first) == 1 and len(after) == 1 and len(after[0]) == 1 and owners(after[0]) == first
 
     def dated(nodes):
         for n in nodes:
             if is_block(n):
                 if WINDOW_1938[0] <= (as_date(n.key) or (0,)) < WINDOW_1938[1]:
-                    yield n
+                    yield n, given_back(nodes)
                 yield from dated(n.value)
 
     for rel in package.holding(b"1938.", "history"):
-        for n in dated(package.nodes(rel)):
+        for n, returned in dated(package.nodes(rel)):
             for start in ("1946", "1950"):
                 left = Fold(STARTS[start], package.defs).effects(n.value)
+                if returned:
+                    left = [x for x in left if x[0] != "owner"]
                 if left or not n.value:
                     bad.append(f"{rel}: {n.key} also runs in {start}: {'; '.join(x.strip() for x in render(left)[:3])}")
     return bad

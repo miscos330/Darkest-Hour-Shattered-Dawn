@@ -1,0 +1,59 @@
+# The German debt number of the 1938 start (design book 4.5). Scope of every effect here: GER.
+# Until chapter two is written only this file and one monthly pulse (DHGE_v3_core_on_actions.txt) may change the number.
+
+# Called from DHGE_v20_on_actions.txt in place of the 1933 value. The flags close the old debt system for every
+# 1938 game; DHGE_s38_debt_return_effect opens part of it again.
+DHGE_s38_debt_init_effect = {
+	set_variable = { DHGE_ger_mefo_debt = 72 }
+	set_variable = { DHGE_mefo_debt = 0 }
+	set_country_flag = DHGE_v470_mefo_resolved
+	set_country_flag = DHGE_v3_c_ger_1_done
+	set_country_flag = DHGE_ger_fc_crunch_fired
+	set_country_flag = DHGE_v320_depression_rx_picked
+	log = "DHGE_S38_DEBT init debt=[?DHGE_ger_mefo_debt]"
+}
+
+# The one way for 1938 content to change the number. Set both temp variables right before the call:
+#	set_temp_variable = { DHGE_s38_debt_change = -8 }
+#	set_temp_variable = { DHGE_s38_debt_reason = 2 }
+#	DHGE_s38_debt_effect = yes
+# Reasons, with the change the design book gives:
+#	1 focus 25 (-6)	2 event 54 (-8)	3 event 49a (-5)	4 focus 18b (-4)	5 focus 28 (-4)	6 Condor Legion home (-1)
+#	7 event 73a (-3)	8 event 73b (-5)	9 one more tight month (-3)	10 focus 6a, monthly (+1)	11 event 23b (+1)
+#	12 event 34b (+2)	13 a shop given back (+1)	14 orders for a command's obedience (+2)	15 focus 15 (+2)
+#	16 event 85a (+1)	17 event 49c (+6)	18 event 97b (+2)	19 event 99a (+3)	20 event 88b (+1)
+#	21 war with Czechoslovakia, monthly (+2)
+DHGE_s38_debt_effect = {
+	if = {
+		limit = { original_tag = GER DHGE_start_1938 = yes }
+		add_to_variable = { DHGE_ger_mefo_debt = DHGE_s38_debt_change }
+		clamp_variable = { var = DHGE_ger_mefo_debt min = 0 max = 100 }
+		log = "DHGE_S38_DEBT reason=[?DHGE_s38_debt_reason] change=[?DHGE_s38_debt_change] debt=[?DHGE_ger_mefo_debt] date=[GetDateText]"
+	}
+	else = {
+		log = "DHGE_S38_DEBT refused reason=[?DHGE_s38_debt_reason] tag=[This.GetTag]"
+	}
+	# A later call that forgets to set them must not repeat this one.
+	set_temp_variable = { DHGE_s38_debt_change = 0 }
+	set_temp_variable = { DHGE_s38_debt_reason = 0 }
+}
+
+# Back in the old tree (the call came, or the coup failed). The maturity mission and the crunch event run again;
+# DHGE_v3_c_ger_1_done stays, or the fiscal ceiling mission would punish the same debt a second time.
+DHGE_s38_debt_return_effect = {
+	if = {
+		limit = { original_tag = GER DHGE_start_1938 = yes }
+		clr_country_flag = DHGE_v470_mefo_resolved
+		clr_country_flag = DHGE_ger_fc_crunch_fired
+		if = {
+			limit = { NOT = { has_power_balance = { id = DHGE_bop_GER } } }
+			set_power_balance = {
+				id = DHGE_bop_GER
+				left_side = DHGE_bop_GER_left
+				right_side = DHGE_bop_GER_right
+				set_default = yes
+			}
+		}
+		log = "DHGE_S38_DEBT returned debt=[?DHGE_ger_mefo_debt] date=[GetDateText]"
+	}
+}

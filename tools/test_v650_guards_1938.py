@@ -34,10 +34,13 @@ OA = "common/on_actions/"
 DEC = "common/decisions/"
 FOC = "common/national_focus/"
 N38 = "NOT = { DHGE_start_1938 = yes }"
-NPL = "NOT = { DHGE_s38_plot_line = yes }"
+NHL = "NOT = { DHGE_s38_off_history_line = yes }"
 RAW33 = "has_start_date < 1936.1.2"
+PAST = "limit = { DHGE_start_1938 = yes } custom_trigger_tooltip = { tooltip = DHGE_s38_focus_past_tt always = no }"
+UNSETTLED = "limit = { DHGE_s38_off_history_line = yes } custom_trigger_tooltip = { tooltip = DHGE_s38_focus_unsettled_tt always = no }"
+UNSET = "unset"  # a 1938 game in which neither line has been chosen
 
-# file, object, field that must be impossible in 1938, guard, "start" (every 1938 game) or "plot" (plot line only)
+# file, object, field that must be impossible in 1938, guard, "start" (every 1938 game) or "plot" (open on the history line)
 OBJECTS = [
     (FOC + "GER_focus.txt", "DHGE_GER_v35_oster_a_1", "allow_branch", N38, "start"),
     (FOC + "GER_focus.txt", "DHGE_GER_v35_oster_b_1", "allow_branch", N38, "start"),
@@ -49,13 +52,13 @@ OBJECTS = [
     ("events/DHGE_v350_ger_events.txt", "DHGE_v350_ger.2", "trigger", N38, "start"),
     ("events/DHGE_v350_ger_events.txt", "DHGE_v350_ger.3", "trigger", N38, "start"),
     ("events/DHGE_v350_ger_events.txt", "DHGE_v350_ger.4", "trigger", N38, "start"),
-    (DEC + "DHGE_v3_core_decisions.txt", "DHGE_ger_emergency_bond_redemption", "visible", NPL, "plot"),
-    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_aus_dec", "visible", NPL, "plot"),
-    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_cze_dec", "visible", NPL, "plot"),
-    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_pol_dec", "visible", NPL, "plot"),
-    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_fra_dec", "visible", NPL, "plot"),
-    (DEC + "categories/DHGE_bop_categories.txt", "DHGE_bop_GER_cat", "visible", NPL, "plot"),
-    (DEC + "categories/DHGE_v3_core_categories.txt", "DHGE_v3_core_ger_fiscal_cat", "visible", NPL, "plot"),
+    (DEC + "DHGE_v3_core_decisions.txt", "DHGE_ger_emergency_bond_redemption", "visible", NHL, "plot"),
+    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_aus_dec", "visible", NHL, "plot"),
+    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_cze_dec", "visible", NHL, "plot"),
+    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_pol_dec", "visible", NHL, "plot"),
+    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_fra_dec", "visible", NHL, "plot"),
+    (DEC + "categories/DHGE_bop_categories.txt", "DHGE_bop_GER_cat", "visible", NHL, "plot"),
+    (DEC + "categories/DHGE_v3_core_categories.txt", "DHGE_v3_core_ger_fiscal_cat", "visible", NHL, "plot"),
     ("events/DNZ_events.txt", "DNZ_Politics.22", "trigger", "has_start_date < 1933.5.28", "start"),
     ("events/LIT_events.txt", "LIT_Flavour.0", "trigger", "has_start_date < 1933.6.22", "start"),
     ("events/CHI_events.txt", "CHI_War_Buffs_Increase.0", "trigger", "has_start_date < 1935.1.1", "start"),
@@ -71,14 +74,49 @@ OBJECTS = [
     (DEC + "DHGE_v380_regional_if_decisions.txt", "DHGE_v380_reg_dec_munich_stand", "visible", N38, "start"),
     (DEC + "categories/DHGE_v20_dilemmas_categories.txt", "DHGE_v20_dilemmas_cat", "visible", N38, "start"),
     (DEC + "DHGE_v360_four_majors_decisions.txt", "DHGE_v360_dec_fra_feb6_crisis", "visible", N38, "start"),
-    (DEC + "DHGE_cze_decisions.txt", "DHGE_CZE_mission_sudeten_agitation", "activation", NPL, "plot"),
+    (DEC + "DHGE_cze_decisions.txt", "DHGE_CZE_mission_sudeten_agitation", "activation", NHL, "plot"),
+    (DEC + "categories/00_political_decision_categories.txt", "ITA_Stresa_Front_category", "visible", N38, "start"),
+    (DEC + "categories/01_economic_decision_categories.txt", "ENG_Getting_Out_of_the_Slump", "visible", N38, "start"),
+    (DEC + "categories/01_economic_decision_categories.txt", "FRA_Plan_Marquet_category", "visible", N38, "start"),
+    (DEC + "categories/01_economic_decision_categories.txt", "SOV_Second_Five_Year_Plan_category", "visible", N38, "start"),
+    (DEC + "categories/DHGE_hist_decisions_cat.txt", "DHGE_hist_condor_cat", "visible", N38, "start"),
+    (DEC + "SOV_decisions.txt", "SOV_Second_Five_Year_Plan_decision", "activation", N38, "start"),
+    (DEC + "FRA_decisions.txt", "FRA_Le_Front_Populaire", "activation", N38, "start"),
+    (DEC + "GER_decisions.txt", "GER_Demand_Sudetenland", "visible", N38, "start"),
+    (DEC + "ENG_decisions.txt", "ENG_Set_Up_the_Unemployed_Assistance_Board", "visible", N38, "start"),
+    (DEC + "ENG_decisions.txt", "ENG_Relief_to_the_Special_Areas", "visible", N38, "start"),
+    (DEC + "ENG_decisions.txt", "ENG_Finance_the_Growing_Motor_Industry", "visible", N38, "start"),
+    (DEC + "ENG_decisions.txt", "ENG_Loans_to_the_North-Eastern_Shipyards", "visible", N38, "start"),
+    (DEC + "ENG_decisions.txt", "ENG_Keep_the_Glaswegian_Shipyards_Open", "visible", N38, "start"),
+    (DEC + "DHGE_eng_v12_decisions.txt", "DHGE_ENG_dec_leith_ross_fabi_credit", "visible", N38, "start"),
+    (DEC + "DHGE_fra_v12_decisions.txt", "DHGE_FRA_dec_herriot_cabinet_mediation", "visible", N38, "start"),
+    (DEC + "DHGE_sov_decisions.txt", "DHGE_SOV_op_z_air_convoy", "visible", N38, "start"),
+    (DEC + "DHGE_sov_decisions.txt", "DHGE_SOV_khasan_far_east_alert", "visible", N38, "start"),
+    (DEC + "DHGE_sov_decisions.txt", "DHGE_SOV_op_x_spanish_gold_audit", "visible", N38, "start"),
+    (DEC + "DHGE_hist_decisions.txt", "DHGE_hist_condor_air_tactics", "visible", N38, "start"),
+    (DEC + "DHGE_hist_decisions.txt", "DHGE_hist_condor_armor_test", "visible", N38, "start"),
+    (DEC + "DHGE_hist_decisions.txt", "DHGE_hist_condor_88_flak", "visible", N38, "start"),
+    (DEC + "DHGE_fin_decisions.txt", "DHGE_fin_trigger_succession_crisis", "visible", N38, "start"),
+    (DEC + "DHGE_china_decisions.txt", "DHGE_CHI_lever_coup_guizhou_sichuan", "visible", N38, "start"),
+    (DEC + "DHGE_china_decisions.txt", "DHGE_CHI_lever_coup_liangguang_yuhanmou", "visible", N38, "start"),
+    (DEC + "categories/DHGE_prc_civilwar_cat.txt", "DHGE_prc_six_soviets_cat", "visible", N38, "start"),
+    (FOC + "DHGE_hist_focus.txt", "DHGE_hist_aeg_electrification", "available", PAST, "start"),
+    (FOC + "DHGE_hist_focus.txt", "DHGE_hist_schacht_mefo_orthodoxy", "available", PAST, "start"),
+    (FOC + "DHGE_hist_focus.txt", "DHGE_hist_goring_four_year_command", "available", PAST, "start"),
+    (FOC + "DHGE_hist_focus.txt", "DHGE_hist_reichsbank_clearing_audit", "available", PAST, "start"),
+    (FOC + "DHGE_hist_focus.txt", "DHGE_hist_neutral_trade_agreements", "available", UNSETTLED, "plot"),
+    (FOC + "DHGE_hist_focus.txt", "DHGE_hist_continental_grossraum", "available", UNSETTLED, "plot"),
+    ("events/DHGE_hist_events.txt", "DHGE_hist.20", "trigger", NHL, "plot"),
+    ("events/DHGE_hist_events.txt", "DHGE_hist.23", "trigger", NHL, "plot"),
+    ("events/DHGE_wei_events.txt", "DHGE_wei.2", "trigger", N38, "start"),
+    ("events/DHGE_red_events.txt", "DHGE_red.2", "trigger", N38, "start"),
 ]
 # Monthly hooks and effects: file, text only the guarded part contains, guard, "start" or "plot"
 PULSES = [
     (OA + "DHGE_v220_colonial_on_actions.txt", "DHGE_col.1", N38, "start"),
-    ("common/scripted_effects/DHGE_v520_skirmishes_effects.txt", "DHGE_v520_zaolzie_fired", NPL, "plot"),
+    ("common/scripted_effects/DHGE_v520_skirmishes_effects.txt", "DHGE_v520_zaolzie_fired", NHL, "plot"),
     ("common/scripted_effects/DHGE_crisis_engine.txt", "DHGE_crisis_start_5_munich_effect", N38, "start"),
-    (OA + "DHGE_v260_flavor_on_actions.txt", "DHGE_v260_flv_26_munich_radio_broadcast", NPL, "plot"),
+    (OA + "DHGE_v260_flavor_on_actions.txt", "DHGE_v260_flv_26_munich_radio_broadcast", NHL, "plot"),
 ]
 # file, text that only the guarded part of on_startup contains, guard, copies of the guard, copies of the text
 STARTUP = [
@@ -129,7 +167,7 @@ def definitions(root: Path) -> Definitions:
 
 @lru_cache(maxsize=None)
 def folder(root: Path, start, plot, today, given) -> Fold:
-    flags = {} if plot is None else {"DHGE_s38_call_missed": plot, "DHGE_s38_call_arrived": not plot}
+    flags = {} if plot is None else {"DHGE_s38_call_missed": plot is True, "DHGE_s38_call_arrived": plot is False}
     return Fold(start, definitions(root), flags, today, given)
 
 
@@ -154,6 +192,16 @@ def find(nodes, name: str):
 def field(block, name: str):
     """Value of a trigger field; True when it is absent, i.e. always met."""
     return next((v for k, _o, v in block if k == name), True)
+
+
+def closed(condition) -> bool:
+    """Never met; the fold keeps a tooltip as written, also one around always = no."""
+    if condition is False:
+        return True
+    if not isinstance(condition, tuple) or len(condition) != 3 or not isinstance(condition[2], tuple):
+        return False
+    key, _op, inner = condition
+    return any(map(closed, inner)) if key == "AND" else key == "custom_trigger_tooltip" and ("always", "=", "no") in inner
 
 
 def words(node) -> list[str]:
@@ -232,6 +280,13 @@ class TestStartTriggers(unittest.TestCase):
             for start in OLD_STARTS:
                 self.assertIs(self.meaning(MOD, "DHGE_scenario_triggers.txt", name, start), False, name)
             self.assertEqual(self.meaning(MOD, "DHGE_scenario_triggers.txt", name, S38), ("has_global_flag", "=", flag))
+
+    def test_off_the_history_line_is_the_state_until_the_call_arrives(self):
+        name = "DHGE_s38_off_history_line"
+        for start in OLD_STARTS:
+            self.assertIs(self.meaning(MOD, "DHGE_scenario_triggers.txt", name, start), False)
+        body = next(n for n in tree(MOD, TRIGGERS + "DHGE_scenario_triggers.txt") if n.key == name).value
+        self.assertEqual([folder(MOD, S38, plot, None, ()).join(body) for plot in (UNSET, True, False)], [True, True, False])
 
     def test_act1_ends_with_the_war(self):
         flag = ("NOT", "=", (("has_global_flag", "=", "DHGE_act2_1933_events_suppressed"),))
@@ -324,17 +379,16 @@ class Test1938(unittest.TestCase):
     ROOT = MOD
 
     def test_objects_are_closed(self):
-        for rel, name, where, _guard, line in OBJECTS:
-            with self.subTest(name):
-                got = field(find(fold(self.ROOT, rel, S38, plot=True), name), where)
-                self.assertIs(got, False)
+        for rel, name, where, _guard, _line in OBJECTS:
+            for plot in (True, UNSET):
+                with self.subTest(name, plot=plot):
+                    self.assertTrue(closed(field(find(fold(self.ROOT, rel, S38, plot=plot), name), where)))
 
     def test_plot_line_objects_stay_on_the_history_line(self):
         for rel, name, where, _guard, line in OBJECTS:
             if line == "plot":
                 with self.subTest(name):
-                    got = field(find(fold(self.ROOT, rel, S38, plot=False), name), where)
-                    self.assertIsNot(got, False)
+                    self.assertFalse(closed(field(find(fold(self.ROOT, rel, S38, plot=False), name), where)))
 
     def test_startup_parts_do_not_run(self):
         for rel, text, _guard, _copies, count in STARTUP:
@@ -348,6 +402,7 @@ class Test1938(unittest.TestCase):
                 self.assertEqual(source(rel).count(guard), 1)
                 self.assertTrue(pulse_runs(self.ROOT, rel, text, S33, None))
                 self.assertFalse(pulse_runs(self.ROOT, rel, text, S38, True))
+                self.assertFalse(pulse_runs(self.ROOT, rel, text, S38, UNSET))
                 self.assertEqual(pulse_runs(self.ROOT, rel, text, S38, False), line == "plot")
 
     def test_oster_children_hang_on_the_hidden_roots(self):
@@ -377,12 +432,12 @@ class Test1938(unittest.TestCase):
             focus = find(fold(self.ROOT, FOC + "DHGE_cze_focus.txt", start), "DHGE_CZE_teschen_polish_rapprochement")
             self.assertEqual("DHGE_CZE_path_benes_active" in words(field(focus, "allow_branch")), open_)
 
-    def test_polish_third_act_needs_war_on_the_plot_line(self):
-        for plot in (True, False):
+    def test_polish_third_act_needs_war_off_the_history_line(self):
+        for plot in (True, UNSET, False):
             tree38 = fold(self.ROOT, FOC + "DHGE_pol_focus.txt", S38, plot=plot)
             for name, where in (("DHGE_POL_a2_enter_act3_september", "available"), ("DHGE_POL_a3_september_campaign", "allow_branch")):
                 with self.subTest(name=name, plot=plot):
-                    self.assertEqual("1939.8.1" in words(field(find(tree38, name), where)), not plot)
+                    self.assertEqual("1939.8.1" in words(field(find(tree38, name), where)), plot is False)
 
     def test_save_notice_waits_out_the_first_day(self):
         rel, name = "common/scripted_guis/DHGE_v630_save_notice_gui.txt", "DHGE_v630_save_notice_window"
@@ -419,6 +474,31 @@ class Test1938(unittest.TestCase):
         self.assertIn(("NOT", "=", (("has_country_flag", "=", "DHGE_MAN_v3_five_year_done"),)), field(mission, "activation")[2])
 
 
+class TestTexts(unittest.TestCase):
+    @staticmethod
+    def texts(language):
+        found = {}
+        for path in sorted((MOD / "localisation" / language).glob("DHGE_s38_*.yml")):
+            found |= re.findall(r'^ (\w+):\d* "(.*)"$', path.read_text(encoding="utf-8-sig"), re.M)
+        return found
+
+    def test_focus_reasons_exist_in_both_languages(self):
+        for language in ("simp_chinese", "english"):
+            self.assertLessEqual({"DHGE_s38_focus_past_tt", "DHGE_s38_focus_unsettled_tt"}, set(self.texts(language)), language)
+
+    def test_the_texts_name_what_keeps_its_1933_state(self):
+        for language, spain, japan in (("simp_chinese", "西班牙和欧洲以外的版图仍是1933年的样子", "日本政府和亚洲版图仍是1933年的样子"),
+                                       ("english", "Spain and the map outside Europe are still as in 1933", "Japan's government and the map of Asia are still those of 1933")):
+            texts = self.texts(language)
+            for key, words_ in (("DHGE_BOOKMARK_1938_DESC", spain), ("DHGE_s38_SW_BRIEF_OTHER", spain), ("DHGE_BM38_JAP_DESC", japan)):
+                with self.subTest(language=language, key=key):
+                    self.assertIn(words_, texts[key])
+
+    def test_witzleben_has_one_spelling(self):
+        old = [p.name for p in (MOD / "localisation/simp_chinese").rglob("*.yml") if "维茨勒本" in p.read_text(encoding="utf-8-sig")]
+        self.assertEqual(old, [])
+
+
 @unittest.skipUnless(BASE.is_dir(), "needs work/start_gate/base_v640")
 class TestOldStartsUnchanged(unittest.TestCase):
     maxDiff = 2000
@@ -453,8 +533,7 @@ class TestOldStartsUnchanged(unittest.TestCase):
         """The checks above must be able to fail: without the guards the old content is open in 1938."""
         for rel, name, where, _guard, _line in OBJECTS:
             with self.subTest(name):
-                got = field(find(fold(BASE, rel, S38, plot=True), name), where)
-                self.assertIsNot(got, False)
+                self.assertFalse(closed(field(find(fold(BASE, rel, S38, plot=True), name), where)))
         for rel, text, _guard, _copies, count in STARTUP:
             with self.subTest(text):
                 self.assertEqual(startup_words(BASE, rel, S38).count(text), count)

@@ -22,6 +22,7 @@ STARTS = {"1933": (1933, 1, 1), "1938": (1938, 9, 28), "1946": (1946, 1, 1), "19
 LATER = ("1946", "1950")
 RHINELAND = {"42", "51", "806", "807", "808", "809", "961", "1160", "1498"}
 SHANGHAI = "868"
+STRAITS = {"341", "1264"}
 LETICIA = "1430"
 
 # tag: (label of f1, label of f2, side of f1, side of f2, left icon, right icon); -1 is the left side of the balance.
@@ -186,7 +187,7 @@ class TreatyZones(unittest.TestCase):
 
     def test_earlier_starts_keep_the_zones(self):
         self.assertEqual(zones("1933"), {SHANGHAI: {"yes"}})
-        self.assertEqual(zones("1938"), {})
+        self.assertEqual(zones("1938"), {s: {"no"} for s in STRAITS})
 
     def test_same_states_as_the_remilitarisation_event(self):
         event, = [n for n in parse_file(ROOT / "events/GER_events.txt") if n.key in ("news_event", "country_event")
@@ -207,8 +208,7 @@ class TreatyZones(unittest.TestCase):
 
 class Leticia(unittest.TestCase):
     def test_1933_front_is_untouched(self):
-        for name in ("1933", "1938"):
-            self.assertEqual(self.handover(name), [])
+        self.assertEqual(self.handover("1933"), [])
         # The state file comes from the base mod, so a checkout without the frozen base has nothing more to read.
         paths = [p for r in (ROOT, REPO / "work/start_gate/base_v640") for p in (r / "history/states").glob(f"{LETICIA}-*.txt")]
         for path in paths[:1]:
@@ -216,7 +216,7 @@ class Leticia(unittest.TestCase):
             self.assertEqual([first_scalar(history, k) for k in ("owner", "controller", "add_contested_owner")], ["COL", "PRU", "PRU"])
 
     def test_later_starts_return_it_to_colombia(self):
-        for name in LATER:
+        for name in ("1938", *LATER):
             with self.subTest(start=name):
                 self.assertEqual(self.handover(name), [((LETICIA,), "remove_contested_owner", "PRU"), (("COL",), "transfer_state", LETICIA)])
 
@@ -230,9 +230,10 @@ class Hygiene(unittest.TestCase):
     def test_fixups_use_raw_dates_in_the_countryless_scope(self):
         actions = one(tree("common/on_actions/DHGE_v650_later_start_fixups_on_actions.txt"), "on_actions")
         self.assertEqual([h.key for h in children_of(actions)], ["on_startup"])
-        gate, = children_of(one(children_of(one(children_of(actions), "on_startup")), "effect"))
-        self.assertEqual([(n.key, n.op, n.value) for n in children_of(one(children_of(gate), "limit"))],
-                         [("has_start_date", ">", "1945.12.31")])
+        gates = children_of(one(children_of(one(children_of(actions), "on_startup")), "effect"))
+        self.assertEqual([[(n.key, n.op, n.value) for n in children_of(one(children_of(gate), "limit"))] for gate in gates],
+                         [[("has_start_date", ">", "1945.12.31")],
+                          [("has_start_date", ">", "1938.9.1"), ("has_start_date", "<", "1939.1.1")]])
 
 
 if __name__ == "__main__":

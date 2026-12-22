@@ -202,6 +202,8 @@ def main() -> int:
         if tag_cnt > 439:
             issues.append(f"Contract 4 static TAG cap violated: {tag_cnt} > 439")
 
+    b1938_fp = ROOT / "baseline/bookmark_1938_states.json"
+    b1938_cnt = int(json.loads(b1938_fp.read_text(encoding="utf-8")).get("count", 0)) if b1938_fp.is_file() else 0
     b1946_fp = ROOT / "baseline/bookmark_1946_states.json"
     b1946_cnt = int(json.loads(b1946_fp.read_text(encoding="utf-8")).get("count", 0)) if b1946_fp.is_file() else 0
     b1950_fp = ROOT / "baseline/bookmark_1950_states.json"
@@ -222,6 +224,7 @@ def main() -> int:
         "contract_3_cleanroom_base": {
             "base_patches": patch_functions,
             "assets_base_lock_files": assets_lock_count,
+            "bookmark_1938_states": b1938_cnt,
             "bookmark_1946_states": b1946_cnt,
             "bookmark_1950_states": b1950_cnt,
             "vanilla_zero_stubs": zero_stubs_count,

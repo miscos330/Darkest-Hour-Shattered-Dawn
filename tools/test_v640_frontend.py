@@ -5,10 +5,12 @@ import unittest
 
 from PIL import Image
 
+from tools.build_v640_frontend import year_card
 from tools.test_v660_gui_fit import MOD, box, elem, fit_report, load_loc, skip_unless_assets
 
 GUI = "interface/frontendgamesetupview.gui"
 SKIN = MOD / "gfx/interface/DHGE_frontend"
+YEARS = (1933, 1938, 1946, 1950)
 
 
 class Frontend(unittest.TestCase):
@@ -29,6 +31,21 @@ class Frontend(unittest.TestCase):
                 self.assertNotEqual(im.getpixel((0, 0)), im.getpixel((im.width // 2, 0)))
         self.assertEqual(elem(GUI, "dhge_other_atlas_overlay")["kv"]["alwaystransparent"], "yes")
 
+    def test_all_bookmarks_fit_without_scrolling(self):
+        files = [p for p in (MOD / "common/bookmarks").glob("*.txt") if "bookmark = {" in p.read_text(encoding="utf-8-sig")]
+        self.assertEqual(len(files), len(YEARS))
+        _, y, w, h, _ = box(GUI, "bookmarks")
+        _, top, _, _, grid = box(GUI, "bookmarks_grid")
+        row = int(grid["slotsize"]["height"])
+        with Image.open(SKIN / "DHGE_bookmark_entry_bg.png") as im:
+            frame = 2 + im.height  # the entry draws its frame 2 px down
+        self.assertLessEqual(int(grid["slotsize"]["width"]), w)
+        self.assertLessEqual(frame, row)
+        self.assertLessEqual(top + len(YEARS) * row, h)
+        # The backdrop draws its rules at y 66 and 392; the list stays between them, clear of the back button.
+        self.assertGreater(y, 66)
+        self.assertLess(y + h, 392)
+
     def test_lobby_shortcuts_and_back(self):
         for button, key in (("scenario_button", "c"), ("interesting_countries_button", "i"),
                             ("randomize_country_button", "r")):
@@ -43,13 +60,16 @@ class Frontend(unittest.TestCase):
 
     def test_bookmark_years_and_localization(self):
         ids = set(re.findall(r'"(DHGE_FE_\w+)"', (MOD / GUI).read_text(encoding="utf-8-sig")))
-        for year in (1933, 1946, 1950):
+        for year in YEARS:
             name = "1933" if year == 1933 else f"DHGE_{year}"
             src = (MOD / f"common/bookmarks/{name}.txt").read_text(encoding="utf-8-sig")
             self.assertIn(f"picture = GFX_DHGE_select_date_{year}", src)
             with Image.open(MOD / f"gfx/interface/DHGE_select_date_{year}.dds") as card:
                 self.assertEqual(card.size, (260, 72))
                 card.load()
+                # Right part only: the year itself depends on the fonts of the machine that built the card.
+                art = (160, 0, 260, 72)
+                self.assertEqual(card.crop(art).tobytes(), year_card(year).crop(art).tobytes())
             ids.update(f"DHGE_BOOKMARK_{year}_{suffix}" for suffix in ("NAME", "DESC"))
         for lang in ("simp_chinese", "english"):
             loc = load_loc(lang)
@@ -61,7 +81,7 @@ class Frontend(unittest.TestCase):
         for name in ("dhge_steps", "dhge_dispatch", "dhge_cs_subtitle", "dhge_cs_map_hint",
                      "dhge_ideas", "dhge_focuses", "history_title"):
             self.assertEqual(fit_report(GUI, name), [], name)
-        for year in (1933, 1946, 1950):
+        for year in YEARS:
             for field in ("name", "desc"):
                 node = "bookmark_title" if field == "name" else "bookmark_desc"
                 key = f"DHGE_BOOKMARK_{year}_{field.upper()}"

@@ -10,10 +10,19 @@ on_actions = {
 				## Goals and achievements
 				set_up_goals_and_achievements = yes
 				## Global Winter Events
-				news_event = { id = GLOBAL_Winter.1 days = 2514 }
-				news_event = { id = GLOBAL_Winter.2 days = 2614 }
-				news_event = { id = GLOBAL_Winter.3 days = 3244 }
-				news_event = { id = GLOBAL_Winter.4 days = 3344 }
+				if = {
+					limit = { DHGE_start_1938 = yes }
+					news_event = { id = GLOBAL_Winter.1 days = 418 }
+					news_event = { id = GLOBAL_Winter.2 days = 518 }
+					news_event = { id = GLOBAL_Winter.3 days = 1148 }
+					news_event = { id = GLOBAL_Winter.4 days = 1248 }
+				}
+				else = {
+					news_event = { id = GLOBAL_Winter.1 days = 2514 }
+					news_event = { id = GLOBAL_Winter.2 days = 2614 }
+					news_event = { id = GLOBAL_Winter.3 days = 3244 }
+					news_event = { id = GLOBAL_Winter.4 days = 3344 }
+				}
 				# [Shattered Dawn v2.1.0] Disabled debug logger: country_event = { id = DataCollection.1 days = 2 }
 			}
 			#######################################################
@@ -266,8 +275,26 @@ on_actions = {
 			GER = {
 				set_temp_variable = { reserve_or_militia_id = 3 }
 				add_possible_reserve_or_militia_effect = yes
-				set_temp_variable = { reserve_or_militia_id = 34 }
-				add_possible_reserve_or_militia_effect = yes
+				if = {
+					limit = { NOT = { DHGE_start_1938 = yes } }
+					set_temp_variable = { reserve_or_militia_id = 34 }
+					add_possible_reserve_or_militia_effect = yes
+				}
+				else = {
+					# The organisations that the focuses done before 1938 would have added; those focuses also remove 34.
+					set_temp_variable = { reserve_or_militia_id = 11 }
+					add_possible_reserve_or_militia_effect = yes
+					set_temp_variable = { reserve_or_militia_id = 4 }
+					add_possible_reserve_or_militia_effect = yes
+					set_temp_variable = { reserve_or_militia_id = 9 }
+					add_possible_reserve_or_militia_effect = yes
+					set_temp_variable = { reserve_or_militia_id = 6 }
+					add_possible_reserve_or_militia_effect = yes
+					set_temp_variable = { reserve_or_militia_id = 7 }
+					add_possible_reserve_or_militia_effect = yes
+					set_temp_variable = { reserve_or_militia_id = 12 }
+					add_possible_reserve_or_militia_effect = yes
+				}
 			}
 			IRE = {
 				set_temp_variable = { reserve_or_militia_id = 17 }
@@ -452,6 +479,16 @@ on_actions = {
 						days = -365
 					}
 				}
+				else_if = {
+					limit = { DHGE_start_1938 = yes }
+					# What the mission FIN_1932_Bunkers and the decisions for the Gulf and Lake Ladoga leave behind, so the
+					# next open steps are the Vuoksi or the whole line.
+					146 = {
+						add_building_construction = { type = bunker level = 2 instant_build = yes province = 9105 }
+						add_building_construction = { type = bunker level = 1 instant_build = yes province = 9100 }
+					}
+					set_country_flag = FIN_Ink_Bunkers_Lake_Ladoga_Completed
+				}
 			}
 			# TURKEY (ARCHIVED)
 			#TUR = {
@@ -466,6 +503,7 @@ on_actions = {
 			#}
 			# PARLIAMENT
 			GER = {
+				# 1938 keeps the empty chamber that the Enabling Act leaves behind (GER_events.txt).
 				clear_array = parliament_array
 				if = {
 					limit = {
@@ -589,6 +627,43 @@ on_actions = {
 					# update pie chart
 					update_parliament_piechart = yes
 				}
+				else_if = {
+					limit = { DHGE_start_1938 = yes }
+					# Seats of the general election of November 1935, scaled to the five parties the system knows.
+					add_to_array = { parliament_array = 4 } # Conservative Party
+					add_to_array = { parliament_array = 5 } # Liberal Party
+					add_to_array = { parliament_array = 6 } # National Liberal Party
+					add_to_array = { parliament_array = 7 } # National Labour
+					add_to_array = { parliament_array = 8 } # Labour Party
+					initiate_parliament_party_relative_party_popularities = yes
+					set_variable = { party_relative_popularity_4 = 0.80 }
+					set_variable = { party_relative_popularity_5 = 0.11 }
+					set_variable = { party_relative_popularity_6 = 0.06 }
+					set_variable = { party_relative_popularity_7 = 0.03 }
+					set_variable = { party_influence_4 = 0.640 }
+					set_variable = { party_influence_5 = 0.035 }
+					set_variable = { party_influence_6 = 0.055 }
+					set_variable = { party_influence_7 = 0.015 }
+					set_variable = { party_influence_8 = 0.255 }
+					set_temp_variable = { party_id = 4 }
+					set_parliament_ruling_party = yes
+					set_temp_variable = { support_to_add = 1 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 5 }
+					set_temp_variable = { support_to_add = 0.45 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 6 }
+					set_temp_variable = { support_to_add = 0.85 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 7 }
+					set_temp_variable = { support_to_add = 0.9 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 8 }
+					set_temp_variable = { support_to_add = 0.4 }
+					change_party_support = yes
+					calculate_total_parliament_support = yes
+					update_parliament_piechart = yes
+				}
 			}
 			SWE = {
 				clear_array = parliament_array
@@ -702,6 +777,32 @@ on_actions = {
 					# update pie chart
 					update_parliament_piechart = yes
 				}
+				else_if = {
+					limit = { DHGE_start_1938 = yes }
+					# House elected in November 1936; support as after Roosevelt's first victory in USA_events.txt.
+					add_to_array = { parliament_array = 4 } # Republicans
+					add_to_array = { parliament_array = 6 } # Democrats
+					add_to_array = { parliament_array = 8 } # Socialists
+					initiate_parliament_party_relative_party_popularities = yes
+					set_variable = { party_relative_popularity_4 = 0.38 }
+					set_variable = { party_relative_popularity_6 = 0.62 }
+					set_variable = { party_relative_popularity_8 = 1 }
+					set_variable = { party_influence_4 = 0.2 }
+					set_variable = { party_influence_6 = 0.8 }
+					set_variable = { party_influence_8 = 0 }
+					set_temp_variable = { party_id = 6 }
+					set_parliament_ruling_party = yes
+					set_temp_variable = { support_to_add = 0.55 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 4 }
+					set_temp_variable = { support_to_add = 0.15 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 8 }
+					set_temp_variable = { support_to_add = 0.15 }
+					change_party_support = yes
+					calculate_total_parliament_support = yes
+					update_parliament_piechart = yes
+				}
 			}
 			FRA = {
 				clear_array = parliament_array
@@ -782,6 +883,42 @@ on_actions = {
 					# calculate total parliament support
 					calculate_total_parliament_support = yes
 					# update pie chart
+					update_parliament_piechart = yes
+				}
+				else_if = {
+					limit = { DHGE_start_1938 = yes }
+					# Seats as FRA_1936_Election_Results.1 gives them, support as after Daladier's cabinet
+					# (FRA_Front_Populaire_1936.10). The Republican Socialists (7) are gone, their split comes before that election.
+					add_to_array = { parliament_array = 4 } # FR
+					add_to_array = { parliament_array = 5 } # AD
+					add_to_array = { parliament_array = 6 } # RAD
+					add_to_array = { parliament_array = 10 } # SFIO
+					add_to_array = { parliament_array = 9 } # PC
+					initiate_parliament_party_relative_party_popularities = yes
+					set_variable = { party_relative_popularity_4 = 0.25 }
+					set_variable = { party_relative_popularity_5 = 0.16 }
+					set_variable = { party_relative_popularity_6 = 0.22 }
+					set_variable = { party_relative_popularity_7 = 0 }
+					set_variable = { party_relative_popularity_10 = 0.37 }
+					set_variable = { party_influence_4 = 0.22 }
+					set_variable = { party_influence_5 = 0.14 }
+					set_variable = { party_influence_6 = 0.19 }
+					set_variable = { party_influence_10 = 0.32 }
+					set_variable = { party_influence_9 = 0.13 }
+					set_temp_variable = { party_id = 6 }
+					set_parliament_ruling_party = yes
+					set_temp_variable = { support_to_add = 1 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 4 }
+					set_temp_variable = { support_to_add = 0.7 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 5 }
+					set_temp_variable = { support_to_add = 0.7 }
+					change_party_support = yes
+					set_temp_variable = { party_id = 10 }
+					set_temp_variable = { support_to_add = 0.4 }
+					change_party_support = yes
+					calculate_total_parliament_support = yes
 					update_parliament_piechart = yes
 				}
 			}

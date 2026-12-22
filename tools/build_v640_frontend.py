@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1] / "mod/gfx/interface"
+YEARS = (1933, 1938, 1946, 1950)
 GOLD = "#d7b477"
 EDGE = "#867555"
 INK = "#253138"
@@ -33,7 +34,7 @@ def compass(d, x, y, r, color):
 
 
 def year_card(year):
-    color = {1933: (69, 53, 41), 1946: (37, 63, 65), 1950: (56, 43, 53)}[year]
+    color = {1933: (69, 53, 41), 1938: (44, 48, 58), 1946: (37, 63, 65), 1950: (56, 43, 53)}[year]
     im, d = panel(260, 72, color)
     d.line((15, 12, 15, 59), GOLD, 2)
     for i in range(5):
@@ -44,6 +45,15 @@ def year_card(year):
             d.line([(208 + cos(a) * j, 49 - sin(a) * j) for j in (19, 34)], GOLD)
         d.pieslice((193, 34, 223, 64), 180, 360, GOLD)
         d.line((174, 49, 242, 49), GOLD, 2)
+    elif year == 1938:
+        d.arc((183, 13, 233, 53), 200, 340, GOLD, 6)
+        for x in (178, 224):
+            d.rounded_rectangle((x, 27, x + 14, 37), 3, GOLD)
+        d.line((185, 38, 185, 50, 201, 50), GOLD, 2)
+        d.line((217, 50, 242, 50), GOLD, 2)
+        for x, side in ((202, 1), (216, -1)):
+            for y in (46, 50, 54):
+                d.line((x, 50, x + 4 * side, y), GOLD)
     elif year == 1946:
         for r in (10, 20, 24):
             d.ellipse((208 - r, 12, 208 + r, 60), outline=GOLD)
@@ -73,7 +83,7 @@ def write_year(year, dest):
 
 def build():
     out = ROOT / "DHGE_frontend"
-    for year in (1933, 1946, 1950):
+    for year in YEARS:
         write_year(year, ROOT / f"DHGE_select_date_{year}.dds")
 
     im, d = panel(1020, 466)

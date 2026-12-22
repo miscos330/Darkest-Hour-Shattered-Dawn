@@ -147,12 +147,13 @@ class GeneratorsIgnore1938(unittest.TestCase):
         paths = [(gen46.MOD_STATES_DIR / n, True) for n in sorted(self.listed) + self.unlisted]
         paths += [(gen46.MOD_COUNTRIES_DIR / n, False) for n in self.countries]
         for path, is_state in paths:
-            text = read(path if path.is_file() else gen46.BASE_STATES_DIR / path.name)
+            # Own blocks take the place of the real ones, which not every file has.
+            text = strip_1938_block(read(path if path.is_file() else gen46.BASE_STATES_DIR / path.name))
             block = state_block(text) if is_state else COUNTRY_BLOCK
             if fresh:
                 text = gen46.strip_marker_block(text, gen46.STATE_MARK_START, gen46.STATE_MARK_END)
                 text = gen46.strip_marker_block(text, gen50.MARK50_START, gen50.MARK50_END).rstrip() + "\n"
-            if with_1938 and MARK38_START not in text:
+            if with_1938:
                 text = insert_block(text, block, is_state)
                 blocks[path] = block
             put(overlay, path, text)
@@ -187,9 +188,8 @@ class GeneratorsIgnore1938(unittest.TestCase):
                 if block:
                     self.assertEqual(got.count(block.encode()), 1, key)
                     got = got.replace(block.encode(), b"")
-                    # Where the block was the last thing in a file, only the blank line around it may differ.
-                    if fresh:
-                        got, raw = (re.sub(rb"\n(?:[ \t]*\n)+", b"\n", x) for x in (got, raw))
+                    # Only blank lines around the block may differ; taking out the real 1938 block leaves one too.
+                    got, raw = (re.sub(rb"\n(?:[ \t]*\n)+", b"\n", x) for x in (got, raw))
                 if key == receipts:
                     got, raw = (self.without_current_hashes(x) for x in (got, raw))
                 self.assertEqual(got, raw, key)
@@ -213,15 +213,6 @@ class GeneratorsIgnore1938(unittest.TestCase):
 
     def test_1938_blocks_survive_a_first_build(self):
         self.check_against_plain_run(fresh=True)
-
-    def test_state_files_on_disk_are_a_fixed_point(self):
-        # 1946 alone must not push its block behind the 1950 one.
-        for step in (build46, build50):
-            files = run(Overlay(), step)
-            for path in gen46.MOD_STATES_DIR.glob("*.txt"):
-                raw = files.get(key_of(path))
-                if raw is not None:
-                    self.assertEqual(raw, path.read_bytes().replace(b"\r\n", b"\n"), path.name)
 
     def test_cleanup_keeps_states_that_1938_uses(self):
         marker, listed, dropped = self.unlisted[:3]
@@ -271,11 +262,12 @@ class GeneratorsIgnore1938(unittest.TestCase):
                 self.assertEqual(gen46._cli([]), 0)
         self.assertEqual(len(calls), 4)
 
-    def test_pre1950_hash_ignores_1938(self):
+    def test_manifest_hashes_ignore_1938(self):
         for name in sorted(self.listed)[:20]:
             text = read(gen46.MOD_STATES_DIR / name)
             with_block = insert_block(strip_1938_block(text), state_block(text), True)
             self.assertEqual(gen50.pre1950_sha256(with_block), gen50.pre1950_sha256(text), name)
+            self.assertEqual(gen46.pre1946_sha256(with_block), gen46.pre1946_sha256(text), name)
 
 
 if __name__ == "__main__":

@@ -1739,11 +1739,11 @@ def check_mod(
         for uf in (dh_dir / "common" / "units").glob("*.txt"):
             if is_standalone_base and uf.name.lower().startswith(("dhge_", "zzz_dhge_")):
                 continue
-            for m_su in re.finditer(r"^\t([a-z][a-z0-9_]+)\s*=\s*\{", uf.read_text(encoding="utf-8", errors="ignore"), re.M):
+            for m_su in re.finditer(r"^\t([A-Za-z]\w+)\s*=\s*\{", uf.read_text(encoding="utf-8", errors="ignore"), re.M):
                 valid_subunits.add(m_su.group(1))
     if (mod_dir / "common" / "units").is_dir():
         for uf in (mod_dir / "common" / "units").glob("*.txt"):
-            for m_su in re.finditer(r"^\t([a-z][a-z0-9_]+)\s*=\s*\{", uf.read_text(encoding="utf-8-sig", errors="ignore"), re.M):
+            for m_su in re.finditer(r"^\t([A-Za-z]\w+)\s*=\s*\{", uf.read_text(encoding="utf-8-sig", errors="ignore"), re.M):
                 valid_subunits.add(m_su.group(1))
     # Index DH valid sub-ideologies and concrete equipment IDs
     valid_sub_ideologies: set[str] = set()

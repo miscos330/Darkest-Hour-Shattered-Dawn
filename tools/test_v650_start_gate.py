@@ -529,7 +529,7 @@ class TestApprovals(unittest.TestCase):
     def test_the_repo_file_says_why_and_who(self):
         entries = gate.load_approvals(gate.APPROVED)
         for entry in entries:
-            self.assertRegex(entry["reason"], r"^D[1-9]: ")
+            self.assertRegex(entry["reason"], r"^D[1-9]\d?: ")
         self.assertEqual(len({(e["file"], e["object"], *e["starts"]) for e in entries}), len(entries))
 
 
@@ -543,9 +543,9 @@ class TestRules(unittest.TestCase):
         for text, wanted in (
             ("if = { limit = { DHGE_start_1938 = yes } a = 1 }", 1),
             ("if = { limit = { NOT = { DHGE_s38_plot_line = yes } } a = 1 }", 1),
-            ("only_1938 = yes", 1),
-            ("hidden_effect = { only_1938 = yes }", 1),
-            ("random_list = { 5 = { only_1938 = yes } }", 1),
+            ("only_1938 = yes", 2),  # the effect itself and the trigger in it
+            ("hidden_effect = { only_1938 = yes }", 2),
+            ("random_list = { 5 = { only_1938 = yes } }", 2),
             ("GER = { only_1938 = yes }", 0),
             ("if = { limit = { GER = { DHGE_start_1938 = yes } } a = 1 }", 0),
             ("every_country = { limit = { DHGE_start_1938 = yes } a = 1 }", 0),
@@ -566,6 +566,18 @@ class TestRules(unittest.TestCase):
             for rel, wrap in (("history/countries/X.txt", "{}"), ("history/states/1.txt", "state = {{ history = {{ {} }} }}")):
                 with self.subTest(text=text, rel=rel):
                     self.assertEqual(len(self.broken({rel: wrap.format(block.format(text))})), wanted)
+
+    def test_owner_may_change_when_it_is_given_back(self):
+        for text, wanted in (
+            ("owner = SAR 1938.9.28 = { owner = GER } 1939.1.1 = { owner = SAR }", 0),
+            ("owner = SAR 1938.9.28 = { owner = GER } 1939.1.1 = { owner = FRA }", 2),
+            ("owner = SAR 1938.9.28 = { owner = GER } 1939.1.1 = { owner = SAR add_core_of = GER }", 2),
+            ("owner = SAR 1938.9.28 = { owner = GER } 1939.1.2 = { owner = SAR }", 2),
+            ("owner = SAR 1938.9.28 = { owner = GER add_core_of = GER } 1939.1.1 = { owner = SAR }", 2),
+            ("1938.9.28 = { owner = GER } 1939.1.1 = { owner = SAR }", 2),
+        ):
+            with self.subTest(text):
+                self.assertEqual(len(self.broken({"history/states/1.txt": f"state = {{ history = {{ {text} }} }}"})), wanted)
 
     def test_else_stands_after_the_if(self):
         limit = "limit = { DHGE_start_1938 = yes }"
@@ -645,7 +657,7 @@ REPLACED = [
     ("startup date too early", OA + "DH_on_startup.txt", "has_start_date < 1936.1.2", "has_start_date < 1932.1.2"),
     ("guard moved from the limit into the effect", OA + "DHGE_sino_jap_on_actions.txt",
      "limit = {\n\t\t\t\t\tCHI = { NOT = { DHGE_start_1938 = yes } }", "CHI = { NOT = { DHGE_start_1938 = yes } }\n\t\t\t\tlimit = {"),
-    ("guard on the 1933 limits of the old path", "common/national_focus/DHGE_pol_focus.txt", "limit = { DHGE_s38_plot_line = yes }", "limit = { always = yes }"),
+    ("guard on the 1933 limits of the old path", "common/national_focus/DHGE_pol_focus.txt", "limit = { DHGE_s38_off_history_line = yes }", "limit = { always = yes }"),
     ("else becomes a second if", "common/national_focus/DHGE_pol_focus.txt",
      "else = {\n\t\t\t\tOR = { has_war_with = GER has_war_with = SOV date > 1939.8.1", "if = {\n\t\t\t\tlimit = { has_war = yes }\n\t\t\t\tOR = { has_war_with = GER has_war_with = SOV date > 1939.8.1"),
     ("later-start dates in the save notice", "common/scripted_guis/DHGE_v630_save_notice_gui.txt", "has_start_date > 1938.9.1", "has_start_date > 1932.9.1"),
@@ -658,6 +670,9 @@ REPLACED = [
     ("Shanghai owner in 1950", "history/states/868-Shanghai.txt", "owner = WJW", "owner = PRC"),
     ("Peru war guard", "history/countries/PRU - Peru.txt", "has_start_date < 1936.01.02", "has_start_date < 1956.01.02"),
     ("1938 history block without a guard", "history/countries/POL - Poland.txt", "capital = 10", "capital = 10\n1938.9.28 = { set_stability = 0.5 }"),
+    ("handed-over state not given back", "history/states/806-Saarland.txt", "1939.1.1 = {\n\t\t\towner = SAR", "1939.1.1 = {\n\t\t\towner = GER"),
+    ("handed-over state given back too late", "history/states/806-Saarland.txt", "\t\t1939.1.1 = {", "\t\t1947.1.1 = {"),
+    ("effect beside the owner of a handed-over state", "history/states/806-Saarland.txt", "owner = GER\n\t\t\tif", "owner = GER\n\t\t\tadd_core_of = FRA\n\t\t\tif"),
     ("text changed", "localisation/english/BOL_l_english.yml", ': "Military', ': "Civil'),
     ("map list changed", "map/supply_nodes.txt", "1 ", "2 "),
     ("engine define changed", "common/defines/DHGE_ai_defines.lua", " = ", " = 1 + "),
@@ -673,6 +688,8 @@ REPLACED = [
 ADDED = [
     ("unguarded startup hook", OA + "zz_new.txt", ON_STARTUP.format("GER = { add_political_power = 1 }")),
     ("start trigger without a country", OA + "zz_new.txt", ON_STARTUP.format("if = { limit = { DHGE_start_1938 = yes } GER = { add_political_power = 1 } }")),
+    ("ledger called at startup without a country", OA + "zz_new.txt",
+     ON_STARTUP.format("if = { limit = { has_start_date > 1938.9.1 has_start_date < 1939.1.1 } DHGE_s38_history_ledger_effect = yes }")),
     ("ledger called from a monthly hook", OA + "zz_new.txt", "on_actions = { on_monthly = { effect = { DHGE_s38_history_ledger_effect = yes } } }"),
     ("flag of the plot line set in every start", OA + "zz_new.txt", ON_STARTUP.format("set_global_flag = DHGE_s38_call_missed")),
     ("event that fires by itself", "events/zz_new.txt", "add_namespace = zz_new\ncountry_event = { id = zz_new.1 trigger = { tag = GER } option = { name = x } }"),
@@ -693,7 +710,7 @@ REMOVED = [("file deleted", "common/scripted_guis/DHGE_v630_save_notice_gui.txt"
 # These change nothing in the old starts, so the gate must stay as it is. The first two are the business of test_v650_guards_1938.
 NEUTRAL = [
     ("1938 guard removed", "common/decisions/DHGE_rt_decisions.txt", N38, ""),
-    ("plot line guard removed", "common/decisions/DHGE_cze_decisions.txt", "NOT = { DHGE_s38_plot_line = yes }", ""),
+    ("plot line guard removed", "common/decisions/DHGE_cze_decisions.txt", "NOT = { DHGE_s38_off_history_line = yes }", ""),
     ("same day written differently", "events/DNZ_events.txt", "has_start_date < 1933.5.28", "has_start_date < 1933.6.28"),
     ("comment", "common/national_focus/GER_focus.txt", "\n", "\n# note\n"),
     ("guarded 1938 history block", "history/countries/POL - Poland.txt", "capital = 10",

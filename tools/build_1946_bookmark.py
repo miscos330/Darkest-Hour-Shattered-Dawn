@@ -9,14 +9,14 @@ Zero-regression architecture:
   3. Wraps 1933-only wars/events/obsolete-puppets in `if = { limit = { has_start_date < 1936.01.02 } ... }`
      and appends idempotent `1946.1.1 = { ... }` blocks to 32 core 1946 countries.
   4. Generates 10 verified 1946 frontline OOBs (`mod/history/units/DHGE_1946_<TAG>.txt`)
-     using real victory-point/land provinces extracted from owned 1946 state files.
+     using real victory-point/land provinces extracted from owned 1946 state files. The USA, JAP and POL
+     land files and every `DHGE_1946_<TAG>_navy.txt` are written by hand; the country blocks only load them.
   5. Renders the 260x72 RGBA uncompressed DDS banner `mod/gfx/interface/DHGE_select_date_1946.dds`.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import json
 import re
@@ -29,12 +29,14 @@ if __package__:
     from .bookmark_industry import (
         MARK38_START, load_1938_state_rels, place_dated_block, preserve_industry_route, strip_1938_block,
     )
+    from .build_1950_bookmark import pre1950_sha256
     from .build_v640_frontend import write_year
     from .dhge_v630_gencheck import Overlay, capture_writes, run_check
 else:
     from bookmark_industry import (
         MARK38_START, load_1938_state_rels, place_dated_block, preserve_industry_route, strip_1938_block,
     )
+    from build_1950_bookmark import pre1950_sha256
     from build_v640_frontend import write_year
     from dhge_v630_gencheck import Overlay, capture_writes, run_check
 
@@ -91,16 +93,20 @@ CHINA_WARLORD_OWNERS = {
 }
 
 
-def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
 def strip_marker_block(text: str, start_mark: str, end_mark: str) -> str:
     pattern = re.compile(
         r"\r?\n?[ \t]*" + re.escape(start_mark) + r".*?" + re.escape(end_mark) + r"[ \t]*\r?\n?",
         re.S,
     )
     return pattern.sub("\n", text)
+
+
+def pre1946_sha256(text: str) -> str:
+    """Hash of a state file without any dated block; bookmark_1946_states.json records it as base_sha256.
+
+    It must not hash release_standalone/.../history/states, for the reason given in pre1950_sha256.
+    """
+    return pre1950_sha256(strip_marker_block(text, STATE_MARK_START, STATE_MARK_END))
 
 
 def find_history_close_index(text: str) -> int:
@@ -160,12 +166,10 @@ def build_state_overrides() -> tuple[dict[int, dict], dict[str, list[int]]]:
     """
     # Index all states (prefer mod/history/states for already-owned NW states)
     all_state_files: dict[int, Path] = {}
-    base_state_files: dict[int, Path] = {}
     for fp in sorted(BASE_STATES_DIR.glob("*.txt")):
         txt = fp.read_text(encoding="utf-8-sig", errors="ignore")
         sid, _, _, _ = parse_state_meta(txt)
         all_state_files[sid] = fp
-        base_state_files[sid] = fp
 
     # Preserve existing non-1946 mod/history/states (the 5 NW states) as source if already tracked
     prev_manifest_rels: set[str] = set()
@@ -306,12 +310,11 @@ def build_state_overrides() -> tuple[dict[int, dict], dict[str, list[int]]]:
 
         rel = f"history/states/{src_fp.name}"
         new_rels.add(rel)
-        base_fp = base_state_files[sid]
         manifest_states[rel] = {
             "id": sid,
             "owner_1933": owner33,
             "owner_1946": spec["owner"],
-            "base_sha256": sha256_bytes(base_fp.read_bytes()),
+            "base_sha256": pre1946_sha256(raw),
         }
 
     # Remove any stale previously generated 1946-only state files not in new_rels and not in nw_permanent
@@ -387,68 +390,201 @@ def wrap_exact_snippet(text: str, snippet: str) -> str:
     return text.replace(snippet, replacement, 1)
 
 
-TECH_PACK_1945 = """\tset_technology = {
-\t\tSmall_Arms_1939 = 1
-\t\tSmall_Arms_1942 = 1
-\t\tInfantry_Kit_1935 = 1
-\t\tInfantry_Kit_1942 = 1
-\t\tHeavy_Weapons_1936 = 1
-\t\tHeavy_Weapons_1942 = 1
-\t\tArtillery_1935 = 1
-\t\tArtillery_1942 = 1
-\t\tSupport_Company = 1
-\t\tRecon_1936 = 1
-\t\tIndustrial_Management = 1
-\t\tMass_Production = 1
-\t\tTrain_1939 = 1
-\t\tExperimental_Rocket_Engine = 1
-\t\tRocket_Engine = 1
-\t}"""
+def tech_pack(*rows: str) -> str:
+    """A set_technology block from rows of "Family year year ...".
 
-TECH_PACK_1945_NUCLEAR = """\tset_technology = {
-\t\tSmall_Arms_1939 = 1
-\t\tSmall_Arms_1942 = 1
-\t\tInfantry_Kit_1935 = 1
-\t\tInfantry_Kit_1942 = 1
-\t\tHeavy_Weapons_1936 = 1
-\t\tHeavy_Weapons_1942 = 1
-\t\tArtillery_1935 = 1
-\t\tArtillery_1942 = 1
-\t\tSupport_Company = 1
-\t\tRecon_1936 = 1
-\t\tIndustrial_Management = 1
-\t\tMass_Production = 1
-\t\tTrain_1939 = 1
-\t\tExperimental_Rocket_Engine = 1
-\t\tRocket_Engine = 1
-\t\tAtomic_Research_Tech = 1
-\t\tNuclear_Research_Tech = 1
-\t\tControlled_Nuclear_Chain_Reaction = 1
-\t\tNuclear_Reactor_Tech = 1
-\t}"""
+    A row without years is one undated technology, "A 1936 + B 1933 1936" lists two families together in
+    order of year, and a "#" row is copied as a comment.
+    """
+    lines: list[str] = []
+    for row in rows:
+        if row.startswith("#"):
+            lines.append(row)
+            continue
+        dated: list[tuple[str, str]] = []
+        for part in row.split(" + "):
+            family, *years = part.split()
+            dated += [(year, f"{family}_{year}") for year in years] or [("", family)]
+        lines += [f"{tech} = 1" for _, tech in sorted(dated, key=lambda item: item[0])]
+    return "\n".join(["\tset_technology = {", *(f"\t\t{line}" for line in lines), "\t}"])
 
-TECH_PACK_1945_USA_BOMB = """\tset_technology = {
-\t\tSmall_Arms_1939 = 1
-\t\tSmall_Arms_1942 = 1
-\t\tInfantry_Kit_1935 = 1
-\t\tInfantry_Kit_1942 = 1
-\t\tHeavy_Weapons_1936 = 1
-\t\tHeavy_Weapons_1942 = 1
-\t\tArtillery_1935 = 1
-\t\tArtillery_1942 = 1
-\t\tSupport_Company = 1
-\t\tRecon_1936 = 1
-\t\tIndustrial_Management = 1
-\t\tMass_Production = 1
-\t\tTrain_1939 = 1
-\t\tExperimental_Rocket_Engine = 1
-\t\tRocket_Engine = 1
-\t\tAtomic_Research_Tech = 1
-\t\tNuclear_Research_Tech = 1
-\t\tControlled_Nuclear_Chain_Reaction = 1
-\t\tNuclear_Reactor_Tech = 1
-\t\tNuclear_Bomb_Tech = 1
-\t}"""
+
+SUPPORT_TECHS = ("Support_Company", "Recon 1936")
+# preserve_industry_route drops Mass_Production again for countries that start on the Skilled Workforce route.
+INDUSTRY_TECHS = ("Industrial_Management", "Mass_Production", "Train 1939", "Experimental_Rocket_Engine", "Rocket_Engine")
+REACTOR_TECHS = (
+    "Atomic_Research_Tech", "Nuclear_Research_Tech", "Controlled_Nuclear_Chain_Reaction", "Nuclear_Reactor_Tech",
+)
+
+TECH_PACK_1945 = tech_pack(
+    "Small_Arms 1939 1942",
+    "Infantry_Kit 1935 1942",
+    "Heavy_Weapons 1936 1942",
+    "Artillery 1935 1942",
+    *SUPPORT_TECHS,
+    *INDUSTRY_TECHS,
+)
+
+TECH_PACK_1945_USA = tech_pack(
+    "# Infantry & Support (1935-1945)",
+    "Small_Arms 1935 1939 1942 1945",
+    "Infantry_Kit 1935 1942 1945",
+    "Heavy_Weapons 1936 1942 1945",
+    "MANPATS_MANPADS 1936 1942 1944",
+    "Night_Vision 1945",
+    *SUPPORT_TECHS,
+    "# Artillery, Anti-Air, Anti-Tank & Rockets (1935-1945)",
+    "Artillery 1935 1942",
+    "Anti_Tank_Gun 1935 1940 1942 1945",
+    "Anti_Aircraft_Gun 1935 1940 1942 1945",
+    "Rocket_Artillery 1940 1942 1945",
+    "# Armor & Mechanized (1934-1945)",
+    "Motorized 1938",
+    "APC 1941 1943 1945",
+    "Armored_Car 1936 1942 1945",
+    "Light_Tank 1934 1936 1939 1943",
+    "Medium_Tank 1936 1939 1941 1943 1945",
+    "Heavy_Tank 1939 1941 1943 1945",
+    "# Light & Carrier Aircraft (1933-1945)",
+    "Fighter 1936 1940 1943 1945 + CV_Fighter 1933 1936 1940 1943 1945",
+    "Fighter_Bomber 1933 1936 1940 1943 1945",
+    "Attacker 1933 1936 1940 1943 1945 + CV_Attacker 1933 1936 1940 1943 1945",
+    "Heavy_Fighter 1936 1940 1943 1945",
+    "Torpedo_Bomber 1936 1940 1943",
+    "# Heavy & Maritime Aircraft (1933-1945)",
+    "Tactical_Bomber 1933 1936 1940 1943 1945",
+    "Strategic_Bomber 1933 1936 1940 1943 1945",
+    "Naval_Bomber 1936 1940 1943 1945",
+    "# Naval Ships (1933-1945)",
+    "DD 1936 1940 1945",
+    "CL 1933 1936 1940 1945",
+    "CA 1936 1940 1945",
+    "SS 1933 1936 1940 1945",
+    "BB 1933 1940",
+    "CV 1933 1936 1940 1945",
+    "CVL 1940 1945",
+    "CVE 1940 1945",
+    "# Industry, Rocketry & Nuclear",
+    *INDUSTRY_TECHS,
+    *REACTOR_TECHS,
+    "Nuclear_Bomb_Tech",
+)
+
+TECH_PACK_1945_SOV = tech_pack(
+    "Small_Arms 1935 1939 1942 1945",
+    "Infantry_Kit 1935 1942 1945",
+    "Heavy_Weapons 1936 1942 1945",
+    "MANPATS_MANPADS 1936 1942",
+    "Artillery 1935 1942",
+    "Anti_Tank_Gun 1935 1940 1942 1945",
+    "Anti_Aircraft_Gun 1935 1940 1942 1945",
+    "Rocket_Artillery 1940 1942 1945",
+    "Motorized 1938",
+    "APC 1941 1943",
+    "Light_Tank 1934 1936 1939 1943",
+    "Medium_Tank 1936 1939 1941 1943 1945",
+    "Heavy_Tank 1939 1941 1943 1945",
+    "Fighter 1936 1940 1943 1945",
+    "Fighter_Bomber 1933 1936 1940 1943 1945",
+    "Attacker 1933 1936 1940 1943 1945",
+    "Tactical_Bomber 1933 1936 1940 1943 1945",
+    "Strategic_Bomber 1933 1936 1940",
+    "Naval_Bomber 1936 1940",
+    "DD 1936 1940",
+    "CL 1933 1936 1940",
+    "SS 1933 1936 1940 1945",
+    *SUPPORT_TECHS,
+    *INDUSTRY_TECHS,
+    *REACTOR_TECHS,
+)
+
+TECH_PACK_1945_ENG = tech_pack(
+    "Small_Arms 1935 1939 1942 1945",
+    "Infantry_Kit 1935 1942 1945",
+    "Heavy_Weapons 1936 1942 1945",
+    "MANPATS_MANPADS 1936 1942",
+    "Artillery 1935 1942",
+    "Anti_Tank_Gun 1935 1940 1942 1945",
+    "Anti_Aircraft_Gun 1935 1940 1942 1945",
+    "Motorized 1938",
+    "APC 1941 1943",
+    "Light_Tank 1934 1936 1939",
+    "Medium_Tank 1936 1939 1941 1943 1945",
+    "Heavy_Tank 1939 1941 1943",
+    "Fighter 1936 1940 1943 1945 + CV_Fighter 1933 1936 1940 1943 1945",
+    "Fighter_Bomber 1933 1936 1940 1943 1945",
+    "Attacker 1933 1936 1940 1943",
+    "Heavy_Fighter 1936 1940 1943 1945",
+    "Tactical_Bomber 1933 1936 1940 1943 1945",
+    "Strategic_Bomber 1933 1936 1940 1943 1945",
+    "Naval_Bomber 1936 1940 1943 1945",
+    "DD 1936 1940 1945",
+    "CL 1933 1936 1940 1945",
+    "CA 1936 1940",
+    "SS 1933 1936 1940",
+    "BB 1933 1940",
+    "CV 1933 1936 1940",
+    "CVL 1940",
+    "CVE 1940",
+    *SUPPORT_TECHS,
+    *INDUSTRY_TECHS,
+    *REACTOR_TECHS,
+)
+
+TECH_PACK_1945_FRA = tech_pack(
+    "Small_Arms 1935 1939 1942",
+    "Infantry_Kit 1935 1942",
+    "Heavy_Weapons 1936 1942",
+    "Artillery 1935 1942",
+    "Anti_Tank_Gun 1935 1940 1942",
+    "Anti_Aircraft_Gun 1935 1940 1942",
+    "Motorized 1938",
+    "Light_Tank 1934 1936 1939",
+    "Medium_Tank 1936 1939 1941 1943",
+    "Fighter 1936 1940 1943",
+    "Fighter_Bomber 1933 1936 1940",
+    "Tactical_Bomber 1933 1936 1940",
+    "Naval_Bomber 1936 1940",
+    "DD 1936 1940",
+    "CL 1933 1936",
+    "SS 1933 1936",
+    *SUPPORT_TECHS,
+    *INDUSTRY_TECHS,
+    *REACTOR_TECHS,
+)
+
+TECH_PACK_1945_POL = tech_pack(
+    "Small_Arms 1935 1939 1942",
+    "Infantry_Kit 1935 1942",
+    "Heavy_Weapons 1936 1942",
+    "Artillery 1935 1942",
+    "Anti_Tank_Gun 1935 1940",
+    "Anti_Aircraft_Gun 1935 1940",
+    "Motorized 1938",
+    "Medium_Tank 1936 1939 1941",
+    "Fighter 1936 1940 1943",
+    "Tactical_Bomber 1933 1936 1940",
+    "DD 1936",
+    "SS 1936",
+    *SUPPORT_TECHS,
+    *INDUSTRY_TECHS,
+)
+
+TECH_PACK_1945_CHI = tech_pack(
+    "Small_Arms 1935 1939 1942",
+    "Infantry_Kit 1935 1942",
+    "Heavy_Weapons 1936 1942",
+    "Artillery 1935 1942",
+    "Anti_Tank_Gun 1935 1940",
+    "Anti_Aircraft_Gun 1935 1940",
+    "Motorized 1938",
+    "Fighter 1936 1940 1943",
+    "Tactical_Bomber 1933 1936 1940",
+    "DD 1936 1940",
+    "CL 1933",
+    *SUPPORT_TECHS,
+    *INDUSTRY_TECHS,
+)
 
 
 def update_country_histories() -> None:
@@ -512,7 +648,12 @@ def update_country_histories() -> None:
     # 2. Dated 1946.1.1 blocks for 32 core countries
     blocks_1946: dict[str, str] = {
         "USA - USA.txt": f"""1946.1.1 = {{
-{TECH_PACK_1945_USA_BOMB}
+	set_oob = "DHGE_1946_USA"
+	set_naval_oob = "DHGE_1946_USA_navy"
+{TECH_PACK_1945_USA}
+	add_equipment_to_stockpile = {{ type = CV_Fighter_equipment_1945 amount = 300 producer = USA }}
+	add_equipment_to_stockpile = {{ type = CV_Attacker_equipment_1945 amount = 200 producer = USA }}
+	add_equipment_to_stockpile = {{ type = CV_Naval_Bomber_equipment_1945 amount = 200 producer = USA }}
 	set_research_slots = 5
 	set_stability = 0.72
 	set_war_support = 0.42
@@ -520,6 +661,12 @@ def update_country_histories() -> None:
 		USA_The_Great_Depression
 		USA_the_Noble_Experiment
 		USA_The_Lochner_Era
+		USA_Charles_Curtis_Deputy
+	}}
+	set_party_name = {{
+		ideology = democratic
+		long_name = USA_democratic_party_DP_long
+		name = USA_democratic_party_DP
 	}}
 	set_politics = {{
 		ruling_party = democratic
@@ -534,6 +681,7 @@ def update_country_histories() -> None:
 		communist = 4
 		fascist = 2
 	}}
+	retire_character = USA_Charles_Curtis
 	promote_character = USA_Harry_S_Truman
 	puppet = UOZ
 	give_guarantee = JAP
@@ -541,7 +689,7 @@ def update_country_histories() -> None:
 	give_guarantee = VNS
 }}""",
         "SOV - Soviet union.txt": f"""1946.1.1 = {{
-{TECH_PACK_1945_NUCLEAR}
+{TECH_PACK_1945_SOV}
 	set_research_slots = 5
 	set_stability = 0.70
 	set_war_support = 0.55
@@ -550,6 +698,12 @@ def update_country_histories() -> None:
 		SOV_Final_Phase_of_the_Decossackization
 		SOV_Deficient_Economy
 		SOV_General_Recruitment_Blocked
+		SOV_Soviet_Collectivization
+		SOV_High_Agricultural_Employment
+		industrializing_economy
+	}}
+	add_ideas = {{
+		planned_economy
 	}}
 	set_politics = {{
 		ruling_party = communist
@@ -567,7 +721,7 @@ def update_country_histories() -> None:
 	promote_character = SOV_Iosif_Stalin
 }}""",
         "ENG - Britain.txt": f"""1946.1.1 = {{
-{TECH_PACK_1945_NUCLEAR}
+{TECH_PACK_1945_ENG}
 	set_research_slots = 5
 	set_stability = 0.68
 	set_war_support = 0.35
@@ -611,7 +765,7 @@ def update_country_histories() -> None:
 	add_ideas = ENG_George_VI_Deputy
 }}""",
         "FRA - France.txt": f"""1946.1.1 = {{
-{TECH_PACK_1945_NUCLEAR}
+{TECH_PACK_1945_FRA}
 	set_research_slots = 4
 	set_stability = 0.56
 	set_war_support = 0.36
@@ -655,8 +809,9 @@ def update_country_histories() -> None:
 	remove_ideas = FRA_Albert_Lebrun_Deputy
 }}""",
         "CHI - China.txt": f"""1946.1.1 = {{
-{TECH_PACK_1945}
+{TECH_PACK_1945_CHI}
 	set_oob = "DHGE_1946_CHI"
+	set_naval_oob = "DHGE_1946_CHI_navy"
 	set_capital = {{ state = 613 }}
 	set_research_slots = 4
 	set_stability = 0.48
@@ -718,6 +873,8 @@ def update_country_histories() -> None:
 	add_ideas = DHGE_v250_PRC_Liu_Shaoqi_DL
 }}""",
         "JAP - Japan.txt": f"""1946.1.1 = {{
+	set_oob = "DHGE_1946_JAP"
+	set_naval_oob = "DHGE_1946_JAP_navy"
 {TECH_PACK_1945}
 	set_research_slots = 4
 	set_stability = 0.52
@@ -781,7 +938,9 @@ def update_country_histories() -> None:
 	promote_character = ITA_Alcide_De_Gasperi
 }}""",
         "POL - Poland.txt": f"""1946.1.1 = {{
-{TECH_PACK_1945}
+	set_oob = "DHGE_1946_POL"
+	set_naval_oob = "DHGE_1946_POL_navy"
+{TECH_PACK_1945_POL}
 	set_research_slots = 4
 	set_stability = 0.52
 	set_war_support = 0.45
@@ -940,6 +1099,7 @@ def update_country_histories() -> None:
 {TECH_PACK_1945}
 	set_oob = "DHGE_1946_EGR"
 	set_capital = {{ state = 1057 }}
+	set_cosmetic_tag = DHGE_EGR_SOZ
 	set_research_slots = 4
 	set_stability = 0.58
 	set_war_support = 0.38
@@ -1288,6 +1448,45 @@ def update_country_histories() -> None:
     print(f"  1946 country histories updated: {len(blocks_1946)} countries + 10 1933-only guards")
 
 
+# tag -> state -> [(airframe, aircraft)]
+AIR_WINGS_1946: dict[str, dict[int, list[tuple[str, int]]]] = {
+    "CHI": {
+        613: [("Fighter_equipment_1943", 100), ("Tactical_Bomber_equipment_1940", 40)],
+        608: [("Fighter_equipment_1943", 40)],
+    },
+}
+# tag -> [(equipment, factories, progress, efficiency)]
+PRODUCTION_1946: dict[str, list[tuple[str, int, float, int]]] = {
+    "CHI": [("Small_Arms_equipment_1942", 5, 0.30, 65), ("Artillery_equipment_1942", 2, 0.30, 60)],
+}
+
+
+def air_wing_lines(tag: str, bases: dict[int, list[tuple[str, int]]]) -> list[str]:
+    lines = ["", "air_wings = {"]
+    for state, wings in bases.items():
+        lines.append(f"\t{state} = {{")
+        lines += [f'\t\t{plane} = {{ owner = "{tag}" amount = {amount} }}' for plane, amount in wings]
+        lines.append("\t}")
+    return [*lines, "}"]
+
+
+def production_lines(tag: str, orders: list[tuple[str, int, float, int]]) -> list[str]:
+    lines = ["", "instant_effect = {"]
+    for equipment, factories, progress, efficiency in orders:
+        lines += [
+            "\tadd_equipment_production = {",
+            "\t\tequipment = {",
+            f"\t\t\ttype = {equipment}",
+            f'\t\t\tcreator = "{tag}"',
+            "\t\t}",
+            f"\t\trequested_factories = {factories}",
+            f"\t\tprogress = {progress:.2f}",
+            f"\t\tefficiency = {efficiency}",
+            "\t}",
+        ]
+    return [*lines, "}"]
+
+
 def generate_1946_oobs(owner46_provs: dict[str, list[tuple[int, int]]]) -> None:
     """Generate 10 verified 1946 frontline OOBs using real owned-state provinces."""
     # (tag, template_name, unit_prefix, count, preferred_state_ids, exp, equip)
@@ -1349,6 +1548,10 @@ def generate_1946_oobs(owner46_provs: dict[str, list[tuple[int, int]]]) -> None:
                 "\t}",
             ])
         lines.append("}")
+        if tag in AIR_WINGS_1946:
+            lines += air_wing_lines(tag, AIR_WINGS_1946[tag])
+        if tag in PRODUCTION_1946:
+            lines += production_lines(tag, PRODUCTION_1946[tag])
         out_fp = MOD_UNITS_DIR / f"DHGE_1946_{tag}.txt"
         out_fp.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
@@ -1396,7 +1599,7 @@ def _cli(argv: list[str] | None = None) -> int:
         return run_check("build_1946_bookmark", main, ROOT,
                          required=((BASE_STATES_DIR, "reads the standalone state histories; build release_standalone/ShatteredDawn first"),))
     if not args.accept_loss:
-        # Some 1946 blocks were extended by hand; a plain run would drop those lines without a word.
+        # 1946 blocks have been extended by hand before; a plain run would drop such lines without a word.
         with capture_writes(Overlay()) as overlay, redirect_stdout(io.StringIO()):
             main()
         lost = lines_lost(overlay)
