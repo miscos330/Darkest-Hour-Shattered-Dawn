@@ -83,7 +83,8 @@ MOVED = [
     ("DHGE_v270_ig_int_subsidize", "DHGE_v270_interest_groups_decisions", "pol_ig_int_subsidize", 25, 180, "ceaf299c2b7b", "a483d1e6aa81", "ec88287675ac"),
     ("DHGE_v270_ig_int_coopt", "DHGE_v270_interest_groups_decisions", "pol_ig_int_coopt", 40, 180, "02ef04dfd62f", "a1679d77168e", "ff26ae7d69eb"),
     ("DHGE_v270_ig_int_curb", "DHGE_v270_interest_groups_decisions", "pol_ig_int_curb", 25, 180, "5ee437bc5bb5", "0f756bcbca80", "e3efd33afb0f"),
-    ("DHGE_v320_cab_promote_tier", "DHGE_v320_cabinet_puppets_decisions", "pol_cab_promote", 75, 365, "c21905d52e50", "f99db22dba78", "811f7bdfdc59"),
+    # v6.6: the tier feeds one cabinet recalculation. See test_v660a_cabinet for the per-tier deltas.
+    ("DHGE_v320_cab_promote_tier", "DHGE_v320_cabinet_puppets_decisions", "pol_cab_promote", 75, 365, "c21905d52e50", "324a9d595c07", "811f7bdfdc59"),
     ("DHGE_v320_cab_synergy_charter", "DHGE_v320_cabinet_puppets_decisions", "pol_cab_charter", 50, 270, "259136a07d50", "2066d389d73e", "0cc607fd6c06"),
     ("DHGE_v330_cab_coalition_motion", "DHGE_v330_decisions", "pol_cab_coalition", 40, 365, "3b7ec523ed84", "55f77cace8c3", "a6313c176e43"),
     ("DHGE_v330_cab_inner_purge", "DHGE_v330_decisions", "pol_cab_purge", 50, 365, "72d1e449515f", "f18bbf402475", "12b60d599c3f"),
@@ -531,8 +532,10 @@ class LiveTree(unittest.TestCase):
     def test_hub_conditions_equal_decision_conditions(self):
         for dec, file, hub, _, days, _, _, cond_fp in MOVED:
             body = self.dec(dec, file)
-            vis = [s for s in lines(block(body, "visible")) if s != "is_ai = yes" and not ACT_OR_RE.fullmatch(s)]
             flag = f"NOT = {{ has_country_flag = DHGE_v680_{hub}_{'done' if days is None else 'cd'} }}"
+            # AI-side speed gates repeated in visible (the cooldown flag) are not hub conditions.
+            ai_gate = {"is_ai = yes", flag}
+            vis = [s for s in lines(block(body, "visible")) if s not in ai_gate and not ACT_OR_RE.fullmatch(s)]
             avail = [s for s in lines(block(body, "available")) if s != flag]
             self.assertEqual(sha(norm(" ".join(vis + avail))), cond_fp, f"{dec} conditions drifted")
             want = CAT_GATES.get(file, []) + vis + avail + [flag]

@@ -1,0 +1,219 @@
+# on_war_relation_added -> FROM receives a delayed country event.
+# All pair tests must work in either order. Never substitute a faction-wide peace.
+DHGE_p2_japan_side = {
+	OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
+}
+
+DHGE_p2_soviet_side = {
+	OR = { original_tag = SOV is_subject_of = SOV is_in_faction_with = SOV }
+}
+
+DHGE_p2_north_guard = {
+	date < 1945.8.1
+	NOT = { has_global_flag = DHGE_jap_sov_intentional_war }
+	JAP = {
+		exists = yes
+		is_ai = yes
+		NOT = { is_in_faction_with = GER }
+		NOT = { has_country_flag = DHGE_ai_stance_JAP_strike_north }
+	}
+	SOV = {
+		exists = yes
+		is_ai = yes
+		OR = { date < 1945.5.1 NOT = { has_completed_focus = DHGE_SOV_operation_august_storm } }
+	}
+}
+
+DHGE_p2_north_pair = {
+	OR = {
+		AND = { DHGE_p2_japan_side = yes FROM = { DHGE_p2_soviet_side = yes } }
+		AND = { DHGE_p2_soviet_side = yes FROM = { DHGE_p2_japan_side = yes } }
+	}
+	DHGE_p2_north_guard = yes
+}
+
+DHGE_p2_german_side = {
+	OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER }
+	NOT = { is_in_faction_with = ENG is_in_faction_with = USA }
+	NOT = { is_in_faction_with = SOV }
+}
+
+DHGE_p2_axis_pair = {
+	date < 1946.1.1
+	NOT = { has_global_flag = DHGE_se_43_fired }
+	NOT = { has_global_flag = Victory_In_Europe_Day }
+	GER = { exists = yes is_ai = yes has_government = fascist has_capitulated = no }
+	DHGE_p2_german_side = yes
+	OR = { has_government = fascist has_government = authoritarian }
+	FROM = {
+		DHGE_p2_german_side = yes
+		OR = { has_government = fascist has_government = authoritarian }
+	}
+}
+
+DHGE_p2_japan_axis_pair = {
+	date < 1946.1.1
+	NOT = { has_global_flag = DHGE_se_43_fired }
+	NOT = { has_global_flag = Victory_In_Europe_Day }
+	JAP = { exists = yes is_ai = yes NOT = { is_in_faction_with = ENG is_in_faction_with = USA } }
+	GER = { exists = yes is_ai = yes has_government = fascist has_capitulated = no NOT = { is_in_faction_with = ENG is_in_faction_with = USA } }
+	OR = {
+		AND = { DHGE_p2_japan_side = yes FROM = { DHGE_p2_german_side = yes } }
+		AND = { DHGE_p2_german_side = yes FROM = { DHGE_p2_japan_side = yes } }
+	}
+}
+
+DHGE_p2_remote_warlord = {
+	is_faction_leader = no
+	OR = {
+		original_tag = MEN original_tag = QIH original_tag = NXA original_tag = SHX
+		original_tag = SHD original_tag = YUL original_tag = NEA original_tag = NWB
+		original_tag = GSU original_tag = XIK original_tag = SCP original_tag = SCQ
+		original_tag = YUN original_tag = GUZ
+	}
+}
+
+DHGE_p2_fujian_pair = {
+	date < 1935.1.1
+	OR = {
+		AND = { tag = FUJ FROM = { DHGE_p2_remote_warlord = yes } }
+		AND = { DHGE_p2_remote_warlord = yes FROM = { tag = FUJ } }
+	}
+	NOT = { PRC = { has_country_flag = DHGE_prc_fujian_saved_soviet } }
+	CHI = { is_ai = yes has_war_with = FUJ NOT = { has_war_with = JAP } }
+}
+
+DHGE_p2_siam_counterpart = {
+	OR = { tag = JAP AND = { tag = VIN OR = { is_subject_of = JAP is_in_faction_with = JAP } } }
+}
+
+DHGE_p2_siam_pair = {
+	date > 1941.3.1
+	date < 1945.8.1
+	OR = {
+		AND = { tag = SIA FROM = { DHGE_p2_siam_counterpart = yes } }
+		AND = { DHGE_p2_siam_counterpart = yes FROM = { tag = SIA } }
+	}
+	SIA = { check_variable = { num_owned_states > 0 } }
+	JAP = { exists = yes is_ai = yes }
+}
+
+DHGE_p2_historical_pair = {
+	is_historical_focus_on = yes
+	OR = {
+		AND = {
+			date < 1937.7.7
+			NOT = { has_global_flag = DHGE_prc_chi_full_war_early }
+			OR = {
+				AND = { tag = CHI FROM = { tag = PRC } }
+				AND = { tag = PRC FROM = { tag = CHI } }
+			}
+		}
+		DHGE_p2_fujian_pair = yes
+		AND = {
+			date > 1939.10.1 date < 1940.6.1
+			OR = {
+				AND = { tag = XIJ FROM = { tag = FIN } }
+				AND = { tag = FIN FROM = { tag = XIJ } }
+			}
+		}
+		DHGE_p2_siam_pair = yes
+	}
+}
+
+# Only the historical event may start the 45-day AI isolation window.
+DHGE_p2_pru_ecu_eligible = {
+	DHGE_act1_live = yes
+	NOT = { has_global_flag = DHGE_act2_active }
+	NOT = { has_global_flag = DHGE_v520_zarumilla_fired }
+	NOT = { has_global_flag = DHGE_v430_zarumilla_started }
+	NOT = { has_country_flag = PRU_End_Ecuador_War }
+	NOT = { has_border_war_between = { attacker = 1478 defender = 1477 } }
+	NOT = { has_border_war_between = { attacker = 1477 defender = 1478 } }
+	tag = PRU
+	country_exists = ECU
+	NOT = { has_war_with = ECU }
+	NOT = { is_in_faction_with = ECU }
+	ECU = { NOT = { is_in_faction_with = USA } }
+	OR = {
+		is_ai = no
+		AND = {
+			date < 1942.6.1
+			has_war = no
+			is_subject = no
+			is_in_faction = no
+			ECU = { has_war = no is_subject = no is_in_faction = no }
+		}
+	}
+}
+
+DHGE_p2_local_party = {
+	OR = { tag = ECU tag = PRU }
+}
+
+DHGE_p2_zarumilla_intervention = {
+	has_global_flag = DHGE_v430_zarumilla_war_active
+	has_global_flag = DHGE_v430_zarumilla_started
+	date < 1942.6.1
+	PRU = { exists = yes is_ai = yes has_country_flag = DHGE_ecu_pru_local_war has_war_with = ECU }
+	ECU = { exists = yes is_ai = yes has_country_flag = DHGE_ecu_pru_local_war }
+	OR = {
+		AND = { DHGE_p2_local_party = yes FROM = { DHGE_p2_local_party = no } }
+		AND = { DHGE_p2_local_party = no FROM = { DHGE_p2_local_party = yes } }
+	}
+	NOT = { has_war_with_wargoal_against = { target = FROM } }
+	FROM = { NOT = { has_war_with_wargoal_against = { target = ROOT } } }
+}
+
+DHGE_p2_review_war_pair = {
+	is_ai = yes
+	FROM = { exists = yes is_ai = yes }
+	DHGE_act1_live = yes
+	NOT = { has_global_flag = DHGE_act2_active }
+	OR = {
+		DHGE_p2_zarumilla_intervention = yes
+		DHGE_p2_historical_pair = yes
+		DHGE_p2_north_pair = yes
+		DHGE_p2_axis_pair = yes
+		DHGE_p2_japan_axis_pair = yes
+	}
+}
+
+DHGE_p2_west_window = {
+	is_historical_focus_on = yes
+	DHGE_act1_live = yes
+	date > 1939.10.15
+	date < 1946.1.1
+	NOT = { has_global_flag = DHGE_act2_active }
+	NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
+	NOT = { has_global_flag = World_War_3_Started }
+	is_ai = yes
+	FROM = { exists = yes is_ai = yes }
+	ENG = { OR = { exists = no is_ai = yes } }
+	USA = { OR = { exists = no is_ai = yes } }
+	SOV = { exists = yes is_ai = yes }
+}
+
+DHGE_p2_sov_actor = {
+	OR = { tag = SOV is_subject_of = SOV }
+}
+
+DHGE_p2_west_actor = {
+	OR = {
+		tag = ENG tag = USA
+		is_in_faction_with = ENG is_in_faction_with = USA
+		is_subject_of = ENG is_subject_of = USA
+	}
+}
+
+DHGE_p2_west_target = {
+	NOT = { original_tag = JAP }
+	NOT = { original_tag = MAN }
+	NOT = { has_war_with = ENG }
+	NOT = { has_war_with = USA }
+	OR = {
+		DHGE_p2_west_actor = yes
+		AND = { original_tag = FRA has_cosmetic_tag = FFL }
+		AND = { original_tag = PER OR = { has_global_flag = Successful_Invasion_of_Persia date > 1942.1.1 } }
+	}
+}

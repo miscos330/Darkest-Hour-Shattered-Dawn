@@ -1,22 +1,28 @@
-# Darkest Hour: Shattered Dawn (v3.5.0) — Expanded German Alt-History Branches (+48 Focuses, y=28..30)
+# Darkest Hour: Shattered Dawn (v3.5.0) — Expanded German Alt-History Branches (+48 Focuses, y=28..31)
 shared_focus = {
 	id = DHGE_GER_ALT_WEI_papen_1
 	icon = GFX_GENERIC_Parliament
 	text_icon = DHGE_style_republic
-	x = 8
+	mutually_exclusive = { focus = DHGE_GER_ALT_WEI_schleicher_1 }
+	x = 10
 	y = 28
 	cost = 35
-	allow_branch = {
-		OR = {
-			NOT = { date < 1934.6.1 }
-			has_completed_focus = DHGE_GER_ALT_WEI_papen_1
-		}
+	allow_branch = { OR = { has_country_flag = DHGE_wei_republic_active has_completed_focus = DHGE_GER_ALT_WEI_papen_1 } }
+	available = {
+		date > 1934.6.1
+		original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1
+		has_completed_focus = DHGE_wei_constitutional_court
 	}
-	available = { date > 1934.6.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 55 
+	completion_reward = {
+		add_political_power = 55
 		add_timed_idea = { idea = DHGE_v470_dh_state_reform days = 365 }
 		if = { limit = { has_country_flag = DHGE_v470_fc_initialized } add_to_variable = { DHGE_fc_f1 = 4 } DHGE_v470_fc_sync_modifier_effect = yes }
+		custom_effect_tooltip = DHGE_v660c_papen_choice_tt
+		hidden_effect = {
+			set_country_flag = DHGE_v660c_papen_open
+			activate_mission = DHGE_v660c_papen_deadline
+		}
 	}
 }
 shared_focus = {
@@ -24,16 +30,20 @@ shared_focus = {
 	icon = GFX_GENERIC_New_Constitution
 	text_icon = DHGE_style_republic
 	prerequisite = { focus = DHGE_GER_ALT_WEI_papen_1 }
-	x = 4
-	y = 0
+	x = -2
+	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_papen_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.04 
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_papen_open } }
+	completion_reward = {
+		add_stability = 0.04
 		set_temp_variable = { money_to_gain = 140 }
 		add_money_with_tooltip_effect = yes
-		add_timed_idea = { idea = DHGE_v470_dh_fiscal_discipline days = 365 }
+		add_political_power = -15
+		add_to_variable = { DHGE_wei_coalition_support = -3 }
+		DHGE_wei_clamp_coalition_effect = yes
+		if = { limit = { has_country_flag = DHGE_v660c_papen_open } custom_effect_tooltip = DHGE_v660c_papen_left_tt }
 	}
 }
 shared_focus = {
@@ -41,13 +51,22 @@ shared_focus = {
 	icon = GFX_GENERIC_Nationalize_Banks
 	text_icon = DHGE_style_republic
 	prerequisite = { focus = DHGE_GER_ALT_WEI_papen_1 }
-	x = 0
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_papen_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { set_temp_variable = { money_to_gain = 260 } add_money_with_tooltip_effect = yes }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_papen_open } }
+	completion_reward = {
+		set_temp_variable = { money_to_gain = 220 }
+		add_money_with_tooltip_effect = yes
+		add_stability = -0.03
+		if = {
+			limit = { country_exists = FRA }
+			FRA = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_papen_tariff_friction } }
+		}
+		if = { limit = { has_country_flag = DHGE_v660c_papen_open } custom_effect_tooltip = DHGE_v660c_papen_right_tt }
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_WEI_papen_4
@@ -58,11 +77,16 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_papen_2
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_manpower = 45000 
+	completion_reward = {
+		add_manpower = 45000
 		add_tech_bonus = { name = DHGE_GER_ALT_WEI_papen_4 bonus = 0.50 uses = 1 category = industry }
-		add_timed_idea = { idea = DHGE_v470_dh_industrial_drive days = 365 }
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		add_to_variable = { DHGE_wei_extremism = 3 }
+		DHGE_wei_clamp_coalition_effect = yes
+		country_event = { id = DHGE_v670a_ger_mid.1 days = 2 }
 	}
 }
 shared_focus = {
@@ -74,11 +98,17 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_papen_3
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.05 
+	completion_reward = {
+		add_stability = 0.04
 		random_owned_controlled_state = { limit = { free_building_slots = { building = infrastructure size > 0 } } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
-		add_timed_idea = { idea = DHGE_v470_dh_welfare_compact days = 365 }
+		set_temp_variable = { money_to_gain = -90 }
+		add_money_with_tooltip_effect = yes
+		if = {
+			limit = { country_exists = AUS }
+			AUS = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_papen_conservative_accord } }
+		}
 	}
 }
 shared_focus = {
@@ -86,36 +116,50 @@ shared_focus = {
 	icon = GFX_GENERIC_Nationalize_Industry
 	text_icon = DHGE_style_republic
 	prerequisite = { focus = DHGE_GER_ALT_WEI_papen_4 }
-	x = 0
+	prerequisite = { focus = DHGE_GER_ALT_WEI_papen_5 }
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_papen_4
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 60 
-		add_timed_idea = { idea = DHGE_v470_dh_state_reform days = 365 }
-		if = { limit = { has_country_flag = DHGE_v470_fc_initialized } add_to_variable = { DHGE_fc_f1 = 4 } DHGE_v470_fc_sync_modifier_effect = yes }
+	completion_reward = {
+		add_political_power = 45
+		add_to_variable = { DHGE_wei_coalition_support = 4 }
+		DHGE_wei_clamp_coalition_effect = yes
+		if = {
+			limit = { OR = { has_country_flag = DHGE_v660c_papen_left_signed has_country_flag = DHGE_v660c_papen_right_signed } NOT = { has_country_flag = DHGE_v660c_papen_settled } }
+			custom_effect_tooltip = DHGE_v660c_end_tt
+			hidden_effect = { country_event = { id = DHGE_compact.1 days = 1 } }
+		}
+		country_event = { id = DHGE_v670a_ger_end.1 days = 10 }
 	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_WEI_schleicher_1
 	icon = GFX_GENERIC_Military_Academy
 	text_icon = DHGE_style_republic
-	x = 22
+	mutually_exclusive = { focus = DHGE_GER_ALT_WEI_papen_1 }
+	x = 18
 	y = 28
 	cost = 35
-	allow_branch = {
-		OR = {
-			NOT = { date < 1934.6.1 }
-			has_completed_focus = DHGE_GER_ALT_WEI_schleicher_1
-		}
+	allow_branch = { OR = { has_country_flag = DHGE_wei_republic_active has_completed_focus = DHGE_GER_ALT_WEI_schleicher_1 } }
+	available = {
+		date > 1934.6.1
+		original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1
+		has_completed_focus = DHGE_wei_constitutional_court
 	}
-	available = { date > 1934.6.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 50 add_stability = 0.03 
+	completion_reward = {
+		add_political_power = 50 add_stability = 0.03
 		set_temp_variable = { money_to_gain = 140 }
 		add_money_with_tooltip_effect = yes
 		add_timed_idea = { idea = DHGE_v470_dh_fiscal_discipline days = 365 }
+		custom_effect_tooltip = DHGE_v660c_schleicher_choice_tt
+		hidden_effect = {
+			set_country_flag = DHGE_v660c_schleicher_open
+			activate_mission = DHGE_v660c_schleicher_deadline
+		}
 	}
 }
 shared_focus = {
@@ -123,15 +167,18 @@ shared_focus = {
 	icon = GFX_GENERIC_Anti_Poverty_Campaign
 	text_icon = DHGE_style_republic
 	prerequisite = { focus = DHGE_GER_ALT_WEI_schleicher_1 }
-	x = 4
-	y = 0
+	x = -2
+	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_schleicher_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.05 
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_schleicher_open } }
+	completion_reward = {
+		add_stability = 0.05
 		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 650 }
-		add_timed_idea = { idea = DHGE_v470_dh_doctrine_modernization days = 365 }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		if = { limit = { has_country_flag = DHGE_v660c_schleicher_open } custom_effect_tooltip = DHGE_v660c_schleicher_left_tt }
 	}
 }
 shared_focus = {
@@ -139,13 +186,18 @@ shared_focus = {
 	icon = GFX_GENERIC_Hydroelectricity
 	text_icon = DHGE_style_republic
 	prerequisite = { focus = DHGE_GER_ALT_WEI_schleicher_1 }
-	x = 0
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_schleicher_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }  country_event = { id = DHGE_v510_pup.14 days = 2 } }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_schleicher_open } }
+	completion_reward = {
+		random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		add_political_power = -20
+		country_event = { id = DHGE_v510_pup.14 days = 2 }
+		if = { limit = { has_country_flag = DHGE_v660c_schleicher_open } custom_effect_tooltip = DHGE_v660c_schleicher_right_tt }
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_WEI_schleicher_4
@@ -156,11 +208,14 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_schleicher_2
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_war_support = 0.03 
+	completion_reward = {
+		add_war_support = 0.03
 		random_owned_controlled_state = { limit = { free_building_slots = { building = infrastructure size > 0 } } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
-		add_timed_idea = { idea = DHGE_v470_dh_welfare_compact days = 365 }
+		set_temp_variable = { money_to_gain = -90 }
+		add_money_with_tooltip_effect = yes
+		country_event = { id = DHGE_v670a_ger_mid.2 days = 2 }
 	}
 }
 shared_focus = {
@@ -172,11 +227,20 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_schleicher_3
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { army_experience = 25 
-		add_timed_idea = { idea = DHGE_v470_dh_state_reform days = 365 }
-		if = { limit = { has_country_flag = DHGE_v470_fc_initialized } add_to_variable = { DHGE_fc_f1 = 4 } DHGE_v470_fc_sync_modifier_effect = yes }
+	completion_reward = {
+		army_experience = 25
+		add_to_variable = { DHGE_wei_coalition_support = 3 }
+		DHGE_wei_clamp_coalition_effect = yes
+		if = {
+			limit = { country_exists = ENG }
+			ENG = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_schleicher_detente } }
+		}
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_schleicher_red_distrust } }
+		}
 	}
 }
 shared_focus = {
@@ -184,37 +248,49 @@ shared_focus = {
 	icon = GFX_GENERIC_New_Constitution
 	text_icon = DHGE_style_republic
 	prerequisite = { focus = DHGE_GER_ALT_WEI_schleicher_4 }
-	x = 0
+	prerequisite = { focus = DHGE_GER_ALT_WEI_schleicher_5 }
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_WEI_schleicher_4
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_wei_republic_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 65 
-		set_temp_variable = { money_to_gain = 140 }
-		add_money_with_tooltip_effect = yes
-		add_timed_idea = { idea = DHGE_v470_dh_fiscal_discipline days = 365 }
+	completion_reward = {
+		add_political_power = 45
+		add_to_variable = { DHGE_wei_extremism = -3 }
+		DHGE_wei_clamp_coalition_effect = yes
+		if = {
+			limit = { OR = { has_country_flag = DHGE_v660c_schleicher_left_signed has_country_flag = DHGE_v660c_schleicher_right_signed } NOT = { has_country_flag = DHGE_v660c_schleicher_settled } }
+			custom_effect_tooltip = DHGE_v660c_end_tt
+			hidden_effect = { country_event = { id = DHGE_compact.2 days = 1 } }
+		}
+		country_event = { id = DHGE_v670a_ger_end.2 days = 10 }
 	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_MIL_rupprecht_1
 	icon = GFX_GENERIC_New_Constitution
 	text_icon = DHGE_style_imperial
-	x = 8
+	mutually_exclusive = { focus = DHGE_GER_ALT_MIL_louis_1 }
+	x = 10
 	y = 28
 	cost = 35
-	allow_branch = {
-		OR = {
-			NOT = { date < 1934.6.1 }
-			has_completed_focus = DHGE_GER_ALT_MIL_rupprecht_1
-		}
+	allow_branch = { OR = { has_country_flag = DHGE_mil_coup_active has_completed_focus = DHGE_GER_ALT_MIL_rupprecht_1 } }
+	available = {
+		date > 1934.6.1
+		original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1
+		has_completed_focus = DHGE_mil_v230_kaiser_compact
 	}
-	available = { date > 1934.6.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.05 add_political_power = 45 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	completion_reward = {
+		add_stability = 0.05 add_political_power = 45
+		add_to_variable = { DHGE_mil_bal_crown = 3 }
+		DHGE_mil_clamp_balance_effect = yes
+		custom_effect_tooltip = DHGE_v660c_rupprecht_choice_tt
+		hidden_effect = {
+			set_country_flag = DHGE_v660c_rupprecht_open
+			activate_mission = DHGE_v660c_rupprecht_deadline
+		}
 	}
 }
 shared_focus = {
@@ -222,16 +298,18 @@ shared_focus = {
 	icon = GFX_GENERIC_Parliament
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_MIL_rupprecht_1 }
-	x = 4
-	y = 0
+	x = -2
+	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_rupprecht_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.04 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_rupprecht_open } }
+	completion_reward = {
+		add_stability = 0.04
+		add_to_variable = { DHGE_mil_bal_junker = -4 }
+		DHGE_mil_clamp_balance_effect = yes
+		add_political_power = -15
+		if = { limit = { has_country_flag = DHGE_v660c_rupprecht_open } custom_effect_tooltip = DHGE_v660c_rupprecht_left_tt }
 	}
 }
 shared_focus = {
@@ -239,16 +317,18 @@ shared_focus = {
 	icon = GFX_GENERIC_Mountain_Warfare
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_MIL_rupprecht_1 }
-	x = 0
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_rupprecht_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { army_experience = 25 
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_rupprecht_open } }
+	completion_reward = {
+		army_experience = 25
 		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+		set_temp_variable = { money_to_gain = -80 }
+		add_money_with_tooltip_effect = yes
+		if = { limit = { has_country_flag = DHGE_v660c_rupprecht_open } custom_effect_tooltip = DHGE_v660c_rupprecht_right_tt }
 	}
 }
 shared_focus = {
@@ -260,12 +340,13 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_rupprecht_2
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 50 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	completion_reward = {
+		add_political_power = 35
+		add_to_variable = { DHGE_mil_bal_crown = 4 }
+		DHGE_mil_clamp_balance_effect = yes
+		country_event = { id = DHGE_v670a_ger_mid.3 days = 2 }
 	}
 }
 shared_focus = {
@@ -277,46 +358,70 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_rupprecht_3
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }  add_timed_idea = { idea = DHGE_v510_ger_alt_constitutional_compact days = 240 } }
+	completion_reward = {
+		random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		set_temp_variable = { money_to_gain = -110 }
+		add_money_with_tooltip_effect = yes
+		if = {
+			limit = { country_exists = AUS }
+			AUS = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_rupprecht_danube_ties } }
+		}
+		if = {
+			limit = { country_exists = FRA }
+			FRA = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_rupprecht_paris_alarm } }
+		}
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_MIL_rupprecht_6
 	icon = GFX_GENERIC_New_Constitution
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_MIL_rupprecht_4 }
-	x = 0
+	prerequisite = { focus = DHGE_GER_ALT_MIL_rupprecht_5 }
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_rupprecht_4
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.06 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	completion_reward = {
+		add_stability = 0.05
+		add_to_variable = { DHGE_mil_bal_crown = 5 }
+		DHGE_mil_clamp_balance_effect = yes
+		if = {
+			limit = { OR = { has_country_flag = DHGE_v660c_rupprecht_left_signed has_country_flag = DHGE_v660c_rupprecht_right_signed } NOT = { has_country_flag = DHGE_v660c_rupprecht_settled } }
+			custom_effect_tooltip = DHGE_v660c_end_tt
+			hidden_effect = { country_event = { id = DHGE_compact.3 days = 1 } }
+		}
+		country_event = { id = DHGE_v670a_ger_end.3 days = 10 }
 	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_MIL_louis_1
 	icon = GFX_GENERIC_Parliament
 	text_icon = DHGE_style_imperial
-	x = 22
+	mutually_exclusive = { focus = DHGE_GER_ALT_MIL_rupprecht_1 }
+	x = 18
 	y = 28
 	cost = 35
-	allow_branch = {
-		OR = {
-			NOT = { date < 1934.6.1 }
-			has_completed_focus = DHGE_GER_ALT_MIL_louis_1
-		}
+	allow_branch = { OR = { has_country_flag = DHGE_mil_coup_active has_completed_focus = DHGE_GER_ALT_MIL_louis_1 } }
+	available = {
+		date > 1934.6.1
+		original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1
+		has_completed_focus = DHGE_mil_v230_kaiser_compact
 	}
-	available = { date > 1934.6.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 55 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	completion_reward = {
+		add_political_power = 55
+		add_to_variable = { DHGE_mil_bal_crown = 4 }
+		DHGE_mil_clamp_balance_effect = yes
+		custom_effect_tooltip = DHGE_v660c_louis_choice_tt
+		hidden_effect = {
+			set_country_flag = DHGE_v660c_louis_open
+			activate_mission = DHGE_v660c_louis_deadline
+		}
 	}
 }
 shared_focus = {
@@ -324,16 +429,18 @@ shared_focus = {
 	icon = GFX_GENERIC_New_Constitution
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_MIL_louis_1 }
-	x = 4
-	y = 0
+	x = -2
+	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_louis_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.05 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_louis_open } }
+	completion_reward = {
+		add_stability = 0.05
+		add_to_variable = { DHGE_mil_bal_okh = -4 }
+		DHGE_mil_clamp_balance_effect = yes
+		add_political_power = -15
+		if = { limit = { has_country_flag = DHGE_v660c_louis_open } custom_effect_tooltip = DHGE_v660c_louis_left_tt }
 	}
 }
 shared_focus = {
@@ -341,13 +448,22 @@ shared_focus = {
 	icon = GFX_GENERIC_Nationalize_Banks
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_MIL_louis_1 }
-	x = 0
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_louis_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { set_temp_variable = { money_to_gain = 280 } add_money_with_tooltip_effect = yes }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_louis_open } }
+	completion_reward = {
+		set_temp_variable = { money_to_gain = 240 }
+		add_money_with_tooltip_effect = yes
+		add_war_support = -0.02
+		if = {
+			limit = { country_exists = USA }
+			USA = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_louis_atlantic_ties } }
+		}
+		if = { limit = { has_country_flag = DHGE_v660c_louis_open } custom_effect_tooltip = DHGE_v660c_louis_right_tt }
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_MIL_louis_4
@@ -358,12 +474,14 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_louis_2
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { air_experience = 25 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	completion_reward = {
+		air_experience = 25
+		add_tech_bonus = { name = DHGE_GER_ALT_MIL_louis_4 bonus = 0.35 uses = 1 category = air_equipment }
+		set_temp_variable = { money_to_gain = -90 }
+		add_money_with_tooltip_effect = yes
+		country_event = { id = DHGE_v670a_ger_mid.4 days = 2 }
 	}
 }
 shared_focus = {
@@ -375,12 +493,17 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_louis_3
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_command_power = 30 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	completion_reward = {
+		add_command_power = 25
+		add_to_variable = { DHGE_mil_bal_junker = -4 }
+		DHGE_mil_clamp_balance_effect = yes
+		add_stability = -0.02
+		if = {
+			limit = { country_exists = POL }
+			POL = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_louis_warsaw_strain } }
+		}
 	}
 }
 shared_focus = {
@@ -388,36 +511,50 @@ shared_focus = {
 	icon = GFX_DHGE_bf_DHGE_GER_ALT_MIL_louis_6
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_MIL_louis_4 }
-	x = 0
+	prerequisite = { focus = DHGE_GER_ALT_MIL_louis_5 }
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_MIL_louis_4
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_mil_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.06 add_political_power = 50 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 900 }
-		add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 }
-		add_timed_idea = { idea = DHGE_v470_dh_rearmament_surge days = 365 }
+	completion_reward = {
+		add_stability = 0.04
+		add_political_power = 40
+		add_to_variable = { DHGE_mil_bal_crown = 4 }
+		DHGE_mil_clamp_balance_effect = yes
+		if = {
+			limit = { OR = { has_country_flag = DHGE_v660c_louis_left_signed has_country_flag = DHGE_v660c_louis_right_signed } NOT = { has_country_flag = DHGE_v660c_louis_settled } }
+			custom_effect_tooltip = DHGE_v660c_end_tt
+			hidden_effect = { country_event = { id = DHGE_compact.4 days = 1 } }
+		}
+		country_event = { id = DHGE_v670a_ger_end.4 days = 10 }
 	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_RED_kpo_1
 	icon = GFX_GENERIC_Factory_Takeover
 	text_icon = DHGE_style_revolution
-	x = 8
+	mutually_exclusive = { focus = DHGE_GER_ALT_RED_eurocomm_1 }
+	x = 10
 	y = 28
 	cost = 35
-	allow_branch = {
-		OR = {
-			NOT = { date < 1934.6.1 }
-			has_completed_focus = DHGE_GER_ALT_RED_kpo_1
-		}
+	allow_branch = { OR = { has_country_flag = DHGE_red_revolution_active has_completed_focus = DHGE_GER_ALT_RED_kpo_1 } }
+	available = {
+		date > 1934.6.1
+		original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1
+		has_completed_focus = DHGE_red_berlin_commune_triumph
 	}
-	available = { date > 1934.6.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 55 
+	completion_reward = {
+		add_political_power = 55
 		random_owned_controlled_state = { limit = { free_building_slots = { building = infrastructure size > 0 } } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
 		add_timed_idea = { idea = DHGE_v470_dh_welfare_compact days = 365 }
+		custom_effect_tooltip = DHGE_v660c_kpo_choice_tt
+		hidden_effect = {
+			set_country_flag = DHGE_v660c_kpo_open
+			activate_mission = DHGE_v660c_kpo_deadline
+		}
 	}
 }
 shared_focus = {
@@ -425,15 +562,18 @@ shared_focus = {
 	icon = GFX_GENERIC_Parliament
 	text_icon = DHGE_style_revolution
 	prerequisite = { focus = DHGE_GER_ALT_RED_kpo_1 }
-	x = 4
-	y = 0
+	x = -2
+	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_kpo_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.06 
-		add_timed_idea = { idea = DHGE_v470_dh_state_reform days = 365 }
-		if = { limit = { has_country_flag = DHGE_v470_fc_initialized } add_to_variable = { DHGE_fc_f1 = 4 } DHGE_v470_fc_sync_modifier_effect = yes }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_kpo_open } }
+	completion_reward = {
+		add_stability = 0.05
+		add_to_variable = { DHGE_red_council_power = 4 }
+		DHGE_red_clamp_councils_effect = yes
+		add_political_power = -15
+		if = { limit = { has_country_flag = DHGE_v660c_kpo_open } custom_effect_tooltip = DHGE_v660c_kpo_left_tt }
 	}
 }
 shared_focus = {
@@ -441,13 +581,18 @@ shared_focus = {
 	icon = GFX_GENERIC_Nationalize_Industry
 	text_icon = DHGE_style_revolution
 	prerequisite = { focus = DHGE_GER_ALT_RED_kpo_1 }
-	x = 0
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_kpo_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }  add_timed_idea = { idea = DHGE_v510_ger_alt_constitutional_compact days = 240 } }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_kpo_open } }
+	completion_reward = {
+		random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		if = { limit = { has_country_flag = DHGE_v660c_kpo_open } custom_effect_tooltip = DHGE_v660c_kpo_right_tt }
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_RED_kpo_4
@@ -458,11 +603,14 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_kpo_2
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_manpower = 40000 
+	completion_reward = {
+		add_manpower = 40000
 		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 650 }
-		add_timed_idea = { idea = DHGE_v470_dh_doctrine_modernization days = 365 }
+		set_temp_variable = { money_to_gain = -80 }
+		add_money_with_tooltip_effect = yes
+		country_event = { id = DHGE_v670a_ger_mid.5 days = 2 }
 	}
 }
 shared_focus = {
@@ -474,44 +622,70 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_kpo_3
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_tech_bonus = { name = DHGE_GER_ALT_kpo bonus = 0.50 uses = 1 category = industry }  country_event = { id = DHGE_v510_pup.14 days = 2 } }
+	completion_reward = {
+		add_tech_bonus = { name = DHGE_GER_ALT_kpo bonus = 0.50 uses = 1 category = industry }
+		add_to_variable = { DHGE_red_council_power = 4 }
+		DHGE_red_clamp_councils_effect = yes
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_kpo_moscow_rift } }
+		}
+		if = {
+			limit = { country_exists = FRA }
+			FRA = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_kpo_labor_sympathy } }
+		}
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_RED_kpo_6
 	icon = GFX_GENERIC_Parliament
 	text_icon = DHGE_style_revolution
 	prerequisite = { focus = DHGE_GER_ALT_RED_kpo_4 }
-	x = 0
+	prerequisite = { focus = DHGE_GER_ALT_RED_kpo_5 }
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_kpo_4
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.05 add_political_power = 55 
+	completion_reward = {
+		add_stability = 0.04
+		add_political_power = 40
 		random_owned_controlled_state = { limit = { free_building_slots = { building = infrastructure size > 0 } } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
-		add_timed_idea = { idea = DHGE_v470_dh_welfare_compact days = 365 }
+		if = {
+			limit = { OR = { has_country_flag = DHGE_v660c_kpo_left_signed has_country_flag = DHGE_v660c_kpo_right_signed } NOT = { has_country_flag = DHGE_v660c_kpo_settled } }
+			custom_effect_tooltip = DHGE_v660c_end_tt
+			hidden_effect = { country_event = { id = DHGE_compact.5 days = 1 } }
+		}
+		country_event = { id = DHGE_v670a_ger_end.5 days = 10 }
 	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_RED_eurocomm_1
 	icon = GFX_GENERIC_Draw_Borders
 	text_icon = DHGE_style_revolution
-	x = 22
+	mutually_exclusive = { focus = DHGE_GER_ALT_RED_kpo_1 }
+	x = 18
 	y = 28
 	cost = 35
-	allow_branch = {
-		OR = {
-			NOT = { date < 1934.6.1 }
-			has_completed_focus = DHGE_GER_ALT_RED_eurocomm_1
-		}
+	allow_branch = { OR = { has_country_flag = DHGE_red_revolution_active has_completed_focus = DHGE_GER_ALT_RED_eurocomm_1 } }
+	available = {
+		date > 1934.6.1
+		original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1
+		has_completed_focus = DHGE_red_berlin_commune_triumph
 	}
-	available = { date > 1934.6.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 60 
+	completion_reward = {
+		add_political_power = 60
 		add_timed_idea = { idea = DHGE_v470_dh_state_reform days = 365 }
 		if = { limit = { has_country_flag = DHGE_v470_fc_initialized } add_to_variable = { DHGE_fc_f1 = 4 } DHGE_v470_fc_sync_modifier_effect = yes }
+		custom_effect_tooltip = DHGE_v660c_eurocomm_choice_tt
+		hidden_effect = {
+			set_country_flag = DHGE_v660c_eurocomm_open
+			activate_mission = DHGE_v660c_eurocomm_deadline
+		}
 	}
 }
 shared_focus = {
@@ -519,28 +693,35 @@ shared_focus = {
 	icon = GFX_GENERIC_Military_Industrial_Complexes
 	text_icon = DHGE_style_revolution
 	prerequisite = { focus = DHGE_GER_ALT_RED_eurocomm_1 }
-	x = 4
-	y = 0
+	x = -2
+	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_eurocomm_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }  add_timed_idea = { idea = DHGE_v510_ger_alt_constitutional_compact days = 240 } }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_eurocomm_open } }
+	completion_reward = {
+		random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = arms_factory level = 1 instant_build = yes } }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		if = { limit = { has_country_flag = DHGE_v660c_eurocomm_open } custom_effect_tooltip = DHGE_v660c_eurocomm_left_tt }
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_RED_eurocomm_3
 	icon = GFX_GENERIC_Drafted_Army
 	text_icon = DHGE_style_revolution
 	prerequisite = { focus = DHGE_GER_ALT_RED_eurocomm_1 }
-	x = 0
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_eurocomm_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { army_experience = 30 
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_eurocomm_open } }
+	completion_reward = {
+		army_experience = 25
 		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 650 }
-		add_timed_idea = { idea = DHGE_v470_dh_doctrine_modernization days = 365 }
+		add_political_power = -15
+		if = { limit = { has_country_flag = DHGE_v660c_eurocomm_open } custom_effect_tooltip = DHGE_v660c_eurocomm_right_tt }
 	}
 }
 shared_focus = {
@@ -552,9 +733,14 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_eurocomm_2
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }  add_timed_idea = { idea = DHGE_v510_ger_alt_constitutional_compact days = 240 } }
+	completion_reward = {
+		random_owned_controlled_state = { limit = { is_core_of = ROOT } add_building_construction = { type = infrastructure level = 2 instant_build = yes } }
+		set_temp_variable = { money_to_gain = -100 }
+		add_money_with_tooltip_effect = yes
+		country_event = { id = DHGE_v670a_ger_mid.6 days = 2 }
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_RED_eurocomm_5
@@ -565,11 +751,16 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_eurocomm_3
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { navy_experience = 25 
-		random_owned_controlled_state = { limit = { free_building_slots = { building = infrastructure size > 0 } } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
-		add_timed_idea = { idea = DHGE_v470_dh_welfare_compact days = 365 }
+	completion_reward = {
+		navy_experience = 25
+		add_to_variable = { DHGE_red_redguard_zeal = 4 }
+		DHGE_red_clamp_councils_effect = yes
+		if = {
+			limit = { country_exists = ENG }
+			ENG = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_eurocomm_strike_alarm } }
+		}
 	}
 }
 shared_focus = {
@@ -577,36 +768,49 @@ shared_focus = {
 	icon = GFX_GENERIC_New_Constitution
 	text_icon = DHGE_style_revolution
 	prerequisite = { focus = DHGE_GER_ALT_RED_eurocomm_4 }
-	x = 0
+	prerequisite = { focus = DHGE_GER_ALT_RED_eurocomm_5 }
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_RED_eurocomm_4
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_red_revolution_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.06 
-		add_timed_idea = { idea = DHGE_v470_dh_state_reform days = 365 }
-		if = { limit = { has_country_flag = DHGE_v470_fc_initialized } add_to_variable = { DHGE_fc_f1 = 4 } DHGE_v470_fc_sync_modifier_effect = yes }
+	completion_reward = {
+		add_stability = 0.04
+		add_political_power = 40
+		if = {
+			limit = { OR = { has_country_flag = DHGE_v660c_eurocomm_left_signed has_country_flag = DHGE_v660c_eurocomm_right_signed } NOT = { has_country_flag = DHGE_v660c_eurocomm_settled } }
+			custom_effect_tooltip = DHGE_v660c_end_tt
+			hidden_effect = { country_event = { id = DHGE_compact.6 days = 1 } }
+		}
+		country_event = { id = DHGE_v670a_ger_end.6 days = 10 }
 	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_SA_strasser_1
 	icon = GFX_GENERIC_Factory_Takeover
 	text_icon = DHGE_style_imperial
-	x = 8
+	mutually_exclusive = { focus = DHGE_GER_ALT_SA_rohm_1 }
+	x = 10
 	y = 28
 	cost = 35
-	allow_branch = {
-		OR = {
-			NOT = { date < 1934.6.1 }
-			has_completed_focus = DHGE_GER_ALT_SA_strasser_1
-		}
+	allow_branch = { OR = { has_country_flag = DHGE_sa_coup_active has_completed_focus = DHGE_GER_ALT_SA_strasser_1 } }
+	available = {
+		date > 1934.6.1
+		original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1
+		has_completed_focus = DHGE_sa_v230_strasser_program
 	}
-	available = { date > 1934.6.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 50 
+	completion_reward = {
+		add_political_power = 50
 		set_temp_variable = { money_to_gain = 140 }
 		add_money_with_tooltip_effect = yes
 		add_timed_idea = { idea = DHGE_v470_dh_fiscal_discipline days = 365 }
+		custom_effect_tooltip = DHGE_v660c_strasser_choice_tt
+		hidden_effect = {
+			set_country_flag = DHGE_v660c_strasser_open
+			activate_mission = DHGE_v660c_strasser_deadline
+		}
 	}
 }
 shared_focus = {
@@ -614,15 +818,19 @@ shared_focus = {
 	icon = GFX_GENERIC_Nationalize_Industry
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_SA_strasser_1 }
-	x = 4
-	y = 0
+	x = -2
+	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_strasser_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { add_stability = 0.04 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 650 }
-		add_timed_idea = { idea = DHGE_v470_dh_doctrine_modernization days = 365 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_strasser_open } }
+	completion_reward = {
+		add_stability = 0.04
+		add_to_variable = { DHGE_sa_bal_party = 4 }
+		DHGE_sa_clamp_balance_effect = yes
+		set_temp_variable = { money_to_gain = -90 }
+		add_money_with_tooltip_effect = yes
+		if = { limit = { has_country_flag = DHGE_v660c_strasser_open } custom_effect_tooltip = DHGE_v660c_strasser_left_tt }
 	}
 }
 shared_focus = {
@@ -630,13 +838,17 @@ shared_focus = {
 	icon = GFX_GENERIC_Anti_Poverty_Campaign
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_SA_strasser_1 }
-	x = 0
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_strasser_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }  country_event = { id = DHGE_v510_pup.14 days = 2 } }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_strasser_open } }
+	completion_reward = {
+		random_owned_controlled_state = { limit = { is_core_of = ROOT } add_extra_state_shared_building_slots = 1 add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
+		add_stability = -0.02
+		if = { limit = { has_country_flag = DHGE_v660c_strasser_open } custom_effect_tooltip = DHGE_v660c_strasser_right_tt }
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_SA_strasser_4
@@ -647,11 +859,14 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_strasser_2
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 45 
+	completion_reward = {
+		add_political_power = 35
 		random_owned_controlled_state = { limit = { free_building_slots = { building = infrastructure size > 0 } } add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
-		add_timed_idea = { idea = DHGE_v470_dh_welfare_compact days = 365 }
+		set_temp_variable = { money_to_gain = -90 }
+		add_money_with_tooltip_effect = yes
+		country_event = { id = DHGE_v670a_ger_mid.7 days = 2 }
 	}
 }
 shared_focus = {
@@ -663,45 +878,66 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_strasser_3
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { set_temp_variable = { money_to_gain = 260 } add_money_with_tooltip_effect = yes }
+	completion_reward = {
+		set_temp_variable = { money_to_gain = 180 }
+		add_money_with_tooltip_effect = yes
+		add_to_variable = { DHGE_sa_bal_party = 4 }
+		DHGE_sa_clamp_balance_effect = yes
+		if = {
+			limit = { country_exists = CZE }
+			CZE = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_strasser_clearing_squeeze } }
+		}
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_SA_strasser_6
 	icon = GFX_GENERIC_New_Constitution
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_SA_strasser_4 }
-	x = 0
+	prerequisite = { focus = DHGE_GER_ALT_SA_strasser_5 }
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_strasser_4
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_war_support = 0.05 
-		set_temp_variable = { money_to_gain = 140 }
-		add_money_with_tooltip_effect = yes
-		add_timed_idea = { idea = DHGE_v470_dh_fiscal_discipline days = 365 }
+	completion_reward = {
+		add_war_support = 0.04
+		add_political_power = 35
+		if = {
+			limit = { OR = { has_country_flag = DHGE_v660c_strasser_left_signed has_country_flag = DHGE_v660c_strasser_right_signed } NOT = { has_country_flag = DHGE_v660c_strasser_settled } }
+			custom_effect_tooltip = DHGE_v660c_end_tt
+			hidden_effect = { country_event = { id = DHGE_compact.7 days = 1 } }
+		}
+		country_event = { id = DHGE_v670a_ger_end.7 days = 10 }
 	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_SA_rohm_1
 	icon = GFX_GENERIC_Drafted_Army
 	text_icon = DHGE_style_imperial
-	x = 22
+	mutually_exclusive = { focus = DHGE_GER_ALT_SA_strasser_1 }
+	x = 18
 	y = 28
 	cost = 35
-	allow_branch = {
-		OR = {
-			NOT = { date < 1934.6.1 }
-			has_completed_focus = DHGE_GER_ALT_SA_rohm_1
-		}
+	allow_branch = { OR = { has_country_flag = DHGE_sa_coup_active has_completed_focus = DHGE_GER_ALT_SA_rohm_1 } }
+	available = {
+		date > 1934.6.1
+		original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1
+		has_completed_focus = DHGE_sa_v230_rohm_army_state
 	}
-	available = { date > 1934.6.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_manpower = 90000 
+	completion_reward = {
+		add_manpower = 90000
 		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 650 }
 		add_timed_idea = { idea = DHGE_v470_dh_doctrine_modernization days = 365 }
+		custom_effect_tooltip = DHGE_v660c_rohm_choice_tt
+		hidden_effect = {
+			set_country_flag = DHGE_v660c_rohm_open
+			activate_mission = DHGE_v660c_rohm_deadline
+		}
 	}
 }
 shared_focus = {
@@ -709,15 +945,19 @@ shared_focus = {
 	icon = GFX_GENERIC_Military_Academy
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_SA_rohm_1 }
-	x = 4
-	y = 0
+	x = -2
+	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_rohm_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { army_experience = 25 add_command_power = 25 
-		add_tech_bonus = { name = DHGE_GER_ALT_SA_rohm_2 bonus = 0.50 uses = 1 category = industry }
-		add_timed_idea = { idea = DHGE_v470_dh_industrial_drive days = 365 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_rohm_open } }
+	completion_reward = {
+		army_experience = 25
+		add_command_power = 20
+		add_to_variable = { DHGE_sa_bal_army = 4 }
+		DHGE_sa_clamp_balance_effect = yes
+		add_political_power = -15
+		if = { limit = { has_country_flag = DHGE_v660c_rohm_open } custom_effect_tooltip = DHGE_v660c_rohm_left_tt }
 	}
 }
 shared_focus = {
@@ -725,13 +965,18 @@ shared_focus = {
 	icon = GFX_GENERIC_Tank_Destroyers
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_SA_rohm_1 }
-	x = 0
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_rohm_1
 	cost = 35
-	available = { date > 1934.6.1 }
-	ai_will_do = { factor = 8 }
-	completion_reward = { add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 3000 } }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
+	ai_will_do = { factor = 8 modifier = { factor = 6 has_country_flag = DHGE_v660c_rohm_open } }
+	completion_reward = {
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 2200 }
+		set_temp_variable = { money_to_gain = -120 }
+		add_money_with_tooltip_effect = yes
+		if = { limit = { has_country_flag = DHGE_v660c_rohm_open } custom_effect_tooltip = DHGE_v660c_rohm_right_tt }
+	}
 }
 shared_focus = {
 	id = DHGE_GER_ALT_SA_rohm_4
@@ -742,11 +987,14 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_rohm_2
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { air_experience = 20 
-		add_timed_idea = { idea = DHGE_v470_dh_state_reform days = 365 }
-		if = { limit = { has_country_flag = DHGE_v470_fc_initialized } add_to_variable = { DHGE_fc_f1 = 4 } DHGE_v470_fc_sync_modifier_effect = yes }
+	completion_reward = {
+		air_experience = 20
+		add_to_variable = { DHGE_sa_bal_sa = 5 }
+		DHGE_sa_clamp_balance_effect = yes
+		add_stability = -0.02
+		country_event = { id = DHGE_v670a_ger_mid.8 days = 2 }
 	}
 }
 shared_focus = {
@@ -758,12 +1006,17 @@ shared_focus = {
 	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_rohm_3
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_war_support = 0.05 
-		set_temp_variable = { money_to_gain = 140 }
+	completion_reward = {
+		add_war_support = 0.05
+		add_manpower = 45000
+		set_temp_variable = { money_to_gain = -100 }
 		add_money_with_tooltip_effect = yes
-		add_timed_idea = { idea = DHGE_v470_dh_fiscal_discipline days = 365 }
+		if = {
+			limit = { country_exists = POL }
+			POL = { add_opinion_modifier = { target = GER modifier = DHGE_v670a_op_rohm_border_alarm } }
+		}
 	}
 }
 shared_focus = {
@@ -771,14 +1024,22 @@ shared_focus = {
 	icon = GFX_GENERIC_Military_Industrial_Complexes
 	text_icon = DHGE_style_imperial
 	prerequisite = { focus = DHGE_GER_ALT_SA_rohm_4 }
-	x = 0
+	prerequisite = { focus = DHGE_GER_ALT_SA_rohm_5 }
+	x = 2
 	y = 1
 	relative_position_id = DHGE_GER_ALT_SA_rohm_4
 	cost = 35
-	available = { date > 1934.6.1 }
+	available = { date > 1934.6.1 original_tag = GER has_country_flag = DHGE_sa_coup_active has_start_date < 1934.1.1 }
 	ai_will_do = { factor = 8 }
-	completion_reward = { add_political_power = 50 
-		add_equipment_to_stockpile = { type = Small_Arms_equipment_1935 amount = 650 }
-		add_timed_idea = { idea = DHGE_v470_dh_doctrine_modernization days = 365 }
+	completion_reward = {
+		add_political_power = 40
+		add_to_variable = { DHGE_sa_bal_sa = 4 }
+		DHGE_sa_clamp_balance_effect = yes
+		if = {
+			limit = { OR = { has_country_flag = DHGE_v660c_rohm_left_signed has_country_flag = DHGE_v660c_rohm_right_signed } NOT = { has_country_flag = DHGE_v660c_rohm_settled } }
+			custom_effect_tooltip = DHGE_v660c_end_tt
+			hidden_effect = { country_event = { id = DHGE_compact.8 days = 1 } }
+		}
+		country_event = { id = DHGE_v670a_ger_end.8 days = 10 }
 	}
 }

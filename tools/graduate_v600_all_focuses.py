@@ -27,21 +27,22 @@ NARR_KEYS = frozenset({
 def classify_region(filename: str) -> int:
     """Return wave/region bucket 0..7 -> maps to 3 tailored milestone events (1..24)."""
     fn = filename.lower()
-    if any(k in fn for k in ("arg", "bra", "chl", "col", "cub", "mex", "pru", "ven", "latam", "pan_american")):
-        return 0  # Latin America -> events 1..3
-    if any(k in fn for k in ("egy", "per", "mena", "naj", "afg")):
-        return 1  # MENA -> events 4..6
-    if any(k in fn for k in ("dei", "mal", "phi", "sia", "vin", "asia_regional", "dominions", "commonwealth")):
-        return 2  # South/SE Asia & Commonwealth -> events 7..9
-    if any(k in fn for k in ("fuj", "gnd", "gxc", "hcp", "ma_clique", "mon", "n4a", "nwb", "obg", "scp", "shx", "tib", "xij", "yun", "china_")):
-        return 3  # East Asia / Chinese Warlords & Fronts -> events 10..12
-    if "yalta" in fn:
+    tokens = set(re.split(r"[^a-z0-9]+", fn))
+    if "yalta" in tokens:
         return 4  # Yalta Cold War -> events 13..15
-    if "act2" in fn:
+    if tokens & {"arg", "bra", "chl", "col", "cub", "mex", "pru", "ven", "latam"} or "pan_american" in fn:
+        return 0  # Latin America -> events 1..3
+    if tokens & {"fuj", "gnd", "gxc", "hcp", "mon", "n4a", "nwb", "naj", "scp", "shx", "tib", "xij", "yun"} or "ma_clique" in fn or "china_" in fn:
+        return 3  # East Asia / Chinese Warlords & Fronts -> events 10..12
+    if tokens & {"egy", "per", "mena", "afg"}:
+        return 1  # MENA -> events 4..6
+    if tokens & {"dei", "mal", "phi", "sia", "vin"} or "asia_regional" in fn:
+        return 2  # South/SE Asia -> events 7..9
+    if tokens & {"act2", "obg"} or "axis_collab" in fn:
         return 5  # Act II Axis / Russian Warlords / ToFA -> events 16..18
-    if any(k in fn for k in ("bel", "den", "hol", "nor", "por", "swe", "swi", "west_nordic", "nordic", "cee_balkans")):
+    if tokens & {"bel", "den", "hol", "nor", "por", "swe", "swi", "nordic"} or "west_nordic" in fn or "cee_balkans" in fn:
         return 6  # Europe & Nordic -> events 19..21
-    return 7  # Regional / Colonial / Sovereign / Vassal Templates -> events 22..24
+    return 7  # Regional / Colonial / Commonwealth / Sovereign Templates -> events 22..24
 
 
 def build_ideas_and_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> tuple[str, str]:

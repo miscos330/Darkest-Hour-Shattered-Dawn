@@ -4,7 +4,35 @@
 # Strictly honors #13 cross-module contract without overwriting player-locked UI choices.
 
 DHGE_auto_update_cur_year_effect = {
-	if = { limit = { date > 1952.12.31 } set_variable = { DHGE_auto_cur_year = 1953 } }
+	if = { limit = { date > 1980.12.31 } set_variable = { DHGE_auto_cur_year = 1981 } }
+	else_if = { limit = { date > 1979.12.31 } set_variable = { DHGE_auto_cur_year = 1980 } }
+	else_if = { limit = { date > 1978.12.31 } set_variable = { DHGE_auto_cur_year = 1979 } }
+	else_if = { limit = { date > 1977.12.31 } set_variable = { DHGE_auto_cur_year = 1978 } }
+	else_if = { limit = { date > 1976.12.31 } set_variable = { DHGE_auto_cur_year = 1977 } }
+	else_if = { limit = { date > 1975.12.31 } set_variable = { DHGE_auto_cur_year = 1976 } }
+	else_if = { limit = { date > 1974.12.31 } set_variable = { DHGE_auto_cur_year = 1975 } }
+	else_if = { limit = { date > 1973.12.31 } set_variable = { DHGE_auto_cur_year = 1974 } }
+	else_if = { limit = { date > 1972.12.31 } set_variable = { DHGE_auto_cur_year = 1973 } }
+	else_if = { limit = { date > 1971.12.31 } set_variable = { DHGE_auto_cur_year = 1972 } }
+	else_if = { limit = { date > 1970.12.31 } set_variable = { DHGE_auto_cur_year = 1971 } }
+	else_if = { limit = { date > 1969.12.31 } set_variable = { DHGE_auto_cur_year = 1970 } }
+	else_if = { limit = { date > 1968.12.31 } set_variable = { DHGE_auto_cur_year = 1969 } }
+	else_if = { limit = { date > 1967.12.31 } set_variable = { DHGE_auto_cur_year = 1968 } }
+	else_if = { limit = { date > 1966.12.31 } set_variable = { DHGE_auto_cur_year = 1967 } }
+	else_if = { limit = { date > 1965.12.31 } set_variable = { DHGE_auto_cur_year = 1966 } }
+	else_if = { limit = { date > 1964.12.31 } set_variable = { DHGE_auto_cur_year = 1965 } }
+	else_if = { limit = { date > 1963.12.31 } set_variable = { DHGE_auto_cur_year = 1964 } }
+	else_if = { limit = { date > 1962.12.31 } set_variable = { DHGE_auto_cur_year = 1963 } }
+	else_if = { limit = { date > 1961.12.31 } set_variable = { DHGE_auto_cur_year = 1962 } }
+	else_if = { limit = { date > 1960.12.31 } set_variable = { DHGE_auto_cur_year = 1961 } }
+	else_if = { limit = { date > 1959.12.31 } set_variable = { DHGE_auto_cur_year = 1960 } }
+	else_if = { limit = { date > 1958.12.31 } set_variable = { DHGE_auto_cur_year = 1959 } }
+	else_if = { limit = { date > 1957.12.31 } set_variable = { DHGE_auto_cur_year = 1958 } }
+	else_if = { limit = { date > 1956.12.31 } set_variable = { DHGE_auto_cur_year = 1957 } }
+	else_if = { limit = { date > 1955.12.31 } set_variable = { DHGE_auto_cur_year = 1956 } }
+	else_if = { limit = { date > 1954.12.31 } set_variable = { DHGE_auto_cur_year = 1955 } }
+	else_if = { limit = { date > 1953.12.31 } set_variable = { DHGE_auto_cur_year = 1954 } }
+	else_if = { limit = { date > 1952.12.31 } set_variable = { DHGE_auto_cur_year = 1953 } }
 	else_if = { limit = { date > 1951.12.31 } set_variable = { DHGE_auto_cur_year = 1952 } }
 	else_if = { limit = { date > 1950.12.31 } set_variable = { DHGE_auto_cur_year = 1951 } }
 	else_if = { limit = { date > 1949.12.31 } set_variable = { DHGE_auto_cur_year = 1950 } }
@@ -161,15 +189,8 @@ DHGE_auto_sense_phase0_effect = {
 		set_variable = { DHGE_sig_air_threat = 0 }
 	}
 
-	# 3. Military factory growth delta (for Window B incremental spawning)
-	set_temp_variable = { DHGE_s_cur_mils = num_of_available_military_factories }
-	set_variable = { DHGE_ap_delta_mils = DHGE_s_cur_mils }
-	subtract_from_variable = { DHGE_ap_delta_mils = DHGE_ap_last_known_mils }
-	if = {
-		limit = { check_variable = { DHGE_ap_delta_mils < 0 } }
-		set_variable = { DHGE_ap_last_known_mils = DHGE_s_cur_mils }
-		set_variable = { DHGE_ap_delta_mils = 0 }
-	}
+	# Current capacity above the last accounted level, independent of actual line occupancy.
+	DHGE_ap_measure_capacity = yes
 
 	# 4. Per-Archetype 4-week total delta & deficit sensing (1..10 land, 11..12 air, train, convoy)
 	set_variable = { DHGE_sig_mil_shortage = 0 }
@@ -371,11 +392,11 @@ DHGE_auto_sense_phase0_effect = {
 	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_9 > 0 } } set_variable = { DHGE_ap_known_9 = 1 } }
 	set_variable = { DHGE_ap_sev_9 = 0 }
 	if = {
-		limit = { has_tech = Light_Tank_1934 NOT = { has_tech = Medium_Tank_1936 } check_variable = { DHGE_ap_def_9 > 40 } }
+		limit = { DHGE_v660b_knows_light_tank = yes DHGE_v660b_knows_medium_tank = no check_variable = { DHGE_ap_def_9 > 40 } }
 		set_variable = { DHGE_ap_sev_9 = 64 }
 	}
 	else_if = {
-		limit = { has_tech = Light_Tank_1934 NOT = { has_tech = Medium_Tank_1936 } check_variable = { num_equipment@light_armor_equipment < 240 } check_variable = { num_of_military_factories > 18 } }
+		limit = { DHGE_v660b_knows_light_tank = yes DHGE_v660b_knows_medium_tank = no check_variable = { num_equipment@light_armor_equipment < 240 } check_variable = { num_of_military_factories > 18 } }
 		set_variable = { DHGE_ap_sev_9 = 32 }
 	}
 	if = { limit = { check_variable = { DHGE_sig_tpl_want_eq_cat = 9 } } add_to_variable = { DHGE_ap_sev_9 = 40 } }
@@ -392,13 +413,13 @@ DHGE_auto_sense_phase0_effect = {
 	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_10 > 0 } } set_variable = { DHGE_ap_known_10 = 1 } }
 	set_variable = { DHGE_ap_sev_10 = 0 }
 	if = {
-		limit = { has_tech = Medium_Tank_1936 check_variable = { DHGE_ap_def_10 > 50 } }
+		limit = { DHGE_v660b_knows_medium_tank = yes check_variable = { DHGE_ap_def_10 > 50 } }
 		add_to_variable = { DHGE_sig_mil_shortage = 1 }
 		set_variable = { DHGE_ap_sev_10 = 76 }
 		if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { var = DHGE_ap_delta_10 value = 0 compare = less_than_or_equals } } set_variable = { DHGE_ap_sev_10 = 94 } }
 	}
 	else_if = {
-		limit = { has_tech = Medium_Tank_1936 check_variable = { num_equipment@medium_armor_equipment < 360 } check_variable = { num_of_military_factories > 24 } }
+		limit = { DHGE_v660b_knows_medium_tank = yes check_variable = { num_equipment@medium_armor_equipment < 360 } check_variable = { num_of_military_factories > 24 } }
 		set_variable = { DHGE_ap_sev_10 = 38 }
 		if = { limit = { check_variable = { DHGE_auto_profile = 2 } } add_to_variable = { DHGE_ap_sev_10 = 15 } }
 	}
@@ -407,7 +428,6 @@ DHGE_auto_sense_phase0_effect = {
 
 	# Cat 11: fighter_equipment (deployed fighter trend + has_equipment check; avoids dynamic token OOS)
 	set_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@fighter_equipment }
-	add_to_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@fighter_bomber_equipment }
 	add_to_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@heavy_fighter_equipment }
 	add_to_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@cv_fighter_equipment }
 	set_variable = { DHGE_ap_delta_11 = DHGE_s_tot }
@@ -416,7 +436,7 @@ DHGE_auto_sense_phase0_effect = {
 	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_11 > 0 } } set_variable = { DHGE_ap_known_11 = 1 } }
 	set_variable = { DHGE_ap_sev_11 = 0 }
 	if = {
-		limit = { has_tech = Fighter_1933 check_variable = { num_of_military_factories > 18 } has_equipment = { fighter_equipment < 120 } }
+		limit = { DHGE_v660b_knows_fighter = yes check_variable = { num_of_military_factories > 18 } has_equipment = { fighter_equipment < 120 } }
 		set_variable = { DHGE_ap_sev_11 = 36 }
 		if = { limit = { OR = { check_variable = { DHGE_auto_profile = 3 } check_variable = { DHGE_sig_air_threat = 1 } } } add_to_variable = { DHGE_ap_sev_11 = 30 } }
 	}
@@ -425,13 +445,18 @@ DHGE_auto_sense_phase0_effect = {
 	# Cat 12: Attacker_equipment (CAS; deployed cas trend + has_equipment check; avoids dynamic token OOS)
 	set_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@Attacker_equipment }
 	add_to_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@cv_Attacker_equipment }
+	if = {
+		limit = { DHGE_v660b_air_designer = no has_tech = DHGE_Supersonic_CAS_1961 }
+		add_to_temp_variable = { DHGE_s_tot = num_deployed_planes_with_type@fighter_bomber_equipment }
+	}
 	set_variable = { DHGE_ap_delta_12 = DHGE_s_tot }
 	subtract_from_variable = { DHGE_ap_delta_12 = DHGE_ap_prev_12 }
 	set_variable = { DHGE_ap_prev_12 = DHGE_s_tot }
 	if = { limit = { check_variable = { DHGE_ap_sense_ready = 1 } check_variable = { DHGE_ap_delta_12 > 0 } } set_variable = { DHGE_ap_known_12 = 1 } }
 	set_variable = { DHGE_ap_sev_12 = 0 }
 	if = {
-		limit = { has_tech = Attacker_1933 check_variable = { num_of_military_factories > 22 } has_equipment = { Attacker_equipment < 100 } }
+		limit = { DHGE_v660b_knows_cas = yes check_variable = { num_of_military_factories > 22 } has_equipment = { Attacker_equipment < 100 }
+			OR = { DHGE_v660b_air_designer = yes NOT = { has_tech = DHGE_Supersonic_CAS_1961 } has_equipment = { fighter_bomber_equipment < 100 } } }
 		set_variable = { DHGE_ap_sev_12 = 30 }
 		if = { limit = { OR = { check_variable = { DHGE_auto_profile = 2 } check_variable = { DHGE_auto_profile = 3 } } } add_to_variable = { DHGE_ap_sev_12 = 18 } }
 	}

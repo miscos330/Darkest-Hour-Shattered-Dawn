@@ -788,8 +788,10 @@ class ShellLiveTree(unittest.TestCase):
     def test_c_rewritten_text_names_the_real_buttons(self):
         hub, guide, auto = self.all_cn["DHGE_V680_HUB_BTN"], self.all_cn["DHGE_GUIDES_TOPBAR_BTN"], self.all_cn["DHGE_V680_HUB_TAB5"]
         for k in ("DHGE_SW_BRIEF_OTHER", "DHGE_SW_ACT2_BRIEF_OTHER", "DHGE_SW_ACT2_BRIEF_OTHER_YALTA"):
-            self.assertIn(f"「{hub}」，再点「{guide}」", self.all_cn[k], k)
-            self.assertIn('\\"Dashboard\\" in the top right, then \\"? Guide\\"', self.all_en[k], k)
+            self.assertIn(f"顶栏「{hub}」，再点「{guide}」", self.all_cn[k], k)
+            self.assertNotIn("右上角", self.all_cn[k], k)
+            self.assertNotIn("in the top right", self.all_en[k], k)
+            self.assertIn('\\"Dashboard\\" on the top bar, then \\"? Guide\\"', self.all_en[k], k)
             if style is not None:
                 self.assertEqual(style.style_violations(self.all_cn[k], "简报"), [], k)
                 self.assertEqual(style.english_violations(self.all_en[k], "简报"), [], k)

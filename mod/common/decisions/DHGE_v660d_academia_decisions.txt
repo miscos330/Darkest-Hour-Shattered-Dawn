@@ -1,0 +1,424 @@
+# Darkest Hour: Shattered Dawn (v6.6.0-D) — National Academies, University Grants & Facility Trials
+# Follows the verified 6.6 A Academia Sinica pattern: charter -> timed commission -> single guarded reward.
+# CHI wartime evacuation stays exclusively in 6.6 A (DHGE_china_decisions.txt) to prevent overlap.
+
+DHGE_v660d_academia_cat = {
+	DHGE_v660d_charter_academy = {
+		icon = GFX_decision_generic_research
+		visible = {
+			NOT = { has_country_flag = DHGE_v660d_acad_chartered }
+		}
+		available = {
+			has_capitulated = no
+		}
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = {
+			base = 12
+			modifier = { factor = 0 has_political_power < 50 }
+		}
+		complete_effect = {
+			set_country_flag = DHGE_v660d_acad_chartered
+			country_event = { id = DHGE_v660d_acad.1 }
+		}
+	}
+
+	DHGE_v660d_reorient_academy = {
+		icon = GFX_decision_generic_research
+		visible = {
+			has_country_flag = DHGE_v660d_acad_chartered
+			OR = {
+				has_idea = DHGE_v660d_acad_pure_science
+				has_idea = DHGE_v660d_acad_defense_labs
+			}
+		}
+		available = {
+			has_capitulated = no
+			custom_trigger_tooltip = {
+				tooltip = DHGE_v660d_acad_chartered_360d_tt
+				has_country_flag = {
+					flag = DHGE_v660d_acad_chartered
+					days > 360
+				}
+			}
+		}
+		cost = 60
+		days_re_enable = 360
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			add_stability = -0.03
+			if = {
+				limit = { has_idea = DHGE_v660d_acad_pure_science }
+				swap_ideas = {
+					remove_idea = DHGE_v660d_acad_pure_science
+					add_idea = DHGE_v660d_acad_defense_labs
+				}
+			}
+			else_if = {
+				limit = { has_idea = DHGE_v660d_acad_defense_labs }
+				swap_ideas = {
+					remove_idea = DHGE_v660d_acad_defense_labs
+					add_idea = DHGE_v660d_acad_pure_science
+				}
+			}
+		}
+	}
+
+	DHGE_v660d_launch_research_grant = {
+		icon = GFX_decision_generic_research
+		visible = {
+			has_country_flag = DHGE_v660d_acad_chartered
+			NOT = { has_country_flag = DHGE_v660d_grant_active }
+		}
+		available = {
+			has_capitulated = no
+			OR = {
+				has_idea = DHGE_v660d_acad_pure_science
+				has_idea = DHGE_v660d_acad_defense_labs
+			}
+		}
+		cost = 35
+		days_re_enable = 240
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 has_political_power < 75 }
+		}
+		complete_effect = {
+			set_country_flag = DHGE_v660d_grant_active
+		}
+	}
+
+	DHGE_v660d_grant_mission = {
+		icon = GFX_decision_generic_research
+		activation = {
+			has_country_flag = DHGE_v660d_grant_active
+		}
+		available = {
+			hidden_trigger = { always = no }
+		}
+		is_good = yes
+		selectable_mission = no
+		days_mission_timeout = 80
+		fire_only_once = no
+		timeout_effect = {
+			if = {
+				limit = { has_country_flag = DHGE_v660d_grant_active }
+				clr_country_flag = DHGE_v660d_grant_active
+				if = {
+					limit = { has_idea = DHGE_v660d_acad_pure_science }
+					if = {
+						limit = { date > 1939.1.1 }
+						add_tech_bonus = {
+							name = DHGE_v660d_grant_mission
+							bonus = 0.45
+							uses = 1
+							category = nuclear
+						}
+					}
+					else = {
+						add_tech_bonus = {
+							name = DHGE_v660d_grant_mission
+							bonus = 0.45
+							uses = 1
+							category = electronics
+						}
+					}
+					add_breakthrough_progress = {
+						specialization = specialization_nuclear
+						value = 0.18
+					}
+					DHGE_v660d_grant_lead_scientist_xp_effect = yes
+				}
+				else = {
+					if = {
+						limit = { has_war = yes }
+						add_tech_bonus = {
+							name = DHGE_v660d_grant_mission
+							bonus = 0.45
+							uses = 1
+							category = armor
+						}
+						add_breakthrough_progress = {
+							specialization = specialization_land
+							value = 0.20
+						}
+					}
+					else = {
+						add_tech_bonus = {
+							name = DHGE_v660d_grant_mission
+							bonus = 0.45
+							uses = 1
+							category = artillery
+						}
+						add_breakthrough_progress = {
+							specialization = specialization_air
+							value = 0.20
+						}
+					}
+					DHGE_v660d_grant_lead_scientist_xp_effect = yes
+					if = {
+						limit = { NOT = { has_country_flag = DHGE_v660d_test_rig_event_fired } }
+						set_country_flag = DHGE_v660d_test_rig_event_fired
+						country_event = { id = DHGE_v660d_acad.2 days = 3 }
+					}
+				}
+			}
+		}
+	}
+
+	DHGE_v660d_facility_university_trials = {
+		icon = GFX_decision_generic_research
+		visible = {
+			has_dlc = "Gotterdammerung"
+			has_country_flag = DHGE_v660d_acad_chartered
+		}
+		available = {
+			has_capitulated = no
+			OR = {
+				num_of_factories > 24
+				any_controlled_state = {
+					OR = {
+						land_facility > 0
+						air_facility > 0
+						naval_facility > 0
+						nuclear_facility > 0
+					}
+				}
+			}
+		}
+		cost = 40
+		days_remove = 55
+		days_re_enable = 300
+		ai_will_do = {
+			base = 8
+			modifier = { factor = 0 has_political_power < 80 }
+		}
+		remove_effect = {
+			if = {
+				limit = { any_controlled_state = { nuclear_facility > 0 } }
+				add_breakthrough_progress = { specialization = specialization_nuclear value = 0.22 }
+			}
+			if = {
+				limit = { any_controlled_state = { land_facility > 0 } }
+				add_breakthrough_progress = { specialization = specialization_land value = 0.22 }
+			}
+			if = {
+				limit = { any_controlled_state = { air_facility > 0 } }
+				add_breakthrough_progress = { specialization = specialization_air value = 0.22 }
+			}
+			if = {
+				limit = { any_controlled_state = { naval_facility > 0 } }
+				add_breakthrough_progress = { specialization = specialization_naval value = 0.22 }
+			}
+			if = {
+				limit = {
+					NOT = {
+						any_controlled_state = {
+							OR = {
+								land_facility > 0
+								air_facility > 0
+								naval_facility > 0
+								nuclear_facility > 0
+							}
+						}
+					}
+				}
+				add_breakthrough_progress = { specialization = specialization_land value = 0.14 }
+				add_breakthrough_progress = { specialization = specialization_air value = 0.14 }
+			}
+			DHGE_v660d_grant_lead_scientist_xp_effect = yes
+		}
+	}
+
+	DHGE_v660d_wartime_faculty_choice = {
+		icon = generic_operation
+		visible = {
+			NOT = { tag = CHI }
+			has_country_flag = DHGE_v660d_acad_chartered
+			NOT = { has_country_flag = DHGE_v660d_wartime_faculty_set }
+			has_war = yes
+		}
+		available = {
+			has_war = yes
+			has_capitulated = no
+		}
+		cost = 20
+		fire_only_once = yes
+		ai_will_do = { factor = 15 }
+		complete_effect = {
+			set_country_flag = DHGE_v660d_wartime_faculty_set
+			country_event = { id = DHGE_v660d_acad.3 }
+		}
+	}
+
+	DHGE_v660d_host_exile_scholars = {
+		icon = GFX_decision_generic_research
+		visible = {
+			has_global_flag = DHGE_v660d_exile_wave_active
+			NOT = { has_government = fascist }
+			NOT = { has_country_flag = DHGE_v660d_hosted_exiles }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_v660d_acad_chartered_tt
+				has_country_flag = DHGE_v660d_acad_chartered
+			}
+			NOT = { has_government = fascist }
+			has_capitulated = no
+		}
+		cost = 45
+		days_remove = 45
+		fire_only_once = yes
+		ai_will_do = {
+			base = 10
+			modifier = { factor = 0 has_political_power < 85 }
+		}
+		remove_effect = {
+			set_country_flag = DHGE_v660d_hosted_exiles
+			add_timed_idea = {
+				idea = DHGE_v660d_acad_exile_haven
+				days = 540
+			}
+			add_breakthrough_progress = {
+				specialization = specialization_nuclear
+				value = 0.20
+			}
+			add_tech_bonus = {
+				name = DHGE_v660d_host_exile_scholars
+				bonus = 0.35
+				uses = 1
+				category = electronics
+			}
+			DHGE_v660d_grant_lead_scientist_xp_effect = yes
+		}
+	}
+
+	# Small-Power Sample 1: Czechoslovakia (Charles University & Skoda Works)
+	DHGE_v660d_cze_charles_skoda_lab = {
+		icon = GFX_decision_generic_research
+		allowed = { original_tag = CZE }
+		visible = {
+			tag = CZE
+			NOT = { has_country_flag = DHGE_v660d_cze_lab_done }
+		}
+		available = {
+			controls_state = 9
+			has_capitulated = no
+		}
+		cost = 75
+		days_remove = 90
+		fire_only_once = yes
+		ai_will_do = {
+			base = 15
+			modifier = { factor = 0 has_political_power < 100 }
+		}
+		remove_effect = {
+			set_country_flag = DHGE_v660d_cze_lab_done
+			if = {
+				limit = {
+					9 = {
+						is_controlled_by = CZE
+						land_facility < 1
+					}
+				}
+				9 = {
+					add_building_construction = {
+						type = land_facility
+						level = 1
+						province = 11542
+						instant_build = yes
+					}
+				}
+			}
+			add_tech_bonus = {
+				name = DHGE_v660d_cze_charles_skoda_lab
+				bonus = 0.50
+				uses = 1
+				category = artillery
+			}
+			add_breakthrough_progress = {
+				specialization = specialization_land
+				value = 0.25
+			}
+			if = {
+				limit = { has_character = DHGE_sci_CZE_Georg_Placzek }
+				DHGE_sci_CZE_Georg_Placzek = {
+					add_scientist_xp = {
+						experience = 45
+						specialization = specialization_nuclear
+					}
+				}
+			}
+			country_event = { id = DHGE_v660d_acad.4 days = 2 }
+		}
+	}
+
+	# Small-Power Sample 2: Sweden (KTH Stockholm & Bofors Karlskoga)
+	DHGE_v660d_swe_kth_bofors_trials = {
+		icon = GFX_decision_generic_research
+		allowed = { original_tag = SWE }
+		visible = {
+			tag = SWE
+			NOT = { has_country_flag = DHGE_v660d_swe_lab_done }
+		}
+		available = {
+			controls_state = 141
+			has_capitulated = no
+		}
+		cost = 75
+		days_remove = 90
+		fire_only_once = yes
+		ai_will_do = {
+			base = 15
+			modifier = { factor = 0 has_political_power < 100 }
+		}
+		remove_effect = {
+			set_country_flag = DHGE_v660d_swe_lab_done
+			if = {
+				limit = {
+					141 = {
+						is_controlled_by = SWE
+						land_facility < 1
+					}
+				}
+				141 = {
+					add_building_construction = {
+						type = land_facility
+						level = 1
+						province = 6050
+						instant_build = yes
+					}
+				}
+			}
+			add_tech_bonus = {
+				name = DHGE_v660d_swe_kth_bofors_trials
+				bonus = 0.50
+				uses = 1
+				category = artillery
+			}
+			add_breakthrough_progress = {
+				specialization = specialization_nuclear
+				value = 0.20
+			}
+			if = {
+				limit = { has_character = DHGE_sci_SWE_Lise_Meitner }
+				DHGE_sci_SWE_Lise_Meitner = {
+					add_scientist_xp = {
+						experience = 40
+						specialization = specialization_nuclear
+					}
+				}
+			}
+			if = {
+				limit = { has_character = DHGE_sci_SWE_Tore_Herlin }
+				DHGE_sci_SWE_Tore_Herlin = {
+					add_scientist_xp = {
+						experience = 40
+						specialization = specialization_naval
+					}
+				}
+			}
+			country_event = { id = DHGE_v660d_acad.5 days = 2 }
+		}
+	}
+}

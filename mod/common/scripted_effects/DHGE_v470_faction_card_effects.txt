@@ -115,37 +115,23 @@ DHGE_v470_fc_sync_modifier_effect = {
 		remove_ideas = DHGE_fc_regional_defiance
 	}
 
-	# Average council loyalty maps into DHGE_inner_circle_mod variables (baseline neutral at 60)
+	# Average council loyalty maps into DHGE_inner_circle_mod variables (baseline neutral at 55)
 	set_variable = { DHGE_fc_avg = DHGE_fc_f1 }
 	add_to_variable = { DHGE_fc_avg = DHGE_fc_f2 }
 	add_to_variable = { DHGE_fc_avg = DHGE_fc_f3 }
 	divide_variable = { DHGE_fc_avg = 3 }
 	round_variable = DHGE_fc_avg
 
-	set_temp_variable = { DHGE_fc_delta = DHGE_fc_avg }
-	subtract_from_temp_variable = { DHGE_fc_delta = 55 }
-	multiply_temp_variable = { DHGE_fc_delta = 0.002 }
-	clamp_temp_variable = { var = DHGE_fc_delta min = -0.08 max = 0.09 }
-
-	set_variable = { DHGE_v320_cab_pp = DHGE_fc_delta }
-	set_variable = { DHGE_v320_cab_stab = DHGE_fc_delta }
-	multiply_variable = { DHGE_v320_cab_stab = 0.7 }
-	set_variable = { DHGE_v320_cab_ic = DHGE_fc_delta }
-	multiply_variable = { DHGE_v320_cab_ic = 0.6 }
-	set_variable = { DHGE_v320_cab_cp = DHGE_fc_delta }
-	multiply_variable = { DHGE_v320_cab_cp = 0.8 }
-	set_variable = { DHGE_v320_cab_res = DHGE_fc_delta }
-	multiply_variable = { DHGE_v320_cab_res = 0.35 }
-
 	if = {
-		limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_inner_circle_mod } } }
-		add_dynamic_modifier = { modifier = DHGE_inner_circle_mod }
-		set_variable = { DHGE_fc_last_avg = DHGE_fc_avg }
-	}
-	else_if = {
-		limit = { NOT = { check_variable = { DHGE_fc_last_avg = DHGE_fc_avg } } }
-		set_variable = { DHGE_fc_last_avg = DHGE_fc_avg }
-		force_update_dynamic_modifier = yes
+		limit = {
+			has_country_flag = DHGE_v470_fc_initialized
+			OR = {
+				NOT = { has_dynamic_modifier = { modifier = DHGE_inner_circle_mod } }
+				NOT = { has_variable = DHGE_v660_cab_policy }
+				NOT = { check_variable = { DHGE_fc_last_avg = DHGE_fc_avg } }
+			}
+		}
+		DHGE_v660_cab_recalculate_effect = yes
 	}
 	add_to_variable = { DHGE_fc_dirty = 1 }
 }

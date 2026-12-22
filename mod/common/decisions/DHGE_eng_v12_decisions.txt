@@ -4,7 +4,16 @@ DHGE_eng_v12_cabinet_cat = {
 	DHGE_ENG_dec_back_edward = {
 		icon = GFX_decision_ENG_Baldwins_term
 		allowed = { original_tag = ENG }
-		visible = { has_country_flag = DHGE_ENG_act1_abdication_live NOT = { has_country_flag = DHGE_ENG_edward_backed } NOT = { has_completed_focus = DHGE_ENG_george_vi_accession } NOT = { has_completed_focus = DHGE_ENG_edward_crown } }
+		visible = {
+			DHGE_act1_live = yes
+			has_focus_tree = DHGE_ENG_act1_national_gov
+			has_country_flag = DHGE_ENG_act1_abdication_live
+			NOT = { has_country_flag = DHGE_ENG_edward_backed }
+			NOT = { has_completed_focus = DHGE_ENG_george_vi_accession }
+			NOT = { has_completed_focus = DHGE_ENG_edward_crown }
+			NOT = { has_completed_focus = DHGE_ENG_mosley_buf }
+			NOT = { has_completed_focus = DHGE_ENG_union_britain }
+		}
 		available = { has_political_power > 39 }
 		cost = 40
 		days_remove = 21
@@ -15,7 +24,16 @@ DHGE_eng_v12_cabinet_cat = {
 	DHGE_ENG_dec_cable_street_escalate = {
 		icon = GFX_decision_GENERIC_Anti_Democratic_Raid
 		allowed = { original_tag = ENG }
-		visible = { has_completed_focus = DHGE_ENG_king_george_v_passing NOT = { has_country_flag = DHGE_ENG_buf_escalated } NOT = { has_completed_focus = DHGE_ENG_george_vi_accession } NOT = { has_completed_focus = DHGE_ENG_mosley_buf } }
+		visible = {
+			DHGE_act1_live = yes
+			has_focus_tree = DHGE_ENG_act1_national_gov
+			has_completed_focus = DHGE_ENG_king_george_v_passing
+			NOT = { has_country_flag = DHGE_ENG_buf_escalated }
+			NOT = { has_completed_focus = DHGE_ENG_george_vi_accession }
+			NOT = { has_completed_focus = DHGE_ENG_edward_crown }
+			NOT = { has_completed_focus = DHGE_ENG_mosley_buf }
+			NOT = { has_completed_focus = DHGE_ENG_union_britain }
+		}
 		available = { has_political_power > 39 }
 		cost = 40
 		days_remove = 21
@@ -26,7 +44,16 @@ DHGE_eng_v12_cabinet_cat = {
 	DHGE_ENG_dec_cripps_socialist_front = {
 		icon = GFX_decision_GENERIC_Improve_Worker_Conditions
 		allowed = { original_tag = ENG }
-		visible = { has_completed_focus = DHGE_ENG_king_george_v_passing NOT = { has_country_flag = DHGE_ENG_labour_radicalized } NOT = { has_completed_focus = DHGE_ENG_george_vi_accession } NOT = { has_completed_focus = DHGE_ENG_union_britain } }
+		visible = {
+			DHGE_act1_live = yes
+			has_focus_tree = DHGE_ENG_act1_national_gov
+			has_completed_focus = DHGE_ENG_king_george_v_passing
+			NOT = { has_country_flag = DHGE_ENG_labour_radicalized }
+			NOT = { has_completed_focus = DHGE_ENG_george_vi_accession }
+			NOT = { has_completed_focus = DHGE_ENG_edward_crown }
+			NOT = { has_completed_focus = DHGE_ENG_mosley_buf }
+			NOT = { has_completed_focus = DHGE_ENG_union_britain }
+		}
 		available = { has_political_power > 39 }
 		cost = 40
 		days_remove = 21
@@ -37,12 +64,55 @@ DHGE_eng_v12_cabinet_cat = {
 	DHGE_ENG_dec_swap_beaverbrook_attlee = {
 		icon = GFX_decision_ENG_Ramsays_Term
 		allowed = { original_tag = ENG }
-		visible = { has_country_flag = DHGE_ENG_churchill_pm_active }
-		available = { has_political_power > 19 }
+		visible = { OR = { DHGE_ENG_war_cabinet_in_office = yes DHGE_ENG_rotation_pending = yes } }
+		available = {
+			has_political_power > 19
+			custom_trigger_tooltip = { tooltip = DHGE_ENG_armaments_rotation_tt DHGE_ENG_can_rotate_armaments = yes }
+		}
 		cost = 20
 		days_remove = 14
 		days_re_enable = 120
-		remove_effect = { if = { limit = { has_idea = ENG_Lord_Beaverbrook_AM } deactivate_advisor = ENG_Lord_Beaverbrook_AM activate_advisor = ENG_Clement_Attlee_AM } else = { if = { limit = { has_idea = ENG_Clement_Attlee_AM } deactivate_advisor = ENG_Clement_Attlee_AM } activate_advisor = ENG_Lord_Beaverbrook_AM } }
+		complete_effect = {
+			hidden_effect = {
+				if = {
+					limit = { has_idea = ENG_Clement_Attlee_AM }
+					set_country_flag = DHGE_ENG_rotate_from_attlee
+				}
+				else_if = {
+					limit = { has_idea = ENG_Lord_Beaverbrook_AM }
+					set_country_flag = DHGE_ENG_rotate_from_beaverbrook
+				}
+			}
+		}
+		cancel_trigger = { DHGE_ENG_rotation_pending = yes DHGE_ENG_rotation_still_valid = no }
+		cancel_effect = {
+			if = {
+				limit = { DHGE_ENG_rotation_pending = yes }
+				clr_country_flag = DHGE_ENG_rotate_from_attlee
+				clr_country_flag = DHGE_ENG_rotate_from_beaverbrook
+				add_political_power = 20
+			}
+		}
+		remove_effect = {
+			hidden_effect = {
+				if = {
+					limit = { DHGE_ENG_rotation_still_valid = yes }
+					if = {
+						limit = { has_idea = ENG_Clement_Attlee_AM }
+						deactivate_advisor = ENG_Clement_Attlee_AM
+						activate_advisor = ENG_Lord_Beaverbrook_AM
+					}
+					else_if = {
+						limit = { has_idea = ENG_Lord_Beaverbrook_AM }
+						deactivate_advisor = ENG_Lord_Beaverbrook_AM
+						activate_advisor = ENG_Clement_Attlee_AM
+					}
+				}
+				else_if = { limit = { DHGE_ENG_rotation_pending = yes } add_political_power = 20 }
+				clr_country_flag = DHGE_ENG_rotate_from_attlee
+				clr_country_flag = DHGE_ENG_rotate_from_beaverbrook
+			}
+		}
 		ai_will_do = { factor = 2 }
 	}
 }

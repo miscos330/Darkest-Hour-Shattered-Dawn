@@ -1,4 +1,4 @@
-# 第二幕冷战与快速开局（v6.0.0）
+# 第二幕冷战与快速开局（v6.4.0）
 
 ## 一、三种进入冷战的方式
 
@@ -6,13 +6,14 @@
   - **可选 16 国**：美国、苏联、英国、法国、中华民国、中共、日本、美占德国区、德意志民主共和国、波兰、意大利、英属印度、大韩民国、朝鲜、越南、埃及。
   - **战后版图第一天就位**：德国四国占领区、奥得—尼斯河以东划归波兰、朝鲜三八线、印度支那十七度线、台湾归还中华民国；图瓦第一天并入苏联。
   - **开局兵力**：各前线国家开局就有驻军。美国由杜鲁门和民主党执政，拥有完整的战后舰队、空军和现代化生产线；中华民国和波兰也有自己的海空军；日本已经复员。美、苏、英、法、中各大国的科技补齐到 1945 年水平。
+  - **科学家与核研究设施（v6.4.0）**：部分科学家按历史改到当时所在的国家，例如费米和冯·诺依曼在美国；美国和苏联开局就有核研究设施。
   - **只有冷战内容**：第一幕的事件、战争、任务和危机不会冒出来（例如英国对伊拉克开战、1933 年的殖民地设定、西园寺等已故人物的事件），苏联也不再背着 1933 年的经济惩罚。
 - **自然演进（默认）**：从 1933 年开始，打完二战后自然进入第二幕。战后世界由你的战争结果决定。
-- **快速开局**：在 1933 年开局的开局规则「第二幕《破碎新秩序》（1945–1968+）启动模式」里选一种快速开局（「次日快开」或「快速跳板」），开局第 2 天就进入战后格局：
-  - **1946 年雅尔塔格局**：历史上的美苏两极冷战。
+- **快速开局**：在 1933 年开局的开局规则「战后冷战的开始方式」里选一个「直接开始」选项，开局第 2 天就进入战后格局，顶栏日期仍显示 1933 年：
+  - **1946 年历史冷战**：历史上的美苏两极冷战。
   - **三极冷战**：轴心胜出后的三大集团对峙。
-  - **欧美双极冷战**。
-  - **多极化架空战后格局**。
+  - **欧美两极冷战**。
+  - **多极架空战后**。
 
 快速开局时，冷战事件按“冷战年份”推进，不看游戏日历，所以柏林墙、太空竞赛等事件也会按顺序发生；各国还会得到科研追赶加成，赶上 1950–1968 年的装备节奏。
 
@@ -39,6 +40,8 @@
 - **冷战危机**：希腊内战、柏林封锁、朝鲜战争、阿巴丹石油危机、巴勒斯坦 1948 与 1967、马来亚与印尼、阿尔及利亚、1956 匈牙利与苏伊士、刚果与加丹加、1961 柏林墙、1968 布拉格之春、斯大林照会与东方政策、第二次印度支那战争。阿巴丹和苏伊士危机会推高石油紧张度，过高时引发全球石油冲击。
 - **非殖民化（1947–1963）**：分五波进行，依次是南亚、印度支那、北非、撒哈拉以南非洲和大洋洲。具体怎么拆分由开局规则「冷战去殖民化模式」决定。1964 年以后，刚独立的一两个州的小国不会再成批释放。
 - **中立小国**：中立小国在冷战中申请加入北约等阵营时，不再被误锁在阵营之外。
+- **战后决议的历史日期（v6.4.0）**：下列决议到历史日期才对玩家开放（以前只有 AI 会等），相关战争爆发时可以提前：罗马尼亚国王退位（1947 年 12 月 30 日）、韩国（1948 年 8 月 15 日）、朝鲜（1948 年 9 月 9 日）、昔兰尼加（1949 年 3 月）、民主德国（1949 年 10 月 7 日，西德成立 137 天后也可以）、利比亚（1951 年 12 月 24 日）。
+- **阵营联合研究组（v6.4.0）**：1946 年开局时，苏联阵营的共产主义国家（如苏联和蒙古）已在「苏联阵营军工技术协作」里；1950 年开局时，德国、日本、美国阵营的成员以及意大利和希腊已在本阵营的部分研究组里；其余研究组要用决议加入。1946 年开局里，西方盟国防务技术协作要到 1948 年 3 月以后、苏联阵营重工业协作要到 1949 年 1 月以后才能加入。详见[核心系统](./Systems-and-Mechanics.md)。
 
 ## 五、第三幕（1969–1980）与 1980 大结局
 
@@ -48,3 +51,10 @@
 - **超级事件**：新增 24 张，从 1969 年珍宝岛冲突一直到 1980 年的全纪元收官。
 - **1980 年大结局**：按世界线结算，共 20 种，覆盖雅尔塔、轴心冷战、红色欧洲、断翼之鹰（美国分裂）、三极和多极几条线。
 - **后期流畅度**：1968 年以后，各大国在和平时期的常备军规模有上限。
+
+## English: what changed in v6.4.0
+
+- **Starting from 1933**: the rule is called "How the Postwar Cold War Begins". Its "Start Directly" options build the 1946 historical, three-power, transatlantic or multipolar Cold War on day two; the top bar keeps showing 1933.
+- **Scientists and nuclear facilities**: in the 1946 start some scientists are placed where they were in history, for example Fermi and von Neumann in the United States, and the United States and the Soviet Union begin with nuclear research facilities.
+- **Post-war dates**: these decisions now open to players on the historical date (before, only the AI waited), or earlier if a related war breaks out: ousting the King of Romania (30 December 1947), South Korea (15 August 1948), North Korea (9 September 1948), Cyrenaica (March 1949), East Germany (7 October 1949, or 137 days after West Germany is founded) and Libya (24 December 1951).
+- **Joint research groups**: in the 1946 start, the communist countries of the Soviet bloc, such as the Soviet Union and Mongolia, are already in the "Soviet Bloc Arms Exchange"; in the 1950 start, the members of the German, Japanese and American blocs, plus Italy and Greece, are already in some of their bloc's groups. All other groups are joined by decision. In the 1946 start, the Western Defense Exchange opens after March 1948 and the Soviet Bloc Industry Pool after January 1949.

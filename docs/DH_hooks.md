@@ -45,6 +45,7 @@
 | `GER_Sepp_Dietrich` | character | DH 党卫队将领（M2+ 将领清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
 | `GER_Felix_Steiner` | character | DH 党卫队将领（M2+ 将领清洗目标） | `common/characters/GER.txt` | 已核实（M2+） |
 | `GER_Kurt_von_Schleicher` | character | DH 德国将领（M2+ 折中线晋升元帅目标） | `common/characters/GER.txt:543` | 已核实（M2+） |
+| `PRU_Ecuador_War` | country_flag | 秘厄正式战争结束后清除秘鲁的战争标记，避免过期胜利事件再次结算 | `events/PRU_events.txt:155,291,408`（6.3.0） | 已核实（6.5.0 P2） |
 | `SA_Coup` | country_flag | 触发 DH 现成冲锋队政变后续事件链（`.3~.9`） | `events/GER_events.txt:1050` | 已启用（M2） |
 | `SA_Coup_Unlocked` | country_flag | DH 占位国策 `GER_The_Brown_Revolution` 条件旗标 | `common/national_focus/GER_focus.txt:250` | 已启用（M2） |
 | `Purge_SA` | country_flag | DH 历史线清理冲锋队旗标（M2 入口清除） | `events/GER_events.txt:1036` | 已启用（M2） |

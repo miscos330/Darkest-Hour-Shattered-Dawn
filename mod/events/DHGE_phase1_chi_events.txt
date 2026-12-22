@@ -447,18 +447,33 @@ country_event = {
 	id = DHGE_chi_exp.21
 	title = DHGE_chi_exp.21.t
 	desc = DHGE_chi_exp.21.d
+	trigger = {
+		tag = CHI
+		has_country_flag = DHGE_v660a_academia_charter
+		NOT = { has_country_flag = DHGE_v660a_academia_assigned }
+	}
 	picture = GFX_report_event_physics_lab_01
 	is_triggered_only = yes
 	option = {
 		name = DHGE_chi_exp.21.a
 		ai_chance = { factor = 55 }
-		air_experience = 20
-		add_tech_bonus = { name = DHGE_CHI_rad_b bonus = 0.6 uses = 1 category = radar_tech }
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_v660a_academia_assigned } }
+			set_country_flag = DHGE_v660a_academia_assigned
+			set_country_flag = DHGE_v660a_academia_radio
+			if = { limit = { has_completed_focus = DHGE_CHI_academia_sinica } air_experience = 20 }
+			custom_effect_tooltip = DHGE_v660a_academia_radio_tt
+		}
 	}
 	option = {
 		name = DHGE_chi_exp.21.b
 		ai_chance = { factor = 45 }
-		add_tech_bonus = { name = DHGE_CHI_ind_b bonus = 0.6 uses = 1 category = industry }
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_v660a_academia_assigned } }
+			set_country_flag = DHGE_v660a_academia_assigned
+			set_country_flag = DHGE_v660a_academia_standards
+			custom_effect_tooltip = DHGE_v660a_academia_standards_tt
+		}
 	}
 }
 
@@ -1283,7 +1298,12 @@ country_event = {
 		name = DHGE_chi_exp.69.a
 		ai_chance = { factor = 65 modifier = { factor = 3 is_historical_focus_on = yes } }
 		add_ideas = DHGE_CHI_v12_huayuankou_scar
-		if = { limit = { 607 = { is_controlled_by_ROOT_or_ally = yes } } 607 = { damage_building = { type = infrastructure damage = 2 } } }
+		607 = {
+			if = {
+				limit = { is_controlled_by_ROOT_or_ally = yes infrastructure > 0 }
+				damage_building = { type = infrastructure damage = 2 }
+			}
+		}
 		add_to_variable = { DHGE_dyn_CHI_war_def = 0.05 }
 		add_stability = -0.05
 	}

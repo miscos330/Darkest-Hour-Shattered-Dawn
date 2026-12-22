@@ -58,6 +58,114 @@ DHGE_prc_admin_cat = {
 }
 
 DHGE_chi_admin_cat = {
+	# Postwar entry shares the original focus reservation. No duplicate institute or focus rewards.
+	DHGE_v660a_academia_reopen = {
+		icon = GFX_decision_generic_research
+		allowed = { original_tag = CHI }
+		visible = {
+			tag = CHI
+			NOT = { has_country_flag = DHGE_v660a_academia_charter }
+			OR = {
+				AND = { has_start_date > 1945.12.31 has_start_date < 1949.1.1 }
+				has_completed_focus = DHGE_CHI_act4_civic_universities_revival
+			}
+		}
+		cost = 25
+		fire_only_once = yes
+		ai_will_do = { factor = 12 }
+		complete_effect = {
+			set_country_flag = DHGE_v660a_academia_charter
+			country_event = { id = DHGE_chi_exp.21 }
+		}
+	}
+
+	DHGE_v660a_academia_project = {
+		icon = GFX_decision_generic_research
+		allowed = { original_tag = CHI }
+		activation = {
+			tag = CHI
+			has_country_flag = DHGE_v660a_academia_assigned
+			NOT = { has_country_flag = DHGE_v660a_academia_published }
+		}
+		available = { hidden_trigger = { always = no } }
+		is_good = yes
+		selectable_mission = no
+		days_mission_timeout = 70
+		fire_only_once = yes
+		timeout_effect = {
+			if = {
+				limit = {
+					tag = CHI
+					has_country_flag = DHGE_v660a_academia_assigned
+					NOT = { has_country_flag = DHGE_v660a_academia_published }
+				}
+				set_country_flag = DHGE_v660a_academia_published
+				if = {
+					limit = { has_country_flag = DHGE_v660a_academia_radio }
+					add_tech_bonus = { name = DHGE_CHI_rad_b bonus = 0.6 uses = 1 category = radar_tech }
+				}
+				else_if = {
+					limit = { has_country_flag = DHGE_v660a_academia_standards }
+					add_tech_bonus = { name = DHGE_CHI_ind_b bonus = 0.6 uses = 1 category = industry }
+				}
+			}
+		}
+	}
+
+	DHGE_v660a_academia_evacuate = {
+		icon = generic_operation
+		allowed = { original_tag = CHI }
+		visible = {
+			tag = CHI
+			has_country_flag = DHGE_v660a_academia_assigned
+			NOT = { has_country_flag = DHGE_v660a_academia_evacuated }
+			NOT = { has_country_flag = DHGE_v660a_academia_packing }
+		}
+		available = { has_war = yes }
+		cost = 0
+		ai_will_do = { factor = 25 }
+		complete_effect = {
+			set_country_flag = DHGE_v660a_academia_packing
+			country_event = { id = DHGE_v660a_academia.1 }
+		}
+	}
+
+	DHGE_v660a_academia_return_instruments = {
+		icon = GFX_decision_generic_research
+		allowed = { original_tag = CHI }
+		visible = {
+			tag = CHI
+			has_country_flag = DHGE_v660a_academia_instruments
+			NOT = { has_country_flag = DHGE_v660a_academia_returned }
+		}
+		available = {
+			has_war = no
+			has_country_flag = DHGE_v660a_academia_published
+		}
+		cost = 25
+		days_remove = 35
+		ai_will_do = { factor = 18 }
+		remove_effect = { DHGE_v660a_academia_return_effect = yes }
+	}
+
+	DHGE_v660a_academia_return_teachers = {
+		icon = GFX_decision_generic_research
+		allowed = { original_tag = CHI }
+		visible = {
+			tag = CHI
+			has_country_flag = DHGE_v660a_academia_teachers
+			NOT = { has_country_flag = DHGE_v660a_academia_returned }
+		}
+		available = {
+			has_war = no
+			has_country_flag = DHGE_v660a_academia_published
+		}
+		cost = 25
+		days_remove = 14
+		ai_will_do = { factor = 18 }
+		remove_effect = { DHGE_v660a_academia_return_effect = yes }
+	}
+
 	DHGE_CHI_rally_national_defense = {
 		icon = generic_army_support
 		available = { has_political_power > 24 }

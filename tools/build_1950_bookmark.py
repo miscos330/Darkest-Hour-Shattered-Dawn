@@ -19,11 +19,15 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import struct
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+if __package__:
+    from .bookmark_industry import preserve_industry_route
+    from .build_v640_frontend import write_year
+else:
+    from bookmark_industry import preserve_industry_route
+    from build_v640_frontend import write_year
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD_DIR = ROOT / "mod"
@@ -1672,6 +1676,7 @@ def update_country_histories() -> None:
             fp.write_text(bfp.read_text(encoding="utf-8-sig"), encoding="utf-8", newline="\n")
         txt = fp.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
         txt = strip_marker_block(txt, MARK50_START, MARK50_END).rstrip()
+        body = preserve_industry_route(txt, body, 1950)
         txt += f"\n\n{MARK50_START}\n{body}\n{MARK50_END}\n"
         fp.write_text(txt, encoding="utf-8", newline="\n")
         touched_files.add(fp)
@@ -1903,105 +1908,8 @@ units = {
     print("  1950 naval OOBs generated: 3 files (USA, JAP, CHI)")
 
 
-def write_uncompressed_bgra_dds(img: Image.Image, out_path: Path) -> None:
-    rgba = img.convert("RGBA")
-    w, h = rgba.size
-    pitch = w * 4
-    dw_flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x8
-    ddpf_flags = 0x41
-    header_parts = [
-        b"DDS ",
-        struct.pack("<7I", 124, dw_flags, h, w, pitch, 0, 0),
-        b"\x00" * 44,
-        struct.pack("<2I4s5I", 32, ddpf_flags, b"\x00\x00\x00\x00", 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000),
-        struct.pack("<5I", 0x1000, 0, 0, 0, 0),
-    ]
-    hdr = b"".join(header_parts)
-    assert len(hdr) == 128
-    r, g, b, a = rgba.split()
-    bgra = Image.merge("RGBA", (b, g, r, a)).tobytes()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(hdr + bgra)
-
-
 def render_1950_bookmark_dds() -> None:
-    """Render a crisp 260x72 Tripolar 1950 'Shattered Order' bookmark banner matching 1933/1946 cards."""
-    w, h = 260, 72
-    img = Image.new("RGBA", (w, h), (16, 16, 20, 255))
-    draw = ImageDraw.Draw(img)
-
-    # Tripolar Cold War horizon: Burgundian/Reich iron-obsidian (left) -> TOFA midnight-blue (center) -> Imperial crimson-amber (right)
-    for x in range(w):
-        t = x / (w - 1)
-        for y in range(h):
-            vy = y / (h - 1)
-            if t < 0.34:
-                u = t / 0.34
-                r = int(28 + 14 * u + 8 * (1 - vy))
-                g = int(22 + 12 * u + 6 * (1 - vy))
-                b = int(28 + 18 * u + 8 * (1 - vy))
-            elif t < 0.66:
-                u = (t - 0.34) / 0.32
-                r = int(18 + 14 * u + 8 * (1 - vy))
-                g = int(28 + 16 * (1 - abs(u - 0.5)) + 8 * (1 - vy))
-                b = int(52 + 10 * (1 - u) + 12 * (1 - vy))
-            else:
-                u = (t - 0.66) / 0.34
-                r = int(48 + 44 * u + 12 * (1 - vy))
-                g = int(22 + 14 * u + 6 * (1 - vy))
-                b = int(22 + 6 * (1 - u) + 6 * (1 - vy))
-            edge = min(x / 18.0, (w - 1 - x) / 18.0, y / 10.0, (h - 1 - y) / 10.0, 1.0)
-            factor = 0.62 + 0.38 * edge
-            img.putpixel((x, y), (int(r * factor), int(g * factor), int(b * factor), 255))
-
-    # Subtle CRT / radar scanlines & tripolar meridian dividers
-    for gy in range(8, h - 6, 4):
-        draw.line([(6, gy), (w - 6, gy)], fill=(190, 205, 220, 14), width=1)
-    for gx in (88, 172):
-        draw.line([(gx, 8), (gx, h - 8)], fill=(216, 176, 92, 105), width=1)
-
-    # Double brass/gunmetal frame matching DHGE_select_date_1933.dds & DHGE_select_date_1946.dds
-    draw.rectangle([(0, 0), (w - 1, h - 1)], outline=(14, 16, 22, 255), width=2)
-    draw.rectangle([(2, 2), (w - 3, h - 3)], outline=(188, 152, 84, 220), width=1)
-    draw.rectangle([(4, 4), (w - 5, h - 5)], outline=(42, 46, 56, 185), width=1)
-
-    font_big = None
-    font_sub = None
-    for cand in ("georgiab.ttf", "timesbd.ttf", "arialbd.ttf", "segoeuib.ttf"):
-        try:
-            font_big = ImageFont.truetype(cand, 30)
-            font_sub = ImageFont.truetype(cand, 11)
-            break
-        except OSError:
-            continue
-    if font_big is None:
-        font_big = ImageFont.load_default()
-        font_sub = ImageFont.load_default()
-
-    title = "1950"
-    subtitle = "SHATTERED ORDER"
-    tb = draw.textbbox((0, 0), title, font=font_big)
-    tw = tb[2] - tb[0]
-    tx = (w - tw) // 2
-    ty = 9
-    draw.text((tx + 2, ty + 2), title, font=font_big, fill=(6, 8, 12, 230))
-    draw.text((tx, ty), title, font=font_big, fill=(246, 226, 178, 255))
-
-    sb = draw.textbbox((0, 0), subtitle, font=font_sub)
-    sw = sb[2] - sb[0]
-    sx = (w - sw) // 2
-    sy = 47
-    draw.text((sx + 1, sy + 1), subtitle, font=font_sub, fill=(6, 8, 12, 230))
-    draw.text((sx, sy), subtitle, font=font_sub, fill=(218, 184, 118, 255))
-
-    # Flanking tripolar atomic/eclipse emblems
-    for cx in (28, w - 28):
-        cy = 35
-        draw.ellipse([(cx - 8, cy - 8), (cx + 8, cy + 8)], outline=(214, 178, 98, 195), width=1)
-        draw.polygon([(cx, cy - 5), (cx + 5, cy), (cx, cy + 5), (cx - 5, cy)], fill=(238, 214, 158, 210))
-
-    write_uncompressed_bgra_dds(img, DDS_OUT_PATH)
-    print(f"  Rendered {DDS_OUT_PATH.relative_to(ROOT)} ({w}x{h}, {DDS_OUT_PATH.stat().st_size} B)")
+    write_year(1950, DDS_OUT_PATH)
 
 
 def main() -> None:

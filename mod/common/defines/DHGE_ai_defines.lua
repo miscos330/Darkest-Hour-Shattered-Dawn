@@ -76,7 +76,7 @@ NDefines.NAI.AGGRESSIVENESS_CHECK_BASE = 1.35                            -- VAN:
 NDefines.NAI.AGGRESSIVENESS_CHECK_CAREFUL = 0.55                         -- VAN: 0.60
 NDefines.NAI.AGGRESSIVENESS_CHECK_PARTLY_FORTIFIED = 1.85                -- VAN: 2.00
 
-NDefines.NAI.MAX_MICRO_ATTACKS_PER_ORDER = 8                             -- VAN: 3    | DH: 12
+NDefines.NAI.MAX_MICRO_ATTACKS_PER_ORDER = 4                             -- VAN: 3    | DH: 12 (P4-Batch5: 8 -> 4 halves wartime tactical micro-attack pathfinding)
 NDefines.NAI.MICRO_POCKET_SIZE = 6                                       -- VAN: 4    | DH: 5
 NDefines.NAI.MIN_PLAN_VALUE_TO_MICRO_INACTIVE = 0.10                     -- VAN: 0.25 | Exploit weak spots proactively
 NDefines.NMilitary.PLAN_SPREAD_ATTACK_WEIGHT = 24.0                      -- VAN: 12.0 | DH: 200
@@ -89,7 +89,7 @@ NDefines.NMilitary.PLAN_EXECUTE_CAREFUL_LIMIT = 12.0                     -- VAN:
 -- Concentrates armor into 1 decisive spearhead instead of splintering into multiple micro-orders.
 -- =========================================================
 NDefines.NAI.AIFC_MAX_NR_FRONTS = 2                                      -- VAN: 4    | Focused spearheads without order thrash
-NDefines.NAI.AIFC_UPDATE_FREQUENCY_DAYS = 14                             -- VAN: 5    | Stops order_new_root_command churn
+NDefines.NAI.AIFC_UPDATE_FREQUENCY_DAYS = 21                             -- VAN: 5    | P4-Batch5: 14 -> 21 cuts multi-front spearhead churn
 NDefines.NAI.AIFC_UNIT_RATIO_BASE = 0.22                                 -- VAN: 0.15 | Full-corps breakthrough mass
 NDefines.NAI.AIFC_CA_DIVISIONS_PER_PROVINCE = 4                          -- VAN: 3
 NDefines.NAI.AIFC_ACTIVATE_AVG_ORG_RATIO_THRESHOLD = 0.30                -- VAN: 0.20 (was 0.55, blocked activation)
@@ -120,7 +120,7 @@ NDefines.NAI.ESTIMATED_CONVOYS_PER_DIVISION = 12                         -- Matc
 
 NDefines.NAI.MAX_SUPPLY_DIVISOR = 1.6                                    -- VAN: 1.75 | DH: 2
 NDefines.NAI.DEFAULT_SUPPLY_TRUCK_BUFFER_RATIO = 1.5                     -- VAN: 1.5  | DH: 2.0
-NDefines.NAI.UPDATE_SUPPLY_BOTTLENECKS_FREQUENCY_HOURS = 720             -- VAN: 168  | v2.2.0: 30-day supply bottleneck cadence (was 120)
+NDefines.NAI.UPDATE_SUPPLY_BOTTLENECKS_FREQUENCY_HOURS = 960             -- VAN: 168  | P4-Batch5: 40-day supply bottleneck cadence (was 720)
 NDefines.NAI.FIX_SUPPLY_BOTTLENECK_SATURATION_THRESHOLD = 0.75           -- VAN: 0.85
 NDefines.NAI.DIVISION_SUPPLY_RATIO_TO_MOTORIZE = 0.85                    -- VAN: 0.80
 

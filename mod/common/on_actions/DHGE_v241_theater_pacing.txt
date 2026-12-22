@@ -13,7 +13,22 @@ on_actions = {
 	on_war_relation_added = {
 		effect = {
 			if = {
-				limit = { DHGE_act1_live = yes }
+				# Every branch below requires at least one of these original tags.
+				# Retain the exact opponent, dates and player checks on each branch.
+				limit = {
+					DHGE_act1_live = yes
+					OR = {
+						ROOT = { OR = { original_tag = JAP original_tag = SIA original_tag = RAJ original_tag = GRE original_tag = AOI } }
+						FROM = { OR = { original_tag = JAP original_tag = SIA original_tag = RAJ original_tag = GRE original_tag = AOI } }
+						AND = {
+							date < 1938.10.1
+							OR = {
+								ROOT = { OR = { original_tag = SPA original_tag = ETH } }
+								FROM = { OR = { original_tag = SPA original_tag = ETH } }
+							}
+						}
+					}
+				}
 				# P1 #3: AOI Keren / Amba Alagi highland stand (1940-05 .. 1941-06; v3.0.2 wires orphaned DHGE_v221_eur.10 Askari garrison)
 				if = {
 					limit = {
@@ -200,6 +215,11 @@ on_actions = {
 							exists = yes
 							is_ai = yes
 							has_capitulated = no
+							# A new opponent needs no reactivation when both applicable ideas are present.
+							OR = {
+								NOT = { has_idea = DHGE_v241_SIA_chao_phraya_defense }
+								AND = { NOT = { has_idea = DHGE_v301_SIA_defensive_cap } MAL = { has_capitulated = no } }
+							}
 							is_in_faction_with = JAP
 							OR = {
 								has_war_with = ENG
@@ -315,11 +335,7 @@ on_actions = {
 		effect = {
 			if = {
 				limit = {
-					ROOT = { original_tag = SIA is_ai = yes is_in_faction_with = JAP }
-					JAP = {
-						check_variable = { num_owned_states > 0 }
-						OR = { has_war_with = MAL has_war_with = ENG }
-					}
+					ROOT = { original_tag = SIA is_ai = yes }
 					date < 1944.1.1
 					FROM.FROM = {
 						OR = {
@@ -329,6 +345,11 @@ on_actions = {
 							state = 1007 # Pahang
 							state = 1319 # Perak
 						}
+					}
+					ROOT = { is_in_faction_with = JAP }
+					JAP = {
+						check_variable = { num_owned_states > 0 }
+						OR = { has_war_with = MAL has_war_with = ENG }
 					}
 				}
 				JAP = { set_state_controller = FROM.FROM }

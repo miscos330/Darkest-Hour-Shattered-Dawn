@@ -181,7 +181,7 @@ class LiveMechanics(unittest.TestCase):
         self.assertEqual(G.fit_report("interface/DHGE_guides_ui.gui", "DHGE_guide_status_banner"), [])
 
     def test_small_text_fixes(self):
-        self.assertIn("统一战线。\\n", read_loc(ZH / "DHGE_prc_civilwar_l_simp_chinese.yml")["DHGE_prc_united_front_cat_desc"])
+        self.assertIn("统一战线博弈。\\n", read_loc(ZH / "DHGE_prc_civilwar_l_simp_chinese.yml")["DHGE_prc_united_front_cat_desc"])
         self.assertIn("太空竞赛", read_loc(ZH / "DHGE_v340_l_simp_chinese.yml")["DHGE_v340_coldwar_cat_desc"])
         self.assertIn("historical path;\\nother paths", read_loc(EN / "DHGE_phase_b_l_english.yml")["DHGE_GUIDE_BODY_1"])
         self.assertEqual(read_loc(ZH / "DHGE_v370_l_simp_chinese.yml")["DHGE_V370_POL_beck_1"], "延续德波互不侵犯宣言")

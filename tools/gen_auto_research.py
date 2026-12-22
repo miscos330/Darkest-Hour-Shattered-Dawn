@@ -1,4 +1,4 @@
-"""Generate data-driven v3 Auto-Research Clausewitz scripts from baseline/dh_catalog.json.
+"""Generate Auto-Research scripts from active technologies, preserving catalog slot IDs.
 
 Upgrades over v1:
   - Cleans DAG self-loops (e.g., DH Production_Scheduling) and validates topological order
@@ -31,6 +31,7 @@ from _paths import DEFAULT_DH_CN_DIR, DEFAULT_DH_DIR  # noqa: E402
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+from extract_dh_catalog import extract_technologies
 from pdx_parser import check_brace_balance
 
 BASE_TECH_COST_DAYS = 90.0
@@ -56,6 +57,23 @@ FILE_TO_DOMAIN: dict[str, int] = {
     "Rocketry_And_Nuclear.txt": 10,
     "SEA_Screens.txt": 11,
     "SEA_Capital_Ships.txt": 12,
+}
+
+# Mixed-domain extensions use their actual tree page. Sub-techs without a page
+# inherit their domain from the original single-domain file.
+FOLDER_TO_DOMAIN = {
+    "industry_folder": 1,
+    "electronics_folder": 2,
+    "infantry_folder": 3,
+    "artillery_folder": 4,
+    "armour_folder": 5,
+    "support_folder": 6,
+    "spec_ops_folder": 7,
+    "air_light_techs_folder": 8,
+    "air_heavy_techs_folder": 9,
+    "rocketry_folder": 10,
+    "naval_screens_folder": 11,
+    "naval_capital_folder": 12,
 }
 
 # Verified DH 1.1.1.6 strategic XOR techs -> policy trigger condition.
@@ -159,15 +177,10 @@ def load_loc_map(loc_root: Path | None) -> dict[str, str]:
 
 
 def resolve_tech_loc_key(tid: str, equip_list: list[str], en_keys: set[str], cn_keys: set[str]) -> str:
-    if not en_keys and not cn_keys:
-        return tid
-    both = (en_keys & cn_keys) if (en_keys and cn_keys) else (en_keys or cn_keys)
-    candidates = [f"GER_{tid}", tid]
-    if equip_list:
-        candidates.extend([f"GER_{equip_list[0]}", equip_list[0]])
-    for cand in candidates:
-        if cand in both:
-            return cand
+    # All countries share this label. Prefer the tree title over a national equipment name.
+    for key in [tid, *equip_list]:
+        if (not en_keys or key in en_keys) and (not cn_keys or key in cn_keys):
+            return key
     return tid
 
 
@@ -324,7 +337,10 @@ def select_eligible_techs(
         year_int = int(start_year) if isinstance(start_year, int) else 1900
         fn = info.get("file", "")
         eqs = info.get("enable_equipments", []) or []
-        domain = FILE_TO_DOMAIN.get(fn, 1)
+        folders = info.get("folders") or []
+        domain = FOLDER_TO_DOMAIN.get(folders[0]) if folders else FILE_TO_DOMAIN.get(fn)
+        if domain is None:
+            raise ValueError(f"Unknown technology domain for {tid}: {fn}, {folders}")
         intra_prio, allow_ahead1 = compute_intra_priority(tid, info)
         eligible.append(
             {
@@ -386,7 +402,7 @@ def _date_gate_inline(start_year: int, mode: str) -> str:
     if mode == "ahead1":
         if start_year <= 1934:
             return ""
-        return f"date > {start_year - 2}.12.31 "
+        return f"date > {start_year - 2}.12.31 date < {start_year}.1.1 "
     raise ValueError(f"Unknown mode: {mode}")
 
 
@@ -437,8 +453,12 @@ def _emit_compact_picker(
         "\tset_temp_variable = { DHGE_ar_pid = 0 }",
         "\tset_temp_variable = { DHGE_ar_pc = 0 }",
     ]
-    if len(items) <= BUCKET_SIZE:
-        for idx, item in enumerate(items):
+    chunks = [items[i : i + BUCKET_SIZE] for i in range(0, len(items), BUCKET_SIZE)]
+    for c_idx, chunk in enumerate(chunks):
+        indent = "\t" if c_idx == 0 else "\t\t"
+        if c_idx > 0:
+            lines.append("\tif = { limit = { check_variable = { DHGE_ar_pid = 0 } }")
+        for idx, item in enumerate(chunk):
             kw = "if" if idx == 0 else "else_if"
             tid = item["tech_id"]
             nid = item["num_id"]
@@ -446,49 +466,26 @@ def _emit_compact_picker(
             gate = _date_gate_inline(item["start_year"], date_mode)
             xcond = f"{item['xor_cond']} " if item.get("xor_cond") else ""
             lines.append(
-                f"\t{kw} = {{ limit = {{ "
+                f"{indent}{kw} = {{ limit = {{ "
                 f"NOT = {{ has_tech = {tid} }} "
                 f"NOT = {{ is_researching_technology = {tid} }} "
                 f"NOT = {{ check_variable = {{ DHGE_ar_x1 = {nid} }} }} "
                 f"NOT = {{ check_variable = {{ DHGE_ar_x2 = {nid} }} }} "
                 f"NOT = {{ check_variable = {{ DHGE_ar_x3 = {nid} }} }} "
+                f"NOT = {{ check_variable = {{ DHGE_ar_x4 = {nid} }} }} "
                 f"{xcond}{gate}can_research = {tid} }} "
                 f"set_temp_variable = {{ DHGE_ar_pid = {nid} }} "
                 f"set_temp_variable = {{ DHGE_ar_pc = {cost} }} }}"
             )
-    else:
-        chunks = [items[i : i + BUCKET_SIZE] for i in range(0, len(items), BUCKET_SIZE)]
-        for c_idx, chunk in enumerate(chunks):
-            indent = "\t" if c_idx == 0 else "\t\t"
-            if c_idx > 0:
-                lines.append("\tif = { limit = { check_variable = { DHGE_ar_pid = 0 } }")
-            for idx, item in enumerate(chunk):
-                kw = "if" if idx == 0 else "else_if"
-                tid = item["tech_id"]
-                nid = item["num_id"]
-                cost = int(math.ceil(item["base_days"] * cost_mult))
-                gate = _date_gate_inline(item["start_year"], date_mode)
-                xcond = f"{item['xor_cond']} " if item.get("xor_cond") else ""
-                lines.append(
-                    f"{indent}{kw} = {{ limit = {{ "
-                    f"NOT = {{ has_tech = {tid} }} "
-                    f"NOT = {{ is_researching_technology = {tid} }} "
-                    f"NOT = {{ check_variable = {{ DHGE_ar_x1 = {nid} }} }} "
-                    f"NOT = {{ check_variable = {{ DHGE_ar_x2 = {nid} }} }} "
-                    f"NOT = {{ check_variable = {{ DHGE_ar_x3 = {nid} }} }} "
-                    f"{xcond}{gate}can_research = {tid} }} "
-                    f"set_temp_variable = {{ DHGE_ar_pid = {nid} }} "
-                    f"set_temp_variable = {{ DHGE_ar_pc = {cost} }} }}"
-                )
-            if c_idx > 0:
-                lines.append("\t}")
+        if c_idx > 0:
+            lines.append("\t}")
     lines.append("}")
     return lines
 
 
 def build_effects_text(eligible: list[dict]) -> str:
     parts: list[str] = [
-        "# Auto-generated v3 (v2.4.0) by tools/gen_auto_research.py from baseline/dh_catalog.json.",
+        "# Auto-generated v3 (v2.4.0) by tools/gen_auto_research.py from active technology definitions.",
         "# 12 domain buckets (chunked <= 50) + 18 strategic XOR gates + DAG topological order + compact footprint.",
         "# Do not hand-edit; regenerate whenever Darkest Hour updates.",
         "",
@@ -555,7 +552,7 @@ def build_effects_text(eligible: list[dict]) -> str:
 
 def build_scripted_loc_text(eligible: list[dict]) -> str:
     lines = [
-        "# Auto-generated v3 by tools/gen_auto_research.py from baseline/dh_catalog.json.",
+        "# Auto-generated v3 by tools/gen_auto_research.py from active technology definitions.",
         "# Reuses native Darkest Hour tech localization keys.",
         "",
     ]
@@ -589,6 +586,8 @@ def generate_auto_research(
     dh_cn_dir: Path | None = None,
     mod_dir: Path | None = None,
 ) -> dict:
+    if mod_dir is None and catalog_path.resolve() == PROJECT_ROOT / "baseline" / "dh_catalog.json":
+        mod_dir = PROJECT_ROOT / "mod"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     en_map = load_loc_map(dh_dir / "localisation" / "english") if dh_dir else {}
     cn_map = load_loc_map(dh_cn_dir / "localisation" / "simp_chinese") if dh_cn_dir else {}
@@ -597,7 +596,18 @@ def generate_auto_research(
         cn_map.update(load_loc_map(mod_dir / "localisation" / "simp_chinese"))
     en_keys = set(en_map.keys())
     cn_keys = set(cn_map.keys())
-    eligible, stats = select_eligible_techs(catalog, en_keys=en_keys, cn_keys=cn_keys)
+    if mod_dir and (mod_dir / "common/technologies").is_dir():
+        # The baseline fixes the numeric IDs stored in ongoing research slots.
+        # Pick order is sorted separately and uses the effective definitions.
+        legacy, _ = select_eligible_techs(catalog)
+        ids = {row["tech_id"]: row["num_id"] for row in legacy}
+        current = extract_technologies(mod_dir)
+        eligible, stats = select_eligible_techs({"technologies": current}, en_keys, cn_keys)
+        for row in eligible:
+            row["num_id"] = ids.setdefault(row["tech_id"], len(ids) + 1)
+        eligible.sort(key=lambda row: row["num_id"])
+    else:
+        eligible, stats = select_eligible_techs(catalog, en_keys, cn_keys)
     stats["loc_resolved_in_dh_cn"] = (
         sum(1 for x in eligible if x["loc_key"] in cn_keys) if cn_keys else len(eligible)
     )
@@ -652,7 +662,7 @@ def main() -> int:
     parser.add_argument("--catalog", type=Path, default=PROJECT_ROOT / "baseline" / "dh_catalog.json")
     parser.add_argument("--dh-dir", type=Path, default=DEFAULT_DH_DIR)
     parser.add_argument("--dh-cn-dir", type=Path, default=DEFAULT_DH_CN_DIR)
-    parser.add_argument("--mod-dir", type=Path, default=None, help="Optional mod overlay directory for localisation keys.")
+    parser.add_argument("--mod-dir", type=Path, default=None, help="Effective standalone mod directory for technologies and localisation.")
     parser.add_argument(
         "--write-mod",
         action="store_true",
@@ -668,7 +678,7 @@ def main() -> int:
         effects_out = preview / "DHGE_auto_research_gen_effects.txt"
         loc_out = preview / "DHGE_auto_research_gen_loc.txt"
 
-    manifest_out = PROJECT_ROOT / "baseline" / "auto_research_manifest.json"
+    manifest_out = (PROJECT_ROOT / "baseline" if args.write_mod else preview) / "auto_research_manifest.json"
     manifest = generate_auto_research(
         args.catalog, effects_out, loc_out, manifest_out, args.dh_dir, args.dh_cn_dir, args.mod_dir
     )

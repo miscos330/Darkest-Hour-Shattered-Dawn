@@ -59,147 +59,25 @@ on_actions = {
 		effect = {
 			if = {
 				limit = { DHGE_act1_live = yes }
-				# v3.0.3 P0 SAFETY NET: Terminate any accidental AI JAP vs AI GER/ITA fratricidal war before 1946 (e.g. Indochina VIN handover)
+				# Recheck the pair one game hour later, outside the war creation callback.
 				if = {
 					limit = {
-						date < 1946.1.1
-						NOT = { has_global_flag = DHGE_act2_active }
-						JAP = { is_ai = yes exists = yes }
-						OR = {
-							AND = { GER = { is_ai = yes exists = yes } JAP = { has_war_with = GER } }
-							AND = { ITA = { is_ai = yes exists = yes is_in_faction_with = GER NOT = { has_war_with = GER is_in_faction_with = ENG is_in_faction_with = USA } } JAP = { has_war_with = ITA } }
-							AND = {
-								ROOT = { OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP } is_ai = yes }
-								FROM = {
-									OR = { original_tag = GER is_subject_of = GER is_in_faction_with = GER }
-									NOT = { is_in_faction_with = ENG is_in_faction_with = USA }
-									is_ai = yes
-								}
-							}
-							AND = {
-								FROM = { OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP } is_ai = yes }
-								ROOT = {
-									OR = { original_tag = GER is_subject_of = GER is_in_faction_with = GER }
-									NOT = { is_in_faction_with = ENG is_in_faction_with = USA }
-									is_ai = yes
-								}
-							}
-						}
-						NOT = { GER = { is_ai = no } }
-						NOT = { JAP = { is_in_faction_with = ENG is_in_faction_with = USA } }
-						NOT = { GER = { is_in_faction_with = ENG is_in_faction_with = USA } }
+						DHGE_p2_review_war_pair = yes
+						NOT = { has_country_flag = DHGE_p2_pending_@FROM }
+						FROM = { NOT = { has_country_flag = DHGE_p2_pending_@ROOT } }
 					}
-					if = { limit = { JAP = { has_war_with = GER } } JAP = { white_peace = GER } }
-					if = { limit = { ITA = { is_in_faction_with = GER NOT = { has_war_with = GER is_in_faction_with = ENG is_in_faction_with = USA } } JAP = { has_war_with = ITA } } JAP = { white_peace = ITA } }
-					every_country = {
-						limit = {
-							is_ai = yes
-							OR = {
-								original_tag = JAP
-								is_subject_of = JAP
-								is_in_faction_with = JAP
-							}
-						}
-						if = { limit = { has_war_with = GER } white_peace = GER }
-						if = { limit = { ITA = { is_in_faction_with = GER NOT = { has_war_with = GER is_in_faction_with = ENG is_in_faction_with = USA } } has_war_with = ITA } white_peace = ITA }
-						every_enemy_country = {
-							limit = {
-								is_ai = yes
-								NOT = { has_global_flag = DHGE_se_43_fired }
-								NOT = { has_global_flag = Victory_In_Europe_Day }
-								GER = { exists = yes has_government = fascist has_capitulated = no }
-								OR = {
-									original_tag = GER
-									is_subject_of = GER
-									is_in_faction_with = GER
-								}
-								NOT = { is_in_faction_with = ENG is_in_faction_with = USA } NOT = { is_in_faction_with = SOV }
-							}
-							white_peace = PREV
-						}
+					FROM = {
+						set_country_flag = { flag = DHGE_p2_pending_@ROOT days = 2 value = 1 }
+						country_event = { id = DHGE_war_guard.1 hours = 1 }
 					}
-					if = {
-						limit = { NOT = { has_global_flag = DHGE_jap_ger_frat_log_cd } }
-						set_global_flag = { flag = DHGE_jap_ger_frat_log_cd days = 3 value = 1 }
-						log = "DHGE_JAP_GER_FRATRICIDE_FIXED source=on_war_relation_added date=[GetDateText]"
-					}
-				}
-
-				# P1-3 (v4.2.0 -> v5.0.0 P1-6): Universal Axis Internal Fratricide Safety Net (strictly active fascist GER only; never blocks ROM defection or reborn GER!)
-				if = {
-					limit = {
-						date < 1946.1.1
-						NOT = { has_global_flag = DHGE_act2_active }
-						NOT = { has_global_flag = DHGE_se_43_fired }
-						NOT = { has_global_flag = Victory_In_Europe_Day }
-						GER = { exists = yes is_ai = yes has_government = fascist has_capitulated = no }
-						ROOT = {
-							is_ai = yes
-							NOT = { is_in_faction_with = ENG is_in_faction_with = USA } NOT = { is_in_faction_with = SOV }
-							OR = { has_government = fascist has_government = authoritarian }
-							OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER }
-						}
-						FROM = {
-							is_ai = yes
-							NOT = { is_in_faction_with = ENG is_in_faction_with = USA } NOT = { is_in_faction_with = SOV }
-							OR = { has_government = fascist has_government = authoritarian }
-							OR = { original_tag = GER is_in_faction_with = GER is_subject_of = GER }
-						}
-						ROOT = { has_war_with = FROM }
-					}
-					ROOT = { white_peace = FROM }
-					log = "DHGE_AXIS_FRATRICIDE_FIXED a=[ROOT.GetTag] b=[FROM.GetTag] source=on_war_relation_added date=[GetDateText]"
-				}
-
-				# P1-4 (v4.2.0): JAP <-> SOV Early-War Safety Net & Diagnostic (prevents Italian Armistice from dragging JAP camp vs SOV)
-				if = {
-					limit = {
-						OR = {
-							AND = {
-								ROOT = { OR = { original_tag = JAP is_in_faction_with = JAP is_subject_of = JAP } }
-								FROM = { OR = { original_tag = SOV is_in_faction_with = SOV is_subject_of = SOV } }
-							}
-							AND = {
-								FROM = { OR = { original_tag = JAP is_in_faction_with = JAP is_subject_of = JAP } }
-								ROOT = { OR = { original_tag = SOV is_in_faction_with = SOV is_subject_of = SOV } }
-							}
-						}
-					}
-					log = "DHGE_JAP_SOV_WAR_DIAG root=[ROOT.GetTag] from=[FROM.GetTag] date=[GetDateText]"
-					if = {
-						limit = {
-							date < 1945.8.1
-							NOT = { has_global_flag = DHGE_act2_active }
-							NOT = { has_global_flag = DHGE_jap_sov_intentional_war }
-							JAP = { is_ai = yes NOT = { is_in_faction_with = GER } }
-							SOV = { is_ai = yes OR = { date < 1945.5.1 NOT = { has_completed_focus = DHGE_SOV_operation_august_storm } } }
-						}
-						every_country = {
-							limit = {
-								is_ai = yes
-								OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
-							}
-							every_enemy_country = {
-								limit = {
-									is_ai = yes
-									OR = { original_tag = SOV is_subject_of = SOV is_in_faction_with = SOV }
-								}
-								white_peace = PREV
-							}
-						}
-						if = {
-							limit = { NOT = { has_global_flag = DHGE_v420_jap_sov_net_cd } }
-							set_global_flag = { flag = DHGE_v420_jap_sov_net_cd value = 1 days = 2 }
-							log = "DHGE_JAP_SOV_EARLY_WAR_FIXED source=on_war_relation_added date=[GetDateText]"
-						}
-					}
+					log = "DHGE_P2_PAIR_QUEUED a=[ROOT.GetTag] b=[FROM.GetTag] date=[GetDateText]"
 				}
 
 				# v3.0.4: NYO forced puppet white_peace removed per user directive (keep mutual military access with JAP).
 				if = {
 					limit = {
-						NYO = { exists = yes is_subject_of = JAP }
 						OR = { ROOT = { original_tag = NYO } FROM = { original_tag = NYO } }
+						NYO = { exists = yes is_subject_of = JAP }
 					}
 					NYO = {
 						if = { limit = { NOT = { has_military_access_to = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
@@ -231,48 +109,6 @@ on_actions = {
 						}
 						CHI = {
 							if = { limit = { NOT = { has_idea = DHGE_v303_CHI_fujian_suppression } } add_ideas = DHGE_v303_CHI_fujian_suppression }
-						}
-					}
-					if = {
-						limit = {
-							CHI = { has_war_with = FUJ }
-							NOT = { CHI = { has_war_with = JAP } }
-							ROOT = {
-								is_ai = yes
-								is_faction_leader = no
-								OR = {
-									original_tag = MEN original_tag = QIH original_tag = NXA original_tag = SHX
-									original_tag = SHD original_tag = YUL original_tag = NEA original_tag = NWB
-									original_tag = GSU original_tag = XIK original_tag = SCP original_tag = SCQ
-									original_tag = YUN original_tag = GUZ
-								}
-							}
-							FROM = { original_tag = FUJ }
-						}
-						ROOT = {
-							if = { limit = { has_war_with = FUJ } white_peace = FUJ }
-							log = "DHGE_FUJ_REMOTE_WARLORD_EXCLUDED tag=[THIS.GetTag] date=[GetDateText]"
-						}
-					}
-					else_if = {
-						limit = {
-							CHI = { has_war_with = FUJ }
-							NOT = { CHI = { has_war_with = JAP } }
-							FROM = {
-								is_ai = yes
-								is_faction_leader = no
-								OR = {
-									original_tag = MEN original_tag = QIH original_tag = NXA original_tag = SHX
-									original_tag = SHD original_tag = YUL original_tag = NEA original_tag = NWB
-									original_tag = GSU original_tag = XIK original_tag = SCP original_tag = SCQ
-									original_tag = YUN original_tag = GUZ
-								}
-							}
-							ROOT = { original_tag = FUJ }
-						}
-						FROM = {
-							if = { limit = { has_war_with = FUJ } white_peace = FUJ }
-							log = "DHGE_FUJ_REMOTE_WARLORD_EXCLUDED tag=[THIS.GetTag] date=[GetDateText]"
 						}
 					}
 				}
@@ -330,63 +166,6 @@ on_actions = {
 						limit = { XIJ = { is_ai = yes NOT = { has_idea = DHGE_v301_XIJ_urumqi_stand } } }
 						XIJ = { add_ideas = DHGE_v301_XIJ_urumqi_stand }
 					}
-				}
-
-				# H1: Stop AI XIJ from joining Soviet Winter War against Finland (1939-40)
-				if = {
-					limit = {
-						is_historical_focus_on = yes
-						date > 1939.10.1
-						date < 1940.6.1
-						OR = {
-							AND = { ROOT = { original_tag = XIJ is_ai = yes } FROM = { original_tag = FIN } }
-							AND = { FROM = { original_tag = XIJ is_ai = yes } ROOT = { original_tag = FIN } }
-						}
-					}
-					XIJ = {
-						if = {
-							limit = { has_war_with = FIN }
-							white_peace = FIN
-							log = "DHGE_H1_XIJ_WINTER_WAR_BLOCKED date=[GetDateText]"
-						}
-					}
-				}
-
-				# v3.0.2 P1: Stop AI SIA from declaring war on JAP / JAP-controlled VIN (e.g. residual 1940 DHGE_sia.17 wargoal)
-				if = {
-					limit = {
-						is_historical_focus_on = yes
-						date > 1941.3.1
-						date < 1945.8.1
-						SIA = { is_ai = yes check_variable = { num_owned_states > 0 } }
-						OR = {
-							AND = { ROOT = { original_tag = SIA } FROM = { OR = { original_tag = JAP AND = { original_tag = VIN OR = { is_subject_of = JAP is_in_faction_with = JAP } } } } }
-							AND = { FROM = { original_tag = SIA } ROOT = { OR = { original_tag = JAP AND = { original_tag = VIN OR = { is_subject_of = JAP is_in_faction_with = JAP } } } } }
-						}
-					}
-					SIA = {
-						if = { limit = { has_war_with = JAP } white_peace = JAP }
-						if = { limit = { has_war_with = VIN } white_peace = VIN }
-						every_enemy_country = {
-							limit = {
-								OR = {
-									is_subject_of = JAP
-									is_in_faction_with = JAP
-									original_tag = GER
-									is_in_faction_with = GER
-								}
-							}
-							white_peace = SIA
-						}
-						if = { limit = { NOT = { has_non_aggression_pact_with = JAP } NOT = { has_war_with = JAP } } diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes } }
-						if = { limit = { VIN = { exists = yes } NOT = { has_non_aggression_pact_with = VIN } NOT = { has_war_with = VIN } } diplomatic_relation = { country = VIN relation = non_aggression_pact active = yes } }
-						if = { limit = { date > 1941.12.7 NOT = { has_military_access_to = JAP } NOT = { has_war_with = JAP } } diplomatic_relation = { country = JAP relation = military_access active = yes } }
-					}
-					if = {
-						limit = { date > 1941.12.7 JAP = { NOT = { has_military_access_to = SIA } NOT = { has_war_with = SIA } } }
-						JAP = { diplomatic_relation = { country = SIA relation = military_access active = yes } }
-					}
-					log = "DHGE_SIA_JAP_WAR_BLOCKED source=on_war_relation_added date=[GetDateText]"
 				}
 
 				# v3.0.2 P0/P1: Immediate YUL (833 Yulin) Great Wall bastion guard on Sino-Japanese War entry (prevents 1937-08-24 fall & 3x cap loop)
@@ -495,7 +274,7 @@ on_actions = {
 	on_monthly = {
 		effect = {
 			if = {
-				limit = { DHGE_act1_live = yes NOT = { has_global_flag = DHGE_v301_asia_month_lock } }
+				limit = { NOT = { has_global_flag = DHGE_v301_asia_month_lock } DHGE_act1_live = yes }
 				set_global_flag = {
 					flag = DHGE_v301_asia_month_lock
 					value = 1
@@ -584,14 +363,13 @@ on_actions = {
 					# 0b. P1-3 + P1-4 Monthly Safety Nets (Axis Internal Fratricide + JAP-SOV Early War)
 					if = {
 						limit = {
-							date < 1945.8.1
 							NOT = { has_global_flag = DHGE_act2_active }
-							NOT = { has_global_flag = DHGE_jap_sov_intentional_war }
-							JAP = { exists = yes is_ai = yes NOT = { is_in_faction_with = GER } has_war_with = SOV }
-							SOV = { exists = yes is_ai = yes OR = { date < 1945.5.1 NOT = { has_completed_focus = DHGE_SOV_operation_august_storm } } }
+							DHGE_p2_north_guard = yes
+							JAP = { has_war_with = SOV }
 						}
 						every_country = {
 							limit = {
+								has_war = yes
 								is_ai = yes
 								OR = { original_tag = JAP is_subject_of = JAP is_in_faction_with = JAP }
 							}
@@ -615,6 +393,7 @@ on_actions = {
 						}
 						every_country = {
 							limit = {
+								has_war = yes
 								is_ai = yes
 								NOT = { is_in_faction_with = ENG is_in_faction_with = USA } NOT = { is_in_faction_with = SOV }
 								OR = { has_government = fascist has_government = authoritarian }
@@ -1152,7 +931,7 @@ on_actions = {
 										limit = {
 											OWNER = { original_tag = PHI has_war_with = JAP check_variable = { num_owned_states < 2 } }
 										}
-										if = { limit = { NOT = { is_controlled_by = PHC } } set_state_controller_to = PHC }
+										if = { limit = { NOT = { is_controlled_by = PHC } OWNER = { has_war_with = PHC } } set_state_controller_to = PHC }
 									}
 									else = {
 										add_core_of = PHC
@@ -1198,7 +977,7 @@ on_actions = {
 										limit = {
 											OWNER = { original_tag = BRM has_war_with = JAP check_variable = { num_owned_states < 2 } }
 										}
-										if = { limit = { NOT = { is_controlled_by = BRC } } set_state_controller_to = BRC }
+										if = { limit = { NOT = { is_controlled_by = BRC } OWNER = { has_war_with = BRC } } set_state_controller_to = BRC }
 									}
 									else = {
 										add_core_of = BRC
@@ -1613,10 +1392,11 @@ on_actions = {
 							}
 							SIA = {
 								if = { limit = { is_in_faction_with = ENG } leave_faction = yes }
-								if = { limit = { has_war_with = JAP } white_peace = JAP }
-								if = { limit = { has_war_with = VIN } white_peace = VIN }
+								if = { limit = { has_war_with = JAP JAP = { is_ai = yes } } white_peace = JAP }
+								if = { limit = { has_war_with = VIN VIN = { is_ai = yes } } white_peace = VIN }
 								every_enemy_country = {
 									limit = {
+										is_ai = yes
 										OR = {
 											is_subject_of = JAP
 											is_in_faction_with = JAP

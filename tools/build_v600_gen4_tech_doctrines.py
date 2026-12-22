@@ -5,6 +5,7 @@ HTD Dual-Mode Presets (+12 -> 114), and Space Race Stage 10-12 (Salyut/Apollo-So
 from __future__ import annotations
 
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "mod"
@@ -704,55 +705,55 @@ def build_v600_special_projects(loc_en: dict[str, str], loc_cn: dict[str, str]) 
          "aluminium = 14 chromium = 8 tungsten = 6", "air_experience = 90", "air_equipment",
          "By Blood Alone", "dhge_sp_air_stealth_airframe_v600",
          "dhge_sp_v460_air_r1 dhge_sp_v460_air_r2 dhge_sp_v460_air_r6 dhge_sp_v460_shared_r2",
-         "Have Blue Stealth Airframe", "Faceted low-observable radar-deflecting demonstrator unlocking stealth aircraft designer avionics.",
-         "解锁隐身雷达吸波机体模块（BBA设计器）与空军经验+90",
+         "Have Blue Stealth Airframe", "Test a faceted airframe and radar-absorbent coating to reduce radar visibility.",
+         "空军经验 +90。获得两次航空装备研究加成，每次 +50%。",
          "海弗蓝隐身低可探测验证机", "研制多面体雷达散射外形与吸波涂层，开启隐身突防作战新纪元。",
-         "Unlocks the Have Blue Radar-Absorbent Stealth Suite (BBA) and grants +90 Air XP."),
+         "+90 Air Experience and two +50% aircraft equipment research bonuses."),
         ("sp_dhge_v600_asat_kinetic_interceptor", "specialization_air", "GFX_sp_DHGE_bf_sp_dhge_v460_abm_shield",
          "sp_tag_jet sp_tag_aircraft", 80, "1975.1.1", "DHGE_v600_sp_asat_done",
          "aluminium = 10 tungsten = 10 chromium = 6", "air_experience = 85", "rocketry",
          "By Blood Alone", "dhge_sp_air_asat_seeker_v600",
          "dhge_sp_v460_air_r1 dhge_sp_v460_air_r2 dhge_sp_v460_air_r6 dhge_sp_v460_shared_r2",
          "ASAT Orbital Kinetic Interceptor", "Air-launched miniature homing vehicle capable of blinding enemy reconnaissance satellites.",
-         "解锁反卫星动能拦截导引吊舱模块（BBA设计器）与火箭研究加成",
+         "空军经验 +85。获得两次火箭研究加成，每次 +50%。",
          "空射反卫星动能拦截器（ASAT）", "由高空高速截击机发射动能拦截弹，具备在战时摧毁低轨侦察卫星的战略威慑能力。",
-         "Unlocks the ASAT Kinetic Seeker Pod (BBA) and rocketry research bonuses."),
+         "+85 Air Experience and two +50% rocketry research bonuses."),
         ("sp_dhge_v600_aegis_vls_combat_system", "specialization_naval", "GFX_sp_DHGE_bf_sp_dhge_v460_abm_shield",
          "sp_tag_surface_ship", 85, "1975.1.1", "DHGE_v600_sp_aegis_vls_done",
          "steel = 10 aluminium = 10 tungsten = 8", "navy_experience = 90", "naval_equipment",
          "Man the Guns", "dhge_sp_ship_vls_aegis_v600",
          "dhge_sp_v460_naval_r2 dhge_sp_v460_naval_r4 dhge_sp_v460_naval_r6 dhge_sp_v460_naval_r7",
          "Integrated Aegis VLS Combat System", "Automated phased-array battle management coordinating vertical-launch SAM salvos against saturation attacks.",
-         "解锁一体化宙斯盾作战指挥相控阵模块（MtG设计器）与海军经验+90",
+         "海军经验 +90。获得两次海军装备研究加成，每次 +50%。",
          "一体化宙斯盾垂发作战系统", "将四面相控阵雷达与垂直发射系统深度集成，大幅提升舰队抗饱和导弹齐射防空能力。",
-         "Unlocks the Integrated Aegis Battle-Management Array (MtG) and grants +90 Navy XP."),
+         "+90 Navy Experience and two +50% naval equipment research bonuses."),
         ("sp_dhge_v600_tercom_cruise_missile", "specialization_air", "GFX_sp_DHGE_bf_sp_dhge_v480_mach2_avionics",
          "sp_tag_aircraft", 80, "1974.1.1", "DHGE_v600_sp_tercom_done",
          "aluminium = 10 tungsten = 10 steel = 6", "air_experience = 85", "rocketry",
          "By Blood Alone", "dhge_sp_air_tercom_cruise_v600",
          "dhge_sp_v460_air_r1 dhge_sp_v460_air_r2 dhge_sp_v460_air_r6 dhge_sp_v460_shared_r2",
          "TERCOM Strategic Cruise Missile", "Digital contour-matching terrain guidance allowing nuclear and conventional cruise missiles to hug treetops.",
-         "解锁TERCOM数字地形匹配巡航制导模块（BBA设计器）",
+         "空军经验 +85。获得两次火箭研究加成，每次 +50%。",
          "TERCOM地形匹配战略巡航导弹", "融合数字地图与雷达高度计实现超低空掠地远程精确打击，突破严密防空雷达网。",
-         "Unlocks the TERCOM Digital Terrain-Matching Suite (BBA) for long-range strike aircraft."),
+         "+85 Air Experience and two +50% rocketry research bonuses."),
         ("sp_dhge_v600_reusable_space_shuttle", "specialization_nuclear", "GFX_sp_DHGE_bf_sp_dhge_v460_nuc_sub",
          "sp_tag_nuclear_power", 90, "1976.1.1", "DHGE_v600_sp_shuttle_done",
-         "aluminium = 14 chromium = 10 tungsten = 8", "add_political_power = 120\n\t\t\tadd_to_variable = { DHGE_space_progress = 45 }", "electronics",
+         "aluminium = 14 chromium = 10 tungsten = 8", "add_political_power = 120\n\t\t\t\t\tset_temp_variable = { DHGE_t_sp_gain = 45 }\n\t\t\t\t\tDHGE_v660a_space_award_effect = yes", "electronics",
          "Man the Guns", "dhge_sp_ship_satcom_uplink_v600",
          "dhge_sp_v460_shared_r1 dhge_sp_v460_shared_r2",
-         "Reusable Orbital Space Shuttle", "Winged reusable orbiter launching heavy military SATCOM relays and accelerating Stage 12 space dominance.",
-         "解锁轨道卫星海军火控数据上链模块（MtG设计器）并大幅推进太空竞赛进度",
+         "Reusable Orbital Space Shuttle", "Launch heavy communications satellites with a reusable winged orbiter.",
+         "政治点 +120。获得两次电子研究加成，每次 +50%。\\n太空竞赛本阶段进度 +45，上限 100。尚未参赛时保留至报名，完成第 12 阶段后仅获其余奖励。",
          "可重复使用轨道航天飞机计划", "研制可重复入轨的有翼航天飞机，批量部署军用通信侦察星座并冲刺太空竞赛终极里程碑。",
-         "Unlocks the Orbital SATCOM Naval Fire-Control Uplink (MtG) and boosts Space Race progress."),
+         "+120 Political Power and two +50% electronics research bonuses.\\nGain 45 Space Race progress, capped at 100. Unused before enrollment, this award applies on entry. After milestone 12, only the other rewards apply."),
         ("sp_dhge_v600_active_protection_arena", "specialization_land", "GFX_sp_DHGE_bf_sp_dhge_v480_composite_era_mbt",
          "sp_tag_tank", 80, "1976.1.1", "DHGE_v600_sp_aps_done",
          "steel = 10 tungsten = 8 chromium = 8", "army_experience = 90", "armor",
          "No Step Back", "dhge_sp_tank_aps_arena_v600",
          "dhge_sp_v460_land_r1 dhge_sp_v460_land_r2 dhge_sp_v460_land_r5 dhge_sp_v460_shared_r1",
          "Hard-Kill Active Protection System", "Millimeter-wave turret radar firing defensive counter-munitions to intercept incoming ATGMs in flight.",
-         "解锁主动硬杀伤防御系统模块（NSB坦克设计器）与陆军经验+90",
+         "陆军经验 +90。获得两次装甲研究加成，每次 +50%。",
          "坦克硬杀伤主动防御系统（APS）", "在主战坦克炮塔加装毫米波预警雷达与拦截弹，空中摧毁来袭反坦克导弹与火箭弹。",
-         "Unlocks the Hard-Kill Active Protection System (NSB) and grants +90 Army XP."),
+         "+90 Army Experience and two +50% armor research bonuses."),
     ]
     lines = [
         "# Darkest Hour: Shattered Dawn (v6.0.0) — 6 Generation-4 Capstone Special Projects (50 -> 56 Total)",
@@ -761,12 +762,30 @@ def build_v600_special_projects(loc_en: dict[str, str], loc_cn: dict[str, str]) 
     ]
     for (sp_id, spec, icon, tags, ptime, dt, flag, res, extra_eff, tcat, dlc, mod_id, rewards,
          en_t, en_d, cn_tt, cn_t, cn_d, en_tt) in specs:
+        slot_cn, slot_en = {
+            "dhge_sp_air_stealth_airframe_v600": ("飞机电子设备", "aircraft electronics"),
+            "dhge_sp_air_asat_seeker_v600": ("飞机电子设备", "aircraft electronics"),
+            "dhge_sp_air_tercom_cruise_v600": ("飞机大型特殊设备", "large aircraft special module"),
+            "dhge_sp_ship_vls_aegis_v600": ("舰载雷达", "ship radar"),
+            "dhge_sp_ship_satcom_uplink_v600": ("舰载火控", "ship fire control"),
+            "dhge_sp_tank_aps_arena_v600": ("坦克特殊设备", "tank special module"),
+        }[mod_id]
+        condition = f'has_dlc = "{dlc}"'
+        req_cn, req_en = dlc, dlc
+        if dlc != "Man the Guns":
+            condition += " NOT = { has_game_rule = { rule = DHGE_rule_designer_mode option = DHGE_DESIGNER_CLASSIC_ONLY } }"
+            req_cn += " 并关闭仅经典固定装备线"
+            req_en += " with classic-only mode off"
         loc_en[sp_id] = en_t
         loc_en[f"{sp_id}_desc"] = en_d
         loc_en[f"{sp_id}_effect_tt"] = en_tt
         loc_cn[sp_id] = cn_t
         loc_cn[f"{sp_id}_desc"] = cn_d
         loc_cn[f"{sp_id}_effect_tt"] = cn_tt
+        loc_cn[f"{sp_id}_module_tt"] = f"§Y设计器§!　解锁「${mod_id}$」，需配有兼容的{slot_cn}安装位。"
+        loc_en[f"{sp_id}_module_tt"] = f"§YDesigner§!  Unlocks ${mod_id}$ for a compatible {slot_en} slot."
+        loc_cn[f"{sp_id}_locked_tt"] = f"§g设计器不可用。安装「${mod_id}$」需启用 {req_cn}。§!"
+        loc_en[f"{sp_id}_locked_tt"] = f"§gFitting ${mod_id}$ requires {req_en}.§!"
         lines.append(f"""{sp_id} = {{
 \tspecialization = {spec}
 \ticon = {icon}
@@ -785,10 +804,20 @@ def build_v600_special_projects(loc_en: dict[str, str], loc_cn: dict[str, str]) 
 \t}}
 \tproject_output = {{
 \t\tcountry_effects = {{
-\t\t\tset_country_flag = {flag}
-\t\t\t{extra_eff}
-\t\t\tadd_tech_bonus = {{ name = {sp_id} bonus = 0.50 uses = 2 category = {tcat} }}
+\t\t\thidden_effect = {{
+\t\t\t\tif = {{
+\t\t\t\t\tlimit = {{ NOT = {{ has_country_flag = {flag} }} }}
+\t\t\t\t\tset_country_flag = {flag}
+\t\t\t\t\t{extra_eff}
+\t\t\t\t\tadd_tech_bonus = {{ name = {sp_id} bonus = 0.50 uses = 2 category = {tcat} }}
+\t\t\t\t}}
+\t\t\t}}
 \t\t\tcustom_effect_tooltip = {sp_id}_effect_tt
+\t\t\tif = {{
+\t\t\t\tlimit = {{ {condition} }}
+\t\t\t\tcustom_effect_tooltip = {sp_id}_module_tt
+\t\t\t}}
+\t\t\telse = {{ custom_effect_tooltip = {sp_id}_locked_tt }}
 \t\t}}
 \t\tenable_equipment_modules = {{
 \t\t\tlimit = {{ has_dlc = "{dlc}" }}
@@ -802,12 +831,27 @@ def build_v600_special_projects(loc_en: dict[str, str], loc_cn: dict[str, str]) 
 
 
 def build_subdoctrines(loc_en: dict[str, str], loc_cn: dict[str, str]) -> dict[str, str]:
-    # +12 Modern Subdoctrines (4 Land, 4 Air, 2 Sea, 2 Special Forces) — zero DLC lock!
-    def make_block(sid, track, name_k, icon, xp_type, act_lines, rewards_list, en_n, en_d, cn_n, cn_d, is_sf=False):
+    # Use the same technology for selection and the player-facing requirement.
+    sources = {
+        "operations": ("army units", "陆军部队"),
+        "armor": ("tanks and armored units", "坦克与装甲部队"),
+        "infantry": ("infantry and cavalry", "步兵与骑兵"),
+        "combat_support": ("artillery and support battalions", "炮兵与支援部队"),
+        "medium_aircraft": ("tactical bombers, heavy fighters and scouts", "战术轰炸机、重型战斗机和侦察机"),
+        "fighter_aircraft": ("fighters and interceptors", "战斗机与截击机"),
+        "strike_aircraft": ("close air support, naval bombers and suicide aircraft", "近距支援机、海军轰炸机和特攻机"),
+        "heavy_aircraft": ("strategic bombers and maritime patrol planes", "战略轰炸机与海上巡逻机"),
+        "carriers": ("aircraft carriers", "航空母舰"),
+        "submarines": ("submarines", "潜艇"),
+        "{ special_forces_first special_forces_second }": ("special forces", "特种部队"),
+    }
+
+    def make_block(sid, track, name_k, icon, xp_type, tech, act_lines, rewards_list, en_n, en_d, cn_n, cn_d, is_sf=False):
+        en_source, cn_source = sources[track]
         loc_en[name_k] = en_n
-        loc_en[f"{name_k}_DESC"] = en_d
+        loc_en[f"{name_k}_DESC"] = f"Requires §Y${tech}$§!.\\nMastery from {en_source}.\\n{en_d}"
         loc_cn[name_k] = cn_n
-        loc_cn[f"{name_k}_DESC"] = cn_d
+        loc_cn[f"{name_k}_DESC"] = f"需要研究「§Y${tech}$§!」。\\n掌握来源　{cn_source}\\n{cn_d}"
         sf_mastery = "\tmastery = { multiplier = 6 categories = { category_special_forces } }\n" if is_sf else ""
         r_blocks = []
         for rk, mast, body, r_en, r_cn in rewards_list:
@@ -821,7 +865,7 @@ def build_subdoctrines(loc_en: dict[str, str], loc_cn: dict[str, str]) -> dict[s
 \ticon = {icon}
 \txp_cost = 95
 \txp_type = {xp_type}
-{sf_mastery}\tavailable = {{ always = yes }}
+{sf_mastery}\tavailable = {{ has_tech = {tech} }}
 \tai_will_do = {{
 \t\tbase = 1
 \t\tmodifier = {{ factor = 0.1 date < 1955.1.1 }}
@@ -836,107 +880,107 @@ def build_subdoctrines(loc_en: dict[str, str], loc_cn: dict[str, str]) -> dict[s
 
     land_blocks = [
         make_block("dhge_subdoc_airland_battle", "operations", "SUBDOCTRINE_DHGE_AIRLAND_BATTLE",
-                   "GFX_doctrine_deep_battle_medium", "army",
+                   "GFX_doctrine_deep_battle_medium", "army", "DHGE_EW_Signal_Support_1958",
                    "coordination_bonus = 0.08\n\tplanning_speed = 0.12",
                    [("dhge_alb_fofa_interdiction", 60, "air_cas_efficiency = 0.08\n\t\t\tcategory_tanks = { breakthrough = 0.08 }", "Follow-On Forces Attack", "打击后续梯队（FOFA）"),
                     ("dhge_alb_joint_tactical_air", 75, "coordination_bonus = 0.06\n\t\t\tcategory_front_line = { max_organisation = 5 }", "Joint Air-Ground Tasking", "空地联合任务指派"),
                     ("dhge_alb_agile_corps_command", 90, "max_planning = 0.10\n\t\t\tarmy_speed_factor = 0.08", "Agile Corps Auftragstaktik", "敏捷军级任务式指挥")],
-                   "AirLand Battle (1970s-80s)", "Synchronize deep precision air strikes with high-tempo mechanized counteroffensives.",
-                   "空地一体战（AirLand Battle）", "将纵深精确空中遮断与高节奏机械化反突击紧密同步，瘫痪敌军后续梯队。"),
+                   "AirLand Battle", "Army and air staffs coordinate strikes on approaching reserves. Improves planning speed and coordination.",
+                   "空地一体战", "地面部队报告增援路线，空军趁敌军尚未展开时实施拦截。提高计划速度和协同能力。"),
         make_block("dhge_subdoc_operational_maneuver_group", "armor", "SUBDOCTRINE_DHGE_OMG_ARMOR",
-                   "GFX_doctrine_shock_and_awe_medium", "army",
+                   "GFX_doctrine_shock_and_awe_medium", "army", "DHGE_MBT_Gen2_1956",
                    "army_speed_factor = 0.08\n\tcategory_tanks = { breakthrough = 0.08 }",
                    [("dhge_omg_deep_raid_echelon", 60, "category_tanks = { maximum_speed = 0.08 soft_attack = 0.06 }", "Deep Raid Armored Echelon", "纵深奇袭装甲梯队"),
                     ("dhge_omg_mobile_sam_umbrella", 75, "category_tanks = { air_attack = 0.12 defense = 0.08 }", "Organic Mobile SAM Umbrella", "伴随野战防空导弹伞"),
                     ("dhge_omg_operational_collapse", 90, "breakthrough_factor = 0.10\n\t\t\tsupply_consumption_factor = -0.06", "Operational Rear Paralysis", "战役后方瘫痪战法")],
-                   "Operational Maneuver Group (OMG)", "Punch self-contained tank armies straight through breached corridors to collapse enemy command.",
-                   "战役机动集群（OMG）", "在突破口投入高度合成化的独立坦克集群直插敌军战役后方，迅速瓦解防线指挥链。"),
+                   "Operational Maneuver Groups", "Armored echelons rush through the breach. Tanks gain breakthrough and the army moves faster.",
+                   "战役机动集群", "装甲梯队穿过突破口，赶在敌军预备队之前夺取路口。提高坦克突破能力和陆军行军速度。"),
         make_block("dhge_subdoc_mechanized_desert_storm", "infantry", "SUBDOCTRINE_DHGE_MECH_IFV_WARFARE",
-                   "GFX_doctrine_mobile_defense_medium", "army",
+                   "GFX_doctrine_mobile_defense_medium", "army", "DHGE_IFV_1955",
                    "category_all_infantry = { breakthrough = 0.08 defense = 0.06 }",
                    [("dhge_ifv_mounted_assault", 60, "mechanized = { soft_attack = 0.12 breakthrough = 0.10 }", "IFV Mounted Firepower", "步兵战车伴随突击"),
                     ("dhge_ifv_atgm_overwatch", 75, "category_all_infantry = { hard_attack = 0.14 ap_attack = 0.15 }", "Organic ATGM Overwatch", "步兵反坦克导弹掩护"),
                     ("dhge_ifv_night_thermal_push", 90, "land_night_attack = 0.15\n\t\t\tmax_dig_in = 3", "24-Hour Thermal Operations", "全天候热成像持续推进")],
-                   "Mechanized IFV Combined Warfare", "Pair infantry fighting vehicles with dismounted ATGMs and thermal optics for continuous tempo.",
-                   "机械化步战车合成步兵", "将步兵战车、下车便携反坦克导弹与热成像夜战深度融合，全天候保持高强度步坦协同。"),
+                   "Mechanized Infantry Assault", "Fighting vehicles cover dismounted troops. All infantry gain breakthrough and defense. Mechanized units later gain soft attack.",
+                   "步兵战车协同突击", "步兵下车接敌，战车在侧翼掩护。全体步兵提高突破和防御，后续训练还可加强机械化部队的对人攻击。"),
         make_block("dhge_subdoc_asymmetric_coin_grid", "combat_support", "SUBDOCTRINE_DHGE_COIN_GRID",
-                   "GFX_doctrine_guerilla_warfare_medium", "army",
+                   "GFX_doctrine_guerilla_warfare_medium", "army", "DHGE_Airmobile_Recon_1958",
                    "resistance_decay = 0.15\n\trecon_factor = 0.10",
                    [("dhge_cg_heliborne_qrf", 60, "army_speed_factor = 0.06\n\t\t\tattrition = -0.10", "Heliborne Quick Reaction Force", "直升机快速反应分队"),
                     ("dhge_cg_sensor_ambush_net", 75, "intel_from_combat_factor = 0.15\n\t\t\tcategory_recon = { recon = 2 }", "Electronic Sensor & Ambush Net", "电子传感器与伏击监视网"),
                     ("dhge_cg_pacification_corps", 90, "compliance_growth = 0.15\n\t\t\trequired_garrison_factor = -0.12", "Integrated Pacification Corps", "军政一体清乡维稳体系")],
-                   "Counter-Insurgency & Air-Mobile Grid", "Combine rapid helicopter reaction forces, ground sensors, and civil-military stabilization.",
-                   "立体反叛乱与机降网格", "结合直升机快反、电子侦察与清乡安民，大幅降低占领区治安损耗并强化地形机动。"),
+                   "Airmobile Patrols", "Recon teams locate supply routes for helicopter patrols. Improves reconnaissance and speeds resistance decay.",
+                   "空中机动巡防", "地面侦察分队标出补给路线，直升机把巡逻队送往道路中断处。提高侦察能力，加快抵抗度下降。"),
     ]
     air_blocks = [
-        make_block("dhge_subdoc_wild_weasel_sead", "strike_aircraft", "SUBDOCTRINE_DHGE_WILD_WEASEL",
-                   "GFX_doctrine_hunt_and_destroy_medium", "air",
+        make_block("dhge_subdoc_wild_weasel_sead", "medium_aircraft", "SUBDOCTRINE_DHGE_WILD_WEASEL",
+                   "GFX_doctrine_hunt_and_destroy_medium", "air", "DHGE_Electronic_Countermeasures_1955",
                    "air_cas_efficiency = 0.08\n\tair_accidents_factor = -0.10",
                    [("dhge_ww_anti_radiation_pods", 60, "air_mission_efficiency = 0.08\n\t\t\tground_attack_factor = 0.08", "Anti-Radiation Missile Pods", "反辐射导弹防空压制"),
                     ("dhge_ww_ecm_escort_corridor", 75, "air_defence_factor = 0.10\n\t\t\tair_night_penalty = -0.10", "ECM Jamming Corridors", "电子战干扰突防走廊"),
                     ("dhge_ww_sam_suppression", 90, "air_cas_efficiency = 0.10\n\t\t\tair_strategic_bomber_bombing_factor = 0.10", "Total Integrated SEAD", "全频谱防空网彻底压制")],
-                   "Wild Weasel SEAD Doctrine", "Dedicated radar-hunter strike packages blind enemy SAM belts ahead of the main air armada.",
-                   "野鼬鼠防空压制学说（SEAD）", "专职反辐射与电子干扰编队先期摧毁敌军防空导弹雷达网，为后续攻击机群扫清天路。"),
+                   "Wild Weasel Air Defense Suppression", "Scout crews locate hostile radar. Medium aircraft build mastery while close air support gains efficiency.",
+                   "野鼬鼠防空压制", "侦察机定位雷达，中型机编队引导后续攻击。训练这些机组可提高掌握度，近距支援机则获得作战效率加成。"),
         make_block("dhge_subdoc_awacs_bvr_network", "fighter_aircraft", "SUBDOCTRINE_DHGE_AWACS_BVR",
-                   "GFX_doctrine_forward_interception_medium", "air",
+                   "GFX_doctrine_forward_interception_medium", "air", "DHGE_AWACS_Datalink_1964",
                    "air_detection = 0.12\n\tair_superiority_efficiency = 0.08",
                    [("dhge_bvr_datalink_vector", 60, "air_intercept_efficiency = 0.10\n\t\t\tair_agility_factor = 0.06", "AWACS Datalink Vectoring", "预警机数据链引导截击"),
                     ("dhge_bvr_look_down_kills", 75, "air_attack_factor = 0.10\n\t\t\tair_detection = 0.10", "Look-Down Shoot-Down Engagement", "下视下射超视距齐射"),
                     ("dhge_bvr_theater_air_dominance", 90, "air_superiority_efficiency = 0.12\n\t\t\tair_ace_generation_chance_factor = 0.15", "Theater-Wide Air Dominance", "全战区制空权绝对掌控")],
-                   "AWACS & BVR Air Dominance", "Network airborne radar directors with Gen-4 interceptors to win engagements beyond visual range.",
-                   "预警机与超视距制空网络", "将空中预警指挥机与第四代战机深度联网，在目视距离之外即锁定并瓦解敌军机群。"),
-        make_block("dhge_subdoc_armored_cas_tankbusters", "medium_aircraft", "SUBDOCTRINE_DHGE_TANKBUSTERS",
-                   "GFX_doctrine_ground_support_integration_medium", "air",
+                   "Airborne Early Warning and Interception", "Airborne controllers relay tracks to fighters beyond visual range. Improves detection and air superiority missions.",
+                   "预警机引导截击", "预警机把航迹交给前方战斗机，让拦截编队赶在目标转向前占位。提高空中探测和制空任务效率。"),
+        make_block("dhge_subdoc_armored_cas_tankbusters", "strike_aircraft", "SUBDOCTRINE_DHGE_TANKBUSTERS",
+                   "GFX_doctrine_ground_support_integration_medium", "air", "DHGE_Supersonic_CAS_1961",
                    "ground_attack_factor = 0.10\n\tair_cas_present_factor = 0.08",
                    [("dhge_tb_forward_air_controllers", 60, "air_cas_efficiency = 0.10", "Armored Forward Air Controllers", "装甲前线航空引导官"),
                     ("dhge_tb_standoff_eo_missiles", 75, "ground_attack_factor = 0.12\n\t\t\tair_defence_factor = 0.06", "Standoff Electro-Optical Salvos", "防区外光电反装甲导弹"),
                     ("dhge_tb_fulda_gap_slayer", 90, "air_cas_present_factor = 0.12\n\t\t\tair_mission_efficiency = 0.08", "Low-Altitude Armor Interdiction", "低空重甲集群猎杀体系")],
-                   "Armored CAS Tank-Busters", "Low-altitude hardened gun-and-missile aircraft breaking massed enemy armored thrusts.",
-                   "重甲近距反坦克航空学说", "以低空重装甲攻击机配合前线航空引导，专门猎杀突破防线的敌方重型坦克纵队。"),
+                   "Armored Close Air Support", "Forward controllers mark armored columns for low passes. Improves ground attack and the combat benefit of close air support.",
+                   "装甲强击机近距支援", "前线引导员标出装甲纵队，强击机沿道路低空接敌。增强对地攻击和近距支援对地面作战的增益。"),
         make_block("dhge_subdoc_stealth_deep_strike", "heavy_aircraft", "SUBDOCTRINE_DHGE_STEALTH_STRIKE",
-                   "GFX_doctrine_night_bombing_medium", "air",
+                   "GFX_doctrine_night_bombing_medium", "air", "DHGE_Standoff_Missile_Carrier_1964",
                    "air_strategic_bomber_bombing_factor = 0.10\n\tair_night_penalty = -0.15",
                    [("dhge_ss_low_level_penetration", 60, "air_range_factor = 0.10\n\t\t\tair_defence_factor = 0.08", "Low-Altitude Terrain Following", "低空地形跟踪隐蔽突防"),
                     ("dhge_ss_standoff_cruise_salvo", 75, "air_strategic_bomber_bombing_factor = 0.14", "Standoff Cruise Missile Salvos", "防区外战略巡航导弹齐射"),
                     ("dhge_ss_decapitation_precision", 90, "air_bombing_targetting = 0.15\n\t\t\tair_night_penalty = -0.15", "Precision Strategic Decapitation", "隐身夜间精确斩首打击")],
-                   "Low-Observable Deep Strike", "Penetrate dense continental air defenses at night using terrain-following bombers and cruise missiles.",
-                   "低可探测纵深精确打击", "依托夜间隐身突防、地形跟踪轰炸机与远程巡航导弹，直击敌方核心工业与指挥中枢。"),
+                   "Low-Observable Deep Strike", "Bombers approach below radar cover. Improves strategic bombing and reduces night penalties.",
+                   "低可探测纵深打击", "轰炸机借地形接近目标，在防空圈外发射导弹。增强战略轰炸，减轻夜航惩罚。"),
     ]
     sea_blocks = [
         make_block("dhge_subdoc_aegis_carrier_bastion", "carriers", "SUBDOCTRINE_DHGE_AEGIS_CVBG",
-                   "GFX_doctrine_carrier_operations_medium", "navy",
+                   "GFX_doctrine_carrier_operations_medium", "navy", "DHGE_Fleet_SAM_Defense_1958",
                    "navy_carrier_air_agility_factor = 0.08\n\tnavy_anti_air_attack_factor = 0.12",
                    [("dhge_acv_outer_air_battle", 60, "navy_carrier_air_attack_factor = 0.10\n\t\t\tspotting_chance = 0.10", "Outer Air Battle Intercepts", "外层防空截击圈"),
                     ("dhge_acv_aegis_vls_ring", 75, "navy_anti_air_attack_factor = 0.16\n\t\t\tscreening_efficiency = 0.10", "Aegis VLS Inner Defense Ring", "宙斯盾垂发内层拦截网"),
                     ("dhge_acv_bluewater_power", 90, "sortie_efficiency = 0.12\n\t\t\tnaval_strike_attack_factor = 0.10", "All-Weather Carrier Strike Group", "全天候核航母打击群")],
-                   "Aegis Carrier Battle Group", "Layer fleet interceptors and phased-array VLS cruisers to defeat massed supersonic anti-ship raids.",
-                   "宙斯盾航母战斗群防卫体系", "以舰载预警截击机与宙斯盾垂发巡洋舰组成多层海空防御圈，化解饱和反舰导弹齐射。"),
+                   "Layered Carrier Defense", "Carrier patrols intercept distant threats while escorts cover the inner ring. Improves carrier aircraft agility and fleet anti-aircraft fire.",
+                   "航母战斗群分层防空", "舰载机在远处截击，护航舰守住内圈。提高舰载机机动性和舰队防空火力。"),
         make_block("dhge_subdoc_arctic_ssbn_bastion", "submarines", "SUBDOCTRINE_DHGE_ARCTIC_BASTION",
-                   "GFX_doctrine_naval_strike_torpedo_tactics_medium", "navy",
+                   "GFX_doctrine_naval_strike_torpedo_tactics_medium", "navy", "DHGE_Quiet_Propeller_1958",
                    "navy_submarine_defence_factor = 0.12\n\tsubmarine = { sub_visibility = -0.08 }",
                    [("dhge_asb_under_ice_patrol", 60, "submarine = { sub_visibility = -0.10 naval_speed = 0.08 }", "Under-Ice Acoustic Patrols", "北极冰下静音巡航"),
-                    ("dhge_asb_hunter_killer_pack", 75, "navy_submarine_attack_factor = 0.12\n\t\t\tnavy_submarine_detection_factor = 0.12", "SSN Hunter-Killer Escort", "攻击核潜艇猎杀护卫"),
-                    ("dhge_asb_slcm_coastal_strike", 90, "submarine = { torpedo_attack = 0.15 }\n\t\t\tnaval_coordination = 0.10", "Blue-Water Second-Strike Bastion", "深海堡垒二次打击威慑")],
-                   "Deep-Ocean SSBN Bastion Doctrine", "Protect strategic nuclear submarines under polar ice caps with quiet hunter-killer escorts.",
-                   "深海堡垒战略核潜艇学说", "依托北极冰盖与静音攻击核潜艇掩护战略导弹核潜艇，构筑无法被先发制人摧毁的海上核盾。"),
+                    ("dhge_asb_hunter_killer_pack", 75, "navy_submarine_attack_factor = 0.12\n\t\t\tnavy_submarine_detection_factor = 0.12", "Submarine Escort Patrols", "潜艇护航巡逻"),
+                    ("dhge_asb_slcm_coastal_strike", 90, "submarine = { torpedo_attack = 0.15 }\n\t\t\tnaval_coordination = 0.10", "Coordinated Torpedo Attacks", "舰队协同鱼雷攻击")],
+                   "Submarine Bastion Patrols", "Escorts screen strategic submarines. Conventional and nuclear submarines benefit. Later rewards improve torpedoes and fleet coordination. This doctrine grants no nuclear strike capability.",
+                   "潜艇堡垒巡逻", "攻击潜艇掩护战略潜艇进入巡逻区。常规潜艇和核潜艇都可受益，后续提高鱼雷攻击和舰队协同。此学说不解锁核打击。"),
     ]
     sf_blocks = [
         make_block("dhge_subdoc_counter_terror_direct_action", "{ special_forces_first special_forces_second }",
-                   "SUBDOCTRINE_DHGE_DIRECT_ACTION_SF", "GFX_rangers_jaegers_training_medium", "army",
+                   "SUBDOCTRINE_DHGE_DIRECT_ACTION_SF", "GFX_rangers_jaegers_training_medium", "army", "DHGE_Special_Operations_1953",
                    "special_forces_attack_factor = 0.08\n\tspecial_forces_training_time_factor = -0.10",
                    [("dhge_da_cqb_breaching", 60, "category_special_forces = { urban = { attack = 0.15 } breakthrough = 0.10 }", "Precision CQB & Hostage Rescue", "高危城市破门与精锐突击"),
                     ("dhge_da_night_optics_raids", 75, "land_night_attack = 0.12\n\t\t\tspecial_forces_cap = 0.05", "Night-Vision Direct Action", "微光夜视斩首突袭"),
                     ("dhge_da_global_rapid_insertion", 90, "special_forces_out_of_supply_factor = -0.15\n\t\t\tcategory_special_forces = { max_organisation = 8 }", "Global Rapid Insertion Teams", "全球快速投送特种群")],
-                   "Counter-Terror Direct Action (SAS/Delta)", "Elite precision-assault detachments excelling at urban raids, night seizures, and surgical strikes.",
-                   "反恐直接行动特种学说（SAS/三角洲）", "精锐特种突击队专精城市攻坚、夜间精准破袭与高价值目标外科手术式夺取。", is_sf=True),
+                   "Direct Action Teams", "Small detachments rehearse entry into defended buildings. Improves special forces attack and shortens training time.",
+                   "特战突击分队", "突击队按街区分组演练，先遣人员确认入口，后续小组接应。提高特种部队攻击力并缩短训练时间。", is_sf=True),
         make_block("dhge_subdoc_spetsnaz_deep_interdiction", "{ special_forces_first special_forces_second }",
-                   "SUBDOCTRINE_DHGE_DEEP_INTERDICTION_SF", "GFX_rangers_jaegers_training_medium", "army",
+                   "SUBDOCTRINE_DHGE_DEEP_INTERDICTION_SF", "GFX_rangers_jaegers_training_medium", "army", "DHGE_LRRP_Recon_1961",
                    "special_forces_out_of_supply_factor = -0.12\n\trecon_factor = 0.10",
                    [("dhge_sdi_rail_pipeline_sabotage", 60, "category_special_forces = { breakthrough = 0.10 soft_attack = 0.08 }", "Strategic Logistics Sabotage", "纵深铁路与能源枢纽破袭"),
                     ("dhge_sdi_missile_hunter_cells", 75, "intel_from_combat_factor = 0.15\n\t\t\tcategory_special_forces = { recon = 2 }", "Mobile Missile Hunter Cells", "敌后机动导弹发射车猎杀"),
                     ("dhge_sdi_deep_behind_lines", 90, "special_forces_cap = 0.05\n\t\t\tspecial_forces_attack_factor = 0.10", "Autonomous Deep Interdiction", "敌后百里独立持久破袭")],
-                   "Deep Strategic Interdiction (Spetsnaz)", "Long-range reconnaissance and sabotage units hunting theater headquarters, depots, and missile launchers.",
-                   "敌后纵深破袭学说（特种侦察兵）", "深入敌军战役纵深猎杀机动导弹发射车、司令部与补给枢纽，令敌后全面瘫痪。", is_sf=True),
+                   "Long-Range Interdiction", "Patrols travel beyond regular supply routes to observe railway junctions. Improves reconnaissance and reduces supply penalties for special forces.",
+                   "远程侦察与破袭", "巡逻队离开补给线，跟踪敌军铁路枢纽的调动。提高侦察能力，减轻特种部队断补时的惩罚。", is_sf=True),
     ]
 
     return {
@@ -955,41 +999,41 @@ def patch_htd_103_114(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
     # Add 12 Gen-4 dual-mode HTD presets (IDs 103..114) across effects, GUI, and scripted loc idempotently!
     htd_meta = [
         (103, "tank", ["USA"], "DHGE_Gen4_MBT_1978", "M1 Abrams (1978)",
-         "M1 Abrams (Gen-4 MBT)", "USA | 1978 MBT | 120mm / Chobham",
+         "M1 Abrams (Gen-4 MBT)", "USA | 1978 MBT | Turbine",
          "M1艾布拉姆斯主战坦克", "美国 | 1978四代主战 | 复合装甲+燃气轮机"),
         (104, "tank", ["GER", "WGR"], "DHGE_Gen4_MBT_1978", "Leopard 2A0 (1978)",
-         "Leopard 2A0 (Gen-4 MBT)", "GER/WGR | 1978 MBT | 120mm Smoothbore",
+         "Leopard 2A0 (Gen-4 MBT)", "Germany | 1978 MBT | 120mm Smoothbore",
          "豹2A0主战坦克", "德国 | 1978四代主战 | 120毫米滑膛炮"),
         (105, "tank", ["SOV"], "DHGE_Gen4_MBT_1978", "T-80B Turbine MBT (1978)",
-         "T-80B (Gen-4 Turbine MBT)", "SOV | 1978 MBT | 125mm Autoloader",
-         "T-80B燃气轮机主战坦克", "苏联 | 1978四代主战 | 125毫米自动装弹机"),
+         "T-80B (Gen-4 Turbine MBT)", "USSR | 1978 MBT | Autoloader",
+         "T-80B燃气轮机主战坦克", "苏联 | 1978四代主战 | 自动装弹"),
         (106, "tank", ["ENG"], "DHGE_Gen4_MBT_1978", "Challenger 1 (1978)",
-         "Challenger 1 (Gen-4 MBT)", "ENG | 1978 MBT | Chobham Armor",
-         "挑战者1主战坦克", "英国 | 1978四代主战 | 乔巴姆复合装甲"),
+         "Challenger 1 (Gen-4 MBT)", "UK | 1978 MBT | Composite Armor",
+         "挑战者1主战坦克", "英国 | 1978四代主战 | 复合装甲"),
         (107, "air", ["USA", "JAP", "ISR"], "DHGE_Gen4_Multirole_Fighter_1978", "F-15A Eagle (1978)",
          "F-15A Eagle (Gen-4 Air Superiority)", "USA/JAP/ISR | 1978 Gen-4 Fighter",
          "F-15A鹰式重型制空战机", "美/日/以 | 1978四代制空 | 主动雷达超视距"),
         (108, "air", ["USA", "HOL", "BEL", "NOR", "DEN", "TUR"], "DHGE_Gen4_Multirole_Fighter_1978", "F-16A Fighting Falcon (1978)",
          "F-16A Fighting Falcon (Gen-4 Light)", "NATO | 1978 Gen-4 Multirole",
-         "F-16A战隼轻型多用途战机", "北约 | 1978四代多用途 | 电传高机动"),
+         "F-16A战隼轻型多用途战机", "北约 | 1978四代多用途战机"),
         (109, "air", ["SOV", "POL", "CZE", "EGR", "PRC"], "DHGE_Gen4_Multirole_Fighter_1978", "MiG-29 Fulcrum (1978)",
-         "MiG-29 Fulcrum (Gen-4 Frontline)", "SOV/WP/PRC | 1978 Gen-4 Fighter",
-         "米格-29支点前线制空战机", "苏/华约/中 | 1978四代制空 | 头盔瞄准机动"),
+         "MiG-29 Fulcrum (Gen-4 Frontline)", "USSR / Allies | 1978 Fighter",
+         "米格-29支点前线制空战机", "苏/华约/中 | 1978四代制空"),
         (110, "air", ["SOV", "PRC"], "DHGE_Gen4_Multirole_Fighter_1978", "Su-27 Flanker (1978)",
          "Su-27 Flanker (Gen-4 Heavy)", "SOV/PRC | 1978 Long-Range Heavy Fighter",
          "苏-27侧卫重型远程战机", "苏/中 | 1978四代重战 | 超远航程与制空"),
         (111, "air", ["USA"], "DHGE_Armored_CAS_A10_Su25_1976", "A-10A Thunderbolt II (1976)",
-         "A-10A Thunderbolt II (Armored CAS)", "USA | 1976 CAS | 30mm Rotary + AGM",
-         "A-10A雷电II重甲攻击机", "美国 | 1976重甲CAS | 30毫米转管炮反坦克"),
+         "A-10A Thunderbolt II (Armored CAS)", "USA | 1961 CAS | 1976 gun + Maverick",
+         "A-10A雷电II重甲攻击机", "美国 | 1961攻击机 | 1976年30毫米转管炮与小牛导弹"),
         (112, "air", ["FRA", "ENG", "GER", "WGR", "ITA"], "DHGE_Gen4_Multirole_Fighter_1978", "Mirage 2000 / Tornado ADV (1978)",
          "Mirage 2000 / Tornado (Euro Gen-4)", "FRA/ENG/GER/ITA | 1978 Euro Gen-4",
          "幻影2000/狂风欧陆四代战机", "法/英/德/意 | 1978欧陆四代多用途"),
-        (113, "ship", ["USA", "SOV", "ENG", "JAP"], "DHGE_Aegis_VLS_Cruiser_1978", "Ticonderoga / Kirov VLS Cruiser",
-         "Ticonderoga / Kirov Aegis VLS (1978)", "Major Navies | 1978 Aegis VLS Cruiser",
-         "提康德罗加/基洛夫宙斯盾垂发舰", "海上大国 | 1978宙斯盾垂发防空核心"),
-        (114, "ship", ["USA", "SOV", "ENG", "FRA"], "DHGE_Gen4_SSN_SSBN_1978", "Ohio / Typhoon Gen-4 SSBN",
-         "Ohio / Typhoon Gen-4 SSBN (1978)", "Nuclear Powers | 1978 Ultra-Quiet SSBN",
-         "俄亥俄/台风级四代战略核潜艇", "核大国 | 1978静音战略二次打击潜艇"),
+        (113, "ship", ["USA", "SOV", "ENG", "JAP"], "DHGE_Aegis_VLS_Cruiser_1978", "1978型垂发导弹舰",
+         "1978 VLS Missile Escort", "1978 VLS | Anti-Ship Missiles + Helo",
+         "1978型垂发导弹舰", "海上大国 | 防空垂发 | 反舰导弹与直升机"),
+        (114, "ship", ["USA", "SOV", "ENG", "FRA"], "DHGE_Gen4_SSN_SSBN_1978", "Ohio / Typhoon Gen-4 Submarine",
+         "Ohio / Typhoon Gen-4 Submarine (1978)", "1978 Nuclear Sub | Cruise Missile",
+         "俄亥俄/台风级四代核潜艇", "核大国 | 1978核潜艇 | 潜射巡航导弹"),
     ]
     for pid, kind, tags, tech, vname, en_n, en_m, cn_n, cn_m in htd_meta:
         loc_en[f"DHGE_HTD_P{pid}_NAME"] = en_n
@@ -1021,40 +1065,52 @@ def patch_htd_103_114(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
         assert anchor_la in txt, "HTD land/air list anchor missing"
         txt = txt.replace(anchor_la, "\n".join(la_lines), 1)
 
-        # Insert apply_preset branches 103..114 right after 102 block
-        anchor_apply = """\t# 102. USA/SOV — Sturgeon / Victor Class Gen-2 SSN (1968 MtG Naval)
-\telse_if = {
-\t\tlimit = {
-\t\t\tcheck_variable = { DHGE_htd_target_id = 102 }
-\t\t\thas_dlc = "Man the Guns"
-\t\t\thas_tech = DHGE_Gen2_SSN_SSBN_1968
-\t\t\thas_navy_experience > 4
-\t\t}
-\t\tnavy_experience = -5
-\t\tcreate_equipment_variant = {
-\t\t\tname = "鲟鱼/维克托级二代攻击核潜艇"
-\t\t\ttype = dhge_ssn_equipment_1968
-\t\t\tmodules = {
-\t\t\t\tfixed_ship_torpedo_slot = dhge_ship_sub_wire_torpedo_6
-\t\t\t\tfixed_ship_engine_slot = dhge_ship_nuclear_sub_engine_5
-\t\t\t\tmid_1_custom_slot = dhge_ship_sonar_4_towed
-\t\t\t\trear_1_custom_slot = dhge_ship_sub_anechoic_snorkel
-\t\t\t}
-\t\t}
-\t}"""
-        # Handle CRLF/LF cleanly
-        nl = "\r\n" if "\r\n" in txt else "\n"
-        anchor_apply_norm = anchor_apply.replace("\n", nl)
-        assert anchor_apply_norm in txt, "HTD apply 102 anchor missing"
-        extra_apply = []
-        for pid, kind, tags, tech, vname, *_ in htd_meta:
-            if kind == "tank":
-                extra_apply.append(f"""\t# {pid}. {vname} (v6.0.0 Gen-4 MBT Dual-Mode)
+    families = {pid: ("tank" if pid <= 106 else "fighter") for pid in range(103, 113)}
+    families.update({111: "cas", 113: "ffg", 114: "ssn"})
+
+    def criteria(pid: int, key: str) -> str:
+        return (f"check_variable = {{ {key} = {pid} }} "
+                f"NOT = {{ has_country_flag = DHGE_v660b_htd_built_{pid} }} "
+                f"DHGE_v660b_htd_{families[pid]}_can_apply = yes")
+
+    def update(path: Path, text: str) -> None:
+        raw = path.read_bytes()
+        nl = "\r\n" if b"\r\n" in raw else "\n"
+        if text.replace("\n", nl).encode("utf-8") != raw:
+            path.write_text(text, encoding="utf-8", newline=nl)
+
+    loc_cn["DHGE_HTD_P111_CLASSIC"] = "美国 | 1961攻击机 | 1976固定型强化"
+    loc_en["DHGE_HTD_P111_CLASSIC"] = "USA | 1961 CAS | 1976 fixed upgrade"
+    loc_cn["DHGE_HTD_BUILT"] = "§G已生成§!"
+    loc_en["DHGE_HTD_BUILT"] = "§GBuilt§!"
+    loc_cn["DHGE_HTD_CAS_FRAME"] = "§R缺机体§!"
+    loc_en["DHGE_HTD_CAS_FRAME"] = "§RFrame§!"
+    loc_cn["DHGE_HTD_CAS_ENGINE"] = "§R缺发动机§!"
+    loc_en["DHGE_HTD_CAS_ENGINE"] = "§REngine§!"
+
+    extra_apply = []
+    for pid, kind, tags, tech, vname, *_ in htd_meta:
+        family = families[pid]
+        allow = criteria(pid, "DHGE_htd_target_id")
+        charge = {"tank": "army", "air": "air", "ship": "navy"}[kind]
+        check = {
+            "tank": "has_design_based_on = medium_armor_equipment",
+            "fighter": "has_design_based_on = fighter_equipment",
+            "cas": "OR = { AND = { DHGE_v660b_htd_plane_designer = yes has_design_based_on = Attacker_equipment } AND = { DHGE_v660b_htd_plane_designer = no has_design_based_on = fighter_bomber_equipment } }",
+            "ffg": "has_design_based_on = DD_equipment",
+            "ssn": "has_design_based_on = SS_equipment",
+        }[family]
+        receipt = f"""\t\tif = {{
+\t\t\tlimit = {{ {check} }}
+\t\t\tset_country_flag = DHGE_v660b_htd_built_{pid}
+\t\t\t{charge}_experience = -5
+\t\t}}"""
+        if kind == "tank":
+            extra_apply.append(f"""\t# {pid}. {vname} (v6.0.0 Gen-4 MBT Dual-Mode)
 \telse_if = {{
-\t\tlimit = {{ check_variable = {{ DHGE_htd_target_id = {pid} }} has_tech = {tech} has_army_experience > 4 }}
-\t\tarmy_experience = -5
+\t\tlimit = {{ {allow} }}
 \t\tif = {{
-\t\t\tlimit = {{ has_dlc = "No Step Back" NOT = {{ has_game_rule = {{ rule = DHGE_rule_designer_mode option = DHGE_DESIGNER_CLASSIC_ONLY }} }} }}
+\t\t\tlimit = {{ DHGE_v660b_htd_tank_designer = yes }}
 \t\t\tcreate_equipment_variant = {{
 \t\t\t\tname = "{vname}"
 \t\t\t\ttype = dhge_mt_diy_1978
@@ -1074,22 +1130,18 @@ def patch_htd_103_114(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
 \t\t\t\tupgrades = {{ tank_gun_upgrade = 5 tank_armor_upgrade = 5 tank_engine_upgrade = 5 tank_reliability_upgrade = 4 }}
 \t\t\t}}
 \t\t}}
+{receipt}
 \t}}""")
-            elif kind == "air":
-                w1 = "dhge_air_30mm_gatling_pod_1976" if pid == 111 else "dhge_air_active_radar_aam_1978"
-                w2 = "dhge_air_agm_maverick_1976" if pid == 111 else "dhge_air_rotary_cannon_20mm"
-                diy_t = "dhge_ftr_diy_1967" if pid == 111 else "dhge_ftr_diy_1978"
-                cls_t = "dhge_fighter_equipment_1967" if pid == 111 else "dhge_fighter_equipment_1978"
-                if pid == 111:
-                    # CAS pod fits auxiliary slot on fighter frame or use main rotary + aux maverick (fighter_weapon required in fixed_main_weapon_slot!)
-                    w1 = "dhge_air_rotary_cannon_20mm"
-                    w2 = "dhge_air_agm_maverick_1976"
-                extra_apply.append(f"""\t# {pid}. {vname} (v6.0.0 Gen-4 Air Dual-Mode)
+        elif kind == "air":
+            w1 = "dhge_air_30mm_gatling_pod_1976" if pid == 111 else "dhge_air_active_radar_aam_1978"
+            w2 = "dhge_air_agm_maverick_1976" if pid == 111 else "dhge_air_rotary_cannon_20mm"
+            diy_t = "dhge_cas_diy_1961" if pid == 111 else "dhge_ftr_diy_1978"
+            cls_t = "dhge_cas_equipment_1961" if pid == 111 else "dhge_fighter_equipment_1978"
+            extra_apply.append(f"""\t# {pid}. {vname} (v6.0.0 Gen-4 Air Dual-Mode)
 \telse_if = {{
-\t\tlimit = {{ check_variable = {{ DHGE_htd_target_id = {pid} }} has_tech = {tech} has_air_experience > 4 }}
-\t\tair_experience = -5
+\t\tlimit = {{ {allow} }}
 \t\tif = {{
-\t\t\tlimit = {{ has_dlc = "By Blood Alone" NOT = {{ has_game_rule = {{ rule = DHGE_rule_designer_mode option = DHGE_DESIGNER_CLASSIC_ONLY }} }} }}
+\t\t\tlimit = {{ DHGE_v660b_htd_plane_designer = yes }}
 \t\t\tcreate_equipment_variant = {{
 \t\t\t\tname = "{vname}"
 \t\t\t\ttype = {diy_t}
@@ -1107,12 +1159,12 @@ def patch_htd_103_114(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
 \t\t\t\tupgrades = {{ plane_gun_upgrade = 5 plane_range_upgrade = 5 plane_engine_upgrade = 5 plane_reliability_upgrade = 4 }}
 \t\t\t}}
 \t\t}}
+{receipt}
 \t}}""")
-            elif pid == 113:
-                extra_apply.append(f"""\t# 113. {vname} (v6.0.0 Gen-4 Aegis VLS MtG)
+        elif pid == 113:
+            extra_apply.append(f"""\t# 113. {vname} (v6.0.0 Gen-4 Aegis VLS MtG)
 \telse_if = {{
-\t\tlimit = {{ check_variable = {{ DHGE_htd_target_id = 113 }} has_dlc = "Man the Guns" has_tech = {tech} has_navy_experience > 4 }}
-\t\tnavy_experience = -5
+\t\tlimit = {{ {allow} }}
 \t\tcreate_equipment_variant = {{
 \t\t\tname = "{vname}"
 \t\t\ttype = dhge_ffg_equipment_1978
@@ -1127,12 +1179,12 @@ def patch_htd_103_114(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
 \t\t\t\trear_1_custom_slot = ship_depth_charge_4
 \t\t\t}}
 \t\t}}
+{receipt}
 \t}}""")
-            elif pid == 114:
-                extra_apply.append(f"""\t# 114. {vname} (v6.0.0 Gen-4 SSBN MtG)
+        elif pid == 114:
+            extra_apply.append(f"""\t# 114. {vname} (v6.0.0 Gen-4 SSBN MtG)
 \telse_if = {{
-\t\tlimit = {{ check_variable = {{ DHGE_htd_target_id = 114 }} has_dlc = "Man the Guns" has_tech = {tech} has_navy_experience > 4 }}
-\t\tnavy_experience = -5
+\t\tlimit = {{ {allow} }}
 \t\tcreate_equipment_variant = {{
 \t\t\tname = "{vname}"
 \t\t\ttype = dhge_ssn_equipment_1978
@@ -1143,76 +1195,56 @@ def patch_htd_103_114(loc_en: dict[str, str], loc_cn: dict[str, str]) -> None:
 \t\t\t\trear_1_custom_slot = dhge_ship_sub_anechoic_snorkel
 \t\t\t}}
 \t\t}}
+{receipt}
 \t}}""")
-        txt = txt.replace(anchor_apply_norm, anchor_apply_norm + nl + nl.join(extra_apply).replace("\n", nl), 1)
-        eff_fp.write_text(txt, encoding="utf-8")
 
-    # 2. Patch DHGE_htd_presets_gui.txt
+    # Replace only this generation, including when rerunning on a previously patched tree.
+    end = txt.index("\n}\n", txt.index("\t# 102. USA/SOV"))
+    start = txt.find("\n\t# 103. ", txt.index("\t# 102. USA/SOV"), end)
+    txt = txt[:end if start < 0 else start] + "\n" + "\n".join(extra_apply) + txt[end:]
+    for pid in (35, 44, 75):
+        if f"DHGE_v660b_htd_built_{pid}" not in txt:
+            start = txt.index(f"DHGE_htd_target_id = {pid} }}")
+            end = txt.index("\n\t\t}\n\t\telse = {", start)
+            assert "type = dhge_lt_diy_" in txt[start:end]
+            txt = txt[:end] + f"\n\t\t\tif = {{ limit = {{ has_design_based_on = light_armor_equipment }} set_country_flag = DHGE_v660b_htd_built_{pid} }}" + txt[end:]
+    update(eff_fp, txt)
+
     gui_fp = MOD / "common/scripted_guis/DHGE_htd_presets_gui.txt"
-    gtxt = gui_fp.read_text(encoding="utf-8")
-    if "v = 103" not in gtxt:
-        gnl = "\r\n" if "\r\n" in gtxt else "\n"
-        ganch = '\t\t\t\t\tAND = { check_variable = { v = 102 } has_dlc = "Man the Guns" has_tech = DHGE_Gen2_SSN_SSBN_1968 has_navy_experience > 4 }'
-        assert ganch in gtxt, "HTD gui anchor missing"
-        gadd = [ganch, "\t\t\t\t\t# --- v6.0.0: +12 Gen-4 Dual-Mode Presets (IDs 103..114) ---"]
-        for pid, kind, tags, tech, *_ in htd_meta:
-            if kind == "tank":
-                gadd.append(f"\t\t\t\t\tAND = {{ check_variable = {{ v = {pid} }} has_tech = {tech} has_army_experience > 4 }}")
-            elif kind == "air":
-                gadd.append(f"\t\t\t\t\tAND = {{ check_variable = {{ v = {pid} }} has_tech = {tech} has_air_experience > 4 }}")
-            else:
-                gadd.append(f'\t\t\t\t\tAND = {{ check_variable = {{ v = {pid} }} has_dlc = "Man the Guns" has_tech = {tech} has_navy_experience > 4 }}')
-        gtxt = gtxt.replace(ganch, gnl.join(gadd), 1)
-        gui_fp.write_text(gtxt, encoding="utf-8")
+    gui = gui_fp.read_text(encoding="utf-8")
+    gui = re.sub(r'^\t{5}(?:AND = \{ check_variable = \{ v = (?:10[3-9]|11[0-4]) \} .*|# --- v6.0.0: \+12 Gen-4 Dual-Mode Presets .*?)\n', '', gui, flags=re.M)
+    anchor = gui.index("\n", gui.index("check_variable = { v = 102 }"))
+    buttons = "".join(f"\n\t\t\t\t\tAND = {{ {criteria(pid, 'v')} }}" for pid in families)
+    update(gui_fp, gui[:anchor] + buttons + gui[anchor:])
 
-    # 3. Patch DHGE_v240_htd_loc.txt
     loc_fp = MOD / "common/scripted_localisation/DHGE_v240_htd_loc.txt"
-    ltxt = loc_fp.read_text(encoding="utf-8")
-    if "DHGE_HTD_P103_NAME" not in ltxt:
-        lnl = "\r\n" if "\r\n" in ltxt else "\n"
-        # Names
-        a1 = "\ttext = { trigger = { check_variable = { v = 102 } } localization_key = DHGE_HTD_P102_NAME }"
-        assert a1 in ltxt
-        ltxt = ltxt.replace(a1, a1 + lnl + lnl.join(
-            f"\ttext = {{ trigger = {{ check_variable = {{ v = {pid} }} }} localization_key = DHGE_HTD_P{pid}_NAME }}"
-            for pid, *_ in htd_meta
-        ), 1)
-        # Meta
-        a2 = "\ttext = { trigger = { check_variable = { v = 102 } } localization_key = DHGE_HTD_P102_META }"
-        assert a2 in ltxt
-        ltxt = ltxt.replace(a2, a2 + lnl + lnl.join(
-            f"\ttext = {{ trigger = {{ check_variable = {{ v = {pid} }} }} localization_key = DHGE_HTD_P{pid}_META }}"
-            for pid, *_ in htd_meta
-        ), 1)
-        # Ready checks (ship / army / air)
-        a_ship = "\t\t\t\tAND = { check_variable = { v = 88 } has_tech = DHGE_Guided_Missile_DDG_1961 }"
-        assert a_ship in ltxt
-        ltxt = ltxt.replace(a_ship, a_ship + lnl + lnl.join(
-            f"\t\t\t\tAND = {{ check_variable = {{ v = {pid} }} has_tech = {tech} }}"
-            for pid, kind, _, tech, *_ in htd_meta if kind == "ship"
-        ), 1)
-        a_army = "\t\t\t\tAND = { check_variable = { v = 92 } has_tech = DHGE_MBT_Gen3_1964 }"
-        assert a_army in ltxt
-        ltxt = ltxt.replace(a_army, a_army + lnl + lnl.join(
-            f"\t\t\t\tAND = {{ check_variable = {{ v = {pid} }} has_tech = {tech} }}"
-            for pid, kind, _, tech, *_ in htd_meta if kind == "tank"
-        ), 1)
-        a_air = "\t\t\t\tAND = { check_variable = { v = 101 } has_tech = DHGE_Variable_Sweep_Fighter_1967 }"
-        assert a_air in ltxt
-        ltxt = ltxt.replace(a_air, a_air + lnl + lnl.join(
-            f"\t\t\t\tAND = {{ check_variable = {{ v = {pid} }} has_tech = {tech} }}"
-            for pid, kind, _, tech, *_ in htd_meta if kind == "air"
-        ), 1)
-        # NOXP list (last occurrence of v = 102)
-        a_noxp = "\t\t\t\tAND = { check_variable = { v = 102 } has_tech = DHGE_Gen2_SSN_SSBN_1968 }"
-        idx = ltxt.rfind(a_noxp)
-        assert idx != -1
-        ins = a_noxp + lnl + lnl.join(
-            f"\t\t\t\tAND = {{ check_variable = {{ v = {pid} }} has_tech = {tech} }}"
-            for pid, kind, _, tech, *_ in htd_meta
-        )
-        ltxt = ltxt[:idx] + ins + ltxt[idx + len(a_noxp):]
-        loc_fp.write_text(ltxt, encoding="utf-8")
+    loc = loc_fp.read_text(encoding="utf-8")
+    # Remove prior generated status lines but leave earlier equipment IDs untouched.
+    loc = re.sub(r"^\t{4}AND = \{ check_variable = \{ v = (?:10[3-9]|11[0-4]) \} .*\n", "", loc, flags=re.M)
+    loc = re.sub(r"^\ttext = \{ trigger = \{ check_variable = \{ v = (?:10[3-9]|11[0-4]) \} .*\n", "", loc, flags=re.M)
+    for suffix in ("NAME", "META"):
+        anchor = loc.index("\n", loc.index(f"localization_key = DHGE_HTD_P102_{suffix}"))
+        entries = []
+        for pid in families:
+            if suffix == "META" and pid == 111:
+                entries.append("\ttext = { trigger = { check_variable = { v = 111 } DHGE_v660b_htd_plane_designer = no } localization_key = DHGE_HTD_P111_CLASSIC }")
+            entries.append(f"\ttext = {{ trigger = {{ check_variable = {{ v = {pid} }} }} localization_key = DHGE_HTD_P{pid}_{suffix} }}")
+        loc = loc[:anchor] + "\n" + "\n".join(entries) + loc[anchor:]
+    anchor = loc.index("\n", loc.index("name = DHGE_GetHtdPresetStatus"))
+    status = []
+    for pid, family in families.items():
+        selected = f"check_variable = {{ v = {pid} }}"
+        def label(test: str, key: str) -> None:
+            status.append(f"\ttext = {{ trigger = {{ {selected} {test} }} localization_key = DHGE_HTD_{key} }}")
+        label(f"has_country_flag = DHGE_v660b_htd_built_{pid}", "BUILT")
+        if family in ("ffg", "ssn"):
+            label('NOT = { has_dlc = "Man the Guns" }', "STATUS_NOMTG")
+        if pid == 111:
+            label("NOT = { has_tech = DHGE_Supersonic_CAS_1961 }", "CAS_FRAME")
+            label("DHGE_v660b_htd_plane_designer = yes NOT = { has_tech = DHGE_Mach2_Fighter_1958 }", "CAS_ENGINE")
+        label(f"DHGE_v660b_htd_{family}_can_apply = yes", "STATUS_READY")
+        label(f"DHGE_v660b_htd_{family}_ready = yes", "STATUS_NOXP")
+    update(loc_fp, loc[:anchor] + "\n" + "\n".join(status) + loc[anchor:])
 
 
 def patch_space_stage_12(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:

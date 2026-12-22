@@ -6393,6 +6393,76 @@ def _pp_file_consts(idx: _V660Index, fp: Path) -> dict[str, str]:
     return cache[fp]  # type: ignore[index]
 
 
+def _pp_decision_token(node: Node) -> str | None:
+    """The single literal comparison or assignment { decision_id = token:... }."""
+    args = children_of(node)
+    if node.op != "=" or len(args) != 1:
+        return None
+    arg = args[0]
+    if arg.key == "decision_id" and arg.op == "=" and isinstance(arg.value, str):
+        token = strip_quotes(arg.value)
+        if re.fullmatch(r"token:[A-Za-z0-9_]+", token):
+            return token
+    return None
+
+
+def _pp_dispatch_body(idx: _V660Index, setter: Node, body: list[Node]) -> list[Node]:
+    """Resolve only a proven, immediately bound token switch. Unknown calls keep the full upper bound."""
+    token = _pp_decision_token(setter)
+    if not token:
+        return body
+
+    def preserves_id(nodes: list[Node], stack: frozenset[str]) -> bool:
+        # A helper before dispatch may compute duration, but may also reassign decision_id.
+        for n in nodes:
+            if n.op != "=":
+                return False
+            if n.key == "set_temp_variable":
+                args = children_of(n)
+                if (len(args) != 1 or not re.fullmatch(r"[A-Za-z0-9_]+", args[0].key or "")
+                        or args[0].key.lower() in ("decision_id", "var", "value")
+                        or args[0].op != "=" or not isinstance(args[0].value, str)):
+                    return False
+            elif n.key == "add_political_power" and isinstance(n.value, str):
+                continue
+            elif n.key in ("hidden_effect", "if", "else_if", "else") and isinstance(n.value, list):
+                if not preserves_id(n.value, stack):
+                    return False
+            elif n.key == "limit":
+                test = children_of(n)
+                if len(test) != 1 or test[0].key != "check_variable" or not _pp_decision_token(test[0]):
+                    return False
+            elif n.key in idx.scripted_effects and n.value == "yes" and n.key not in stack and len(stack) < _PP_MAX_DEPTH:
+                if not preserves_id(children_of(idx.scripted_effects[n.key]), stack | {n.key}):
+                    return False
+            else:
+                return False
+        return True
+
+    start = next((i for i, n in enumerate(body) if n.key == "if"), None)
+    if start is None or not preserves_id(body[:start], frozenset()):
+        return body
+    cases: dict[str, Node] = {}
+    end = start
+    while end < len(body) and (end == start or body[end].key == "else_if"):
+        arm = body[end]
+        limits = get_nodes(children_of(arm), "limit")
+        if arm.op != "=" or len(limits) != 1 or limits[0].op != "=":
+            return body
+        tests = children_of(limits[0])
+        if len(tests) != 1 or tests[0].key != "check_variable":
+            return body
+        case = _pp_decision_token(tests[0])
+        if not case or case in cases:
+            return body
+        cases[case] = arm
+        end += 1
+    if len(cases) < 2 or token not in cases or (end < len(body) and body[end].key == "else"):
+        return body
+    # Keep the matched arm unconditional, including its charges, and retain common setup and settlement.
+    return body[:start] + children_of(cases[token]) + body[end:]
+
+
 def _pp_self_flow(idx: _V660Index, nodes: list[Node], seen: frozenset[str], own: bool = True) -> tuple[float, bool]:
     """(most PP an effect block can hand to the taker, whether it charges the taker PP on the way).
 
@@ -6416,7 +6486,7 @@ def _pp_self_flow(idx: _V660Index, nodes: list[Node], seen: frozenset[str], own:
         charged = charged or ch
         return g
 
-    for c in nodes:
+    for i, c in enumerate(nodes):
         k = c.key
         if k in ("else_if", "else") and chain is not None:
             chain.append(sub(children_of(c)))
@@ -6454,7 +6524,10 @@ def _pp_self_flow(idx: _V660Index, nodes: list[Node], seen: frozenset[str], own:
                 total += max((sub(children_of(x), inner) for x in ev if x.key == "option"), default=0.0)
         elif not isinstance(c.value, list) and strip_quotes(c.value) == "yes" and k in idx.scripted_effects:
             if k not in seen:
-                total += sub(children_of(idx.scripted_effects[k]), seen | {k})
+                body = children_of(idx.scripted_effects[k])
+                if i and nodes[i - 1].key == "set_temp_variable" and c.op == "=":
+                    body = _pp_dispatch_body(idx, nodes[i - 1], body)
+                total += sub(body, seen | {k})
         elif isinstance(c.value, list):
             total += sub(children_of(c), mine=False)
     return total + close(), charged
@@ -7576,7 +7649,7 @@ V680_GUI_SHADOW_ALLOW = frozenset(
 
 _V680_GUI_TOK = re.compile(r'#[^\n]*|"[^"\n]*"|([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\{|"[^"\n]*"|[^\s{}"#]+)|\{|\}')
 _V680_SGUI_WIN_RE = re.compile(r'\b(parent_window_name|window_name)\s*=\s*"?([A-Za-z0-9_\.\-]+)"?')
-_V680_GFX_NAME_RE = re.compile(r'\bname\s*=\s*"?([A-Za-z0-9_\.\-]+)"?', re.I)
+_V680_GFX_NAME_RE = re.compile(r'\bname\s*=\s*"?([A-Za-z0-9_\.\-@]+)"?', re.I)
 
 
 def _v680_gui_scan(text: str) -> tuple[set[str], list[tuple[int, str]]]:

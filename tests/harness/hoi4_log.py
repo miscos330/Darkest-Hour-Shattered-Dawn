@@ -21,7 +21,9 @@ or the copy was cut during loading, which is an ERROR too. --game-log with an al
 load_complete is an ERROR: the caller asked for a load check the allowlist cannot make. Any other prefixed line (a game date, or
 no date at all) is a runtime line and fails unless a phase "runtime" entry allows it; --startup-only
 ignores runtime lines. A line without a prefix continues the previous line and takes its phase. The
-first stdout line is the verdict.
+first stdout line is the verdict. The JSON runtime list samples the first 500 lines for compatibility.
+runtime_failing and unmatched contain all unmatched runtime and startup lines, respectively, even
+when --startup-only ignores runtime failures. Matched entries exceeding their quota stay in over_max.
 Exit 0 = PASS, 1 = FAIL, 2 = ERROR: the check could not run (missing log, bad allowlist) or the log is
 empty or incomplete (an entry below its min_count, or no load_complete line).
 """
@@ -36,7 +38,7 @@ SRC = re.compile(r'^((?:common|events|history|interface|gfx|localisation|map|por
 DEFAULT_ALLOWLIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'startup_log_allowlist.json')
 OWNERS = ('DH base', 'other mod', 'DHGE known', 'engine')
 PHASES = ('startup', 'runtime')
-LIST_CAP = 500   # report lists stop here so a runaway log stays readable; the counts stay exact
+LIST_CAP = 500   # Only the mixed runtime sample is capped.
 
 
 class CheckError(Exception):
@@ -203,8 +205,7 @@ def check(log, allowlist, startup_only=False, game_log=None):
     if game_log and not marker:
         raise CheckError(f'--game-log given, but allowlist {allowlist} has no load_complete to look for in it')
     counts = collections.Counter()
-    unmatched, runtime = [], []
-    n_unmatched = n_runtime_bad = 0
+    unmatched, runtime, runtime_failing = [], [], []
     lines = {'startup': 0, 'runtime': 0}
     for no, phase, date, msg in read_log(log):
         lines[phase] += 1
@@ -212,14 +213,15 @@ def check(log, allowlist, startup_only=False, game_log=None):
         if hit:
             counts[hit['id']] += 1
         if phase == 'runtime':
-            if not hit:
-                n_runtime_bad += 1
-            if len(runtime) < LIST_CAP:
-                runtime.append({'line': no, 'date': date, 'text': msg, 'allowed_by': hit['id'] if hit else None})
+            if not hit or len(runtime) < LIST_CAP:
+                record = {'line': no, 'date': date, 'text': msg, 'allowed_by': hit['id'] if hit else None}
+                if not hit:
+                    runtime_failing.append(record)
+                if len(runtime) < LIST_CAP:
+                    runtime.append(record)
         elif not hit:
-            n_unmatched += 1
-            if len(unmatched) < LIST_CAP:
-                unmatched.append({'line': no, 'text': msg})
+            unmatched.append({'line': no, 'text': msg})
+    n_unmatched, n_runtime_bad = len(unmatched), len(runtime_failing)
     over = [{'id': e['id'], 'owner': e['owner'], 'count': counts[e['id']], 'max_count': e['max_count']}
             for e in entries if counts[e['id']] > e['max_count']]
     under = [{'id': e['id'], 'owner': e['owner'], 'count': counts[e['id']], 'min_count': e['min_count']}
@@ -254,7 +256,8 @@ def check(log, allowlist, startup_only=False, game_log=None):
             'unmatched_count': n_unmatched, 'runtime_failing_count': n_runtime_bad,
             'entries': [{'id': e['id'], 'owner': e['owner'], 'phase': e['phase'], 'count': counts[e['id']],
                          'min_count': e['min_count'], 'max_count': e['max_count']} for e in entries],
-            'load_complete': loaded, 'under_min': under, 'over_max': over, 'unmatched': unmatched, 'runtime': runtime}
+            'load_complete': loaded, 'under_min': under, 'over_max': over, 'unmatched': unmatched,
+            'runtime': runtime, 'runtime_failing': runtime_failing}
 
 
 def run_check(a):
@@ -289,7 +292,7 @@ def run_check(a):
     if res['unmatched_count'] > 40:
         print(f'  ... {res["unmatched_count"] - 40} more unmatched lines')
     if not a.startup_only:
-        for r in [r for r in res['runtime'] if not r['allowed_by']][:40]:
+        for r in res['runtime_failing'][:40]:
             print(f'  runtime    line {r["line"]} [{r["date"]}]: {r["text"]}')
         if res['runtime_failing_count'] > 40:
             print(f'  ... {res["runtime_failing_count"] - 40} more runtime lines')

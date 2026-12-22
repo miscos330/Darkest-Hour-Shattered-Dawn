@@ -1,0 +1,42 @@
+# The flags identify the two AI countries locked by PRU_Ecuador_War.1.
+DHGE_p2_release_local_locks = {
+	clr_global_flag = DHGE_v430_zarumilla_started
+	clr_global_flag = DHGE_v430_zarumilla_war_active
+	if = {
+		limit = { PRU = { exists = yes has_country_flag = DHGE_ecu_pru_local_war } }
+		PRU = {
+			clr_country_flag = DHGE_ecu_pru_local_war
+			if = { limit = { NOT = { has_country_flag = DHGE_v431_neutral_deferred } } set_rule = { can_join_factions = yes } }
+		}
+	}
+	if = {
+		limit = { ECU = { exists = yes has_country_flag = DHGE_ecu_pru_local_war } }
+		ECU = {
+			clr_country_flag = DHGE_ecu_pru_local_war
+			if = { limit = { NOT = { has_country_flag = DHGE_v431_neutral_deferred } } set_rule = { can_join_factions = yes } }
+		}
+	}
+}
+
+# A vanished country, player takeover or earlier settlement must not start another peace.
+DHGE_p2_end_local_war = {
+	if = {
+		limit = {
+			has_global_flag = DHGE_v430_zarumilla_started
+			PRU = {
+				exists = yes is_ai = yes has_country_flag = DHGE_ecu_pru_local_war
+				has_country_flag = PRU_Ecuador_War has_war_with = ECU
+			}
+			ECU = { exists = yes is_ai = yes has_country_flag = DHGE_ecu_pru_local_war }
+			DHGE_act1_live = yes
+			NOT = { has_global_flag = DHGE_act2_active }
+		}
+		PRU = { white_peace = ECU }
+		log = "DHGE_P2_ZARUMILLA_TIMEOUT requested=yes date=[GetDateText]"
+	}
+	if = {
+		limit = { PRU = { exists = yes NOT = { has_war_with = ECU } } }
+		PRU = { clr_country_flag = PRU_Ecuador_War }
+	}
+	DHGE_p2_release_local_locks = yes
+}

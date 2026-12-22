@@ -1,0 +1,144 @@
+# FROM is the sender of the delayed event, ROOT the other belligerent.
+add_namespace = DHGE_war_guard
+
+country_event = {
+	id = DHGE_war_guard.1
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				FROM = { exists = yes }
+				has_country_flag = DHGE_p2_pending_@FROM
+				has_war_with = FROM
+				DHGE_p2_review_war_pair = yes
+			}
+			clr_country_flag = DHGE_p2_pending_@FROM
+			log = "DHGE_P2_PEACE_REQUEST a=[FROM.GetTag] b=[ROOT.GetTag] date=[GetDateText]"
+			FROM = { white_peace = ROOT }
+			if = {
+				limit = { NOT = { has_war_with = FROM } }
+				log = "DHGE_P2_PEACE_CLOSED a=[FROM.GetTag] b=[ROOT.GetTag] date=[GetDateText]"
+				if = {
+					limit = {
+						is_historical_focus_on = yes
+						DHGE_p2_siam_pair = yes
+						SIA = { NOT = { has_war_with = JAP } }
+					}
+					SIA = {
+						if = {
+							limit = { NOT = { has_non_aggression_pact_with = JAP } }
+							diplomatic_relation = { country = JAP relation = non_aggression_pact active = yes }
+						}
+						if = {
+							limit = { VIN = { exists = yes is_ai = yes } NOT = { has_non_aggression_pact_with = VIN } NOT = { has_war_with = VIN } }
+							diplomatic_relation = { country = VIN relation = non_aggression_pact active = yes }
+						}
+						if = {
+							limit = { date > 1941.12.7 NOT = { has_military_access_to = JAP } }
+							diplomatic_relation = { country = JAP relation = military_access active = yes }
+						}
+					}
+					if = {
+						limit = { date > 1941.12.7 JAP = { NOT = { has_military_access_to = SIA } } }
+						JAP = { diplomatic_relation = { country = SIA relation = military_access active = yes } }
+					}
+				}
+			}
+			else = { log = "DHGE_P2_PEACE_STILL_AT_WAR a=[FROM.GetTag] b=[ROOT.GetTag] date=[GetDateText]" }
+		}
+		else_if = {
+			limit = { FROM = { exists = yes } }
+			clr_country_flag = DHGE_p2_pending_@FROM
+			log = "DHGE_P2_PEACE_SKIPPED a=[FROM.GetTag] b=[ROOT.GetTag] date=[GetDateText]"
+		}
+	}
+}
+
+# Pre-1946 Soviet/Allied escalation. Preserve the direction of the declaration.
+country_event = {
+	id = DHGE_war_guard.2
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		DHGE_p2_west_window = yes
+		has_war_with = FROM
+		OR = {
+			AND = { FROM = { DHGE_p2_sov_actor = yes } DHGE_p2_west_target = yes }
+			AND = { FROM = { DHGE_p2_west_actor = yes } DHGE_p2_sov_actor = yes }
+		}
+	}
+	immediate = {
+		log = "DHGE_P2_WEST_REQUEST initiator=[FROM.GetTag] target=[ROOT.GetTag] date=[GetDateText]"
+		FROM = { white_peace = ROOT }
+		if = {
+			limit = { NOT = { has_war_with = FROM } }
+			FROM = { set_truce = { target = ROOT days = 180 } }
+			if = {
+				limit = {
+					date > 1941.6.15
+					FROM = { tag = SOV }
+					OR = { tag = ENG tag = USA }
+					NOT = { has_non_aggression_pact_with = SOV }
+				}
+				diplomatic_relation = { country = SOV relation = non_aggression_pact active = yes }
+			}
+			log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[FROM.GetTag] target=[ROOT.GetTag] date=[GetDateText]"
+		}
+	}
+}
+
+country_event = {
+	id = DHGE_war_guard.3
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		tag = SPN
+		NOT = { has_global_flag = DHGE_v221_rif_scw_transferred }
+		has_global_flag = Spanish_Civil_War
+		RIF = { exists = yes is_ai = yes is_subject_of = SPA }
+	}
+	immediate = {
+		set_global_flag = DHGE_v221_rif_scw_transferred
+		if = {
+			limit = { RIF = { has_war_with = SPN } }
+			RIF = { white_peace = SPN }
+		}
+		if = {
+			limit = { has_game_rule = { rule = DHGE_rule_subject_color option = DHGE_SUBJECT_COLOR_OVERLORD } }
+			SPN = {
+				set_autonomy = {
+					target = RIF
+					autonomy_state = AUTONOMY_Colony
+					end_wars = yes
+					end_civil_wars = yes
+				}
+			}
+		}
+		else = {
+			SPN = {
+				set_autonomy = {
+					target = RIF
+					autonomy_state = AUTONOMY_Protectorate
+					end_wars = yes
+					end_civil_wars = yes
+				}
+			}
+		}
+		RIF = {
+			if = {
+				limit = { owns_state = 290 }
+				give_resource_rights = { receiver = SPN state = 290 }
+			}
+		}
+		log = "DHGE_SCW_RIF_TRANSFERRED_TO_SPN date=[GetDateText]"
+	}
+}
+
+country_event = {
+	id = DHGE_war_guard.4
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { tag = PRU has_global_flag = DHGE_v430_zarumilla_started }
+	immediate = { DHGE_p2_end_local_war = yes }
+}

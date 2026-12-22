@@ -333,7 +333,7 @@ def build_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
          "Institutionalize the civic reconstruction program", "将清乡民生建制化并巩固长期顺从度",
          "add_timed_idea = { idea = DHGE_v550_coin_hearts_minds days = 365 }\nadd_stability = 0.03",
          "Reallocate security savings to regular forces", "将省下的治安经费转投正规机动部队",
-         "army_experience = 20\nadd_political_power = 40"),
+         "army_experience = 20\nadd_political_power = 35"),
         (34, "COIN 2.0: Air-Mobile Sweep Neutralizes Sanctuary",
          "Helicopter gunships and airborne rangers strike deep into mountainous insurgent supply dumps, disrupting guerrilla logistics for months.",
          "反叛乱2.0：直升机机降端掉游击巢穴",
@@ -341,7 +341,7 @@ def build_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
          "Codify vertical-envelopment COIN manuals", "将立体垂直包围战术编入陆军条令",
          "army_experience = 25\nadd_timed_idea = { idea = DHGE_v550_coin_airmobile days = 365 }",
          "Follow up with amnesty offers to wavering cadres", "乘胜发布特赦令分化瓦解外围武装",
-         "add_political_power = 55\nadd_stability = 0.02"),
+         "add_political_power = 25\nadd_stability = 0.02"),
         (35, "Second-Strike Deterrence Verified at Sea",
          "Ballistic missile submarines complete a 70-day undetected Arctic and Pacific patrol, proving an invulnerable retaliatory second strike.",
          "深海二次核反击巡航验收成功",
@@ -349,7 +349,7 @@ def build_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
          "Maintain continuous at-sea SSBN patrol rotation", "确立战略核潜艇全年不间断战备值班",
          "set_country_flag = DHGE_v550_second_strike_ready\nadd_timed_idea = { idea = DHGE_v550_second_strike_doctrine days = 720 }\nnavy_experience = 25",
          "Pair SSBN patrols with arms-control leverage", "借二次核反击底牌在核裁军谈判中掌握主动",
-         "set_country_flag = DHGE_v550_second_strike_ready\nadd_political_power = 90"),
+         "set_country_flag = DHGE_v550_second_strike_ready\nadd_political_power = 50"),
         (36, "Phased-Array ABM Interception Trial Succeeds",
          "High-altitude interceptor missiles guided by over-the-horizon phased-array radar destroy a dummy re-entry vehicle over the test range.",
          "相控阵反导拦截试验圆满成功",
@@ -357,7 +357,7 @@ def build_events(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
          "Deploy capital-defense ABM radar rings", "在首都与核心工业圈部署反导雷达防御环",
          "set_country_flag = DHGE_v550_abm_shield_ready\nadd_timed_idea = { idea = DHGE_v550_abm_defense_grid days = 720 }\nair_experience = 25",
          "Share early-warning doctrine with allied commands", "向盟国防空司令部推广早期预警协同规程",
-         "set_country_flag = DHGE_v550_abm_shield_ready\nadd_political_power = 75"),
+         "set_country_flag = DHGE_v550_abm_shield_ready\nadd_political_power = 55"),
     ]
     lines = [
         "# Darkest Hour: Shattered Dawn (v5.5.0) — Act III (1975-1980), Decolonization 2.0, COIN 2.0, Second-Strike & Five-Track Alignment (36 Events)",
@@ -659,7 +659,7 @@ DHGE_v550_decol2_cat = {
 		complete_effect = {
 			set_country_flag = DHGE_v550_decol_charter_done
 			add_timed_idea = { idea = DHGE_v550_decol_partnership days = 720 }
-			add_political_power = 90
+			add_political_power = 35
 			add_stability = 0.08
 		}
 		ai_will_do = { base = 10 }

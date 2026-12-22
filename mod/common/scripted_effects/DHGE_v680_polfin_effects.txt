@@ -417,18 +417,77 @@ DHGE_v680_pol_ig_int_curb_effect = {
 	set_country_flag = { flag = DHGE_v680_pol_ig_int_curb_cd value = 1 days = 180 }
 }
 
-# DHGE_v320_cab_promote_tier (mod/common/decisions/DHGE_v320_cabinet_puppets_decisions.txt)
-DHGE_v680_pol_cab_promote_effect = {
-	add_to_variable = { DHGE_v320_cab_tier = 1 }
-	add_to_variable = { DHGE_v320_cab_pp = 0.03 }
-	add_to_variable = { DHGE_v320_cab_ic = 0.025 }
-	add_to_variable = { DHGE_v320_cab_cp = 0.04 }
-	add_to_variable = { DHGE_v320_cab_res = 0.015 }
+# Rebuild from the current inputs. Only the eight initialized countries have a faction component.
+DHGE_v660_cab_recalculate_effect = {
+	if = {
+		limit = { NOT = { has_variable = DHGE_v660_cab_policy } }
+		set_variable = { DHGE_v660_cab_policy = 0 }
+	}
+	set_temp_variable = { DHGE_fc_delta = 0 }
+	if = {
+		limit = { has_country_flag = DHGE_v470_fc_initialized }
+		set_variable = { DHGE_fc_last_avg = DHGE_fc_avg }
+		set_temp_variable = { DHGE_fc_delta = DHGE_fc_avg }
+		subtract_from_temp_variable = { DHGE_fc_delta = 55 }
+		multiply_temp_variable = { DHGE_fc_delta = 0.002 }
+		clamp_temp_variable = { var = DHGE_fc_delta min = -0.08 max = 0.09 }
+	}
+	set_variable = { DHGE_v320_cab_pp = DHGE_fc_delta }
+	set_variable = { DHGE_v320_cab_stab = DHGE_fc_delta }
+	multiply_variable = { DHGE_v320_cab_stab = 0.7 }
+	set_variable = { DHGE_v320_cab_ic = DHGE_fc_delta }
+	multiply_variable = { DHGE_v320_cab_ic = 0.6 }
+	set_variable = { DHGE_v320_cab_cp = DHGE_fc_delta }
+	multiply_variable = { DHGE_v320_cab_cp = 0.8 }
+	set_variable = { DHGE_v320_cab_res = DHGE_fc_delta }
+	multiply_variable = { DHGE_v320_cab_res = 0.35 }
+
+	if = {
+		limit = { check_variable = { DHGE_v320_cab_tier > 0 } }
+		set_temp_variable = { DHGE_cab_bonus = DHGE_v320_cab_tier }
+		multiply_temp_variable = { DHGE_cab_bonus = 0.03 }
+		add_to_variable = { DHGE_v320_cab_pp = DHGE_cab_bonus }
+		set_temp_variable = { DHGE_cab_bonus = DHGE_v320_cab_tier }
+		multiply_temp_variable = { DHGE_cab_bonus = 0.025 }
+		add_to_variable = { DHGE_v320_cab_ic = DHGE_cab_bonus }
+		set_temp_variable = { DHGE_cab_bonus = DHGE_v320_cab_tier }
+		multiply_temp_variable = { DHGE_cab_bonus = 0.04 }
+		add_to_variable = { DHGE_v320_cab_cp = DHGE_cab_bonus }
+		set_temp_variable = { DHGE_cab_bonus = DHGE_v320_cab_tier }
+		multiply_temp_variable = { DHGE_cab_bonus = 0.015 }
+		add_to_variable = { DHGE_v320_cab_res = DHGE_cab_bonus }
+	}
+	if = {
+		limit = { has_variable = DHGE_v660_cab_focus_ic }
+		add_to_variable = { DHGE_v320_cab_ic = DHGE_v660_cab_focus_ic }
+	}
+	if = {
+		limit = { check_variable = { DHGE_v660_cab_policy = 1 } }
+		add_to_variable = { DHGE_v320_cab_ic = 0.03 }
+		add_to_variable = { DHGE_v320_cab_stab = -0.02 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_v660_cab_policy = 2 } }
+		add_to_variable = { DHGE_v320_cab_stab = 0.03 }
+		add_to_variable = { DHGE_v320_cab_pp = 0.04 }
+		add_to_variable = { DHGE_v320_cab_ic = -0.01 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_v660_cab_policy = 3 } }
+		add_to_variable = { DHGE_v320_cab_res = 0.025 }
+		add_to_variable = { DHGE_v320_cab_cp = 0.04 }
+	}
 	if = {
 		limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_inner_circle_mod } } }
 		add_dynamic_modifier = { modifier = DHGE_inner_circle_mod }
 	}
 	else = { force_update_dynamic_modifier = yes }
+}
+
+# DHGE_v320_cab_promote_tier (mod/common/decisions/DHGE_v320_cabinet_puppets_decisions.txt)
+DHGE_v680_pol_cab_promote_effect = {
+	add_to_variable = { DHGE_v320_cab_tier = 1 }
+	DHGE_v660_cab_recalculate_effect = yes
 	set_country_flag = { flag = DHGE_v680_pol_cab_promote_cd value = 1 days = 365 }
 }
 
@@ -793,4 +852,6 @@ DHGE_v680_fin_open_autofiscal_effect = {
 	DHGE_v470_update_treasury_effect = yes
 	DHGE_v470_sm2_sample_effect = yes
 	add_to_variable = { DHGE_ahext_dirty = 1 }
+	add_to_variable = { DHGE_v680_hub_dirty = 1 }
+	add_to_variable = { DHGE_v690_ui_theme_dirty = 1 }
 }

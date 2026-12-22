@@ -1,0 +1,55 @@
+DHGE_pol_cat = {
+	DHGE_v660c_pol_deadline = {
+		icon = GFX_decision_generic_construction
+		allowed = { original_tag = POL }
+		activation = { always = no }
+		available = { always = no }
+		cancel_trigger = { DHGE_v660c_pol_open = no }
+		is_good = no
+		selectable_mission = no
+		days_mission_timeout = 45
+		timeout_effect = { DHGE_v660c_pol_divert = yes }
+		cancel_effect = { DHGE_v660c_pol_divert = yes }
+	}
+
+	DHGE_v660c_pol_seal = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { original_tag = POL }
+		visible = { DHGE_v660c_pol_table = yes }
+		available = { check_variable = { days_mission_timeout@DHGE_v660c_pol_deadline > 2 } }
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			if = {
+				limit = {
+					DHGE_v660c_pol_table = yes
+					check_variable = { days_mission_timeout@DHGE_v660c_pol_deadline > 2 }
+				}
+				set_country_flag = DHGE_v660c_pol_sent
+				custom_effect_tooltip = DHGE_v660c_pol_seal_tt
+				GER = { country_event = { id = DHGE_v660c_pol.1 days = 2 } }
+				log = "DHGE_POL_RAIL result=sent date=[GetDateText]"
+			}
+		}
+		ai_will_do = { factor = 15 modifier = { factor = 2 has_non_aggression_pact_with = GER } }
+	}
+
+	DHGE_v660c_pol_inspect = {
+		icon = GFX_decision_generic_industry
+		allowed = { original_tag = POL }
+		visible = { DHGE_v660c_pol_table = yes }
+		cost = 0
+		fire_only_once = yes
+		complete_effect = {
+			if = {
+				limit = { DHGE_v660c_pol_table = yes }
+				DHGE_v660c_pol_close = yes
+				set_temp_variable = { money_to_gain = 140 }
+				add_money_with_tooltip_effect = yes
+				add_stability = 0.02
+				log = "DHGE_POL_RAIL result=inspected date=[GetDateText]"
+			}
+		}
+		ai_will_do = { factor = 20 }
+	}
+}

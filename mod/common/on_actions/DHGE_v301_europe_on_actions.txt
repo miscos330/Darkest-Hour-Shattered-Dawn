@@ -15,7 +15,15 @@ on_actions = {
 	on_war_relation_added = {
 		effect = {
 			if = {
-				limit = { DHGE_act1_live = yes }
+				limit = {
+					DHGE_act1_live = yes
+					# With historical focuses off, only Soviet entry vs Poland or Germany applies.
+					OR = {
+						is_historical_focus_on = yes
+						ROOT = { original_tag = SOV }
+						FROM = { original_tag = SOV }
+					}
+				}
 				# v4.4.1 P0 CTD Fix: Defer BUL (+ subjects e.g. MAC) white_peace vs SOV to queued event (hours = 2)
 				# so CWar::AddParticipant never mutates mid-attachment inside on_war_relation_added.
 				if = {
@@ -377,36 +385,30 @@ on_actions = {
 				limit = {
 					NOT = { has_global_flag = DHGE_v301_eu_month_lock }
 					check_variable = { num_owned_states > 0 }
+					# Fall through in priority order only while each earlier host is unavailable.
 					OR = {
 						original_tag = USA
 						AND = {
-							original_tag = SOV
 							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-						AND = {
-							original_tag = GER
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-						AND = {
-							original_tag = ENG
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-						AND = {
-							original_tag = JAP
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-						}
-						AND = {
-							USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							JAP = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+							OR = {
+								original_tag = SOV
+								AND = {
+									SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+									OR = {
+										original_tag = GER
+										AND = {
+											GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+											OR = {
+												original_tag = ENG
+												AND = {
+													ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+													OR = { original_tag = JAP JAP = { OR = { exists = no check_variable = { num_owned_states < 1 } } } }
+												}
+											}
+										}
+									}
+								}
+							}
 						}
 					}
 				}
@@ -1443,6 +1445,7 @@ on_actions = {
 						limit = {
 							LBA = { exists = yes has_capitulated = yes }
 							NOT = { 448 = { controller = { OR = { tag = ITA tag = GER tag = LBA } } } }
+							LBA = { any_controlled_state = { always = yes } }
 						}
 						every_state = {
 							limit = {

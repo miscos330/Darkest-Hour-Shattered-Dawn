@@ -21,32 +21,40 @@ country_event = {
 	picture = GFX_report_JAP_Soldiers_in_Manchuria
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { DHGE_v520_halaha_valid = yes }
 
 	# Press Kwantung Army Border Probe at Halaha Temple
 	option = {
 		name = DHGE_skirmish.1.a
+		trigger = { DHGE_v520_halaha_ready = yes }
 		ai_chance = { base = 85 }
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 1588
-				num_provinces = 2
-				on_win = DHGE_skirmish.2
-				on_lose = DHGE_skirmish.3
-				on_cancel = DHGE_skirmish.4
-				overlord_fights = no
+		if = {
+			limit = { DHGE_v520_halaha_ready = yes }
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 1588
+					num_provinces = 2
+					on_win = DHGE_skirmish.2
+					on_lose = DHGE_skirmish.3
+					on_cancel = DHGE_skirmish.4
+					overlord_fights = no
+				}
+				defender = {
+					state = 1266
+					num_provinces = 2
+					on_win = DHGE_skirmish.3
+					on_lose = DHGE_skirmish.2
+					on_cancel = DHGE_skirmish.4
+					overlord_fights = no
+				}
 			}
-			defender = {
-				state = 1266
-				num_provinces = 2
-				on_win = DHGE_skirmish.3
-				on_lose = DHGE_skirmish.2
-				on_cancel = DHGE_skirmish.4
-				overlord_fights = no
+			if = {
+				limit = { has_border_war_between = { attacker = 1588 defender = 1266 } }
+				hidden_effect = {
+					log = "DHGE_SKIRMISH_HALAHA started=1 MAN_1588_vs_MON_1266 date=[GetDateText]"
+				}
 			}
-		}
-		hidden_effect = {
-			log = "DHGE_SKIRMISH_HALAHA started=1 MAN_1588_vs_MON_1266 date=[GetDateText]"
 		}
 	}
 
@@ -54,8 +62,11 @@ country_event = {
 	option = {
 		name = DHGE_skirmish.1.b
 		ai_chance = { base = 15 }
-		add_political_power = 20
-		MON = { add_political_power = 15 }
+		if = {
+			limit = { DHGE_v520_halaha_valid = yes }
+			add_political_power = 20
+			MON = { add_political_power = 15 }
+		}
 	}
 }
 
@@ -227,20 +238,27 @@ country_event = {
 	picture = GFX_report_event_generic_sign_treaty1
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { DHGE_v520_pol_lit_valid = yes }
 
 	# Issue the 48-Hour Warsaw Ultimatum to Kaunas (Historical)
 	option = {
 		name = DHGE_skirmish.14.a
 		ai_chance = { base = 90 }
-		add_war_support = 0.03
-		LIT = { country_event = { id = DHGE_skirmish.15 days = 2 } }
+		if = {
+			limit = { DHGE_v520_pol_lit_valid = yes }
+			add_war_support = 0.03
+			LIT = { country_event = { id = DHGE_skirmish.15 days = 2 } }
+		}
 	}
 
 	# Settle the Border Shooting Through Quiet Arbitration
 	option = {
 		name = DHGE_skirmish.14.b
 		ai_chance = { base = 10 }
-		add_political_power = 20
+		if = {
+			limit = { DHGE_v520_pol_lit_valid = yes }
+			add_political_power = 20
+		}
 	}
 }
 
@@ -251,6 +269,7 @@ country_event = {
 	picture = GFX_report_event_generic_sign_treaty1
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { DHGE_v520_pol_lit_valid = yes }
 
 	# Accept Normalization of Relations with Warsaw (Historical)
 	option = {
@@ -262,20 +281,24 @@ country_event = {
 				is_historical_focus_on = no
 			}
 		}
-		add_stability = -0.04
-		POL = {
-			add_political_power = 35
-			add_stability = 0.02
-		}
 		if = {
-			limit = { NOT = { has_non_aggression_pact_with = POL } }
-			diplomatic_relation = { country = POL relation = non_aggression_pact active = yes }
+			limit = { DHGE_v520_pol_lit_valid = yes }
+			add_stability = -0.04
+			POL = {
+				add_political_power = 35
+				add_stability = 0.02
+			}
+			if = {
+				limit = { NOT = { has_non_aggression_pact_with = POL } }
+				diplomatic_relation = { country = POL relation = non_aggression_pact active = yes }
+			}
 		}
 	}
 
 	# Defy Warsaw — Mobilize the Neman Frontier! (Border War)
 	option = {
 		name = DHGE_skirmish.15.b
+		trigger = { DHGE_v520_pol_lit_ready = yes }
 		ai_chance = {
 			base = 10
 			modifier = {
@@ -283,26 +306,32 @@ country_event = {
 				is_historical_focus_on = yes
 			}
 		}
-		add_war_support = 0.08
-		POL = {
-			start_border_war = {
-				change_state_after_war = no
-				attacker = {
-					state = 805
-					num_provinces = 2
-					on_win = DHGE_skirmish.16
-					on_lose = DHGE_skirmish.17
-					on_cancel = DHGE_skirmish.18
-					overlord_fights = no
+		if = {
+			limit = { DHGE_v520_pol_lit_ready = yes }
+			POL = {
+				start_border_war = {
+					change_state_after_war = no
+					attacker = {
+						state = 805
+						num_provinces = 2
+						on_win = DHGE_skirmish.16
+						on_lose = DHGE_skirmish.17
+						on_cancel = DHGE_skirmish.18
+						overlord_fights = no
+					}
+					defender = {
+						state = 11
+						num_provinces = 2
+						on_win = DHGE_skirmish.17
+						on_lose = DHGE_skirmish.16
+						on_cancel = DHGE_skirmish.18
+						overlord_fights = no
+					}
 				}
-				defender = {
-					state = 11
-					num_provinces = 2
-					on_win = DHGE_skirmish.17
-					on_lose = DHGE_skirmish.16
-					on_cancel = DHGE_skirmish.18
-					overlord_fights = no
-				}
+			}
+			if = {
+				limit = { has_border_war_between = { attacker = 805 defender = 11 } }
+				add_war_support = 0.08
 			}
 		}
 	}
@@ -360,13 +389,17 @@ country_event = {
 	picture = GFX_report_event_generic_sign_treaty1
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { DHGE_v520_zaolzie_valid = yes }
 
 	# Demand Zaolzie / Tesinsko (72) Under Military Mobilization (Historical)
 	option = {
 		name = DHGE_skirmish.19.a
 		ai_chance = { base = 85 }
-		add_timed_idea = { idea = DHGE_zaolzie_mobilization_spirit days = 180 }
-		CZE = { country_event = { id = DHGE_skirmish.20 days = 2 } }
+		if = {
+			limit = { DHGE_v520_zaolzie_valid = yes }
+			add_timed_idea = { idea = DHGE_zaolzie_mobilization_spirit days = 180 }
+			CZE = { country_event = { id = DHGE_skirmish.20 days = 2 } }
+		}
 	}
 
 	# Refrain from Exploiting Prague's Crisis
@@ -379,8 +412,11 @@ country_event = {
 				is_historical_focus_on = yes
 			}
 		}
-		add_stability = 0.03
-		CZE = { add_opinion_modifier = { target = POL modifier = medium_increase } }
+		if = {
+			limit = { DHGE_v520_zaolzie_valid = yes }
+			add_stability = 0.03
+			CZE = { add_opinion_modifier = { target = POL modifier = medium_increase } }
+		}
 	}
 }
 
@@ -391,6 +427,7 @@ country_event = {
 	picture = GFX_report_event_generic_sign_treaty1
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { DHGE_v520_zaolzie_valid = yes }
 
 	# Cede Zaolzie (72) to Avoid a Two-Front War (Historical)
 	option = {
@@ -402,14 +439,18 @@ country_event = {
 				is_historical_focus_on = no
 			}
 		}
-		72 = { add_core_of = POL transfer_state_to = POL }
-		add_stability = -0.04
-		POL = { add_political_power = 35 add_war_support = 0.04 }
+		if = {
+			limit = { DHGE_v520_zaolzie_valid = yes }
+			72 = { add_core_of = POL transfer_state_to = POL }
+			add_stability = -0.04
+			POL = { add_political_power = 35 add_war_support = 0.04 }
+		}
 	}
 
 	# Defend the Olza Line! (Border War 766 <-> 72)
 	option = {
 		name = DHGE_skirmish.20.b
+		trigger = { DHGE_v520_zaolzie_ready = yes }
 		ai_chance = {
 			base = 15
 			modifier = {
@@ -417,26 +458,32 @@ country_event = {
 				is_historical_focus_on = yes
 			}
 		}
-		add_war_support = 0.08
-		POL = {
-			start_border_war = {
-				change_state_after_war = no
-				attacker = {
-					state = 766
-					num_provinces = 2
-					on_win = DHGE_skirmish.21
-					on_lose = DHGE_skirmish.22
-					on_cancel = DHGE_skirmish.22
-					overlord_fights = no
+		if = {
+			limit = { DHGE_v520_zaolzie_ready = yes }
+			POL = {
+				start_border_war = {
+					change_state_after_war = no
+					attacker = {
+						state = 766
+						num_provinces = 2
+						on_win = DHGE_skirmish.21
+						on_lose = DHGE_skirmish.22
+						on_cancel = DHGE_skirmish.22
+						overlord_fights = no
+					}
+					defender = {
+						state = 72
+						num_provinces = 2
+						on_win = DHGE_skirmish.22
+						on_lose = DHGE_skirmish.21
+						on_cancel = DHGE_skirmish.22
+						overlord_fights = no
+					}
 				}
-				defender = {
-					state = 72
-					num_provinces = 2
-					on_win = DHGE_skirmish.22
-					on_lose = DHGE_skirmish.21
-					on_cancel = DHGE_skirmish.22
-					overlord_fights = no
-				}
+			}
+			if = {
+				limit = { has_border_war_between = { attacker = 766 defender = 72 } }
+				add_war_support = 0.08
 			}
 		}
 	}
@@ -451,7 +498,10 @@ country_event = {
 	fire_only_once = yes
 	option = {
 		name = DHGE_skirmish.21.a
-		72 = { add_core_of = POL transfer_state_to = POL }
+		if = {
+			limit = { country_exists = POL 72 = { is_owned_by = CZE OR = { is_controlled_by = CZE is_controlled_by = POL } } }
+			72 = { add_core_of = POL transfer_state_to = POL }
+		}
 		POL = { army_experience = 15 add_political_power = 30 }
 	}
 }
@@ -480,39 +530,47 @@ country_event = {
 	picture = GFX_report_event_generic_read_write
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { DHGE_v520_zarumilla_valid = yes }
 
 	# Launch Combined-Arms Offensive Across the Zarumilla River (Historical!)
 	option = {
 		name = DHGE_skirmish.23.a
+		trigger = { DHGE_v520_zarumilla_ready = yes }
 		ai_chance = { base = 85 }
-		add_timed_idea = { idea = DHGE_zarumilla_offensive_spirit days = 120 }
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 1478
-				num_provinces = 2
-				on_win = DHGE_skirmish.24
-				on_lose = DHGE_skirmish.25
-				on_cancel = DHGE_skirmish.26
-				overlord_fights = no
+		if = {
+			limit = { DHGE_v520_zarumilla_ready = yes }
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 1478
+					num_provinces = 2
+					on_win = DHGE_skirmish.24
+					on_lose = DHGE_skirmish.25
+					on_cancel = DHGE_skirmish.26
+					overlord_fights = no
+				}
+				defender = {
+					state = 1477
+					num_provinces = 2
+					on_win = DHGE_skirmish.25
+					on_lose = DHGE_skirmish.24
+					on_cancel = DHGE_skirmish.26
+					overlord_fights = no
+				}
 			}
-			defender = {
-				state = 1477
-				num_provinces = 2
-				on_win = DHGE_skirmish.25
-				on_lose = DHGE_skirmish.24
-				on_cancel = DHGE_skirmish.26
-				overlord_fights = no
+			if = {
+				limit = { has_border_war_between = { attacker = 1478 defender = 1477 } }
+				add_timed_idea = { idea = DHGE_zarumilla_offensive_spirit days = 120 }
+				hidden_effect = {
+					set_border_war_data = {
+						attacker = 1478
+						defender = 1477
+						attacker_modifier = 0.25
+						defender_modifier = -0.15
+					}
+					log = "DHGE_SKIRMISH_ZARUMILLA_1941 started=1 PRU_1478_vs_ECU_1477 date=[GetDateText]"
+				}
 			}
-		}
-		hidden_effect = {
-			set_border_war_data = {
-				attacker = 1478
-				defender = 1477
-				attacker_modifier = 0.25
-				defender_modifier = -0.15
-			}
-			log = "DHGE_SKIRMISH_ZARUMILLA_1941 started=1 PRU_1478_vs_ECU_1477 date=[GetDateText]"
 		}
 	}
 
@@ -520,8 +578,11 @@ country_event = {
 	option = {
 		name = DHGE_skirmish.23.b
 		ai_chance = { base = 15 }
-		add_political_power = 25
-		ECU = { add_political_power = 20 }
+		if = {
+			limit = { DHGE_v520_zarumilla_valid = yes }
+			add_political_power = 25
+			ECU = { add_political_power = 20 }
+		}
 	}
 }
 
@@ -535,7 +596,10 @@ country_event = {
 	option = {
 		name = DHGE_skirmish.24.a
 		if = {
-			limit = { 1737 = { is_owned_by = ECU } }
+			limit = {
+				PRU = { exists = yes NOT = { has_war_with = ECU } }
+				1737 = { is_owned_by = ECU OR = { is_controlled_by = ECU is_controlled_by = PRU } }
+			}
 			1737 = { add_claim_by = PRU transfer_state_to = PRU }
 		}
 		PRU = { army_experience = 20 add_war_support = 0.06 add_political_power = 35 }
@@ -612,32 +676,40 @@ country_event = {
 	picture = GFX_report_JAP_Soldiers_in_Manchuria
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { DHGE_v520_beitashan_valid = yes }
 
 	# Press Mongolian Cavalry Patrol Across Baitag Bogd (Historical)
 	option = {
 		name = DHGE_skirmish.29.a
+		trigger = { DHGE_v520_beitashan_ready = yes }
 		ai_chance = { base = 85 }
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 917
-				num_provinces = 2
-				on_win = DHGE_skirmish.30
-				on_lose = DHGE_skirmish.31
-				on_cancel = DHGE_skirmish.32
-				overlord_fights = no
+		if = {
+			limit = { DHGE_v520_beitashan_ready = yes }
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 917
+					num_provinces = 2
+					on_win = DHGE_skirmish.30
+					on_lose = DHGE_skirmish.31
+					on_cancel = DHGE_skirmish.32
+					overlord_fights = no
+				}
+				defender = {
+					state = 866
+					num_provinces = 2
+					on_win = DHGE_skirmish.31
+					on_lose = DHGE_skirmish.30
+					on_cancel = DHGE_skirmish.32
+					overlord_fights = no
+				}
 			}
-			defender = {
-				state = 866
-				num_provinces = 2
-				on_win = DHGE_skirmish.31
-				on_lose = DHGE_skirmish.30
-				on_cancel = DHGE_skirmish.32
-				overlord_fights = no
+			if = {
+				limit = { has_border_war_between = { attacker = 917 defender = 866 } }
+				hidden_effect = {
+					log = "DHGE_SKIRMISH_BEITASHAN_1947 started=1 MON_917_vs_866 date=[GetDateText]"
+				}
 			}
-		}
-		hidden_effect = {
-			log = "DHGE_SKIRMISH_BEITASHAN_1947 started=1 MON_917_vs_866 date=[GetDateText]"
 		}
 	}
 
@@ -645,7 +717,10 @@ country_event = {
 	option = {
 		name = DHGE_skirmish.29.b
 		ai_chance = { base = 15 }
-		add_political_power = 20
+		if = {
+			limit = { DHGE_v520_beitashan_valid = yes }
+			add_political_power = 20
+		}
 	}
 }
 
@@ -671,7 +746,14 @@ country_event = {
 	fire_only_once = yes
 	option = {
 		name = DHGE_skirmish.31.a
-		866 = { OWNER = { army_experience = 18 add_war_support = 0.05 add_political_power = 30 } }
+		866 = {
+			OWNER = {
+				if = {
+					limit = { OR = { tag = CHI tag = XIJ } }
+					army_experience = 18 add_war_support = 0.05 add_political_power = 30
+				}
+			}
+		}
 		MON = { add_war_support = -0.03 }
 	}
 }

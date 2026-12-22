@@ -1329,31 +1329,31 @@ on_actions = {
 		}
 	}
 
-	on_monthly = {
+	on_monthly_AUS = {
 		effect = {
 			# U4 self-healing guard: AUS as subject of GER -> DHGE_GOV_GER_OSTMARK ("东疆"), drop immediately if freed
 			if = {
-				limit = { original_tag = AUS }
-				if = {
-					limit = {
-						is_subject_of = GER
-						NOT = { has_cosmetic_tag = DHGE_GOV_GER_OSTMARK }
-					}
-					set_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+				limit = {
+					is_subject_of = GER
+					NOT = { has_cosmetic_tag = DHGE_GOV_GER_OSTMARK }
 				}
-				else_if = {
-					limit = {
-						NOT = { is_subject_of = GER }
-						has_cosmetic_tag = DHGE_GOV_GER_OSTMARK
-					}
-					drop_cosmetic_tag = yes
-				}
+				set_cosmetic_tag = DHGE_GOV_GER_OSTMARK
 			}
+			else_if = {
+				limit = {
+					NOT = { is_subject_of = GER }
+					has_cosmetic_tag = DHGE_GOV_GER_OSTMARK
+				}
+				drop_cosmetic_tag = yes
+			}
+		}
+	}
 
+	on_monthly_SPA = {
+		effect = {
 			# Spanish Civil War: AI Republican urban attrition defense until Nov 1938 (prevents 1937-11 premature end)
 			if = {
 				limit = {
-					original_tag = SPA
 					NOT = { has_cosmetic_tag = SPN }
 					is_ai = yes
 					has_idea = SPA_La_Guerra_Civil
@@ -1373,7 +1373,6 @@ on_actions = {
 			# P2-12: Monthly fallback guard for Spanish Civil War conclusion log (fires strictly once if on_civil_war_end/on_annex missed)
 			if = {
 				limit = {
-					original_tag = SPA
 					has_global_flag = Spanish_Civil_War
 					NOT = { has_global_flag = DHGE_scw_ended_logged }
 					NOT = {
@@ -1386,170 +1385,128 @@ on_actions = {
 				set_global_flag = DHGE_scw_ended_logged
 				log = "DHGE_SCW_ENDED date=[GetDateText] winner=[THIS.GetTag]"
 			}
+		}
+	}
 
-			# AI European minors (HOL/BEL/LUX/DEN/NOR/YUG/GRE): capitulate cleanly once capital falls
+	on_monthly_CHI = {
+		effect = {
+			clamp_variable = { var = DHGE_dyn_CHI_ic min = -0.25 max = 0.08 }
+			clamp_variable = { var = DHGE_dyn_CHI_build min = -0.25 max = 0.08 }
+			clamp_variable = { var = DHGE_dyn_CHI_org min = -0.20 max = 0.10 }
+			clamp_variable = { var = DHGE_dyn_CHI_war_def min = -0.10 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_CHI_war_rec min = -0.10 max = 0.10 }
+			clamp_variable = { var = DHGE_dyn_CHI_fabi_cg min = -0.02 max = 0.25 }
+			# Natural wartime Fabi inflation creep during Sino-Japanese War
+			if = {
+				limit = { has_war_with = JAP }
+				add_to_variable = { DHGE_chi_fabi_inflation = 2 }
+				clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
+			}
+			# v2.4.1: Clear sticky DHGE_CHI_INTERIOR_STALEMATE buffs once CHI pushes SP below 0.32 (hysteresis vs 0.50 onset)
+			# Stops permanent +2.5% conscription (~+11.9M MP on 477.7M cores) & +32% def/+14% org/+18% morale/+12% IC after liberation
+			if = {
+				limit = {
+					OR = {
+						NOT = { has_war_with = JAP }
+						surrender_progress < 0.32
+					}
+				}
+				if = {
+					limit = { has_idea = DHGE_CHI_trading_space_for_time }
+					remove_ideas = DHGE_CHI_trading_space_for_time
+				}
+				if = {
+					limit = { has_idea = DHGE_CHI_chongqing_wartime_bastion }
+					remove_ideas = DHGE_CHI_chongqing_wartime_bastion
+				}
+			}
+		}
+	}
+
+	on_monthly_JAP = {
+		effect = {
+			# v2.4.1: AI Japan China Expeditionary Army defensive perimeter spirit during Pacific War
 			if = {
 				limit = {
 					is_ai = yes
-					OR = {
-						original_tag = HOL
-						original_tag = BEL
-						original_tag = LUX
-						original_tag = DEN
-						original_tag = NOR
-						original_tag = YUG
-						original_tag = GRE
-					}
-					OR = { has_war_with = GER has_war_with = ITA }
+					is_historical_focus_on = yes
+					has_war_with = CHI
+					date < 1944.6.1
+					OR = { has_war_with = USA has_war_with = ENG }
+					NOT = { has_idea = DHGE_v241_JAP_cea_defensive_line_ai }
 				}
-				if = {
-					limit = {
-						capital_scope = { NOT = { is_controlled_by = ROOT } }
-						NOT = { has_idea = DHGE_euro_capital_fallen_shock }
-					}
-					add_ideas = DHGE_euro_capital_fallen_shock
-				}
+				add_ideas = DHGE_v241_JAP_cea_defensive_line_ai
 			}
 			else_if = {
-				limit = { has_idea = DHGE_euro_capital_fallen_shock }
-				remove_ideas = DHGE_euro_capital_fallen_shock
-			}
-
-			# Global dynamic modifier clamps for CHI / PRC / ENG / USA / JAP / ITA / SPA / MAN
-			if = {
-				limit = { original_tag = CHI }
-				clamp_variable = { var = DHGE_dyn_CHI_ic min = -0.25 max = 0.08 }
-				clamp_variable = { var = DHGE_dyn_CHI_build min = -0.25 max = 0.08 }
-				clamp_variable = { var = DHGE_dyn_CHI_org min = -0.20 max = 0.10 }
-				clamp_variable = { var = DHGE_dyn_CHI_war_def min = -0.10 max = 0.12 }
-				clamp_variable = { var = DHGE_dyn_CHI_war_rec min = -0.10 max = 0.10 }
-				clamp_variable = { var = DHGE_dyn_CHI_fabi_cg min = -0.02 max = 0.25 }
-				# Natural wartime Fabi inflation creep during Sino-Japanese War
-				if = {
-					limit = { has_war_with = JAP }
-					add_to_variable = { DHGE_chi_fabi_inflation = 2 }
-					clamp_variable = { var = DHGE_chi_fabi_inflation min = 0 max = 100 }
-				}
-				# v2.4.1: Clear sticky DHGE_CHI_INTERIOR_STALEMATE buffs once CHI pushes SP below 0.32 (hysteresis vs 0.50 onset)
-				# Stops permanent +2.5% conscription (~+11.9M MP on 477.7M cores) & +32% def/+14% org/+18% morale/+12% IC after liberation
-				if = {
-					limit = {
-						OR = {
-							NOT = { has_war_with = JAP }
-							surrender_progress < 0.32
-						}
-					}
-					if = {
-						limit = { has_idea = DHGE_CHI_trading_space_for_time }
-						remove_ideas = DHGE_CHI_trading_space_for_time
-					}
-					if = {
-						limit = { has_idea = DHGE_CHI_chongqing_wartime_bastion }
-						remove_ideas = DHGE_CHI_chongqing_wartime_bastion
-					}
-				}
-			}
-			# v2.4.1: Also clear allied warlord mountain chokepoint buff once CHI SP recovers below 0.30 or war ends
-			if = {
 				limit = {
-					has_idea = DHGE_CHI_mountain_chokepoint_guard
+					has_idea = DHGE_v241_JAP_cea_defensive_line_ai
 					OR = {
-						NOT = { has_war_with = JAP }
-						CHI = { surrender_progress < 0.30 }
+						is_ai = no
+						is_historical_focus_on = no
+						NOT = { has_war_with = CHI }
+						date > 1944.6.1
+						AND = { NOT = { has_war_with = USA } NOT = { has_war_with = ENG } }
 					}
 				}
-				remove_ideas = DHGE_CHI_mountain_chokepoint_guard
+				remove_ideas = DHGE_v241_JAP_cea_defensive_line_ai
 			}
-			# v2.4.1: AI Japan China Expeditionary Army defensive perimeter spirit during Pacific War
-			if = {
-				limit = { original_tag = JAP }
-				if = {
-					limit = {
-						is_ai = yes
-						is_historical_focus_on = yes
-						has_war_with = CHI
-						date < 1944.6.1
-						OR = { has_war_with = USA has_war_with = ENG }
-						NOT = { has_idea = DHGE_v241_JAP_cea_defensive_line_ai }
-					}
-					add_ideas = DHGE_v241_JAP_cea_defensive_line_ai
-				}
-				else_if = {
-					limit = {
-						has_idea = DHGE_v241_JAP_cea_defensive_line_ai
-						OR = {
-							is_ai = no
-							is_historical_focus_on = no
-							NOT = { has_war_with = CHI }
-							date > 1944.6.1
-							AND = { NOT = { has_war_with = USA } NOT = { has_war_with = ENG } }
-						}
-					}
-					remove_ideas = DHGE_v241_JAP_cea_defensive_line_ai
-				}
-			}
+		}
+	}
+
+	on_monthly_EGY = {
+		effect = {
 			# v2.4.1: AI Egypt (as ENG subject) Nile Delta / Suez defense guard (prevents 74-day 1940 Cairo flip)
 			if = {
-				limit = { original_tag = EGY }
-				if = {
-					limit = {
-						is_ai = yes
-						is_historical_focus_on = yes
-						is_subject_of = ENG
-						has_war_with = ITA
-						date < 1942.6.1
-						controls_state = 446
-						NOT = { has_idea = DHGE_v241_EGY_nile_defense_ai }
-					}
-					add_ideas = DHGE_v241_EGY_nile_defense_ai
-				}
-				else_if = {
-					limit = {
-						has_idea = DHGE_v241_EGY_nile_defense_ai
-						OR = {
-							is_ai = no
-							is_historical_focus_on = no
-							NOT = { is_subject_of = ENG }
-							NOT = { has_war_with = ITA }
-							date > 1942.6.1
-							NOT = { controls_state = 446 }
-						}
-					}
-					remove_ideas = DHGE_v241_EGY_nile_defense_ai
-				}
-			}
-			# v2.4.1: China collaborator regimes (WJW / NCG / MEN) garrison bootstrap & replenishment
-			# Fixes wjw_divs = 0 across 1940-1942 (WJW/NCG had no OOB, no starting template, no rifles, and Tier-1 cap 2..6)
-			if = {
 				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					is_subject_of = ENG
+					has_war_with = ITA
+					date < 1942.6.1
+					controls_state = 446
+					NOT = { has_idea = DHGE_v241_EGY_nile_defense_ai }
+				}
+				add_ideas = DHGE_v241_EGY_nile_defense_ai
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_v241_EGY_nile_defense_ai
 					OR = {
-						original_tag = WJW
-						original_tag = NCG
-						original_tag = MEN
+						is_ai = no
+						is_historical_focus_on = no
+						NOT = { is_subject_of = ENG }
+						NOT = { has_war_with = ITA }
+						date > 1942.6.1
+						NOT = { controls_state = 446 }
 					}
 				}
-				if = {
-					limit = {
-						is_ai = yes
-						is_subject_of = JAP
-						NOT = { has_idea = DHGE_v241_collab_homeland_garrison_ai }
-					}
-					add_ideas = DHGE_v241_collab_homeland_garrison_ai
+				remove_ideas = DHGE_v241_EGY_nile_defense_ai
+			}
+		}
+	}
+
+	on_monthly_WJW = {
+		effect = {
+			if = {
+				limit = {
+					is_ai = yes
+					is_subject_of = JAP
+					NOT = { has_idea = DHGE_v241_collab_homeland_garrison_ai }
 				}
-				else_if = {
-					limit = {
-						has_idea = DHGE_v241_collab_homeland_garrison_ai
-						OR = {
-							is_ai = no
-							NOT = { is_subject_of = JAP }
-						}
+				add_ideas = DHGE_v241_collab_homeland_garrison_ai
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_v241_collab_homeland_garrison_ai
+					OR = {
+						is_ai = no
+						NOT = { is_subject_of = JAP }
 					}
-					remove_ideas = DHGE_v241_collab_homeland_garrison_ai
 				}
+				remove_ideas = DHGE_v241_collab_homeland_garrison_ai
 			}
 			if = {
 				limit = {
-					original_tag = WJW
 					is_ai = yes
 					is_subject_of = JAP
 					has_capitulated = no
@@ -1672,9 +1629,31 @@ on_actions = {
 					}
 				}
 			}
+		}
+	}
+
+	on_monthly_NCG = {
+		effect = {
 			if = {
 				limit = {
-					original_tag = NCG
+					is_ai = yes
+					is_subject_of = JAP
+					NOT = { has_idea = DHGE_v241_collab_homeland_garrison_ai }
+				}
+				add_ideas = DHGE_v241_collab_homeland_garrison_ai
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_v241_collab_homeland_garrison_ai
+					OR = {
+						is_ai = no
+						NOT = { is_subject_of = JAP }
+					}
+				}
+				remove_ideas = DHGE_v241_collab_homeland_garrison_ai
+			}
+			if = {
+				limit = {
 					is_ai = yes
 					is_subject_of = JAP
 					has_capitulated = no
@@ -1781,9 +1760,31 @@ on_actions = {
 					}
 				}
 			}
+		}
+	}
+
+	on_monthly_MEN = {
+		effect = {
 			if = {
 				limit = {
-					original_tag = MEN
+					is_ai = yes
+					is_subject_of = JAP
+					NOT = { has_idea = DHGE_v241_collab_homeland_garrison_ai }
+				}
+				add_ideas = DHGE_v241_collab_homeland_garrison_ai
+			}
+			else_if = {
+				limit = {
+					has_idea = DHGE_v241_collab_homeland_garrison_ai
+					OR = {
+						is_ai = no
+						NOT = { is_subject_of = JAP }
+					}
+				}
+				remove_ideas = DHGE_v241_collab_homeland_garrison_ai
+			}
+			if = {
+				limit = {
 					is_ai = yes
 					is_subject_of = JAP
 					has_capitulated = no
@@ -1860,22 +1861,72 @@ on_actions = {
 					}
 				}
 			}
+		}
+	}
+
+	on_monthly_PRC = {
+		effect = {
+			clamp_variable = { var = DHGE_dyn_PRC_eco_ic min = -0.20 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_PRC_def min = -0.10 max = 0.12 }
+			clamp_variable = { var = DHGE_dyn_PRC_rec min = -0.10 max = 0.10 }
+		}
+	}
+
+	on_monthly_ENG = {
+		effect = {
+			clamp_variable = { var = DHGE_dyn_ENG_ic min = -0.15 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_ENG_dock min = -0.15 max = 0.20 }
+		}
+	}
+
+	on_monthly_USA = {
+		effect = {
+			clamp_variable = { var = DHGE_dyn_USA_ic min = -0.15 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_USA_arms min = -0.15 max = 0.14 }
+			clamp_variable = { var = DHGE_dyn_USA_build min = -0.15 max = 0.14 }
+		}
+	}
+
+	on_monthly = {
+		effect = {
+			# AI European minors (HOL/BEL/LUX/DEN/NOR/YUG/GRE): capitulate cleanly once capital falls
 			if = {
-				limit = { original_tag = PRC }
-				clamp_variable = { var = DHGE_dyn_PRC_eco_ic min = -0.20 max = 0.12 }
-				clamp_variable = { var = DHGE_dyn_PRC_def min = -0.10 max = 0.12 }
-				clamp_variable = { var = DHGE_dyn_PRC_rec min = -0.10 max = 0.10 }
+				limit = {
+					is_ai = yes
+					OR = {
+						original_tag = HOL
+						original_tag = BEL
+						original_tag = LUX
+						original_tag = DEN
+						original_tag = NOR
+						original_tag = YUG
+						original_tag = GRE
+					}
+					OR = { has_war_with = GER has_war_with = ITA }
+				}
+				if = {
+					limit = {
+						capital_scope = { NOT = { is_controlled_by = ROOT } }
+						NOT = { has_idea = DHGE_euro_capital_fallen_shock }
+					}
+					add_ideas = DHGE_euro_capital_fallen_shock
+				}
 			}
-			if = {
-				limit = { original_tag = ENG }
-				clamp_variable = { var = DHGE_dyn_ENG_ic min = -0.15 max = 0.14 }
-				clamp_variable = { var = DHGE_dyn_ENG_dock min = -0.15 max = 0.20 }
+			else_if = {
+				limit = { has_idea = DHGE_euro_capital_fallen_shock }
+				remove_ideas = DHGE_euro_capital_fallen_shock
 			}
+
+			# v2.4.1: Also clear allied warlord mountain chokepoint buff once CHI SP recovers below 0.30 or war ends
 			if = {
-				limit = { original_tag = USA }
-				clamp_variable = { var = DHGE_dyn_USA_ic min = -0.15 max = 0.14 }
-				clamp_variable = { var = DHGE_dyn_USA_arms min = -0.15 max = 0.14 }
-				clamp_variable = { var = DHGE_dyn_USA_build min = -0.15 max = 0.14 }
+				limit = {
+					has_idea = DHGE_CHI_mountain_chokepoint_guard
+					OR = {
+						NOT = { has_war_with = JAP }
+						CHI = { surrender_progress < 0.30 }
+					}
+				}
+				remove_ideas = DHGE_CHI_mountain_chokepoint_guard
 			}
 		}
 	}

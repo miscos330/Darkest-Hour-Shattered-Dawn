@@ -29,18 +29,23 @@ read, block, event_block, options = r1.read, r1.block, r1.event_block, r1.option
 P2_IDS = [r["rid"] for r in rt.ROUTES_P2]
 DEC = "common/decisions"
 
+# 6.6 C: guard timed preparations, stale crises and decision cleanup across all routes.
 # sha256 of the R1 outputs before this lane touched the generator: rendering only the R1 table must reproduce them.
 R1_SHA = {
-    rt.OUT_EFFECTS: "044620e3f3e5e328d68e610dec1219be2ddc758a6a43deb0eb04a15860dc89c5",
-    rt.OUT_TRIGGERS: "feb91d0749ca8743776a4b56c4e3cb24d8c3074315776b3ee7d8574045bc67c2",
-    rt.OUT_EVENTS: "9904ff7ef60e0ce76fcc2628077927b63e1ff42f63a134a4c38fee517268f84d",
+    # Fix pack added v690 UI theme dirty refresh to begin_effect / end_attempt_effect; was 067c7e2e...
+    rt.OUT_EFFECTS: "944f5052c68d097dc679aa70e624314a236edfbba83553f7e1e6c973bca616ff",
+    # Fix pack replaced dead kirov/tukhachevsky flags with bukharin/redarmy; was 9e99792c...
+    rt.OUT_TRIGGERS: "fb3cac44625d3b0b8314a95367debd83ba6ada22504bab1ca76604527c5a6437",
+    rt.OUT_EVENTS: "13eb15da51cd6b5a9063f0513661d80b81b7bc4b6bcdcb87d249265b5ac11f5f",
     # Lane V2 added the AI reach guard to GER_red and SOV_white (two modifier lines); was 34d9b478...
     # v6.8.0 added the once-per-game roll gate to the five German entries (one modifier line each); was 36cf73bc...
-    rt.OUT_DECISIONS: "6c0e3864a48697a5232180c890dbd3d5f701751d9a3cdfa0f2095427e14dc4f4",
-    rt.OUT_CATEGORIES: "62d30a4af3e0801dec939b5ab4f7c7ed715950d9a10990a6d13118fd33174d95",
+    # Fix pack replaced dead kirov/tukhachevsky flags with bukharin/redarmy; was 9c0ddd3e...
+    rt.OUT_DECISIONS: "c6f07a7050fab2e51fd2cc43999351f6a367275e7074f7d5261bbf3d34baffb2",
+    # Fix pack replaced dead kirov/tukhachevsky flags with bukharin/redarmy; was 62d30a4a...
+    rt.OUT_CATEGORIES: "c825bd33b38cfd3de6d0bc86ddc8586185f577aa0a403d3c41d8263be721e2a5",
     rt.OUT_RULES: "80c304a8356ba0ef9e2cec52c96259273dc4975200d7a0a989f31d0f341c6373",
-    rt.OUT_LOC_CN: "9d8979be99857a6228adf558f273f470f9f8829a7318b9e926d1d1ab0bcc0776",
-    rt.OUT_LOC_EN: "00face45f15a18f239c2d07ed5582c587b0c7de6ed8fd29f04296cdc8f631d52",
+    rt.OUT_LOC_CN: "276b35093894151f27fcf60b0656c7a10d07a606cd88d74a7a38a520365c0159",
+    rt.OUT_LOC_EN: "88df0fa806fa6cfa0e4efd956f3d2e114d6bc8701f45dc74b96bbc7486ef8a22",
 }
 
 # The six one-click route decisions this lane converted (route-swap scanner, Phase 1 baseline).

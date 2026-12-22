@@ -1279,6 +1279,11 @@ def emit_bespoke_decision(
         f"\t\t\t\tset_country_flag = {{ flag = {cd_flag} value = 1 days = 30 }}",
         f"\t\t\t\t{cap} = {{ add_core_of = {tag} }}",
         f"\t\t\t\t{tag} = {{ transfer_state = {cap} set_capital = {{ state = {cap} }} set_country_flag = DHGE_managed_puppet }}",
+        f"\t\t\t\tset_autonomy = {{ target = {tag} autonomy_state = {autonomy} end_wars = no }}",
+        "\t\t\t\tevery_enemy_country = {",
+        f"\t\t\t\t\tlimit = {{ NOT = {{ has_war_with = {tag} }} }}",
+        f"\t\t\t\t\t{tag} = {{ add_to_war = {{ targeted_alliance = ROOT enemy = PREV hostility_reason = asked_to_join }} }}",
+        "\t\t\t\t}",
         "\t\t\t\tevery_state = {",
         "\t\t\t\t\tlimit = {",
         f"\t\t\t\t\t\tNOT = {{ state = {cap} }}",
@@ -1289,9 +1294,8 @@ def emit_bespoke_decision(
         "\t\t\t\t\t}",
         f"\t\t\t\t\tadd_claim_by = {tag}",
         f"\t\t\t\t\tif = {{ limit = {{ is_owned_by = ROOT }} transfer_state_to = {tag} }}",
-        f"\t\t\t\t\telse = {{ add_contested_owner = {tag} set_state_controller_to = {tag} }}",
+        f"\t\t\t\t\telse_if = {{ limit = {{ OWNER = {{ has_war_with = {tag} }} }} add_contested_owner = {tag} set_state_controller_to = {tag} }}",
         "\t\t\t\t}",
-        f"\t\t\t\tset_autonomy = {{ target = {tag} autonomy_state = {autonomy} end_wars = no }}",
         f"\t\t\t\t{tag} = {{",
     ]
     if overlord == "GER":
@@ -1410,6 +1414,11 @@ def emit_universal_release(
         f"set_country_flag = {{ flag = {cd_flag} value = 1 days = 30 }}",
         f"{cap} = {{ add_core_of = {tag} }}",
         f"{tag} = {{ transfer_state = {cap} set_capital = {{ state = {cap} }} set_country_flag = DHGE_managed_puppet }}",
+        f"set_autonomy = {{ target = {tag} autonomy_state = DHGE_AUTONOMY_Client_State end_wars = no }}",
+        "every_enemy_country = {",
+        f"\tlimit = {{ NOT = {{ has_war_with = {tag} }} }}",
+        f"\t{tag} = {{ add_to_war = {{ targeted_alliance = ROOT enemy = PREV hostility_reason = asked_to_join }} }}",
+        "}",
         "every_state = {",
         "\tlimit = {",
         f"\t\tNOT = {{ state = {cap} }}",
@@ -1420,9 +1429,8 @@ def emit_universal_release(
         "\t}",
         f"\tadd_claim_by = {tag}",
         f"\tif = {{ limit = {{ is_owned_by = ROOT }} transfer_state_to = {tag} }}",
-        f"\telse = {{ add_contested_owner = {tag} set_state_controller_to = {tag} }}",
+        f"\telse_if = {{ limit = {{ OWNER = {{ has_war_with = {tag} }} }} add_contested_owner = {tag} set_state_controller_to = {tag} }}",
         "}",
-        f"set_autonomy = {{ target = {tag} autonomy_state = DHGE_AUTONOMY_Client_State end_wars = no }}",
         f"{tag} = {{",
         "\tif = { limit = { is_subject_of = GER } DHGE_v410_apply_ger_route_autonomy_effect = yes }",
         "\telse_if = { limit = { is_subject_of = SOV } DHGE_v410_apply_sov_route_autonomy_effect = yes }",
@@ -1826,7 +1834,7 @@ def main() -> int:
         "\t\t\t\t\t}\n"
         "\t\t\t\t\tadd_to_temp_variable = { DHGE_gho_cnt = 1 }\n"
         "\t\t\t\t\tif = { limit = { is_owned_by = ROOT } transfer_state_to = PREV }\n"
-        "\t\t\t\t\telse = { add_contested_owner = PREV set_state_controller_to = PREV }\n"
+        "\t\t\t\t\telse_if = { limit = { OWNER = { has_war_with = PREV } } add_contested_owner = PREV set_state_controller_to = PREV }\n"
         "\t\t\t\t}\n"
         "\t\t\t}\n"
         "\t\t\tclr_country_flag = DHGE_v420_global_ho_ready\n"

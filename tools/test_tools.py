@@ -2169,8 +2169,8 @@ class TestV240IntegrationGates(unittest.TestCase):
 
         manifest = json.loads((repo / "baseline" / "auto_research_manifest.json").read_text(encoding="utf-8"))
         st = manifest["stats"]
-        self.assertEqual(st["total_catalog"], 792)
-        self.assertEqual(st["eligible"], 766)
+        self.assertEqual(st["total_catalog"], 804)
+        self.assertEqual(st["eligible"], 778)
         self.assertEqual(st["skipped_xor"], 0)
         self.assertEqual(st["self_loops_cleaned"], 0)
         self.assertEqual(st["domain_count"], 12)
@@ -2551,8 +2551,8 @@ class TestV250IntegrationGates(unittest.TestCase):
         repo = Path(__file__).resolve().parent.parent
         manifest = json.loads((repo / "baseline/auto_research_manifest.json").read_text(encoding="utf-8"))
         s = manifest["stats"]
-        self.assertEqual(s["eligible"], 766)
-        self.assertEqual(s["loc_cn_has_cjk"], 766)
+        self.assertEqual(s["eligible"], 778)
+        self.assertEqual(s["loc_cn_has_cjk"], 778)
         self.assertEqual(s["loc_cn_same_as_en"], 0)
 
         for rel in (
@@ -6254,7 +6254,9 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("x = 20", sch_blk)
         self.assertIn("non_damaged_building_level", ger_f)
         wr = (mod / "common/scripted_effects/_War_Room_Operations_scripted_effects.txt").read_text(encoding="utf-8-sig")
-        self.assertIn("type = Floating_Harbor_equipment_1", wr)
+        # The floating harbour equipment never existed in the package; the decision pays in convoys instead.
+        self.assertNotIn("Floating_Harbor_equipment_1", wr)
+        self.assertRegex(wr, r"ENG_Building_Floating_Harbours_Flag\s+add_equipment_to_stockpile = \{\s+type = convoy\s+amount = 50\s+\}")
         self.assertNotIn("type = floating_harbor_equipment\n", wr)
         fra_f = (mod / "common/national_focus/DHGE_fra_focus.txt").read_text(encoding="utf-8")
         self.assertIn("has_character = FRA_Paul_Baudoin", fra_f)
@@ -8334,11 +8336,14 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             "DHGE_batch_f_mios.gfx",
         ):
             self.assertTrue((mod / "interface" / gf).is_file(), gf)
+        import re
         tsv = repo / "work/art_v4_batch_f/wiring_batch_f.tsv"
         if tsv.is_file():
             with tsv.open("r", encoding="utf-8") as fh:
                 for row in _csv.DictReader(fh, delimiter="\t"):
-                    self.assertIn(f"icon = {row['new_icon']}", (repo / row["mod_file"]).read_text(encoding="utf-8"))
+                    # The German trees use domain-tinted copies of the same art: GFX_DHGE_GT_<domain>_<art>.
+                    art = re.escape(row["new_icon"].removeprefix("GFX_DHGE_bf_"))
+                    self.assertRegex((repo / row["mod_file"]).read_text(encoding="utf-8"), rf"icon = (?:{re.escape(row['new_icon'])}|GFX_DHGE_GT_[PEALND]_{art})\b")
 
 
     def test_v490_coldwar2_tech_and_art_f2_f3(self) -> None:
@@ -9321,10 +9326,13 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertGreaterEqual(yalta.count("annex_country = { target = TAN transfer_troops = no }"), 2)
         self.assertGreaterEqual(yalta.count("DHGE_v330_ssr_active_cnt = 16"), 2)
 
-        # P2-6: Suiyuan border war guarantees attacker divisions physically in state 612
+        # P2-6: Suiyuan border war guarantees attacker divisions in 612 on the border with 827, and starts only then
         for evf in ("events/Sino_Japanese_Conflict_events.txt", "events/MEN_events.txt"):
             et = (mod / evf).read_text(encoding="utf-8-sig")
-            self.assertIn("divisions_in_state = { state = 612 size < 2 }", et, evf)
+            self.assertIn("divisions_in_border_state = { state = 612 border_state = 827 size < 1 }", et, evf)
+            guard = et.split("divisions_in_border_state = { state = 612 border_state = 827 size > 0 }", 1)
+            self.assertEqual(len(guard), 2, evf)
+            self.assertIn("start_border_war = {", guard[1][:600], evf)
             self.assertIn('division_template = \\"Valyensi kheltes\\"', et, evf)
 
         # P2-7: countrytechnologyview.gui includes vanilla technology_sharing_offset
@@ -10021,8 +10029,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
 
         # 5. Dual-track performance upgrades (main mod + Companion #4 CPU-Saver)
         pdef = (mod / "common/defines/DHGE_perf_defines.lua").read_text(encoding="utf-8")
-        self.assertIn("RAIDS_CREATE_FREQUENCY_DAYS = 60", pdef)
-        self.assertIn("AI_NAVAL_GOALS_UPDATE_FREQUENCY_DAYS = 14", pdef)
+        self.assertIn("RAIDS_CREATE_FREQUENCY_DAYS = 90", pdef)
+        self.assertIn("AI_NAVAL_GOALS_UPDATE_FREQUENCY_DAYS = 28", pdef)
         self.assertIn("DIPLOMACY_HOURS_BETWEEN_REQUESTS = 48", pdef)
         caps = (mod / "common/ai_strategy/DHGE_v280_perf_div_caps.txt").read_text(encoding="utf-8")
         self.assertIn("DHGE_v620_perf_cap_early_cw_minors_subjects = {", caps)
@@ -10961,8 +10969,8 @@ class TestV660Postwar1946NamesAndFocusLayout(unittest.TestCase):
 
     def test_non_aligned_polytechnic_icon_is_not_the_taegeuk(self) -> None:
         nam = (self.MOD / "common/national_focus/DHGE_shared_decol_nam.txt").read_bytes().decode("utf-8").replace("\r\n", "\n")
-        self.assertIn("\tid = DHGE_DNAM_polytechnic_institutes\n\ticon = GFX_focus_generic_education\n", nam)
-        self.assertNotIn("GFX_GENERIC_Technocratic_Principles", nam)
+        self.assertIn("\tid = DHGE_DNAM_polytechnic_institutes\n\ticon = GFX_DHGE_WT_E_GENERIC_GENERIC_Design_Contemporary_Equipment_Standards\n", nam)
+        self.assertNotIn("Technocratic_Principles", nam)
         for root in (self.MOD, self.PKG):
             for fp in (root / "interface").glob("*.gfx"):
                 with self.subTest(file=fp.name):
@@ -11327,7 +11335,9 @@ class TestV660Phase1Triggers(unittest.TestCase):
         import re as _re
         prep = self._read(self.DEC / "DHGE_path_triggers_decisions.txt")
         flags = set(_re.findall(r"set_country_flag = (DHGE_unlock_\w+)", prep))
-        self.assertEqual(len(flags), 58)
+        # Six superseded entries now use the live cabinet/event flags (see test_v641_unlock).
+        self.assertEqual(len(flags), 52)
+        self.assertFalse(any(x.startswith(("DHGE_unlock_ENG_", "DHGE_unlock_FRA_")) for x in flags))
         reads = set()
         for sub in ("common", "events"):
             for p in (self.MOD / sub).rglob("*.txt"):
@@ -11859,7 +11869,8 @@ class TestV660Phase1Layout(unittest.TestCase):
         for name in ("DHGE_bol_focus.txt", "DHGE_par_focus.txt"):
             icons = _re.findall(r"^\t\ticon = (\S+)", (self.NF / name).read_text(encoding="utf-8"), _re.M)
             self.assertEqual(len(icons), 44, name)
-            foreign = [i for i in icons if not _re.match(r"GFX_(goal_generic|focus_generic|GENERIC)_", i)]
+            # Neutral medallions picked focus by focus; pictures with another country's flag, leader or army emblem stay out.
+            foreign = [i for i in icons if not _re.match(r"GFX_(GENERIC|DHGE_WT_[PEALND])_", i) or _re.search(r"Swastika|Hitler|Stalin|Lenin|Flag|Emblem", i)]
             self.assertEqual(foreign, [], name)
         gen = _il.import_module("build_v540_content")
         outs = ["common/national_focus/DHGE_bol_focus.txt", "common/national_focus/DHGE_par_focus.txt",

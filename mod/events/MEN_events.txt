@@ -47,45 +47,88 @@ country_event = {
 	title = MEN_Politics.2.t
 	desc = MEN_Politics.2.d
 	picture = GFX_report_CHI_Suiyuan_Campaign
-	fire_only_once = yes
 	is_triggered_only = yes
 	option = {
 		name = MEN_Politics.2.A
 		hidden_effect = {
+			612 = { set_demilitarized_zone = no }
 			if = {
 				limit = { NOT = { has_template = "Valyensi kheltes" } }
 				load_oob = MEN_1936
 			}
 			if = {
-				limit = { divisions_in_state = { state = 612 size < 2 } }
+				limit = {
+					612 = { is_controlled_by = MEN }
+					divisions_in_border_state = { state = 612 border_state = 827 size < 1 }
+				}
 				612 = {
 					create_unit = {
 						division = "name = \"Mengjiang Qibing Xianfeng\" division_template = \"Valyensi kheltes\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
 						owner = MEN
-						count = 2
+						prioritize_location = 7545
+						allow_spawning_on_enemy_provs = no
+						count = 1
+					}
+					create_unit = {
+						division = "name = \"Mengjiang Bianjing Xianfeng\" division_template = \"Valyensi kheltes\" start_experience_factor = 0.30 start_equipment_factor = 0.85"
+						owner = MEN
+						prioritize_location = 828
+						allow_spawning_on_enemy_provs = no
+						count = 1
 					}
 				}
 			}
 		}
-		start_border_war = {
-			change_state_after_war = yes
-			attacker = {
-				state = 612
-				num_provinces = 2
-				on_win = MEN_Politics.8 #Win
-				on_lose = MEN_Politics.9 #Lose
-				on_cancel = MEN_Politics.10 #Cancel
-				overlord_fights = no # Mengjiang, not Japan
+		if = {
+			limit = {
+				612 = { is_controlled_by = MEN is_demilitarized_zone = no }
+				827 = { is_controlled_by = SHX }
+				MEN = {
+					NOT = { has_war_with = SHX }
+					divisions_in_border_state = { state = 612 border_state = 827 size > 0 }
+				}
+				NOT = { has_border_war_between = { attacker = 612 defender = 827 } }
 			}
-			defender = {
-				state = 827
-				num_provinces = 2
-				on_win = MEN_Politics.11
-				on_lose = MEN_Politics.12
-				on_cancel = MEN_Politics.13
-				overlord_fights = no # Shanxi clique, not China
+			start_border_war = {
+				change_state_after_war = yes
+				attacker = {
+					state = 612
+					num_provinces = 2
+					on_win = MEN_Politics.8 #Win
+					on_lose = MEN_Politics.9 #Lose
+					on_cancel = MEN_Politics.10 #Cancel
+					overlord_fights = no # Mengjiang, not Japan
+				}
+				defender = {
+					state = 827
+					num_provinces = 2
+					on_win = MEN_Politics.11
+					on_lose = MEN_Politics.12
+					on_cancel = MEN_Politics.13
+					overlord_fights = no # Shanxi clique, not China
+				}
 			}
 		}
+		else = {
+			hidden_effect = {
+				clr_global_flag = Suiyan_Campaign
+				country_event = { id = MEN_Politics.15 }
+			}
+		}
+	}
+}
+#########################################################################
+# Suiyan War could not start
+#########################################################################
+country_event = {
+	id = MEN_Politics.15
+	title = MEN_Politics.15.t
+	desc = MEN_Politics.15.d
+	picture = GFX_report_CHI_Suiyuan_Campaign
+	is_triggered_only = yes
+	option = {
+		name = MEN_Politics.15.A
+		add_political_power = 50 # cost of MEN_Suiyan_campaign
 	}
 }
 #########################################################################
@@ -125,9 +168,9 @@ country_event = {
 	picture = GFX_report_MEN_Yondonwangchug_Passes_Away
 	fire_only_once = yes
 	trigger = {
+		tag = MEN
 		DHGE_act1_live = yes
 		country_exists = MEN
-		tag = MEN
 		has_global_flag = Pailingmiao_Defects
 		date > 1938.3.18
 		date < 1939.3.18

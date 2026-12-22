@@ -1,4 +1,4 @@
-### 维基导航 / Navigation (v6.0.0)
+### 维基导航 / Navigation (v6.4.0)
 
 - **[首页 / Home](Home)**
 - **[安装与兼容性 / Installation & Compatibility](Installation-and-Compatibility)**

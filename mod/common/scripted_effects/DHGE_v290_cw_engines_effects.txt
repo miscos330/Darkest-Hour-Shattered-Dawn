@@ -789,6 +789,20 @@ DHGE_v290_recall_all_own_volunteers_effect = {
 #      2 = Balanced   (75% success, 35 PP, 30 money, 120d CD)
 #      3 = Aggressive (55% success, 20 PP, 18 money, 90d CD, setback risk)
 # =============================================================================
+# Country reward from focus or special project. The caller supplies DHGE_t_sp_gain.
+DHGE_v660a_space_award_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_space_enrolled } }
+		add_to_variable = { DHGE_v660a_space_pending = DHGE_t_sp_gain }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_space_stage < 12 } }
+		add_to_variable = { DHGE_space_progress = DHGE_t_sp_gain }
+		clamp_variable = { var = DHGE_space_progress min = 0 max = 100 }
+		add_to_variable = { DHGE_act2_gui_dirty = 1 }
+	}
+}
+
 DHGE_v290_space_enroll_effect = {
 	if = {
 		limit = { NOT = { has_country_flag = DHGE_space_enrolled } }
@@ -805,6 +819,12 @@ DHGE_v290_space_enroll_effect = {
 		}
 		set_variable = { DHGE_space_stage = 0 }
 		set_variable = { DHGE_space_progress = 20 }
+		if = {
+			limit = { has_variable = DHGE_v660a_space_pending }
+			set_temp_variable = { DHGE_t_sp_gain = DHGE_v660a_space_pending }
+			clear_variable = DHGE_v660a_space_pending
+			DHGE_v660a_space_award_effect = yes
+		}
 		add_ideas = DHGE_v290_idea_space_program
 		add_political_power = -35
 		set_temp_variable = { money_to_gain = -40 }
@@ -974,7 +994,7 @@ DHGE_v290_space_on_launch_success_effect = {
 	if = {
 		limit = { check_variable = { DHGE_t_is_world_first = 1 } }
 		add_to_variable = { DHGE_space_prestige = 40 }
-		add_political_power = 40
+		add_political_power = 20
 		add_stability = 0.02
 		set_variable = { global.DHGE_space_last_news_stage = DHGE_space_stage }
 		set_variable = { global.DHGE_space_last_news_tag = THIS }
@@ -982,12 +1002,14 @@ DHGE_v290_space_on_launch_success_effect = {
 	}
 	else = {
 		add_to_variable = { DHGE_space_prestige = 20 }
-		add_political_power = 20
 		add_stability = 0.01
 		if = {
 			limit = { is_ai = no }
+			# Event 22 pays the other ten points one day later.
+			add_political_power = 10
 			country_event = { id = DHGE_v290_cw.22 days = 1 }
 		}
+		else = { add_political_power = 20 }
 	}
 
 	DHGE_v290_recalc_superpowers_effect = yes
@@ -1010,7 +1032,14 @@ DHGE_v290_space_attempt_launch_effect = {
 			add_money_with_tooltip_effect = yes
 			set_country_flag = { flag = DHGE_v290_space_launch_cd days = 150 value = 1 }
 			random_list = {
-				90 = { DHGE_v290_space_on_launch_success_effect = yes }
+				90 = {
+					DHGE_v290_space_on_launch_success_effect = yes
+					if = {
+						limit = { check_variable = { DHGE_t_is_world_first = 1 } }
+						add_political_power = 20
+					}
+					else_if = { limit = { is_ai = no } add_political_power = 10 }
+				}
 				10 = {
 					add_to_variable = { DHGE_space_failures = 1 }
 					subtract_from_variable = { DHGE_space_progress = 5 }
@@ -1045,7 +1074,14 @@ DHGE_v290_space_attempt_launch_effect = {
 			add_money_with_tooltip_effect = yes
 			set_country_flag = { flag = DHGE_v290_space_launch_cd days = 120 value = 1 }
 			random_list = {
-				75 = { DHGE_v290_space_on_launch_success_effect = yes }
+				75 = {
+					DHGE_v290_space_on_launch_success_effect = yes
+					if = {
+						limit = { check_variable = { DHGE_t_is_world_first = 1 } }
+						add_political_power = 15
+					}
+					else_if = { limit = { is_ai = no } add_political_power = 10 }
+				}
 				25 = {
 					add_to_variable = { DHGE_space_failures = 1 }
 					subtract_from_variable = { DHGE_space_progress = 10 }

@@ -2,9 +2,9 @@
 
 > A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.3.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.3.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.4.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.4.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.3.0**
+Current version: **v6.4.0**
 
 ---
 
@@ -23,7 +23,7 @@ Current version: **v6.3.0**
 
 ## Three acts
 
-- **Act I, 1933–1945**: rewritten focus trees for the great powers. Germany can follow history or take the Brown Revolution, a Wehrmacht junta, a Hohenzollern restoration, a Weimar revival, Red Germany or Schleicher holding power in 1933. A global puppet and release system covers every country and hands over garrisons, equipment and manpower on release; formable nations and historical unification decisions, plus a run of historical border clashes from Halaha Temple to the Ili revolt.
+- **Act I, 1933–1945**: rewritten focus trees for the great powers. Germany can follow history or take the Brown Revolution, a Wehrmacht junta, a Hohenzollern restoration, a Weimar revival, Red Germany or Schleicher holding power in 1933. 33 routes of Germany, the Soviet Union, both Chinas, Japan and Italy each have a mid-route crisis, an ending choice and a foreign aim. A global puppet and release system covers every country and hands over garrisons, equipment and manpower on release; formable nations and historical unification decisions, plus a run of historical border clashes from Halaha Temple to the Ili revolt.
 - **Act II, 1945–1968**: let it grow out of your war, or start on day 2 in one of four postwar worlds — Yalta 1946, tripolar, transatlantic bipolar or a multipolar alternate history. Or pick the 1946 "Yalta Cold War" on the scenario screen, with 16 selectable countries. The German zones, the Chinese Civil War, the Korean 38th parallel and decolonisation all have fallbacks; the five permanent members propose, vote and veto in the Security Council; Berlin, Korea, Suez, Cuba and other Cold War crises; nuclear deterrence and World War III rules are yours to choose.
 - **Act III, 1969–1980**: 36 events, from the Zhenbao Island clash, ping-pong diplomacy, the two oil shocks and the fall of Saigon to the Iranian Revolution, the Soviet–Afghan war and SALT II; in 1980 the game is scored by world line, with 20 endings.
 - **The alternate 1950 start "Shattered Order"**: five years after an Axis victory, the Greater Germanic Reich, Imperial Japan and the US-led Trans-Oceanic Free Alliance face off in a three-way nuclear Cold War; 16 selectable countries, 5 dedicated focus trees, and a game rule that can split North America three ways.
@@ -34,7 +34,7 @@ A long war of resistance: the New Fourth Army, the Northeast Anti-Japanese Unite
 
 ## Equipment and production
 
-The tank and plane designers reach 1967 main battle tanks and swing-wing jets, with 95 pieces of equipment from 14 countries under their historical names. Without NSB/BBA the mod switches to classic fixed equipment lines automatically. 1976–1978 adds 12 fourth-generation techs, 9 new equipment types (in both modes) and 16 designer modules. The production panel offers historical blueprints, and all 114 historical blueprints work in both modes.
+The tank and plane designers reach 1967 main battle tanks and swing-wing jets, with 95 pieces of equipment from 14 countries under their historical names. Without NSB/BBA the mod switches to classic fixed equipment lines automatically. 1976–1978 adds 12 fourth-generation techs, 9 new equipment types (in both modes) and 16 designer modules. With Man the Guns, 1950 destroyers, submarines, battlecruisers and carriers can be designed as well. The production panel offers historical blueprints, and all 114 historical blueprints work in both modes.
 
 ## Systems that save you clicks
 
@@ -42,10 +42,11 @@ The tank and plane designers reach 1967 main battle tanks and swing-wing jets, w
 - **World overview**: the path progress of twelve great powers on one page.
 - **Cold War panels**: the Power Ranking, the Bloc Roster, a 12-stage Space Race and a Security Council with 8 resolutions.
 - **Economy and cabinet**: finances and debt, Lend-Lease, historical advisors.
+- **Academies and research**: a national academy policy, priority grants and 25 joint research groups you can join.
 
 ## Game rules
 
-In Custom Game Settings, pick a **Master Campaign Preset** first — Historical Chronicle, Chaotic Alt-History, Ultra-Fast Late Game, Hardcore Command, Axis Victory Cold War or Yalta Bipolar Cold War — or set each rule yourself. You can also tune AI strategic difficulty, late-game performance, how Act II starts, nuclear deterrence and decolonisation, plus the "Dynamic Replay Director (v6.0)" and the multiplayer guard rails and host rights ("Multiplayer Hygiene & Host Guard"). See [Game Rules and FAQ](./docs/wiki/Custom-Game-Rules-and-FAQ.md) in the wiki.
+In Custom Game Settings, pick a **Master Campaign Preset** first — Historical Chronicle, Chaotic Alt-History, Ultra-Fast Late Game, Hardcore Command, Axis Victory Cold War or Yalta Bipolar Cold War — or set each rule yourself. You can also tune AI strategic difficulty, late-game performance, how Act II starts, nuclear deterrence and decolonisation, plus the "Dynamic Replay Director" and the multiplayer guard rails and host rights ("Multiplayer Hygiene & Host Guard"). See [Game Rules and FAQ](./docs/wiki/Custom-Game-Rules-and-FAQ.md) in the wiki.
 
 ## First game?
 
@@ -56,10 +57,9 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 
 ## Notes
 
-- **Old saves are not compatible: v6.3.0 changes events, balance of power bars and the interface, so saves from v6.2.1 or earlier are not supported. Please start a new game. Loading such a save shows a "Save from an older version" notice.**
-- The game slows down noticeably from 1939: at top speed a day takes about 1.4 seconds, and about 2 seconds by 1941–1942, depending on your PC, and we are working on it. The late game also slows down as the number of divisions grows; the performance mode in the game rules helps. Some windows cannot be used in observer mode.
-- In a new game the trade panel button already reads "Hide Resource Bar" while no resource strip is showing yet; it takes two clicks before the strip appears. After that it toggles normally.
-- If you jump to the Cold War from a 1933 game with the "Day-2 Jumpstart: Yalta 1946 (Historical Cold War)" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the new 1946 "Yalta Cold War" start instead.
+- **Old saves are not compatible: v6.4.0 changes focuses, decisions, equipment and the interface, so saves from v6.3.0 or earlier are not supported. Please start a new game.**
+- The game is still slow from 1939 onwards. This version does not solve that, and we are continuing to work on it. The late game also slows down as the number of divisions grows; the "Late-Game Performance Mode" game rule helps. Some windows cannot be used in observer mode.
+- If you jump to the Cold War from a 1933 game with the "Start Directly: Historical Cold War of 1946" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the 1946 "Yalta Cold War" start instead.
 - This is a complete standalone total conversion; do not load it with other large map or total-conversion mods or the old base mod.
 
 ---
@@ -67,6 +67,20 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v6.4.0
+
+New focus icons for every country; a mid-route crisis, an ending choice and a foreign aim for 33 alternative routes; a new main menu, country selection and opening briefing; and national academies with bloc research boards.
+
+- **Focus icons**: every country's focuses and all 20 continuous focuses now use matching round medallions coloured by domain: red for politics, gold for the economy, green for the army, blue for the air force, teal for the navy and purple for diplomacy.
+- **Alternative routes** (1933 start): 8 German, 8 Soviet, 4 Nationalist Chinese, 4 Chinese Communist, 5 Japanese and 4 Italian routes each get a mid-route crisis, an ending with two options and a war goal abroad; Germany also gets "Cabinet commitments"; the extra Soviet, Italian, Japanese and Chinese (Nationalist and Communist) focus branches appear only on their own route, though related events or focuses can also open a few.
+- **Interface**: a new main menu; country selection in three steps (scenario, country, starting settings) with full entries for all 16 countries of each scenario; an opening briefing in three parts (situation, paths, first step); national ribbons on the politics view and the "Dashboard" overview; the top-bar resource strip is hidden by default and appears with one click; a single construction speed breakdown.
+- **Academies and research**: "National Academies & Research Facilities" lets you choose an academy policy and fund priority grants; "Coalition Research Boards" has 25 joint research groups. In the 1946 and 1950 starts some scientists live in different countries, and several major powers begin with nuclear research facilities.
+- **Designers and doctrines**: 1950 destroyers, submarines, battlecruisers and carriers can be designed (needs Man the Guns); self-propelled gun, tank destroyer, self-propelled anti-air and early main battle tank technologies unlock tank modules (needs No Step Back); the special forces grand doctrines can now be selected (needs Arms Against Tyranny or No Compromise, No Surrender).
+- **Balance**: many paid decisions no longer give back more political power than they cost, among them country formation, international conferences and decisions of Argentina, Chile, Egypt and Persia; Japan's army budget, navy budget and imperial mediation are now only under "Imperial Japan Balance".
+- **The 1946 and 1950 starts**: a number of pre-war and Second World War decisions, such as "Fall Anton", "Operation Panzerfaust" and "Demand Bessarabia", no longer appear; post-war decisions such as Libya, South Korea, North Korea and East Germany open to players on their historical dates (also when a 1933 game reaches the post-war years), or earlier if a related war breaks out.
+- **AI**: air forces have a size limit, ordinary subjects have a lower division limit, and small countries with few dockyards no longer plan landings in war; dated events are checked every 10 days, so one can arrive a few days after its date.
+- **Fixes**: the Suiyuan campaign is fought once and pays its rewards once; the Peru–Ecuador war ends after 45 days when both sides are AI; governments that Germany and Japan set up in occupied land join their overlord's war when founded; a batch of placeholder descriptions is replaced with proper text.
 
 ### v6.3.0
 
@@ -154,7 +168,7 @@ A native 1946 "Yalta Cold War" start, Act III from 1969 to 1980 with 20 endings 
 
 1. Subscribe to **`Darkest Hour: Shattered Dawn`** on [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516).
 2. Open the Hearts of Iron IV Launcher (**`1.20.*`**) and enable **only this mod** in a clean playset—do not load the old base mod or other translation patches alongside it.
-3. Choose English or Simplified Chinese in the launcher and start a 1933 or 1946 campaign.
+3. Choose English or Simplified Chinese in the launcher and start a 1933, 1946 or 1950 campaign.
 
 > **Maintainer Note**: The repository's `mod/` directory keeps a clean diffable source overlay; running `python -X utf8 tools/build_standalone_release.py` assembles the zero-dependency standalone release package under `release_standalone/ShatteredDawn/` with per-file SHA-256 verification.
 

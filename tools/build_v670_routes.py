@@ -443,16 +443,16 @@ ROUTES: list[dict] = [
             "date < 1936.1.1",
             "NOT = { has_country_flag = DHGE_SOV_white_active }",
             "NOT = { has_country_flag = DHGE_sov_path_stalin }",
-            "NOT = { has_country_flag = DHGE_sov_path_kirov }",
+            "NOT = { has_country_flag = DHGE_sov_path_bukharin }",
             "NOT = { has_country_flag = DHGE_sov_path_trotsky }",
-            "NOT = { has_country_flag = DHGE_sov_path_tukhachevsky }",
+            "NOT = { has_country_flag = DHGE_sov_path_redarmy }",
         ],
         "cancel": [
             "has_country_flag = DHGE_SOV_white_active",
             "has_country_flag = DHGE_sov_path_stalin",
-            "has_country_flag = DHGE_sov_path_kirov",
+            "has_country_flag = DHGE_sov_path_bukharin",
             "has_country_flag = DHGE_sov_path_trotsky",
-            "has_country_flag = DHGE_sov_path_tukhachevsky",
+            "has_country_flag = DHGE_sov_path_redarmy",
         ],
         "retry": True, "ai_entry": 2, "path_rule": SOV_PATH_RULE,
         "cat_icon": "generic_monarchism", "cat_picture": "GFX_DHGE_hdr_sov_white",
@@ -527,7 +527,8 @@ SHARED_LOC = [
      "Support §Y70§! or more: peaceful transition.\\nSupport §Y40§! to §Y69§!: forced takeover and civil war.\\nGiving up costs stability; political power is not refunded."),
     ("DHGE_rt_busy_tt", "已有一项夺权计划在进行。", "Another takeover plan is already under way."),
     ("DHGE_rt_cooldown_tt", "上次筹备失败，暂时不能再试。", "The last attempt failed; you cannot try again yet."),
-    ("DHGE_rt_ready_tt", "支持度至少§Y40§!。", "Support of at least §Y40§!."),
+    ("DHGE_rt_ready_tt", "支持度至少§Y40§!。\\n作出决定后，未完成的筹备作废，政治点数不退。",
+     "Requires at least §Y40§! support. Making the decision ends unfinished preparations. Political power spent is not refunded."),
     ("DHGE_rt_cw_tt", "支持度越低、反对派越强，叛军占据的地方越多。",
      "The lower the support and the stronger the opposition, the more land the rebels hold."),
     ("DHGE_rt_react.a", "加强边境戒备", "Tighten border watch"),
@@ -576,13 +577,26 @@ def emit_triggers() -> str:
     for r in ALL_ROUTES:
         v, p = r["support_var"], r["rid"]
         out += [
+            f"DHGE_rt_{p}_current = {{",
+            f"\t{allowed(r)}",
+            "\tDHGE_rt_four_stage = yes",
+            "\thas_country_flag = DHGE_rt_busy",
+            f"\thas_country_flag = DHGE_rt_{p}_active",
+            f"\tNOT = {{ has_country_flag = DHGE_rt_{p}_done }}",
+            "\tNOT = { OR = {",
+        ] + ["\t\t" + x for x in r["cancel"]] + [
+            "\t} }",
+            "}",
             f"DHGE_rt_{p}_ready = {{",
+            f"\tDHGE_rt_{p}_current = yes",
             f"\tcheck_variable = {{ {v} > {FORCED_AT - 1} }}",
             "}",
             f"DHGE_rt_{p}_can_peaceful = {{",
+            f"\tDHGE_rt_{p}_current = yes",
             f"\tcheck_variable = {{ {v} > {PEACEFUL_AT - 1} }}",
             "}",
             f"DHGE_rt_{p}_can_force = {{",
+            f"\tDHGE_rt_{p}_current = yes",
             f"\tcheck_variable = {{ {v} > {FORCED_AT - 1} }}",
             f"\tcheck_variable = {{ {v} < {PEACEFUL_AT} }}",
         ] + ["\t" + x for x in r.get("force_guard", [])] + [
@@ -638,13 +652,18 @@ def emit_effects() -> str:
         out += ["\t" + x for x in steps]
         out += [f"\t\tset_variable = {{ {v} = {r['s0']} }}", f"\t\tset_variable = {{ {o} = {r['opp0']} }}"]
         out += ["\t\t" + x for x in r["begin_extra"]]
+        out += ["\t\tadd_to_variable = { DHGE_v690_ui_theme_dirty = 1 }"]
         out += ["\t}"]
         if r["bonus"]:
             out += ["\tif = {", f"\t\tlimit = {{ {r['bonus'][0]} }}", f"\t\tcustom_effect_tooltip = DHGE_rt_{p}_bonus_tt",
                     f"\t\thidden_effect = {{ add_to_variable = {{ {v} = {r['bonus'][1]} }} }}", "\t}"]
         out += [f"\tactivate_mission = DHGE_rt_{p}_mission", "}", ""]
         out += [f"DHGE_rt_{p}_end_attempt_effect = {{", "\tclr_country_flag = DHGE_rt_busy", f"\tclr_country_flag = DHGE_rt_{p}_active"]
-        out += steps + ["}", ""]
+        # remove_decision clears in-flight steps without firing their delayed remove_effect.
+        for s in r["steps"]:
+            decision = f"DHGE_rt_{p}_step{s['sid']}"
+            out.append(f"\tif = {{ limit = {{ has_decision = {decision} }} remove_decision = {decision} }}")
+        out += steps + ["\tadd_to_variable = { DHGE_v690_ui_theme_dirty = 1 }", "}", ""]
         cd = f"\tset_country_flag = {{ flag = DHGE_rt_{p}_cooldown days = {COOLDOWN_DAYS} value = 1 }}"
         out += [f"DHGE_rt_{p}_timeout_effect = {{", f"\tDHGE_rt_{p}_end_attempt_effect = yes"]
         out += [cd] if r["retry"] else []
@@ -758,20 +777,32 @@ def emit_decisions() -> str:
                 f"\t\tNOT = {{ has_country_flag = DHGE_rt_{p}_step{sid} }}",
                 "\t}",
             ]
-            if s["available"]:
-                steps += ["\tavailable = {"] + ["\t\t" + x for x in s["available"]] + ["\t}"]
+            # Leave the last day for the crisis. Never settle into a finished or cancelled attempt.
             steps += [
+                "\tavailable = {",
+                f"\t\tDHGE_rt_{p}_current = yes",
+                f"\t\tcustom_trigger_tooltip = {{ tooltip = DHGE_rt_time_{s['days']}_tt check_variable = {{ days_mission_timeout@DHGE_rt_{p}_mission > {s['days']} }} }}",
+            ] + ["\t\t" + x for x in s["available"]] + [
+                "\t}",
                 f"\tcost = {s['cost']}",
                 f"\tdays_remove = {s['days']}",
                 "\tremove_effect = {",
-                f"\t\tset_country_flag = DHGE_rt_{p}_step{sid}",
-                f"\t\tcustom_effect_tooltip = DHGE_rt_{p}_step{sid}_tt",
-                "\t\thidden_effect = {",
-                f"\t\t\tadd_to_variable = {{ {r['support_var']} = {s['support']} }}",
-                f"\t\t\tadd_to_variable = {{ {opp_var(r)} = {s['opp']} }}",
-                f"\t\t\tDHGE_rt_{p}_clamp_effect = yes",
+                "\t\tif = {",
+                "\t\t\tlimit = {",
+                f"\t\t\t\tDHGE_rt_{p}_current = yes",
+                f"\t\t\t\thas_active_mission = DHGE_rt_{p}_mission",
+                f"\t\t\t\tNOT = {{ has_country_flag = DHGE_rt_{p}_step{sid} }}",
+            ] + ["\t\t\t\t" + x for x in s["available"]] + [
+                "\t\t\t}",
+                f"\t\t\tset_country_flag = DHGE_rt_{p}_step{sid}",
+                f"\t\t\tcustom_effect_tooltip = DHGE_rt_{p}_step{sid}_tt",
+                "\t\t\thidden_effect = {",
+                f"\t\t\t\tadd_to_variable = {{ {r['support_var']} = {s['support']} }}",
+                f"\t\t\t\tadd_to_variable = {{ {opp_var(r)} = {s['opp']} }}",
+                f"\t\t\t\tDHGE_rt_{p}_clamp_effect = yes",
+                "\t\t\t}",
+            ] + ["\t\t\t" + x for x in s["effects"]] + [
                 "\t\t}",
-            ] + ["\t\t" + x for x in s["effects"]] + [
                 "\t}",
                 f"\tai_will_do = {{ factor = {STEP_AI} }}",
                 "}",
@@ -808,6 +839,19 @@ def emit_categories() -> str:
 def route_events(r: dict) -> list[str]:
     p = r["rid"]
     ai_a, ai_b, ai_c = r.get("crisis_ai", (100, 0, 10))
+
+    def settle(outcome: str, condition: str) -> list[str]:
+        # A player may leave the event open while the government or the war changes.
+        return [
+            "\t\tif = {",
+            f"\t\t\tlimit = {{ DHGE_rt_{p}_{condition} = yes }}",
+            f"\t\t\tDHGE_rt_{p}_{outcome}_effect = yes",
+            "\t\t}",
+            "\t\telse_if = {",
+            f"\t\t\tlimit = {{ has_country_flag = DHGE_rt_{p}_active }}",
+            f"\t\t\tDHGE_rt_{p}_cancel_effect = yes",
+            "\t\t}",
+        ]
     out: list[str] = []
     if True:
         out += [
@@ -823,18 +867,18 @@ def route_events(r: dict) -> list[str]:
             f"\t\tname = {ev(r, 1)}.a",
             f"\t\ttrigger = {{ DHGE_rt_{p}_can_peaceful = yes }}",
             f"\t\tai_chance = {{ base = {ai_a} }}",
-            f"\t\tDHGE_rt_{p}_peaceful_effect = yes",
+        ] + settle("peaceful", "can_peaceful") + [
             "\t}",
             "\toption = {",
             f"\t\tname = {ev(r, 1)}.b",
             f"\t\ttrigger = {{ DHGE_rt_{p}_can_force = yes }}",
             f"\t\tai_chance = {{ base = {ai_b} }}",
-            f"\t\tDHGE_rt_{p}_forced_effect = yes",
+        ] + settle("forced", "can_force") + [
             "\t}",
             "\toption = {",
             f"\t\tname = {ev(r, 1)}.c",
             f"\t\tai_chance = {{ base = {ai_c} }}",
-            f"\t\tDHGE_rt_{p}_give_up_effect = yes",
+        ] + settle("give_up", "current") + [
             "\t}",
             "}",
             "",
@@ -945,6 +989,10 @@ def cat_dyn(r: dict, lang: str) -> str:
 def loc_rows(lang: str) -> list[tuple[str, str]]:
     li = 0 if lang == "cn" else 1
     rows: list[tuple[str, str]] = [(k, (cn, en)[li]) for k, cn, en in SHARED_LOC]
+    for days in sorted({s["days"] for route in ALL_ROUTES for s in route["steps"]}):
+        rows.append((f"DHGE_rt_time_{days}_tt",
+                     (f"需{days}天，另留一天决断。\\n中止或条件失效时不结算，政治点数不退。",
+                      f"Needs {days} days plus one day for the decision.\\nInterrupted or ineligible steps give no benefit or refund.")[li]))
     for r in ALL_ROUTES:
         p, t = r["rid"], r["text"]
         rows += [
@@ -1609,8 +1657,8 @@ def reorg_decision(r: tuple) -> list[str]:
     cond = ["is_subject_of = ROOT", f"NOT = {{ has_autonomy_state = {autonomy} }}",
             "NOT = { has_country_flag = DHGE_rt_reorg_pending }"] + ([extra] if extra else [])
     out = [f"DHGE_rt_reorg_{fid} = {{", "\ticon = generic_form_nation", f"\tallowed = {{ original_tag = {owner} }}"]
-    if targets:
-        out += [f"\ttargets = {{ {' '.join(targets)} }}"]
+    root = f"\ttarget_root_trigger = {{ DHGE_rt_four_stage = yes {gate} }}"
+    out += [root, f"\ttargets = {{ {' '.join(targets)} }}"] if targets else ["\ttarget_array = subjects", root]
     out += [
         f"\ttarget_trigger = {{ FROM = {{ {' '.join(cond)} }} }}",
         f"\tvisible = {{ DHGE_rt_four_stage = yes {gate} }}",
@@ -1720,6 +1768,7 @@ def pact_decisions(p: tuple) -> list[str]:
         f"DHGE_rt_{pid}_invite = {{",
         "\ticon = GFX_decision_generic_military",
         f"\tallowed = {{ original_tag = {founder} }}",
+        *(["\ttarget_root_trigger = { DHGE_rt_four_stage = yes date > 1945.1.1 }"] if pid == "nato" else []),
         f"\ttargets = {{ {' '.join(targets)} }}",
         f"\ttarget_trigger = {{ FROM = {{ exists = yes {member_gov} NOT = {{ has_country_flag = DHGE_rt_{pid}_asked }} }} }}",
         f"\tvisible = {{ has_active_mission = DHGE_rt_{pid}_mission }}",
@@ -1738,6 +1787,7 @@ def pressure_decision() -> list[str]:
         "DHGE_rt_SOV_pressure = {",
         "\ticon = generic_form_nation",
         "\tallowed = { original_tag = SOV }",
+        "\ttarget_root_trigger = { DHGE_rt_four_stage = yes has_government = communist date > 1945.6.1 }",
         f"\ttargets = {{ {' '.join(SATELLITES)} }}",
         "\ttarget_trigger = { FROM = { is_subject_of = ROOT NOT = { has_country_flag = DHGE_v330_peoples_rep_consolidated } "
         "NOT = { has_country_flag = DHGE_rt_pressure_pending } } }",
@@ -1869,9 +1919,9 @@ def emit_prep_effects() -> str:
 
 
 FORKS: list[tuple] = [
-    ("DHGE_rt_POL_cee_fork", "GFX_goal_generic_alliance", "DHGE_POL_v23_intermarium_bloc", 3, 1,
+    ("DHGE_rt_POL_cee_fork", "GFX_DHGE_WT_D_DHGE_batch_f_DHGE_V370_POL_intermar_4", "DHGE_POL_v23_intermarium_bloc", 3, 1,
      "DHGE_POL_cee_tree_loaded", "DHGE_rt_POL_cee_fork_effect"),
-    ("DHGE_rt_ETH_mena_fork", "GFX_focus_generic_treaty", "DHGE_ETH_v270_crown_of_the_horn", 0, 1,
+    ("DHGE_rt_ETH_mena_fork", "GFX_DHGE_WT_D_DHGE_batch_f_DHGE_V370_ETH_panafr_4", "DHGE_ETH_v270_crown_of_the_horn", 0, 1,
      "DHGE_ETH_mena_tree_loaded", "DHGE_rt_ETH_mena_fork_effect"),
 ]
 

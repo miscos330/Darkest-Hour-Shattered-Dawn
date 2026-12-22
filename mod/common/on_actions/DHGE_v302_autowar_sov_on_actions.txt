@@ -20,14 +20,14 @@ on_actions = {
 				limit = { ROOT = { has_country_flag = DHGE_v431_neutral_deferred } }
 				ROOT = {
 					clr_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = yes }
+					if = { limit = { NOT = { has_country_flag = DHGE_ecu_pru_local_war } } set_rule = { can_join_factions = yes } }
 				}
 			}
 			if = {
 				limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
 				FROM = {
 					clr_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = yes }
+					if = { limit = { NOT = { has_country_flag = DHGE_ecu_pru_local_war } } set_rule = { can_join_factions = yes } }
 				}
 			}
 			if = {
@@ -75,199 +75,16 @@ on_actions = {
 					GER = { country_event = { id = DHGE_v303_vichy_col.11 days = 3 } }
 				}
 
-				# v3.0.3 P2: Keep 1941 Ecuadorian-Peruvian War strictly bilateral (block ENG/Allies invite)
+				# Event receiver = target; FROM in the event is the original declarer.
 				if = {
 					limit = {
-						date < 1942.6.1
+						DHGE_p2_west_window = yes
 						OR = {
-							AND = { ROOT = { original_tag = ECU } FROM = { original_tag = PRU } }
-							AND = { ROOT = { original_tag = PRU } FROM = { original_tag = ECU } }
+							AND = { DHGE_p2_sov_actor = yes FROM = { DHGE_p2_west_target = yes } }
+							AND = { DHGE_p2_west_actor = yes FROM = { DHGE_p2_sov_actor = yes } }
 						}
 					}
-					if = {
-						limit = { ECU = { exists = yes is_in_faction = no is_ai = yes } }
-						ECU = {
-							set_country_flag = DHGE_ecu_pru_local_war
-							set_rule = { can_join_factions = no }
-						}
-					}
-					if = {
-						limit = { PRU = { exists = yes is_in_faction = no is_ai = yes } }
-						PRU = {
-							set_country_flag = DHGE_ecu_pru_local_war
-							set_rule = { can_join_factions = no }
-						}
-					}
-					if = {
-						limit = {
-							ECU = { is_ai = yes }
-							PRU = { is_ai = yes }
-							NOT = { has_global_flag = DHGE_v430_zarumilla_started }
-						}
-						set_global_flag = { flag = DHGE_v430_zarumilla_war_active days = 45 value = 1 }
-						set_global_flag = DHGE_v430_zarumilla_started
-					}
-				}
-
-				# Emergency safety net: block unplanned historical AI SOV <-> Western Allies WW3 before 1946.1.1
-				# (outside explicit Act-II start / sandbox war / scripted WW3; preserves 1939.09 Poland,
-				#  1939.11 Winter War, 1941 joint neutral PER invasion, and 1945.08 August Storm vs JAP/MAN).
-				if = {
-					limit = {
-						is_historical_focus_on = yes
-						date > 1939.10.15
-						date < 1946.1.1
-						NOT = { has_global_flag = DHGE_act2_active }
-						NOT = { has_global_flag = DHGE_act2_sandbox_war_unlocked }
-						NOT = { has_global_flag = World_War_3_Started }
-						ROOT = { is_ai = yes }
-						FROM = { is_ai = yes }
-						ENG = { OR = { exists = no is_ai = yes } }
-						USA = { OR = { exists = no is_ai = yes } }
-						SOV = { OR = { exists = no is_ai = yes } }
-					}
-					# Case A: AI SOV (or Soviet subject) declaring on ENG/USA or any Allied member/subject
-					if = {
-						limit = {
-							ROOT = {
-								OR = {
-									tag = SOV
-									is_subject_of = SOV
-								}
-							}
-							FROM = {
-								NOT = { original_tag = JAP }
-								NOT = { original_tag = MAN }
-								NOT = { has_war_with = ENG }
-								NOT = { has_war_with = USA }
-								OR = {
-									tag = ENG
-									tag = USA
-									is_in_faction_with = ENG
-									is_in_faction_with = USA
-									is_subject_of = ENG
-									is_subject_of = USA
-									AND = {
-										original_tag = FRA
-										has_cosmetic_tag = FFL
-									}
-									AND = {
-										original_tag = PER
-										OR = {
-											is_in_faction_with = ENG
-											is_in_faction_with = USA
-											is_subject_of = ENG
-											is_subject_of = USA
-											has_global_flag = Successful_Invasion_of_Persia
-											date > 1942.1.1
-										}
-									}
-								}
-							}
-						}
-						log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[ROOT.GetTag] target=[FROM.GetTag] ger_states=[?GER.num_owned_states|0] date=[GetDateText]"
-						ROOT = {
-							white_peace = FROM
-							set_truce = { target = FROM days = 180 }
-						}
-						if = {
-							limit = { SOV = { exists = yes has_war_with = FROM } }
-							SOV = {
-								white_peace = FROM
-								set_truce = { target = FROM days = 180 }
-							}
-						}
-						if = {
-							limit = { SOV = { exists = yes } ENG = { exists = yes is_ai = yes } }
-							SOV = {
-								if = {
-									limit = { has_war_with = ENG }
-									white_peace = ENG
-								}
-								set_truce = { target = ENG days = 180 }
-								if = {
-									limit = { date > 1941.6.15 NOT = { has_non_aggression_pact_with = ENG } }
-									diplomatic_relation = { country = ENG relation = non_aggression_pact active = yes }
-								}
-							}
-						}
-						if = {
-							limit = { SOV = { exists = yes } USA = { exists = yes is_ai = yes } }
-							SOV = {
-								if = {
-									limit = { has_war_with = USA }
-									white_peace = USA
-								}
-								set_truce = { target = USA days = 180 }
-								if = {
-									limit = { date > 1941.6.15 NOT = { has_non_aggression_pact_with = USA } }
-									diplomatic_relation = { country = USA relation = non_aggression_pact active = yes }
-								}
-							}
-						}
-						SOV = {
-							every_subject_country = {
-								limit = {
-									is_ai = yes
-									OR = {
-										has_war_with = FROM
-										has_war_with = ENG
-										has_war_with = USA
-									}
-								}
-								if = { limit = { has_war_with = FROM } white_peace = FROM }
-								if = { limit = { has_war_with = ENG } white_peace = ENG }
-								if = { limit = { has_war_with = USA } white_peace = USA }
-							}
-						}
-					}
-					# Case B: Reciprocal — AI ENG/USA (or Allied member/subject) declaring on AI SOV (or SOV subject)
-					else_if = {
-						limit = {
-							ROOT = {
-								OR = {
-									tag = ENG
-									tag = USA
-									is_in_faction_with = ENG
-									is_in_faction_with = USA
-									is_subject_of = ENG
-									is_subject_of = USA
-								}
-							}
-							FROM = {
-								OR = {
-									tag = SOV
-									is_subject_of = SOV
-								}
-							}
-						}
-						log = "DHGE_SOV_EARLY_WW3_BLOCKED initiator=[ROOT.GetTag] target=[FROM.GetTag] ger_states=[?GER.num_owned_states|0] date=[GetDateText]"
-						ROOT = {
-							white_peace = FROM
-							set_truce = { target = FROM days = 180 }
-						}
-						if = {
-							limit = { SOV = { exists = yes has_war_with = ROOT } }
-							SOV = {
-								white_peace = ROOT
-								set_truce = { target = ROOT days = 180 }
-							}
-						}
-						if = {
-							limit = { SOV = { exists = yes } ENG = { exists = yes is_ai = yes has_war_with = SOV } }
-							ENG = {
-								white_peace = SOV
-								set_truce = { target = SOV days = 180 }
-							}
-						}
-						if = {
-							limit = { SOV = { exists = yes } USA = { exists = yes is_ai = yes has_war_with = SOV } }
-							USA = {
-								white_peace = SOV
-								set_truce = { target = SOV days = 180 }
-							}
-						}
-					}
+					FROM = { country_event = { id = DHGE_war_guard.2 hours = 1 } }
 				}
 			}
 		}
@@ -462,20 +279,8 @@ on_actions = {
 				if = {
 					limit = {
 						date < 1942.6.1
-						FROM = {
-							is_ai = yes
-							is_subject = no
-							OR = {
-								AND = {
-									original_tag = ECU
-									OR = { has_country_flag = DHGE_ecu_pru_local_war has_war_with = PRU }
-								}
-								AND = {
-									original_tag = PRU
-									OR = { has_country_flag = DHGE_ecu_pru_local_war has_war_with = ECU }
-								}
-							}
-						}
+						has_global_flag = DHGE_v430_zarumilla_started
+						FROM = { is_ai = yes is_subject = no has_country_flag = DHGE_ecu_pru_local_war }
 					}
 					FROM = {
 						if = { limit = { is_in_faction = yes } leave_faction = yes }
@@ -525,24 +330,12 @@ on_actions = {
 				}
 				log = "DHGE_NONBELLIG action=defer_faction actor=BUL target=GER src=join date=[GetDateText]"
 			}
-			if = {
-				limit = {
-					date < 1942.6.1
-					ROOT = {
-						is_ai = yes
-						is_subject = no
-						OR = {
-							AND = {
-								original_tag = ECU
-								OR = { has_country_flag = DHGE_ecu_pru_local_war has_war_with = PRU }
-							}
-							AND = {
-								original_tag = PRU
-								OR = { has_country_flag = DHGE_ecu_pru_local_war has_war_with = ECU }
-							}
-						}
+				if = {
+					limit = {
+						date < 1942.6.1
+						has_global_flag = DHGE_v430_zarumilla_started
+						ROOT = { is_ai = yes is_subject = no has_country_flag = DHGE_ecu_pru_local_war }
 					}
-				}
 				ROOT = {
 					if = { limit = { is_in_faction = yes } leave_faction = yes }
 					set_rule = { can_join_factions = no }
@@ -586,41 +379,35 @@ on_actions = {
 	on_monthly = {
 		effect = {
 			if = {
-				limit = { DHGE_act1_live = yes }
+				limit = { NOT = { has_global_flag = DHGE_v302_autowar_month_lock } }
 				if = {
 					limit = {
-						NOT = { has_global_flag = DHGE_v302_autowar_month_lock }
+						DHGE_act1_live = yes
 						check_variable = { num_owned_states > 0 }
+						# Fall through in priority order only while each earlier host is unavailable.
 						OR = {
 							original_tag = USA
 							AND = {
-								original_tag = SOV
 								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							}
-							AND = {
-								original_tag = GER
-								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							}
-							AND = {
-								original_tag = ENG
-								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							}
-							AND = {
-								original_tag = JAP
-								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-							}
-							AND = {
-								USA = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
-								JAP = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+								OR = {
+									original_tag = SOV
+									AND = {
+										SOV = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+										OR = {
+											original_tag = GER
+											AND = {
+												GER = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+												OR = {
+													original_tag = ENG
+													AND = {
+														ENG = { OR = { exists = no check_variable = { num_owned_states < 1 } } }
+														OR = { original_tag = JAP JAP = { OR = { exists = no check_variable = { num_owned_states < 1 } } } }
+													}
+												}
+											}
+										}
+									}
+								}
 							}
 						}
 					}
@@ -991,17 +778,21 @@ on_actions = {
 									limit = { has_manpower > 60000 }
 									add_manpower = -40000
 								}
-								every_owned_state = {
-									limit = {
-										is_on_continent = europe
-										is_capital = no
-										PREV = {
-											num_divisions > 8
-											divisions_in_state = { state = PREV size > 0 }
+								# Skip empty scans, but recheck the threshold after each disband.
+								if = {
+									limit = { num_divisions > 8 }
+									every_owned_state = {
+										limit = {
+											is_on_continent = europe
+											is_capital = no
+											PREV = {
+												num_divisions > 8
+												divisions_in_state = { state = PREV size > 0 }
+											}
 										}
-									}
-									PREV = {
-										delete_unit = { state = PREV disband = yes }
+										PREV = {
+											delete_unit = { state = PREV disband = yes }
+										}
 									}
 								}
 							}
@@ -1216,65 +1007,18 @@ on_actions = {
 						}
 					}
 
-					# E. v3.0.4 -> v4.3.1: Forced puppet white_peace (PBM) removed; ECU-PRU Zarumilla bilateral 45d cap + neutral lock release + GER-DEI scrubber.
+					# Backup cleanup when the original country no longer exists at timer expiry.
 					if = {
 						limit = {
+							has_global_flag = DHGE_v430_zarumilla_started
 							OR = {
-								has_global_flag = DHGE_v430_zarumilla_started
-								ECU = { has_country_flag = DHGE_ecu_pru_local_war }
-								PRU = { has_country_flag = DHGE_ecu_pru_local_war }
-							}
-							ECU = { exists = yes is_ai = yes has_war_with = PRU }
-							PRU = { exists = yes is_ai = yes }
-						}
-						every_country = {
-							limit = {
-								is_ai = yes
-								NOT = { tag = ECU }
-								NOT = { tag = PRU }
-								NOT = { tag = GER }
-								NOT = { tag = SOV }
-								NOT = { tag = ENG }
-								NOT = { tag = USA }
-								NOT = { tag = JAP }
-								OR = { has_war_with = ECU has_war_with = PRU }
-							}
-							if = { limit = { has_war_with = ECU } ECU = { white_peace = PREV } }
-							if = { limit = { has_war_with = PRU } PRU = { white_peace = PREV } }
-						}
-						if = {
-							limit = { NOT = { has_global_flag = DHGE_v430_zarumilla_war_active } }
-							PRU = { white_peace = ECU }
-							ECU = { white_peace = PRU }
-							clr_global_flag = DHGE_v430_zarumilla_started
-							log = "DHGE_ZARUMILLA_PEACE date=[GetDateText]"
-						}
-					}
-					if = {
-						limit = {
-							OR = {
-								ECU = { has_country_flag = DHGE_ecu_pru_local_war }
-								PRU = { has_country_flag = DHGE_ecu_pru_local_war }
-							}
-							OR = {
-								date > 1942.6.1
-								NOT = { ECU = { has_war_with = PRU } }
+								NOT = { has_global_flag = DHGE_v430_zarumilla_war_active }
+								NOT = { country_exists = PRU }
+								NOT = { country_exists = ECU }
+								NOT = { PRU = { has_war_with = ECU } }
 							}
 						}
-						if = {
-							limit = { ECU = { has_country_flag = DHGE_ecu_pru_local_war } }
-							ECU = {
-								clr_country_flag = DHGE_ecu_pru_local_war
-								set_rule = { can_join_factions = yes }
-							}
-						}
-						if = {
-							limit = { PRU = { has_country_flag = DHGE_ecu_pru_local_war } }
-							PRU = {
-								clr_country_flag = DHGE_ecu_pru_local_war
-								set_rule = { can_join_factions = yes }
-							}
-						}
+						DHGE_p2_end_local_war = yes
 					}
 
 					# F. v4.3.1: Fallback release of pre-war neutral faction deferral + Historical GER/European-Axis East Indies control scrubber
@@ -1287,7 +1031,7 @@ on_actions = {
 							}
 						}
 						clr_country_flag = DHGE_v431_neutral_deferred
-						set_rule = { can_join_factions = yes }
+						if = { limit = { NOT = { has_country_flag = DHGE_ecu_pru_local_war } } set_rule = { can_join_factions = yes } }
 					}
 					if = {
 						limit = {
@@ -1392,79 +1136,17 @@ on_actions = {
 				limit = { ROOT = { has_country_flag = DHGE_v431_neutral_deferred } }
 				ROOT = {
 					clr_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = yes }
+					if = { limit = { NOT = { has_country_flag = DHGE_ecu_pru_local_war } } set_rule = { can_join_factions = yes } }
 				}
 			}
 			if = {
 				limit = { FROM = { has_country_flag = DHGE_v431_neutral_deferred } }
 				FROM = {
 					clr_country_flag = DHGE_v431_neutral_deferred
-					set_rule = { can_join_factions = yes }
+					if = { limit = { NOT = { has_country_flag = DHGE_ecu_pru_local_war } } set_rule = { can_join_factions = yes } }
 				}
-			}
-			if = {
-				limit = {
-					date < 1942.6.1
-					NOT = { has_global_flag = DHGE_v430_zarumilla_started }
-					OR = {
-						AND = { ROOT = { original_tag = ECU } FROM = { original_tag = PRU } }
-						AND = { ROOT = { original_tag = PRU } FROM = { original_tag = ECU } }
-					}
-					ECU = { is_ai = yes }
-					PRU = { is_ai = yes }
-				}
-				set_global_flag = { flag = DHGE_v430_zarumilla_war_active days = 45 value = 1 }
-				set_global_flag = DHGE_v430_zarumilla_started
-			}
-			if = {
-				limit = {
-					has_global_flag = DHGE_v430_zarumilla_war_active
-					date < 1942.6.1
-					ROOT = { is_ai = yes }
-					FROM = { is_ai = yes }
-					OR = {
-						AND = { ROOT = { OR = { tag = ECU tag = PRU } } NOT = { FROM = { OR = { tag = ECU tag = PRU } } } }
-						AND = { FROM = { OR = { tag = ECU tag = PRU } } NOT = { ROOT = { OR = { tag = ECU tag = PRU } } } }
-					}
-				}
-				ROOT = { white_peace = FROM }
-				log = "DHGE_ZARUMILLA_ISOLATED a=[ROOT.GetTag] b=[FROM.GetTag] date=[GetDateText]"
 			}
 		}
 	}
 
-	# v4.4.0: Dedicated on_monthly_PRU so 45-day Zarumilla peace cannot be bypassed by singleton month_lock ordering
-	on_monthly_PRU = {
-		effect = {
-			if = {
-				limit = {
-					PRU = { is_ai = yes }
-					ECU = { exists = yes is_ai = yes has_war_with = PRU }
-					OR = {
-						has_global_flag = DHGE_v430_zarumilla_started
-						has_country_flag = DHGE_ecu_pru_local_war
-						ECU = { has_country_flag = DHGE_ecu_pru_local_war }
-					}
-					NOT = { has_global_flag = DHGE_v430_zarumilla_war_active }
-				}
-				PRU = { white_peace = ECU }
-				ECU = { white_peace = PRU }
-				clr_global_flag = DHGE_v430_zarumilla_started
-				log = "DHGE_ZARUMILLA_PEACE src=on_monthly_PRU date=[GetDateText]"
-			}
-			if = {
-				limit = {
-					has_global_flag = DHGE_v430_zarumilla_war_active
-					date < 1941.12.7
-					USA = { exists = yes is_ai = yes NOT = { has_war_with = GER has_war_with = JAP } }
-					OR = {
-						PRU = { has_war_with = USA }
-						ECU = { has_war_with = USA }
-					}
-				}
-				if = { limit = { PRU = { has_war_with = USA } } PRU = { white_peace = USA } }
-				if = { limit = { ECU = { has_war_with = USA } } ECU = { white_peace = USA } }
-			}
-		}
-	}
 }

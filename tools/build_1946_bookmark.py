@@ -18,10 +18,14 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import struct
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+if __package__:
+    from .bookmark_industry import preserve_industry_route
+    from .build_v640_frontend import write_year
+else:
+    from bookmark_industry import preserve_industry_route
+    from build_v640_frontend import write_year
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD_DIR = ROOT / "mod"
@@ -1254,6 +1258,7 @@ def update_country_histories() -> None:
         fp = MOD_COUNTRIES_DIR / fname
         txt = fp.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
         txt = strip_marker_block(txt, STATE_MARK_START, STATE_MARK_END).rstrip()
+        body = preserve_industry_route(txt, body, 1946)
         txt += f"\n\n{STATE_MARK_START}\n{body}\n{STATE_MARK_END}\n"
         fp.write_text(txt, encoding="utf-8", newline="\n")
 
@@ -1327,108 +1332,8 @@ def generate_1946_oobs(owner46_provs: dict[str, list[tuple[int, int]]]) -> None:
     print(f"  1946 frontline OOBs generated: {len(oob_specs)} files")
 
 
-def write_uncompressed_bgra_dds(img: Image.Image, out_path: Path) -> None:
-    """Write a 32-bit uncompressed BGRA8888 DDS matching DHGE_select_date_1933.dds."""
-    rgba = img.convert("RGBA")
-    w, h = rgba.size
-    pitch = w * 4
-    # Exact 128-byte uncompressed BGRA8888 DDS header
-    dw_flags = 0x1 | 0x2 | 0x4 | 0x1000 | 0x8
-    ddpf_flags = 0x41
-    header_parts = [
-        b"DDS ",
-        struct.pack("<7I", 124, dw_flags, h, w, pitch, 0, 0),
-        b"\x00" * 44,  # dwReserved1[11]
-        struct.pack("<2I4s5I", 32, ddpf_flags, b"\x00\x00\x00\x00", 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000),
-        struct.pack("<5I", 0x1000, 0, 0, 0, 0),
-    ]
-    hdr = b"".join(header_parts)
-    assert len(hdr) == 128
-    r, g, b, a = rgba.split()
-    bgra = Image.merge("RGBA", (b, g, r, a)).tobytes()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(hdr + bgra)
-
-
 def render_1946_bookmark_dds() -> None:
-    """Render a crisp 260x72 Cold War Yalta 1946 bookmark card matching DHGE_select_date_1933.dds."""
-    w, h = 260, 72
-    img = Image.new("RGBA", (w, h), (18, 22, 30, 255))
-    draw = ImageDraw.Draw(img)
-
-    # Split Cold War horizon gradient: Atlantic steel-blue (left) -> Iron Curtain crimson-slate (right)
-    for x in range(w):
-        t = x / (w - 1)
-        # Sharp subtle divide around x=130 (Iron Curtain)
-        for y in range(h):
-            vy = y / (h - 1)
-            if t < 0.5:
-                u = t * 2.0
-                r = int(16 + 18 * u + 8 * (1 - vy))
-                g = int(28 + 16 * u + 10 * (1 - vy))
-                b = int(52 + 12 * u + 16 * (1 - vy))
-            else:
-                u = (t - 0.5) * 2.0
-                r = int(42 + 46 * u + 14 * (1 - vy))
-                g = int(20 + 10 * (1 - u) + 6 * (1 - vy))
-                b = int(26 + 8 * (1 - u) + 6 * (1 - vy))
-            # Subtle vignette
-            edge = min(x / 18.0, (w - 1 - x) / 18.0, y / 10.0, (h - 1 - y) / 10.0, 1.0)
-            factor = 0.65 + 0.35 * edge
-            img.putpixel((x, y), (int(r * factor), int(g * factor), int(b * factor), 255))
-
-    # Subtle meridian / map grid lines
-    for gx in range(26, w, 26):
-        draw.line([(gx, 6), (gx, h - 6)], fill=(180, 190, 210, 28), width=1)
-    for gy in (24, 48):
-        draw.line([(6, gy), (w - 6, gy)], fill=(180, 190, 210, 24), width=1)
-
-    # Center Iron Curtain gold divider glow
-    draw.line([(130, 8), (130, h - 8)], fill=(214, 178, 96, 110), width=1)
-
-    # Double brass/steel frame matching DHGE_select_date_1933.dds edge tone
-    draw.rectangle([(0, 0), (w - 1, h - 1)], outline=(18, 20, 26, 255), width=2)
-    draw.rectangle([(2, 2), (w - 3, h - 3)], outline=(176, 148, 88, 210), width=1)
-    draw.rectangle([(4, 4), (w - 5, h - 5)], outline=(44, 50, 62, 180), width=1)
-
-    # Typography: "1946" + "YALTA COLD WAR"
-    font_big = None
-    font_sub = None
-    for cand in ("georgiab.ttf", "timesbd.ttf", "arialbd.ttf", "segoeuib.ttf"):
-        try:
-            font_big = ImageFont.truetype(cand, 30)
-            font_sub = ImageFont.truetype(cand, 12)
-            break
-        except OSError:
-            continue
-    if font_big is None:
-        font_big = ImageFont.load_default()
-        font_sub = ImageFont.load_default()
-
-    title = "1946"
-    subtitle = "YALTA COLD WAR"
-    tb = draw.textbbox((0, 0), title, font=font_big)
-    tw = tb[2] - tb[0]
-    tx = (w - tw) // 2
-    ty = 9
-    draw.text((tx + 2, ty + 2), title, font=font_big, fill=(8, 10, 14, 220))
-    draw.text((tx, ty), title, font=font_big, fill=(244, 228, 184, 255))
-
-    sb = draw.textbbox((0, 0), subtitle, font=font_sub)
-    sw = sb[2] - sb[0]
-    sx = (w - sw) // 2
-    sy = 46
-    draw.text((sx + 1, sy + 1), subtitle, font=font_sub, fill=(8, 10, 14, 220))
-    draw.text((sx, sy), subtitle, font=font_sub, fill=(214, 188, 132, 255))
-
-    # Flanking minimalist 5-point/compass diamond emblems
-    for cx in (32, w - 32):
-        cy = 36
-        draw.polygon([(cx, cy - 8), (cx + 6, cy), (cx, cy + 8), (cx - 6, cy)], outline=(214, 182, 108, 190), fill=(26, 32, 44, 180))
-        draw.rectangle([(cx - 1, cy - 1), (cx + 1, cy + 1)], fill=(244, 228, 184, 230))
-
-    write_uncompressed_bgra_dds(img, DDS_OUT_PATH)
-    print(f"  Rendered {DDS_OUT_PATH.relative_to(ROOT)} ({w}x{h}, {DDS_OUT_PATH.stat().st_size} B)")
+    write_year(1946, DDS_OUT_PATH)
 
 
 def main() -> None:

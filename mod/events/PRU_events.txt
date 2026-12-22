@@ -13,8 +13,8 @@ country_event = {
 	fire_only_once = yes
 	
 	trigger = {
-		DHGE_act1_live = yes
 		original_tag = PRU
+		DHGE_act1_live = yes
 		has_start_date < 1933.4.30
 		date > 1933.4.30
 		PRU_Luis_Miguel_Sanchez_Cerro = {
@@ -88,8 +88,8 @@ country_event = {
 	fire_only_once = yes
 	
 	trigger = {
-		DHGE_act1_live = yes
 		original_tag = PRU
+		DHGE_act1_live = yes
 		has_war = no
 		has_start_date < 1939.10.21
 		date > 1939.10.21
@@ -132,51 +132,43 @@ country_event = {
 	fire_only_once = yes
 	
 	trigger = {
-		DHGE_act1_live = yes
 		original_tag = PRU
+		DHGE_act1_live = yes
 		has_start_date < 1941.7.4
 		date > 1941.7.4
-		NOT = {
-			is_in_faction_with = ECU
-			ECU = {
-				is_in_faction_with = USA
-			}
-		}
+		NOT = { has_global_flag = DHGE_v650_pru_ecu_crisis_fired }
+		DHGE_p2_pru_ecu_eligible = yes
 	}
-	
+	immediate = { set_global_flag = DHGE_v650_pru_ecu_crisis_fired }
+
 	option = {
-		name = PRU_Ecuador_War.1.a 
-		ai_chance = {
-			factor = 100
-		}
-		add_war_support = 0.15
-		custom_effect_tooltip = PRU_Ecuador_War.1_tt
-		hidden_effect = {
-			set_country_flag = PRU_Ecuador_War
-			if = {
-				limit = { is_in_faction = no }
-				set_country_flag = DHGE_ecu_pru_local_war
-				set_rule = { can_join_factions = no }
-			}
-			# [v4.0.3 Patch 86] PRU initiates war vs ECU
-			ECU = {
+		name = PRU_Ecuador_War.1.a
+		trigger = { DHGE_p2_pru_ecu_eligible = yes }
+		ai_chance = { factor = 100 }
+		if = {
+			limit = { DHGE_p2_pru_ecu_eligible = yes }
+			add_war_support = 0.15
+			custom_effect_tooltip = PRU_Ecuador_War.1_tt
+			hidden_effect = {
+				set_country_flag = PRU_Ecuador_War
 				if = {
-					limit = { is_in_faction = no }
+					limit = { is_ai = yes ECU = { is_ai = yes } }
+					set_global_flag = DHGE_v430_zarumilla_started
+					set_global_flag = { flag = DHGE_v430_zarumilla_war_active days = 45 value = 1 }
 					set_country_flag = DHGE_ecu_pru_local_war
 					set_rule = { can_join_factions = no }
+					ECU = {
+						set_country_flag = DHGE_ecu_pru_local_war
+						set_rule = { can_join_factions = no }
+					}
+					country_event = { id = DHGE_war_guard.4 days = 45 }
 				}
-				country_event = {
-					id = PRU_Ecuador_War.2
-					days = 1
-				}
-			}
-			if = {
-				limit = { country_exists = ECU NOT = { has_war_with = ECU } }
 				declare_war_on = {
 					target = ECU
 					type = take_state
 					generator = { 1737 }
 				}
+				ECU = { country_event = { id = PRU_Ecuador_War.2 days = 1 } }
 			}
 		}
 	}
@@ -192,6 +184,7 @@ country_event = {
 ##############################
 country_event = {
 	id = PRU_Ecuador_War.2
+	trigger = { has_war_with = PRU }
 	title = PRU_Ecuador_War.2.t
 	desc = PRU_Ecuador_War.2.d
 	picture = GFX_report_PRU_Invasion_of_Ecuador
@@ -264,8 +257,8 @@ country_event = {
 	fire_only_once = yes
 	
 	trigger = {
-		DHGE_act1_live = yes
 		original_tag = PRU
+		DHGE_act1_live = yes
 		has_war_with = ECU
 		has_country_flag = PRU_Ecuador_War
 		date > 1941.8.15
@@ -280,25 +273,25 @@ country_event = {
 	
 	option = {
 		name = PRU_Ecuador_War.4.a
-		ECU = {
-			transfer_state = 1737
-			remove_state_core = 490
-			remove_state_core = 1735
-			remove_state_core = 1736
-			remove_state_core = 1478
-		}
-		hidden_effect = {
-			clr_country_flag = PRU_Ecuador_War
-			clr_country_flag = DHGE_ecu_pru_local_war
-			set_rule = { can_join_factions = yes }
-			set_country_flag = PRU_End_Ecuador_War
-			white_peace = ECU
+		if = {
+			limit = { has_country_flag = PRU_Ecuador_War has_war_with = ECU }
 			ECU = {
-				clr_country_flag = DHGE_ecu_pru_local_war
-				set_rule = { can_join_factions = yes }
-				country_event = {
-					id = PRU_Ecuador_War.5
-					days = 1
+				transfer_state = 1737
+				remove_state_core = 490
+				remove_state_core = 1735
+				remove_state_core = 1736
+				remove_state_core = 1478
+			}
+			hidden_effect = {
+				clr_country_flag = PRU_Ecuador_War
+				DHGE_p2_release_local_locks = yes
+				set_country_flag = PRU_End_Ecuador_War
+				white_peace = ECU
+				ECU = {
+					country_event = {
+						id = PRU_Ecuador_War.5
+						days = 1
+					}
 				}
 			}
 		}
@@ -393,28 +386,28 @@ country_event = {
 	
 	option = {
 		name = PRU_Ecuador_War.7.a
-		add_stability = -0.10
-		add_war_support = -0.10
-		ECU = {
-			every_core_state = {
-				limit = {
-					is_owned_by = PRU
-				}
-				transfer_state_to = ECU
-			}
-		}
-		hidden_effect = {
-			white_peace = ECU
-			clr_country_flag = PRU_Ecuador_War
-			clr_country_flag = DHGE_ecu_pru_local_war
-			set_rule = { can_join_factions = yes }
-			set_country_flag = PRU_End_Ecuador_War
+		if = {
+			limit = { has_country_flag = PRU_Ecuador_War has_war_with = ECU }
+			add_stability = -0.10
+			add_war_support = -0.10
 			ECU = {
-				clr_country_flag = DHGE_ecu_pru_local_war
-				set_rule = { can_join_factions = yes }
-				country_event = {
-					id = PRU_Ecuador_War.8
-					days = 1
+				every_core_state = {
+					limit = {
+						is_owned_by = PRU
+					}
+					transfer_state_to = ECU
+				}
+			}
+			hidden_effect = {
+				white_peace = ECU
+				clr_country_flag = PRU_Ecuador_War
+				DHGE_p2_release_local_locks = yes
+				set_country_flag = PRU_End_Ecuador_War
+				ECU = {
+					country_event = {
+						id = PRU_Ecuador_War.8
+						days = 1
+					}
 				}
 			}
 		}

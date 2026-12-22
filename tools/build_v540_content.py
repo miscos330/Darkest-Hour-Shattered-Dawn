@@ -44,6 +44,91 @@ ICONS = {
     "coop": "GFX_focus_generic_military_mission",
 }
 
+# Domain-coloured medallions chosen focus by focus (2026-12-22); ICONS stays as the fallback and for the reward logic.
+FOCUS_ICONS = {
+    "DHGE_BOL_agrarian_indigenous_congress": "GFX_DHGE_WT_P_UN_UN_Addressing_our_Sins",
+    "DHGE_BOL_altiplano_mountaineers": "GFX_DHGE_WT_A_GENERIC_GENERIC_Mountain_Warfare",
+    "DHGE_BOL_andean_defense_pact": "GFX_DHGE_WT_D_GER_GER_Europaischer_Staatenbund",
+    "DHGE_BOL_andean_heavy_foundry": "GFX_DHGE_WT_A_GER_GER_Standardpanzer",
+    "DHGE_BOL_andean_industrial_heart": "GFX_DHGE_WT_E_SPA_SPA_1933_Industria_Regeneracionista",
+    "DHGE_BOL_beni_rubber_boom": "GFX_DHGE_WT_E_JAP_JAP_Strike_Southern_Resource_Area",
+    "DHGE_BOL_bilbao_air_corps": "GFX_DHGE_WT_L_ROM_ROM_Romanian_Airforce",
+    "DHGE_BOL_busch_labor_code": "GFX_DHGE_WT_P_SPA_SPA_Rectify_Some_of_Largos_Labour_Reforms",
+    "DHGE_BOL_camiri_oilfields": "GFX_DHGE_WT_E_TUR_TUR_Anatolian_Economic_Program",
+    "DHGE_BOL_chaco_high_command": "GFX_DHGE_WT_A_FRA_FRA_The_Supreme_War_Council",
+    "DHGE_BOL_cochabamba_rail_link": "GFX_DHGE_WT_E_ENG_ENG_Continental_Industrialisation_Projects",
+    "DHGE_BOL_concordancia_oligarchy": "GFX_DHGE_WT_P_GENERIC_GENERIC_Parliament",
+    "DHGE_BOL_found_ypfb": "GFX_DHGE_WT_E_FRA_FRA_Create_the_Bureau_de_Petrole",
+    "DHGE_BOL_kundt_doctrine": "GFX_DHGE_WT_A_GENERIC_GENERIC_Superior_Firepower",
+    "DHGE_BOL_la_paz_air_academy": "GFX_DHGE_WT_L_GENERIC_GENERIC_Flight_School",
+    "DHGE_BOL_la_paz_hydroelectric": "GFX_DHGE_WT_E_ITA_ITA_Omodeo_Electric_Plant",
+    "DHGE_BOL_lima_entente": "GFX_DHGE_WT_D_ITA_ITA_Stressa_Front",
+    "DHGE_BOL_m_n_r_vanguard": "GFX_DHGE_WT_P_FRA_FRA_Revolution",
+    "DHGE_BOL_military_socialism": "GFX_DHGE_WT_P_GENERIC_GENERIC_Ideology_Military_Dictatorship",
+    "DHGE_BOL_miners_militia_corps": "GFX_DHGE_WT_P_SPA_SPA_La_Revolucion_del_34",
+    "DHGE_BOL_modern_andina_army": "GFX_DHGE_WT_A_ITA_ITA_Lend_an_Ear_to_Pariani",
+    "DHGE_BOL_nanawa_assault": "GFX_DHGE_WT_A_GENERIC_GENERIC_Attack_Concentration",
+    "DHGE_BOL_new_bolivia_charter": "GFX_DHGE_WT_D_SPA_SPA_The_Republican_Deal",
+    "DHGE_BOL_oruro_tin_smelters": "GFX_DHGE_WT_E_ITA_ITA_Parola_dOrdine_Autarchia",
+    "DHGE_BOL_pacific_outlet_question": "GFX_DHGE_WT_D_UN_UN_Redrawing_the_Maps",
+    "DHGE_BOL_palacio_quemado_crisis": "GFX_DHGE_WT_P_BUL_BUL_The_Schism_in_the_Military_Union",
+    "DHGE_BOL_pan_american_tin_pact": "GFX_DHGE_WT_E_SPA_SPA_1933_Promote_Exportation",
+    "DHGE_BOL_patino_tin_compact": "GFX_DHGE_WT_E_GER_GER_Economic_Recovery_Policy",
+    "DHGE_BOL_penaranda_maneuver": "GFX_DHGE_WT_A_SAF_SAF_Bush_Warfare",
+    "DHGE_BOL_potosi_strategic_reserve": "GFX_DHGE_WT_E_GENERIC_GENERIC_Gold",
+    "DHGE_BOL_radepa_lodge": "GFX_DHGE_WT_A_GENERIC_GENERIC_Modern_Elitism",
+    "DHGE_BOL_reclaim_antofagasta_claims": "GFX_DHGE_WT_D_GENERIC_GENERIC_Draw_Borders",
+    "DHGE_BOL_santa_cruz_agro_belt": "GFX_DHGE_WT_E_FRA_FRA_Investments_in_Moroccan_Agriculture",
+    "DHGE_BOL_santa_cruz_corumba_rail": "GFX_DHGE_WT_E_GER_GER_Deutsches_Reichbahn",
+    "DHGE_BOL_sovereign_cordillera": "GFX_DHGE_WT_A_GENERIC_GENERIC_Purge_the_Old_Guard",
+    "DHGE_BOL_sucre_ordnance_works": "GFX_DHGE_WT_E_ENG_ENG_Royal_Army_Ordnance_Corps",
+    "DHGE_BOL_tin_arsenal_survey": "GFX_DHGE_WT_E_SAF_SAF_An_Industrialized_South_Africa",
+    "DHGE_BOL_transandean_pipeline": "GFX_DHGE_WT_E_SOV_SOV_Second_Baku",
+    "DHGE_BOL_villamontes_bastion": "GFX_DHGE_WT_A_SOV_SOV_Defense_of_the_Union",
+    "DHGE_BOL_wall_street_loans": "GFX_DHGE_WT_E_USA_USA_Restore_Confidence_in_the_Banks",
+    "DHGE_BOL_water_truck_convoys": "GFX_DHGE_WT_A_GENERIC_GENERIC_Mechanization",
+    "DHGE_PAR_asuncion_river_docks": "GFX_DHGE_WT_E_USA_USA_Begin_the_Marshall_Plan",
+    "DHGE_PAR_asuncion_war_college": "GFX_DHGE_WT_A_GENERIC_GENERIC_Military_Academy",
+    "DHGE_PAR_atlantic_trade_credit": "GFX_DHGE_WT_E_USA_USA_Restore_Confidence_in_the_Banks",
+    "DHGE_PAR_buenos_aires_entente": "GFX_DHGE_WT_P_FRA_FRA_Matignot_Agreement",
+    "DHGE_PAR_campo_via_kessel": "GFX_DHGE_WT_A_GER_GER_Around_the_Maginot",
+    "DHGE_PAR_chaco_mennonite_breadbasket": "GFX_DHGE_WT_E_SPA_SPA_1933_Combat_Rural_Desolation",
+    "DHGE_PAR_chaco_oil_prospecting": "GFX_DHGE_WT_E_FRA_FRA_Create_the_Bureau_de_Petrole",
+    "DHGE_PAR_colorado_army_alliance": "GFX_DHGE_WT_A_GENERIC_GENERIC_Political_Army",
+    "DHGE_PAR_corralito_encirclements": "GFX_DHGE_WT_A_SAF_SAF_Bush_Warfare",
+    "DHGE_PAR_drive_to_parapiti": "GFX_DHGE_WT_A_GER_GER_Auf_zum_Marsch",
+    "DHGE_PAR_eight_hour_labor_ministry": "GFX_DHGE_WT_E_ITA_ITA_Reduce_Work_hours",
+    "DHGE_PAR_estigarribia_command": "GFX_DHGE_WT_A_SOV_SOV_Tukhachevskys_Reformists",
+    "DHGE_PAR_febrerista_agrarian_act": "GFX_DHGE_WT_E_SPA_SPA_1933_The_Agrarian_Reform",
+    "DHGE_PAR_febrerista_revolution": "GFX_DHGE_WT_P_FRA_FRA_Revolution",
+    "DHGE_PAR_february_crossroads": "GFX_DHGE_WT_P_GER_GER_Day_of_the_Rope",
+    "DHGE_PAR_guarani_code_talkers": "GFX_DHGE_WT_A_ENG_ENG_Expand_the_Royal_Corps_of_Signals",
+    "DHGE_PAR_guarani_sovereignty": "GFX_DHGE_WT_P_TUR_TUR_A_Victory_For_Turkey",
+    "DHGE_PAR_isla_poi_supply_hub": "GFX_DHGE_WT_A_GENERIC_GENERIC_Mechanization",
+    "DHGE_PAR_liberal_republic": "GFX_DHGE_WT_P_GENERIC_GENERIC_Parliament",
+    "DHGE_PAR_montevideo_river_union": "GFX_DHGE_WT_E_SPA_SPA_1933_Promote_Exportation",
+    "DHGE_PAR_morinigo_directorate": "GFX_DHGE_WT_P_GENERIC_GENERIC_Ideology_Military_Dictatorship",
+    "DHGE_PAR_nanawa_elastic_line": "GFX_DHGE_WT_A_GENERIC_GENERIC_Digging_In",
+    "DHGE_PAR_oriental_agro_plan": "GFX_DHGE_WT_E_GENERIC_GENERIC_Animal_Husbandry",
+    "DHGE_PAR_pan_american_solidarity": "GFX_DHGE_WT_D_USA_USA_The_Good_Neighbor",
+    "DHGE_PAR_paraguayan_meatpacking": "GFX_DHGE_WT_E_ENG_ENG_Food_Rations",
+    "DHGE_PAR_parana_iron_foundry": "GFX_DHGE_WT_E_UN_UN_Reignite_the_Ruhr_Industrial_Zone",
+    "DHGE_PAR_phoenix_of_asuncion": "GFX_DHGE_WT_P_SPA_SPA_The_Crusade_Begins",
+    "DHGE_PAR_plata_diplomacy": "GFX_DHGE_WT_D_GENERIC_GENERIC_An_Act_Of_Neutrality",
+    "DHGE_PAR_plata_industrial_model": "GFX_DHGE_WT_E_SPA_SPA_1933_Industria_Regeneracionista",
+    "DHGE_PAR_potez_air_wing": "GFX_DHGE_WT_L_GENERIC_GENERIC_Militarize_Civilian_Airports",
+    "DHGE_PAR_quebracho_tannin_mills": "GFX_DHGE_WT_E_GER_GER_IG_Farben",
+    "DHGE_PAR_rio_asuncion_bridge": "GFX_DHGE_WT_E_GER_GER_Deutsches_Reichbahn",
+    "DHGE_PAR_river_gunboats": "GFX_DHGE_WT_N_VIN_VIN_Indochinese_Navy",
+    "DHGE_PAR_river_merchant_fleet": "GFX_DHGE_WT_E_ENG_ENG_Lifeblood_of_the_Empire",
+    "DHGE_PAR_route_two_highway": "GFX_DHGE_WT_E_GENERIC_GENERIC_Road_Construction",
+    "DHGE_PAR_sajonia_munitions_complex": "GFX_DHGE_WT_E_ENG_ENG_Royal_Army_Ordnance_Corps",
+    "DHGE_PAR_southern_cone_shield": "GFX_DHGE_WT_D_GER_GER_Europaischer_Staatenbund",
+    "DHGE_PAR_state_monopoly_corps": "GFX_DHGE_WT_E_GENERIC_GENERIC_Nationalize_Banks",
+    "DHGE_PAR_veterans_home_guard": "GFX_DHGE_WT_A_USA_USA_Prepare_to_Federalize_the_National_Guard",
+    "DHGE_PAR_ypacarai_power_plant": "GFX_DHGE_WT_E_GENERIC_GENERIC_Hydroelectricity",
+}
+
 
 def make_focus_tree(
     tree_id: str,
@@ -75,7 +160,7 @@ def make_focus_tree(
         loc_cn[f"{fid}_desc"] = cn_d
         lines.append("\tfocus = {")
         lines.append(f"\t\tid = {fid}")
-        lines.append(f"\t\ticon = {ICONS[icon_k]}")
+        lines.append(f"\t\ticon = {FOCUS_ICONS.get(fid, ICONS[icon_k])}")
         lines.append(f"\t\tx = {x}")
         lines.append(f"\t\ty = {y}")
         lines.append("\t\tcost = 21" if y == 0 else "\t\tcost = 35")
@@ -1038,17 +1123,17 @@ def build_raids(loc_en: dict[str, str], loc_cn: dict[str, str]) -> str:
 \t\t\t}}
 \t\t\tlimited_success = {{
 \t\t\t\tactor_effects = {{ raid_damage_units = {{ org_damage = 16 str_damage = 5 }} raid_add_unit_experience = 0.10 var:actor_country = {{ army_experience = 8 }} }}
-\t\t\t\tvictim_effects = {{ var:target_state = {{ damage_building = {{ type = {btype} damage = 0.40 }} }} }}
+\t\t\t\tvictim_effects = {{ var:target_state = {{ if = {{ limit = {{ {btype} > 0 }} damage_building = {{ type = {btype} damage = 0.40 }} }} }} }}
 \t\t\t\tvisual_effect = {{ entity = "air_raids_2_limited_success_entity" animation = "attack" }}
 \t\t\t}}
 \t\t\tsuccess = {{
 \t\t\t\tactor_effects = {{ raid_damage_units = {{ org_damage = 10 str_damage = 3 }} raid_add_unit_experience = 0.18 var:actor_country = {{ army_experience = 14 add_war_support = 0.02 }} }}
-\t\t\t\tvictim_effects = {{ var:target_state = {{ damage_building = {{ type = {btype} damage = 0.75 }} }} }}
+\t\t\t\tvictim_effects = {{ var:target_state = {{ if = {{ limit = {{ {btype} > 0 }} damage_building = {{ type = {btype} damage = 0.75 }} }} }} }}
 \t\t\t\tvisual_effect = {{ entity = "air_raids_3_success_entity" animation = "attack" }}
 \t\t\t}}
 \t\t\tcritical_success = {{
 \t\t\t\tactor_effects = {{ raid_damage_units = {{ org_damage = 5 str_damage = 1 }} raid_add_unit_experience = 0.25 var:actor_country = {{ army_experience = 22 add_war_support = 0.04 }} }}
-\t\t\t\tvictim_effects = {{ var:target_state = {{ damage_building = {{ type = {btype} damage = 1.0 }} }} }}
+\t\t\t\tvictim_effects = {{ var:target_state = {{ if = {{ limit = {{ {btype} > 0 }} damage_building = {{ type = {btype} damage = 1.0 }} }} }} }}
 \t\t\t\tvisual_effect = {{ entity = "air_raids_4_critical_success_entity" animation = "attack" }}
 \t\t\t}}
 \t\t}}

@@ -1,4 +1,4 @@
-# 坦克与飞机设计器、114 套历史图纸（v6.0.0）
+# 坦克与飞机设计器、114 套历史图纸（v6.4.0）
 
 ## 一、两种装备模式
 
@@ -6,7 +6,8 @@
 
 - **双轨模式（默认）**：
   - 有 *No Step Back*（NSB）或 *By Blood Alone*（BBA）时，坦克和飞机改用设计器自行设计，旧的固定型号产线会隐藏；开局部队、库存和军工组织不受影响。
-  - 有 *Man the Guns*（MtG）时，舰船设计器有 110 个从一战到 1968 年的模块，包括反舰导弹、舰空导弹、相控阵雷达、核动力和两栖攻击舰船体。
+  - 有 *Man the Guns*（MtG）时，舰船设计器有 110 个从一战到 1968 年的模块，包括反舰导弹、舰空导弹、相控阵雷达、核动力和两栖攻击舰船体。v6.4.0 起，1950 年型的驱逐舰、潜艇、战列巡洋舰和航空母舰也可以自行设计，其中驱逐舰、潜艇和战列巡洋舰自带默认模块；10 类舰体有蓝图图片。
+  - 有 NSB 时，自行火炮、坦克歼击车、自行防空炮和早期主战坦克科技会解锁对应的坦克模块（v6.4.0）。
 - **仅经典固定装备线**：全部用传统的固定型号装备，同样做到 1967–1968 年（复合装甲主战坦克、变后掠翼战机、第二代武装直升机和核潜艇），并延续到 1976–1978 年的第四代装备。没有 NSB/BBA 时自动使用这个模式。
 
 ## 二、设计器能做到什么
@@ -25,7 +26,16 @@ AI 也会给自己设计 1967 年的主战坦克和变后掠翼战机。14 国 9
 
 - **12 项第四代科技**：第四代主战坦克、多用途战斗机、A-10/苏-25 类强击机、第三代武装直升机、重型火箭炮、模块化步兵装备、第四代核潜艇、宙斯盾导弹巡洋舰、预警机、GPS/格洛纳斯、潜射巡航导弹和热成像火控。科技总数为 804 项，科技树补上了 1976 和 1978 年的年份标签。
 - **9 种新装备**：同时支持经典产线和设计器；另有 16 个新的设计器模块。
-- **6 个新特别项目**（共 56 个）和 **12 个现代子学说**（陆军 4、空军 4、海军 2、特种部队 2，不需要 DLC）。
+- **6 个新特别项目**（共 56 个）。
+- **12 个现代子学说**包括陆军 4 项、空军 4 项、海军 2 项和特种部队 2 项。先完成对应科技，再到学说页查看所需经验和训练兵种。
+
+### 特种部队学说
+
+启用 *Arms Against Tyranny* 或 *No Compromise, No Surrender* 后，学说页可显示「特种部队」。没有这两款扩展包时，另外十个现代子学说仍按各自的科技和主学说条件开放。
+
+1. 研究「山地作战」「海军陆战队」「静态拉绳」中的任意一项。
+2. 在特种部队页选择数量或质量方向的主学说，基础费用为 60 点陆军经验。第二条训练路线另有解锁条件。
+3. 直接行动方向需要「远程渗透侦察特遣队」，敌后纵深破袭方向需要「丛林与极地远程侦察巡逻队」。两项现代子学说各需 95 点基础陆军经验，掌握度来自特种部队。
 
 ## 四、科技闪退修复
 
@@ -46,7 +56,15 @@ AI 也会给自己设计 1967 年的主战坦克和变后掠翼战机。14 国 9
 - **1976–1978 年的第四代图纸**（第 103–114 套，v6.0.0 新增）：
   - 第 103–106 套：主战坦克，美国 M1 艾布拉姆斯、德国豹 2A0、苏联 T-80B、英国挑战者 1（1978，需研究第四代主战坦克）
   - 第 107–110、112 套：战机，F-15A 鹰、F-16A 战隼、米格-29 支点、苏-27 侧卫、幻影 2000 / 狂风（1978，需研究多用途战斗机）
-  - 第 111 套：A-10A 雷电 II 重甲攻击机（1976，需研究 A-10/苏-25 类强击机）
-  - 第 113 套：提康德罗加级 / 基洛夫级宙斯盾垂发巡洋舰（1978，需 Man the Guns 和宙斯盾导弹巡洋舰科技）
+  - 第 111 套为 A-10A 雷电 II。研究 1961 年超音速强击机与 1976 年重甲强击机。若启用飞机设计器，还需 1958 年两倍音速战斗机。设计器路线装备 30 毫米转管炮和小牛导弹，经典路线强化固定强击机。
+  - 第 113 套：1978型垂发导弹舰（1978，需 Man the Guns 和宙斯盾导弹巡洋舰科技）
   - 第 114 套：俄亥俄级 / 台风级第四代战略核潜艇（1978，需 Man the Guns 和第四代核潜艇科技）
-- **怎么用**：打开生产界面，点标题栏右侧的「历史图纸」按钮展开抽屉，选一套图纸；坦克花陆军经验，飞机花空军经验，舰船花海军经验，并且要先研究对应科技。
+- 打开生产页右上方的「历史图纸」，检查前置科技、配套设备和经验。第 103–114 号图纸每款生成一次，消耗对应军种 5 点经验。删除设计不会重置领取资格。
+- 生成设计后还要安排生产。以第 111 号为例，在自动化生产页开启助手，检查强击机试产状态。可用时点击「强击机试产」，再到生产页查看型号与实际分配。助手会优先尝试已生成的第 111 号设计。若同时持有多款同类图纸，或曾手动改名，请从生产页手动选定所需型号。
+
+## English: what changed in v6.4.0
+
+- **Ship designer (needs Man the Guns)**: 1950 destroyers, submarines, battlecruisers and carriers can now be designed. The destroyers, submarines and battlecruisers come with default modules, and 10 hull types have blueprint pictures.
+- **Tank designer (needs No Step Back)**: self-propelled gun, tank destroyer, self-propelled anti-air and early main battle tank technologies unlock the matching modules.
+- **Doctrines**: the 12 modern subdoctrines (4 land, 4 air, 2 naval, 2 special forces) each need a matching technology. The special forces grand doctrines need Arms Against Tyranny or No Compromise, No Surrender, one of the technologies Mountain Warfare, Naval Landing Forces or Static Line, and 60 army experience.
+- **Blueprints 103–114**: each one is created once and costs 5 experience of the matching service, charged only when it succeeds. Blueprint 113 is now called "1978 VLS Missile Escort".

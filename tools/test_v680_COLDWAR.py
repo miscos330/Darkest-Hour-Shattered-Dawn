@@ -96,7 +96,7 @@ AVAIL: dict[str, str] = {
     "DHGE_v290_treaty_salt1_dec": "6f253e1d2c312e47", "DHGE_v290_treaty_npt_dec": "51f1a0053b845820",
     "DHGE_v290_abrogate_treaties_dec": "7683ea0913abc423", "DHGE_act2_hotline_deescalate_dec": "e7ea6ca0ba695774",
     "DHGE_act2_proxy_dispatch_volunteers_dec": "90ee2f5844b9a7b6", "DHGE_act2_proxy_covert_sabotage_dec": "17d16f36ed67956e",
-    "DHGE_act2_proxy_air_support_dec": "9b6b9af804f5cfee", "DHGE_v290_recall_volunteers_dec": "535adb0067daf143",
+    "DHGE_act2_proxy_air_support_dec": "9b6b9af804f5cfee", "DHGE_v290_recall_volunteers_dec": "",  # was a copy of visible
     "DHGE_v290_decol_federation_charter_dec": "1263100c8a2f5214", "DHGE_v340_proxy_hotspot_fund": "",
     "DHGE_v300_launch_marshall_plan": "", "DHGE_v300_join_marshall_plan": "", "DHGE_v300_launch_comecon": "",
     "DHGE_v300_join_comecon": "", "DHGE_v300_launch_ecsc_eec": "", "DHGE_v300_join_ecsc_eec": "",
@@ -109,6 +109,10 @@ AVAIL: dict[str, str] = {
     "DHGE_v290_space_posture_aggressive_dec": "d499c5737c46cb44", "DHGE_v290_space_fund_stage_dec": "7d4541071e59ddf2",
     "DHGE_v290_space_launch_dec": "a3db48eef0015b31",
 }
+# Cheap checks put in front of the world scan. Only ones that lose nothing: an AI at war must still recall
+# volunteers from a host at peace, so has_war = no does not belong here.
+AI_SPEED_GATES = {"DHGE_v290_recall_volunteers_dec": (
+    "NOT = { has_country_flag = DHGE_v680_cw_cd_recall }",)}
 # Player-only decisions deleted outright; their buttons: MAD on the cold war tab, the limited-WW3 toggle in the ledger.
 DELETED = {"DHGE_v290_launch_dynamic_mad_dec": ("sgui", "DHGE_v680_cw_mad_btn"),
            "DHGE_v290_toggle_limited_ww3_dec": ("ledger", "DHGE_act2_cw_ww3_toggle_btn")}
@@ -652,6 +656,9 @@ class LiveColdWarTab(unittest.TestCase):
             for key in keys:
                 k = kids(decs[key][1])
                 vis_rest = body(text, k["visible"]).replace("is_ai = yes", "", 1)
+                for gate in AI_SPEED_GATES.get(key, ()):
+                    self.assertEqual(vis_rest.count(gate), 1, key)
+                    vis_rest = vis_rest.replace(gate, "", 1)
                 av_text = body(text, k["available"]) if "available" in k else ""
                 with self.subTest(decision=key):
                     if key in SPACE:
