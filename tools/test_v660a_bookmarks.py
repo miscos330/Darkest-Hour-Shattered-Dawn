@@ -2,11 +2,10 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
-import re
 import unittest
 
 from tools import build_1946_bookmark, build_1950_bookmark
-from tools.bookmark_industry import preserve_industry_route
+from tools.bookmark_industry import preserve_industry_route, technology_packs
 from tools.dhge_v630_gencheck import Overlay, capture_writes
 from tools.pdx_parser import children_of, first_scalar, get_nodes, parse_file, parse_text, walk_nodes
 
@@ -17,19 +16,12 @@ MASS = "Mass_Production"
 
 def grants(nodes, date):
     known = set()
-    for node in nodes:
-        if node.key == "set_technology":
-            packs = [node]
-        elif re.fullmatch(r"\d+\.\d+\.\d+", node.key or "") and tuple(map(int, node.key.split("."))) <= date:
-            packs = get_nodes(children_of(node), "set_technology")
-        else:
-            continue
-        for pack in packs:
-            for tech in children_of(pack):
-                if tech.value == "1":
-                    known.add(tech.key)
-                elif tech.value == "0":
-                    known.discard(tech.key)
+    for pack in technology_packs(nodes, date):
+        for tech in children_of(pack):
+            if tech.value == "1":
+                known.add(tech.key)
+            elif tech.value == "0":
+                known.discard(tech.key)
     return known
 
 
@@ -57,9 +49,39 @@ class BookmarkIndustry(unittest.TestCase):
         body = build_1946_bookmark.TECH_PACK_1945
         base = "# Skilled_Workforce = 1\nset_technology = { Skilled_Workforce = 0 }"
         history = base + "\n1947.1.1 = { set_technology = { Skilled_Workforce = 1 } }"
-        self.assertEqual(preserve_industry_route(history, body, 1946), body)
-        kept = preserve_industry_route(history, body, 1950)
+        self.assertEqual(preserve_industry_route(history, body, (1946, 1, 1)), body)
+        kept = preserve_industry_route(history, body, (1950, 1, 1))
         self.assertEqual(kept, body.replace("\t\tMass_Production = 1\n", ""))
+
+    def test_grants_follow_the_start_date_inside_if(self):
+        nodes = parse_text(
+            "set_technology = { A = 1 }\n"
+            "if = { limit = { has_start_date < 1936.01.02 } set_technology = { B = 1 } }\n"
+            "1938.9.28 = {\n"
+            "\tset_technology = { C = 1 }\n"
+            "\tif = { limit = { has_start_date > 1938.9.1 NOT = { has_start_date > 1938.12.31 } }"
+            " set_technology = { D = 1 A = 0 } }\n"
+            "}\n"
+            "1946.1.1 = { set_technology = { E = 1 } }"
+        )
+        for date, expected in (((1933, 1, 1), "AB"), ((1938, 9, 28), "CD"), ((1946, 1, 1), "ACE"), ((1950, 1, 1), "ACE")):
+            self.assertEqual(grants(nodes, date), set(expected), date)
+
+    def test_undecidable_technology_guard_is_refused(self):
+        for text in (
+            "if = { limit = { has_dlc = X } set_technology = { A = 1 } }",
+            "if = { set_technology = { A = 1 } }",
+            "if = { limit = { has_start_date < 1939.1.1 } } else = { set_technology = { A = 1 } }",
+        ):
+            with self.assertRaises(ValueError, msg=text):
+                technology_packs(parse_text(text), (1938, 9, 28))
+        self.assertEqual(technology_packs(parse_text("if = { limit = { has_dlc = X } add_ideas = Y }"), (1938, 9, 28)), [])
+
+    def test_guarded_1938_route_does_not_reach_later_starts(self):
+        body = build_1950_bookmark.TECH_PACK_1950
+        guarded = "1938.9.28 = { if = { limit = { has_start_date < 1939.1.1 } set_technology = { Skilled_Workforce = 1 } } }"
+        self.assertEqual(preserve_industry_route(guarded, body, (1950, 1, 1)), body)
+        self.assertNotIn(MASS, preserve_industry_route(guarded, body, (1938, 9, 28)))
 
     def test_both_generators_keep_initial_choice(self):
         for gen, year in ((build_1946_bookmark, 1946), (build_1950_bookmark, 1950)):

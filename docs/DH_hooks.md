@@ -129,6 +129,8 @@
 | `SOV_Stalin_Paranoia` | variable | DH 苏联大清洗偏执度变量（v5.2.0 自退役 `on_weekly_SOV` 迁入 Slot 2 月度调度，×4.33 缩放） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
 | `GER_Influence` | variable | DH 德国多瑙河影响力变量（v5.2.0 自退役 `on_weekly_GER` 迁入 Slot 2 月度调度，×4.33 缩放） | `common/scripted_effects/DHGE_v500_scheduler_effects.txt` | 已启用（v5.2.0） |
 | `Allows_Authoritarian_Ministers` | country_flag | DH 威权阁员许可旗标（v6.4.0 仅在 1946 开局为共产党执政的罗马尼亚安放米哈伊一世副手时临时设置并随即清除） | `common/scripted_triggers/_General_scripted_triggers.txt:237` | 已启用（v6.4.0） |
+| `Suiyan_Campaign` | global_flag | DH 绥远战役已发生旗标（v6.5.0 晚于战役的开局由台账预设，避免重演） | `common/decisions/MEN_decisions.txt:105,128` | 已启用（v6.5.0） |
+| `GER_flag_Reichstag_Fire` | country_flag | DH 国会纵火案已发生旗标（v6.5.0 晚于事件的开局由台账预设，避免重演） | `events/GER_events.txt:495,540` | 已启用（v6.5.0） |
 
 ## 已登记的 `dh_base_patch_specs.py` v2.3.0 幂等底层补丁
 

@@ -61,10 +61,12 @@ def _load_bookmark_state_whitelist(filename: str) -> set[str]:
         return set()
 
 
+BOOKMARK_1938_STATE_WHITELIST = _load_bookmark_state_whitelist("bookmark_1938_states.json")
 BOOKMARK_1946_STATE_WHITELIST = _load_bookmark_state_whitelist("bookmark_1946_states.json")
 BOOKMARK_1950_STATE_WHITELIST = _load_bookmark_state_whitelist("bookmark_1950_states.json")
 ALLOWED_STATE_WHITELIST = (
     CONTROLLED_NW_STATE_WHITELIST
+    | BOOKMARK_1938_STATE_WHITELIST
     | BOOKMARK_1946_STATE_WHITELIST
     | BOOKMARK_1950_STATE_WHITELIST
 )
@@ -1565,8 +1567,8 @@ def check_mod(
         rel_l = rel.lower()
         if rel_l.startswith("history/states/") and fp.suffix.lower() == ".txt" and rel_l not in ALLOWED_STATE_WHITELIST:
             errors.append(
-                f"[state-whitelist] {rel} is outside the controlled Northwest + 1946 bookmark state manifest "
-                f"(nw={len(CONTROLLED_NW_STATE_WHITELIST)}, b1946={len(BOOKMARK_1946_STATE_WHITELIST)}, b1950={len(BOOKMARK_1950_STATE_WHITELIST)})"
+                f"[state-whitelist] {rel} is outside the controlled Northwest + bookmark state manifests "
+                f"(nw={len(CONTROLLED_NW_STATE_WHITELIST)}, b1938={len(BOOKMARK_1938_STATE_WHITELIST)}, b1946={len(BOOKMARK_1946_STATE_WHITELIST)}, b1950={len(BOOKMARK_1950_STATE_WHITELIST)})"
             )
         if rel_l in dh_paths and rel_l not in ALLOWED_COLLISION_PATHS:
             errors.append(f"[collision] {rel} collides with Darkest Hour file")
@@ -4257,6 +4259,8 @@ def check_mod(
     errors.extend(check_focus_layout_guard(mod_dir))
     errors.extend(check_art_reference_guard(mod_dir, combined_gfx, [game_dir, dh_dir]))
     errors.extend(check_v630_event_picture_sprites(mod_dir, game_dir, dh_dir))
+    errors.extend(check_v650_focus_titlebar_styles(mod_dir, dh_dir))
+    errors.extend(check_continuous_focus_box(mod_dir))
     errors.extend(check_v660_quality(mod_dir, game_dir=game_dir, dh_dir=dh_dir))
     errors.extend(check_focus_density_budget_guard(mod_dir))
     errors.extend(check_ai_equipment_slots(mod_dir))
@@ -5739,6 +5743,7 @@ _V660_START_GUARD_RE = re.compile(
     r"DHGE_act1_live|has_start_date|1950_bookmark_active|DHGE_act2_1933_events_suppressed|DHGE_act2_active"
     r"|DHGE_act2_yalta_active|native_1946|native_1950"
 )
+_V660_EARLY_START_RE = re.compile(r"DHGE_start_19(?:33|38)|DHGE_s38_\w+")
 _V660_TAG_RE = re.compile(r"^[A-Z][A-Z0-9]{2}$")
 _V660_EVENT_KEYS = ("country_event", "news_event", "state_event", "unit_leader_event", "operative_leader_event")
 _V660_TRIGGER_BLOCKS = ("allowed", "visible", "available", "activation")
@@ -5926,6 +5931,24 @@ def _v660_years(nodes: list[Node]) -> tuple[list[int], list[int]]:
     return lo, hi
 
 
+def _v660_only_early_starts(nodes: list[Node]) -> bool:
+    """True when conditions joined by AND need a start before 1946. NOT = { DHGE_start_1938 = yes } does not:
+    it keeps a decision out of 1938 and says nothing about 1946 and 1950."""
+    for n in nodes:
+        if not isinstance(n.value, list):
+            if n.value == "yes" and _V660_EARLY_START_RE.fullmatch(n.key or ""):
+                return True
+        elif n.key == "AND" and _v660_only_early_starts(n.value):
+            return True
+        elif n.key == "OR" and n.value and all(_v660_only_early_starts([c]) for c in n.value):
+            return True
+    return False
+
+
+def _v660_has_start_guard(idx: _V660Index, fp: Path, blocks: list[Node]) -> bool:
+    return any(_V660_START_GUARD_RE.search(idx.slice(fp, b)) or _v660_only_early_starts(children_of(b)) for b in blocks)
+
+
 def check_v660_startup_leak(idx: _V660Index) -> list[str]:
     """[startup-leak-guard] A decision or category whose date floor is 1933-45 and never closes by 1946 must carry
     a start guard (DHGE_act1_live, has_start_date, a bookmark flag), or the 1946/1950 panels show 1930s content."""
@@ -5933,7 +5956,7 @@ def check_v660_startup_leak(idx: _V660Index) -> list[str]:
     cat_info: dict[str, tuple[bool, list[int], list[int]]] = {}
     for key, (fp, cat) in idx.categories.items():
         blocks = [b for k in ("allowed", "visible") for b in _v660_block(cat, k)]
-        guard = any(_V660_START_GUARD_RE.search(idx.slice(fp, b)) for b in blocks)
+        guard = _v660_has_start_guard(idx, fp, blocks)
         lo, hi = _v660_years(blocks)
         cat_info[key] = (guard, lo, hi)
     with_decisions: set[str] = set()
@@ -5941,7 +5964,7 @@ def check_v660_startup_leak(idx: _V660Index) -> list[str]:
         with_decisions.add(cat_key)
         cguard, clo, chi = cat_info.get(cat_key, (False, [], []))
         blocks = [b for k in _V660_TRIGGER_BLOCKS for b in _v660_block(d, k)]
-        if cguard or any(_V660_START_GUARD_RE.search(idx.slice(fp, b)) for b in blocks):
+        if cguard or _v660_has_start_guard(idx, fp, blocks):
             continue
         lo, hi = _v660_years(blocks)
         lo, hi = lo + clo, hi + chi
@@ -6113,6 +6136,10 @@ def _v660_eval_one(n: Node, env: dict) -> float:
     if k == "DHGE_act1_live":
         live = env["act1"] if sv == "yes" else not env["act1"]
         return 1.0 if live else 0.0
+    if k and re.fullmatch(r"DHGE_start_19\d\d", k):
+        return 1.0 if (k[-4:] == env["start"]) == (sv == "yes") else 0.0
+    if k and k.startswith("DHGE_s38_") and env["start"] != "1938":
+        return 0.0 if sv == "yes" else 1.0
     if k == "has_global_flag" and sv in env["gflags"]:
         return 1.0
     return 0.5
@@ -6127,7 +6154,8 @@ def v660_panel_budget_items(idx: _V660Index) -> dict[str, list[str]]:
     for start, (date_s, tags) in _V660_PANEL_STARTS.items():
         env_base = {
             "date": _v660_date_num(date_s),
-            "act1": start == "1933",
+            "start": start,
+            "act1": start in ("1933", "1938"),
             "gflags": {"DHGE_v630_1950_bookmark_active"} if start == "1950" else set(),
         }
         cats_shown: list[str] = []
@@ -6650,6 +6678,131 @@ def check_v630_event_picture_sprites(mod_dir: Path, game_dir: Path | None, dh_di
                         tex_ok[tf] = any((r / tf).is_file() for r in roots)
                     if tf and not tex_ok[tf]:
                         errors.append(f"[event-picture-sprite] {rel}:{v.line}: {eid} picture '{pic}' texture {tf} is missing")
+    return errors
+
+
+def check_v650_focus_titlebar_styles(mod_dir: Path, dh_dir: Path | None = None) -> list[str]:
+    """[focus-titlebar-style] Every focus text_icon must name a style defined in common/national_focus.
+    Vanilla styles do not count: the package's replace_path drops vanilla's common/national_focus."""
+    dirs = [root / "common" / "national_focus" for root in (dh_dir, mod_dir) if root is not None]
+    defined = {
+        strip_quotes(first_scalar(children_of(top), "name") or "")
+        for d in dirs if d.is_dir()
+        for fp in d.glob("*titlebar_styles*.txt")
+        for top in parse_file(fp) if top.key == "style"
+    }
+    errors: list[str] = []
+    for fp in sorted(dirs[-1].glob("*.txt")):
+        if "text_icon" not in fp.read_text(encoding="utf-8-sig", errors="replace"):
+            continue
+        for top in parse_file(fp):
+            for focus in [top] if top.key in ("shared_focus", "joint_focus") else children_of(top):
+                for c in children_of(focus):
+                    if c.key == "text_icon" and strip_quotes(str(c.value)) not in defined:
+                        fid = first_scalar(children_of(focus), "id") or "?"
+                        errors.append(f"[focus-titlebar-style] {rel_posix(fp, mod_dir)}:{c.line}: {fid} uses undefined style '{strip_quotes(str(c.value))}'")
+    return errors
+
+
+# Painted sizes in focus-tree units (one column = 96, one row = 130), measured in game on the 1946 Soviet tree and rounded
+# outwards: the continuous-focus box, a focus relative to its grid point (left, top, right, bottom), a cabinet inlay window.
+_CONT_BOX_SIZE = (778, 390)
+_FOCUS_PAINT = (47, 16, 213, 141)
+_INLAY_SIZE = (460, 210)
+
+
+def check_continuous_focus_box(mod_dir: Path) -> list[str]:
+    """[continuous-focus-box] The continuous-focus box is drawn over the tree, so nothing may lie under it: no focus of the
+    tree (shared and joint branches and every conditional offset included, hidden branches too) and no inlay window."""
+
+    errors: list[str] = []
+    where = ""
+
+    def num(nodes: list[Node], key: str) -> float:
+        node = next((n for n in nodes if (n.key or "").lower() == key), None)
+        if node is None:
+            return 0.0
+        try:
+            return float(strip_quotes(str(node.value)))
+        except ValueError:
+            errors.append(f"[continuous-focus-box] {where}:{node.line}: {key} is not a plain number, so the layout cannot be checked")
+            return 0.0
+
+    def read_focus(node: Node) -> dict:
+        kids = children_of(node)
+        return {
+            "id": first_scalar(kids, "id") or "?",
+            "at": (num(kids, "x"), num(kids, "y")),
+            "rp": first_scalar(kids, "relative_position_id"),
+            "offsets": [(num(children_of(o), "x"), num(children_of(o), "y")) for o in get_nodes(kids, "offset")],
+            "parents": [strip_quotes(str(f.value)) for p in get_nodes(kids, "prerequisite") for f in get_nodes(children_of(p), "focus")],
+        }
+
+    shared: dict[str, dict] = {}
+    trees: list[tuple[str, Node]] = []
+    nf_dir = mod_dir / "common" / "national_focus"
+    for fp in sorted(nf_dir.glob("*.txt")) if nf_dir.is_dir() else []:
+        where = rel_posix(fp, mod_dir)
+        for top in parse_file(fp):
+            if top.key in ("shared_focus", "joint_focus") and isinstance(top.value, list):
+                f = read_focus(top)
+                shared[f["id"]] = f
+            elif top.key == "focus_tree":
+                trees.append((where, top))
+    children: dict[str, list[str]] = {}
+    for fid, f in shared.items():
+        for parent in f["parents"]:
+            children.setdefault(parent, []).append(fid)
+
+    for where, tree in trees:
+        kids = children_of(tree)
+        tree_id = first_scalar(kids, "id") or "?"
+        boxes = get_nodes(kids, "continuous_focus_position")
+        if len(boxes) > 1:
+            errors.append(f"[continuous-focus-box] {where}:{tree.line}: {tree_id} has {len(boxes)} continuous_focus_position lines, expected 1")
+        if not boxes:
+            continue
+        box_node = boxes[0]
+        focuses = {f["id"]: f for f in map(read_focus, get_nodes(kids, "focus"))}
+        stack = [strip_quotes(str(n.value)) for n in get_nodes(kids, "shared_focus")]
+        while stack:
+            fid = stack.pop()
+            if fid in shared and fid not in focuses:
+                focuses[fid] = shared[fid]
+                stack += children.get(fid, [])
+        places: dict[str, set[tuple[float, float]]] = {}
+
+        def place(fid: str, seen: frozenset[str] = frozenset()) -> set[tuple[float, float]]:
+            if fid in places:
+                return places[fid]
+            f = focuses.get(fid) or shared.get(fid)
+            if f is None or fid in seen:
+                return {(0.0, 0.0)}
+            shifts = {(0.0, 0.0)}
+            for ox, oy in f["offsets"]:
+                shifts |= {(x + ox, y + oy) for x, y in shifts}
+            base = place(f["rp"], seen | {fid}) if f["rp"] else {(0.0, 0.0)}
+            places[fid] = {(bx + f["at"][0] + sx, by + f["at"][1] + sy) for bx, by in base for sx, sy in shifts}
+            return places[fid]
+
+        left, top = num(children_of(box_node), "x"), num(children_of(box_node), "y")
+        right, bottom = left + _CONT_BOX_SIZE[0], top + _CONT_BOX_SIZE[1]
+        covered = {
+            fid
+            for fid in focuses
+            for x, y in place(fid)
+            if x * 96 + _FOCUS_PAINT[0] < right and x * 96 + _FOCUS_PAINT[2] > left
+            and y * 130 + _FOCUS_PAINT[1] < bottom and y * 130 + _FOCUS_PAINT[3] > top
+        }
+        for inlay in get_nodes(kids, "inlay_window"):
+            for pos in (c for c in children_of(inlay) if c.key in ("position", "override_position")):
+                x, y = num(children_of(pos), "x"), num(children_of(pos), "y")
+                if x < right and x + _INLAY_SIZE[0] > left and y < bottom and y + _INLAY_SIZE[1] > top:
+                    covered.add(first_scalar(children_of(inlay), "id") or "inlay_window")
+        if covered:
+            errors.append(
+                f"[continuous-focus-box] {where}:{box_node.line}: {tree_id}: the box at ({left:g}, {top:g}) covers {', '.join(sorted(covered))}"
+            )
     return errors
 
 

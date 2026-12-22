@@ -23,10 +23,10 @@ import sys
 from pathlib import Path
 
 if __package__:
-    from .bookmark_industry import preserve_industry_route
+    from .bookmark_industry import MARK38_START, load_1938_state_rels, preserve_industry_route, strip_1938_block
     from .build_v640_frontend import write_year
 else:
-    from bookmark_industry import preserve_industry_route
+    from bookmark_industry import MARK38_START, load_1938_state_rels, preserve_industry_route, strip_1938_block
     from build_v640_frontend import write_year
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +35,7 @@ BASE_STATES_DIR = ROOT / "release_standalone" / "ShatteredDawn" / "history" / "s
 MOD_STATES_DIR = MOD_DIR / "history" / "states"
 MOD_COUNTRIES_DIR = MOD_DIR / "history" / "countries"
 MOD_UNITS_DIR = MOD_DIR / "history" / "units"
+MANIFEST_1938_PATH = ROOT / "baseline" / "bookmark_1938_states.json"
 MANIFEST_1946_PATH = ROOT / "baseline" / "bookmark_1946_states.json"
 MANIFEST_1950_PATH = ROOT / "baseline" / "bookmark_1950_states.json"
 ASSETS_LOCK_PATH = ROOT / "baseline" / "assets_base_lock.json"
@@ -114,17 +115,18 @@ TRAILING_BLANK_LINES_RE = re.compile(r"(?:\n[ \t]*)+\Z")
 
 
 def pre1950_sha256(text: str) -> str:
-    """Hash of a state file as this generator found it: the 1950 block removed, blank lines and trailing
-    whitespace dropped.
+    """Hash of a state file as this generator found it: the 1938 and 1950 blocks removed, blank lines and
+    trailing whitespace dropped.
 
     bookmark_1950_states.json records it as base_sha256. It must not hash
     release_standalone/.../history/states: the standalone build copies mod/ over that folder, so after one
     build the "base" there is this generator's own previous output and the hash would change on every run.
     The pristine DH Workshop copy is not used either, because a 1950 state is built on the 1946 block
     and other mod/ edits, and --check must run without the Workshop install. This hash changes exactly
-    when the text the 1950 block is added to changes, and is the same on every rerun.
+    when the text the 1950 block is added to changes, and is the same on every rerun. The 1938 block is left
+    out because nothing in it runs in the 1950 start.
     """
-    body = strip_marker_block(text, MARK50_START, MARK50_END)
+    body = strip_marker_block(strip_1938_block(text), MARK50_START, MARK50_END)
     canon = "\n".join(ln.rstrip() for ln in body.splitlines() if ln.strip())
     return sha256_bytes(canon.encode("utf-8"))
 
@@ -180,7 +182,8 @@ def find_history_close_index(text: str) -> int:
 
 def parse_state_full(text: str) -> tuple[int, str, str, set[str], list[int], list[int], set[str]]:
     """Return (sid, owner33, owner_before_1950, cores_added_1946, provs, vps, cores_before_1946)."""
-    no_50 = strip_marker_block(text, MARK50_START, MARK50_END)
+    # Cores added by a guarded 1938 block do not exist in 1950, so they must not count as baseline cores.
+    no_50 = strip_marker_block(strip_1938_block(text), MARK50_START, MARK50_END)
     # Extract 1946 block if present
     m46 = re.search(re.escape(MARK46_START) + r"(.*?)" + re.escape(MARK46_END), no_50, re.S)
     owner46 = ""
@@ -469,10 +472,13 @@ def build_state_overrides() -> dict[str, list[tuple[int, int]]]:
             "base_sha256": base_hash,
         }
 
-    # Clean up any stale 1950-only state files that are NOT in 1946 manifest and NOT in NW permanent
+    # Clean up any stale 1950-only state files that are NOT used by 1938 or 1946 and NOT in NW permanent
+    rels_1938 = load_1938_state_rels(MANIFEST_1938_PATH)
     for old_rel in prev_1950_rels - new_rels:
+        old_fp = MOD_DIR / old_rel
+        if old_rel.lower() in rels_1938 or (old_fp.is_file() and MARK38_START in old_fp.read_text(encoding="utf-8-sig")):
+            continue
         if old_rel not in prev_1946_rels and old_rel.lower() not in NW_PERMANENT_LOWER:
-            old_fp = MOD_DIR / old_rel
             if old_fp.is_file():
                 old_fp.unlink()
             # Restore into assets_base_lock if needed
@@ -1676,7 +1682,7 @@ def update_country_histories() -> None:
             fp.write_text(bfp.read_text(encoding="utf-8-sig"), encoding="utf-8", newline="\n")
         txt = fp.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
         txt = strip_marker_block(txt, MARK50_START, MARK50_END).rstrip()
-        body = preserve_industry_route(txt, body, 1950)
+        body = preserve_industry_route(txt, body, (1950, 1, 1))
         txt += f"\n\n{MARK50_START}\n{body}\n{MARK50_END}\n"
         fp.write_text(txt, encoding="utf-8", newline="\n")
         touched_files.add(fp)

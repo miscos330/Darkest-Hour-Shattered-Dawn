@@ -15,17 +15,28 @@ Zero-regression architecture:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
+import io
 import json
 import re
+import sys
+from collections import Counter
+from contextlib import redirect_stdout
 from pathlib import Path
 
 if __package__:
-    from .bookmark_industry import preserve_industry_route
+    from .bookmark_industry import (
+        MARK38_START, load_1938_state_rels, place_dated_block, preserve_industry_route, strip_1938_block,
+    )
     from .build_v640_frontend import write_year
+    from .dhge_v630_gencheck import Overlay, capture_writes, run_check
 else:
-    from bookmark_industry import preserve_industry_route
+    from bookmark_industry import (
+        MARK38_START, load_1938_state_rels, place_dated_block, preserve_industry_route, strip_1938_block,
+    )
     from build_v640_frontend import write_year
+    from dhge_v630_gencheck import Overlay, capture_writes, run_check
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD_DIR = ROOT / "mod"
@@ -34,11 +45,13 @@ MOD_STATES_DIR = MOD_DIR / "history" / "states"
 MOD_COUNTRIES_DIR = MOD_DIR / "history" / "countries"
 MOD_UNITS_DIR = MOD_DIR / "history" / "units"
 MANIFEST_PATH = ROOT / "baseline" / "bookmark_1946_states.json"
+MANIFEST_1938_PATH = ROOT / "baseline" / "bookmark_1938_states.json"
 ASSETS_LOCK_PATH = ROOT / "baseline" / "assets_base_lock.json"
 DDS_OUT_PATH = MOD_DIR / "gfx" / "interface" / "DHGE_select_date_1946.dds"
 
 STATE_MARK_START = "# [DHGE_1946_BOOKMARK_START]"
 STATE_MARK_END = "# [DHGE_1946_BOOKMARK_END]"
+MARK50_START = "# [DHGE_1950_BOOKMARK_START]"
 C1933_MARK_START = "# [DHGE_1933_ONLY_START]"
 C1933_MARK_END = "# [DHGE_1933_ONLY_END]"
 
@@ -129,8 +142,8 @@ def parse_state_meta(text: str) -> tuple[int, str, list[int], list[int]]:
     if not m_id:
         raise ValueError("State file missing id")
     sid = int(m_id.group(1))
-    # First owner = inside history (1933 baseline, ignoring any 1946 block)
-    pre_1946 = strip_marker_block(text, STATE_MARK_START, STATE_MARK_END)
+    # First owner = inside history (1933 baseline, ignoring any 1938 or 1946 block)
+    pre_1946 = strip_marker_block(strip_1938_block(text), STATE_MARK_START, STATE_MARK_END)
     pre_clean = re.sub(r"#[^\n]*", "", pre_1946)
     m_own = re.search(r"\bowner\s*=\s*([A-Z0-9]{3})", pre_clean)
     owner = m_own.group(1) if m_own else ""
@@ -271,7 +284,6 @@ def build_state_overrides() -> tuple[dict[int, dict], dict[str, list[int]]]:
         owner33, provs, vps, src_fp = state_meta[sid]
         spec = rules[sid]
         raw = src_fp.read_text(encoding="utf-8-sig")
-        raw = strip_marker_block(raw, STATE_MARK_START, STATE_MARK_END)
 
         lines = [f"\t\t{STATE_MARK_START}", "\t\t1946.1.1 = {"]
         lines.append(f"\t\t\towner = {spec['owner']}")
@@ -283,10 +295,12 @@ def build_state_overrides() -> tuple[dict[int, dict], dict[str, list[int]]]:
             lines.append(f"\t\t\tremove_claim_by = {c}")
         lines.append("\t\t}")
         lines.append(f"\t\t{STATE_MARK_END}")
-        block = "\n" + "\n".join(lines) + "\n\t"
+        block = "\n".join(lines)
 
-        close_idx = find_history_close_index(raw)
-        updated = raw[:close_idx].rstrip(" \t") + block + raw[close_idx:]
+        updated = place_dated_block(raw, block, STATE_MARK_START, STATE_MARK_END, MARK50_START)
+        if updated is None:
+            close_idx = find_history_close_index(raw)
+            updated = raw[:close_idx].rstrip(" \t") + f"\n{block}\n\t" + raw[close_idx:]
         out_fp = MOD_STATES_DIR / src_fp.name
         out_fp.write_text(updated, encoding="utf-8", newline="\n")
 
@@ -301,11 +315,18 @@ def build_state_overrides() -> tuple[dict[int, dict], dict[str, list[int]]]:
         }
 
     # Remove any stale previously generated 1946-only state files not in new_rels and not in nw_permanent
+    rels_1938 = load_1938_state_rels(MANIFEST_1938_PATH)
     for old_rel in prev_manifest_rels - new_rels:
-        if old_rel.lower() not in nw_permanent:
-            old_fp = MOD_DIR / old_rel
-            if old_fp.is_file():
-                old_fp.unlink()
+        old_fp = MOD_DIR / old_rel
+        if old_rel.lower() in nw_permanent or not old_fp.is_file():
+            continue
+        old_txt = old_fp.read_text(encoding="utf-8-sig")
+        if old_rel.lower() in rels_1938 or MARK38_START in old_txt:
+            old_fp.write_text(
+                strip_marker_block(old_txt, STATE_MARK_START, STATE_MARK_END), encoding="utf-8", newline="\n"
+            )
+        else:
+            old_fp.unlink()
 
     # Write manifest
     manifest_payload = {
@@ -1257,10 +1278,12 @@ def update_country_histories() -> None:
     for fname, body in blocks_1946.items():
         fp = MOD_COUNTRIES_DIR / fname
         txt = fp.read_text(encoding="utf-8-sig").replace("\r\n", "\n")
-        txt = strip_marker_block(txt, STATE_MARK_START, STATE_MARK_END).rstrip()
-        body = preserve_industry_route(txt, body, 1946)
-        txt += f"\n\n{STATE_MARK_START}\n{body}\n{STATE_MARK_END}\n"
-        fp.write_text(txt, encoding="utf-8", newline="\n")
+        body = preserve_industry_route(strip_marker_block(txt, STATE_MARK_START, STATE_MARK_END), body, (1946, 1, 1))
+        block = f"{STATE_MARK_START}\n{body}\n{STATE_MARK_END}"
+        updated = place_dated_block(txt, block, STATE_MARK_START, STATE_MARK_END, MARK50_START)
+        if updated is None:
+            updated = f"{txt.rstrip()}\n\n{block}\n"
+        fp.write_text(updated, encoding="utf-8", newline="\n")
 
     print(f"  1946 country histories updated: {len(blocks_1946)} countries + 10 1933-only guards")
 
@@ -1345,5 +1368,47 @@ def main() -> None:
     print("[build_1946_bookmark] Done.")
 
 
-if __name__ == "__main__":
+def lines_lost(overlay: Overlay) -> dict[Path, list[str]]:
+    """Script lines on disk that the captured run would not write back."""
+    lost: dict[Path, list[str]] = {}
+    for key, new in overlay.files.items():
+        path = overlay.display[key]
+        if path.suffix != ".txt" or not path.is_file():
+            continue
+        old = Counter(line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines())
+        kept = Counter(line.strip() for line in (new or b"").decode("utf-8-sig").splitlines())
+        gone = [line for line in (old - kept).elements() if line]
+        if gone:
+            lost[path] = gone
+    return lost
+
+
+def _cli(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Build the 1946.1.1 bookmark files.")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="regenerate in memory and compare with the files on disk; writes nothing, exits 1 on any difference",
+    )
+    ap.add_argument("--accept-loss", action="store_true", help="write even if script lines on disk would disappear")
+    args = ap.parse_args(argv)
+    if args.check:
+        return run_check("build_1946_bookmark", main, ROOT,
+                         required=((BASE_STATES_DIR, "reads the standalone state histories; build release_standalone/ShatteredDawn first"),))
+    if not args.accept_loss:
+        # Some 1946 blocks were extended by hand; a plain run would drop those lines without a word.
+        with capture_writes(Overlay()) as overlay, redirect_stdout(io.StringIO()):
+            main()
+        lost = lines_lost(overlay)
+        if lost:
+            print("[build_1946_bookmark] REFUSED, nothing written: these lines exist only on disk. "
+                  "Move them into this generator, or pass --accept-loss.", file=sys.stderr)
+            for path, gone in sorted(lost.items()):
+                print(f"  {path.relative_to(ROOT).as_posix()}: {len(gone)} lines, e.g. {gone[0]}", file=sys.stderr)
+            return 1
     main()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

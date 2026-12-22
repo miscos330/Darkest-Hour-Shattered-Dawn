@@ -217,6 +217,7 @@ ROUTES: list[dict] = [
         "unlock": [
             "DHGE_act1_live = yes",
             "has_completed_focus = GER_Chancellor_Hitler",
+            "NOT = { DHGE_start_1938 = yes }",
             "NOT = { has_country_flag = DHGE_route_locked }",
             "NOT = { has_country_flag = DHGE_mil_coup_active }",
             "NOT = { has_country_flag = DHGE_sa_coup_active }",

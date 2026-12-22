@@ -38,6 +38,7 @@ GENERATORS = (
     "build_v550_act3",
     "build_v600_finale",
     "graduate_v600_all_focuses",
+    "build_start1938_ledger",
 )
 
 
