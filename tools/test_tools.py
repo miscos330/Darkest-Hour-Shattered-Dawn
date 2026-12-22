@@ -1125,6 +1125,8 @@ class TestV11GatekeeperGuards(unittest.TestCase):
             self.assertTrue(is_standalone_dhge_overlay_path("gfx/flags/medium/eri_fascist.tga", set()))
             self.assertTrue(is_standalone_dhge_overlay_path("gfx/flags/small/eri_authoritarian.tga", set()))
             self.assertFalse(is_standalone_dhge_overlay_path("gfx/flags/eri.tga", set()))
+            self.assertTrue(is_standalone_dhge_overlay_path("gfx/interface/goals/dhge_tint/a_ast.png", set()))
+            self.assertFalse(is_standalone_dhge_overlay_path("gfx/interface/goals/ast/a_ast.png", set()))
 
             res_ok = check_mod(mod, dh, None, hooks, receipt)
             self.assertTrue(res_ok["ok"], res_ok["errors"])

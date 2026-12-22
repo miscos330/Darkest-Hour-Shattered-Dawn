@@ -1412,9 +1412,7 @@ def is_standalone_dhge_overlay_path(rel_l: str, overlay_tags_lower: set[str]) ->
     fname = rel_l.rsplit("/", 1)[-1]
     if (
         fname.startswith(("dhge_", "zzz_dhge_", "sp_dhge_"))
-        or "/dhge_batch_f/" in rel_l
-        or "/dhge_batch_f4/" in rel_l
-        or "/dhge_v500/" in rel_l
+        or re.search(r"/dhge_[^/]*/", rel_l) is not None
         or rel_l
         in (
             "credits_and_attribution.md",
